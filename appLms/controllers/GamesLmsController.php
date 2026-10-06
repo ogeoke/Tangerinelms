@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class GamesLmsController extends LmsController
 {
@@ -67,14 +67,14 @@ class GamesLmsController extends LmsController
 
     public function gettabledata()
     {
-        $start_index = FormaLms\lib\Get::req('startIndex', DOTY_INT, 0);
-        $results = FormaLms\lib\Get::req('results', DOTY_MIXED, FormaLms\lib\Get::sett('visuItem', 25));
-        $sort = FormaLms\lib\Get::req('sort', DOTY_MIXED, 'title');
-        $dir = FormaLms\lib\Get::req('dir', DOTY_MIXED, 'asc');
+        $start_index = Tangerine365\lib\Get::req('startIndex', DOTY_INT, 0);
+        $results = Tangerine365\lib\Get::req('results', DOTY_MIXED, Tangerine365\lib\Get::sett('visuItem', 25));
+        $sort = Tangerine365\lib\Get::req('sort', DOTY_MIXED, 'title');
+        $dir = Tangerine365\lib\Get::req('dir', DOTY_MIXED, 'asc');
 
         $model = new GamesAlms();
-        $games = $model->findAllUnread(0, 0, 'start_date', 'DESC', \FormaLms\lib\FormaUser::getCurrentUser()->getId(), [
-                    'viewer' => \FormaLms\lib\FormaUser::getCurrentUser()->getArrSt(),
+        $games = $model->findAllUnread(0, 0, 'start_date', 'DESC', \Tangerine365\lib\Tangerine365User::getCurrentUser()->getId(), [
+                    'viewer' => \Tangerine365\lib\Tangerine365User::getCurrentUser()->getArrSt(),
         ]);
         foreach ($games as $id => $game) {
             $game['start_date'] = Format::date($game['start_date'], 'date');
@@ -106,14 +106,14 @@ class GamesLmsController extends LmsController
 
     public function gethistorydata()
     {
-        $start_index = FormaLms\lib\Get::req('startIndex', DOTY_INT, 0);
-        $results = FormaLms\lib\Get::req('results', DOTY_MIXED, FormaLms\lib\Get::sett('visuItem', 25));
-        $sort = FormaLms\lib\Get::req('sort', DOTY_MIXED, 'title');
-        $dir = FormaLms\lib\Get::req('dir', DOTY_MIXED, 'asc');
+        $start_index = Tangerine365\lib\Get::req('startIndex', DOTY_INT, 0);
+        $results = Tangerine365\lib\Get::req('results', DOTY_MIXED, Tangerine365\lib\Get::sett('visuItem', 25));
+        $sort = Tangerine365\lib\Get::req('sort', DOTY_MIXED, 'title');
+        $dir = Tangerine365\lib\Get::req('dir', DOTY_MIXED, 'asc');
 
         $model = new GamesAlms();
-        $games = $model->findAllReaded(0, 0, 'start_date', 'DESC', \FormaLms\lib\FormaUser::getCurrentUser()->getId(), [
-                    'viewer' => \FormaLms\lib\FormaUser::getCurrentUser()->getArrSt(),
+        $games = $model->findAllReaded(0, 0, 'start_date', 'DESC', \Tangerine365\lib\Tangerine365User::getCurrentUser()->getId(), [
+                    'viewer' => \Tangerine365\lib\Tangerine365User::getCurrentUser()->getArrSt(),
         ]);
         $result = [
             'totalRecords' => count($games),
@@ -135,8 +135,8 @@ class GamesLmsController extends LmsController
     public function newTask()
     {
         $model = new GamesAlms();
-        $games = $model->findAllUnread(0, 0, 'start_date', 'DESC', \FormaLms\lib\FormaUser::getCurrentUser()->getId(), [
-                    'viewer' => \FormaLms\lib\FormaUser::getCurrentUser()->getArrSt(),
+        $games = $model->findAllUnread(0, 0, 'start_date', 'DESC', \Tangerine365\lib\Tangerine365User::getCurrentUser()->getId(), [
+                    'viewer' => \Tangerine365\lib\Tangerine365User::getCurrentUser()->getArrSt(),
         ]);
         $this->render('games', [
             'games' => $games,
@@ -146,8 +146,8 @@ class GamesLmsController extends LmsController
     public function historyTask()
     {
         $model = new GamesAlms();
-        $games = $model->findAllReaded(0, 0, 'start_date', 'DESC', \FormaLms\lib\FormaUser::getCurrentUser()->getId(), [
-                    'viewer' => \FormaLms\lib\FormaUser::getCurrentUser()->getArrSt(),
+        $games = $model->findAllReaded(0, 0, 'start_date', 'DESC', \Tangerine365\lib\Tangerine365User::getCurrentUser()->getId(), [
+                    'viewer' => \Tangerine365\lib\Tangerine365User::getCurrentUser()->getArrSt(),
         ]);
         $this->render('games', [
             'games' => $games,
@@ -156,9 +156,9 @@ class GamesLmsController extends LmsController
 
     public function playTask()
     {
-        $id_game = FormaLms\lib\Get::req('id_game', DOTY_INT, 0);
+        $id_game = Tangerine365\lib\Get::req('id_game', DOTY_INT, 0);
         $model = new GamesAlms();
-        $game = $model->findByPk($id_game, \FormaLms\lib\FormaUser::getCurrentUser()->getArrSt());
+        $game = $model->findByPk($id_game, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getArrSt());
 
         if ($game != false) {
             switch ($game['type_of']) {
@@ -176,15 +176,15 @@ class GamesLmsController extends LmsController
 
     public function standingsTask()
     {
-        $id_game = FormaLms\lib\Get::req('id_game', DOTY_INT, 0);
+        $id_game = Tangerine365\lib\Get::req('id_game', DOTY_INT, 0);
         $model = new GamesAlms();
-        $game = $model->findByPk($id_game, \FormaLms\lib\FormaUser::getCurrentUser()->getArrSt());
+        $game = $model->findByPk($id_game, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getArrSt());
 
         YuiLib::load('base,charts');
 
         $this->render('standings', [
             'game' => $game,
-            'track' => $model->getUserStandings($game['id_game'], \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()),
+            'track' => $model->getUserStandings($game['id_game'], \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt()),
             'standings' => $model->getStandings($game['id_game'], 0, 30),
             'chart_data' => $this->json->encode($model->getStandingsChartData($game['id_game'])),
         ]);

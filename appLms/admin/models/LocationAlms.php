@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * The language model class.
@@ -27,7 +27,7 @@ class LocationAlms extends Model
 
     public function __construct()
     {
-        $this->db = \FormaLms\db\DbConn::getInstance();
+        $this->db = \Tangerine365\db\DbConn::getInstance();
         parent::__construct();
     }
 
@@ -113,12 +113,12 @@ class LocationAlms extends Model
         $id_entry = sql_insert_id();
         updateTenantIdAfterInsert("%lms_class_location", $id_entry, 'location_id');
 
-        if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
+        if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
 
             $re = sql_query('
 				INSERT INTO ' . $GLOBALS['prefix_fw'] . "_admin_course
 				( id_entry, type_of_entry, idst_user ) VALUES
-				( '" . $id_entry . "', 'classlocation', '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "') ");                
+				( '" . $id_entry . "', 'classlocation', '" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "') ");                
         }
 
         return true;

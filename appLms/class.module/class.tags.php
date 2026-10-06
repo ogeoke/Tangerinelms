@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit("You can't access this file directly");
+defined('IN_TANGERINE365') or exit("You can't access this file directly");
 
 class Module_Tags extends LmsModule
 {

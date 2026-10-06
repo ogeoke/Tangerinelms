@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class EnrollrulesAlmsController extends AlmsController
 {
@@ -54,10 +54,10 @@ class EnrollrulesAlmsController extends AlmsController
     {
         checkPerm('view', true, 'enrollrules', 'lms');
 
-        $start_index = FormaLms\lib\Get::req('startIndex', DOTY_INT, 0);
-        $results = FormaLms\lib\Get::req('results', DOTY_MIXED, FormaLms\lib\Get::sett('visuItem', 25));
-        $sort = FormaLms\lib\Get::req('sort', DOTY_MIXED, 'title');
-        $dir = FormaLms\lib\Get::req('dir', DOTY_MIXED, 'asc');
+        $start_index = Tangerine365\lib\Get::req('startIndex', DOTY_INT, 0);
+        $results = Tangerine365\lib\Get::req('results', DOTY_MIXED, Tangerine365\lib\Get::sett('visuItem', 25));
+        $sort = Tangerine365\lib\Get::req('sort', DOTY_MIXED, 'title');
+        $dir = Tangerine365\lib\Get::req('dir', DOTY_MIXED, 'asc');
         if ($dir != 'asc' && $dir != 'desc') {
             $dir = 'asc';
         }
@@ -101,7 +101,7 @@ class EnrollrulesAlmsController extends AlmsController
     protected function activate()
     {
         checkPerm('view', true, 'enrollrules', 'lms');
-        $id_rule = FormaLms\lib\Get::req('id_rule', DOTY_INT, 0);
+        $id_rule = Tangerine365\lib\Get::req('id_rule', DOTY_INT, 0);
         $result = [
             'success' => ($this->model->changeActivationState($id_rule) ? 'true' : 'false'),
         ];
@@ -126,15 +126,15 @@ class EnrollrulesAlmsController extends AlmsController
         checkPerm('view', true, 'enrollrules', 'lms');
 
         //read input data
-        $start_index = FormaLms\lib\Get::req('startIndex', DOTY_INT, 0);
-        $results = FormaLms\lib\Get::req('results', DOTY_MIXED, FormaLms\lib\Get::sett('visuItem', 25));
-        $sort = FormaLms\lib\Get::req('sort', DOTY_MIXED, 'log_time');
-        $dir = FormaLms\lib\Get::req('dir', DOTY_MIXED, 'asc');
+        $start_index = Tangerine365\lib\Get::req('startIndex', DOTY_INT, 0);
+        $results = Tangerine365\lib\Get::req('results', DOTY_MIXED, Tangerine365\lib\Get::sett('visuItem', 25));
+        $sort = Tangerine365\lib\Get::req('sort', DOTY_MIXED, 'log_time');
+        $dir = Tangerine365\lib\Get::req('dir', DOTY_MIXED, 'asc');
         if ($dir != 'asc' && $dir != 'desc') {
             $dir = 'asc';
         }
 
-        $filter_text = FormaLms\lib\Get::req('filter_text', DOTY_STRING, '');
+        $filter_text = Tangerine365\lib\Get::req('filter_text', DOTY_STRING, '');
 
         $logs = $this->model->getLogs($start_index, $results, $sort, $dir);
         $total_logs = $this->model->getTotalLogs();
@@ -167,7 +167,7 @@ class EnrollrulesAlmsController extends AlmsController
     protected function logdetails()
     {
         checkPerm('view', true, 'enrollrules', 'lms');
-        $id_log = FormaLms\lib\Get::req('id_log', DOTY_INT, 0);
+        $id_log = Tangerine365\lib\Get::req('id_log', DOTY_INT, 0);
 
         $data = $this->model->logInfo($id_log);
 
@@ -179,7 +179,7 @@ class EnrollrulesAlmsController extends AlmsController
     protected function logrollback()
     {
         checkPerm('view', true, 'enrollrules', 'lms');
-        $id_log = FormaLms\lib\Get::req('id_log', DOTY_INT, 0);
+        $id_log = Tangerine365\lib\Get::req('id_log', DOTY_INT, 0);
         $result = [
             'success' => ($this->model->rollbackLog($id_log) ? 'true' : 'false'),
         ];
@@ -192,7 +192,7 @@ class EnrollrulesAlmsController extends AlmsController
     protected function add()
     {
         checkPerm('view', true, 'enrollrules', 'lms');
-        $languages = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+        $languages = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
         array_unshift($languages, Lang::t('_ALL', 'enrollrules'));
         $types = $this->model->ruleTypes();
         unset($types['base']);
@@ -210,9 +210,9 @@ class EnrollrulesAlmsController extends AlmsController
     {
         checkPerm('view', true, 'enrollrules', 'lms');
         $data = [
-            'title' => FormaLms\lib\Get::req('title', DOTY_MIXED, ''),
-            'lang_code' => FormaLms\lib\Get::req('lang_code', DOTY_MIXED, ''),
-            'rule_type' => FormaLms\lib\Get::req('rule_type', DOTY_MIXED, ''),
+            'title' => Tangerine365\lib\Get::req('title', DOTY_MIXED, ''),
+            'lang_code' => Tangerine365\lib\Get::req('lang_code', DOTY_MIXED, ''),
+            'rule_type' => Tangerine365\lib\Get::req('rule_type', DOTY_MIXED, ''),
         ];
         $result = [
             'success' => ($this->model->createRule($data) ? 'true' : 'false'),
@@ -227,9 +227,9 @@ class EnrollrulesAlmsController extends AlmsController
     {
         checkPerm('view', true, 'enrollrules', 'lms');
 
-        $id_rule = FormaLms\lib\Get::req('id_rule', DOTY_INT, 0);
+        $id_rule = Tangerine365\lib\Get::req('id_rule', DOTY_INT, 0);
         $rule = $this->model->getRule($id_rule);
-        $languages = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+        $languages = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
         array_unshift($languages, Lang::t('_ALL', 'enrollrules'));
         $this->render('mod', [
             'model' => $this->model,
@@ -245,9 +245,9 @@ class EnrollrulesAlmsController extends AlmsController
     {
         checkPerm('view', true, 'enrollrules', 'lms');
         $data = [
-            'id_rule' => FormaLms\lib\Get::req('id_rule', DOTY_INT, 0),
-            'title' => FormaLms\lib\Get::req('title', DOTY_MIXED, ''),
-            'lang_code' => FormaLms\lib\Get::req('lang_code', DOTY_MIXED, ''),
+            'id_rule' => Tangerine365\lib\Get::req('id_rule', DOTY_INT, 0),
+            'title' => Tangerine365\lib\Get::req('title', DOTY_MIXED, ''),
+            'lang_code' => Tangerine365\lib\Get::req('lang_code', DOTY_MIXED, ''),
         ];
         $result = [
             'success' => ($this->model->updateRule($data) ? 'true' : 'false'),
@@ -261,7 +261,7 @@ class EnrollrulesAlmsController extends AlmsController
     protected function del()
     {
         checkPerm('view', true, 'enrollrules', 'lms');
-        $id_rule = FormaLms\lib\Get::req('id_rule', DOTY_INT, 0);
+        $id_rule = Tangerine365\lib\Get::req('id_rule', DOTY_INT, 0);
         $result = [
             'success' => ($this->model->deleteRule($id_rule) ? 'true' : 'false'),
         ];
@@ -274,7 +274,7 @@ class EnrollrulesAlmsController extends AlmsController
     protected function modelem()
     {
         checkPerm('view', true, 'enrollrules', 'lms');
-        $id_rule = FormaLms\lib\Get::req('id_rule', DOTY_INT, 0);
+        $id_rule = Tangerine365\lib\Get::req('id_rule', DOTY_INT, 0);
 
         $rule = $this->model->getRule($id_rule);
         $types = $this->model->ruleTypes();
@@ -317,11 +317,11 @@ class EnrollrulesAlmsController extends AlmsController
     {
         checkPerm('view', true, 'enrollrules', 'lms');
 
-        $id_rule = FormaLms\lib\Get::req('id_rule', DOTY_INT, 0);
-        $start_index = FormaLms\lib\Get::req('startIndex', DOTY_INT, 0);
-        $results = (int) FormaLms\lib\Get::req('results', DOTY_MIXED, FormaLms\lib\Get::sett('visuItem', 25));
-        $sort = FormaLms\lib\Get::req('sort', DOTY_MIXED, 'title');
-        $dir = FormaLms\lib\Get::req('dir', DOTY_MIXED, 'asc');
+        $id_rule = Tangerine365\lib\Get::req('id_rule', DOTY_INT, 0);
+        $start_index = Tangerine365\lib\Get::req('startIndex', DOTY_INT, 0);
+        $results = (int) Tangerine365\lib\Get::req('results', DOTY_MIXED, Tangerine365\lib\Get::sett('visuItem', 25));
+        $sort = Tangerine365\lib\Get::req('sort', DOTY_MIXED, 'title');
+        $dir = Tangerine365\lib\Get::req('dir', DOTY_MIXED, 'asc');
 
         $rule = $this->model->getRule($id_rule);
         $course_selection = $this->json->decode($rule->course_list);
@@ -377,7 +377,7 @@ class EnrollrulesAlmsController extends AlmsController
             Util::jump_to('index.php?r=alms/enrollrules/show');
         }
 
-        $id_rule = FormaLms\lib\Get::req('id_rule', DOTY_INT, 0);
+        $id_rule = Tangerine365\lib\Get::req('id_rule', DOTY_INT, 0);
         $prev_entities = $this->model->getEntityRule($id_rule);
 
         $re = true;
@@ -405,7 +405,7 @@ class EnrollrulesAlmsController extends AlmsController
         $course_selector->show_coursepath_selector = false;
         $course_selector->show_catalogue_selector = false;
 
-        $id_rule = FormaLms\lib\Get::req('id_rule', DOTY_INT, 0);
+        $id_rule = Tangerine365\lib\Get::req('id_rule', DOTY_INT, 0);
         $rule = $this->model->getRule($id_rule);
 
         if (isset($_POST['undo'])) {
@@ -441,7 +441,7 @@ class EnrollrulesAlmsController extends AlmsController
         require_once _adm_ . '/class.module/class.directory.php';
         $user_selector = new UserSelector();
 
-        $id_rule = FormaLms\lib\Get::req('id_rule', DOTY_INT, 0);
+        $id_rule = Tangerine365\lib\Get::req('id_rule', DOTY_INT, 0);
         $rule = $this->model->getRule($id_rule);
 
         $types = $this->model->ruleTypes();
@@ -452,7 +452,7 @@ class EnrollrulesAlmsController extends AlmsController
         }
         if (isset($_POST['save'])) {
             // Save the new course in the list
-            $selection = FormaLms\lib\Get::req('userselector_input', DOTY_MIXED, []);
+            $selection = Tangerine365\lib\Get::req('userselector_input', DOTY_MIXED, []);
             $newsel = explode(',', $selection['entity_selection']);
             $oldsel = array_keys($this->model->getEntityRule($id_rule));
 
@@ -486,7 +486,7 @@ class EnrollrulesAlmsController extends AlmsController
     protected function modbaseelem()
     {
         checkPerm('view', true, 'enrollrules', 'lms');
-        $id_rule = FormaLms\lib\Get::req('id_rule', DOTY_INT, 0);
+        $id_rule = Tangerine365\lib\Get::req('id_rule', DOTY_INT, 0);
 
         $rule = $this->model->getRule($id_rule);
         $types = $this->model->ruleTypes();
@@ -526,11 +526,11 @@ class EnrollrulesAlmsController extends AlmsController
     {
         checkPerm('view', true, 'enrollrules', 'lms');
 
-        $id_rule = FormaLms\lib\Get::req('id_rule', DOTY_INT, 0);
-        $start_index = FormaLms\lib\Get::req('startIndex', DOTY_INT, 0);
-        $results = FormaLms\lib\Get::req('results', DOTY_MIXED, FormaLms\lib\Get::sett('visuItem', 25));
-        $sort = FormaLms\lib\Get::req('sort', DOTY_MIXED, 'title');
-        $dir = FormaLms\lib\Get::req('dir', DOTY_MIXED, 'asc');
+        $id_rule = Tangerine365\lib\Get::req('id_rule', DOTY_INT, 0);
+        $start_index = Tangerine365\lib\Get::req('startIndex', DOTY_INT, 0);
+        $results = Tangerine365\lib\Get::req('results', DOTY_MIXED, Tangerine365\lib\Get::sett('visuItem', 25));
+        $sort = Tangerine365\lib\Get::req('sort', DOTY_MIXED, 'title');
+        $dir = Tangerine365\lib\Get::req('dir', DOTY_MIXED, 'asc');
 
         $rule = $this->model->getRule($id_rule);
         $course_selection = $this->json->decode($rule->course_list);
@@ -582,7 +582,7 @@ class EnrollrulesAlmsController extends AlmsController
             Util::jump_to('index.php?r=alms/enrollrules/show');
         }
 
-        $id_rule = FormaLms\lib\Get::req('id_rule', DOTY_INT, 0);
+        $id_rule = Tangerine365\lib\Get::req('id_rule', DOTY_INT, 0);
         $prev_entities = $this->model->getBaseEntityRule($id_rule, false, true);
 
         $re = true;
@@ -613,7 +613,7 @@ class EnrollrulesAlmsController extends AlmsController
     protected function applyrule()
     {
         checkPerm('view', true, 'enrollrules', 'lms');
-        $id_rule = FormaLms\lib\Get::req('id_rule', DOTY_INT, 0);
+        $id_rule = Tangerine365\lib\Get::req('id_rule', DOTY_INT, 0);
         // Get rule info
         $rule = $this->model->getRule($id_rule);
         $types = $this->model->ruleTypes();

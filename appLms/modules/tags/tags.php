@@ -11,9 +11,9 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit("You can't access this file directly");
+defined('IN_TANGERINE365') or exit("You can't access this file directly");
 
-if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
     exit('You must login first.');
 }
 
@@ -21,18 +21,18 @@ function tagslist()
 {
     require_once _base_ . '/lib/lib.table.php';
     require_once _adm_ . '/lib/lib.tags.php';
-    $lang = FormaLanguage::createInstance('tags', 'framework');
+    $lang = Tangerine365Language::createInstance('tags', 'framework');
 
-    $id_tag = FormaLms\lib\Get::req('id_tag', DOTY_INT, 0);
-    $tag_name = FormaLms\lib\Get::req('tag', DOTY_STRING, '');
-    $filter = FormaLms\lib\Get::req('filter', DOTY_STRING, '');
+    $id_tag = Tangerine365\lib\Get::req('id_tag', DOTY_INT, 0);
+    $tag_name = Tangerine365\lib\Get::req('tag', DOTY_STRING, '');
+    $filter = Tangerine365\lib\Get::req('filter', DOTY_STRING, '');
 
-    $nav_bar = new NavBar('ini', FormaLms\lib\Get::sett('visuItem'), 0);
+    $nav_bar = new NavBar('ini', Tangerine365\lib\Get::sett('visuItem'), 0);
     $nav_bar->setLink('index.php?modname=tags&amp;op=tags&amp;id_tag=' . $id_tag);
     $ini = $nav_bar->getSelectedElement();
 
     $tags = new Tags('*');
-    $resources = $tags->getResourceByTags($id_tag, false, false, $ini, FormaLms\lib\Get::sett('visuItem'));
+    $resources = $tags->getResourceByTags($id_tag, false, false, $ini, Tangerine365\lib\Get::sett('visuItem'));
 
     $GLOBALS['page']->add(
         getTitleArea([$lang->def('_TAGS')], 'tags')

@@ -8,7 +8,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden');
 
 class EmailqueueAlmsController extends AlmsController
 {
@@ -31,8 +31,8 @@ class EmailqueueAlmsController extends AlmsController
         $this->queryString = $this->request->query->all();
         $this->json = new Services_JSON();
 
-        $this->cssPath = \FormaLms\lib\Get::rel_path('base') . '/plugins/EmailQueue/Features/appLms/admin/views/emailqueue/emailqueue.css?v=' . time();
-        $this->jsPath = \FormaLms\lib\Get::rel_path('base') . '/plugins/EmailQueue/Features/appLms/admin/views/emailqueue/emailqueue.js?v=' . time();
+        $this->cssPath = \Tangerine365\lib\Get::rel_path('base') . '/plugins/EmailQueue/Features/appLms/admin/views/emailqueue/emailqueue.css?v=' . time();
+        $this->jsPath = \Tangerine365\lib\Get::rel_path('base') . '/plugins/EmailQueue/Features/appLms/admin/views/emailqueue/emailqueue.js?v=' . time();
     }
 
     /**
@@ -50,7 +50,7 @@ class EmailqueueAlmsController extends AlmsController
         Util::get_css($this->cssPath, true, true);
         Util::get_js($this->jsPath, true, true);
 
-        switch (FormaLms\lib\Get::req('result', DOTY_ALPHANUM, '')) {
+        switch (Tangerine365\lib\Get::req('result', DOTY_ALPHANUM, '')) {
             case 'ok':
                 UIFeedback::info(Lang::t('_OPERATION_SUCCESSFUL', 'standard'));
                 break;
@@ -62,12 +62,12 @@ class EmailqueueAlmsController extends AlmsController
                 break;
         }
 
-        $recipientFilter = FormaLms\lib\Get::req('recipient', DOTY_MIXED, '');
-        $subjectFilter = FormaLms\lib\Get::req('subject', DOTY_MIXED, '');
-        $statusFilter = FormaLms\lib\Get::req('status', DOTY_MIXED, '');
-        $startdateFilter = FormaLms\lib\Get::req('startdate', DOTY_MIXED, '');
-        $enddateFilter = FormaLms\lib\Get::req('enddate', DOTY_MIXED, '');
-        $page = FormaLms\lib\Get::req('page', DOTY_INT, 1);
+        $recipientFilter = Tangerine365\lib\Get::req('recipient', DOTY_MIXED, '');
+        $subjectFilter = Tangerine365\lib\Get::req('subject', DOTY_MIXED, '');
+        $statusFilter = Tangerine365\lib\Get::req('status', DOTY_MIXED, '');
+        $startdateFilter = Tangerine365\lib\Get::req('startdate', DOTY_MIXED, '');
+        $enddateFilter = Tangerine365\lib\Get::req('enddate', DOTY_MIXED, '');
+        $page = Tangerine365\lib\Get::req('page', DOTY_INT, 1);
 
         // Swap dates if startdate is greater than enddate
         if (!empty($startdateFilter) && !empty($enddateFilter)) {
@@ -98,7 +98,7 @@ class EmailqueueAlmsController extends AlmsController
 
     public function delete()
     {
-        $id = FormaLms\lib\Get::req('id', DOTY_INT);
+        $id = Tangerine365\lib\Get::req('id', DOTY_INT);
 
         $res = $this->model->deleteQueue($id);
 
@@ -107,7 +107,7 @@ class EmailqueueAlmsController extends AlmsController
 
     public function sendnow()
     {
-        $id = FormaLms\lib\Get::req('id', DOTY_INT);
+        $id = Tangerine365\lib\Get::req('id', DOTY_INT);
 
         $res = $this->model->sendNow($id);
 

@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * @category 	Utilities
@@ -29,7 +29,7 @@ defined('IN_FORMA') or exit('Direct access is forbidden.');
  **/
 function firstPage($idMain = false)
 {
-    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+    $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
     $query_main = '
 	SELECT module.idModule, main.idMain, module.module_name, module.default_op, module.token_associated
 	FROM %lms_menucourse_main AS main JOIN
@@ -51,11 +51,11 @@ function firstPage($idMain = false)
 
 function getLmsLangFlags()
 {
-    $lang = FormaLanguage::createInstance('blind_navigation');
+    $lang = Tangerine365Language::createInstance('blind_navigation');
     $blind_link = '<li><a href="#lang_box">' . $lang->def('_LANG_SELECT') . '</a></li>';
     $GLOBALS['page']->add($blind_link, 'blind_navigation');
 
-    $all_lang = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+    $all_lang = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
 
     if (!is_array($all_lang)) {
         return '';

@@ -13,7 +13,7 @@
 
 use Eluceo\iCal\Domain\Enum\EventStatus;
 use Eluceo\iCal\Domain\ValueObject\Timestamp;
-use FormaLms\lib\Domain\DomainHandler;
+use Tangerine365\lib\Domain\DomainHandler;
 use Symfony\Component\Uid\Uuid;
 
 class CalendarManager
@@ -33,7 +33,7 @@ class CalendarManager
     {
         $dateManager = new DateManager();
         $dateManager->generateCalendarIdForDate($idDate);
-        $timezoneString = FormaLms\lib\Get::sett('timezone', 'Africa/Lagos');
+        $timezoneString = Tangerine365\lib\Get::sett('timezone', 'Africa/Lagos');
 
         $classroomModel = new ClassroomAlms($idCourse, $idDate);
 

@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /*
  * @package FormaCore
@@ -234,7 +234,7 @@ class MyFriends
             $arr_id_friends = $this->getFriendsList($limit, false, $waiting, true);
         }
 
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
         $users_info = &$acl_man->getUsers($arr_id_friends);
 

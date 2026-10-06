@@ -11,10 +11,10 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
-require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.json.php');
-require_once \FormaLms\lib\Forma::inc(_adm_ . '/lib/lib.field.php');
+require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.json.php');
+require_once \Tangerine365\lib\Tangerine365::inc(_adm_ . '/lib/lib.field.php');
 
 class CoursereportLmsController extends LmsController
 {
@@ -68,8 +68,8 @@ class CoursereportLmsController extends LmsController
     {
         checkPerm('view', true, $this->_mvc_name);
 
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.coursereport.php');
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.test.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.coursereport.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.test.php');
 
         $view_perm = checkPerm('view', true, $this->_mvc_name);
         $view_all_perm = checkPerm('view_all', true, $this->_mvc_name);
@@ -77,7 +77,7 @@ class CoursereportLmsController extends LmsController
         $this->model = new CoursereportLms($this->idCourse);
 
         // XXX: Instance management
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $test_man = new GroupTestManagement();
         $report_man = new CourseReportManager();
 
@@ -85,7 +85,7 @@ class CoursereportLmsController extends LmsController
         $org_tests = &$report_man->getTest();
         $tests_info = $test_man->getTestInfo($org_tests);
 
-        $type_filter = FormaLms\lib\Get::pReq('type_filter', DOTY_MIXED, false);
+        $type_filter = Tangerine365\lib\Get::pReq('type_filter', DOTY_MIXED, false);
 
         if ($type_filter == 'false') {
             $type_filter = false;
@@ -96,9 +96,9 @@ class CoursereportLmsController extends LmsController
         //apply sub admin filters, if needed
         if (!$view_all_perm) {
             //filter users
-            require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.preference.php');
+            require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.preference.php');
             $ctrlManager = new ControllerPreference();
-            $ctrl_users = $ctrlManager->getUsers(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
+            $ctrl_users = $ctrlManager->getUsers(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
             foreach ($students as $idst => $user_course_info) {
                 if (!in_array($idst, $ctrl_users)) {
                     // Elimino gli studenti non amministrati
@@ -506,27 +506,27 @@ class CoursereportLmsController extends LmsController
             'activities' => $results_activity,
         ];
 
-        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/appLms/views/coursereport/js/coursereport.js', true, true);
-        Util::get_css(FormaLms\lib\Get::rel_path('base') . '/appLms/views/coursereport/css/coursereport.css', true, true);
+        Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/appLms/views/coursereport/js/coursereport.js', true, true);
+        Util::get_css(Tangerine365\lib\Get::rel_path('base') . '/appLms/views/coursereport/css/coursereport.css', true, true);
 
         $this->render('coursereport', $ajaxResponse);
     }
 
     public function getDetailCourseReport() //ajax json
     {
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.course.php');
-        require_once \FormaLms\lib\Forma::inc(_adm_ . '/lib/lib.field.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.course.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_adm_ . '/lib/lib.field.php');
 
 
-        $redo_final = FormaLms\lib\Get::pReq('redo_final', DOTY_MIXED, false);
-        $round_report = FormaLms\lib\Get::pReq('round_report', DOTY_MIXED, false);
-        $round_test = FormaLms\lib\Get::pReq('round_test', DOTY_MIXED, false);
+        $redo_final = Tangerine365\lib\Get::pReq('redo_final', DOTY_MIXED, false);
+        $round_report = Tangerine365\lib\Get::pReq('round_report', DOTY_MIXED, false);
+        $round_test = Tangerine365\lib\Get::pReq('round_test', DOTY_MIXED, false);
 
-        $currentPage = FormaLms\lib\Get::pReq('pagination', DOTY_INT, 0);
+        $currentPage = Tangerine365\lib\Get::pReq('pagination', DOTY_INT, 0);
         /**
          * Set default students limit pagination at 50.
          **/
-        $paginationLimit = FormaLms\lib\Get::pReq('limit', DOTY_INT, 50);
+        $paginationLimit = Tangerine365\lib\Get::pReq('limit', DOTY_INT, 50);
 
         if ($paginationLimit == 0) {
             $currentPage = 0;
@@ -546,14 +546,14 @@ class CoursereportLmsController extends LmsController
 
         $this->model = new CoursereportLms($this->idCourse);
 
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $test_man = new GroupTestManagement();
         $report_man = new CourseReportManager();
 
         $view_all_perm = checkPerm('view_all', true, $this->_mvc_name);
-        $type_filter = FormaLms\lib\Get::pReq('type_filter', DOTY_MIXED, false);
-        $edition_filter = FormaLms\lib\Get::pReq('edition_filter', DOTY_MIXED, false);
-        $user_filter = FormaLms\lib\Get::pReq('user_filter', DOTY_MIXED, '');
+        $type_filter = Tangerine365\lib\Get::pReq('type_filter', DOTY_MIXED, false);
+        $edition_filter = Tangerine365\lib\Get::pReq('edition_filter', DOTY_MIXED, false);
+        $user_filter = Tangerine365\lib\Get::pReq('user_filter', DOTY_MIXED, '');
 
         $org_tests = $report_man->getTest();
         $tests_info = $test_man->getTestInfo($org_tests);
@@ -573,9 +573,9 @@ class CoursereportLmsController extends LmsController
 
         if (!$view_all_perm) {
             //filter users
-            require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.preference.php');
+            require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.preference.php');
             $ctrlManager = new ControllerPreference();
-            $ctrl_users = $ctrlManager->getUsers(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
+            $ctrl_users = $ctrlManager->getUsers(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
             foreach ($students as $idst => $user_course_info) {
                 if (!in_array($idst, $ctrl_users)) {
                     // Elimino gli studenti non amministrati
@@ -666,7 +666,7 @@ class CoursereportLmsController extends LmsController
         $students_array = [];
 
         if (!empty($students_info)) {
-            require_once \FormaLms\lib\Forma::inc(_lms_ . '/class.module/learning.test.php');
+            require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/class.module/learning.test.php');
 
             foreach ($students_info as $idst_user => $user_info) {
                 $user_name = ($user_info[ACL_INFO_LASTNAME] . $user_info[ACL_INFO_FIRSTNAME]
@@ -1130,7 +1130,7 @@ class CoursereportLmsController extends LmsController
 
                 list($score) = sql_fetch_array($q);
 
-                if (FormaLms\lib\Get::req('round_report') || FormaLms\lib\Get::req('redo_final') || !$score) {
+                if (Tangerine365\lib\Get::req('round_report') || Tangerine365\lib\Get::req('redo_final') || !$score) {
                     $c = new CourseReportManager();
                     $users_scores = [$id_user => $final_score[$id_user]];
                     $c->saveReportScore($info_final[0]->getIdReport(), $users_scores, [$id_user => date('d-m-Y H:i:s')], '');
@@ -1157,7 +1157,7 @@ class CoursereportLmsController extends LmsController
 
         //is there more any edition ?
         if (sql_num_rows($res) > 0) {
-            $lang = FormaLanguage::createInstance('stats', 'lms');
+            $lang = Tangerine365Language::createInstance('stats', 'lms');
             $arr_editions[] = $lang->def('_FILTEREDITIONSELECTONEOPTION');
 
             //list of editions for the dropdown, in the format: "[code] name (date_begin - date_end)"
@@ -1210,8 +1210,8 @@ class CoursereportLmsController extends LmsController
 
     public function setVisibleInDetail()
     {
-        $idReport = FormaLms\lib\Get::pReq('idReport');
-        $show_in_detail = FormaLms\lib\Get::pReq('showInDetail', DOTY_INT, 0);
+        $idReport = Tangerine365\lib\Get::pReq('idReport');
+        $show_in_detail = Tangerine365\lib\Get::pReq('showInDetail', DOTY_INT, 0);
 
         $report = new ReportLms($idReport);
         $report->setShowInDetail(($show_in_detail === 1 ? true : false));
@@ -1234,17 +1234,17 @@ class CoursereportLmsController extends LmsController
 
     public function testreport()
     {
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.coursereport.php');
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.test.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.coursereport.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.test.php');
 
-        $idTrack = FormaLms\lib\Get::gReq('idTrack');
-        $idTest = FormaLms\lib\Get::gReq('idTest');
+        $idTrack = Tangerine365\lib\Get::gReq('idTrack');
+        $idTest = Tangerine365\lib\Get::gReq('idTest');
 
-        $testName = FormaLms\lib\Get::gReq('testName');
+        $testName = Tangerine365\lib\Get::gReq('testName');
 
-        $studentName = FormaLms\lib\Get::gReq('studentName');
+        $studentName = Tangerine365\lib\Get::gReq('studentName');
 
-        $lang = FormaLanguage::createInstance('coursereport', 'lms');
+        $lang = Tangerine365Language::createInstance('coursereport', 'lms');
         $out = $GLOBALS['page'];
         $out->setWorkingZone('content');
         $query_testreport = "SELECT " . sql_get_date_format('tt.date_attempt', 'dd/MM/yyyy HH:mm') . " , tt.score, tt.idTest, t.idUser, tt.number_time
@@ -1301,12 +1301,12 @@ class CoursereportLmsController extends LmsController
 
     public function scormreport()
     {
-        $idTest = FormaLms\lib\Get::gReq('idTest');
+        $idTest = Tangerine365\lib\Get::gReq('idTest');
         checkPerm('view', true, $this->_mvc_name);
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.coursereport.php');
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.test.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.coursereport.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.test.php');
 
-        $lang = FormaLanguage::createInstance('coursereport', 'lms');
+        $lang = Tangerine365Language::createInstance('coursereport', 'lms');
         $out = &$GLOBALS['page'];
         $out->setWorkingZone('content');
         $query_testreport = "SELECT " . sql_get_date_format('date_action', 'dd/MM/yyyy HH:mm') . " , score_raw
@@ -1385,25 +1385,25 @@ class CoursereportLmsController extends LmsController
             return;
         }
         checkPerm('mod', true, $this->_mvc_name);
-        $undo = FormaLms\lib\Get::pReq('undo', DOTY_MIXED, false);
+        $undo = Tangerine365\lib\Get::pReq('undo', DOTY_MIXED, false);
 
         if ($undo) {
             Util::jump_to('index.php?r=coursereport/coursereport');
         }
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.coursereport.php');
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.test.php');
-        require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.form.php');
-        require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.table.php');
-        require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.json.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.coursereport.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.test.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.form.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.table.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.json.php');
 
         // XXX: Initializaing
         $id_test = importVar('id_test', true, 0);
-        $lang = FormaLanguage::createInstance('coursereport', 'lms');
+        $lang = Tangerine365Language::createInstance('coursereport', 'lms');
         $out = &$GLOBALS['page'];
         $out->setWorkingZone('content');
 
         // XXX: Instance management
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $test_man = new GroupTestManagement();
         $report_man = new CourseReportManager();
 
@@ -1687,10 +1687,10 @@ class CoursereportLmsController extends LmsController
     {
         checkPerm('mod', true, $this->_mvc_name);
 
-        require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.table.php');
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.test.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.table.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.test.php');
 
-        $lang = FormaLanguage::createInstance('coursereport', 'lms');
+        $lang = Tangerine365Language::createInstance('coursereport', 'lms');
 
         $out = &$GLOBALS['page'];
         $out->setWorkingZone('content');
@@ -1698,7 +1698,7 @@ class CoursereportLmsController extends LmsController
         $id_test = importVar('id_test', true, 0);
 
         $test_man = new GroupTestManagement();
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
         $quests = [];
         $answers = [];
@@ -1770,26 +1770,26 @@ class CoursereportLmsController extends LmsController
     public function testreview()
     {
         checkPerm('mod', true, $this->_mvc_name);
-        $undo = FormaLms\lib\Get::pReq('undo_testreview', DOTY_MIXED, false);
+        $undo = Tangerine365\lib\Get::pReq('undo_testreview', DOTY_MIXED, false);
         $id_test = importVar('id_test', true, 0);
         if ($undo) {
             Util::jump_to('index.php?r=coursereport/testvote&id_test=' . $id_test);
         }
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.coursereport.php');
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.test.php');
-        require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.form.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.coursereport.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.test.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.form.php');
 
         // XXX: Initializaing
         $id_track = importVar('idTrack', true, 0);
         $number_time = importVar('number_time', true, null);
         $delete = importVar('delete_track', false, null);
 
-        $lang = FormaLanguage::createInstance('coursereport', 'lms');
+        $lang = Tangerine365Language::createInstance('coursereport', 'lms');
         $out = &$GLOBALS['page'];
         $out->setWorkingZone('content');
 
         // XXX: Instance management
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $test_man = new GroupTestManagement();
         $report_man = new CourseReportManager();
 
@@ -1902,9 +1902,9 @@ class CoursereportLmsController extends LmsController
     {
         checkPerm('mod', true, $this->_mvc_name);
 
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.coursereport.php');
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.test.php');
-        require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.form.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.coursereport.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.test.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.form.php');
 
         // XXX: Initializaing
         $id_test = importVar('id_test', true, 0);
@@ -1913,7 +1913,7 @@ class CoursereportLmsController extends LmsController
         $delete = importVar('delete_track', false, null);
         $id_user = importVar('id_user', true, 0);
 
-        $lang = FormaLanguage::createInstance('coursereport', 'lms');
+        $lang = Tangerine365Language::createInstance('coursereport', 'lms');
         $out = &$GLOBALS['page'];
         $out->setWorkingZone('content');
 
@@ -1924,7 +1924,7 @@ class CoursereportLmsController extends LmsController
 
             $test_man->deleteReview($id_test, $id_user, $id_track, $number_time);
 
-            $acl_man = \FormaLms\lib\Forma::getAclManager();
+            $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
             $test_man = new GroupTestManagement();
 
@@ -1943,18 +1943,18 @@ class CoursereportLmsController extends LmsController
     {
         checkPerm('mod', true, $this->_mvc_name);
 
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.coursereport.php');
-        require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.form.php');
-        require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.table.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.coursereport.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.form.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.table.php');
 
         // XXX: Initializaing
         $id_report = sanitizeInt(importVar('id_report', true, 0));
-        $lang = FormaLanguage::createInstance('coursereport', 'lms');
+        $lang = Tangerine365Language::createInstance('coursereport', 'lms');
         $out = &$GLOBALS['page'];
         $out->setWorkingZone('content');
 
         // XXX: Instance management
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $report_man = new CourseReportManager();
 
         // XXX: Find students
@@ -2130,19 +2130,19 @@ class CoursereportLmsController extends LmsController
     {
         checkPerm('mod', true, $this->_mvc_name);
 
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.coursereport.php');
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.test.php');
-        require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.form.php');
-        require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.table.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.coursereport.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.test.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.form.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.table.php');
 
         // XXX: Initializaing
         //$id_test = importVar('id_test', true, 0);
-        $lang = FormaLanguage::createInstance('coursereport', 'lms');
+        $lang = Tangerine365Language::createInstance('coursereport', 'lms');
         $out = $GLOBALS['page'];
         $out->setWorkingZone('content');
 
         // XXX: Instance management
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $test_man = new GroupTestManagement();
         $report_man = new CourseReportManager();
 
@@ -2156,10 +2156,10 @@ class CoursereportLmsController extends LmsController
     {
         checkPerm('mod', true, $this->_mvc_name);
 
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.coursereport.php');
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.test.php');
-        require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.form.php');
-        require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.table.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.coursereport.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.test.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.form.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.table.php');
 
         // XXX: Instance management
         $report_man = new CourseReportManager();
@@ -2186,16 +2186,16 @@ class CoursereportLmsController extends LmsController
     {
         checkPerm('mod', true, $this->_mvc_name);
 
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.coursereport.php');
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.test.php');
-        require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.form.php');
-        require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.table.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.coursereport.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.test.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.form.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.table.php');
 
         // XXX: Initializaing
-        $lang = FormaLanguage::createInstance('coursereport', 'lms');
+        $lang = Tangerine365Language::createInstance('coursereport', 'lms');
 
         // XXX: Instance management
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $test_man = new GroupTestManagement();
         $report_man = new CourseReportManager();
 
@@ -2315,13 +2315,13 @@ class CoursereportLmsController extends LmsController
     {
         checkPerm('mod', true, $this->_mvc_name);
 
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.coursereport.php');
-        require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.form.php');
-        require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.table.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.coursereport.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.form.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.table.php');
 
         // XXX: Initializaing
-        $id_report = FormaLms\lib\Get::req('id_report', DOTY_INT, 0);
-        $lang = FormaLanguage::createInstance('coursereport', 'lms');
+        $id_report = Tangerine365\lib\Get::req('id_report', DOTY_INT, 0);
+        $lang = Tangerine365Language::createInstance('coursereport', 'lms');
         $out = $GLOBALS['page'];
         $out->setWorkingZone('content');
 
@@ -2566,18 +2566,18 @@ class CoursereportLmsController extends LmsController
     public function modactivity()
     {
         checkPerm('mod', true, $this->_mvc_name);
-        $undo = FormaLms\lib\Get::pReq('undo', DOTY_MIXED, false);
+        $undo = Tangerine365\lib\Get::pReq('undo', DOTY_MIXED, false);
 
         if ($undo) {
             Util::jump_to('index.php?r=coursereport/coursereport');
         }
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.coursereport.php');
-        require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.form.php');
-        require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.table.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.coursereport.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.form.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.table.php');
 
         // XXX: Initializaing
         $id_report = importVar('id_report', true, 0);
-        $lang = FormaLanguage::createInstance('coursereport', 'lms');
+        $lang = Tangerine365Language::createInstance('coursereport', 'lms');
         $out = $GLOBALS['page'];
         $out->setWorkingZone('content');
 
@@ -2700,23 +2700,23 @@ class CoursereportLmsController extends LmsController
     {
         checkPerm('mod', true, $this->_mvc_name);
 
-        $undo = FormaLms\lib\Get::pReq('undo', DOTY_MIXED, false);
+        $undo = Tangerine365\lib\Get::pReq('undo', DOTY_MIXED, false);
 
         if ($undo) {
             Util::jump_to('index.php?r=coursereport/coursereport');
         }
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.coursereport.php');
-        require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.form.php');
-        require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.table.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.coursereport.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.form.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.table.php');
 
         // XXX: Initializaing
         $id_report = importVar('id_report', true, 0);
-        $lang = FormaLanguage::createInstance('coursereport', 'lms');
+        $lang = Tangerine365Language::createInstance('coursereport', 'lms');
         $out = $GLOBALS['page'];
         $out->setWorkingZone('content');
 
         // XXX: Instance management
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $report_man = new CourseReportManager();
 
         // XXX: Find users
@@ -2947,28 +2947,28 @@ class CoursereportLmsController extends LmsController
     public function delactivity()
     {
         checkPerm('mod', true, $this->_mvc_name);
-        $undo = FormaLms\lib\Get::pReq('undo', DOTY_MIXED, false);
+        $undo = Tangerine365\lib\Get::pReq('undo', DOTY_MIXED, false);
 
         if ($undo) {
             Util::jump_to('index.php?r=coursereport/coursereport');
         }
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.coursereport.php');
-        require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.form.php');
-        require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.table.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.coursereport.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.form.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.table.php');
 
         // XXX: Initializaing
-        $id_report = FormaLms\lib\Get::gReq('id_report', DOTY_MIXED, 0);
+        $id_report = Tangerine365\lib\Get::gReq('id_report', DOTY_MIXED, 0);
 
-        $lang = FormaLanguage::createInstance('coursereport', 'lms');
+        $lang = Tangerine365Language::createInstance('coursereport', 'lms');
         $out = $GLOBALS['page'];
         $out->setWorkingZone('content');
 
         // XXX: Instance management
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $report_man = new CourseReportManager();
 
         if (isset($_POST['confirm'])) {
-            $id_report = FormaLms\lib\Get::pReq('id_report', DOTY_MIXED, 0);
+            $id_report = Tangerine365\lib\Get::pReq('id_report', DOTY_MIXED, 0);
 
             if (!$report_man->deleteReportScore($id_report)) {
                 Util::jump_to('index.php?r=coursereport/coursereport&amp;result=err');
@@ -3020,11 +3020,11 @@ class CoursereportLmsController extends LmsController
     {
         checkPerm('mod', true, $this->_mvc_name);
 
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.coursereport.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.coursereport.php');
 
         // XXX: Initializaing
         $id_report = importVar('id_report', true, 0);
-        $lang = FormaLanguage::createInstance('coursereport', 'lms');
+        $lang = Tangerine365Language::createInstance('coursereport', 'lms');
 
         // XXX: Instance management
         $report_man = new CourseReportManager();
@@ -3061,12 +3061,12 @@ class CoursereportLmsController extends LmsController
     public function export()
     {
         checkPerm('view', true, $this->_mvc_name);
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.coursereport.php');
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.test.php');
-        require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.form.php');
-        require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.table.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.coursereport.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.test.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.form.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.table.php');
 
-        $lang = FormaLanguage::createInstance('coursereport', 'lms');
+        $lang = Tangerine365Language::createInstance('coursereport', 'lms');
         $out = $GLOBALS['page'];
         $out->setWorkingZone('content');
         $included_test = [];
@@ -3084,7 +3084,7 @@ class CoursereportLmsController extends LmsController
             fclose($stream);
         };
 
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $test_man = new GroupTestManagement();
         $report_man = new CourseReportManager();
 
@@ -3111,9 +3111,9 @@ class CoursereportLmsController extends LmsController
         //apply sub admin filters, if needed
         if (!$view_all_perm) {
             //filter users
-            require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.preference.php');
+            require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.preference.php');
             $ctrlManager = new ControllerPreference();
-            $ctrl_users = $ctrlManager->getUsers(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
+            $ctrl_users = $ctrlManager->getUsers(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
             foreach ($students as $idst => $user_course_info) {
                 if (!in_array($idst, $ctrl_users)) {
                     // Elimino gli studenti non amministrati
@@ -3465,7 +3465,7 @@ class CoursereportLmsController extends LmsController
 
         $file_name = date('YmdHis') . '_report_export.csv';
 
-        require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.download.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.download.php');
         sendStrAsFile($csv, $file_name);
     }
 
@@ -3473,27 +3473,27 @@ class CoursereportLmsController extends LmsController
     {
         checkPerm('view', true, $this->_mvc_name);
         $responseValue = [];
-        $undo = FormaLms\lib\Get::pReq('undo', DOTY_MIXED, false);
+        $undo = Tangerine365\lib\Get::pReq('undo', DOTY_MIXED, false);
 
         if ($undo) {
             Util::jump_to('index.php?r=coursereport/coursereport');
         }
 
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.test.php');
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/class.question.php');
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/class.module/track.test.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.test.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/question/class.question.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/class.module/track.test.php');
 
-        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/appLms/views/coursereport/js/testquestion.js', true, true);
-        Util::get_css(FormaLms\lib\Get::rel_path('base') . '/appLms/views/coursereport/css/testquestion.css', true, true);
+        Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/appLms/views/coursereport/js/testquestion.js', true, true);
+        Util::get_css(Tangerine365\lib\Get::rel_path('base') . '/appLms/views/coursereport/css/testquestion.css', true, true);
 
-        $lang = FormaLanguage::createInstance('coursereport', 'lms');
+        $lang = Tangerine365Language::createInstance('coursereport', 'lms');
 
         $idTest = importVar('id_test', true, 0);
 
         $test_man = new GroupTestManagement();
 
         $lev = false;
-        $type_filter = FormaLms\lib\Get::gReq('type_filter', DOTY_MIXED, false);
+        $type_filter = Tangerine365\lib\Get::gReq('type_filter', DOTY_MIXED, false);
 
         if (isset($type_filter) && $type_filter != null) {
             $lev = $type_filter;
@@ -3664,9 +3664,9 @@ class CoursereportLmsController extends LmsController
 
     public function extendedQuestDetails()
     {
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/class.module/track.test.php');
-        $idTest = FormaLms\lib\Get::pReq('id_test', DOTY_MIXED, 0);
-        $idQuest = FormaLms\lib\Get::pReq('id_quest', DOTY_MIXED, 0);
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/class.module/track.test.php');
+        $idTest = Tangerine365\lib\Get::pReq('id_test', DOTY_MIXED, 0);
+        $idQuest = Tangerine365\lib\Get::pReq('id_quest', DOTY_MIXED, 0);
 
         $result = ['id_quest' => $idQuest];
 
@@ -3684,9 +3684,9 @@ class CoursereportLmsController extends LmsController
 
     public function fileUploadQuestDetails()
     {
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/class.module/track.test.php');
-        $idTest = FormaLms\lib\Get::pReq('id_test', DOTY_MIXED, 0);
-        $idQuest = FormaLms\lib\Get::pReq('id_quest', DOTY_MIXED, 0);
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/class.module/track.test.php');
+        $idTest = Tangerine365\lib\Get::pReq('id_test', DOTY_MIXED, 0);
+        $idQuest = Tangerine365\lib\Get::pReq('id_quest', DOTY_MIXED, 0);
 
         $result = ['id_quest' => $idQuest];
 
@@ -3711,10 +3711,10 @@ class CoursereportLmsController extends LmsController
         YuiLib::load(['animation' => 'my_animation.js']);
         addJs($GLOBALS['where_lms_relative'] . '/modules/coursereport/', 'ajax.coursereport.js');
 
-        require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.table.php');
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.test.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.table.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.test.php');
 
-        $lang = FormaLanguage::createInstance('coursereport', 'lms');
+        $lang = Tangerine365Language::createInstance('coursereport', 'lms');
 
         $out = &$GLOBALS['page'];
         $out->setWorkingZone('content');
@@ -3730,7 +3730,7 @@ class CoursereportLmsController extends LmsController
         $test_man = new GroupTestManagement();
 
         $lev = false;
-        $type_filter = FormaLms\lib\Get::gReq('type_filter', DOTY_MIXED, false);
+        $type_filter = Tangerine365\lib\Get::gReq('type_filter', DOTY_MIXED, false);
 
         if (isset($type_filter) && $type_filter != null) {
             $lev = $type_filter;
@@ -3992,14 +3992,14 @@ class CoursereportLmsController extends LmsController
 
     public function showchart()
     {
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/test/charts.test.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/test/charts.test.php');
 
-        $idTest = FormaLms\lib\Get::req('id_test', DOTY_INT, -1);
-        $idUser = FormaLms\lib\Get::req('id_user', DOTY_INT, -1);
-        $chartType = FormaLms\lib\Get::req('chart_type', DOTY_STRING, 'column');
+        $idTest = Tangerine365\lib\Get::req('id_test', DOTY_INT, -1);
+        $idUser = Tangerine365\lib\Get::req('id_user', DOTY_INT, -1);
+        $chartType = Tangerine365\lib\Get::req('chart_type', DOTY_STRING, 'column');
 
-        $lang = FormaLanguage::createInstance('coursereport', 'lms');
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $lang = Tangerine365Language::createInstance('coursereport', 'lms');
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $user_info = $acl_man->getUser($idUser, false);
         list($title) = sql_fetch_row(sql_query('SELECT title FROM %lms_test WHERE idTest=' . (int) $idTest));
         $backUrl = 'index.php?r=lms/coursereport/testvote&id_test=' . (int) $idTest;

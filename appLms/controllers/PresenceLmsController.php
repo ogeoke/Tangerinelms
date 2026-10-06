@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once _base_ . '/lib/lib.json.php';
 
@@ -25,7 +25,7 @@ class PresenceLmsController extends LmsController
 
     public function init()
     {
-        $this->id_date = FormaLms\lib\Get::req('id_date', DOTY_INT, 0);
+        $this->id_date = Tangerine365\lib\Get::req('id_date', DOTY_INT, 0);
         $this->model = new PresenceLms($this->session->get('idCourse'), $this->id_date);
         $this->json = new Services_JSON();
         $this->permissions = [
@@ -50,7 +50,7 @@ class PresenceLmsController extends LmsController
 
         YuiLib::load();
 
-        $user_date = $this->model->getUserDateForCourse(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $this->session->get('idCourse'));
+        $user_date = $this->model->getUserDateForCourse(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $this->session->get('idCourse'));
         $date_info = $this->model->getDateInfoForPublicPresence($user_date);
 
         if ($this->id_date == 0) {

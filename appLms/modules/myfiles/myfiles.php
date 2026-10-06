@@ -11,9 +11,9 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
-if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
     exit("You can't access");
 }
 
@@ -27,10 +27,10 @@ function fileList(&$url)
     require_once _base_ . '/lib/lib.table.php';
     require_once _base_ . '/lib/lib.form.php';
 
-    $file_man = new MyFile(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+    $file_man = new MyFile(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
     $tab_man = new TabView('myfiles', '');
 
-    $lang = FormaLanguage::createInstance('myfiles');
+    $lang = Tangerine365Language::createInstance('myfiles');
 
     $areas = $file_man->getFilesAreas();
     foreach ($areas  as $id_page => $area_name) {
@@ -39,7 +39,7 @@ function fileList(&$url)
                                         getPathImage('fw') . 'myfiles/' . $id_page . '.gif');
         $tab_man->addTab($new_tab);
     }
-    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+    $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
     $tab_man->parseInput($_POST, $session);
 
     $active_tab = $tab_man->getActiveTab();
@@ -93,11 +93,11 @@ function fileList(&$url)
         . $lang->def('_ADD_' . $active_tab) . '</a></p>');
     $tb->addActionAdd('<p>'
         . '<a href="'
-        . $url->getUrl('modname=profile&op=profile&id_user=' . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . '&ap=view_files&type=' . $active_tab . '&from=1') . '">'
+        . $url->getUrl('modname=profile&op=profile&id_user=' . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . '&ap=view_files&type=' . $active_tab . '&from=1') . '">'
         . '<img src="' . getPathImage('fw') . 'myfiles/' . $active_tab . '.gif" title="' . $lang->def($active_tab) . '" alt="' . $lang->def('_VIEW_' . $active_tab) . '" />'
         . '</a>'
         . '<a href="'
-        . $url->getUrl('modname=profile&op=profile&id_user=' . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . '&ap=view_files&type=' . $active_tab . '&from=1') . '">'
+        . $url->getUrl('modname=profile&op=profile&id_user=' . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . '&ap=view_files&type=' . $active_tab . '&from=1') . '">'
         . $lang->def('_VIEW_' . $active_tab) . '</a></p>');
 
     $GLOBALS['page']->add($tb->getTable(), 'content');
@@ -108,8 +108,8 @@ function modfiles(&$url)
     checkPerm('view');
 
     require_once _base_ . '/lib/lib.form.php';
-    $file_man = new MyFile(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
-    $lang = FormaLanguage::createInstance('myfiles');
+    $file_man = new MyFile(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
+    $lang = Tangerine365Language::createInstance('myfiles');
 
     $area = importVar('working_area', false, $file_man->getDefaultArea());
     $id_file = importVar('id_file', true, 0);
@@ -167,7 +167,7 @@ function savefiles(&$url)
 {
     checkPerm('view');
 
-    $file_man = new MyFile(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+    $file_man = new MyFile(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
 
     $area = importVar('working_area', false, $file_man->getDefaultArea());
     $id_file = importVar('id_file', true, 0);
@@ -186,8 +186,8 @@ function delfiles(&$url)
 {
     checkPerm('view');
 
-    $file_man = new MyFile(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
-    $lang = FormaLanguage::createInstance('myfiles');
+    $file_man = new MyFile(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
+    $lang = Tangerine365Language::createInstance('myfiles');
 
     $area = importVar('working_area', false, $file_man->getDefaultArea());
     $id_file = importVar('id_file', true, 0);

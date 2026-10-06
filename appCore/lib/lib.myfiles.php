@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /*
  * @package FormaCore
@@ -269,7 +269,7 @@ class MyFile
     public function insertFile($id_file, $area, $title, $description, $file_descriptor, $file_policy)
     {
         require_once _base_ . '/lib/lib.user_profile.php';
-        $user_data = \FormaLms\lib\FormaUser::getCurrentUser();
+        $user_data = \Tangerine365\lib\Tangerine365User::getCurrentUser();
         $user_profile_data = new UserProfileData();
 
         $file_name = '';
@@ -277,12 +277,12 @@ class MyFile
             // save file
             $file_name = $this->saveFile($area, $file_descriptor);
         }
-        $file_size = FormaLms\lib\Get::file_size(_files_ . $this->getFilePath() . $file_name);
+        $file_size = Tangerine365\lib\Get::file_size(_files_ . $this->getFilePath() . $file_name);
         if (!$file_size) {
             $file_size = 0;
         }
-        $total_used_quota = $file_size + $user_profile_data->getUsedQuota(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
-        $max_quota = ($user_profile_data->getQuotaLimit(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt())) * 1024 * 1024;
+        $total_used_quota = $file_size + $user_profile_data->getUsedQuota(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
+        $max_quota = ($user_profile_data->getQuotaLimit(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt())) * 1024 * 1024;
         if ($total_used_quota <= $max_quota) {
             if (!$id_file) {
                 if ($file_name == '') {
@@ -336,7 +336,7 @@ class MyFile
     {
         require_once _base_ . '/lib/lib.upload.php';
 
-        $user_data = new \FormaLms\lib\FormaUser();
+        $user_data = new \Tangerine365\lib\Tangerine365User();
 
         $file_info = $this->getFileInfo($id_file);
         sl_open_fileoperations();
@@ -635,10 +635,10 @@ class MyFileSelector
         require_once _base_ . '/lib/lib.form.php';
         require_once _base_ . '/lib/lib.table.php';
 
-        $file_man = new MyFile(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+        $file_man = new MyFile(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
         $tab_man = new TabView('myfiles', '');
 
-        $lang = FormaLanguage::createInstance('myfiles');
+        $lang = Tangerine365Language::createInstance('myfiles');
 
         $areas = $file_man->getFilesAreas();
         foreach ($areas as $id_page => $area_name) {
@@ -650,7 +650,7 @@ class MyFileSelector
         $this->parse();
 
         /** @todo check if this solution for new session works correctly */
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         $tab_man->parseInput($_POST, $session);
 
         $active_tab = $tab_man->getActiveTab();
@@ -696,7 +696,7 @@ class MyFileSelector
     {
         require_once _base_ . '/lib/lib.form.php';
 
-        $lang = FormaLanguage::createInstance('myfiles');
+        $lang = Tangerine365Language::createInstance('myfiles');
 
         $GLOBALS['page']->add(
             Form::openButtonSpace()

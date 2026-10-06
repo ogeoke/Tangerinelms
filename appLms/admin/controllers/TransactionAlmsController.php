@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden');
 
 class TransactionAlmsController extends AlmsController
 {
@@ -25,7 +25,7 @@ class TransactionAlmsController extends AlmsController
         parent::init();
         require_once _base_ . '/lib/lib.json.php';
         $this->json = new Services_JSON();
-        $this->acl_man = \FormaLms\lib\Forma::getAclManager();
+        $this->acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $this->model = new TransactionAlms();
         $this->permissions = [
             'view' => checkPerm('view', true, 'transaction', 'lms'),
@@ -42,7 +42,7 @@ class TransactionAlmsController extends AlmsController
     public function show()
     {
         if (isset($_GET['res'])) {
-            $res = FormaLms\lib\Get::req('res', DOTY_STRING, '');
+            $res = Tangerine365\lib\Get::req('res', DOTY_STRING, '');
 
             switch ($res) {
                 case 'ok':
@@ -62,10 +62,10 @@ class TransactionAlmsController extends AlmsController
     public function getTransactionData()
     {
         //Datatable info
-        $start_index = FormaLms\lib\Get::req('startIndex', DOTY_INT, 0);
-        $results = FormaLms\lib\Get::req('results', DOTY_MIXED, FormaLms\lib\Get::sett('visuItem', 25));
-        $sort = FormaLms\lib\Get::req('sort', DOTY_MIXED, 'date_creation');
-        $dir = FormaLms\lib\Get::req('dir', DOTY_MIXED, 'desc');
+        $start_index = Tangerine365\lib\Get::req('startIndex', DOTY_INT, 0);
+        $results = Tangerine365\lib\Get::req('results', DOTY_MIXED, Tangerine365\lib\Get::sett('visuItem', 25));
+        $sort = Tangerine365\lib\Get::req('sort', DOTY_MIXED, 'date_creation');
+        $dir = Tangerine365\lib\Get::req('dir', DOTY_MIXED, 'desc');
 
         $total_transaction = $this->model->getTotalTransaction();
         $array_transaction = $this->model->getTransaction($start_index, $results, $sort, $dir);
@@ -84,15 +84,15 @@ class TransactionAlmsController extends AlmsController
 
     public function mod()
     {
-        $id_trans = FormaLms\lib\Get::req('id_trans', DOTY_INT, 0);
+        $id_trans = Tangerine365\lib\Get::req('id_trans', DOTY_INT, 0);
 
         if (isset($_POST['undo'])) {
             Util::jump_to('index.php?r=alms/transaction/show');
         }
 
         if (isset($_POST['save']) || isset($_POST['not_paid'])) {
-            $product_to_activate = FormaLms\lib\Get::req('product', DOTY_MIXED, []);
-            $id_user = FormaLms\lib\Get::req('id_user', DOTY_MIXED, 0);
+            $product_to_activate = Tangerine365\lib\Get::req('product', DOTY_MIXED, []);
+            $id_user = Tangerine365\lib\Get::req('id_user', DOTY_MIXED, 0);
 
             if ($this->model->saveTransaction($product_to_activate, $id_trans, $id_user)) {
                 $this->model->controlActivation($id_trans, (isset($_POST['not_paid'])));

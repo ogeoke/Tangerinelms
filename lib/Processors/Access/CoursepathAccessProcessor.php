@@ -1,6 +1,6 @@
 <?php
 
-namespace FormaLms\lib\Processors\Access;
+namespace Tangerine365\lib\Processors\Access;
 
 /*
  * FORMA - The E-Learning Suite
@@ -28,7 +28,7 @@ class CoursepathAccessProcessor extends AccessProcessor
         $url = 'index.php?r=alms/subscription/show_coursepath&id_path=' . (int) $resourceId;
         $flag = $this->accessModel->setAccessList($resourceId, $selection);
         //2 - check if there are any editions or classrooms
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.course.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.course.php');
         require_once _lms_ . '/lib/lib.coursepath.php';
         $path_man = new \CoursePath_Manager();
         $course_man = new \Man_Course();

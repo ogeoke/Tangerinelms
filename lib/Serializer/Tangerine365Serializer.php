@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-namespace FormaLms\lib\Serializer;
+namespace Tangerine365\lib\Serializer;
 
 use Symfony\Component\PropertyAccess\PropertyAccessor;
 use Symfony\Component\PropertyInfo\Extractor\ReflectionExtractor;
@@ -23,11 +23,11 @@ use Symfony\Component\Serializer\Normalizer\DateTimeNormalizer;
 use Symfony\Component\Serializer\Normalizer\ObjectNormalizer;
 use Symfony\Component\Serializer\Serializer;
 
-class FormaSerializer extends Serializer
+class Tangerine365Serializer extends Serializer
 {
-    private static ?FormaSerializer $instance = null;
+    private static ?Tangerine365Serializer $instance = null;
 
-    public static function getInstance() : FormaSerializer
+    public static function getInstance() : Tangerine365Serializer
     {
         if (self::$instance === null) {
             $c = __CLASS__;

@@ -18,7 +18,7 @@ $htmlData = '';
 
 <div class="std_block">
     <?php
-    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+    $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
 
     $htmlData .= (Form::openForm('maskcourse_form', 'index.php?r=' . $base_link_course . '/' . ($id_course === false ? 'newcourse' : 'modcourse'), false, 'post', 'multipart/form-data')
         . Form::getHidden('id_course', 'id_course', $id_course)

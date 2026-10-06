@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class HomecatalogueLms extends CatalogLms
 {
@@ -43,7 +43,7 @@ class HomecatalogueLms extends CatalogLms
                                 CST_CONCLUDED => '_CST_CONCLUDED',
                                 CST_CANCELLED => '_CST_CANCELLED', ];
 
-        $this->acl_man = \FormaLms\lib\Forma::getAclManager();
+        $this->acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         parent::__construct();
     }
 
@@ -52,7 +52,7 @@ class HomecatalogueLms extends CatalogLms
         require_once _lms_ . '/lib/lib.catalogue.php';
         $cat_man = new Catalogue_Manager();
 
-        $user_catalogue = $cat_man->getUserAllCatalogueId(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+        $user_catalogue = $cat_man->getUserAllCatalogueId(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
         $filter = '';
 
         switch ($type) {
@@ -69,7 +69,7 @@ class HomecatalogueLms extends CatalogLms
                 $filter = " AND create_date >= '" . date('Y-m-d', mktime(0, 0, 0, date('m'), ((int) date('d') - 7), date('Y'))) . "'";
             break;
             case 'catalogue':
-                $id_catalogue = FormaLms\lib\Get::req('id_cata', DOTY_INT, '0');
+                $id_catalogue = Tangerine365\lib\Get::req('id_cata', DOTY_INT, '0');
 
                 $catalogue_course = &$cat_man->getCatalogueCourse($id_catalogue);
                 $filter = ' AND idCourse IN (' . implode(',', $catalogue_course) . ')';
@@ -80,7 +80,7 @@ class HomecatalogueLms extends CatalogLms
 
         $filter .= ' AND show_rules = 0';
 
-        $id_cat = FormaLms\lib\Get::req('id_cat', DOTY_INT, 0);
+        $id_cat = Tangerine365\lib\Get::req('id_cat', DOTY_INT, 0);
 
         $query = 'SELECT COUNT(*)'
                     . ' FROM %lms_course'

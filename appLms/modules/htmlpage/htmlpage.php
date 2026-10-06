@@ -11,16 +11,16 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
-if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
     // XXX: addpage
     function addpage($object_page)
     {
         checkPerm('view', false, 'storage');
 
         require_once _base_ . '/lib/lib.form.php';
-        $lang = FormaLanguage::createInstance('htmlpage');
+        $lang = Tangerine365Language::createInstance('htmlpage');
 
         $GLOBALS['page']->add(getTitleArea($lang->def('_SECT_PAGE'), 'htmlpage')
         . '<script>' . "\n"
@@ -74,16 +74,16 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 	// INSERT INTO ' . $GLOBALS['prefix_lms'] . "_htmlpage
 	// SET title = '" . ((trim(sanitizeData($_REQUEST['title'])) == '') ? sanitizeData(Lang::t('_NOTITLE', 'htmlpage', 'lms')) : sanitizeData($_REQUEST['title'])) . "',
 	// 	textof = '" . sanitizeData($_REQUEST['textof']) . "',
-	// 	author = '" . (int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "'";
+	// 	author = '" . (int) \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "'";
 
         $insert_query = " INSERT INTO " . $GLOBALS['prefix_lms'] . "_htmlpage (title,textof,author) VALUES(
                 '".((trim(sanitizeData($_REQUEST['title'])) == '') ? sanitizeData(Lang::t('_NOTITLE', 'htmlpage', 'lms')) : sanitizeData($_REQUEST['title']))."',
                 '".sanitizeData($_REQUEST['textof'])."',
-                '".(int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()."'
+                '".(int) \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt()."'
         )";
 
         if (!sql_query($insert_query)) {
-            \FormaLms\lib\Forma::addError(Lang::t('_OPERATION_FAILURE', 'htmlpage', 'lms'));
+            \Tangerine365\lib\Tangerine365::addError(Lang::t('_OPERATION_FAILURE', 'htmlpage', 'lms'));
             Util::jump_to($back_url . '&create_result=0');
         }
         list($idPage) = sql_fetch_row(sql_query('SELECT LAST_INSERT_ID()'));
@@ -101,7 +101,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             }
         }
 
-        \FormaLms\lib\Audit\AuditLog::recordLearningObject('HTML Page Learning Object Creation', 'HTML page created', 'learning_object.created', 'htmlpage', $idPage, $_POST['title'] ?? null);
+        \Tangerine365\lib\Audit\AuditLog::recordLearningObject('HTML Page Learning Object Creation', 'HTML page created', 'learning_object.created', 'htmlpage', $idPage, $_POST['title'] ?? null);
 
         Util::jump_to($back_url . '&id_lo=' . $idPage . '&create_result=1');
     }
@@ -112,7 +112,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         checkPerm('view', false, 'storage');
 
         require_once _base_ . '/lib/lib.form.php';
-        $lang = FormaLanguage::createInstance('htmlpage');
+        $lang = Tangerine365Language::createInstance('htmlpage');
 
         //retriving info
         list($title, $textof) = sql_fetch_row(sql_query('
@@ -209,7 +209,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         ";
 
         if (!sql_query($insert_query)) {
-            \FormaLms\lib\Forma::addError(Lang::t('_OPERATION_FAILURE', 'htmlpage', 'lms'));
+            \Tangerine365\lib\Tangerine365::addError(Lang::t('_OPERATION_FAILURE', 'htmlpage', 'lms'));
             Util::jump_to($back_url . '&mod_result=0');
         }
 
@@ -250,7 +250,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         require_once _lms_ . '/class.module/track.object.php';
         Track_Object::updateObjectTitle($_POST['idPage'], 'htmlpage', $_POST['title']);
 
-        \FormaLms\lib\Audit\AuditLog::recordLearningObject('HTML Page Learning Object Update', 'HTML page updated', 'learning_object.updated', 'htmlpage', (int)$_POST['idPage'], $_POST['title'] ?? null);
+        \Tangerine365\lib\Audit\AuditLog::recordLearningObject('HTML Page Learning Object Update', 'HTML page updated', 'learning_object.updated', 'htmlpage', (int)$_POST['idPage'], $_POST['title'] ?? null);
 
 
         Util::jump_to($back_url . '&id_lo=' . $_POST['idPage'] . '&mod_result=1');
@@ -261,7 +261,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         require_once _base_ . '/lib/lib.upload.php';
 
         $path = '/appLms/htmlpages/';
-        $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
+        $idCourse = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
         if ($file['name'] != '') {
             $savefile = $idCourse . '_' . rand(0, 100) . '_' . time() . '_' . $file['name'];
             if (!file_exists(_files_ . $path . $savefile)) {

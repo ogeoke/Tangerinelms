@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden');
 
 
 class RegcodemanAlmsController extends AlmsController
@@ -33,8 +33,8 @@ class RegcodemanAlmsController extends AlmsController
         $this->queryString = $this->request->query->all();
         $this->sessionPrefix = 'regcodeman';
 
-        $this->cssPath = \FormaLms\lib\Get::rel_path('base') . '/plugins/RegCodeManager/Features/appLms/admin/views/regcodeman/regcodeman.css?v=' . time();
-        $this->jsPath = \FormaLms\lib\Get::rel_path('base') . '/plugins/RegCodeManager/Features/appLms/admin/views/regcodeman/regcodeman.js?v=' . time();
+        $this->cssPath = \Tangerine365\lib\Get::rel_path('base') . '/plugins/RegCodeManager/Features/appLms/admin/views/regcodeman/regcodeman.css?v=' . time();
+        $this->jsPath = \Tangerine365\lib\Get::rel_path('base') . '/plugins/RegCodeManager/Features/appLms/admin/views/regcodeman/regcodeman.js?v=' . time();
 
         Util::get_css($this->cssPath, true, true);
         Util::get_js($this->jsPath, true, true);
@@ -84,7 +84,7 @@ class RegcodemanAlmsController extends AlmsController
 
     private function handleMessages(): array
     {
-        $msg = \FormaLms\lib\Get::req('res', DOTY_ALPHANUM, '');
+        $msg = \Tangerine365\lib\Get::req('res', DOTY_ALPHANUM, '');
         $messages = [];
 
         switch (strtolower($msg)) {
@@ -128,7 +128,7 @@ class RegcodemanAlmsController extends AlmsController
     {
         $messages = $this->handleMessages();
 
-        $page = FormaLms\lib\Get::req('page', DOTY_INT, 1);
+        $page = Tangerine365\lib\Get::req('page', DOTY_INT, 1);
 
         $codeList = $this->model->getCodeList($page);
 
@@ -174,7 +174,7 @@ class RegcodemanAlmsController extends AlmsController
 
     public function generateTask()
     {
-        $email = FormaLms\lib\Get::req('email', DOTY_STRING, null);
+        $email = Tangerine365\lib\Get::req('email', DOTY_STRING, null);
         $sendEmail = isset($_POST['send_email']);
         $expiresAt = $_POST['expires_at'];
 
@@ -217,7 +217,7 @@ class RegcodemanAlmsController extends AlmsController
 
     public function deleteTask()
     {
-        $id = FormaLms\lib\Get::req('id', DOTY_INT, '');
+        $id = Tangerine365\lib\Get::req('id', DOTY_INT, '');
 
         $res = $this->model->deleteCode($id);
 
@@ -226,18 +226,18 @@ class RegcodemanAlmsController extends AlmsController
 
     public function processTask()
     {
-        $action = FormaLms\lib\Get::req('form_action', DOTY_STRING, null);
+        $action = Tangerine365\lib\Get::req('form_action', DOTY_STRING, null);
 
         switch ($action) {
             case 'resend_code':
-                $selected_ids = FormaLms\lib\Get::req('selected_ids', DOTY_MIXED, []);
+                $selected_ids = Tangerine365\lib\Get::req('selected_ids', DOTY_MIXED, []);
                 $res = $this->model->resendCode($selected_ids);
 
                 Util::jump_to("index.php?r=alms/regcodeman/show&res=" . ($res ? 'ok' : 'err'));
                 return;
 
             case 'delete_selected':
-                $selected_ids = FormaLms\lib\Get::req('selected_ids', DOTY_MIXED, []);
+                $selected_ids = Tangerine365\lib\Get::req('selected_ids', DOTY_MIXED, []);
                 $res = $this->model->deleteCode($selected_ids);
 
                 Util::jump_to("index.php?r=alms/regcodeman/show&res=" . ($res ? 'ok' : 'err'));
@@ -249,7 +249,7 @@ class RegcodemanAlmsController extends AlmsController
 
     public function resendTask()
     {
-        $id = FormaLms\lib\Get::req('id', DOTY_INT, null);
+        $id = Tangerine365\lib\Get::req('id', DOTY_INT, null);
 
         if ($id === null) {
             Util::jump_to("index.php?r=alms/regcodeman/show&res=err");

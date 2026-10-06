@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden');
 
 class LabelAlmsController extends AlmsController
 {
@@ -26,7 +26,7 @@ class LabelAlmsController extends AlmsController
         parent::init();
         require_once _base_ . '/lib/lib.json.php';
         $this->json = new Services_JSON();
-        $this->acl_man = \FormaLms\lib\Forma::getAclManager();
+        $this->acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $this->model = new LabelAlms();
         $this->permissions = [
             'view' => checkPerm('view', true, 'label', 'lms'),
@@ -78,10 +78,10 @@ class LabelAlmsController extends AlmsController
 
     public function getLabelsTask()
     {
-        $start_index = FormaLms\lib\Get::req('startIndex', DOTY_INT, 0);
-        $results = FormaLms\lib\Get::req('results', DOTY_MIXED, FormaLms\lib\Get::sett('visuItem', 25));
-        $sort = FormaLms\lib\Get::req('sort', DOTY_MIXED, 'title');
-        $dir = FormaLms\lib\Get::req('dir', DOTY_MIXED, 'asc');
+        $start_index = Tangerine365\lib\Get::req('startIndex', DOTY_INT, 0);
+        $results = Tangerine365\lib\Get::req('results', DOTY_MIXED, Tangerine365\lib\Get::sett('visuItem', 25));
+        $sort = Tangerine365\lib\Get::req('sort', DOTY_MIXED, 'title');
+        $dir = Tangerine365\lib\Get::req('dir', DOTY_MIXED, 'asc');
 
         $labels = $this->model->getLabels($start_index, $results, $sort, $dir);
         $total_label = $this->model->getTotalLabelsCount();
@@ -108,7 +108,7 @@ class LabelAlmsController extends AlmsController
                             'description' => $this->_formatDescription($value[LABEL_DESCRIPTION], 100),
                             'position' => $position,
                             'sequence' => $value[LABEL_SEQUENCE],
-                            'mod' => '<a href="index.php?r=alms/label/mod&amp;id_common_label=' . $value[LABEL_ID_COMMON] . '" title="' . Lang::t('_MOD', 'label') . '">' . FormaLms\lib\Get::img('standard/edit.png', Lang::t('_MOD', 'label')) . '</a>',
+                            'mod' => '<a href="index.php?r=alms/label/mod&amp;id_common_label=' . $value[LABEL_ID_COMMON] . '" title="' . Lang::t('_MOD', 'label') . '">' . Tangerine365\lib\Get::img('standard/edit.png', Lang::t('_MOD', 'label')) . '</a>',
                             'del' => 'ajax.adm_server.php?r=alms/label/dellabel&id_common_label=' . $value[LABEL_ID_COMMON], ];
         }
 
@@ -125,8 +125,8 @@ class LabelAlmsController extends AlmsController
 
     public function move()
     {
-        $id_common_label = FormaLms\lib\Get::req('id_common_label', DOTY_INT, 0);
-        $direction = FormaLms\lib\Get::req('dir', DOTY_MIXED, 'down');
+        $id_common_label = Tangerine365\lib\Get::req('id_common_label', DOTY_INT, 0);
+        $direction = Tangerine365\lib\Get::req('dir', DOTY_MIXED, 'down');
         if ($direction == 'up') {
             $re = $this->model->move_up($id_common_label);
         } else {
@@ -151,7 +151,7 @@ class LabelAlmsController extends AlmsController
             Util::jump_to('index.php?r=alms/label/show');
         }
 
-        $all_languages = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+        $all_languages = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
 
         $res = true;
 
@@ -182,8 +182,8 @@ class LabelAlmsController extends AlmsController
             }
 
             foreach ($all_languages as $lang_code) {
-                $title = FormaLms\lib\Get::req($lang_code . '_title', DOTY_MIXED, '');
-                $description = FormaLms\lib\Get::req($lang_code . '_description', DOTY_MIXED, '');
+                $title = Tangerine365\lib\Get::req($lang_code . '_title', DOTY_MIXED, '');
+                $description = Tangerine365\lib\Get::req($lang_code . '_description', DOTY_MIXED, '');
 
                 $tmp_res = $this->model->insertLabel($id_common_label, $lang_code, $title, $description, $file_name);
 
@@ -215,13 +215,13 @@ class LabelAlmsController extends AlmsController
             return;
         }
 
-        $id_common_label = FormaLms\lib\Get::req('id_common_label', DOTY_INT, 0);
+        $id_common_label = Tangerine365\lib\Get::req('id_common_label', DOTY_INT, 0);
 
         if (isset($_POST['undo'])) {
             Util::jump_to('index.php?r=alms/label/show');
         }
 
-        $all_languages = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+        $all_languages = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
 
         $res = true;
 
@@ -261,8 +261,8 @@ class LabelAlmsController extends AlmsController
             }
 
             foreach ($all_languages as $lang_code) {
-                $title = FormaLms\lib\Get::req($lang_code . '_title', DOTY_MIXED, '');
-                $description = FormaLms\lib\Get::req($lang_code . '_description', DOTY_MIXED, '');
+                $title = Tangerine365\lib\Get::req($lang_code . '_title', DOTY_MIXED, '');
+                $description = Tangerine365\lib\Get::req($lang_code . '_description', DOTY_MIXED, '');
 
                 $tmp_res = $this->model->updateLabel($id_common_label, $lang_code, $title, $description, $file_name);
 
@@ -296,7 +296,7 @@ class LabelAlmsController extends AlmsController
             return;
         }
 
-        $id_common_label = FormaLms\lib\Get::req('id_common_label', DOTY_INT, 0);
+        $id_common_label = Tangerine365\lib\Get::req('id_common_label', DOTY_INT, 0);
 
         $res = ['success' => $this->model->delLabel($id_common_label)];
 

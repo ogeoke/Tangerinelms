@@ -13,16 +13,16 @@
 
 namespace Plugin\Marketplace;
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
-class Plugin extends \FormaPlugin
+class Plugin extends \Tangerine365Plugin
 {
   public static function getModule(){
     return 'marketplace';
   }
   public static function install()
   {
-    $acl_manager = \FormaLms\lib\Forma::getAclManager();
+    $acl_manager = \Tangerine365\lib\Tangerine365::getAclManager();
 
     $permission_godadmin = [$acl_manager->getGroupST(ADMIN_GROUP_GODADMIN)];
     $permission_org_chart_root = [$acl_manager->getGroupST('/oc_0')];

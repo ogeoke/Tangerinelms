@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-abstract class FormaPlugin
+abstract class Tangerine365Plugin
 {
     public static function install()
     {
@@ -35,17 +35,17 @@ abstract class FormaPlugin
 
     public static function img($plugin_name)
     {
-        return FormaLms\lib\Get::rel_path('plugins') . '/' . $plugin_name . '/images';
+        return Tangerine365\lib\Get::rel_path('plugins') . '/' . $plugin_name . '/images';
     }
 
     public static function css($plugin_name, $css_name)
     {
-        Util::get_css(FormaLms\lib\Get::rel_path('plugins') . '/' . $plugin_name . '/style/' . $css_name, true, true);
+        Util::get_css(Tangerine365\lib\Get::rel_path('plugins') . '/' . $plugin_name . '/style/' . $css_name, true, true);
     }
 
     public static function js($plugin_name, $js_name)
     {
-        Util::get_js(FormaLms\lib\Get::rel_path('plugins') . '/' . $plugin_name . '/js/' . $js_name, true, true);
+        Util::get_js(Tangerine365\lib\Get::rel_path('plugins') . '/' . $plugin_name . '/js/' . $js_name, true, true);
     }
 
     public static function getPath($file = '')
@@ -55,7 +55,7 @@ abstract class FormaPlugin
 
     public static function getURL($file = '')
     {
-        return \FormaLms\lib\Get::site_url() . _folder_plugins_ . '/' . static::getName() . '/' . $file;
+        return \Tangerine365\lib\Get::site_url() . _folder_plugins_ . '/' . static::getName() . '/' . $file;
     }
 
     public static function getName()
@@ -133,7 +133,7 @@ abstract class FormaPlugin
      */
     public static function addRole($role)
     {
-        $am = \FormaLms\lib\Forma::getAclManager();
+        $am = \Tangerine365\lib\Tangerine365::getAclManager();
         if ($role_info = $am->getRole(false, $role)) {
             $idst = $role_info[ACL_INFO_IDST];
         } else {
@@ -159,7 +159,7 @@ abstract class FormaPlugin
      */
     public static function registerAdminPermissions($basePath, array $tokens, array $legacyTokens = ['view'])
     {
-        $am = \FormaLms\lib\Forma::getAclManager();
+        $am = \Tangerine365\lib\Tangerine365::getAclManager();
         $godAdmin = $am->getGroupST(ADMIN_GROUP_GODADMIN);
 
         $roles = [];

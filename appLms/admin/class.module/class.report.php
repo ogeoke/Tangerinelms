@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * @version  $Id: class.report.php 573 2006-08-23 09:38:54Z fabio $
@@ -24,7 +24,7 @@ class Module_Report extends LmsAdminModule
 {
     public function loadBody()
     {
-        require_once \FormaLms\lib\Forma::inc(_base_ . '/' . _folder_lms_ . '/admin/modules/' . $this->module_name . '/' . $this->module_name . '.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/' . _folder_lms_ . '/admin/modules/' . $this->module_name . '/' . $this->module_name . '.php');
 
         reportDispatch($GLOBALS['op']);
     }

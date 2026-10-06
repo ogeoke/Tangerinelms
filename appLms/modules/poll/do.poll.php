@@ -11,9 +11,9 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
-if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
     exit('You can\'t access');
 }
 
@@ -47,14 +47,14 @@ function intro($object_poll, $id_param)
     require_once _lms_ . '/lib/lib.param.php';
     require_once _lms_ . '/lib/lib.poll.php';
 
-    $lang = FormaLanguage::createInstance('poll');
+    $lang = Tangerine365Language::createInstance('poll');
     $id_poll = $object_poll->getId();
     $id_reference = getLoParam($id_param, 'idReference');
     $url_coded = urlencode(Util::serialize($object_poll->back_url));
-    $id_track = retriveTrack($id_reference, $id_poll, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+    $id_track = retriveTrack($id_reference, $id_poll, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
 
     $poll_man = new PollManagement($id_poll);
-    $play_man = new PlayPollManagement($id_poll, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $id_track, $poll_man);
+    $play_man = new PlayPollManagement($id_poll, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $id_track, $poll_man);
     $poll_info = $poll_man->getPollAllInfo();
 
     $page_title = [
@@ -106,7 +106,7 @@ function playPollDispatch($object_poll, $id_param)
     $id_poll = $object_poll->getId();
     $id_reference = getLoParam($id_param, 'idReference');
     $url_coded = urlencode(Util::serialize($object_poll->back_url));
-    $id_track = retriveTrack($id_reference, $id_poll, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+    $id_track = retriveTrack($id_reference, $id_poll, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
 
     if (isset($_POST['show_result'])) {
         // continue a poll completed, show the result
@@ -126,14 +126,14 @@ function play($object_poll, $id_param)
     require_once _lms_ . '/lib/lib.param.php';
     require_once _lms_ . '/lib/lib.poll.php';
 
-    $lang = FormaLanguage::createInstance('poll');
+    $lang = Tangerine365Language::createInstance('poll');
     $id_poll = $object_poll->getId();
     $id_reference = getLoParam($id_param, 'idReference');
     $url_coded = urlencode(Util::serialize($object_poll->back_url));
-    $id_track = retriveTrack($id_reference, $id_poll, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+    $id_track = retriveTrack($id_reference, $id_poll, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
 
     $poll_man = new PollManagement($id_poll);
-    $play_man = new PlayPollManagement($id_poll, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $id_track, $poll_man);
+    $play_man = new PlayPollManagement($id_poll, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $id_track, $poll_man);
     $poll_info = $poll_man->getPollAllInfo();
     $track_info = $play_man->getTrackAllInfo();
 
@@ -230,22 +230,22 @@ function showResult($object_poll, $id_param)
     require_once _lms_ . '/lib/lib.param.php';
     require_once _lms_ . '/lib/lib.poll.php';
 
-    $lang = FormaLanguage::createInstance('poll');
+    $lang = Tangerine365Language::createInstance('poll');
     $id_poll = $object_poll->getId();
     $id_reference = getLoParam($id_param, 'idReference');
     $url_coded = urlencode(Util::serialize($object_poll->back_url));
-    $id_track = retriveTrack($id_reference, $id_poll, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+    $id_track = retriveTrack($id_reference, $id_poll, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
 
     $trackPoll = new Track_Poll($id_track,$id_poll);
     $trackPoll->createTrack($id_reference,
                                 $id_track,
-                                \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(),
+                                \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(),
                                 date('Y-m-d H:i:s'),
                                 'completed',
                                 'poll');
 
     $poll_man = new PollManagement($id_poll);
-    $play_man = new PlayPollManagement($id_poll, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $id_track, $poll_man);
+    $play_man = new PlayPollManagement($id_poll, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $id_track, $poll_man);
     $poll_info = $poll_man->getPollAllInfo();
     $track_info = $play_man->getTrackAllInfo();
 
@@ -282,7 +282,7 @@ function writePollReport($id_poll, $id_param, $back_url, $mvc = false)
 {
     require_once _lms_ . '/lib/lib.param.php';
     require_once _lms_ . '/lib/lib.poll.php';
-    $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
+    $idCourse = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
     $poll_man = new PollManagement($id_poll);
     $report_man = new ReportPollManagement();
 
@@ -295,8 +295,8 @@ function writePollReport($id_poll, $id_param, $back_url, $mvc = false)
     $query_question = $report_man->getQuestions($id_poll);
 
     $treeview_value = str_replace('treeview_selected_' . $idCourse, '', array_search($poll_info['title'], $_POST));
-    $editions_filter = FormaLms\lib\Get::req('poll_editions_filter', DOTY_INT, -1);
-    if (FormaLms\lib\Get::req('del_filter', DOTY_STRING, '') != '') {
+    $editions_filter = Tangerine365\lib\Get::req('poll_editions_filter', DOTY_INT, -1);
+    if (Tangerine365\lib\Get::req('del_filter', DOTY_STRING, '') != '') {
         $editions_filter = -1;
     }
 

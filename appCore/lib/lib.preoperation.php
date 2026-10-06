@@ -11,42 +11,42 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
-$session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+$session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
 
 $eventData = Events::trigger('core.index.preoperation');
 
 // access granted only if user is logged in
-if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
     // save requested page in session to call it after login
     $loginRedirect = $_SERVER['REQUEST_URI'];
 
     // redirect to index
-    Util::jump_to(FormaLms\lib\Get::rel_path('base') . '/index.php?login_redirect=' . urlencode($loginRedirect));
+    Util::jump_to(Tangerine365\lib\Get::rel_path('base') . '/index.php?login_redirect=' . urlencode($loginRedirect));
 }
 
 // get maintenence setting
 
-$maintenance = \FormaLms\lib\Get::sett('maintenance');
+$maintenance = \Tangerine365\lib\Get::sett('maintenance');
 
 // handling maintenece
-if ($maintenance == 'on' && \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
+if ($maintenance == 'on' && \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
     // only god admins can access maintenence - logout the user
-    Util::jump_to(FormaLms\lib\Get::rel_path('base') . '/index.php?r=' . _logout_);
+    Util::jump_to(Tangerine365\lib\Get::rel_path('base') . '/index.php?r=' . _logout_);
 }
 
 // setting of platform
-if (!empty(FormaLms\lib\Get::req('of_platform', DOTY_ALPHANUM, ''))) {
-    $session->set('current_action_platform', FormaLms\lib\Get::req('of_platform', DOTY_ALPHANUM, ''));
+if (!empty(Tangerine365\lib\Get::req('of_platform', DOTY_ALPHANUM, ''))) {
+    $session->set('current_action_platform', Tangerine365\lib\Get::req('of_platform', DOTY_ALPHANUM, ''));
     $session->save();
 }
 
 // handling required password renewal
 if (!$session->has('must_renew_pwd') && $session->get('must_renew_pwd') == 1
-        && \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
+        && \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
     // redirect to lms where password renewal is performed
-    Util::jump_to(FormaLms\lib\Get::rel_path('lms'));
+    Util::jump_to(Tangerine365\lib\Get::rel_path('lms'));
 }
 
 elseif ($session->has('first_time_ldap_user') && $session->get('first_time_ldap_user') == 1 && $GLOBALS['req'] != 'ldapuser/register') {
@@ -56,11 +56,11 @@ elseif ($session->has('first_time_ldap_user') && $session->get('first_time_ldap_
     $GLOBALS['req'] = 'lms/ldapuser/setup';
 }
 elseif ($session->has('validateotp')) {
-    Util::jump_to(FormaLms\lib\Get::rel_path('base') . '/index.php?r=' . _otp_url_);
+    Util::jump_to(Tangerine365\lib\Get::rel_path('base') . '/index.php?r=' . _otp_url_);
 }
 
 // close over
-if (!empty(FormaLms\lib\Get::req('close_over', DOTY_MIXED, ''))) {
+if (!empty(Tangerine365\lib\Get::req('close_over', DOTY_MIXED, ''))) {
     $session->set('menu_over', ['p_sel' => '', 'main_sel' => 0]);
     $session->save();
 }

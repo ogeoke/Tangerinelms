@@ -11,12 +11,12 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * @version  $Id:$
  */
-class FormaCalEvent_lms extends FormaCalEvent_core
+class Tangerine365CalEvent_lms extends Tangerine365CalEvent_core
 {
     public $idCourse;
     public mixed $owner;
@@ -49,12 +49,12 @@ class FormaCalEvent_lms extends FormaCalEvent_core
 
         $this->_owner = importVar('_owner');
         if (!$this->_owner) {
-            $this->_owner == \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+            $this->_owner == \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
         }
 
         $this->category = importVar('category');
         $this->private = importVar('private');
-        $this->idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
+        $this->idCourse = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
     }
 
     public function getForm()
@@ -218,7 +218,7 @@ class FormaCalEvent_lms extends FormaCalEvent_core
 
     public function getPerm()
     {
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         switch ($session->get('levelCourse')) {
             case '7':
             case '6':
@@ -239,7 +239,7 @@ class FormaCalEvent_lms extends FormaCalEvent_core
         if ($permissions == 2) {
             return 1;
         }
-        if ($permissions == 1 and \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() == $this->_owner) {
+        if ($permissions == 1 and \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() == $this->_owner) {
             return 1;
         }
 

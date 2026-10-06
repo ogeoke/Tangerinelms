@@ -11,9 +11,9 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
-if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
     exit("You can't access");
 }
 
@@ -22,11 +22,11 @@ function groups()
     checkPerm('view');
     require_once _base_ . '/lib/lib.table.php';
 
-    $lang = FormaLanguage::createInstance('groups', 'lms');
-    $acl_man = \FormaLms\lib\Forma::getAclManager();
+    $lang = Tangerine365Language::createInstance('groups', 'lms');
+    $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
     $mod_perm = checkPerm('mod', true);
     $subs_perm = checkPerm('subscribe', true);
-    $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
+    $idCourse = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
     // Retrive groups
     $acl_man->setContext('/lms/course/' . $idCourse . '/group');
     $id_groups = $acl_man->getGroupsIdstFromBasePath('/lms/course/' . $idCourse . '/group', ['course']);
@@ -105,9 +105,9 @@ function editgroup()
 
     require_once _base_ . '/lib/lib.form.php';
 
-    $acl_man = \FormaLms\lib\Forma::getAclManager();
-    $lang = FormaLanguage::createInstance('groups', 'lms');
-    $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
+    $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
+    $lang = Tangerine365Language::createInstance('groups', 'lms');
+    $idCourse = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
     if (isset($_GET['id_group'])) {
         $acl_man->setContext('/lms/course/' . $idCourse . '/group');
         $group = $acl_man->getGroup($_GET['id_group'], false);
@@ -145,8 +145,8 @@ function editgroup()
 function savegroup()
 {
     checkPerm('mod');
-    $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
-    $acl_man = \FormaLms\lib\Forma::getAclManager();
+    $idCourse = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
+    $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
     $acl_man->setContext('/lms/course/' . $idCourse . '/group');
     if (isset($_POST['id_group'])) {
         $groupoid = $_POST['group']['groupid'];
@@ -188,9 +188,9 @@ function delgroup()
     checkPerm('mod');
 
     require_once _base_ . '/lib/lib.form.php';
-    $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
-    $lang = FormaLanguage::createInstance('groups', 'lms');
-    $acl_man = \FormaLms\lib\Forma::getAclManager();
+    $idCourse = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
+    $lang = Tangerine365Language::createInstance('groups', 'lms');
+    $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
     $acl_man->setContext('/lms/course/' . $idCourse . '/group');
     $id_group = importVar('id_group', true, 0);
 
@@ -238,12 +238,12 @@ function subscribe()
     checkPerm('subscribe');
 
     require_once _base_ . '/lib/lib.userselector.php';
-    $lang = FormaLanguage::createInstance('groups', 'lms');
-    $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
+    $lang = Tangerine365Language::createInstance('groups', 'lms');
+    $idCourse = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
     $out = $GLOBALS['page'];
     $id_group = importVar('id_group', true, 0);
 
-    $acl_man = new FormaACLManager();
+    $acl_man = new Tangerine365ACLManager();
     $user_select = new UserSelector();
 
     $user_select->show_user_selector = true;
@@ -280,7 +280,7 @@ function savemembers()
 
     $id_group = importVar('id_group', true, 0);
 
-    $acl_man = new FormaACLManager();
+    $acl_man = new Tangerine365ACLManager();
     $user_select = new UserSelector();
 
     $user_selected = $user_select->getSelection($_POST);

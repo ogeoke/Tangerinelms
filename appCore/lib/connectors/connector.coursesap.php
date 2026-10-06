@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * esportazione dati relativi ai corsi   cid,codicecorso,anno.
@@ -29,7 +29,7 @@ require_once dirname(__FILE__) . '/lib.connector.php';
  *
  * @author		Pirovano Fabio <fabio (@) docebo (.) com>
  **/
-class FormaConnector_CourseSap extends FormaConnector
+class Tangerine365Connector_CourseSap extends Tangerine365Connector
 {
     public $name = '';
 
@@ -110,7 +110,7 @@ class FormaConnector_CourseSap extends FormaConnector
 
     public function get_configUI()
     {
-        return new FormaConnector_CourseSapUI($this);
+        return new Tangerine365Connector_CourseSapUI($this);
     }
 
     /**
@@ -118,7 +118,7 @@ class FormaConnector_CourseSap extends FormaConnector
      **/
     public function connect()
     {
-        $this->lang = FormaLanguage::createInstance('sap_report');
+        $this->lang = Tangerine365Language::createInstance('sap_report');
 
         // perform the query for data retriving
 
@@ -136,7 +136,7 @@ class FormaConnector_CourseSap extends FormaConnector
         $field_man->setFieldEntryTable($GLOBALS['prefix_fw'] . '_field_userentry');
         $this->_cid_list = $field_man->getAllFieldEntryData($this->cid_field);
 
-        $query_course_user = getQuery('FormaConnector_CourseSap','connect');
+        $query_course_user = getQuery('Tangerine365Connector_CourseSap','connect');
 
         $this->_query_result = sql_query($query_course_user);
 
@@ -203,27 +203,27 @@ class FormaConnector_CourseSap extends FormaConnector
 
     /**
      * @return array the array of columns descriptor
-     *               - FORMAIMPORT_COLNAME => string the name of the column
-     *               - FORMAIMPORT_COLID => string the id of the column (optional,
+     *               - TANGERINE365IMPORT_COLNAME => string the name of the column
+     *               - TANGERINE365IMPORT_COLID => string the id of the column (optional,
      *               same as COLNAME if not given)
-     *               - FORMAIMPORT_COLMANDATORY => bool TRUE if col is mandatory
-     *               - FORMAIMPORT_DATATYPE => the data type of the column
-     *               - FORMAIMPORT_DEFAULT => the default value for the column (Optional)
-     *               For readonly connectos only 	FORMAIMPORT_COLNAME and FORMAIMPORT_DATATYPE
+     *               - TANGERINE365IMPORT_COLMANDATORY => bool TRUE if col is mandatory
+     *               - TANGERINE365IMPORT_DATATYPE => the data type of the column
+     *               - TANGERINE365IMPORT_DEFAULT => the default value for the column (Optional)
+     *               For readonly connectos only 	TANGERINE365IMPORT_COLNAME and TANGERINE365IMPORT_DATATYPE
      *               are required
      **/
     public function get_cols_descripor()
     {
-        $lang = FormaLanguage::createInstance('userreport', 'lms');
+        $lang = Tangerine365Language::createInstance('userreport', 'lms');
 
         $col_descriptor = [];
         foreach ($this->all_cols as $k => $col) {
             $col_descriptor[] = [
-                FORMAIMPORT_COLNAME => $lang->def('_' . strtoupper($col[0])),
-                FORMAIMPORT_COLID => $col[0],
-                FORMAIMPORT_COLMANDATORY => false,
-                FORMAIMPORT_DATATYPE => $col[1],
-                FORMAIMPORT_DEFAULT => (isset($this->default_cols[$col[0]]) ? $this->default_cols[$col[0]] : ''),
+                TANGERINE365IMPORT_COLNAME => $lang->def('_' . strtoupper($col[0])),
+                TANGERINE365IMPORT_COLID => $col[0],
+                TANGERINE365IMPORT_COLMANDATORY => false,
+                TANGERINE365IMPORT_DATATYPE => $col[1],
+                TANGERINE365IMPORT_DEFAULT => (isset($this->default_cols[$col[0]]) ? $this->default_cols[$col[0]] : ''),
             ];
         }
 
@@ -326,7 +326,7 @@ class FormaConnector_CourseSap extends FormaConnector
  *
  * @author		Emanuele Sandri <emanuele (@) docebo (.) com>
  **/
-class FormaConnector_CourseSapUI extends FormaConnectorUI
+class Tangerine365Connector_CourseSapUI extends Tangerine365ConnectorUI
 {
     public $connector = null;
     public $post_params = null;
@@ -482,5 +482,5 @@ class FormaConnector_CourseSapUI extends FormaConnectorUI
 
 function coursesap_factory()
 {
-    return new FormaConnector_CourseSap([]);
+    return new Tangerine365Connector_CourseSap([]);
 }

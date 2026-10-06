@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * @author 	Pirovano Fabio (fabio@docebo.com)
@@ -44,7 +44,7 @@ class Config_Lms extends Config
      */
     public function getRegroupUnit($with_invisible = false)
     {
-        $lang = FormaLanguage::createInstance('admin_config', 'lms');
+        $lang = Tangerine365Language::createInstance('admin_config', 'lms');
 
         $query_regroup = '
 		SELECT DISTINCT regroup
@@ -68,7 +68,7 @@ class Config_Lms extends Config
     {
         require_once _base_ . '/lib/lib.form.php';
 
-        $lang = FormaLanguage::createInstance('configuration', 'lms');
+        $lang = Tangerine365Language::createInstance('configuration', 'lms');
 
         $reSetting = sql_query('
 		SELECT param_name, param_value, value_type, max_size
@@ -97,7 +97,7 @@ class Config_Lms extends Config
 
                 case 'language':
                     //drop down language
-                    $langs = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+                    $langs = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
                     $html .= Form::getDropdown($lang->def('_' . strtoupper($var_name)),
                                                 $var_name,
                                                 'option[' . $var_name . ']',
@@ -166,7 +166,7 @@ class Config_Lms extends Config
                  break;
 
                 case 'tablist_coursecatalogue':
-                    $lang_c = FormaLanguage::createInstance('catalogue', 'lms');
+                    $lang_c = Tangerine365Language::createInstance('catalogue', 'lms');
 
                     $tab_selected = Util::unserialize(urldecode($var_value));
 
@@ -175,10 +175,10 @@ class Config_Lms extends Config
                         'category' => $lang_c->def('_TAB_VIEW_CATEGORY'),
                         'all' => $lang_c->def('_ALL'),
                     ];
-                    if (FormaLms\lib\Get::sett('use_coursepath') == '1') {
+                    if (Tangerine365\lib\Get::sett('use_coursepath') == '1') {
                         $tab_list['pathcourse'] = $lang_c->def('_COURSEPATH');
                     }
-                    if (FormaLms\lib\Get::sett('use_social_courselist') == 'on') {
+                    if (Tangerine365\lib\Get::sett('use_social_courselist') == 'on') {
                         $tab_list['mostscore'] = $lang_c->def('_TAB_VIEW_MOSTSCORE');
                         $tab_list['popular'] = $lang_c->def('_TAB_VIEW_MOSTPOPULAR');
                         $tab_list['recent'] = $lang_c->def('_TAB_VIEW_RECENT');
@@ -191,17 +191,17 @@ class Config_Lms extends Config
                  break;
 
                 case 'first_coursecatalogue_tab':
-                    $lang_c = FormaLanguage::createInstance('catalogue', 'lms');
+                    $lang_c = Tangerine365Language::createInstance('catalogue', 'lms');
 
                     $tab_list = [
                         'time' => $lang_c->def('_TAB_VIEW_TIME'),
                         'category' => $lang_c->def('_TAB_VIEW_CATEGORY'),
                         'all' => $lang_c->def('_ALL'),
                     ];
-                    if (FormaLms\lib\Get::sett('use_coursepath') == '1') {
+                    if (Tangerine365\lib\Get::sett('use_coursepath') == '1') {
                         $tab_list['pathcourse'] = $lang_c->def('_COURSEPATH');
                     }
-                    if (FormaLms\lib\Get::sett('use_social_courselist') == 'on') {
+                    if (Tangerine365\lib\Get::sett('use_social_courselist') == 'on') {
                         $tab_list['mostscore'] = $lang_c->def('_TAB_VIEW_MOSTSCORE');
                         $tab_list['popular'] = $lang_c->def('_TAB_VIEW_MOSTPOPULAR');
                         $tab_list['recent'] = $lang_c->def('_TAB_VIEW_RECENT');
@@ -269,7 +269,7 @@ class Config_Lms extends Config
             switch ($value_type) {
                 //if is int cast it
                 case 'language':
-                    $lang = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+                    $lang = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
                     $new_value = sanitizeData($lang[$_POST['option'][$var_name]]);
                  break;
                 case 'template':
@@ -356,8 +356,8 @@ class Config_Lms extends Config
         }
 
         if ($after_reload_perm) {
-            \FormaLms\lib\FormaUser::getCurrentUser()->loadUserSectionST('/');
-            \FormaLms\lib\FormaUser::getCurrentUser()->saveInSession();
+            \Tangerine365\lib\Tangerine365User::getCurrentUser()->loadUserSectionST('/');
+            \Tangerine365\lib\Tangerine365User::getCurrentUser()->saveInSession();
         }
 
         return $re;

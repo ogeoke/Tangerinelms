@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-define('IN_FORMA', true);
+define('IN_TANGERINE365', true);
 define('IS_AJAX', true);
 define('_deeppath_', '../');
 require dirname(__FILE__) . '/../base.php';

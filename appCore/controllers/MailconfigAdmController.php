@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 
 class MailconfigAdmController extends AdmController
@@ -36,14 +36,14 @@ class MailconfigAdmController extends AdmController
 
         $this->queryString = $this->request->query->all();
 
-        $this->mailer = new FormaLms\lib\Mailer\FormaMailer((int) $this->queryString['mailConfigId']);
+        $this->mailer = new Tangerine365\lib\Mailer\Tangerine365Mailer((int) $this->queryString['mailConfigId']);
 
     }
 
 
     public function show() {
-        if (\FormaLms\lib\Forma::errorsExists()) {
-            UIFeedback::error(\FormaLms\lib\Forma::getFormattedErrors(true));
+        if (\Tangerine365\lib\Tangerine365::errorsExists()) {
+            UIFeedback::error(\Tangerine365\lib\Tangerine365::getFormattedErrors(true));
         }
 
         if($this->checkConfigDatabase())
@@ -60,8 +60,8 @@ class MailconfigAdmController extends AdmController
 
 
     public function insert() {
-        if (\FormaLms\lib\Forma::errorsExists()) {
-            UIFeedback::error(\FormaLms\lib\Forma::getFormattedErrors(true));
+        if (\Tangerine365\lib\Tangerine365::errorsExists()) {
+            UIFeedback::error(\Tangerine365\lib\Tangerine365::getFormattedErrors(true));
         }
 
         if($this->checkConfigDatabase()) {
@@ -77,8 +77,8 @@ class MailconfigAdmController extends AdmController
     }
 
     public function edit() {
-        if (\FormaLms\lib\Forma::errorsExists()) {
-            UIFeedback::error(\FormaLms\lib\Forma::getFormattedErrors(true));
+        if (\Tangerine365\lib\Tangerine365::errorsExists()) {
+            UIFeedback::error(\Tangerine365\lib\Tangerine365::getFormattedErrors(true));
         }
 
         if($this->checkConfigDatabase()) {

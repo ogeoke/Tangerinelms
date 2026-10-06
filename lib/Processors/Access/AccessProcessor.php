@@ -1,6 +1,6 @@
 <?php
 
-namespace FormaLms\lib\Processors\Access;
+namespace Tangerine365\lib\Processors\Access;
 
 /*
  * FORMA - The E-Learning Suite
@@ -51,7 +51,7 @@ namespace FormaLms\lib\Processors\Access;
 
         //dd('userselector.processors.'.static::NAME);
         $attributes = \Util::config('multiuserselector.processors.'.static::NAME);
-        $this->session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $this->session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         foreach($attributes as $attributeKey => $attribute) {
             $this->$attributeKey = $attribute;
         }

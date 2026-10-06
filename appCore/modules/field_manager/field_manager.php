@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * @version  $Id: field_manager.php 985 2007-02-28 16:52:50Z giovanni $
@@ -31,8 +31,8 @@ function field_list()
     //require_once(_i18n_.'/lib.lang.php');
 
     $back_coded = htmlentities(urlencode('index.php?modname=field_manager&op=field_list'));
-    $std_lang = FormaLanguage::createInstance('standard', 'framework');
-    $lang = FormaLanguage::createInstance('field', 'framework');
+    $std_lang = Tangerine365Language::createInstance('standard', 'framework');
+    $lang = Tangerine365Language::createInstance('field', 'framework');
     $out = &$GLOBALS['page'];
     $filter = new Form();
 
@@ -85,7 +85,7 @@ function field_list()
     );
 
     //display inserted field--------------------------------------------
-    $tb_field = new Table(FormaLms\lib\Get::sett('visuItem'));
+    $tb_field = new Table(Tangerine365\lib\Get::sett('visuItem'));
 
 
     $langCode = Lang::get();
@@ -223,8 +223,8 @@ function field_del()
 {
     checkPerm('del');
     $back_coded = htmlentities(urlencode('index.php?modname=field_manager&op=field_list'));
-    $std_lang = FormaLanguage::createInstance('standard', 'framework');
-    $lang = FormaLanguage::createInstance('field', 'framework');
+    $std_lang = Tangerine365Language::createInstance('standard', 'framework');
+    $lang = Tangerine365Language::createInstance('field', 'framework');
     $out = &$GLOBALS['page'];
 
     $id_common = importVar('id_common', true, 0);
@@ -301,7 +301,7 @@ function movefield($direction)
         }
     }
 
-    require_once \FormaLms\lib\Forma::inc($GLOBALS['where_framework'] . '/modules/field/' . $type_file_1);
+    require_once \Tangerine365\lib\Tangerine365::inc($GLOBALS['where_framework'] . '/modules/field/' . $type_file_1);
     if (!class_exists($type_class_1)) {
         throw new RuntimeException('Invalid class: ' . $type_class_1);
     }
@@ -309,7 +309,7 @@ function movefield($direction)
     $first_instance = new $type_class_1($id_common);
     $first_instance->movetoposition($next_seq);
 
-    require_once \FormaLms\lib\Forma::inc($GLOBALS['where_framework'] . '/modules/field/' . $type_file_2);
+    require_once \Tangerine365\lib\Tangerine365::inc($GLOBALS['where_framework'] . '/modules/field/' . $type_file_2);
     if (!class_exists($type_class_2)) {
         throw new RuntimeException('Invalid class: ' . $type_class_2);
     }
@@ -333,7 +333,7 @@ function fixsequence($jump = true)
 
     $new_sequence = 1;
     while (list($type_file, $type_class, $id_common) = sql_fetch_row($re_field)) {
-        require_once \FormaLms\lib\Forma::inc($GLOBALS['where_framework'] . '/modules/field/' . $type_file);
+        require_once \Tangerine365\lib\Tangerine365::inc($GLOBALS['where_framework'] . '/modules/field/' . $type_file);
         if (!class_exists($type_class)) {
             throw new RuntimeException('Invalid class: ' . $type_class);
         }

@@ -16,7 +16,7 @@
  */
 require_once _plugins_ ."/Proctoring/Features/lib/lib.proctoring.php";
 
-defined('IN_FORMA') or exit('Direct access is forbidden');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden');
 
 class ProctoringController extends LmsController
 {
@@ -46,8 +46,8 @@ class ProctoringController extends LmsController
             'message' => 'An error occurred while saving proctoring video',
         ];
 
-        $videoData = FormaLms\lib\Get::req('proctoringvideo', DOTY_MIXED, '');
-        $idTrack = FormaLms\lib\Get::req('idTrack', DOTY_INT, '');
+        $videoData = Tangerine365\lib\Get::req('proctoringvideo', DOTY_MIXED, '');
+        $idTrack = Tangerine365\lib\Get::req('idTrack', DOTY_INT, '');
 
         $videoData = str_replace('data:video/mp4;base64,', '', $videoData);
 

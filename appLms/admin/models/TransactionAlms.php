@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden');
 
 class TransactionAlms extends Model
 {
@@ -19,7 +19,7 @@ class TransactionAlms extends Model
 
     public function __construct()
     {
-        $this->acl_man = \FormaLms\lib\Forma::getAclManager();
+        $this->acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         parent::__construct();
     }
 
@@ -79,8 +79,8 @@ class TransactionAlms extends Model
             $row['userid'] = $this->acl_man->relativeId($row['userid']);
             $row['date_creation'] = Format::date($row['date_creation'], 'datetime');
             $row['date_activated'] = Format::date($row['date_activated'], 'datetime');
-            $row['paid'] = ($row['paid'] == 1 ? FormaLms\lib\Get::img('standard/status_active.png', Lang::t('_ACTIVATED', 'transaction')) : FormaLms\lib\Get::img('standard/status_deactive.png', Lang::t('_NOT_ACTIVATED', 'transaction')));
-            $row['edit'] = '<a href="index.php?r=alms/transaction/mod&amp;id_trans=' . $row['id_trans'] . '" title="' . Lang::t('_MOD', 'transaction') . '">' . FormaLms\lib\Get::img('standard/edit.png', Lang::t('_MOD', 'transaction')) . '</a>';
+            $row['paid'] = ($row['paid'] == 1 ? Tangerine365\lib\Get::img('standard/status_active.png', Lang::t('_ACTIVATED', 'transaction')) : Tangerine365\lib\Get::img('standard/status_deactive.png', Lang::t('_NOT_ACTIVATED', 'transaction')));
+            $row['edit'] = '<a href="index.php?r=alms/transaction/mod&amp;id_trans=' . $row['id_trans'] . '" title="' . Lang::t('_MOD', 'transaction') . '">' . Tangerine365\lib\Get::img('standard/edit.png', Lang::t('_MOD', 'transaction')) . '</a>';
 
             $res[] = $row;
         }
@@ -243,7 +243,7 @@ class TransactionAlms extends Model
                     $id_course = $prod['id_course'];
                     $edition_id = $prod['id_edition'];
 
-                    $formaCourse = new FormaCourse($id_course);
+                    $formaCourse = new Tangerine365Course($id_course);
                     $group_levels = $formaCourse->getCourseLevel($id_course);
                     $waiting_users = $man_course->getWaitingSubscribed($id_course);
 

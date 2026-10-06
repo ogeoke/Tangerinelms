@@ -17,7 +17,7 @@ class AggregatedcertificateAlms extends Model
 
   public function __construct()
   {
-    $this->db = \FormaLms\db\DbConn::getInstance();
+    $this->db = \Tangerine365\db\DbConn::getInstance();
     parent::__construct();
   }
   public function getPerm()
@@ -46,7 +46,7 @@ class AggregatedcertificateAlms extends Model
       }
     }
     $query_certificate .= " ORDER BY id_certificate
-	    LIMIT $ini," . FormaLms\lib\Get::sett('visuItem');
+	    LIMIT $ini," . Tangerine365\lib\Get::sett('visuItem');
 
     $row = sql_fetch_array(sql_query($query_certificate_tot));
 

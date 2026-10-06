@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * @version  $Id: org_chart.php 113 2006-03-08 18:08:42Z ema $
@@ -53,7 +53,7 @@ function assign_field($id_folder)
     require_once _adm_ . '/lib/lib.field.php';
     $out = &$GLOBALS['page'];
     $out->setWorkingZone('content');
-    $lang = FormaLanguage::createInstance('organization_chart', 'framework');
+    $lang = Tangerine365Language::createInstance('organization_chart', 'framework');
 
     $out->add(
         getTitleArea($lang->def('_ORG_CHART'), 'org_chart')
@@ -70,7 +70,7 @@ function loadFormAction(&$tree, $op)
     require_once _base_ . '/lib/lib.form.php';
     require_once dirname(__FILE__) . '/tree.org_chart.php';
 
-    $lang = FormaLanguage::createInstance('organization_chart', 'framework');
+    $lang = Tangerine365Language::createInstance('organization_chart', 'framework');
 
     $out = &$GLOBALS['page'];
     $out->add('<link href="templates/standard/style/base-old-treeview.css" rel="stylesheet" type="text/css">', 'page_head');

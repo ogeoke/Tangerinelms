@@ -166,4 +166,4 @@ $typeLabels = ['product' => 'Product', 'policy' => 'Policy', 'sop' => 'SOP', 'fa
         endif; ?></section>
 </div>
 <script>var krConfig = <?= $krJson(['ajaxUrl' => $ajaxUrl, 'authenticRequest' => $authenticRequest, 'lang' => ['confirmDeleteItem' => 'Are you sure you want to delete this?', 'deleteAction' => 'Delete', 'cancelAction' => 'Cancel']]) ?>;</script>
-<script src="<?= $krEscape(\FormaLms\lib\Get::rel_path('base')) ?>/plugins/KnowledgeRepository/assets/knowledgerepo.admin.js"></script>
+<script src="<?= $krEscape(\Tangerine365\lib\Get::rel_path('base')) ?>/plugins/KnowledgeRepository/assets/knowledgerepo.admin.js"></script>

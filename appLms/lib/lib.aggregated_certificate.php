@@ -1,6 +1,6 @@
 <?php
 
-use FormaLms\lib\Interfaces\Accessible;
+use Tangerine365\lib\Interfaces\Accessible;
 
 /*
  * FORMA - The E-Learning Suite
@@ -13,7 +13,7 @@ use FormaLms\lib\Interfaces\Accessible;
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden');
 
 //define('COURSE', 0);
 //define('COURSE_PATH', 1);
@@ -52,7 +52,7 @@ class AggregatedCertificate implements Accessible
 
     public function __construct()
     {
-        $this->db = \FormaLms\db\DbConn::getInstance();
+        $this->db = \Tangerine365\db\DbConn::getInstance();
         $this->table_cert = $GLOBALS['prefix_lms'] . '_certificate';  // TODO: remove, inserting appropriate libraries
         $this->table_cert_tags = $GLOBALS['prefix_lms'] . '_certificate_tags';
 
@@ -97,7 +97,7 @@ class AggregatedCertificate implements Accessible
 
         if (!$count) {
             $query_certificate .= ' ORDER BY id_certificate'
-                . " LIMIT $ini," . FormaLms\lib\Get::sett('visuItem');
+                . " LIMIT $ini," . Tangerine365\lib\Get::sett('visuItem');
         }
 
         $rs = sql_query($query_certificate);
@@ -217,7 +217,7 @@ class AggregatedCertificate implements Accessible
 
         if ($ini != -1) { // Setting offset for pagination
             $query .= ' ORDER BY idAssociation'
-                . " LIMIT $ini," . FormaLms\lib\Get::sett('visuItem');
+                . " LIMIT $ini," . Tangerine365\lib\Get::sett('visuItem');
         }
 
         $rs = sql_query($query);
@@ -739,11 +739,11 @@ class AggregatedCertificate implements Accessible
 
     public function saveCertAggregatedCert($assocArr)
     {
-        $this->_id_cert = FormaLms\lib\Get::req('id_certificate', DOTY_INT);
-        $this->_title = sanitizeData(FormaLms\lib\Get::req('title', DOTY_STRING));
-        $this->_description = sanitizeData(FormaLms\lib\Get::req('description', DOTY_STRING));
-        $this->_idAssoc = intval(FormaLms\lib\Get::req('id_assoc', DOTY_INT));
-        $this->_type_assoc = FormaLms\lib\Get::req('type_assoc', DOTY_INT, -1);
+        $this->_id_cert = Tangerine365\lib\Get::req('id_certificate', DOTY_INT);
+        $this->_title = sanitizeData(Tangerine365\lib\Get::req('title', DOTY_STRING));
+        $this->_description = sanitizeData(Tangerine365\lib\Get::req('description', DOTY_STRING));
+        $this->_idAssoc = intval(Tangerine365\lib\Get::req('id_assoc', DOTY_INT));
+        $this->_type_assoc = Tangerine365\lib\Get::req('type_assoc', DOTY_INT, -1);
 
         if ($this->_type_assoc == self::AGGREGATE_CERTIFICATE_TYPE_COURSE) {
             $table = $this->table_cert_meta_association_courses;
@@ -760,7 +760,7 @@ class AggregatedCertificate implements Accessible
                 if ($this->_type_assoc == self::AGGREGATE_CERTIFICATE_TYPE_COURSE) {
                     $sql1 = 'INSERT INTO ' . $table . ' (idAssociation, idUser, idCourse, idCourseEdition) VALUES ';
                     // insert placeholder for no user selected case
-                    $array_course = explode(',', FormaLms\lib\Get::req('selected_courses', DOTY_NUMLIST));
+                    $array_course = explode(',', Tangerine365\lib\Get::req('selected_courses', DOTY_NUMLIST));
                     $r = [];
                     foreach ($array_course as $the_course) {
                         $r[] = '(' . $this->_idAssoc . ',0,' . $the_course . ', 0)';
@@ -768,7 +768,7 @@ class AggregatedCertificate implements Accessible
                 } else {
                     $sql1 = 'INSERT INTO ' . $table . ' (idAssociation, idUser, idCoursePath) VALUES ';
                     // insert placeholder for no user selected case
-                    $array_path = explode(',', FormaLms\lib\Get::req('selected_idsCoursePath', DOTY_NUMLIST));
+                    $array_path = explode(',', Tangerine365\lib\Get::req('selected_idsCoursePath', DOTY_NUMLIST));
                     $r = [];
                     foreach ($array_path as $the_path) {
                         $r[] = '(' . $this->_idAssoc . ',0,' . $the_path . ')';
@@ -790,7 +790,7 @@ class AggregatedCertificate implements Accessible
             if ($this->_type_assoc == self::AGGREGATE_CERTIFICATE_TYPE_COURSE) {
                 $sql2 = 'INSERT INTO ' . $table . ' (idAssociation, idUser, idCourse, idCourseEdition) VALUES ';
                 // insert placeholder for no user selected case
-                $array_course = explode(',', FormaLms\lib\Get::req('selected_courses', DOTY_NUMLIST));
+                $array_course = explode(',', Tangerine365\lib\Get::req('selected_courses', DOTY_NUMLIST));
                 $r = [];
                 foreach ($array_course as $the_course) {
                     $r[] = '(' . $this->_idAssoc . ',0,' . $the_course . ', 0)';
@@ -798,7 +798,7 @@ class AggregatedCertificate implements Accessible
             } else {
                 $sql2 = 'INSERT INTO ' . $table . ' (idAssociation, idUser, idCoursePath) VALUES ';
                 // insert placeholder for no user selected case
-                $array_path = explode(',', FormaLms\lib\Get::req('selected_idsCoursePath', DOTY_NUMLIST));
+                $array_path = explode(',', Tangerine365\lib\Get::req('selected_idsCoursePath', DOTY_NUMLIST));
                 $r = [];
                 foreach ($array_path as $the_path) {
                     $r[] = '(' . $this->_idAssoc . ',0,' . $the_path . ')';
@@ -1138,7 +1138,7 @@ class AggregatedCertificate implements Accessible
     public function releaseNewAggrCertCourses($params)
     {
         require_once _lms_ . '/lib/lib.course.php';
-        $man_courseuser = new Man_CourseUser(\FormaLms\db\DbConn::getInstance());
+        $man_courseuser = new Man_CourseUser(\Tangerine365\db\DbConn::getInstance());
         $associated_aggr_cert_courses = $this->getIdAssocForUserCourse($params['id_user'], $params['id_course']);
 
         foreach ($associated_aggr_cert_courses as $idcert => $associations) {
@@ -1193,13 +1193,13 @@ class AggregatedCertificate implements Accessible
 
 
           YuiLib::load();
-          Util::get_js(FormaLms\lib\Get::rel_path('base') . '/lib/js_utils.js', true, true);
+          Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/lib/js_utils.js', true, true);
 
           $type_assoc = array_key_exists('type_assoc', $params) ? $params['type_assoc'] : -1;
 
 
-          $acl_man = \FormaLms\lib\Forma::getAclManager();
-          $aclManager = new FormaACLManager();
+          $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
+          $aclManager = new Tangerine365ACLManager();
           $userSelectionArr = array_map('intval', $params['selection']);
           $userSelectionArr = $aclManager->getAllUsersFromIdst($userSelectionArr);
           $array_user = $aclManager->getArrUserST($userSelectionArr);

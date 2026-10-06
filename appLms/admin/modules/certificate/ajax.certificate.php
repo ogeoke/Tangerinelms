@@ -11,12 +11,12 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-if (!defined('IN_FORMA')) {
+if (!defined('IN_TANGERINE365')) {
     exit('You cannot access this file directly');
 }
 
-require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.certificate.php');
-require_once \FormaLms\lib\Forma::inc(_base_ .  '/lib/lib.upload.php');
+require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.certificate.php');
+require_once \Tangerine365\lib\Tangerine365::inc(_base_ .  '/lib/lib.upload.php');
 
 $json = new Services_JSON();
 $op = importVar('op', false, '');
@@ -25,7 +25,7 @@ switch ($op) {
     case 'getpopup':
         $output = ['success' => true];
 
-        $lang = FormaLanguage::createInstance('certificate', 'lms');
+        $lang = Tangerine365Language::createInstance('certificate', 'lms');
         $head = Lang::t('_CERTIFICATES_GENERATION', 'certificate');
         $body = '<div><p>' . Lang::t('_PROGRESS', 'standard') . '</p><div class="box_progress_bar" id="load_line">'
             . '<div id="print_progressbar" class="bar_complete" style="width:0%"></div>'
@@ -42,9 +42,9 @@ switch ($op) {
 
     case 'print':
         $output = ['success' => false];
-        $id_certificate = FormaLms\lib\Get::req('id_certificate', DOTY_INT, -1);
-        $id_course = FormaLms\lib\Get::req('id_course', DOTY_INT, -1);
-        $id_user = FormaLms\lib\Get::req('id_user', DOTY_INT, -1);
+        $id_certificate = Tangerine365\lib\Get::req('id_certificate', DOTY_INT, -1);
+        $id_course = Tangerine365\lib\Get::req('id_course', DOTY_INT, -1);
+        $id_user = Tangerine365\lib\Get::req('id_user', DOTY_INT, -1);
         ob_start();
         if ($id_user > 0 && $id_course > 0 && $id_certificate > 0) {
             $cert = new Certificate();
@@ -54,7 +54,7 @@ switch ($op) {
             $output['success'] = true;
             $output['printed'] = $id_user;
         } else {
-            $acl_man = \FormaLms\lib\Forma::getAclManager();
+            $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
             $user_info = $acl_man->getUser($id_user, false);
 
             if ($user_info[ACL_INFO_FIRSTNAME] !== '' && $user_info[ACL_INFO_LASTNAME] !== '') {
@@ -128,7 +128,7 @@ switch ($op) {
     case 'ajax_preview':
         $output = ['success' => false];
 
-        $id_certificate = (int)FormaLms\lib\Get::req('id_certificate', DOTY_INT, 0);
+        $id_certificate = (int)Tangerine365\lib\Get::req('id_certificate', DOTY_INT, 0);
 
         if (!$id_certificate) {
             $output['message'] = 'Missing certificate ID.';
@@ -159,8 +159,8 @@ switch ($op) {
         aout($json->encode($output));
         break;
     case 'downloadcert':
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.certificate.php');
-        require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.download.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.certificate.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.download.php');
 
         $id_certificate = importVar('certificate_id', true, 0);
         $id_course = importVar('course_id', true, 0);
@@ -193,8 +193,8 @@ switch ($op) {
         break;
 
         case 'downloadmetacert':
-            require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.aggregated_certificate.php');
-            require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.download.php');
+            require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.aggregated_certificate.php');
+            require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.download.php');
 
             $id_certificate = importVar('certificate_id', true, 0);
             $id_association = importVar('id_association', true, 0);

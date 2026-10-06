@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class CourseLevel
 {
@@ -25,7 +25,7 @@ class CourseLevel
 
     public static function getTranslatedLevels($op = '')
     {
-        $lang = FormaLanguage::createInstance('levels', 'lms');
+        $lang = Tangerine365Language::createInstance('levels', 'lms');
 
         return [
             7 => $lang->def('_LEVEL_7'),		//'Admin'

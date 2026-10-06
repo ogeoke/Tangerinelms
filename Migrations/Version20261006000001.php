@@ -32,6 +32,10 @@ final class Version20261006000001 extends AbstractMigration
         $this->rebrand('core_setting', 'param_value', "param_name = 'owned_by'");
         $this->rebrand('core_mail_templates', 'subject');
         $this->rebrand('core_mail_templates', 'body');
+
+        // default titles, only where the admin did not change them
+        $this->addSql("UPDATE core_setting SET param_value = 'Tangerine365 E-learning' WHERE param_name = 'page_title' AND param_value = 'Forma E-learning'");
+        $this->addSql("UPDATE core_setting SET param_value = 'Tangerine365' WHERE param_name = 'title_organigram_chart' AND param_value = 'Forma'");
     }
 
     public function down(Schema $schema): void

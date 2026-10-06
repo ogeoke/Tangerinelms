@@ -12,7 +12,7 @@
  */
 
 define('IS_PAYPAL', true);
-define('IN_FORMA', true);
+define('IN_TANGERINE365', true);
 define('_deeppath_', '../');
 require dirname(__FILE__) . '/../base.php';
 
@@ -30,7 +30,7 @@ Boot::init(CHECK_SYSTEM_STATUS);
 if (!empty($_GET['op'])) {
     switch ($_GET['op']) {
         case 'ok':  // redirect to the success message
-            $link = FormaLms\lib\Get::rel_path('lms') . '/index.php?r=cart/show&ok=1';
+            $link = Tangerine365\lib\Get::rel_path('lms') . '/index.php?r=cart/show&ok=1';
             Util::jump_to($link);
          break;
     }

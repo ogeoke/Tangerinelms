@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * @version  $Id: event_manager.php 446 2006-06-17 07:23:27Z fabio $
@@ -25,7 +25,7 @@ require_once _base_ . '/lib/lib.eventmanager.php';
 function event_manager_view($op)
 {
     checkPerm('view_event_manager');
-    //FormaEventManager::registerEventConsumer(array('UserNew','UserMod'), 'FormaUserNotifier', $GLOBALS['where_framework'].'/lib/lib.usernotifier.php');
+    //Tangerine365EventManager::registerEventConsumer(array('UserNew','UserMod'), 'Tangerine365UserNotifier', $GLOBALS['where_framework'].'/lib/lib.usernotifier.php');
     if (isCloudInstance() && isTenantInstance() && !isSpecialUser()) {
         Util::jump_to('index.php?r=adm/mailtemplate/show');
     }
@@ -33,7 +33,7 @@ function event_manager_view($op)
     //require_once(_i18n_.'/lib.lang.php');
     require_once _base_ . '/lib/lib.form.php';
 
-    $lang = FormaLanguage::createInstance('event_manager', 'framework');
+    $lang = Tangerine365Language::createInstance('event_manager', 'framework');
     $out = $GLOBALS['page'];
     $form = new Form();
 
@@ -74,11 +74,11 @@ function event_manager_view($op)
    </div>');
 
     //$ord = importVar('ord', false, 'trans');
-    $ord = FormaLms\lib\Get::req('ord', DOTY_STRING, 'trans');
+    $ord = Tangerine365\lib\Get::req('ord', DOTY_STRING, 'trans');
     //$flip = importVar('flip', true, 0);
-    $flip = FormaLms\lib\Get::req('flip', DOTY_INT, 0);
+    $flip = Tangerine365\lib\Get::req('flip', DOTY_INT, 0);
 
-    $tb_event_classes = new Table(FormaLms\lib\Get::sett('visuItem'), $lang->def('_EVENT_SETTINGS'), $lang->def('_EVENT_SETTINGS'));
+    $tb_event_classes = new Table(Tangerine365\lib\Get::sett('visuItem'), $lang->def('_EVENT_SETTINGS'), $lang->def('_EVENT_SETTINGS'));
 
     $content_h = [
         $lang->def('_EVENT_PLATFORM'),
@@ -139,7 +139,7 @@ function event_user_view($op)
     //require_once(_i18n_.'/lib.lang.php');
     require_once _base_ . '/lib/lib.form.php';
 
-    $lang = FormaLanguage::createInstance('event_manager', 'framework');
+    $lang = Tangerine365Language::createInstance('event_manager', 'framework');
     $out = &$GLOBALS['page'];
     $form = new Form();
 
@@ -159,7 +159,7 @@ function event_user_view($op)
                 $rs_test = sql_query('SELECT channel'
                                 . '  FROM ' . $GLOBALS['prefix_fw'] . '_event_user '
                                 . " WHERE idEventMgr = '" . $idEventMgr . "'"
-                                . "   AND idst = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "'");
+                                . "   AND idst = '" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "'");
 
                 $channels = isset($arr_channel[$idEventMgr]) ? (implode(',', $arr_channel[$idEventMgr])) : '';
                 $channels = sanitizeData($channels);
@@ -167,11 +167,11 @@ function event_user_view($op)
                     $query = 'UPDATE ' . $GLOBALS['prefix_fw'] . '_event_user '
                             . " SET channel='" . $channels . "'"
                             . " WHERE idEventMgr = '" . (int) $idEventMgr . "'"
-                            . "   AND idst = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "'";
+                            . "   AND idst = '" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "'";
                 } else {
                     $query = 'INSERT INTO ' . $GLOBALS['prefix_fw'] . '_event_user '
                             . ' (idEventMgr,idst,channel) VALUES'
-                            . " ('" . (int) $idEventMgr . "','" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "','" . $channels . "' )";
+                            . " ('" . (int) $idEventMgr . "','" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "','" . $channels . "' )";
                 }
                 $result = sql_query($query);
                 sql_free_result($rs_test);
@@ -196,7 +196,7 @@ function event_user_view($op)
     $ord = importVar('ord', false, 'trans');
     $flip = importVar('flip', true, 0);
 
-    $tb_event_classes = new Table(FormaLms\lib\Get::sett('visuItem'), $lang->def('_EVENT_SETTINGS'), $lang->def('_EVENT_SETTINGS'));
+    $tb_event_classes = new Table(Tangerine365\lib\Get::sett('visuItem'), $lang->def('_EVENT_SETTINGS'), $lang->def('_EVENT_SETTINGS'));
 
     $content_h = [
         $lang->def('_EVENT_PLATFORM'),
@@ -241,7 +241,7 @@ function event_user_view($op)
                 $query = 'SELECT channel '
                         . ' FROM ' . $GLOBALS['prefix_fw'] . '_event_user'
                         . " WHERE idEventMgr='" . $idEventMgr . "'"
-                        . "   AND idst='" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "'";
+                        . "   AND idst='" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "'";
                 $rs_user = sql_query($query);
                 if (sql_num_rows($rs_user) == 1) {
                     list($user_channel) = sql_fetch_row($rs_user);
@@ -292,7 +292,7 @@ function event_special_view($op)
     //require_once(_i18n_.'/lib.lang.php');
     require_once _base_ . '/lib/lib.form.php';
 
-    $lang = FormaLanguage::createInstance('event_manager', 'framework');
+    $lang = Tangerine365Language::createInstance('event_manager', 'framework');
     $out = &$GLOBALS['page'];
     $form = new Form();
 
@@ -320,7 +320,7 @@ function event_special_view($op)
                         break;
                     }
                     $idClass = sql_insert_id();
-                    FormaEventManager::registerEventConsumer([$arr_class[$key]], 'FormaUserNotifier', $GLOBALS['where_framework'] . '/lib/lib.usernotifier.php');
+                    Tangerine365EventManager::registerEventConsumer([$arr_class[$key]], 'Tangerine365UserNotifier', $GLOBALS['where_framework'] . '/lib/lib.usernotifier.php');
 
                     $result1 = sql_query('INSERT INTO ' . $GLOBALS['prefix_fw'] . '_event_manager '
                                             . ' (idClass,recipients,show_level) VALUES '

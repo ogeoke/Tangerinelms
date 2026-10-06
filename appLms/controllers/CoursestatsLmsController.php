@@ -11,10 +11,10 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once _base_ . '/lib/lib.json.php';
-use FormaLms\lib\Session\SessionManager;
+use Tangerine365\lib\Session\SessionManager;
 
 class CoursestatsLmsController extends LmsController
 {
@@ -163,7 +163,7 @@ class CoursestatsLmsController extends LmsController
             //filter users
             require_once _base_ . '/lib/lib.preference.php';
             $ctrlManager = new ControllerPreference();
-            $ctrl_users = $ctrlManager->getUsers(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
+            $ctrl_users = $ctrlManager->getUsers(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
             $idx = 0;
             foreach ($list as $record) {
                 if (!in_array($record->idst, $ctrl_users)) {
@@ -188,7 +188,7 @@ class CoursestatsLmsController extends LmsController
         $gmodel = new GroupmanagementAdm();
 
         $result_message = '';
-        $res = FormaLms\lib\Get::req('res', DOTY_STRING, '');
+        $res = Tangerine365\lib\Get::req('res', DOTY_STRING, '');
         switch ($res) {
             case 'ok_reset':
                 $result_message = UIFeedback::info($this->_getErrorMessage('course reset success'));
@@ -199,7 +199,7 @@ class CoursestatsLmsController extends LmsController
         }
 
         $params = [
-            'id_user' => \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(),
+            'id_user' => \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(),
             'id_course' => $this->idCourse,
             'lo_list' => $this->model->getCourseLOs($this->idCourse),
             'filter_text' => '',
@@ -224,11 +224,11 @@ class CoursestatsLmsController extends LmsController
     {
         $view_all_perm = checkPerm('view_all', true, 'coursestats');
 
-        $startIndex = FormaLms\lib\Get::req('start', DOTY_INT, 0);
-        $results = FormaLms\lib\Get::req('results', DOTY_INT, FormaLms\lib\Get::sett('visuItem'));
-        $rowsPerPage = FormaLms\lib\Get::req('length', DOTY_INT, $results);
+        $startIndex = Tangerine365\lib\Get::req('start', DOTY_INT, 0);
+        $results = Tangerine365\lib\Get::req('results', DOTY_INT, Tangerine365\lib\Get::sett('visuItem'));
+        $rowsPerPage = Tangerine365\lib\Get::req('length', DOTY_INT, $results);
 
-        $dir = FormaLms\lib\Get::req('dir', DOTY_STRING, 'asc');
+        $dir = Tangerine365\lib\Get::req('dir', DOTY_STRING, 'asc');
 
         $pagination = [
             'startIndex' => $startIndex,
@@ -270,14 +270,14 @@ class CoursestatsLmsController extends LmsController
 
         //format models' data
         $records = [];
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
         //apply sub admin filters, if needed
         if (!$view_all_perm) {
             //filter users
             require_once _base_ . '/lib/lib.preference.php';
             $ctrlManager = new ControllerPreference();
-            $ctrl_users = $ctrlManager->getUsers(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
+            $ctrl_users = $ctrlManager->getUsers(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
             $idx = 0;
             foreach ($list as $record) {
                 if (!in_array($record->idst, $ctrl_users)) {
@@ -346,7 +346,7 @@ class CoursestatsLmsController extends LmsController
             return;
         }
 
-        $id_user = FormaLms\lib\Get::req('id_user', DOTY_INT, -1);
+        $id_user = Tangerine365\lib\Get::req('id_user', DOTY_INT, -1);
         if ($id_user <= 0) {
             //...
             return;
@@ -355,7 +355,7 @@ class CoursestatsLmsController extends LmsController
         $smodel = new SubscriptionAlms();
         $arr_status = $smodel->getUserStatusList();
 
-        $acl_man = \FormaLms\lib\Forma::getAclManager();;
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();;
         $user_info = $acl_man->getUser($id_user, false);
         $course_info = $this->model->getUserCourseInfo($this->idCourse, $id_user);
         $info = new stdClass();
@@ -381,13 +381,13 @@ class CoursestatsLmsController extends LmsController
 
     public function getusertabledataTask()
     {
-        $results = FormaLms\lib\Get::req('results', DOTY_INT, FormaLms\lib\Get::sett('visuItem'));
-        $dir = FormaLms\lib\Get::req('dir', DOTY_STRING, 'asc');
-        $id_user = FormaLms\lib\Get::req('id_user', DOTY_INT, 0);
+        $results = Tangerine365\lib\Get::req('results', DOTY_INT, Tangerine365\lib\Get::sett('visuItem'));
+        $dir = Tangerine365\lib\Get::req('dir', DOTY_STRING, 'asc');
+        $id_user = Tangerine365\lib\Get::req('id_user', DOTY_INT, 0);
 
         $pagination = [];
-        $pagination['startIndex'] = FormaLms\lib\Get::req('start', DOTY_INT, 0);
-        $pagination['rowsPerPage'] = FormaLms\lib\Get::req('length', DOTY_INT, 10);
+        $pagination['startIndex'] = Tangerine365\lib\Get::req('start', DOTY_INT, 0);
+        $pagination['rowsPerPage'] = Tangerine365\lib\Get::req('length', DOTY_INT, 10);
         $search = $_REQUEST['search'];
         if ($search) {
             $pagination['search'] = $search['value'];
@@ -406,7 +406,7 @@ class CoursestatsLmsController extends LmsController
 
         //format models' data
         $records = [];
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         if (is_array($list)) {
             $lo_list = $this->model->getCourseLOs($this->idCourse);
             foreach ($list as $record) {
@@ -455,11 +455,11 @@ class CoursestatsLmsController extends LmsController
     // esportazione xls
     public function getusertabledataxls($id_course, $id_user)
     {
-        $startIndex = FormaLms\lib\Get::req('startIndex', DOTY_INT, 0);
-        $results = FormaLms\lib\Get::req('results', DOTY_INT, FormaLms\lib\Get::sett('visuItem'));
-        $rowsPerPage = FormaLms\lib\Get::req('rowsPerPage', DOTY_INT, $results);
-        $sort = FormaLms\lib\Get::req('sort', DOTY_STRING, '');
-        $dir = FormaLms\lib\Get::req('dir', DOTY_STRING, 'asc');
+        $startIndex = Tangerine365\lib\Get::req('startIndex', DOTY_INT, 0);
+        $results = Tangerine365\lib\Get::req('results', DOTY_INT, Tangerine365\lib\Get::sett('visuItem'));
+        $rowsPerPage = Tangerine365\lib\Get::req('rowsPerPage', DOTY_INT, $results);
+        $sort = Tangerine365\lib\Get::req('sort', DOTY_STRING, '');
+        $dir = Tangerine365\lib\Get::req('dir', DOTY_STRING, 'asc');
 
         //get total from database and validate the results count
         $total = $this->model->getCourseUserStatsTotal($id_course, $id_user);
@@ -517,20 +517,20 @@ class CoursestatsLmsController extends LmsController
             return;
         }
 
-        $id_user = FormaLms\lib\Get::req('id_user', DOTY_INT, -1);
+        $id_user = Tangerine365\lib\Get::req('id_user', DOTY_INT, -1);
         if ($id_user <= 0) {
             //...
             return;
         }
 
-        $id_lo = FormaLms\lib\Get::req('id_lo', DOTY_INT, -1);
+        $id_lo = Tangerine365\lib\Get::req('id_lo', DOTY_INT, -1);
         if ($id_lo <= 0) {
             //...
             return;
         }
 
         $result_message = '';
-        $res = FormaLms\lib\Get::req('res', DOTY_STRING, '');
+        $res = Tangerine365\lib\Get::req('res', DOTY_STRING, '');
         switch ($res) {
             case 'ok_reset':
                 $result_message = UIFeedback::info($this->_getErrorMessage('reset success'));
@@ -540,7 +540,7 @@ class CoursestatsLmsController extends LmsController
                 break;
         }
 
-        $acl_man = \FormaLms\lib\Forma::getAclManager();;
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();;
         $user_info = $acl_man->getUser($id_user, false);
         $lo_info = $this->model->getLOInfo($id_lo);
         $course_info = $this->model->getUserCourseInfo($this->idCourse, $id_user);
@@ -582,7 +582,7 @@ class CoursestatsLmsController extends LmsController
             'id_user' => $id_user,
             'id_lo' => $id_lo,
             'result_message' => $result_message,
-            'from_user' => FormaLms\lib\Get::req('from_user', DOTY_INT, 0) > 0,
+            'from_user' => Tangerine365\lib\Get::req('from_user', DOTY_INT, 0) > 0,
             'tracked' => $tracked,
             'info' => $info,
             'object_lo' => $this->model->getLOTrackObject($id_track, $lo_info->objectType,false,$lo_info->idResource),
@@ -601,7 +601,7 @@ class CoursestatsLmsController extends LmsController
             return;
         }
 
-        $id_lo = FormaLms\lib\Get::req('id_lo', DOTY_INT, -1);
+        $id_lo = Tangerine365\lib\Get::req('id_lo', DOTY_INT, -1);
         if ($id_lo <= 0) {
             //...
             return;
@@ -643,13 +643,13 @@ class CoursestatsLmsController extends LmsController
             return;
         }
 
-        $id_user = FormaLms\lib\Get::req('id_user', DOTY_INT, -1);
+        $id_user = Tangerine365\lib\Get::req('id_user', DOTY_INT, -1);
         if ($id_user <= 0) {
             //...
             return;
         }
 
-        $id_lo = FormaLms\lib\Get::req('id_lo', DOTY_INT, -1);
+        $id_lo = Tangerine365\lib\Get::req('id_lo', DOTY_INT, -1);
         if ($id_lo <= 0) {
             //...
             return;
@@ -670,13 +670,13 @@ class CoursestatsLmsController extends LmsController
             return;
         }
 
-        $id_user = FormaLms\lib\Get::req('id_user', DOTY_INT, -1);
+        $id_user = Tangerine365\lib\Get::req('id_user', DOTY_INT, -1);
         if ($id_user <= 0) {
             //...
             return;
         }
 
-        $id_course = FormaLms\lib\Get::req('id_course', DOTY_INT, -1);
+        $id_course = Tangerine365\lib\Get::req('id_course', DOTY_INT, -1);
         if ($id_course <= 0) {
             //...
             return;
@@ -702,7 +702,7 @@ class CoursestatsLmsController extends LmsController
             return;
         }
 
-        $id_user = FormaLms\lib\Get::req('id_user', DOTY_INT, -1);
+        $id_user = Tangerine365\lib\Get::req('id_user', DOTY_INT, -1);
         if ($id_user <= 0) {
             $output = ['success' => false, 'message' => $this->_getErrorMessage('invalid user')];
             echo $this->json->encode($output);
@@ -710,8 +710,8 @@ class CoursestatsLmsController extends LmsController
             return;
         }
 
-        $old_value = FormaLms\lib\Get::req('old_value', DOTY_MIXED, false);
-        $new_value = FormaLms\lib\Get::req('new_value', DOTY_MIXED, false);
+        $old_value = Tangerine365\lib\Get::req('old_value', DOTY_MIXED, false);
+        $new_value = Tangerine365\lib\Get::req('new_value', DOTY_MIXED, false);
 
         if ($old_value === false || $new_value === false) {
             $output = ['success' => false, 'message' => $this->_getErrorMessage('invalid data')];
@@ -721,7 +721,7 @@ class CoursestatsLmsController extends LmsController
         }
 
         $output = [];
-        $col = FormaLms\lib\Get::req('col', DOTY_STRING, '');
+        $col = Tangerine365\lib\Get::req('col', DOTY_STRING, '');
         switch ($col) {
             case 'status':
                 $smodel = new SubscriptionAlms($this->idCourse);
@@ -754,7 +754,7 @@ class CoursestatsLmsController extends LmsController
             return;
         }
 
-        $id_user = FormaLms\lib\Get::req('id_user', DOTY_INT, -1);
+        $id_user = Tangerine365\lib\Get::req('id_user', DOTY_INT, -1);
         if ($id_user <= 0) {
             $output = ['success' => false, 'message' => $this->_getErrorMessage('invalid user')];
             echo $this->json->encode($output);
@@ -762,7 +762,7 @@ class CoursestatsLmsController extends LmsController
             return;
         }
 
-        $id_lo = FormaLms\lib\Get::req('id_lo', DOTY_INT, -1);
+        $id_lo = Tangerine365\lib\Get::req('id_lo', DOTY_INT, -1);
         if ($id_lo <= 0) {
             $output = ['success' => false, 'message' => $this->_getErrorMessage('invalid lo')];
             echo $this->json->encode($output);
@@ -770,8 +770,8 @@ class CoursestatsLmsController extends LmsController
             return;
         }
 
-        $old_value = FormaLms\lib\Get::req('old_value', DOTY_MIXED, false);
-        $new_value = FormaLms\lib\Get::req('new_value', DOTY_MIXED, false);
+        $old_value = Tangerine365\lib\Get::req('old_value', DOTY_MIXED, false);
+        $new_value = Tangerine365\lib\Get::req('new_value', DOTY_MIXED, false);
 
         if ($old_value === false || $new_value === false) {
             $output = ['success' => false, 'message' => $this->_getErrorMessage('invalid data')];
@@ -780,7 +780,7 @@ class CoursestatsLmsController extends LmsController
             return;
         }
 
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/organization/orglib.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/organization/orglib.php');
         require_once _lms_ . '/lib/lib.param.php';
 
         $repoDb = new OrgDirDb($this->idCourse);
@@ -831,7 +831,7 @@ class CoursestatsLmsController extends LmsController
                 $res = sql_query($query);
                 if ($row = sql_fetch_row($res)) {
                     list($classNameTrack, $fileNameTrack) = $row;
-                    require_once \FormaLms\lib\Forma::inc(_lms_ . "/class.module/$fileNameTrack");
+                    require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . "/class.module/$fileNameTrack");
                     $itemtrack = new $classNameTrack(null);
                 }
                 break;
@@ -846,7 +846,7 @@ class CoursestatsLmsController extends LmsController
         }
 
         $output = [];
-        $col = FormaLms\lib\Get::req('col', DOTY_STRING, '');
+        $col = Tangerine365\lib\Get::req('col', DOTY_STRING, '');
         switch ($col) {
             case 'LO_status':
                 $res = $this->model->changeLOUserStatus($id_lo, $id_user, $new_value);
@@ -958,7 +958,7 @@ class CoursestatsLmsController extends LmsController
             //filter users
             require_once _base_ . '/lib/lib.preference.php';
             $ctrlManager = new ControllerPreference();
-            $ctrl_users = $ctrlManager->getUsers(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
+            $ctrl_users = $ctrlManager->getUsers(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
             $idx = 0;
             foreach ($records as $record) {
                 if (!in_array($record->idst, $ctrl_users)) {
@@ -970,7 +970,7 @@ class CoursestatsLmsController extends LmsController
         }
 
         if (!empty($records)) {
-            $acl_man = \FormaLms\lib\Forma::getAclManager();
+            $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
             require_once _lms_ . '/lib/lib.subscribe.php';
             $cman = new CourseSubscribe_Manager();
@@ -1049,7 +1049,7 @@ class CoursestatsLmsController extends LmsController
 
         $records = $this->model->getCourseStatsList(false, $this->idCourse, false);
         if (!empty($records)) {
-            $acl_man = \FormaLms\lib\Forma::getAclManager();
+            $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
             require_once _lms_ . '/lib/lib.subscribe.php';
             $cman = new CourseSubscribe_Manager();
@@ -1192,7 +1192,7 @@ class CoursestatsLmsController extends LmsController
         $output = '<table border="1">';
         $records = $this->model->getCourseStatsList(false, $this->idCourse, false);
         if (!empty($records)) {
-            $acl_man = \FormaLms\lib\Forma::getAclManager();
+            $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
             require_once _lms_ . '/lib/lib.subscribe.php';
             $cman = new CourseSubscribe_Manager();
@@ -1259,8 +1259,8 @@ class CoursestatsLmsController extends LmsController
 
         require_once _base_ . '/lib/lib.download.php';
 
-        $id_course = FormaLms\lib\Get::req('id_course', DOTY_INT, $this->idCourse);
-        $id_user = FormaLms\lib\Get::req('id_user', DOTY_INT, 0);
+        $id_course = Tangerine365\lib\Get::req('id_course', DOTY_INT, $this->idCourse);
+        $id_user = Tangerine365\lib\Get::req('id_user', DOTY_INT, 0);
         if ((int) $this->idCourse <= 0) {
             //...
             return;
@@ -1269,7 +1269,7 @@ class CoursestatsLmsController extends LmsController
         $smodel = new SubscriptionAlms();
         $arr_status = $smodel->getUserStatusList();
 
-        $acl_man = \FormaLms\lib\Forma::getAclManager();;
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();;
         $user_info = $acl_man->getUser($id_user, false);
         $course_info = $this->model->getUserCourseInfo($id_course, $id_user);
         $info = new stdClass();
@@ -1356,7 +1356,7 @@ class CoursestatsLmsController extends LmsController
 
         $records = $this->model->getCourseStatsList(false, $this->idCourse, false);
         if (!empty($records)) {
-            $acl_man = \FormaLms\lib\Forma::getAclManager();
+            $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
             require_once _lms_ . '/lib/lib.subscribe.php';
             $cman = new CourseSubscribe_Manager();
@@ -1497,8 +1497,8 @@ class CoursestatsLmsController extends LmsController
         $delimiter = '"';
         $line_end = "\r\n";
         $pagination = false;
-        $this->idCourse = FormaLms\lib\Get::req('id_course', DOTY_INT, $this->idCourse);
-        $id_user = FormaLms\lib\Get::req('id_user', DOTY_INT, 0);
+        $this->idCourse = Tangerine365\lib\Get::req('id_course', DOTY_INT, $this->idCourse);
+        $id_user = Tangerine365\lib\Get::req('id_user', DOTY_INT, 0);
 
         // Add UTF-8 BOM for proper Excel rendering
         $output = "\xEF\xBB\xBF";
@@ -1521,7 +1521,7 @@ class CoursestatsLmsController extends LmsController
         $list = $this->model->getCourseUserStatsList2csv($pagination, $this->idCourse, $id_user);
 
         $records = [];
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         if (is_array($list)) {
             foreach ($list as $record) {
                 $row = [
@@ -1591,16 +1591,16 @@ class CoursestatsLmsController extends LmsController
 
     public function exportUsageStatistics()
     {
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $course_man = new Man_Course();
         $course_user = $course_man->getIdUserOfLevel($this->idCourse);
 
         //apply sub admin filters, if needed
-        if (!$view_all_perm && \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() == '/framework/level/admin') {
+        if (!$view_all_perm && \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() == '/framework/level/admin') {
             //filter users
             require_once _base_ . '/lib/lib.preference.php';
             $ctrlManager = new ControllerPreference();
-            $ctrl_users = $ctrlManager->getUsers(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
+            $ctrl_users = $ctrlManager->getUsers(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
             $course_user = array_intersect($course_user, $ctrl_users);
         }
 

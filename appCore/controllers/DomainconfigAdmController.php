@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 
 class DomainconfigAdmController extends AdmController
@@ -41,8 +41,8 @@ class DomainconfigAdmController extends AdmController
 
 
     public function show() {
-        if (\FormaLms\lib\Forma::errorsExists()) {
-            UIFeedback::error(\FormaLms\lib\Forma::getFormattedErrors(true));
+        if (\Tangerine365\lib\Tangerine365::errorsExists()) {
+            UIFeedback::error(\Tangerine365\lib\Tangerine365::getFormattedErrors(true));
         }
 
         $params = $this->getFieldsParams();
@@ -64,8 +64,8 @@ class DomainconfigAdmController extends AdmController
 
 
     public function insert() {
-        if (\FormaLms\lib\Forma::errorsExists()) {
-            UIFeedback::error(\FormaLms\lib\Forma::getFormattedErrors(true));
+        if (\Tangerine365\lib\Tangerine365::errorsExists()) {
+            UIFeedback::error(\Tangerine365\lib\Tangerine365::getFormattedErrors(true));
         }
         $params = $this->getFieldsParams();
         $params['title'] = Lang::t('_INSERT', 'standard');
@@ -82,8 +82,8 @@ class DomainconfigAdmController extends AdmController
     }
 
     public function edit() {
-        if (\FormaLms\lib\Forma::errorsExists()) {
-            UIFeedback::error(\FormaLms\lib\Forma::getFormattedErrors(true));
+        if (\Tangerine365\lib\Tangerine365::errorsExists()) {
+            UIFeedback::error(\Tangerine365\lib\Tangerine365::getFormattedErrors(true));
         }
         $params = $this->getFieldsParams();
         $params['title'] = Lang::t('_MOD', 'standard');

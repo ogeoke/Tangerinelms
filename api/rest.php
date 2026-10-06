@@ -12,7 +12,7 @@
  */
 date_default_timezone_set('Africa/Lagos');
 define('CORE', true);
-define('IN_FORMA', true);
+define('IN_TANGERINE365', true);
 define('IS_API', true);
 define('_deeppath_', '../');
 require dirname(__DIR__, 1) . '/base.php';
@@ -46,7 +46,7 @@ try {
         'uri' => $loggedUri,
         'query' => $loggedQuery,
         'ip' => $_SERVER['REMOTE_ADDR'] ?? '',
-        'user_id' => \FormaLms\lib\Get::req('userid', DOTY_STRING, false) ?: null,
+        'user_id' => \Tangerine365\lib\Get::req('userid', DOTY_STRING, false) ?: null,
         'content_type' => $_SERVER['CONTENT_TYPE'] ?? '',
         'content_length' => $_SERVER['CONTENT_LENGTH'] ?? 0,
     ]);
@@ -62,7 +62,7 @@ function rest_cout($string)
 
 // -----------------------------------------------------------------------------
 
-if (FormaLms\lib\Get::sett('use_rest_api', 'off') !== 'on') {
+if (Tangerine365\lib\Get::sett('use_rest_api', 'off') !== 'on') {
     rest_cout(RestAPI::HandleError('Error: API not enabled.', $GLOBALS['REST_API_ACCEPT']));
     exit();
 }
@@ -76,9 +76,9 @@ if (!isset($_GET[_REST_PARAM_NAME])) {
 }
 
 //code provided by the user in the request
-$auth_code = FormaLms\lib\Get::req('auth', DOTY_STRING, false);
-$idst = FormaLms\lib\Get::req('idst', DOTY_STRING, false);
-$userid = FormaLms\lib\Get::req('userid', DOTY_STRING, false);
+$auth_code = Tangerine365\lib\Get::req('auth', DOTY_STRING, false);
+$idst = Tangerine365\lib\Get::req('idst', DOTY_STRING, false);
+$userid = Tangerine365\lib\Get::req('userid', DOTY_STRING, false);
 
 $rest_params = explode('/', $_GET[_REST_PARAM_NAME]);
 $numparams = count($rest_params);

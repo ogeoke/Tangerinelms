@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once _base_ . '/lib/lib.utils.php';
 
@@ -163,7 +163,7 @@ function showWikiSelect(&$out, &$lang)
     require_once _adm_ . '/lib/lib.wiki.php';
 
     $um = &UrlManager::getInstance();
-    $um->setStdQuery('sn=' . FormaLms\lib\Get::cur_plat() . '&op=wiki_sel');
+    $um->setStdQuery('sn=' . Tangerine365\lib\Get::cur_plat() . '&op=wiki_sel');
     //$um->setBaseUrl($_SERVER["script_name"]);
 
     $wiki_id = getEditorWikiId();
@@ -234,7 +234,7 @@ function addLinkPopupJS()
 {
     $res = '';
 
-    $sn = FormaLms\lib\Get::cur_plat();
+    $sn = Tangerine365\lib\Get::cur_plat();
     /*	if ($sn != "framework")
             $src=$GLOBALS[$sn]["url"].$GLOBALS["where_files_relative"]."/".$src;
         else
@@ -775,13 +775,13 @@ function getEditorWikiId()
 {
     $wiki_id = 0;
 
-    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+    $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
     if (!empty($session->get('editor_in_wiki'))) {
         $wiki_id = $session->get('editor_in_wiki');
     }
 
-    if (!empty(FormaLms\lib\Get::req('wiki_id', DOTY_ALPHANUM, ''))) {
-        $wiki_id = FormaLms\lib\Get::req('wiki_id', DOTY_ALPHANUM, '');
+    if (!empty(Tangerine365\lib\Get::req('wiki_id', DOTY_ALPHANUM, ''))) {
+        $wiki_id = Tangerine365\lib\Get::req('wiki_id', DOTY_ALPHANUM, '');
     }
 
     return $wiki_id;

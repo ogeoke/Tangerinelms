@@ -11,9 +11,9 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
-require_once \FormaLms\lib\Forma::inc(_lms_ . '/class.module/learning.object.php');
+require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/class.module/learning.object.php');
 
 define('_scorm_basepath', $GLOBALS['where_lms'] . '/modules/scorm/');
 
@@ -123,9 +123,9 @@ class Learning_ScormOrg extends Learning_Object
     {
         $this->back_url = $back_url;
 
-        \FormaLms\lib\Forma::removeErrors();
+        \Tangerine365\lib\Tangerine365::removeErrors();
 
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/scorm/scorm.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/scorm/scorm.php');
         additem($this);
     }
 
@@ -143,8 +143,8 @@ class Learning_ScormOrg extends Learning_Object
         $this->id = $id;
         $this->back_url = $back_url;
 
-        \FormaLms\lib\Forma::removeErrors();
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/scorm/scorm.php');
+        \Tangerine365\lib\Tangerine365::removeErrors();
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/scorm/scorm.php');
 
         if($mode === 'scorm_edit'){
             modscorm($this);
@@ -164,8 +164,8 @@ class Learning_ScormOrg extends Learning_Object
      **/
     public function play($id, $id_param, $back_url)
     {
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.param.php');
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/scorm/scorm.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.param.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/scorm/scorm.php');
         $idReference = getLOParam($id_param, 'idReference');
         $autoplay = getLOParam($id_param, 'autoplay');
         $playertemplate = getLOParam($id_param, 'playertemplate');
@@ -176,7 +176,7 @@ class Learning_ScormOrg extends Learning_Object
 
     public function env_play($id_reference, $back_url, $options = [])
     {
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/scorm/scorm.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/scorm/scorm.php');
         $this->id_reference = $id_reference;
         $this->back_url = $back_url;
         play($this->id, $id_reference, $back_url, true, 'default', $this->environment);
@@ -192,7 +192,7 @@ class Learning_ScormOrg extends Learning_Object
      **/
     public function del($id, $back_url = null)
     {
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/scorm/scorm.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/scorm/scorm.php');
 
         list($idscorm_package) = sql_fetch_row(sql_query('
 		SELECT idscorm_package 
@@ -214,7 +214,7 @@ class Learning_ScormOrg extends Learning_Object
      **/
     public function copy($id, $back_url = null)
     {
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/scorm/scorm.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/scorm/scorm.php');
 
         list($idscorm_package) = sql_fetch_row(sql_query('
 		SELECT idscorm_package 
@@ -288,7 +288,7 @@ class Learning_ScormOrg extends Learning_Object
 
     public function trackDetails($user, $org)
     {
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/organization/orgresults.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/organization/orgresults.php');
         getTrackingTable($user, $org);
     }
 }

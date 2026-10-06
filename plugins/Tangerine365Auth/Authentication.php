@@ -10,9 +10,9 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-namespace Plugin\FormaAuth;
+namespace Plugin\Tangerine365Auth;
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 use Auth\Controllers\RegisterController;
 use Form;
@@ -41,9 +41,9 @@ class Authentication extends \PluginAuthentication implements \PluginAuthenticat
         }
 
         return [
-            'name' => 'FormaAuth',
+            'name' => 'Tangerine365Auth',
             'type' => self::AUTH_TYPE_BASE,
-            'form' => Form::openForm('login_confirm', \FormaLms\lib\Get::rel_path('base') . '/index.php?r=' . _login_ . '&plugin=' . Plugin::getName() . $redirect, 'form-floating', false, '', ' autocomplete="off" data-encrypt="true" ')
+            'form' => Form::openForm('login_confirm', \Tangerine365\lib\Get::rel_path('base') . '/index.php?r=' . _login_ . '&plugin=' . Plugin::getName() . $redirect, 'form-floating', false, '', ' autocomplete="off" data-encrypt="true" ')
                 . $orgCodeField . '
         <div class="auth-page__input-container mb-4">
             <label class="fs-4">' . Lang::t("_USERNAME", "login") . '</label>
@@ -138,15 +138,15 @@ class Authentication extends \PluginAuthentication implements \PluginAuthenticat
             return EMAIL_NOT_VERIFIED;
         }
 
-        $user = \FormaLms\lib\FormaUser::createFormaUserFromLogin($login_data['userid'], $login_data['password'], 'public_area'); // XXX: ??? $login_data['lang'])
+        $user = \Tangerine365\lib\Tangerine365User::createFormaUserFromLogin($login_data['userid'], $login_data['password'], 'public_area'); // XXX: ??? $login_data['lang'])
         if ($user === false) {
             self::_loginFailure($login_data['userid']);
-            self::_auditLoginFailure($login_data['userid'], \FormaLms\lib\Audit\AuditLog::RESULT_FAILED, 'Invalid username or password');
+            self::_auditLoginFailure($login_data['userid'], \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED, 'Invalid username or password');
 
             return ACCESS_FAILURE;
         } else if ($user === ACCOUNT_SUSPENDED) {
             self::_loginFailure($login_data['userid']);
-            self::_auditLoginFailure($login_data['userid'], \FormaLms\lib\Audit\AuditLog::RESULT_DENIED, 'Account suspended');
+            self::_auditLoginFailure($login_data['userid'], \Tangerine365\lib\Audit\AuditLog::RESULT_DENIED, 'Account suspended');
 
             return ACCOUNT_SUSPENDED;
         }
@@ -154,7 +154,7 @@ class Authentication extends \PluginAuthentication implements \PluginAuthenticat
         if(isCloudInstance() && $user->isTenantUser()){
             TenantContext::setTenantData($user->getTenantId());
             \Util::load_setting(
-                \FormaLms\lib\Get::cfg("prefix_fw") . "_setting",
+                \Tangerine365\lib\Get::cfg("prefix_fw") . "_setting",
                 "framework",true
             );
         }
@@ -168,9 +168,9 @@ class Authentication extends \PluginAuthentication implements \PluginAuthenticat
     private static function _auditLoginFailure($username, $result, $reason)
     {
         $username = mb_substr(trim((string)$username), 0, 100);
-        \FormaLms\lib\Audit\AuditLog::record($result === \FormaLms\lib\Audit\AuditLog::RESULT_DENIED ? 'User Login Denied' : 'User Login Failed', [
+        \Tangerine365\lib\Audit\AuditLog::record($result === \Tangerine365\lib\Audit\AuditLog::RESULT_DENIED ? 'User Login Denied' : 'User Login Failed', [
             'summary' => 'Sign-in rejected: ' . $reason,
-            'event_type' => $result === \FormaLms\lib\Audit\AuditLog::RESULT_DENIED ? 'auth.login_denied' : 'auth.login_failed',
+            'event_type' => $result === \Tangerine365\lib\Audit\AuditLog::RESULT_DENIED ? 'auth.login_denied' : 'auth.login_failed',
             'category' => 'security',
             'result' => $result,
             'severity' => 'warning',
@@ -196,7 +196,7 @@ class Authentication extends \PluginAuthentication implements \PluginAuthenticat
 
     private static function _incrementSessionLoginFailuresNumber()
     {
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         $session->set('user_attempt_lasttime', time());
 
         if (!$session->get('user_attempt_number')) {
@@ -212,7 +212,7 @@ class Authentication extends \PluginAuthentication implements \PluginAuthenticat
     {
         new UserManager(); // TODO: rimuovere workaround
         $options = new UserManagerOption();
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         $save_log_attempts = $options->getOption('save_log_attempt');
 
         switch ($save_log_attempts) {
@@ -247,7 +247,7 @@ class Authentication extends \PluginAuthentication implements \PluginAuthenticat
 
     private static function _getLoginData()
     {
-        require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.usermanager.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.usermanager.php');
 
         $user_manager = new UserManager();
         $login_data = $user_manager->getLoginInfo();

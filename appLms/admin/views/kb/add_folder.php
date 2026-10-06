@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-$languages = \FormaLms\lib\Forma::langManager()->getAllLanguages(true);
+$languages = \Tangerine365\lib\Tangerine365::langManager()->getAllLanguages(true);
 $std_lang = Lang::get();
 $form_content = '';
 

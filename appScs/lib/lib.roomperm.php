@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class RoomPermissions
 {
@@ -25,7 +25,7 @@ class RoomPermissions
     {
         $this->prefix = ($prefix !== false ? $prefix : $GLOBALS['prefix_scs']);
         $this->dbconn = $dbconn;
-        $this->platform = FormaLms\lib\Get::cur_plat();
+        $this->platform = Tangerine365\lib\Get::cur_plat();
         $this->room_id = (int) $room_id;
         $this->module = $module;
     }

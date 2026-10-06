@@ -4,7 +4,7 @@ $escape = static function ($value) {
 };
 $hour = (int)date('G');
 $greeting = $hour < 12 ? 'Good morning' : ($hour < 18 ? 'Good afternoon' : 'Good evening');
-$displayName = \FormaLms\lib\FormaUser::getCurrentUser()->getUserName();
+$displayName = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserName();
 $totalUsers = max(0, (int)$user_stats['all'] - 1);
 $maxCourseAccesses = !empty($top_courses) ? max(0, (int)$top_courses[0]['accesses']) : 0;
 $statusTotal = max(0, (int)($user_status_stats['total'] ?? 0));
@@ -12,7 +12,7 @@ $statusPercentage = static function ($count) use ($statusTotal) {
     $percentage = $statusTotal > 0 ? ((int)$count / $statusTotal) * 100 : 0;
     return $percentage == 0 ? '0%' : number_format($percentage, 1) . '%';
 };
-$locale = FormaLangManager::getInstance()->getLanguageBrowsercode(Lang::get());
+$locale = Tangerine365LangManager::getInstance()->getLanguageBrowsercode(Lang::get());
 $currentDate = class_exists('IntlDateFormatter')
     ? (new IntlDateFormatter($locale, IntlDateFormatter::FULL, IntlDateFormatter::NONE))->format(new DateTime())
     : date('l, F j, Y');
@@ -277,7 +277,7 @@ if ($permissions['view_user']) $this->widget('dialog', ['id' => 'status_user_dia
 if ($permissions['mod_user']) $this->widget('dialog', ['id' => 'chgpwd_user_dialog', 'dynamicContent' => true, 'constrainToViewport' => false, 'ajaxUrl' => 'this.href', 'dynamicAjaxUrl' => true, 'fixedCenter' => false, 'callback' => 'Dashboard.changePasswordCallback', 'renderEvent' => 'Dashboard.changePasswordRenderEvent', 'callEvents' => [['caller' => 'quicklinks_users_chgpwd', 'event' => 'click']]]);
 if ($permissions['add_user']) {
     $this->widget('dialog', ['id' => 'create_user_dialog', 'dynamicContent' => true, 'ajaxUrl' => 'this.href', 'dynamicAjaxUrl' => true, 'fixedCenter' => false, 'constrainToViewport' => false, 'renderEvent' => 'Dashboard.createUserRenderEvent', 'callback' => 'Dashboard.createUserCallback', 'callEvents' => [['caller' => 'quicklinks_users_create', 'event' => 'click']]]);
-    $this->widget('tree', ['id' => 'createuser_orgchart_tree', 'ajaxUrl' => 'ajax.adm_server.php?r=adm/usermanagement/gettreedata_create', 'treeClass' => 'DialogOrgFolderTree', 'treeFile' => FormaLms\lib\Get::rel_path('adm') . '/views/usermanagement/orgchartfoldertree.js', 'initialSelectedNode' => 0, 'show' => 'tree', 'useCheckboxes' => 'true', 'initialSelectorData' => [0], 'setSelectedNodeOnServer' => false, 'hiddenSelection' => 'orgchart_hidden_selection', 'runtime' => true, 'languages' => ['_ROOT' => FormaLms\lib\Get::sett('title_organigram_chart', Lang::t('_ORG_CHART', 'organization_chart')), '_LOADING' => Lang::t('_LOADING', 'standard')]]);
+    $this->widget('tree', ['id' => 'createuser_orgchart_tree', 'ajaxUrl' => 'ajax.adm_server.php?r=adm/usermanagement/gettreedata_create', 'treeClass' => 'DialogOrgFolderTree', 'treeFile' => Tangerine365\lib\Get::rel_path('adm') . '/views/usermanagement/orgchartfoldertree.js', 'initialSelectedNode' => 0, 'show' => 'tree', 'useCheckboxes' => 'true', 'initialSelectorData' => [0], 'setSelectedNodeOnServer' => false, 'hiddenSelection' => 'orgchart_hidden_selection', 'runtime' => true, 'languages' => ['_ROOT' => Tangerine365\lib\Get::sett('title_organigram_chart', Lang::t('_ORG_CHART', 'organization_chart')), '_LOADING' => Lang::t('_LOADING', 'standard')]]);
 }
 if ($permissions['subscribe']) $this->widget('dialog', ['id' => 'subscr_course_dialog', 'dynamicContent' => true, 'ajaxUrl' => 'this.href', 'dynamicAjaxUrl' => true, 'fixedCenter' => false, 'callback' => 'Dashboard.subscribeToCourseCallback', 'renderEvent' => 'Dashboard.subscribeToCourseRenderEvent', 'callEvents' => [['caller' => 'quicklinks_courses_subscr', 'event' => 'click']]]);
 $this->widget('dialog', ['id' => 'certificate_dialog', 'width' => '700px', 'dynamicContent' => true, 'ajaxUrl' => 'this.href', 'dynamicAjaxUrl' => true, 'fixedCenter' => false, 'constrainToViewport' => true, 'callback' => 'Dashboard.certificateCallback', 'renderEvent' => 'Dashboard.certificateRenderEvent', 'callEvents' => [['caller' => 'find_certificate', 'event' => 'click']]]);

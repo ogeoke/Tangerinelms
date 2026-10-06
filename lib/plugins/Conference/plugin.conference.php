@@ -57,7 +57,7 @@ interface PluginConferenceInterface
 
 /**
  * Base class of plugin conference.
- * The plugin must implement the FormaPluginConferenceInterface interface.
+ * The plugin must implement the Tangerine365PluginConferenceInterface interface.
  */
 abstract class PluginConference implements PluginConferenceInterface
 {
@@ -66,13 +66,13 @@ abstract class PluginConference implements PluginConferenceInterface
 /**
  * @deprecated
  */
-interface FormaPluginConferenceInterface extends PluginConferenceInterface
+interface Tangerine365PluginConferenceInterface extends PluginConferenceInterface
 {
 }
 
 /**
  * @deprecated
  */
-abstract class FormaPluginConference extends PluginConference
+abstract class Tangerine365PluginConference extends PluginConference
 {
 }

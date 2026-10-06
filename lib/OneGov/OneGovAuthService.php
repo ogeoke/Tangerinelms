@@ -1,22 +1,22 @@
 <?php
 
 /*
- * 1Gov SSO Integration for Forma LMS
+ * 1Gov SSO Integration for Tangerine365 LMS
  *
  * Handles SSO authentication between the 1Gov parent application
- * and this Forma LMS instance. Users authenticated in 1Gov are
+ * and this Tangerine365 LMS instance. Users authenticated in 1Gov are
  * seamlessly logged into the LMS without re-entering credentials.
  */
 
-namespace FormaLms\lib\OneGov;
+namespace Tangerine365\lib\OneGov;
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * 1Gov SSO Authentication Service
  *
  * Detects 1Gov instances, validates tokens via the 1Gov API,
- * finds or creates Forma LMS users, and establishes sessions.
+ * finds or creates Tangerine365 LMS users, and establishes sessions.
  */
 class OneGovAuthService
 {
@@ -26,7 +26,7 @@ class OneGovAuthService
     private static ?self $instance = null;
 
     /**
-     * @var \FormaACLManager|null
+     * @var \Tangerine365ACLManager|null
      */
     private $aclManager;
 
@@ -113,7 +113,7 @@ class OneGovAuthService
      */
     public static function getRedirectUrl(): string
     {
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         $toggles = $session->get('onegov_toggle_details');
 
         if (is_array($toggles) && !empty($toggles['adminUI']['url'])) {
@@ -130,7 +130,7 @@ class OneGovAuthService
      */
     public static function is1GovLogin(): bool
     {
-        $manager = \FormaLms\lib\Session\SessionManager::getInstance();
+        $manager = \Tangerine365\lib\Session\SessionManager::getInstance();
 
         if (!$manager) {
             return false;
@@ -156,7 +156,7 @@ class OneGovAuthService
      */
     public static function getOneGovSiteUrl(string $app = 'lms'): ?string
     {
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         $tenantId = $session->get(self::SESSION_KEY_ONEGOV_TENANT_ID, '');
 
         if (empty($tenantId)) {
@@ -195,7 +195,7 @@ class OneGovAuthService
 
         $escapedMessage = htmlspecialchars($message, ENT_QUOTES, 'UTF-8');
         $escapedRedirect = htmlspecialchars($redirectUrl, ENT_QUOTES, 'UTF-8');
-        $basePath = \FormaLms\lib\Get::rel_path('base');
+        $basePath = \Tangerine365\lib\Get::rel_path('base');
     ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -260,7 +260,7 @@ class OneGovAuthService
             return trim((string) $_COOKIE['token']);
         }
 
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         if ($session->has(self::SESSION_KEY_ONEGOV_TOKEN)) {
             return $session->get(self::SESSION_KEY_ONEGOV_TOKEN);
         }
@@ -283,7 +283,7 @@ class OneGovAuthService
             return false;
         }
 
-        $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+        $currentUser = \Tangerine365\lib\Tangerine365User::getCurrentUser();
         if ($currentUser->isLoggedIn()) {
             return false;
         }
@@ -380,7 +380,7 @@ class OneGovAuthService
      */
     public function clearTokenFromSession(): void
     {
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         $dirty = false;
 
         foreach ([self::SESSION_KEY_ONEGOV_TOKEN, self::SESSION_KEY_ONEGOV_LOGIN, self::SESSION_KEY_ONEGOV_TENANT_ID] as $key) {
@@ -453,7 +453,7 @@ class OneGovAuthService
         // Store toggleDetails in session
         $toggleDetails = $userData['toggleDetails'] ?? null;
         if ($toggleDetails) {
-            $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+            $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
             $session->set('onegov_toggle_details', $toggleDetails);
             $session->save();
         }
@@ -473,7 +473,7 @@ class OneGovAuthService
      */
     public static function getToggleDetails(): ?array
     {
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         if ($session->has('onegov_toggle_details')) {
             $toggles = $session->get('onegov_toggle_details');
             if (is_array($toggles)) {
@@ -571,7 +571,7 @@ class OneGovAuthService
     // =========================================================================
 
     /**
-     * Find an existing Forma LMS user matching the 1Gov user data.
+     * Find an existing Tangerine365 LMS user matching the 1Gov user data.
      *
      * Lookup order:
      * 1. by onegov_id (token — stable external identifier from 1Gov)
@@ -613,7 +613,7 @@ class OneGovAuthService
     }
 
     /**
-     * Associate a 1Gov external ID with an existing Forma LMS user.
+     * Associate a 1Gov external ID with an existing Tangerine365 LMS user.
      *
      * @param int    $idst     The user's idst
      * @param string $onegovId The 1Gov external user ID (token from 1Gov API)
@@ -958,13 +958,13 @@ class OneGovAuthService
     // =========================================================================
 
     /**
-     * Establish a Forma LMS session for the authenticated user.
+     * Establish a Tangerine365 LMS session for the authenticated user.
      *
      * This replicates the exact session establishment pattern used by
      * HomepageAdmController::sso() in appCore/controllers/HomepageAdmController.php:1045-1061.
      *
      * Steps:
-     * 1. Create FormaUser instance from the username
+     * 1. Create Tangerine365User instance from the username
      * 2. Set language preference
      * 3. Call AuthenticationManager::saveUser() to establish the session
      *
@@ -975,7 +975,7 @@ class OneGovAuthService
     {
         $username = $userInfo[ACL_INFO_USERID];
 
-        $user = new \FormaLms\lib\FormaUser($username, 'public_area');
+        $user = new \Tangerine365\lib\Tangerine365User($username, 'public_area');
         \Lang::set($user->getUserPreference()->getLanguage());
 
         $authManager = new \AuthenticationManager();
@@ -1002,7 +1002,7 @@ class OneGovAuthService
            return;
        }
 
-       $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+       $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
        $session->set(self::SESSION_KEY_ONEGOV_TOKEN, $token);
        $session->set(self::SESSION_KEY_ONEGOV_LOGIN, true);
        $session->set(self::SESSION_KEY_ONEGOV_TENANT_ID, $userData['tenantId'] ?? '');
@@ -1084,7 +1084,7 @@ class OneGovAuthService
             return false;
         }
 
-        // Establish Forma LMS session
+        // Establish Tangerine365 LMS session
         $result = $this->loginUser($userInfo);
 
         if ($result === USER_SAVED) {
@@ -1125,7 +1125,7 @@ class OneGovAuthService
      * If the permission from 1Gov differs from the current level,
      * move the user to the correct group.
      *
-     * @param array $userInfo The existing Forma LMS user info
+     * @param array $userInfo The existing Tangerine365 LMS user info
      * @param array $userData The 1Gov API user data
      */
     private function syncPermissionLevel(array $userInfo, array $userData): void
@@ -1178,7 +1178,7 @@ class OneGovAuthService
      * If the user's tenant has changed (e.g. moved to a different org),
      * add them to the new org chart groups.
      *
-     * @param array $userInfo The existing Forma LMS user info
+     * @param array $userInfo The existing Tangerine365 LMS user info
      * @param array $userData The 1Gov API user data
      */
     private function syncTenantOrgGroup(array $userInfo, array $userData): void
@@ -1221,10 +1221,10 @@ class OneGovAuthService
     /**
      * Get the ACL manager instance.
      */
-    private function getAclManager(): \FormaACLManager
+    private function getAclManager(): \Tangerine365ACLManager
     {
         if ($this->aclManager === null) {
-            $this->aclManager = \FormaLms\lib\Forma::getAclManager();
+            $this->aclManager = \Tangerine365\lib\Tangerine365::getAclManager();
         }
 
         return $this->aclManager;
@@ -1237,7 +1237,7 @@ class OneGovAuthService
      */
     public function getPostLoginRedirect(): string
     {
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
 
         // Check for forced password renewal
         if ($session->has('must_renew_pwd')) {
@@ -1250,7 +1250,7 @@ class OneGovAuthService
         }
 
         // Default: LMS homepage for regular users, admin for admins
-        $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+        $currentUser = \Tangerine365\lib\Tangerine365User::getCurrentUser();
         if ($currentUser->isLoggedIn() && $currentUser->isAdmin()) {
             return _homepage_;
         }

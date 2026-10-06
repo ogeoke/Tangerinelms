@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * Display a progress bar with
@@ -314,8 +314,8 @@ function saveTrackStatusChange($idUser, $idCourse, $status)
         require_once _lms_ . '/lib/lib.course.php';
         require_once _base_ . '/lib/lib.eventmanager.php';
 
-        $cd = new FormaCourse($idCourse);
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $cd = new Tangerine365Course($idCourse);
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $teachers = Man_Course::getIdUserOfLevel($idCourse, '6');
 
         $array_subst = [

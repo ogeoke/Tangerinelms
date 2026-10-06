@@ -1,8 +1,8 @@
 <?php
 
-namespace FormaLms\db\queries\mysqli;
+namespace Tangerine365\db\queries\mysqli;
 
-class FormaConnectorCourseExportQuery
+class Tangerine365ConnectorCourseExportQuery
 {
     public static function connect($params = [])
     {

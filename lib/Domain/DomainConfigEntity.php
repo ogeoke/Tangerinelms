@@ -1,5 +1,5 @@
 <?php
-namespace FormaLms\lib\Domain;
+namespace Tangerine365\lib\Domain;
 /*
  * FORMA - The E-Learning Suite
  *
@@ -11,7 +11,7 @@ namespace FormaLms\lib\Domain;
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class DomainConfigEntity
 {
@@ -33,7 +33,7 @@ class DomainConfigEntity
 
     public function __construct($host) {
         
-        $this->db =\FormaLms\db\DbConn::getInstance();
+        $this->db =\Tangerine365\db\DbConn::getInstance();
 
         return $this->getDomainConfigs($host);
     }

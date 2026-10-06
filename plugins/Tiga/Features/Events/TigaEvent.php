@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-namespace FormaLms\plugins\Tiga\Features\Events;
+namespace Tangerine365\plugins\Tiga\Features\Events;
 
 /**
  * Class PluginEvent.
@@ -36,11 +36,11 @@ class TigaEvent
         }
 
         $this->tigaCtrl = $this->pg::get_feature('alms', 'tiga');
-        $this->cssPath = \FormaLms\lib\Get::rel_path('base') . '/plugins/Tiga/Features/appLms/admin/views/tiga/tigacss.css?v=' . time();
-        $this->jsPath = \FormaLms\lib\Get::rel_path('base') . '/plugins/Tiga/Features/appLms/admin/views/tiga/tigascript.js?v=' . time();
-        $this->db = \FormaLms\db\DbConn::getInstance();
-        $this->session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
-        $this->curUser = \FormaLms\lib\FormaUser::getCurrentUser();
+        $this->cssPath = \Tangerine365\lib\Get::rel_path('base') . '/plugins/Tiga/Features/appLms/admin/views/tiga/tigacss.css?v=' . time();
+        $this->jsPath = \Tangerine365\lib\Get::rel_path('base') . '/plugins/Tiga/Features/appLms/admin/views/tiga/tigascript.js?v=' . time();
+        $this->db = \Tangerine365\db\DbConn::getInstance();
+        $this->session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
+        $this->curUser = \Tangerine365\lib\Tangerine365User::getCurrentUser();
         $this->userIdst = $this->curUser->getIdSt();
 
         if ($initializeAssets) {
@@ -127,7 +127,7 @@ class TigaEvent
     public function incompleteProfile()
     {
         // Skip incomplete profile notification for 1Gov instances
-        if (\FormaLms\lib\OneGov\OneGovAuthService::is1Gov() || is1GovSource()) {
+        if (\Tangerine365\lib\OneGov\OneGovAuthService::is1Gov() || is1GovSource()) {
             return;
         }
         

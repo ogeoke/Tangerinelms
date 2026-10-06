@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once _base_ . '/lib/lib.treedb.php';
 require_once _base_ . '/lib/lib.treeview.php';
@@ -929,7 +929,7 @@ class RepoTreeView extends TreeView
                             $idResource,
                             0, /* idCategory */
                             0, /* idUser */
-                            \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), /* idAuthor */
+                            \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), /* idAuthor */
                             '1.0' /* version */,
                             '_DIFFICULT_MEDIUM', /* difficult */
                             '', /* description */
@@ -950,7 +950,7 @@ class RepoTreeView extends TreeView
                                 $idResource,
                                 0, /* idCategory */
                                 0, /* idUser */
-                                \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), /* idAuthor */
+                                \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), /* idAuthor */
                                 '1.0' /* version */,
                                 '_DIFFICULT_MEDIUM', /* difficult */
                                 '', /* description */
@@ -972,7 +972,7 @@ class RepoTreeView extends TreeView
                                 $idResource,
                                 0, /* idCategory */
                                 0, /* idUser */
-                                \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), /* idAuthor */
+                                \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), /* idAuthor */
                                 '1.0' /* version */,
                                 '_DIFFICULT_MEDIUM', /* difficult */
                                 '', /* description */
@@ -1015,7 +1015,7 @@ class RepoTreeView extends TreeView
                         $idResource,
                         0, /* idCategory */
                         0, /* idUser */
-                        \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), /* idAuthor */
+                        \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), /* idAuthor */
                         '1.0' /* version */,
                         '_DIFFICULT_MEDIUM', /* difficult */
                         '', /* description */
@@ -1116,7 +1116,7 @@ class RepoTreeView extends TreeView
                         . ' title="' . $this->_getOpCopyTitle() . ': ' . $this->getFolderPrintName($stack[$level]['folder']) . '" '
                         . ' alt="' . $this->_getOpCopyTitle() . ': ' . $this->getFolderPrintName($stack[$level]['folder']) . '" />';
                     if ($stack[1]['folder']->otherValues[5] == $this->session->get('public_area_idst') ||
-                        \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() == ADMIN_GROUP_GODADMIN) {
+                        \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() == ADMIN_GROUP_GODADMIN) {
                         $elem .= '<input type="image" class="tree_view_image" '
                             . ' src="' . $this->_getEditImage() . '"'
                             . ' id="' . $this->id . '_' . $this->_getOpEditLOId() . '_' . $stack[$level]['folder']->id . '" '

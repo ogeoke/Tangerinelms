@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class CommunicationLmsController extends LmsController
 {
@@ -30,12 +30,12 @@ class CommunicationLmsController extends LmsController
 
     public function track_communication()
     {
-        $id_comm = FormaLms\lib\Get::req('id_comm', DOTY_INT, 0);
+        $id_comm = Tangerine365\lib\Get::req('id_comm', DOTY_INT, 0);
         $model = new CommunicationAlms();
-        $comm = $model->findByPk($id_comm, \FormaLms\lib\FormaUser::getCurrentUser()->getArrSt());
+        $comm = $model->findByPk($id_comm, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getArrSt());
 
         if ($comm !== false && $comm['type_of'] == 'none') {
-            $model->markAsRead($id_comm, \FormaLms\lib\FormaUser::getCurrentUser()->getId());
+            $model->markAsRead($id_comm, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getId());
         }
         if (defined('IS_AJAX')) {
             echo json_encode($comm);
@@ -84,14 +84,14 @@ class CommunicationLmsController extends LmsController
 
     public function gettabledata()
     {
-        $start_index = FormaLms\lib\Get::req('startIndex', DOTY_INT, 0);
-        $results = FormaLms\lib\Get::req('results', DOTY_MIXED, FormaLms\lib\Get::sett('visuItem', 25));
-        $sort = FormaLms\lib\Get::req('sort', DOTY_MIXED, 'title');
-        $dir = FormaLms\lib\Get::req('dir', DOTY_MIXED, 'asc');
+        $start_index = Tangerine365\lib\Get::req('startIndex', DOTY_INT, 0);
+        $results = Tangerine365\lib\Get::req('results', DOTY_MIXED, Tangerine365\lib\Get::sett('visuItem', 25));
+        $sort = Tangerine365\lib\Get::req('sort', DOTY_MIXED, 'title');
+        $dir = Tangerine365\lib\Get::req('dir', DOTY_MIXED, 'asc');
 
         $model = new CommunicationAlms();
-        $communications = $model->findAllUnread(0, 0, 'publish_date', 'DESC', \FormaLms\lib\FormaUser::getCurrentUser()->getId(), [
-            'viewer' => \FormaLms\lib\FormaUser::getCurrentUser()->getArrSt(),
+        $communications = $model->findAllUnread(0, 0, 'publish_date', 'DESC', \Tangerine365\lib\Tangerine365User::getCurrentUser()->getId(), [
+            'viewer' => \Tangerine365\lib\Tangerine365User::getCurrentUser()->getArrSt(),
         ]);
 
         foreach ($communications as $id => $comm) {
@@ -145,14 +145,14 @@ class CommunicationLmsController extends LmsController
 
     public function gethistorydata()
     {
-        $start_index = FormaLms\lib\Get::req('startIndex', DOTY_INT, 0);
-        $results = FormaLms\lib\Get::req('results', DOTY_MIXED, FormaLms\lib\Get::sett('visuItem', 25));
-        $sort = FormaLms\lib\Get::req('sort', DOTY_MIXED, 'title');
-        $dir = FormaLms\lib\Get::req('dir', DOTY_MIXED, 'asc');
+        $start_index = Tangerine365\lib\Get::req('startIndex', DOTY_INT, 0);
+        $results = Tangerine365\lib\Get::req('results', DOTY_MIXED, Tangerine365\lib\Get::sett('visuItem', 25));
+        $sort = Tangerine365\lib\Get::req('sort', DOTY_MIXED, 'title');
+        $dir = Tangerine365\lib\Get::req('dir', DOTY_MIXED, 'asc');
 
         $model = new CommunicationAlms();
-        $communications = $model->findAllReaded(0, 0, 'publish_date', 'DESC', \FormaLms\lib\FormaUser::getCurrentUser()->getId(), [
-            'viewer' => \FormaLms\lib\FormaUser::getCurrentUser()->getArrSt(),
+        $communications = $model->findAllReaded(0, 0, 'publish_date', 'DESC', \Tangerine365\lib\Tangerine365User::getCurrentUser()->getId(), [
+            'viewer' => \Tangerine365\lib\Tangerine365User::getCurrentUser()->getArrSt(),
         ]);
 
         foreach ($communications as $id => $comm) {
@@ -210,8 +210,8 @@ class CommunicationLmsController extends LmsController
     public function newTask()
     {
         $model = new CommunicationAlms();
-        $communications = $model->findAllUnread(0, 0, 'publish_date', 'DESC', \FormaLms\lib\FormaUser::getCurrentUser()->getId(), [
-            'viewer' => \FormaLms\lib\FormaUser::getCurrentUser()->getArrSt(),
+        $communications = $model->findAllUnread(0, 0, 'publish_date', 'DESC', \Tangerine365\lib\Tangerine365User::getCurrentUser()->getId(), [
+            'viewer' => \Tangerine365\lib\Tangerine365User::getCurrentUser()->getArrSt(),
         ]);
         $this->render('communication', [
             'communications' => $communications,
@@ -221,8 +221,8 @@ class CommunicationLmsController extends LmsController
     public function historyTask()
     {
         $model = new CommunicationAlms();
-        $communications = $model->findAllReaded(0, 0, 'publish_date', 'DESC', \FormaLms\lib\FormaUser::getCurrentUser()->getId(), [
-            'viewer' => \FormaLms\lib\FormaUser::getCurrentUser()->getArrSt(),
+        $communications = $model->findAllReaded(0, 0, 'publish_date', 'DESC', \Tangerine365\lib\Tangerine365User::getCurrentUser()->getId(), [
+            'viewer' => \Tangerine365\lib\Tangerine365User::getCurrentUser()->getArrSt(),
         ]);
         $this->render('communication', [
             'communications' => $communications,
@@ -231,18 +231,18 @@ class CommunicationLmsController extends LmsController
 
     public function playTask()
     {
-        $id_comm = FormaLms\lib\Get::req('id_comm', DOTY_INT, 0);
-        $unread = FormaLms\lib\Get::req('unread', DOTY_INT, 0);
+        $id_comm = Tangerine365\lib\Get::req('id_comm', DOTY_INT, 0);
+        $unread = Tangerine365\lib\Get::req('unread', DOTY_INT, 0);
         $model = new CommunicationAlms();
-        $comm = $model->findByPk($id_comm, \FormaLms\lib\FormaUser::getCurrentUser()->getArrSt());
+        $comm = $model->findByPk($id_comm, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getArrSt());
 
         if ($comm !== false) {
             switch ($comm['type_of']) {
                 case 'none' :
                     if ($unread) {
-                        $model->markAsUnread($id_comm, \FormaLms\lib\FormaUser::getCurrentUser()->getId());
+                        $model->markAsUnread($id_comm, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getId());
                     } else {
-                        $model->markAsRead($id_comm, \FormaLms\lib\FormaUser::getCurrentUser()->getId());
+                        $model->markAsRead($id_comm, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getId());
                     }
 
                     break;
@@ -270,11 +270,11 @@ class CommunicationLmsController extends LmsController
 
     public function viewTask()
     {
-        $id_comm = FormaLms\lib\Get::req('id_comm', DOTY_INT, 0);
+        $id_comm = Tangerine365\lib\Get::req('id_comm', DOTY_INT, 0);
 
         $model = new CommunicationAlms();
 
-        $user = \FormaLms\lib\FormaUser::getCurrentUser();
+        $user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
         $userId = $user->getId();
         $viewer = $user->getArrSt();
 

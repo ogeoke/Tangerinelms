@@ -16,7 +16,7 @@ Events::listen('core.emaillogger.log', function ($event) {
     $body = $event['body'] ?? '';
     $status = $event['status'];
     $extra = $event['extra'] ?? [];
-    // FormaMailer sends 'error_message'
+    // Tangerine365Mailer sends 'error_message'
     $errorMessage = $event['error_message'] ?? $event['errorMessage'] ?? '';
 
     if (empty(trim($subject)) && empty(trim($body))) return;

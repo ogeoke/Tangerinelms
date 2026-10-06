@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class PrecompileLmsController extends LmsController
 {
@@ -42,11 +42,11 @@ class PrecompileLmsController extends LmsController
         $fieldlist = new FieldList();
 
         $result_message = '';
-        $res = FormaLms\lib\Get::req('res', DOTY_ALPHANUM, '');
+        $res = Tangerine365\lib\Get::req('res', DOTY_ALPHANUM, '');
         switch ($res) {
             case 'err': $result_message .= UIFeedback::notice(Lang::t('_SOME_MANDATORY_EMPTY', 'register'), true);
         }
-        $id_user = \FormaLms\lib\FormaUser::getCurrentUser()->getIdst();
+        $id_user = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst();
         $policy_checked = $this->model->getAcceptingPolicy($id_user);
         $fields_checked = $fieldlist->checkUserMandatoryFields(false);
 
@@ -57,7 +57,7 @@ class PrecompileLmsController extends LmsController
                 'fields_checked' => $fields_checked,
                 'policy_id' => $this->model->getPrivacyPolicyId(),
                 'policy_text' => $this->model->getPrivacyPolicyText(),
-                'id_user' => \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(),
+                'id_user' => \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(),
                 'fieldlist' => $fieldlist,
             ]);
         } elseif (isset($_REQUEST['r']) && $_REQUEST['r']== 'precompile/show') {
@@ -70,14 +70,14 @@ class PrecompileLmsController extends LmsController
      */
     public function set()
     {
-        $id_user = \FormaLms\lib\FormaUser::getCurrentUser()->getIdst();
+        $id_user = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst();
 
         require_once _adm_ . '/lib/lib.field.php';
         $fl = new FieldList();
         $fl->storeFieldsForUser($id_user);
 
-        $accept_policy = FormaLms\lib\Get::req('accept_policy', DOTY_INT, 0) > 0;
-        $policy_id = FormaLms\lib\Get::req('policy_id', DOTY_INT, -1);
+        $accept_policy = Tangerine365\lib\Get::req('accept_policy', DOTY_INT, 0) > 0;
+        $policy_id = Tangerine365\lib\Get::req('policy_id', DOTY_INT, -1);
         $this->model->setAcceptingPolicy($id_user, $policy_id, $accept_policy);
 
         $policy_checked = $this->model->getAcceptingPolicy($id_user);

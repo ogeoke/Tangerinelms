@@ -53,7 +53,7 @@ class RequestHandler
                 $mvc_name = $this->mvc_name;
                 $task = $this->task;
 
-                $user = \FormaLms\lib\FormaUser::getCurrentUser();
+                $user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
                 if ($user->isLoggedIn() && !$user->isAnonymous() && !in_array($task, ['check_inactivity', 'network_status'])) {
                     setLastInteractionAt();
                 }

@@ -11,14 +11,14 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-namespace FormaLms\lib\Logger;
+namespace Tangerine365\lib\Logger;
 
 use Monolog\Handler\StreamHandler;
 use Monolog\Logger;
 
-class FormaLogger
+class Tangerine365Logger
 {
-    private static ?FormaLogger $instance = null;
+    private static ?Tangerine365Logger $instance = null;
 
     private Logger $log;
 

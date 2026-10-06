@@ -11,14 +11,14 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
-if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
     function play($object_glos, $id_param)
     {
         //-kb-play-// if(!checkPerm('view', true, 'organization') && !checkPerm('view', true, 'storage')) die("You can't access");
 
-        $lang = FormaLanguage::createInstance('glossary');
+        $lang = Tangerine365Language::createInstance('glossary');
 
         $letter = importVar('letter', true, '');
         $idGlossary = $object_glos->getId();
@@ -33,7 +33,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         // NOTE: Track only if $idReference is present
         if ($idReference !== false) {
             require_once dirname(__FILE__) . '/../../class.module/track.glossary.php';
-            list($exist, $idTrack) = Track_Glossary::getIdTrack($idReference, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $idGlossary, true);
+            list($exist, $idTrack) = Track_Glossary::getIdTrack($idReference, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $idGlossary, true);
             if ($exist) {
                 $ti = new Track_Glossary($idTrack);
                 $ti->setDate(date('Y-m-d H:i:s'));
@@ -41,7 +41,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                 $ti->update();
             } else {
                 $ti = new Track_Glossary(false);
-                $ti->createTrack($idReference, $idTrack, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), date('Y-m-d H:i:s'), 'completed', 'glossary');
+                $ti->createTrack($idReference, $idTrack, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), date('Y-m-d H:i:s'), 'completed', 'glossary');
             }
         }
 

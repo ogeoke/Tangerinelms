@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * @category Wiki
@@ -30,7 +30,7 @@ class LmsWikiAdmin extends CoreWikiAdmin
 
     public function __construct($source_platform = 'lms')
     {
-        $this->lang = FormaLanguage::createInstance('wiki', 'framework');
+        $this->lang = Tangerine365Language::createInstance('wiki', 'framework');
         $this->source_platform = $source_platform;
         $this->wikiManager = new LmsWikiManager();
     }
@@ -89,7 +89,7 @@ class LmsWikiAdmin extends CoreWikiAdmin
                 $res .= '<span>' . $this->lang->def('_MOD') . '</span></a></li>';
                 $url = $um->getUrl('op=setperm&wiki_id=' . $id);
 
-                if ($data_arr[$i]['public'] == 1 && FormaLms\lib\Get::cur_plat() != 'lms') {
+                if ($data_arr[$i]['public'] == 1 && Tangerine365\lib\Get::cur_plat() != 'lms') {
                     $res .= '<li><a class="ico-wt-sprite subs_users" href="' . $url . '">';
                     $res .= '<span>' . $this->lang->def('_ALT_SETPERM') . '</span></a></li>';
                 }
@@ -167,7 +167,7 @@ class LmsWikiAdmin extends CoreWikiAdmin
             $tab->setColsStyle($head_type);
             $tab->addHead($head);
 
-            $course_list = Man_CourseUser::getUserCourseList(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+            $course_list = Man_CourseUser::getUserCourseList(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
             $selectable_wiki = $this->wikiManager->getCourseWikiList($course_list);
 
             $wiki_list = $this->wikiManager->getCourseWikiList($course_id);

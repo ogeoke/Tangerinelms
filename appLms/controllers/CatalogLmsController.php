@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class CatalogLmsController extends LmsController
 {
@@ -26,14 +26,14 @@ class CatalogLmsController extends LmsController
     /** @var CatalogLms */
     public $model;
     public $json;
-    /** @var FormaACLManager */
+    /** @var Tangerine365ACLManager */
     public $acl_man;
 
     public function __construct($mvc_name = '')
     {
         $this->_mvc_name = 'catalog';
         parent::__construct($this->_mvc_name);
-        $this->showAllCategory = FormaLms\lib\Get::sett('hide_empty_category') === 'off';
+        $this->showAllCategory = Tangerine365\lib\Get::sett('hide_empty_category') === 'off';
     }
 
     public function isTabActive($tab_name)
@@ -45,13 +45,13 @@ class CatalogLmsController extends LmsController
     {
         YuiLib::load('base,tabview');
         Lang::init('course');
-        $this->path_course = $GLOBALS['where_files_relative'] . '/appLms/' . FormaLms\lib\Get::sett('pathcourse') . '/';
+        $this->path_course = $GLOBALS['where_files_relative'] . '/appLms/' . Tangerine365\lib\Get::sett('pathcourse') . '/';
         $this->model = new CatalogLms();
 
         require_once _base_ . '/lib/lib.json.php';
         $this->json = new Services_JSON();
         $this->_mvc_name = 'catalog';
-        $this->acl_man = \FormaLms\lib\Forma::getAclManager();
+        $this->acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
     }
 
     protected function getBaseData()
@@ -67,9 +67,9 @@ class CatalogLmsController extends LmsController
     // displays header and catalogue tree
     public function show()
     {
-        $id_catalogue = FormaLms\lib\Get::req('id_catalogue', DOTY_INT, 0);
-        $user_catalogue = $this->model->getUserCatalogue(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
-        $onCatalogueEmptySetting = FormaLms\lib\Get::sett('on_catalogue_empty') == 'on';
+        $id_catalogue = Tangerine365\lib\Get::req('id_catalogue', DOTY_INT, 0);
+        $user_catalogue = $this->model->getUserCatalogue(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
+        $onCatalogueEmptySetting = Tangerine365\lib\Get::sett('on_catalogue_empty') == 'on';
 
         $show_general_catalogue_tab = ($onCatalogueEmptySetting && count($user_catalogue) === 0);
         $show_empty_catalogue_tab = (!$onCatalogueEmptySetting && count($user_catalogue) === 0);
@@ -119,10 +119,10 @@ class CatalogLmsController extends LmsController
     // AJAX: display courses from selected catalogue, category, courses
     public function allCourseForma()
     {
-        $id_category = FormaLms\lib\Get::req('id_category', DOTY_INT, 0);
-        $typeCourse = FormaLms\lib\Get::req('type_course', DOTY_STRING, '');
-        $id_catalogue = FormaLms\lib\Get::req('id_catalogue', DOTY_INT, 0);
-        $filter_text = FormaLms\lib\Get::req('filter_text', DOTY_STRING, '');
+        $id_category = Tangerine365\lib\Get::req('id_category', DOTY_INT, 0);
+        $typeCourse = Tangerine365\lib\Get::req('type_course', DOTY_STRING, '');
+        $id_catalogue = Tangerine365\lib\Get::req('id_catalogue', DOTY_INT, 0);
+        $filter_text = Tangerine365\lib\Get::req('filter_text', DOTY_STRING, '');
 
 
         $courses = $this->model->getCatalogCourseList($typeCourse, 1, $id_catalogue, $id_category,$filter_text);
@@ -147,16 +147,16 @@ class CatalogLmsController extends LmsController
         require_once _base_ . '/lib/lib.navbar.php';
         $active_tab = 'new';
 
-        $page = FormaLms\lib\Get::req('page', DOTY_INT, 1);
-        $id_cat = FormaLms\lib\Get::req('id_cat', DOTY_INT, 0);
+        $page = Tangerine365\lib\Get::req('page', DOTY_INT, 1);
+        $id_cat = Tangerine365\lib\Get::req('id_cat', DOTY_INT, 0);
 
-        $nav_bar = new NavBar('page', FormaLms\lib\Get::sett('visuItem'), $this->model->getTotalCourseNumber($active_tab), 'link');
+        $nav_bar = new NavBar('page', Tangerine365\lib\Get::sett('visuItem'), $this->model->getTotalCourseNumber($active_tab), 'link');
 
         $nav_bar->setLink('index.php?r=catalog/newCourse' . ($id_cat > 1 ? '&amp;id_cat=' . $id_cat : ''));
 
         $html = $this->model->getCourseList($active_tab, $page);
-        $user_catalogue = $this->model->getUserCatalogue(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
-        $user_coursepath = $this->model->getUserCoursepath(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+        $user_catalogue = $this->model->getUserCatalogue(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
+        $user_coursepath = $this->model->getUserCoursepath(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
 
         echo '<div class="middlearea_container">';
 
@@ -190,16 +190,16 @@ class CatalogLmsController extends LmsController
         require_once _base_ . '/lib/lib.navbar.php';
         $active_tab = 'elearning';
 
-        $page = FormaLms\lib\Get::req('page', DOTY_INT, 1);
-        $id_cat = FormaLms\lib\Get::req('id_cat', DOTY_INT, 0);
+        $page = Tangerine365\lib\Get::req('page', DOTY_INT, 1);
+        $id_cat = Tangerine365\lib\Get::req('id_cat', DOTY_INT, 0);
 
-        $nav_bar = new NavBar('page', FormaLms\lib\Get::sett('visuItem'), $this->model->getTotalCourseNumber($active_tab), 'link');
+        $nav_bar = new NavBar('page', Tangerine365\lib\Get::sett('visuItem'), $this->model->getTotalCourseNumber($active_tab), 'link');
 
         $nav_bar->setLink('index.php?r=catalog/elearningCourse' . ($id_cat > 1 ? '&amp;id_cat=' . $id_cat : ''));
 
         $html = $this->model->getCourseList($active_tab, $page);
-        $user_catalogue = $this->model->getUserCatalogue(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
-        $user_coursepath = $this->model->getUserCoursepath(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+        $user_catalogue = $this->model->getUserCatalogue(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
+        $user_coursepath = $this->model->getUserCoursepath(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
 
         echo '<div class="middlearea_container">';
 
@@ -233,16 +233,16 @@ class CatalogLmsController extends LmsController
         require_once _base_ . '/lib/lib.navbar.php';
         $active_tab = 'classroom';
 
-        $page = FormaLms\lib\Get::req('page', DOTY_INT, 1);
-        $id_cat = FormaLms\lib\Get::req('id_cat', DOTY_INT, 0);
+        $page = Tangerine365\lib\Get::req('page', DOTY_INT, 1);
+        $id_cat = Tangerine365\lib\Get::req('id_cat', DOTY_INT, 0);
 
-        $nav_bar = new NavBar('page', FormaLms\lib\Get::sett('visuItem'), $this->model->getTotalCourseNumber($active_tab), 'link');
+        $nav_bar = new NavBar('page', Tangerine365\lib\Get::sett('visuItem'), $this->model->getTotalCourseNumber($active_tab), 'link');
 
         $nav_bar->setLink('index.php?r=catalog/classroomCourse' . ($id_cat > 1 ? '&amp;id_cat=' . $id_cat : ''));
 
         $html = $this->model->getCourseList($active_tab, $page);
-        $user_catalogue = $this->model->getUserCatalogue(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
-        $user_coursepath = $this->model->getUserCoursepath(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+        $user_catalogue = $this->model->getUserCatalogue(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
+        $user_coursepath = $this->model->getUserCoursepath(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
 
         echo '<div class="middlearea_container">';
 
@@ -274,19 +274,19 @@ class CatalogLmsController extends LmsController
     public function catalogueCourse()
     {
         require_once _base_ . '/lib/lib.navbar.php';
-        $id_catalogue = FormaLms\lib\Get::req('id_catalogue', DOTY_INT, 0);
+        $id_catalogue = Tangerine365\lib\Get::req('id_catalogue', DOTY_INT, 0);
         $active_tab = 'catalogue';
 
-        $page = FormaLms\lib\Get::req('page', DOTY_INT, 1);
-        $id_cat = FormaLms\lib\Get::req('id_cat', DOTY_INT, 0);
+        $page = Tangerine365\lib\Get::req('page', DOTY_INT, 1);
+        $id_cat = Tangerine365\lib\Get::req('id_cat', DOTY_INT, 0);
 
-        $nav_bar = new NavBar('page', FormaLms\lib\Get::sett('visuItem'), $this->model->getTotalCourseNumber($active_tab), 'link');
+        $nav_bar = new NavBar('page', Tangerine365\lib\Get::sett('visuItem'), $this->model->getTotalCourseNumber($active_tab), 'link');
 
         $nav_bar->setLink('index.php?r=catalog/catalogueCourse&amp;id_catalogue=' . $id_catalogue . ($id_cat > 1 ? '&amp;id_cat=' . $id_cat : ''));
 
         $html = $this->model->getCourseList($active_tab, $page);
-        $user_catalogue = $this->model->getUserCatalogue(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
-        $user_coursepath = $this->model->getUserCoursepath(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+        $user_catalogue = $this->model->getUserCatalogue(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
+        $user_coursepath = $this->model->getUserCoursepath(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
 
         echo '<div class="middlearea_container">';
 
@@ -320,15 +320,15 @@ class CatalogLmsController extends LmsController
         require_once _base_ . '/lib/lib.navbar.php';
         $active_tab = 'coursepath';
 
-        $nav_bar = new NavBar('page', FormaLms\lib\Get::sett('visuItem'), count($this->model->getUserCoursepath(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt())), 'link');
+        $nav_bar = new NavBar('page', Tangerine365\lib\Get::sett('visuItem'), count($this->model->getUserCoursepath(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt())), 'link');
 
         $nav_bar->setLink('index.php?r=catalog/coursepathCourse');
 
-        $page = FormaLms\lib\Get::req('page', DOTY_INT, 1);
+        $page = Tangerine365\lib\Get::req('page', DOTY_INT, 1);
 
-        $html = $this->model->getCoursepathList(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $page);
-        $user_catalogue = $this->model->getUserCatalogue(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
-        $user_coursepath = $this->model->getUserCoursepath(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+        $html = $this->model->getCoursepathList(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $page);
+        $user_catalogue = $this->model->getUserCatalogue(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
+        $user_coursepath = $this->model->getUserCoursepath(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
 
         echo '<div class="layout_colum_container">';
 
@@ -355,8 +355,8 @@ class CatalogLmsController extends LmsController
     public function calendarCourse()
     {
         $active_tab = 'calendar';
-        $user_catalogue = $this->model->getUserCatalogue(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
-        $user_coursepath = $this->model->getUserCoursepath(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+        $user_catalogue = $this->model->getUserCatalogue(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
+        $user_coursepath = $this->model->getUserCoursepath(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
 
         echo '<div class="layout_colum_container">';
 
@@ -379,7 +379,7 @@ class CatalogLmsController extends LmsController
 
     public function subscribeCoursePathInfo()
     {
-        $id_path = FormaLms\lib\Get::req('id_path', DOTY_INT, 0);
+        $id_path = Tangerine365\lib\Get::req('id_path', DOTY_INT, 0);
 
         $res = $this->model->subscribeCoursePathInfo($id_path);
 
@@ -388,10 +388,10 @@ class CatalogLmsController extends LmsController
 
     public function chooseEdition()
     {
-        $id_course = FormaLms\lib\Get::req('id_course', DOTY_INT, 0);
-        $type_course = FormaLms\lib\Get::req('type_course', DOTY_STRING, 'elearning');
-        $id_catalogue = FormaLms\lib\Get::req('id_catalogue', DOTY_INT, 0);
-        $id_category = FormaLms\lib\Get::req('id_category', DOTY_INT, 0);
+        $id_course = Tangerine365\lib\Get::req('id_course', DOTY_INT, 0);
+        $type_course = Tangerine365\lib\Get::req('type_course', DOTY_STRING, 'elearning');
+        $id_catalogue = Tangerine365\lib\Get::req('id_catalogue', DOTY_INT, 0);
+        $id_category = Tangerine365\lib\Get::req('id_category', DOTY_INT, 0);
         $res = $this->model->courseSelectionInfo($id_course);
         $this->render('edition-modal', ['id_course' => $id_course, 'available_classrooms' => $res['available_classrooms'], 'teachers' => $res['teachers'],
             'course_name' => $res['course_name'], 'type_course' => $type_course, 'id_catalogue' => $id_catalogue, 'id_category' => $id_category, ]);
@@ -402,8 +402,8 @@ class CatalogLmsController extends LmsController
     {
         $level = 3;        // default subscription level = Student
         $reg_code = '';
-        $reg_code = FormaLms\lib\Get::cfg('registration_code_gu', '');
-        if (FormaLms\lib\Get::cfg('register_type_guestuser') && $reg_code != '') {
+        $reg_code = Tangerine365\lib\Get::cfg('registration_code_gu', '');
+        if (Tangerine365\lib\Get::cfg('register_type_guestuser') && $reg_code != '') {
             $uma = new UsermanagementAdm();
             $array_folder = $uma->getFoldersFromCode($reg_code);
             $userfolders = $uma->getUserFoldersCode($idu);
@@ -418,14 +418,14 @@ class CatalogLmsController extends LmsController
 
     public function subscribeToCourse()
     {
-        $id_course = FormaLms\lib\Get::req('id_course', DOTY_INT, 0);
-        $id_date = FormaLms\lib\Get::req('id_date', DOTY_INT, 0);
-        $id_edition = FormaLms\lib\Get::req('id_edition', DOTY_INT, 0);
-        $overbooking = (FormaLms\lib\Get::req('overbooking', DOTY_INT, 0) == 1);
+        $id_course = Tangerine365\lib\Get::req('id_course', DOTY_INT, 0);
+        $id_date = Tangerine365\lib\Get::req('id_date', DOTY_INT, 0);
+        $id_edition = Tangerine365\lib\Get::req('id_edition', DOTY_INT, 0);
+        $overbooking = (Tangerine365\lib\Get::req('overbooking', DOTY_INT, 0) == 1);
 
-        $id_user = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $id_user = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
 
-        $formaCourse = new FormaCourse($id_course);
+        $formaCourse = new Tangerine365Course($id_course);
 
         require_once _lms_ . '/admin/models/SubscriptionAlms.php';
         $model = new SubscriptionAlms($id_course, $id_edition, $id_date);
@@ -436,7 +436,7 @@ class CatalogLmsController extends LmsController
         $level_idst = $formaCourse->getCourseLevel($id_course);
 
         if (count($level_idst) == 0 || $level_idst[1] == '') {
-            $level_idst = FormaCourse::createCourseLevel($id_course);
+            $level_idst = Tangerine365Course::createCourseLevel($id_course);
         }
 
         $waiting = $course_info['subscribe_method'] == 1; // need approval
@@ -469,7 +469,7 @@ class CatalogLmsController extends LmsController
             // message to user that is waiting
             require_once _base_ . '/lib/lib.eventmanager.php';
 
-            $acl = \FormaLms\lib\Forma::getAcl();
+            $acl = \Tangerine365\lib\Tangerine365::getAcl();
             $acl_man = &$this->acl_man;
 
             $recipients = [];
@@ -498,13 +498,13 @@ class CatalogLmsController extends LmsController
 
                 $array_user = array_unique($array_user);
 
-                $control_user = array_search(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $array_user);
+                $control_user = array_search(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $array_user);
                 if ($control_user === 0) {
                     $control_user = true;
                 }
 
                 $query = 'SELECT COUNT(*)'
-                    . ' FROM ' . FormaLms\lib\Get::cfg('prefix_fw') . '_admin_course'
+                    . ' FROM ' . Tangerine365\lib\Get::cfg('prefix_fw') . '_admin_course'
                     . " WHERE idst_user = '" . $id_user . "'"
                     . " AND type_of_entry = 'course'"
                     . ' AND id_entry in (-1,0,' . $id_course . ')';
@@ -513,26 +513,26 @@ class CatalogLmsController extends LmsController
                 list($control_course) = sql_fetch_row(sql_query($query));
 
                 $query = 'SELECT COUNT(*)'
-                    . ' FROM ' . FormaLms\lib\Get::cfg('prefix_fw') . '_admin_course'
+                    . ' FROM ' . Tangerine365\lib\Get::cfg('prefix_fw') . '_admin_course'
                     . " WHERE idst_user = '" . $id_user . "'"
                     . " AND type_of_entry = 'coursepath'"
                     . ' AND id_entry IN'
                     . ' ('
                     . ' SELECT id_path'
-                    . ' FROM ' . FormaLms\lib\Get::cfg('prefix_lms') . '_coursepath_courses'
+                    . ' FROM ' . Tangerine365\lib\Get::cfg('prefix_lms') . '_coursepath_courses'
                     . " WHERE id_item = '" . $id_course . "'"
                     . ' )';
 
                 list($control_coursepath) = sql_fetch_row(sql_query($query));
 
                 $query = 'SELECT COUNT(*)'
-                    . ' FROM ' . FormaLms\lib\Get::cfg('prefix_fw') . '_admin_course'
+                    . ' FROM ' . Tangerine365\lib\Get::cfg('prefix_fw') . '_admin_course'
                     . " WHERE idst_user = '" . $id_user . "'"
                     . " AND type_of_entry = 'catalogue'"
                     . ' AND id_entry IN'
                     . ' ('
                     . ' SELECT idCatalogue'
-                    . ' FROM ' . FormaLms\lib\Get::cfg('prefix_lms') . '_catalogue_entry'
+                    . ' FROM ' . Tangerine365\lib\Get::cfg('prefix_lms') . '_catalogue_entry'
                     . " WHERE idEntry = '" . $id_course . "'"
                     . ' )';
 
@@ -554,7 +554,7 @@ class CatalogLmsController extends LmsController
             $recipients = array_unique($recipients);
 
             $array_subst = [
-                '[url]' => FormaLms\lib\Get::site_url(),
+                '[url]' => Tangerine365\lib\Get::site_url(),
                 '[course]' => $course_info['name'],
                 '[firstname]' => $userinfo[ACL_INFO_FIRSTNAME],
                 '[lastname]' => $userinfo[ACL_INFO_LASTNAME],
@@ -618,9 +618,9 @@ class CatalogLmsController extends LmsController
 
     public function subscribeToCoursePath()
     {
-        $id_path = FormaLms\lib\Get::req('id_path', DOTY_INT, 0);
+        $id_path = Tangerine365\lib\Get::req('id_path', DOTY_INT, 0);
 
-        $id_user = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $id_user = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
 
         $query_pathlist = '
         SELECT path_name, subscribe_method
@@ -637,7 +637,7 @@ class CatalogLmsController extends LmsController
         $text_query = '
             INSERT INTO ' . $GLOBALS['prefix_lms'] . "_coursepath_user
             ( id_path, idUser, waiting, subscribed_by ) VALUES
-            ( '" . $id_path . "', '" . $id_user . "', '" . $waiting . "', '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "' )";
+            ( '" . $id_path . "', '" . $id_user . "', '" . $waiting . "', '" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "' )";
         $re_s = sql_query($text_query);
 
         /////////////////////////
@@ -649,8 +649,8 @@ class CatalogLmsController extends LmsController
             $cpath_man = new CoursePath_Manager();
             $subs_man = new CourseSubscribe_Management();
 
-            $id_path = FormaLms\lib\Get::req('id_path', DOTY_INT, 0);
-            $user_selected = Util::unserialize(urldecode(FormaLms\lib\Get::req('users', DOTY_MIXED, [])));
+            $id_path = Tangerine365\lib\Get::req('id_path', DOTY_INT, 0);
+            $user_selected = Util::unserialize(urldecode(Tangerine365\lib\Get::req('users', DOTY_MIXED, [])));
 
             $courses = $cpath_man->getAllCourses([$id_path]);
 
@@ -673,9 +673,9 @@ class CatalogLmsController extends LmsController
 
     public function addToCart()
     {
-        $id_course = FormaLms\lib\Get::req('id_course', DOTY_INT, 0);
-        $id_date = FormaLms\lib\Get::req('id_date', DOTY_INT, 0);
-        $id_edition = FormaLms\lib\Get::req('id_edition', DOTY_INT, 0);
+        $id_course = Tangerine365\lib\Get::req('id_course', DOTY_INT, 0);
+        $id_date = Tangerine365\lib\Get::req('id_date', DOTY_INT, 0);
+        $id_edition = Tangerine365\lib\Get::req('id_edition', DOTY_INT, 0);
 
         $currentCart = $this->session->get('lms_cart');
         if ($id_edition != 0) {
@@ -714,8 +714,8 @@ class CatalogLmsController extends LmsController
     {
         require_once _base_ . '/lib/lib.download.php';
 
-        $id = FormaLms\lib\Get::gReq('course_id', DOTY_INT);
-        $db = \FormaLms\db\DbConn::getInstance();
+        $id = Tangerine365\lib\Get::gReq('course_id', DOTY_INT);
+        $db = \Tangerine365\db\DbConn::getInstance();
 
         $qtxt = 'SELECT course_demo FROM %lms_course WHERE idCourse=' . $id;
 
@@ -732,8 +732,8 @@ class CatalogLmsController extends LmsController
 
     public function self_unsubscribe()
     {
-        $id_user = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
-        $id_course = FormaLms\lib\Get::req('id_course', DOTY_INT, 0);
+        $id_user = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
+        $id_course = Tangerine365\lib\Get::req('id_course', DOTY_INT, 0);
 
         $cmodel = new CourseAlms();
         $cinfo = $cmodel->getCourseModDetails($id_course);

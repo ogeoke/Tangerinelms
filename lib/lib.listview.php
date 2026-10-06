@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * @version 	$Id: lib.listview.php 974 2007-02-17 00:25:06Z giovanni $
@@ -252,8 +252,8 @@ class ListView
         $this->rend = $rend;
         $this->id = $id;
         $this->itemSelected = [];
-        $this->lang = FormaLanguage::createInstance('standard', 'framework');
-        $this->startRow = FormaLms\lib\Get::req('ini', DOTY_INT, 0);
+        $this->lang = Tangerine365Language::createInstance('standard', 'framework');
+        $this->startRow = Tangerine365\lib\Get::req('ini', DOTY_INT, 0);
     }
 
     public function getOp()
@@ -284,7 +284,7 @@ class ListView
             $this->cancel = false;
         }
 
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         if (isset($arrayState[$this->_getIdInitRowId()])) {
             $this->startRow = (key($arrayState[$this->_getIdInitRowId()]) - 1) * $this->_getRowsPage();
             $session->set($this->id . '_cache_page', $this->startRow);

@@ -11,39 +11,39 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * This package define classes for XML DOM compatibility with PHP < 5
- * In Forma we use DOM API from PHP5 but you can use the platform also
- *	in PHP4. So in this package we redefine all the DOM API used in Forma.
+ * In Tangerine365 we use DOM API from PHP5 but you can use the platform also
+ *	in PHP4. So in this package we redefine all the DOM API used in Tangerine365.
  * For do that we use domxml.
  *
  * @version 	$Id: lib.domxml5.php 113 2006-03-08 18:08:42Z ema $
  *
  * @author		Emanuele Sandri <emanuele (@) docebo (.) com>
  */
-class FormaDOMNode extends DOMNode
+class Tangerine365DOMNode extends DOMNode
 {
 }
-class FormaDOMDocument extends DOMDocument
+class Tangerine365DOMDocument extends DOMDocument
 {
 }
-class FormaDOMDocumentType extends DOMDocumentType
+class Tangerine365DOMDocumentType extends DOMDocumentType
 {
 }
-class FormaDOMAttr extends DOMAttr
+class Tangerine365DOMAttr extends DOMAttr
 {
 }
-class FormaDOMElement extends DOMElement
+class Tangerine365DOMElement extends DOMElement
 {
 }
-class FormaDOMNodeList extends DOMNodeList
+class Tangerine365DOMNodeList extends DOMNodeList
 {
 }
-class FormaDOMNamedNodeMap extends DOMNamedNodeMap
+class Tangerine365DOMNamedNodeMap extends DOMNamedNodeMap
 {
 }
-class FormaDOMXPath extends DOMXPath
+class Tangerine365DOMXPath extends DOMXPath
 {
 }

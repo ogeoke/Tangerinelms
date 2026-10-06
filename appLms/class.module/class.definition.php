@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once _lms_ . '/lib/lib.levels.php';
 
@@ -38,7 +38,7 @@ class LmsModule
         //EFFECTS: if a module_name is passed use it else use global reference
         global $modname;
 
-        $this->session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $this->session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
 
         if ($module_name == '') {
             $this->module_name = $modname;
@@ -127,7 +127,7 @@ class LmsModule
     {
         //EFFECTS: include module language and module main file
 
-        include \FormaLms\lib\Forma::inc(_lms_ . '/modules/' . $this->module_name . '/' . $this->module_name . '.php');
+        include \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/' . $this->module_name . '/' . $this->module_name . '.php');
     }
 
     public function loadFooter()
@@ -185,8 +185,8 @@ class LmsModule
     {
         require_once _base_ . '/lib/lib.table.php';
 
-        $lang = FormaLanguage::createInstance('manmenu', 'framework');
-        $lang_perm = FormaLanguage::createInstance('permission', 'framework');
+        $lang = Tangerine365Language::createInstance('manmenu', 'framework');
+        $lang_perm = Tangerine365Language::createInstance('permission', 'framework');
 
         $tokens = static::getAllToken($module_op);
         $levels = CourseLevel::getTranslatedLevels();

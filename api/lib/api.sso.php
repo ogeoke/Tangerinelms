@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once _base_ . '/api/lib/lib.api.php';
 

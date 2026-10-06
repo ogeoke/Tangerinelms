@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * @version  $Id:  $
@@ -166,7 +166,7 @@ class ClassEventManager
 
         if ($id == 0) {
             if (empty($location)) {
-                $lang = FormaLanguage::createInstance('classevent', 'lms');
+                $lang = Tangerine365Language::createInstance('classevent', 'lms');
                 $location = $lang->def('_UNAMED');
             }
 

@@ -11,9 +11,9 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
-require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.certificate.php');
+require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.certificate.php');
 
 class MycertificateLms extends Model
 {
@@ -32,10 +32,10 @@ class MycertificateLms extends Model
 
     public function loadMyCertificates($pagination = false, $count = false)
     {
-        $startIndex = FormaLms\lib\Get::req('startIndex', DOTY_INT, 0);
-        $results = FormaLms\lib\Get::req('results', DOTY_INT, FormaLms\lib\Get::sett('visuItem', 25));
-        $sort = FormaLms\lib\Get::req('sort', DOTY_MIXED, 'on_date');
-        $dir = FormaLms\lib\Get::req('dir', DOTY_MIXED, 'desc');
+        $startIndex = Tangerine365\lib\Get::req('startIndex', DOTY_INT, 0);
+        $results = Tangerine365\lib\Get::req('results', DOTY_INT, Tangerine365\lib\Get::sett('visuItem', 25));
+        $sort = Tangerine365\lib\Get::req('sort', DOTY_MIXED, 'on_date');
+        $dir = Tangerine365\lib\Get::req('dir', DOTY_MIXED, 'desc');
 
         $filter = ['id_user' => $this->id_user];
         $myCertificates = $this->certificate->getAssignment($filter, $pagination, $count);

@@ -45,7 +45,7 @@ define('_INSTALLATION_COMPLETED', 'Installazione completata');
 define('_INSTALLATION_ERROR', 'Installation fallita');
 define('_DOWNLOAD_LOCK', 'Download lock file');
 define('_DOWNLOAD_CONFIG', 'Download Config file');
-define('REMOVE_INSTALL_FOLDER', 'Si suggerisce di rimuovere la cartella di installazione, Forma è vulnerabile fino a quando questa è raggiungibile.');
+define('REMOVE_INSTALL_FOLDER', 'Si suggerisce di rimuovere la cartella di installazione, Tangerine365 è vulnerabile fino a quando questa è raggiungibile.');
 define('_INSTALLATION_DETAILS', 'Dettagli installazione');
 
 define('_IS_PRESENT_DIRECTORIES', 'Sono ancora presenti delle directory non pi&ugrave; usate, ti consigliamo di cancellarle');

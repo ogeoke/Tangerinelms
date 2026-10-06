@@ -1,6 +1,6 @@
 <?php
 
-namespace FormaLms\lib\Processors\Access;
+namespace Tangerine365\lib\Processors\Access;
 
 /*
  * FORMA - The E-Learning Suite
@@ -20,7 +20,7 @@ class LearninggroupAccessProcessor extends AccessProcessor
 
     public function getAccessList($resourceId) : array {
 
-        $acl_man = new \FormaACLManager();
+        $acl_man = new \Tangerine365ACLManager();
         return $acl_man->getGroupUMembers($resourceId);
 
     }

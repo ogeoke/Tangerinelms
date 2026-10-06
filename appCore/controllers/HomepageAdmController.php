@@ -11,9 +11,9 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-use FormaLms\lib\Helpers\HelperTool;
+use Tangerine365\lib\Helpers\HelperTool;
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class HomepageAdmController extends AdmController
 {
@@ -151,9 +151,9 @@ class HomepageAdmController extends AdmController
 
     public function verifycert()
     {
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.certificate.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.certificate.php');
 
-        $submittedRaw = FormaLms\lib\Get::req('cert_number', DOTY_STRING, '');
+        $submittedRaw = Tangerine365\lib\Get::req('cert_number', DOTY_STRING, '');
         $submitted = trim((string)$submittedRaw) !== '';
         $certNumber = strtoupper(trim((string)$submittedRaw));
 
@@ -181,7 +181,7 @@ class HomepageAdmController extends AdmController
             'submitted' => $submitted,
             'certNumberInput' => $certNumber,
             'result' => $result,
-            'verifyAction' => FormaLms\lib\Get::rel_path('base') . '/index.php?r=' . _verifycert_,
+            'verifyAction' => Tangerine365\lib\Get::rel_path('base') . '/index.php?r=' . _verifycert_,
         ];
 
         $this->showSupportModal();
@@ -190,7 +190,7 @@ class HomepageAdmController extends AdmController
 
     public function show()
     {
-        if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+        if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
             self::redirect();
         }
 
@@ -198,33 +198,33 @@ class HomepageAdmController extends AdmController
         // No token cookie: allow the normal login page to display
         if (file_exists(_base_ . '/lib/OneGov/OneGovAuthService.php')) {
             require_once _base_ . '/lib/OneGov/OneGovAuthService.php';
-            if (\FormaLms\lib\OneGov\OneGovAuthService::is1Gov() && \FormaLms\lib\OneGov\OneGovAuthService::hasToken()) {
-                \FormaLms\lib\OneGov\OneGovAuthService::renderErrorAndRedirect(
+            if (\Tangerine365\lib\OneGov\OneGovAuthService::is1Gov() && \Tangerine365\lib\OneGov\OneGovAuthService::hasToken()) {
+                \Tangerine365\lib\OneGov\OneGovAuthService::renderErrorAndRedirect(
                     'Please log in through the 1Gov portal.'
                 );
             }
         }
 
-        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/templates/modern/assets/js/form-utils.js', true, true, 'text/javascript', 'defer');
+        Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/templates/modern/assets/js/form-utils.js', true, true, 'text/javascript', 'defer');
 
         $params = [];
         if(!isCloudInstance() || !isTenantInstance()){
-            $params['login_hint'] = \FormaLms\lib\Get::sett('login_hint');
+            $params['login_hint'] = \Tangerine365\lib\Get::sett('login_hint');
         }
-        $done = FormaLms\lib\Get::req('done', DOTY_MIXED, null);
+        $done = Tangerine365\lib\Get::req('done', DOTY_MIXED, null);
         $params['done'] = $this->_translateDone($done);
 
-        $msg = FormaLms\lib\Get::req('msg', DOTY_MIXED, null);
+        $msg = Tangerine365\lib\Get::req('msg', DOTY_MIXED, null);
         $params['msg'] = $this->_translateMsg($msg);
 
-        if (FormaLms\lib\Get::req('cancel_social', DOTY_BOOL, false)) {
+        if (Tangerine365\lib\Get::req('cancel_social', DOTY_BOOL, false)) {
             $this->session->remove('social');
             $this->session->save();
         }
 
         $params['block_attempts'] = false;
 
-        $maxAttempt = \FormaLms\lib\Get::sett('max_log_attempt', 3);
+        $maxAttempt = \Tangerine365\lib\Get::sett('max_log_attempt', 3);
         $rateLimiter = new LMSRateLimiter(10, $maxAttempt);
 
         $block_attempts = $rateLimiter->check('login');//$this->model->checkBrute();
@@ -250,14 +250,14 @@ class HomepageAdmController extends AdmController
         $params['externalPages'] = [];
         if (!empty($external_pages)) {
             foreach ($external_pages as $id_page => $title) {
-                $externalPage = ['id' => $id_page, 'link' => FormaLms\lib\Get::rel_path('base') . '/index.php?r=' . _homewebpage_ . '&page=' . $id_page, 'title' => $title];
+                $externalPage = ['id' => $id_page, 'link' => Tangerine365\lib\Get::rel_path('base') . '/index.php?r=' . _homewebpage_ . '&page=' . $id_page, 'title' => $title];
 
                 $params['externalPages'][] = $externalPage;
             }
         }
 
-        $params['lostPwdAction'] = FormaLms\lib\Get::rel_path('base') . '/index.php?r=' . _lostpwd_;
-        $params['register'] = FormaLms\lib\Get::rel_path('base') . '/index.php?r=' . _register_;
+        $params['lostPwdAction'] = Tangerine365\lib\Get::rel_path('base') . '/index.php?r=' . _lostpwd_;
+        $params['register'] = Tangerine365\lib\Get::rel_path('base') . '/index.php?r=' . _register_;
 
         // translations
         $params['intro_text_body'] = Lang::t('_INTRO_STD_TEXT', 'login');
@@ -287,9 +287,9 @@ class HomepageAdmController extends AdmController
         $redirection = [];
         Tangerine2FA::init();
         $twoFAConfig = Tangerine2FA::get2FAConfig();
-        $action = FormaLms\lib\Get::req('action', DOTY_MIXED, null);
-        $curUser = \FormaLms\lib\FormaUser::getCurrentUser();
-        $msg = FormaLms\lib\Get::req('msg', DOTY_MIXED, null);
+        $action = Tangerine365\lib\Get::req('action', DOTY_MIXED, null);
+        $curUser = \Tangerine365\lib\Tangerine365User::getCurrentUser();
+        $msg = Tangerine365\lib\Get::req('msg', DOTY_MIXED, null);
         $params['msg'] = $this->_translateMsg($msg);
         $params['twofa_method'] = $twoFAConfig['twofa_method'];
 
@@ -297,7 +297,7 @@ class HomepageAdmController extends AdmController
         $params['externalPages'] = [];
         if (!empty($external_pages)) {
             foreach ($external_pages as $id_page => $title) {
-                $externalPage = ['id' => $id_page, 'link' => FormaLms\lib\Get::rel_path('base') . '/index.php?r=' . _homewebpage_ . '&page=' . $id_page, 'title' => $title];
+                $externalPage = ['id' => $id_page, 'link' => Tangerine365\lib\Get::rel_path('base') . '/index.php?r=' . _homewebpage_ . '&page=' . $id_page, 'title' => $title];
 
                 $params['externalPages'][] = $externalPage;
             }
@@ -317,11 +317,11 @@ class HomepageAdmController extends AdmController
 
         switch ($action) {
             case 'setup':
-                $otpDigits = FormaLms\lib\Get::req('otpcode', DOTY_MIXED, []);
+                $otpDigits = Tangerine365\lib\Get::req('otpcode', DOTY_MIXED, []);
                 $otpcode = implode('', array_filter($otpDigits, fn($d) => ctype_digit($d)));
 
-                $user_secret = FormaLms\lib\Get::req('twofa_secret', DOTY_MIXED, null);
-                $qrcode_url = FormaLms\lib\Get::req('qrcode_url', DOTY_MIXED, null);
+                $user_secret = Tangerine365\lib\Get::req('twofa_secret', DOTY_MIXED, null);
+                $qrcode_url = Tangerine365\lib\Get::req('qrcode_url', DOTY_MIXED, null);
                 $setupRes = Tangerine2FA::verifyFirstTime2FA($useridst, $otpcode, $user_secret);
                 if ($setupRes['success']) {
                     $pcm = new PrecompileLms();
@@ -344,7 +344,7 @@ class HomepageAdmController extends AdmController
                 self::redirect($redirection);
                 return;
             case 'validate':
-                $otpDigits = FormaLms\lib\Get::req('otpcode', DOTY_MIXED, []);
+                $otpDigits = Tangerine365\lib\Get::req('otpcode', DOTY_MIXED, []);
                 $otpcode = implode('', array_filter($otpDigits, fn($d) => ctype_digit($d)));
 
                 if (in_array($twoFAConfig['twofa_method'], ['both', 'authenticator'])) {
@@ -531,7 +531,7 @@ class HomepageAdmController extends AdmController
 
     public function register()
     {
-        if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous() || (isCloudInstance() && !isTenantInstance())) {
+        if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous() || (isCloudInstance() && !isTenantInstance())) {
             self::redirect();
         }
 
@@ -554,7 +554,7 @@ class HomepageAdmController extends AdmController
             <div>Follow the instructions below and fill in the fields properly.</div>
           </div>';
 
-        $baseUrl = FormaLms\lib\Get::rel_path('base');
+        $baseUrl = Tangerine365\lib\Get::rel_path('base');
         $clientName = Layout::getClientName();
 
         if ($clientName === 'wema') {
@@ -586,21 +586,21 @@ class HomepageAdmController extends AdmController
             </h6>';
 
 
-        $registerForm .= Form::openForm('register', FormaLms\lib\Get::rel_path('base') . '/index.php?r=' . _register_, 'std_form', null, 'multipart/form-data')
+        $registerForm .= Form::openForm('register', Tangerine365\lib\Get::rel_path('base') . '/index.php?r=' . _register_, 'std_form', null, 'multipart/form-data')
             . $registerResultForm
             . Form::closeForm();
         // $registerForm .= '</div>';
         $registerForm .= '</div>';
 
         $dataView['form'] = $registerForm;
-        $dataView['loginAction'] = FormaLms\lib\Get::rel_path('base') . '/index.php?r=' . _login_;
-        $dataView['lostPwdAction'] = FormaLms\lib\Get::rel_path('base') . '/index.php?r=' . _lostpwd_;
+        $dataView['loginAction'] = Tangerine365\lib\Get::rel_path('base') . '/index.php?r=' . _login_;
+        $dataView['lostPwdAction'] = Tangerine365\lib\Get::rel_path('base') . '/index.php?r=' . _lostpwd_;
 
         $external_pages = $this->model->getExternalPages();
         $dataView['externalPages'] = [];
         if (!empty($external_pages)) {
             foreach ($external_pages as $id_page => $title) {
-                $externalPage = ['id' => $id_page, 'link' => FormaLms\lib\Get::rel_path('base') . '/index.php?r=' . _homewebpage_ . '&page=' . $id_page, 'title' => $title];
+                $externalPage = ['id' => $id_page, 'link' => Tangerine365\lib\Get::rel_path('base') . '/index.php?r=' . _homewebpage_ . '&page=' . $id_page, 'title' => $title];
 
                 $dataView['externalPages'][] = $externalPage;
             }
@@ -619,15 +619,15 @@ class HomepageAdmController extends AdmController
 
     public function lostPwd()
     {
-        if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+        if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
             self::redirect();
         }
 
-        $action = FormaLms\lib\Get::req('action', DOTY_MIXED, null);
+        $action = Tangerine365\lib\Get::req('action', DOTY_MIXED, null);
         $params = [];
         $res = null;
 
-        $ldapEnabled = FormaLms\lib\Get::sett('ldap_used') == 'on';
+        $ldapEnabled = Tangerine365\lib\Get::sett('ldap_used') == 'on';
 
         $mand_symbol = '*';
 
@@ -636,7 +636,7 @@ class HomepageAdmController extends AdmController
 
         switch ($action) {
             case 'lost_user':
-                $email = FormaLms\lib\Get::req('email', DOTY_STRING);
+                $email = Tangerine365\lib\Get::req('email', DOTY_STRING);
                 if (preg_match("\r", $email) || preg_match("\n", $email)) {
                     $error = true;
                     $errorMessage = Lang::t('_INVALID_EMAIL', 'register');
@@ -645,7 +645,7 @@ class HomepageAdmController extends AdmController
                 $res = $this->model->sendLostUserId($email);
                 break;
             case 'lost_pwd':
-                $userid = FormaLms\lib\Get::req('userid', DOTY_STRING);
+                $userid = Tangerine365\lib\Get::req('userid', DOTY_STRING);
                 $res = $this->model->sendLostPwd($userid);
                 break;
         }
@@ -660,7 +660,7 @@ class HomepageAdmController extends AdmController
                 $errorMessage = Lang::t('_OPERATION_FAILURE', 'register');
                 break;
             case SUCCESS_SEND_LOST_PWD:
-                $dataView['loginAction'] = FormaLms\lib\Get::rel_path('base') . '/index.php?r=' . _login_;
+                $dataView['loginAction'] = Tangerine365\lib\Get::rel_path('base') . '/index.php?r=' . _login_;
 
                 switch ($action) {
                     case 'lost_user':
@@ -678,7 +678,7 @@ class HomepageAdmController extends AdmController
         }
 
         $lostUsernameForm =
-            Form::openForm('lost_user', FormaLms\lib\Get::rel_path('base') . '/index.php?r=' . _lostpwd_)
+            Form::openForm('lost_user', Tangerine365\lib\Get::rel_path('base') . '/index.php?r=' . _lostpwd_)
             . Form::getHidden('lost_user_action', 'action', 'lost_user')
             . '
             <div class="auth-page__input-container">
@@ -699,7 +699,7 @@ class HomepageAdmController extends AdmController
             . Form::closeForm();
 
         $lostPwdForm =
-            Form::openForm('lost_pwd', FormaLms\lib\Get::rel_path('base') . '/index.php?r=' . _lostpwd_)
+            Form::openForm('lost_pwd', Tangerine365\lib\Get::rel_path('base') . '/index.php?r=' . _lostpwd_)
             . Form::getHidden('lost_pwd_action', 'action', 'lost_pwd')
             . '
         <div class="auth-page__input-container">
@@ -742,7 +742,7 @@ class HomepageAdmController extends AdmController
 
     public function newpwd()
     {
-        $code = FormaLms\lib\Get::req('code', DOTY_STRING, '');
+        $code = Tangerine365\lib\Get::req('code', DOTY_STRING, '');
 
         $params = [];
         $params['msg'] = '';
@@ -760,9 +760,9 @@ class HomepageAdmController extends AdmController
             self::redirect($redirection);
         }
 
-        if (FormaLms\lib\Get::req('ajax_check', DOTY_BOOL, false)) {
-            $newpwd = FormaLms\lib\Get::req('new_password', DOTY_STRING, '');
-            $acl_man = \FormaLms\lib\Forma::getAclManager();
+        if (Tangerine365\lib\Get::req('ajax_check', DOTY_BOOL, false)) {
+            $newpwd = Tangerine365\lib\Get::req('new_password', DOTY_STRING, '');
+            $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
             $encrypted = $acl_man->encrypt($newpwd);
             
             $is_same = false;
@@ -771,7 +771,7 @@ class HomepageAdmController extends AdmController
                 $is_same = true;
             } else {
                 // Check password history if length is configured
-                $history_length = (int)FormaLms\lib\Get::sett('user_pwd_history_length', 0);
+                $history_length = (int)Tangerine365\lib\Get::sett('user_pwd_history_length', 0);
                 if ($history_length > 0) {
                     $re_pwd = sql_query('SELECT passw '
                         . ' FROM ' . $GLOBALS['prefix_fw'] . '_password_history'
@@ -792,9 +792,9 @@ class HomepageAdmController extends AdmController
             exit;
         }
 
-        if (FormaLms\lib\Get::req('send', DOTY_BOOL, false)) {
-            $newpwd = FormaLms\lib\Get::req('new_password', DOTY_STRING, null);
-            $retype_newpwd = FormaLms\lib\Get::req('retype_new_password', DOTY_STRING, null);
+        if (Tangerine365\lib\Get::req('send', DOTY_BOOL, false)) {
+            $newpwd = Tangerine365\lib\Get::req('new_password', DOTY_STRING, null);
+            $retype_newpwd = Tangerine365\lib\Get::req('retype_new_password', DOTY_STRING, null);
 
             switch ($this->model->checkNewPwdValidity($newpwd, $retype_newpwd)) {
                 case PASSWORD_MISMATCHING:
@@ -808,14 +808,14 @@ class HomepageAdmController extends AdmController
                     break;
                 default:
                     // Check if same as old password or in password history
-                    $acl_man = \FormaLms\lib\Forma::getAclManager();
+                    $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
                     $encrypted = $acl_man->encrypt($newpwd);
                     $is_same = false;
                     
                     if ($user_info[ACL_INFO_PASS] == $encrypted) {
                         $is_same = true;
                     } else {
-                        $history_length = (int)FormaLms\lib\Get::sett('user_pwd_history_length', 0);
+                        $history_length = (int)Tangerine365\lib\Get::sett('user_pwd_history_length', 0);
                         if ($history_length > 0) {
                             $re_pwd = sql_query('SELECT passw '
                                 . ' FROM ' . $GLOBALS['prefix_fw'] . '_password_history'
@@ -859,7 +859,7 @@ class HomepageAdmController extends AdmController
 
     public function signup()
     {
-        if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+        if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
             self::redirect();
         }
         if (!$this->model->isSelfRegistrationActive()) {
@@ -871,19 +871,23 @@ class HomepageAdmController extends AdmController
 
     public function login()
     {
-        if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+        if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
             self::redirect();
         }
 
         $redirection = [];
-        $plugin = FormaLms\lib\Get::req('plugin', DOTY_STRING, '');
-        $loginRedirect = FormaLms\lib\Get::req('login_redirect', DOTY_URL, null);
+        $plugin = Tangerine365\lib\Get::req('plugin', DOTY_STRING, '');
+        // login forms and apps built before the rename still post the old plugin name
+        if ($plugin === 'FormaAuth') {
+            $plugin = 'Tangerine365Auth';
+        }
+        $loginRedirect = Tangerine365\lib\Get::req('login_redirect', DOTY_URL, null);
         if (is_string($loginRedirect)) {
             $loginRedirect = html_entity_decode($loginRedirect, ENT_QUOTES, 'UTF-8');
         }
         $loginRedirect = self::resolveLoginRedirect(self::restoreLegacyLoginRedirectQuery($loginRedirect));
 
-        $autoRedirectAdmin = \FormaLms\lib\Get::sett('auto_redirect_admin', 'off') === 'on';
+        $autoRedirectAdmin = \Tangerine365\lib\Get::sett('auto_redirect_admin', 'off') === 'on';
         if ($autoRedirectAdmin) {
             $this->session->set('auto_redirect_admin', $autoRedirectAdmin);
         }
@@ -991,9 +995,9 @@ class HomepageAdmController extends AdmController
 
     public function logout()
     {
-        $msg = FormaLms\lib\Get::req('msg', DOTY_MIXED, null);
+        $msg = Tangerine365\lib\Get::req('msg', DOTY_MIXED, null);
 
-        if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+        if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
             self::redirect();
         }
 
@@ -1001,8 +1005,8 @@ class HomepageAdmController extends AdmController
         $returnUrl = null;
         if (file_exists(_base_ . '/lib/OneGov/OneGovAuthService.php')) {
             require_once _base_ . '/lib/OneGov/OneGovAuthService.php';
-            if (\FormaLms\lib\OneGov\OneGovAuthService::is1Gov() || is1GovSource()) {
-                $oneGovAuth = \FormaLms\lib\OneGov\OneGovAuthService::getInstance();
+            if (\Tangerine365\lib\OneGov\OneGovAuthService::is1Gov() || is1GovSource()) {
+                $oneGovAuth = \Tangerine365\lib\OneGov\OneGovAuthService::getInstance();
                 $returnUrl = $oneGovAuth->callLogoutApi();
                 $oneGovAuth->clearTokenFromSession();
             }
@@ -1043,7 +1047,7 @@ class HomepageAdmController extends AdmController
 
     public function webpage()
     {
-        $id_page = FormaLms\lib\Get::req('page', DOTY_INT, null);
+        $id_page = Tangerine365\lib\Get::req('page', DOTY_INT, null);
 
         $params = [];
         [$currentPageId, $params['title'], $params['description']] = $this->model->getWebPage($id_page);
@@ -1054,7 +1058,7 @@ class HomepageAdmController extends AdmController
 
         if (!empty($external_pages)) {
             foreach ($external_pages as $id_page => $title) {
-                $externalPage = ['id' => $id_page, 'link' => FormaLms\lib\Get::rel_path('base') . '/index.php?r=' . _homewebpage_ . '&page=' . $id_page, 'title' => $title];
+                $externalPage = ['id' => $id_page, 'link' => Tangerine365\lib\Get::rel_path('base') . '/index.php?r=' . _homewebpage_ . '&page=' . $id_page, 'title' => $title];
 
                 $pageIds[] = $id_page;
                 $params['externalPages'][] = $externalPage;
@@ -1063,7 +1067,7 @@ class HomepageAdmController extends AdmController
 
         $params['pageId'] = $currentPageId;
         $navigation = $this->getNextAndPrevPageIds($pageIds, $currentPageId);
-        $baseLink = FormaLms\lib\Get::abs_path('base') . 'index.php?r=' . _homewebpage_ . '&page=';
+        $baseLink = Tangerine365\lib\Get::abs_path('base') . 'index.php?r=' . _homewebpage_ . '&page=';
 
         $params['prevPageNav'] = [
             'title' => $external_pages[$navigation['prev']] ?? '',
@@ -1112,7 +1116,7 @@ class HomepageAdmController extends AdmController
         $GLOBALS['page']->addZone($zone);
         $template = getTemplate();
         $viewPath = _templates_ . '/' . $template . '/layout/' . _folder_adm_ . '/homepage';
-        cout(\FormaLms\appCore\Template\TwigManager::getInstance()->render("supportmodal.html.twig", $params, $viewPath), $zone);
+        cout(\Tangerine365\appCore\Template\TwigManager::getInstance()->render("supportmodal.html.twig", $params, $viewPath), $zone);
     }
 
     public function sendsupport($username = "", $usermail = "", $content = "")
@@ -1124,13 +1128,13 @@ class HomepageAdmController extends AdmController
 
         $sender = NULL;
         if (empty($username)) {
-            $username = FormaLms\lib\Get::req('userid', DOTY_MIXED, null);
+            $username = Tangerine365\lib\Get::req('userid', DOTY_MIXED, null);
         }
         if (empty($usermail)) {
-            $usermail = FormaLms\lib\Get::req('email', DOTY_MIXED, null);
+            $usermail = Tangerine365\lib\Get::req('email', DOTY_MIXED, null);
         }
         if (empty($content)) {
-            $content = nl2br(FormaLms\lib\Get::req('msg', DOTY_MIXED, null));
+            $content = nl2br(Tangerine365\lib\Get::req('msg', DOTY_MIXED, null));
         }
 
         $subject = "SUPPORT REQUEST";
@@ -1147,10 +1151,10 @@ class HomepageAdmController extends AdmController
 
         $msg .= '<p><strong>Message Content:</strong> ' . $content . "</p>\r\n";
 
-        $mailer = FormaLms\lib\Mailer\FormaMailer::getInstance();
+        $mailer = Tangerine365\lib\Mailer\Tangerine365Mailer::getInstance();
         $superAdminEmails = $this->getSuperAdminEmails();
 
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         if (!empty($acl_man->getUserByEmail($usermail))) {
             $mailer->addReplyTo(strip_tags($usermail));
         }
@@ -1168,7 +1172,7 @@ class HomepageAdmController extends AdmController
 
     public function getnewsitem()
     {
-        $newsid = FormaLms\lib\Get::req('id', DOTY_MIXED, null);
+        $newsid = Tangerine365\lib\Get::req('id', DOTY_MIXED, null);
         $newsContent = $this->model->getNewsItem($newsid);
 
         if (!$newsContent || empty($newsContent['current'])) {
@@ -1191,13 +1195,13 @@ class HomepageAdmController extends AdmController
 
     private function getSuperAdminEmails()
     {
-        $acl = \FormaLms\lib\Forma::getAcl();
+        $acl = \Tangerine365\lib\Tangerine365::getAcl();
 
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $idst_admin = $acl_man->getGroupMembers($acl->getGroupST(ADMIN_GROUP_GODADMIN));
 
         $superAdminEmails = [];
-        $user_manager = new \FormaACLManager();
+        $user_manager = new \Tangerine365ACLManager();
         foreach ($idst_admin as $idst) {
             $userInfo = $user_manager->getUser($idst, false);
             $superAdminEmails[] = $userInfo[ACL_INFO_EMAIL];
@@ -1212,10 +1216,10 @@ class HomepageAdmController extends AdmController
 
     public function sso()
     {
-        $ssoConfig = FormaLms\lib\Get::getSSOConfig();
+        $ssoConfig = Tangerine365\lib\Get::getSSOConfig();
         $tokenEnabled = $ssoConfig['sso_enabled'];
 
-        $token = \FormaLms\lib\Get::req('token', DOTY_MIXED, false);
+        $token = \Tangerine365\lib\Get::req('token', DOTY_MIXED, false);
 
         if (!$tokenEnabled) {
             return self::redirect([
@@ -1266,7 +1270,7 @@ class HomepageAdmController extends AdmController
         }
         $tenant_id = isset($tokenData['tenant_id']) ? (int)$tokenData['tenant_id'] : false;
 
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         $redirection = [];
 
         if ($tenant_id && isCloudInstance()) {
@@ -1287,9 +1291,9 @@ class HomepageAdmController extends AdmController
         /**
          * Handle already logged in users
          */
-        if (\FormaLms\lib\FormaUser::getCurrentUser()->isLoggedIn()) {
-            $currentId = \FormaLms\lib\Forma::getAclManager()->relativeId(
-                \FormaLms\lib\FormaUser::getCurrentUser()->getUserId()
+        if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->isLoggedIn()) {
+            $currentId = \Tangerine365\lib\Tangerine365::getAclManager()->relativeId(
+                \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserId()
             );
             if ($login_user != $currentId) {
                 AuthenticationManager::logout();
@@ -1299,7 +1303,7 @@ class HomepageAdmController extends AdmController
             }
         }
 
-        $user_manager = \FormaLms\lib\Forma::getAclManager();
+        $user_manager = \Tangerine365\lib\Tangerine365::getAclManager();
 
         /**
          * Load user
@@ -1335,7 +1339,7 @@ class HomepageAdmController extends AdmController
         /**
          * Authenticate user session
          */
-        $user = new \FormaLms\lib\FormaUser($username, 'public_area');
+        $user = new \Tangerine365\lib\Tangerine365User($username, 'public_area');
         Lang::set($user->getUserPreference()->getLanguage());
 
         switch ($this->model->saveUser($user)) {
@@ -1357,10 +1361,10 @@ class HomepageAdmController extends AdmController
          * Optional course login
          */
         $id_course = isset($tokenData['id_course']) ? (int)$tokenData['id_course'] : 0;
-        $next_action = FormaLms\lib\Get::req('act', DOTY_STRING, 'none');
-        $module = FormaLms\lib\Get::req('module', DOTY_STRING, 'none');
-        $id_item = FormaLms\lib\Get::req('id_item', DOTY_INT, '');
-        $chapter = FormaLms\lib\Get::req('chapter', DOTY_MIXED, false);
+        $next_action = Tangerine365\lib\Get::req('act', DOTY_STRING, 'none');
+        $module = Tangerine365\lib\Get::req('module', DOTY_STRING, 'none');
+        $id_item = Tangerine365\lib\Get::req('id_item', DOTY_INT, '');
+        $chapter = Tangerine365\lib\Get::req('chapter', DOTY_MIXED, false);
 
         if ($id_course) {
             define('LMS', true);
@@ -1418,7 +1422,7 @@ class HomepageAdmController extends AdmController
     public static function redirect($redirection = [])
     {
         if (!empty($redirection['url'])) {
-            Util::jump_to(rtrim(FormaLms\lib\Get::site_url(), '/') . $redirection['url'], '', false, true);
+            Util::jump_to(rtrim(Tangerine365\lib\Get::site_url(), '/') . $redirection['url'], '', false, true);
             return;
         }
 
@@ -1428,7 +1432,7 @@ class HomepageAdmController extends AdmController
 
     public function enableHighContrast()
     {
-        $enabled = FormaLms\lib\Get::req('enabled', DOTY_INT, 0);
+        $enabled = Tangerine365\lib\Get::req('enabled', DOTY_INT, 0);
         $cookieName = "high_contrast";
         $path = "/";
         $domain = NULL;
@@ -1445,7 +1449,7 @@ class HomepageAdmController extends AdmController
 
     public function create_instance()
     {
-        if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous() || !isCloudInstance() || is1Gov()) {
+        if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous() || !isCloudInstance() || is1Gov()) {
             self::redirect();
         }
         $dataView = [];
@@ -1455,7 +1459,7 @@ class HomepageAdmController extends AdmController
 
     public function store_instance()
     {
-        if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous() || !isCloudInstance() || is1Gov()) {
+        if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous() || !isCloudInstance() || is1Gov()) {
             http_response_code(403);
             echo json_encode(['success' => false, 'message' => 'Invalid request']);
             exit;
@@ -1479,10 +1483,10 @@ class HomepageAdmController extends AdmController
 
     public function verify_instance()
     {
-        if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous() || !isCloudInstance()) {
+        if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous() || !isCloudInstance()) {
             self::redirect();
         }
-        $token = FormaLms\lib\Get::req('token', DOTY_STRING, '');
+        $token = Tangerine365\lib\Get::req('token', DOTY_STRING, '');
 
         $result = TenantHelper::verifyToken($token);
 
@@ -1498,13 +1502,13 @@ class HomepageAdmController extends AdmController
 
     public function resend_verification()
     {
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $default_message = "If your email is registered and unverified, a new link has been sent.";
-        $token = \FormaLms\lib\Get::req('token', DOTY_STRING, '');
-        $orgId = \FormaLms\lib\Get::req('orgId', DOTY_INT, 0);
+        $token = \Tangerine365\lib\Get::req('token', DOTY_STRING, '');
+        $orgId = \Tangerine365\lib\Get::req('orgId', DOTY_INT, 0);
 
         // Validate request source
-        if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous() && isCloudInstance()) {
+        if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous() && isCloudInstance()) {
             http_response_code(403);
             echo json_encode([
                 'success' => false,
@@ -1608,13 +1612,13 @@ class HomepageAdmController extends AdmController
     public function check_inactivity()
     {
         // Feature toggle
-        $enabled = \FormaLms\lib\Get::sett('enable_session_inactivity_timeout', 'off');
+        $enabled = \Tangerine365\lib\Get::sett('enable_session_inactivity_timeout', 'off');
         if ($enabled !== 'on') {
             echo json_encode(['status' => 'disabled']);
             exit;
         }
 
-        $user = \FormaLms\lib\FormaUser::getCurrentUser();
+        $user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
 
         // Guest / anonymous users
         if (!$user->isLoggedIn() || $user->isAnonymous()) {
@@ -1629,8 +1633,8 @@ class HomepageAdmController extends AdmController
         if ($remaining === 0) {
             if (file_exists(_base_ . '/lib/OneGov/OneGovAuthService.php')) {
                 require_once _base_ . '/lib/OneGov/OneGovAuthService.php';
-                if (\FormaLms\lib\OneGov\OneGovAuthService::is1Gov() || is1GovSource()) {
-                    $oneGovAuth = \FormaLms\lib\OneGov\OneGovAuthService::getInstance();
+                if (\Tangerine365\lib\OneGov\OneGovAuthService::is1Gov() || is1GovSource()) {
+                    $oneGovAuth = \Tangerine365\lib\OneGov\OneGovAuthService::getInstance();
                     $oneGovAuth->callLogoutApi();
                     $oneGovAuth->clearTokenFromSession();
                 }
@@ -1656,7 +1660,7 @@ class HomepageAdmController extends AdmController
 
     public function keep_alive()
     {
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         $session->set('last_interaction_at', time());
 
         echo json_encode(['status' => 'ok']);
@@ -1669,7 +1673,7 @@ class HomepageAdmController extends AdmController
 
         $hcaptchaSecret = \EnvUtil::getEnv('HCAPTCHA_SECRET_KEY');
         if (!empty($hcaptchaSecret)) {
-            $hcaptchaToken = (string)FormaLms\lib\Get::req('h-captcha-response', DOTY_MIXED, '');
+            $hcaptchaToken = (string)Tangerine365\lib\Get::req('h-captcha-response', DOTY_MIXED, '');
             if (!$this->verifyHcaptcha($hcaptchaToken, $hcaptchaSecret)) {
                 echo json_encode([
                     'success' => false,
@@ -1679,11 +1683,11 @@ class HomepageAdmController extends AdmController
             }
         }
 
-        $name = FormaLms\lib\Get::req('name', DOTY_MIXED, null);
-        $email = FormaLms\lib\Get::req('email', DOTY_MIXED, null);
-        $phone = FormaLms\lib\Get::req('phone', DOTY_MIXED, null);
-        $organization = FormaLms\lib\Get::req('organization', DOTY_MIXED, null);
-        $message = nl2br(FormaLms\lib\Get::req('message', DOTY_MIXED, null));
+        $name = Tangerine365\lib\Get::req('name', DOTY_MIXED, null);
+        $email = Tangerine365\lib\Get::req('email', DOTY_MIXED, null);
+        $phone = Tangerine365\lib\Get::req('phone', DOTY_MIXED, null);
+        $organization = Tangerine365\lib\Get::req('organization', DOTY_MIXED, null);
+        $message = nl2br(Tangerine365\lib\Get::req('message', DOTY_MIXED, null));
 
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
             echo json_encode([
@@ -1727,7 +1731,7 @@ class HomepageAdmController extends AdmController
         $msg .= "<p><strong>Organization:</strong> " . htmlspecialchars($organization) . "</p>";
         $msg .= "<p><strong>Message:</strong> {$message}</p>";
 
-        $mailer = FormaLms\lib\Mailer\FormaMailer::getInstance();
+        $mailer = Tangerine365\lib\Mailer\Tangerine365Mailer::getInstance();
         $superAdminEmails = $this->getSuperAdminEmails();
 
         if (!empty($email)) {

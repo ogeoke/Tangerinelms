@@ -1,7 +1,7 @@
 <?php
 
-include \FormaLms\lib\Forma::inc(_lib_ . '/formatable/include.php');
-Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/views/coursestats/coursestats.js', true, true);
+include \Tangerine365\lib\Tangerine365::inc(_lib_ . '/formatable/include.php');
+Util::get_js(Tangerine365\lib\Get::rel_path('lms') . '/views/coursestats/coursestats.js', true, true);
 
 echo getTitleArea(Lang::t('_COURSESTATS', 'menu_course'));
 ?>

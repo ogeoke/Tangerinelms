@@ -11,14 +11,14 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
-if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
     // XXX: additem
     function additem($object_item)
     {
         //checkPerm('view', false, 'storage');
-        $lang = FormaLanguage::createInstance('item');
+        $lang = Tangerine365Language::createInstance('item');
 
         require_once _base_ . '/lib/lib.form.php';
 
@@ -42,7 +42,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             .'</div>', 'content');
     */
 
-        $GLOBALS['page']->add(FormaLms\appCore\Template\TwigManager::getInstance()->render('upload-file.html.twig', ['back_url' => $object_item->back_url, 'op' => 'insitem', 'id_comm' => $object_item->id], _lms_ . '/views/lo'), 'content');
+        $GLOBALS['page']->add(Tangerine365\appCore\Template\TwigManager::getInstance()->render('upload-file.html.twig', ['back_url' => $object_item->back_url, 'op' => 'insitem', 'id_comm' => $object_item->id], _lms_ . '/views/lo'), 'content');
     }
 
     function insitem()
@@ -50,10 +50,10 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         require_once _base_ . '/lib/lib.upload.php';
         $response = [];
         $response['status'] = true;
-        $back_url = FormaLms\lib\Get::pReq('back_url', DOTY_MIXED, '');
+        $back_url = Tangerine365\lib\Get::pReq('back_url', DOTY_MIXED, '');
         //checkPerm('view', false, 'storage');
 
-        $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
+        $idCourse = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
 
         try {
             $filesInfo = json_decode($_REQUEST['info'], true);
@@ -73,7 +73,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                 $index = sanitizeData($index);
                 $file = $_FILES['file' . $index];
 
-                $totalSize += FormaLms\lib\Get::dir_size($file['tmp_name']);
+                $totalSize += Tangerine365\lib\Get::dir_size($file['tmp_name']);
             }
             if (Util::exceed_quota('', $quota, $used, $totalSize)) {
                 $response['errors']['quota'] = Lang::t('_QUOTA_EXCEDED', 'item');
@@ -113,7 +113,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 //            }
 
             if (!$error) {
-                $path = '/' . _folder_lms_ . '/' . FormaLms\lib\Get::sett('pathlesson');
+                $path = '/' . _folder_lms_ . '/' . Tangerine365\lib\Get::sett('pathlesson');
                 $savefile = ($idCourse ?? '0') . '_' . random_int(0, 100) . '_' . time() . '_' . $file['name'];
                 $savefile = str_replace("'", "\'", $savefile); //Patch file con apostrofo
                 $strategy = UploadStrategyFactory::getStrategy();
@@ -128,7 +128,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                     }
                 }
 
-                $idUser = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+                $idUser = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
                 $title = sanitizeData($fileItem['title']);
                 $desc = sanitizeData($fileItem['description']);
                 $insert_query = "INSERT INTO %lms_materials_lesson  (author,title,description,path)VALUES('" . $idUser . "','" . $title . "','" . $desc . "','$savefile')";
@@ -159,7 +159,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         //checkPerm('view', false, 'storage');
         $units = ['B', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB'];
         require_once _base_ . '/lib/lib.form.php';
-        $lang = FormaLanguage::createInstance('item');
+        $lang = Tangerine365Language::createInstance('item');
 
         $back_coded = htmlentities(urlencode($object_item->back_url));
 
@@ -169,7 +169,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         $file['name'] = $title;
         $file['description'] = $description;
-        $file['size'] = filesize(_base_ . '/files/appLms/' . FormaLms\lib\Get::sett('pathlesson') . $filename);
+        $file['size'] = filesize(_base_ . '/files/appLms/' . Tangerine365\lib\Get::sett('pathlesson') . $filename);
 
         $power = $file['size'] > 0 ? floor(log($file['size'], 1024)) : 0;
         $file['size_label'] = number_format($file['size'] / pow(1024, $power), 2, '.', ',') . ' ' . $units[$power];
@@ -196,7 +196,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                 . '</div>', 'content');
                 */
 
-        $GLOBALS['page']->add(FormaLms\appCore\Template\TwigManager::getInstance()->render('editfile.html.twig', ['back_url' => $object_item->back_url, 'files' => $files, 'op' => 'upitem', 'id_comm' => $object_item->id], _lms_ . '/views/lo'), 'content');
+        $GLOBALS['page']->add(Tangerine365\appCore\Template\TwigManager::getInstance()->render('editfile.html.twig', ['back_url' => $object_item->back_url, 'files' => $files, 'op' => 'upitem', 'id_comm' => $object_item->id], _lms_ . '/views/lo'), 'content');
     }
 
     function upitem()
@@ -206,11 +206,11 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         require_once _base_ . '/lib/lib.upload.php';
         $response = [];
         $response['status'] = true;
-        $back_url = FormaLms\lib\Get::pReq('back_url', DOTY_MIXED, '');
-        $idLesson = sanitizeInt(FormaLms\lib\Get::pReq('id_comm', DOTY_INT, null));
-        $title = FormaLms\lib\Get::pReq('title', DOTY_STRING, Lang::t('_NOTITLE', 'item', 'lms'));
-        $description = FormaLms\lib\Get::pReq('description', DOTY_STRING, '');
-        $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
+        $back_url = Tangerine365\lib\Get::pReq('back_url', DOTY_MIXED, '');
+        $idLesson = sanitizeInt(Tangerine365\lib\Get::pReq('id_comm', DOTY_INT, null));
+        $title = Tangerine365\lib\Get::pReq('title', DOTY_STRING, Lang::t('_NOTITLE', 'item', 'lms'));
+        $description = Tangerine365\lib\Get::pReq('description', DOTY_STRING, '');
+        $idCourse = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
 
         try {
             $filesInfo = json_decode($_REQUEST['info'], true);
@@ -223,7 +223,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         //save file
         if (is_countable($filesInfo) && count($filesInfo)) {
-            $path = '/appLms/' . FormaLms\lib\Get::sett('pathlesson');
+            $path = '/appLms/' . Tangerine365\lib\Get::sett('pathlesson');
 
             // retrive and delte ld file --------------------------------------------------
 
@@ -232,10 +232,10 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             FROM %lms_materials_lesson
             WHERE idLesson = '" . (int) $idLesson . "'"));
 
-            $size = FormaLms\lib\Get::file_size(_files_ . $path . $old_file);
+            $size = Tangerine365\lib\Get::file_size(_files_ . $path . $old_file);
             if (!sl_unlink($path . $old_file)) {
                 sl_close_fileoperations();
-                \FormaLms\lib\Forma::addError(Lang::t('_OPERATION_FAILURE', 'item', 'lms'));
+                \Tangerine365\lib\Tangerine365::addError(Lang::t('_OPERATION_FAILURE', 'item', 'lms'));
                 Util::jump_to($back_url . '&id_los=' . (int) $idLesson . '&mod_result=0');
             }
 
@@ -251,7 +251,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                 foreach ($filesInfo as $index => $fileItem) {
                     $file = $_FILES['file' . $index];
 
-                    $totalSize += FormaLms\lib\Get::dir_size($file['tmp_name']);
+                    $totalSize += Tangerine365\lib\Get::dir_size($file['tmp_name']);
                 }
                 if (Util::exceed_quota('', $quota, $used, $totalSize)) {
                     $response['errors']['quota'] = Lang::t('_QUOTA_EXCEDED', 'item');
@@ -279,7 +279,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                 }
 
                 if (!$error) {
-                    $path = '/' . _folder_lms_ . '/' . FormaLms\lib\Get::sett('pathlesson');
+                    $path = '/' . _folder_lms_ . '/' . Tangerine365\lib\Get::sett('pathlesson');
                     $savefile = ($idCourse ?? '0') . '_' . random_int(0, 100) . '_' . time() . '_' . $file['name'];
                     $savefile = str_replace("'", "\'", $savefile); //Patch file con apostrofo
                     $strategy = UploadStrategyFactory::getStrategy();
@@ -294,7 +294,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                         }
                     }
 
-                    $idUser = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+                    $idUser = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
                     $title = sanitizeData($fileItem['title']);
                     $desc = sanitizeData($fileItem['description']);
 
@@ -311,13 +311,13 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                 }
             }
         } else {
-            $update_query = "UPDATE %lms_materials_lesson  SET author = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "', title = '" . $title . "', description = '" . $description . "'
+            $update_query = "UPDATE %lms_materials_lesson  SET author = '" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "', title = '" . $title . "', description = '" . $description . "'
             WHERE idLesson = '" . (int) $idLesson . "'";
 
             if (!sql_query($update_query)) {
                 $response['errors'][] = Lang::t('_FILE_OPERATION_FAILURE', 'item');
             }
-            $back_url = FormaLms\lib\Get::site_url() . _folder_lms_ . '/' . $back_url;
+            $back_url = Tangerine365\lib\Get::site_url() . _folder_lms_ . '/' . $back_url;
         }
 
         if(isset($idCourse) && defined("LMS")) {
@@ -333,7 +333,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
     function downloaditem(){
         require_once _base_ . '/lib/lib.download.php';
-        $idLesson = FormaLms\lib\Get::req('id_item', DOTY_INT, null);
+        $idLesson = Tangerine365\lib\Get::req('id_item', DOTY_INT, null);
 
         if($idLesson){
             list($file, $title) = sql_fetch_row(sql_query('SELECT path, title'
@@ -344,10 +344,10 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             $expFileName = explode('.', $file);
             $totPart = count($expFileName) - 1;
             if(fsMethod()){
-                $fspath = \FormaLms\lib\Get::cfg("fsfilepath").'/appLms/' . FormaLms\lib\Get::sett('pathlesson').$file;
+                $fspath = \Tangerine365\lib\Get::cfg("fsfilepath").'/appLms/' . Tangerine365\lib\Get::sett('pathlesson').$file;
                 downloadFiles($fspath, $file);
             }else{
-                sendFile('/appLms/' . FormaLms\lib\Get::sett('pathlesson'), $file, $expFileName[$totPart]);
+                sendFile('/appLms/' . Tangerine365\lib\Get::sett('pathlesson'), $file, $expFileName[$totPart]);
             }
         }
     }

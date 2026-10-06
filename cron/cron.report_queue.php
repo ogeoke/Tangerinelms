@@ -1,9 +1,9 @@
 <?php
 
-use FormaLms\lib\Domain\DomainHandler;
+use Tangerine365\lib\Domain\DomainHandler;
 
 const CORE = true;
-const IN_FORMA = true;
+const IN_TANGERINE365 = true;
 const _deeppath_ = '../';
 require dirname(__DIR__,1) . '/base.php';
 
@@ -149,7 +149,7 @@ function getReportObject($reportDetails)
     $data = unserialize($reportDetails['filter_data']);
 
     if ($reportDetails['file_name']) {
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/admin/modules/report/' . $reportDetails['file_name']);
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/admin/modules/report/' . $reportDetails['file_name']);
         return new $reportDetails['class_name']($data['id_report']);
     }
 
@@ -198,7 +198,7 @@ function updateReportStatus($reportQueueId, $status)
 }
 
 function notifyReportCreator($reportId) {
-    $mailer = FormaLms\lib\Mailer\FormaMailer::getInstance();
+    $mailer = Tangerine365\lib\Mailer\Tangerine365Mailer::getInstance();
 
     $query = "SELECT u.email, u.firstname , r.filter_name AS report_name, rq.file_path, r.filter_data FROM core_user u INNER JOIN learning_report_filter r ON u.idst = r.author JOIN learning_report_queue rq ON rq.report_id = r.id_filter WHERE r.id_filter = $reportId";
 

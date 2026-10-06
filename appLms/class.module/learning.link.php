@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class Learning_Link extends Learning_Object
 {
@@ -71,7 +71,7 @@ class Learning_Link extends Learning_Object
     {
         $this->back_url = $back_url;
 
-        \FormaLms\lib\Forma::removeErrors();
+        \Tangerine365\lib\Tangerine365::removeErrors();
 
         require_once _lms_ . '/modules/link/link.php';
         addlinkcat($this);
@@ -91,7 +91,7 @@ class Learning_Link extends Learning_Object
         $this->id = $id;
         $this->back_url = $back_url;
 
-        \FormaLms\lib\Forma::removeErrors();
+        \Tangerine365\lib\Tangerine365::removeErrors();
 
         require_once _lms_ . '/modules/link/link.php';
         modlinkgui($this);

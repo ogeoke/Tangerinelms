@@ -155,7 +155,7 @@ if (!$id_date && !$id_edition) {
         }
         $label .= '</select>';
         //$label .= '<a id="_dyn_field_sort_'.$i.'" href="javascript:;">';
-        //$label .= '<img src="'.FormaLms\lib\Get::tmpl_path().'images/standard/sort.png" title="'.Lang::t('_SORT', 'standard').'" alt="'.Lang::t('_SORT', 'standard').'" />';
+        //$label .= '<img src="'.Tangerine365\lib\Get::tmpl_path().'images/standard/sort.png" title="'.Lang::t('_SORT', 'standard').'" alt="'.Lang::t('_SORT', 'standard').'" />';
         //$label .= '</a>';
         $dyn_filter[$i] = $selected[$i];
         $dyn_labels[$i] = $label;
@@ -183,7 +183,7 @@ if (!$id_date && !$id_edition) {
         'editor' => 'new YAHOO.widget.DateCellEditor({asyncSubmitter: Subscription.asyncSubmitter})', 'className' => 'img-cell', 'hidden' => $hidden_validity, ];
     $columns[] = ['key' => 'date_unset', 'label' => $icon_unset, 'formatter' => 'Subscription.resetDatesFormatter', 'className' => 'img-cell', 'hidden' => $hidden_validity];
 
-    $columns[] = ['key' => 'del', 'label' => FormaLms\lib\Get::img('standard/delete.png', Lang::t('_DEL', 'subscribe')), 'formatter' => 'doceboDelete', 'className' => 'img-cell'];
+    $columns[] = ['key' => 'del', 'label' => Tangerine365\lib\Get::img('standard/delete.png', Lang::t('_DEL', 'subscribe')), 'formatter' => 'doceboDelete', 'className' => 'img-cell'];
 
     $tfields = ['id', 'userid', 'fullname', 'level', 'department', 'status', 'date_begin', 'date_expire', 'date_begin_timestamp', 'date_expire_timestamp', 'del', 'overbooking'];
     for ($i = 0; $i < $num_var_fields; ++$i) {
@@ -202,9 +202,9 @@ if (!$id_date && !$id_edition) {
     $this->widget('table', [
         'id' => 'subscribed_table',
         'ajaxUrl' => 'ajax.adm_server.php?r=' . $this->link . '/getlist&id_course=' . $id_course . '&id_edition=' . $id_edition . '&id_date=' . $id_date . '&',
-        'rowsPerPage' => FormaLms\lib\Get::sett('visuItem', 25),
+        'rowsPerPage' => Tangerine365\lib\Get::sett('visuItem', 25),
         'startIndex' => 0,
-        'results' => FormaLms\lib\Get::sett('visuItem', 25),
+        'results' => Tangerine365\lib\Get::sett('visuItem', 25),
         'sort' => 'userid',
         'dir' => 'asc',
         'columns' => $columns,
@@ -248,7 +248,7 @@ Subscription.init(<?php echo (int) $id_course; ?>, <?php echo (int) $id_edition;
         _OPERATION_SUCCESSFUL: "<?php echo Lang::t('_OPERATION_SUCCESSFUL', 'standard'); ?>",
         _OPERATION_FAILURE: "<?php echo Lang::t('_OPERATION_FAILURE', 'subscribe'); ?>"
     },
-    templatePath: "<?php echo FormaLms\lib\Get::tmpl_path(); ?>",
+    templatePath: "<?php echo Tangerine365\lib\Get::tmpl_path(); ?>",
     dynSelection: {},
     fieldList: <?php echo $fieldlist_js; ?>,
     numVarFields: <?php echo $num_var_fields; ?>

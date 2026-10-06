@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * @return string The Admin User panel
@@ -20,16 +20,16 @@ function GetAdminPanel()
 {
   $ret_str = '
         <li data-sm-reverse="true" style="float:right">
-            <a href="#"><i data-lucide="user"></i>&nbsp;<b>' . \FormaLms\lib\FormaUser::getCurrentUser()->getUserName() . '</b></a>
+            <a href="#"><i data-lucide="user"></i>&nbsp;<b>' . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserName() . '</b></a>
             <ul> ';
 
-  if (FormaLms\lib\Get::sett('profile_modify', 'allow') != 'disallow') {
+  if (Tangerine365\lib\Get::sett('profile_modify', 'allow') != 'disallow') {
     $ret_str .= '<li>
                         <a href="index.php?r=lms/profile/show">' . Lang::t('_PROFILE', 'profile') . '</a>
                   </li> ';
   }
   $ret_str .= '<li>
-            <a id="logout" class="text-danger" href="' . FormaLms\lib\Get::rel_path('base') . '/index.php?r=' . _logout_ . '">
+            <a id="logout" class="text-danger" href="' . Tangerine365\lib\Get::rel_path('base') . '/index.php?r=' . _logout_ . '">
                 <i data-lucide="log-out" class="text-danger" aria-hidden="true"></i>&nbsp;' . Lang::t('_LOGOUT', 'standard') . '
             </a>
           </li>
@@ -51,7 +51,7 @@ function GetCompanyLogo()
 
 function BackToLms()
 {
-  $lang = FormaLanguage::createInstance('menu', 'framework');
+  $lang = Tangerine365Language::createInstance('menu', 'framework');
 
   return '<li data-sm-reverse="true" style="float:right">
                 <a href="' . $GLOBALS['where_lms_relative'] . '"><i data-lucide="house" aria-hidden="true"></i>&nbsp;' .
@@ -64,7 +64,7 @@ function AdminBar()
 {
   $special_users_array = getSpecialUsersArray();
   $exclude_menu_arr = getSpecialUsersMenu();
-  $cur_userid = \FormaLms\lib\FormaUser::getCurrentUser()->getUserId();
+  $cur_userid = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserId();
 
   $admin_menu_bar = '
     <nav id="main-nav" role="navigation" class="bg-white-50">
@@ -305,7 +305,7 @@ function getAdminSidebar()
         $sidebar .= multitenancyMenu();
     }
 
-    $logoutUrl = \FormaLms\lib\Get::rel_path('base') . '/index.php?r=' . _logout_;
+    $logoutUrl = \Tangerine365\lib\Get::rel_path('base') . '/index.php?r=' . _logout_;
     $sidebar .= '
           <li class="header">Help & Support</li>
           <li title="Start Tour" class="sidebar-start-tour-item">
@@ -407,7 +407,7 @@ function isHiddenMenu($menu)
 
   $special_users_array = getSpecialUsersArray();
   $exclude_menu_arr = getSpecialUsersMenu();
-  $cur_userid = \FormaLms\lib\FormaUser::getCurrentUser()->getUserId();
+  $cur_userid = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserId();
 
   if($menu->name == '_DASHBOARD') {
       return true;
@@ -428,9 +428,9 @@ function getAdminProfile()
   $is1Gov = is1Gov() && is1GovSource();
   // Keep the source-gated branding check while allowing local 1Gov icon testing.
   $use1GovIcons = $is1Gov || is1Gov();
-  $logoutUrl = FormaLms\lib\Get::rel_path('base') . '/index.php?r=' . _logout_;
+  $logoutUrl = Tangerine365\lib\Get::rel_path('base') . '/index.php?r=' . _logout_;
   $profileLink = $profileUrl = '';
-  if (FormaLms\lib\Get::sett('profile_modify', 'allow') != 'disallow') {
+  if (Tangerine365\lib\Get::sett('profile_modify', 'allow') != 'disallow') {
       $profileLink = '<a class="dropdown-item" href="index.php?r=lms/profile/show"><i data-lucide="user" class="text-muted me-2" aria-hidden="true"></i> Profile</a>
         			 <div class="dropdown-divider"></div>';
       $profileUrl = "index.php?r=lms/profile/show";
@@ -438,8 +438,8 @@ function getAdminProfile()
 
   $lmsUrl = $GLOBALS['where_lms_relative'];
   $target = isMultiTier() ? ' target="_blank"' : '';
-  $appUrl = \FormaLms\lib\Get::site_url();
-  $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+  $appUrl = \Tangerine365\lib\Get::site_url();
+  $currentUser = \Tangerine365\lib\Tangerine365User::getCurrentUser();
   $currentUserId = $currentUser->getUserId();
   $fullName = trim($currentUser->getFullName());
   if (empty($fullName)) {

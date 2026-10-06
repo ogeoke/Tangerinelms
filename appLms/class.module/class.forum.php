@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class Module_Forum extends LmsModule
 {
@@ -22,7 +22,7 @@ class Module_Forum extends LmsModule
 
     public function loadExtraMenu()
     {
-        $lang = FormaLanguage::createInstance('forum');
+        $lang = Tangerine365Language::createInstance('forum');
         $line = '<div class="legend_line">';
         echo $line . '<img src="' . getPathImage() . 'standard/add.png" /> ' . $lang->def('_REPLY') . '</div>'
             . $line . '<img src="' . getPathImage() . 'standard/edit.png" /> ' . $lang->def('_MOD') . '</div>'

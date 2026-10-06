@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * @version  $Id: field_manager.php 985 2007-02-28 16:52:50Z giovanni $
@@ -31,8 +31,8 @@ function field_list()
     //require_once(_i18n_.'/lib.lang.php');
 
     $back_coded = htmlentities(urlencode('index.php?modname=customfield_manager&op=field_list'));
-    $std_lang = FormaLanguage::createInstance('standard', 'framework');
-    $lang = FormaLanguage::createInstance('field', 'framework');
+    $std_lang = Tangerine365Language::createInstance('standard', 'framework');
+    $lang = Tangerine365Language::createInstance('field', 'framework');
     $out = $GLOBALS['page'];
     $filter = new Form();
 
@@ -87,7 +87,7 @@ function field_list()
     );
 
     //display inserted field--------------------------------------------
-    $tb_field = new Table(FormaLms\lib\Get::sett('visuItem'));
+    $tb_field = new Table(Tangerine365\lib\Get::sett('visuItem'));
 
     $tenant_query = " WHERE 1 ". getTenantQuery("%adm_customfield", "c");
     $query_field_display = "
@@ -215,8 +215,8 @@ function field_del()
 {
     checkPerm('del');
     $back_coded = htmlentities(urlencode('index.php?modname=customfield_manager&op=field_list'));
-    $std_lang = FormaLanguage::createInstance('standard', 'framework');
-    $lang = FormaLanguage::createInstance('field', 'framework');
+    $std_lang = Tangerine365Language::createInstance('standard', 'framework');
+    $lang = Tangerine365Language::createInstance('field', 'framework');
     $out = &$GLOBALS['page'];
 
     $id_field = importVar('id_field', true, 0);

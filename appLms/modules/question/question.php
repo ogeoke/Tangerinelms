@@ -11,12 +11,12 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 // XXX: quest_create
 function quest_create($type_quest, $idTest, $back_test)
 {
-    Util::get_js(FormaLms\lib\Get::rel_path('base') . '/addons/tiny_mce/forma.js', true, true);
+    Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/addons/tiny_mce/forma.js', true, true);
     $re_quest = sql_query('
 	SELECT type_file, type_class 
 	FROM ' . $GLOBALS['prefix_lms'] . "_quest_type 
@@ -26,7 +26,7 @@ function quest_create($type_quest, $idTest, $back_test)
     }
     list($type_file, $type_class) = sql_fetch_row($re_quest);
 
-    require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/' . $type_file);
+    require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/question/' . $type_file);
 
     $quest_obj = new $type_class(0);
     $quest_obj->create($idTest, $back_test);
@@ -98,7 +98,7 @@ function quest_edit($type_quest, $idQuest, $back_test)
     }
     list($type_file, $type_class) = sql_fetch_row($re_quest);
 
-    require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/' . $type_file);
+    require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/question/' . $type_file);
 
     $quest_obj = new $type_class($idQuest);
 
@@ -136,7 +136,7 @@ switch ($op) {
         }
         list($type_file, $type_class) = sql_fetch_row($re_quest);
 
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/' . $type_file);
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/question/' . $type_file);
 
         $quest_obj = new $type_class($id_quest);
 

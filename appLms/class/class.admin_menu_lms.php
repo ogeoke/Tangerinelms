@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 define('_LMS_STATS_MENU', 9);
 
@@ -29,7 +29,7 @@ class Admin_Lms extends Admin
     /**
      * class constructor.
      *
-     * @param \FormaLms\lib\FormaUser $user the object of the Forma User, for permission control
+     * @param \Tangerine365\lib\Tangerine365User $user the object of the Tangerine365 User, for permission control
      *
      * @return nothing
      */
@@ -40,7 +40,7 @@ class Admin_Lms extends Admin
         $this->table_level_one = $GLOBALS['prefix_lms'] . '_menu';
         $this->table_level_two = $GLOBALS['prefix_lms'] . '_menu_under';
 
-        $lang = FormaLanguage::createInstance('menu', 'lms');
+        $lang = Tangerine365Language::createInstance('menu', 'lms');
 
         $query_menu = '
 		SELECT idMenu, idUnder, module_name, default_name, default_op, associated_token, of_platform, mvc_path
@@ -72,7 +72,7 @@ class Admin_Lms extends Admin
      */
     public function getLevelOne()
     {
-        $lang = FormaLanguage::createInstance('menu', 'lms');
+        $lang = Tangerine365Language::createInstance('menu', 'lms');
 
         $query_under = '
 		SELECT tab.idMenu, menu.module_name, menu.associated_token, tab.name, tab.image, tab.collapse, menu.of_platform
@@ -97,7 +97,7 @@ class Admin_Lms extends Admin
 
     public function getLevelOneIntest($idMenu)
     {
-        $lang = FormaLanguage::createInstance('menu', 'lms');
+        $lang = Tangerine365Language::createInstance('menu', 'lms');
 
         $query_menu = '
 		SELECT name, image
@@ -144,8 +144,8 @@ class Admin_Managment_Lms extends Admin_Managment
         $this->table_level_one = $GLOBALS['prefix_lms'] . '_menu';
         $this->table_level_two = $GLOBALS['prefix_lms'] . '_menu_under';
 
-        $this->lang_over = FormaLanguage::createInstance('menu', 'lms');
-        $this->lang = FormaLanguage::createInstance('menu', 'lms');
-        $this->lang_perm = FormaLanguage::createInstance('permission');
+        $this->lang_over = Tangerine365Language::createInstance('menu', 'lms');
+        $this->lang = Tangerine365Language::createInstance('menu', 'lms');
+        $this->lang_perm = Tangerine365Language::createInstance('permission');
     }
 }

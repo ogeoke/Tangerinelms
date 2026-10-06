@@ -11,11 +11,11 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
-require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.json.php');
-require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.user_profile.php');
-require_once \FormaLms\lib\Forma::inc(_adm_ . '/lib/lib.myfiles.php');
+require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.json.php');
+require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.user_profile.php');
+require_once \Tangerine365\lib\Tangerine365::inc(_adm_ . '/lib/lib.myfiles.php');
 
 class CourseLmsController extends LmsController
 {
@@ -53,8 +53,8 @@ class CourseLmsController extends LmsController
 
         $this->userProfileDataManager = new UserProfileData();
 
-        if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
-            define('_PATH_COURSE', '/appLms/' . FormaLms\lib\Get::sett('pathcourse'));
+        if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
+            define('_PATH_COURSE', '/appLms/' . Tangerine365\lib\Get::sett('pathcourse'));
 
             require_once _lms_ . '/lib/lib.levels.php';
         } elseif (!$this->session->has('idCourse') || empty($this->session->get('idCourse'))) {
@@ -69,8 +69,8 @@ class CourseLmsController extends LmsController
         checkPerm('view_info', false, 'course');
         $mod_perm = checkPerm('mod', true);
         try {
-            $acl_man = \FormaLms\lib\Forma::getAclManager();
-            $lang = FormaLanguage::createInstance('course');
+            $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
+            $lang = Tangerine365Language::createInstance('course');
             $course = $GLOBALS['course_descriptor']->getAllInfo();
             $levels = CourseLevel::getLevels();
         } catch (\Exception $exception) {
@@ -123,7 +123,7 @@ class CourseLmsController extends LmsController
             $course['quota'] = $quota;
         }
 
-        $obj_course = new FormaCourse($this->session->get('idCourse'));
+        $obj_course = new Tangerine365Course($this->session->get('idCourse'));
         $info_course = $obj_course->getAllInfo();
         $id_date = CourseLms::getMyDateCourse($this->session->get('idCourse'));
         $info_date = ($info_course['course_type'] == 'classroom' ? CourseLms::getInfoDate($id_date) : '');
@@ -181,14 +181,14 @@ class CourseLmsController extends LmsController
     {
         checkPerm('mod');
 
-        $data['lang_c'] = FormaLanguage::createInstance('course');
-        $lang = FormaLanguage::createInstance('course');
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $data['lang_c'] = Tangerine365Language::createInstance('course');
+        $lang = Tangerine365Language::createInstance('course');
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
 
         $data['id_course'] = $session->get('idCourse');
 
         $data['levels'] = CourseLevel::getTranslatedLevels();
-        $data['array_lang'] = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+        $data['array_lang'] = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
         $data['difficult_lang'] = [
             'veryeasy' => $lang->def('_DIFFICULT_VERYEASY'),
             'easy' => $lang->def('_DIFFICULT_EASY'),
@@ -215,8 +215,8 @@ class CourseLmsController extends LmsController
     {
         checkPerm('mod');
 
-        $array_lang = \FormaLms\lib\Forma::langManager()->getAllLangCode();
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $array_lang = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         $user_status = 0;
         if ($this->request->request->has('user_status')) {
             foreach ($this->request->get('user_status') as $status => $v) {
@@ -253,7 +253,7 @@ class CourseLmsController extends LmsController
             $re = false;
         }
 
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $course_dates = getCourseDates($session->get('idCourse'));
         // send alert
         require_once _base_ . '/lib/lib.eventmanager.php';
@@ -261,13 +261,13 @@ class CourseLmsController extends LmsController
         $msg_composer = new EventMessageComposer();
 
         $msg_composer->setSubjectLangText('email', '_ALERT_SUBJECT_MODCOURSE_INFO', false);
-        $msg_composer->setBodyLangText('email', '_ALERT_TEXT_MODCOURSE_INFO', ['[url]' => FormaLms\lib\Get::site_url(),
+        $msg_composer->setBodyLangText('email', '_ALERT_TEXT_MODCOURSE_INFO', ['[url]' => Tangerine365\lib\Get::site_url(),
             '[course_code]' => $this->request->get('course_code'),
             '[course]' => $this->request->get('course_name'), 
             '[course_start_date]' => $course_dates[0],
             '[course_end_date]' => $course_dates[1],]);
 
-        $msg_composer->setBodyLangText('sms', '_ALERT_TEXT_MODCOURSE_INFO_SMS', ['[url]' => FormaLms\lib\Get::site_url(),
+        $msg_composer->setBodyLangText('sms', '_ALERT_TEXT_MODCOURSE_INFO_SMS', ['[url]' => Tangerine365\lib\Get::site_url(),
             '[course_code]' => $this->request->get('course_code'),
             '[course]' => $this->request->get('course_name'),]);
 
@@ -293,9 +293,9 @@ class CourseLmsController extends LmsController
 
     public function viewprofile()
     {
-        $idUser = FormaLms\lib\Get::gReq('id_user');
+        $idUser = Tangerine365\lib\Get::gReq('id_user');
 
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
         $user = $acl_man->getUser($idUser, false);
 

@@ -11,20 +11,20 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 function coursecatalogue($id_block, $title, $option = [])
 {
     YuiLib::load(['animation' => 'my_animation', 'container' => 'container-min', 'container' => 'container_core-min']);
 
-    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+    $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
     if (!$session->has('chart')) {
         $session->set('chart', []);
         $session->save();
     }
 
-    $id_course = FormaLms\lib\Get::req('id_course', DOTY_INT, 0);
-    $action = FormaLms\lib\Get::req('action', DOTY_STRING, '');
+    $id_course = Tangerine365\lib\Get::req('id_course', DOTY_INT, 0);
+    $action = Tangerine365\lib\Get::req('action', DOTY_STRING, '');
 
     if ($id_course !== 0 && $action === '') {
         $sessionChart = $session->get('chart');
@@ -36,23 +36,23 @@ function coursecatalogue($id_block, $title, $option = [])
 
         $man_subscribe = new CourseSubscribe_Management();
 
-        $man_subscribe->subscribeToCourse(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $id_course);
+        $man_subscribe->subscribeToCourse(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $id_course);
     }
 
     require_once _base_ . '/lib/lib.navbar.php';
 
     cout('<link href="./modules/catalog/catalog.css" type="text/css" rel="stylesheet"/>', 'page_head');
 
-    $css_path = FormaLms\lib\Get::tmpl_path('base') . 'yui-skin';
+    $css_path = Tangerine365\lib\Get::tmpl_path('base') . 'yui-skin';
     cout(Util::get_css($css_path . '/tabview.css', true), 'page_head');
 
-    $lang = &FormaLanguage::CreateInstance('catalogue', 'cms');
+    $lang = &Tangerine365Language::CreateInstance('catalogue', 'cms');
 
     $man_cat = new Man_Catalog();
 
     $array_id_block = explode('_', $id_block);
 
-    $page = FormaLms\lib\Get::req('page', DOTY_INT, 0);
+    $page = Tangerine365\lib\Get::req('page', DOTY_INT, 0);
     if ($page == 0) {
         $page = $this->getBlockPage($array_id_block[0]);
     }
@@ -68,7 +68,7 @@ function coursecatalogue($id_block, $title, $option = [])
         $all_course = true;
     }
 
-    $id_catalogue = FormaLms\lib\Get::req('id_catalogue', DOTY_INT, -2);
+    $id_catalogue = Tangerine365\lib\Get::req('id_catalogue', DOTY_INT, -2);
     if ($id_catalogue == -2) {
         if (count($catalogue)) {
             if (isset($catalogue[0])) {
@@ -81,15 +81,15 @@ function coursecatalogue($id_block, $title, $option = [])
         }
     }
 
-    $id_category = FormaLms\lib\Get::req('id_cat', DOTY_INT, 0);
+    $id_category = Tangerine365\lib\Get::req('id_cat', DOTY_INT, 0);
 
     $number_courses = $man_cat->getCourseNumberForBlock($array_id_block[0], $id_catalogue, $id_category, $all_course);
 
-    $nav_bar = new NavBar('ini', FormaLms\lib\Get::sett('visuItem'), $number_courses);
+    $nav_bar = new NavBar('ini', Tangerine365\lib\Get::sett('visuItem'), $number_courses);
     $nav_bar->setLink('index.php?pag=' . $page . '&amp;id_catalogue=' . $id_catalogue . ($id_category != 0 ? '&amp;id_cat=' . $id_category : ''));
 
     $ini = $nav_bar->getSelectedPage();
-    $limit = ($ini - 1) * FormaLms\lib\Get::sett('visuItem');
+    $limit = ($ini - 1) * Tangerine365\lib\Get::sett('visuItem');
 
     cout($nav_bar->getNavBar()
             . '<div id="demo" class="yui-navset">'
@@ -239,10 +239,10 @@ function controlCourse($course_info, $page, $id_catalogue, $id_category, $ini)
 {
     require_once _lms_ . '/lib/lib.course.php';
 
-    $acl_manger = \FormaLms\lib\Forma::getAclManager();
+    $acl_manger = \Tangerine365\lib\Tangerine365::getAclManager();
 
-    $lang = &FormaLanguage::CreateInstance('catalogue', 'cms');
-    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+    $lang = &Tangerine365Language::CreateInstance('catalogue', 'cms');
+    $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
     if ($course_info['course_type'] !== 'elearning') {
         if (!isset($course_info['dates'])) {
             return '<p class="cannot_subscribe">' . $lang->def('_NO_EDITIONS') . '</p>';
@@ -253,7 +253,7 @@ function controlCourse($course_info, $page, $id_catalogue, $id_category, $ini)
         require_once _lms_ . '/lib/lib.date.php';
         $man_date = new DateManager();
 
-        $user_date = $man_date->getUserDates(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+        $user_date = $man_date->getUserDates(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
         $date_id = [];
         $date_full = $man_date->getFullDateForCourse($course_info['idCourse']);
         $date_not_confirmed = $man_date->getNotConfirmetDateForCourse($course_info['idCourse']);
@@ -271,7 +271,7 @@ function controlCourse($course_info, $page, $id_catalogue, $id_category, $ini)
         }
 
         if ($course_info['selling'] == 0) {
-            if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+            if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
                 return '<p class="cannot_subscribe">' . $lang->def('_NEED_TO_LOGIN') . '</p>';
             } else {
                 return '<a href="javascript:;" onClick="datePrenotationPopUp(\'' . $course_info['idCourse'] . '\', \'' . $lang->def('_CHART_EDITION_FOR') . ' : ' . sanitizeData($course_info['name']) . '\')"><p class="can_subscribe">' . $lang->def('_CAN_SUBSCRIBE') . '</p></a>';
@@ -296,7 +296,7 @@ function controlCourse($course_info, $page, $id_catalogue, $id_category, $ini)
                         . ' ('
                         . ' SELECT id_transaction'
                         . ' FROM %lms_transaction'
-                        . ' WHERE id_user = ' . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()
+                        . ' WHERE id_user = ' . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt()
                         . ' AND status = 0'
                         . ' )';
 
@@ -329,7 +329,7 @@ function controlCourse($course_info, $page, $id_catalogue, $id_category, $ini)
         $query = 'SELECT status, waiting'
                     . ' FROM %lms_courseuser'
                     . ' WHERE idCourse = ' . $course_info['idCourse']
-                    . ' AND idUser = ' . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+                    . ' AND idUser = ' . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
 
         $result = sql_query($query);
 
@@ -356,7 +356,7 @@ function controlCourse($course_info, $page, $id_catalogue, $id_category, $ini)
         }
 
         if ($course_info['selling'] == 0) {
-            if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+            if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
                 return '<p class="cannot_subscribe">' . $lang->def('_NEED_TO_LOGIN') . '</p>';
             } else {
                 return '<a href="index.php?pag=' . $page . '&amp;id_catalogue=' . $id_catalogue . ($id_category != 0 ? '&amp;id_cat=' . $id_category : '') . '&amp;id_course=' . $course_info['idCourse'] . '&amp;ini=' . $ini . '&amp;action=subscribe"><p class="can_subscribe"><i data-lucide="arrow-right"></i>' . $lang->def('_CAN_SUBSCRIBE') . '</p></a>';
@@ -370,7 +370,7 @@ function controlCourse($course_info, $page, $id_catalogue, $id_category, $ini)
                         . ' ('
                         . ' SELECT id_transaction'
                         . ' FROM %lms_transaction'
-                        . ' WHERE id_user = ' . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()
+                        . ' WHERE id_user = ' . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt()
                         . ' AND status = 0'
                         . ' )';
 
@@ -394,7 +394,7 @@ function subscribeToCourse($id_user, $id_course, $id_date = 0)
 
     $subscribe_man = new CourseSubscribe_Management();
     $date_man = new DateManager();
-    $acl_man = \FormaLms\lib\Forma::getAclManager();
+    $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
     $query = 'SELECT idCourse'
                 . ' FROM %adm_courseuser WHERE idUser = ' . $id_user;
@@ -408,12 +408,12 @@ function subscribeToCourse($id_user, $id_course, $id_date = 0)
 
     $dates = $date_man->getUserDates($id_user);
 
-    $formaCourse = new FormaCourse($id_course);
+    $formaCourse = new Tangerine365Course($id_course);
 
     $level_idst = &$formaCourse->getCourseLevel($id_course);
 
     if (count($level_idst) == 0) {
-        $level_idst = FormaCourse::createCourseLevel($id_course);
+        $level_idst = Tangerine365Course::createCourseLevel($id_course);
     }
 
     $waiting = 0;
@@ -424,7 +424,7 @@ function subscribeToCourse($id_user, $id_course, $id_date = 0)
     if ($id_date != 0) {
         if (array_search($id_course, $courses) !== false) {
             if (array_search($id_date, $dates) === false) {
-                if (!$date_man->addUserToDate($id_date, $id_user, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt())) {
+                if (!$date_man->addUserToDate($id_date, $id_user, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt())) {
                     return false;
                 }
             }
@@ -433,12 +433,12 @@ function subscribeToCourse($id_user, $id_course, $id_date = 0)
 
             $re = sql_query('INSERT INTO ' . $GLOBALS['prefix_lms'] . "_courseuser
 								(idUser, idCourse, edition_id, level, waiting, subscribed_by, date_inscr)
-								VALUES ('" . $id_user . "', '" . $id_course . "', '0', '3', '" . $waiting . "', '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "', '" . date('Y-m-d H:i:s') . "')");
+								VALUES ('" . $id_user . "', '" . $id_course . "', '0', '3', '" . $waiting . "', '" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "', '" . date('Y-m-d H:i:s') . "')");
 
             if ($re) {
                 addUserToTimeTable($id_user, $id_course, 0);
 
-                if (!$date_man->addUserToDate($id_date, $id_user, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt())) {
+                if (!$date_man->addUserToDate($id_date, $id_user, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt())) {
                     return false;
                 }
             }
@@ -449,7 +449,7 @@ function subscribeToCourse($id_user, $id_course, $id_date = 0)
 
             $re = sql_query('INSERT INTO ' . $GLOBALS['prefix_lms'] . "_courseuser
 								(idUser, idCourse, edition_id, level, waiting, subscribed_by, date_inscr)
-								VALUES ('" . $id_user . "', '" . $id_course . "', '0', '3', '" . $waiting . "', '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "', '" . date('Y-m-d H:i:s') . "')");
+								VALUES ('" . $id_user . "', '" . $id_course . "', '0', '3', '" . $waiting . "', '" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "', '" . date('Y-m-d H:i:s') . "')");
             if ($re) {
                 addUserToTimeTable($id_user, $id_course, 0);
             }

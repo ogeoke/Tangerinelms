@@ -11,13 +11,13 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
-if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
     function maskMultiple($name, $value)
     {
         require_once _base_ . '/lib/lib.form.php';
-        $lang = FormaLanguage::createInstance('admin_config', 'scs');
+        $lang = Tangerine365Language::createInstance('admin_config', 'scs');
 
         return Form::getOpenCombo($lang->def('_' . strtoupper($name)))
 
@@ -37,7 +37,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
     {
         require_once _base_ . '/lib/lib.table.php';
 
-        $lang = FormaLanguage::createInstance('admin_config', 'scs');
+        $lang = Tangerine365Language::createInstance('admin_config', 'scs');
         $out = &$GLOBALS['page'];
         $mod_perm = checkPerm('mod', true);
 
@@ -95,7 +95,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
     {
         require_once _base_ . '/lib/lib.form.php';
         require_once $GLOBALS['where_scs'] . '/lib/lib.room.php';
-        $lang = FormaLanguage::createInstance('admin_config', 'scs');
+        $lang = Tangerine365Language::createInstance('admin_config', 'scs');
         $out = &$GLOBALS['page'];
 
         $rules = getAdminRules();
@@ -144,7 +144,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
     {
         require_once _base_ . '/lib/lib.form.php';
         require_once $GLOBALS['where_scs'] . '/lib/lib.room.php';
-        $lang = FormaLanguage::createInstance('admin_config', 'scs');
+        $lang = Tangerine365Language::createInstance('admin_config', 'scs');
         $out = &$GLOBALS['page'];
         $id_room = importVar('id_room', true, 0);
 

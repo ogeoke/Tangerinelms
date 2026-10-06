@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * Jquery handling library.
@@ -73,14 +73,14 @@ class JQueryLib
         $local_link .= Util::get_js($jquery_core_lib);
         $local_link .= self::initJQueryAjax();
 
-        $lang = FormaLangManager::getInstance()->getLanguageBrowsercode(Lang::get());
+        $lang = Tangerine365LangManager::getInstance()->getLanguageBrowsercode(Lang::get());
         $jquery_core_lang = '/addons/' . self::_path . "/core/ui/js/i18n/datepicker-$lang.js";
         $local_link .= Util::get_js($jquery_core_lang);
 
         // load css
         $jquery_ui_css = '/addons/' . self::_path . '/core/ui/jquery-ui-' . self::_jquery_ui_version . '/jquery-ui' . $which_version . '.css';
         //$jquery_ui_css = '/addons/' . self::_path . '/core/ui/css/jquery-ui-' . self::_jquery_ui_version . $which_version . '.css';
-        $local_link .= Util::get_css(FormaLms\lib\Get::rel_path('base') . $jquery_ui_css, true);
+        $local_link .= Util::get_css(Tangerine365\lib\Get::rel_path('base') . $jquery_ui_css, true);
 
         return $local_link;
     }
@@ -93,7 +93,7 @@ class JQueryLib
         // load css
         $tangerine_core_css = '/addons/' . self::_path . '/tangerine/css/tangerine' . $which_version . '.css';
 
-        $local_link .= Util::get_css(FormaLms\lib\Get::rel_path('base') . $tangerine_core_css, true);
+        $local_link .= Util::get_css(Tangerine365\lib\Get::rel_path('base') . $tangerine_core_css, true);
 
         $local_link .= Util::get_css("https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0", true);
 
@@ -109,10 +109,10 @@ class JQueryLib
 
         // load css
         $bootstrap_core_css = '/addons/' . self::_path . '/bootstrap/css/bootstrap' . $which_version . '.css';
-        $local_link = Util::get_css(FormaLms\lib\Get::rel_path('base') . $bootstrap_core_css, true);
+        $local_link = Util::get_css(Tangerine365\lib\Get::rel_path('base') . $bootstrap_core_css, true);
 
         $bootstrap_grid_css = '/addons/' . self::_path . '/bootstrap/css/bootstrap-grid' . $which_version . '.css';
-        $local_link .= Util::get_css(FormaLms\lib\Get::rel_path('base') . $bootstrap_grid_css, true);
+        $local_link .= Util::get_css(Tangerine365\lib\Get::rel_path('base') . $bootstrap_grid_css, true);
 
         return $local_link;
     }
@@ -157,7 +157,7 @@ class JQueryLib
                 if (count($addon_files) > 0) {
                     foreach ($addon_files as $css_file) {
                         $css_file = $full_path . $css_file;
-                        $local_link .= Util::get_css(FormaLms\lib\Get::rel_path('base') . $css_file, true);
+                        $local_link .= Util::get_css(Tangerine365\lib\Get::rel_path('base') . $css_file, true);
                     }
                 }
             }
@@ -170,11 +170,11 @@ class JQueryLib
     // if locale does not exist or http header fails, default to en-us
     public static function loadCalenderLocal()
     {
-        $_lang = \FormaLms\lib\FormaUser::getCurrentUser()->getPreference('ui.lang_code');
+        $_lang = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getPreference('ui.lang_code');
         $locale_calender_path = '/addons/' . self::_path . '/datepicker/locales/';
         if (!is_null($_lang)) {
             $local_js = $locale_calender_path . 'bootstrap-datepicker.' . $_lang . '.min.js';
-            $complete_js_path = FormaLms\lib\Get::rel_path('base') . $local_js;
+            $complete_js_path = Tangerine365\lib\Get::rel_path('base') . $local_js;
             if (file_exists($complete_js_path)) {
                 return Util::get_js($local_js);
             }

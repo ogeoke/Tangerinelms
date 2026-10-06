@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-require_once \FormaLms\lib\Forma::inc(_adm_ . '/modules/field/class.field.php');
+require_once \Tangerine365\lib\Tangerine365::inc(_adm_ . '/modules/field/class.field.php');
 
 class Field_Textlabel extends Field
 {
@@ -37,9 +37,9 @@ class Field_Textlabel extends Field
         $back_coded = htmlentities(urlencode($back));
 
         $array_lang = [];
-        $std_lang = FormaLanguage::createInstance('standard');
-        $lang = FormaLanguage::createInstance('field');
-        $array_lang = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+        $std_lang = Tangerine365Language::createInstance('standard');
+        $lang = Tangerine365Language::createInstance('field');
+        $array_lang = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
         $out = &$GLOBALS['page'];
 
         if (isset($_POST['undo'])) {
@@ -136,9 +136,9 @@ class Field_Textlabel extends Field
         $back_coded = htmlentities(urlencode($back));
 
         $array_lang = [];
-        $std_lang = FormaLanguage::createInstance('standard');
-        $lang = FormaLanguage::createInstance('field');
-        $array_lang = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+        $std_lang = Tangerine365Language::createInstance('standard');
+        $lang = Tangerine365Language::createInstance('field');
+        $array_lang = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
         $out = &$GLOBALS['page'];
 
         if (isset($_POST['undo'])) {
@@ -327,7 +327,7 @@ class Field_Textlabel extends Field
         require_once _base_ . '/lib/lib.form.php';
 
         $found_in_post = false;
-        $larr = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+        $larr = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
         foreach ($larr as $lang) {
             if (isset($_POST['field_' . self::getFieldType()]) &&
                                 isset($_POST['field_' . self::getFieldType()][$this->id_common][$lang])) {
@@ -511,7 +511,7 @@ class Field_Textlabel extends Field
                 return $res;
             } // (TRUE)
 
-            $larr = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+            $larr = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
             foreach ($larr as $lang) {
                 if (isset($_POST['field_' . self::getFieldType()][$id_common][$lang])) {
                     $user_entry = $_POST['field_' . self::getFieldType()][$id_common][$lang];
@@ -543,7 +543,7 @@ class Field_Textlabel extends Field
             $qtxt = 'INSERT INTO ' . $this->_getUserEntryTable() . ' ';
             $qtxt .= '(id_user, id_common, id_common_son, language, user_entry) VALUES ';
 
-            $larr = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+            $larr = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
             foreach ($larr as $lang) {
                 if (isset($_POST['field_' . self::getFieldType()][$id_common][$lang])) {
                     $ins_line = "(	'" . $id_user . "', '" . $id_common . "', '0', '" . $lang . "', ";
@@ -698,7 +698,7 @@ class Field_Textlabel extends Field
                 return $res;
             } // (TRUE)
 
-            $larr = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+            $larr = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
             foreach ($larr as $lang) {
                 if (isset($value[$lang])) {
                     $user_entry = $value[$lang];
@@ -731,7 +731,7 @@ class Field_Textlabel extends Field
             $qtxt = 'INSERT INTO ' . $this->_getUserEntryTable() . ' ';
             $qtxt .= '(id_user, id_common, id_common_son, language, user_entry) VALUES ';
 
-            $larr = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+            $larr = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
             foreach ($larr as $lang) {
                 if (isset($value[$lang])) {
                     $ins_line = "(	'" . $id_user . "', '" . (int) $this->id_common . "', '0', '" . $lang . "', ";

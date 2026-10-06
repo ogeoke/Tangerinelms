@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 define('_YUITABLE_ASC', 'asc');
 define('_YUITABLE_DESC', 'desc');
@@ -106,16 +106,16 @@ class TableWidget extends Widget
         YuiLib::load($libs);
 
         // Selector class
-        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/widget/dialog/dialog.js', true, true);
+        Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/widget/dialog/dialog.js', true, true);
 
         // Selector class
-        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/lib/lib.elem_selector.js', true, true);
+        Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/lib/lib.elem_selector.js', true, true);
 
         // Commodities functions
-        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/lib/js_utils.js', true, true);
+        Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/lib/js_utils.js', true, true);
 
         // The tableview main file
-        $table_js = FormaLms\lib\Get::rel_path('base') . '/widget/table/table.js';
+        $table_js = Tangerine365\lib\Get::rel_path('base') . '/widget/table/table.js';
         $table_js_file = __DIR__ . '/table.js';
         if (is_file($table_js_file)) {
             $table_js .= '?v=' . filemtime($table_js_file);
@@ -134,7 +134,7 @@ class TableWidget extends Widget
         }
 
         if (!is_numeric($this->rowsPerPage) || $this->rowsPerPage <= 0) {
-            $this->rowsPerPage = FormaLms\lib\Get::sett('visuitem', 25);
+            $this->rowsPerPage = Tangerine365\lib\Get::sett('visuitem', 25);
         }
 
         if (!is_numeric($this->startIndex)) {
@@ -154,12 +154,12 @@ class TableWidget extends Widget
         }
 
         if (!is_array($this->paginator)) {
-            $lang = FormaLanguage::CreateInstance('standard', 'framework');
+            $lang = Tangerine365Language::CreateInstance('standard', 'framework');
             $this->paginator = [
                 'template' => '{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} '
                     . '{RangeRecords} ' . $lang->def('_OF') . ' <strong>{TotalRecords}</strong>'
                     . ' {RowsPerPageDropdown}',
-                'rowsPerPageOptions' => '[' . FormaLms\lib\Get::sett('rows_per_page_options', '10, 25, 50, 100') . ']',
+                'rowsPerPageOptions' => '[' . Tangerine365\lib\Get::sett('rows_per_page_options', '10, 25, 50, 100') . ']',
                 'containers' => [$this->id . '_pag_over', $this->id . '_pag_below'],
                 'pageLinks' => 5,
                 'firstPageLinkLabel' => '&laquo; ' . $lang->def('_START'),

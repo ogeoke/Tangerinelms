@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-namespace FormaLms\appCore\Template\Extensions;
+namespace Tangerine365\appCore\Template\Extensions;
 
 use Twig\TwigFunction;
 
@@ -68,7 +68,7 @@ class UtilExtension extends \Twig\Extension\AbstractExtension
             new TwigFunction('Util_get1GovToggles', function () {
                 if (file_exists(_base_ . '/lib/OneGov/OneGovAuthService.php')) {
                     require_once _base_ . '/lib/OneGov/OneGovAuthService.php';
-                    $toggles = \FormaLms\lib\OneGov\OneGovAuthService::getToggleDetails();
+                    $toggles = \Tangerine365\lib\OneGov\OneGovAuthService::getToggleDetails();
                     if (is_array($toggles)) {
                         return $toggles;
                     }

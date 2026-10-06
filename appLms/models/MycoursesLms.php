@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class MycoursesLms extends Model
 {
@@ -75,10 +75,10 @@ class MycoursesLms extends Model
 
     public function shouldRedirectToCatalogue()
     {
-        if (FormaLms\lib\Get::sett('on_usercourse_empty') == 'on') {
+        if (Tangerine365\lib\Get::sett('on_usercourse_empty') == 'on') {
             require_once _lms_ . '/lib/lib.course.php';
             $cu = new Man_CourseUser();
-            if (!$cu->countUserCourses(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt())) {
+            if (!$cu->countUserCourses(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt())) {
                 return true;
             }
         }
@@ -88,11 +88,11 @@ class MycoursesLms extends Model
 
     public function getCatalogueURL()
     {
-        return FormaLms\lib\Get::rel_path('lms') . '/index.php?r=lms/catalog/show';
+        return Tangerine365\lib\Get::rel_path('lms') . '/index.php?r=lms/catalog/show';
     }
 
     public function getMyCoursesURL()
     {
-        return FormaLms\lib\Get::rel_path('lms') . '/index.php?r=lms/mycourses/show';
+        return Tangerine365\lib\Get::rel_path('lms') . '/index.php?r=lms/mycourses/show';
     }
 }

@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class ClassroomLmsController extends LmsController
 {
@@ -77,7 +77,7 @@ class ClassroomLmsController extends LmsController
             _CUS_END => '_T_USER_STATUS_END',
         ];
         $this->levels = CourseLevel::getTranslatedLevels();
-        $this->path_course = $GLOBALS['where_files_relative'] . '/appLms/' . FormaLms\lib\Get::sett('pathcourse') . '/';
+        $this->path_course = $GLOBALS['where_files_relative'] . '/appLms/' . Tangerine365\lib\Get::sett('pathcourse') . '/';
 
         $upd = new UpdatesLms();
         $this->info = $upd->courseUpdates();
@@ -87,16 +87,16 @@ class ClassroomLmsController extends LmsController
     {
         $model = new ClassroomLms();
 
-        if (FormaLms\lib\Get::sett('on_usercourse_empty') === 'on') {
+        if (Tangerine365\lib\Get::sett('on_usercourse_empty') === 'on') {
             $conditions_t = [
                 'cu.iduser = :id_user',
             ];
 
             $params_t = [
-                ':id_user' => (int) \FormaLms\lib\FormaUser::getCurrentUser()->getId(),
+                ':id_user' => (int) \Tangerine365\lib\Tangerine365User::getCurrentUser()->getId(),
             ];
 
-            $cp_courses = $model->getUserCoursePathCourses(\FormaLms\lib\FormaUser::getCurrentUser()->getIdst());
+            $cp_courses = $model->getUserCoursePathCourses(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst());
             if (!empty($cp_courses)) {
                 $conditions_t[] = 'cu.idCourse NOT IN (' . implode(',', $cp_courses) . ')';
             }
@@ -127,7 +127,7 @@ class ClassroomLmsController extends LmsController
         if (!$tb_label) {
             $this->session->set('id_common_label', 0);
         } else {
-            $id_common_label = FormaLms\lib\Get::req('id_common_label', DOTY_INT, -1);
+            $id_common_label = Tangerine365\lib\Get::req('id_common_label', DOTY_INT, -1);
 
             if ($id_common_label >= 0) {
                 $this->session->set('id_common_label', $id_common_label);
@@ -143,7 +143,7 @@ class ClassroomLmsController extends LmsController
             require_once _lms_ . '/admin/models/LabelAlms.php';
             $label_model = new LabelAlms();
 
-            $user_label = $label_model->getLabelForUser(\FormaLms\lib\FormaUser::getCurrentUser()->getId());
+            $user_label = $label_model->getLabelForUser(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getId());
 
             $this->render('_labels', ['block_list' => $block_list,
                                             'label' => $user_label, ]);
@@ -166,7 +166,7 @@ class ClassroomLmsController extends LmsController
     protected function _getClassDisplayInfo($courses)
     {
         $model = new ClassroomLms();
-        $class_info = $model->getUserEditionsInfo(\FormaLms\lib\FormaUser::getCurrentUser()->getIdst(), $courses);
+        $class_info = $model->getUserEditionsInfo(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst(), $courses);
         if (empty($class_info)) {
             return [];
         }
@@ -218,8 +218,8 @@ class ClassroomLmsController extends LmsController
     {
         $model = new ClassroomLms();
 
-        $filter_text = FormaLms\lib\Get::req('filter_text', DOTY_STRING, '');
-        $filter_year = FormaLms\lib\Get::req('filter_year', DOTY_INT, 0);
+        $filter_text = Tangerine365\lib\Get::req('filter_text', DOTY_STRING, '');
+        $filter_year = Tangerine365\lib\Get::req('filter_year', DOTY_INT, 0);
 
         $conditions = [
             'cu.iduser = :id_user',
@@ -227,7 +227,7 @@ class ClassroomLmsController extends LmsController
         ];
 
         $params = [
-            ':id_user' => (int) \FormaLms\lib\FormaUser::getCurrentUser()->getId(),
+            ':id_user' => (int) \Tangerine365\lib\Tangerine365User::getCurrentUser()->getId(),
             ':status' => _CUS_END,
         ];
 
@@ -237,13 +237,13 @@ class ClassroomLmsController extends LmsController
         }
 
         if (!empty($filter_year)) {
-            $clist = $model->getUserCoursesByYear(\FormaLms\lib\FormaUser::getCurrentUser()->getId(), $filter_year);
+            $clist = $model->getUserCoursesByYear(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getId(), $filter_year);
             if ($clist !== false) {
                 $conditions[] = 'cu.idCourse IN (' . implode(',', $clist) . ')';
             }
         }
 
-        $cp_courses = $model->getUserCoursePathCourses(\FormaLms\lib\FormaUser::getCurrentUser()->getIdst());
+        $cp_courses = $model->getUserCoursePathCourses(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst());
         if (!empty($cp_courses)) {
             $conditions[] = 'cu.idCourse NOT IN (' . implode(',', $cp_courses) . ')';
         }
@@ -272,8 +272,8 @@ class ClassroomLmsController extends LmsController
     {
         $model = new ClassroomLms();
 
-        $filter_text = FormaLms\lib\Get::req('filter_text', DOTY_STRING, '');
-        $filter_year = FormaLms\lib\Get::req('filter_year', DOTY_INT, 0);
+        $filter_text = Tangerine365\lib\Get::req('filter_text', DOTY_STRING, '');
+        $filter_year = Tangerine365\lib\Get::req('filter_year', DOTY_INT, 0);
 
         $conditions = [
             'cu.iduser = :id_user',
@@ -281,7 +281,7 @@ class ClassroomLmsController extends LmsController
         ];
 
         $params = [
-            ':id_user' => (int) \FormaLms\lib\FormaUser::getCurrentUser()->getId(),
+            ':id_user' => (int) \Tangerine365\lib\Tangerine365User::getCurrentUser()->getId(),
             ':status' => _CUS_SUBSCRIBED,
         ];
 
@@ -291,13 +291,13 @@ class ClassroomLmsController extends LmsController
         }
 
         if (!empty($filter_year)) {
-            $clist = $model->getUserCoursesByYear(\FormaLms\lib\FormaUser::getCurrentUser()->getId(), $filter_year);
+            $clist = $model->getUserCoursesByYear(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getId(), $filter_year);
             if ($clist !== false) {
                 $conditions[] = 'cu.idCourse IN (' . implode(',', $clist) . ')';
             }
         }
 
-        $cp_courses = $model->getUserCoursePathCourses(\FormaLms\lib\FormaUser::getCurrentUser()->getIdst());
+        $cp_courses = $model->getUserCoursePathCourses(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst());
         if (!empty($cp_courses)) {
             $conditions[] = 'cu.idCourse NOT IN (' . implode(',', $cp_courses) . ')';
         }
@@ -325,8 +325,8 @@ class ClassroomLmsController extends LmsController
     {
         $model = new ClassroomLms();
 
-        $filter_text = FormaLms\lib\Get::req('filter_text', DOTY_STRING, '');
-        $filter_year = FormaLms\lib\Get::req('filter_year', DOTY_INT, 0);
+        $filter_text = Tangerine365\lib\Get::req('filter_text', DOTY_STRING, '');
+        $filter_year = Tangerine365\lib\Get::req('filter_year', DOTY_INT, 0);
 
         $conditions = [
             'cu.iduser = :id_user',
@@ -334,7 +334,7 @@ class ClassroomLmsController extends LmsController
         ];
 
         $params = [
-            ':id_user' => (int) \FormaLms\lib\FormaUser::getCurrentUser()->getId(),
+            ':id_user' => (int) \Tangerine365\lib\Tangerine365User::getCurrentUser()->getId(),
             ':status' => _CUS_BEGIN,
         ];
 
@@ -344,13 +344,13 @@ class ClassroomLmsController extends LmsController
         }
 
         if (!empty($filter_year)) {
-            $clist = $model->getUserCoursesByYear(\FormaLms\lib\FormaUser::getCurrentUser()->getId(), $filter_year);
+            $clist = $model->getUserCoursesByYear(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getId(), $filter_year);
             if ($clist !== false) {
                 $conditions[] = 'cu.idCourse IN (' . implode(',', $clist) . ')';
             }
         }
 
-        $cp_courses = $model->getUserCoursePathCourses(\FormaLms\lib\FormaUser::getCurrentUser()->getIdst());
+        $cp_courses = $model->getUserCoursePathCourses(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst());
         if (!empty($cp_courses)) {
             $conditions[] = 'cu.idCourse NOT IN (' . implode(',', $cp_courses) . ')';
         }
@@ -378,8 +378,8 @@ class ClassroomLmsController extends LmsController
     {
         $model = new ClassroomLms();
 
-        $filter_text = FormaLms\lib\Get::req('filter_text', DOTY_STRING, '');
-        $filter_year = FormaLms\lib\Get::req('filter_year', DOTY_INT, 0);
+        $filter_text = Tangerine365\lib\Get::req('filter_text', DOTY_STRING, '');
+        $filter_year = Tangerine365\lib\Get::req('filter_year', DOTY_INT, 0);
 
         $conditions = [
             'cu.iduser = :id_user',
@@ -387,7 +387,7 @@ class ClassroomLmsController extends LmsController
         ];
 
         $params = [
-            ':id_user' => (int) \FormaLms\lib\FormaUser::getCurrentUser()->getId(),
+            ':id_user' => (int) \Tangerine365\lib\Tangerine365User::getCurrentUser()->getId(),
             ':status' => _CUS_END,
         ];
 
@@ -397,7 +397,7 @@ class ClassroomLmsController extends LmsController
         }
 
         if (!empty($filter_year)) {
-            $clist = $model->getUserCoursesByYear(\FormaLms\lib\FormaUser::getCurrentUser()->getId(), $filter_year);
+            $clist = $model->getUserCoursesByYear(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getId(), $filter_year);
             if ($clist !== false) {
                 $conditions[] = 'cu.idCourse IN (' . implode(',', $clist) . ')';
             }
@@ -429,14 +429,14 @@ class ClassroomLmsController extends LmsController
      */
     public function suggested()
     {
-        $competence_needed = \FormaLms\lib\FormaUser::getCurrentUser()->requiredCompetences();
+        $competence_needed = \Tangerine365\lib\Tangerine365User::getCurrentUser()->requiredCompetences();
 
         $model = new ClassroomLms();
         $courselist = $model->findAll([
             'cu.iduser = :id_user',
             'comp.id_competence IN (:competence_list)',
         ], [
-            ':id_user' => \FormaLms\lib\FormaUser::getCurrentUser()->getId(),
+            ':id_user' => \Tangerine365\lib\Tangerine365User::getCurrentUser()->getId(),
             ':competence_list' => $competence_needed,
         ], ['LEFT JOIN %lms_competence AS comp ON ( .... ) ']);
 
@@ -450,8 +450,8 @@ class ClassroomLmsController extends LmsController
     public function self_unsubscribe_dialog()
     {
         $dm = new DateManager();
-        $id_course = FormaLms\lib\Get::gReq('id_course', DOTY_INT);
-        $id_user = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $id_course = Tangerine365\lib\Get::gReq('id_course', DOTY_INT);
+        $id_user = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
 
         $edition_arr = $dm->getUserDateForCourse($id_user, $id_course);
 

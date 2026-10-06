@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class Learning_Glossary extends Learning_Object
 {
@@ -72,7 +72,7 @@ class Learning_Glossary extends Learning_Object
     {
         $this->back_url = $back_url;
 
-        \FormaLms\lib\Forma::removeErrors();
+        \Tangerine365\lib\Tangerine365::removeErrors();
 
         require_once _lms_ . '/modules/glossary/glossary.php';
         addglossary($this);
@@ -92,7 +92,7 @@ class Learning_Glossary extends Learning_Object
         $this->id = $id;
         $this->back_url = $back_url;
 
-        \FormaLms\lib\Forma::removeErrors();
+        \Tangerine365\lib\Tangerine365::removeErrors();
 
         require_once _lms_ . '/modules/glossary/glossary.php';
         modglossarygui($this);
@@ -109,14 +109,14 @@ class Learning_Glossary extends Learning_Object
     public function del($id, $back_url = null)
     {
         checkPerm('view', false, 'storage');
-        \FormaLms\lib\Forma::removeErrors();
+        \Tangerine365\lib\Tangerine365::removeErrors();
 
         if (!sql_query('DELETE FROM ' . $GLOBALS['prefix_lms'] . "_glossaryterm WHERE idGlossary='" . $id . "'")) {
-            \FormaLms\lib\Forma::addError(Lang::t('_OPERATION_FAILURE', 'standard'));
+            \Tangerine365\lib\Tangerine365::addError(Lang::t('_OPERATION_FAILURE', 'standard'));
 
             return false;
         } elseif (!sql_query('DELETE FROM ' . $GLOBALS['prefix_lms'] . "_glossary WHERE idGlossary = '" . (int) $id . "'")) {
-            \FormaLms\lib\Forma::addError(Lang::t('_OPERATION_FAILURE', 'standard'));
+            \Tangerine365\lib\Tangerine365::addError(Lang::t('_OPERATION_FAILURE', 'standard'));
 
             return false;
         }

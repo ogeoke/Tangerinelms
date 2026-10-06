@@ -14,8 +14,8 @@
 if (isset($_REQUEST['GLOBALS'])) {
     exit('GLOBALS overwrite attempt detected');
 }
-if (!defined('IN_FORMA')) {
-    define('IN_FORMA', true);
+if (!defined('IN_TANGERINE365')) {
+    define('IN_TANGERINE365', true);
 }
 
 /* debugging defines **/
@@ -64,7 +64,7 @@ function sal_wrapper()
 /************************ SpaghettiLearning custom abstraction layer *************/
 //require_once(dirname(__FILE__) . '/../../config.php' );
 //require_once($GLOBALS['where_config'].'/config.php');
-require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/scorm/xmlwrapper.php');
+require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/scorm/xmlwrapper.php');
 
 $scormws = 'modules/scorm/soaplms.php';
 $scormxmltree = 'modules/scorm/scormXmlTree.php';
@@ -72,13 +72,13 @@ $scormserviceid = 'urn:SOAPLMS';
 
 function sl_sal_getUserId()
 {
-    return \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+    return \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
 }
 
 function sl_sal_getUserName()
 {
-    $aclManager = \FormaLms\lib\Forma::getAclManager();;
-    $arr_result = $aclManager->getUser(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), false);
+    $aclManager = \Tangerine365\lib\Tangerine365::getAclManager();;
+    $arr_result = $aclManager->getUser(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), false);
 
     return $arr_result[ACL_INFO_LASTNAME] . ',' . $arr_result[ACL_INFO_FIRSTNAME];
 }

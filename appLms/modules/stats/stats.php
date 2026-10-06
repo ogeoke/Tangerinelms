@@ -1,6 +1,6 @@
-<?php defined('IN_FORMA') or exit('Direct access is forbidden.');
+<?php defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
-require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/organization/orglib.php');
+require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/organization/orglib.php');
 require_once _lms_ . '/lib/lib.stats.php';
 
 Util::get_css('lms-scormplayer.css', false, true);
@@ -151,7 +151,7 @@ class StatOrg_TreeView extends Org_TreeView
         if ($level > 0) {
             $arrData = $stack[$level]['folder']->otherValues;
             if (is_array($arrData) && $arrData[3] != '') {
-                require_once \FormaLms\lib\Forma::inc(_lms_ . '/class.module/track.object.php');
+                require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/class.module/track.object.php');
                 $status = Track_Object::getStatusFromId(
                     $stack[$level]['folder']->id,
                     $this->stat_idUser);
@@ -255,19 +255,19 @@ define('STATFILTER_ALL_EDITION', -1);
 
 function statuserfilter()
 {
-    require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.table.php');
-    require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.form.php');
-    require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.subscribe.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.table.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.form.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.subscribe.php');
 
-    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+    $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
     $idCourse = $session->get('idCourse');
 
     $view_all_perm = checkPerm('view_all_statuser', true);
 
-    $lang = FormaLanguage::createInstance('stats', 'lms');
+    $lang = Tangerine365Language::createInstance('stats', 'lms');
     $out = $GLOBALS['page'];
     $form = new Form();
-    $aclManager = \FormaLms\lib\Forma::getAclManager();;
+    $aclManager = \Tangerine365\lib\Tangerine365::getAclManager();;
 
     $out->setWorkingZone('content');
 
@@ -276,11 +276,11 @@ function statuserfilter()
     $out->add(getTitleArea($lang->def('_STATFORUSER'), 'stats'));
     $out->add('<div class="std_block">');
 
-    $group_filter = FormaLms\lib\Get::req('group_filter', DOTY_INT, STATFILTER_ALL_GROUP);
-    $status_filter = FormaLms\lib\Get::req('status_filter', DOTY_INT, STATFILTER_ALL_STATUS);
-    $editions_filter = FormaLms\lib\Get::req('editions_filter', DOTY_INT, STATFILTER_ALL_EDITION);
-    $date_filter = FormaLms\lib\Get::req('date_filter', DOTY_INT, STATFILTER_ALL_EDITION);
-    $user_filter = FormaLms\lib\Get::req('user_filter', DOTY_MIXED, '');
+    $group_filter = Tangerine365\lib\Get::req('group_filter', DOTY_INT, STATFILTER_ALL_GROUP);
+    $status_filter = Tangerine365\lib\Get::req('status_filter', DOTY_INT, STATFILTER_ALL_STATUS);
+    $editions_filter = Tangerine365\lib\Get::req('editions_filter', DOTY_INT, STATFILTER_ALL_EDITION);
+    $date_filter = Tangerine365\lib\Get::req('date_filter', DOTY_INT, STATFILTER_ALL_EDITION);
+    $user_filter = Tangerine365\lib\Get::req('user_filter', DOTY_MIXED, '');
 
     $cs = new CourseSubscribe_Manager();
     /*
@@ -421,7 +421,7 @@ function statuserfilter()
      * For any student compute progress
      */
 
-    $tabStat = new Table(FormaLms\lib\Get::sett('visuItem'), $lang->def('_STATS_USERS'), $lang->def('_STATS_USERS'));
+    $tabStat = new Table(Tangerine365\lib\Get::sett('visuItem'), $lang->def('_STATS_USERS'), $lang->def('_STATS_USERS'));
     $tabStat->initNavBar('ini', 'button');
     $limit = $tabStat->getSelectedElement();
 
@@ -456,11 +456,11 @@ function statuserfilter()
     [$total_user] = sql_fetch_row(sql_query($query));
 
     //apply sub admin filters, if needed
-    if (!$view_all_perm && \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() == '/framework/level/admin') {
+    if (!$view_all_perm && \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() == '/framework/level/admin') {
         //filter users
-        require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.preference.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.preference.php');
         $ctrlManager = new ControllerPreference();
-        $ctrl_users = $ctrlManager->getUsers(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
+        $ctrl_users = $ctrlManager->getUsers(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
         foreach ($students as $idst => $user_course_info) {
             if (!in_array($idst, $ctrl_users)) {
                 // Elimino gli studenti non amministrati
@@ -482,15 +482,15 @@ function statuserfilter()
     $tabStat->setColsStyle($type_h);
     $tabStat->addHead($content_h);
 
-    $aclManager = \FormaLms\lib\Forma::getAclManager();;
-    $acl = \FormaLms\lib\Forma::getAcl();
+    $aclManager = \Tangerine365\lib\Tangerine365::getAclManager();;
+    $acl = \Tangerine365\lib\Tangerine365::getAcl();
 
     //apply sub admin filters, if needed
-    if ($view_all_perm && \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() == '/framework/level/admin') {
+    if ($view_all_perm && \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() == '/framework/level/admin') {
         //filter users
-        require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.preference.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.preference.php');
         $ctrlManager = new ControllerPreference();
-        $ctrl_users = $ctrlManager->getUsers(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
+        $ctrl_users = $ctrlManager->getUsers(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
         foreach ($students as $idst => $user_course_info) {
             if (!in_array($idst, $ctrl_users)) {
                 // Elimino gli studenti non amministrati
@@ -559,11 +559,11 @@ function statuserfilter()
 
 function statoneuser()
 {
-    $lang = FormaLanguage::createInstance('stats', 'lms');
+    $lang = Tangerine365Language::createInstance('stats', 'lms');
     $out = $GLOBALS['page'];
-    $aclManager = \FormaLms\lib\Forma::getAclManager();;
+    $aclManager = \Tangerine365\lib\Tangerine365::getAclManager();;
 
-    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+    $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
     $idCourse = $session->get('idCourse');
 
     $out->setWorkingZone('content');
@@ -603,7 +603,7 @@ function statoneuser()
         'param' => $param,
     ];
 
-    require_once \FormaLms\lib\Forma::inc(_lms_ . '/class.module/track.object.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/class.module/track.object.php');
     //find idTrack
     $idTrack = Track_Object::getIdTrackFromCommon($treeView->getSelectedFolderId(), $treeView->stat_idUser);
 
@@ -624,15 +624,15 @@ function statoneuser()
 
 function statcourse()
 {
-    require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.form.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.form.php');
 
-    $lang = FormaLanguage::createInstance('stats', 'lms');
+    $lang = Tangerine365Language::createInstance('stats', 'lms');
     $out = $GLOBALS['page'];
 
-    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+    $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
     $idCourse = $session->get('idCourse');
 
-    $aclManager = \FormaLms\lib\Forma::getAclManager();;
+    $aclManager = \Tangerine365\lib\Tangerine365::getAclManager();;
     $form = new Form();
 
     if (isset($_POST['group_filter'])) {
@@ -712,7 +712,7 @@ function statcourse()
         if ($lo !== false) {
             $out->add($lo->loadObjectReport());
         } else {
-            if (FormaLms\lib\Get::sett('do_debug') == 'on') {
+            if (Tangerine365\lib\Get::sett('do_debug') == 'on') {
                 $out->add('<!-- createLOTrack fallita' .
                     'oggetto type: ' . $values[REPOFIELDOBJECTTYPE] . '<br/>' .
                     ' resource id: ' . $values[REPOFIELDIDRESOURCE] . '<br/>' .
@@ -728,30 +728,30 @@ function statcourse()
  **/
 function statitem()
 {
-    require_once \FormaLms\lib\Forma::inc(_lms_ . '/class.module/track.object.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/class.module/track.object.php');
 
-    require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.form.php');
-    require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.table.php');
-    require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.subscribe.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.form.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.table.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.subscribe.php');
 
     $view_all_perm = checkPerm('view_all_statcourse', true);
 
     $cs = new CourseSubscribe_Manager();
 
-    $lang = FormaLanguage::createInstance('stats', 'lms');
+    $lang = Tangerine365Language::createInstance('stats', 'lms');
     $out = $GLOBALS['page'];
 
-    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+    $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
     $idCourse = $session->get('idCourse');
     $form = new Form();
-    $aclManager = \FormaLms\lib\Forma::getAclManager();;
-    $acl = \FormaLms\lib\Forma::getAcl();
+    $aclManager = \Tangerine365\lib\Tangerine365::getAclManager();;
+    $acl = \Tangerine365\lib\Tangerine365::getAcl();
 
     $idItem = (int)$_GET['idItem'];
 
-    $group_filter = FormaLms\lib\Get::req('group_filter', DOTY_INT, -1);
-    $status_filter = FormaLms\lib\Get::req('status_filter', DOTY_INT, -1);
-    $user_filter = FormaLms\lib\Get::req('user_filter', DOTY_MIXED, '');
+    $group_filter = Tangerine365\lib\Get::req('group_filter', DOTY_INT, -1);
+    $status_filter = Tangerine365\lib\Get::req('status_filter', DOTY_INT, -1);
+    $user_filter = Tangerine365\lib\Get::req('user_filter', DOTY_MIXED, '');
     $editions_filter = 0;
 
 
@@ -759,7 +759,7 @@ function statitem()
         . $GLOBALS['prefix_lms'] . '_organization'
         . " WHERE idOrg='" . $idItem . "'"));
 
-    $tabStat = new Table(FormaLms\lib\Get::sett('visuItem'), $lang->def('_STATSITEM') . $titleLO, $lang->def('_STATSITEM') . $titleLO);
+    $tabStat = new Table(Tangerine365\lib\Get::sett('visuItem'), $lang->def('_STATSITEM') . $titleLO, $lang->def('_STATSITEM') . $titleLO);
     $tabStat->initNavBar('ini', 'button');
     $limit = $tabStat->getSelectedElement();
 
@@ -791,11 +791,11 @@ function statitem()
     [$total_user] = sql_fetch_row(sql_query($query));
 
     //apply sub admin filters, if needed
-    if ($view_all_perm && \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() == '/framework/level/admin') {
+    if ($view_all_perm && \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() == '/framework/level/admin') {
         //filter users
-        require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.preference.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.preference.php');
         $ctrlManager = new ControllerPreference();
-        $ctrl_users = $ctrlManager->getUsers(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
+        $ctrl_users = $ctrlManager->getUsers(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
         foreach ($students as $idst => $user_course_info) {
             if (!in_array($idst, $ctrl_users)) {
                 // Elimino gli studenti non amministrati
@@ -1004,16 +1004,16 @@ function cbMakeReportLink($text, $idItemDetail)
  **/
 function statoneuseroneitem()
 {
-    require_once \FormaLms\lib\Forma::inc(_lms_ . '/class.module/track.object.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/class.module/track.object.php');
 
-    require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.form.php');
-    require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.table.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.form.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.table.php');
 
-    $lang = FormaLanguage::createInstance('stats', 'lms');
+    $lang = Tangerine365Language::createInstance('stats', 'lms');
     $out = $GLOBALS['page'];
     $form = new Form();
-    $aclManager = \FormaLms\lib\Forma::getAclManager();;
-    $acl = \FormaLms\lib\Forma::getAcl();
+    $aclManager = \Tangerine365\lib\Tangerine365::getAclManager();;
+    $acl = \Tangerine365\lib\Tangerine365::getAcl();
 
     $idItem = (int)$_GET['idItem'];
     $idst_user = (int)$_GET['idUser'];
@@ -1054,16 +1054,16 @@ function statoneuseroneitem()
  **/
 function statoneuseroneitemdetails()
 {
-    require_once \FormaLms\lib\Forma::inc(_lms_ . '/class.module/track.object.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/class.module/track.object.php');
 
-    require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.form.php');
-    require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.table.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.form.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.table.php');
 
-    $lang = FormaLanguage::createInstance('stats', 'lms');
+    $lang = Tangerine365Language::createInstance('stats', 'lms');
     $out = $GLOBALS['page'];
     $form = new Form();
-    $aclManager = \FormaLms\lib\Forma::getAclManager();;
-    $acl = \FormaLms\lib\Forma::getAcl();
+    $aclManager = \Tangerine365\lib\Tangerine365::getAclManager();;
+    $acl = \Tangerine365\lib\Tangerine365::getAcl();
 
     $backto = $_GET['backto'];
     $idItem = (int)$_GET['idItem'];
@@ -1105,16 +1105,16 @@ function statoneuseroneitemdetails()
  **/
 function statoneuseroneitemhistory()
 {
-    require_once \FormaLms\lib\Forma::inc(_lms_ . '/class.module/track.object.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/class.module/track.object.php');
 
-    require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.form.php');
-    require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.table.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.form.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.table.php');
 
-    $lang = FormaLanguage::createInstance('stats', 'lms');
+    $lang = Tangerine365Language::createInstance('stats', 'lms');
     $out = $GLOBALS['page'];
     $form = new Form();
-    $aclManager = \FormaLms\lib\Forma::getAclManager();;
-    $acl = \FormaLms\lib\Forma::getAcl();
+    $aclManager = \Tangerine365\lib\Tangerine365::getAclManager();;
+    $acl = \Tangerine365\lib\Tangerine365::getAcl();
 
     $backto = $_GET['backto'];
     $idItem = (int)$_GET['idItem'];
@@ -1153,13 +1153,13 @@ function modstatus()
 {
     require_once _base_ . '/lib/lib.form.php';
     require_once _lms_ . '/lib/lib.subscribe.php';
-    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+    $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
     $idCourse = $session->get('idCourse');
 
-    $lang = FormaLanguage::createInstance('stats', 'lms');
+    $lang = Tangerine365Language::createInstance('stats', 'lms');
     $out = $GLOBALS['page'];
     $form = new Form();
-    $aclManager = \FormaLms\lib\Forma::getAclManager();;
+    $aclManager = \Tangerine365\lib\Tangerine365::getAclManager();;
 
     $idUser = (int)$_GET['idUser'];
     //$idItem = (int)$_GET['idItem'];
@@ -1198,7 +1198,7 @@ function modstatus()
 
 function upstatus()
 {
-    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+    $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
     $idCourse = $session->get('idCourse');
     if (!saveTrackStatusChange($_POST['idUser'], $idCourse, $_POST['status'])) {
         UiFeedback::error(_OPERATION_FAILURE);
@@ -1210,7 +1210,7 @@ function upstatus()
 
 function exportTxt()
 {
-    require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.download.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.download.php');
 
     $id_quest = importVar('id_quest', true, 0);
 

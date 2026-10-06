@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * @version  $Id: field.php 977 2007-02-23 10:40:19Z fabio $
@@ -34,7 +34,7 @@ function field_create($type_field, $back)
     }
     list($type_file, $type_class) = sql_fetch_row($re_quest);
 
-    require_once \FormaLms\lib\Forma::include(_adm_ . '/modules/customfield/', $type_file);
+    require_once \Tangerine365\lib\Tangerine365::include(_adm_ . '/modules/customfield/', $type_file);
 
     $quest_obj = new $type_class(0);
     $quest_obj->setUrl('index.php?modname=customfield&amp;op=manage&amp;fo=create');
@@ -54,7 +54,7 @@ function field_edit($type_field, $id_field, $back)
     }
     list($type_file, $type_class) = sql_fetch_row($re_quest);
 
-    require_once \FormaLms\lib\Forma::include(_adm_ . '/modules/customfield/', $type_file);
+    require_once \Tangerine365\lib\Tangerine365::include(_adm_ . '/modules/customfield/', $type_file);
 
     $quest_obj = new $type_class($id_field);
     $quest_obj->setUrl('index.php?modname=customfield&amp;op=manage&amp;fo=edit');
@@ -75,7 +75,7 @@ function field_del($type_field, $id_field, $back)
     }
     list($type_file, $type_class) = sql_fetch_row($re_quest);
 
-    require_once \FormaLms\lib\Forma::include(_adm_ . '/modules/customfield/', $type_file);
+    require_once \Tangerine365\lib\Tangerine365::include(_adm_ . '/modules/customfield/', $type_file);
 
     $quest_obj = new $type_class($id_field);
     $quest_obj->setUrl('index.php?modname=customfield&amp;op=manage&amp;fo=del');
@@ -93,7 +93,7 @@ function field_specialop($type_field, $id_field, $back)
     }
     list($type_file, $type_class) = sql_fetch_row($re_quest);
 
-    require_once \FormaLms\lib\Forma::include(_adm_ . '/modules/customfield/', $type_file);
+    require_once \Tangerine365\lib\Tangerine365::include(_adm_ . '/modules/customfield/', $type_file);
 
     $quest_obj = new $type_class($id_field);
     $quest_obj->setUrl('index.php?modname=customfield&amp;op=manage&amp;fo=special');

@@ -11,9 +11,9 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
-if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
   exit("You can't access");
 }
 
@@ -43,7 +43,7 @@ function _decode($data)
 
 function unload_filter($temp = false)
 {
-  $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+  $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
   $session->set('report', []);
   if ($temp) {
     $session->set(_REPORT_SESSION, []);
@@ -65,7 +65,7 @@ function load_filter($id, $tempdata = false, $update = false)
   checkReport($id);
   require_once _lms_ . '/lib/lib.report.php';
 
-  $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+  $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
 
   $row = sql_fetch_assoc(sql_query("SELECT * FROM %lms_report_filter WHERE id_filter=$id"));
   $temp = unserialize($row['filter_data']);
@@ -87,12 +87,12 @@ function load_filter($id, $tempdata = false, $update = false)
 
 function openreport($idrep = false)
 {
-  $lang = FormaLanguage::createInstance('report');
+  $lang = Tangerine365Language::createInstance('report');
 
   if ($idrep != false && $idrep > 0) {
     $id_report = $idrep;
   } else {
-    $id_report = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get(_REPORT_SESSION)['id_report'];
+    $id_report = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get(_REPORT_SESSION)['id_report'];
     if ($id_report != false && $idrep > 0) {
       load_filter($idrep, true, false);
     }
@@ -112,7 +112,7 @@ function openreport($idrep = false)
   list($class_name, $file_name, $report_name) = sql_fetch_row($re_report);
   //when file name set use old style
   if ($file_name) {
-    require_once \FormaLms\lib\Forma::inc(_lms_ . '/admin/modules/report/' . $file_name);
+    require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/admin/modules/report/' . $file_name);
 
     $obj_report = new $class_name($id_report);
   } else {
@@ -132,7 +132,7 @@ function get_update_info()
 
 //******************************************************************************
 
-$lang = FormaLanguage::createInstance('report');
+$lang = Tangerine365Language::createInstance('report');
 
 define('_REP_KEY_NAME', 'name');
 define('_REP_KEY_CREATOR', 'creator');
@@ -152,10 +152,10 @@ function get_report_table($url = '')
   require_once _base_ . '/lib/lib.table.php';
   require_once _base_ . '/lib/lib.form.php';
 
-  $acl_man = \FormaLms\lib\Forma::getAclManager();
-  $level = \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId(\FormaLms\lib\FormaUser::getCurrentUser()->getIdst());
+  $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
+  $level = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst());
 
-  $lang = FormaLanguage::createInstance('report');
+  $lang = Tangerine365Language::createInstance('report');
   $output = '';
 
   $is_admin = (($level == ADMIN_GROUP_GODADMIN || $level == ADMIN_GROUP_ADMIN) ? true : false);
@@ -163,7 +163,7 @@ function get_report_table($url = '')
   if ($level == ADMIN_GROUP_GODADMIN || $can_mod) { //if ($can_mod) {
     cout('<script type="text/javascript">
 		var _FAILURE = "error";
-		var ajax_path = "' . FormaLms\lib\Get::rel_path('lms') . '/ajax.adm_server.php?mn=report&plf=lms";
+		var ajax_path = "' . Tangerine365\lib\Get::rel_path('lms') . '/ajax.adm_server.php?mn=report&plf=lms";
 
 		function public_report(o, id_rep) {
 			o.disabled=true; //no more operations allowed on the checkbox while ajaxing
@@ -201,14 +201,14 @@ function get_report_table($url = '')
 
   //filter by author
   YuiLib::load();
-  $current_user = $acl_man->getUser(\FormaLms\lib\FormaUser::getCurrentUser()->getIdst(), false);
+  $current_user = $acl_man->getUser(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst(), false);
 
   //dropdown data arrays
   $authors = [
     0 => '(' . $lang->def('_ALL') . ')', //recycle text key
     $current_user[ACL_INFO_IDST] => $acl_man->relativeId($current_user[ACL_INFO_USERID]),
   ];
-  $query = 'SELECT u.idst, u.userid FROM %lms_report_filter as r JOIN %adm_user as u ON (r.author=u.idst) WHERE u.idst<>' . \FormaLms\lib\FormaUser::getCurrentUser()->getIdst() . getTenantQuery('%adm_user','u') . ' ORDER BY u.userid';
+  $query = 'SELECT u.idst, u.userid FROM %lms_report_filter as r JOIN %adm_user as u ON (r.author=u.idst) WHERE u.idst<>' . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst() . getTenantQuery('%adm_user','u') . ' ORDER BY u.userid';
 
   $res = sql_query($query);
   while ($row = sql_fetch_assoc($res)) {
@@ -220,23 +220,23 @@ function get_report_table($url = '')
   ];
 
   //initializa session variable for filters
-  $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+  $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
   $reportAdminFilter = $session->get('report_admin_filter');
   if (!isset($reportAdminFilter)) {
     $reportAdminFilter = [
-      'author' => 0, //array_key_exists(\FormaLms\lib\FormaUser::getCurrentUser()->getIdst(), $authors) ? \FormaLms\lib\FormaUser::getCurrentUser()->getIdst() : 0,
+      'author' => 0, //array_key_exists(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst(), $authors) ? \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst() : 0,
       'name' => '',
       'type' => 0,
     ];
   }
 
-  if (FormaLms\lib\Get::req('search', DOTY_MIXED, false) !== false) {
-    $reportAdminFilter['author'] = FormaLms\lib\Get::req('filter_author', DOTY_INT, (int) $reportAdminFilter['author']);
-    $reportAdminFilter['name'] = FormaLms\lib\Get::req('filter_name', DOTY_STRING, $reportAdminFilter['name']);
-    $reportAdminFilter['type'] = FormaLms\lib\Get::req('filter_type', DOTY_INT, (int) $reportAdminFilter['type']);
+  if (Tangerine365\lib\Get::req('search', DOTY_MIXED, false) !== false) {
+    $reportAdminFilter['author'] = Tangerine365\lib\Get::req('filter_author', DOTY_INT, (int) $reportAdminFilter['author']);
+    $reportAdminFilter['name'] = Tangerine365\lib\Get::req('filter_name', DOTY_STRING, $reportAdminFilter['name']);
+    $reportAdminFilter['type'] = Tangerine365\lib\Get::req('filter_type', DOTY_INT, (int) $reportAdminFilter['type']);
   }
 
-  if (FormaLms\lib\Get::req('reset', DOTY_MIXED, false) !== false) {
+  if (Tangerine365\lib\Get::req('reset', DOTY_MIXED, false) !== false) {
     $reportAdminFilter['author'] = 0;
     $reportAdminFilter['name'] = '';
     $reportAdminFilter['type'] = 0;
@@ -250,7 +250,7 @@ function get_report_table($url = '')
   $output .= Form::getHidden('op', 'op', 'reportlist');
   $output .= Form::getHidden('modname', 'modname', 'report');
 
-  if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() === ADMIN_GROUP_GODADMIN) {
+  if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() === ADMIN_GROUP_GODADMIN) {
     $output .= '<div class="quick_search_form">
 			<div>
 				<div class="simple_search_box" id="report_searchbox_simple_filter_options" style="display: block;">'
@@ -283,7 +283,7 @@ function get_report_table($url = '')
       if ($reportAdminFilter['author'] > 0) {
         $qconds[] = ' ( t1.author = ' . $reportAdminFilter['author'] . ' AND t1.is_public = 1 ) ';
       } else {
-        $qconds[] = ' ( t1.author = ' . \FormaLms\lib\FormaUser::getCurrentUser()->getIdst() . ' OR t1.is_public = 1 ) ';
+        $qconds[] = ' ( t1.author = ' . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst() . ' OR t1.is_public = 1 ) ';
       }
 
       break;
@@ -303,11 +303,11 @@ function get_report_table($url = '')
 
   //end query
 
-  $tb = new Table(FormaLms\lib\Get::sett('visu_course'));
+  $tb = new Table(Tangerine365\lib\Get::sett('visu_course'));
   $tb->initNavBar('ini', 'button');
   $col_type = ['', '', 'align_center', 'image', 'image', 'img-cell', 'img-cell', 'image']; //,'image','image');
 
-  if (FormaLms\lib\Get::sett('use_immediate_report') == 'on') {
+  if (Tangerine365\lib\Get::sett('use_immediate_report') == 'on') {
     $col_content = [
       $lang->def('_NAME'),
       $lang->def('_TAB_REP_CREATOR'),
@@ -371,7 +371,7 @@ function get_report_table($url = '')
         ' title="' . $lang->def('_DEL') . ' : ' . ($row['author'] == 0 ? $lang->def($row['filter_name']) : $row['filter_name']) . '">' .
         '<i data-lucide="trash-2" title="' . $lang->def('_DEL') . '"></i>'; //.
 
-      $can_public = ($can_mod ? true : ($level == ADMIN_GROUP_GODADMIN && $row['author'] == \FormaLms\lib\FormaUser::getCurrentUser()->getIdst() ? true : false));
+      $can_public = ($can_mod ? true : ($level == ADMIN_GROUP_GODADMIN && $row['author'] == \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst() ? true : false));
       $public = '<image ' . ($can_public ? 'class="handover"' : '') . ' src="' . getPathImage('lms') . 'standard/' .
         ($row['is_public'] == 1 ? '' : 'un') . 'publish.png' . '" ' .
         ($level == ADMIN_GROUP_GODADMIN || $can_mod ? 'onclick="public_report(this, ' . $row['id_filter'] . ');" ' : '') . ' />' .
@@ -427,9 +427,9 @@ function get_report_table($url = '')
 
       }
 
-      if (FormaLms\lib\Get::sett('use_immediate_report') == 'on') {
+      if (Tangerine365\lib\Get::sett('use_immediate_report') == 'on') {
         //Check if user has already a send mail request for current report
-        $user_id = \FormaLms\lib\FormaUser::getCurrentUser()->getId();
+        $user_id = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getId();
         $qry = "
 				    SELECT * FROM %lms_report_schedule schedules
 				    JOIN %lms_report_schedule_recipient recipients ON recipients.id_report_schedule = schedules.id_report_schedule AND recipients.id_user = $user_id
@@ -450,7 +450,7 @@ function get_report_table($url = '')
         $_name = Layout::highlight($_name, $reportAdminFilter['name']);
       }
 
-      if (FormaLms\lib\Get::sett('use_immediate_report') == 'on') {
+      if (Tangerine365\lib\Get::sett('use_immediate_report') == 'on') {
         $tb_content = [
           _REP_KEY_NAME => $_name,
           _REP_KEY_CREATOR => ($row['author'] == 0 ? '<div class="align_center">-</div>' : $acl_man->relativeId($row['userid'])),
@@ -484,7 +484,7 @@ function get_report_table($url = '')
       }
 
       if ($level == ADMIN_GROUP_GODADMIN || $can_mod) {
-        if ($row['author'] == \FormaLms\lib\FormaUser::getCurrentUser()->getIdst() || $can_mod) {
+        if ($row['author'] == \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst() || $can_mod) {
           $tb_content[_REP_KEY_MOD] = $mod_link;
           $tb_content[_REP_KEY_REM] = $rem_link;
         } else {
@@ -563,10 +563,10 @@ function reportlist()
   require_once _base_ . '/lib/lib.form.php';
   require_once _lms_ . '/lib/lib.report.php';
 
-  if ($action = FormaLms\lib\Get::req('action', DOTY_STRING, false)) {
+  if ($action = Tangerine365\lib\Get::req('action', DOTY_STRING, false)) {
     switch ($action) {
       case 'sched_rem':
-        report_delete_schedulation(FormaLms\lib\Get::req('id_sched', DOTY_INT, false));
+        report_delete_schedulation(Tangerine365\lib\Get::req('id_sched', DOTY_INT, false));
 
         break;
     }
@@ -576,9 +576,9 @@ function reportlist()
   queue_reports();
   unload_filter(true);
 
-  $lang = FormaLanguage::createInstance('report');
+  $lang = Tangerine365Language::createInstance('report');
 
-  $error = FormaLms\lib\Get::req('err', DOTY_STRING, false);
+  $error = Tangerine365\lib\Get::req('err', DOTY_STRING, false);
   switch ($error) {
     case 'plugin':
       cout(getErrorUi($lang->def('_ERROR_NOTEXISTS')));
@@ -590,7 +590,7 @@ function reportlist()
   cout('<div class="std_block">');
   //cout(get_report_steplist($step_index));
 
-  switch (FormaLms\lib\Get::req('saverep', DOTY_STRING, false)) {
+  switch (Tangerine365\lib\Get::req('saverep', DOTY_STRING, false)) {
     case 'true':
       cout(getResultUi($lang->def('_SAVE_REPORT_OK')));
       break;
@@ -599,7 +599,7 @@ function reportlist()
       break;
   }
 
-  switch (FormaLms\lib\Get::req('modrep', DOTY_STRING, false)) {
+  switch (Tangerine365\lib\Get::req('modrep', DOTY_STRING, false)) {
     case 'true':
       cout(getResultUi($lang->def('_OPERATION_SUCCESSFUL')));
       break;
@@ -623,7 +623,7 @@ function report_category()
   unload_filter(true);
   load_categories();
 
-  $lang = FormaLanguage::createInstance('report');
+  $lang = Tangerine365Language::createInstance('report');
 
   $step_index = 0;
     // ====== AJAX handler for report types ======
@@ -668,7 +668,7 @@ function report_category()
         $lang->def('_NEW'),
     ], 'report') . '<div class="std_block">');
 
-    $error = FormaLms\lib\Get::req('err', DOTY_STRING, false);
+    $error = Tangerine365\lib\Get::req('err', DOTY_STRING, false);
     if ($error === 'noname') {
         cout(getErrorUi($lang->def('_ERROR_NONAME')));
     }
@@ -738,27 +738,27 @@ function report_rows_filter()
 {
   checkPerm('mod', true);
 
-  if (FormaLms\lib\Get::req('cat_undo', DOTY_MIXED, false)) {
+  if (Tangerine365\lib\Get::req('cat_undo', DOTY_MIXED, false)) {
     Util::jump_to('index.php?modname=report&op=reportlist');
   }
 
-  $lang = FormaLanguage::createInstance('report');
-  $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+  $lang = Tangerine365Language::createInstance('report');
+  $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
   $reportTempData = $session->get(_REPORT_SESSION);
 
-  if (FormaLms\lib\Get::req('set_category', DOTY_INT, 0) == 1) {
-    if (FormaLms\lib\Get::req('report_name', DOTY_STRING, '') == '') {
+  if (Tangerine365\lib\Get::req('set_category', DOTY_INT, 0) == 1) {
+    if (Tangerine365\lib\Get::req('report_name', DOTY_STRING, '') == '') {
       Util::jump_to('index.php?modname=report&op=report_category&err=noname');
     }
-    if (FormaLms\lib\Get::req('id_report', DOTY_STRING, '') == '') {
+    if (Tangerine365\lib\Get::req('id_report', DOTY_STRING, '') == '') {
       Util::jump_to('index.php?modname=report&op=report_category&err=nocategory');
     }
-    if (FormaLms\lib\Get::req('columns_filter', DOTY_STRING, '') == '') {
+    if (Tangerine365\lib\Get::req('columns_filter', DOTY_STRING, '') == '') {
       Util::jump_to('index.php?modname=report&op=report_category&err=notype');
     }
-    $reportTempData['id_report'] = FormaLms\lib\Get::req('id_report', DOTY_ALPHANUM, false);
-    $reportTempData['report_name'] = FormaLms\lib\Get::req('report_name', DOTY_STRING, false);
-    $reportTempData['recipient_emails'] = FormaLms\lib\Get::req('recipient_emails', DOTY_STRING, false);
+    $reportTempData['id_report'] = Tangerine365\lib\Get::req('id_report', DOTY_ALPHANUM, false);
+    $reportTempData['report_name'] = Tangerine365\lib\Get::req('report_name', DOTY_STRING, false);
+    $reportTempData['recipient_emails'] = Tangerine365\lib\Get::req('recipient_emails', DOTY_STRING, false);
     $session->set(_REPORT_SESSION, $reportTempData);
     $session->save();
   }
@@ -823,7 +823,7 @@ function report_sel_columns()
 
   require_once _base_ . '/lib/lib.form.php';
 
-  $lang = FormaLanguage::createInstance('report');
+  $lang = Tangerine365Language::createInstance('report');
   $obj_report = openreport();
   $temp = $obj_report->get_columns_categories();
 
@@ -851,7 +851,7 @@ function report_columns_filter()
 {
   checkPerm('mod', true);
 
-  $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+  $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
   $reportTempData = $session->get(_REPORT_SESSION);
   if (isset($_POST['columns_filter'])) {
     $reportTempData['columns_filter_category'] = $_POST['columns_filter'];
@@ -859,7 +859,7 @@ function report_columns_filter()
     $session->save();
   }
 
-  $lang = FormaLanguage::createInstance('report');
+  $lang = Tangerine365Language::createInstance('report');
 
   $obj_report = openreport();
   $obj_report->back_url = 'index.php?modname=report&op=report_category';
@@ -912,13 +912,13 @@ function report_columns_filter()
 function report_save_filter()
 {
   checkPerm('mod', true);
-  $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+  $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
   $reportTempData = $session->get(_REPORT_SESSION);
   $report_id = $reportTempData['id_report'];
   $report_name = $reportTempData['report_name'];
-  $nosave = FormaLms\lib\Get::req('nosave', DOTY_INT, 0);
-  $show = FormaLms\lib\Get::req('show', DOTY_INT, 0);
-  $idrep = FormaLms\lib\Get::req('modid', DOTY_INT, false);
+  $nosave = Tangerine365\lib\Get::req('nosave', DOTY_INT, 0);
+  $show = Tangerine365\lib\Get::req('show', DOTY_INT, 0);
+  $idrep = Tangerine365\lib\Get::req('modid', DOTY_INT, false);
 
   if ($nosave > 0) {
     Util::jump_to('index.php?modname=report&op=show_results&nosave=1' . ($idrep ? '&modid=' . $idrep : ''));
@@ -954,7 +954,7 @@ function setup_report_js()
     'container/assets/skins/sam' => 'container.css',
     'button/assets/skins/sam' => 'button.css',
   ]);
-  Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/admin/modules/report/ajax.report.js', true, true);
+  Util::get_js(Tangerine365\lib\Get::rel_path('lms') . '/admin/modules/report/ajax.report.js', true, true);
 }
 
 function report_show_results($idrep = false)
@@ -965,13 +965,13 @@ function report_show_results($idrep = false)
   //import yui pop-up stuff
   setup_report_js();
   $filter_data = '';
-  $lang = FormaLanguage::createInstance('report');
+  $lang = Tangerine365Language::createInstance('report');
   $start_url = 'index.php?modname=report&op=reportlist';
-  $download = FormaLms\lib\Get::req('dl', DOTY_STRING, false);
-  $no_download = FormaLms\lib\Get::req('no_show_repdownload', DOTY_INT, 0);
-  $nosave = FormaLms\lib\Get::req('nosave', DOTY_INT, 0);
+  $download = Tangerine365\lib\Get::req('dl', DOTY_STRING, false);
+  $no_download = Tangerine365\lib\Get::req('no_show_repdownload', DOTY_INT, 0);
+  $nosave = Tangerine365\lib\Get::req('nosave', DOTY_INT, 0);
 
-  $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+  $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
   if ($idrep == false) {
     if (empty($session->get(_REPORT_SESSION))) {
       $reportTempData = $session->get('report');
@@ -986,7 +986,7 @@ function report_show_results($idrep = false)
     if ($res && (sql_num_rows($res) > 0)) {
       list($class_name, $file_name) = sql_fetch_row($res);
       if ($file_name) {
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/admin/modules/report/' . $file_name);
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/admin/modules/report/' . $file_name);
         $obj_report = new $class_name($idrep);
       } else {
         $pg = new PluginManager('Report');
@@ -1016,7 +1016,7 @@ function report_show_results($idrep = false)
     list($class_name, $file_name, $report_name, $filter_name, $filter_data, $author) = sql_fetch_row($re_report);
     //when file name set use old style
     if ($file_name) {
-      require_once \FormaLms\lib\Forma::inc(_lms_ . '/admin/modules/report/' . $file_name);
+      require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/admin/modules/report/' . $file_name);
       $obj_report = new $class_name($idrep);
     } else {
       $pg = new PluginManager('Report');
@@ -1053,7 +1053,7 @@ function report_show_results($idrep = false)
     . getBackUi($start_url, $lang->def('_BACK_TO_LIST'), 'content'));
 
   if ($nosave > 0) {
-    $mod_id = FormaLms\lib\Get::req('modid', DOTY_INT, false);
+    $mod_id = Tangerine365\lib\Get::req('modid', DOTY_INT, false);
     cout('<br/>' . getBackUi('index.php?modname=report&op=report_save' . ($mod_id ? '&modid=' . $mod_id : ''), $lang->def('_SAVE_AND_BACK_TO_LIST')));
   }
   if ($no_download <= 0) {
@@ -1083,8 +1083,8 @@ function report_open_filter()
   require_once _lms_ . '/lib/lib.report.php';
 
   $url = 'index.php?modname=report&op=reportlist';
-  $filter_id = FormaLms\lib\Get::req('idrep', DOTY_INT, false);
-  $action = FormaLms\lib\Get::req('action', DOTY_STRING, '');
+  $filter_id = Tangerine365\lib\Get::req('idrep', DOTY_INT, false);
+  $action = Tangerine365\lib\Get::req('action', DOTY_STRING, '');
   if (!$filter_id) {
     Util::jump_to($url);
 
@@ -1137,16 +1137,16 @@ function schedulelist()
   //import yui pop-up stuff
   setup_report_js();
 
-  if ($action = FormaLms\lib\Get::req('action', DOTY_STRING, false)) {
+  if ($action = Tangerine365\lib\Get::req('action', DOTY_STRING, false)) {
     switch ($action) {
       case 'sched_rem':
-        report_delete_schedulation(FormaLms\lib\Get::req('id_sched', DOTY_INT, false));
+        report_delete_schedulation(Tangerine365\lib\Get::req('id_sched', DOTY_INT, false));
 
         break;
     }
   }
 
-  $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+  $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
 
   if ($session->has('schedule_tempdata')) {
     $session->remove('schedule_tempdata');
@@ -1157,9 +1157,9 @@ function schedulelist()
   $session->save();
 
   require_once _base_ . '/lib/lib.form.php';
-  $lang = FormaLanguage::createInstance('report');
+  $lang = Tangerine365Language::createInstance('report');
 
-  $idrep = FormaLms\lib\Get::req('idrep', DOTY_INT, false);
+  $idrep = Tangerine365\lib\Get::req('idrep', DOTY_INT, false);
   cout(getTitleArea([
     'index.php?modname=report&amp;op=reportlist' => $lang->def('_REPORT'),
     $lang->def('_SCHEDULE') . '"<b>' . getReportNameById($idrep) . '</b>"',
@@ -1177,8 +1177,8 @@ function del_report(){
   $is_admin = (($level == ADMIN_GROUP_GODADMIN || $level == ADMIN_GROUP_ADMIN) ? true : false);
   $can_mod = checkPerm('mod', true);
 
-  $acl_man = \FormaLms\lib\Forma::getAclManager();
-  $level = \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId(\FormaLms\lib\FormaUser::getCurrentUser()->getIdst());
+  $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
+  $level = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst());
   $selectedReports = $_POST['chkreport'];
 
   if ($level == ADMIN_GROUP_GODADMIN || $can_mod) {
@@ -1202,9 +1202,9 @@ function report_modify_name()
   //require_once('report_categories.php');
   load_categories();
 
-  $lang = FormaLanguage::createInstance('report');
+  $lang = Tangerine365Language::createInstance('report');
 
-  $idrep = FormaLms\lib\Get::req('modid', DOTY_INT, false);
+  $idrep = Tangerine365\lib\Get::req('modid', DOTY_INT, false);
   //if (!idrep) Util::jump_to(initial page ... )
 
   $page_title = getTitleArea([
@@ -1249,15 +1249,15 @@ function report_modify_rows()
 {
   checkPerm('mod', true);
 
-  $lang = FormaLanguage::createInstance('report');
-  $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+  $lang = Tangerine365Language::createInstance('report');
+  $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
 
   $reportTempData = $session->get(_REPORT_SESSION);
 
-  $idrep = FormaLms\lib\Get::req('modid', DOTY_INT, false);
+  $idrep = Tangerine365\lib\Get::req('modid', DOTY_INT, false);
 
-  if (FormaLms\lib\Get::req('mod_name', DOTY_INT, 0) == 1) {
-    $reportTempData['report_name'] = FormaLms\lib\Get::req('report_name', DOTY_STRING, false);
+  if (Tangerine365\lib\Get::req('mod_name', DOTY_INT, 0) == 1) {
+    $reportTempData['report_name'] = Tangerine365\lib\Get::req('report_name', DOTY_STRING, false);
     $session->set(_REPORT_SESSION, $reportTempData);
     $session->save();
   }
@@ -1274,7 +1274,7 @@ function report_modify_rows()
   $obj_report->jump_url = 'index.php?modname=report&op=modify_rows&modid=' . $idrep;
   $obj_report->next_url = 'index.php?modname=report&op=modify_cols&modid=' . $idrep;
 
-  if ($obj_report->id_report == 2 && FormaLms\lib\Get::req('substep', DOTY_STRING, '') != 'columns_selection') {
+  if ($obj_report->id_report == 2 && Tangerine365\lib\Get::req('substep', DOTY_STRING, '') != 'columns_selection') {
     ob_end_clean();
     return Util::jump_to('index.php?r=adm/userselector/show&showSelectAll=true&instance=reportuser&id=' . $obj_report->id_report . '_' . $idrep);
   }
@@ -1313,7 +1313,7 @@ function report_modify_columns()
 {
   checkPerm('mod', true);
   require_once _base_ . '/lib/lib.form.php';
-  $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+  $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
   $reportTempData = $session->get(_REPORT_SESSION);
 
   // echo "<pre>";var_dump(["POST"=>$_POST,"REPORT SESSION"=>$reportTempData]);echo "</pre>";exit;
@@ -1323,8 +1323,8 @@ function report_modify_columns()
     $session->save();
   }
 
-  $idrep = FormaLms\lib\Get::req('modid', DOTY_INT, false);
-  $lang = FormaLanguage::createInstance('report');
+  $idrep = Tangerine365\lib\Get::req('modid', DOTY_INT, false);
+  $lang = Tangerine365Language::createInstance('report');
   $row = sql_fetch_assoc(sql_query("SELECT * FROM %lms_report_filter WHERE id_filter=$idrep"));
   if (!empty($row && isset($row['id_report']))) {
     $reportTempData['id_report'] = $row['id_report'];
@@ -1340,7 +1340,7 @@ function report_modify_columns()
 
 
 
-  if ($obj_report->id_report == 4 && FormaLms\lib\Get::req('substep', DOTY_STRING, '') != 'columns_selection') {
+  if ($obj_report->id_report == 4 && Tangerine365\lib\Get::req('substep', DOTY_STRING, '') != 'columns_selection') {
     ob_end_clean();
     return Util::jump_to('index.php?r=adm/userselector/show&showSelectAll=true&instance=reportuser&id=' . $obj_report->id_report . '_' . $idrep);
   }
@@ -1388,7 +1388,7 @@ function report_modify_columns()
 function send_email($idrep)
 {
   //Verifica se esiste una pianificazione one shot attiva per l'utente
-  $user_id = \FormaLms\lib\FormaUser::getCurrentUser()->getId();
+  $user_id = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getId();
   $qry = "SELECT * FROM %lms_report_schedule schedules
 				JOIN %lms_report_schedule_recipient recipients ON recipients.id_report_schedule = schedules.id_report_schedule AND recipients.id_user = $user_id
 				WHERE schedules.period LIKE '%now%'
@@ -1550,7 +1550,7 @@ function report_queue_save($reportId, $redirect = false) {
 }
 
 function notify_report_creator($reportId){
-    $mailer = FormaLms\lib\Mailer\FormaMailer::getInstance();
+    $mailer = Tangerine365\lib\Mailer\Tangerine365Mailer::getInstance();
 
     $query = "SELECT u.email, u.firstname , r.filter_name AS report_name FROM core_user u INNER JOIN learning_report_filter r ON u.idst = r.author JOIN learning_report_queue rq ON rq.report_id = r.id_filter WHERE r.id_filter = $reportId";
 
@@ -1580,8 +1580,8 @@ function notify_report_creator($reportId){
 function download_report(){
   require_once _base_ . '/lib/lib.download.php';
 
-  $report_id = FormaLms\lib\Get::req('idrep', DOTY_INT, false);
-  $downloadType = FormaLms\lib\Get::req('dt', DOTY_STRING, false);
+  $report_id = Tangerine365\lib\Get::req('idrep', DOTY_INT, false);
+  $downloadType = Tangerine365\lib\Get::req('dt', DOTY_STRING, false);
   $report_store_folder = _files_ . '/common/report';
 
   if(empty($report_id) || empty($downloadType)){
@@ -1654,7 +1654,7 @@ function reportDispatch($op)
       break;
 
     case 'report_save':
-      if (FormaLms\lib\Get::req('nosave', DOTY_INT, 0) > 0) {
+      if (Tangerine365\lib\Get::req('nosave', DOTY_INT, 0) > 0) {
         report_show_results(false);
       }
       report_save_filter();
@@ -1662,7 +1662,7 @@ function reportDispatch($op)
       break;
 
     case 'show_results':
-      report_show_results(FormaLms\lib\Get::req('idrep', DOTY_INT, false));
+      report_show_results(Tangerine365\lib\Get::req('idrep', DOTY_INT, false));
 
       break;
 
@@ -1710,11 +1710,11 @@ function reportDispatch($op)
       download_report();
       break;
     case 'generate_report':
-      $reportId = FormaLms\lib\Get::req('idrep', DOTY_INT, false);
+      $reportId = Tangerine365\lib\Get::req('idrep', DOTY_INT, false);
       report_queue_save($reportId,true);
       break;
     case 'regenerate_report':
-        $reportId = FormaLms\lib\Get::req('idrep', DOTY_INT, false);
+        $reportId = Tangerine365\lib\Get::req('idrep', DOTY_INT, false);
         $params = ['report_status' => 'pending'];
         report_queue_update($reportId, $params,true);
         break;

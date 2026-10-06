@@ -10,8 +10,8 @@
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
-use FormaLms\lib\Helpers\MssqlHelper;
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+use Tangerine365\lib\Helpers\MssqlHelper;
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 
 class DomainconfigAdm extends Model {
@@ -21,7 +21,7 @@ class DomainconfigAdm extends Model {
 
 
     public function __construct() {
-        $this->db = \FormaLms\db\DbConn::getInstance();
+        $this->db = \Tangerine365\db\DbConn::getInstance();
     }
 
 

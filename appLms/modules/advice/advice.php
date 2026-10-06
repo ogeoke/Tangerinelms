@@ -11,9 +11,9 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
-if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
     exit("You can't access");
 }
 
@@ -24,17 +24,17 @@ function adviceList()
 {
     require_once _base_ . '/lib/lib.navbar.php';
     require_once _base_ . '/lib/lib.table.php';
-    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
-    $lang = FormaLanguage::createInstance('advice');
+    $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
+    $lang = Tangerine365Language::createInstance('advice');
     $mod_perm = checkPerm('mod', true);
     $out = $GLOBALS['page'];
     $out->setWorkingZone('content');
 
-    $nav_bar = new NavBar('ini', FormaLms\lib\Get::sett('visuItem'), 0);
+    $nav_bar = new NavBar('ini', Tangerine365\lib\Get::sett('visuItem'), 0);
     $nav_bar->setLink('index.php?modname=advice&amp;op=advice&amp;tab=advice');
     $ini = $nav_bar->getSelectedElement();
 
-    $user_idst = \FormaLms\lib\FormaUser::getCurrentUser()->getArrSt(); // $acl->getUserGroupsST(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+    $user_idst = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getArrSt(); // $acl->getUserGroupsST(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
 
     $query_my_advice = 'SELECT DISTINCT idAdvice FROM %lms_adviceuser
 		WHERE ( idUser IN ( ' . implode(',', $user_idst) . " ) AND COALESCE(archivied, '0') = '0' )";
@@ -46,7 +46,7 @@ function adviceList()
         $advice_all[$row['idAdvice']] = $row['idAdvice'];
     }
     $query_my_arch_advice = "SELECT DISTINCT idAdvice FROM %lms_adviceuser
-		WHERE idUser = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "' AND COALESCE(archivied, '0') = '1'";
+		WHERE idUser = '" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "' AND COALESCE(archivied, '0') = '1'";
     $re_my_arch_advice = sql_query($query_my_arch_advice);
 
     foreach ($re_my_arch_advice as $row) {
@@ -75,7 +75,7 @@ function adviceList()
 			FROM %lms_advice
 			WHERE idCourse='" . $session->get('idCourse') . "' AND idAdvice IN ( " . implode(',', $advice_all) . " )
 			ORDER BY posted DESC
-			OFFSET $ini ROWS FETCH NEXT " . FormaLms\lib\Get::sett('visuItem') . " ROWS ONLY ";
+			OFFSET $ini ROWS FETCH NEXT " . Tangerine365\lib\Get::sett('visuItem') . " ROWS ONLY ";
         $re_advice = sql_query($query_advice);
 
         list($numofadvice) = sql_fetch_row(sql_query("
@@ -143,19 +143,19 @@ function adviceList()
 function archiveList()
 {
     require_once _base_ . '/lib/lib.table.php';
-    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
-    $lang = FormaLanguage::createInstance('advice');
+    $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
+    $lang = Tangerine365Language::createInstance('advice');
     $mod_perm = checkPerm('mod', true);
     $out = $GLOBALS['page'];
     $out->setWorkingZone('content');
 
-    $nav_bar = new NavBar('ini', FormaLms\lib\Get::sett('visuItem'), 0, 'button');
+    $nav_bar = new NavBar('ini', Tangerine365\lib\Get::sett('visuItem'), 0, 'button');
     $ini = $nav_bar->getSelectedElement();
 
     $query_my_arch_advice = '
 		SELECT DISTINCT idAdvice
 		FROM ' . $GLOBALS['prefix_lms'] . "_adviceuser
-		WHERE idUser = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "' AND COALESCE(archivied, '0') = '1'";
+		WHERE idUser = '" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "' AND COALESCE(archivied, '0') = '1'";
     $re_my_arch_advice = sql_query($query_my_arch_advice);
     while (list($id) = sql_fetch_row($re_my_arch_advice)) {
         $advice_arch[] = $id;
@@ -183,7 +183,7 @@ function archiveList()
 			FROM ' . $GLOBALS['prefix_lms'] . "_advice
 			WHERE idCourse='" . $session->get('idCourse') . "' AND idAdvice IN ( " . implode(',', $advice_arch) . " )
 			ORDER BY posted DESC
-			LIMIT $ini," . FormaLms\lib\Get::sett('visuItem');
+			LIMIT $ini," . Tangerine365\lib\Get::sett('visuItem');
         $re_advice = sql_query($query_advice);
 
         list($numofadvice) = sql_fetch_row(sql_query('
@@ -238,9 +238,9 @@ function advice()
     require_once _base_ . '/lib/lib.tab.php';
     require_once _base_ . '/lib/lib.form.php';
 
-    $active_tab = FormaLms\lib\Get::req('tab', DOTY_ALPHANUM, 'advice');
+    $active_tab = Tangerine365\lib\Get::req('tab', DOTY_ALPHANUM, 'advice');
 
-    $lang = FormaLanguage::createInstance('advice');
+    $lang = Tangerine365Language::createInstance('advice');
     $mod_perm = checkPerm('mod', true);
     $out = $GLOBALS['page'];
     $out->setWorkingZone('content');
@@ -282,13 +282,13 @@ function advice()
 function addadvice()
 {
     checkPerm('mod');
-    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+    $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
     require_once _base_ . '/lib/lib.form.php';
-    $lang = FormaLanguage::createInstance('advice');
+    $lang = Tangerine365Language::createInstance('advice');
     $form = new Form();
 
     //finding group
-    $acl_man = \FormaLms\lib\Forma::getAclManager();
+    $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
     $db_groups = $acl_man->getBasePathGroupST('/lms/course/' . $session->get('idCourse') . '/group/', true);
     $groups = [];
     $groups['me'] = $lang->def('_YOUONLY');
@@ -328,7 +328,7 @@ function addadvice()
 function insadvice()
 {
     checkPerm('mod');
-    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+    $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
     if ($_REQUEST['title'] == '') {
         $_REQUEST['title'] = Lang::t('_NOTITLE');
     }
@@ -339,7 +339,7 @@ function insadvice()
     }
 
     // Fix Vulnerability CVE-2023-46693
-    $_REQUEST['title'] = FormaLms\lib\Get::filter($_REQUEST['title'], DOTY_STRING);
+    $_REQUEST['title'] = Tangerine365\lib\Get::filter($_REQUEST['title'], DOTY_STRING);
 
     $description = sql_encodeStringForDB($_REQUEST["description"]);
 
@@ -351,7 +351,7 @@ function insadvice()
         ",
         $GLOBALS['prefix_lms'],
         (int)$session->get('idCourse'),
-        (int)\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(),
+        (int)\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(),
         sanitizeData($_REQUEST['title']),
         $description,
         date('Y-m-d H:i:s'),
@@ -364,18 +364,18 @@ function insadvice()
     }
     list($id_advice) = sql_fetch_row(sql_query('SELECT LAST_INSERT_ID()'));
 
-    $acl_man = \FormaLms\lib\Forma::getAclManager();
+    $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
     switch ($_REQUEST['idGroup']) {
         case 'sel_user':
                 Util::jump_to('index.php?modname=advice&op=modreader&id_advice=' . $id_advice . '&load=1');
             break;
         case 'me':
-                $members = [\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()];
+                $members = [\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt()];
                 $query_insert = '
 				INSERT INTO ' . $GLOBALS['prefix_lms'] . "_adviceuser
 				( idUser, idAdvice ) VALUES
-				( '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "', '" . $id_advice . "' )";
+				( '" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "', '" . $id_advice . "' )";
                 if (!sql_query($query_insert)) {
                     Util::jump_to('index.php?modname=advice&op=advice&result=err_user');
                 }
@@ -385,7 +385,7 @@ function insadvice()
                 $query_insert = '
 				INSERT INTO ' . $GLOBALS['prefix_lms'] . "_adviceuser
 				( idUser, idAdvice ) VALUES
-				( '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "', '" . $id_advice . "' )";
+				( '" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "', '" . $id_advice . "' )";
                 if (!sql_query($query_insert)) {
                     Util::jump_to('index.php?modname=advice&op=advice&result=err_user');
                 }
@@ -402,21 +402,21 @@ function insadvice()
 
             break;
     }
-    $members[] = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+    $members[] = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
     require_once _base_ . '/lib/lib.eventmanager.php';
 
     $msg_composer = new EventMessageComposer();
     $_REQUEST['description'] = str_replace(['\r', '\n'], '', $_REQUEST['description']);
     $msg_composer->setSubjectLangText('email', '_ALERT_SUBJECT', false);
     $msg_composer->setBodyLangText('email', '_ALERT_TEXT', [
-        '[url]' => FormaLms\lib\Get::site_url(),
+        '[url]' => Tangerine365\lib\Get::site_url(),
         '[course]' => $GLOBALS['course_descriptor']->getValue('name'),
         '[title]' => stripslashes($_REQUEST['title']),
         '[text]' => stripslashes($_REQUEST['description']),
     ]);
 
     $msg_composer->setBodyLangText('sms', '_ALERT_TEXT_SMS', [
-        '[url]' => FormaLms\lib\Get::site_url(),
+        '[url]' => Tangerine365\lib\Get::site_url(),
         '[course]' => $GLOBALS['course_descriptor']->getValue('name'),
         '[title]' => stripslashes($_REQUEST['title']),
         '[text]' => stripslashes($_REQUEST['description']),
@@ -448,7 +448,7 @@ function modadvice()
     checkPerm('mod');
 
     require_once _base_ . '/lib/lib.form.php';
-    $lang = FormaLanguage::createInstance('advice');
+    $lang = Tangerine365Language::createInstance('advice');
     $form = new Form();
 
     $idAdvice = (int) ($_GET['idAdvice'] ?? 0);
@@ -532,15 +532,15 @@ function upadvice()
 function modreader()
 {
     checkPerm('mod');
-    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+    $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
     require_once _base_ . '/lib/lib.userselector.php';
-    $lang = FormaLanguage::createInstance('advice', 'lms');
+    $lang = Tangerine365Language::createInstance('advice', 'lms');
     $out = $GLOBALS['page'];
     $id_advice = importVar('id_advice', true, 0);
 
     Util::jump_to('index.php?r=adm/userselector/show&instance=advicecourse&id=' . $id_advice . '&load=1');
     //*DEPRECATED AFTER NEW USERSELECTOR /** */
-    $aclManager = new FormaACLManager();
+    $aclManager = new Tangerine365ACLManager();
     $user_select = new UserSelector();
 
     $user_select->show_user_selector = true;
@@ -578,7 +578,7 @@ function modreader()
         $user_select->resetSelection($users);
     }
     $arr_idstGroup = $aclManager->getGroupsIdstFromBasePath('/lms/course/' . (int) $session->get('idCourse') . '/subscribed/');
-    $me = [\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()];
+    $me = [\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt()];
     $user_select->setUserFilter('exclude', $me);
     $user_select->setUserFilter('group', $arr_idstGroup);
     $arr_idstUser = $aclManager->getAllUsersFromIdst($arr_idstGroup);
@@ -603,7 +603,7 @@ function modreader()
 function updreader()
 {
     checkPerm('mod');
-    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+    $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
     require_once _base_ . '/lib/lib.userselector.php';
 
     $id_advice = importVar('id_advice', true, 0);
@@ -619,7 +619,7 @@ function updreader()
     $old_users = [];
 
     $found = false;
-    $me = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+    $me = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
     while (list($id_user) = sql_fetch_row($re_reader)) {
         $old_users[] = $id_user;
         if ($id_user == $me) {
@@ -668,14 +668,14 @@ function updreader()
 
         $msg_composer->setSubjectLangText('email', '_ALERT_SUBJECT', false);
         $msg_composer->setBodyLangText('email', '_ALERT_TEXT', [
-            '[url]' => FormaLms\lib\Get::site_url(),
+            '[url]' => Tangerine365\lib\Get::site_url(),
             '[course]' => $GLOBALS['course_descriptor']->getValue('name'),
             '[title]' => stripslashes($title),
             '[text]' => stripslashes($description),
         ]);
 
         $msg_composer->setBodyLangText('sms', '_ALERT_TEXT_SMS', [
-            '[url]' => FormaLms\lib\Get::site_url(),
+            '[url]' => Tangerine365\lib\Get::site_url(),
             '[course]' => $GLOBALS['course_descriptor']->getValue('name'),
             '[title]' => stripslashes($title),
             '[text]' => stripslashes($description),
@@ -700,7 +700,7 @@ function deladvice()
 
     require_once _base_ . '/lib/lib.form.php';
 
-    $lang = FormaLanguage::createInstance('advice');
+    $lang = Tangerine365Language::createInstance('advice');
     $id_advice = importVar('idAdvice', true, 0);
 
     if (isset($_POST['undo'])) {
@@ -771,9 +771,9 @@ function archiveadvice()
 
     $id_advice = importVar('idAdvice');
 
-    $acl = \FormaLms\lib\Forma::getAcl();;
-    $user_idst = $acl->getUserGroupsST(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
-    $iam = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+    $acl = \Tangerine365\lib\Tangerine365::getAcl();;
+    $user_idst = $acl->getUserGroupsST(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
+    $iam = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
     $user_idst[] = $iam;
 
     $query_my_advice = '

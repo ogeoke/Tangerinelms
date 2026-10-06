@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class GamesAlmsController extends AlmsController
 {
@@ -62,11 +62,11 @@ class GamesAlmsController extends AlmsController
 
     public function getlist()
     {
-        $start_index = FormaLms\lib\Get::req('startIndex', DOTY_INT, 0);
-        $results = FormaLms\lib\Get::req('results', DOTY_MIXED, FormaLms\lib\Get::sett('visuItem', 25));
-        $sort = FormaLms\lib\Get::req('sort', DOTY_MIXED, 'title');
-        $dir = FormaLms\lib\Get::req('dir', DOTY_MIXED, 'asc');
-        $filter_text = FormaLms\lib\Get::req('filter_text', DOTY_STRING, '');
+        $start_index = Tangerine365\lib\Get::req('startIndex', DOTY_INT, 0);
+        $results = Tangerine365\lib\Get::req('results', DOTY_MIXED, Tangerine365\lib\Get::sett('visuItem', 25));
+        $sort = Tangerine365\lib\Get::req('sort', DOTY_MIXED, 'title');
+        $dir = Tangerine365\lib\Get::req('dir', DOTY_MIXED, 'asc');
+        $filter_text = Tangerine365\lib\Get::req('filter_text', DOTY_STRING, '');
 
         $total_games = $this->model->total($filter_text);
         $array_games = $this->model->findAll($start_index, $results, $sort, $dir, ['text' => $filter_text]);
@@ -171,12 +171,12 @@ class GamesAlmsController extends AlmsController
         }
 
         $data = [];
-        $data['title'] = FormaLms\lib\Get::req('title', DOTY_MIXED, '');
-        $data['start_date'] = FormaLms\lib\Get::req('start_date', DOTY_MIXED, Format::date(date('Y-m-d'), 'date'));
-        $data['end_date'] = FormaLms\lib\Get::req('end_date', DOTY_MIXED, Format::date(date('Y-m-d'), 'date'));
-        $data['description'] = FormaLms\lib\Get::req('description', DOTY_MIXED, '');
-        $data['type_of'] = FormaLms\lib\Get::req('type_of', DOTY_STRING, '');
-        $data['play_chance'] = FormaLms\lib\Get::req('play_chance', DOTY_STRING, '');
+        $data['title'] = Tangerine365\lib\Get::req('title', DOTY_MIXED, '');
+        $data['start_date'] = Tangerine365\lib\Get::req('start_date', DOTY_MIXED, Format::date(date('Y-m-d'), 'date'));
+        $data['end_date'] = Tangerine365\lib\Get::req('end_date', DOTY_MIXED, Format::date(date('Y-m-d'), 'date'));
+        $data['description'] = Tangerine365\lib\Get::req('description', DOTY_MIXED, '');
+        $data['type_of'] = Tangerine365\lib\Get::req('type_of', DOTY_STRING, '');
+        $data['play_chance'] = Tangerine365\lib\Get::req('play_chance', DOTY_STRING, '');
         $data['start_date'] = Format::pickerToDb($data['start_date'], 'date');
         $data['end_date'] = Format::pickerToDb($data['end_date'], 'date');
 
@@ -204,7 +204,7 @@ class GamesAlmsController extends AlmsController
             return;
         }
 
-        $id_game = FormaLms\lib\Get::req('id_game', DOTY_INT, 0);
+        $id_game = Tangerine365\lib\Get::req('id_game', DOTY_INT, 0);
         $data = $this->model->findByPk($id_game);
         $back_url = 'index.php?r=alms/games/insert_obj&id_game=' . $id_game;
 
@@ -228,9 +228,9 @@ class GamesAlmsController extends AlmsController
             return;
         }
 
-        $data['id_game'] = FormaLms\lib\Get::req('id_game', DOTY_INT, 0);
-        $data['id_resource'] = FormaLms\lib\Get::req('id_lo', DOTY_INT, 0);
-        $create_result = FormaLms\lib\Get::req('create_result', DOTY_INT, 0);
+        $data['id_game'] = Tangerine365\lib\Get::req('id_game', DOTY_INT, 0);
+        $data['id_resource'] = Tangerine365\lib\Get::req('id_lo', DOTY_INT, 0);
+        $create_result = Tangerine365\lib\Get::req('create_result', DOTY_INT, 0);
         if ($create_result >= 1) {
             if ($this->model->save($data)) {
                 $data = $this->model->findByPk($data['id_game']);
@@ -263,7 +263,7 @@ class GamesAlmsController extends AlmsController
 
         require_once _base_ . '/lib/lib.form.php';
 
-        $id_game = FormaLms\lib\Get::req('id_game', DOTY_INT, 0);
+        $id_game = Tangerine365\lib\Get::req('id_game', DOTY_INT, 0);
         $data = $this->model->findByPk($id_game);
 
         $data['start_date'] = Format::dbToPicker($data['start_date'], 'date');
@@ -284,13 +284,13 @@ class GamesAlmsController extends AlmsController
         }
 
         $data = [];
-        $data['id_game'] = FormaLms\lib\Get::req('id_game', DOTY_MIXED, '');
-        $data['title'] = FormaLms\lib\Get::req('title', DOTY_MIXED, '');
-        $data['start_date'] = FormaLms\lib\Get::req('start_date', DOTY_MIXED, Format::date(date('Y-m-d'), 'date'));
-        $data['end_date'] = FormaLms\lib\Get::req('end_date', DOTY_MIXED, Format::date(date('Y-m-d'), 'date'));
-        $data['play_chance'] = FormaLms\lib\Get::req('play_chance', DOTY_STRING, '');
-        $data['description'] = FormaLms\lib\Get::req('description', DOTY_MIXED, '');
-        $data['type_of'] = FormaLms\lib\Get::req('type_of', DOTY_STRING, '');
+        $data['id_game'] = Tangerine365\lib\Get::req('id_game', DOTY_MIXED, '');
+        $data['title'] = Tangerine365\lib\Get::req('title', DOTY_MIXED, '');
+        $data['start_date'] = Tangerine365\lib\Get::req('start_date', DOTY_MIXED, Format::date(date('Y-m-d'), 'date'));
+        $data['end_date'] = Tangerine365\lib\Get::req('end_date', DOTY_MIXED, Format::date(date('Y-m-d'), 'date'));
+        $data['play_chance'] = Tangerine365\lib\Get::req('play_chance', DOTY_STRING, '');
+        $data['description'] = Tangerine365\lib\Get::req('description', DOTY_MIXED, '');
+        $data['type_of'] = Tangerine365\lib\Get::req('type_of', DOTY_STRING, '');
 
         $data['start_date'] = Format::pickerToDb($data['start_date'], 'date');
         $data['end_date'] = Format::pickerToDb($data['end_date'], 'date');
@@ -317,7 +317,7 @@ class GamesAlmsController extends AlmsController
             return;
         }
 
-        $id_game = FormaLms\lib\Get::req('id_game', DOTY_INT, 0);
+        $id_game = Tangerine365\lib\Get::req('id_game', DOTY_INT, 0);
         $data = $this->model->findByPk($id_game);
         $back_url = 'index.php?r=alms/games/update_obj&id_game=' . $id_game;
 
@@ -349,9 +349,9 @@ class GamesAlmsController extends AlmsController
             return;
         }
 
-        $data['id_game'] = FormaLms\lib\Get::req('id_game', DOTY_INT, 0);
-        $data['id_resource'] = FormaLms\lib\Get::req('id_los', DOTY_INT, 0);
-        $mod_result = FormaLms\lib\Get::req('mod_result', DOTY_INT, 0);
+        $data['id_game'] = Tangerine365\lib\Get::req('id_game', DOTY_INT, 0);
+        $data['id_resource'] = Tangerine365\lib\Get::req('id_los', DOTY_INT, 0);
+        $mod_result = Tangerine365\lib\Get::req('mod_result', DOTY_INT, 0);
         if ($mod_result >= 1) {
             if ($this->model->save($data)) {
                 Util::jump_to('index.php?r=alms/games/show&success=1');
@@ -369,7 +369,7 @@ class GamesAlmsController extends AlmsController
             return;
         }
 
-        $id_game = FormaLms\lib\Get::req('id_game', DOTY_INT, 0);
+        $id_game = Tangerine365\lib\Get::req('id_game', DOTY_INT, 0);
         $data = $this->model->findByPk($id_game);
 
         if ($data['id_resource']) {
@@ -424,7 +424,7 @@ class GamesAlmsController extends AlmsController
             Util::jump_to('index.php?r=alms/games/show');
         }
 
-        $id_game = FormaLms\lib\Get::req('id_game', DOTY_INT, 0);
+        $id_game = Tangerine365\lib\Get::req('id_game', DOTY_INT, 0);
         // instance of the user selector
         require_once _adm_ . '/class.module/class.directory.php';
         $user_selector = new UserSelector();
@@ -467,7 +467,7 @@ class GamesAlmsController extends AlmsController
             return;
         }
 
-        $id_game = FormaLms\lib\Get::req('id_game', DOTY_INT, 0);
+        $id_game = Tangerine365\lib\Get::req('id_game', DOTY_INT, 0);
 
         require_once _lms_ . '/lib/lib.kbres.php';
         $kbres = new KbRes();
@@ -478,7 +478,7 @@ class GamesAlmsController extends AlmsController
         }
 
         if (isset($_POST['subcategorize_switch'])) {
-            $cat_sub_items = FormaLms\lib\Get::pReq('subcategorize_switch', DOTY_INT);
+            $cat_sub_items = Tangerine365\lib\Get::pReq('subcategorize_switch', DOTY_INT);
             $res_id = (int) $r_data['res_id'];
             $r_env_parent_id = (int) $r_data['r_env_parent_id'];
 
@@ -489,23 +489,23 @@ class GamesAlmsController extends AlmsController
         } elseif (isset($_POST['org_categorize_save'])) {
             require_once _lms_ . '/lib/lib.kbres.php';
 
-            $res_id = FormaLms\lib\Get::req('res_id', DOTY_INT, 0);
-            $name = FormaLms\lib\Get::req('r_name', DOTY_STRING, '');
+            $res_id = Tangerine365\lib\Get::req('res_id', DOTY_INT, 0);
+            $name = Tangerine365\lib\Get::req('r_name', DOTY_STRING, '');
             $original_name = ''; // won't update this field
-            $desc = FormaLms\lib\Get::req('r_desc', DOTY_STRING, '');
-            $r_item_id = FormaLms\lib\Get::req('r_item_id', DOTY_INT, 0);
-            $type = FormaLms\lib\Get::req('r_type', DOTY_STRING, '');
-            $env = FormaLms\lib\Get::req('r_env', DOTY_STRING, '');
-            $env_parent_id = FormaLms\lib\Get::req('r_env_parent_id', DOTY_INT, 0);
-            $param = FormaLms\lib\Get::req('r_param', DOTY_STRING, '');
+            $desc = Tangerine365\lib\Get::req('r_desc', DOTY_STRING, '');
+            $r_item_id = Tangerine365\lib\Get::req('r_item_id', DOTY_INT, 0);
+            $type = Tangerine365\lib\Get::req('r_type', DOTY_STRING, '');
+            $env = Tangerine365\lib\Get::req('r_env', DOTY_STRING, '');
+            $env_parent_id = Tangerine365\lib\Get::req('r_env_parent_id', DOTY_INT, 0);
+            $param = Tangerine365\lib\Get::req('r_param', DOTY_STRING, '');
             $alt_desc = '';
-            $lang_id = FormaLms\lib\Get::req('r_lang', DOTY_INT, '');
-            $lang_arr = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+            $lang_id = Tangerine365\lib\Get::req('r_lang', DOTY_INT, '');
+            $lang_arr = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
             $lang = $lang_arr[$lang_id];
-            $force_visible = FormaLms\lib\Get::req('force_visible', DOTY_INT, 0);
-            $is_mobile = FormaLms\lib\Get::req('is_mobile', DOTY_INT, 0);
-            $folders = FormaLms\lib\Get::req('h_selected_folders', DOTY_STRING, '');
-            $json_tags = Util::strip_slashes(FormaLms\lib\Get::req('tag_list', DOTY_STRING, '[]'));
+            $force_visible = Tangerine365\lib\Get::req('force_visible', DOTY_INT, 0);
+            $is_mobile = Tangerine365\lib\Get::req('is_mobile', DOTY_INT, 0);
+            $folders = Tangerine365\lib\Get::req('h_selected_folders', DOTY_STRING, '');
+            $json_tags = Util::strip_slashes(Tangerine365\lib\Get::req('tag_list', DOTY_STRING, '[]'));
 
             $kbres = new KbRes();
             $res_id = $kbres->saveResource($res_id, $name, $original_name, $desc, $r_item_id,
@@ -543,7 +543,7 @@ class GamesAlmsController extends AlmsController
             return;
         }
 
-        $sco_id = FormaLms\lib\Get::req('sco_id', DOTY_INT, 0);
+        $sco_id = Tangerine365\lib\Get::req('sco_id', DOTY_INT, 0);
 
         if ($sco_id > 0) {
             $qtxt = "SELECT idscorm_item, title, identifierref FROM
@@ -586,7 +586,7 @@ class GamesAlmsController extends AlmsController
             return;
         }
 
-        $id_game = FormaLms\lib\Get::req('id_game', DOTY_INT, 0);
+        $id_game = Tangerine365\lib\Get::req('id_game', DOTY_INT, 0);
 
         if (isset($_POST['org_categorize_cancel'])) {
             Util::jump_to('index.php?r=alms/games/categorize&id_game=' . $id_game);

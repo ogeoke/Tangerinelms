@@ -53,7 +53,7 @@ return array(
     'Nyholm\\Dsn\\' => array($vendorDir . '/nyholm/dsn/src'),
     'Monolog\\' => array($vendorDir . '/monolog/monolog/src/Monolog'),
     'Laminas\\Code\\' => array($vendorDir . '/laminas/laminas-code/src'),
-    'FormaLms\\' => array($baseDir . '/'),
+    'Tangerine365\\' => array($baseDir . '/'),
     'Firebase\\JWT\\' => array($vendorDir . '/firebase/php-jwt/src'),
     'Evenement\\' => array($vendorDir . '/evenement/evenement/src'),
     'Eluceo\\iCal\\' => array($vendorDir . '/eluceo/ical/src'),

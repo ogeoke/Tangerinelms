@@ -1,5 +1,5 @@
 <?php
-defined('IN_FORMA') or exit('Direct access is forbidden');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden');
 include_once _plugins_ . '/Tangerine365Logger/Features/Events/LoggerEvent.php';
 include_once _plugins_ . '/Tangerine365Logger/Features/lib/AuditLogTabState.php';
 include_once _plugins_ . '/Tangerine365Logger/Features/lib/AuditLogPresenter.php';
@@ -14,7 +14,7 @@ class LmsloggerAlmsController extends AlmsController
     public function init()
     {
         $this->model = new LmsloggerAlms();
-        $base = \FormaLms\lib\Get::rel_path('base') . '/plugins/Tangerine365Logger/Features/appLms/admin/views/lmslogger/';
+        $base = \Tangerine365\lib\Get::rel_path('base') . '/plugins/Tangerine365Logger/Features/appLms/admin/views/lmslogger/';
         $this->cssPath = $base . 'lmslogger.css?v=1.2.0';
         $this->jsPath = $base . 'lmslogger.js?v=1.3.0';
     }
@@ -26,7 +26,7 @@ class LmsloggerAlmsController extends AlmsController
 
     private function specialUser()
     {
-        return in_array(\FormaLms\lib\FormaUser::getCurrentUser()->getUserId(), getSpecialUsersArray());
+        return in_array(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserId(), getSpecialUsersArray());
     }
 
     private function e($value)
@@ -37,10 +37,10 @@ class LmsloggerAlmsController extends AlmsController
     private function filters()
     {
         return [
-            'search' => \FormaLms\lib\Get::req('search', DOTY_MIXED, ''), 'userid' => \FormaLms\lib\Get::req('userid', DOTY_MIXED, ''),
-            'action' => \FormaLms\lib\Get::req('action', DOTY_MIXED, ''), 'ip' => \FormaLms\lib\Get::req('ip', DOTY_MIXED, ''),
-            'severity' => \FormaLms\lib\Get::req('severity', DOTY_ALPHANUM, ''), 'start_date' => \FormaLms\lib\Get::req('start_date', DOTY_MIXED, ''),
-            'end_date' => \FormaLms\lib\Get::req('end_date', DOTY_MIXED, ''),
+            'search' => \Tangerine365\lib\Get::req('search', DOTY_MIXED, ''), 'userid' => \Tangerine365\lib\Get::req('userid', DOTY_MIXED, ''),
+            'action' => \Tangerine365\lib\Get::req('action', DOTY_MIXED, ''), 'ip' => \Tangerine365\lib\Get::req('ip', DOTY_MIXED, ''),
+            'severity' => \Tangerine365\lib\Get::req('severity', DOTY_ALPHANUM, ''), 'start_date' => \Tangerine365\lib\Get::req('start_date', DOTY_MIXED, ''),
+            'end_date' => \Tangerine365\lib\Get::req('end_date', DOTY_MIXED, ''),
         ];
     }
 
@@ -48,7 +48,7 @@ class LmsloggerAlmsController extends AlmsController
     {
         Util::get_css($this->cssPath, true, true);
         Util::get_js($this->jsPath, true, true);
-        switch (\FormaLms\lib\Get::req('result', DOTY_ALPHANUM, '')) {
+        switch (\Tangerine365\lib\Get::req('result', DOTY_ALPHANUM, '')) {
             case 'ok':
                 UIFeedback::info(Lang::t('_OPERATION_SUCCESSFUL', 'standard'));
                 break;
@@ -58,7 +58,7 @@ class LmsloggerAlmsController extends AlmsController
         }
         $showSystem = $this->specialUser();
         $tabState = AuditLogTabState::resolve(
-            \FormaLms\lib\Get::req('active_tab', DOTY_ALPHANUM, 'activitylogs'),
+            \Tangerine365\lib\Get::req('active_tab', DOTY_ALPHANUM, 'activitylogs'),
             $showSystem
         );
         $tab = $tabState['active_tab'];
@@ -68,10 +68,10 @@ class LmsloggerAlmsController extends AlmsController
         if ($filters['action'] !== '' && !in_array($filters['action'], $actions, true)) {
             $filters['action'] = '';
         }
-        $limit = \FormaLms\lib\Get::req('limit', DOTY_INT, 25);
-        $page = \FormaLms\lib\Get::req('page', DOTY_INT, 1);
-        $sort = \FormaLms\lib\Get::req('sort', DOTY_ALPHANUM, 'created_at');
-        $direction = \FormaLms\lib\Get::req('direction', DOTY_ALPHANUM, 'desc');
+        $limit = \Tangerine365\lib\Get::req('limit', DOTY_INT, 25);
+        $page = \Tangerine365\lib\Get::req('page', DOTY_INT, 1);
+        $sort = \Tangerine365\lib\Get::req('sort', DOTY_ALPHANUM, 'created_at');
+        $direction = \Tangerine365\lib\Get::req('direction', DOTY_ALPHANUM, 'desc');
         $logs = $this->model->getAuditLogs($type, $filters, $page, $limit, $sort, $direction);
         $this->render('show', ['logrecords' => $logs, 'statistics' => $this->model->getStatistics(), 'actionsArr' => $actions,
             'filters' => $filters, 'active_tab' => $tab, 'showSystemLogs' => $showSystem, 'sort' => $sort, 'direction' => $direction]);
@@ -79,9 +79,9 @@ class LmsloggerAlmsController extends AlmsController
 
     public function createLog($info = [])
     {
-        require_once \FormaLms\lib\Forma::inc(_plugins_ . '/Tangerine365Logger/Features/lib/lib.clientinfo.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_plugins_ . '/Tangerine365Logger/Features/lib/lib.clientinfo.php');
         $client = ClientInfo::getClientInfo();
-        $current = \FormaLms\lib\FormaUser::getCurrentUser()->getUserId() ?? '';
+        $current = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserId() ?? '';
         $userid = $current;
         if ($userid === '' || strtolower((string)$userid) === '/anonymous' || strtolower((string)$userid) === 'anonymous') $userid = $info['userid'] ?? '';
         if ($userid === '' || empty($info['action'])) return false;
@@ -113,12 +113,12 @@ class LmsloggerAlmsController extends AlmsController
             $metadata = $decoded;
         }
         if (!is_array($metadata) || !$metadata) return '';
-        return \FormaLms\lib\Audit\AuditLog::encodeMetadata(\FormaLms\lib\Audit\AuditLog::sanitize($metadata));
+        return \Tangerine365\lib\Audit\AuditLog::encodeMetadata(\Tangerine365\lib\Audit\AuditLog::sanitize($metadata));
     }
 
     private function requestedLog()
     {
-        $log = $this->model->getLogById(\FormaLms\lib\Get::req('id', DOTY_INT, 0));
+        $log = $this->model->getLogById(\Tangerine365\lib\Get::req('id', DOTY_INT, 0));
         if (!$log || ($log['logtype'] === 'system' && !$this->specialUser())) return null;
         return $log;
     }
@@ -200,7 +200,7 @@ class LmsloggerAlmsController extends AlmsController
             Util::jump_to('index.php?r=alms/lmslogger/show&result=err');
             return;
         }
-        require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/pdf/lib.pdf.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/pdf/lib.pdf.php');
         // TCPDF renders <pre> in its core Courier font, which has no arrow glyph
         $html = '<h1>Audit Log Details</h1><pre style="white-space:pre-wrap">' . $this->e(str_replace('→', '->', $this->textFor($log))) . '</pre>';
         $pdf = new PDF('P');
@@ -212,14 +212,14 @@ class LmsloggerAlmsController extends AlmsController
 
     public function exportcsv()
     {
-        $tab = \FormaLms\lib\Get::req('active_tab', DOTY_ALPHANUM, 'activitylogs');
+        $tab = \Tangerine365\lib\Get::req('active_tab', DOTY_ALPHANUM, 'activitylogs');
         if ($tab === 'systemlogs' && !$this->specialUser()) $tab = 'activitylogs';
-        $logs = $this->model->getAuditLogs($tab === 'systemlogs' ? 'system' : 'activity', $this->filters(), \FormaLms\lib\Get::req('page', DOTY_INT, 1), \FormaLms\lib\Get::req('limit', DOTY_INT, 25));
+        $logs = $this->model->getAuditLogs($tab === 'systemlogs' ? 'system' : 'activity', $this->filters(), \Tangerine365\lib\Get::req('page', DOTY_INT, 1), \Tangerine365\lib\Get::req('limit', DOTY_INT, 25));
         $exportContext = ['Log Type' => $tab === 'systemlogs' ? 'System' : 'Activity', 'Entries' => count($logs['data'] ?? [])];
         foreach (array_filter($this->filters(), 'strlen') as $filter => $value) {
             $exportContext['Filter: ' . ucwords(str_replace('_', ' ', $filter))] = $value;
         }
-        \FormaLms\lib\Audit\AuditLog::record('Audit Log Export', [
+        \Tangerine365\lib\Audit\AuditLog::record('Audit Log Export', [
             'summary' => 'Audit log entries exported to CSV',
             'event_type' => 'auditlog.exported',
             'category' => 'security',
@@ -243,11 +243,11 @@ class LmsloggerAlmsController extends AlmsController
         }
         $ok = $this->model->clearSystemLogs();
         // recorded as an activity log, so it survives the clear (which only removes system logs)
-        \FormaLms\lib\Audit\AuditLog::record('System Logs Cleared', [
+        \Tangerine365\lib\Audit\AuditLog::record('System Logs Cleared', [
             'summary' => $ok ? 'All system logs deleted' : 'Clearing system logs failed',
             'event_type' => 'auditlog.system_cleared',
             'category' => 'security',
-            'result' => $ok ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+            'result' => $ok ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
             'context' => $ok ? ['Entries Deleted' => (int)sql_affected_rows()] : [],
         ]);
         Util::jump_to('index.php?r=alms/lmslogger/show&active_tab=systemlogs&result=' . ($ok ? 'ok' : 'err'));

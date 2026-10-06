@@ -68,9 +68,9 @@ $rel_action_bottom = '<a class="ico-wt-sprite subs_actv" id="confirm_multi_botto
 $params = [
     'id' => 'waitingtable',
     'ajaxUrl' => 'ajax.adm_server.php?r=' . $this->link . '/getwaitinguserstabledata'   . (!empty($userStatus) ? '&view=' . $userStatus : ''),
-    'rowsPerPage' => FormaLms\lib\Get::sett('visuItem', 25),
+    'rowsPerPage' => Tangerine365\lib\Get::sett('visuItem', 25),
     'startIndex' => 0,
-    'results' => FormaLms\lib\Get::sett('visuItem', 25),
+    'results' => Tangerine365\lib\Get::sett('visuItem', 25),
     'sort' => 'userid',
     'dir' => 'desc',
     'columns' => [

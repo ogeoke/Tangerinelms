@@ -1,5 +1,5 @@
 <?php
-namespace FormaLms\lib\Template;
+namespace Tangerine365\lib\Template;
 /*
  * FORMA - The E-Learning Suite
  *
@@ -11,7 +11,7 @@ namespace FormaLms\lib\Template;
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class TemplateInfo
 {

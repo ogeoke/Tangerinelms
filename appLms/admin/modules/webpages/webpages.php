@@ -11,15 +11,15 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /*
- * @package  FormaLms
+ * @package  Tangerine365
  * @version  $Id: webpages.php 793 2006-11-21 15:43:19Z fabio $
  * @author	 Fabio Pirovano <fabio [at] docebo [dot] com>
  */
 
-if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
     exit("You can't access");
 }
 
@@ -31,12 +31,12 @@ function webpages()
 
     $mod_perm = checkPerm('mod', true);
 
-    $lang = FormaLanguage::createInstance('admin_webpages', 'lms');
+    $lang = Tangerine365Language::createInstance('admin_webpages', 'lms');
     $out = &$GLOBALS['page'];
     $out->setWorkingZone('content');
 
     $tb = new Table(0, $lang->def('_WEBPAGES_CAPTION'));
-    $nav_bar = new NavBar('ini', FormaLms\lib\Get::sett('visuItem'), 0, 'button');
+    $nav_bar = new NavBar('ini', Tangerine365\lib\Get::sett('visuItem'), 0, 'button');
     $ini = $nav_bar->getSelectedElement();
     $tenant_query = " WHERE 1 " . getTenantQuery('%lms_webpages');
 
@@ -45,7 +45,7 @@ function webpages()
 	SELECT idPages, title, publish, in_home, sequence
 	FROM %lms_webpages ' . $tenant_query . '
 	ORDER BY sequence
-	LIMIT ' . $ini . ',' . FormaLms\lib\Get::sett('visuItem');
+	LIMIT ' . $ini . ',' . Tangerine365\lib\Get::sett('visuItem');
 
     $num_query_pages = '
 	SELECT COUNT(*)
@@ -90,7 +90,7 @@ function webpages()
                         . '<i data-lucide="eye-off" title="' . $lang->def('_UNPUBLISH') . ' : ' . $title . '"></i></a>';
         }
         if ($mod_perm) {
-            if ($i != $tot_pages - ($ini * FormaLms\lib\Get::sett('visuItem'))) {
+            if ($i != $tot_pages - ($ini * Tangerine365\lib\Get::sett('visuItem'))) {
                 $cont[] = '<a href="index.php?modname=webpages&amp;op=movedown&of_platform=lms&amp;id_page=' . $id . '" title="' . $lang->def('_MOVE_DOWN') . ' : ' . $title . '">'
                         . '<i data-lucide="arrow-down" title="' . $lang->def('_MOVE_DOWN') . ' : ' . $title . '"></i></a>';
             } else {
@@ -146,10 +146,10 @@ function editpages($load = false)
     checkPerm('mod');
     require_once _base_ . '/lib/lib.form.php';
 
-    $lang = FormaLanguage::createInstance('admin_webpages', 'lms');
+    $lang = Tangerine365Language::createInstance('admin_webpages', 'lms');
     $out = &$GLOBALS['page'];
     $out->setWorkingZone('content');
-    $all_languages = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+    $all_languages = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
 
     $id_page = importVar('id_page', true, 0);
 
@@ -234,8 +234,8 @@ function savepages()
 {
     checkPerm('mod');
 
-    $lang = FormaLanguage::createInstance('admin_webpages', 'lms');
-    $all_languages = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+    $lang = Tangerine365Language::createInstance('admin_webpages', 'lms');
+    $all_languages = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
 
     $id_page = importVar('id_page', true, 0);
 
@@ -342,7 +342,7 @@ function delpages()
     checkPerm('mod');
     require_once _base_ . '/lib/lib.form.php';
 
-    $lang = FormaLanguage::createInstance('admin_webpages', 'lms');
+    $lang = Tangerine365Language::createInstance('admin_webpages', 'lms');
     $id_page = importVar('id_page', true, 0);
     $tenant_query = getTenantQuery($GLOBALS['prefix_lms'] . "_webpages");
 
@@ -351,7 +351,7 @@ function delpages()
 	FROM ' . $GLOBALS['prefix_lms'] . "_webpages
 	WHERE idPages = '" . $id_page . "'" . $tenant_query));
 
-    if (FormaLms\lib\Get::req('confirm', DOTY_INT, 0) == 1) {
+    if (Tangerine365\lib\Get::req('confirm', DOTY_INT, 0) == 1) {
         $query_delete = '
 		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_webpages
 		WHERE idPages = '" . $id_page . "'" . $tenant_query;

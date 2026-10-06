@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once _lib_ . '/TemplateController.php';
 require_once _lms_ . '/lib/LMSTemplateModel.php';
@@ -53,7 +53,7 @@ final class LMSTemplateController extends TemplateController
 
   private function notGeneratedCertificates()
   {
-    $id_user = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+    $id_user = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
     $model = new MycertificateLms($id_user);
     $availables = 0;
     $certificates = $model->loadMyCertificates(false, false);

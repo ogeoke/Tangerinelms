@@ -11,9 +11,9 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
-if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
     exit('You can\'t access!');
 }
 
@@ -25,7 +25,7 @@ function &cwaSetup()
 {
     $res = new LmsWikiAdmin();
     $res->urlManagerSetup('modname=wiki&op=main');
-    $res->setCourseId(\FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse'));
+    $res->setCourseId(\Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse'));
 
     return $res;
 }
@@ -213,8 +213,8 @@ function doneWikiPerm()
 {
     checkPerm('edit');
 
-    \FormaLms\lib\FormaUser::getCurrentUser()->loadUserSectionST('/lms/course/private/');
-    \FormaLms\lib\FormaUser::getCurrentUser()->saveInSession();
+    \Tangerine365\lib\Tangerine365User::getCurrentUser()->loadUserSectionST('/lms/course/private/');
+    \Tangerine365\lib\Tangerine365User::getCurrentUser()->saveInSession();
 
     $cwa = &cwaSetup();
     $um = &UrlManager::getInstance();
@@ -262,7 +262,7 @@ function showWiki()
     $can_mod = checkPerm('edit', true);
     $can_admin = checkPerm('admin', true);
 
-    $lang = FormaLanguage::createInstance('profile', 'framework');
+    $lang = Tangerine365Language::createInstance('profile', 'framework');
 
     if ((!isset($_GET['wiki_id'])) || ($_GET['wiki_id'] < 1)) {
         return false;
@@ -335,9 +335,9 @@ function wikiMap()
         return false;
     }
 
-    $pi = FormaLms\lib\Get::req('pi', DOTY_MIXED, '');
-    $lang = FormaLms\lib\Get::req('lang', DOTY_MIXED, '');
-    $page = FormaLms\lib\Get::req('page', DOTY_MIXED, '');
+    $pi = Tangerine365\lib\Get::req('pi', DOTY_MIXED, '');
+    $lang = Tangerine365\lib\Get::req('lang', DOTY_MIXED, '');
+    $page = Tangerine365\lib\Get::req('page', DOTY_MIXED, '');
     $wiki_id = sanitizeInt($_GET['wiki_id']);
 
     if (isset($_POST['del_selected'])) {

@@ -11,7 +11,7 @@
 namespace Plugin\EmailQueue;
 
 
-class Plugin extends \FormaPlugin
+class Plugin extends \Tangerine365Plugin
 {
     public static function getModule() {
         return "emailqueue";
@@ -22,7 +22,7 @@ class Plugin extends \FormaPlugin
         parent::addSetting('emailqueue_batch_size', 'int', 100, 5);
         parent::addSetting('emailqueue_maxmax_attempts', 'int ', 100, 3);
 
-        $acl_manager = \FormaLms\lib\Forma::getAclManager();
+        $acl_manager = \Tangerine365\lib\Tangerine365::getAclManager();
         $permission_admin = [$acl_manager->getGroupST(ADMIN_GROUP_ADMIN)];
         $permission_godadmin = [$acl_manager->getGroupST(ADMIN_GROUP_GODADMIN)];
         $permission_admins = array_merge($permission_admin,$permission_godadmin);

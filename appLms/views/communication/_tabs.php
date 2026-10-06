@@ -37,9 +37,9 @@
                 $params = [
                     'id' => 'communication',
                     'ajaxUrl' => 'ajax.server.php?r=communication/' . $ajax_action,
-                    'rowsPerPage' => FormaLms\lib\Get::sett('visuItem', 25),
+                    'rowsPerPage' => Tangerine365\lib\Get::sett('visuItem', 25),
                     'startIndex' => 0,
-                    'results' => FormaLms\lib\Get::sett('visuItem', 25),
+                    'results' => Tangerine365\lib\Get::sett('visuItem', 25),
                     'sort' => 'title',
                     'dir' => 'asc',
                     'columns' => $columns,

@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden');
 
 /**
  * The Location controller class.
@@ -64,12 +64,12 @@ class LocationAlmsController extends AlmsController
     {
         $sortable = ['location'];
 
-        $startIndex = FormaLms\lib\Get::req('startIndex', DOTY_INT, 0);
-        $results = FormaLms\lib\Get::req('results', DOTY_INT, FormaLms\lib\Get::sett('visuItem', 25));
-        $sort = FormaLms\lib\Get::req('sort', DOTY_STRING, '');
-        $dir = FormaLms\lib\Get::req('dir', DOTY_STRING, 'asc');
+        $startIndex = Tangerine365\lib\Get::req('startIndex', DOTY_INT, 0);
+        $results = Tangerine365\lib\Get::req('results', DOTY_INT, Tangerine365\lib\Get::sett('visuItem', 25));
+        $sort = Tangerine365\lib\Get::req('sort', DOTY_STRING, '');
+        $dir = Tangerine365\lib\Get::req('dir', DOTY_STRING, 'asc');
 
-        $filter = FormaLms\lib\Get::req('filter_text', DOTY_STRING, '');
+        $filter = Tangerine365\lib\Get::req('filter_text', DOTY_STRING, '');
 
         if (!in_array($sort, $sortable)) {
             $sort = 'location';
@@ -90,7 +90,7 @@ class LocationAlmsController extends AlmsController
 
         //check if the user is a sub admin and has limited visibility on class locations
         $admin_locations = [];
-        $ulevel = \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId();
+        $ulevel = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId();
         if ($ulevel != ADMIN_GROUP_GODADMIN) {
             $amodel = false;
             switch ($ulevel) {
@@ -98,7 +98,7 @@ class LocationAlmsController extends AlmsController
                     break;
             }
             if ($amodel !== false) {
-                $admin_locations = $amodel->loadClasslocationsSelection(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+                $admin_locations = $amodel->loadClasslocationsSelection(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
             }
         }
 
@@ -129,7 +129,7 @@ class LocationAlmsController extends AlmsController
     protected function _canAdminLocation($id_user, $id_location)
     {
         //check if the user is a sub admin and has limited visibility on class locations
-        $ulevel = \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId();
+        $ulevel = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId();
         if ($ulevel == ADMIN_GROUP_GODADMIN) {
             return true;
         }
@@ -140,7 +140,7 @@ class LocationAlmsController extends AlmsController
                 break;
         }
         if ($amodel !== false) {
-            $list = $amodel->loadClasslocationsSelection(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+            $list = $amodel->loadClasslocationsSelection(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
 
             return in_array($id_location, $list);
         }
@@ -150,9 +150,9 @@ class LocationAlmsController extends AlmsController
 
     public function mod()
     {
-        $location = FormaLms\lib\Get::req('location', DOTY_STRING, '');
+        $location = Tangerine365\lib\Get::req('location', DOTY_STRING, '');
 
-        if ($location <= 0 || !$this->_canAdminLocation(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $location)) {
+        if ($location <= 0 || !$this->_canAdminLocation(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $location)) {
             $params = ['success' => false];
             echo $this->json->encode($params);
 
@@ -173,8 +173,8 @@ class LocationAlmsController extends AlmsController
 
     public function updatelocation()
     {
-        $location_id = FormaLms\lib\Get::req('location_id', DOTY_STRING, '');
-        $location_new = FormaLms\lib\Get::req('location_new', DOTY_STRING, '');
+        $location_id = Tangerine365\lib\Get::req('location_id', DOTY_STRING, '');
+        $location_new = Tangerine365\lib\Get::req('location_new', DOTY_STRING, '');
 
         if ($location_new != '') {
             $answ = $this->model->updateLocation($location_id, $location_new);
@@ -191,7 +191,7 @@ class LocationAlmsController extends AlmsController
 
     public function insertlocation()
     {
-        $location = FormaLms\lib\Get::req('location', DOTY_STRING, '');
+        $location = Tangerine365\lib\Get::req('location', DOTY_STRING, '');
         if ($location == '') {
             $result = ['success' => false, 'message' => Lang::t('_NO_TITLE', 'standard')];
             echo $this->json->encode($result);
@@ -209,9 +209,9 @@ class LocationAlmsController extends AlmsController
 
     public function delTask()
     {
-        $location = FormaLms\lib\Get::req('location', DOTY_STRING, '');
+        $location = Tangerine365\lib\Get::req('location', DOTY_STRING, '');
 
-        if ($location <= 0 || !$this->_canAdminLocation(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $location)) {
+        if ($location <= 0 || !$this->_canAdminLocation(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $location)) {
             $params = ['success' => false];
             echo $this->json->encode($params);
 
@@ -233,7 +233,7 @@ class LocationAlmsController extends AlmsController
     {
         YuiLib::load('table');
 
-        $location_id = FormaLms\lib\Get::req('location_id', DOTY_STRING, Lang::get());
+        $location_id = Tangerine365\lib\Get::req('location_id', DOTY_STRING, Lang::get());
 
         $classroom_list = $this->model->getClassroomList();
         $module_list = $this->model->getModuleList();
@@ -252,7 +252,7 @@ class LocationAlmsController extends AlmsController
 
     public function show_classroom()
     {
-        $id_location = FormaLms\lib\Get::req('id_location', DOTY_INT, 0);
+        $id_location = Tangerine365\lib\Get::req('id_location', DOTY_INT, 0);
         $this->render('show_classroom',
                 ['id_location' => $id_location]
         );
@@ -262,13 +262,13 @@ class LocationAlmsController extends AlmsController
     {
         $sortable = ['classroom'];
 
-        $startIndex = FormaLms\lib\Get::req('startIndex', DOTY_INT, 0);
-        $results = FormaLms\lib\Get::req('results', DOTY_INT, FormaLms\lib\Get::sett('visuItem', 25));
-        $sort = FormaLms\lib\Get::req('sort', DOTY_STRING, '');
-        $dir = FormaLms\lib\Get::req('dir', DOTY_STRING, 'asc');
+        $startIndex = Tangerine365\lib\Get::req('startIndex', DOTY_INT, 0);
+        $results = Tangerine365\lib\Get::req('results', DOTY_INT, Tangerine365\lib\Get::sett('visuItem', 25));
+        $sort = Tangerine365\lib\Get::req('sort', DOTY_STRING, '');
+        $dir = Tangerine365\lib\Get::req('dir', DOTY_STRING, 'asc');
 
-        $filter = FormaLms\lib\Get::Req('filter_Text', DOTY_STRING, '');
-        $id_location = FormaLms\lib\Get::req('location_id', DOTY_INT, 0);
+        $filter = Tangerine365\lib\Get::Req('filter_Text', DOTY_STRING, '');
+        $id_location = Tangerine365\lib\Get::req('location_id', DOTY_INT, 0);
 
         $sort = 'lc.name';
         if (!in_array($sort, $sortable)) {
@@ -307,7 +307,7 @@ class LocationAlmsController extends AlmsController
      */
     public function delClassroomTask()
     {
-        $classroom_id = FormaLms\lib\Get::req('idClassroom', DOTY_INT, '');
+        $classroom_id = Tangerine365\lib\Get::req('idClassroom', DOTY_INT, '');
 
         $re = false;
         if ($classroom_id != '') {
@@ -325,7 +325,7 @@ class LocationAlmsController extends AlmsController
      */
     public function addclassroom()
     {
-        $id_location = FormaLms\lib\Get::req('id_location', DOTY_INT, 0);
+        $id_location = Tangerine365\lib\Get::req('id_location', DOTY_INT, 0);
 
         $this->render('classroom_editmask', [
             'id_location' => $id_location,
@@ -338,23 +338,23 @@ class LocationAlmsController extends AlmsController
      */
     public function insertclassroom()
     {
-        $id_location = FormaLms\lib\Get::req('id_location', DOTY_INT, 0);
-        $id_classroom = FormaLms\lib\Get::req('id_classroom', DOTY_INT, 0);
-        $name = FormaLms\lib\Get::Req('name', DOTY_STRING, '');
-        $description = FormaLms\lib\Get::Req('description', DOTY_MIXED, '');
-        $room = FormaLms\lib\Get::Req('room', DOTY_STRING, '');
-        $street = FormaLms\lib\Get::Req('street', DOTY_STRING, '');
-        $city = FormaLms\lib\Get::Req('city', DOTY_STRING, '');
-        $state = FormaLms\lib\Get::Req('state', DOTY_STRING, '');
-        $zip_code = FormaLms\lib\Get::Req('zip_code', DOTY_STRING, '');
-        $phone = FormaLms\lib\Get::Req('phone', DOTY_STRING, '');
-        $fax = FormaLms\lib\Get::Req('fax', DOTY_STRING, '');
-        $capacity = FormaLms\lib\Get::Req('capacity', DOTY_STRING, '');
-        $disposition = FormaLms\lib\Get::Req('disposition', DOTY_MIXED, '');
-        $instrument = FormaLms\lib\Get::Req('instrument', DOTY_MIXED, '');
-        $available_instrument = FormaLms\lib\Get::Req('available_instrument', DOTY_MIXED, '');
-        $note = FormaLms\lib\Get::Req('note', DOTY_MIXED, '');
-        $responsable = FormaLms\lib\Get::Req('responsable', DOTY_STRING, '');
+        $id_location = Tangerine365\lib\Get::req('id_location', DOTY_INT, 0);
+        $id_classroom = Tangerine365\lib\Get::req('id_classroom', DOTY_INT, 0);
+        $name = Tangerine365\lib\Get::Req('name', DOTY_STRING, '');
+        $description = Tangerine365\lib\Get::Req('description', DOTY_MIXED, '');
+        $room = Tangerine365\lib\Get::Req('room', DOTY_STRING, '');
+        $street = Tangerine365\lib\Get::Req('street', DOTY_STRING, '');
+        $city = Tangerine365\lib\Get::Req('city', DOTY_STRING, '');
+        $state = Tangerine365\lib\Get::Req('state', DOTY_STRING, '');
+        $zip_code = Tangerine365\lib\Get::Req('zip_code', DOTY_STRING, '');
+        $phone = Tangerine365\lib\Get::Req('phone', DOTY_STRING, '');
+        $fax = Tangerine365\lib\Get::Req('fax', DOTY_STRING, '');
+        $capacity = Tangerine365\lib\Get::Req('capacity', DOTY_STRING, '');
+        $disposition = Tangerine365\lib\Get::Req('disposition', DOTY_MIXED, '');
+        $instrument = Tangerine365\lib\Get::Req('instrument', DOTY_MIXED, '');
+        $available_instrument = Tangerine365\lib\Get::Req('available_instrument', DOTY_MIXED, '');
+        $note = Tangerine365\lib\Get::Req('note', DOTY_MIXED, '');
+        $responsable = Tangerine365\lib\Get::Req('responsable', DOTY_STRING, '');
 
         $re = $this->model->InsertClassroomMod($name, $description, $id_location, $room, $street, $city, $state, $zip_code, $phone, $fax, $capacity, $disposition, $instrument, $available_instrument, $note, $responsable);
 
@@ -370,8 +370,8 @@ class LocationAlmsController extends AlmsController
      */
     public function modclassroom()
     {
-        $id_location = FormaLms\lib\Get::req('id_location', DOTY_INT, 0);
-        $id_classroom = FormaLms\lib\Get::req('id_classroom', DOTY_INT, 0);
+        $id_location = Tangerine365\lib\Get::req('id_location', DOTY_INT, 0);
+        $id_classroom = Tangerine365\lib\Get::req('id_classroom', DOTY_INT, 0);
 
         if ($id_classroom != '') {
             $re = $this->model->getClassroomDetails($id_classroom);
@@ -396,23 +396,23 @@ class LocationAlmsController extends AlmsController
      */
     public function saveclassroom()
     {
-        $id_location = FormaLms\lib\Get::req('id_location', DOTY_INT, 0);
-        $idc = FormaLms\lib\Get::req('id_classroom', DOTY_INT, 0);
-        $name = FormaLms\lib\Get::Req('name', DOTY_STRING, '');
-        $description = FormaLms\lib\Get::Req('description', DOTY_MIXED, '');
-        $room = FormaLms\lib\Get::Req('room', DOTY_STRING, '');
-        $street = FormaLms\lib\Get::Req('street', DOTY_STRING, '');
-        $city = FormaLms\lib\Get::Req('city', DOTY_STRING, '');
-        $state = FormaLms\lib\Get::Req('state', DOTY_STRING, '');
-        $zip_code = FormaLms\lib\Get::Req('zip_code', DOTY_STRING, '');
-        $phone = FormaLms\lib\Get::Req('phone', DOTY_STRING, '');
-        $fax = FormaLms\lib\Get::Req('fax', DOTY_STRING, '');
-        $capacity = FormaLms\lib\Get::Req('capacity', DOTY_STRING, '');
-        $disposition = FormaLms\lib\Get::Req('disposition', DOTY_MIXED, '');
-        $instrument = FormaLms\lib\Get::Req('instrument', DOTY_MIXED, '');
-        $available_instrument = FormaLms\lib\Get::Req('available_instrument', DOTY_MIXED, '');
-        $note = FormaLms\lib\Get::Req('note', DOTY_MIXED, '');
-        $responsable = FormaLms\lib\Get::Req('responsable', DOTY_STRING, '');
+        $id_location = Tangerine365\lib\Get::req('id_location', DOTY_INT, 0);
+        $idc = Tangerine365\lib\Get::req('id_classroom', DOTY_INT, 0);
+        $name = Tangerine365\lib\Get::Req('name', DOTY_STRING, '');
+        $description = Tangerine365\lib\Get::Req('description', DOTY_MIXED, '');
+        $room = Tangerine365\lib\Get::Req('room', DOTY_STRING, '');
+        $street = Tangerine365\lib\Get::Req('street', DOTY_STRING, '');
+        $city = Tangerine365\lib\Get::Req('city', DOTY_STRING, '');
+        $state = Tangerine365\lib\Get::Req('state', DOTY_STRING, '');
+        $zip_code = Tangerine365\lib\Get::Req('zip_code', DOTY_STRING, '');
+        $phone = Tangerine365\lib\Get::Req('phone', DOTY_STRING, '');
+        $fax = Tangerine365\lib\Get::Req('fax', DOTY_STRING, '');
+        $capacity = Tangerine365\lib\Get::Req('capacity', DOTY_STRING, '');
+        $disposition = Tangerine365\lib\Get::Req('disposition', DOTY_MIXED, '');
+        $instrument = Tangerine365\lib\Get::Req('instrument', DOTY_MIXED, '');
+        $available_instrument = Tangerine365\lib\Get::Req('available_instrument', DOTY_MIXED, '');
+        $note = Tangerine365\lib\Get::Req('note', DOTY_MIXED, '');
+        $responsable = Tangerine365\lib\Get::Req('responsable', DOTY_STRING, '');
 
         $re = $this->model->UpdateClassroomMod($name, $description, $id_location, $room, $street, $city, $state, $zip_code, $phone, $fax, $capacity, $disposition, $instrument, $available_instrument, $note, $responsable, $idc);
 
@@ -428,7 +428,7 @@ class LocationAlmsController extends AlmsController
      */
     public function show_calendar()
     {
-        $id_classroom = FormaLms\lib\Get::req('id_classroom', DOTY_INT, 0);
+        $id_classroom = Tangerine365\lib\Get::req('id_classroom', DOTY_INT, 0);
 
         $date_list = $this->model->getClassroomDates($id_classroom);
 
@@ -441,15 +441,15 @@ class LocationAlmsController extends AlmsController
 
     public function getclassroomdates()
     {
-        $startIndex = FormaLms\lib\Get::req('startIndex', DOTY_INT, 0);
-        $results = FormaLms\lib\Get::req('results', DOTY_INT, FormaLms\lib\Get::sett('visuItem', 25));
-        $sort = FormaLms\lib\Get::req('sort', DOTY_STRING, '');
-        $dir = FormaLms\lib\Get::req('dir', DOTY_STRING, 'asc');
+        $startIndex = Tangerine365\lib\Get::req('startIndex', DOTY_INT, 0);
+        $results = Tangerine365\lib\Get::req('results', DOTY_INT, Tangerine365\lib\Get::sett('visuItem', 25));
+        $sort = Tangerine365\lib\Get::req('sort', DOTY_STRING, '');
+        $dir = Tangerine365\lib\Get::req('dir', DOTY_STRING, 'asc');
 
-        $date = FormaLms\lib\Get::req('date_range', DOTY_STRING, '');
-        $filter = FormaLms\lib\Get::Req('filter_Text', DOTY_STRING, '');
+        $date = Tangerine365\lib\Get::req('date_range', DOTY_STRING, '');
+        $filter = Tangerine365\lib\Get::Req('filter_Text', DOTY_STRING, '');
 
-        $id_classroom = FormaLms\lib\Get::req('id_classroom', DOTY_INT, 0);
+        $id_classroom = Tangerine365\lib\Get::req('id_classroom', DOTY_INT, 0);
 
         if ($date == 'false') {
             $date = date('n-Y');

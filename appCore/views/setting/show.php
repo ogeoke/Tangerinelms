@@ -148,7 +148,7 @@ $labelFallback = static function (string $canonicalName): string {
 			<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
 		  </div>
 		  <div class="modal-body">
-	           <img id="layout-preview-img" class="w-p100 h-p90 object-fit-contain" src="<?php echo \FormaLms\lib\Get::rel_path('base').'/templates/modern/assets/images/preview/split_layout.png'; ?>" />
+	           <img id="layout-preview-img" class="w-p100 h-p90 object-fit-contain" src="<?php echo \Tangerine365\lib\Get::rel_path('base').'/templates/modern/assets/images/preview/split_layout.png'; ?>" />
 		  </div>
 		</div>
 	  </div>
@@ -162,8 +162,8 @@ $(function(){
         $("#on_usercourse_empty_on").attr("disabled", true);
     }
 
-    var split_layout = '<?php echo \FormaLms\lib\Get::rel_path('base').'/templates/modern/assets/images/preview/split_layout.png'; ?>';
-    var card_layout = '<?php echo \FormaLms\lib\Get::rel_path('base').'/templates/modern/assets/images/preview/card_layout.png'; ?>';
+    var split_layout = '<?php echo \Tangerine365\lib\Get::rel_path('base').'/templates/modern/assets/images/preview/split_layout.png'; ?>';
+    var card_layout = '<?php echo \Tangerine365\lib\Get::rel_path('base').'/templates/modern/assets/images/preview/card_layout.png'; ?>';
 
     if ($("#welcome_layout").val() == 'split'){
         $("#layout-preview-img").attr('src',split_layout );

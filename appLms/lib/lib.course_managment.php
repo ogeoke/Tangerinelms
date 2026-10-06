@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * @author Fabio Pirovano <fabio [at] docebo-com>
@@ -371,7 +371,7 @@ class Course_Manager
     public function loadSelector($show_tabs = true, $noprint = false)
     {
         $this->tab = new TabView('course_management', $this->ref_link);
-        $lang = FormaLanguage::createInstance('course_selector', 'lms');
+        $lang = Tangerine365Language::createInstance('course_selector', 'lms');
 
         // overwrite show status looking for permission
         if (!checkPerm('view', true, 'course', 'lms')) {
@@ -651,10 +651,10 @@ class AdminCourseManagment
             }
         } else {
             //automatic filter, based on current user
-            if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
-                $course_array = &$this->getUserAllCourses(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+            if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
+                $course_array = &$this->getUserAllCourses(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
                 if (empty($course_array)) {
-                    if (FormaLms\lib\Get::sett('on_catalogue_empty') == 'on') {
+                    if (Tangerine365\lib\Get::sett('on_catalogue_empty') == 'on') {
                         return $course_stats;
                     }
                 } else {

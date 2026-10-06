@@ -6,7 +6,7 @@
  * @version $Id:$
  */
 const LMS = true;
-const IN_FORMA = true;
+const IN_TANGERINE365 = true;
 const _deeppath_ = '../../../';
 require __DIR__ . '/' . _deeppath_ . 'base.php';
 

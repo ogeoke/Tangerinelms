@@ -11,15 +11,15 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /*
- * @package  FormaLms
+ * @package  Tangerine365
  * @version  $Id: news.php 573 2006-08-23 09:38:54Z fabio $
  * @author     Fabio Pirovano <fabio [at] docebo [dot] com>
  */
 
-if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
     exit("You can't access");
 }
 
@@ -32,12 +32,12 @@ function news()
     require_once _base_ . '/lib/lib.navbar.php';
 
     $mod_perm = checkPerm('mod', true, false, 'lms');
-    $lang = FormaLanguage::createInstance('admin_news', 'lms');
+    $lang = Tangerine365Language::createInstance('admin_news', 'lms');
     $out = &$GLOBALS['page'];
     $out->setWorkingZone('content');
 
-    $tb = new Table(FormaLms\lib\Get::sett('visuItem'), $lang->def('_NEWS'), $lang->def('_NEWS_SUMMARY'));
-    $nav_bar = new NavBar('ini', FormaLms\lib\Get::sett('visuItem'), 0, 'link');
+    $tb = new Table(Tangerine365\lib\Get::sett('visuItem'), $lang->def('_NEWS'), $lang->def('_NEWS_SUMMARY'));
+    $nav_bar = new NavBar('ini', Tangerine365\lib\Get::sett('visuItem'), 0, 'link');
 
     $ini = $nav_bar->getSelectedElement();
     $tenant_query = getTenantQuery($GLOBALS['prefix_lms'] . "_news_internal");
@@ -46,7 +46,7 @@ function news()
 	SELECT idNews, publish_date, title, short_desc, important
 	FROM ' . $GLOBALS['prefix_lms'] . "_news_internal WHERE 1 ". $tenant_query ."
 	ORDER BY important DESC, publish_date DESC
-	LIMIT $ini," . FormaLms\lib\Get::sett('visuItem');
+	LIMIT $ini," . Tangerine365\lib\Get::sett('visuItem');
 
     $query_news_tot = '
 	SELECT COUNT(*)
@@ -132,7 +132,7 @@ function news()
     }
     if ($mod_perm) {
         $form = new Form();
-        $how_much = FormaLms\lib\Get::sett('visuNewsHomePage');
+        $how_much = Tangerine365\lib\Get::sett('visuNewsHomePage');
         if (isset($_POST['save_homepage'])) {
             $how_much = abs((int) $_POST['howmuch']);
             
@@ -156,14 +156,14 @@ function editnews($load = false)
 
     require_once _base_ . '/lib/lib.form.php';
 
-    $lang = FormaLanguage::createInstance('admin_news', 'lms');
+    $lang = Tangerine365Language::createInstance('admin_news', 'lms');
     $form = new Form();
     $out = &$GLOBALS['page'];
     $out->setWorkingZone('content');
 
     $id_news = importVar('id_news', true, 0);
     $all_languages = ['-1' => Lang::t('_ALL', 'standard')];
-    $all_languages += \FormaLms\lib\Forma::langManager()->getAllLangCode();
+    $all_languages += \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
     $tenant_query = getTenantQuery($GLOBALS['prefix_lms'] . "_news_internal");
     if ($load) {
         $query_news = '
@@ -222,7 +222,7 @@ function editviewer()
     require_once _base_ . '/lib/lib.userselector.php';
     require_once _base_ . '/lib/lib.form.php';
 
-    $lang = FormaLanguage::createInstance('admin_news', 'lms');
+    $lang = Tangerine365Language::createInstance('admin_news', 'lms');
     $form = new Form();
     $out = &$GLOBALS['page'];
     $out->setWorkingZone('content');
@@ -233,7 +233,7 @@ function editviewer()
         'index.php?modname=internal_news&amp;op=news' => $lang->def('_NEWS'),
         $lang->def('_RECIPIENTS'),
     ];
-    $acl_manager = new FormaACLManager();
+    $acl_manager = new Tangerine365ACLManager();
     $user_select = new UserSelector();
 
     $user_select->show_user_selector = true;
@@ -292,8 +292,8 @@ function savenews()
 
     $id_news = sanitizeInt(importVar('id_news', true, 0));
     $load = sanitizeInt(importVar('load', true, 0));
-    $all_languages = \FormaLms\lib\Forma::langManager()->getAllLangCode();
-    $lang = FormaLanguage::createInstance('admin_news', 'lms');
+    $all_languages = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
+    $lang = Tangerine365Language::createInstance('admin_news', 'lms');
 
     if ($_POST['title'] == '') {
         $_POST['title'] = $lang->def('_NOTITLE');
@@ -348,10 +348,10 @@ function delnews()
 
     require_once _base_ . '/lib/lib.form.php';
 
-    $id_news = FormaLms\lib\Get::req('id_news', DOTY_INT, 0);
-    $lang = FormaLanguage::createInstance('admin_news', 'lms');
+    $id_news = Tangerine365\lib\Get::req('id_news', DOTY_INT, 0);
+    $lang = Tangerine365Language::createInstance('admin_news', 'lms');
     $tenant_query = getTenantQuery($GLOBALS['prefix_lms'] . "_news_internal");
-    if (FormaLms\lib\Get::req('confirm', DOTY_INT, 0) == 1) {
+    if (Tangerine365\lib\Get::req('confirm', DOTY_INT, 0) == 1) {
         $query_news = '
 		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_news_internal
 		WHERE idNews = '" . $id_news . "'" . $tenant_query;

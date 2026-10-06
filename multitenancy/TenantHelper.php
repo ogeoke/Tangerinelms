@@ -227,7 +227,7 @@ class TenantHelper
             if (!empty($menuCloneResult['cloned_menu_ids'])) {
                 $clonedMenuIds = array_map('intval', $menuCloneResult['cloned_menu_ids']);
                 TransactionManager::addRollbackCallback($txnId, function () use ($clonedMenuIds) {
-                    $aclMan = \FormaLms\lib\Forma::getAclManager();
+                    $aclMan = \Tangerine365\lib\Tangerine365::getAclManager();
                     $levels = CourseLevel::getTranslatedLevels();
 
                     foreach ($clonedMenuIds as $clonedMenuId) {
@@ -267,7 +267,7 @@ class TenantHelper
 
             // Add rollback for user creation
             TransactionManager::addRollbackCallback($txnId, function () use ($userIdst) {
-                $aclManager = new \FormaACLManager();
+                $aclManager = new \Tangerine365ACLManager();
                 $aclManager->deleteUser($userIdst);
             });
 
@@ -431,7 +431,7 @@ class TenantHelper
 
     public static function createAdminProfile($userdata)
     {
-        $aclManager = new \FormaACLManager();
+        $aclManager = new \Tangerine365ACLManager();
 
         if (empty($userdata['userid'])) {
             return [
@@ -474,7 +474,7 @@ class TenantHelper
 
         // registration code handling
         if (!empty($userdata['reg_code']) && !empty($userdata['reg_code_type'])) {
-            require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.usermanager.php');
+            require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.usermanager.php');
             $user_manager = new UserManager();
             $uma = new UsermanagementAdm();
 
@@ -669,7 +669,7 @@ class TenantHelper
 
     public static function userExist($userid, $email)
     {
-        $aclManager = new \FormaACLManager();
+        $aclManager = new \Tangerine365ACLManager();
         $user = [];
 
         $query = 'SELECT idst, userid, firstname, lastname, pass, email, avatar, signature,'
@@ -927,7 +927,7 @@ class TenantHelper
                 return $result;
             }
 
-            $aclMan = \FormaLms\lib\Forma::getAclManager();
+            $aclMan = \Tangerine365\lib\Tangerine365::getAclManager();
             $levels = CourseLevel::getTranslatedLevels();
 
             while ($menu = sql_fetch_assoc($sourceMenus)) {
@@ -1007,7 +1007,7 @@ class TenantHelper
 
     public static function sendVerificationEmail($userIdst, $email, $userName, $orgId)
     {
-        $mailer = \FormaLms\lib\Mailer\FormaMailer::getInstance();
+        $mailer = \Tangerine365\lib\Mailer\Tangerine365Mailer::getInstance();
         $token = generateToken();
         $expiry = date('Y-m-d H:i:s', strtotime('+1 day'));
         $encryptedToken = self::encryptToken($email, $token, $orgId);
@@ -1070,7 +1070,7 @@ class TenantHelper
 
     public static function verifyToken($tokenData)
     {
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $verified = false;
         $result = [
             'verified' => false,
@@ -1131,8 +1131,8 @@ class TenantHelper
 
     private static function sendTenantActivationEmail(array $tenant, array $adminUser)
     {
-        $mailer = \FormaLms\lib\Mailer\FormaMailer::getInstance();
-        $aclman = \FormaLms\lib\Forma::getAclManager();
+        $mailer = \Tangerine365\lib\Mailer\Tangerine365Mailer::getInstance();
+        $aclman = \Tangerine365\lib\Tangerine365::getAclManager();
 
         $subject = "Your Tangerine365 Account Has Been Activated";
 
@@ -1258,7 +1258,7 @@ class TenantHelper
         $res = sql_query($query);
         if ($res && sql_num_rows($res) > 0) {
             $tenantData['admin_user'] = sql_fetch_assoc($res);
-            $tenantData['admin_user']['username'] = \FormaLms\lib\Forma::getAclManager()->relativeId($tenantData['admin_user']['userid']);
+            $tenantData['admin_user']['username'] = \Tangerine365\lib\Tangerine365::getAclManager()->relativeId($tenantData['admin_user']['userid']);
 
         }
 
@@ -1328,7 +1328,7 @@ class TenantHelper
             return null;
         }
         list($className, $fileName) = self::$lo_types_cache[$objectType];
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/class.module/' . $fileName);
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/class.module/' . $fileName);
         $lo = new $className($idResource);
 
         return $lo;

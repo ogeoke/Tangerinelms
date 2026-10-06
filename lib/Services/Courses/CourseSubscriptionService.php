@@ -1,14 +1,14 @@
 <?php
 
-namespace FormaLms\lib\Services\Courses;
+namespace Tangerine365\lib\Services\Courses;
 
 
 
 require_once _lms_.'/lib/lib.course.php';
 
-use FormaLms\lib\Get;
-use FormaLms\lib\Forma;
-use FormaLms\lib\Interfaces\Accessible;
+use Tangerine365\lib\Get;
+use Tangerine365\lib\Tangerine365;
+use Tangerine365\lib\Interfaces\Accessible;
 
 class CourseSubscriptionService implements Accessible
 {
@@ -32,14 +32,14 @@ class CourseSubscriptionService implements Accessible
     public function __construct() {
 
         $this->baseModel = new \SubscriptionAlms();
-        $this->formaUser = \FormaLms\lib\FormaUser::getCurrentUser();
+        $this->formaUser = \Tangerine365\lib\Tangerine365User::getCurrentUser();
         $this->permissions = [
             'subscribe_course' => checkPerm('subscribe', true, 'course', 'lms'),
             'subscribe_coursepath' => checkPerm('subscribe', true, 'coursepath', 'lms'),
             'moderate' => checkPerm('moderate', true, 'course', 'lms'),
         ];
 
-        $this->session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $this->session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
     }
 
 
@@ -84,7 +84,7 @@ class CourseSubscriptionService implements Accessible
         }
 
 
-        $userSelected = \FormaLms\lib\Forma::getAclManager()->getAllUsersFromSelection($selection);
+        $userSelected = \Tangerine365\lib\Tangerine365::getAclManager()->getAllUsersFromSelection($selection);
         $userAlredySubscribed = $this->baseModel->loadUserSelectorSelection();
         $userSelected = array_diff($userSelected, $userAlredySubscribed);
 
@@ -116,7 +116,7 @@ class CourseSubscriptionService implements Accessible
             $userSelected = array_intersect($userSelected, $adminUsers);
         }
 
-        $userSelected = \FormaLms\lib\Forma::getAclManager()->getUsersFromMixedIdst($userSelected);
+        $userSelected = \Tangerine365\lib\Tangerine365::getAclManager()->getUsersFromMixedIdst($userSelected);
         if (count($userSelected) == 0) {
 
             $this->setResponse('error',
@@ -170,11 +170,11 @@ class CourseSubscriptionService implements Accessible
 
                     if ($canSubscribe) {
 
-                        $formaCourse = new \FormaCourse($courseId);
+                        $formaCourse = new \Tangerine365Course($courseId);
 
                         $levelIdst = $formaCourse->getCourseLevel($courseId);
                         if (count($levelIdst) == 0 || $levelIdst[1] == '') {
-                            $levelIdst = \FormaCourse::createCourseLevel($courseId);
+                            $levelIdst = \Tangerine365Course::createCourseLevel($courseId);
                         }
 
                         $waiting = 0;
@@ -196,7 +196,7 @@ class CourseSubscriptionService implements Accessible
                                 if ($this->baseModel->subscribeUser($idUser, 3, $waiting, $dateBeginValidity, $dateExpireValidity)) {
                                     --$maxSubscribe;
                                 } else {
-                                    \FormaLms\lib\Forma::getAclManager()->removeFromGroup($levelIdst[3], $idUser);
+                                    \Tangerine365\lib\Tangerine365::getAclManager()->removeFromGroup($levelIdst[3], $idUser);
                                     $result = false;
                                 }
                             }
@@ -250,7 +250,7 @@ class CourseSubscriptionService implements Accessible
                                 createNewAlert('UserCourseInserted', 'subscribe', 'insert', '1', 'User subscribed', [$userId], $msgComposer, $sendAlert);
 
                                 if ($courseInfo['sendCalendar'] && $courseInfo['course_type'] == 'classroom') {
-                                    $uinfo = \FormaLms\lib\Forma::getAclManager()->getUser($userId, false);
+                                    $uinfo = \Tangerine365\lib\Tangerine365::getAclManager()->getUser($userId, false);
                                     $idDate = 0;
 
                                     switch($courseType) {
@@ -404,7 +404,7 @@ class CourseSubscriptionService implements Accessible
 
     protected function _addToCourseGroup($idGroup, $idUser)
     {
-        \FormaLms\lib\Forma::getAclManager()->addToGroup($idGroup, $idUser);
+        \Tangerine365\lib\Tangerine365::getAclManager()->addToGroup($idGroup, $idUser);
     }
 
     public function getSubscribed($courseId, $courseType) {
@@ -430,21 +430,21 @@ class CourseSubscriptionService implements Accessible
     public function checkSelection($selection) {
 
 
-        $userSelected = \FormaLms\lib\Forma::getAclManager()->getAllUsersFromSelection($selection); //$acl_man->getAllUsersFromIdst($_selection);
+        $userSelected = \Tangerine365\lib\Tangerine365::getAclManager()->getAllUsersFromSelection($selection); //$acl_man->getAllUsersFromIdst($_selection);
 
 
         if ($this->formaUser->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
             require_once _base_ . '/lib/lib.preference.php';
             $adminManager = new \AdminPreference();
             $adminTree = $adminManager->getAdminTree($this->formaUser->getIdST());
-            $adminUsers = Forma::getAclManager()->getAllUsersFromIdst($adminTree);
+            $adminUsers = Tangerine365::getAclManager()->getAllUsersFromIdst($adminTree);
 
             $userSelected = array_intersect($userSelected, $adminUsers);
 
             $toSubscribe = count($userSelected);
 
             if ($adminTree['admin_rules.limit_course_subscribe'] == 'on') {
-                $userPref = new \UserPreferences(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+                $userPref = new \UserPreferences(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
                 $subscribedCount = $userPref->getPreference('user_subscribed_count');
                 if ($subscribedCount + $toSubscribe > $adminTree['admin_rules.max_course_subscribe']) {
                     $this->setResponse('error',

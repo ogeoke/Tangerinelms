@@ -11,9 +11,9 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden');
 
-require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.upload.php');
+require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.upload.php');
 
 class ClassroomAlmsController extends AlmsController
 {
@@ -43,9 +43,9 @@ class ClassroomAlmsController extends AlmsController
     checkPerm('view', false, 'course', 'lms');
     require_once _base_ . '/lib/lib.json.php';
     $this->json = new Services_JSON();
-    $this->acl_man = \FormaLms\lib\Forma::getAclManager();
-    $this->idCourse = FormaLms\lib\Get::req('id_course', DOTY_INT, 0);
-    $this->idDate = FormaLms\lib\Get::req('id_date', DOTY_INT, 0);
+    $this->acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
+    $this->idCourse = Tangerine365\lib\Get::req('id_course', DOTY_INT, 0);
+    $this->idDate = Tangerine365\lib\Get::req('id_date', DOTY_INT, 0);
 
     $this->model = new ClassroomAlms($this->idCourse, $this->idDate);
 
@@ -77,7 +77,7 @@ class ClassroomAlmsController extends AlmsController
     $course_info = $cmodel->getInfo($this->idCourse);
     $course_name = ($course_info['code'] !== '' ? '[' . $course_info['code'] . '] ' : '') . $course_info['name'];
 
-    $result_message = FormaLms\lib\Get::req('result', DOTY_MIXED, false);
+    $result_message = Tangerine365\lib\Get::req('result', DOTY_MIXED, false);
     switch ($result_message) {
       case 'ok_mod':
       case 'ok_ins':
@@ -101,10 +101,10 @@ class ClassroomAlmsController extends AlmsController
   protected function getclassroomedition()
   {
     //Datatable info
-    $start_index = FormaLms\lib\Get::req('startIndex', DOTY_INT, 0);
-    $results = FormaLms\lib\Get::req('results', DOTY_MIXED, FormaLms\lib\Get::sett('visuItem', 25));
-    $sort = FormaLms\lib\Get::req('sort', DOTY_MIXED, 'userid');
-    $dir = FormaLms\lib\Get::req('dir', DOTY_MIXED, 'asc');
+    $start_index = Tangerine365\lib\Get::req('startIndex', DOTY_INT, 0);
+    $results = Tangerine365\lib\Get::req('results', DOTY_MIXED, Tangerine365\lib\Get::sett('visuItem', 25));
+    $sort = Tangerine365\lib\Get::req('sort', DOTY_MIXED, 'userid');
+    $dir = Tangerine365\lib\Get::req('dir', DOTY_MIXED, 'asc');
 
     $total_course = $this->model->getCourseEditionNumber();
     $array_edition = $this->model->loadCourseEdition($start_index, $results, $sort, $dir);
@@ -133,7 +133,7 @@ class ClassroomAlmsController extends AlmsController
 
   protected function _getSessionTreeData($index, $default = false)
   {
-    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+    $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
     if (!$index || !is_string($index)) {
       return false;
     }
@@ -146,7 +146,7 @@ class ClassroomAlmsController extends AlmsController
 
   protected function _setSessionTreeData($index, $value)
   {
-    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+    $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
     $session->set('course_category', ['filter_status' => [$index => $value]]);
     $session->save();
   }
@@ -158,7 +158,7 @@ class ClassroomAlmsController extends AlmsController
     $node_options[] = [
       'id' => 'mod_' . $id_category,
       'command' => 'modify',
-      //'content' => '<img src="'.FormaLms\lib\Get::tmpl_path().'images/standard/edit.png" alt="'.$lang->def('_MOD').'" title="'.$lang->def('_MOD').'" />'
+      //'content' => '<img src="'.Tangerine365\lib\Get::tmpl_path().'images/standard/edit.png" alt="'.$lang->def('_MOD').'" title="'.$lang->def('_MOD').'" />'
       'icon' => ' fa-edit',
       'alt' => Lang::t('_MOD'),
     ];
@@ -167,7 +167,7 @@ class ClassroomAlmsController extends AlmsController
       $node_options[] = [
         'id' => 'del_' . $id_category,
         'command' => 'delete',
-        //'content' => '<img src="'.FormaLms\lib\Get::tmpl_path().'images/standard/delete.png" alt="'.$lang->def('_DEL').'" title="'.$lang->def('_DEL').'" />'
+        //'content' => '<img src="'.Tangerine365\lib\Get::tmpl_path().'images/standard/delete.png" alt="'.$lang->def('_DEL').'" title="'.$lang->def('_DEL').'" />'
         'icon' => ' fa-trash',
         'alt' => Lang::t('_DEL'),
       ];
@@ -175,7 +175,7 @@ class ClassroomAlmsController extends AlmsController
       $node_options[] = [
         'id' => 'del_' . $id_category,
         'command' => false,
-        //'content' => '<img src="'.FormaLms\lib\Get::tmpl_path().'images/blank.png" />'
+        //'content' => '<img src="'.Tangerine365\lib\Get::tmpl_path().'images/blank.png" />'
         'icon' => '',
       ];
     }
@@ -188,13 +188,13 @@ class ClassroomAlmsController extends AlmsController
     require_once _lms_ . '/lib/category/class.categorytree.php';
     $treecat = new Categorytree();
 
-    $command = FormaLms\lib\Get::req('command', DOTY_ALPHANUM, '');
+    $command = Tangerine365\lib\Get::req('command', DOTY_ALPHANUM, '');
     switch ($command) {
       case 'expand':
-        $node_id = FormaLms\lib\Get::req('node_id', DOTY_INT, 0);
-        $initial = FormaLms\lib\Get::req('initial', DOTY_INT, 0);
+        $node_id = Tangerine365\lib\Get::req('node_id', DOTY_INT, 0);
+        $initial = Tangerine365\lib\Get::req('initial', DOTY_INT, 0);
 
-        $db = \FormaLms\db\DbConn::getInstance();
+        $db = \Tangerine365\db\DbConn::getInstance();
         $result = [];
         if ($initial == 1) {
           $treestatus = $this->_getSessionTreeData('c_category', 0);
@@ -255,7 +255,7 @@ class ClassroomAlmsController extends AlmsController
         break;
 
       case 'set_selected_node':
-        $id_node = FormaLms\lib\Get::req('node_id', DOTY_INT, -1);
+        $id_node = Tangerine365\lib\Get::req('node_id', DOTY_INT, -1);
         if ($id_node >= 0) {
           $this->_setSessionTreeData('c_category', $id_node);
         }
@@ -263,8 +263,8 @@ class ClassroomAlmsController extends AlmsController
         break;
 
       case 'modify':
-        $node_id = FormaLms\lib\Get::req('node_id', DOTY_INT, 0);
-        $new_name = FormaLms\lib\Get::req('name', DOTY_STRING, false);
+        $node_id = Tangerine365\lib\Get::req('node_id', DOTY_INT, 0);
+        $new_name = Tangerine365\lib\Get::req('name', DOTY_STRING, false);
 
         $result = ['success' => false];
         if ($new_name !== false) {
@@ -279,8 +279,8 @@ class ClassroomAlmsController extends AlmsController
         break;
 
       case 'create':
-        $node_id = FormaLms\lib\Get::req('node_id', DOTY_INT, false);
-        $node_name = FormaLms\lib\Get::req('name', DOTY_STRING, false); //no multilang required for categories
+        $node_id = Tangerine365\lib\Get::req('node_id', DOTY_INT, false);
+        $node_name = Tangerine365\lib\Get::req('name', DOTY_STRING, false); //no multilang required for categories
 
         $result = [];
         if ($node_id === false) {
@@ -308,15 +308,15 @@ class ClassroomAlmsController extends AlmsController
         break;
 
       case 'delete':
-        $node_id = FormaLms\lib\Get::req('node_id', DOTY_INT, 0);
+        $node_id = Tangerine365\lib\Get::req('node_id', DOTY_INT, 0);
         $result = ['success' => $treecat->deleteTreeById($node_id)];
         echo $this->json->encode($result);
 
         break;
 
       case 'move':
-        $node_id = FormaLms\lib\Get::req('node_id', DOTY_INT, 0);
-        $node_dest = FormaLms\lib\Get::req('node_dest', DOTY_INT, 0);
+        $node_id = Tangerine365\lib\Get::req('node_id', DOTY_INT, 0);
+        $node_dest = Tangerine365\lib\Get::req('node_dest', DOTY_INT, 0);
 
         $result = ['success' => $treecat->move($node_id, $node_dest)];
         echo $this->json->encode($result);
@@ -324,7 +324,7 @@ class ClassroomAlmsController extends AlmsController
         break;
 
       case 'options':
-        $node_id = FormaLms\lib\Get::req('node_id', DOTY_INT, 0);
+        $node_id = Tangerine365\lib\Get::req('node_id', DOTY_INT, 0);
 
         //get properties from DB
         $count = $treecat->getChildrenCount($node_id);
@@ -346,14 +346,14 @@ class ClassroomAlmsController extends AlmsController
 
   public function addClassroom()
   {
-    require_once \FormaLms\lib\Forma::include(_adm_ . '/lib/', 'lib.customfield.php');
+    require_once \Tangerine365\lib\Tangerine365::include(_adm_ . '/lib/', 'lib.customfield.php');
     $customFields = [];
     if (isset($_POST['back']) || isset($_POST['undo'])) {
       Util::jump_to('index.php?r=' . $this->baseLinkClassroom . '/classroom&id_course=' . $this->model->getIdCourse());
     }
     if (isset($_POST['save'])) {
       $idDate = $this->model->saveNewDate();
-      $this->auditClassroomDate('Classroom Date Creation', 'Classroom date created', 'classroom_date.created', $idDate, FormaLms\lib\Get::req('code', DOTY_MIXED, ''), FormaLms\lib\Get::req('name', DOTY_MIXED, ''), (bool)$idDate);
+      $this->auditClassroomDate('Classroom Date Creation', 'Classroom date created', 'classroom_date.created', $idDate, Tangerine365\lib\Get::req('code', DOTY_MIXED, ''), Tangerine365\lib\Get::req('name', DOTY_MIXED, ''), (bool)$idDate);
       if ($idDate) {
         Util::jump_to('index.php?r=' . $this->baseLinkClassroom . '/classroomDateDays&id_course=' . $this->model->getIdCourse() . '&id_date=' . $idDate);
       }
@@ -383,18 +383,18 @@ class ClassroomAlmsController extends AlmsController
       'courseBaseLink' => $this->baseLinkCourse,
       'classroomBaseLink' => $this->baseLinkClassroom,
       'postData' => [
-        'name' => FormaLms\lib\Get::req('name', DOTY_STRING, $course_info['name']),
-        'code' => FormaLms\lib\Get::req('code', DOTY_STRING, $course_info['code']),
-        'description' => FormaLms\lib\Get::req('description', DOTY_STRING, $course_info['description']),
-        'mediumTime' => FormaLms\lib\Get::req('mediumTime', DOTY_STRING, $course_info['mediumTime']),
-        'maxNumSubscribes' => FormaLms\lib\Get::req('maxNumSubscribes', DOTY_STRING, ''),
-        'price' => FormaLms\lib\Get::req('price', DOTY_STRING, ''),
-        'status' => FormaLms\lib\Get::req('status', DOTY_STRING, ''),
-        'test' => FormaLms\lib\Get::req('test', DOTY_STRING, ''),
-        'overbooking' => FormaLms\lib\Get::req('overbooking', DOTY_BOOL, false),
-        'sub_start_date' => FormaLms\lib\Get::req('sub_start_date', DOTY_STRING, ''),
-        'sub_end_date' => FormaLms\lib\Get::req('sub_end_date', DOTY_STRING, ''),
-        'unsubscribe_date_limit' => FormaLms\lib\Get::req('unsubscribe_date_limit', DOTY_STRING, ''),
+        'name' => Tangerine365\lib\Get::req('name', DOTY_STRING, $course_info['name']),
+        'code' => Tangerine365\lib\Get::req('code', DOTY_STRING, $course_info['code']),
+        'description' => Tangerine365\lib\Get::req('description', DOTY_STRING, $course_info['description']),
+        'mediumTime' => Tangerine365\lib\Get::req('mediumTime', DOTY_STRING, $course_info['mediumTime']),
+        'maxNumSubscribes' => Tangerine365\lib\Get::req('maxNumSubscribes', DOTY_STRING, ''),
+        'price' => Tangerine365\lib\Get::req('price', DOTY_STRING, ''),
+        'status' => Tangerine365\lib\Get::req('status', DOTY_STRING, ''),
+        'test' => Tangerine365\lib\Get::req('test', DOTY_STRING, ''),
+        'overbooking' => Tangerine365\lib\Get::req('overbooking', DOTY_BOOL, false),
+        'sub_start_date' => Tangerine365\lib\Get::req('sub_start_date', DOTY_STRING, ''),
+        'sub_end_date' => Tangerine365\lib\Get::req('sub_end_date', DOTY_STRING, ''),
+        'unsubscribe_date_limit' => Tangerine365\lib\Get::req('unsubscribe_date_limit', DOTY_STRING, ''),
       ],
       'customFields' => $customFields,
       'availableStatuses' => $this->model->getStatusForDropdown(),
@@ -404,7 +404,7 @@ class ClassroomAlmsController extends AlmsController
 
   public function updateClassroom()
   {
-    require_once \FormaLms\lib\Forma::include(_adm_ . '/lib/', 'lib.customfield.php');
+    require_once \Tangerine365\lib\Tangerine365::include(_adm_ . '/lib/', 'lib.customfield.php');
     $customFields = [];
 
     if (isset($_POST['back']) || isset($_POST['undo'])) {
@@ -412,7 +412,7 @@ class ClassroomAlmsController extends AlmsController
     }
     if (isset($_POST['save'])) {
       $ok = (bool)$this->model->updateDate();
-      $this->auditClassroomDate('Classroom Date Edit', 'Classroom date updated', 'classroom_date.updated', $this->idDate, FormaLms\lib\Get::req('code', DOTY_MIXED, ''), FormaLms\lib\Get::req('name', DOTY_MIXED, ''), $ok);
+      $this->auditClassroomDate('Classroom Date Edit', 'Classroom date updated', 'classroom_date.updated', $this->idDate, Tangerine365\lib\Get::req('code', DOTY_MIXED, ''), Tangerine365\lib\Get::req('name', DOTY_MIXED, ''), $ok);
       if ($ok) {
         Util::jump_to('index.php?r=' . $this->baseLinkClassroom . '/classroom&id_course=' . $this->model->getIdCourse() . '&result=ok_ins');
       }
@@ -446,19 +446,19 @@ class ClassroomAlmsController extends AlmsController
         'courseBaseLink' => $this->baseLinkCourse,
         'classroomBaseLink' => $this->baseLinkClassroom,
         'postData' => [
-          'name' => FormaLms\lib\Get::req('name', DOTY_STRING, $dateInfo['name']),
-          'code' => FormaLms\lib\Get::req('code', DOTY_STRING, $dateInfo['code']),
-          'description' => FormaLms\lib\Get::req('description', DOTY_STRING, $dateInfo['description']),
-          'mediumTime' => FormaLms\lib\Get::req('mediumTime', DOTY_STRING, $dateInfo['medium_time']),
-          'maxNumSubscribes' => FormaLms\lib\Get::req('maxNumSubscribes', DOTY_STRING, $dateInfo['max_par']),
-          'price' => FormaLms\lib\Get::req('price', DOTY_STRING, $dateInfo['price']),
-          'status' => FormaLms\lib\Get::req('status', DOTY_STRING, $dateInfo['status']),
-          'test' => FormaLms\lib\Get::req('test', DOTY_STRING, $dateInfo['test_type']),
-          'overbooking' => FormaLms\lib\Get::req('overbooking', DOTY_BOOL, $dateInfo['overbooking']),
-          'sub_start_date' => FormaLms\lib\Get::req('sub_start_date', DOTY_STRING, Format::dbToPicker($dateInfo['sub_start_date'], 'date')),
-          'sub_end_date' => FormaLms\lib\Get::req('sub_end_date', DOTY_STRING, Format::dbToPicker($dateInfo['sub_end_date'], 'date')),
+          'name' => Tangerine365\lib\Get::req('name', DOTY_STRING, $dateInfo['name']),
+          'code' => Tangerine365\lib\Get::req('code', DOTY_STRING, $dateInfo['code']),
+          'description' => Tangerine365\lib\Get::req('description', DOTY_STRING, $dateInfo['description']),
+          'mediumTime' => Tangerine365\lib\Get::req('mediumTime', DOTY_STRING, $dateInfo['medium_time']),
+          'maxNumSubscribes' => Tangerine365\lib\Get::req('maxNumSubscribes', DOTY_STRING, $dateInfo['max_par']),
+          'price' => Tangerine365\lib\Get::req('price', DOTY_STRING, $dateInfo['price']),
+          'status' => Tangerine365\lib\Get::req('status', DOTY_STRING, $dateInfo['status']),
+          'test' => Tangerine365\lib\Get::req('test', DOTY_STRING, $dateInfo['test_type']),
+          'overbooking' => Tangerine365\lib\Get::req('overbooking', DOTY_BOOL, $dateInfo['overbooking']),
+          'sub_start_date' => Tangerine365\lib\Get::req('sub_start_date', DOTY_STRING, Format::dbToPicker($dateInfo['sub_start_date'], 'date')),
+          'sub_end_date' => Tangerine365\lib\Get::req('sub_end_date', DOTY_STRING, Format::dbToPicker($dateInfo['sub_end_date'], 'date')),
           'dateBegin' => Format::dbToPicker($dateInfo['date_begin'], 'date'),
-          'unsubscribe_date_limit' => FormaLms\lib\Get::req('unsubscribe_date_limit', DOTY_STRING, Format::dbToPicker($dateInfo['unsubscribe_date_limit'], 'date')),
+          'unsubscribe_date_limit' => Tangerine365\lib\Get::req('unsubscribe_date_limit', DOTY_STRING, Format::dbToPicker($dateInfo['unsubscribe_date_limit'], 'date')),
         ],
         'customFields' => $customFields,
         'availableStatuses' => $this->model->getStatusForDropdown(),
@@ -470,9 +470,9 @@ class ClassroomAlmsController extends AlmsController
   public function classroomDateDays()
   {
 
-    $postData = FormaLms\lib\Get::pReq('data', DOTY_MIXED, []);
-    $removedDays = FormaLms\lib\Get::pReq('removedDays', DOTY_MIXED, []);
-    $sendCalendar = (bool)FormaLms\lib\Get::pReq('sendCalendar', DOTY_BOOL, false);
+    $postData = Tangerine365\lib\Get::pReq('data', DOTY_MIXED, []);
+    $removedDays = Tangerine365\lib\Get::pReq('removedDays', DOTY_MIXED, []);
+    $sendCalendar = (bool)Tangerine365\lib\Get::pReq('sendCalendar', DOTY_BOOL, false);
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       $this->model->removeDateDay($removedDays);
@@ -544,10 +544,10 @@ class ClassroomAlmsController extends AlmsController
 
   protected function delclassroom()
   {
-    require_once \FormaLms\lib\Forma::include(_adm_ . '/lib/', 'lib.customfield.php');
+    require_once \Tangerine365\lib\Tangerine365::include(_adm_ . '/lib/', 'lib.customfield.php');
     $customFields = [];
 
-    if (FormaLms\lib\Get::cfg('demo_mode')) {
+    if (Tangerine365\lib\Get::cfg('demo_mode')) {
       exit('Cannot del course during demo mode.');
     }
     //Course info
@@ -577,7 +577,7 @@ class ClassroomAlmsController extends AlmsController
 
   protected function delcourse()
   {
-    if (FormaLms\lib\Get::cfg('demo_mode')) {
+    if (Tangerine365\lib\Get::cfg('demo_mode')) {
       exit('Cannot del course during demo mode.');
     }
     //Course info
@@ -700,11 +700,11 @@ class ClassroomAlmsController extends AlmsController
       UIFeedback::error(Lang::t(strtoupper($_GET['err']), 'subscription'));
     }
 
-    if (\FormaLms\lib\Forma::errorsExists()) {
-      UIFeedback::error(\FormaLms\lib\Forma::getFormattedErrors(true));
+    if (\Tangerine365\lib\Tangerine365::errorsExists()) {
+      UIFeedback::error(\Tangerine365\lib\Tangerine365::getFormattedErrors(true));
     }
 
-    $result_message = FormaLms\lib\Get::req('result', DOTY_MIXED, false);
+    $result_message = Tangerine365\lib\Get::req('result', DOTY_MIXED, false);
     switch ($result_message) {
       case 'ok_mod':
       case 'ok_ins':
@@ -735,9 +735,9 @@ class ClassroomAlmsController extends AlmsController
 
     $json = new Services_JSON();
 
-    $field = FormaLms\lib\Get::req('col', DOTY_MIXED, false);
-    $old_value = FormaLms\lib\Get::req('old_value', DOTY_MIXED, false);
-    $new_value = FormaLms\lib\Get::req('new_value', DOTY_MIXED, false);
+    $field = Tangerine365\lib\Get::req('col', DOTY_MIXED, false);
+    $old_value = Tangerine365\lib\Get::req('old_value', DOTY_MIXED, false);
+    $new_value = Tangerine365\lib\Get::req('new_value', DOTY_MIXED, false);
 
     switch ($field) {
       case 'name':
@@ -773,7 +773,7 @@ class ClassroomAlmsController extends AlmsController
   // EXPORT EXCEL IN PDF
   public function registro()
   {
-    require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/pdf/lib.pdf.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/pdf/lib.pdf.php');
 
     $query = 'SELECT name FROM learning_course WHERE idCourse=' . $this->idCourse;
     $res = sql_query($query);
@@ -892,7 +892,7 @@ class ClassroomAlmsController extends AlmsController
   // estrai PDF
   public function getPdf($html, $name, $img = false, $orientation = 'L', $download = true, $facs_simile = false, $for_saving = false)
   {
-    require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/pdf/lib.pdf.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/pdf/lib.pdf.php');
 
     $pdf = new PDF($orientation);
 
@@ -909,13 +909,13 @@ class ClassroomAlmsController extends AlmsController
   public function import_attendance()
   {
     if (isset($_POST['import'])) {
-      require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.upload.php');
+      require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.upload.php');
       require_once _adm_ . '/lib/lib.import.php';
 
-      $separator = FormaLms\lib\Get::req('import_separator', DOTY_MIXED, ',');
-      $first_row_header = FormaLms\lib\Get::req('import_first_row_header', DOTY_BOOL, false);
-      $import_charset = FormaLms\lib\Get::req('import_charset', DOTY_MIXED, 'UTF-8');
-      $score_min = FormaLms\lib\Get::req('score_min', DOTY_INT, 0);
+      $separator = Tangerine365\lib\Get::req('import_separator', DOTY_MIXED, ',');
+      $first_row_header = Tangerine365\lib\Get::req('import_first_row_header', DOTY_BOOL, false);
+      $import_charset = Tangerine365\lib\Get::req('import_charset', DOTY_MIXED, 'UTF-8');
+      $score_min = Tangerine365\lib\Get::req('score_min', DOTY_INT, 0);
 
       $back_url = 'index.php?r=' . $this->baseLinkClassroom . '/import_attendance&id_course=' . $this->model->getIdCourse() . '&id_date=' . $this->model->getIdDate();
 
@@ -968,7 +968,7 @@ class ClassroomAlmsController extends AlmsController
 
       $excel_headers = [];
       foreach ($head_cols as $indx => $col) {
-        $excel_headers[$indx] = $col[FORMAIMPORT_COLNAME];
+        $excel_headers[$indx] = $col[TANGERINE365IMPORT_COLNAME];
       }
 
       //Process first record
@@ -1153,12 +1153,12 @@ class ClassroomAlmsController extends AlmsController
   private function auditClassroomDate($action, $summary, $eventType, $idDate, $code, $name, $ok)
   {
     require_once _lms_ . '/lib/lib.course.php';
-    \FormaLms\lib\Audit\AuditLog::record($action, [
+    \Tangerine365\lib\Audit\AuditLog::record($action, [
       'summary' => $ok ? $summary : $summary . ' (operation failed)',
       'event_type' => $eventType,
       'category' => 'course',
-      'result' => $ok ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
-      'resource' => \FormaLms\lib\Audit\AuditLog::course($this->idCourse, Man_Course::getCourseInfo($this->idCourse) ?: []),
+      'result' => $ok ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+      'resource' => \Tangerine365\lib\Audit\AuditLog::course($this->idCourse, Man_Course::getCourseInfo($this->idCourse) ?: []),
       'context' => array_filter(['Classroom Date ID' => (int)$idDate ?: '', 'Date Code' => $code, 'Date Name' => $name]),
     ]);
   }

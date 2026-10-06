@@ -11,10 +11,10 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /*
- * @package FormaLms
+ * @package Tangerine365
  * @subpackage Course managment
  * @author Fabio Pirovano <fabio [at] docebo-com>
  * @version  $Id: lib.course.php 1002 2007-03-24 11:55:51Z fabio $
@@ -34,7 +34,7 @@ const COURSE_QUOTA_UNLIMIT = 0;
 
 const _SHOW_COUNT = 1;
 const _SHOW_INSTMSG = 2;
-use FormaLms\lib\Helpers\HelperTool;
+use Tangerine365\lib\Helpers\HelperTool;
 class Selector_Course
 {
     public $treeview = null;
@@ -59,7 +59,7 @@ class Selector_Course
         require_once _base_ . '/lib/lib.form.php';
         require_once _lms_ . '/lib/lib.levels.php';
 
-        $lang = FormaLanguage::createInstance('course', 'lms');
+        $lang = Tangerine365Language::createInstance('course', 'lms');
 
         $this->show_filter = true;
         $this->treeDB = new TreeDb_CatDb('%lms_category');
@@ -153,7 +153,7 @@ class Selector_Course
         require_once _base_ . '/lib/lib.table.php';
         require_once _base_ . '/lib/lib.form.php';
 
-        $lang = FormaLanguage::createInstance('course', 'lms');
+        $lang = Tangerine365Language::createInstance('course', 'lms');
 
         $output = '';
         $output .= $this->treeview->load();
@@ -166,19 +166,19 @@ class Selector_Course
         if ($this->show_filter === true) {
             $output .= '<div class="quick_search_form">'
                 . '<div class="common_options">'
-                . Form::getInputCheckbox('c_flatview', 'c_flatview', '1', ((FormaLms\lib\Get::req('c_flatview', DOTY_INT, '0') == '1') ? true : false), ' onclick="submit();" ')
+                . Form::getInputCheckbox('c_flatview', 'c_flatview', '1', ((Tangerine365\lib\Get::req('c_flatview', DOTY_INT, '0') == '1') ? true : false), ' onclick="submit();" ')
                 . ' <label class="label_normal" for="c_flatview">' . Lang::t('_DIRECTORY_FILTER_FLATMODE', 'admin_directory') . '</label>'
                 . '&nbsp;&nbsp;&nbsp;&nbsp;'
                 . '</div>'
                 . '<div>'
-                . Form::getInputTextfield('search_t', 'c_filter_name', 'c_filter_name', FormaLms\lib\Get::req('c_filter_name', DOTY_ALPHANUM, ''), '', 255, '')
+                . Form::getInputTextfield('search_t', 'c_filter_name', 'c_filter_name', Tangerine365\lib\Get::req('c_filter_name', DOTY_ALPHANUM, ''), '', 255, '')
                 . Form::getButton('c_filter_set', 'c_filter_set', Lang::t('_SEARCH', 'standard'), 'search_b')
                 . '</div>'
                 . '</div>';
         }
         // End Filter
 
-        $tb = new Table(FormaLms\lib\Get::sett('visu_course'), $lang->def('_COURSE_LIST'), $lang->def('_COURSE_LIST_SUMMARY'));
+        $tb = new Table(Tangerine365\lib\Get::sett('visu_course'), $lang->def('_COURSE_LIST'), $lang->def('_COURSE_LIST_SUMMARY'));
 
         $tb->initNavBar('ini', 'button');
         $ini = $tb->getSelectedElement();
@@ -195,12 +195,12 @@ class Selector_Course
 		FROM %lms_course AS c
 		WHERE ' . ($with_assesment ? '1' : "c.course_type <> 'assessment'") .
             ' AND c.idCategory IN ( ' . (!$this->filter['course_flat'] ? $category_selected : implode(',', $id_categories)) . ' )';
-        if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
+        if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
             $all_courses = false;
 
             require_once _base_ . '/lib/lib.preference.php';
             $adminManager = new AdminPreference();
-            $admin_courses = $adminManager->getAdminCourse(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
+            $admin_courses = $adminManager->getAdminCourse(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
             $all_courses = false;
             if (isset($admin_courses['course'][0])) {
                 $all_courses = true;
@@ -208,7 +208,7 @@ class Selector_Course
                 require_once _lms_ . '/lib/lib.catalogue.php';
                 $cat_man = new Catalogue_Manager();
 
-                $user_catalogue = $cat_man->getUserAllCatalogueId(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+                $user_catalogue = $cat_man->getUserAllCatalogueId(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
                 if (count($user_catalogue) > 0) {
                     $courses = [0];
 
@@ -223,7 +223,7 @@ class Selector_Course
                             $admin_courses['course'][$idCourse] = $idCourse;
                         }
                     }
-                } elseif (FormaLms\lib\Get::sett('on_catalogue_empty', 'off') === 'on') {
+                } elseif (Tangerine365\lib\Get::sett('on_catalogue_empty', 'off') === 'on') {
                     $all_courses = true;
                 }
             } else {
@@ -263,7 +263,7 @@ class Selector_Course
         }
         list($tot_course) = sql_fetch_row(sql_query('SELECT COUNT(*) ' . $query_course));
         $query_course .= ' ORDER BY c.name
-							LIMIT ' . $ini . ',' . (int) FormaLms\lib\Get::sett('visuItem', 25);
+							LIMIT ' . $ini . ',' . (int) Tangerine365\lib\Get::sett('visuItem', 25);
 
         $re_course = sql_query($select . $query_course);
 
@@ -628,14 +628,14 @@ class Man_Course
      */
     public function &getWaitingSubscribed($idCourse, $edition_id = 0)
     {
-        $userlevelid = \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId();
+        $userlevelid = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId();
         if ($userlevelid != ADMIN_GROUP_GODADMIN) {
             // BUG FIX 2469: GETTING THE USERS OF THE ADMIN
             require_once _base_ . '/lib/lib.preference.php';
             $adminManager = new AdminPreference();
-            $acl_man = \FormaLms\lib\Forma::getAclManager();
-            $admin_courses = $adminManager->getAdminCourse(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
-            $admin_tree = $adminManager->getAdminTree(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
+            $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
+            $admin_courses = $adminManager->getAdminCourse(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
+            $admin_tree = $adminManager->getAdminTree(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
             $admin_users = $acl_man->getAllUsersFromIdst($admin_tree);
         }
 
@@ -726,7 +726,7 @@ class Man_Course
     {
         $map = [];
         $levels = CourseLevel::getTranslatedLevels();
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
         // find all the group created for this menu custom for permission management
         foreach ($levels as $lv => $name_level) {
@@ -862,10 +862,10 @@ class Man_Course
      */
     public function addModuleToCourse($idCourse, $level_idst, $id_main, $id_m = false, $m_name = false, $d_op = false, $level_token_to_assign = false)
     {
-        require_once \FormaLms\lib\Forma::include(_lms_ . '/lib/', 'lib.manmenu.php');
-        require_once \FormaLms\lib\Forma::include(_adm_ . '/lib/', 'lib.istance.php');
+        require_once \Tangerine365\lib\Tangerine365::include(_lms_ . '/lib/', 'lib.manmenu.php');
+        require_once \Tangerine365\lib\Tangerine365::include(_adm_ . '/lib/', 'lib.istance.php');
 
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
         $re = true;
         $query_menu = '
@@ -908,7 +908,7 @@ VALUES ('" . $idCourse . "', '" . $id_module . "', '" . $id_main . "', '" . $i++
 
     public function removeCourseRole($idCourse)
     {
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $base_path = '/lms/course/private/' . $idCourse . '/';
         $acl_man->deleteRoleFromPath($base_path);
     }
@@ -943,8 +943,8 @@ VALUES ('" . $idCourse . "', '" . $id_module . "', '" . $id_main . "', '" . $i++
     public static function canEnterCourse($course, $id_path = 0)
     {
         $now = time();
-        $userLevel = \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId();
-        $userCourses = \FormaLms\lib\FormaUser::getCurrentUser()->getUserCourses();
+        $userLevel = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId();
+        $userCourses = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserCourses();
 
         $expiring = false;
 
@@ -1128,7 +1128,7 @@ VALUES ('" . $idCourse . "', '" . $id_module . "', '" . $id_main . "', '" . $i++
                 $query = 'SELECT cc.prerequisites '
                     . ' FROM %lms_coursepath_courses AS cc '
                     . ' JOIN %lms_coursepath_user AS cu ON cc.id_path = cu.id_path '
-                    . ' WHERE cu.idUser = ' . (int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . ' '
+                    . ' WHERE cu.idUser = ' . (int) \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . ' '
                     . ' AND cc.id_item = ' . (int) $course['idCourse'] . ' '
                     . (($id_path != 0) ? (' AND cc.id_path = ' . (int) $id_path) : '');
 
@@ -1147,7 +1147,7 @@ VALUES ('" . $idCourse . "', '" . $id_module . "', '" . $id_main . "', '" . $i++
                         $query = 'SELECT COUNT(*) as count'
                             . ' FROM %lms_courseuser '
                             . ' WHERE idCourse IN (' . $prerequisites . ') '
-                            . ' AND idUser = ' . (int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . ' '
+                            . ' AND idUser = ' . (int) \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . ' '
                             . ' AND status = ' . _CUS_END;
 
                         $countResult = sql_fetch_assoc(sql_query($query));
@@ -1241,7 +1241,7 @@ VALUES ('" . $idCourse . "', '" . $id_module . "', '" . $id_main . "', '" . $i++
         $query_cat = "
 		SELECT idCategory, COUNT(*)
 		FROM %lms_course
-		WHERE show_rules = '0' " . (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous() ? " OR show_rules = '1' " : '') . '
+		WHERE show_rules = '0' " . (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous() ? " OR show_rules = '1' " : '') . '
 		GROUP BY idCategory';
         $re_category = sql_query($query_cat);
         while (list($id, $num) = sql_fetch_array($re_category)) {
@@ -1361,7 +1361,7 @@ VALUES ('" . $idCourse . "', '" . $id_module . "', '" . $id_main . "', '" . $i++
             $startIndex = 0;
         }
         if (!$records) {
-            $records = FormaLms\lib\Get::sett('visuItem');
+            $records = Tangerine365\lib\Get::sett('visuItem');
         }
 
         $filter_conds = '';
@@ -1431,15 +1431,15 @@ VALUES ('" . $idCourse . "', '" . $id_module . "', '" . $id_main . "', '" . $i++
             }
         }
 
-        $userlevelid = \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId();
+        $userlevelid = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId();
         $is_subadmin = false;
         $all_courses = false;
         if ($userlevelid != ADMIN_GROUP_GODADMIN) {
             require_once _base_ . '/lib/lib.preference.php';
             $adminManager = new AdminPreference();
-            $acl_man = \FormaLms\lib\Forma::getAclManager();
+            $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
-            $admin_courses = $adminManager->getAdminCourse(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
+            $admin_courses = $adminManager->getAdminCourse(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
             $all_courses = false;
             if (isset($admin_courses['course'][0])) {
                 $all_courses = true;
@@ -1447,7 +1447,7 @@ VALUES ('" . $idCourse . "', '" . $id_module . "', '" . $id_main . "', '" . $i++
                 require_once _lms_ . '/lib/lib.catalogue.php';
                 $cat_man = new Catalogue_Manager();
 
-                $user_catalogue = $cat_man->getUserAllCatalogueId(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+                $user_catalogue = $cat_man->getUserAllCatalogueId(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
                 if (count($user_catalogue) > 0) {
                     $courses = [0];
 
@@ -1462,7 +1462,7 @@ VALUES ('" . $idCourse . "', '" . $id_module . "', '" . $id_main . "', '" . $i++
                             $admin_courses['course'][$idCourse] = $idCourse;
                         }
                     }
-                } elseif (FormaLms\lib\Get::sett('on_catalogue_empty', 'off') == 'on') {
+                } elseif (Tangerine365\lib\Get::sett('on_catalogue_empty', 'off') == 'on') {
                     $all_courses = true;
                 }
             } else {
@@ -1494,7 +1494,7 @@ VALUES ('" . $idCourse . "', '" . $id_module . "', '" . $id_main . "', '" . $i++
             . ' LEFT JOIN %lms_courseuser as cu ON (c.idCourse=cu.idCourse) '
             . " WHERE c.course_type = 'elearning' " . $filter_conds
             . (($is_subadmin && !$all_courses) ? (!empty($admin_courses['course']) ? (' AND c.idCourse IN (' . implode(',', $admin_courses['course']) . ')') : ' AND c.idCourse = 0') : '')
-            . ($is_subadmin ? (' AND ' . $adminManager->getAdminUsersQuery(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), 'cu.idUser')) : '')
+            . ($is_subadmin ? (' AND ' . $adminManager->getAdminUsersQuery(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), 'cu.idUser')) : '')
             . ' GROUP BY c.idCourse '
             . ($sort ? (' ORDER BY ' . $sort . ' ' . $dir . ' ') : '')
             . ' LIMIT ' . $startIndex . ', ' . $records;
@@ -1555,13 +1555,13 @@ VALUES ('" . $idCourse . "', '" . $id_module . "', '" . $id_main . "', '" . $i++
             }
         }
 
-        $userlevelid = \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId();
+        $userlevelid = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId();
         $is_subadmin = false;
         $all_courses = false;
         if ($userlevelid != ADMIN_GROUP_GODADMIN) {
             require_once _base_ . '/lib/lib.preference.php';
             $adminManager = new AdminPreference();
-            $admin_courses = $adminManager->getAdminCourse(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
+            $admin_courses = $adminManager->getAdminCourse(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
             $all_courses = false;
             if (isset($admin_courses['course'][0])) {
                 $all_courses = true;
@@ -1569,7 +1569,7 @@ VALUES ('" . $idCourse . "', '" . $id_module . "', '" . $id_main . "', '" . $i++
                 require_once _lms_ . '/lib/lib.catalogue.php';
                 $cat_man = new Catalogue_Manager();
 
-                $user_catalogue = $cat_man->getUserAllCatalogueId(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+                $user_catalogue = $cat_man->getUserAllCatalogueId(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
                 if (count($user_catalogue) > 0) {
                     $courses = [0];
 
@@ -1584,7 +1584,7 @@ VALUES ('" . $idCourse . "', '" . $id_module . "', '" . $id_main . "', '" . $i++
                             $admin_courses['course'][$idCourse] = $idCourse;
                         }
                     }
-                } elseif (FormaLms\lib\Get::sett('on_catalogue_empty', 'off') == 'on') {
+                } elseif (Tangerine365\lib\Get::sett('on_catalogue_empty', 'off') == 'on') {
                     $all_courses = true;
                 }
             } else {
@@ -1651,13 +1651,13 @@ VALUES ('" . $idCourse . "', '" . $id_module . "', '" . $id_main . "', '" . $i++
                 . ' )';
         }
 
-        $userlevelid = \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId();
+        $userlevelid = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId();
         $is_subadmin = false;
         $all_courses = false;
         if ($userlevelid != ADMIN_GROUP_GODADMIN) {
             require_once _base_ . '/lib/lib.preference.php';
             $adminManager = new AdminPreference();
-            $admin_courses = $adminManager->getAdminCourse(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
+            $admin_courses = $adminManager->getAdminCourse(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
             $all_courses = false;
             if (isset($admin_courses['course'][0])) {
                 $all_courses = true;
@@ -1665,7 +1665,7 @@ VALUES ('" . $idCourse . "', '" . $id_module . "', '" . $id_main . "', '" . $i++
                 require_once _lms_ . '/lib/lib.catalogue.php';
                 $cat_man = new Catalogue_Manager();
 
-                $user_catalogue = $cat_man->getUserAllCatalogueId(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+                $user_catalogue = $cat_man->getUserAllCatalogueId(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
                 if (count($user_catalogue) > 0) {
                     $courses = [0];
 
@@ -1680,7 +1680,7 @@ VALUES ('" . $idCourse . "', '" . $id_module . "', '" . $id_main . "', '" . $i++
                             $admin_courses['course'][$idCourse] = $idCourse;
                         }
                     }
-                } elseif (FormaLms\lib\Get::sett('on_catalogue_empty', 'off') == 'on') {
+                } elseif (Tangerine365\lib\Get::sett('on_catalogue_empty', 'off') == 'on') {
                     $all_courses = true;
                 }
             } else {
@@ -1755,13 +1755,13 @@ VALUES ('" . $idCourse . "', '" . $id_module . "', '" . $id_main . "', '" . $i++
                 . ' )';
         }
 
-        $userlevelid = \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId();
+        $userlevelid = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId();
         $is_subadmin = false;
         $all_courses = false;
         if ($userlevelid != ADMIN_GROUP_GODADMIN) {
             require_once _base_ . '/lib/lib.preference.php';
             $adminManager = new AdminPreference();
-            $admin_courses = $adminManager->getAdminCourse(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
+            $admin_courses = $adminManager->getAdminCourse(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
             $all_courses = false;
             if (isset($admin_courses['course'][0])) {
                 $all_courses = true;
@@ -1769,7 +1769,7 @@ VALUES ('" . $idCourse . "', '" . $id_module . "', '" . $id_main . "', '" . $i++
                 require_once _lms_ . '/lib/lib.catalogue.php';
                 $cat_man = new Catalogue_Manager();
 
-                $user_catalogue = $cat_man->getUserAllCatalogueId(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+                $user_catalogue = $cat_man->getUserAllCatalogueId(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
                 if (count($user_catalogue) > 0) {
                     $courses = [0];
 
@@ -1784,7 +1784,7 @@ VALUES ('" . $idCourse . "', '" . $id_module . "', '" . $id_main . "', '" . $i++
                             $admin_courses['course'][$idCourse] = $idCourse;
                         }
                     }
-                } elseif (FormaLms\lib\Get::sett('on_catalogue_empty', 'off') == 'on') {
+                } elseif (Tangerine365\lib\Get::sett('on_catalogue_empty', 'off') == 'on') {
                     $all_courses = true;
                 }
             } else {
@@ -2176,7 +2176,7 @@ class Man_CourseUser
 
         $subscriber = new CourseSubscribe_Management();
 
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $tenant_query = getTenantQuery("%lms_course");
         $query_course = 'SELECT idCourse' .
             ' FROM %lms_course' .
@@ -2270,7 +2270,7 @@ class Man_CourseUser
     }
 }
 
-class FormaCourse
+class Tangerine365Course
 {
     public $idCourse;
 
@@ -2359,7 +2359,7 @@ class FormaCourse
      */
     public function getSubscribed()
     {
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         /*
         $group_info = $acl_man->getGroup(FALSE, '/lms/course/'.$this->id_course.'/subscribed/alluser');
         $idst_group = $group_info[ACL_INFO_IDST];
@@ -2378,7 +2378,7 @@ class FormaCourse
     {
         $course_quota = $this->course_info['course_quota'];
         if ($course_quota == COURSE_QUOTA_INHERIT || $course_quota == '') {
-            $course_quota = FormaLms\lib\Get::sett('course_quota');
+            $course_quota = Tangerine365\lib\Get::sett('course_quota');
         }
 
         return (int)$course_quota;
@@ -2394,7 +2394,7 @@ class FormaCourse
     public function addFileToUsedSpace($path = false, $manual_size = false)
     {
         if ($manual_size === false) {
-            $size = FormaLms\lib\Get::file_size($path);
+            $size = Tangerine365\lib\Get::file_size($path);
         } else {
             $size = $manual_size;
         }
@@ -2407,7 +2407,7 @@ class FormaCourse
     public function subFileToUsedSpace($path = false, $manual_size = false)
     {
         if ($manual_size === false) {
-            $size = FormaLms\lib\Get::file_size($path);
+            $size = Tangerine365\lib\Get::file_size($path);
         } else {
             $size = $manual_size;
         }
@@ -2433,7 +2433,7 @@ class FormaCourse
 
         $map = [];
         $levels = $subscribe_man->getUserLevel(); //CourseLevel::getTranslatedLevels();
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
         // find all the group created for this menu custom for permission management
         $arr_groupid = [];
@@ -2441,7 +2441,7 @@ class FormaCourse
             $arr_groupid[$lv] = '/lms/course/' . $idCourse . '/subscribed/' . $lv;
         }
 
-        $arr_idst = \FormaLms\lib\Forma::getAclManager()->getArrGroupST($arr_groupid);
+        $arr_idst = \Tangerine365\lib\Tangerine365::getAclManager()->getArrGroupST($arr_groupid);
 
         $map = [];
         $flip = array_flip($arr_groupid);
@@ -2466,7 +2466,7 @@ class FormaCourse
 
         $map = [];
         $levels = CourseLevel::getTranslatedLevels();
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
         $idst_main = $acl_man->registerGroup('/lms/course/' . $idCourse . '/group/alluser',
             'all the user of a course',
@@ -2498,7 +2498,7 @@ class FormaCourse
  */
 function getSubscribed($idCourse, $subdived_for_level = false, $id_level = false, $exclude_waiting = false, $edition_id = 0)
 {
-    $acl_man = \FormaLms\lib\Forma::getAclManager();
+    $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
     $id_users = [];
 
     $query_courseuser = "
@@ -2538,7 +2538,7 @@ function getSubscribed($idCourse, $subdived_for_level = false, $id_level = false
  */
 function getSubscribedInfo($idCourse, $subdived_for_level = false, $id_level = false, $exclude_waiting = false, $status = false, $edition_id = false, $sort = false, $user_filter = '', $group_all_members = false, $limit = false, $date_id = false)
 {
-    $acl_man = \FormaLms\lib\Forma::getAclManager();
+    $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
     $id_users = [];
 
     $query_courseuser = '
@@ -2587,7 +2587,7 @@ function getSubscribedInfo($idCourse, $subdived_for_level = false, $id_level = f
         $query_courseuser .= ' ORDER BY u.lastname, u.firstname, u.userid';
     }
     if ($limit !== false) {
-        $query_courseuser .= ' LIMIT ' . (int) $limit . ', ' . (int) FormaLms\lib\Get::sett('visuItem');
+        $query_courseuser .= ' LIMIT ' . (int) $limit . ', ' . (int) Tangerine365\lib\Get::sett('visuItem');
     }
     $re_courseuser = sql_query($query_courseuser);
     while (list($id_user, $lv, $is_waiting, $status, $absent) = sql_fetch_row($re_courseuser)) {
@@ -2627,7 +2627,7 @@ function getSubscribedInfo($idCourse, $subdived_for_level = false, $id_level = f
  */
 function getSubscribedLevel($idCourse, $subdived_for_level = false, $id_level = false, $edition_id = 0)
 {
-    $acl_man = \FormaLms\lib\Forma::getAclManager();
+    $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
     $id_users = [];
 
     $query_courseuser = "
@@ -2655,7 +2655,7 @@ function getSubscribedLevel($idCourse, $subdived_for_level = false, $id_level = 
 
 function getIDGroupAlluser($idCourse)
 {
-    $acl_man = \FormaLms\lib\Forma::getAclManager();
+    $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
     $info = $acl_man->getGroup(false, '/lms/course/' . $idCourse . '/group/alluser');
 
     return $info[ACL_INFO_IDST];
@@ -2673,7 +2673,7 @@ function fromIdstToUser($id_user)
         return $users;
     }
 
-    $acl_man = \FormaLms\lib\Forma::getAclManager();
+    $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
     foreach ($id_user as $id_u) {
         $user_info = $acl_man->getUser($id_u, false);
         if ($user_info[ACL_INFO_LASTNAME] . $user_info[ACL_INFO_FIRSTNAME] == '') {
@@ -2747,21 +2747,21 @@ function isUserCourseSubcribed($id_user, $idCourse, $edition_id = false)
 function logIntoCourse($idCourse, $gotofirst_page = true)
 {
     require_once _lms_ . '/lib/lib.track_user.php';
-    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+    $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
     // Reset previous opened track session if any
-    if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous() && $session->has('idCourse')) {
-        TrackUser::setActionTrack(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $session->get('idCourse'), '', '');
+    if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous() && $session->has('idCourse')) {
+        TrackUser::setActionTrack(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $session->get('idCourse'), '', '');
     }
     $session->remove('direct_play');
 
     $re_course = sql_query('
 	SELECT level, status, waiting
 	FROM %lms_courseuser
-	WHERE idCourse = ' . (int) $idCourse . ' AND idUser = ' . (int) \FormaLms\lib\FormaUser::getCurrentUser()->getId() . '');
+	WHERE idCourse = ' . (int) $idCourse . ' AND idUser = ' . (int) \Tangerine365\lib\Tangerine365User::getCurrentUser()->getId() . '');
     list($level_c, $status_user, $waiting_user) = sql_fetch_row($re_course);
 
-    \FormaLms\lib\Forma::setCourse($idCourse);
-    $course_info = \FormaLms\lib\Forma::course()->getAllInfo();
+    \Tangerine365\lib\Tangerine365::setCourse($idCourse);
+    $course_info = \Tangerine365\lib\Tangerine365::course()->getAllInfo();
     $course_info['course_status'] = $course_info['status'];
     $course_info['user_status'] = $status_user;
     $course_info['waiting'] = $waiting_user;
@@ -2778,7 +2778,7 @@ function logIntoCourse($idCourse, $gotofirst_page = true)
     // If it's the first time we need to change the course status
     if ($course_info['user_status'] == _CUS_SUBSCRIBED) {
         require_once _lms_ . '/lib/lib.stats.php';
-        saveTrackStatusChange(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $idCourse, _CUS_BEGIN);
+        saveTrackStatusChange(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $idCourse, _CUS_BEGIN);
     }
     // Setup some session data
     $session->set('timeEnter', date('Y-m-d H:i:s'));
@@ -2787,8 +2787,8 @@ function logIntoCourse($idCourse, $gotofirst_page = true)
 
     //we need to redo this
 
-    \FormaLms\lib\FormaUser::getCurrentUser()->loadUserSectionST('/lms/course/private/' . $course_info['level'] . '/');
-    \FormaLms\lib\FormaUser::getCurrentUser()->saveInSession();
+    \Tangerine365\lib\Tangerine365User::getCurrentUser()->loadUserSectionST('/lms/course/private/' . $course_info['level'] . '/');
+    \Tangerine365\lib\Tangerine365User::getCurrentUser()->saveInSession();
 
     // Initialize the session into the course
     TrackUser::createSessionCourseTrack();
@@ -2808,7 +2808,7 @@ function logIntoCourse($idCourse, $gotofirst_page = true)
         if ($session->get('levelCourse') >= 4) {
             // direct play with a teacher, basically it's not ok
             // check if we are managing the LOs from admin: if yes, jump into the test management
-            if (($course_info['course_type'] == 'assessment') && (FormaLms\lib\Get::req('from_admin', DOTY_INT, 0) > 0)) {
+            if (($course_info['course_type'] == 'assessment') && (Tangerine365\lib\Get::req('from_admin', DOTY_INT, 0) > 0)) {
                 // enter the assessment course and go to test editing if there is a test with no question in it
                 $query = 'SELECT idOrg, idResource '
                     . ' FROM %lms_organization '
@@ -2843,7 +2843,7 @@ function logIntoCourse($idCourse, $gotofirst_page = true)
             } elseif (count($first_lo) >= 2) {
                 $obj = array_shift($first_lo);
                 // if we have more than an object we need to play the first one until it's completed
-                $query = 'SELECT status FROM %lms_commontrack WHERE idReference = ' . (int) $obj['id_org'] . ' AND idUser = ' . (int) \FormaLms\lib\FormaUser::getCurrentUser()->getId();
+                $query = 'SELECT status FROM %lms_commontrack WHERE idReference = ' . (int) $obj['id_org'] . ' AND idUser = ' . (int) \Tangerine365\lib\Tangerine365User::getCurrentUser()->getId();
                 list($status) = sql_fetch_row(sql_query($query));
 
                 if ((($status == 'completed') || ($status == 'passed')) && $gotofirst_page) {
@@ -2890,7 +2890,7 @@ function getModuleFromId($id_module)
 function firstPage($idMain = false)
 {
     require_once _lms_ . '/lib/lib.permission.php';
-    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+    $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
 
     $query_main = "
 	SELECT module.idModule, main.idMain, module.module_name, module.default_op, module.token_associated, module.mvc_path

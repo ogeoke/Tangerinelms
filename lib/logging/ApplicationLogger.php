@@ -1,5 +1,5 @@
 <?php
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * ApplicationLogger
@@ -232,7 +232,7 @@ class ApplicationLogger
             // '/some/path/to/ignore',
         ];
 
-        // Ignore specific Forma routes
+        // Ignore specific Tangerine365 routes
         if (
             isset($query['r']) &&
             in_array($query['r'], $ignoredQueries, true)

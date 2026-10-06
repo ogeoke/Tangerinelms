@@ -1,6 +1,6 @@
 <?php
 
-namespace FormaLms\lib\Audit;
+namespace Tangerine365\lib\Audit;
 
 /*
  * Tangerine365 - The E-Learning Suite
@@ -266,7 +266,7 @@ final class AuditLog
      * Course descriptor from data already available in the business operation.
      *
      * @param int        $idCourse
-     * @param array|null $info     learning_course row (FormaCourse::getAllInfo()) or ['code' => .., 'name' => ..]
+     * @param array|null $info     learning_course row (Tangerine365Course::getAllInfo()) or ['code' => .., 'name' => ..]
      */
     public static function course($idCourse, ?array $info = null): array
     {
@@ -284,13 +284,13 @@ final class AuditLog
      * a single lookup through the ACL manager (only for single-user events).
      *
      * @param int        $idst
-     * @param array|null $info core_user row as returned by FormaACLManager::getUser()
+     * @param array|null $info core_user row as returned by Tangerine365ACLManager::getUser()
      */
     public static function user($idst, ?array $info = null, bool $includeEmail = true): array
     {
         if ($info === null && (int)$idst > 0) {
             try {
-                $info = \FormaLms\lib\Forma::getAclManager()->getUser((int)$idst, false) ?: null;
+                $info = \Tangerine365\lib\Tangerine365::getAclManager()->getUser((int)$idst, false) ?: null;
             } catch (\Throwable $e) {
                 $info = null;
             }
@@ -350,7 +350,7 @@ final class AuditLog
                     return self::course($id, ['code' => (string)$descriptor->getValue('code'), 'name' => (string)$descriptor->getValue('name')]);
                 }
             }
-            $id = (int)\FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
+            $id = (int)\Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
 
             return $id > 0 ? self::course($id) : null;
         } catch (\Throwable $e) {

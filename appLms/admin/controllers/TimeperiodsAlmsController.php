@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden');
 
 class TimeperiodsAlmsController extends AlmsController
 {
@@ -70,13 +70,13 @@ class TimeperiodsAlmsController extends AlmsController
     public function gettimeperiodslistTask()
     {
         //read input data (table parameters and filter)
-        $startIndex = FormaLms\lib\Get::req('startIndex', DOTY_INT, 0);
-        $results = FormaLms\lib\Get::req('results', DOTY_INT, FormaLms\lib\Get::sett('visuItem'));
-        $rowsPerPage = FormaLms\lib\Get::req('rowsPerPage', DOTY_INT, $results);
-        $sort = FormaLms\lib\Get::req('sort', DOTY_STRING, '');
-        $dir = FormaLms\lib\Get::req('dir', DOTY_STRING, 'asc');
+        $startIndex = Tangerine365\lib\Get::req('startIndex', DOTY_INT, 0);
+        $results = Tangerine365\lib\Get::req('results', DOTY_INT, Tangerine365\lib\Get::sett('visuItem'));
+        $rowsPerPage = Tangerine365\lib\Get::req('rowsPerPage', DOTY_INT, $results);
+        $sort = Tangerine365\lib\Get::req('sort', DOTY_STRING, '');
+        $dir = Tangerine365\lib\Get::req('dir', DOTY_STRING, 'asc');
 
-        $filter_text = FormaLms\lib\Get::req('filter_text', DOTY_STRING, '');
+        $filter_text = Tangerine365\lib\Get::req('filter_text', DOTY_STRING, '');
         $searchFilter = [
             'text' => $filter_text,
             //... TO DO: make dates filtrable too
@@ -148,7 +148,7 @@ class TimeperiodsAlmsController extends AlmsController
             echo $this->json->encode($output);
         }
 
-        $id = FormaLms\lib\Get::req('id', DOTY_INT, 0);
+        $id = Tangerine365\lib\Get::req('id', DOTY_INT, 0);
 
         //check if specified period is valid
         if ($id <= 0) {
@@ -183,9 +183,9 @@ class TimeperiodsAlmsController extends AlmsController
         //prepare output variable
         $output = ['success' => false];
 
-        $title = FormaLms\lib\Get::req('title', DOTY_STRING, '');
-        $start_date = FormaLms\lib\Get::req('start_date', DOTY_STRING, '');
-        $end_date = FormaLms\lib\Get::req('end_date', DOTY_STRING, '');
+        $title = Tangerine365\lib\Get::req('title', DOTY_STRING, '');
+        $start_date = Tangerine365\lib\Get::req('start_date', DOTY_STRING, '');
+        $end_date = Tangerine365\lib\Get::req('end_date', DOTY_STRING, '');
 
         $start_date = Format::pickerToDb($start_date, 'date');
         $end_date = Format::pickerToDb($end_date, 'date');
@@ -216,16 +216,16 @@ class TimeperiodsAlmsController extends AlmsController
         $output = ['success' => false];
 
         //read inputs and validate data
-        $id = FormaLms\lib\Get::req('id', DOTY_INT, 0);
+        $id = Tangerine365\lib\Get::req('id', DOTY_INT, 0);
         if ($id <= 0) {
             echo $this->json->encode($output);
 
             return;
         }
 
-        $title = FormaLms\lib\Get::req('title', DOTY_STRING, '');
-        $start_date = FormaLms\lib\Get::req('start_date', DOTY_STRING, '');
-        $end_date = FormaLms\lib\Get::req('end_date', DOTY_STRING, '');
+        $title = Tangerine365\lib\Get::req('title', DOTY_STRING, '');
+        $start_date = Tangerine365\lib\Get::req('start_date', DOTY_STRING, '');
+        $end_date = Tangerine365\lib\Get::req('end_date', DOTY_STRING, '');
 
         $start_date = Format::pickerToDb($start_date, 'date');
         $end_date = Format::pickerToDb($end_date, 'date');
@@ -256,7 +256,7 @@ class TimeperiodsAlmsController extends AlmsController
         //prepare output variable
         $output = ['success' => false];
 
-        $id = FormaLms\lib\Get::req('id', DOTY_INT, 0);
+        $id = Tangerine365\lib\Get::req('id', DOTY_INT, 0);
         if ($id <= 0) {
             echo $this->json->encode($output);
 

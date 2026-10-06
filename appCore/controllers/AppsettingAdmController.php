@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class AppsettingAdmController extends AdmController
 {
@@ -32,8 +32,8 @@ class AppsettingAdmController extends AdmController
     {
         $banners = $this->model->getBanners();
         $appSettings = $this->model->getSettings();
-        $active_tab = FormaLms\lib\Get::req('active_tab', DOTY_STRING, 'appsettings');
-        switch ($res = FormaLms\lib\Get::req('result', DOTY_STRING, '')) {
+        $active_tab = Tangerine365\lib\Get::req('active_tab', DOTY_STRING, 'appsettings');
+        switch ($res = Tangerine365\lib\Get::req('result', DOTY_STRING, '')) {
             case 'ok': UIFeedback::info(Lang::t('_OPERATION_SUCCESSFUL', 'standard')); break;
             case 'err': UIFeedback::error(Lang::t('_OPERATION_FAILURE', 'standard')); break;
             default:
@@ -49,7 +49,7 @@ class AppsettingAdmController extends AdmController
 
 
     public function savesettings(){
-        $active_tab = FormaLms\lib\Get::req('active_tab', DOTY_STRING, 'appsettings');
+        $active_tab = Tangerine365\lib\Get::req('active_tab', DOTY_STRING, 'appsettings');
 
         $app_name = $this->requestObj['app_name'] ?? '';
         $app_description = $this->requestObj['app_description'] ?? '';
@@ -72,8 +72,8 @@ class AppsettingAdmController extends AdmController
     }
 
     public function banner(){
-        $bannerId = FormaLms\lib\Get::req('bannerid', DOTY_INT);
-        $msg_code = FormaLms\lib\Get::req('msg_code', DOTY_STRING, '');
+        $bannerId = Tangerine365\lib\Get::req('bannerid', DOTY_INT);
+        $msg_code = Tangerine365\lib\Get::req('msg_code', DOTY_STRING, '');
         $message = '';
         if(!empty($msg_code)){
             switch ($msg_code) {
@@ -121,7 +121,7 @@ class AppsettingAdmController extends AdmController
     }
 
     public function savebanner(){
-        $active_tab = FormaLms\lib\Get::req('active_tab', DOTY_STRING, 'appsettings');
+        $active_tab = Tangerine365\lib\Get::req('active_tab', DOTY_STRING, 'appsettings');
 
         $bannerid = $this->requestObj['bannerid'] ?? '';
         $title = $this->requestObj['title'] ?? '';
@@ -242,7 +242,7 @@ class AppsettingAdmController extends AdmController
     }
 
     public function getBanner() {
-        $bannerId = FormaLms\lib\Get::req('bannerid', DOTY_INT);
+        $bannerId = Tangerine365\lib\Get::req('bannerid', DOTY_INT);
         $banner = $this->model->getBannerById($bannerId);
 
         echo $this->json->encode($banner);
@@ -250,7 +250,7 @@ class AppsettingAdmController extends AdmController
     }
 
     public function delete_banner() {
-        $bannerId = FormaLms\lib\Get::req('bannerid', DOTY_INT);
+        $bannerId = Tangerine365\lib\Get::req('bannerid', DOTY_INT);
 
         if ($this->model->deleteBanner($bannerId)) {
             Util::jump_to("index.php?r=adm/appsetting/show&active_tab=appbanners&result=ok");

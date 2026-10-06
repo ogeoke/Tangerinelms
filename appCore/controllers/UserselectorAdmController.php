@@ -1,6 +1,6 @@
 <?php
 
-use FormaLms\lib\Selectors\Multiuserselector\MultiUserSelector;
+use Tangerine365\lib\Selectors\Multiuserselector\MultiUserSelector;
 
 /*
  * FORMA - The E-Learning Suite
@@ -13,7 +13,7 @@ use FormaLms\lib\Selectors\Multiuserselector\MultiUserSelector;
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 
 class UserselectorAdmController extends AdmController

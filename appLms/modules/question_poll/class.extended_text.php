@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once dirname(__FILE__) . '/class.question.php';
 
@@ -52,7 +52,7 @@ class ExtendedText_QuestionPoll extends QuestionPoll
      */
     public function create($id_poll, $back_poll)
     {
-        $lang = FormaLanguage::createInstance('poll');
+        $lang = Tangerine365Language::createInstance('poll');
 
         require_once _base_ . '/lib/lib.form.php';
         $url_encode = htmlentities(urlencode($back_poll));
@@ -155,7 +155,7 @@ class ExtendedText_QuestionPoll extends QuestionPoll
 
     public function edit($back_poll)
     {
-        $lang = FormaLanguage::createInstance('poll');
+        $lang = Tangerine365Language::createInstance('poll');
 
         require_once _base_ . '/lib/lib.form.php';
         $url_encode = htmlentities(urlencode($back_poll));
@@ -270,7 +270,7 @@ class ExtendedText_QuestionPoll extends QuestionPoll
      */
     public function play($num_quest, $shuffle_answer = false, $id_track = 0, $freeze = false)
     {
-        $lang = FormaLanguage::createInstance('test');
+        $lang = Tangerine365Language::createInstance('test');
 
         $shuffle_answer = (bool) $shuffle_answer;
         $freeze = (bool) $freeze;
@@ -415,7 +415,7 @@ class ExtendedText_QuestionPoll extends QuestionPoll
      */
     public function displayUserResult($id_track, $num_quest, $show_solution, $number_time = null)
     {
-        $lang = FormaLanguage::createInstance('test');
+        $lang = Tangerine365Language::createInstance('test');
 
         $quest = '';
         $comment = '';
@@ -451,7 +451,7 @@ class ExtendedText_QuestionPoll extends QuestionPoll
     {
         $idItem = $num_quest;
         $html = '';
-        $lang = FormaLanguage::createInstance('stats', 'lms');
+        $lang = Tangerine365Language::createInstance('stats', 'lms');
         require_once _base_ . '/lib/lib.table.php';
 
         $query_quest = 'SELECT id_quest, title_quest' .
@@ -500,7 +500,7 @@ class ExtendedText_QuestionPoll extends QuestionPoll
     {
         $idItem = $num_quest;
         $csv = '';
-        $lang = FormaLanguage::createInstance('poll', 'lms');
+        $lang = Tangerine365Language::createInstance('poll', 'lms');
         require_once _base_ . '/lib/lib.table.php';
 
         $query_quest = 'SELECT id_quest, title_quest' .

@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 function load_categories()
 {
@@ -28,7 +28,7 @@ function report_save($report_id, $filter_name, &$filter_data, $is_public = false
     $data = serialize($filter_data); //put serialized data in DB
     $query = 'INSERT INTO %lms_report_filter ' .
         '(id_report, author, creation_date, filter_data, filter_name, is_public) VALUES ' .
-        "($report_id, " . \FormaLms\lib\FormaUser::getCurrentUser()->getIdst() . ", NOW(), '$data', '$filter_name', " . ($is_public ? '1' : '0') . ')';
+        "($report_id, " . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst() . ", NOW(), '$data', '$filter_name', " . ($is_public ? '1' : '0') . ')';
 
     if (!sql_query($query)) {
         return false;
@@ -61,7 +61,7 @@ function report_save_schedulation($id_rep, $name, $period, $time, &$recipients)
     //TO DO : try to use transation for this
     $query = 'INSERT INTO %lms_report_schedule ' .
         '(id_report_filter, id_creator, name, period, time, creation_date) VALUES ' .
-        "($id_rep, " . \FormaLms\lib\FormaUser::getCurrentUser()->getIdst() . ",'" . trim($name) . "', '$period', '$time', NOW())";
+        "($id_rep, " . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst() . ",'" . trim($name) . "', '$period', '$time', NOW())";
 
     if (!sql_query($query)) {
         return false;
@@ -94,7 +94,7 @@ function getReportNameById($id)
     if ($row[1]) {
         return $row[0];
     } else {
-        $lang = FormaLanguage::createInstance('report', 'framework');
+        $lang = Tangerine365Language::createInstance('report', 'framework');
 
         return $lang->def($row[0]);
     }
@@ -290,7 +290,7 @@ function _getLOtranslations()
 {
     $output = [];
     $query = 'SELECT objectType FROM %lms_lo_types';
-    $db = \FormaLms\db\DbConn::getInstance();
+    $db = \Tangerine365\db\DbConn::getInstance();
     $res = $db->query($query);
     while (list($objectType) = $db->fetch_row($res)) {
         switch ($objectType) {
@@ -336,7 +336,7 @@ function getCommunicationsTable($selected = false)
             . ' LEFT JOIN %lms_communication_access AS ca ON (c.id_comm = ca.id_comm)'
             . ' GROUP BY c.id_comm'
             . ' ORDER BY c.publish_date DESC, c.title ASC';
-    $db = \FormaLms\db\DbConn::getInstance();
+    $db = \Tangerine365\db\DbConn::getInstance();
     $res = $db->query($query);
     while ($obj = $db->fetch_obj($res)) {
         $line = [];
@@ -390,7 +390,7 @@ function getGamesTable($selected = false)
             . ' LEFT JOIN %lms_games_access AS ca ON (c.id_game = ca.id_game)'
             . ' GROUP BY c.id_game'
             . ' ORDER BY c.title';
-    $db = \FormaLms\db\DbConn::getInstance();
+    $db = \Tangerine365\db\DbConn::getInstance();
     $res = $db->query($query);
     while ($obj = $db->fetch_obj($res)) {
         $line = [];

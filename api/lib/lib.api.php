@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 define('_API_DEBUG', false);
 
@@ -53,10 +53,10 @@ class API
 
     public function __construct()
     {
-        $this->db = \FormaLms\db\DbConn::getInstance();
-        $this->aclManager = \FormaLms\lib\Forma::getAclManager();
-        $this->session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
-        $this->request = \FormaLms\lib\Request\RequestManager::getInstance()->getRequest();
+        $this->db = \Tangerine365\db\DbConn::getInstance();
+        $this->aclManager = \Tangerine365\lib\Tangerine365::getAclManager();
+        $this->session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
+        $this->request = \Tangerine365\lib\Request\RequestManager::getInstance()->getRequest();
     }
 
     /**
@@ -89,7 +89,7 @@ class API
 
     public function authenticateUser($username, $password)
     {
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $query = 'SELECT * FROM %adm_user '
             . "WHERE userid='" . $this->aclManager->absoluteId($username) . "' AND pass='" . $this->aclManager->encrypt($password) . "'";
         $res = sql_query($query);
@@ -128,16 +128,17 @@ class API
 
         // ---- new auth method (alpha) 20110610 ---- [
 
-        $auth_method = FormaLms\lib\Get::sett('rest_auth_method', 'none');
+        $auth_method = Tangerine365\lib\Get::sett('rest_auth_method', 'none');
 
         // ]----
 
         switch ($auth_method) {
             // use application's pre-set authentication code
             case _AUTH_UCODE:
-                $auth_code = FormaLms\lib\Get::sett('rest_auth_code', false);
+                $auth_code = Tangerine365\lib\Get::sett('rest_auth_code', false);
 
-                $headerAuth = str_replace(['FormaLMS', ' '], '', $_SERVER['HTTP_X_AUTHORIZATION']);
+                // "FormaLMS" kept so existing API clients and mobile apps keep working
+                $headerAuth = str_replace(['Tangerine365', 'FormaLMS', ' '], '', $_SERVER['HTTP_X_AUTHORIZATION']);
 
                 if ($code !== $auth_code && $headerAuth !== $auth_code) {
                     $result['message'] = 'Autentication code is not valid';
@@ -177,8 +178,8 @@ class API
                     $now = time();
 //                        $result = true;
                     $query = "UPDATE %adm_rest_authentication SET last_enter_date='" . date('Y-m-d H:i:s', $now) . "' ";
-                    if (FormaLms\lib\Get::sett('rest_auth_update', false)) {
-                        $lifetime = FormaLms\lib\Get::sett('rest_auth_lifetime', 60) * 60;
+                    if (Tangerine365\lib\Get::sett('rest_auth_update', false)) {
+                        $lifetime = Tangerine365\lib\Get::sett('rest_auth_lifetime', 60) * 60;
                         $query .= " , expiry_date='" . date('Y-m-d H:i:s', $now + $lifetime) . "' ";
                     }
                     $query .= " WHERE token='$code'";
@@ -221,7 +222,8 @@ class API
             return false;
         }
 
-        $auth = base64_decode(str_replace('FormaLMS ', '', $_SERVER['HTTP_X_AUTHORIZATION']), true);
+        // "FormaLMS" kept so existing API clients and mobile apps keep working
+        $auth = base64_decode(str_replace(['Tangerine365 ', 'FormaLMS '], '', $_SERVER['HTTP_X_AUTHORIZATION']), true);
         if ($auth === false) {
             $result['success'] = false;
             $result['message'] = 'Invalid authorization header';
@@ -229,8 +231,8 @@ class API
         }
 
         $params_to_check = $this->getValuesFromParams($params);
-        $secret = FormaLms\lib\Get::sett('rest_auth_api_secret', '');
-        $apiKey = FormaLms\lib\Get::sett('rest_auth_api_key', '');
+        $secret = Tangerine365\lib\Get::sett('rest_auth_api_secret', '');
+        $apiKey = Tangerine365\lib\Get::sett('rest_auth_api_key', '');
 
         $hash_sha1 = sha1(implode(',', $params_to_check) . ',' . $secret);
         $expected = $apiKey . ':' . $hash_sha1;
@@ -262,7 +264,7 @@ class API
             return rtrim($url, '/');
         }
 
-        $baseUrl = rtrim((string)\FormaLms\lib\Get::sett('url'), '/');
+        $baseUrl = rtrim((string)\Tangerine365\lib\Get::sett('url'), '/');
 
         return $baseUrl . '/' . ltrim($url, '/');
     }
@@ -362,7 +364,7 @@ class API
         $result = ['success' => true, 'message' => ''];
         // Normalize hyphens to underscores for class name
         $class_name = str_replace('-', '_', ucfirst(strtolower($module))) . '_API';
-        $file_name = \FormaLms\lib\Forma::inc(_base_ . '/api/lib/api.' . strtolower($module) . '.php');
+        $file_name = \Tangerine365\lib\Tangerine365::inc(_base_ . '/api/lib/api.' . strtolower($module) . '.php');
 
         if (!file_exists($file_name)) {
             $result['success'] = false;

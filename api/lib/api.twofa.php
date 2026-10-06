@@ -11,9 +11,9 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-use FormaLms\lib\Get;
+use Tangerine365\lib\Get;
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once _base_ . '/api/lib/lib.api.php';
 require_once _base_ . '/lib/lib.utils.php';
@@ -37,7 +37,7 @@ class Twofa_API extends API
      */
     private function markTwofaVerified()
     {
-        $token = FormaLms\lib\Get::req('auth', DOTY_STRING, false);
+        $token = Tangerine365\lib\Get::req('auth', DOTY_STRING, false);
         if (empty($token)) {
             return;
         }
@@ -60,7 +60,7 @@ class Twofa_API extends API
     {
         try {
             // Get current authenticated user
-            $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+            $currentUser = \Tangerine365\lib\Tangerine365User::getCurrentUser();
 
             if ($currentUser->isAnonymous()) {
                 http_response_code(401);
@@ -214,7 +214,7 @@ class Twofa_API extends API
     {
         try {
             // Get current authenticated user
-            $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+            $currentUser = \Tangerine365\lib\Tangerine365User::getCurrentUser();
 
             if ($currentUser->isAnonymous()) {
                 http_response_code(401);
@@ -368,7 +368,7 @@ class Twofa_API extends API
     public function get2faconfig($params)
     {
         try {
-            $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+            $currentUser = \Tangerine365\lib\Tangerine365User::getCurrentUser();
 
             if ($currentUser->isAnonymous()) {
                 http_response_code(401);
@@ -419,7 +419,7 @@ class Twofa_API extends API
     public function resend2fa($params)
     {
         try {
-            $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+            $currentUser = \Tangerine365\lib\Tangerine365User::getCurrentUser();
 
             if ($currentUser->isAnonymous()) {
                 http_response_code(401);
@@ -497,7 +497,7 @@ class Twofa_API extends API
     public function verify2fasetup($params)
     {
         try {
-            $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+            $currentUser = \Tangerine365\lib\Tangerine365User::getCurrentUser();
 
             if ($currentUser->isAnonymous()) {
                 http_response_code(401);

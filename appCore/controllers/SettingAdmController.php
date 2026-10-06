@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class SettingAdmController extends AdmController
 {
@@ -36,7 +36,7 @@ class SettingAdmController extends AdmController
 
     public function showTask()
     {
-        switch (FormaLms\lib\Get::req('result', DOTY_ALPHANUM, '')) {
+        switch (Tangerine365\lib\Get::req('result', DOTY_ALPHANUM, '')) {
             case 'ok':
                 UIFeedback::info(Lang::t('_OPERATION_SUCCESSFUL', 'standard'));
                 break;
@@ -48,7 +48,7 @@ class SettingAdmController extends AdmController
         $model = new SettingAdm();
         $regroup = $model->getRegroupUnit();
 
-        $active_tab = FormaLms\lib\Get::req('active_tab', DOTY_MIXED, 1);
+        $active_tab = Tangerine365\lib\Get::req('active_tab', DOTY_MIXED, 1);
         $this->render('show', [
                 'model' => $model,
                 'regroup' => $regroup,
@@ -58,7 +58,7 @@ class SettingAdmController extends AdmController
 
     public function sysvariablesTask()
     {
-        switch (FormaLms\lib\Get::req('result', DOTY_ALPHANUM, '')) {
+        switch (Tangerine365\lib\Get::req('result', DOTY_ALPHANUM, '')) {
             case 'ok':
                 UIFeedback::info(Lang::t('_OPERATION_SUCCESSFUL', 'standard'));
                 break;
@@ -70,7 +70,7 @@ class SettingAdmController extends AdmController
         $model = new SettingAdm();
         $regroup = $model->getSystemVariablesGroup();
 
-        $active_tab = FormaLms\lib\Get::req('active_tab', DOTY_MIXED, !empty($regroup) ? array_key_first($regroup) : 1);
+        $active_tab = Tangerine365\lib\Get::req('active_tab', DOTY_MIXED, !empty($regroup) ? array_key_first($regroup) : 1);
         $this->render('systemvariables', [
                 'model' => $model,
                 'regroup' => $regroup,
@@ -195,7 +195,7 @@ class SettingAdmController extends AdmController
         $model = new SettingAdm();
 
         $active_tab = importVar('active_tab', false, 1);
-        $plugin = FormaLms\lib\Get::req('plugin');
+        $plugin = Tangerine365\lib\Get::req('plugin');
 
         if (isset($_POST['undo'])) {
             if ($plugin) {
@@ -220,7 +220,7 @@ class SettingAdmController extends AdmController
 
     public function clearTwigCache()
     {
-        $twigCacheDir = FormaLms\appCore\Template\TwigManager::getCacheDir();
+        $twigCacheDir = Tangerine365\appCore\Template\TwigManager::getCacheDir();
 
         $this->rrmdir($twigCacheDir);
 
@@ -254,8 +254,8 @@ class SettingAdmController extends AdmController
     {
         require_once _lms_ . '/lib/lib.manmenu.php';
 
-        $tenantId = (int) FormaLms\lib\Get::req('tenant_id', DOTY_INT, 0);
-        $dryRun = (bool) FormaLms\lib\Get::req('dry_run', DOTY_INT, 0);
+        $tenantId = (int) Tangerine365\lib\Get::req('tenant_id', DOTY_INT, 0);
+        $dryRun = (bool) Tangerine365\lib\Get::req('dry_run', DOTY_INT, 0);
 
         if ($tenantId <= 0) {
             UIFeedback::error('A valid tenant ID is required.');
@@ -280,7 +280,7 @@ class SettingAdmController extends AdmController
     {
         require_once _lms_ . '/lib/lib.manmenu.php';
 
-        $dryRun = (bool) FormaLms\lib\Get::req('dry_run', DOTY_INT, 0);
+        $dryRun = (bool) Tangerine365\lib\Get::req('dry_run', DOTY_INT, 0);
         $result = correctAllTenantCoursesMenu($dryRun, true);
         $message = $result['summary'] ?? 'Batch course menu correction completed.';
 
@@ -318,7 +318,7 @@ class SettingAdmController extends AdmController
 
     private function resolveSettingsActiveTab(int $default = 1): int
     {
-        $activeTab = (int) FormaLms\lib\Get::req('active_tab', DOTY_INT, 0);
+        $activeTab = (int) Tangerine365\lib\Get::req('active_tab', DOTY_INT, 0);
 
         if ($activeTab > 0) {
             return $activeTab;
@@ -357,7 +357,7 @@ class SettingAdmController extends AdmController
 
     public function downloadbulkimporttemplate()
     {
-        $templateKey = FormaLms\lib\Get::req('template', DOTY_ALPHANUM, '');
+        $templateKey = Tangerine365\lib\Get::req('template', DOTY_ALPHANUM, '');
         $templates = $this->getBulkImportTemplates();
 
         if (!isset($templates[$templateKey])) {
@@ -434,7 +434,7 @@ class SettingAdmController extends AdmController
     public function banners()
     {
         $banners = $this->model->getBanners();
-        switch ($res = FormaLms\lib\Get::req('result', DOTY_STRING, '')) {
+        switch ($res = Tangerine365\lib\Get::req('result', DOTY_STRING, '')) {
             case 'ok':
                 UIFeedback::info(Lang::t('_OPERATION_SUCCESSFUL', 'standard'));
                 break;
@@ -453,8 +453,8 @@ class SettingAdmController extends AdmController
 
     public function manage_banner()
     {
-        $bannerId = FormaLms\lib\Get::req('bannerid', DOTY_INT);
-        $msg_code = FormaLms\lib\Get::req('msg_code', DOTY_STRING, '');
+        $bannerId = Tangerine365\lib\Get::req('bannerid', DOTY_INT);
+        $msg_code = Tangerine365\lib\Get::req('msg_code', DOTY_STRING, '');
         $message = '';
         if (!empty($msg_code)) {
             switch ($msg_code) {
@@ -537,7 +537,7 @@ class SettingAdmController extends AdmController
         } else {
             $oldBannerData = $this->model->getBannerById($bannerid);
             $oldBannerFile = $oldBannerData['image_path'] ?? '';
-            $path = (fsMethod()) ? \FormaLms\lib\Get::cfg("fsfilepath") . '/common/banners/' :_files_ . '/common/banners/';
+            $path = (fsMethod()) ? \Tangerine365\lib\Get::cfg("fsfilepath") . '/common/banners/' :_files_ . '/common/banners/';
 
             // Banner ID is not empty, so the banner image is not required
             if (!empty($_FILES['image_path']['tmp_name'])) {
@@ -626,7 +626,7 @@ class SettingAdmController extends AdmController
 
     public function getBanner()
     {
-        $bannerId = FormaLms\lib\Get::req('bannerid', DOTY_INT);
+        $bannerId = Tangerine365\lib\Get::req('bannerid', DOTY_INT);
         $banner = $this->model->getBannerById($bannerId);
 
         echo $this->json->encode($banner);
@@ -635,7 +635,7 @@ class SettingAdmController extends AdmController
 
     public function delete_banner()
     {
-        $bannerId = FormaLms\lib\Get::req('bannerid', DOTY_INT);
+        $bannerId = Tangerine365\lib\Get::req('bannerid', DOTY_INT);
 
         if ($this->model->deleteBanner($bannerId)) {
             Util::jump_to("index.php?r=adm/setting/banners&result=ok");
@@ -656,8 +656,8 @@ class SettingAdmController extends AdmController
 
     public function restore_user_courses()
     {
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.course.php');
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.course.php');
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $courses = [];
         $uniqueUsers = [];
         $totalAssignments = 0;
@@ -702,11 +702,11 @@ class SettingAdmController extends AdmController
                     $subscribe_method = $course_info['subscribe_method'];
 
                     if ($can_subscribe) {
-                        $formaCourse = new FormaCourse($id_course);
+                        $formaCourse = new Tangerine365Course($id_course);
 
                         $level_idst = $formaCourse->getCourseLevel($id_course);
                         if (count($level_idst) == 0 || $level_idst[1] == '') {
-                            $level_idst = FormaCourse::createCourseLevel($id_course);
+                            $level_idst = Tangerine365Course::createCourseLevel($id_course);
                         }
 
                         $waiting = 0;
@@ -740,8 +740,8 @@ class SettingAdmController extends AdmController
     }
 
     public function restore_user_group_role(){
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
-        $idst_user = FormaLms\lib\Get::req('idst', DOTY_INT);
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
+        $idst_user = Tangerine365\lib\Get::req('idst', DOTY_INT);
         $arrUserGroups = $acl_man->getGroupsContainer($idst_user);
         $allUserRoles = $acl_man->getRolesContainer($idst_user);
 
@@ -782,13 +782,13 @@ class SettingAdmController extends AdmController
             exit;
         };
 
-        $ldap_host = trim(FormaLms\lib\Get::req('ldap_host', DOTY_STRING));
-        $ldap_port = (int)FormaLms\lib\Get::req('ldap_port', DOTY_INT);
-        $base_dn = trim(FormaLms\lib\Get::req('base_dn', DOTY_STRING));
-        $bind_dn = trim(FormaLms\lib\Get::req('bind_dn', DOTY_STRING));
-        $bind_password = FormaLms\lib\Get::req('bind_password', DOTY_STRING);
-        $ldap_uid = trim(FormaLms\lib\Get::req('ldap_uid', DOTY_STRING));
-        $test_user = trim(FormaLms\lib\Get::req('test_user', DOTY_STRING));
+        $ldap_host = trim(Tangerine365\lib\Get::req('ldap_host', DOTY_STRING));
+        $ldap_port = (int)Tangerine365\lib\Get::req('ldap_port', DOTY_INT);
+        $base_dn = trim(Tangerine365\lib\Get::req('base_dn', DOTY_STRING));
+        $bind_dn = trim(Tangerine365\lib\Get::req('bind_dn', DOTY_STRING));
+        $bind_password = Tangerine365\lib\Get::req('bind_password', DOTY_STRING);
+        $ldap_uid = trim(Tangerine365\lib\Get::req('ldap_uid', DOTY_STRING));
+        $test_user = trim(Tangerine365\lib\Get::req('test_user', DOTY_STRING));
 
         if ($ldap_host === '') {
             $respond(false, [

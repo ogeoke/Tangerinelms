@@ -1,6 +1,6 @@
 <?php
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 use Plugin\KnowledgeAssistant\Indexing\KnowledgeChatIndexer;
 use Plugin\KnowledgeAssistant\Repository\KnowledgeChatChunkRepository;
@@ -22,7 +22,7 @@ class KnowledgeassistantAdmController extends AdmController
             http_response_code(404);
             exit('Knowledge Assistant is not available on this instance.');
         }
-        Util::get_css(\FormaLms\lib\Get::rel_path('base') . '/plugins/KnowledgeAssistant/assets/knowledgeassistant.css', true, true);
+        Util::get_css(\Tangerine365\lib\Get::rel_path('base') . '/plugins/KnowledgeAssistant/assets/knowledgeassistant.css', true, true);
     }
 
     public function viewPath()
@@ -45,8 +45,8 @@ class KnowledgeassistantAdmController extends AdmController
     public function savesettings()
     {
         $this->requirePermission('manage_settings');
-        $currentProvider = (string)\FormaLms\lib\Get::sett('knowledgeassistant_provider', 'openai');
-        $currentModel = (string)\FormaLms\lib\Get::sett('knowledgeassistant_model', 'gpt-4.1-mini');
+        $currentProvider = (string)\Tangerine365\lib\Get::sett('knowledgeassistant_provider', 'openai');
+        $currentModel = (string)\Tangerine365\lib\Get::sett('knowledgeassistant_model', 'gpt-4.1-mini');
         $newKey = trim((string)($_POST['api_key'] ?? ''));
         $providerChanged = isset($_POST['provider']) && trim((string)$_POST['provider']) !== $currentProvider;
         $modelChanged = isset($_POST['model']) && trim((string)$_POST['model']) !== $currentModel;
@@ -62,8 +62,8 @@ class KnowledgeassistantAdmController extends AdmController
     public function testconnection()
     {
         $this->requirePermission('manage_settings');
-        $providerName = (string)\FormaLms\lib\Get::sett('knowledgeassistant_provider', 'openai');
-        $model = (string)\FormaLms\lib\Get::sett('knowledgeassistant_model', 'gpt-4.1-mini');
+        $providerName = (string)\Tangerine365\lib\Get::sett('knowledgeassistant_provider', 'openai');
+        $model = (string)\Tangerine365\lib\Get::sett('knowledgeassistant_model', 'gpt-4.1-mini');
         $configuration = $this->providerStatus();
         if ($configuration['status'] === 'configuration_missing') {
             $result = ['success' => false, 'status' => 'configuration_missing', 'provider' => $configuration['provider'], 'model' => $configuration['model'], 'message' => $configuration['message'], 'diagnostic' => []];
@@ -136,7 +136,7 @@ class KnowledgeassistantAdmController extends AdmController
     public function conversations()
     {
         $this->requirePermission('manage_conversations');
-        $assetBase = \FormaLms\lib\Get::rel_path('base') . '/plugins/KnowledgeAssistant/assets/';
+        $assetBase = \Tangerine365\lib\Get::rel_path('base') . '/plugins/KnowledgeAssistant/assets/';
         Util::get_js($assetBase . 'knowledgeassistant-admin-conversations.js?v=' . (int)filemtime(_plugins_ . '/KnowledgeAssistant/assets/knowledgeassistant-admin-conversations.js'), true, true, 'text/javascript', 'defer');
         $this->render('conversations', ['conversations' => (new KnowledgeChatConversationRepository())->listForAdministration(), 'authenticRequest' => \Util::getSignature()]);
     }
@@ -144,9 +144,9 @@ class KnowledgeassistantAdmController extends AdmController
     public function conversationview()
     {
         $this->requirePermission('manage_conversations');
-        $assetBase = \FormaLms\lib\Get::rel_path('base') . '/plugins/KnowledgeAssistant/assets/';
+        $assetBase = \Tangerine365\lib\Get::rel_path('base') . '/plugins/KnowledgeAssistant/assets/';
         Util::get_js($assetBase . 'knowledgeassistant-admin-conversation-view.js?v=' . (int)filemtime(_plugins_ . '/KnowledgeAssistant/assets/knowledgeassistant-admin-conversation-view.js'), true, true, 'text/javascript', 'defer');
-        $id = max(0, (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0));
+        $id = max(0, (int)\Tangerine365\lib\Get::req('id', DOTY_INT, 0));
         $conversation = (new KnowledgeChatConversationRepository())->find($id);
         if ($conversation === null) {
             http_response_code(404);
@@ -184,14 +184,14 @@ class KnowledgeassistantAdmController extends AdmController
     public function unanswered()
     {
         $this->requirePermission('view_analytics');
-        $status = (string)\FormaLms\lib\Get::req('status', DOTY_ALPHANUM, '');
-        $confidence = (string)\FormaLms\lib\Get::req('confidence', DOTY_ALPHANUM, '');
+        $status = (string)\Tangerine365\lib\Get::req('status', DOTY_ALPHANUM, '');
+        $confidence = (string)\Tangerine365\lib\Get::req('confidence', DOTY_ALPHANUM, '');
         $status = in_array($status, ['open', 'reviewing', 'resolved', 'ignored'], true) ? $status : '';
         $confidence = in_array($confidence, ['high', 'medium', 'low', 'none'], true) ? $confidence : '';
         $allowedPerPage = [10, 20, 50, 100];
-        $requestedPerPage = (int)\FormaLms\lib\Get::req('per_page', DOTY_INT, 20);
+        $requestedPerPage = (int)\Tangerine365\lib\Get::req('per_page', DOTY_INT, 20);
         $perPage = in_array($requestedPerPage, $allowedPerPage, true) ? $requestedPerPage : 20;
-        $page = max(1, (int)\FormaLms\lib\Get::req('page', DOTY_INT, 1));
+        $page = max(1, (int)\Tangerine365\lib\Get::req('page', DOTY_INT, 1));
         $repository = new KnowledgeUnansweredQuestionRepository();
         $result = $repository->getPaginatedUnansweredQuestions(['status' => $status, 'confidence' => $confidence], $page, $perPage);
         $page = $result['page'];
@@ -205,7 +205,7 @@ class KnowledgeassistantAdmController extends AdmController
             . '&status=' . urlencode($status)
             . '&confidence=' . urlencode($confidence)
             . '&per_page=' . $perPage;
-        $assetBase = \FormaLms\lib\Get::rel_path('base') . '/plugins/KnowledgeAssistant/assets/';
+        $assetBase = \Tangerine365\lib\Get::rel_path('base') . '/plugins/KnowledgeAssistant/assets/';
         Util::get_css(\Plugin\KnowledgeRepository\Plugin::assetUrl('knowledgerepo.css'), true, true);
         Util::get_js(\Plugin\KnowledgeRepository\Plugin::assetUrl('knowledgerepo.pagination.js'), true, true);
         Util::get_js($assetBase . 'knowledgeassistant-unanswered.js?v=' . (int)filemtime(_plugins_ . '/KnowledgeAssistant/assets/knowledgeassistant-unanswered.js'), true, true, 'text/javascript', 'defer');
@@ -256,7 +256,7 @@ class KnowledgeassistantAdmController extends AdmController
 
     private function adminUserId(): int
     {
-        return (int)\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        return (int)\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
     }
 
     private function count(string $table, string $where = '1=1'): int
@@ -270,18 +270,18 @@ class KnowledgeassistantAdmController extends AdmController
     {
         $keys = ['enabled', 'provider', 'model', 'max_sources', 'max_tokens', 'history_limit', 'show_sources', 'grounded_mode', 'confidence_high', 'confidence_medium', 'confidence_related', 'related_limit', 'follow_ups_enabled', 'follow_up_limit'];
         $data = [];
-        foreach ($keys as $key) $data[$key] = \FormaLms\lib\Get::sett('knowledgeassistant_' . $key, '');
+        foreach ($keys as $key) $data[$key] = \Tangerine365\lib\Get::sett('knowledgeassistant_' . $key, '');
         return $data;
     }
 
     private function providerStatus(): array
     {
-        $provider = (string)\FormaLms\lib\Get::sett('knowledgeassistant_provider', 'openai');
-        $model = (string)\FormaLms\lib\Get::sett('knowledgeassistant_model', 'gpt-4.1-mini');
-        $hasKey = trim((string)\FormaLms\lib\Get::sett('knowledgeassistant_api_key', '')) !== '';
-        $status = (string)\FormaLms\lib\Get::sett('knowledgeassistant_provider_test_status', 'not_tested');
-        $message = (string)\FormaLms\lib\Get::sett('knowledgeassistant_provider_test_message', '');
-        $testedAt = (string)\FormaLms\lib\Get::sett('knowledgeassistant_provider_tested_at', '');
+        $provider = (string)\Tangerine365\lib\Get::sett('knowledgeassistant_provider', 'openai');
+        $model = (string)\Tangerine365\lib\Get::sett('knowledgeassistant_model', 'gpt-4.1-mini');
+        $hasKey = trim((string)\Tangerine365\lib\Get::sett('knowledgeassistant_api_key', '')) !== '';
+        $status = (string)\Tangerine365\lib\Get::sett('knowledgeassistant_provider_test_status', 'not_tested');
+        $message = (string)\Tangerine365\lib\Get::sett('knowledgeassistant_provider_test_message', '');
+        $testedAt = (string)\Tangerine365\lib\Get::sett('knowledgeassistant_provider_tested_at', '');
         if ($provider === '' || $model === '' || !$hasKey) {
             $status = 'configuration_missing';
             $message = !$hasKey ? 'Configure an API key before testing the connection.' : 'Configure the provider and model before testing the connection.';

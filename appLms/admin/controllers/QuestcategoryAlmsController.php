@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden');
 
 class QuestcategoryAlmsController extends AlmsController
 {
@@ -57,12 +57,12 @@ class QuestcategoryAlmsController extends AlmsController
     public function gettabledataTask()
     {
         //read from input and prepare filter and pagination variables
-        $startIndex = FormaLms\lib\Get::req('startIndex', DOTY_INT, 0);
-        $results = FormaLms\lib\Get::req('results', DOTY_INT, FormaLms\lib\Get::sett('visuItem', 25));
-        $rowsPerPage = FormaLms\lib\Get::req('rowsPerPage', DOTY_INT, $results);
-        $sort = FormaLms\lib\Get::req('sort', DOTY_STRING, '');
-        $dir = FormaLms\lib\Get::req('dir', DOTY_STRING, 'asc');
-        $filter_text = FormaLms\lib\Get::req('filter_text', DOTY_STRING, '');
+        $startIndex = Tangerine365\lib\Get::req('startIndex', DOTY_INT, 0);
+        $results = Tangerine365\lib\Get::req('results', DOTY_INT, Tangerine365\lib\Get::sett('visuItem', 25));
+        $rowsPerPage = Tangerine365\lib\Get::req('rowsPerPage', DOTY_INT, $results);
+        $sort = Tangerine365\lib\Get::req('sort', DOTY_STRING, '');
+        $dir = Tangerine365\lib\Get::req('dir', DOTY_STRING, 'asc');
+        $filter_text = Tangerine365\lib\Get::req('filter_text', DOTY_STRING, '');
 
         $searchFilter = [
             'text' => $filter_text,
@@ -162,8 +162,8 @@ class QuestcategoryAlmsController extends AlmsController
             return;
         }
 
-        $name = FormaLms\lib\Get::req('name', DOTY_STRING, '');
-        $description = FormaLms\lib\Get::req('description', DOTY_STRING, '');
+        $name = Tangerine365\lib\Get::req('name', DOTY_STRING, '');
+        $description = Tangerine365\lib\Get::req('description', DOTY_STRING, '');
         if ($name == '') {
             $output = ['success' => false, 'message' => $this->_getMessage('invalid input')];
             echo $this->json->encode($output);
@@ -194,7 +194,7 @@ class QuestcategoryAlmsController extends AlmsController
             return;
         }
 
-        $id_questcategory = FormaLms\lib\Get::req('id', DOTY_INT, 0);
+        $id_questcategory = Tangerine365\lib\Get::req('id', DOTY_INT, 0);
         if ($id_questcategory <= 0) {
             $output = ['success' => false, 'message' => $this->_getMessage('invalid input')];
             echo $this->json->encode($output);
@@ -220,9 +220,9 @@ class QuestcategoryAlmsController extends AlmsController
             return;
         }
 
-        $id_questcategory = FormaLms\lib\Get::req('id', DOTY_INT, 0);
-        $name = FormaLms\lib\Get::req('name', DOTY_STRING, '');
-        $description = FormaLms\lib\Get::req('description', DOTY_STRING, '');
+        $id_questcategory = Tangerine365\lib\Get::req('id', DOTY_INT, 0);
+        $name = Tangerine365\lib\Get::req('name', DOTY_STRING, '');
+        $description = Tangerine365\lib\Get::req('description', DOTY_STRING, '');
         if ($id_questcategory <= 0 || $name == '') {
             $output = ['success' => false, 'message' => $this->_getMessage('invalid input')];
             echo $this->json->encode($output);
@@ -251,7 +251,7 @@ class QuestcategoryAlmsController extends AlmsController
             return;
         }
 
-        $id_questcategory = FormaLms\lib\Get::req('id', DOTY_INT, 0);
+        $id_questcategory = Tangerine365\lib\Get::req('id', DOTY_INT, 0);
         if ($id_questcategory <= 0) {
             $output = ['success' => false, 'message' => $this->_getMessage('invalid input')];
             echo $this->json->encode($output);

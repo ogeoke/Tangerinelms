@@ -52,7 +52,7 @@
         "symfony/var-dumper": "^v5.3"
     },
     "config": {
-        "autoloader-suffix": "_formalms",
+        "autoloader-suffix": "_tangerine365",
         "bin-dir": "../bin",
         "platform": {
             "php": "7.4"
@@ -61,7 +61,7 @@
     },
     "autoload": {
         "psr-4": {
-            "FormaLms\\": ""
+            "Tangerine365\\": ""
         }
     },
     "minimum-stability": "stable",

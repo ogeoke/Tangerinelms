@@ -11,10 +11,10 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /*
- * This is the base library for import/export operations in Forma.
+ * This is the base library for import/export operations in Tangerine365.
  * You should import this library if you want to develop your own
  * source or destination connector. This file is also imported in
  * modules/ioTask.php
@@ -76,7 +76,7 @@ define('TASK_IMPORT_TYPE_INSERTREMOVE', '2');
  *
  * @author		Emanuele Sandri <emanuele (@) docebo (.) com>
  **/
-class FormaConnectionManager
+class Tangerine365ConnectionManager
 {
     public $rs_connection = false;
     public $rs_connector = false;
@@ -193,15 +193,15 @@ class FormaConnectionManager
      * save a new connection or update an old connection.
      *
      * @param string          $old_name
-     * @param FormaConnector $connection
+     * @param Tangerine365Connector $connection
      **/
     public function save_connection($old_name, $connection)
     {
-        //		$name = \FormaLms\lib\Forma::db()->escape($connection->get_name());
-        //		$description = \FormaLms\lib\Forma::db()->escape($connection->get_description());
+        //		$name = \Tangerine365\lib\Tangerine365::db()->escape($connection->get_name());
+        //		$description = \Tangerine365\lib\Tangerine365::db()->escape($connection->get_description());
         $name = $connection->get_name();
         $description = $connection->get_description();
-        $type = FormaLms\lib\Get::filter($connection->get_type_name(), DOTY_ALPHANUM);
+        $type = Tangerine365\lib\Get::filter($connection->get_type_name(), DOTY_ALPHANUM);
         $params = $connection->get_config();
         $str_params = urlencode(Util::serialize($params));
         $lang = &$this->get_lang();
@@ -366,7 +366,7 @@ class FormaConnectionManager
      *
      * @param string $type the type of the required connector
      *
-     * @return FormaConnector the requeste connector
+     * @return Tangerine365Connector the requeste connector
      **/
     public function create_connector_bytype($type)
     {
@@ -375,7 +375,7 @@ class FormaConnectionManager
             return false;
         }
         require_once _adm_ . '/lib/connectors/lib.connector.php';
-        require_once \FormaLms\lib\Forma::inc(
+        require_once \Tangerine365\lib\Tangerine365::inc(
             $GLOBALS['where_framework'] . '/lib/connectors/' . $arr_conn[CONNMGR_CONNTYPE_FILE]
         );
 
@@ -657,7 +657,7 @@ class FormaConnectionManager
     {
         if (!isset($this->lang)) {
             //require_once(_i18n_.'/lib.lang.php');
-            $this->lang = FormaLanguage::createInstance('iotask', 'framework');
+            $this->lang = Tangerine365Language::createInstance('iotask', 'framework');
         }
 
         return $this->lang;
@@ -692,7 +692,7 @@ class FormaConnectionManager
  *
  * @author		Emanuele Sandri <emanuele (@) docebo (.) com>
  **/
-class FormaImport
+class Tangerine365Import
 {
     public $source = null;
     public $destination = null;
@@ -700,16 +700,16 @@ class FormaImport
 
     public function execute_task($taskID)
     {
-        $connMgr = new FormaConnectionManager();
+        $connMgr = new Tangerine365ConnectionManager();
         $params = $connMgr->get_task_byID($taskID);
         $source = &$connMgr->create_connection_byname($params[CONNMGR_TASK_SOURCE]);
         $destination = &$connMgr->create_connection_byname($params[CONNMGR_TASK_DESTINATION]);
-        $lang = FormaLanguage::createInstance('iotask', 'framework');
+        $lang = Tangerine365Language::createInstance('iotask', 'framework');
 
         $result = $source->connect();
         if ($result === false) {
             return $source->get_error();
-        } elseif ($result === FORMA_IMPORT_NOTHINGTOPROCESS) {
+        } elseif ($result === TANGERINE365_IMPORT_NOTHINGTOPROCESS) {
             // $connMgr->set_execution_time($name);
             $connMgr->set_execution_time($taskID);
 
@@ -745,23 +745,23 @@ class FormaImport
     {
         require_once _base_ . '/lib/lib.table.php';
         require_once _base_ . '/lib/lib.form.php';
-        $lang = FormaLanguage::createInstance('organization_chart', 'framework');
+        $lang = Tangerine365Language::createInstance('organization_chart', 'framework');
         $form = new Form();
-        $table = new Table(FormaLms\lib\Get::sett('visuItem'), $lang->def('_IMPORT_MAP'), $lang->def('_IMPORT_MAP'));
+        $table = new Table(Tangerine365\lib\Get::sett('visuItem'), $lang->def('_IMPORT_MAP'), $lang->def('_IMPORT_MAP'));
 
         $src_cols = $this->source->get_cols_descripor();
         $dst_cols = $this->destination->get_cols_descripor();
 
         $combo_elements = [];
         foreach ($dst_cols as $col) {
-            if (isset($col[FORMAIMPORT_COLID])) {
-                $combo_elements[$col[FORMAIMPORT_COLID]] = $col[FORMAIMPORT_COLNAME];
+            if (isset($col[TANGERINE365IMPORT_COLID])) {
+                $combo_elements[$col[TANGERINE365IMPORT_COLID]] = $col[TANGERINE365IMPORT_COLNAME];
             } else {
-                $combo_elements[$col[FORMAIMPORT_COLNAME]] = $col[FORMAIMPORT_COLNAME];
+                $combo_elements[$col[TANGERINE365IMPORT_COLNAME]] = $col[TANGERINE365IMPORT_COLNAME];
             }
         }
 
-        $combo_elements[FORMAIMPORT_IGNORE] = $lang->def('_IMPORT_IGNORE');
+        $combo_elements[TANGERINE365IMPORT_IGNORE] = $lang->def('_IMPORT_IGNORE');
 
         $table_dst_labels = [];
         $table_src_labels = [];
@@ -774,7 +774,7 @@ class FormaImport
                 $pk = isset($this->import_map[$count]['pk']) ? $this->import_map[$count]['pk'] : '0';
                 $map = isset($this->import_map[$count]['map']) ? $this->import_map[$count]['map'] : '';
             }
-            $table_src_labels[] = $col[FORMAIMPORT_COLNAME] .
+            $table_src_labels[] = $col[TANGERINE365IMPORT_COLNAME] .
                 $form->getInputCheckbox('import_map_' . $count . '_pk',
                     'import_map[' . $count . '][pk]',
                     '1',
@@ -854,7 +854,7 @@ class FormaImport
                 // array( dst_colnameX => pk1, dst_colnameY => pk2 )
 
                 for ($index = 0; $index < count($this->import_map); ++$index) {
-                    if ($this->import_map[$index]['map'] != FORMAIMPORT_IGNORE) {
+                    if ($this->import_map[$index]['map'] != TANGERINE365IMPORT_IGNORE) {
                         $insrow[$this->import_map[$index]['map']] = $row[$index];
                         if (isset($this->import_map[$index]['pk'])) {
                             if ($this->import_map[$index]['pk'] == '1') {
@@ -867,7 +867,7 @@ class FormaImport
                     $arr_pk[] = $pk;
                 }
                 foreach ($dst_cols as $col) {
-                    $col_name = isset($col[FORMAIMPORT_COLID]) ? $col[FORMAIMPORT_COLID] : $col[FORMAIMPORT_COLNAME];
+                    $col_name = isset($col[TANGERINE365IMPORT_COLID]) ? $col[TANGERINE365IMPORT_COLID] : $col[TANGERINE365IMPORT_COLNAME];
                     if (!isset($insrow[$col_name])) {
                         $insrow[$col_name] = null;
                     }

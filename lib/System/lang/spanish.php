@@ -55,7 +55,7 @@ define('_DB_HOST', 'Direccion');
 define('_DB_NAME', 'Nombre de la base de datos');
 define('_DB_USERNAME', 'Usuario en la base de datos');
 define('_DB_PASS', 'Contraseña');
-define('_UPLOAD_METHOD', 'Forma de subir archivos (recomendada FTP, si tienes Windows en casa usar HTTP');
+define('_UPLOAD_METHOD', 'Tangerine365 de subir archivos (recomendada FTP, si tienes Windows en casa usar HTTP');
 define('_HTTP_UPLOAD', 'Metodo clasico (HTTP)');
 define('_FTP_UPLOAD', 'Subir archivos via FTP');
 define('_FTP_INFO', 'Datos de acceso via FTP');

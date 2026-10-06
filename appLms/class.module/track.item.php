@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once _lms_ . '/class.module/track.object.php';
 
@@ -56,7 +56,7 @@ class Track_Item extends Track_Object
      */
     public static function getIdTrack($id_reference, $id_user, $id_resource, $createOnFail = false)
     {
-        $db = \FormaLms\db\DbConn::getInstance();
+        $db = \Tangerine365\db\DbConn::getInstance();
 
         $query = 'SELECT idTrack '
                 . 'FROM %lms_materials_track '

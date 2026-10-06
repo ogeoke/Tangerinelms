@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use FormaLms\lib\Encryption\SSLEncryption;
+use Tangerine365\lib\Encryption\SSLEncryption;
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once _base_ . '/api/lib/lib.api.php';
 require_once _base_ . '/multitenancy/TenantHelper.php';

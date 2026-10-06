@@ -8,7 +8,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden');
 
 class CoursereminderAlmsController extends AlmsController
 {
@@ -36,8 +36,8 @@ class CoursereminderAlmsController extends AlmsController
         $this->requestObj = $this->request->request->all();
         $this->queryString = $this->request->query->all();
 
-        $this->cssPath = \FormaLms\lib\Get::rel_path('base') . '/plugins/Coursereminder/Features/appLms/admin/views/coursereminder/coursereminder.css?v='.time();
-        $this->jsPath = \FormaLms\lib\Get::rel_path('base') . '/plugins/Coursereminder/Features/appLms/admin/views/coursereminder/coursereminder.js?v='.time();
+        $this->cssPath = \Tangerine365\lib\Get::rel_path('base') . '/plugins/Coursereminder/Features/appLms/admin/views/coursereminder/coursereminder.css?v='.time();
+        $this->jsPath = \Tangerine365\lib\Get::rel_path('base') . '/plugins/Coursereminder/Features/appLms/admin/views/coursereminder/coursereminder.js?v='.time();
 
     }
 
@@ -62,7 +62,7 @@ class CoursereminderAlmsController extends AlmsController
         Util::get_css($this->cssPath, true, true);
         Util::get_js($this->jsPath, true, true);
 
-        switch (FormaLms\lib\Get::req('res', DOTY_ALPHANUM, '')) {
+        switch (Tangerine365\lib\Get::req('res', DOTY_ALPHANUM, '')) {
             case 'ok': UIFeedback::info(Lang::t('_OPERATION_SUCCESSFUL', 'standard')); break;
             case 'err': UIFeedback::error(Lang::t('_OPERATION_FAILURE', 'standard')); break;
         }
@@ -144,8 +144,8 @@ class CoursereminderAlmsController extends AlmsController
             echo 'Access denied.';
             exit;
         }
-        $courseId = FormaLms\lib\Get::req('courseid', DOTY_INT, -1);
-        $action = FormaLms\lib\Get::req('action', DOTY_INT, -1);
+        $courseId = Tangerine365\lib\Get::req('courseid', DOTY_INT, -1);
+        $action = Tangerine365\lib\Get::req('action', DOTY_INT, -1);
         $output = [];
 
         if ($courseId > 0 && in_array($action, [0, 1])) {

@@ -1,6 +1,6 @@
 <?php
 
-include \FormaLms\lib\Forma::inc(_lib_ . '/formatable/include.php');
+include \Tangerine365\lib\Tangerine365::inc(_lib_ . '/formatable/include.php');
 
 echo getTitleArea(Lang::t('_MY_CERTIFICATE', 'certificate'));
 
@@ -14,7 +14,7 @@ $cert_columns = [
 ];
 
 // tabs
-$selected_tab = FormaLms\lib\Get::req('current_tab', DOTY_STRING, 'cert');
+$selected_tab = Tangerine365\lib\Get::req('current_tab', DOTY_STRING, 'cert');
 $tabs_header = '<ul class="nav nav-tabs" role="tablist">
                     <li role="presentation" class="active" ' . ($selected_tab == 'cert' ? ' class="selected"' : '') . '>
                         <a href="#cert" aria-controls="cert" role="tab" data-toggle="tab"><em>' . Lang::t('_CERTIFICATE', 'menu') . '</em>

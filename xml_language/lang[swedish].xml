@@ -435,8 +435,8 @@
         <key id="configuration&amp;_ALLOW_URL_FOPEN" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[Konfigurera "allow_url_fopen"]]></key>
         <key id="configuration&amp;_ALLOW_URL_INCLUDE" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[Konfigurera "allow_url_include"]]></key>
         <key id="configuration&amp;_ALREADY_ASSIGNED" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[redan tilldelade]]></key>
-        <key id="configuration&amp;_API" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[forma.lms <abbr title="Application Programming Interface">API</abbr>]]></key>
-        <key id="configuration&amp;_API_SSO" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[forma.lms <abbr title="Application Programming Interface">API</abbr> and <abbr title="Single Sign On">SSO</abbr>]]></key>
+        <key id="configuration&amp;_API" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[Tangerine365 <abbr title="Application Programming Interface">API</abbr>]]></key>
+        <key id="configuration&amp;_API_SSO" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[Tangerine365 <abbr title="Application Programming Interface">API</abbr> and <abbr title="Single Sign On">SSO</abbr>]]></key>
         <key id="configuration&amp;_ASK_FOR_CODE_MODULE" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[Be om en kod skapad via kodmodulen]]></key>
         <key id="configuration&amp;_ASK_FOR_DROPDOWN_TREE_CODE" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[Be om en trädkod vald av användaren från en rullgardinsmeny]]></key>
         <key id="configuration&amp;_ASK_FOR_MANUAL_TREE_CODE" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[Be om en trädkod som måste inmatas manuellt av användaren]]></key>
@@ -556,7 +556,7 @@
         <key id="configuration&amp;_PLUGIN_ERROR_DEACTIVATE_DEPENDENCE" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[Plugin kan inte avaktiveras på grund av beroende plugins]]></key>
         <key id="configuration&amp;_PLUGIN_ERROR_NOT_ONLINE_UPDATE" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[Plugin uppdatering online är inte tillgänglig]]></key>
         <key id="configuration&amp;_PLUGIN_ERROR_NO_DEPENDENCIES" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[Plugin kan inte installeras på grund av saknade beroenden]]></key>
-        <key id="configuration&amp;_PLUGIN_ERROR_OLD_VERSION" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[Plugin-filer versionen matchar inte med forma.lms]]></key>
+        <key id="configuration&amp;_PLUGIN_ERROR_OLD_VERSION" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[Plugin-filer versionen matchar inte med Tangerine365]]></key>
         <key id="configuration&amp;_PLUGIN_ERROR_UNINSTALL_DEPENDENCE" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[Plugin kan inte avinstalleras på grund av beroende plugins]]></key>
         <key id="configuration&amp;_PLUGIN_INSTALL" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[Installera]]></key>
         <key id="configuration&amp;_PLUGIN_NAME" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[Namn]]></key>
@@ -961,16 +961,16 @@ Annars måste du registrera dig till vårt system, följ denna länk: <br />
         <key id="dashboard&amp;_REG_TODAY" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[Användare som registrerats idag]]></key>
         <key id="dashboard&amp;_REG_YESTERDAY" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[Användare som registrerats igår]]></key>
         <key id="dashboard&amp;_SUPERADMIN_USER" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[Super-admin användare]]></key>
-        <key id="dashboard&amp;_SUPPORT_SITE" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[forma.lms nätverk]]></key>
+        <key id="dashboard&amp;_SUPPORT_SITE" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[Tangerine365 nätverk]]></key>
         <key id="dashboard&amp;_SUSPENDED_USER" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[Avstängda användare]]></key>
         <key id="dashboard&amp;_TITLE_URL_COMPANY" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[Konsulteringssida]]></key>
-        <key id="dashboard&amp;_TITLE_URL_SUPPORTLMS" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[forma.lms understödssida]]></key>
+        <key id="dashboard&amp;_TITLE_URL_SUPPORTLMS" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[Tangerine365 understödssida]]></key>
         <key id="dashboard&amp;_TOTAL_COURSE" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[Antal kurser]]></key>
         <key id="dashboard&amp;_TOTAL_SUBSCRIPTION" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[Antal beställningar]]></key>
         <key id="dashboard&amp;_TOTAL_USER" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[Registrerade användare]]></key>
         <key id="dashboard&amp;_UNKNOWN_RELEASE" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[Fel medan den senaste versionen laddades ner]]></key>
-        <key id="dashboard&amp;_URL_COMPANY" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[forma.lms kommerciella tjänster]]></key>
-        <key id="dashboard&amp;_URL_SUPPORTLMS" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[forma.lms öppen källkods community]]></key>
+        <key id="dashboard&amp;_URL_COMPANY" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[Tangerine365 kommerciella tjänster]]></key>
+        <key id="dashboard&amp;_URL_SUPPORTLMS" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[Tangerine365 öppen källkods community]]></key>
         <key id="dashboard&amp;_USERS_PANEL" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[Användar info]]></key>
         <key id="dashboard&amp;_WAITING_SUBSCRIPTION" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[Väntande beställning]]></key>
       </module>
@@ -989,7 +989,7 @@ Titeil: '[title]'
 
 [text]
 
-Du kan läsa den i forma.lms på URL <a href="[url]">[url]</a>]]></key>
+Du kan läsa den i Tangerine365 på URL <a href="[url]">[url]</a>]]></key>
         <key id="email&amp;_APPROVED_SUBSCRIBED_SUBJECT" attributes="email" save_date="2020-09-15 14:47:23"><![CDATA[Beställningsförfrågan godkänd]]></key>
         <key id="email&amp;_APPROVED_SUBSCRIBED_TEXT" attributes="email" save_date="2020-09-15 14:47:23"><![CDATA[Din kursbeställningsförfrågan för [course] har godkänts av administratorn. Do kan gå in i kursen genom att klicka URLen som finns i <a href="[url]">[url]</a>]]></key>
         <key id="email&amp;_APPROVED_USER_TEXT" attributes="email" save_date="2020-09-15 14:47:23"><![CDATA[Administratorn har bekräftat din beställning till <a href="[url]">[url]</a>]]></key>
@@ -1053,9 +1053,9 @@ Lösenord: [password]]]></key>
         <key id="email&amp;_TO_APPROVE_USER_TEXT" attributes="email" save_date="2020-09-15 14:47:23"><![CDATA[Ny användare är registrerad vid [url] och väntar ditt godkännande]]></key>
         <key id="email&amp;_TO_NEW_USER_SBJ" attributes="email" save_date="2020-09-15 14:47:23"><![CDATA[Ny användare beställde]]></key>
         <key id="email&amp;_TO_NEW_USER_TEXT" attributes="email" save_date="2020-09-15 14:47:23"><![CDATA[Ny användare beställde]]></key>
-        <key id="email&amp;_USER_END_COURSE_SBJ" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[En användare har fullgjort kursen [course] på forma.lms]]></key>
-        <key id="email&amp;_USER_END_COURSE_TEXT" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[Användaren [user] har fullgjort kursen [course] på forma.lms]]></key>
-        <key id="email&amp;_USER_END_COURSE_TEXT_SMS" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[En användare har fullgjort kursen [course] på forma.lms]]></key>
+        <key id="email&amp;_USER_END_COURSE_SBJ" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[En användare har fullgjort kursen [course] på Tangerine365]]></key>
+        <key id="email&amp;_USER_END_COURSE_TEXT" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[Användaren [user] har fullgjort kursen [course] på Tangerine365]]></key>
+        <key id="email&amp;_USER_END_COURSE_TEXT_SMS" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[En användare har fullgjort kursen [course] på Tangerine365]]></key>
         <key id="email&amp;_WAITING_USER_SBJ" attributes="email" save_date="2020-09-15 14:47:23"><![CDATA[Användare är registrerad och väntar ditt godkännande]]></key>
         <key id="email&amp;_WAITING_USER_TEXT" attributes="email" save_date="2020-09-15 14:47:23"><![CDATA[Det finns en ny användare vid <a href="[url]">[url]</a> som väntar på godkännande]]></key>
         <key id="email&amp;_YOU_RECIVE_MSG_SUBJECT" attributes="email" save_date="2020-09-15 14:47:23"><![CDATA[Du har fått ett nytt meddelande]]></key>
@@ -1403,7 +1403,7 @@ Lösenord: [password]]]></key>
 <br/>
 <br/>
 För att ändra på dessa ord var vänlig och gå till Admin/språkhantering, sök efter  <b>login</b> och editera nycklarna <b>_INTRO_STD_TEXT_TITLE</b> och <b>_INTRO_STD_TEXT</b>]]></key>
-        <key id="login&amp;_INTRO_STD_TEXT_TITLE" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[forma.lms är en öppen källkods e-lärnings platform (LMS och LCMS) som används i företags och högre utbildningsmarknaden.]]></key>
+        <key id="login&amp;_INTRO_STD_TEXT_TITLE" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[Tangerine365 är en öppen källkods e-lärnings platform (LMS och LCMS) som används i företags och högre utbildningsmarknaden.]]></key>
         <key id="login&amp;_JUMP_TO_LOGIN" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[Hoppa till inloggningsblanketten]]></key>
         <key id="login&amp;_LDAPACTIVE" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[LDAP autentisering är aktiv, funktionalitet otillgänglig var vänlig och kontakta din administrator]]></key>
         <key id="login&amp;_LOGIN" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[Login]]></key>
@@ -2145,7 +2145,7 @@ Lösenord: [password]]]></key>
       </module>
       <module id="social">
         <key id="social&amp;_CONNECTED_ACCOUNTS" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[Anslutna konton:]]></key>
-        <key id="social&amp;_CONNECT_YOUR_ACCOUNT_WITH" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[Länka ditt forma.lms konto med:]]></key>
+        <key id="social&amp;_CONNECT_YOUR_ACCOUNT_WITH" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[Länka ditt Tangerine365 konto med:]]></key>
       </module>
       <module id="standard">
         <key id="standard&amp;ab-initio" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[Startat]]></key>

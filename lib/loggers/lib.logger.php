@@ -129,7 +129,7 @@ class Log
 		<html>
 		<head>
 			<meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
-			<title>Forma</title>
+			<title>Tangerine365</title>
 			<style type="text/css">
 			/*<![CDATA[*/
 			body {font-family:"Verdana";font-weight:normal;color:black;background-color:white;}

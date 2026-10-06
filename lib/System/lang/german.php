@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-define('_INSTALLER_TITLE', 'forma.lms - Installation');
+define('_INSTALLER_TITLE', 'Tangerine365 - Installation');
 define('_NEXT', 'N&auml;chster Schritt');
 define('_BACK', 'Zur&uuml;ck');
 define('_LOADING', 'Lade');
@@ -19,22 +19,7 @@ define('_TRY_AGAIN', 'Erneut versuchen');
 //--------------------------------------
 define('_TITLE_STEP1', 'Schritt 1: Sprache w&auml;hlen');
 define('_LANGUAGE', 'Sprache');
-define('_INSTALLER_INTRO_TEXT', 'formalms.org ist eine Firma, die ihre eigene open-source e-learning Umgebung namens forma.lms f&uuml;r komplexe Organisationen, den Wirtschaftssektor, staatliche Unternehmen und den Gesundheitssektor entwickelt hat.
-	<p><b>Schl&uuml;sselfunktionen</b></p>
-	<ul>
-		<li>Scorm 1.2 und 2004 Unterst&uuml;tzung</li>
-		<li>F&uuml;r verschiedene Trainingsmodelle konfigurierbar (Selbst-studium, gemischtes Lernen, gemeinschaftliches und soziales Lernen)</li>
-		<li>Autorenwerkzeug, dass es erlaubt, Tests, Dateidownloads jeden Formats, Webseiten, FAQs, Glossare und Linksammlungen zu verwalten</li>
-		<li>Funktionen zur Zusammenarbeit wie <b>Forum</b>, <b>Wiki</b>, <b>Chat</b>, <b>Projektverwaltung</b> und <b>Ablage</b></li>
-		<li>Talent- und Kompetenzverwaltung, L&uuml;ckenanalyse und pers&ouml;nlichen Entwicklungsplan</li>
-		<li>Erstellung und Ausdruck von PDF Zertifikaten</li>
-		<li>Unterst&uuml;tzung der Schnittstellen Dritter f&uuml;r Personalverwaltungsanwendungen (<b>SAP</b>, <b>Cezanne</b>, <b>Lotus Notes</b>, ...) und andere Firmendienste (<b>LDAP</b>, <b>Active Directory</b>, <b>CRM</b>, <b>Erp</b> und andere individuelle L&ouml;sungen)</li>
-		<li>Unterst&ouml;tzung f&uuml;r soziale Anwendungen wie <b>Google Apps</b>, <b>Facebook</b>, <b>Twitter</b> und <b>Linkedin</b></li>
-		<li>Komplett konfigurierbares Benachrichtigungssystem und Firmen-Nachrichtendienst</li>
-		<li>Spezielle Sub-Administratoren Funktionen, Bereiche und L&auml;nderverwaltungsfunktionen</li>
-		<li>Unterst&uuml;tzung f&uuml;r mehrere Sprachen und LTR(links-nach-rechts) bzw. RTL (rechts-nach-links) Schriften. 25 Sprachen werden unterst&uuml;tzt.</li>
-		<li>Unterst&uuml;tzung f&uuml;r Mobilger&auml;te</li>
-	</ul>');
+define('_INSTALLER_INTRO_TEXT', 'Tangerine365 is a Learning Management System for companies, schools and public organisations. It manages courses, learning objects, classrooms, certificates and reports.');
 // ---------------------------------------
 define('_TITLE_STEP2', 'Schritt 2: Informationen');
 define('_SERVERINFO', 'Serverinformationen');
@@ -124,7 +109,7 @@ define('_DOWNLOAD_CONFIG', 'Konfiguration herunterladen');
 define('_CHECKED_DIRECTORIES', 'Einige Verzeichnisse, in denen Dateien gespeichert werden sollen, existieren nicht, oder haben falsche Berechtigungen');
 define('_CHECKED_FILES', 'Einige Dateien haben keine angemessenen Berechtigungen');
 // -----------------------------------------
-define('_UPGRADER_TITLE', 'forma.lms - Aktualisierung');
+define('_UPGRADER_TITLE', 'Tangerine365 - Aktualisierung');
 define('_UPGRADE_CONFIG', 'Aktualisiere config.php Datei');
 define('_UPG_CONFIG_OK', 'Config.php erfolgreich aktualisiert');
 define('_UPG_CONFIG_NOT_CHANGED', 'Config.php already updated');

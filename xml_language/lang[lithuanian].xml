@@ -449,7 +449,7 @@
         <key id="configuration&amp;_ALLOW_URL_FOPEN" attributes="" save_date="2022-02-26 19:04:27"><![CDATA[Konfigūracija "allow_url_fopen"]]></key>
         <key id="configuration&amp;_ALLOW_URL_INCLUDE" attributes="" save_date="2022-02-26 19:04:34"><![CDATA[Konfigūracija "allow_url_include"]]></key>
         <key id="configuration&amp;_ALREADY_ASSIGNED" attributes="" save_date="2022-02-26 18:53:11"><![CDATA[jau paskirta]]></key>
-        <key id="configuration&amp;_API" attributes="" save_date="2022-02-26 19:19:22"><![CDATA[forma.lms <abbr title="Application Programming Interface">API</abbr>]]></key>
+        <key id="configuration&amp;_API" attributes="" save_date="2022-02-26 19:19:22"><![CDATA[Tangerine365 <abbr title="Application Programming Interface">API</abbr>]]></key>
         <key id="configuration&amp;_API_SSO" attributes="" save_date="2022-02-26 18:53:34"><![CDATA[API ir autentifikavimas]]></key>
         <key id="configuration&amp;_ASK_FOR_CODE_MODULE" attributes="" save_date="2022-02-26 18:53:50"><![CDATA[Paprašykite kodo, sukurto naudojant kodo modulį]]></key>
         <key id="configuration&amp;_ASK_FOR_DROPDOWN_TREE_CODE" attributes="" save_date="2022-02-26 18:56:30"><![CDATA[Paprašykite medžio kodo, kurį vartotojas pasirinko iš sąrašo išskleidžiamajame meniu]]></key>
@@ -584,7 +584,7 @@
         <key id="configuration&amp;_PLUGIN_ERROR_DEACTIVATE_DEPENDENCE" attributes="" save_date="2022-02-26 20:02:44"><![CDATA[Papildinio negalima išjungti dėl priklausomų įskiepių]]></key>
         <key id="configuration&amp;_PLUGIN_ERROR_NOT_ONLINE_UPDATE" attributes="" save_date="2022-02-26 19:55:02"><![CDATA[Papildinio atnaujinimas internete nepasiekiamas]]></key>
         <key id="configuration&amp;_PLUGIN_ERROR_NO_DEPENDENCIES" attributes="" save_date="2022-02-26 20:02:20"><![CDATA[Papildinys negali būti įdiegtas, nes trūksta priklausomybių]]></key>
-        <key id="configuration&amp;_PLUGIN_ERROR_OLD_VERSION" attributes="" save_date="2022-02-26 20:00:55"><![CDATA[Įskiepių failų versija nesutampa su forma.lms]]></key>
+        <key id="configuration&amp;_PLUGIN_ERROR_OLD_VERSION" attributes="" save_date="2022-02-26 20:00:55"><![CDATA[Įskiepių failų versija nesutampa su Tangerine365]]></key>
         <key id="configuration&amp;_PLUGIN_ERROR_UNINSTALL_DEPENDENCE" attributes="" save_date="2022-02-26 20:01:20"><![CDATA[Papildinio negalima pašalinti dėl priklausomų įskiepių]]></key>
         <key id="configuration&amp;_PLUGIN_INSTALL" attributes="" save_date="2022-02-26 19:29:00"><![CDATA[Diegti]]></key>
         <key id="configuration&amp;_PLUGIN_NAME" attributes="" save_date="2022-02-26 20:08:01"><![CDATA[Vardas]]></key>
@@ -1029,16 +1029,16 @@ Kitu atveju turite užsiregistruoti mūsų sistemoje, spustelėję šią 
         <key id="dashboard&amp;_REG_TODAY" attributes="" save_date="2022-02-27 14:10:58"><![CDATA[Vartotojai užsiregistravo šiandien]]></key>
         <key id="dashboard&amp;_REG_YESTERDAY" attributes="" save_date="2022-02-27 14:13:28"><![CDATA[Vartotojas užsiregistravo vakar]]></key>
         <key id="dashboard&amp;_SUPERADMIN_USER" attributes="" save_date="2022-02-27 14:26:18"><![CDATA[Superadministratoriaus vartotojai]]></key>
-        <key id="dashboard&amp;_SUPPORT_SITE" attributes="" save_date="2022-02-27 14:17:22"><![CDATA[forma.lms Prisijungęs]]></key>
+        <key id="dashboard&amp;_SUPPORT_SITE" attributes="" save_date="2022-02-27 14:17:22"><![CDATA[Tangerine365 Prisijungęs]]></key>
         <key id="dashboard&amp;_SUSPENDED_USER" attributes="" save_date="2022-02-27 14:20:05"><![CDATA[Sustabdyti vartotojai]]></key>
         <key id="dashboard&amp;_TITLE_URL_COMPANY" attributes="" save_date="2022-02-27 14:22:14"><![CDATA[Konsultacinė svetainė]]></key>
-        <key id="dashboard&amp;_TITLE_URL_SUPPORTLMS" attributes="" save_date="2022-02-27 14:17:40"><![CDATA[forma.lms palaikymo svetainė]]></key>
+        <key id="dashboard&amp;_TITLE_URL_SUPPORTLMS" attributes="" save_date="2022-02-27 14:17:40"><![CDATA[Tangerine365 palaikymo svetainė]]></key>
         <key id="dashboard&amp;_TOTAL_COURSE" attributes="" save_date="2022-02-27 14:21:24"><![CDATA[Kursų skaičius]]></key>
         <key id="dashboard&amp;_TOTAL_SUBSCRIPTION" attributes="" save_date="2022-02-27 14:21:36"><![CDATA[Prenumeratų skaičius]]></key>
         <key id="dashboard&amp;_TOTAL_USER" attributes="" save_date="2022-02-27 14:21:49"><![CDATA[Registruoti vartotojai]]></key>
         <key id="dashboard&amp;_UNKNOWN_RELEASE" attributes="" save_date="2022-02-27 14:23:19"><![CDATA[Gaunant paskutinę galimą versiją įvyko klaida]]></key>
-        <key id="dashboard&amp;_URL_COMPANY" attributes="" save_date="2022-02-27 14:24:05"><![CDATA[forma.lms Oficiali svetainė]]></key>
-        <key id="dashboard&amp;_URL_SUPPORTLMS" attributes="" save_date="2022-02-27 14:23:52"><![CDATA[forma.lms atviro kodo bendruomenė]]></key>
+        <key id="dashboard&amp;_URL_COMPANY" attributes="" save_date="2022-02-27 14:24:05"><![CDATA[Tangerine365 Oficiali svetainė]]></key>
+        <key id="dashboard&amp;_URL_SUPPORTLMS" attributes="" save_date="2022-02-27 14:23:52"><![CDATA[Tangerine365 atviro kodo bendruomenė]]></key>
         <key id="dashboard&amp;_USERS_PANEL" attributes="" save_date="2022-02-27 14:13:16"><![CDATA[Vartotojų informacija]]></key>
         <key id="dashboard&amp;_WAITING_SUBSCRIPTION" attributes="" save_date="2022-02-27 14:26:32"><![CDATA[Laukiama prenumeratos]]></key>
       </module>
@@ -1122,7 +1122,7 @@ Pavadinimas: '[title]'
 
 [text]
 
-Ją galite perskaityti forma.lms adresu URL <a href="[url]">[url]</a>]]></key>
+Ją galite perskaityti Tangerine365 adresu URL <a href="[url]">[url]</a>]]></key>
         <key id="email&amp;_APPROVED_SUBSCRIBED_SUBJECT" attributes="email" save_date="2022-02-27 14:40:03"><![CDATA[Prenumeratos užklausa patvirtinta]]></key>
         <key id="email&amp;_APPROVED_SUBSCRIBED_TEXT" attributes="email" save_date="2022-02-27 14:45:02"><![CDATA[Jūsų kurso prenumeratos užklausa [course] buvo patvirtinta administratoriaus. Į kursą galite patekti spustelėję URL esantį <a href="[url]">[url]</a>]]></key>
         <key id="email&amp;_APPROVED_USER_TEXT" attributes="email" save_date="2022-02-27 14:40:30"><![CDATA[Administratorius patvirtino jūsų prenumeratos užklausą <a href="[url]">[url]</a>]]></key>
@@ -1196,9 +1196,9 @@ Geros treniruotės! <br>
         <key id="email&amp;_TO_APPROVE_USER_TEXT" attributes="email" save_date="2022-02-27 14:37:39"><![CDATA[Naujas vartotojas užregistruotas [url] ir laukia jūsų patvirtinimo]]></key>
         <key id="email&amp;_TO_NEW_USER_SBJ" attributes="email" save_date="2022-02-04 18:24:12"><![CDATA[Naujas vartotojas užsiprenumeravo]]></key>
         <key id="email&amp;_TO_NEW_USER_TEXT" attributes="email" save_date="2022-02-27 14:37:51"><![CDATA[Naujas vartotojas užsiprenumeravo]]></key>
-        <key id="email&amp;_USER_END_COURSE_SBJ" attributes="" save_date="2022-02-27 14:33:56"><![CDATA[Vartotojas baigė forma.lms kursą]]></key>
-        <key id="email&amp;_USER_END_COURSE_TEXT" attributes="" save_date="2022-02-27 14:41:45"><![CDATA[Vartotojai [user] baigė kursą forma.lms]]></key>
-        <key id="email&amp;_USER_END_COURSE_TEXT_SMS" attributes="" save_date="2022-02-27 14:34:07"><![CDATA[Naudotojas baigė kursą forma.lms]]></key>
+        <key id="email&amp;_USER_END_COURSE_SBJ" attributes="" save_date="2022-02-27 14:33:56"><![CDATA[Vartotojas baigė Tangerine365 kursą]]></key>
+        <key id="email&amp;_USER_END_COURSE_TEXT" attributes="" save_date="2022-02-27 14:41:45"><![CDATA[Vartotojai [user] baigė kursą Tangerine365]]></key>
+        <key id="email&amp;_USER_END_COURSE_TEXT_SMS" attributes="" save_date="2022-02-27 14:34:07"><![CDATA[Naudotojas baigė kursą Tangerine365]]></key>
         <key id="email&amp;_WAITING_USER_SBJ" attributes="email" save_date="2022-02-27 14:49:59"><![CDATA[Vartotojas yra užsiregistravęs ir laukia jūsų patvirtinimo]]></key>
         <key id="email&amp;_WAITING_USER_TEXT" attributes="email" save_date="2022-02-27 14:48:47"><![CDATA[Yra naujas vartotojas <a href="[url]">[url]</a> kuris laukia patvirtinimo]]></key>
         <key id="email&amp;_YOU_RECIVE_MSG_SUBJECT" attributes="email" save_date="2022-02-27 14:53:11"><![CDATA[Gavote naują žinutę]]></key>
@@ -2326,7 +2326,7 @@ Vartotojo vardas: [naudotojo vardas]]]></key>
       </module>
       <module id="social">
         <key id="social&amp;_CONNECTED_ACCOUNTS" attributes="" save_date="2022-02-24 13:32:30"><![CDATA[Susietos paskyros:]]></key>
-        <key id="social&amp;_CONNECT_YOUR_ACCOUNT_WITH" attributes="" save_date="2022-02-24 13:32:57"><![CDATA[Susiekite savo forma.lms paskyrą su:]]></key>
+        <key id="social&amp;_CONNECT_YOUR_ACCOUNT_WITH" attributes="" save_date="2022-02-24 13:32:57"><![CDATA[Susiekite savo Tangerine365 paskyrą su:]]></key>
       </module>
       <module id="standard">
         <key id="standard&amp;ab-initio" attributes="" save_date="2022-02-03 18:24:52"><![CDATA[prasidėjo]]></key>

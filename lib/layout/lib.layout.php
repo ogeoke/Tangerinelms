@@ -97,7 +97,7 @@ class Layout
     public static function meta()
     {
         return '<meta http-equiv="Content-Type" content="text/html; charset=' . self::charset() . '" />' . "\n"
-            . "\t\t" . '<meta name="Copyright" content="' . FormaLms\lib\Get::sett('owned_by', 'Copyright &copy; forma.lms') . '" />' . "\n"
+            . "\t\t" . '<meta name="Copyright" content="' . FormaLms\lib\Get::sett('owned_by', 'Copyright &copy; Tangerine365') . '" />' . "\n"
             . "\t\t" . '<meta name="Generator" content="www.tangerine365.com ' . FormaLms\lib\Get::sett('core_version', '') . '" />' . "\n"
             . "\t\t" . '<link rel="Copyright" href="http://www.tangerine365.com/copyright" title="Copyright Notice" />' . "\n"
             . "\t\t" . '<link rel="Author" href="http://www.tangerine365.com/about" title="About" />' . "\n";

@@ -379,8 +379,8 @@
         <key id="configuration&amp;_ACCESSIBILITY" attributes="" save_date="2020-09-15 14:47:03"><![CDATA[تنشيط ميزات الوصول]]></key>
         <key id="configuration&amp;_ALLOW_URL_FOPEN" attributes="" save_date="2020-09-15 14:47:03"><![CDATA["allow_url_fopen" تكوين]]></key>
         <key id="configuration&amp;_ALLOW_URL_INCLUDE" attributes="" save_date="2020-09-15 14:47:03"><![CDATA["allow_url_include" تكوين]]></key>
-        <key id="configuration&amp;_API" attributes="" save_date="2020-09-15 14:47:03"><![CDATA[forma.lms <abbr title="Application Programming Interface">API</abbr>]]></key>
-        <key id="configuration&amp;_API_SSO" attributes="" save_date="2020-09-15 14:47:03"><![CDATA[forma.lms <abbr title="Application Programming Interface">API</abbr> and <abbr title="Single Sign On">SSO</abbr>]]></key>
+        <key id="configuration&amp;_API" attributes="" save_date="2020-09-15 14:47:03"><![CDATA[Tangerine365 <abbr title="Application Programming Interface">API</abbr>]]></key>
+        <key id="configuration&amp;_API_SSO" attributes="" save_date="2020-09-15 14:47:03"><![CDATA[Tangerine365 <abbr title="Application Programming Interface">API</abbr> and <abbr title="Single Sign On">SSO</abbr>]]></key>
         <key id="configuration&amp;_ASK_FOR_CODE_MODULE" attributes="" save_date="2020-09-15 14:47:03"><![CDATA[رمز وحدة طلب رمز تم إنشاؤها من خلال]]></key>
         <key id="configuration&amp;_ASK_FOR_DROPDOWN_TREE_CODE" attributes="" save_date="2020-09-15 14:47:03"><![CDATA[طلب رمز الشجرة التي اختارها المستخدم من قائمة في القائمة المنسدلة]]></key>
         <key id="configuration&amp;_ASK_FOR_MANUAL_TREE_CODE" attributes="" save_date="2020-09-15 14:47:03"><![CDATA[طلب رمز الشجرة التي يجب إدخالها يدويا من قبل المستخدم]]></key>
@@ -845,13 +845,13 @@
         <key id="dashboard&amp;_SUPPORT_SITE" attributes="" save_date="2020-09-15 14:47:03"><![CDATA[شبكة دوكوبو]]></key>
         <key id="dashboard&amp;_SUSPENDED_USER" attributes="" save_date="2020-09-15 14:47:03"><![CDATA[المستخدمين المعلقين]]></key>
         <key id="dashboard&amp;_TITLE_URL_COMPANY" attributes="" save_date="2020-09-15 14:47:03"><![CDATA[موقع للاستشارات]]></key>
-        <key id="dashboard&amp;_TITLE_URL_SUPPORTLMS" attributes="" save_date="2020-09-15 14:47:03"><![CDATA[forma.lms دعم موقع]]></key>
+        <key id="dashboard&amp;_TITLE_URL_SUPPORTLMS" attributes="" save_date="2020-09-15 14:47:03"><![CDATA[Tangerine365 دعم موقع]]></key>
         <key id="dashboard&amp;_TOTAL_COURSE" attributes="" save_date="2020-09-15 14:47:03"><![CDATA[عدد من الدورات]]></key>
         <key id="dashboard&amp;_TOTAL_SUBSCRIPTION" attributes="" save_date="2020-09-15 14:47:03"><![CDATA[عدد الاشتراكات]]></key>
         <key id="dashboard&amp;_TOTAL_USER" attributes="" save_date="2020-09-15 14:47:03"><![CDATA[المستخدمين المسجلين]]></key>
         <key id="dashboard&amp;_UNKNOWN_RELEASE" attributes="" save_date="2020-09-15 14:47:03"><![CDATA[خطأ ، في حين استرداد آخر نسخة متوفرة]]></key>
-        <key id="dashboard&amp;_URL_COMPANY" attributes="" save_date="2020-09-15 14:47:03"><![CDATA[forma.lms خدمات التجارية]]></key>
-        <key id="dashboard&amp;_URL_SUPPORTLMS" attributes="" save_date="2020-09-15 14:47:03"><![CDATA[forma.lms  مجتمع المصدر المفتوح]]></key>
+        <key id="dashboard&amp;_URL_COMPANY" attributes="" save_date="2020-09-15 14:47:03"><![CDATA[Tangerine365 خدمات التجارية]]></key>
+        <key id="dashboard&amp;_URL_SUPPORTLMS" attributes="" save_date="2020-09-15 14:47:03"><![CDATA[Tangerine365  مجتمع المصدر المفتوح]]></key>
         <key id="dashboard&amp;_USERS_PANEL" attributes="" save_date="2020-09-15 14:47:03"><![CDATA[معلومات المستخدمين]]></key>
         <key id="dashboard&amp;_WAITING_SUBSCRIPTION" attributes="" save_date="2020-09-15 14:47:03"><![CDATA[انتظار اشتراك]]></key>
       </module>
@@ -871,7 +871,7 @@ Title: '[title]'
 
 [text]
 
-You can read it on forma.lms at URL <a href="[url]">[url]</a>]]></key>
+You can read it on Tangerine365 at URL <a href="[url]">[url]</a>]]></key>
         <key id="email&amp;_APPROVED_SUBSCRIBED_SUBJECT" attributes="email" save_date="2020-09-15 14:47:03"><![CDATA[طلب الموافقة على اشتراك]]></key>
         <key id="email&amp;_APPROVED_SUBSCRIBED_TEXT" attributes="email" save_date="2020-09-15 14:47:03"><![CDATA[لقد تمت الموافقة على طلبك  من قبل المسؤول للاشتراك في دورة يمكنك ان تدخل الدورة من خلال النقر على الرابط الموجود <a href="[url]">[url]</a>]]></key>
         <key id="email&amp;_APPROVED_USER_TEXT" attributes="email" save_date="2020-09-15 14:47:03"><![CDATA[أكد مسؤول طلب الاشتراك الخاص بك<a href="[url]">[url]</a>]]></key>
@@ -1254,7 +1254,7 @@ Username: [userid]]]></key>
 <br/>
 <br/>
 لتغيير هذه الكلمات الرجاء الذهاب إلى ادارة المراقبة / اللغة ، ابحث عن <b>login</b> and edit the key <b>_INTRO_STD_TEXT</b>]]></key>
-        <key id="login&amp;_INTRO_STD_TEXT_TITLE" attributes="" save_date="2020-09-15 14:47:03"><![CDATA[دوكوبو هو المصدر المفتوح منصة التعلم الإلكتروني   تستخدم في الشركات والتعليم العالي forma.lms (LMS and LCMS).]]></key>
+        <key id="login&amp;_INTRO_STD_TEXT_TITLE" attributes="" save_date="2020-09-15 14:47:03"><![CDATA[دوكوبو هو المصدر المفتوح منصة التعلم الإلكتروني   تستخدم في الشركات والتعليم العالي Tangerine365 (LMS and LCMS).]]></key>
         <key id="login&amp;_JUMP_TO_LOGIN" attributes="" save_date="2020-09-15 14:47:03"><![CDATA[الانتقال إلى نموذج تسجيل الدخول]]></key>
         <key id="login&amp;_LDAPACTIVE" attributes="" save_date="2020-09-15 14:47:03"><![CDATA[مصادقة نشطة ، وظائف غير متاحة ، يرجى الاتصال بمسؤولLDAP]]></key>
         <key id="login&amp;_LOGIN" attributes="" save_date="2020-09-15 14:47:03"><![CDATA[تسجيل الدخول]]></key>

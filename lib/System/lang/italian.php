@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-define('_INSTALLER_TITLE', 'forma.lms - Installazione');
+define('_INSTALLER_TITLE', 'Tangerine365 - Installazione');
 define('_INSTALL', 'Installazione');
 define('_JUMP_TO_CONTENT', 'Salta al contenuto');
 
@@ -54,7 +54,7 @@ define('_CANT_CONNECT_WITH_DB', 'Non &egrave; stato possibile connettersi al dat
 define('_DB_NOT_EMPTY', 'Il database specificato non è vuoto');
 define('_CANT_SELECT_DB', 'Non &egrave; stato possibile trovare il database specificato, controlla i parametri inseriti');
 define('_CANT_CONNECT_WITH_FTP', 'Non &egrave; stato possibile connettersi tramite ftp al server specificato, controlla i parametri inseriti');
-define('_SQL_STRICT_MODE_WARN', 'La modalit&agrave; <a href="http://dev.mysql.com/doc/en/server-sql-mode.html" target="_blank">strict mode</a> di MySQL &egrave; attiva; forma.lms non la supporta, ti preghiamo di disattivarla');
+define('_SQL_STRICT_MODE_WARN', 'La modalit&agrave; <a href="http://dev.mysql.com/doc/en/server-sql-mode.html" target="_blank">strict mode</a> di MySQL &egrave; attiva; Tangerine365 non la supporta, ti preghiamo di disattivarla');
 define('_SQL_STRICT_MODE', 'MySQL <a href="http://dev.mysql.com/doc/en/server-sql-mode.html" target="_blank">strict mode</a>');
 define('_DB_WILL_BE_CREATED', 'Il database sarà creato');
 define('_CHECKED_DIRECTORIES', 'Alcune delle directory per il salvataggio dei file non esistono oppure non hanno permessi adeguati');
@@ -64,12 +64,12 @@ define('_EMPTY_DIRECTORIES', '');
 define('_SELECT_WHATINSTALL', 'Seleziona quali applicativi vuoi installare');
 define('_WARNING_NOT_INSTALL', '<b>Attenzione</b>: se si deseleziona un applicativo non sar&agrave; pi&ugrave; possibile installarlo in futuro usando la procedura automatica.');
 
-define('_FRAMEWORK', 'forma.lms Core Framework');
-define('_LMS', 'forma.lms Learning Management System');
-define('_ECOM', 'forma.lms E-Commerce');
-define('_CMS', 'forma.lms Content Management System');
-define('_KMS', 'forma.lms Knowledge Management System');
-define('_SCS', 'forma.lms Syncronous Collaborative System');
+define('_FRAMEWORK', 'Tangerine365 Core Framework');
+define('_LMS', 'Tangerine365 Learning Management System');
+define('_ECOM', 'Tangerine365 E-Commerce');
+define('_CMS', 'Tangerine365 Content Management System');
+define('_KMS', 'Tangerine365 Knowledge Management System');
+define('_SCS', 'Tangerine365 Syncronous Collaborative System');
 
 define('_NEXT', 'Passo successivo');
 define('_BACK', 'Torna indietro');
@@ -102,11 +102,11 @@ define('_FTP_PASS', 'Password');
 define('_FTP_CONFPASS', 'Conferma password');
 define('_FTP_PATH', 'Percorso FTP (è dove sono archiviati i file, es. /htdocs/ /mainfile_html/)');
 
-define('_SOFTWARE_LICENSE', 'Licenza software degli applicativi forma.lms');
+define('_SOFTWARE_LICENSE', 'Licenza software degli applicativi Tangerine365');
 define('_AGREE_LICENSE', 'Accetto i termini della licenza software');
 define('_MUST_ACCEPT_LICENSE', "E' necessario accettare i termini della licenza software per continuare.");
 
-define('_DOMXML_REQUIRED', 'Per installare la suite forma.lms &egrave; necessario che sia installato il modulo domxml o PHP 5 o successivo.');
+define('_DOMXML_REQUIRED', 'Per installare la suite Tangerine365 &egrave; necessario che sia installato il modulo domxml o PHP 5 o successivo.');
 
 define('_NUMBER_ESTIMATED_USERS', 'Numero di utenti registrati stimati');
 define('_LESS_THAN50', 'Meno di 50');
@@ -213,35 +213,20 @@ define('_ON', 'ON ');
 define('_OFF', 'OFF ');
 define('_NEXT_STEP', 'Passo successivo ');
 define('_ONLY_IF_YU_WANT_TO_USE_IT', 'Considerare questa nota solo se si intende usare LDAP ');
-define('_NOTSCORM', "Questo server non supporta domXML per php4 e non è php 5, non puoi installare forma.lms qui, chiedi al tuo provider di installare l'estensione domxml");
+define('_NOTSCORM', "Questo server non supporta domXML per php4 e non è php 5, non puoi installare Tangerine365 qui, chiedi al tuo provider di installare l'estensione domxml");
 define('_YOU_DONT_HAVE_FUNCTION_OVERLOAD', 'la funzione overload non è attiva, per farla funzionare devi avere installato una versione di PHP uguale maggiore alla 4.3.0. Linux mandriva non è compilata con la funzione overload, cerca un file con un nome simile a php4-overload-xxxxx.mdk e installa tu il modulo, fedora core4 ha invece un bug <a href="http://download.fedora.redhat.com/pub/fedora/linux/core/updates/4/" target="_blank">che va patchato</a>. Se sei su windows ti consigliamo di installare <a href="http://www.easyphp.org" target="_blank">easyphp 1.8</a>.');
 define('_CRITICAL_ERROR', 'Errore critico ');
 define('_MBSTRING', 'Supporto Multibyte');
 define('_PHP_TIMEZONE', 'Timezone Installazione');
 
-define('_INSTALLER_INTRO_TEXT', 'forma.lms &egrave; un Learning Management System open source mantenuto da un gruppo di aziende italiane, già utilizzato da centinaia di grandi aziende ed universit&agrave; in tutto il mondo.
-<p><strong>Key Features</strong></p>
-<ul>
-<li>Supporto a <em>Scorm 1.2 e 2004&nbsp;</em></li>
-<li>Configurabile per adattarsi al modello didattico desiderato (autoapprendimento in&nbsp;<em>self-training</em>,&nbsp;<em>blended learning</em>,&nbsp;<em>collaborative learning</em>,&nbsp;<em>social learning</em>)</li>
-<li>Authoring Tool per la gestione di <em>Test</em>, <em>Questionari</em>, <em>File download</em>&nbsp;di qualsiasi formato, <em>Pagine web</em>, <em>Faq</em>, <em>Glossari</em>, <em>Sitografie</em></li>
-<li><em>Forum</em>, <em>Wiki</em>, <em>Chat</em>, <em>Project Management</em>,&nbsp;<em>Repository&nbsp;</em>(Consegna Relazioni)</li>
-<li>Gestione delle <em>competenze</em>, <em>gap analysis</em> e <em>personal development plan</em></li>
-<li>Emissione di <em>certificati pdf</em>&nbsp;</li>
-<li> Interfacciamento con software per le risorse umane (<em>SAP</em>, <em>Cezanne</em>, <em>Lotus Notes</em>, ...) e altre realt&agrave; aziendali (<em>LDAP</em>, <em>Active Directory</em>, <em>Custom Made Solution</em>)</li>
-<li>Interfacciamento con <em>Google Apps</em>, <em>Facebook</em>, <em>Twitter </em>e <em>Linkedin</em></li>
-<li>Sistema di <em>report </em>e <em>business intelligence</em> completamente personalizzabile</li>
-<li>Gestione di figure intermedie (<em>area manager</em>) per il monitoring e la gestione della formazione</li>
-<li>Supporto multilingua e supporto <em>LTR</em>(left-to-right) e <em>RTL </em>(right-to-left)</li>
-<li>Supporto per i <em>dispositivi Mobile</em></li>
-</ul>');
+define('_INSTALLER_INTRO_TEXT', 'Tangerine365 is a Learning Management System for companies, schools and public organisations. It manages courses, learning objects, classrooms, certificates and reports.');
 
 define('_DOWNLOAD_CONFIG', 'Scarica file di configurazione');
 define('_TRY_AGAIN', 'Riprova');
 define('_LOADING', 'Caricamento');
 define('_LANGUAGES', 'Linguaggi');
 
-define('_UPGRADER_TITLE', 'forma.lms - Aggiornamento');
+define('_UPGRADER_TITLE', 'Tangerine365 - Aggiornamento');
 define('_UPGRADE_CONFIG', 'Aggiornamento del file config.php');
 define('_UPG_CONFIG_OK', 'Config.php aggiornato correttamente');
 define('_UPG_CONFIG_NOT_CHANGED', "Config.php gia' aggiornato");
@@ -249,12 +234,12 @@ define('_UPG_CONFIG_NOT_SAVED', 'config.php non salvato');
 define('_UPGRADING', 'Aggiornamento in corso');
 define('_UPGRADING_LANGUAGES', 'Aggiornamento linguaggi');
 define('_UPGRADE_COMPLETE', 'Aggiornamento completato');
-define('_VERSION', 'Versione forma.lms');
+define('_VERSION', 'Versione Tangerine365');
 define('_START', 'Iniziale');
 define('_END', 'Finale');
-define('_INVALID_CONFIG_FILE', 'File config.php non valido; assicurati che sia della versione di forma.lms specificata alla voce "Iniziale"');
-define('_UPGRADE_NOT_NEEDED', "Hai già l'ultima versione di forma.lms; non è necessario aggiornare.");
-define('_UPGRADE_NOT_NEEDED_FILE_IS_LATER', "Sembra che la tua versione di forma.lms  sia successiva a quella dell'aggiornamento, nessun aggiornamento è necessario.");
+define('_INVALID_CONFIG_FILE', 'File config.php non valido; assicurati che sia della versione di Tangerine365 specificata alla voce "Iniziale"');
+define('_UPGRADE_NOT_NEEDED', "Hai già l'ultima versione di Tangerine365; non è necessario aggiornare.");
+define('_UPGRADE_NOT_NEEDED_FILE_IS_LATER', "Sembra che la tua versione di Tangerine365  sia successiva a quella dell'aggiornamento, nessun aggiornamento è necessario.");
 
 define('_USEFUL_LINKS', 'Link utili');
 

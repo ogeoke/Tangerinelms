@@ -1795,6 +1795,7 @@
         var rangeSelect = form.querySelector('[data-gmf-report-range]');
         var custom = form.querySelector('[data-gmf-report-custom]');
         var help = form.querySelector('[data-gmf-report-help]');
+        var previewMark = form.querySelector('[data-gmf-report-preview]');
         var submit = form.querySelector('[data-gmf-report-submit]');
         var definitions = JSON.parse(form.getAttribute('data-definitions') || '{}');
 
@@ -1805,7 +1806,10 @@
                 field.hidden = !on;
                 field.querySelectorAll('select, input').forEach(function (control) { control.disabled = !on; });
             });
-            if (definitions[report]) help.textContent = definitions[report].help;
+            if (definitions[report]) {
+                help.textContent = definitions[report].help;
+                if (previewMark) previewMark.hidden = !definitions[report].preview;
+            }
             syncRange();
         }
 
@@ -1836,6 +1840,7 @@
             submit.querySelector('[data-gmf-report-submit-label]').textContent = 'Generate Report';
         });
         syncFilters();
+        initLearnerLookup(form);
 
         document.querySelectorAll('[data-gmf-report-export]').forEach(function (link) {
             link.addEventListener('click', function (event) {
@@ -1846,6 +1851,93 @@
                 label.textContent = 'Preparing\u2026';
                 window.setTimeout(function () { link.classList.remove('is-busy'); label.textContent = original; }, 2500);
             });
+        });
+    }
+
+    // The Reports Learner filter: a lookup, not a list. Typing (2+ letters)
+    // asks the server (?op=learners) for a few learners of this tenant -
+    // id and display name only; the server validates the chosen id again
+    // before running a report. Arrow keys move, Enter picks, Escape closes;
+    // editing the text clears the choice, an empty field means all learners.
+    function initLearnerLookup(form) {
+        var input = form.querySelector('[data-gmf-learner-lookup]');
+        if (!input) return;
+        var hidden = form.querySelector('[data-gmf-learner-value]');
+        var list = form.querySelector('[data-gmf-learner-list]');
+        var endpoint = input.getAttribute('data-endpoint');
+        var timer = null;
+        var request = 0;
+        var items = [];
+        var active = -1;
+
+        function close() {
+            list.hidden = true;
+            list.innerHTML = '';
+            input.setAttribute('aria-expanded', 'false');
+            input.removeAttribute('aria-activedescendant');
+            items = [];
+            active = -1;
+        }
+        function highlight(i) {
+            active = i;
+            Array.prototype.forEach.call(list.children, function (li, n) {
+                li.setAttribute('aria-selected', n === i ? 'true' : 'false');
+                li.classList.toggle('is-active', n === i);
+            });
+            if (i >= 0 && list.children[i]) input.setAttribute('aria-activedescendant', list.children[i].id);
+            else input.removeAttribute('aria-activedescendant');
+        }
+        function pick(i) {
+            if (!items[i]) return;
+            hidden.value = String(items[i].id);
+            input.value = items[i].name;
+            close();
+        }
+        function render(learners, query) {
+            items = learners;
+            list.innerHTML = '';
+            if (!learners.length) {
+                var empty = document.createElement('li');
+                empty.className = 'gmf-report-lookup__empty';
+                empty.textContent = 'No learners match "' + query + '"';
+                list.appendChild(empty);
+            }
+            learners.forEach(function (l, i) {
+                var li = document.createElement('li');
+                li.id = 'gmf-report-learner-option-' + i;
+                li.setAttribute('role', 'option');
+                li.setAttribute('aria-selected', 'false');
+                li.textContent = l.name;
+                li.addEventListener('mousedown', function (event) { event.preventDefault(); pick(i); });
+                list.appendChild(li);
+            });
+            list.hidden = false;
+            input.setAttribute('aria-expanded', 'true');
+            highlight(-1);
+        }
+        function search() {
+            var query = input.value.trim();
+            if (query.length < 2) { close(); return; }
+            var mine = ++request;
+            fetch(endpoint + '&q=' + encodeURIComponent(query), { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+                .then(function (r) { return r.json(); })
+                .then(function (body) { if (mine === request && document.activeElement === input) render((body && body.learners) || [], query); })
+                .catch(function () { close(); });
+        }
+        input.addEventListener('input', function () {
+            hidden.value = '';
+            window.clearTimeout(timer);
+            timer = window.setTimeout(search, 250);
+        });
+        input.addEventListener('keydown', function (event) {
+            if (event.key === 'ArrowDown' && items.length) { event.preventDefault(); highlight(Math.min(items.length - 1, active + 1)); }
+            else if (event.key === 'ArrowUp' && items.length) { event.preventDefault(); highlight(Math.max(0, active - 1)); }
+            else if (event.key === 'Enter' && !list.hidden && active >= 0) { event.preventDefault(); pick(active); }
+            else if (event.key === 'Escape' && !list.hidden) { event.preventDefault(); close(); }
+        });
+        input.addEventListener('blur', function () {
+            window.setTimeout(close, 100);
+            if (!input.value.trim()) hidden.value = '';
         });
     }
 

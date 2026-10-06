@@ -80,10 +80,8 @@ final class TransactionService
     private function filters(array $q): array
     {
         $tz = new \DateTimeZone(date_default_timezone_get());
-        // The Source column shows event labels ("Course Completed"): a search matching a label finds its event.
-        $events = $q['q'] === '' ? [] : array_values(array_filter(EventRegistry::names(), static fn(string $e): bool => mb_stripos(self::eventLabel($e), $q['q']) !== false));
         return [
-            'q' => $q['q'], 'events' => $events, 'status' => $q['status'] ?: null, 'type' => $q['type'] ?: null,
+            'q' => $q['q'], 'events' => self::eventsMatching($q['q']), 'status' => $q['status'] ?: null, 'type' => $q['type'] ?: null,
             'from' => $q['from'] !== '' ? new \DateTimeImmutable($q['from'] . ' 00:00:00', $tz) : null,
             'to' => $q['to'] !== '' ? (new \DateTimeImmutable($q['to'] . ' 00:00:00', $tz))->modify('+1 day') : null,
         ];
@@ -198,6 +196,51 @@ final class TransactionService
             }
         }
         return $n;
+    }
+
+    /**
+     * The events whose label contains $q: the Source column shows event
+     * labels ("Course Completed"), so a search matching a label finds its
+     * event (repository filter "events").
+     *
+     * @return list<string>
+     */
+    public static function eventsMatching(string $q): array
+    {
+        return $q === '' ? [] : array_values(array_filter(EventRegistry::names(), static fn(string $e): bool => mb_stripos(self::eventLabel($e), $q) !== false));
+    }
+
+    /**
+     * Repository rows (TransactionRepository::page / details) as the
+     * Transactions DTOs - the same labels, statuses, references and times
+     * as the Transactions page (Reports, M9, reuses them).
+     *
+     * @return list<array>
+     */
+    public function presentRows(array $rows): array
+    {
+        return $this->present($rows);
+    }
+
+    /**
+     * Source filter options (TransactionRepository::SOURCES) labelled as
+     * the Source column labels them: code => label, by label. A rule
+     * reward for an event is "event:<event name>".
+     *
+     * @return array<string, string>
+     */
+    public static function sourceOptions(): array
+    {
+        $out = [
+            'manual_adjustment' => 'Manual adjustment', 'deduction' => 'Deduction', 'reversal' => 'Reversal', 'rule' => 'Rule',
+            'badge_reward' => 'Badge reward', 'achievement_reward' => 'Achievement reward', 'challenge' => 'Challenge', 'quiz' => 'Quiz', 'poll' => 'Poll',
+            'manual_award' => 'Manual award', 'progress' => 'Progress',
+        ];
+        foreach (EventRegistry::names() as $event) {
+            $out['event:' . $event] = self::eventLabel($event);
+        }
+        asort($out, SORT_NATURAL | SORT_FLAG_CASE);
+        return $out;
     }
 
     /** A text cell that a spreadsheet would read as a formula gets a leading apostrophe. */

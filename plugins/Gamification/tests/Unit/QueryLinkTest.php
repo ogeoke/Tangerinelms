@@ -8,8 +8,8 @@ use PHPUnit\Framework\TestCase;
  * Forma sets arg_separator.output to "&amp;". A view that builds a link
  * with a bare http_build_query() and then escapes it for the href produces
  * "&amp;amp;", and the browser sends "amp;q" / "amp;page" (search, filters
- * and pages silently lost). The admin Learners, Transactions and
- * Leaderboards pages and the learner Activity and Leaderboard pages build their links with
+ * and pages silently lost). The admin Learners, Transactions,
+ * Leaderboards and Reports pages and the learner Activity and Leaderboard pages build their links with
  * gmf_query_url(): this runs each view's own URL builder under Forma's
  * separator and checks the search, filter and pagination links.
  *
@@ -24,6 +24,7 @@ final class QueryLinkTest extends TestCase
         'Features/appCore/views/gamification/activity.php' => '$ledgerUrl',
         'Features/appLms/views/gamification/activity.php' => '$url',
         'Features/appLms/views/gamification/leaderboard.php' => '$url',
+        'Features/appCore/views/gamification/reports.php' => '$reportUrl',
     ];
 
     protected function setUp(): void
@@ -34,10 +35,10 @@ final class QueryLinkTest extends TestCase
     }
 
     /** The URL builder closure as the view defines it, evaluated with the view's variables. */
-    private static function builder(string $view, array $vars): \Closure
+    private static function builder(string $view, array $vars, ?string $name = null): \Closure
     {
         $src = (string)file_get_contents(dirname(__DIR__, 2) . '/' . $view);
-        $name = self::VIEWS[$view];
+        $name ??= self::VIEWS[$view];
         $start = strpos($src, $name . ' = static ');
         self::assertNotFalse($start, $view . ' defines ' . $name);
         $end = str_starts_with(substr($src, $start + strlen($name) + 10, 2), 'fn') ? strpos($src, ";\n", $start) : strpos($src, "\n};", $start) + 2;
@@ -107,5 +108,30 @@ final class QueryLinkTest extends TestCase
         foreach (array_keys(self::VIEWS) as $view) {
             $this->assertStringNotContainsString('http_build_query(', (string)file_get_contents(dirname(__DIR__, 2) . '/' . $view), $view . ' uses gmf_query_url()');
         }
+    }
+
+    public function testReportSortPageAndExportLinks(): void
+    {
+        $p = ['report' => 'xp_transactions', 'range' => 'custom', 'from' => '2026-09-01', 'to' => '2026-09-30',
+            'filters' => ['learner' => '12', 'event_type' => 'event:course.completed', 'transaction_type' => '', 'tx_status' => 'revoked'],
+            'q' => 'ann & lee', 'sort' => 'at', 'dir' => 'desc', 'page' => 2, 'errors' => []];
+        $common = ['report' => 'xp_transactions', 'range' => 'custom', 'from' => '2026-09-01', 'to' => '2026-09-30', 'learner' => '12',
+            'event_type' => 'event:course.completed', 'tx_status' => 'revoked', 'q' => 'ann & lee'];
+        $view = 'Features/appCore/views/gamification/reports.php';
+        class_exists('GamificationReports', false) || class_alias(\Plugin\Gamification\Support\GamificationReports::class, 'GamificationReports'); // the view imports it with "use"
+        $report = self::builder($view, ['p' => $p]);
+        $this->assertLink($report(['sort' => 'amount', 'dir' => 'asc', 'page' => null]), 'adm/gamification/reports', $common + ['sort' => 'amount', 'dir' => 'asc', 'generate' => '1']);
+        $this->assertLink($report(['page' => 3]), 'adm/gamification/reports', $common + ['sort' => 'at', 'dir' => 'desc', 'page' => '3', 'generate' => '1']);
+        $export = self::builder($view, ['p' => $p], '$exportUrl');
+        $this->assertLink($export('xlsx'), 'adm/gamification/reportexport', ['format' => 'xlsx'] + $common + ['sort' => 'at', 'dir' => 'desc']);
+    }
+
+    public function testTheReportsControllerBuildsNoBareQuery(): void
+    {
+        $src = (string)file_get_contents(dirname(__DIR__, 2) . '/Features/appCore/controllers/GamificationAdmController.php');
+        $start = strpos($src, 'public function reports()');
+        $section = substr($src, $start, strpos($src, 'private function reportInput()', $start) - $start);
+        $this->assertStringNotContainsString('http_build_query(', $section, 'the export-error redirect uses gmf_query_url()');
+        $this->assertSame(2, substr_count($section, "header('Location: ' . gmf_query_url('adm/gamification/reports'"));
     }
 }

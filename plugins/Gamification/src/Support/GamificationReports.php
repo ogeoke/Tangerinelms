@@ -2,6 +2,8 @@
 
 namespace Plugin\Gamification\Support;
 
+use Plugin\Gamification\Reports\ReportCatalog;
+
 defined('IN_FORMA') or exit('Direct access is forbidden.');
 
 /**
@@ -11,22 +13,21 @@ defined('IN_FORMA') or exit('Direct access is forbidden.');
  * (same report, filters, search and sort - just every page).
  *
  * Each report is a definition (columns, the filters it accepts, default
- * sort, search placeholder and the fields search looks at) plus a dataset
- * builder. The builders read the same sources the individual admin pages
- * use, so a metric is never calculated two ways:
- *   - Learner Summary / Engagement: learners() (Learners page) + learner
- *     profiles + the XP ledger + reportParticipation();
- *   - XP / Transactions: transactionLedger() (Activity / Transactions page);
- *   - Leaderboard: leaderboardStandings() + leaderboardConfig()
- *     (Leaderboards page ranking, department visibility, anonymisation);
- *   - Challenges / Quizzes / Polls: the admin catalogs +
- *     reportParticipation().
+ * sort, search placeholder) plus its data:
+ *   - REAL (M9B1): Learner Summary, XP / Transactions, Badges &
+ *     Achievements and Leaderboard read persisted data of the Db's tenant
+ *     through Plugin\Gamification\Reports providers - filtering, search,
+ *     sort and paging in SQL, exports streamed from a key snapshot. Their
+ *     filter values are validated against the tenant (ReportCatalog): an
+ *     unknown or foreign id is refused with a notice, never widened to all.
+ *   - PREVIEW (until M9B2): Challenge Participation, Quiz Performance,
+ *     Poll Participation and Engagement still build their rows from
+ *     GamificationMockData in PHP. They are flagged 'preview' and always
+ *     carry the "Preview data" marker (screen and exports).
  *
- * Phase 2: the sources are GamificationMockData (no database, no tenant
- * column yet). In Phase 3 the builders swap to tenant-scoped repositories
- * (tenant_id, or NULL on Enterprise) with SQL filtering / GROUP BY / paging;
- * the definitions, the parameter handling, the preview and the exporters
- * stay as they are.
+ * Dates: strict Y-m-d; a custom range needs both days (a reversed range is
+ * swapped); the range is [from 00:00, the day after "to" 00:00) in the LMS
+ * timezone (ReportRange).
  */
 final class GamificationReports
 {
@@ -84,56 +85,65 @@ final class GamificationReports
             'learner_summary' => [
                 'label' => 'Learner Summary', 'icon' => 'users',
                 'help' => 'Overall learner rankings and gamification activity.',
-                'description' => 'Overview of learner rankings and gamification activity for the selected period.',
-                'noun' => ['learner', 'learners'], 'search' => 'Search learners…', 'search_fields' => ['learner', 'department'],
-                'filters' => ['date', 'department', 'learner', 'level', 'status'],
+                'description' => 'Learner rankings, levels and gamification activity. Challenges, quizzes and polls count the selected period.',
+                'noun' => ['learner', 'learners'], 'search' => 'Search learners…',
+                'filters' => ['date', 'learner', 'level', 'status'],
                 'sort' => ['rank', 'asc'],
                 'columns' => [
-                    ['rank', 'Rank', 'rank', true], ['learner', 'Learner', 'learner', true], ['department', 'Department', 'text', true],
-                    ['level', 'Level', 'number', true], ['xp', 'XP', 'xp', true], ['badges', 'Badges', 'number', true],
-                    ['achievements', 'Achievements', 'number', true], ['challenges', 'Challenges', 'number', true],
-                    ['quizzes', 'Quizzes', 'number', true], ['polls', 'Polls', 'number', true], ['streak', 'Streak', 'days', true],
+                    ['rank', 'Rank', 'rank', true], ['learner', 'Learner', 'learner', true],
+                    ['level', 'Level', 'number', true], ['xp', 'Current XP', 'xp', true], ['badges', 'Badges earned', 'number', true],
+                    ['achievements', 'Achievements earned', 'number', true], ['challenges', 'Challenges', 'number', true],
+                    ['quizzes', 'Quizzes', 'number', true], ['polls', 'Polls', 'number', true], ['streak', 'Streak', 'untracked', false],
                 ],
                 'notes' => [
-                    'XP' => 'XP balance (all time) - the value learners are ranked by.',
-                    'Badges / Achievements' => 'Earned in total.',
-                    'Challenges / Quizzes / Polls' => 'Challenges completed, gamification quizzes passed and polls answered in the date range.',
-                    'Streak' => 'Current streak (the history of streaks is not stored).',
+                    'Rank' => 'Leaderboard rank by current XP (ties share a rank: 1, 2, 2, 4). Learners with no XP or a suspended account are not ranked (—).',
+                    'Level / Current XP' => 'The learner\'s current level and current XP balance (awards minus deductions and reversals).',
+                    'Badges / Achievements earned' => 'Every badge grant and achievement unlock ever recorded, including ones revoked later. Not limited by the date range.',
+                    'Challenges / Quizzes / Polls' => 'Challenges completed, gamification quizzes passed and named polls answered in the date range. Anonymous polls are never attributed to a learner.',
+                    'Streak' => 'Not tracked yet.',
                 ],
             ],
             'xp_transactions' => [
                 'label' => 'XP / Transactions', 'icon' => 'arrow-left-right',
                 'help' => 'Every XP and reward transaction in the ledger.',
-                'description' => 'XP and reward transactions from the gamification ledger for the selected period.',
-                'noun' => ['transaction', 'transactions'], 'search' => 'Search transactions…', 'search_fields' => ['learner', 'department', 'source', 'rule', 'reward', 'reference'],
-                'filters' => ['date', 'department', 'learner', 'event_type', 'transaction_type', 'tx_status'],
+                'description' => 'XP and reward transactions for the selected period - the records of the Activity / Transactions page.',
+                'noun' => ['transaction', 'transactions'], 'search' => 'Search transactions…',
+                'filters' => ['date', 'learner', 'event_type', 'transaction_type', 'tx_status'],
                 'sort' => ['at', 'desc'],
                 'columns' => [
-                    ['at', 'Date / time', 'datetime', true], ['learner', 'Learner', 'learner', true], ['department', 'Department', 'text', true],
-                    ['source', 'Event', 'text', true], ['rule', 'Source rule', 'text', false], ['reward', 'Reward', 'text', false],
-                    ['amount', 'XP', 'xp', true], ['reward_type', 'Type', 'text', true], ['tx_status', 'Status', 'status', true], ['reference', 'Reference', 'text', false],
+                    ['at', 'Date / time', 'datetime', true], ['learner', 'Learner', 'learner', false],
+                    ['source', 'Source', 'text', false], ['rule', 'Source rule', 'text', false], ['reward', 'Reward', 'text', false],
+                    ['amount', 'XP', 'xp', true], ['reward_type', 'Type', 'text', false], ['tx_status', 'Status', 'status', false], ['reference', 'Reference', 'text', false],
                 ],
-                'notes' => ['XP' => 'Signed XP of the transaction (reversals are negative); badge and achievement rewards have none.'],
+                'notes' => [
+                    'XP' => 'The signed XP applied by that transaction (deductions and reversals are negative). Badge and achievement records carry no XP themselves; their rewards are separate XP transactions.',
+                    'Status' => 'Granted, Reversed (another transaction reversed it) or Revoked (a revoked badge or achievement). Rule outcomes that paid nothing are in the Event Log, not here.',
+                ],
             ],
             'badges_achievements' => [
                 'label' => 'Badges & Achievements', 'icon' => 'award',
-                'help' => 'Badges and achievements learners have earned.',
-                'description' => 'Badges and achievements earned by learners.',
-                'noun' => ['award', 'awards'], 'search' => 'Search badges and achievements…', 'search_fields' => ['learner', 'department', 'item'],
-                'filters' => ['date', 'department', 'learner', 'item_type', 'item'],
+                'help' => 'Badges and achievements learners have earned, including revoked ones.',
+                'description' => 'The history of badge awards and achievement unlocks, including ones revoked later.',
+                'noun' => ['award', 'awards'], 'search' => 'Search badges and achievements…',
+                'filters' => ['date', 'learner', 'item_type', 'item'],
                 'sort' => ['earned_at', 'desc'],
                 'columns' => [
-                    ['learner', 'Learner', 'learner', true], ['department', 'Department', 'text', true], ['item_type', 'Type', 'text', true],
-                    ['item', 'Badge / achievement', 'text', true], ['rarity', 'Rarity', 'text', true], ['xp', 'XP reward', 'xp', true], ['earned_at', 'Earned', 'date', true],
+                    ['learner', 'Learner', 'learner', true], ['item_type', 'Type', 'text', true],
+                    ['item', 'Badge / achievement', 'text', true], ['rarity', 'Rarity', 'text', true], ['xp', 'XP reward', 'xp', true],
+                    ['earned_at', 'Earned', 'date', true], ['status', 'Status', 'status', true],
                 ],
-                'notes' => ['Earned' => 'Badge earned dates are recorded; achievement completion dates are not stored yet, so achievements are not limited by the date range.'],
+                'notes' => [
+                    'Earned' => 'When the badge was awarded or the achievement unlocked. The date range matches this date.',
+                    'XP reward' => 'The XP actually paid for that award or unlock (not the current setting of the badge or achievement).',
+                    'Status' => 'Revoked awards stay listed: a revoke ends the holding, it does not erase that the award happened.',
+                ],
             ],
             'challenge_participation' => [
                 'label' => 'Challenge Participation', 'icon' => 'flag',
                 'help' => 'Who joined each challenge and how far they got.',
                 'description' => 'Learner participation and progress in gamification challenges.',
                 'noun' => ['participation', 'participations'], 'search' => 'Search challenges or learners…', 'search_fields' => ['learner', 'department', 'challenge'],
-                'filters' => ['date', 'challenge', 'department', 'learner', 'participation_status'],
+                'filters' => ['date', 'challenge', 'participation_status'], 'preview' => true,
                 'sort' => ['joined_at', 'desc'],
                 'columns' => [
                     ['learner', 'Learner', 'learner', true], ['department', 'Department', 'text', true], ['challenge', 'Challenge', 'text', true],
@@ -144,23 +154,28 @@ final class GamificationReports
             ],
             'leaderboard' => [
                 'label' => 'Leaderboard', 'icon' => 'trophy',
-                'help' => 'The leaderboard standings, as ranked on the Leaderboards page.',
-                'description' => 'Leaderboard standings using the leaderboard configuration.',
-                'noun' => ['learner', 'learners'], 'search' => 'Search learners…', 'search_fields' => ['learner', 'department'],
-                'filters' => ['period', 'scope', 'department'],
+                'help' => 'The current leaderboard standings, as ranked on the Leaderboards page.',
+                'description' => 'Current leaderboard standings for the selected period.',
+                'noun' => ['learner', 'learners'], 'search' => 'Search learners…',
+                'filters' => ['period'],
                 'sort' => ['rank', 'asc'],
                 'columns' => [
-                    ['rank', 'Rank', 'rank', true], ['learner', 'Learner', 'learner', true], ['department', 'Department', 'text', true],
-                    ['level', 'Level', 'number', true], ['xp', 'XP', 'xp', true], ['badges', 'Badges', 'number', true], ['streak', 'Streak', 'days', true],
+                    ['rank', 'Rank', 'rank', true], ['learner', 'Learner', 'learner', true],
+                    ['level', 'Level', 'number', true], ['xp', 'XP', 'xp', true], ['badges', 'Badges held', 'number', true], ['streak', 'Streak', 'untracked', false],
                 ],
-                'notes' => ['Ranking' => 'Same standings and ranks as the Leaderboards page (all-time XP). Anonymised names and a hidden department follow the leaderboard settings.'],
+                'notes' => [
+                    'Ranking' => 'Same standings and ranks as the Leaderboards page: all time ranks by current XP; this month / this week by the net XP of that period. Ties share a rank (1, 2, 2, 4). Search narrows the list without renumbering.',
+                    'Badges held' => 'Badges the learner currently holds (revoked badges are not counted).',
+                    'History' => 'Only the current standings are available: past rankings are not recorded.',
+                    'Streak' => 'Not tracked yet.',
+                ],
             ],
             'quiz_performance' => [
                 'label' => 'Quiz Performance', 'icon' => 'circle-help',
                 'help' => 'Gamification quiz results per learner.',
                 'description' => 'Gamification quiz attempts, scores and XP per learner (not LMS course tests).',
                 'noun' => ['result', 'results'], 'search' => 'Search quizzes or learners…', 'search_fields' => ['learner', 'department', 'quiz'],
-                'filters' => ['date', 'quiz', 'department', 'learner', 'result'],
+                'filters' => ['date', 'quiz', 'result'], 'preview' => true,
                 'sort' => ['last_at', 'desc'],
                 'columns' => [
                     ['learner', 'Learner', 'learner', true], ['department', 'Department', 'text', true], ['quiz', 'Quiz', 'text', true],
@@ -174,20 +189,20 @@ final class GamificationReports
                 'help' => 'Who took part in each poll (anonymous polls as totals only).',
                 'description' => 'Poll participation. Anonymous polls are shown as totals only - respondents are never listed.',
                 'noun' => ['record', 'records'], 'search' => 'Search polls or learners…', 'search_fields' => ['learner', 'department', 'poll'],
-                'filters' => ['date', 'poll', 'department', 'learner'],
+                'filters' => ['date', 'poll'], 'preview' => true,
                 'sort' => ['submitted_at', 'desc'],
                 'columns' => [
                     ['learner', 'Learner', 'learner', true], ['department', 'Department', 'text', true], ['poll', 'Poll', 'text', true],
                     ['participation', 'Participation', 'text', false], ['submitted_at', 'Submitted', 'date', true], ['xp', 'XP earned', 'xp', true],
                 ],
-                'notes' => ['Anonymous polls' => 'One total row per anonymous poll (respondent count and XP awarded); it has no learner or department, so it is left out when a learner or department filter is set.'],
+                'notes' => ['Anonymous polls' => 'One total row per anonymous poll (respondent count and XP awarded) - respondents are never listed.'],
             ],
             'engagement' => [
                 'label' => 'Gamification Engagement', 'icon' => 'activity',
                 'help' => 'Cross-feature engagement per learner.',
                 'description' => 'Cross-feature gamification engagement per learner for the selected period.',
                 'noun' => ['learner', 'learners'], 'search' => 'Search learners…', 'search_fields' => ['learner', 'department'],
-                'filters' => ['date', 'department', 'learner', 'activity_type'],
+                'filters' => ['date', 'activity_type'], 'preview' => true,
                 'sort' => ['xp', 'desc'],
                 'columns' => [
                     ['learner', 'Learner', 'learner', true], ['department', 'Department', 'text', true], ['xp', 'XP earned', 'xp', true],
@@ -209,19 +224,17 @@ final class GamificationReports
     public static function filterFields(): array
     {
         return array_map(static fn(array $f) => [self::points($f[0]), $f[1], self::points($f[2])], [
-            'department' => ['Department', 'building-2', 'Filter by department.'],
-            'learner' => ['Learner', 'user', 'Filter by specific learner.'],
-            'level' => ['Level', 'crown', 'Filter by learner level.'],
-            'status' => ['Status', 'circle-check', 'Active, inactive or all learners.'],
-            'event_type' => ['Event type', 'zap', 'The event that produced the transaction.'],
-            'transaction_type' => ['Transaction type', 'arrow-left-right', 'XP, badge or achievement reward.'],
-            'tx_status' => ['Status', 'circle-check', 'Granted, skipped or reversed.'],
+            'learner' => ['Learner', 'user', 'Type at least 2 letters of a learner\'s name.'],
+            'level' => ['Level', 'crown', 'Filter by current learner level.'],
+            'status' => ['Status', 'circle-check', 'Active, suspended or all learners.'],
+            'event_type' => ['Source', 'zap', 'What produced the transaction.'],
+            'transaction_type' => ['Transaction type', 'arrow-left-right', 'XP, badge or achievement.'],
+            'tx_status' => ['Status', 'circle-check', 'Granted, reversed or revoked.'],
             'item_type' => ['Type', 'shapes', 'Badges, achievements or both.'],
             'item' => ['Badge / achievement', 'award', 'A specific badge or achievement.'],
             'challenge' => ['Challenge', 'flag', 'A specific challenge.'],
             'participation_status' => ['Participation status', 'list-checks', 'Where learners are in the challenge.'],
             'period' => ['Period', 'calendar', 'Leaderboard period.'],
-            'scope' => ['Scope', 'globe', 'Whole organisation or one department.'],
             'quiz' => ['Quiz', 'circle-help', 'A specific gamification quiz.'],
             'result' => ['Pass / fail', 'circle-check', 'Best result so far.'],
             'poll' => ['Poll', 'vote', 'A specific poll.'],
@@ -229,38 +242,35 @@ final class GamificationReports
         ]);
     }
 
-    /** Select options for every filter (value => label; '' = all). */
-    public static function filterOptions(): array
+    /**
+     * Select options for the filters (value => label; '' = all): the real
+     * reports' from the tenant (ReportCatalog), the preview reports' from
+     * their sample data. $keys limits the result to those filters, so a
+     * real report never reads sample data; null = every filter (the form).
+     */
+    public static function filterOptions(ReportCatalog $catalog, ?array $keys = null): array
     {
-        $learners = GamificationMockData::learners();
-        usort($learners, static fn($a, $b) => strcmp($a['name'], $b['name']));
-        $departments = array_values(array_unique(array_merge(array_column($learners, 'department'), GamificationMockData::leaderboardDepartments())));
-        sort($departments);
-        $ledger = GamificationMockData::transactionLedger();
-        $sources = array_values(array_unique(array_column($ledger, 'source')));
-        sort($sources);
-        $items = array_merge(array_column(GamificationMockData::badgeCatalog(), 'name'), array_column(GamificationMockData::achievements(), 'name'));
-        sort($items);
-        $pair = static fn(array $values): array => array_combine($values, $values);
-        return [
-            'department' => ['' => 'All departments'] + $pair($departments),
-            'learner' => ['' => 'All learners'] + array_combine(array_column($learners, 'id'), array_column($learners, 'name')),
-            'level' => ['' => 'All levels'] + array_combine(array_column(GamificationMockData::levels(), 'number'), array_map(static fn($l) => $l['number'] . ' · ' . $l['name'], GamificationMockData::levels())),
-            'status' => ['' => 'All learners', 'Active' => 'Active', 'Inactive' => 'Inactive'],
-            'event_type' => ['' => 'All events'] + $pair($sources),
-            'transaction_type' => ['' => 'All types', 'XP' => self::points('XP'), 'Badge' => 'Badge', 'Achievement' => 'Achievement'],
-            'tx_status' => ['' => 'All statuses', 'Granted' => 'Granted', 'Skipped' => 'Skipped', 'Reversed' => 'Reversed'],
-            'item_type' => ['' => 'Badges and achievements', 'Badge' => 'Badges', 'Achievement' => 'Achievements'],
-            'item' => ['' => 'All badges and achievements'] + $pair($items),
-            'challenge' => ['' => 'All challenges'] + array_column(GamificationMockData::challengeCatalog(), 'title', 'id'),
-            'participation_status' => ['' => 'All statuses', 'Joined' => 'Joined', 'In progress' => 'In progress', 'Completed' => 'Completed', 'Expired' => 'Expired'],
-            'period' => ['all_time' => 'All time'],
-            'scope' => ['global' => 'Global', 'department' => 'Department'],
-            'quiz' => ['' => 'All quizzes'] + array_column(array_filter(GamificationMockData::quizCatalog(), static fn($q) => $q['status'] !== 'Draft'), 'title', 'id'),
-            'result' => ['' => 'Passed and failed', 'Passed' => 'Passed', 'Failed' => 'Failed'],
-            'poll' => ['' => 'All polls'] + array_column(GamificationMockData::pollCatalog(), 'question', 'id'),
-            'activity_type' => ['' => 'Any activity', 'xp' => self::points('Earned XP'), 'badges' => 'Earned a badge', 'challenges' => 'Completed a challenge', 'quizzes' => 'Passed a quiz', 'polls' => 'Answered a poll'],
+        $preview = [
+            'challenge' => static fn() => ['' => 'All challenges'] + array_column(GamificationMockData::challengeCatalog(), 'title', 'id'),
+            'participation_status' => static fn() => ['' => 'All statuses', 'Joined' => 'Joined', 'In progress' => 'In progress', 'Completed' => 'Completed', 'Expired' => 'Expired'],
+            'quiz' => static fn() => ['' => 'All quizzes'] + array_column(array_filter(GamificationMockData::quizCatalog(), static fn($q) => $q['status'] !== 'Draft'), 'title', 'id'),
+            'result' => static fn() => ['' => 'Passed and failed', 'Passed' => 'Passed', 'Failed' => 'Failed'],
+            'poll' => static fn() => ['' => 'All polls'] + array_column(GamificationMockData::pollCatalog(), 'question', 'id'),
+            'activity_type' => static fn() => ['' => 'Any activity', 'xp' => self::points('Earned XP'), 'badges' => 'Earned a badge', 'challenges' => 'Completed a challenge', 'quizzes' => 'Passed a quiz', 'polls' => 'Answered a poll'],
         ];
+        $out = $catalog->options();
+        foreach ($preview as $key => $build) {
+            if ($keys === null || in_array($key, $keys, true)) {
+                $out[$key] = $build();
+            }
+        }
+        return $keys === null ? $out : array_intersect_key($out, array_flip($keys));
+    }
+
+    /** Whether a report still shows sample data (until M9B2). */
+    public static function isPreview(string $report): bool
+    {
+        return !empty(self::baseDefinitions()[$report]['preview']);
     }
 
     /** [from, to] (inclusive Y-m-d) for a preset, relative to $today. */
@@ -285,45 +295,88 @@ final class GamificationReports
         }
     }
 
+    /** A strict calendar day (Y-m-d) or null: "2026-02-30" is not a day. */
+    public static function day($value): ?string
+    {
+        if (!is_string($value)) {
+            return null;
+        }
+        $d = \DateTimeImmutable::createFromFormat('!Y-m-d', $value);
+        return $d !== false && $d->format('Y-m-d') === $value ? $value : null;
+    }
+
     /**
      * Validated parameters from request input: the report, the date range
-     * (a preset or a custom from / to - swapped when reversed), the filters
-     * the report accepts (values checked against the options), search,
-     * sort (a sortable column + asc / desc) and page.
+     * (a preset, or a custom range with BOTH days - a reversed range is
+     * swapped), the filters the report accepts, search, sort (a sortable
+     * column + asc / desc) and page. A value that is not available - an
+     * impossible date, a missing custom day, an unknown preset or option, a
+     * learner, level, badge or achievement that is not this tenant's - is
+     * reported in 'errors' (the report is then not run): it is never
+     * silently replaced by "all".
      */
-    public static function normalize(array $in, ?string $today = null): array
+    public static function normalize(array $in, ReportCatalog $catalog, ?string $today = null): array
     {
         $today ??= date('Y-m-d');
+        $errors = [];
         $defs = self::definitions();
-        $report = isset($defs[$in['report'] ?? '']) ? $in['report'] : 'learner_summary';
+        $report = (string)($in['report'] ?? '');
+        if (!isset($defs[$report])) {
+            if ($report !== '') {
+                $errors[] = 'Choose one of the listed report types.';
+            }
+            $report = 'learner_summary';
+        }
         $def = $defs[$report];
-        $preset = isset(self::DATE_PRESETS[$in['range'] ?? '']) ? $in['range'] : 'this_month';
-        $valid = static fn($d) => is_string($d) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $d) && strtotime($d) !== false;
-        if ($preset === 'custom' && $valid($in['from'] ?? null) && $valid($in['to'] ?? null)) {
-            [$from, $to] = [$in['from'], $in['to']];
+        $preset = (string)($in['range'] ?? '');
+        if (!isset(self::DATE_PRESETS[$preset])) {
+            if ($preset !== '') {
+                $errors[] = 'Choose one of the listed date ranges.';
+            }
+            $preset = 'this_month';
+        }
+        if ($preset === 'custom') {
+            $from = self::day($in['from'] ?? null);
+            $to = self::day($in['to'] ?? null);
+            if ($from === null || $to === null) {
+                $errors[] = 'Enter both a valid start date and a valid end date for a custom range.';
+                [$from, $to] = [$from ?? $today, $to ?? $today];
+            }
             if ($from > $to) {
                 [$from, $to] = [$to, $from];
             }
         } else {
-            $preset = $preset === 'custom' ? 'this_month' : $preset;
             [$from, $to] = self::presetRange($preset, $today);
         }
-        $options = self::filterOptions();
+        $options = self::filterOptions($catalog, $def['filters']);
+        $fields = self::filterFields();
         $filters = [];
         foreach ($def['filters'] as $key) {
             if ($key === 'date') {
                 continue;
             }
-            $value = (string)($in[$key] ?? '');
-            $filters[$key] = array_key_exists($value, $options[$key]) ? $value : (string)array_key_first($options[$key]);
+            $value = is_scalar($in[$key] ?? null) ? trim((string)$in[$key]) : '';
+            if ($key === 'learner') {
+                if ($value !== '' && (!preg_match('/^[1-9][0-9]{0,9}$/', $value) || $catalog->learnerName((int)$value) === null)) {
+                    $errors[] = 'Learner: the selected learner is not available. Choose a learner from the list.';
+                    $value = '';
+                }
+            } elseif (!array_key_exists($value, $options[$key])) {
+                if ($value !== '') {
+                    $errors[] = $fields[$key][0] . ': the selected value is not available.';
+                }
+                $value = (string)array_key_first($options[$key]);
+            }
+            $filters[$key] = $value;
         }
         $sortable = array_column(array_filter($def['columns'], static fn($c) => $c[3]), 0);
         $sort = in_array($in['sort'] ?? '', $sortable, true) ? $in['sort'] : $def['sort'][0];
         $dir = in_array($in['dir'] ?? '', ['asc', 'desc'], true) ? $in['dir'] : ($sort === $def['sort'][0] ? $def['sort'][1] : 'asc');
         return [
             'report' => $report, 'range' => $preset, 'from' => $from, 'to' => $to, 'filters' => $filters,
-            'q' => trim(mb_substr((string)($in['q'] ?? ''), 0, 100)), 'sort' => $sort, 'dir' => $dir,
-            'page' => max(1, (int)($in['page'] ?? 1)),
+            'q' => trim(mb_substr(is_string($in['q'] ?? null) ? $in['q'] : '', 0, 100)), 'sort' => $sort, 'dir' => $dir,
+            'page' => is_numeric($in['page'] ?? null) ? max(1, min(1000000, (int)$in['page'])) : 1,
+            'errors' => array_values(array_unique($errors)),
         ];
     }
 
@@ -341,14 +394,32 @@ final class GamificationReports
     }
 
     /**
-     * Runs a report: dataset -> filters -> search -> sort, then either one
-     * page (preview) or every row ($allRows, for exports).
+     * Runs a report: one page (preview) or every row ($allRows, for
+     * exports - an iterable read in chunks for the real reports). Real
+     * reports run in the database (ReportCatalog providers); preview
+     * reports filter, search and sort their sample rows in PHP.
      */
-    public static function run(array $p, bool $allRows = false): array
+    public static function run(array $p, ReportCatalog $catalog, bool $allRows = false): array
     {
+        if (!empty($p['errors'])) {
+            throw new \InvalidArgumentException('A report with invalid parameters is not run.');
+        }
         $def = self::definitions()[$p['report']];
+        if (ReportCatalog::isReal($p['report'])) {
+            $provider = $catalog->provider($p['report']);
+            $total = $provider->count($p);
+            $pages = max(1, (int)ceil($total / self::PAGE_SIZE));
+            $page = min($p['page'], $pages);
+            $offset = ($page - 1) * self::PAGE_SIZE;
+            $rows = $allRows ? $provider->export($p) : $provider->page($p, self::PAGE_SIZE, $offset);
+            return [
+                'definition' => $def, 'params' => array_merge($p, ['page' => $page]), 'rows' => $rows, 'total' => $total,
+                'page' => $page, 'pages' => $pages, 'preview' => false,
+                'from' => $total ? $offset + 1 : 0, 'to' => $allRows ? 0 : $offset + count($rows),
+                'filters_applied' => self::describe($p, $catalog),
+            ];
+        }
         $rows = self::dataset($p);
-
         if ($p['q'] !== '') {
             $needle = mb_strtolower($p['q']);
             $rows = array_values(array_filter($rows, static function ($r) use ($def, $needle) {
@@ -379,24 +450,29 @@ final class GamificationReports
         $slice = $allRows ? $rows : array_slice($rows, ($page - 1) * self::PAGE_SIZE, self::PAGE_SIZE);
         return [
             'definition' => $def, 'params' => array_merge($p, ['page' => $page]), 'rows' => $slice, 'total' => $total,
-            'page' => $page, 'pages' => $pages,
+            'page' => $page, 'pages' => $pages, 'preview' => true,
             'from' => $total ? ($page - 1) * self::PAGE_SIZE + 1 : 0, 'to' => ($page - 1) * self::PAGE_SIZE + ($allRows ? 0 : count($slice)),
-            'filters_applied' => self::describe($p),
+            'filters_applied' => self::describe($p, $catalog),
         ];
     }
 
     /** Human-readable applied filters (report headers, export metadata). */
-    public static function describe(array $p): array
+    public static function describe(array $p, ReportCatalog $catalog): array
     {
         $def = self::definitions()[$p['report']];
         $fields = self::filterFields();
-        $options = self::filterOptions();
+        $options = self::filterOptions($catalog, $def['filters']);
         $out = [];
+        if (self::isPreview($p['report'])) {
+            $out['Data'] = 'Preview data (sample records, not real results)';
+        }
         if (in_array('date', $def['filters'], true)) {
             $out['Date range'] = self::rangeLabel($p);
         }
         foreach ($p['filters'] as $key => $value) {
-            $out[$fields[$key][0]] = $options[$key][$value] ?? $value;
+            $out[$fields[$key][0]] = $key === 'learner'
+                ? ($value === '' ? 'All learners' : ($catalog->learnerName((int)$value) ?? 'Unknown learner'))
+                : ($options[$key][$value] ?? $value);
         }
         if ($p['q'] !== '') {
             $out['Search'] = '"' . $p['q'] . '"';
@@ -413,13 +489,16 @@ final class GamificationReports
     public static function cellText(array $column, array $row): string
     {
         [$key, , $type] = $column;
+        if ($type === 'untracked') {
+            return '— Not tracked yet';
+        }
         $v = $row[$key] ?? null;
         if ($v === null || $v === '') {
             return '—';
         }
         switch ($type) {
             case 'xp':
-                return ($v < 0 ? '−' : '') . GamificationMockData::formatXp((int)abs($v));
+                return ($v < 0 ? '−' : '') . \Plugin\Gamification\Services\TerminologyService::current()->formatXp((int)abs($v));
             case 'number':
             case 'rank':
                 return number_format((int)$v);
@@ -447,33 +526,16 @@ final class GamificationReports
         return $day >= $p['from'] && $day <= $p['to'];
     }
 
-    /** Common learner filters (department / learner) on a row. */
-    private static function learnerMatch(array $row, array $f): bool
-    {
-        if (($f['department'] ?? '') !== '' && $row['department'] !== $f['department']) {
-            return false;
-        }
-        if (($f['learner'] ?? '') !== '' && (string)($row['learner_id'] ?? '') !== $f['learner']) {
-            return false;
-        }
-        return true;
-    }
-
     private static function dataset(array $p): array
     {
-        $f = $p['filters'];
         $learners = array_column(GamificationMockData::learners(), null, 'id');
+        // Preview reports only (M9B2 moves them to real data).
         $rows = match ($p['report']) {
-            'learner_summary' => self::learnerSummary($p, $learners),
-            'xp_transactions' => self::transactions($p),
-            'badges_achievements' => self::awards($p, $learners),
             'challenge_participation' => self::challengeRows($p, $learners),
-            'leaderboard' => self::leaderboardRows($p),
             'quiz_performance' => self::quizRows($p, $learners),
             'poll_participation' => self::pollRows($p, $learners),
             'engagement' => self::engagementRows($p, $learners),
         };
-        $rows = array_values(array_filter($rows, static fn($r) => !empty($r['_aggregate']) || self::learnerMatch($r, $f)));
         foreach ($rows as $i => &$r) {
             $r['_order'] = $i;
         }
@@ -508,85 +570,8 @@ final class GamificationReports
         return $count;
     }
 
-    private static function learnerSummary(array $p, array $learners): array
-    {
-        $f = $p['filters'];
-        $directory = array_column(GamificationMockData::learnerDirectory(), null, 'id');
-        $profiles = GamificationMockData::learnerProfiles();
-        $counts = self::participationCounts($p);
-        $rows = [];
-        foreach ($learners as $id => $l) {
-            $status = $directory[$id]['status'] ?? 'Active';
-            if (($f['level'] ?? '') !== '' && (string)$l['level']['number'] !== $f['level']) {
-                continue;
-            }
-            if (($f['status'] ?? '') !== '' && $status !== $f['status']) {
-                continue;
-            }
-            $rows[] = self::learnerRow($l) + [
-                'rank' => $l['rank'], 'level' => $l['level']['number'], 'xp' => $l['xp'],
-                'badges' => $profiles[$id]['badges_earned'] ?? $l['badges'],
-                'achievements' => $profiles[$id]['achievements_earned'] ?? $l['achievements'],
-                'challenges' => $counts[$id]['challenges'] ?? 0, 'quizzes' => $counts[$id]['quizzes'] ?? 0, 'polls' => $counts[$id]['polls'] ?? 0,
-                'streak' => $l['streak'],
-            ];
-        }
-        return $rows;
-    }
 
-    private static function transactions(array $p): array
-    {
-        $f = $p['filters'];
-        $rows = [];
-        foreach (GamificationMockData::transactionLedger() as $t) {
-            if (!self::inRange($t['at'], $p)
-                || (($f['event_type'] ?? '') !== '' && $t['source'] !== $f['event_type'])
-                || (($f['transaction_type'] ?? '') !== '' && $t['reward_type'] !== $f['transaction_type'])
-                || (($f['tx_status'] ?? '') !== '' && $t['status'] !== $f['tx_status'])) {
-                continue;
-            }
-            $rows[] = [
-                'learner_id' => $t['learner_id'], 'learner' => $t['learner'], 'initials' => $t['initials'], 'department' => $t['department'],
-                'at' => $t['at'], 'source' => $t['source'], 'rule' => $t['rule'], 'reward' => $t['reward'],
-                'amount' => $t['amount'], 'reward_type' => $t['reward_type'], 'tx_status' => $t['status'],
-                'reference' => 'TX-' . str_pad((string)$t['id'], 6, '0', STR_PAD_LEFT),
-            ];
-        }
-        return $rows;
-    }
 
-    private static function awards(array $p, array $learners): array
-    {
-        $f = $p['filters'];
-        $badges = array_column(GamificationMockData::badgeCatalog(), null, 'name');
-        $achievements = array_column(GamificationMockData::achievements(), null, 'name');
-        $rows = [];
-        foreach (GamificationMockData::learnerProfiles() as $id => $profile) {
-            if (!isset($learners[$id])) {
-                continue;
-            }
-            $base = self::learnerRow($learners[$id]);
-            if (($f['item_type'] ?? '') !== 'Achievement') {
-                foreach ($profile['badges'] as $b) {
-                    if (!self::inRange($b['earned_at'], $p) || (($f['item'] ?? '') !== '' && $b['name'] !== $f['item'])) {
-                        continue;
-                    }
-                    $rows[] = $base + ['item_type' => 'Badge', 'item' => $b['name'], 'rarity' => $badges[$b['name']]['rarity'] ?? null,
-                        'xp' => $badges[$b['name']]['xp_reward'] ?? null, 'earned_at' => $b['earned_at']];
-                }
-            }
-            if (($f['item_type'] ?? '') !== 'Badge') {
-                foreach ($profile['achievement_progress'] as $a) {
-                    if ($a['current'] < $a['target'] || (($f['item'] ?? '') !== '' && $a['name'] !== $f['item'])) {
-                        continue;
-                    }
-                    $rows[] = $base + ['item_type' => 'Achievement', 'item' => $a['name'], 'rarity' => null,
-                        'xp' => $achievements[$a['name']]['xp_reward'] ?? null, 'earned_at' => null];
-                }
-            }
-        }
-        return $rows;
-    }
 
     private static function challengeRows(array $p, array $learners): array
     {
@@ -609,27 +594,6 @@ final class GamificationReports
         return $rows;
     }
 
-    private static function leaderboardRows(array $p): array
-    {
-        $f = $p['filters'];
-        $config = GamificationMockData::leaderboardConfig();
-        $rows = [];
-        foreach (GamificationMockData::leaderboardStandings() as $s) {
-            $rows[] = [
-                'learner_id' => null, 'learner' => $config['anonymize'] ? $s['anonymous'] : $s['name'], 'initials' => $s['initials'],
-                'department' => $config['show_department'] ? $s['department'] : null, '_department' => $s['department'],
-                'rank' => $s['rank'], 'level' => $s['level'], 'xp' => $s['xp'], 'badges' => $s['badges'], 'streak' => $s['streak'],
-            ];
-        }
-        // Scope "Department" narrows to the chosen department (the global ranks are kept).
-        if (($f['department'] ?? '') !== '' || ($f['scope'] ?? '') === 'department') {
-            $rows = array_values(array_filter($rows, static fn($r) => ($f['department'] ?? '') === '' || $r['_department'] === $f['department']));
-        }
-        foreach ($rows as &$r) {
-            $r['_aggregate'] = true; // standings have no learner ids; filtered above
-        }
-        return $rows;
-    }
 
     private static function quizRows(array $p, array $learners): array
     {

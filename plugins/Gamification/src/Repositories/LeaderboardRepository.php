@@ -82,6 +82,43 @@ final class LeaderboardRepository
     }
 
     /**
+     * The whole board as a derived table (user_id, xp) for set-based readers
+     * (Reports, M9): the same metric and eligibility as page() / rankOf().
+     * A learner not on the board (no metric above 0, suspended, another
+     * tenant's) has no row - callers show no rank for them. Ordering by rank
+     * is ordering by xp descending, then user id (as page()).
+     *
+     * @param array{0: \DateTimeImmutable, 1: \DateTimeImmutable}|null $window null = all time
+     * @return array{0: string, 1: array} '(SELECT ...)' and its parameters
+     */
+    public function boardTable(?array $window): array
+    {
+        [$from, $where, $params] = $this->board($window, null, null);
+        return ['(SELECT b.user_id AS user_id, b.xp AS xp' . $from . $where . ')', $params];
+    }
+
+    /**
+     * Competition rank of every metric value on the whole board, from ONE
+     * grouped query (no window functions, plan §22): the distinct values with
+     * their learner counts, highest first; a value's rank is 1 + the learners
+     * strictly above it - the rankOf() COUNT, for all values at once. Memory
+     * follows the number of distinct values, not of learners.
+     *
+     * @return array<int, int> metric value => rank
+     */
+    public function rankMap(?array $window): array
+    {
+        [$from, $where, $params] = $this->board($window, null, null);
+        $ranks = [];
+        $above = 0;
+        foreach ($this->db->select('SELECT b.xp AS xp, COUNT(*) AS n' . $from . $where . ' GROUP BY b.xp ORDER BY b.xp DESC', $params) as $r) {
+            $ranks[(int)$r['xp']] = $above + 1;
+            $above += (int)$r['n'];
+        }
+        return $ranks;
+    }
+
+    /**
      * The database-clock wall time of an instant. Ledger created_at is the
      * database's CURRENT_TIMESTAMP: the server's zone, or - with Forma's
      * set_mysql_tz - the fixed UTC offset PHP had when the connection opened.

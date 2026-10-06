@@ -11,13 +11,16 @@ use Plugin\Gamification\Support\GamificationReports;
 // GamificationReports::query), so the preview, every page / sort / search
 // and each export (reportexport) run the very same query server side.
 // initReports (gamification-admin.js) only shows the filters for the chosen
-// report, the custom date inputs, and the busy states.
+// report, the custom date inputs, the Learner lookup (names from the server,
+// ?op=learners) and the busy states. Links are built with gmf_query_url().
+// Reports still showing sample data (until M9B2) carry the "Preview data"
+// marker in the form and on their results.
 include __DIR__ . '/partials/_page-open.php';
 
 $p = $params;
 $def = $definitions[$p['report']];
-$reportUrl = static fn(array $change = []): string => 'index.php?' . http_build_query(['r' => 'adm/gamification/reports'] + GamificationReports::query($p, $change));
-$exportUrl = static fn(string $format): string => 'index.php?' . http_build_query(['r' => 'adm/gamification/reportexport', 'format' => $format] + GamificationReports::query($p, ['page' => null, 'generate' => null]));
+$reportUrl = static fn(array $change = []): string => gmf_query_url('adm/gamification/reports', GamificationReports::query($p, $change));
+$exportUrl = static fn(string $format): string => gmf_query_url('adm/gamification/reportexport', ['format' => $format] + GamificationReports::query($p, ['page' => null, 'generate' => null]));
 $reportsFor = [];
 foreach ($definitions as $key => $d) {
     foreach ($d['filters'] as $filter) {
@@ -45,7 +48,7 @@ $icon = static fn(string $name): string => '<span class="gmf-report-field__icon"
         </div>
     </div>
 
-    <form class="gmf-report-form" method="get" action="index.php" data-gmf-report-form data-definitions="<?= gmf_e(json_encode(array_map(static fn($d) => ['help' => $d['help']], $definitions))) ?>">
+    <form class="gmf-report-form" method="get" action="index.php" data-gmf-report-form data-definitions="<?= gmf_e(json_encode(array_map(static fn($d) => ['help' => $d['help'], 'preview' => !empty($d['preview'])], $definitions))) ?>">
         <input type="hidden" name="r" value="adm/gamification/reports">
         <input type="hidden" name="generate" value="1">
         <div class="gmf-report-form__grid">
@@ -57,7 +60,7 @@ $icon = static fn(string $name): string => '<span class="gmf-report-field__icon"
                         <?php foreach ($definitions as $key => $d): ?><option value="<?= gmf_e($key) ?>"<?= $key === $p['report'] ? ' selected' : '' ?>><?= gmf_e($d['label']) ?></option><?php endforeach; ?>
                     </select>
                 </div>
-                <small id="gmf-report-type-help" data-gmf-report-help><?= gmf_e($def['help']) ?></small>
+                <small id="gmf-report-type-help"><span data-gmf-report-preview<?= empty($def['preview']) ? ' hidden' : '' ?>><?= gmf_preview_marker() ?> </span><span data-gmf-report-help><?= gmf_e($def['help']) ?></span></small>
             </div>
 
             <div class="gmf-field gmf-report-field" data-gmf-report-filter="date" data-reports="<?= gmf_e(implode(' ', $reportsFor['date'])) ?>"<?= in_array('date', $def['filters'], true) ? '' : ' hidden' ?>>
@@ -85,9 +88,17 @@ $icon = static fn(string $name): string => '<span class="gmf-report-field__icon"
                     <label for="gmf-report-<?= gmf_e($key) ?>"><?= gmf_e($label) ?></label>
                     <div class="gmf-report-field__control">
                         <?= $icon($fieldIcon) ?>
+                        <?php if ($key === 'learner'): /* a lookup, not a list: learners come from the server a few at a time */ ?>
+                            <input type="hidden" name="learner" value="<?= gmf_e($value) ?>" data-gmf-learner-value<?= $applies ? '' : ' disabled' ?>>
+                            <input type="text" id="gmf-report-learner" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="gmf-report-learner-list"
+                                   aria-describedby="gmf-report-learner-help" autocomplete="off" maxlength="100" placeholder="All learners"
+                                   value="<?= gmf_e($learnerName) ?>" data-gmf-learner-lookup data-endpoint="<?= gmf_e(gmf_query_url('adm/gamification/reports', ['op' => 'learners'])) ?>"<?= $applies ? '' : ' disabled' ?>>
+                            <ul class="gmf-report-lookup" id="gmf-report-learner-list" role="listbox" aria-label="Matching learners" hidden data-gmf-learner-list></ul>
+                        <?php else: ?>
                         <select id="gmf-report-<?= gmf_e($key) ?>" name="<?= gmf_e($key) ?>" aria-describedby="gmf-report-<?= gmf_e($key) ?>-help"<?= $applies ? '' : ' disabled' ?>>
                             <?php foreach ($options[$key] as $optValue => $optLabel): ?><option value="<?= gmf_e((string)$optValue) ?>"<?= (string)$optValue === $value ? ' selected' : '' ?>><?= gmf_e($optLabel) ?></option><?php endforeach; ?>
                         </select>
+                        <?php endif; ?>
                     </div>
                     <small id="gmf-report-<?= gmf_e($key) ?>-help"><?= gmf_e($help) ?></small>
                 </div>
@@ -101,7 +112,9 @@ $icon = static fn(string $name): string => '<span class="gmf-report-field__icon"
     </form>
 </section>
 
-<?php if ($error): ?>
+<?php if ($params['errors'] !== []): ?>
+    <?php gmf_callout('warning', 'Check the report settings', implode(' ', $params['errors'])); ?>
+<?php elseif ($error): ?>
     <?php gmf_callout('warning', 'Something went wrong', $error); ?>
 <?php endif; ?>
 
@@ -111,8 +124,8 @@ $icon = static fn(string $name): string => '<span class="gmf-report-field__icon"
             <div class="gmf-report-card__head">
                 <span class="gmf-report-card__badge" aria-hidden="true"><i data-lucide="<?= gmf_e($def['icon']) ?>"></i></span>
                 <div>
-                    <h2 id="gmf-report-title"><?= gmf_e($def['label']) ?></h2>
-                    <p><?= gmf_e($def['description']) ?></p>
+                    <h2 id="gmf-report-title"><?= gmf_e($def['label']) ?><?php if (!empty($r['preview'])): ?> <?= gmf_preview_marker() ?><?php endif; ?></h2>
+                    <p><?= gmf_e($def['description']) ?><?php if (!empty($r['preview'])): ?> Sample data until this report is connected to real records.<?php endif; ?></p>
                 </div>
             </div>
             <div class="gmf-report-results__tools">
@@ -170,8 +183,10 @@ $icon = static fn(string $name): string => '<span class="gmf-report-field__icon"
                                             <?php if (($row['initials'] ?? '') !== ''): ?><span class="gmf-avatar" aria-hidden="true"><?= gmf_e($row['initials']) ?></span><?php else: ?><span class="gmf-avatar gmf-avatar--muted" aria-hidden="true"><i data-lucide="eye-off"></i></span><?php endif; ?>
                                             <strong><?= gmf_e($text) ?></strong>
                                         </span>
-                                    <?php elseif ($type === 'rank'): ?>
+                                    <?php elseif ($type === 'rank' && ($row[$key] ?? null) !== null): ?>
                                         <span class="gmf-rank gmf-rank--<?= (int)$row[$key] <= 3 ? (int)$row[$key] : 'plain' ?>"><?= (int)$row[$key] ?></span>
+                                    <?php elseif ($type === 'untracked'): ?>
+                                        <span class="gmf-report-untracked">— Not tracked yet</span>
                                     <?php elseif ($type === 'xp' && isset($row[$key])): ?>
                                         <span class="gmf-report-xp<?= $row[$key] < 0 ? ' is-negative' : '' ?>"><?= gmf_e(($row[$key] < 0 ? '−' : '') . number_format(abs((int)$row[$key]))) ?></span>
                                     <?php elseif ($type === 'status'): ?>
@@ -205,7 +220,7 @@ $icon = static fn(string $name): string => '<span class="gmf-report-field__icon"
                 <?php endif; ?>
             </div>
         <?php else: ?>
-            <?php gmf_empty_state('search-x', 'No records found', 'No gamification records match the selected report filters.', '<a class="gmf-btn gmf-btn--outline gmf-btn--sm gmf-report-reset" href="index.php?r=adm/gamification/reports&amp;report=' . gmf_e($p['report']) . '&amp;generate=1">Reset filters</a>'); ?>
+            <?php gmf_empty_state('search-x', 'No records found', 'No gamification records match the selected report filters.', '<a class="gmf-btn gmf-btn--outline gmf-btn--sm gmf-report-reset" href="' . gmf_e(gmf_query_url('adm/gamification/reports', ['report' => $p['report'], 'generate' => 1])) . '">Reset filters</a>'); ?>
         <?php endif; ?>
 
         <details class="gmf-report-notes">
@@ -215,7 +230,7 @@ $icon = static fn(string $name): string => '<span class="gmf-report-field__icon"
             </dl>
         </details>
     </section>
-<?php elseif (!$error): ?>
+<?php elseif (!$error && $params['errors'] === []): ?>
     <section class="gmf-card gmf-report-card gmf-report-placeholder">
         <span class="gmf-report-placeholder__icon" aria-hidden="true"><i data-lucide="file-chart-column"></i></span>
         <p>Select your report type and filters, then generate a report.</p>

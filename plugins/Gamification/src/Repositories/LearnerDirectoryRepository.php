@@ -118,6 +118,45 @@ final class LearnerDirectoryRepository
         ));
     }
 
+    /**
+     * The directory's FROM / WHERE for set-based readers (Reports, M9): the
+     * same eligibility, tenant handling, search and level filter as page(),
+     * plus the status filter ($active true = valid 1, false = suspended).
+     * Aliases: u (core_user), s (user_state), lv (the state's level). Run it
+     * with scopedSelect() / scopedEach(), which apply the tenant rule for
+     * installs without a core_user tenant column.
+     *
+     * @return array{0: string, 1: array}
+     */
+    public function reportQuery(string $search, ?int $levelId, ?int $baseLevelId, ?int $only, ?bool $active): array
+    {
+        [$sql, $params] = $this->query($search, $levelId, $baseLevelId, $only);
+        if ($active !== null) {
+            if ($this->has('valid')) {
+                $sql .= $active ? ' AND u.valid = :act' : ' AND (u.valid IS NULL OR u.valid <> :act)';
+                $params['act'] = 1;
+            } elseif (!$active) {
+                $sql .= ' AND u.idst < 0'; // without the column every learner reads as active
+            }
+        }
+        return [$sql, $params];
+    }
+
+    /** A directory-based query in the tenant (see scoped()). */
+    public function scopedSelect(string $sql, array $params, ?int $limit = null, int $offset = 0): array
+    {
+        return $this->scoped($sql, $params, $limit, $offset);
+    }
+
+    /** Streams a directory-based query in the tenant row by row (bounded memory; see scoped()). */
+    public function scopedEach(string $sql, array $params, callable $each): void
+    {
+        if (!$this->has('tenant_id') && !$this->db->scope()->isEnterprise()) {
+            return;
+        }
+        $this->db->selectEach($sql, $params, $each);
+    }
+
     private function has(string $column): bool
     {
         return $this->columns[$column] ??= $this->db->columnExists('core_user', $column);

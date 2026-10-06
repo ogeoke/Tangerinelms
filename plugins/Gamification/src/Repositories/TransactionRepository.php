@@ -33,6 +33,15 @@ final class TransactionRepository
 {
     public const TYPES = ['xp', 'badge', 'achievement'];
     public const STATUSES = ['granted', 'reversed', 'revoked'];
+    /**
+     * Source filter codes (Reports, M9): each selects exactly the rows
+     * TransactionService::source() labels the same way - "event" (with
+     * $f['event'], a rule reward for that event), rule, manual_adjustment,
+     * deduction, reversal, badge_reward, achievement_reward, challenge,
+     * quiz, poll, manual_award (manual badge grants / unlocks), progress
+     * (automatic unlocks). An unknown code matches nothing.
+     */
+    public const SOURCES = ['event', 'rule', 'manual_adjustment', 'deduction', 'reversal', 'badge_reward', 'achievement_reward', 'challenge', 'quiz', 'poll', 'manual_award', 'progress'];
     /** sort key => ORDER BY (whitelist; nothing from the request reaches SQL). */
     public const SORTS = [
         'newest' => 't.sort_at DESC, t.kind, t.ref DESC',
@@ -245,23 +254,24 @@ final class TransactionRepository
         $text = static fn(string $subject, string $event, string $rule): string => $searching ? ', ' . $subject . ' AS subject, ' . $event . ' AS event_name, ' . $rule . ' AS rule_id' : '';
         $branches = [];
         $params = [];
+        $source = $this->sourceConditions($f);
         if (in_array('xp', $types, true)) {
             $branches[] = 'SELECT :kx AS kind, l.id AS ref, l.user_id AS user_id, ' . $this->clock->localSortExpression('l.created_at') . ' AS sort_at, l.created_at AS at_raw, :cdb AS clock,'
                 . ' l.applied_amount AS reward_sort, CASE WHEN r.id IS NULL THEN :sg1 ELSE :sr1 END AS status' . $text('l.description', 'l.event_name', 'l.rule_id')
-                . ' FROM {xp_ledger} l LEFT JOIN {xp_ledger} r ON r.reversal_of_id = l.id AND {tenant:r} WHERE {tenant:l}' . $none . $userOnly('l', 'ul');
-            $params += ['kx' => 'xp', 'cdb' => 'db', 'sg1' => 'granted', 'sr1' => 'reversed'] + $user('ul');
+                . ' FROM {xp_ledger} l LEFT JOIN {xp_ledger} r ON r.reversal_of_id = l.id AND {tenant:r} WHERE {tenant:l}' . $none . $userOnly('l', 'ul') . $source['xp'][0];
+            $params += ['kx' => 'xp', 'cdb' => 'db', 'sg1' => 'granted', 'sr1' => 'reversed'] + $user('ul') + $source['xp'][1];
         }
         if (in_array('badge', $types, true)) {
             $branches[] = 'SELECT :kb AS kind, ub.id AS ref, ub.user_id AS user_id, ub.awarded_at AS sort_at, ub.awarded_at AS at_raw, :cl1 AS clock, 0 AS reward_sort,'
                 . ' CASE WHEN ub.revoked_at IS NULL THEN :sg2 ELSE :sv2 END AS status' . $text('b.name', ':e2', 'NULL')
-                . ' FROM {user_badges} ub' . ($searching ? ' JOIN {badges} b ON b.id = ub.badge_id AND {tenant:b}' : '') . ' WHERE {tenant:ub}' . $userOnly('ub', 'ub');
-            $params += ['kb' => 'badge', 'cl1' => 'local', 'sg2' => 'granted', 'sv2' => 'revoked'] + ($searching ? ['e2' => ''] : []) + $user('ub');
+                . ' FROM {user_badges} ub' . ($searching ? ' JOIN {badges} b ON b.id = ub.badge_id AND {tenant:b}' : '') . ' WHERE {tenant:ub}' . $userOnly('ub', 'ub') . $source['badge'][0];
+            $params += ['kb' => 'badge', 'cl1' => 'local', 'sg2' => 'granted', 'sv2' => 'revoked'] + ($searching ? ['e2' => ''] : []) + $user('ub') + $source['badge'][1];
         }
         if (in_array('achievement', $types, true)) {
             $branches[] = 'SELECT :ka AS kind, ua.id AS ref, ua.user_id AS user_id, ua.unlocked_at AS sort_at, ua.unlocked_at AS at_raw, :cl2 AS clock, 0 AS reward_sort,'
                 . ' CASE WHEN ua.revoked_at IS NULL THEN :sg3 ELSE :sv3 END AS status' . $text('a.name', ':e3', 'NULL')
-                . ' FROM {user_achievements} ua' . ($searching ? ' JOIN {achievements} a ON a.id = ua.achievement_id AND {tenant:a}' : '') . ' WHERE {tenant:ua} AND ua.unlocked_at IS NOT NULL' . $userOnly('ua', 'ua');
-            $params += ['ka' => 'achievement', 'cl2' => 'local', 'sg3' => 'granted', 'sv3' => 'revoked'] + ($searching ? ['e3' => ''] : []) + $user('ua');
+                . ' FROM {user_achievements} ua' . ($searching ? ' JOIN {achievements} a ON a.id = ua.achievement_id AND {tenant:a}' : '') . ' WHERE {tenant:ua} AND ua.unlocked_at IS NOT NULL' . $userOnly('ua', 'ua') . $source['achievement'][0];
+            $params += ['ka' => 'achievement', 'cl2' => 'local', 'sg3' => 'granted', 'sv3' => 'revoked'] + ($searching ? ['e3' => ''] : []) + $user('ua') + $source['achievement'][1];
         }
         $sql = ' FROM (' . implode(' UNION ALL ', $branches) . ') t';
         if ($searching) {
@@ -302,6 +312,50 @@ final class TransactionRepository
             $params += ['sp' => ' ', 'sp0' => '', 'sp1' => ''];
         }
         return [$sql . $where, $params];
+    }
+
+    /**
+     * Per-branch conditions of the source filter ($f['source'], SOURCES):
+     * the same classification TransactionService::source() applies to a
+     * row, so the filter keeps exactly the rows showing that label. A kind
+     * the source cannot produce gets a condition no row meets. Each branch
+     * carries its own parameters (added only with that branch).
+     *
+     * @return array{xp: array{0: string, 1: array}, badge: array{0: string, 1: array}, achievement: array{0: string, 1: array}}
+     */
+    private function sourceConditions(array $f): array
+    {
+        $code = $f['source'] ?? null;
+        if ($code === null) {
+            return ['xp' => ['', []], 'badge' => ['', []], 'achievement' => ['', []]];
+        }
+        $none = ['xp' => [' AND l.id < 0', []], 'badge' => [' AND ub.id < 0', []], 'achievement' => [' AND ua.id < 0', []]];
+        $award = static fn(string $type, string $extra = '', array $p = []): array => [' AND l.entry_type = :srcaw AND l.source_type = :srcst' . $extra, ['srcaw' => 'award', 'srcst' => $type] + $p];
+        $granted = static fn(string $type): array => [' AND ub.source_type = :srcbt', ['srcbt' => $type]];
+        switch (in_array($code, self::SOURCES, true) ? $code : '') {
+            case 'event':
+                return ['xp' => $award('rule', ' AND l.event_name = :srcev', ['srcev' => (string)($f['event'] ?? '')])] + $none;
+            case 'rule':
+                return ['xp' => $award('rule', ' AND (l.event_name IS NULL OR l.event_name = :srcempty)', ['srcempty' => '']), 'badge' => $granted('rule')] + $none;
+            case 'manual_adjustment':
+                return ['xp' => [' AND l.entry_type IN (:srcmanual)', ['srcmanual' => SqlValue::stringList(['manual_award', 'manual_deduction'])]]] + $none;
+            case 'deduction':
+            case 'reversal':
+                return ['xp' => [' AND l.entry_type = :srcentry', ['srcentry' => $code]]] + $none;
+            case 'badge_reward':
+                return ['xp' => $award('badge')] + $none;
+            case 'achievement_reward':
+            case 'challenge':
+            case 'quiz':
+            case 'poll':
+                $type = $code === 'achievement_reward' ? 'achievement' : $code;
+                return ['xp' => $award($type), 'badge' => $granted($type)] + $none;
+            case 'manual_award':
+                return ['badge' => [' AND (ub.source_type = :srcman OR ub.source_type IS NULL)', ['srcman' => 'manual']], 'achievement' => [' AND ua.unlocked_by IS NOT NULL', []]] + $none;
+            case 'progress':
+                return ['achievement' => [' AND ua.unlocked_by IS NULL', []]] + $none;
+        }
+        return $none;
     }
 
     private static function row(array $r, array $names): array

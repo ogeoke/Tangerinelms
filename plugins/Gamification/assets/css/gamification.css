@@ -3992,6 +3992,47 @@
     position: relative;
 }
 
+/* Reports Learner filter lookup (M9B1): a few server-matched learners under the field. */
+.gmf-report-lookup {
+    position: absolute;
+    z-index: 20;
+    top: calc(100% + 4px);
+    right: 0;
+    left: 0;
+    max-height: 260px;
+    margin: 0;
+    padding: 4px;
+    overflow-y: auto;
+    list-style: none;
+    border: 1px solid var(--gmf-border);
+    border-radius: var(--gmf-radius-sm);
+    background: var(--gmf-surface);
+    box-shadow: var(--gmf-shadow-md);
+}
+
+.gmf-report-lookup li {
+    padding: 8px 10px;
+    border-radius: 6px;
+    font-size: 13.5px;
+    color: var(--gmf-ink);
+    cursor: pointer;
+}
+
+.gmf-report-lookup li.is-active,
+.gmf-report-lookup li:hover {
+    background: var(--gmf-primary-tint);
+}
+
+.gmf-report-lookup .gmf-report-lookup__empty {
+    color: var(--gmf-ink-soft);
+    cursor: default;
+}
+
+.gmf-report-untracked {
+    color: var(--gmf-ink-soft);
+    white-space: nowrap;
+}
+
 .gmf-report-field__icon {
     position: absolute;
     top: 50%;
@@ -4008,6 +4049,7 @@
 }
 
 .gmf-report-field select,
+.gmf-report-field input[data-gmf-learner-lookup],
 .gmf-report-range input {
     box-sizing: border-box;
     width: 100%;

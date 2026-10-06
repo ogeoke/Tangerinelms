@@ -413,17 +413,24 @@ class GamificationAdmController extends AdmController
     /**
      * Reports: the Generate Report form and, once generated (?generate=1),
      * one page of the report. The report, filters, search, sort and page
-     * all travel in the URL; GamificationReports validates them and runs
-     * the same query for the preview and the exports.
+     * all travel in the URL; GamificationReports validates them (ids against
+     * this tenant, strict dates) and runs the same query for the preview and
+     * the exports. ?op=learners is the Learner filter's lookup (JSON, a few
+     * learners of this tenant by name). init() requires "view" and the
+     * trusted tenant scope for every action.
      */
     public function reports()
     {
-        $params = GamificationReports::normalize($this->reportInput());
+        $catalog = new \Plugin\Gamification\Reports\ReportCatalog(\Plugin\Gamification\Infrastructure\Db::current(), TerminologyService::current());
+        if (\FormaLms\lib\Get::req('op', DOTY_ALPHANUM, '') === 'learners') {
+            $this->json(200, ['ok' => true, 'learners' => $catalog->learnerLookup((string)\FormaLms\lib\Get::req('q', DOTY_STRING, ''))]);
+        }
+        $params = GamificationReports::normalize($this->reportInput(), $catalog);
         $result = null;
         $error = null;
-        if (\FormaLms\lib\Get::req('generate', DOTY_INT, 0)) {
+        if (\FormaLms\lib\Get::req('generate', DOTY_INT, 0) && $params['errors'] === []) {
             try {
-                $result = GamificationReports::run($params);
+                $result = GamificationReports::run($params, $catalog);
             } catch (\Throwable $e) {
                 error_log('[Gamification] Report "' . $params['report'] . '" failed: ' . $e->getMessage());
                 $error = 'The report could not be generated. Please try again, or contact your administrator if it keeps happening.';
@@ -432,10 +439,12 @@ class GamificationAdmController extends AdmController
         if (\FormaLms\lib\Get::req('export_error', DOTY_INT, 0)) {
             $error = 'The export could not be created. Please try again, or contact your administrator if it keeps happening.';
         }
+        $learner = $params['filters']['learner'] ?? '';
         $this->render('reports', [
             'gmfTitle' => 'Reports', 'gmfSubtitle' => 'Generate and export gamification reports.', 'active' => 'reports',
             'definitions' => GamificationReports::definitions(), 'fields' => GamificationReports::filterFields(),
-            'options' => GamificationReports::filterOptions(), 'params' => $params, 'result' => $result, 'error' => $error,
+            'options' => GamificationReports::filterOptions($catalog), 'params' => $params, 'result' => $result, 'error' => $error,
+            'learnerName' => $learner === '' ? '' : (string)$catalog->learnerName((int)$learner),
             'today' => date('Y-m-d'),
         ]);
     }
@@ -443,23 +452,33 @@ class GamificationAdmController extends AdmController
     /**
      * Export of a generated report (?format=csv|xlsx|pdf plus the report
      * parameters): every row the preview matched - same report, filters,
-     * search and sort. Protected by init()'s permission check like every
-     * action. Failures are logged and send the admin back to the report.
+     * search and sort. Protected by init()'s "view" permission and tenant
+     * scope like every action. Invalid parameters or a failure send the
+     * admin back to the report (the notice says why).
      */
     public function reportexport()
     {
         $format = \FormaLms\lib\Get::req('format', DOTY_ALPHANUM, 'csv');
-        $format = isset(GamificationReportExporter::FORMATS[$format]) ? $format : 'csv';
-        $params = GamificationReports::normalize($this->reportInput());
+        $catalog = new \Plugin\Gamification\Reports\ReportCatalog(\Plugin\Gamification\Infrastructure\Db::current(), TerminologyService::current());
+        $input = $this->reportInput();
+        $params = GamificationReports::normalize($input, $catalog);
+        if ($params['errors'] !== [] || !isset(GamificationReportExporter::FORMATS[$format])) {
+            // No file. Back to the page with the input AS SENT, so it shows the same notice (never a corrected range).
+            $back = array_filter($input, static fn($v) => $v !== '' && $v !== 1) + ['generate' => 1];
+            header('Location: ' . gmf_query_url('adm/gamification/reports', $params['errors'] === [] ? $back + ['export_error' => 1] : $back));
+            exit;
+        }
         try {
-            $result = GamificationReports::run($params, true);
+            $result = GamificationReports::run($params, $catalog, true);
             $user = \FormaLms\lib\FormaUser::getCurrentUser();
             $by = trim((string)$user->getFullName()) ?: (string)$user->getUserName();
             $meta = GamificationReportExporter::metadata($result, (string)\FormaLms\lib\Get::sett('page_title', 'Tangerine365'), $by);
             GamificationReportExporter::send($format, $result, $meta);
         } catch (\Throwable $e) {
             error_log('[Gamification] Report export (' . $format . ') failed: ' . $e->getMessage());
-            header('Location: index.php?' . http_build_query(['r' => 'adm/gamification/reports'] + GamificationReports::query($params, ['export_error' => 1])));
+            if (!headers_sent()) {
+                header('Location: ' . gmf_query_url('adm/gamification/reports', GamificationReports::query($params, ['export_error' => 1])));
+            }
         }
         exit;
     }

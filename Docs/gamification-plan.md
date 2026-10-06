@@ -95,7 +95,7 @@ Other shared UI, all **COMPLETE**:
 | Quizzes | List, builder (questions, pass score, attempts, XP, perfect bonus), admin preview | **Real (Phase 5C)**: tenant quizzes with their answer key (admin only), participants and average score by database aggregation | Create, edit (scoring fields locked once taken), duplicate, close, activate, delete (archives a quiz with attempts) | **COMPLETE (Phase 5C)** |
 | Learners | Directory + per-learner profile. Award/deduct XP and award/revoke badge/achievement modals (reason required) | Mock; every profile is embedded in the page | Demo only; no ledger, no audit | UI COMPLETE / BACKEND PENDING |
 | Activity / Transactions | Admin XP/reward ledger, inspect drawer, contextual CSV | Mock | CSV is built **client-side** from mock rows. Reverse is not wired. | UI COMPLETE / BACKEND PENDING |
-| Reports | See §11.1. Report type, date range (presets + custom), contextual filters, search, record count, pagination, CSV/Excel/PDF | Mock datasets | **Real** server-side query engine and exports | PARTIAL (engine + exports real, data mock) |
+| Reports | See §11.1. Report type, date range (presets + custom), contextual filters, search, record count, pagination, CSV/Excel/PDF | **Real (M9B1):** Learner Summary, XP / Transactions, Badges & Achievements, Leaderboard (tenant-scoped, SQL paging, streamed exports). **Preview data (marked):** Challenge, Quiz, Poll, Engagement until M9B2 | Server-side engine, validated filters, learner lookup, CSV / Excel / PDF | PARTIAL (4 of 8 reports real; M9B2 pending) |
 | Event Log | Raw event stream, inspect, contextual CSV | **Real** (Phase 4A) | The tenant's 500 most recent `event_log` rows (`EventLogPresenter`), learner names from `core_user`; search / type / result / date filters and CSV stay client-side over those rows; the inspect dialog shows only normalized data | COMPLETE (Phase 4A) |
 | Settings | General (enable, terminology with presets and live preview), Modules, Notifications, Privacy | **Real** (tenant-aware) | Save posts to the same route. Validated server-side, `manage` + CSRF, audited. "Reset to defaults" uses the schema defaults. | **COMPLETE (M3)** |
 
@@ -130,7 +130,7 @@ Other shared UI, all **COMPLETE**:
 | Quiz attempts, attempt limits, scoring, perfect bonus | COMPLETE (Phase 5C): server-scored attempts, limit enforced under the quiz lock, `quiz.completed` / `quiz.passed` through the outbox, pass reward and perfect bonus through the Reward Engine |
 | Learner Activity / admin Transactions read path | NOT STARTED (mock) |
 | Celebration notifications | NOT STARTED (toast UI only) |
-| Report generation | PARTIAL (real engine, mock data) |
+| Report generation | PARTIAL: 4 of 8 reports on real data (M9B1); M9B2 pending |
 | CSV export | Reports: real server-side. Transactions and Event Log: client-side over mock. Leaderboards: demo only. |
 | Excel / PDF export | Reports only, real server-side |
 | Tenant isolation / Enterprise `NULL` | PARTIAL: schema (M1), data layer (M2), Settings (M3), catalogs, grants and artwork folders (M5) |
@@ -374,8 +374,8 @@ Reports is the centralized reporting workspace (`r=adm/gamification/reports`). C
 | UI (form, filters, results, paging, export menu) | COMPLETE (approved) |
 | Query engine (filter/search/sort/page), export parity | COMPLETE (server-side) |
 | CSV / Excel / PDF generation | COMPLETE (server-side) |
-| Data source | UI COMPLETE / BACKEND PENDING: `dataset()`/`filterOptions()` read `GamificationMockData` |
-| Tenant scoping, SQL-level paging, streamed large exports | NOT STARTED |
+| Data source | **M9B1:** four reports on persisted data via `src/Reports/` providers. The four M9B2 reports still read `GamificationMockData`, marked "Preview data" |
+| Tenant scoping, SQL-level paging, streamed large exports | COMPLETE for the four real reports (M9B1) |
 | **Overall** | **PARTIAL** |
 
 ## 12. Learner Screen-by-Screen UI Plan
@@ -4370,6 +4370,234 @@ Found during M8b review: a revoke freed a `max_obtainable` slot, because the lim
 - **Notifications:** XP, level-up, badge and achievement notification rows are written as before; delivery is still a later milestone.
 - **Streak, Reports, Department, the quiz leaderboard flag, the dashboard widget:** not started.
 
+### M9B1 — Reports on real data (first four reports): COMPLETE (approved 2026-10-06)
+
+M8b was committed as `dbe1ec939` ("feat(gamification): implement admin learner operations") and pushed. The M9A audit was approved with the product decisions below and a split of M9 in two:
+
+- **M9B1 (this milestone):** Learner Summary, XP / Transactions, Badges & Achievements and Leaderboard on persisted data, plus the shared report engine changes (validation, learner lookup, exports, link fix, preview markers).
+- **M9B2: NOT STARTED.** Challenge Participation, Quiz Performance, Poll Participation and Gamification Engagement. They still show sample data, now visibly marked "Preview data" on the screen and in every export.
+
+The approved Reports UI is unchanged, with four exceptions that M9A required: the Department and Scope filters are gone; the Learner filter is a lookup; the Transactions status filter offers Granted / Reversed / Revoked (no "Skipped"); and the M9B2 reports carry the preview marker.
+
+#### M9A product decisions (approved)
+
+| # | Decision |
+|---|---|
+| A | **Badges.** Learner Summary "Badges earned" = historical grants, revoked included. Leaderboard "Badges held" = badges currently held (distinct, not revoked). |
+| B | **Achievements.** "Achievements earned" = historical unlocks, revoked included. An active count, if ever shown, must be labelled as such. |
+| C | **XP.** Learner Summary = current balance (`user_state.xp_total`). Leaderboard all time = current balance; this month / this week = net applied XP of the period. Transactions = signed applied amount. Badge / achievement XP reward = what was actually paid (its own ledger entry). Challenge / quiz / poll XP = actually attributed (M9B2). Engagement "XP earned" becomes "Net XP" (M9B2). |
+| D | **Leaderboard:** current standings only (All time, This month, This week). No historical snapshots, no reconstruction. |
+| E | **Anonymous polls:** identity never exposed in poll response or participation reporting; aggregates only, suppressed below 5 respondents ("Suppressed for privacy") on screen and in every export; filters, search, paging and export cannot get round it (M9B2). Named polls may stay learner-level. **Final clarification (2026-10-06):** responses are anonymous, reward transactions stay auditable — see "Anonymous poll privacy" below. |
+| F | **Level:** current level only; no highest-ever level. |
+| G | **Rules:** no success / matched / skipped analytics. |
+| H | **Exports:** the full filtered and sorted dataset. |
+| K | **Learner filter:** a server-backed lookup, not a select with every learner. |
+| L | **Engagement courses:** Forma's authoritative completion source (M9B2; stop and report if ambiguous). |
+| M | **Unranked learners** (zero XP, suspended) show Rank "—". |
+| N | **Challenge statuses:** Completed / Winner #n / In progress / Did not finish (M9B2). |
+| O | **Badges & Achievements** lists revoked rows, with a Status column (Earned / Revoked). |
+| P | **Quiz:** attempts aggregated within the range (M9B2). |
+| R | **Permission:** viewing and exporting both need the existing `view` permission; the direct export endpoint passes the same permission and TenantScope checks. |
+
+#### Architecture
+
+```
+GET adm/gamification/reports            GET adm/gamification/reportexport
+  GamificationAdmController::init()       view permission, TenantScope (trusted), schema ready
+  ReportCatalog(Db::current(), Terminology)          - the tenant comes only from the Db scope
+  GamificationReports::normalize($input, $catalog)  - strict validation, errors[] (never widened)
+  ├─ errors → callout, nothing runs                 └─ errors → redirect back (gmf_query_url), no file
+  GamificationReports::run($p, $catalog[, all rows])
+    REAL     → ReportCatalog::provider()  →  ReportProvider: count / page (SQL LIMIT/OFFSET) / export (iterable)
+                 LearnerSummaryReport · TransactionsReport · AwardsReport · LeaderboardReport
+    PREVIEW  → dataset() over GamificationMockData (M9B2 reports only), flagged 'preview'
+  view: renders the rows (DTOs)          GamificationReportExporter: CSV (streamed) / Excel (temp file) / PDF (≤ 1,000)
+```
+
+- **Controllers orchestrate, providers query, the view renders.** Providers return display-ready rows (plain arrays); the view only formats them. The script only toggles fields, drives the lookup and shows busy states (`M9B1ArchitectureTest` checks that no figure is computed in the browser).
+- **SQL does the work.** Filtering, search, sort and paging run in the database. Every figure is set-based: grouped derived tables joined to the base rows. There are no per-learner queries and no window functions (plan §22: competition ranks are "1 + learners strictly above", read for all values at once by `LeaderboardRepository::rankMap()`, one grouped query per page or export).
+- **Shared sources, not copies.** The Learner Summary population and search are M8a's Learners directory (`LearnerDirectoryRepository::reportQuery`). Transactions is M8a's Transactions stream (`TransactionRepository` + `TransactionService`, extended with a source filter). The Leaderboard is M7's board (`LeaderboardRepository::boardTable` / `rankMap`), so ranks match the Leaderboards page.
+- **New code:** `src/Reports/` holds `ReportProvider`, `ReportCatalog` (tenant-validated options, learner lookup, display names), `ReportRange`, `KeySnapshot` and the four providers. `GamificationReports` keeps the definitions, validation and the preview path; its mock builders for the four real reports were deleted.
+
+#### Metric definitions
+
+**Learner Summary.** One row per eligible learner: every `core_user` of the tenant except `/Anonymous`, suspended and zero-XP learners included (the M8a directory rule).
+
+| Column | Definition |
+|---|---|
+| Rank | M7 competition rank on the all-time board (current XP; ties share: 1, 2, 2, 4). Learners not on the board (0 XP, suspended) show "—". |
+| Level | Current level (`user_state.level_id`; no state row = the level of a 0 balance). Never a highest-ever level. |
+| Current XP | `user_state.xp_total`, the current balance. |
+| Badges earned | Historical grants, revoked included (all time). |
+| Achievements earned | Historical unlocks, revoked included (all time). |
+| Challenges | Challenges completed in the date range. |
+| Quizzes | Distinct quizzes with a completed, passed attempt in the range. |
+| Polls | **Named** polls answered in the range. Anonymous-poll participation is never attributed to a learner (decision E). |
+| Streak | "— Not tracked yet" (see below). |
+
+Filters: date range (Challenges / Quizzes / Polls only), learner, level, status (Active / Inactive = `core_user.valid`). Default order: rank, then the unranked by id.
+
+**XP / Transactions.** The M8a Transactions stream: XP ledger rows, badge grants and achievement unlocks, with M8a's references (`TX-` / `BDG-` / `ACH-`), sources and statuses (Granted, Reversed, Revoked). Amount = the signed applied amount; manual awards and deductions are included. Filters: date (ledger rows on the database clock, grants and unlocks LMS-local, the same LMS days), learner, source (event type), transaction type, status. Sorts: date and XP (M8a's whitelist).
+
+**Badges & Achievements.** One row per grant and per unlock, revoked ones included, with Status Earned / Revoked. XP reward = the applied amount of that grant's or unlock's own ledger entry (none when nothing was paid), never the definition's current value. Filters: date (awarded / unlocked), learner, type, item (any badge or achievement of the tenant, archived ones included).
+
+**Leaderboard.** The current M7 standings: all time ranks on the balance; this month / this week on the net applied XP created in the period. Eligibility as M7 (active learners with a metric above 0). Badges = currently held. A search narrows the rows without renumbering them.
+
+#### Streak limitation
+
+Streaks are not implemented (no streak rows are written, and break detection is blocked by the scheduler, §41). Learner Summary and Leaderboard keep the approved Streak column, but it shows "— Not tracked yet": no value, not sortable, "Not tracked yet" in exports. It never shows a fake 0. The architecture test and a mutant guard this.
+
+#### Validation and filters
+
+- **Dates:** strict `Y-m-d` (`2026-02-30` is refused). A custom range needs both days; nothing silently falls back. A reversed range is swapped. The range is `[from 00:00, the day after "to" 00:00)` in the LMS timezone. Ledger rows are compared on the database clock (`DatabaseClock`), PHP-written columns as LMS-local times.
+- **Ids, not names:** learner, level, badge and achievement filters carry ids, validated against the tenant. An unknown or foreign id, an unknown option, report or preset gives a controlled notice and the report does not run. It is never widened to "all".
+- **Sort, direction, page:** whitelisted columns and `asc` / `desc` only; the page is clamped to 1..1,000,000. Anything else falls back to the default.
+- **Search:** `LIKE … ESCAPE`, so `%`, `_` and `!` are literal.
+- **Learner lookup** (`?op=learners&q=`): at least 2 characters; at most 10 results; the tenant from the trusted scope; `/Anonymous` excluded; the response is `{id, name}` only (no e-mail, no username); wildcards escaped. It is keyboard accessible (combobox, Arrow keys, Enter, Escape). The chosen id is validated on the server again when the report runs.
+- **Links:** every report, sort, page, export and reset link goes through `gmf_query_url()`, which fixes the M8a `&amp;` bug in three places. `QueryLinkTest` covers the Reports view and controller.
+
+#### Exports
+
+- **Same data as the screen** (decision H): the full filtered and sorted dataset, all pages.
+- **Snapshot:** a real report export first reads the ordered keys of the matching rows into a compact binary `KeySnapshot` (4–5 bytes per row). It then hydrates them in chunks of 500, so rows that change or appear while the file is written cannot shift, duplicate or drop rows. Transactions uses M8a's own export snapshot.
+- **CSV** is streamed row by row (UTF-8 BOM). Text cells go through M8a's formula guard (`TransactionService::safe`: a leading `= + - @`, TAB or CR gets an apostrophe). Delimiters, quotes and newlines are quoted by `fputcsv`.
+- **Excel** writes the sheet XML to a temporary file row by row and adds it to the zip. The whole sheet is never built in memory. Cells are inline strings, stored as shown, with no apostrophe.
+- **PDF** keeps the 1,000-row cap, with the note when truncated.
+- **Metadata:** "Generated" uses the LMS time policy (PHP default timezone). Preview reports get `-preview-data` in the file name and a "Data: Preview data (sample records, not real results)" line.
+- **Permission:** the direct export URL runs `init()` like the page (view permission, trusted TenantScope) and refuses invalid parameters with a redirect. There is no file without valid parameters.
+
+#### Privacy and security
+
+- The tenant is never read from the request. Every table in every query carries its own tenant predicate. Another tenant's rows on the same learner id stay out even when they point at this tenant's definitions (tested).
+- Display data only: names (or "Unnamed learner" / "Unknown learner"), never e-mails or usernames.
+- Anonymous polls are not attributed to anyone in Learner Summary. The M9B2 Poll report implements the full decision E (aggregates, threshold 5).
+- **Anonymous polls:** see "Anonymous poll privacy" below. Learner Summary never counts anonymous-poll participation; the XP / Transactions ledger keeps the learner of a poll reward (auditable), and no report carries a response.
+
+#### Anonymous poll privacy (final decision, approved 2026-10-06)
+
+**Anonymous poll responses are anonymous. Gamification reward transactions remain auditable.**
+
+The XP ledger is the administrative accounting and audit source. It is not the poll response dataset, and it is not anonymized. The two are kept apart:
+
+| Surface | May identify the learner? | May show the response (answer, selected options, rating, content)? |
+|---|---|---|
+| Poll Participation / poll results reporting (M9B2), screen and every export | **Never** for an anonymous poll: aggregates only, minimum disclosure threshold 5 respondents ("Suppressed for privacy" below it); no filter, search, sort, paging or export may get round it | **Never** linked to a learner |
+| Learner Summary "Polls" | Named polls only; anonymous-poll participation is never counted per learner | Never |
+| XP / Transactions (report, admin Transactions page, Inspect, exports) | **Yes**: the learner who received or lost XP for answering an anonymous poll is shown, so the source of every XP change can be audited (e.g. "John Doe · Anonymous Employee Survey · +50 XP") | **Never** (e.g. "John Doe · Anonymous Employee Survey · Answer: Strongly disagree" is never acceptable) |
+| Administrative Activity / audit views | Yes, where needed to explain a reward transaction (the Overview's browsing feed stays masked, as since M8a) | Never |
+| The learner's own Activity | Their own participation | Never the answer text in any read model |
+
+Rules for M9B2 and any later surface:
+1. Poll Participation reporting never identifies individual respondents of an anonymous poll.
+2. Poll results never associate answers, selected options, ratings or response content with a learner.
+3. The threshold of 5 applies to anonymous poll response and participation reporting, on screen and in every export.
+4. Transactions may identify the learner who received XP for an anonymous poll.
+5. Administrative Activity / audit views may keep the learner identity to explain a reward transaction, never the response.
+6. The XP ledger itself is not anonymized.
+
+Tests: `ReportIntegrationTestCase::testAnonymousPollRewardsStayAuditableButAnswersNeverAppear` (the poll reward is listed under the learner in XP / Transactions; the option label and rating appear in none of the four reports' screen, CSV or Excel output; Learner Summary Polls stays 0), with M8a's `testAnonymousPollPrivacyAcrossTheReadModels` and `testAnonymousPollIdentityStaysOutOfTheOverview`.
+
+#### Verification
+
+**Tests added**
+- `M9B1ArchitectureTest` (unit, 5 tests): no `GamificationMockData` in `src/Reports/` and no mock builder for a real report; the approved columns (no Department or Scope, Streak untracked, no "Skipped"); both actions behind `view` and the trusted TenantScope; invalid exports and unknown formats refused and sent back with the input as sent; links via `gmf_query_url()`; M8a's CSV guard; no `safe()` in Excel; the lookup minimum; no figure computed in the browser.
+- `QueryLinkTest` (extended): the report, sort, page, export and reset links, and a controller with no bare query building.
+- `ReportIntegrationTestCase` (13 tests, MySQL / MariaDB / SQL Server):
+  - canonical Learner Summary figures (ranks with "—", current XP after a deduction, current level, historical badge and achievement counts);
+  - leaderboard held badges, ties (1, 2, 2, 4), search without renumbering, period boards;
+  - revoked history with the XP actually paid; Transactions (manual, deducted, revoked, sources, types);
+  - date edges at the first and last second in both clocks; anonymous polls not attributed;
+  - anonymous-poll XP rewards listed under the learner in XP / Transactions, the response in no report output (screen, CSV, Excel);
+  - tenant isolation for two Cloud tenants and Enterprise, including another tenant's rows on the same learner id (and a grant pointing at this tenant's badge);
+  - foreign learner, level, badge or achievement refused; strict and impossible dates; missing custom day; arbitrary sort, direction and oversized page; LIKE wildcards;
+  - the learner lookup (minimum length, bounded, `/Anonymous` and other tenants excluded, wildcards literal);
+  - exports equal to the screen, CSV injection, newlines and delimiters, Excel without apostrophes; the export snapshot stable while rows change; the preview markers.
+- `ReportPerformanceTestCase` (opt-in, `GMF_PERF=1`; MySQL / MariaDB / SQL Server): see Performance.
+
+**Three-engine matrix** (`tests/run-matrix.sh`, exit 0, 0 failures, 0 errors):
+
+| Engine | Tests | Assertions | Skipped |
+|---|---|---|---|
+| MySQL 8.0 | 1,092 | 10,904 | 392 |
+| MariaDB 10.11 | 384 | 4,202 | 8 |
+| SQL Server 2022 | 384 | 4,138 | 9 |
+
+The extra skips compared with M8b are the opt-in performance classes and, in the MySQL phase, the SQL Server report classes. The anonymous-poll test was added after this matrix run, with the final privacy decision; it passes on all three engines in the targeted pre-commit run (report suite plus the M8a anonymous-poll read-model tests: MySQL 13 + 2 tests, MariaDB 15 tests / 341 assertions, SQL Server 15 tests / 341 assertions; unit 311 tests).
+
+**Mutation testing** (`m9b1-mutate.py`; suites: Unit plus MySQL Report, ReadModel, Leaderboard and LearnerAdministration): **34 generated, 34 killed, 0 surviving, 0 equivalent.** Clean baseline first; afterwards every mutated pattern was present exactly once and no mutant text remained. The run's whole-tree hash differs only because the plan document was edited during the run. The mutants:
+- tenant predicate removed (Learner Summary badges, Badges & Achievements grant branch, Leaderboard held badges, Badges & Achievements learner names);
+- Enterprise NULL broken (`= 0`);
+- historical badge count → active; leaderboard held count → historical; historical achievement count → active;
+- current XP → lifetime XP; period leaderboard → current balance; manual transactions excluded;
+- revoked history excluded (badges, achievements); Revoked status lost;
+- an unknown option or a foreign learner silently accepted;
+- inclusive upper date bound; the last day dropped; strict date validation removed; a missing custom day silently filled;
+- export permission bypass; an invalid export not refused; an unknown format served as CSV; an invalid export redirected with corrected parameters; invalid parameters run anyway;
+- CSV guard removed; CSV guard without TAB / CR;
+- query-link helper removed (report links, export links);
+- mock fallback in a real report;
+- Streak fake zero restored (Learner Summary, Leaderboard);
+- unranked learners given a rank;
+- LIKE wildcards not escaped.
+
+The first run had four survivors, all killed by strengthening the tests rather than by changing the code:
+- three tenant-predicate mutants: no test had another tenant's rows on the same learner id. The Badges & Achievements branch also needed a grant pointing at this tenant's badge, because the badge join's own predicate otherwise hides it;
+- current XP → lifetime XP: the canonical fixture had no deduction.
+
+**Performance** (one tenant: 10,009 learners, 110,000 ledger rows, 10,000 badge grants of which 1,000 revoked, 5,000 unlocks, 2,000 each of challenge completions, passed quiz attempts and named poll answers; a page is 10 rows; warm timings in ms):
+
+| Measure | MySQL 8.0 | MariaDB 10.11 | SQL Server 2022 |
+|---|---|---|---|
+| Learner Summary page 1 / page 1,001 | 181 / 183 | 211 / 245 | 137 / 112 |
+| Learner Summary search / sort by badges / status filter | 89 / 209 / 106 | 72 / 222 / 64 | 174 / 114 / 53 |
+| Leaderboard page 1 / page 980 / search | 202 / 209 / 147 | 189 / 194 / 219 | 46 / 108 / 95 |
+| Badges & Achievements page 1 / page 1,500 / search | 90 / 107 / 133 | 81 / 100 / 139 | 19 / 54 / 240 |
+| Transactions page 1 / page 12,500 / search | 1,066 / 1,355 / 1,553 | 1,009 / 773 / 1,436 | 35 / 155 / 1,927 |
+| CSV: Learner Summary / Leaderboard / B&A / Transactions (125,000 rows) | 1,049 / 509 / 465 / 5,431 | 611 / 414 / 342 / 4,698 | 9,278 / 3,011 / 2,391 / 18,855 |
+| Excel: Learner Summary | 1,403 | 1,203 | 1,591 |
+
+- Export memory (peak growth during the export, measured after `memory_reset_peak_usage()`): 0.7–1.9 MB for the first three reports and about 6 MB for 125,000 transactions, so memory stays bounded and does not grow with the row count the way building a whole file would.
+- **SQL Server first export:** the slow SQL Server CSV figures are the first run against freshly loaded data. The same export run again took 892 ms (Learner Summary) and 6,658 ms (Transactions), so it is plan compilation and statistics creation, not the query shape.
+- **No per-learner queries:** each page or export is a fixed number of statements (count, rank map, page; or key snapshot plus one statement per 500 rows).
+- **Indexes:** none added. Every page stays well under the 5 s budget. The slowest path (Transactions on MySQL, about 1–1.5 s) is M8a's existing stream, which already uses the M8a indexes; no measurement pointed at a missing index.
+
+**Real Forma** (Forma on MySQL 8, `forma_real`, PHP 8.1; Enterprise, because that Forma has no `core_user.tenant_id`):
+- **Synthetic data:** four learners (Alpha, Bravo, Charlie, Delta). Normal XP through RewardEngine. Through the real Learners dialog: Alpha +50 / −22, badge awarded and revoked, achievement awarded and revoked; Bravo badge awarded. Charlie has 0 XP; Delta is suspended with 300 XP. Two of Bravo's ledger rows straddle local midnight on 1 October; the LMS runs at UTC+1 and the database clock at UTC. Another tenant's (77) state and ledger rows were placed on Alpha.
+- **Learner Summary:** Alpha and Bravo tie at 160 with rank 5; Charlie and Delta show "—"; Alpha's badges and achievements earned are 1 and 1 (both revoked); Streak shows "— Not tracked yet". Also checked: search, page 2 of 1,033, sort by XP, status Inactive (Delta only).
+- **Learner lookup:** "Mnine Al" via the keyboard returns Alpha; the endpoint returns `{id, name}` only, nothing for 1 character, nothing for `%%`.
+- **Transactions:** Alpha's 7 rows (rule +120, manual +50 / −22, rewards +5 / +7, the badge and achievement grants as Revoked). Bravo on 1–5 October shows only the 00:00:00 row; on 30 September only the 23:59:59 row. The manual source filter works. The foreign 9,999 XP row appears nowhere.
+- **Badges & Achievements:** three rows: Bravo Earned (5 XP); Alpha's achievement (7 XP) and badge (5 XP), both Revoked. The type filter works.
+- **Leaderboard:** all time, Alpha and Bravo share rank 5 with held badges 0 and 1; this month, Bravo has 60 (100 fell in September) and rank 11; Delta is absent.
+- **Exports:**
+  - CSV and PDF downloaded for all four reports, with the correct file names and contents and the `'+5 XP` formula guard.
+  - Excel returns the "export could not be created" notice: that container's PHP has no `ext-zip` (`ZipArchive` is missing; also true before M9B1). Excel is verified by the integration tests on all three engines.
+- **Validation:** an impossible date, a missing end date, `/Anonymous` as the learner and an unknown badge each show their notice and run nothing. An arbitrary sort, direction and page fall back. A direct export with invalid input returns to the page with the same notice; an unknown format returns with the export-error notice.
+- **Permission:** a learner without `view` gets 403 for both the page and the direct export.
+- **Preview:** the Challenge report shows the marker, and its CSV is named `…-preview-data-…`.
+- **Layout:** no horizontal overflow at 390 px. No page errors.
+- **Clean-up:** the synthetic rows were removed, and the side effects of the verification logins (`user.login` events and one +10 XP login reward for `/gmf_learner`) were reverted. Every table count, the XP sum and the user count match the recorded baseline.
+
+**Fixes made during verification**
+- An export with invalid input was sent back with *normalized* parameters, so the page showed a corrected range instead of the notice. It now returns the input as sent.
+- An unknown format was served as CSV; it is now refused.
+- Dead code was removed (`ReportRange::localFrom` / `localTo`).
+- Two tests were strengthened after mutants survived: another tenant's rows on the same learner id, and current XP after a deduction.
+
+#### Decisions and deviations (approved 2026-10-06)
+
+1. **Anonymous polls in Learner Summary:** excluded from the Polls count (decision E). Named polls only.
+2. **Transactions sort:** limited to date and XP, M8a's whitelist; the other columns are not sortable.
+3. **M9B2 preview reports:** their Department and Learner filters were removed (sample data cannot match real ids), but their sample Department column stays until M9B2 replaces them.
+4. **Transactions and anonymous polls:** resolved — M8a's behaviour is kept: the poll-reward ledger row names the learner (auditable XP), never the response. See "Anonymous poll privacy".
+6. **Unknown export formats:** refused (the page's export-error notice), never served as CSV.
+5. **Excel on the real Forma container:** blocked by the missing `ext-zip` (environment). Forma's own plugin manager needs it too.
+
+#### Remaining work (M9B2)
+
+- Challenge Participation, Quiz Performance, Poll Participation and Gamification Engagement on real data (decisions C, E, L, N, P). Remove the remaining `GamificationMockData` report datasets and their mock filter options. Then remove the preview flag.
+- The Poll report's privacy threshold (5) on screen and in every export, and Engagement "Net XP" and course completion from Forma's authoritative source.
+- Not in M9: Streak, notification delivery, the dashboard widget, Department, historical leaderboards, highest-ever level, rule analytics.
+
 ### Milestones (in order; each ends in a reviewable, tested state)
 
 | # | Milestone | Deliverable | Exit check |
@@ -4383,9 +4611,9 @@ Found during M8b review: a revoke freed a `max_obtainable` slot, because the lim
 | M6 | Rule Engine core — **COMPLETE** (`b38ebfba5`) | Event registry + `NormalizedEvent`, Rules CRUD persisted, `ConditionEvaluator`, `RuleEngine` (via RewardEngine), frequency/cooldown/max under a rule lock, event-log writes, Rules admin on real data | Rule tests with synthetic events on three engines; concurrency, mutations, browser verification (above) |
 | M7 | Learner administration | Tenant-scoped, paged Learners directory from core users; profile endpoint; manual adjustments and reversal via the engine | Adjustment visible in ledger, audit, learner Activity |
 | M8 | Read paths → real data | Learner Hub (rank, streak, activity, mini leaderboard), Activity, Leaderboard (basic); admin Transactions (server CSV), the remaining Overview KPIs; "Preview data" markers. (Levels, badges and achievements on the Hub, learner Badges / Achievements and the Overview badge / achievement widgets are real since M5.) | No mock calls on those paths; empty-database check |
-| M9 | Reports on real data | Four reports via repositories with SQL-level filter, sort and page | Report totals match the ledger; exports match the preview |
+| M9 | Reports on real data — **M9B1 COMPLETE**; **M9B2 NOT STARTED** (M9 not complete) | M9B1: Learner Summary, XP / Transactions, Badges & Achievements, Leaderboard via providers with SQL-level filter, sort and page. M9B2: Challenge, Quiz, Poll (privacy threshold), Engagement | Report totals match the ledger; exports match the preview (M9B1: met, see above) |
 | M10 | Verification | Tenant isolation pass, both-driver regression, responsive UI regression, §0 updated | All acceptance criteria met |
 
 ---
 
-**STATUS (2026-09-29): PHASE 2 (UI) COMPLETE — PHASE 3 (BACKEND FOUNDATION) IN PROGRESS: M0 + M1 (`ce840eea6`), M2 (`19cd43a92`), M3 (`fcf5af426`) COMPLETE; M4 (`ec19aa114`) COMPLETE; M5 (`123d5110e`) COMPLETE; M6 (`b38ebfba5`) COMPLETE; installer fix (`84f422442`) COMPLETE, real Plugin Manager install succeeded; Phase 4A COMPLETE; Phase 4B (event coverage & reliability hardening) COMPLETE; Phase 4C (persistent event outbox) COMPLETE (`7d36ba511`); Phase 5A (Challenge runtime) COMPLETE (`240688273`); Phase 5B (Poll runtime) COMPLETE (`dc4231f27`); Phase 5C (Quiz runtime) COMPLETE (`993254265`); M7 (Achievements & Leaderboards runtime) COMPLETE (`47371c28f`); M8a (Gamification read models) COMPLETE (`6c103953a`); M8b (Administrative gamification operations) COMPLETE (approved); next: M9 (Reports), audit / planning first**
+**STATUS (2026-09-29): PHASE 2 (UI) COMPLETE — PHASE 3 (BACKEND FOUNDATION) IN PROGRESS: M0 + M1 (`ce840eea6`), M2 (`19cd43a92`), M3 (`fcf5af426`) COMPLETE; M4 (`ec19aa114`) COMPLETE; M5 (`123d5110e`) COMPLETE; M6 (`b38ebfba5`) COMPLETE; installer fix (`84f422442`) COMPLETE, real Plugin Manager install succeeded; Phase 4A COMPLETE; Phase 4B (event coverage & reliability hardening) COMPLETE; Phase 4C (persistent event outbox) COMPLETE (`7d36ba511`); Phase 5A (Challenge runtime) COMPLETE (`240688273`); Phase 5B (Poll runtime) COMPLETE (`dc4231f27`); Phase 5C (Quiz runtime) COMPLETE (`993254265`); M7 (Achievements & Leaderboards runtime) COMPLETE (`47371c28f`); M8a (Gamification read models) COMPLETE (`6c103953a`); M8b (Administrative gamification operations) COMPLETE (`dbe1ec939`); M9A (Reports audit) approved; M9B1 (first four reports on real data) COMPLETE; M9B2 (Challenge, Quiz, Poll, Engagement reports) NOT STARTED — M9 not complete; next: M9B2**

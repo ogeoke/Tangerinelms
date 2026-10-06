@@ -404,6 +404,10 @@ class Track_Object
                 require_once _lms_ . '/lib/lib.stats.php';
                 saveTrackStatusChange((int) $useridst, (int) $idCourse, _CUS_END);
                 Events::trigger('core.tiga.course_completion', ['courseId' => (int) $idCourse, 'userIdst' => (int) $useridst]);
+            } else {
+                // no end object marker in the course: complete it when every object is completed
+                require_once _lms_ . '/lib/lib.coursecompletion.php';
+                CourseCompletion::completeIfAllObjectsDone((int) $idCourse, (int) $useridst);
             }
         }
     }

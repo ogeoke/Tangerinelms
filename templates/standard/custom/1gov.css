@@ -169,6 +169,24 @@ p {
   border-bottom: 3px solid var(--color-primary);
 }
 
+/* Dark mode: same underline tabs as light mode, no pill fill. */
+body.dark-skin .tabs-wrapper > ul.nav-underline > li > a.nav-link,
+body.dark-skin .tabs-wrapper > ul.nav-underline > li.active > a.nav-link {
+  background: transparent !important;
+  box-shadow: none !important;
+  border-color: transparent !important;
+  color: var(--theme-text) !important;
+}
+
+body.dark-skin .tabs-wrapper > ul.nav-underline > li.active > a.nav-link {
+  color: #34d399 !important;
+  border-bottom-color: #34d399 !important;
+}
+
+body.dark-skin .tabs-wrapper > ul.nav-underline > li.active {
+  border-bottom-color: #34d399;
+}
+
 #global_conf .tab-content .tab-pane h3 {
   /* color: var(--color-primary); */
 }

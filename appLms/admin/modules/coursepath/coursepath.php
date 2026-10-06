@@ -21,6 +21,7 @@ defined('IN_FORMA') or exit('Direct access is forbidden.');
 if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
     function pathlist()
     {
+        $tenant_query = getTenantQuery( "%lms_coursepath");
         checkPerm('view');
 
         require_once _base_ . '/lib/lib.table.php';
@@ -39,7 +40,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         $query_pathlist = '
 	SELECT id_path, path_code, path_name, path_descr
-	FROM %lms_coursepath ';
+	FROM %lms_coursepath WHERE 1 ' . $tenant_query;
 
         if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
             require_once _base_ . '/lib/lib.preference.php';
@@ -55,7 +56,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                         . " WHERE idUser = '" . $id_user . "'";
 
                 $result = sql_query($query);
-                $admin_courses['coursepath'] = [];
+                $admin_courses['coursepath'] =  $admin_courses['coursepath'] ?? [];
 
                 while (list($id_path) = sql_fetch_row($result)) {
                     $admin_courses['coursepath'][$id_path] = $id_path;
@@ -76,11 +77,11 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             }
 
             if ($all_courses) {
-                $query_pathlist .= 'WHERE 1 ';
+                $query_pathlist .= 'AND 1 ';
             } elseif (empty($admin_courses['coursepath'])) {
-                $query_pathlist .= 'WHERE 0';
+                $query_pathlist .= 'AND 0';
             } else {
-                $query_pathlist .= 'WHERE id_path IN (' . implode(',', $admin_courses['coursepath']) . ') ';
+                $query_pathlist .= 'AND id_path IN (' . implode(',', $admin_courses['coursepath']) . ') ';
             }
         }
         $query_pathlist .= ' ORDER BY path_name ';
@@ -265,7 +266,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         $path_code = sanitizeData($_POST['path_code']);
         $path_descr = sanitizeData($_POST['path_descr']);
         $subscribe_method = sanitizeInt($_POST['subscribe_method']);
-
+        $tenant_query = getTenantQuery($GLOBALS['prefix_lms'] . "_coursepath");
         if(!empty($_POST['path_name'])){
             $_POST['path_name'] = sanitizeData($_POST['path_name']);
             $path_name = $_POST['path_name'];
@@ -282,7 +283,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 			path_name = '" . $path_name . "',
 			path_descr = '" . $path_descr . "',
 			subscribe_method = '" . $subscribe_method . "'
-		WHERE id_path = '" . $idPath . "'";
+		WHERE id_path = '" . $idPath . "'" . $tenant_query;
             $re = sql_query($query_update);
         } else {
             // Create new
@@ -296,6 +297,9 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             $re = sql_query($query_insert);
 
             list($id_path) = sql_fetch_row(sql_query('SELECT LAST_INSERT_ID()'));
+            if ($re) {
+                updateTenantIdAfterInsert($GLOBALS['prefix_lms'] . "_coursepath", null, 'id_path');
+            }
             if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
                 require_once _base_ . '/lib/lib.preference.php';
                 $adminManager = new AdminPreference();

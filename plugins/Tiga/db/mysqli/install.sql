@@ -28,6 +28,7 @@ CREATE TABLE IF NOT EXISTS learning_tiga_settings (
     tab_name VARCHAR(255),
     field_name VARCHAR(255),
     field_value VARCHAR(255) NULL,
+    tenant_id INT NULL,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
@@ -69,6 +70,7 @@ CREATE TABLE IF NOT EXISTS learning_tiga_badges (
     threshold INT NULL DEFAULT 0,
     default_filename TEXT,
     filename TEXT NULL,
+    tenant_id INT NULL,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
@@ -132,6 +134,7 @@ CREATE TABLE IF NOT EXISTS learning_tiga_poll (
     enddate DATETIME NULL,
     created_by INT NULL,
     status TINYINT DEFAULT 0,
+    tenant_id INT NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
@@ -166,6 +169,7 @@ CREATE TABLE IF NOT EXISTS learning_tiga_quiz (
     point_incentive INT DEFAULT 0,
     created_by INT NULL,
     status TINYINT DEFAULT 0,
+    tenant_id INT NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 );

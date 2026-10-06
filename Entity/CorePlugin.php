@@ -9,7 +9,7 @@ use Doctrine\ORM\Mapping as ORM;
 /**
  * CorePlugin
  *
- * @ORM\Table(name="core_plugin", uniqueConstraints={@ORM\UniqueConstraint(name="name", columns={"name"})})
+ * @ORM\Table(name="core_plugin", uniqueConstraints={@ORM\UniqueConstraint(name="name", columns={"name"})}, indexes={@ORM\Index(name="idx_core_plugin_installed_by", columns={"installed_by"})})
  * @ORM\Entity
  */
 class CorePlugin
@@ -102,6 +102,17 @@ class CorePlugin
      * @ORM\Column(name="core", type="integer", nullable=false)
      */
     private $core;
+
+    /**
+     * core_user.idst of the authenticated administrator who originally installed/registered
+     * the plugin; null when not recorded or installed without an authenticated LMS user.
+     * No foreign key: the row must stay valid if that account is deleted.
+     *
+     * @var int|null
+     *
+     * @ORM\Column(name="installed_by", type="integer", nullable=true)
+     */
+    private $installedBy;
 
 
 }

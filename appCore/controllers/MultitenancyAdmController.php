@@ -121,6 +121,32 @@ class MultitenancyAdmController extends AdmController
         ]);
     }
 
+    /**
+     * Audit event for a tenant-administration action.
+     */
+    private function auditTenant($action, $summary, $eventType, $ok, ?array $resource = null, array $context = [], array $changes = [])
+    {
+        \FormaLms\lib\Audit\AuditLog::record($action, [
+            'summary' => $ok ? $summary : $summary . ' (operation failed)',
+            'event_type' => $eventType,
+            'category' => 'tenant',
+            'result' => $ok ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+            'resource' => $resource,
+            'context' => $context,
+            'changes' => $changes,
+        ]);
+    }
+
+    private function auditTenantResource($orgId, array $details = []): array
+    {
+        return \FormaLms\lib\Audit\AuditLog::resource('tenant', (int)$orgId, $details['title'] ?? $details['org_name'] ?? null, array_filter(['label' => 'Tenant', 'code' => $details['orgCode'] ?? '']));
+    }
+
+    private function auditPackageResource($id, $name): array
+    {
+        return \FormaLms\lib\Audit\AuditLog::resource('subscription_package', $id ?: null, $name ?: null, ['label' => 'Subscription Package']);
+    }
+
     private function checkUserAccess($redirect='index.php?r=adm/multitenancy/packages',$isAjax=false)
     {
         if(!isSuperAdmin()){
@@ -149,7 +175,11 @@ class MultitenancyAdmController extends AdmController
                 Util::jump_to('index.php?r=adm/multitenancy/packages');
             }
         }
-        if ($this->model->savePackage($this->requestObj)) {
+        $ok = (bool)$this->model->savePackage($this->requestObj);
+        $this->auditTenant('Subscription Package Creation', 'Subscription package created', 'tenant.package_created', $ok, $this->auditPackageResource(null, $this->requestObj['name'] ?? ''), array_filter([
+            'Trial' => !empty($this->requestObj['is_trial']) ? 'Yes' : '',
+        ]));
+        if ($ok) {
             Util::jump_to('index.php?r=adm/multitenancy/packages&result=ok');
         } else {
             Util::jump_to('index.php?r=adm/multitenancy/packages&result=err');
@@ -195,7 +225,12 @@ class MultitenancyAdmController extends AdmController
             }
         }
 
-        if ($this->model->updatePackage($id, $this->requestObj)) {
+        $before = $this->model->getPackageById($id);
+        $ok = (bool)$this->model->updatePackage($id, $this->requestObj);
+        $this->auditTenant('Subscription Package Edit', 'Subscription package updated', 'tenant.package_updated', $ok, $this->auditPackageResource($id, $this->requestObj['name'] ?? ($before['name'] ?? '')), [], \FormaLms\lib\Audit\AuditLog::diff((array)$before, (array)$this->requestObj, [
+            'fields' => ['name', 'label', 'monthly_price', 'annual_discount', 'active_users_limit', 'admin_accounts_limit', 'course_limit', 'support_level', 'is_active', 'is_trial', 'trial_days'],
+        ]));
+        if ($ok) {
             Util::jump_to('index.php?r=adm/multitenancy/packages&result=ok');
         } else {
             Util::jump_to('index.php?r=adm/multitenancy/packages&result=err');
@@ -208,7 +243,10 @@ class MultitenancyAdmController extends AdmController
 
         $id = $this->queryString['id'];
 
-        if ($this->model->deletePackage($id)) {
+        $before = $this->model->getPackageById($id);
+        $ok = (bool)$this->model->deletePackage($id);
+        $this->auditTenant('Subscription Package Deletion', 'Subscription package deleted', 'tenant.package_deleted', $ok, $this->auditPackageResource($id, $before['name'] ?? ''));
+        if ($ok) {
             Util::jump_to('index.php?r=adm/multitenancy/packages&result=ok');
         } else {
             Util::jump_to('index.php?r=adm/multitenancy/packages&result=err');
@@ -227,7 +265,24 @@ class MultitenancyAdmController extends AdmController
     {
         $this->checkUserAccess();
 
-        if ($this->model->saveSettings($this->requestObj)) {
+        $before = (array)$this->model->getPaymentSettings();
+        $ok = (bool)$this->model->saveSettings($this->requestObj);
+        $req = $this->requestObj;
+        // enabled flags come from checkbox presence; *_secret_key values are redacted by AuditLog::diff()
+        $after = [
+            'currency_icon' => $req['currency_icon'] ?? null,
+            'currency_code' => $req['currency_code'] ?? null,
+            'flutterwave_enabled' => isset($req['flutterwave_payment']) ? '1' : '0',
+            'flutterwave_public_key' => $req['flutterwave_public_key'] ?? null,
+            'flutterwave_secret_key' => $req['flutterwave_secret_key'] ?? null,
+            'paystack_enabled' => isset($req['paystack_payment']) ? '1' : '0',
+            'paystack_public_key' => $req['paystack_public_key'] ?? null,
+            'paystack_secret_key' => $req['paystack_secret_key'] ?? null,
+        ];
+        $this->auditTenant('Payment Settings Update', 'Subscription payment settings updated', 'tenant.payment_settings_updated', $ok,
+            \FormaLms\lib\Audit\AuditLog::resource('settings', null, 'Subscription payment settings', ['label' => 'Settings']), [],
+            \FormaLms\lib\Audit\AuditLog::diff($before, $after, ['values' => ['flutterwave_enabled' => ['0' => 'No', '1' => 'Yes'], 'paystack_enabled' => ['0' => 'No', '1' => 'Yes']]]));
+        if ($ok) {
             Notification::success('Payment settings saved successfully', 'success');
         } else {
             Notification::error('Failed to save payment settings', 'error');
@@ -267,7 +322,14 @@ class MultitenancyAdmController extends AdmController
         $requiredPlugins = method_exists($this->model, 'getRequiredPackagePlugins') ? $this->model->getRequiredPackagePlugins() : [];
         $disabledPlugins = array_values(array_diff(array_unique(array_intersect($requestedDisabledPlugins, $tenantPlugins)), $requiredPlugins));
 
-        if ($this->model->saveTenantDisabledPlugins($tenantId, $disabledPlugins)) {
+        $previouslyDisabled = (array)$this->model->getTenantDisabledPlugins($tenantId);
+        $ok = (bool)$this->model->saveTenantDisabledPlugins($tenantId, $disabledPlugins);
+        $this->auditTenant('Tenant Plugin Preferences Update', 'Plugins disabled for the tenant changed', 'tenant.plugins_disabled_updated', $ok, $this->auditTenantResource($tenantId), array_filter([
+            'Disabled' => implode(', ', array_diff($disabledPlugins, $previouslyDisabled)),
+            'Re-enabled' => implode(', ', array_diff($previouslyDisabled, $disabledPlugins)),
+            'Now Disabled' => implode(', ', $disabledPlugins) ?: 'None',
+        ]));
+        if ($ok) {
             Notification::success('Tenant plugin preferences saved successfully');
         } else {
             Notification::error('Failed to save tenant plugin preferences');
@@ -356,6 +418,10 @@ class MultitenancyAdmController extends AdmController
             }
 
             $result = $this->model->updateSubscriptionStatus($subscriptionId, $newStatus);
+            $this->auditTenant('Tenant Subscription Status Change', 'Tenant subscription status changed', 'tenant.subscription_status_changed', (bool)$result,
+                $this->auditTenantResource($currentSubscription['orgId'] ?? 0, $currentSubscription),
+                ['Subscription ID' => $subscriptionId, 'Package' => $currentSubscription['package_name'] ?? ''],
+                ['status' => ['label' => 'Status', 'old' => $currentSubscription['status'] ?? '', 'new' => $newStatus]]);
 
             if (!$result) {
                 throw new Exception('Failed to update subscription status');
@@ -401,6 +467,15 @@ class MultitenancyAdmController extends AdmController
                 $subscriptionId = $this->model->applySubscription($tenantId, $packageId, $billingCycle, $startDate);
             }
 
+            $this->auditTenant('Tenant Subscription Applied', 'Subscription package applied to tenant', 'tenant.subscription_applied', $subscriptionId > 0,
+                $this->auditTenantResource($tenantId, (array)$this->model->getTenantDetails($tenantId)),
+                array_filter([
+                    'Package' => $subscription['name'] ?? '',
+                    'Trial' => !empty($subscription['is_trial']) ? 'Yes' : 'No',
+                    'Billing Cycle' => empty($subscription['is_trial']) ? $billingCycle : '',
+                    'Start Date' => $startDate,
+                    'Subscription ID' => $subscriptionId > 0 ? $subscriptionId : '',
+                ]));
             if ($subscriptionId > 0) {
                 $this->jsonSuccess([
                     'message' => 'Subscription applied successfully',
@@ -672,7 +747,14 @@ class MultitenancyAdmController extends AdmController
         $requiredPlugins = $this->model->getRequiredPackagePlugins();
         $extraPlugins = array_values(array_diff(array_unique($requestedPlugins), $packagePlugins, $requiredPlugins));
 
-        if ($this->model->saveTenantExtraPlugins($orgId, $extraPlugins)) {
+        $previousExtra = (array)$this->model->getTenantExtraPlugins($orgId);
+        $ok = (bool)$this->model->saveTenantExtraPlugins($orgId, $extraPlugins);
+        $this->auditTenant('Tenant Plugin Access Update', 'Extra plugins granted to tenant changed', 'tenant.plugins_extra_updated', $ok, $this->auditTenantResource($orgId, $tenantDetails), array_filter([
+            'Granted' => implode(', ', array_diff($extraPlugins, $previousExtra)),
+            'Revoked' => implode(', ', array_diff($previousExtra, $extraPlugins)),
+            'Extra Plugins' => implode(', ', $extraPlugins) ?: 'None',
+        ]));
+        if ($ok) {
             Notification::success('Tenant plugin access saved successfully');
         } else {
             Notification::error('Failed to save tenant plugin access');
@@ -697,8 +779,13 @@ class MultitenancyAdmController extends AdmController
             Util::jump_to('index.php?r=adm/multitenancy/tenants');
         }
 
+        $tenantDetails = (array)$this->model->getTenantDetails($orgId); // read before it is deleted
         try {
             $this->model->deleteTenant($orgId);
+            $this->auditTenant('Tenant Deletion', 'Tenant deleted', 'tenant.deleted', true, $this->auditTenantResource($orgId, $tenantDetails), array_filter([
+                'Domain' => $tenantDetails['domain'] ?? '',
+                'Tenant Admin' => ltrim((string)($tenantDetails['admin_userid'] ?? ''), '/'),
+            ]));
             if ($isAjax) {
                 echo json_encode(['success' => true, 'message' => 'Tenant deleted successfully']);
                 exit;
@@ -706,6 +793,7 @@ class MultitenancyAdmController extends AdmController
             Notification::success('Tenant deleted successfully.');
             Util::jump_to('index.php?r=adm/multitenancy/tenants');
         } catch (Exception $e) {
+            $this->auditTenant('Tenant Deletion', 'Tenant deleted', 'tenant.deleted', false, $this->auditTenantResource($orgId, $tenantDetails), ['Error' => $e->getMessage()]);
             if ($isAjax) {
                 echo json_encode(['success' => false, 'message' => $e->getMessage()]);
                 exit;
@@ -719,7 +807,9 @@ class MultitenancyAdmController extends AdmController
     {
         $this->checkUserAccess();
 
-        if ($this->model->saveCourseLibrary($this->requestObj)) {
+        $ok = (bool)$this->model->saveCourseLibrary($this->requestObj);
+        $this->auditTenant('Course Library Settings Update', 'Subscription course library settings updated', 'tenant.course_library_updated', $ok);
+        if ($ok) {
             Util::jump_to('index.php?r=adm/multitenancy/packages&result=ok');
         } else {
             Util::jump_to('index.php?r=adm/multitenancy/packages&result=err');

@@ -55,6 +55,9 @@
                 <section class="audit-detail__section" data-detail-context-section hidden><h3>Additional Details</h3>
                     <dl data-detail-context></dl>
                 </section>
+                <section class="audit-detail__section" data-detail-outcomes-section hidden><h3>Results by User</h3>
+                    <div data-detail-outcomes></div>
+                </section>
                 <section class="audit-detail__section"><h3>Event Details</h3>
                     <dl>
                         <div>

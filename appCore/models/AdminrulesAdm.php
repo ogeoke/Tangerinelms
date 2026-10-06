@@ -40,9 +40,22 @@ class AdminrulesAdm extends Model
 
     public function totalGroup()
     {
+        $tenantFilter = '';
+        if (isCloudInstance() && isTenantInstance()) {
+            $tenantQuery = getTenantQuery('core_adminrules_tenant','art');
+
+            if ($tenantQuery !== '') {
+                $tenantFilter = ' AND EXISTS ('
+                                    . ' SELECT 1'
+                                    . ' FROM core_adminrules_tenant art'
+                                    . ' WHERE art.idst = g.idst'
+                                        . $tenantQuery
+                                    . ' )';
+            }
+        }
         $query = 'SELECT COUNT(*)'
-                    . ' FROM %adm_group'
-                    . " WHERE groupid LIKE '" . $this->rules_path . "%'";
+                    . ' FROM %adm_group g'
+                    . " WHERE g.groupid LIKE '" . $this->rules_path . "%'" . $tenantFilter ;
 
         list($res) = sql_fetch_row(sql_query($query));
 
@@ -51,10 +64,24 @@ class AdminrulesAdm extends Model
 
     public function loadGroup($start_index, $results, $sort, $dir, $filter_text = '')
     {
+        $tenantFilter = '';
+        if (isCloudInstance() && isTenantInstance()) {
+            $tenantQuery = getTenantQuery('core_adminrules_tenant','art');
+
+            if ($tenantQuery !== '') {
+                 $tenantFilter = ' AND EXISTS ('
+                                    . ' SELECT 1'
+                                    . ' FROM core_adminrules_tenant art'
+                                    . ' WHERE art.idst = g.idst'
+                                    . $tenantQuery
+                                    . ' )';
+            }
+        }
         $query = 'SELECT idst, groupid'
-                    . ' FROM %adm_group'
-                    . " WHERE groupid LIKE '" . $this->rules_path . '%' . ($filter_text != '' ? $filter_text . '%' : '') . "' "
-                    . ' ORDER BY groupid ' . $dir;
+                    . ' FROM %adm_group g'
+                    . " WHERE g.groupid LIKE '" . $this->rules_path . '%' . ($filter_text != '' ? $filter_text . '%' : '') . "' "
+                    . $tenantFilter
+                    . ' ORDER BY g.groupid ' . $dir;
 
         ($start_index === false ? '' : $query .= ' LIMIT ' . $start_index . ', ' . $results);
 
@@ -96,13 +123,41 @@ class AdminrulesAdm extends Model
     {
         $idst = $this->acl_man->_createST();
 
+        sql_start_transaction();
+
         $query = 'INSERT INTO %adm_group'
                     . ' (idst, groupid, hidden)'
                     . " VALUES ('" . $idst . "', '" . $this->rules_path . '' . $name . "', 'true')";
 
-        $res = sql_query($query);
+        if (!sql_query($query)) {
+            sql_rollback();
+            return false;
+        }
 
-        return $res;
+        if (isCloudInstance() && isTenantInstance()) {
+            $tenantId = getCurrentTenantId();
+
+            if (!$tenantId) {
+                sql_rollback();
+                return false;
+            }
+
+            $timestamp = isMssql() ? 'GETDATE()' : 'NOW()';
+
+            $query = 'INSERT INTO core_adminrules_tenant'
+                        . ' (idst, tenant_id, created_at, updated_at)'
+                        . " VALUES ('" . (int) $idst . "', '" . (int) $tenantId . "', "
+                        . $timestamp . ', ' . $timestamp . ')';
+
+            if (!sql_query($query)) {
+                sql_rollback();
+                return false;
+            }
+        }
+
+        sql_commit();
+
+        return true;
     }
 
     public function delGroup($idst)
@@ -115,6 +170,10 @@ class AdminrulesAdm extends Model
             $this->preference->clearAdmPerm($idst);
             $this->clearAdminAssociation($idst);
 
+            if (isCloudInstance() && isTenantInstance()) {
+                $this->clearAdminrulesTenant($idst);
+            }
+
             return true;
         }
 
@@ -123,9 +182,22 @@ class AdminrulesAdm extends Model
 
     public function getGroupName($idst)
     {
+        $tenantFilter = '';
+        if (isCloudInstance() && isTenantInstance()) {
+            $tenantQuery = getTenantQuery('core_adminrules_tenant','art');
+
+            if ($tenantQuery !== '') {
+                 $tenantFilter = ' AND EXISTS ('
+                                    . ' SELECT 1'
+                                    . ' FROM core_adminrules_tenant art'
+                                    . ' WHERE art.idst = g.idst'
+                                    . $tenantQuery
+                                    . ' )';
+            }
+        }
         $query = 'SELECT groupid'
-                    . ' FROM %adm_group'
-                    . " WHERE idst = '" . $idst . "'";
+                    . ' FROM %adm_group g'
+                    . " WHERE g.idst = '" . $idst . "'" . $tenantFilter;
 
         list($groupid) = sql_fetch_row(sql_query($query));
 
@@ -528,9 +600,22 @@ class AdminrulesAdm extends Model
 
     public function idstGroup()
     {
+        $tenantFilter = '';
+        if (isCloudInstance() && isTenantInstance()) {
+            $tenantQuery = getTenantQuery('core_adminrules_tenant','art');
+
+            if ($tenantQuery !== '') {
+                 $tenantFilter = ' AND EXISTS ('
+                                    . ' SELECT 1'
+                                    . ' FROM core_adminrules_tenant art'
+                                    . ' WHERE art.idst = g.idst'
+                                    . $tenantQuery
+                                    . ' )';
+            }
+        }
         $query = 'SELECT idst'
-                    . ' FROM %adm_group'
-                    . " WHERE groupid LIKE '" . $this->rules_path . "%'";
+                    . ' FROM %adm_group g'
+                    . " WHERE g.groupid LIKE '" . $this->rules_path . "%'" . $tenantFilter;
 
         $result = sql_query($query);
         $res = [0 => 0];
@@ -544,9 +629,23 @@ class AdminrulesAdm extends Model
 
     public function getGroupForDropdown()
     {
+        $tenantFilter = '';
+        if (isCloudInstance() && isTenantInstance()) {
+            $tenantQuery = getTenantQuery('core_adminrules_tenant','art');
+
+            if ($tenantQuery !== '') {
+                 $tenantFilter = ' AND EXISTS ('
+                                    . ' SELECT 1'
+                                    . ' FROM core_adminrules_tenant art'
+                                    . ' WHERE art.idst = g.idst'
+                                    . $tenantQuery
+                                    . ' )';
+            }
+        }
         $query = 'SELECT idst, groupid'
-                    . ' FROM %adm_group'
-                    . " WHERE groupid LIKE '" . $this->rules_path . "%' "
+                    . ' FROM %adm_group g'
+                    . " WHERE g.groupid LIKE '" . $this->rules_path . "%' "
+                    . $tenantFilter
                     . ' ORDER BY groupid';
 
         $result = sql_query($query);
@@ -615,5 +714,13 @@ class AdminrulesAdm extends Model
         }
 
         return $output;
+    }
+
+    private function clearAdminrulesTenant($idst)
+    {
+        $query = 'DELETE FROM core_adminrules_tenant'
+                    . " WHERE idst = '" . (int) $idst . "'";
+
+        return sql_query($query);
     }
 }

@@ -626,12 +626,15 @@ class PluginmanagerAdm extends Model
         if (array_key_exists('core', $plugin_info) && $plugin_info['core'] == 'true') {
             $core = 1;
         }
+        // installed_by exists once migration Version20261005000001 has run
+        $withInstaller = sql_column_exists('core_plugin', 'installed_by');
+        $installedBy = self::installerIdst();
         //FORMA_PLUGIN: QUI AGGIUNGERE IL CONTROLLO DELLA VERSIONE
         $query = "INSERT INTO " . $this->table . "
-                ( name, title, category, version, author, link, priority, description, regroup, active, core, created_at, updated_at)
+                ( name, title, category, version, author, link, priority, description, regroup, active, core, created_at, updated_at" . ($withInstaller ? ', installed_by' : '') . ")
 				values('" . sanitizeData($plugin_name) . "', '" . sanitizeData($plugin_info['title']) . "', '" . sanitizeData($plugin_info['category']) . "',
 					'" . sanitizeData($plugin_info['version']) . "', '" . sanitizeData($plugin_info['author']) . "', '" . sanitizeData($plugin_info['link']) . "', $priority,
-					'" . (is_array($plugin_info['description']) ? 'Description' : sanitizeData($plugin_info['description'])) . "'," . time() . " ,0," . (int)$core . ",". $currentDate .", ". $currentDate .")";
+					'" . (is_array($plugin_info['description']) ? 'Description' : sanitizeData($plugin_info['description'])) . "'," . time() . " ,0," . (int)$core . ",". $currentDate .", ". $currentDate . ($withInstaller ? ', ' . ($installedBy ?? 'NULL') : '') . ")";
         if ($plugin_info) {
             $result = sql_query($query);
             if ($result) {
@@ -653,6 +656,23 @@ class PluginmanagerAdm extends Model
         } else {
             return false;
         }
+    }
+
+    /**
+     * idst of the authenticated user registering a plugin, for core_plugin.installed_by.
+     * Taken only from the server-side session user; null when there is none (CLI,
+     * deployment scripts, anonymous). Only written on INSERT, never on later updates.
+     */
+    private static function installerIdst(): ?int
+    {
+        try {
+            $user = \FormaLms\lib\FormaUser::getCurrentUser();
+            $idst = $user && !$user->isAnonymous() ? (int)$user->getIdSt() : 0;
+        } catch (\Throwable $e) {
+            $idst = 0;
+        }
+
+        return $idst > 0 ? $idst : null;
     }
 
     /**
@@ -749,122 +769,6 @@ class PluginmanagerAdm extends Model
     }
 
     /**
-     * Download plugin's last version online.
-     *
-     * @param $name
-     *
-     * @return bool
-     */
-    public function downloadPlugin($name)
-    {
-        $info = self::readPluginManifest($name);
-        if (!isset($info['update'])) {
-            return false;
-        }
-        $link = $info['update'] . '?action=download&plugin=' . $name;
-        $f = file_put_contents(_plugins_ . '/' . 'temp_update.zip', fopen($link, 'r'), LOCK_EX);
-        if (false === $f) {
-            return false;
-        }
-
-        return $this->unpackPlugin('temp_update.zip', $name);
-    }
-
-    /**
-     * Unpack package zip and optionally rename given plugin folder adding ".old".
-     *
-     * @param $package_name
-     * @param $rename
-     *
-     * @return bool
-     */
-    public function unpackPlugin($package_name, $rename = false)
-    {
-        $zip = new ZipArchive();
-        $res = $zip->open(_plugins_ . '/' . $package_name);
-        if ($res === true) {
-            if ($rename) {
-                $rename_file = _plugins_ . '/' . $rename;
-                $rename_file_time = $rename_file;
-                if (file_exists($rename_file_time)) {
-                    $rename_file_time .= '.' . time();
-                }
-                rename($rename_file, $rename_file_time);
-            }
-            $zip->extractTo(_plugins_);
-            $zip->close();
-            unlink(_plugins_ . '/' . $package_name);
-
-            return true;
-        } else {
-            return false;
-        }
-    }
-
-    /**
-     * Upload a plugin to forma.
-     *
-     * @param $file_uploaded ($_FILES['plugin_file_upload'])
-     *
-     * @return bool
-     */
-    public function uploadPlugin($file_uploaded)
-    {
-        require_once _base_ . '/lib/lib.upload.php';
-        if ($file_uploaded['name'] == '') {
-            return false;
-        } else {
-            $path = '/';
-            $savefile = $file_uploaded['name'];
-            if (!file_exists(_plugins_ . '/' . $savefile)) {
-                sl_open_fileoperations();
-                if (!sl_upload($file_uploaded['tmp_name'], $path . $savefile, 'zip', _plugins_)) {
-                    sl_close_fileoperations();
-
-                    return false;
-                }
-                $name = pathinfo($file_uploaded['name'], PATHINFO_FILENAME);
-
-                return $this->unpackPlugin($savefile, $name);
-                sl_close_fileoperations();
-            } else {
-                return false;
-            }
-        }
-    }
-
-    public static function removeDirectory($path)
-    {
-        $files = scandir($path . '/');
-        foreach ($files as $file) {
-            if ($file != '.' && $file != '..') {
-                if (!(is_dir($path . '/' . $file) ? self::removeDirectory($path . '/' . $file) : unlink($path . '/' . $file))) {
-                    return false;
-                }
-            }
-        }
-
-        return rmdir($path);
-    }
-
-    /**
-     * Delete all plugins files.
-     *
-     * @param $name
-     *
-     * @return bool
-     */
-    public function delete_files($name)
-    {
-        $path = _plugins_ . '/' . $name;
-        if (file_exists($path)) {
-            return self::removeDirectory($path);
-        } else {
-            return false;
-        }
-    }
-
-    /**
      * Update specified plugin locally.
      *
      * @param $plugin_id
@@ -874,10 +778,9 @@ class PluginmanagerAdm extends Model
      */
     public function updatePlugin($plugin_id, $online = false)
     {
+        // online update (download + extract into plugins/) was removed: code is deployed, never fetched by the LMS
         if ($online) {
-            if (!$this->downloadPlugin($plugin_id)) {
-                return false;
-            }
+            return false;
         }
         if ($this->callPluginMethod($plugin_id, 'update') !== false) {
             $plugin_db = $this->getPluginFromDB($plugin_id, 'name');

@@ -91,6 +91,25 @@ $subtitle = $view['resource_title'] !== '' ? $resourceType . ': ' . $view['resou
                 </dl>
             </section>
         <?php endif; ?>
+        <?php if ($view['outcomes']): ?>
+            <section class="audit-detail__section"><h3>Results by User</h3>
+                <?php foreach ($view['outcomes'] as $group): ?>
+                    <div class="audit-related"><h4><?= $e($group['label'] . ' (' . $group['total'] . ')'); ?></h4>
+                        <ul>
+                            <?php if (!$group['items']): ?>
+                                <li class="audit-related__more">None</li>
+                            <?php endif; ?>
+                            <?php foreach ($group['items'] as $item): ?>
+                                <li><?= $e($item); ?></li>
+                            <?php endforeach; ?>
+                            <?php if ($group['more'] > 0): ?>
+                                <li class="audit-related__more">… and <?= (int)$group['more']; ?> more (not stored in the audit log)</li>
+                            <?php endif; ?>
+                        </ul>
+                    </div>
+                <?php endforeach; ?>
+            </section>
+        <?php endif; ?>
         <section class="audit-detail__section"><h3>Event Details</h3>
             <dl>
                 <div>

@@ -27,8 +27,14 @@ namespace FormaLms\lib\Audit;
  *     "related": [{"type": "user", "label": "User", "id": "12", "name": "jdoe"}],
  *     "related_total": 1,
  *     "changes": {"description": {"label": "Description", "old": "...", "new": "..."}},
- *     "context": {"Course Type": "elearning"}
+ *     "context": {"Course Type": "elearning"},
+ *     "outcomes": [{"key": "failed", "label": "Failed Users", "total": 2, "truncated": false,
+ *                   "items": [{"type": "user", "label": "User", "id": "12030", "username": "peter", "reason": "subscription_failed"},
+ *                             {"type": "user", "label": "User", "username": "unknownuser", "reason": "user_not_found"}]}]
  *   }
+ *
+ * "outcomes" groups the items of a bulk operation by result. An item without "id" could not be
+ * resolved (e.g. an unknown username); no placeholder id is ever stored.
  *
  * Auditing is best effort: nothing in this class may break the business
  * operation that is being audited.
@@ -40,6 +46,21 @@ final class AuditLog
     public const RESULT_SUCCESS = 'success';
     public const RESULT_FAILED = 'failed';
     public const RESULT_DENIED = 'denied';
+    /** some items succeeded and some failed (bulk operations); severity "warning" */
+    public const RESULT_PARTIAL = 'partial';
+
+    /**
+     * Readable text for per-item outcome reason codes stored in "outcomes".
+     */
+    public const REASONS = [
+        'already_enrolled' => 'Already enrolled',
+        'user_not_found' => 'User not found',
+        'invalid_csv_row' => 'Invalid CSV row (no username)',
+        'subscription_failed' => 'Subscription failed',
+        'subscription_limit_reached' => 'Administrator subscription limit reached',
+        'unsubscription_failed' => 'Unsubscription failed',
+        'not_enrolled' => 'Was not enrolled',
+    ];
 
     public const REDACTED = '[redacted]';
 
@@ -93,6 +114,8 @@ final class AuditLog
      *                       - related_label string label for the related list in the description
      *                       - changes    array  output of diff() or ['field' => ['old' => .., 'new' => ..]]
      *                       - context    array  extra label => value pairs (non sensitive)
+     *                       - outcomes   array  [['key' => .., 'label' => .., 'items' => resource[], 'total' => int]]
+     *                                           items per group are capped; total and truncated are kept
      *                       - summary    string one line description, defaults to the action
      *                       - result     string success|failed|denied
      *                       - severity   string overrides the severity derived from result
@@ -157,8 +180,11 @@ final class AuditLog
         if ($context) {
             $metadata['context'] = $context;
         }
+        if ($outcomes = self::cleanOutcomes(is_array($event['outcomes'] ?? null) ? $event['outcomes'] : [])) {
+            $metadata['outcomes'] = $outcomes;
+        }
 
-        $details = isset($event['details']) ? (string)$event['details'] : self::describe($metadata);
+        $details =isset($event['details']) ? (string)$event['details'] : self::describe($metadata);
 
         $payload = [
             'action' => $action,
@@ -201,6 +227,12 @@ final class AuditLog
             if ($total > count($metadata['related'])) {
                 $lines[] = '- … and ' . ($total - count($metadata['related'])) . ' more';
             }
+        }
+        foreach ($metadata['outcomes'] ?? [] as $group) {
+            $names = array_map([self::class, 'outcomeItemInline'], $group['items'] ?? []);
+            $more = (int)($group['total'] ?? 0) - count($names);
+            $lines[] = ($group['label'] ?? 'Items') . ' (' . (int)($group['total'] ?? 0) . '): '
+                . ($names ? implode('; ', $names) . ($more > 0 ? '; … and ' . $more . ' more' : '') : 'None');
         }
         if (!empty($metadata['changes'])) {
             $lines[] = 'Fields Edited: ' . implode(', ', array_keys($metadata['changes']));
@@ -471,6 +503,7 @@ final class AuditLog
             case self::RESULT_FAILED:
                 return 'error';
             case self::RESULT_DENIED:
+            case self::RESULT_PARTIAL:
                 return 'warning';
             default:
                 return 'success';
@@ -493,6 +526,13 @@ final class AuditLog
         if (!empty($metadata['related'])) {
             $metadata['related'] = array_slice($metadata['related'], 0, 10);
         }
+        $metadata = self::trimOutcomes($metadata, 10);
+        $json = json_encode($metadata, $flags);
+        if ($json !== false && strlen($json) <= self::MAX_METADATA_LENGTH) {
+            return $json;
+        }
+        // keep each outcome group's label/total/truncated flag before giving up on the rest
+        $metadata = self::trimOutcomes($metadata, 0);
         $json = json_encode($metadata, $flags);
         if ($json !== false && strlen($json) <= self::MAX_METADATA_LENGTH) {
             return $json;
@@ -516,6 +556,72 @@ final class AuditLog
         }
 
         return $clean;
+    }
+
+    /**
+     * Outcome groups: items capped at MAX_RELATED per group, real total kept, truncation flagged.
+     */
+    private static function cleanOutcomes(array $outcomes): array
+    {
+        $clean = [];
+        foreach ($outcomes as $group) {
+            if (!is_array($group) || empty($group['label'])) {
+                continue;
+            }
+            $input = is_array($group['items'] ?? null) ? $group['items'] : [];
+            $items = [];
+            foreach (array_slice($input, 0, self::MAX_RELATED) as $item) {
+                if (is_array($item) && ($cleanItem = self::cleanResource($item))) {
+                    $items[] = $cleanItem;
+                }
+            }
+            $total = max(count($items), (int)($group['total'] ?? count($input)));
+            $clean[] = [
+                'key' => (string)($group['key'] ?? ''),
+                'label' => (string)$group['label'],
+                'total' => $total,
+                'truncated' => $total > count($items),
+                'items' => $items,
+            ];
+        }
+
+        return $clean;
+    }
+
+    private static function trimOutcomes(array $metadata, int $perGroup): array
+    {
+        foreach ($metadata['outcomes'] ?? [] as $i => $group) {
+            if (count($group['items'] ?? []) > $perGroup) {
+                $metadata['outcomes'][$i]['items'] = array_slice($group['items'], 0, $perGroup);
+                $metadata['outcomes'][$i]['truncated'] = true;
+            }
+        }
+
+        return $metadata;
+    }
+
+    /**
+     * One-line form of an outcome item, e.g. "John Doe (jdoe, #11840) — Already enrolled"
+     * or "unknownuser (no LMS user) — User not found".
+     */
+    public static function outcomeItemInline(array $item): string
+    {
+        $username = (string)($item['username'] ?? '');
+        $name = (string)($item['name'] ?? '');
+        $who = $name !== '' && $name !== $username ? $name : ($username !== '' ? $username : '(empty)');
+        $ids = [];
+        if ($name !== '' && $name !== $username && $username !== '') {
+            $ids[] = $username;
+        }
+        $ids[] = isset($item['id']) ? '#' . $item['id'] : 'no LMS user';
+        $reason = isset($item['reason']) ? self::reasonLabel((string)$item['reason']) : '';
+
+        return $who . ' (' . implode(', ', $ids) . ')' . ($reason !== '' ? ' — ' . $reason : '');
+    }
+
+    public static function reasonLabel(string $code): string
+    {
+        return self::REASONS[$code] ?? ucfirst(str_replace('_', ' ', $code));
     }
 
     private static function cleanChanges(array $changes): array
@@ -593,7 +699,7 @@ final class AuditLog
     {
         $result = strtolower((string)$result);
 
-        return in_array($result, [self::RESULT_SUCCESS, self::RESULT_FAILED, self::RESULT_DENIED], true) ? $result : self::RESULT_SUCCESS;
+        return in_array($result, [self::RESULT_SUCCESS, self::RESULT_FAILED, self::RESULT_DENIED, self::RESULT_PARTIAL], true) ? $result : self::RESULT_SUCCESS;
     }
 
     private static function sameValue($a, $b): bool

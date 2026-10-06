@@ -82,6 +82,7 @@ BEGIN
       threshold INT NULL DEFAULT 0,
       default_filename NVARCHAR(MAX),
       filename NVARCHAR(MAX) NULL,
+      tenant_id INT NULL,
       created_at DATETIME DEFAULT GETDATE(),
       updated_at DATETIME DEFAULT GETDATE()
   )
@@ -160,6 +161,7 @@ BEGIN
         enddate DATETIME NULL,
         created_by INT NULL,
         status TINYINT DEFAULT 0,
+        tenant_id INT NULL,
         created_at DATETIME NOT NULL DEFAULT GETDATE(),
         updated_at DATETIME NOT NULL DEFAULT GETDATE()
     )
@@ -203,6 +205,7 @@ BEGIN
         point_incentive INT DEFAULT 0,
         created_by INT NULL,
         status TINYINT DEFAULT 0,
+        tenant_id INT NULL,
         created_at DATETIME NOT NULL DEFAULT GETDATE(),
         updated_at DATETIME NOT NULL DEFAULT GETDATE()
     )

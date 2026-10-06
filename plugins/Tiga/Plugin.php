@@ -136,17 +136,31 @@ class Plugin extends \FormaPlugin
             array('title' => 'Communication Grandmaster', 'description' => '256 discussion topics or comments', 'type' => 'communication', 'threshold'=>256)
         );
 
-        // Loop through the array of badge details
-        foreach ($badgeDetails as $badge) {
-            // Check if the badge already exists in the database
-            $sql = "SELECT id FROM learning_tiga_badges WHERE title = '" . $badge['title'] . "'";
-            $result = sql_query($sql);
+        $tenantArr = [null];
 
-            if (sql_num_rows($result) <= 0) {
-                // If the badge does not exist, insert it into the database
-                $filename = strtolower(str_replace(' ', '_', $badge['title'])) . ".png";
-                $insertSql = "INSERT INTO learning_tiga_badges (title, description, type,threshold, default_filename) VALUES ('" . $badge['title'] . "', '" . $badge['description'] . "', '" . $badge['type'] ."', '" . $badge['threshold'] . "', '" . $filename . "')";
-                sql_query($insertSql);
+        if (isCloudInstance()) {
+            $multitenancy = new \MultitenancyAdm();
+            $tenants = $multitenancy->getAllTenants();
+
+            foreach ($tenants as $tenant) {
+                $tenantArr[] = (int) $tenant['orgId'];
+            }
+        }
+
+        foreach ($tenantArr as $tenantId) {
+            $tenantCondition = $tenantId === null ? " AND tenant_id IS NULL" : " AND tenant_id = " . (int) $tenantId;
+            // Loop through the array of badge details
+            foreach ($badgeDetails as $badge) {
+                // Check if the badge already exists in the database
+                $sql = "SELECT id FROM learning_tiga_badges WHERE title = '" . $badge['title'] . "'". $tenantCondition;
+                $result = sql_query($sql);
+
+                if (sql_num_rows($result) <= 0) {
+                    // If the badge does not exist, insert it into the database
+                    $filename = strtolower(str_replace(' ', '_', $badge['title'])) . ".png";
+                    $insertSql = "INSERT INTO learning_tiga_badges (title, description, type,threshold, default_filename, tenant_id) VALUES ('" . $badge['title'] . "', '" . $badge['description'] . "', '" . $badge['type'] ."', '" . $badge['threshold'] . "', '" . $filename . "' , " . ($tenantId === null ? 'NULL' : (int) $tenantId) . ")";
+                    sql_query($insertSql);
+                }
             }
         }
     }

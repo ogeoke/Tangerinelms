@@ -3592,6 +3592,41 @@ class UsermanagementAdmController extends AdmController
 
         $res = $this->model->updateMultipleUsers($users, $info);
 
+        // One record for the whole bulk edit: changed fields and non-secret new values, never the password
+        $auditChanges = [];
+        foreach (['firstname' => 'First Name', 'lastname' => 'Last Name', 'email' => 'Email', 'force_change' => 'Force Change At Next Login', 'level' => 'Level'] as $prop => $label) {
+            if (property_exists($info, $prop)) {
+                $value = $info->$prop;
+                if ($prop === 'force_change') {
+                    $value = $value ? 'Yes' : 'No';
+                } elseif ($prop === 'level') {
+                    $value = UsermanagementAdm::levelLabel($value);
+                }
+                $auditChanges[$label] = $value;
+            }
+        }
+        if (property_exists($info, 'password')) {
+            $auditChanges['Sign-in'] = 'New password set by administrator'; // a "password" key would be redacted
+        }
+        if (!empty($info->__fields)) {
+            $auditChanges['Custom Fields'] = count($info->__fields) . ' updated';
+        }
+        if (isset($sel_properties['link_reset_password'])) {
+            $auditChanges['Sign-in Reset Link'] = 'Sent';
+        }
+        $auditIdsts = array_values(array_filter(array_map('intval', $users)));
+        $auditNames = (array)$acl_man->getArrUserST(array_slice($auditIdsts, 0, \FormaLms\lib\Audit\AuditLog::MAX_RELATED), true);
+        \FormaLms\lib\Audit\AuditLog::record('Bulk User Update', [
+            'summary' => $res ? 'Users updated in bulk' : 'Bulk user update failed',
+            'event_type' => 'user.bulk_updated',
+            'category' => isset($auditChanges['Sign-in']) || isset($auditChanges['Level']) || isset($auditChanges['Force Change At Next Login']) ? 'security' : 'user',
+            'result' => $res ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+            'related' => \FormaLms\lib\Audit\AuditLog::users(array_keys($auditNames), array_values($auditNames)),
+            'related_total' => count($auditIdsts),
+            'related_label' => 'Users',
+            'context' => $auditChanges + ['Users' => count($auditIdsts)],
+        ]);
+
         if (!$res) {
             $output = ['success' => false, 'message' => $this->_getErrorMessage('server error')];
         } else {
@@ -3841,6 +3876,13 @@ class UsermanagementAdmController extends AdmController
         if (isSuperAdmin()) {
             $sql = "UPDATE core_user SET password = 'ldap' WHERE is_ldap = 1 AND password <> 'ldap'";
             $query = sql_query($sql);
+            \FormaLms\lib\Audit\AuditLog::record('LDAP Passwords Reset', [
+                'summary' => $query ? 'Local passwords of LDAP users reset' : 'LDAP password reset failed',
+                'event_type' => 'user.ldap_passwords_reset',
+                'category' => 'security',
+                'result' => $query ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+                'context' => $query ? ['Users Affected' => (int)sql_affected_rows()] : [],
+            ]);
             Notification::success('LDAP users password reset successfully');
         } else {
             Notification::error('Unauthorized access');

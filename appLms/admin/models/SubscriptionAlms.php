@@ -290,6 +290,25 @@ class SubscriptionAlms extends Model implements Accessible
         }
     }
 
+    /**
+     * Whether the user is already in the target of subscribeUser() (edition, date or course).
+     */
+    public function isUserSubscribedToTarget($id_user)
+    {
+        if ($this->id_edition != 0) {
+            require_once _lms_ . '/lib/lib.edition.php';
+
+            return (new EditionManager())->controlEditionUserSubscriptions($id_user, $this->id_edition);
+        } elseif ($this->id_date != 0) {
+            require_once _lms_ . '/lib/lib.date.php';
+
+            return (new DateManager())->controlDateUserSubscriptions($id_user, $this->id_date);
+        }
+        require_once _lms_ . '/lib/lib.subscribe.php';
+
+        return (new CourseSubscribe_Manager())->controlSubscription($id_user, $this->id_course);
+    }
+
     public function delUser($id_user)
     {
         $cmodel = new CourseAlms($this->id_course, $this->id_date, $this->id_edition);

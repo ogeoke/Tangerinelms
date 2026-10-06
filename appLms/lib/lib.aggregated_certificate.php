@@ -476,8 +476,9 @@ class AggregatedCertificate implements Accessible
 
     public function getCoursePathList()
     {
+        $tenant_query = getTenantQuery('%lms_coursepath');
         $q = ' SELECT id_path, path_name, path_descr
-             FROM %lms_coursepath ';
+             FROM %lms_coursepath where 1=1 ' . $tenant_query ;
         $rs = sql_query($q);
 
         $coursepathArr['data'] = [];

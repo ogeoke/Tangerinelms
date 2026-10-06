@@ -339,6 +339,10 @@ class TenantHelper
                 );
             }
 
+            Events::trigger('core.tenant.created', [
+                'tenantId' => $orgId
+            ]);
+
             // Commit transaction since everything succeeded
             TransactionManager::commit($txnId);
 
@@ -1551,4 +1555,5 @@ class TenantHelper
 
         return $result;
     }
+
 }

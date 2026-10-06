@@ -93,6 +93,10 @@ class LmsloggerAlms extends Model
         foreach ($fields as $field) $v[$field] = $this->esc($data[$field] ?? '');
         $sql = "INSERT INTO core_auditlogs (userid,ip,osplatform,browser,action,detail,url,originatingfile,debuginfo,logtype,severity,event_type,category,metadata) VALUES ('{$v['userid']}','{$v['ip']}','{$v['osplatform']}','{$v['browser']}','{$v['action']}','{$v['detail']}','{$v['url']}','{$v['originatingfile']}','{$v['debuginfo']}'," . (int)$this->logtypeMap[$type] . ",'" . $this->esc($severity) . "','{$v['event_type']}','{$v['category']}','{$v['metadata']}')";
         $result = sql_query($sql);
+        if (!$result) {
+            // ponytail: pre-1.1.0 schema fallback; run the plugin update (db/*/update.sql) to restore the new columns
+            $result = sql_query("INSERT INTO core_auditlogs (userid,ip,osplatform,browser,action,detail,url,originatingfile,debuginfo,logtype) VALUES ('{$v['userid']}','{$v['ip']}','{$v['osplatform']}','{$v['browser']}','{$v['action']}','{$v['detail']}','{$v['url']}','{$v['originatingfile']}','{$v['debuginfo']}'," . (int)$this->logtypeMap[$type] . ")");
+        }
         if ($result) updateTenantIdAfterInsert('core_auditlogs', null);
         return $result;
     }

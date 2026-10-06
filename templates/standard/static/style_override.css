@@ -1567,13 +1567,14 @@ td.course_type {
 /* Settings page: one panel for tabs + content; page title stays outside. */
 .std_block.box:has(#global_conf) {
   background: #fff !important;
-  border-radius: 10px;
+  border-radius: 10px !important;
   padding-top: 15px !important;
   box-shadow: none !important;
   border: none !important;
 }
 
-body.dark-skin .std_block.box:has(#global_conf) {
+body.dark-skin .std_block.box:has(#global_conf),
+html[data-theme="dark"] .std_block.box:has(#global_conf) {
   background: var(--theme-surface) !important;
 }
 
@@ -2750,7 +2751,8 @@ input:checked + .slider::before {
   }
 }
 
-#global_conf .nav-pills {
+#global_conf .nav-pills,
+#global_conf .nav-underline {
   display: flex ;
   flex-wrap: nowrap ;
   overflow-x: auto ;
@@ -2761,28 +2763,65 @@ input:checked + .slider::before {
   margin-bottom: 1.5rem ;
 }
 
-#global_conf .nav-pills li {
+#global_conf .nav-pills li,
+#global_conf .nav-underline li {
   flex: 0 0 auto ;
   margin: 0 ;
 }
 
-#global_conf .nav-pills li a {
+#global_conf .nav-pills li a,
+#global_conf .nav-underline li a {
   padding: 8px 16px ;
   font-weight: 600 ;
   transition: all 0.2s ease ;
 }
 
-#global_conf .nav-pills::-webkit-scrollbar {
+#global_conf .nav-pills::-webkit-scrollbar,
+#global_conf .nav-underline::-webkit-scrollbar {
   height: 5px ;
 }
 
-#global_conf .nav-pills::-webkit-scrollbar-track {
+#global_conf .nav-pills::-webkit-scrollbar-track,
+#global_conf .nav-underline::-webkit-scrollbar-track {
   background: transparent ;
 }
 
-#global_conf .nav-pills::-webkit-scrollbar-thumb {
+#global_conf .nav-pills::-webkit-scrollbar-thumb,
+#global_conf .nav-underline::-webkit-scrollbar-thumb {
   background-color: rgba(0, 0, 0, 0.12) ;
   border-radius: 10px ;
+}
+
+/* Fallback underline nav tabs styling */
+.nav-underline > li > .nav-link {
+  background-color: transparent;
+  color: var(--color-primary, #006D43);
+  padding: 8px 16px;
+}
+
+.nav-underline > li.active {
+  color: var(--color-primary, #006D43);
+  border-bottom: 2px solid var(--color-primary, #006D43);
+}
+
+.nav-underline > li > .nav-link:hover {
+  background-color: var(--color-ui-riverstone, #f5f6f8);
+  border-bottom-color: var(--color-primary-color-light, #d6ecdc);
+}
+
+.nav-underline > li.active > .nav-link,
+.nav-underline > li.active > .nav-link:focus {
+  background-color: transparent;
+  color: var(--color-primary, #006D43);
+  border-bottom-color: var(--color-primary, #006D43);
+  border-bottom: 1px solid var(--color-primary, #006D43);
+}
+
+.nav-underline .nav-link.active {
+  background-color: transparent;
+  color: var(--color-primary, #006D43) !important;
+  border-bottom-color: var(--color-primary, #006D43);
+  border-bottom: 3px solid var(--color-primary, #006D43);
 }
 
 @media (max-width: 575px) {

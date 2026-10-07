@@ -316,6 +316,12 @@ final class RulesExtractor
             }
         }
 
+        // "Acme Corporation, Head office: 1 Street" -> "Acme Corporation"
+        $name = trim(preg_split('/[,:]/', $employer)[0]);
+        if ($name !== '' && preg_match(self::COMPANY_HINT, $name)) {
+            $employer = $name;
+        }
+
         return [$title, $employer !== '' ? $employer : $fallbackEmployer];
     }
 

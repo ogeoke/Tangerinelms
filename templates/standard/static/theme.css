@@ -5980,9 +5980,27 @@ html[data-theme="dark"] .top-courses__name strong {
   color: #f9fafb !important;
 }
 
+body.dark-skin .top-courses__metric strong,
+html[data-theme="dark"] .top-courses__metric strong {
+  color: #f9fafb !important;
+}
+
+body.dark-skin .top-courses__metric small,
+html[data-theme="dark"] .top-courses__metric small,
 body.dark-skin .top-courses__name small,
 html[data-theme="dark"] .top-courses__name small {
   color: #9ca3af !important;
+}
+
+body.dark-skin .top-courses__head,
+html[data-theme="dark"] .top-courses__head {
+  background: var(--dark-surface-elevated, #1f2937) !important;
+  color: #d1d5db !important;
+}
+
+body.dark-skin .top-courses li + li:not(.top-courses__head + li),
+html[data-theme="dark"] .top-courses li + li:not(.top-courses__head + li) {
+  border-top-color: var(--dark-border, #1f2937) !important;
 }
 
 body.dark-skin .top-courses__bar,
@@ -5992,7 +6010,7 @@ html[data-theme="dark"] .top-courses__bar {
 
 body.dark-skin .top-courses__percentage,
 html[data-theme="dark"] .top-courses__percentage {
-  color: #e5e7eb !important;
+  color: var(--color-primary) !important;
 }
 
 body.dark-skin .dashboard-table,

@@ -385,20 +385,46 @@ class DashboardAdm extends Model
         return $users;
     }
 
+    /**
+     * Courses ranked by access rate: distinct enrolled students who entered the course / enrolled students.
+     *
+     * Enrolled follows CourseAlms::getCoursesStudentsNumber(): students (level 3), not waiting for
+     * approval, status >= 0 (excludes waiting list / to-confirm). Accessed = enrolled students with at
+     * least one learning_tracksession row for the course, so repeat entries and non-enrolled users never count.
+     */
     public function getTopCourses($limit = 5)
     {
-        $query = 'SELECT c.idCourse, c.name, COUNT(ts.idCourse) AS accesses
+        // tracksession has no (idCourse, idUser) index: reduce it to distinct pairs in one pass, not a per-row EXISTS.
+        $enrolled = 'SELECT cu.idCourse,
+                COUNT(DISTINCT cu.idUser) AS enrolled_users,
+                COUNT(DISTINCT ts.idUser) AS accessed_users
+            FROM %lms_courseuser cu
+            LEFT JOIN (SELECT DISTINCT idCourse, idUser FROM %lms_tracksession) ts
+                ON ts.idCourse = cu.idCourse AND ts.idUser = cu.idUser
+            WHERE cu.level = 3 AND cu.waiting = 0 AND COALESCE(cu.status, 0) >= 0';
+        $enrolled .= getTenantQuery('%lms_courseuser', 'cu');
+        $enrolled = $this->appendDashboardScope($enrolled, 'cu.idUser', 'cu.idCourse');
+        $enrolled .= ' GROUP BY cu.idCourse';
+
+        $rate = 'CASE WHEN COALESCE(s.enrolled_users, 0) = 0 THEN 0 ELSE s.accessed_users * 100.0 / s.enrolled_users END';
+        $query = 'SELECT c.idCourse, c.code, c.name,
+                COALESCE(s.enrolled_users, 0) AS enrolled_users,
+                COALESCE(s.accessed_users, 0) AS accessed_users
             FROM %lms_course c
-            LEFT JOIN %lms_tracksession ts ON ts.idCourse = c.idCourse
+            LEFT JOIN (' . $enrolled . ') s ON s.idCourse = c.idCourse
             WHERE 1=1';
         $query .= getTenantQuery('%lms_course', 'c');
-        $query = $this->appendDashboardScope($query, 'ts.idUser', 'c.idCourse');
-        $query .= ' GROUP BY c.idCourse, c.name ORDER BY accesses DESC, c.name ASC';
+        $query = $this->appendDashboardScope($query, null, 'c.idCourse');
+        $query .= ' ORDER BY ' . $rate . ' DESC, accessed_users DESC, enrolled_users DESC, c.name ASC';
 
         $result = sql_limit_query($query, 0, (int)$limit);
         $courses = [];
         while ($row = $this->db->fetch_assoc($result)) {
-            $row['accesses'] = (int)$row['accesses'];
+            $row['enrolled_users'] = (int)$row['enrolled_users'];
+            $row['accessed_users'] = (int)$row['accessed_users'];
+            $row['access_rate'] = $row['enrolled_users'] > 0
+                ? round($row['accessed_users'] / $row['enrolled_users'] * 100, 1)
+                : 0.0;
             $courses[] = $row;
         }
 

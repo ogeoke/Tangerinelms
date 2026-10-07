@@ -1072,6 +1072,114 @@ class SubscriptionAlmsController extends AlmsController
     echo $this->data;
   }
 
+  /**
+   * Completes the course of learners who meet the course completion rules but were not marked
+   * completed (CourseCompletion::recheckCourse()). POST only, signed, course-level page only.
+   */
+  public function recheckcompletion()
+  {
+    $fail = function ($message) {
+      echo $this->json->encode(['success' => false, 'message' => $message]);
+    };
+
+    // the global signature check does not stop ajax requests, so it is enforced here
+    $signature = $_SERVER['HTTP_X_SIGNATURE'] ?? FormaLms\lib\Get::req('authentic_request', DOTY_STRING, '');
+    if (!$this->request->isMethod('post') || !hash_equals((string)Util::getSignature(), (string)$signature)) {
+      return $fail(Lang::t('_OPERATION_FAILURE', 'standard'));
+    }
+    if (!$this->permissions['subscribe_course']) {
+      return $fail($this->_getMessage('no permission'));
+    }
+    if ($this->id_course <= 0 || $this->id_edition || $this->id_date) {
+      return $fail(Lang::t('_OPERATION_FAILURE', 'standard'));
+    }
+
+    // same course scope (sub-admin courses, tenant) as the course list
+    $isGodAdmin = \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() == ADMIN_GROUP_GODADMIN;
+    if ((int)(new CourseAlms())->getCourseNumber(['idCourse' => $this->id_course]) < 1) {
+      return $fail($this->_getMessage('no permission'));
+    }
+    // sub-admins only manage the users of their tree, as in the subscription list
+    $scope = null;
+    if (!$isGodAdmin) {
+      require_once _base_ . '/lib/lib.preference.php';
+      $adminManager = new AdminPreference();
+      $scope = (array)$this->acl_man->getAllUsersFromSelection($adminManager->getAdminTree(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST()));
+    }
+
+    // ponytail: file lock, one web server only; use a DB lock if the app runs on several servers
+    $lock = fopen(sys_get_temp_dir() . '/course_completion_recheck_' . (int)$this->id_course . '.lock', 'c');
+    if (!$lock || !flock($lock, LOCK_EX | LOCK_NB)) {
+      return $fail(Lang::t('_COMPLETION_RECHECK_RUNNING', 'subscribe', [], false, 'A completion recheck is already running for this course. Please wait for it to finish.'));
+    }
+
+    try {
+      require_once _lms_ . '/lib/lib.coursecompletion.php';
+      $out = CourseCompletion::recheckCourse($this->id_course, $scope);
+    } finally {
+      flock($lock, LOCK_UN);
+      fclose($lock);
+    }
+
+    if ($out === false) {
+      return $fail(Lang::t('_COMPLETION_RECHECK_MANUAL', 'subscribe', [], false,
+        'This course is completed manually, not by end object: there are no completion rules to recheck.'));
+    }
+
+    $counts = [
+      'evaluated' => count($out['completed']) + count($out['not_met']) + count($out['failed']) + $out['already'],
+      'completed' => count($out['completed']),
+      'already' => $out['already'],
+      'not_met' => count($out['not_met']),
+      'failed' => count($out['failed']),
+    ];
+    $usernames = $out['completed'] || $out['failed'] ? $this->auditUsernames(array_merge($out['completed'], $out['failed'])) : [];
+    $items = static function (array $ids, $reason) use ($usernames) {
+      return array_map(static function ($id) use ($usernames, $reason) {
+        return \FormaLms\lib\Audit\AuditLog::resource('user', $id, null, array_filter([
+          'username' => $usernames[$id] ?? '',
+          'reason' => $reason,
+        ], 'strlen'));
+      }, array_slice($ids, 0, \FormaLms\lib\Audit\AuditLog::MAX_RELATED));
+    };
+
+    if ($counts['completed'] && $counts['failed']) {
+      $result = \FormaLms\lib\Audit\AuditLog::RESULT_PARTIAL;
+    } else {
+      $result = $counts['failed'] ? \FormaLms\lib\Audit\AuditLog::RESULT_FAILED : \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS;
+    }
+    $this->auditEnrollment('Course Completion Recheck', $counts['completed']
+      ? 'Course completion rechecked: learners marked as completed'
+      : 'Course completion rechecked: no learner to mark as completed', 'enrollment.completion_rechecked', [], [
+      'Triggered By ID' => \FormaLms\lib\FormaUser::getCurrentUser()->getIdST(),
+      'Users Evaluated' => $counts['evaluated'],
+      'Newly Completed' => $counts['completed'],
+      'Already Completed' => $counts['already'],
+      'Requirements Not Met' => $counts['not_met'],
+      'Errors' => $counts['failed'],
+      // every id, not only the capped outcome list below
+      'Newly Completed User IDs' => $out['completed'],
+      'Failed User IDs' => $out['failed'],
+    ], null, [
+      'result' => $result,
+      'outcomes' => [
+        ['key' => 'success', 'label' => 'Newly Completed Users', 'total' => $counts['completed'], 'items' => $items($out['completed'], '')],
+        ['key' => 'failed', 'label' => 'Failed Users', 'total' => $counts['failed'], 'items' => $items($out['failed'], 'completion_failed')],
+      ],
+      'allow_empty' => true,
+    ]);
+
+    echo $this->json->encode([
+      'success' => true,
+      'message' => Lang::t('_COMPLETION_RECHECK_DONE', 'subscribe', [], false, 'Course completion recheck completed.'),
+      'counts' => $counts,
+      // shown in the result dialog
+      'completed_users' => array_values(array_map(static function ($id) use ($usernames) {
+        return $usernames[$id] ?? ('#' . $id);
+      }, array_slice($out['completed'], 0, \FormaLms\lib\Audit\AuditLog::MAX_RELATED))),
+    ]);
+  }
+
   public function update()
   {
     if (!$this->permissions['subscribe_course']) {

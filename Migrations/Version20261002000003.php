@@ -10,7 +10,7 @@ use Doctrine\Migrations\AbstractMigration;
 /**
  * Add tenant mapping for Administrator Profiles.
  */
-final class Version20262001000003 extends AbstractMigration
+final class Version20261002000003 extends AbstractMigration
 {
     public function getDescription(): string
     {
@@ -19,6 +19,11 @@ final class Version20262001000003 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
+        $exists = (int)$this->connection->fetchOne(isMssql()
+            ? "SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'core_adminrules_tenant'"
+            : "SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'core_adminrules_tenant'");
+        $this->skipIf($exists > 0, 'core_adminrules_tenant already exists');
+
         if (isMssql()) {
             $this->addSql('
                 CREATE TABLE core_adminrules_tenant (

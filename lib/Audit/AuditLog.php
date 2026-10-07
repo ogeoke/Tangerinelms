@@ -602,7 +602,7 @@ final class AuditLog
 
     /**
      * One-line form of an outcome item, e.g. "John Doe (jdoe, #11840) — Already enrolled"
-     * or "unknownuser (no LMS user) — User not found".
+     * or "unknownuser (no LMS user) — User not found"; an item "error" is appended to the reason.
      */
     public static function outcomeItemInline(array $item): string
     {
@@ -615,6 +615,9 @@ final class AuditLog
         }
         $ids[] = isset($item['id']) ? '#' . $item['id'] : 'no LMS user';
         $reason = isset($item['reason']) ? self::reasonLabel((string)$item['reason']) : '';
+        if (isset($item['error']) && $item['error'] !== '') {
+            $reason .= ($reason !== '' ? ': ' : '') . $item['error'];
+        }
 
         return $who . ' (' . implode(', ', $ids) . ')' . ($reason !== '' ? ' — ' . $reason : '');
     }

@@ -412,7 +412,7 @@ class CourseCompletion
      * @param int[]|null $idUsers only these users (sub-admin scope); null for every learner
      *
      * @return array|false false when the course is not closed by end object (no rule to apply);
-     *                     otherwise ['completed' => int[], 'not_met' => int[], 'failed' => int[], 'already' => int]
+     *                     otherwise ['completed' => int[], 'not_met' => int[], 'failed' => [idUser => reason], 'already' => int]
      */
     public static function recheckCourse($idCourse, ?array $idUsers = null)
     {
@@ -450,9 +450,19 @@ class CourseCompletion
                     continue;
                 }
                 $completedOn = self::getObjectsCompletionDate($idCourse, $idUser, $hasEndObject);
-                $out[self::completeCourse($idUser, $idCourse, $completedOn) ? 'completed' : 'failed'][] = $idUser;
+                if (self::completeCourse($idUser, $idCourse, $completedOn)) {
+                    $out['completed'][] = $idUser;
+                } else {
+                    $out['failed'][$idUser] = 'Could not save the Completed status (database update failed, see the SQL system log)';
+                }
             } catch (\Throwable $e) {
-                $out['failed'][] = $idUser;
+                error_log('Course completion recheck, course ' . $idCourse . ', user ' . $idUser . ': ' . $e);
+                $reason = get_class($e) . ': ' . $e->getMessage() . ' (' . basename($e->getFile()) . ':' . $e->getLine() . ')';
+                // the status may already be saved when a completion side effect (alert, competences, events...) fails
+                if (self::isCourseCompleted($idCourse, $idUser)) {
+                    $reason = 'Status saved as Completed, but a completion side effect failed: ' . $reason;
+                }
+                $out['failed'][$idUser] = $reason;
             }
         }
 

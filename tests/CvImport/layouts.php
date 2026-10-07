@@ -1,0 +1,61 @@
+<?php
+// Usage: php tests/CvImport/layouts.php   — checks the rules engine on synthetic CV layouts (no real data).
+require_once __DIR__ . '/../../lib/CvImport/RulesExtractor.php';
+require_once __DIR__ . '/../../lib/CvImport/Mapper.php';
+
+use FormaLms\lib\CvImport\{RulesExtractor, Mapper};
+
+$now = new DateTimeImmutable('2026-10-07');
+$o = function (array $p) { $r = []; foreach ($p as $c => $d) { $r[] = ['code' => $c, 'description' => $d]; } return $r; };
+$options = [
+  'dept' => $o(['HR' => 'Human Resources', 'IT' => 'Information Technology', 'FIN' => 'Finance']),
+  'edulevel' => $o(['BSC' => "Bachelor's Degree", 'MSC' => "Master's Degree", 'PHD' => 'Doctorate Degree', 'HND' => 'Higher National Diploma']),
+  'discipline' => $o(['ECO' => 'Economics', 'FIN' => 'Finance']),
+  'profcert' => $o(['CFA' => 'Chartered Financial Analyst', 'CPA' => 'Certified Public Accountant']),
+  'orggrade' => $o(['JR' => 'Junior', 'INT' => 'Intermediate', 'SR' => 'Senior', 'EX' => 'Executive']),
+];
+
+$cases = [
+ 'title first, dates on same line, "Present"' => [
+"WORK EXPERIENCE
+Senior Finance Analyst, Acme Bank Plc | Jan 2020 - Present
+Prepared monthly reports.
+Finance Officer, Old Co Ltd | 2015 - 2019
+EDUCATION
+M.Sc. Economics, University of Lagos, 2014
+Certified Public Accountant (CPA), 2018
+SKILLS
+Excel, Financial modelling, Power BI
+INTERESTS
+Reading, Chess",
+  ['department' => 'FIN', 'education_level' => 'MSC', 'discipline' => 'ECO', 'organization_grade' => 'SR', 'years_in_org' => '5 - 10 Years', 'professional_cert' => ['CPA'], 'hobby' => 'Reading, Chess']],
+ 'dates first line, employer then title, month/year slash' => [
+"EXPERIENCE
+03/2023 - Current
+Beta Systems Limited
+Junior Software Developer
+Built features.
+06/2021 - 02/2023
+Gamma Ltd
+Intern
+EDUCATION
+Bachelor of Science in Finance (Hons), 2020",
+  ['department' => 'IT', 'education_level' => 'BSC', 'discipline' => 'FIN', 'organization_grade' => 'JR', 'years_in_org' => '3 - 5 Years']],
+ 'older role only (no current job)' => [
+"Professional Experience
+Operations Manager - Delta Foods Plc
+June 2016 – March 2019
+HND Accounting 2012",
+  ['organization_grade' => 'SR', 'years_in_org' => '', 'education_level' => 'HND']],
+];
+
+$fail = 0;
+foreach ($cases as $name => [$text, $expect]) {
+    $mapped = (new Mapper($now))->map((new RulesExtractor($now))->extract($text), $options);
+    foreach ($expect as $field => $want) {
+        $got = $mapped['fields'][$field];
+        if ($got !== $want) { $fail++; echo "FAIL [$name] $field: expected ", json_encode($want), ' got ', json_encode($got), "\n"; }
+    }
+}
+echo $fail ? "$fail failure(s)\n" : "all layout checks passed\n";
+exit($fail ? 1 : 0);

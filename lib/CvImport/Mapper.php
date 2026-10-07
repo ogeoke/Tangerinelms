@@ -1,0 +1,287 @@
+<?php
+
+namespace FormaLms\lib\CvImport;
+
+/*
+ * Tangerine365 - The E-Learning Suite
+ * https://www.tangerine365.com
+ */
+
+/**
+ * Maps the raw CV extraction onto the admin-defined system variables (core_system_variables)
+ * used by the profile form. A value that has no matching option is left blank and reported in
+ * "unmatched" so the user can see what was found but could not be used.
+ *
+ * Options are passed in as ['dept' => [['code' => 'HR', 'description' => 'Human Resources'], ...],
+ * 'edulevel' => ..., 'discipline' => ..., 'profcert' => ..., 'orggrade' => ...].
+ */
+final class Mapper
+{
+    public const YEAR_BUCKETS = ['0 - 1 Year', '1 - 3 Years', '3 - 5 Years', '5 - 10 Years', '10 - 15 Years', '15 - 20 Years', '20 - Above'];
+
+    private const DEPT_SYNONYMS = [
+        ['/\b(hr|human resources?|people|talent|recruitment)\b/i', 'Human Resources'],
+        ['/\b(it|information technology|software|developer|devops|technology)\b/i', 'Information Technology'],
+        ['/\b(finance|financial|accounts?|accounting|accountant)\b/i', 'Finance'],
+        ['/\btreasury\b/i', 'Treasury'],
+        ['/\baudit/i', 'Internal audit'],
+        ['/\b(risk|compliance)\b/i', 'Risk and compliance'],
+        ['/\b(marketing|sales)\b/i', 'Marketing'],
+        ['/\b(customer|crm|client)\b/i', 'Customer Relationship Management'],
+        ['/\bcommunications?\b/i', 'Communications Department'],
+    ];
+
+    private const GRADE_RULES = [
+        ['Executive', '/\b(chief|coo|ceo|cto|cfo|cio|president|managing director|executive director|director|vp|vice president|general manager)\b/i'],
+        ['Junior', '/\b(junior|jr|trainee|intern)\b/i'],
+        ['Senior', '/\b(senior|sr|lead|principal|manager|head|supervisor)\b/i'],
+        ['Intermediate', '/\b(officer|analyst|engineer|developer|associate|specialist|consultant|coordinator|accountant|administrator|designer)\b/i'],
+        ['Junior', '/\b(assistant|clerk|graduate)\b/i'],
+    ];
+
+    private const GRADE_CODES = ['Executive' => 'EX', 'Senior' => 'SR', 'Intermediate' => 'INT', 'Junior' => 'JR'];
+
+    private const CERT_HINT = '/\b(certified|chartered|certificate|certification|diploma|member|membership|fellow|associate)\b/i';
+
+    /** @var \DateTimeImmutable */
+    private $now;
+
+    public function __construct(?\DateTimeImmutable $now = null)
+    {
+        $this->now = $now ?: new \DateTimeImmutable('now');
+    }
+
+    public function map(array $raw, array $options): array
+    {
+        $fields = [
+            'department' => '',
+            'education_level' => '',
+            'discipline' => '',
+            'professional_cert' => [],
+            'learning_interest' => '',
+            'hobby' => '',
+            'organization_grade' => '',
+            'years_in_org' => '',
+        ];
+        $unmatched = [];
+
+        $role = $raw['current_role'] ?? null;
+        $title = $role['title'] ?? '';
+
+        // department: only the job title is trusted (duties text mentions many departments)
+        if ($title !== '') {
+            $dept = $this->matchDepartment($title, $options['dept'] ?? []);
+            if ($dept !== null) {
+                $fields['department'] = $dept;
+            } else {
+                $unmatched['department'] = $title;
+            }
+        }
+
+        // organization grade from the seniority words in the title
+        if ($title !== '') {
+            $grade = $this->matchGrade($title, $options['orggrade'] ?? []);
+            if ($grade !== null) {
+                $fields['organization_grade'] = $grade;
+            }
+        }
+
+        // years at the current organisation (only when that role is still running)
+        if (!empty($role['start']) && !empty($role['is_current'])) {
+            $fields['years_in_org'] = $this->yearsBucket($role['start']);
+        }
+
+        // highest degree
+        $degree = $this->highestDegree($raw['degrees'] ?? []);
+        if ($degree !== null) {
+            $code = $this->optionCodeByCodeOrText($options['edulevel'] ?? [], $degree['level'], $degree['text']);
+            if ($code !== null) {
+                $fields['education_level'] = $code;
+            }
+            if ($degree['discipline'] !== '') {
+                $disc = $this->matchOption($degree['discipline'], $options['discipline'] ?? []);
+                if ($disc !== null) {
+                    $fields['discipline'] = $disc;
+                } else {
+                    $unmatched['discipline'] = $degree['discipline'];
+                }
+            }
+        }
+
+        // professional certifications
+        $certLines = $raw['cert_lines'] ?? [];
+        $fields['professional_cert'] = $this->matchCerts($certLines, $options['profcert'] ?? []);
+        $leftover = [];
+        foreach ($certLines as $line) {
+            if (preg_match(self::CERT_HINT, $line) && strlen($line) <= 90 && !$this->lineMatchesCert($line, $options['profcert'] ?? [])) {
+                $leftover[] = trim(preg_split('/\t+/', $line)[0]);
+            }
+        }
+        if (!empty($leftover)) {
+            $unmatched['professional_cert'] = implode('; ', array_slice(array_unique($leftover), 0, 5));
+        }
+
+        $fields['learning_interest'] = implode(', ', $raw['learning'] ?? []);
+        $fields['hobby'] = implode(', ', $raw['interests'] ?? []);
+
+        return [
+            'fields' => $fields,
+            'unmatched' => $unmatched,
+            'skills' => array_values($raw['skills'] ?? []),
+            'current_role' => $role,
+            'summary' => $raw['summary'] ?? '',
+        ];
+    }
+
+    // ---- matching ---------------------------------------------------------------------------
+
+    private function norm(string $s): string
+    {
+        $s = strtolower($s);
+        $s = preg_replace('/[^a-z0-9]+/', ' ', $s) ?? $s;
+
+        return trim($s);
+    }
+
+    private function tokens(string $s): array
+    {
+        $stop = ['department', 'dept', 'and', 'of', 'the', 'in', 'for'];
+
+        return array_values(array_diff(array_filter(explode(' ', $this->norm($s))), $stop));
+    }
+
+    /** Returns the option code for the text, or null when nothing matches well enough. */
+    public function matchOption(string $text, array $options): ?string
+    {
+        $n = $this->norm($text);
+        if ($n === '' || empty($options)) {
+            return null;
+        }
+        foreach ($options as $o) {
+            if ($n === $this->norm($o['description']) || $n === $this->norm($o['code'])) {
+                return $o['code'];
+            }
+        }
+        foreach ($options as $o) {
+            $d = $this->norm($o['description']);
+            if ($d !== '' && (strpos(' ' . $n . ' ', ' ' . $d . ' ') !== false)) {
+                return $o['code'];
+            }
+        }
+        $t = $this->tokens($text);
+        $best = null;
+        $bestScore = 0.0;
+        foreach ($options as $o) {
+            $d = $this->tokens($o['description']);
+            if (empty($t) || empty($d)) {
+                continue;
+            }
+            $score = count(array_intersect($t, $d)) / count(array_unique(array_merge($t, $d)));
+            if ($score > $bestScore) {
+                $bestScore = $score;
+                $best = $o['code'];
+            }
+        }
+
+        return $bestScore >= 0.6 ? $best : null;
+    }
+
+    private function matchDepartment(string $title, array $options): ?string
+    {
+        foreach (self::DEPT_SYNONYMS as [$re, $target]) {
+            if (preg_match($re, $title)) {
+                $code = $this->matchOption($target, $options);
+                if ($code !== null) {
+                    return $code;
+                }
+            }
+        }
+
+        return $this->matchOption($title, $options);
+    }
+
+    private function matchGrade(string $title, array $options): ?string
+    {
+        foreach (self::GRADE_RULES as [$tier, $re]) {
+            if (preg_match($re, $title)) {
+                foreach ($options as $o) {
+                    if (strcasecmp($o['code'], self::GRADE_CODES[$tier]) === 0) {
+                        return $o['code'];
+                    }
+                }
+
+                return $this->matchOption($tier, $options);
+            }
+        }
+
+        return null;
+    }
+
+    private function highestDegree(array $degrees): ?array
+    {
+        $rank = ['PHD' => 5, 'MSC' => 4, 'BSC' => 3, 'HND' => 2, 'OND' => 1];
+        $best = null;
+        foreach ($degrees as $d) {
+            if ($best === null || $rank[$d['level']] > $rank[$best['level']]) {
+                $best = $d;
+            }
+        }
+
+        return $best;
+    }
+
+    private function optionCodeByCodeOrText(array $options, string $level, string $text): ?string
+    {
+        foreach ($options as $o) {
+            if (strcasecmp($o['code'], $level) === 0) {
+                return $o['code'];
+            }
+        }
+        $words = ['PHD' => 'Doctorate', 'MSC' => 'Master', 'BSC' => 'Bachelor', 'HND' => 'Higher National Diploma', 'OND' => 'Ordinary National Diploma'];
+        foreach ($options as $o) {
+            if (stripos($o['description'], $words[$level]) !== false) {
+                return $o['code'];
+            }
+        }
+
+        return null;
+    }
+
+    private function matchCerts(array $lines, array $options): array
+    {
+        $found = [];
+        $blob = implode("\n", $lines);
+        foreach ($options as $o) {
+            $code = $o['code'];
+            $hasAcronym = strlen($code) >= 2 && $code === strtoupper($code) && preg_match('/(?<![A-Za-z])' . preg_quote($code, '/') . '(?![A-Za-z])/', $blob);
+            $hasName = $o['description'] !== '' && stripos($blob, $o['description']) !== false;
+            if ($hasAcronym || $hasName) {
+                $found[$code] = $code;
+            }
+        }
+
+        return array_values($found);
+    }
+
+    private function lineMatchesCert(string $line, array $options): bool
+    {
+        return !empty($this->matchCerts([$line], $options));
+    }
+
+    public function yearsBucket(string $startYm): string
+    {
+        $start = \DateTimeImmutable::createFromFormat('!Y-m', $startYm);
+        if (!$start) {
+            return '';
+        }
+        $years = $start->diff($this->now)->y + $start->diff($this->now)->m / 12;
+        $limits = [1, 3, 5, 10, 15, 20];
+        foreach ($limits as $i => $limit) {
+            if ($years < $limit) {
+                return self::YEAR_BUCKETS[$i];
+            }
+        }
+
+        return self::YEAR_BUCKETS[6];
+    }
+}

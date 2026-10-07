@@ -420,6 +420,21 @@ class UserProfile
       $ap = 'profileview';
     }
 
+    // CV import: upload, review, save, delete
+    if (in_array($ap, \FormaLms\lib\CvImport\CvImportController::ACTIONS, true)) {
+      $cv = \FormaLms\lib\CvImport\CvImportController::handle(
+        $ap,
+        (int) $this->_id_user,
+        function ($action) {
+          return $this->_url_man->getUrl($this->_varname_action . '=' . $action);
+        },
+        'index.php?r=lms/profile/show'
+      );
+      if ($cv !== null) {
+        return $cv['html'] . ($cv['show_profile'] ? $this->getProfile() : '');
+      }
+    }
+
     switch ($ap) {
       case 'goprofile':
         $ext_prof = new UserProfile(FormaLms\lib\Get::req('id_user', DOTY_INT, 0), false);
@@ -1974,13 +1989,23 @@ class UserProfileViewer
       $other = $this->getOtherUserInfo();
       $admin = $this->renderAdminPanel();
       $community = $this->getCommunityInfo();
-  
+      $isOwner = $this->_user_profile->editMode()
+          && (int) $this->_user_profile->getIdUser() === (int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+      $cvSection = \FormaLms\lib\CvImport\CvImportView::profileSection(
+          (int) $this->_user_profile->getIdUser(),
+          $isOwner,
+          function ($action) {
+              return $this->_url_man->getUrl($this->_varname_action . '=' . $action);
+          }
+      );
+
       return <<<HTML
         <div class="row g-3">
             <div class="col-lg-6">
                 {$personal}
                 {$contacts}
                 {$other}
+                {$cvSection}
             </div>
             <div class="col-lg-6">
                 {$admin}
@@ -5042,21 +5067,27 @@ class UserProfileData
       return false;
     }
 
-    //Extract the data
-    $department         = $data['department'];
-    $education_level    = $data['education_level'];
-    $discipline         = $data['discipline'];
-    $professional_cert  = (isset($data['professional_cert']) && is_array($data['professional_cert'])) ? implode("#", $data['professional_cert']) : '';
-    $learning_interest  = $data['learning_interest'];
-    $hobby              = $data['hobby'];
-    $organization_grade = $data['organization_grade'];
-    $years_in_org       = $data['years_in_org'];
-    $date_of_birth      = substr(\Format::dateDb($data['date_of_birth'], 'date'), 0, 10);
-    $marital_status     = $data['marital_status'];
+    // every value is escaped (and the id cast) before it is placed in a query
+    $esc = function ($value) {
+      return sql_escape_string((string) $value);
+    };
+    $id_user = (int) $id_user;
 
-    //check if user profile already exist
+    //Extract the data
+    $department         = $esc($data['department']);
+    $education_level    = $esc($data['education_level']);
+    $discipline         = $esc($data['discipline']);
+    $professional_cert  = (isset($data['professional_cert']) && is_array($data['professional_cert'])) ? $esc(implode("#", $data['professional_cert'])) : '';
+    $learning_interest  = $esc($data['learning_interest']);
+    $hobby              = $esc($data['hobby']);
+    $organization_grade = $esc($data['organization_grade']);
+    $years_in_org       = $esc($data['years_in_org']);
+    $date_of_birth      = $esc(substr(\Format::dateDb($data['date_of_birth'], 'date'), 0, 10));
+    $marital_status     = $esc($data['marital_status']);
+
+    //check if user profile already exist (no LIMIT: it is not valid on MSSQL)
     $profileExist = false;
-    $existQuery = "SELECT 1 FROM core_user_profiledetail WHERE user_idst='$id_user' LIMIT 1";
+    $existQuery = "SELECT 1 FROM core_user_profiledetail WHERE user_idst='$id_user'";
     $resp = sql_query($existQuery);
     if ($resp && sql_num_rows($resp) > 0) {
       $profileExist = true;

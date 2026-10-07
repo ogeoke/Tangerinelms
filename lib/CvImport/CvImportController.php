@@ -37,19 +37,21 @@ final class CvImportController
 
         switch ($ap) {
             case 'cv_upload':
-                return ['html' => CvImportView::uploadPage($url('cv_review'), CvImportService::hasConsent($idUser), $backUrl), 'show_profile' => false];
+                return ['html' => CvImportView::uploadPage($url('cv_review'), CvImportService::hasConsent($idUser), $backUrl, '', AiExtractor::isAvailable()), 'show_profile' => false];
 
             case 'cv_review':
-                if (!CvImportService::hasConsent($idUser)) {
+                // with the AI reader on, the CV text goes to the AI provider, so consent is needed on every upload
+                $aiOn = AiExtractor::isAvailable();
+                if (!CvImportService::hasConsent($idUser) || $aiOn) {
                     if (empty($_POST['cv_consent'])) {
-                        return ['html' => CvImportView::uploadPage($url('cv_review'), false, $backUrl, 'Please tick the consent box to continue.'), 'show_profile' => false];
+                        return ['html' => CvImportView::uploadPage($url('cv_review'), CvImportService::hasConsent($idUser), $backUrl, 'Please tick the consent box to continue.', $aiOn), 'show_profile' => false];
                     }
                     CvImportService::recordConsent($idUser);
                 }
                 try {
                     $proposal = CvImportService::analyseUpload($idUser, $_FILES['cv'] ?? []);
                 } catch (CvImportException $e) {
-                    return ['html' => CvImportView::uploadPage($url('cv_review'), true, $backUrl, $e->getMessage()), 'show_profile' => false];
+                    return ['html' => CvImportView::uploadPage($url('cv_review'), true, $backUrl, $e->getMessage(), $aiOn), 'show_profile' => false];
                 }
 
                 return ['html' => CvImportView::reviewPage($proposal, CvImportService::options(), $url('cv_save'), $backUrl), 'show_profile' => false];

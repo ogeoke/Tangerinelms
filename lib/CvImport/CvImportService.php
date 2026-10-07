@@ -97,7 +97,26 @@ final class CvImportService
         $raw = (new RulesExtractor())->extract($text);
         $raw['engine'] = 'rules';
 
-        return $raw;
+        // optional: the Knowledge Assistant's AI provider, when it is active and configured
+        $ai = AiExtractor::fromPlugin();
+        $aiRaw = $ai !== null ? $ai->extract($text) : null;
+
+        return $aiRaw !== null ? self::mergeRaw($raw, $aiRaw) : $raw;
+    }
+
+    /** AI values win where the AI found something; the rules engine fills the gaps. */
+    public static function mergeRaw(array $rules, array $ai): array
+    {
+        $merged = $rules;
+        foreach (['current_role', 'degrees', 'skills', 'learning', 'interests'] as $key) {
+            if (!empty($ai[$key])) {
+                $merged[$key] = $ai[$key];
+            }
+        }
+        $merged['cert_lines'] = array_values(array_unique(array_merge($rules['cert_lines'], $ai['cert_lines'])));
+        $merged['engine'] = 'ai';
+
+        return $merged;
     }
 
     // ---- consent ----------------------------------------------------------------------------

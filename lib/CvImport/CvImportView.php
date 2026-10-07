@@ -71,12 +71,14 @@ final class CvImportView
 
     // ---- consent + upload ---------------------------------------------------------------------
 
-    public static function uploadPage(string $action, bool $hasConsent, string $backUrl, string $error = ''): string
+    public static function uploadPage(string $action, bool $hasConsent, string $backUrl, string $error = '', bool $aiOn = false): string
     {
-        $consent = $hasConsent
+        // when the AI reader is on, consent is asked on every upload because the CV text is sent to the AI provider
+        $consent = ($hasConsent && !$aiOn)
             ? '<p class="text-muted">You already gave consent to read your CV.</p>'
             : '<div class="form-check mb-3"><input class="form-check-input" type="checkbox" name="cv_consent" id="cv_consent" value="1" required>'
             . '<label class="form-check-label" for="cv_consent">I agree that Tangerine365 may read my CV to suggest my profile details and skills. '
+            . ($aiOn ? 'The text of my CV, without my email, phone number and links, will be sent to our AI provider to be read. ' : '')
             . 'The file is deleted right after it is read; only what I confirm on the next page is saved, and I can delete it at any time.</label></div>';
 
         return \getContentHeader('Upload CV', [
@@ -142,7 +144,8 @@ final class CvImportView
                 ['label' => 'Review CV details'],
             ])
             . '<div class="box"><div class="box-body">'
-            . '<p>Check what we found. Change anything that is wrong. <strong>Nothing is saved until you press Save.</strong></p>'
+            . '<p>Check what we found. Change anything that is wrong. <strong>Nothing is saved until you press Save.</strong>'
+            . (($proposal['engine'] ?? '') === 'ai' ? ' <span class="text-muted">(Read with the AI assistant.)</span>' : '') . '</p>'
             . $roleLine
             . \Form::openForm('cv_review_form', $action)
             . '<h4 class="mt-3">Personal information</h4>'

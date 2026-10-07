@@ -47,6 +47,26 @@ Operations Manager - Delta Foods Plc
 June 2016 – March 2019
 HND Accounting 2012",
   ['organization_grade' => 'SR', 'years_in_org' => '', 'education_level' => 'HND']],
+ 'European-style template: Title Case headings, employer after duties, page footers, bracketed skills' => [
+"Work experience
+Dates Occupation or position held
+2023 - 2024 Operations Analyst
+Supported the team with reporting and daily operations.
+Sample Holdings Corporation, Head office: 1 Example Street, Lagos
+Page 1/3 - Curriculum vitae of
+Jane Doe
+2019 - 2022 Sales Associate
+Handled clients.
+Other Trading Services, Lagos
+Technical Skills
+Microsoft Office Packages
+Meeting platforms (zoom, teams)
+Project tools (Notion.)
+07/2018
+BSc Economics
+Some University, Lagos
+Reference Available on request",
+  ['organization_grade' => 'INT', 'education_level' => 'BSC', 'discipline' => 'ECO', 'years_in_org' => '']],
 ];
 
 $fail = 0;

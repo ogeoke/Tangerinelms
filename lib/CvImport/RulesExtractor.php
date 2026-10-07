@@ -48,7 +48,28 @@ final class RulesExtractor
         'OND' => '/\bo\.?n\.?d\b/iu',
     ];
 
-    private const SKILL_STOP = ['references', 'available on request', 'tools & platforms', 'tools', 'platforms', 'key responsibilities & achievements'];
+    private const SKILL_STOP = [
+        'references', 'reference', 'available on request', 'tools & platforms', 'tools', 'platforms', 'key responsibilities & achievements',
+        // table headers that European-style CV templates put next to the sections
+        'dates', 'title of qualification', 'tittle of qualification', 'occupation or position held', 'main activities and responsibilities',
+        'name and address of employer', 'address', 'phone number', 'e-mail', 'email', 'nationality', 'gender',
+    ];
+
+    /** Headings written in Title Case ("Work experience"): matched only when the whole line is the heading. */
+    private const HEADING_PHRASES = [
+        'work experience' => 'experience', 'professional experience' => 'experience', 'experience' => 'experience',
+        'employment history' => 'experience', 'work history' => 'experience', 'career history' => 'experience',
+        'education' => 'education', 'education and qualifications' => 'education', 'education and qualification' => 'education',
+        'academic qualifications' => 'education', 'qualifications' => 'education',
+        'technical skills' => 'skills', 'skills' => 'skills', 'key skills' => 'skills', 'core skills' => 'skills',
+        'core competencies' => 'skills', 'core competences' => 'skills', 'skills and tools' => 'skills',
+        'certifications' => 'certifications', 'certificates' => 'certifications', 'professional membership' => 'certifications',
+        'professional certifications' => 'certifications', 'training' => 'training', 'trainings' => 'training',
+        'training and development' => 'training', 'courses' => 'training',
+        'summary' => 'summary', 'professional summary' => 'summary', 'profile' => 'summary', 'objective' => 'summary',
+        'career objective' => 'summary', 'interests' => 'interests', 'hobbies' => 'interests', 'hobbies and interests' => 'interests',
+        'references' => 'other', 'reference' => 'other', 'languages' => 'other', 'projects' => 'other', 'achievements' => 'other',
+    ];
 
     /** @var \DateTimeImmutable */
     private $now;
@@ -60,7 +81,7 @@ final class RulesExtractor
 
     public function extract(string $text): array
     {
-        $lines = array_map('rtrim', explode("\n", $text));
+        $lines = $this->dropPageFooters(array_map('rtrim', explode("\n", $text)));
         $sections = $this->splitSections($lines);
 
         $experience = $sections['experience'] ?? [];
@@ -81,11 +102,37 @@ final class RulesExtractor
 
     // ---- sections ---------------------------------------------------------------------------
 
+    /**
+     * Removes "Page 2/5 - Curriculum vitae of <name>" footers; the name often wraps onto the next line.
+     */
+    private function dropPageFooters(array $lines): array
+    {
+        $out = [];
+        $skipNext = false;
+        foreach ($lines as $line) {
+            if ($skipNext) {
+                $skipNext = false;
+                continue;
+            }
+            if (preg_match('/^\s*page\s+\d+\s*(?:\/|of)\s*\d+/i', $line)) {
+                $skipNext = (bool) preg_match('/\b(?:of|for)\s*$/i', $line);
+                continue;
+            }
+            $out[] = $line;
+        }
+
+        return $out;
+    }
+
     private function sectionOf(string $line): ?string
     {
         $t = trim($line);
         if ($t === '' || strlen($t) > 60 || preg_match('/\d/', $t)) {
             return null;
+        }
+        $phrase = strtolower(trim($t, " :\t"));
+        if (isset(self::HEADING_PHRASES[$phrase])) {
+            return self::HEADING_PHRASES[$phrase];
         }
         $words = preg_split('/\s+/', $t);
         $letters = preg_replace('/[^A-Za-z]/', '', $t);
@@ -208,6 +255,10 @@ final class RulesExtractor
             }
         }
 
+        if ($employer === '') {
+            $employer = $this->employerAfterDuties($lines, $i);
+        }
+
         return [
             'title' => $title,
             'employer' => $employer,
@@ -215,6 +266,30 @@ final class RulesExtractor
             'end' => $end,
             'is_current' => $end === null,
         ];
+    }
+
+    /**
+     * Some templates print the employer after the duties. Looks forward, up to the next dated entry,
+     * for a short non-sentence line that starts with something like "Acme Corporation, Lagos".
+     */
+    private function employerAfterDuties(array $lines, int $from): string
+    {
+        $limit = min(count($lines), $from + 40);
+        for ($j = $from + 1; $j < $limit; $j++) {
+            if ($this->dateRange($lines[$j]) !== null) {
+                break;
+            }
+            $line = trim($lines[$j]);
+            if ($line === '' || substr($line, -1) === '.' || strlen($line) > 160) {
+                continue;
+            }
+            $first = trim(preg_split('/[,:\t]/', $line)[0]);
+            if ($first !== '' && str_word_count($first) <= 6 && preg_match(self::COMPANY_HINT, $first)) {
+                return $first;
+            }
+        }
+
+        return '';
     }
 
     private function titleAndEmployer(array $candidates): array
@@ -304,7 +379,22 @@ final class RulesExtractor
         $out = [];
         foreach ($lines as $line) {
             $line = trim($line);
-            $parts = preg_split('/\s*[|;,\x{2022}\x{00B7}]\s*|\t+/u', $line) ?: [];
+            // "Meeting platforms (zoom, teams)" -> the group name plus each item inside the brackets
+            if ($this->endsSkillsList($line)) {
+                break;
+            }
+            $extra = [];
+            if (preg_match('/^(.*?)\s*\(([^)]*)\)\s*\.?$/u', $line, $m)) {
+                $inner = trim($m[2], " .");
+                $isList = strpos($inner, ',') !== false;
+                // one lower/mixed-case word is a tool name ("(Notion)"); an all-caps one is an acronym ("(UAT)") and stays
+                $isTool = !$isList && preg_match('/^[A-Za-z][\w+#.\-]*$/', $inner) && $inner !== strtoupper($inner);
+                if ($isList || $isTool) {
+                    $line = $m[1];
+                    $extra = preg_split('/\s*,\s*/', $inner) ?: [];
+                }
+            }
+            $parts = array_merge(preg_split('/\s*[|;,\x{2022}\x{00B7}]\s*|\t+/u', $line) ?: [], $extra);
             foreach ($parts as $part) {
                 $part = trim(preg_replace('/^[\s\-\x{2022}*\d.)]+/u', '', $part) ?? '', " :.");
                 $lower = strtolower($part);
@@ -316,6 +406,24 @@ final class RulesExtractor
         }
 
         return array_slice(array_values($out), 0, 60);
+    }
+
+    /**
+     * In templates without a heading after the skills, the next table (education) leaks into the
+     * skills section. A dated line or a degree line means the skills list is over.
+     */
+    private function endsSkillsList(string $line): bool
+    {
+        if (preg_match('/\b(?:19|20)\d{2}\b|\b\d{1,2}\/\d{4}\b/', $line)) {
+            return true;
+        }
+        foreach (self::DEGREES as $re) {
+            if (preg_match($re, $line)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function interests(array $lines): array

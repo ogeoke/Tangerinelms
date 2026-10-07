@@ -1,5 +1,6 @@
 <?php
 // Usage: php tests/CvImport/run.php path/to/cv.docx   (prints what the engine extracts + maps)
+if (getenv('CV_VENDOR')) { require_once getenv('CV_VENDOR'); } // optional: autoload file that provides smalot/pdfparser
 require_once __DIR__ . '/../../lib/CvImport/CvImportException.php';
 require_once __DIR__ . '/../../lib/CvImport/TextExtractor.php';
 require_once __DIR__ . '/../../lib/CvImport/RulesExtractor.php';

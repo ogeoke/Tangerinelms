@@ -558,4 +558,31 @@ class ElearningLmsController extends LmsController
         ];
     }
 
+    /**
+     * Courses matched to the user's profile: skills they want to develop, learning interests,
+     * career goals, department and discipline. Each course carries a "recommend_reason".
+     */
+    public function getProfileRecommendedCourses($limit = 4)
+    {
+        // recommendations are a bonus: if anything fails (e.g. the CV tables are not migrated yet)
+        // the home page must still load
+        try {
+            $rows = \FormaLms\lib\CvImport\ProfileRecommender::recommend((int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), (int) $limit);
+        } catch (\Throwable $e) {
+            \Log::add('Profile recommendations failed: ' . $e->getMessage());
+
+            return ['courselist' => []];
+        }
+
+        $courselist = [];
+        foreach ($rows as $row) {
+            $course = CourseLms::getCourseParsedData($row);
+            $course['courseBoxEnabled'] = CourseLms::isBoxEnabledForElearningAndClassroomInElearning($course);
+            $course['recommend_reason'] = $row['recommend_reason'];
+            $courselist[] = $course;
+        }
+
+        return ['courselist' => $courselist];
+    }
+
 }

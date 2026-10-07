@@ -28,12 +28,14 @@ class HomeLmsController extends LmsController
         $recentlyViewedCourses = $elearningController->getRecentlyViewedCourses();
         $recommended_based_on_enrollment = $elearningController->getRecommendedCourses();
         $recommended_based_on_completed = $elearningController->getRecommendedCourses('completed');
+        $recommended_based_on_profile = $elearningController->getProfileRecommendedCourses();
         $recommended_based_on_subscribed_users = [];
 
         $recommended_based_on_enrollment_count = isset($recommended_based_on_enrollment['courselist']) ? count($recommended_based_on_enrollment['courselist']) : 0;
         $recommended_based_on_completed_count = isset($recommended_based_on_completed['courselist']) ? count($recommended_based_on_completed['courselist']) : 0;
+        $recommended_based_on_profile_count = count($recommended_based_on_profile['courselist']);
 
-        if($recommended_based_on_enrollment_count <= 0 && $recommended_based_on_completed_count <= 0){
+        if($recommended_based_on_enrollment_count <= 0 && $recommended_based_on_completed_count <= 0 && $recommended_based_on_profile_count <= 0){
             $recommended_based_on_subscribed_users = $elearningController->getRecommendedCourses('subscribed_users');
         }
         
@@ -56,6 +58,7 @@ class HomeLmsController extends LmsController
         $this->render('home-content', [
             'title' => $title,
             'recentlyViewedCourses' => $recentlyViewedCourses,
+            'recommended_based_on_profile' => $recommended_based_on_profile,
             'recommended_based_on_enrollment' => $recommended_based_on_enrollment,
             'recommended_based_on_completed' => $recommended_based_on_completed,
             'recommended_based_on_subscribed_users' => $recommended_based_on_subscribed_users,

@@ -1113,7 +1113,31 @@ class User_API extends API
             $output['recommended'] = $this->recommendedCourses($params['idst'], 'subscribed_users');
         }
 
+        // new key: courses matched to the user's profile (skills to develop, interests, career goals)
+        $output['profile'] = $this->profileRecommendedCourses((int) $params['idst']);
+
         return $output;
+    }
+
+    private function profileRecommendedCourses(int $idst): array
+    {
+        try {
+            $rows = \FormaLms\lib\CvImport\ProfileRecommender::recommend($idst, 4);
+        } catch (\Throwable $e) {
+            return ['courselist' => []];
+        }
+
+        $reasons = [];
+        foreach ($rows as $row) {
+            $reasons[$row['idCourse']] = $row['recommend_reason'];
+        }
+        $courselist = [];
+        foreach ($this->filterAndLimitCourses($rows, 4) as $course) {
+            $course['recommend_reason'] = $reasons[$course['idCourse']] ?? '';
+            $courselist[] = $course;
+        }
+
+        return ['courselist' => $courselist];
     }
 
     private function recommendedCourses($idst, $basedOn)

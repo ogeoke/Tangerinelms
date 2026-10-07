@@ -285,6 +285,9 @@ E.onAvailable("multimod_date_complete", function() {
 							+'<li>'+L('_COMPLETION_RECHECK_ALREADY')+': <b>'+c.already+'</b></li>'
 							+'<li>'+L('_COMPLETION_RECHECK_NOT_MET')+': <b>'+c.not_met+'</b></li>'
 							+'<li>'+L('_COMPLETION_RECHECK_ERRORS')+': <b>'+c.failed+'</b></li></ul>';
+						if (o.failure_reasons && o.failure_reasons.length) {
+							body += '<p>'+L('_COMPLETION_RECHECK_ERRORS')+':</p><ul><li>'+o.failure_reasons.map(esc).join('</li><li>')+'</li></ul>';
+						}
 						if (users.length) {
 							body += '<p>'+L('_COMPLETION_RECHECK_NEW')+':</p><p>'+users.map(esc).join(', ')
 								+(c.completed > users.length ? ', …' : '')+'</p>';

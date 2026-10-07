@@ -1133,15 +1133,22 @@ class SubscriptionAlmsController extends AlmsController
       'not_met' => count($out['not_met']),
       'failed' => count($out['failed']),
     ];
-    $usernames = $out['completed'] || $out['failed'] ? $this->auditUsernames(array_merge($out['completed'], $out['failed'])) : [];
-    $items = static function (array $ids, $reason) use ($usernames) {
-      return array_map(static function ($id) use ($usernames, $reason) {
+    $failedIds = array_keys($out['failed']);
+    $usernames = $out['completed'] || $failedIds ? $this->auditUsernames(array_merge($out['completed'], $failedIds)) : [];
+    $items = static function (array $ids, $reason, array $errors = []) use ($usernames) {
+      return array_map(static function ($id) use ($usernames, $reason, $errors) {
         return \FormaLms\lib\Audit\AuditLog::resource('user', $id, null, array_filter([
           'username' => $usernames[$id] ?? '',
           'reason' => $reason,
+          'error' => $errors[$id] ?? '',
         ], 'strlen'));
       }, array_slice($ids, 0, \FormaLms\lib\Audit\AuditLog::MAX_RELATED));
     };
+    // usually one cause for every failure: "reason (N users)"
+    $failureReasons = [];
+    foreach (array_count_values($out['failed']) as $reason => $n) {
+      $failureReasons[] = $reason . ' (' . $n . ($n === 1 ? ' user)' : ' users)');
+    }
 
     if ($counts['completed'] && $counts['failed']) {
       $result = \FormaLms\lib\Audit\AuditLog::RESULT_PARTIAL;
@@ -1157,14 +1164,15 @@ class SubscriptionAlmsController extends AlmsController
       'Already Completed' => $counts['already'],
       'Requirements Not Met' => $counts['not_met'],
       'Errors' => $counts['failed'],
+      'Failure Reasons' => $failureReasons,
       // every id, not only the capped outcome list below
       'Newly Completed User IDs' => $out['completed'],
-      'Failed User IDs' => $out['failed'],
+      'Failed User IDs' => $failedIds,
     ], null, [
       'result' => $result,
       'outcomes' => [
         ['key' => 'success', 'label' => 'Newly Completed Users', 'total' => $counts['completed'], 'items' => $items($out['completed'], '')],
-        ['key' => 'failed', 'label' => 'Failed Users', 'total' => $counts['failed'], 'items' => $items($out['failed'], 'completion_failed')],
+        ['key' => 'failed', 'label' => 'Failed Users', 'total' => $counts['failed'], 'items' => $items($failedIds, 'completion_failed', $out['failed'])],
       ],
       'allow_empty' => true,
     ]);
@@ -1173,6 +1181,7 @@ class SubscriptionAlmsController extends AlmsController
       'success' => true,
       'message' => Lang::t('_COMPLETION_RECHECK_DONE', 'subscribe', [], false, 'Course completion recheck completed.'),
       'counts' => $counts,
+      'failure_reasons' => $failureReasons,
       // shown in the result dialog
       'completed_users' => array_values(array_map(static function ($id) use ($usernames) {
         return $usernames[$id] ?? ('#' . $id);

@@ -54,23 +54,6 @@
             </div>
         {% endif %}
 
-        {# Recommended for your profile (skills to develop, learning interests, career goals) #}
-        {% if recommended_based_on_profile is not empty and recommended_based_on_profile.courselist is not empty %}
-            <h4 class="page-header course__last-visited col-xs-12" style="margin-top: 30px;">
-                <strong>
-                    Recommended for your profile
-                </strong>
-            </h4>
-            <div class="clearfix row recommendation-row">
-                {% for course in recommended_based_on_profile.courselist %}
-                    <div class="col-xs-12 col-sm-6 col-md-3 mycourses-list">
-                        {% include 'elearning/partials/recommended-course-box.html.twig' with { 'course': course } %}
-                        <p class="small text-muted mt-1">{{ course.recommend_reason }}</p>
-                    </div>
-                {% endfor %}
-            </div>
-        {% endif %}
-
         {# Recommended Based on Enrollment #}
         {% if recommended_based_on_enrollment is not empty and recommended_based_on_enrollment.courselist is not empty %}
             <h4 class="page-header course__last-visited col-xs-12" style="margin-top: 30px;">
@@ -98,6 +81,23 @@
                 {% for course in recommended_based_on_completed.courselist %}
                     <div class="col-xs-12 col-sm-6 col-md-3 mycourses-list">
                         {% include 'elearning/partials/recommended-course-box.html.twig' with { 'course': course } %}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {# Recommended for your profile (skills to develop, learning interests, career goals) #}
+        {% if recommended_based_on_profile is not empty and recommended_based_on_profile.courselist is not empty %}
+            <h4 class="page-header course__last-visited col-xs-12" style="margin-top: 30px;">
+                <strong>
+                    Recommended for your profile
+                </strong>
+            </h4>
+            <div class="clearfix row recommendation-row">
+                {% for course in recommended_based_on_profile.courselist %}
+                    <div class="col-xs-12 col-sm-6 col-md-3 mycourses-list">
+                        {% include 'elearning/partials/recommended-course-box.html.twig' with { 'course': course } %}
+                        <p class="small text-muted mt-1">{{ course.recommend_reason }}</p>
                     </div>
                 {% endfor %}
             </div>

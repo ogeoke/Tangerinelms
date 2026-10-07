@@ -405,6 +405,88 @@ class CourseCompletion
     }
 
     /**
+     * Re-applies the rules above to the learners of a course whose completion was missed
+     * (manual recheck from the course subscription page). Completed learners are not touched,
+     * so running it again changes nothing.
+     *
+     * @param int[]|null $idUsers only these users (sub-admin scope); null for every learner
+     *
+     * @return array|false false when the course is not closed by end object (no rule to apply);
+     *                     otherwise ['completed' => int[], 'not_met' => int[], 'failed' => int[], 'already' => int]
+     */
+    public static function recheckCourse($idCourse, ?array $idUsers = null)
+    {
+        $idCourse = (int) $idCourse;
+        if (!self::isEndObjectMode($idCourse)) {
+            return false;
+        }
+
+        $where = ' WHERE idCourse = ' . $idCourse . ' AND level = ' . self::LEVEL_STUDENT;
+        if ($idUsers !== null) {
+            $where .= ' AND idUser IN (' . implode(',', array_map('intval', $idUsers) ?: [0]) . ')';
+        }
+
+        list($already) = sql_fetch_row(sql_query('SELECT COUNT(*) FROM %lms_courseuser' . $where . ' AND status = ' . _CUS_END));
+        $out = ['completed' => [], 'not_met' => [], 'failed' => [], 'already' => (int) $already];
+
+        // waiting, suspended, overbooked... subscriptions are not active: never evaluated
+        $pending = [];
+        $res = sql_query('SELECT idUser FROM %lms_courseuser' . $where . ' AND status IN (' . _CUS_SUBSCRIBED . ', ' . _CUS_BEGIN . ')');
+        while (list($idUser) = sql_fetch_row($res)) {
+            $pending[] = (int) $idUser;
+        }
+
+        $hasEndObject = self::hasEndObject($idCourse);
+        // ponytail: a few indexed queries per not-yet-completed learner, through the same per-user
+        // checks the live triggers use; add a bulk pre-filter if courses reach tens of thousands of learners
+        foreach ($pending as $idUser) {
+            try {
+                // the rules of onObjectCompleted() (end object marker) and completeIfAllObjectsDone() (no marker)
+                $qualifies = $hasEndObject
+                    ? self::hasCompletedEndObject($idCourse, $idUser) && !self::hasPendingNewObjects($idCourse, $idUser)
+                    : self::hasCompletedAllObjects($idCourse, $idUser);
+                if (!$qualifies) {
+                    $out['not_met'][] = $idUser;
+                    continue;
+                }
+                $completedOn = self::getObjectsCompletionDate($idCourse, $idUser, $hasEndObject);
+                $out[self::completeCourse($idUser, $idCourse, $completedOn) ? 'completed' : 'failed'][] = $idUser;
+            } catch (\Throwable $e) {
+                $out['failed'][] = $idUser;
+            }
+        }
+
+        return $out;
+    }
+
+    /**
+     * When the user met the completion rule: the end object marker was completed, or the last
+     * required object was. Null (now) for learners sent back to take new objects.
+     */
+    protected static function getObjectsCompletionDate($idCourse, $idUser, $hasEndObject)
+    {
+        if ($hasEndObject) {
+            if (self::getLastCompletionDate($idCourse, $idUser) !== null) {
+                return null;
+            }
+            $objects = 'SELECT idOrg FROM %lms_organization WHERE idCourse = ' . (int) $idCourse
+                . " AND objectType <> '' AND isTerminator = 1";
+        } else {
+            $objects = implode(',', self::getRequiredObjects($idCourse, $idUser) ?: [0]);
+        }
+
+        list($date) = sql_fetch_row(sql_query(
+            'SELECT MAX(COALESCE(first_complete, last_complete, dateAttempt)) FROM %lms_commontrack'
+            . ' WHERE idUser = ' . (int) $idUser
+            . ' AND idReference IN (' . $objects . ')'
+            . ' AND status IN (' . self::DONE_STATUSES . ')'
+        ));
+
+        // never a date in the future
+        return $date && strtotime($date) !== false && strtotime($date) <= time() ? $date : null;
+    }
+
+    /**
      * @param string|null $completedOn keep the real completion date instead of now
      */
     public static function completeCourse($idUser, $idCourse, $completedOn = null)

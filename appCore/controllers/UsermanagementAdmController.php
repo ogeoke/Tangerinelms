@@ -3874,7 +3874,7 @@ class UsermanagementAdmController extends AdmController
     public function reset_ldap_passwords()
     {
         if (isSuperAdmin()) {
-            $sql = "UPDATE core_user SET password = 'ldap' WHERE is_ldap = 1 AND password <> 'ldap'";
+            $sql = "UPDATE core_user SET pass = 'ldap' WHERE is_ldap = 1 AND pass <> 'ldap'";
             $query = sql_query($sql);
             \FormaLms\lib\Audit\AuditLog::record('LDAP Passwords Reset', [
                 'summary' => $query ? 'Local passwords of LDAP users reset' : 'LDAP password reset failed',

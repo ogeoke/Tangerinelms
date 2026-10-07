@@ -26,7 +26,7 @@ final class Version20261007000001 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
-        $this->addSql("UPDATE core_user SET is_ldap = NULL WHERE is_ldap = 1 AND password <> 'ldap'");
+        $this->addSql("UPDATE core_user SET is_ldap = NULL WHERE is_ldap = 1 AND pass <> 'ldap'");
     }
 
     public function down(Schema $schema): void

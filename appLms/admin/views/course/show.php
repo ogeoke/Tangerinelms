@@ -475,7 +475,7 @@ function resetEvent(e) {
 
     text.value = '';
     waiting.checked = false;
-    descendants.checked = false;
+    descendants.checked = true;
     classroom.checked = false;
     if (tenant_id) tenant_id.selectedIndex = 0;
 

@@ -130,6 +130,7 @@ if (!$id_date && !$id_edition) {
 
         . ($id_edition != 0 || $id_date != 0 ? '' : '<a class="ico-wt-sprite subs_copy" href="' . $copy_course . '"><span>' . Lang::t('_COPY_TO_COURSE', 'subscribe') . '</span></a>')
         . ($id_edition != 0 || $id_date != 0 ? '' : '<a class="ico-wt-sprite subs_move" href="' . $move_course . '"><span>' . Lang::t('_MOVE_TO_COURSE', 'subscribe') . '</span></a>')
+        . ($id_edition != 0 || $id_date != 0 ? '' : '<a class="ico-wt-sprite subs_confirm recheck_completion" href="ajax.adm_server.php?r=' . $this->link . '/recheckcompletion&amp;id_course=' . $id_course . '"><span>' . Lang::t('_COMPLETION_RECHECK', 'subscribe', [], false, 'Recheck Course Completion') . '</span></a>')
 
         . '&nbsp;&nbsp;&nbsp;&nbsp;';
 
@@ -246,7 +247,18 @@ Subscription.init(<?php echo (int) $id_course; ?>, <?php echo (int) $id_edition;
         _DEL: "<?php echo Lang::t('_DEL', 'standard'); ?>",
         _USERS: "<?php echo Lang::t('_USERS', 'standard'); ?>",
         _OPERATION_SUCCESSFUL: "<?php echo Lang::t('_OPERATION_SUCCESSFUL', 'standard'); ?>",
-        _OPERATION_FAILURE: "<?php echo Lang::t('_OPERATION_FAILURE', 'subscribe'); ?>"
+        _OPERATION_FAILURE: "<?php echo Lang::t('_OPERATION_FAILURE', 'subscribe'); ?>",
+        _COMPLETION_RECHECK: <?php echo json_encode(Lang::t('_COMPLETION_RECHECK', 'subscribe', [], false, 'Recheck Course Completion')); ?>,
+        _COMPLETION_RECHECK_CONFIRM: <?php echo json_encode(Lang::t('_COMPLETION_RECHECK_CONFIRM', 'subscribe', [], false,
+            '<p>This will evaluate all eligible users in this course against the configured course completion requirements.</p>'
+            . '<p>Users who have completed all required learning objects and passed all required tests will be marked as completed.</p>'
+            . '<p>Users who do not meet the requirements will not be changed.</p><p>Continue?</p>')); ?>,
+        _COMPLETION_RECHECK_GO: <?php echo json_encode(Lang::t('_COMPLETION_RECHECK_GO', 'subscribe', [], false, 'Recheck Completion')); ?>,
+        _COMPLETION_RECHECK_EVALUATED: <?php echo json_encode(Lang::t('_COMPLETION_RECHECK_EVALUATED', 'subscribe', [], false, 'Users evaluated')); ?>,
+        _COMPLETION_RECHECK_NEW: <?php echo json_encode(Lang::t('_COMPLETION_RECHECK_NEW', 'subscribe', [], false, 'Newly completed')); ?>,
+        _COMPLETION_RECHECK_ALREADY: <?php echo json_encode(Lang::t('_COMPLETION_RECHECK_ALREADY', 'subscribe', [], false, 'Already completed')); ?>,
+        _COMPLETION_RECHECK_NOT_MET: <?php echo json_encode(Lang::t('_COMPLETION_RECHECK_NOT_MET', 'subscribe', [], false, 'Requirements not met')); ?>,
+        _COMPLETION_RECHECK_ERRORS: <?php echo json_encode(Lang::t('_COMPLETION_RECHECK_ERRORS', 'subscribe', [], false, 'Errors')); ?>
     },
     templatePath: "<?php echo FormaLms\lib\Get::tmpl_path(); ?>",
     dynSelection: {},

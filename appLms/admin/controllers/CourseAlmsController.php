@@ -140,7 +140,7 @@ class CourseAlmsController extends AlmsController
             $courseFilter = [];
             $courseFilter['text'] = '';
             $courseFilter['classroom'] = false;
-            $courseFilter['descendants'] = false;
+            $courseFilter['descendants'] = true;
             $courseFilter['waiting'] = false;
             $courseFilter['tenant_id'] = null;
             $this->session->set('course_filter', $courseFilter);
@@ -569,7 +569,8 @@ class CourseAlmsController extends AlmsController
         $id_category = FormaLms\lib\Get::req('node_id', DOTY_INT, (int)$this->_getSessionTreeData('id_category', 0));
         $filter_text = $this->session->get('course_filter')['text'];
         $classroom = $this->session->get('course_filter')['classroom'];
-        $descendants = $this->session->get('course_filter')['descendants'];
+        // Defaults to true when no filter is stored yet (e.g. right after Reset)
+        $descendants = $this->session->get('course_filter')['descendants'] ?? true;
         $waiting = $this->session->get('course_filter')['waiting'];
         $tenant_id = $this->session->get('course_filter')['tenant_id'];
         $courseStatus = FormaLms\lib\Get::req('view', DOTY_STRING, '');

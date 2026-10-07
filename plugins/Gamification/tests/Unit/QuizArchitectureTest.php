@@ -210,9 +210,9 @@ final class QuizArchitectureTest extends TestCase
         foreach ([$quizzes, $lms, self::code('Features/appCore/views/gamification/quizzes.php'), self::code('Features/appCore/views/gamification/partials/_quiz-rows.php')] as $code) {
             $this->assertDoesNotMatchRegularExpression('/GamificationMockData::(quiz|learnerQuizzes|QUIZ)/', $code);
         }
-        // The remaining quiz mock data is the documented Reports compatibility layer only.
+        // No quiz mock data is read anywhere (the Reports compatibility layer went with M9B2).
         foreach (self::files(['src', 'Features'], ['php']) as $path => $code) {
-            if (!in_array($path, ['src/Support/GamificationMockData.php', 'src/Support/GamificationReports.php'], true)) {
+            if ($path !== 'src/Support/GamificationMockData.php') {
                 $this->assertDoesNotMatchRegularExpression('/GamificationMockData::quiz/', $code, $path);
             }
         }
@@ -220,6 +220,8 @@ final class QuizArchitectureTest extends TestCase
         foreach (['learnerQuizzes', 'quizQuestions', 'quizQuestionSets', 'quizQuestionBank', 'quizStatuses', 'quizFilters', 'quizSummary', 'QUIZ_PARTICIPANTS'] as $removed) {
             $this->assertStringNotContainsString($removed, $mock, "$removed was removed");
         }
-        $this->assertDoesNotMatchRegularExpression("/'correct'|'questions'/", substr($mock, (int)strpos($mock, 'function quizCatalog'), 4000), 'the compatibility catalog carries no questions or answers');
+        // M9B2: the Reports compatibility catalog is gone with the last sample report.
+        $this->assertStringNotContainsString('function quizCatalog(', $mock, 'no quiz mock data remains');
+        $this->assertDoesNotMatchRegularExpression("/'correct'|'questions'/", $mock, 'no mock questions or answers anywhere');
     }
 }

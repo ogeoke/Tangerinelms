@@ -83,7 +83,7 @@ final class LeaderboardReport implements ReportProvider
         [$ranked, $params] = $this->board->boardTable($this->window($p));
         $sql = ' FROM ' . $ranked . ' r JOIN {core_user} u ON u.idst = r.user_id'
             . ' LEFT JOIN {user_state} s ON s.user_id = r.user_id AND {tenant:s} LEFT JOIN {levels} lv ON lv.id = s.level_id AND {tenant:lv}'
-            . ' LEFT JOIN (SELECT ub.user_id AS user_id, COUNT(DISTINCT ub.badge_id) AS n FROM {user_badges} ub WHERE {tenant:ub} AND ub.revoked_at IS NULL'
+            . ' LEFT JOIN (SELECT ub.user_id AS user_id, COUNT(DISTINCT ub.badge_id) AS n FROM {user_badges} ub JOIN {badges} bb ON bb.id = ub.badge_id AND {tenant:bb} WHERE {tenant:ub} AND ub.revoked_at IS NULL'
             . ($ids === null ? '' : ' AND ub.user_id IN (:lbids1)') . ' GROUP BY ub.user_id) hb ON hb.user_id = r.user_id'
             . ' WHERE r.user_id > 0';
         if ($ids !== null) {

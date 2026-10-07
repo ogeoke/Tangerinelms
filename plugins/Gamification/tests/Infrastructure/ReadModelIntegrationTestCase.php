@@ -618,6 +618,48 @@ abstract class ReadModelIntegrationTestCase extends M7IntegrationTestCase
      * browse participation; the reward ledger keeps the learner (audit),
      * and the poll's answer is never part of any read model.
      */
+    /**
+     * Tenant isolation of the referenced objects (found in M9B2): an
+     * activity row of one tenant pointing at ANOTHER tenant's badge,
+     * achievement, challenge, quiz, poll or reward ledger entry - same
+     * learner id, malformed or inconsistent history - never resolves that
+     * tenant's metadata (name, title, question, XP). Each joined object
+     * carries its own tenant predicate; the row's own scope is not enough.
+     * Cloud tenant A <-> Cloud tenant B, and Enterprise (NULL) <-> tenant A.
+     */
+    public function testActivityNeverResolvesAnotherTenantsObjects(): void
+    {
+        $a = self::freshTenant();
+        $b = self::freshTenant();
+        $table = static fn(string $t): string => \Plugin\Gamification\Infrastructure\Db::table($t);
+        $lit = static fn(string $v): string => "'" . $v . "'";
+        // [rows owner, learner of the rows owner, definitions owner, secret label]
+        foreach ([[$a, self::learner($a, 1), $b, 'BSECRET'], [$b, self::learner($b, 1), $a, 'ASECRET'], [null, 41, $a, 'TSECRET'], [$a, self::learner($a, 2), null, 'ESECRET']] as $n => [$owner, $user, $defs, $secret]) {
+            $amount = 4321 + 1111 * $n;
+            $badge = $this->newBadge($defs, $secret . ' badge');
+            $goal = $this->newAchievement($defs, $secret . ' goal');
+            $challenge = $this->challenge($defs, $secret . ' challenge');
+            $quiz = self::db($defs)->insert('quizzes', ['title' => SqlValue::string($secret . ' quiz'), 'status' => SqlValue::string('active')]);
+            $poll = self::db($defs)->insert('polls', ['question' => SqlValue::string($secret . ' poll'), 'status' => SqlValue::string('active')]);
+            $ledger = self::db($defs)->insert('xp_ledger', ['user_id' => SqlValue::int($user), 'entry_type' => SqlValue::string('award'), 'amount' => SqlValue::int($amount),
+                'applied_amount' => SqlValue::int($amount), 'balance_after' => SqlValue::int($amount), 'source_type' => SqlValue::string('rule'), 'description' => SqlValue::string($secret . ' ledger')]);
+            $t = $owner === null ? 'NULL' : (string)$owner;
+            $when = $lit('2026-09-15 10:00:00');
+            self::sql('INSERT INTO ' . $table('user_badges') . " (tenant_id, user_id, badge_id, awarded_at, source_type, grant_seq, revoked_at, ledger_id) VALUES ($t, $user, $badge, $when, " . $lit('manual') . ", 1, $when, $ledger)");
+            self::sql('INSERT INTO ' . $table('user_achievements') . " (tenant_id, achievement_id, user_id, current_progress, unlocked_at, revoked_at, ledger_id) VALUES ($t, $goal, $user, 1, $when, $when, $ledger)");
+            self::sql('INSERT INTO ' . $table('challenge_participants') . " (tenant_id, challenge_id, user_id, progress, joined_at, completed_at) VALUES ($t, $challenge, $user, 1, $when, $when)");
+            self::sql('INSERT INTO ' . $table('quiz_attempts') . " (tenant_id, quiz_id, user_id, attempt_number, status, started_at, submitted_at, score_pct, passed) VALUES ($t, $quiz, $user, 1, " . $lit('completed') . ", $when, $when, 90, 1)");
+            self::sql('INSERT INTO ' . $table('poll_responses') . " (tenant_id, poll_id, user_id, submitted_at) VALUES ($t, $poll, $user, $when)");
+            $outputs = [json_encode($this->activity($owner)->page($user, [])), json_encode($this->activity($owner)->recent(50)), json_encode($this->activity($owner)->forLearner($user, 50)),
+                json_encode($this->transactions($owner)->page(TransactionService::normalize([])))];
+            foreach ($outputs as $i => $out) {
+                $this->assertStringNotContainsString($secret, $out, 'owner ' . ($owner ?? 'Enterprise') . ', output ' . $i . ': another tenant\'s object never resolves');
+                $this->assertStringNotContainsString(number_format($amount), $out, 'another tenant\'s reward entry never resolves');
+                $this->assertStringNotContainsString('"xp":' . $amount, $out);
+            }
+        }
+    }
+
     public function testAnonymousPollPrivacyAcrossTheReadModels(): void
     {
         $t = self::freshTenant();

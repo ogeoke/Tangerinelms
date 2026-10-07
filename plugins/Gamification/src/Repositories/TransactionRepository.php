@@ -264,13 +264,13 @@ final class TransactionRepository
         if (in_array('badge', $types, true)) {
             $branches[] = 'SELECT :kb AS kind, ub.id AS ref, ub.user_id AS user_id, ub.awarded_at AS sort_at, ub.awarded_at AS at_raw, :cl1 AS clock, 0 AS reward_sort,'
                 . ' CASE WHEN ub.revoked_at IS NULL THEN :sg2 ELSE :sv2 END AS status' . $text('b.name', ':e2', 'NULL')
-                . ' FROM {user_badges} ub' . ($searching ? ' JOIN {badges} b ON b.id = ub.badge_id AND {tenant:b}' : '') . ' WHERE {tenant:ub}' . $userOnly('ub', 'ub') . $source['badge'][0];
+                . ' FROM {user_badges} ub JOIN {badges} b ON b.id = ub.badge_id AND {tenant:b} WHERE {tenant:ub}' . $userOnly('ub', 'ub') . $source['badge'][0];
             $params += ['kb' => 'badge', 'cl1' => 'local', 'sg2' => 'granted', 'sv2' => 'revoked'] + ($searching ? ['e2' => ''] : []) + $user('ub') + $source['badge'][1];
         }
         if (in_array('achievement', $types, true)) {
             $branches[] = 'SELECT :ka AS kind, ua.id AS ref, ua.user_id AS user_id, ua.unlocked_at AS sort_at, ua.unlocked_at AS at_raw, :cl2 AS clock, 0 AS reward_sort,'
                 . ' CASE WHEN ua.revoked_at IS NULL THEN :sg3 ELSE :sv3 END AS status' . $text('a.name', ':e3', 'NULL')
-                . ' FROM {user_achievements} ua' . ($searching ? ' JOIN {achievements} a ON a.id = ua.achievement_id AND {tenant:a}' : '') . ' WHERE {tenant:ua} AND ua.unlocked_at IS NOT NULL' . $userOnly('ua', 'ua') . $source['achievement'][0];
+                . ' FROM {user_achievements} ua JOIN {achievements} a ON a.id = ua.achievement_id AND {tenant:a} WHERE {tenant:ua} AND ua.unlocked_at IS NOT NULL' . $userOnly('ua', 'ua') . $source['achievement'][0];
             $params += ['ka' => 'achievement', 'cl2' => 'local', 'sg3' => 'granted', 'sv3' => 'revoked'] + ($searching ? ['e3' => ''] : []) + $user('ua') + $source['achievement'][1];
         }
         $sql = ' FROM (' . implode(' UNION ALL ', $branches) . ') t';

@@ -4,7 +4,6 @@ namespace Plugin\Gamification\Reports;
 
 use Plugin\Gamification\Infrastructure\SqlValue;
 use Plugin\Gamification\Repositories\LeaderboardRepository;
-use Plugin\Gamification\Repositories\QuizRepository;
 
 /**
  * Learner Summary (M9B1): one row per eligible learner of the tenant - the
@@ -110,23 +109,18 @@ final class LearnerSummaryReport implements ReportProvider
         $base = $this->catalog->baseLevelId();
         $joins = ($base === null ? ' LEFT JOIN {levels} bl ON bl.id < 0 AND {tenant:bl}' : ' LEFT JOIN {levels} bl ON bl.id = :lsbase AND {tenant:bl} AND s.user_id IS NULL')
             . ' LEFT JOIN ' . $ranked . ' rk ON rk.user_id = u.idst'
-            . ' LEFT JOIN (SELECT ub.user_id AS user_id, COUNT(*) AS n FROM {user_badges} ub WHERE {tenant:ub}' . $only('ub', 'lsids1') . ' GROUP BY ub.user_id) bd ON bd.user_id = u.idst'
-            . ' LEFT JOIN (SELECT ua.user_id AS user_id, COUNT(*) AS n FROM {user_achievements} ua WHERE {tenant:ua} AND ua.unlocked_at IS NOT NULL' . $only('ua', 'lsids2') . ' GROUP BY ua.user_id) ac ON ac.user_id = u.idst'
-            . ' LEFT JOIN (SELECT cp.user_id AS user_id, COUNT(*) AS n FROM {challenge_participants} cp WHERE {tenant:cp} AND cp.completed_at >= :lsf1 AND cp.completed_at < :lst1'
-            . $only('cp', 'lsids3') . ' GROUP BY cp.user_id) ch ON ch.user_id = u.idst'
-            . ' LEFT JOIN (SELECT qa.user_id AS user_id, COUNT(DISTINCT qa.quiz_id) AS n FROM {quiz_attempts} qa WHERE {tenant:qa} AND qa.status = :lsdone AND qa.passed = :lsyes'
-            . ' AND qa.submitted_at >= :lsf2 AND qa.submitted_at < :lst2' . $only('qa', 'lsids4') . ' GROUP BY qa.user_id) qz ON qz.user_id = u.idst'
-            . ' LEFT JOIN (SELECT pr.user_id AS user_id, COUNT(*) AS n FROM {poll_responses} pr JOIN {polls} pl ON pl.id = pr.poll_id AND {tenant:pl}'
-            . ' WHERE {tenant:pr} AND pl.is_anonymous = :lsnamed AND pr.submitted_at >= :lsf3 AND pr.submitted_at < :lst3' . $only('pr', 'lsids5') . ' GROUP BY pr.user_id) po ON po.user_id = u.idst';
+            . ' LEFT JOIN (SELECT ub.user_id AS user_id, COUNT(*) AS n FROM {user_badges} ub JOIN {badges} bb ON bb.id = ub.badge_id AND {tenant:bb} WHERE {tenant:ub}' . $only('ub', 'lsids1') . ' GROUP BY ub.user_id) bd ON bd.user_id = u.idst'
+            . ' LEFT JOIN (SELECT ua.user_id AS user_id, COUNT(*) AS n FROM {user_achievements} ua JOIN {achievements} aa ON aa.id = ua.achievement_id AND {tenant:aa} WHERE {tenant:ua} AND ua.unlocked_at IS NOT NULL' . $only('ua', 'lsids2') . ' GROUP BY ua.user_id) ac ON ac.user_id = u.idst';
+        [$ch, $chParams] = Figures::challengesCompleted('lsc', $range, $ids);
+        [$qz, $qzParams] = Figures::quizzesPassed('lsq', $range, $ids);
+        [$po, $poParams] = Figures::namedPolls('lsp', $range, $ids);
+        $joins .= ' LEFT JOIN ' . $ch . ' ch ON ch.user_id = u.idst LEFT JOIN ' . $qz . ' qz ON qz.user_id = u.idst LEFT JOIN ' . $po . ' po ON po.user_id = u.idst';
         $sql = preg_replace('/ WHERE /', $joins . ' WHERE ', $sql, 1);
-        $from = SqlValue::dateTime($range->from);
-        $to = SqlValue::dateTime($range->to);
-        $params += $rankParams + ['lsf1' => $from, 'lst1' => $to, 'lsf2' => $from, 'lst2' => $to, 'lsf3' => $from, 'lst3' => $to,
-            'lsdone' => QuizRepository::COMPLETED, 'lsyes' => 1, 'lsnamed' => 0] + ($base === null ? [] : ['lsbase' => $base]);
+        $params += $rankParams + $chParams + $qzParams + $poParams + ($base === null ? [] : ['lsbase' => $base]);
         if ($ids !== null) {
             $list = SqlValue::intList($ids === [] ? [0] : $ids);
             $sql .= ' AND u.idst IN (:lsids)';
-            $params += ['lsids' => $list, 'lsids1' => $list, 'lsids2' => $list, 'lsids3' => $list, 'lsids4' => $list, 'lsids5' => $list];
+            $params += ['lsids' => $list, 'lsids1' => $list, 'lsids2' => $list];
         }
         return [$sql, $params];
     }

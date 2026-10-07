@@ -44,24 +44,28 @@ final class M9B1ArchitectureTest extends TestCase
 
     public function testTheRealReportsReadNoSampleData(): void
     {
-        foreach (glob(self::root() . '/src/Reports/*.php') as $file) {
-            $this->assertStringNotContainsString('GamificationMockData', self::code('src/Reports/' . basename($file)), basename($file));
+        // M9B2: all eight reports are real - no sample data anywhere on the Reports path.
+        foreach (array_merge(array_map(static fn($f) => 'src/Reports/' . basename($f), glob(self::root() . '/src/Reports/*.php')),
+                     ['src/Support/GamificationReports.php', 'src/Support/GamificationReportExporter.php', 'Features/appCore/views/gamification/reports.php']) as $file) {
+            $this->assertStringNotContainsString('GamificationMockData', self::code($file), $file);
+        }
+        $controller = self::code('Features/appCore/controllers/GamificationAdmController.php');
+        foreach (['reports', 'reportexport', 'reportInput'] as $action) {
+            $this->assertStringNotContainsString('GamificationMockData', self::method($controller, $action), $action);
         }
         $reports = self::code('src/Support/GamificationReports.php');
-        foreach (['learnerSummary', 'transactions', 'awards', 'leaderboardRows'] as $builder) {
-            $this->assertStringNotContainsString('function ' . $builder . '(', $reports, 'no mock builder for a real report');
-        }
-        $dataset = self::method($reports, 'dataset');
-        foreach (['learner_summary', 'xp_transactions', 'badges_achievements', 'leaderboard'] as $real) {
-            $this->assertStringNotContainsString("'" . $real . "'", $dataset, $real . ' never falls back to sample data');
+        foreach (['dataset', 'learnerSummary', 'transactions', 'awards', 'leaderboardRows', 'challengeRows', 'quizRows', 'pollRows', 'engagementRows', 'participationCounts', 'isPreview'] as $builder) {
+            $this->assertStringNotContainsString('function ' . $builder . '(', $reports, 'no sample-data builder or preview switch');
         }
         $run = self::method($reports, 'run');
-        $this->assertMatchesRegularExpression('/if \(ReportCatalog::isReal\(\$p\[.report.\]\)\) \{\s*\$provider = \$catalog->provider\(\$p\[.report.\]\);/', $run);
+        $this->assertMatchesRegularExpression('/\$provider = \$catalog->provider\(\$p\[.report.\]\);/', $run, 'every report runs through its provider');
+        $this->assertStringNotContainsString('isReal', $run, 'no fallback path');
         $this->assertStringContainsString("if (!empty(\$p['errors'])) {", $run, 'invalid parameters are never run');
-        $this->assertSame(['learner_summary', 'xp_transactions', 'badges_achievements', 'leaderboard'], \Plugin\Gamification\Reports\ReportCatalog::REAL);
-        // A real report asks only for its own filters' options (no sample catalogs on its path).
+        $this->assertSame(['learner_summary', 'xp_transactions', 'badges_achievements', 'challenge_participation', 'leaderboard', 'quiz_performance', 'poll_participation', 'engagement'],
+            \Plugin\Gamification\Reports\ReportCatalog::REAL);
         $this->assertStringContainsString('self::filterOptions($catalog, $def[\'filters\'])', self::method($reports, 'normalize'));
         $this->assertStringContainsString('self::filterOptions($catalog, $def[\'filters\'])', self::method($reports, 'describe'));
+        $this->assertStringNotContainsString('preview', self::method(self::code('src/Support/GamificationReportExporter.php'), 'filename'), 'no -preview-data file name');
     }
 
     public function testRealDefinitionsHaveTheApprovedColumns(): void
@@ -117,7 +121,8 @@ final class M9B1ArchitectureTest extends TestCase
         $view = self::code('Features/appCore/views/gamification/reports.php');
         $this->assertStringNotContainsString('http_build_query(', $view);
         $this->assertStringContainsString("<?php if (\$key === 'learner'):", $view, 'the Learner filter is a lookup');
-        $this->assertStringContainsString('gmf_preview_marker()', $view);
+        $this->assertStringNotContainsString('gmf_preview_marker()', $view, 'no report is sample data any more');
+        $this->assertStringNotContainsString('preview', $view);
     }
 
     public function testCsvAndExcelSafety(): void

@@ -1795,7 +1795,6 @@
         var rangeSelect = form.querySelector('[data-gmf-report-range]');
         var custom = form.querySelector('[data-gmf-report-custom]');
         var help = form.querySelector('[data-gmf-report-help]');
-        var previewMark = form.querySelector('[data-gmf-report-preview]');
         var submit = form.querySelector('[data-gmf-report-submit]');
         var definitions = JSON.parse(form.getAttribute('data-definitions') || '{}');
 
@@ -1808,7 +1807,6 @@
             });
             if (definitions[report]) {
                 help.textContent = definitions[report].help;
-                if (previewMark) previewMark.hidden = !definitions[report].preview;
             }
             syncRange();
         }

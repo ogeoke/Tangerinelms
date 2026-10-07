@@ -10,12 +10,14 @@ use Plugin\Gamification\Support\GamificationReportExporter;
 use Plugin\Gamification\Support\GamificationReports;
 
 /**
- * M9B1 measurement (run with GMF_PERF=1): one tenant with 10,000 learners,
+ * M9 measurement (run with GMF_PERF=1): one tenant with 10,000 learners,
  * 110,000 ledger rows, 10,000 badge grants (1,000 revoked), 5,000
- * achievement unlocks and 2,000 each of challenge completions, passed quiz
- * attempts and named poll answers. Times the four real reports - page 1,
- * search, a sort, a deep page, a filter - and their full CSV exports (plus
- * the Learner Summary Excel export), and checks totals against the data.
+ * achievement unlocks, 4,000 challenge participations (2,000 completed),
+ * 4,000 completed quiz attempts (2,000 passed), 2,000 named poll answers,
+ * 3,000 anonymous poll answers and 10,000 Forma enrolments (5,000
+ * completed). Times all eight reports - page 1, search, a sort, a deep
+ * page, a filter - and their full CSV exports (plus Excel and a capped
+ * PDF), and checks totals against the data.
  * Prints the timings and the export memory; fails only on an unreasonable
  * regression.
  */
@@ -58,6 +60,10 @@ abstract class ReportPerformanceTestCase extends M7IntegrationTestCase
         $challenge = $db->insert('challenges', ['title' => 'Perf challenge', 'challenge_type' => 'activity', 'status' => 'active']);
         $quiz = $this->quiz($t, 'Perf quiz');
         $poll = $db->insert('polls', ['question' => 'Perf poll', 'status' => 'active']);
+        $anonPoll = $db->insert('polls', ['question' => 'Perf anonymous survey', 'status' => 'active', 'is_anonymous' => 1]);
+        $course = 880000;
+        self::$raw->exec('INSERT INTO learning_course (idCourse, name) VALUES (' . $course . ", 'Perf course'), (" . ($course + 1) . ", 'Perf course 2')");
+        $courseRows = $anonymous = [];
         $start = microtime(true);
         $users = $ledger = $state = $grants = $unlocks = $parts = $attempts = $answers = [];
         $dates = ['2026-01-10 09:00:00', '2026-02-11 09:00:00', '2026-03-02 09:00:00', '2026-03-10 09:00:00', '2026-03-12 09:00:00'];
@@ -81,6 +87,14 @@ abstract class ReportPerformanceTestCase extends M7IntegrationTestCase
                 $attempts[] = [$t, $quiz, $u, 1, "'completed'", "'2026-03-06 10:00:00'", "'2026-03-06 10:05:00'", 4, 4, 100, 1, 1];
                 $answers[] = [$t, $poll, $u, "'2026-03-07 10:00:00'"];
             }
+            if ($i % 5 === 1) {
+                $parts[] = [$t, $challenge, $u, 0, "'2026-03-02 10:00:00'", 'NULL'];
+                $attempts[] = [$t, $quiz, $u, 1, "'completed'", "'2026-03-06 10:00:00'", "'2026-03-06 10:05:00'", 4, 1, 25, 0, 0];
+            }
+            if ($i % 10 < 3) {
+                $anonymous[] = [$t, $anonPoll, $u, "'2026-03-08 10:00:00'"];
+            }
+            $courseRows[] = [$u, $course, 3, "'2026-01-05 09:00:00'", $i % 2 === 0 ? "'2026-03-0" . (1 + $i % 9) . " 12:00:00'" : 'NULL', $i % 2 === 0 ? 2 : 1, 0];
         }
         self::bulk('core_user', ['idst', 'tenant_id', 'firstname', 'lastname', 'userid', 'email', 'valid'], $users);
         self::bulk('learning_gamification_xp_ledger', ['tenant_id', 'user_id', 'entry_type', 'amount', 'applied_amount', 'balance_after', 'source_type', 'description', 'event_name', 'created_at'], $ledger);
@@ -90,6 +104,8 @@ abstract class ReportPerformanceTestCase extends M7IntegrationTestCase
         self::bulk('learning_gamification_challenge_participants', ['tenant_id', 'challenge_id', 'user_id', 'progress', 'joined_at', 'completed_at'], $parts);
         self::bulk('learning_gamification_quiz_attempts', ['tenant_id', 'quiz_id', 'user_id', 'attempt_number', 'status', 'started_at', 'submitted_at', 'question_count', 'correct_count', 'score_pct', 'passed', 'is_perfect'], $attempts);
         self::bulk('learning_gamification_poll_responses', ['tenant_id', 'poll_id', 'user_id', 'submitted_at'], $answers);
+        self::bulk('learning_gamification_poll_responses', ['tenant_id', 'poll_id', 'user_id', 'submitted_at'], $anonymous);
+        self::bulk('learning_courseuser', ['idUser', 'idCourse', 'level', 'date_inscr', 'date_complete', 'status', 'waiting'], $courseRows);
         $loaded = microtime(true) - $start;
 
         $catalog = new ReportCatalog($db, new TerminologyService('XP', 'XP'));
@@ -173,11 +189,66 @@ abstract class ReportPerformanceTestCase extends M7IntegrationTestCase
         $this->assertSame(12, $txFind['total'], '11 ledger rows + 1 grant');
         $export(['report' => 'xp_transactions', 'range' => 'custom', 'from' => '2026-01-01', 'to' => '2026-03-31'], 'transactions', 125000);
 
+        // M9B2: Challenge Participation (4,000 March participations).
+        [$cp, $ms['challenges page 1']] = $time(fn() => $run(['report' => 'challenge_participation'] + $march));
+        [$cpDeep, $ms['challenges page 400']] = $time(fn() => $run(['report' => 'challenge_participation', 'page' => '400'] + $march));
+        [$cpFind, $ms['challenges search']] = $time(fn() => $run(['report' => 'challenge_participation', 'q' => 'Learner4320'] + $march));
+        [, $ms['challenges sort by status']] = $time(fn() => $run(['report' => 'challenge_participation', 'sort' => 'status'] + $march));
+        [$cpDone, $ms['challenges status filter']] = $time(fn() => $run(['report' => 'challenge_participation', 'participation_status' => 'completed'] + $march));
+        $this->assertSame([4000, 400, 1, 2000], [$cp['total'], $cpDeep['page'], $cpFind['total'], $cpDone['total']]);
+        $export(['report' => 'challenge_participation'] + $march, 'challenges', 4000);
+
+        // Quiz Performance (4,000 learner x quiz rows).
+        [$qp, $ms['quizzes page 1']] = $time(fn() => $run(['report' => 'quiz_performance'] + $march));
+        [$qpDeep, $ms['quizzes page 400']] = $time(fn() => $run(['report' => 'quiz_performance', 'page' => '400'] + $march));
+        [$qpFind, $ms['quizzes search']] = $time(fn() => $run(['report' => 'quiz_performance', 'q' => 'Learner4320'] + $march));
+        [, $ms['quizzes sort by best']] = $time(fn() => $run(['report' => 'quiz_performance', 'sort' => 'best'] + $march));
+        [$qpFail, $ms['quizzes result filter']] = $time(fn() => $run(['report' => 'quiz_performance', 'result' => 'Failed'] + $march));
+        $this->assertSame([4000, 400, 1, 2000], [$qp['total'], $qpDeep['page'], $qpFind['total'], $qpFail['total']]);
+        $export(['report' => 'quiz_performance'] + $march, 'quizzes', 4000);
+
+        // Poll Participation (2,000 named rows + 2 anonymous total rows; 3,000 anonymous answers never listed).
+        [$pp, $ms['polls page 1']] = $time(fn() => $run(['report' => 'poll_participation'] + $march));
+        [$ppDeep, $ms['polls page 200']] = $time(fn() => $run(['report' => 'poll_participation', 'page' => '200'] + $march));
+        [, $ms['polls search']] = $time(fn() => $run(['report' => 'poll_participation', 'q' => 'Learner4320'] + $march));
+        [, $ms['polls sort by xp']] = $time(fn() => $run(['report' => 'poll_participation', 'sort' => 'xp'] + $march));
+        $this->assertSame([2001, 200], [$pp['total'], $ppDeep['page']]);
+        $export(['report' => 'poll_participation'] + $march, 'polls', 2001);
+
+        // Engagement (10,009 learners; 5,000 Forma completions).
+        [$en, $ms['engagement page 1']] = $time(fn() => $run(['report' => 'engagement'] + $march));
+        [$enDeep, $ms['engagement page 1001']] = $time(fn() => $run(['report' => 'engagement', 'page' => '1001'] + $march));
+        [$enFind, $ms['engagement search']] = $time(fn() => $run(['report' => 'engagement', 'q' => 'Learner4320'] + $march));
+        [, $ms['engagement sort by courses']] = $time(fn() => $run(['report' => 'engagement', 'sort' => 'courses', 'dir' => 'desc'] + $march));
+        [, $ms['engagement sort by last activity']] = $time(fn() => $run(['report' => 'engagement', 'sort' => 'last_activity', 'dir' => 'desc'] + $march));
+        [$enQuiz, $ms['engagement activity filter']] = $time(fn() => $run(['report' => 'engagement', 'activity_type' => 'quizzes'] + $march));
+        $this->assertSame([self::LEARNERS + 9, 1001, 2000], [$en['total'], $enDeep['page'], $enQuiz['total']]);
+        $this->assertSame([1, 1, 1, 1], [$enFind['rows'][0]['courses'], $enFind['rows'][0]['badges'], $enFind['rows'][0]['challenges'], $enFind['rows'][0]['quizzes']], 'Learner4320: course, badge, challenge, passed quiz');
+        $export(['report' => 'engagement'] + $march, 'engagement', self::LEARNERS + 9);
+        $s = microtime(true);
+        $base = memory_get_usage();
+        memory_reset_peak_usage();
+        $xlsx = GamificationReportExporter::xlsx($run(['report' => 'engagement'] + $march, true), ['Report' => 'Engagement']);
+        $ms['engagement Excel export'] = round((microtime(true) - $s) * 1000, 1);
+        $mem['engagement Excel peak growth KB'] = round((memory_get_peak_usage() - $base) / 1024);
+        @unlink($xlsx);
+        if (!class_exists('TCPDF')) {
+            require_once dirname(__DIR__, 4) . '/vendor/tecnickcom/tcpdf/tcpdf.php';
+        }
+        $s = microtime(true);
+        $base = memory_get_usage();
+        memory_reset_peak_usage();
+        $pdf = GamificationReportExporter::pdf($run(['report' => 'engagement'] + $march, true), ['Report' => 'Engagement']);
+        $ms['engagement PDF export (capped)'] = round((microtime(true) - $s) * 1000, 1);
+        $mem['engagement PDF peak growth KB'] = round((memory_get_peak_usage() - $base) / 1024);
+        $this->assertStringStartsWith('%PDF', $pdf);
+
         fwrite(STDERR, sprintf("\n[%s] reports with %d learners / %d ledger rows (loaded in %.1f s): %s; memory: %s\n", static::label(), self::LEARNERS, count($ledger), $loaded,
             implode(', ', array_map(static fn($k, $v) => $k . ' ' . $v . ' ms', array_keys($ms), $ms)), json_encode($mem)));
         $pages = array_filter($ms, static fn($k) => !str_contains($k, 'export'), ARRAY_FILTER_USE_KEY);
         $this->assertLessThan(5000, max($pages), 'every report page stays under the budget');
         $this->assertLessThan(120000, max(array_diff_key($ms, $pages)), 'exports finish');
-        $this->assertLessThan(64 * 1024, max($mem), 'exports stay bounded in memory');
+        $this->assertLessThan(64 * 1024, max(array_diff_key($mem, ['engagement PDF peak growth KB' => 1])), 'streamed exports stay bounded in memory');
+        $this->assertLessThan(160 * 1024, $mem['engagement PDF peak growth KB'], 'the PDF holds at most PDF_ROW_LIMIT rows');
     }
 }

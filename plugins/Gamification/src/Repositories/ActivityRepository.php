@@ -31,6 +31,11 @@ use Plugin\Gamification\Infrastructure\SqlValue;
  * entry award) is shown on that item, not again as an "xp" row. Reversals,
  * deductions and manual adjustments are always their own rows.
  *
+ * Tenant scope: every table carries its OWN tenant predicate - the activity
+ * row, and each object it references (badge, achievement, challenge, quiz,
+ * poll, reward ledger entry). An inconsistent row pointing at another
+ * tenant's object therefore never resolves that tenant's metadata (M9B2).
+ *
  * Every branch is portable SQL; rows from both clocks are ordered on the
  * LMS-local basis (DatabaseClock), newest first; within the same second the
  * later stage of an action first (stage 1: a revoke, a challenge completion,
@@ -120,6 +125,46 @@ final class ActivityRepository
     }
 
     /**
+     * Each learner's latest activity in [$fromLocal, $toLocal) - the Reports
+     * Engagement "Last activity" (M9B2) - as a grouped derived table
+     * (user_id, at), at on the LMS-local basis. The same sources and time
+     * columns as the branches below (ledger rows not attached to an item,
+     * badge grants / revokes, achievement unlocks / revokes, level-ups,
+     * challenge joins / completions, completed quiz attempts, poll
+     * responses - each with its item, every table tenant-scoped), timestamps
+     * only, EXCEPT anonymous poll responses: a
+     * learner-level report never dates an anonymous answer (its attached
+     * reward is not an "xp" row either). $only limits it to those learners.
+     *
+     * @return array{0: string, 1: array}
+     */
+    public function latestPerLearner(\DateTimeImmutable $fromLocal, \DateTimeImmutable $toLocal, ?array $only): array
+    {
+        $ledgerAt = $this->clock->localSortExpression('l.created_at');
+        $noteAt = $this->clock->localSortExpression('n.created_at');
+        $u = static fn(string $alias): string => $only === null ? '' : ' AND ' . $alias . '.user_id IN (:lpids)';
+        $sql = '(SELECT a.user_id AS user_id, MAX(a.at) AS at FROM ('
+            . 'SELECT l.user_id AS user_id, ' . $ledgerAt . ' AS at FROM {xp_ledger} l WHERE {tenant:l} AND (l.entry_type <> :lpaw OR l.source_type NOT IN (:lpatt))' . $u('l')
+            . ' UNION ALL SELECT ub.user_id, ub.awarded_at FROM {user_badges} ub JOIN {badges} b ON b.id = ub.badge_id AND {tenant:b} WHERE {tenant:ub}' . $u('ub')
+            . ' UNION ALL SELECT ub.user_id, ub.revoked_at FROM {user_badges} ub JOIN {badges} b ON b.id = ub.badge_id AND {tenant:b} WHERE {tenant:ub} AND ub.revoked_at IS NOT NULL' . $u('ub')
+            . ' UNION ALL SELECT ua.user_id, ua.unlocked_at FROM {user_achievements} ua JOIN {achievements} a ON a.id = ua.achievement_id AND {tenant:a} WHERE {tenant:ua} AND ua.unlocked_at IS NOT NULL' . $u('ua')
+            . ' UNION ALL SELECT ua.user_id, ua.revoked_at FROM {user_achievements} ua JOIN {achievements} a ON a.id = ua.achievement_id AND {tenant:a} WHERE {tenant:ua} AND ua.revoked_at IS NOT NULL' . $u('ua')
+            . ' UNION ALL SELECT n.user_id, ' . $noteAt . ' FROM {notifications} n WHERE {tenant:n} AND n.kind = :lplv' . $u('n')
+            . ' UNION ALL SELECT p.user_id, p.joined_at FROM {challenge_participants} p JOIN {challenges} c ON c.id = p.challenge_id AND {tenant:c} WHERE {tenant:p}' . $u('p')
+            . ' UNION ALL SELECT p.user_id, p.completed_at FROM {challenge_participants} p JOIN {challenges} c ON c.id = p.challenge_id AND {tenant:c} WHERE {tenant:p} AND p.completed_at IS NOT NULL' . $u('p')
+            . ' UNION ALL SELECT qa.user_id, qa.submitted_at FROM {quiz_attempts} qa JOIN {quizzes} z ON z.id = qa.quiz_id AND {tenant:z} WHERE {tenant:qa} AND qa.status = :lpdone AND qa.submitted_at IS NOT NULL' . $u('qa')
+            . ' UNION ALL SELECT pr.user_id, pr.submitted_at FROM {poll_responses} pr JOIN {polls} po ON po.id = pr.poll_id AND {tenant:po}'
+            . ' WHERE {tenant:pr} AND po.is_anonymous = :lpnamed' . $u('pr')
+            . ') a WHERE a.at >= :lpf AND a.at < :lpt GROUP BY a.user_id)';
+        $params = ['lpaw' => 'award', 'lpatt' => SqlValue::stringList(self::ATTACHED_SOURCES), 'lplv' => 'level_up', 'lpdone' => QuizRepository::COMPLETED,
+            'lpnamed' => 0, 'lpf' => SqlValue::dateTime($fromLocal), 'lpt' => SqlValue::dateTime($toLocal)];
+        if ($only !== null) {
+            $params['lpids'] = SqlValue::intList($only === [] ? [0] : $only);
+        }
+        return [$sql, $params];
+    }
+
+    /**
      * The source branches: each yields (kind, ref, user_id, sort_at, at_raw,
      * clock, xp, subject, tag, tag2, num).
      *
@@ -145,20 +190,20 @@ final class ActivityRepository
                 ['k1' => 'xp', 'c1' => $db, 'e1' => '', 'e1b' => '', 'aw1' => 'award', 'att1' => SqlValue::stringList(self::ATTACHED_SOURCES)] + $u('u1')],
             ['SELECT :k2 AS kind, ub.id AS ref, ub.user_id AS user_id, ub.awarded_at AS sort_at, ub.awarded_at AS at_raw, :c2 AS clock, COALESCE(lb.applied_amount, 0) AS xp,'
                 . ' b.name AS subject, :t2 AS tag, COALESCE(b.icon, :t2b) AS tag2, 0 AS num, 0 AS stage'
-                . ' FROM {user_badges} ub JOIN {badges} b ON b.id = ub.badge_id LEFT JOIN {xp_ledger} lb ON lb.id = ub.ledger_id WHERE {tenant:ub}' . $user('ub', 'u2'),
+                . ' FROM {user_badges} ub JOIN {badges} b ON b.id = ub.badge_id AND {tenant:b} LEFT JOIN {xp_ledger} lb ON lb.id = ub.ledger_id AND {tenant:lb} WHERE {tenant:ub}' . $user('ub', 'u2'),
                 ['k2' => 'badge', 'c2' => $local, 't2' => '', 't2b' => 'award'] + $u('u2')],
             ['SELECT :k3 AS kind, ub.id AS ref, ub.user_id AS user_id, ub.revoked_at AS sort_at, ub.revoked_at AS at_raw, :c3 AS clock, 0 AS xp,'
                 . ' b.name AS subject, :t3 AS tag, COALESCE(b.icon, :t3b) AS tag2, 0 AS num, 1 AS stage'
-                . ' FROM {user_badges} ub JOIN {badges} b ON b.id = ub.badge_id WHERE {tenant:ub} AND ub.revoked_at IS NOT NULL' . $user('ub', 'u3'),
+                . ' FROM {user_badges} ub JOIN {badges} b ON b.id = ub.badge_id AND {tenant:b} WHERE {tenant:ub} AND ub.revoked_at IS NOT NULL' . $user('ub', 'u3'),
                 ['k3' => 'badge_revoked', 'c3' => $local, 't3' => '', 't3b' => 'award'] + $u('u3')],
             ['SELECT :k4 AS kind, ua.id AS ref, ua.user_id AS user_id, ua.unlocked_at AS sort_at, ua.unlocked_at AS at_raw, :c4 AS clock, COALESCE(la.applied_amount, 0) AS xp,'
                 . ' a.name AS subject, :t4 AS tag, COALESCE(a.icon, :t4b) AS tag2, 0 AS num, 0 AS stage'
-                . ' FROM {user_achievements} ua JOIN {achievements} a ON a.id = ua.achievement_id LEFT JOIN {xp_ledger} la ON la.id = ua.ledger_id'
+                . ' FROM {user_achievements} ua JOIN {achievements} a ON a.id = ua.achievement_id AND {tenant:a} LEFT JOIN {xp_ledger} la ON la.id = ua.ledger_id AND {tenant:la}'
                 . ' WHERE {tenant:ua} AND ua.unlocked_at IS NOT NULL' . $user('ua', 'u4'),
                 ['k4' => 'achievement', 'c4' => $local, 't4' => '', 't4b' => 'trophy'] + $u('u4')],
             ['SELECT :k5 AS kind, ua.id AS ref, ua.user_id AS user_id, ua.revoked_at AS sort_at, ua.revoked_at AS at_raw, :c5 AS clock, 0 AS xp,'
                 . ' a.name AS subject, :t5 AS tag, COALESCE(a.icon, :t5b) AS tag2, 0 AS num, 1 AS stage'
-                . ' FROM {user_achievements} ua JOIN {achievements} a ON a.id = ua.achievement_id WHERE {tenant:ua} AND ua.revoked_at IS NOT NULL' . $user('ua', 'u5'),
+                . ' FROM {user_achievements} ua JOIN {achievements} a ON a.id = ua.achievement_id AND {tenant:a} WHERE {tenant:ua} AND ua.revoked_at IS NOT NULL' . $user('ua', 'u5'),
                 ['k5' => 'achievement_revoked', 'c5' => $local, 't5' => '', 't5b' => 'trophy'] + $u('u5')],
             ['SELECT :k6 AS kind, n.id AS ref, n.user_id AS user_id, ' . $noteAt . ' AS sort_at, n.created_at AS at_raw, :c6 AS clock, 0 AS xp,'
                 . ' COALESCE(n.payload_json, :e6) AS subject, :t6 AS tag, :t6b AS tag2, 0 AS num, 1 AS stage'
@@ -166,20 +211,20 @@ final class ActivityRepository
                 ['k6' => 'level', 'c6' => $db, 'e6' => '', 't6' => '', 't6b' => '', 'lv6' => 'level_up'] + $u('u6')],
             ['SELECT :k7 AS kind, p.id AS ref, p.user_id AS user_id, p.joined_at AS sort_at, p.joined_at AS at_raw, :c7 AS clock, 0 AS xp,'
                 . ' c.title AS subject, :t7 AS tag, :t7b AS tag2, 0 AS num, 0 AS stage'
-                . ' FROM {challenge_participants} p JOIN {challenges} c ON c.id = p.challenge_id WHERE {tenant:p}' . $user('p', 'u7'),
+                . ' FROM {challenge_participants} p JOIN {challenges} c ON c.id = p.challenge_id AND {tenant:c} WHERE {tenant:p}' . $user('p', 'u7'),
                 ['k7' => 'challenge_joined', 'c7' => $local, 't7' => '', 't7b' => ''] + $u('u7')],
             ['SELECT :k8 AS kind, p.id AS ref, p.user_id AS user_id, p.completed_at AS sort_at, p.completed_at AS at_raw, :c8 AS clock, ' . $sum('s8', 'challenge', 'p.challenge_id', 'p.user_id') . ' AS xp,'
                 . ' c.title AS subject, :t8 AS tag, :t8b AS tag2, 0 AS num, 1 AS stage'
-                . ' FROM {challenge_participants} p JOIN {challenges} c ON c.id = p.challenge_id WHERE {tenant:p} AND p.completed_at IS NOT NULL' . $user('p', 'u8'),
+                . ' FROM {challenge_participants} p JOIN {challenges} c ON c.id = p.challenge_id AND {tenant:c} WHERE {tenant:p} AND p.completed_at IS NOT NULL' . $user('p', 'u8'),
                 ['k8' => 'challenge', 'c8' => $local, 't8' => '', 't8b' => ''] + $sumParams('s8', 'challenge') + $u('u8')],
             ['SELECT :k9 AS kind, qa.id AS ref, qa.user_id AS user_id, qa.submitted_at AS sort_at, qa.submitted_at AS at_raw, :c9 AS clock,'
                 . ' CASE WHEN qa.passed = 1 THEN ' . $sum('s9', 'quiz', 'qa.quiz_id', 'qa.user_id') . ' ELSE 0 END AS xp,'
                 . ' q.title AS subject, CASE WHEN qa.passed = 1 THEN :t9p ELSE :t9f END AS tag, :t9b AS tag2, COALESCE(qa.score_pct, 0) AS num, 0 AS stage'
-                . ' FROM {quiz_attempts} qa JOIN {quizzes} q ON q.id = qa.quiz_id WHERE {tenant:qa} AND qa.status = :st9 AND qa.submitted_at IS NOT NULL' . $user('qa', 'u9'),
+                . ' FROM {quiz_attempts} qa JOIN {quizzes} q ON q.id = qa.quiz_id AND {tenant:q} WHERE {tenant:qa} AND qa.status = :st9 AND qa.submitted_at IS NOT NULL' . $user('qa', 'u9'),
                 ['k9' => 'quiz', 'c9' => $local, 't9p' => 'passed', 't9f' => 'completed', 't9b' => '', 'st9' => QuizRepository::COMPLETED] + $sumParams('s9', 'quiz') + $u('u9')],
             ['SELECT :k10 AS kind, pr.id AS ref, pr.user_id AS user_id, pr.submitted_at AS sort_at, pr.submitted_at AS at_raw, :c10 AS clock, ' . $sum('s10', 'poll', 'pr.poll_id', 'pr.user_id') . ' AS xp,'
                 . ' po.question AS subject, CASE WHEN po.is_anonymous = 1 THEN :t10a ELSE :t10n END AS tag, :t10b AS tag2, 0 AS num, 0 AS stage'
-                . ' FROM {poll_responses} pr JOIN {polls} po ON po.id = pr.poll_id WHERE {tenant:pr}' . $user('pr', 'u10'),
+                . ' FROM {poll_responses} pr JOIN {polls} po ON po.id = pr.poll_id AND {tenant:po} WHERE {tenant:pr}' . $user('pr', 'u10'),
                 ['k10' => 'poll', 'c10' => $local, 't10a' => 'anonymous', 't10n' => '', 't10b' => ''] + $sumParams('s10', 'poll') + $u('u10')],
         ];
     }

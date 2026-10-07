@@ -755,7 +755,7 @@ abstract class LmsEventIntegrationTestCase extends CatalogIntegrationTestCase
             $t = self::freshTenant();
             $u = self::learner($t);
             $this->rule($t, 'user.login', 10, ['frequency' => 'once_per_day']);
-            $lms = $this->lms($t, ['clock' => self::at('2026-10-05 21:59:00')]); // Monday 23:59 in Rome (CEST)
+            $lms = $this->lms($t, ['clock' => self::at('2026-10-05 21:59:00'), 'delivery' => self::at('2026-10-05 21:59:00')]); // Monday 23:59 in Rome (CEST); queued then, not at the wall clock
             self::sql("UPDATE core_user SET lastenter = '2026-10-05 23:59:00' WHERE idst = $u");
             self::$connection->driver->start_transaction();
             $lms->deliver('core.user.logged_in', ['user' => ['__user' => $u]]);
@@ -763,7 +763,7 @@ abstract class LmsEventIntegrationTestCase extends CatalogIntegrationTestCase
             $this->assertSame(['user.login:queued'], $lms->outcomes());
             // Tuesday 00:01: a new sign-in, processed at once.
             self::sql("UPDATE core_user SET lastenter = '2026-10-06 00:01:00' WHERE idst = $u");
-            $this->assertSame(['user.login:rewarded'], $this->lms($t, ['clock' => self::at('2026-10-05 22:01:00')])->deliver('core.user.logged_in', ['user' => ['__user' => $u]])->outcomes(), 'Tuesday');
+            $this->assertSame(['user.login:rewarded'], $this->lms($t, ['clock' => self::at('2026-10-05 22:01:00'), 'delivery' => self::at('2026-10-05 22:01:00')])->deliver('core.user.logged_in', ['user' => ['__user' => $u]])->outcomes(), 'Tuesday');
             // The worker reaches Monday's event on Tuesday 00:05: it still belongs to Monday.
             $worker = $lms->worker(self::at('2026-10-05 22:05:00'));
             $worker->run(10, 10.0, 10, TenantScope::forTenant($t));

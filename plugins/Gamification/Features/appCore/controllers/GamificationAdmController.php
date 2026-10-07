@@ -414,7 +414,7 @@ class GamificationAdmController extends AdmController
      * Reports: the Generate Report form and, once generated (?generate=1),
      * one page of the report. The report, filters, search, sort and page
      * all travel in the URL; GamificationReports validates them (ids against
-     * this tenant, strict dates) and runs the same query for the preview and
+     * this tenant, strict dates) and runs the same query for the screen and
      * the exports. ?op=learners is the Learner filter's lookup (JSON, a few
      * learners of this tenant by name). init() requires "view" and the
      * trusted tenant scope for every action.
@@ -451,7 +451,7 @@ class GamificationAdmController extends AdmController
 
     /**
      * Export of a generated report (?format=csv|xlsx|pdf plus the report
-     * parameters): every row the preview matched - same report, filters,
+     * parameters): every row the screen matched - same report, filters,
      * search and sort. Protected by init()'s "view" permission and tenant
      * scope like every action. Invalid parameters or a failure send the
      * admin back to the report (the notice says why).

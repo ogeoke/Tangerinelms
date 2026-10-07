@@ -2,6 +2,7 @@
 
 namespace Plugin\Gamification\Reports;
 
+use Plugin\Gamification\Challenges\ChallengeState;
 use Plugin\Gamification\Infrastructure\Db;
 use Plugin\Gamification\Repositories\LearnerDirectoryRepository;
 use Plugin\Gamification\Repositories\LevelRepository;
@@ -12,16 +13,16 @@ use Plugin\Gamification\Services\TerminologyService;
 use Plugin\Gamification\Services\TransactionService;
 
 /**
- * The real reports' context (M9B1): filter options read from the Db's
- * tenant, the validation of every id a request names (a learner, level,
- * badge or achievement of ANOTHER tenant - or an unknown one - is refused,
- * never silently widened to "all"), the bounded learner lookup of the
- * Learner filter and the report providers. Nothing here takes the tenant
- * from the request.
+ * The reports' context (M9B1 / M9B2 - all eight reports are real): filter
+ * options read from the Db's tenant, the validation of every id a request
+ * names (a learner, level, badge, achievement, challenge, quiz or poll of
+ * ANOTHER tenant - or an unknown one - is refused, never silently widened
+ * to "all"), the bounded learner lookup of the Learner filter and the report
+ * providers. Nothing here takes the tenant from the request.
  */
 final class ReportCatalog
 {
-    public const REAL = ['learner_summary', 'xp_transactions', 'badges_achievements', 'leaderboard'];
+    public const REAL = ['learner_summary', 'xp_transactions', 'badges_achievements', 'challenge_participation', 'leaderboard', 'quiz_performance', 'poll_participation', 'engagement'];
     public const LOOKUP_LIMIT = 10;
     public const LOOKUP_MIN = 2;
 
@@ -71,6 +72,14 @@ final class ReportCatalog
                 return new AwardsReport($this);
             case 'leaderboard':
                 return new LeaderboardReport($this);
+            case 'challenge_participation':
+                return new ChallengeParticipationReport($this);
+            case 'quiz_performance':
+                return new QuizPerformanceReport($this);
+            case 'poll_participation':
+                return new PollParticipationReport($this);
+            case 'engagement':
+                return new EngagementReport($this);
         }
         throw new \InvalidArgumentException('Not a real report: ' . $report);
     }
@@ -114,6 +123,38 @@ final class ReportCatalog
         return $this->items;
     }
 
+    /** The tenant's challenges (disabled / ended included - challenges are never deleted): id => title. */
+    public function challenges(): array
+    {
+        return array_column($this->db->select('SELECT id, title FROM {challenges} WHERE {tenant} ORDER BY title, id'), 'title', 'id');
+    }
+
+    /** The tenant's quizzes that can have attempts (not drafts; archived included, labelled): id => title. */
+    public function quizzes(): array
+    {
+        $out = [];
+        foreach ($this->db->select('SELECT id, title, archived_at FROM {quizzes} WHERE {tenant} AND status <> :d ORDER BY title, id', ['d' => 'draft']) as $q) {
+            $out[(int)$q['id']] = $q['title'] . ($q['archived_at'] === null ? '' : ' (archived)');
+        }
+        return $out;
+    }
+
+    /** The tenant's polls that can have responses (not drafts; archived included, labelled): id => question. */
+    public function polls(): array
+    {
+        $out = [];
+        foreach ($this->db->select('SELECT id, question, archived_at FROM {polls} WHERE {tenant} AND status <> :d ORDER BY question, id', ['d' => 'draft']) as $q) {
+            $out[(int)$q['id']] = $q['question'] . ($q['archived_at'] === null ? '' : ' (archived)');
+        }
+        return $out;
+    }
+
+    /** "Now" as an LMS-local wall time (challenge state), from the trusted clock. */
+    public function localNow(): string
+    {
+        return ChallengeState::local($this->now ?? new \DateTimeImmutable('now'), new \DateTimeZone(date_default_timezone_get()));
+    }
+
     /** Leaderboard periods (M7): all / month / week. */
     public static function periods(): array
     {
@@ -147,6 +188,13 @@ final class ReportCatalog
             'item_type' => ['' => 'Badges and achievements', 'badge' => 'Badges', 'achievement' => 'Achievements'],
             'item' => ['' => 'All badges and achievements'] + $this->items(),
             'period' => self::periods(),
+            'challenge' => ['' => 'All challenges'] + $this->challenges(),
+            'participation_status' => ['' => 'All statuses'] + ChallengeParticipationReport::STATUSES,
+            'quiz' => ['' => 'All quizzes'] + $this->quizzes(),
+            'result' => ['' => 'Passed and failed', 'Passed' => 'Passed', 'Failed' => 'Failed'],
+            'poll' => ['' => 'All polls'] + $this->polls(),
+            'activity_type' => ['' => 'Any activity', 'xp' => 'Gained ' . $this->terms->xpPlural() . ' (net)', 'badges' => 'Earned a badge',
+                'challenges' => 'Completed a challenge', 'quizzes' => 'Passed a quiz', 'polls' => 'Answered a named poll'],
         ];
     }
 

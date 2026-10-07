@@ -212,15 +212,34 @@ final class ChallengePresenter
             'shown' => count($rows),
             'rows' => array_map(static function (array $r) use ($profiles, $c, $unit, $ended): array {
                 $name = $profiles[$r['user_id']]['name'] ?? ('User #' . $r['user_id']);
-                if ($r['completed_at'] !== null) {
-                    $result = ['completed', $c['max_winners'] > 0 ? 'Winner #' . $r['winner_rank'] : 'Completed'];
-                } else {
-                    $result = $ended ? ['disabled', 'Did not finish'] : ['scheduled', 'In progress · ' . $r['progress'] . ' / ' . $c['target'] . ' ' . $unit];
-                }
+                $outcome = self::outcome($c, $r, $ended, $unit);
+                $result = [$outcome['tone'], $outcome['status'] === 'In progress' ? 'In progress · ' . $outcome['progress'] : $outcome['status']];
                 $initials = implode('', array_map(static fn($p) => mb_strtoupper(mb_substr($p, 0, 1)), array_slice(preg_split('/\s+/u', trim($name)) ?: [], 0, 2)));
                 return ['name' => $name, 'initials' => $initials !== '' ? $initials : '?', 'department' => $profiles[$r['user_id']]['username'] ?? '', 'status' => $result[0], 'result' => $result[1]];
             }, $rows),
         ];
+    }
+
+    /**
+     * The canonical outcome of one participation - shared by the admin
+     * participants dialog and the Challenge Participation report (M9B2):
+     *   completed       "Winner #<rank>" (a challenge with winner slots; the
+     *                   persisted winner_rank) or "Completed"
+     *   not completed   "Did not finish" once the challenge has ended
+     *                   (ChallengeState::ENDED), otherwise "In progress"
+     * progress: "<progress> / <target> <unit>" from the persisted progress.
+     *
+     * @param array{max_winners: int, target: int} $challenge
+     * @param array{completed_at: ?string, winner_rank: ?int, progress: int} $participant
+     * @return array{tone: string, status: string, progress: string}
+     */
+    public static function outcome(array $challenge, array $participant, bool $ended, string $unit): array
+    {
+        $progress = $participant['progress'] . ' / ' . $challenge['target'] . ' ' . $unit;
+        if ($participant['completed_at'] !== null) {
+            return ['tone' => 'completed', 'status' => $challenge['max_winners'] > 0 ? 'Winner #' . $participant['winner_rank'] : 'Completed', 'progress' => $progress];
+        }
+        return $ended ? ['tone' => 'disabled', 'status' => 'Did not finish', 'progress' => $progress] : ['tone' => 'scheduled', 'status' => 'In progress', 'progress' => $progress];
     }
 
     private function conditionsText(array $c, array $courses): string

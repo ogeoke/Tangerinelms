@@ -121,7 +121,6 @@ abstract class ReportIntegrationTestCase extends M7IntegrationTestCase
         [$ada, $ben, $cy, $di, $root] = $this->standardTenant($t);
         $r = $this->report($t, ['report' => 'learner_summary']);
         $this->assertSame(9, $r['total'], 'every Forma user of the tenant (M8a directory rule), unnamed and zero-XP ones included');
-        $this->assertFalse($r['preview']);
         $rows = $this->exported($t, ['report' => 'learner_summary']);
         $by = array_column($rows, null, 'learner_id');
         $this->assertSame([$ada, $ben, $cy, $di], array_slice(self::col($rows, 'learner_id'), 0, 4), 'ranked first (by rank), then the unranked by id');
@@ -321,7 +320,12 @@ abstract class ReportIntegrationTestCase extends M7IntegrationTestCase
         }
         // Even an inconsistent row - B's grant pointing at A's badge - stays out of A's reports (each table's own predicate).
         self::sql('INSERT INTO ' . $table('user_badges') . " (tenant_id, user_id, badge_id, awarded_at, source_type, grant_seq) VALUES ($b, $adaA, $badgeA, " . self::lit('2026-03-10 10:00:00') . ', ' . self::lit('manual') . ', 8)');
-        $this->assertSame($beforeA, $snapshot($a),'tenant A: another tenant\'s rows on its learner never count');
+        // ...and tenant A's OWN rows pointing at tenant B's badge / achievement (every referenced object carries its own predicate).
+        self::sql('INSERT INTO ' . $table('user_badges') . " (tenant_id, user_id, badge_id, awarded_at, source_type, grant_seq) VALUES ($a, $adaA, $badgeB, " . self::lit('2026-03-10 10:00:00') . ', ' . self::lit('manual') . ', 9)');
+        self::sql('INSERT INTO ' . $table('user_achievements') . " (tenant_id, achievement_id, user_id, current_progress, unlocked_at) VALUES ($a, " . $goal($b) . ", $adaA, 1, " . self::lit('2026-03-10 10:00:00') . ')');
+        $this->assertSame($beforeA, $snapshot($a), 'tenant A: another tenant\'s rows on its learner never count');
+        $txA = $this->report($a, ['report' => 'xp_transactions']);
+        $this->assertSame(count($this->exported($a, ['report' => 'xp_transactions'])), $txA['total'], 'the record count never includes a row pointing at another tenant\'s object');
         $this->assertSame($beforeE, $snapshot(null), 'Enterprise: a Cloud tenant\'s rows on its learner never count');
         // Tenant B sees its own rows, but not A's learner behind them (no name, no board place).
         $awardsB = array_values(array_filter($this->exported($b, ['report' => 'badges_achievements']), static fn($r) => $r['learner_id'] === null));
@@ -517,17 +521,45 @@ abstract class ReportIntegrationTestCase extends M7IntegrationTestCase
         $this->assertSame(0, $this->report($t, ['report' => 'learner_summary', 'learner' => (string)$u])['rows'][0]['polls']);
     }
 
-    public function testPreviewReportsAreMarkedAndRealOnesAreNot(): void
+    /**
+     * Engagement "Courses" on a Forma without a course tenant column (the
+     * real Enterprise schema): Forma's own completions (status 2, completion
+     * date in the range, database clock) of the tenant's learners, once per
+     * course, whether or not Gamification rewarded them.
+     */
+    public function testEngagementCountsFormaCourseCompletionsWithoutACourseTenantColumn(): void
+    {
+        $t = self::freshTenant();
+        [$a, $b] = [self::learner($t, 1), self::learner($t, 2)];
+        $clock = new DatabaseClock(self::db($t));
+        $db = static fn(string $local): string => self::lit($clock->toDatabase(new \DateTimeImmutable($local))->format('Y-m-d H:i:s'));
+        foreach ([1, 2, 3] as $i) {
+            self::sql('INSERT INTO learning_course (idCourse, name) VALUES (' . ($t * 10 + $i) . ', ' . self::lit('Course ' . $i) . ')');
+        }
+        $enrol = static fn(int $u, int $c, int $status, ?string $done) => self::sql('INSERT INTO learning_courseuser (idUser, idCourse, level, date_inscr, date_complete, status, waiting) VALUES ('
+            . $u . ', ' . $c . ', 3, NULL, ' . ($done === null ? 'NULL' : $db($done)) . ', ' . $status . ', 0)');
+        $enrol($a, $t * 10 + 1, 2, '2026-03-01 00:00:00');
+        $enrol($a, $t * 10 + 2, 2, '2026-04-01 00:00:00');
+        $enrol($a, $t * 10 + 3, 1, '2026-03-15 10:00:00'); // in progress again, with an old completion date: status decides
+        $enrol($b, $t * 10 + 1, 2, '2026-03-31 23:59:59');
+        $enrol($b, $t * 10 + 2, 2, null); // completed without a recorded date: cannot be placed in a range
+        $rows = array_column($this->exported($t, ['report' => 'engagement', 'range' => 'custom', 'from' => '2026-03-01', 'to' => '2026-03-31']), 'courses', 'learner_id');
+        $this->assertSame([1, 1], [$rows[$a], $rows[$b]]);
+    }
+
+    public function testEveryReportIsRealAndUnmarked(): void
     {
         $t = self::freshTenant();
         $this->standardTenant($t);
+        $this->assertSame(array_keys(GamificationReports::definitions()), array_values(array_intersect(array_keys(GamificationReports::definitions()), ReportCatalog::REAL)), 'all eight reports are real (M9B2)');
         foreach (GamificationReports::definitions() as $report => $def) {
             $r = $this->report($t, ['report' => $report]);
-            $real = ReportCatalog::isReal($report);
-            $this->assertSame(!$real, $r['preview'], $report);
-            $this->assertSame(!$real, GamificationReports::isPreview($report), $report);
-            $this->assertSame(!$real, array_key_exists('Data', $r['filters_applied']), $report . ': the applied-filters header names preview data');
-            $this->assertSame(!$real, str_contains(GamificationReportExporter::filename($r, 'csv'), '-preview-data'), $report . ': the file name too');
+            $this->assertArrayNotHasKey('preview', $def, $report);
+            $this->assertArrayNotHasKey('preview', $r, $report);
+            $this->assertArrayNotHasKey('Data', $r['filters_applied'], $report . ': no "Preview data" line');
+            $this->assertStringNotContainsString('preview', GamificationReportExporter::filename($r, 'csv'), $report . ': no -preview-data file name');
+            $this->assertNotContains('department', array_column($def['columns'], 0), $report);
+            $this->assertNotContains('department', $def['filters'], $report);
         }
     }
 

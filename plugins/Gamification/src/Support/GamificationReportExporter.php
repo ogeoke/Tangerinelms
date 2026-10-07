@@ -9,7 +9,7 @@ defined('IN_FORMA') or exit('Direct access is forbidden.');
  * download. Every format uses the same rows (an iterable - the real reports
  * read it in chunks from a key snapshot, so memory stays bounded) and the
  * same cell formatting (GamificationReports::cellText), so the file matches
- * the preview:
+ * the screen:
  *   - csv:  UTF-8 (with BOM for Excel) RFC 4180 CSV, header + rows only,
  *           streamed row by row, with plain numbers and ISO dates; text
  *           cells get M8a's formula guard (TransactionService::safe);
@@ -22,8 +22,6 @@ defined('IN_FORMA') or exit('Direct access is forbidden.');
  *   - pdf:  a landscape, management-friendly table (TCPDF, bundled with
  *           Forma) with the metadata header, capped at PDF_ROW_LIMIT rows
  *           (only that many are read).
- * A preview report (sample data, until M9B2) is marked in the file name and
- * in the Excel / PDF metadata.
  * Forma's legacy lib/dataexport is not used: its DataExport class is
  * disabled, its CSV escapes quotes with backslashes (not RFC 4180) and its
  * "xls" is an HTML table.
@@ -33,13 +31,13 @@ final class GamificationReportExporter
     const FORMATS = ['csv' => 'CSV', 'xlsx' => 'Excel', 'pdf' => 'PDF'];
 
     /** Numeric column types - written as numbers in Excel. */
-    private const NUMERIC = ['number', 'rank', 'xp', 'percent', 'days'];
+    private const NUMERIC = ['number', 'rank', 'xp', 'percent'];
 
     public static function filename(array $result, string $format): string
     {
         $p = $result['params'];
         $slug = trim(preg_replace('/[^a-z0-9]+/', '-', strtolower($result['definition']['label'])), '-');
-        return 'gamification-' . $slug . (!empty($result['preview']) ? '-preview-data' : '') . '-' . $p['from'] . '_' . $p['to'] . '.' . $format;
+        return 'gamification-' . $slug . '-' . $p['from'] . '_' . $p['to'] . '.' . $format;
     }
 
     /**

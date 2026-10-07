@@ -5,16 +5,15 @@ use Plugin\Gamification\Support\GamificationReportExporter;
 use Plugin\Gamification\Support\GamificationReports;
 
 // Reports: the Generate Report form (report type, date range and the
-// filters that report accepts) and, once generated, the report preview -
+// filters that report accepts) and, once generated, the report results -
 // record count, exports, search, sortable columns and paging. Everything
 // is a GET request carrying the report parameters (see
-// GamificationReports::query), so the preview, every page / sort / search
+// GamificationReports::query), so the results, every page / sort / search
 // and each export (reportexport) run the very same query server side.
 // initReports (gamification-admin.js) only shows the filters for the chosen
 // report, the custom date inputs, the Learner lookup (names from the server,
 // ?op=learners) and the busy states. Links are built with gmf_query_url().
-// Reports still showing sample data (until M9B2) carry the "Preview data"
-// marker in the form and on their results.
+// Every report reads real data (M9B1 / M9B2).
 include __DIR__ . '/partials/_page-open.php';
 
 $p = $params;
@@ -48,7 +47,7 @@ $icon = static fn(string $name): string => '<span class="gmf-report-field__icon"
         </div>
     </div>
 
-    <form class="gmf-report-form" method="get" action="index.php" data-gmf-report-form data-definitions="<?= gmf_e(json_encode(array_map(static fn($d) => ['help' => $d['help'], 'preview' => !empty($d['preview'])], $definitions))) ?>">
+    <form class="gmf-report-form" method="get" action="index.php" data-gmf-report-form data-definitions="<?= gmf_e(json_encode(array_map(static fn($d) => ['help' => $d['help']], $definitions))) ?>">
         <input type="hidden" name="r" value="adm/gamification/reports">
         <input type="hidden" name="generate" value="1">
         <div class="gmf-report-form__grid">
@@ -60,7 +59,7 @@ $icon = static fn(string $name): string => '<span class="gmf-report-field__icon"
                         <?php foreach ($definitions as $key => $d): ?><option value="<?= gmf_e($key) ?>"<?= $key === $p['report'] ? ' selected' : '' ?>><?= gmf_e($d['label']) ?></option><?php endforeach; ?>
                     </select>
                 </div>
-                <small id="gmf-report-type-help"><span data-gmf-report-preview<?= empty($def['preview']) ? ' hidden' : '' ?>><?= gmf_preview_marker() ?> </span><span data-gmf-report-help><?= gmf_e($def['help']) ?></span></small>
+                <small id="gmf-report-type-help"><span data-gmf-report-help><?= gmf_e($def['help']) ?></span></small>
             </div>
 
             <div class="gmf-field gmf-report-field" data-gmf-report-filter="date" data-reports="<?= gmf_e(implode(' ', $reportsFor['date'])) ?>"<?= in_array('date', $def['filters'], true) ? '' : ' hidden' ?>>
@@ -124,8 +123,8 @@ $icon = static fn(string $name): string => '<span class="gmf-report-field__icon"
             <div class="gmf-report-card__head">
                 <span class="gmf-report-card__badge" aria-hidden="true"><i data-lucide="<?= gmf_e($def['icon']) ?>"></i></span>
                 <div>
-                    <h2 id="gmf-report-title"><?= gmf_e($def['label']) ?><?php if (!empty($r['preview'])): ?> <?= gmf_preview_marker() ?><?php endif; ?></h2>
-                    <p><?= gmf_e($def['description']) ?><?php if (!empty($r['preview'])): ?> Sample data until this report is connected to real records.<?php endif; ?></p>
+                    <h2 id="gmf-report-title"><?= gmf_e($def['label']) ?></h2>
+                    <p><?= gmf_e($def['description']) ?></p>
                 </div>
             </div>
             <div class="gmf-report-results__tools">

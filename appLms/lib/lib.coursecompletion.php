@@ -65,8 +65,8 @@ class CourseCompletion
      */
     public static function getRequiredObjects($idCourse, $idUser)
     {
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
-        $idsts = $acl_man->getUserGroupsST($idUser);
+        // getUserGroupsST() is on FormaACL, not on FormaACLManager
+        $idsts = \FormaLms\lib\Forma::getAcl()->getUserGroupsST($idUser);
         $idsts = is_array($idsts) ? $idsts : [];
         $idsts[] = (int) $idUser;
         $idsts = array_map('intval', $idsts);

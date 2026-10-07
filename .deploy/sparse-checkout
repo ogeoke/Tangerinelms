@@ -1,0 +1,26 @@
+/*
+
+# Technical and developer documentation
+!/Tangerine365_Technical_Documentation.md
+!/ARCHITECTURE.md
+!/DevDocs.md
+!/appearanceStyles.md
+!/Docs/
+!/README.md
+!/changelog.txt
+!/skeleton.txt
+
+# Local development and repository metadata
+!/.phpactor.json
+!/.env.example
+!/.github/
+
+# Automated tests (not the LMS assessment module)
+!/plugins/Emaillogger/tests/
+!/plugins/KnowledgeAssistant/tests/
+!/plugins/Tangerine365Logger/tests/
+!/plugins/Tangerinelive/tests/
+
+# Development-only command wrappers
+!/bin/phpunit
+!/bin/phing

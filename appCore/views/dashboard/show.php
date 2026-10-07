@@ -6,7 +6,6 @@ $hour = (int)date('G');
 $greeting = $hour < 12 ? 'Good morning' : ($hour < 18 ? 'Good afternoon' : 'Good evening');
 $displayName = \FormaLms\lib\FormaUser::getCurrentUser()->getUserName();
 $totalUsers = max(0, (int)$user_stats['all'] - 1);
-$maxCourseAccesses = !empty($top_courses) ? max(0, (int)$top_courses[0]['accesses']) : 0;
 $statusTotal = max(0, (int)($user_status_stats['total'] ?? 0));
 $statusPercentage = static function ($count) use ($statusTotal) {
     $percentage = $statusTotal > 0 ? ((int)$count / $statusTotal) * 100 : 0;
@@ -161,22 +160,27 @@ if ($timezoneAbbreviation !== '') {
             <header class="dashboard-panel__header">
                 <div class="dashboard-title-group"><span class="dashboard-icon"><i data-lucide="box"></i></span>
                     <div><h2>Top Courses</h2>
-                        <p>Most accessed courses</p></div>
+                        <p>Based on enrolled users vs users who have accessed the course</p></div>
                 </div>
                 <a href="index.php?r=alms/course/show">View all</a></header>
-            <ol class="top-courses"><?php foreach ($top_courses as $index => $course) {
-                    $percentage = $maxCourseAccesses > 0
-                        ? round(((int)$course['accesses'] / $maxCourseAccesses) * 100, 1)
-                        : 0;
-                    $percentageLabel = $percentage == (int)$percentage
-                        ? (int)$percentage . '%'
-                        : number_format($percentage, 1) . '%'; ?>
+            <?php $accessRateHint = 'Percentage of enrolled users who have accessed the course at least once.'; ?>
+            <ol class="top-courses"><?php if (!empty($top_courses)) { ?>
+                    <li class="top-courses__head"><span>#</span><span class="top-courses__head-course">Course</span><span><i
+                                data-lucide="users" aria-hidden="true"></i>Enrolled</span><span><i data-lucide="play" aria-hidden="true"></i>Accessed</span><span><i
+                                data-lucide="triangle" aria-hidden="true"></i>Access Rate<span class="top-courses__hint" tabindex="0" role="img"
+                                data-tooltip="<?php echo $escape($accessRateHint); ?>" aria-label="<?php echo $escape($accessRateHint); ?>"><i
+                                    data-lucide="info" aria-hidden="true"></i></span></span></li><?php } ?><?php foreach ($top_courses as $index => $course) {
+                    $rate = min(100, max(0, (float)$course['access_rate'])); ?>
                     <li><span class="top-courses__rank"><?php echo $index + 1; ?></span><span class="top-courses__icon"><i
                                 data-lucide="book-open"></i></span><span
-                            class="top-courses__name"><strong><?php echo $escape($course['name']); ?></strong><small><?php echo number_format($course['accesses']); ?> accesses</small></span><span class="top-courses__progress"><span
-                            class="top-courses__bar"><span style="width:<?php echo $percentage; ?>%"></span></span><span class="top-courses__percentage"><?php echo $percentageLabel; ?></span></span>
+                            class="top-courses__name"><strong title="<?php echo $escape($course['name']); ?>"><?php echo $escape($course['name']); ?></strong><small><?php echo $escape($course['code']); ?></small></span><span
+                            class="top-courses__metric top-courses__metric--enrolled"><strong><?php echo number_format($course['enrolled_users']); ?></strong><small>enrolled</small></span><span
+                            class="top-courses__metric"><strong><?php echo number_format($course['accessed_users']); ?></strong><small>accessed</small></span><span
+                            class="top-courses__progress" title="<?php echo $escape($accessRateHint); ?>"><span class="top-courses__percentage"><?php echo number_format($rate, 1); ?>%</span><span
+                                class="top-courses__bar" role="progressbar" aria-label="Access rate" aria-valuemin="0" aria-valuemax="100"
+                                aria-valuenow="<?php echo $rate; ?>"><span style="width:<?php echo $rate; ?>%"></span></span></span>
                     </li><?php } ?><?php if (empty($top_courses)) { ?>
-                    <li class="dashboard-empty">No course access data is available yet.</li><?php } ?></ol>
+                    <li class="dashboard-empty">No course enrollment data is available yet.</li><?php } ?></ol>
         </section>
     </div>
 

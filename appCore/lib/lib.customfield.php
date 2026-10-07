@@ -253,13 +253,13 @@ class CustomFieldList
     public function getFlatAllFields($platform = false, $type_field = false, $lang_code = false)
     {
         $db = \FormaLms\db\DbConn::getInstance();
-
+        $tenant_query = getTenantQuery($this->getFieldTable(), "ft");
         if ($lang_code === false) {
             $lang_code = Lang::get();
         }
         $query = 'SELECT id_field, type_field, translation'
             . ' FROM ' . $this->getFieldTable()
-            . " WHERE lang_code = '" . $lang_code . "' AND type_field != 'textlabel' ";
+            . " WHERE lang_code = '" . $lang_code . "' AND type_field != 'textlabel' " . $tenant_query;
         if ($type_field != false) {
             $query .= " AND type_field = '" . $type_field . "'";
         }
@@ -277,10 +277,10 @@ class CustomFieldList
     public function getCustomFields($area)
     {
         $db = \FormaLms\db\DbConn::getInstance();
-
+        $tenant_query = getTenantQuery('%adm_customfield');
         $query = 'SELECT %adm_customfield.id_field, type_field, code, translation '
             . ' FROM %adm_customfield, %adm_customfield_lang'
-            . " WHERE area_code = '" . $area . "' and %adm_customfield_lang.id_field=%adm_customfield.id_field and lang_code='" . Lang::get() . "' ORDER BY sequence";
+            . " WHERE area_code = '" . $area . "' and %adm_customfield_lang.id_field=%adm_customfield.id_field and lang_code='" . Lang::get()  . "'" . $tenant_query . " ORDER BY sequence";
         $rs = $db->query($query);
         $result = [];
 
@@ -309,7 +309,7 @@ class CustomFieldList
     public function getAllFieldsInfo($lang_code = false)
     {
         $db = \FormaLms\db\DbConn::getInstance();
-
+        $tenant_query = getTenantQuery($this->getFieldTable(), "ft");
         if ($lang_code === false) {
             $lang_code = Lang::get();
         }
@@ -317,7 +317,7 @@ class CustomFieldList
         $query = 'SELECT ft.id_field, ft.type_field, ft.translation, tft.type_file, tft.type_class '
             . '  FROM ' . $this->getFieldTable() . ' AS ft '
             . '  JOIN ' . $this->getTypeFieldTable() . ' AS tft ON ( tft.type_field = ft.type_field ) '
-            . "  WHERE lang_code = '" . $lang_code . "' ORDER BY sequence ";
+            . "  WHERE lang_code = '" . $lang_code . "' " . $tenant_query . " ORDER BY sequence ";
 
         if (!$rs = $db->query($query)) {
             $false_var = null;
@@ -436,6 +436,7 @@ class CustomFieldList
         //         ? " AND ftt.type_category IN ( '" . implode("','", $filter_category) . "' ) "
         //         : '')
         //     . 'ORDER BY ft.sequence';
+        $tenant_query = getTenantQuery($this->getFieldTable(), "ft");
         $query = 'SELECT ft.id_field, ft.type_field, ftt.type_file, ftt.type_class, ft.translation, gft.mandatory, gft.useraccess '
         . 'FROM ' . $this->getFieldTable() . ' AS ft '
         . '	JOIN ' . $this->getGroupFieldsTable() . ' AS gft '
@@ -452,6 +453,7 @@ class CustomFieldList
         . ($filter_category !== false
             ? " AND ftt.type_category IN ( '" . implode("','", $filter_category) . "' ) "
             : '')
+        . $tenant_query
         . 'ORDER BY ft.sequence';
 
         $rs = sql_query($query);
@@ -582,10 +584,11 @@ class CustomFieldList
      **/
     public function getNumberFieldbyArea()
     {
+        $tenant_query = getTenantQuery($this->getFieldTable());
         $query = '
 		SELECT COUNT(*)
 		FROM ' . $this->getFieldTable() . "
-		WHERE area_code='" . $this->getFieldArea() . "'";
+		WHERE area_code='" . $this->getFieldArea() . "'" . $tenant_query;
 
         if (!$rs = sql_query($query)) {
             return false;
@@ -633,6 +636,7 @@ class CustomFieldList
      **/
     public function getUsersFieldEntryData($users, $fields = false, $translate = true)
     {
+        $tenant_query = getTenantQuery('%adm_customfield');
         if (is_numeric($users)) {
             $users = [$users];
         }
@@ -650,7 +654,7 @@ class CustomFieldList
         if ($translate) {
             $sons_arr = [];
             $sons_query = 'SELECT id_field, id_field_son, translation '
-                . " FROM %adm_customfield_son WHERE lang_code='" . Lang::get() . "' ";
+                . " FROM %adm_customfield_son WHERE lang_code='" . Lang::get() . "' " . $tenant_query;
             if (!empty($fields)) {
                 $sons_query .= ' AND id_field IN (' . implode(',', $fields) . ')';
             }
@@ -1074,7 +1078,7 @@ class CustomFieldList
     public function playFields($idst_obj = -1, $arr_idst = false, $freeze = false, $add_root = true, $useraccess = false, $separate_output = false, $check_precompiled = false)
     {
         $acl = \FormaLms\lib\Forma::getAcl();
-
+        $tenant_query = getTenantQuery($this->getFieldTable(), "ft");
         $query = "SELECT ft.id_field, ft.type_field, tft.type_file, tft.type_class, 'false' as mandatory, ft.sequence"
             . '  FROM ' . $this->getFieldTable() . ' AS ft'
             . '  JOIN ' . $this->getTypeFieldTable() . ' AS tft '
@@ -1082,7 +1086,8 @@ class CustomFieldList
             . ' JOIN ' . $this->getFieldLangTable() . ' AS flt '
             . '	 ON ft.id_field = flt.id_field'
             . " WHERE flt.lang_code = '" . Lang::get() . "'"
-            . "   AND ft.area_code = '" . $this->getFieldArea() . "'";
+            . "   AND ft.area_code = '" . $this->getFieldArea() . "'"
+            . $tenant_query;
 
         $query .= ' GROUP BY ft.id_field, ft.type_field, tft.type_file, tft.type_class,ft.sequence '
             . ' ORDER BY ft.sequence, ft.id_field, ft.type_field, tft.type_file, tft.type_class';
@@ -1135,6 +1140,7 @@ class CustomFieldList
      **/
     public function playFieldsFlat($idst_obj = -1)
     {
+        $tenant_query = getTenantQuery($this->getFieldTable(), "ft");
         $acl = \FormaLms\lib\Forma::getAcl();
         $check_precompiled = 0;
         $query = 'SELECT ft.id_field, ft.code, ft.type_field, tft.type_file, tft.type_class, flt.translation as name, ft.sequence'
@@ -1144,7 +1150,8 @@ class CustomFieldList
             . ' JOIN ' . $this->getFieldLangTable() . ' AS flt '
             . '	 ON ft.id_field = flt.id_field'
             . " WHERE flt.lang_code = '" . Lang::get() . "'"
-            . "   AND ft.area_code = '" . $this->getFieldArea() . "'";
+            . "   AND ft.area_code = '" . $this->getFieldArea() . "'"
+            . $tenant_query;
 
         $query .= ' GROUP BY ft.id_field, ft.code, ft.type_field, tft.type_file, tft.type_class, flt.translation,ft.sequence '
             . ' ORDER BY ft.sequence,ft.id_field, ft.code, ft.type_field, tft.type_file, tft.type_class, flt.translation';
@@ -1338,6 +1345,7 @@ class CustomFieldList
      **/
     public function storeFieldsForObj($idst_obj)
     {
+        $tenant_query = getTenantQuery($this->getFieldTable(), "ft");
         $query = "SELECT ft.id_field, ft.type_field, tft.type_file, tft.type_class, 'false' as mandatory"
         . '  FROM ' . $this->getFieldTable() . ' AS ft'
         . '  JOIN ' . $this->getTypeFieldTable() . ' AS tft '
@@ -1346,6 +1354,7 @@ class CustomFieldList
         . ' ON ft.id_field = flt.id_field'
         . " WHERE flt.lang_code = '" . Lang::get() . "'"
         . " AND ft.area_code = '" . $this->getFieldArea() . "'"
+        . $tenant_query
         . ' GROUP BY ft.id_field, ft.type_field, tft.type_file, tft.type_class ';
 
         $save_result = true;
@@ -1980,9 +1989,10 @@ class CustomFieldList
 
     public function getFieldIdCommonFromTranslation($translation)
     {
+        $tenant_query = getTenantQuery($this->getFieldTable());
         $query = 'SELECT id_field' .
             ' FROM ' . $this->getFieldTable() . '' .
-            " WHERE translation LIKE '" . $translation . "'";
+            " WHERE translation LIKE '" . $translation . "'" . $tenant_query;
 
         list($res) = sql_fetch_row(sql_query($query));
 
@@ -2112,8 +2122,9 @@ class CustomFieldList
 
     public function getFieldsByType($type)
     {
+        $tenant_query = getTenantQuery($this->getFieldTable());
         $output = false;
-        $query = 'SELECT id_field FROM ' . $this->getFieldTable() . " WHERE type_field = '" . $type . "'";
+        $query = 'SELECT id_field FROM ' . $this->getFieldTable() . " WHERE type_field = '" . $type . "'" . $tenant_query;
         $res = sql_query($query);
         if ($res) {
             $output = [];

@@ -36,6 +36,9 @@ class ReportuserAccessProcessor extends AccessProcessor
             case 4:
 
                 $link = 'index.php?modname=report&op=report_save';
+                if ((string) $resourceId === '4') {
+                    $link = 'index.php?modname=report&op=report_columns_filter&substep=columns_selection';
+                }
                 break;
         }
 

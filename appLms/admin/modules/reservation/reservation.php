@@ -175,8 +175,11 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
             $to_time = $to_time_h . ':' . $to_time_m . ':00';
 
-            if ($date < date('Y-m-d') || $date < $deadline) {
+            if ($date < date('Y-m-d')) {
                 Util::jump_to('index.php?modname=reservation&op=add_event&amp;error=date');
+            }
+            if ($date < $deadline) {
+                Util::jump_to('index.php?modname=reservation&op=add_event&amp;error=deadline');
             }
 
             if ($from_time >= $to_time) {
@@ -205,7 +208,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         if ($error !== '') {
             switch ($error) {
                 case 'date':
-                    $out->add(getErrorUi($lang->def('_WRONG_DATE')));
+                    $out->add(getErrorUi("The selected date is in the past. Please select a future date."));
                 break;
 
                 case 'time':
@@ -214,6 +217,10 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
                 case 'laboratory':
                     $out->add(getErrorUi($lang->def('_LOCATION_BUSY')));
+                break;
+                
+                case 'deadline':
+                    $out->add(getErrorUi("The deadline cannot be after the event date. Please select a valid deadline."));
                 break;
             }
         }

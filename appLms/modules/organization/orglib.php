@@ -470,6 +470,10 @@ class OrgDirDb extends RepoDirDb implements Accessible
 
         //$this->approveIfGodAdmin($idReference);
 
+        // ask the admin whether learners who completed the course must take it
+        require_once _lms_ . '/lib/lib.coursecompletion.php';
+        CourseCompletion::rememberNewObject($idReference, $this->org_idCourse);
+
         return $idReference;
     }
 
@@ -515,6 +519,10 @@ class OrgDirDb extends RepoDirDb implements Accessible
 
         $idReference = parent::addFolderById($idParent, $this->getNewPos($idParent));
         setLOParam($this->org_idParam, 'idReference', $idReference);
+
+        // ask the admin whether learners who completed the course must take it
+        require_once _lms_ . '/lib/lib.coursecompletion.php';
+        CourseCompletion::rememberNewObject($idReference, $this->org_idCourse);
 
         return $idReference;
     }
@@ -1417,6 +1425,12 @@ class Org_TreeView extends RepoTreeView
             // end manage custom field for lo_object
 
             $this->tdb->modifyItem($arrayState, false, true);
+
+            // learners who completed the end object before it was marked: complete their course
+            if (!empty($arrayState['isTerminator']) && !empty($arrayState['backfillCompleted'])) {
+                require_once _lms_ . '/lib/lib.coursecompletion.php';
+                CourseCompletion::backfillEndObject((int) $arrayState['idItem'], (int) $this->tdb->idCourse);
+            }
             $this->op = 'display';
         }
 

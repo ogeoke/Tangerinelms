@@ -233,17 +233,29 @@ final class RulesExtractor
         $i = $best['index'];
         $header = trim(str_replace($matched, ' ', $lines[$i]), " \t-–—|,()");
 
-        $candidates = [];
-        if ($header !== '') {
-            $candidates[] = $header;
-        }
-        for ($j = $i + 1; $j <= $i + 3 && $j < count($lines); $j++) {
-            if ($this->dateRange($lines[$j]) !== null) {
-                break;
+        $title = '';
+        $employer = '';
+        // "Job title" on one line, "Employer | dates" on the next: the title is the line above
+        if ($header !== '' && $i > 0 && $this->dateRange($lines[$i - 1]) === null) {
+            [$above] = $this->titleAndEmployer([$lines[$i - 1]]);
+            if ($above !== '') {
+                $title = $above;
+                [, $employer] = $this->titleAndEmployer([$header]);
             }
-            $candidates[] = $lines[$j];
         }
-        [$title, $employer] = $this->titleAndEmployer($candidates);
+        if ($title === '') {
+            $candidates = [];
+            if ($header !== '') {
+                $candidates[] = $header;
+            }
+            for ($j = $i + 1; $j <= $i + 3 && $j < count($lines); $j++) {
+                if ($this->dateRange($lines[$j]) !== null) {
+                    break;
+                }
+                $candidates[] = $lines[$j];
+            }
+            [$title, $employer] = $this->titleAndEmployer($candidates);
+        }
         if ($title === '') {
             $before = [];
             for ($j = max(0, $i - 2); $j < $i; $j++) {
@@ -383,13 +395,17 @@ final class RulesExtractor
     private function skills(array $lines): array
     {
         $out = [];
-        foreach ($lines as $line) {
-            $line = trim($line);
-            // "Meeting platforms (zoom, teams)" -> the group name plus each item inside the brackets
+        foreach ($this->joinWrappedLines($lines) as $line) {
             if ($this->endsSkillsList($line)) {
                 break;
             }
             $extra = [];
+            // "Compliance: KYC reviews, due diligence" -> the category and each item
+            if (preg_match('/^([^:]{2,40}):\s*(.+)$/u', $line, $c) && str_word_count($c[1]) <= 4) {
+                $extra[] = $c[1];
+                $line = $c[2];
+            }
+            // "Meeting platforms (zoom, teams)" -> the group name plus each item inside the brackets
             if (preg_match('/^(.*?)\s*\(([^)]*)\)\s*\.?$/u', $line, $m)) {
                 $inner = trim($m[2], " .");
                 $isList = strpos($inner, ',') !== false;
@@ -403,6 +419,7 @@ final class RulesExtractor
             $parts = array_merge(preg_split('/\s*[|;,\x{2022}\x{00B7}]\s*|\t+/u', $line) ?: [], $extra);
             foreach ($parts as $part) {
                 $part = trim(preg_replace('/^[\s\-\x{2022}*\d.)]+/u', '', $part) ?? '', " :.");
+                $part = preg_replace('/^and\s+/i', '', $part) ?? $part;
                 $lower = strtolower($part);
                 if (strlen($part) < 2 || strlen($part) > 45 || str_word_count($part) > 5 || in_array($lower, self::SKILL_STOP, true)) {
                     continue;
@@ -412,6 +429,31 @@ final class RulesExtractor
         }
 
         return array_slice(array_values($out), 0, 60);
+    }
+
+    /**
+     * PDFs wrap long lines. A line that starts in lower case after a long line, or follows a line
+     * ending in a comma, continues the previous one; short lines stay separate skills.
+     */
+    private function joinWrappedLines(array $lines): array
+    {
+        $out = [];
+        foreach ($lines as $line) {
+            $t = trim($line);
+            if ($t === '') {
+                continue;
+            }
+            if (!empty($out)) {
+                $prev = $out[count($out) - 1];
+                if (substr($prev, -1) === ',' || preg_match('/\s(?:and|or|&)$/i', $prev) || (preg_match('/^[a-z]/', $t) && strlen($prev) >= 40)) {
+                    $out[count($out) - 1] = $prev . ' ' . $t;
+                    continue;
+                }
+            }
+            $out[] = $t;
+        }
+
+        return $out;
     }
 
     /**

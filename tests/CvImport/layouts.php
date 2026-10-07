@@ -8,7 +8,7 @@ use FormaLms\lib\CvImport\{RulesExtractor, Mapper};
 $now = new DateTimeImmutable('2026-10-07');
 $o = function (array $p) { $r = []; foreach ($p as $c => $d) { $r[] = ['code' => $c, 'description' => $d]; } return $r; };
 $options = [
-  'dept' => $o(['HR' => 'Human Resources', 'IT' => 'Information Technology', 'FIN' => 'Finance']),
+  'dept' => $o(['HR' => 'Human Resources', 'IT' => 'Information Technology', 'FIN' => 'Finance', 'BANK_OPS' => 'Banking']),
   'edulevel' => $o(['BSC' => "Bachelor's Degree", 'MSC' => "Master's Degree", 'PHD' => 'Doctorate Degree', 'HND' => 'Higher National Diploma']),
   'discipline' => $o(['ECO' => 'Economics', 'FIN' => 'Finance']),
   'profcert' => $o(['CFA' => 'Chartered Financial Analyst', 'CPA' => 'Certified Public Accountant']),
@@ -67,6 +67,22 @@ BSc Economics
 Some University, Lagos
 Reference Available on request",
   ['organization_grade' => 'INT', 'education_level' => 'BSC', 'discipline' => 'ECO', 'years_in_org' => '']],
+ 'banking CV: employer and date on one line, category skills that wrap across lines' => [
+"PROFESSIONAL EXPERIENCE
+Relationship Manager - Retail & SME Banking
+Example Commercial Bank, Lagos | January 2024 - Present
+- Manage customer relationships.
+Banking Operations Officer
+Sample Microfinance Bank, Lagos | July 2021 - December 2023
+EDUCATION
+Bachelor of Science in Banking and Finance
+University of Lagos | 2017
+TECHNICAL SKILLS
+Microsoft Excel: PivotTables, SUMIFS, budget tracking and
+financial analysis.
+Business tools: Word and Outlook; core banking systems, accounting software and
+CRM applications.",
+  ['department' => 'BANK_OPS', 'organization_grade' => 'SR', 'education_level' => 'BSC', 'discipline' => 'FIN', 'years_in_org' => '1 - 3 Years']],
 ];
 
 $fail = 0;

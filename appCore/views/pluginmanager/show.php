@@ -48,13 +48,6 @@
                                         role="status"></span><span>Loading plugins…</span></div>
     </div>
 
-    <aside class="dependency-legend" aria-label="Plugin dependency status">
-        <strong>Plugin Dependency Status</strong>
-        <span><i data-lucide="circle-check" class="is-ok"></i> Dependency satisfied — plugin can be used.</span>
-        <span><i data-lucide="triangle-alert" class="is-warning"></i> Dependency missing — install required plugin(s) first.</span>
-        <span><i data-lucide="info"
-                 class="is-info"></i> Optional dependency — additional functionality available.</span>
-    </aside>
 </div>
 
 <script>
@@ -931,63 +924,6 @@
     body.dark-skin .plugin-empty--error,
     html[data-theme="dark"] .plugin-empty--error {
         color: #f87171;
-    }
-
-    .dependency-legend {
-        display: flex;
-        flex-direction: column;
-        gap: 7px;
-        width: min(100%, 430px);
-        margin: 18px 0 0 auto;
-        padding: 14px 17px;
-        background: var(--plugin-surface);
-        border: 1px solid var(--plugin-border);
-        border-radius: 8px;
-        color: var(--plugin-muted);
-        box-shadow: var(--plugin-shadow);
-        font-size: 11px;
-    }
-
-    .dependency-legend strong {
-        color: var(--plugin-heading);
-        font-size: 12px;
-    }
-
-    .dependency-legend span {
-        display: flex;
-        align-items: center;
-        gap: 7px;
-    }
-
-    .dependency-legend svg {
-        width: 14px;
-    }
-
-    .dependency-legend .is-ok {
-        color: #16a05d;
-    }
-
-    .dependency-legend .is-warning {
-        color: #e49b16;
-    }
-
-    .dependency-legend .is-info {
-        color: #7990aa;
-    }
-
-    body.dark-skin .dependency-legend .is-ok,
-    html[data-theme="dark"] .dependency-legend .is-ok {
-        color: #4ade80;
-    }
-
-    body.dark-skin .dependency-legend .is-warning,
-    html[data-theme="dark"] .dependency-legend .is-warning {
-        color: #fbbf24;
-    }
-
-    body.dark-skin .dependency-legend .is-info,
-    html[data-theme="dark"] .dependency-legend .is-info {
-        color: #93c5fd;
     }
 
     @media (max-width: 1100px) {

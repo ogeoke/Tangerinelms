@@ -254,9 +254,17 @@ function insitem()
         Util::jump_to('' . $back_url . '&create_result=0');
     }
 
+    // Reject the whole package if it carries scripts or unsafe paths
+    if (($rejection = Validator::scormZipRejection($_FILES['attach']['tmp_name'])) !== null) {
+        \FormaLms\lib\Forma::addError($rejection);
+        scorm_ajax_response($isAjax, false, $rejection);
+        Util::jump_to('' . $back_url . '&create_result=0');
+    }
+
     // Define the path and file saving mechanism
     $path = str_replace('\\', '/', '/' . _folder_lms_ . '/' . FormaLms\lib\Get::sett('pathscorm'));
-    $safeName = sanitize_filename($_FILES['attach']['name']);
+    // the stored copy is always <sanitized base name>.zip, whatever extension the client sent
+    $safeName = substr(sanitize_filename(str_replace('.', '_', pathinfo($_FILES['attach']['name'], PATHINFO_FILENAME))), 0, 100) . '.zip';
     $savefile = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . '_' . rand(0, 100) . '_' . time() . '_' . $safeName;
 
     $isScorm = true;
@@ -332,14 +340,17 @@ function insitem()
         $finder = new Symfony\Component\Finder\Finder();
         $finder->files()->in(_files_ . $filepath);
 
-        // Restrict disallowed file types
-        $notAllowedExtentions = ['php', 'exe'];
+        // Second check on what actually landed on disk; any script rejects the whole package
+        if (($rejection = Validator::scormTreeRejection(_files_ . $filepath)) !== null) {
+            recursiveRmdir(_files_ . $filepath);
+            sl_unlink($path . $savefile);
+            sl_close_fileoperations();
+            \FormaLms\lib\Forma::addError($rejection);
+            scorm_ajax_response($isAjax, false, $rejection);
+            Util::jump_to('' . $back_url . '&create_result=0');
+        }
+
         foreach ($finder->sortByName() as $file) {
-            $fileParts = pathinfo($file->getPathname());
-            if (in_array($fileParts['extension'], $notAllowedExtentions, true)) {
-                unlink($file->getPathname());
-                continue;
-            }
             $newFile = str_replace('\\', '/', $file);
 
             if (!is_dir(dirname($newFile))) {
@@ -484,9 +495,15 @@ function updateitem(){
         Util::jump_to('' . $back_url . '&create_result=0');
     }
 
+    if (($rejection = Validator::scormZipRejection($_FILES['attach']['tmp_name'])) !== null) {
+        \FormaLms\lib\Forma::addError($rejection);
+        Util::jump_to('' . $back_url . '&create_result=0');
+    }
+
     $path = str_replace('\\', '/', '/' . _folder_lms_ . '/' . FormaLms\lib\Get::sett('pathscorm'));
 
-    $safeName = sanitize_filename($_FILES['attach']['name']);
+    // the stored copy is always <sanitized base name>.zip, whatever extension the client sent
+    $safeName = substr(sanitize_filename(str_replace('.', '_', pathinfo($_FILES['attach']['name'], PATHINFO_FILENAME))), 0, 100) . '.zip';
     $savefile = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . '_' . rand(0, 100) . '_' . time() . '_' . $safeName;
     if (!file_exists(_files_ . $path . $savefile)) {
         sl_open_fileoperations();
@@ -542,14 +559,16 @@ function updateitem(){
     $finder = new Symfony\Component\Finder\Finder();
     $finder->files()->in(_files_ . $filepath);
 
-    $notAllowedExtentions = ['php', 'exe'];
+    if (($rejection = Validator::scormTreeRejection(_files_ . $filepath)) !== null) {
+        recursiveRmdir(_files_ . $filepath);
+        sl_unlink($path . $savefile);
+        sl_close_fileoperations();
+        \FormaLms\lib\Forma::addError($rejection);
+        Util::jump_to('' . $back_url . '&edit_result=0');
+    }
+
     /** @var SplFileInfo $file */
     foreach ($finder->sortByName() as $file) {
-        $fileParts = pathinfo($file->getPathname());
-        if (in_array($fileParts['extension'], $notAllowedExtentions, true)) {
-            unlink($file->getPathname());
-            continue;
-        }
         $newFile = str_replace('\\', '/', $file);
 
         if (!is_dir(dirname($newFile))) {

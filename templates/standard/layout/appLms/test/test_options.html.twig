@@ -1,0 +1,215 @@
+{% import _self as ui %}
+
+{# Row of radios sharing one name; options is a {value: label} hash #}
+{% macro choice(name, label, current, options) %}
+    <div class="mb-3">
+        <span class="form-label fw-semibold text-dark d-block mb-2">{{ label }}</span>
+        <div class="d-flex flex-wrap column-gap-4 row-gap-2">
+            {% for value, text in options %}
+                <label class="form-check d-flex align-items-center gap-2 mb-0">
+                    <input type="radio" name="{{ name }}" value="{{ value }}" {% if current == value %}checked{% endif %} class="form-check-input">
+                    <span class="text-dark">{{ text }}</span>
+                </label>
+            {% endfor %}
+        </div>
+    </div>
+{% endmacro %}
+
+{% macro checkbox(name, label, checked) %}
+    <label class="form-check d-flex align-items-center gap-2 mb-3">
+        <input type="checkbox" name="{{ name }}" id="{{ name }}" value="1" {% if checked %}checked{% endif %} class="form-check-input">
+        <span class="text-dark">{{ label }}</span>
+    </label>
+{% endmacro %}
+
+{# "Random choice of [input] questions on N available." #}
+{% macro random_count(input_name, input_id, selected, total) %}
+    {% set input %}<input type="number" min="0" name="{{ input_name }}" id="{{ input_id }}" value="{{ selected }}" class="form-control textfield score-input-control d-inline-block mx-1" style="width: 80px;">{% endset %}
+    {{ Lang_translate('_TEST_MM1_QUESTION_RANDOM_NUMBER', 'test')|replace({'[random_quest]': input, '[tot_quest]': total|e})|raw }}
+{% endmacro %}
+
+{% set yes_no = {0: Lang_translate('_NO', 'standard'), 1: Lang_translate('_YES', 'standard')} %}
+{% set yes_no_passed = yes_no|merge({2: Lang_translate('_YES_IF_PASSED', 'test')}) %}
+
+<div class="test-mgmt-wrapper">
+    {% include 'test_header_tabs.html.twig' %}
+
+    <!-- Content Card -->
+    <div class="test-table-card p-4 mb-4">
+        <form method="post" action="index.php?modname=test&op=updatemodality" class="test-modern-form" id="defmodality">
+            <input type="hidden" name="modname" value="test" />
+            <input type="hidden" name="op" value="updatemodality" />
+            <input type="hidden" name="authentic_request" value="{{ Util_getSignature() }}" />
+            <input type="hidden" name="idTest" value="{{ idTest }}" />
+            <input type="hidden" name="back_url" value="{{ back_url_encoded }}" />
+
+            <!-- Section 1: Questions visualization -->
+            <div class="form-section-header mb-3">
+                <h4 class="form-section-title mb-1">{{ Lang_translate('_TEST_MM_ONE', 'test') }}</h4>
+                <p class="form-section-subtitle text-muted mb-0">Choose how questions and answers are presented to the user.</p>
+            </div>
+
+            <div class="test-radio-group d-flex flex-column gap-3 mb-4">
+                <label class="test-radio-card {% if not opts.display_type %}selected{% endif %}">
+                    <input type="radio" name="display_type" value="0" {% if not opts.display_type %}checked{% endif %} class="test-radio-input" onchange="updateRadioSelection(this)">
+                    <div class="radio-card-content">
+                        <span class="radio-card-title">{{ Lang_translate('_TEST_MM1_GROUPING', 'test') }}</span>
+                    </div>
+                </label>
+                <label class="test-radio-card {% if opts.display_type %}selected{% endif %}">
+                    <input type="radio" name="display_type" value="1" {% if opts.display_type %}checked{% endif %} class="test-radio-input" onchange="updateRadioSelection(this)">
+                    <div class="radio-card-content">
+                        <span class="radio-card-title">{{ Lang_translate('_TEST_MM1_ONEFORPAGE', 'test') }}</span>
+                    </div>
+                </label>
+            </div>
+
+            <div class="mb-4">
+                <span class="form-label fw-semibold text-dark d-block mb-2">{{ Lang_translate('_ORDER_BY', 'standard') }}</span>
+                <div class="d-flex flex-column gap-2">
+                    <label class="form-check d-flex align-items-center gap-2 mb-0">
+                        <input type="radio" name="order_type" value="0" {% if opts.order_type == 0 %}checked{% endif %} class="form-check-input">
+                        <span class="text-dark">{{ Lang_translate('_TEST_MM1_SEQUENCE', 'test') }}</span>
+                    </label>
+                    <label class="form-check d-flex align-items-center gap-2 mb-0">
+                        <input type="radio" name="order_type" value="1" {% if opts.order_type == 1 %}checked{% endif %} class="form-check-input">
+                        <span class="text-dark">{{ Lang_translate('_TEST_MM1_RANDOM', 'test') }}</span>
+                    </label>
+                    <div class="form-check d-flex align-items-center gap-2 mb-0">
+                        <input type="radio" name="order_type" id="order_type_random_quest" value="2" {% if opts.order_type == 2 %}checked{% endif %} class="form-check-input">
+                        <span class="text-dark">
+                            <label for="order_type_random_quest" class="mb-0">{{ Lang_translate('_ORDER_TYPE_RANDOM', 'test') }}</label> -
+                            {{ ui.random_count('question_random_number', 'question_random_number', opts.question_random_number, tot_quest) }}
+                        </span>
+                    </div>
+
+                    <label class="form-check d-flex align-items-center gap-2 mb-0">
+                        <input type="radio" name="order_type" value="3" {% if opts.order_type == 3 %}checked{% endif %} class="form-check-input">
+                        <span class="text-dark">{{ Lang_translate('_ORDER_TYPE_CATEGORY', 'test') }}</span>
+                    </label>
+                    <div class="order-type-detail ps-4 d-flex flex-column gap-2" data-order-type="3">
+                        {% for cat in categories %}
+                            <div class="text-dark">
+                                <label for="question_random_category_{{ cat.id }}" class="fw-semibold mb-0">{{ cat.name }}:</label>
+                                {{ ui.random_count('question_random_category[' ~ cat.id ~ ']', 'question_random_category_' ~ cat.id, cat.selected, cat.total) }}
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    {% for field in custom_fields %}
+                        <label class="form-check d-flex align-items-center gap-2 mb-0">
+                            <input type="radio" name="order_type" value="{{ field.order_type }}" {% if opts.order_type == field.order_type %}checked{% endif %} class="form-check-input">
+                            <span class="text-dark">{{ field.name }}</span>
+                        </label>
+                        <div class="order-type-detail ps-4 d-flex flex-column gap-2" data-order-type="{{ field.order_type }}">
+                            {% for item in field.values %}
+                                <div class="text-dark">
+                                    <label for="question_random_customfield_{{ item.id }}" class="fw-semibold mb-0">{{ item.name }}:</label>
+                                    {{ ui.random_count('question_random_customfield[' ~ item.id ~ ']', 'question_random_customfield_' ~ item.id, item.selected, item.total) }}
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            {{ ui.choice('shuffle_answer', Lang_translate('_TEST_MM1_ANSWER_ORDER', 'test'), opts.shuffle_answer ? 1 : 0, {
+                0: Lang_translate('_TEST_MM1_ANSWER_SEQUENCE', 'test'),
+                1: Lang_translate('_TEST_MM1_ANSWER_RANDOM', 'test')
+            }) }}
+
+            <hr class="my-4 border-light-subtle">
+
+            <!-- Section 2: Attempts options -->
+            <div class="form-section-header mb-3">
+                <h4 class="form-section-title mb-1">{{ Lang_translate('_TEST_MM_TWO', 'test') }}</h4>
+                <p class="form-section-subtitle text-muted mb-0">Control how users answer, navigate and retake the test.</p>
+            </div>
+
+            {{ ui.checkbox('mandatory_answer', Lang_translate('_MANDATORY_ANSWER', 'test'), opts.mandatory_answer) }}
+            {{ ui.choice('mod_hide_info', Lang_translate('_TEST_MM2_HIDE_INFO', 'test'), opts.hide_info ? 1 : 0, yes_no) }}
+            {{ ui.choice('mod_doanswer', Lang_translate('_TEST_MM2_MODANSWER', 'test'), opts.mod_doanswer ? 1 : 0, yes_no) }}
+            {{ ui.choice('can_travel', Lang_translate('_TEST_MM2_CANTRAVEL', 'test'), opts.can_travel ? 1 : 0, yes_no) }}
+            {{ ui.choice('save_keep', Lang_translate('_TEST_MM2_SAVEKEEP', 'test'), opts.save_keep ? 1 : 0, yes_no) }}
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label for="max_attempt" class="form-label fw-semibold text-dark">{{ Lang_translate('_MAX_ATTEMPT', 'test') }}</label>
+                    <input type="number" min="0" id="max_attempt" name="max_attempt" value="{{ opts.max_attempt }}" class="form-control textfield score-input-control" style="max-width: 240px;">
+                </div>
+            </div>
+
+            {{ ui.checkbox('retain_answers_history', Lang_translate('_RETAIN_ANSWERS_HISTORY', 'test'), opts.retain_answers_history) }}
+            {{ ui.checkbox('use_suspension', Lang_translate('_USE_SUSPENSION', 'test'), opts.use_suspension) }}
+
+            <div class="row mb-3">
+                <div class="col-md-6 mb-3 mb-md-0">
+                    <label for="suspension_num_attempts" class="form-label fw-semibold text-dark">{{ Lang_translate('_SUSPENSION_NUM_ATTEMPTS', 'test') }}</label>
+                    <input type="number" min="0" id="suspension_num_attempts" name="suspension_num_attempts" value="{{ opts.suspension_num_attempts }}" class="form-control textfield score-input-control" style="max-width: 240px;">
+                </div>
+                <div class="col-md-6">
+                    <label for="suspension_num_hours" class="form-label fw-semibold text-dark">{{ Lang_translate('_SUSPENSION_NUM_HOURS', 'test') }}</label>
+                    <input type="number" min="0" id="suspension_num_hours" name="suspension_num_hours" value="{{ opts.suspension_num_hours }}" class="form-control textfield score-input-control" style="max-width: 240px;">
+                </div>
+            </div>
+
+            {{ ui.checkbox('suspension_prerequisites', Lang_translate('_SUSPENSION_PREREQUISITES', 'test'), opts.suspension_prerequisites) }}
+
+            <hr class="my-4 border-light-subtle">
+
+            <!-- Section 3: Details shown at the end of attempt -->
+            <div class="form-section-header mb-3">
+                <h4 class="form-section-title mb-1">{{ Lang_translate('_TEST_MM_FOUR', 'test') }}</h4>
+                <p class="form-section-subtitle text-muted mb-0">Decide what the user sees once the test is submitted.</p>
+            </div>
+
+            {{ ui.choice('show_tot', Lang_translate('_TEST_MM4_SHOWTOT', 'test'), opts.show_score ? 1 : 0, yes_no) }}
+            {{ ui.choice('show_cat', Lang_translate('_TEST_MM4_SHOWCAT', 'test'), opts.show_score_cat ? 1 : 0, yes_no) }}
+            {{ ui.choice('show_doanswer', Lang_translate('_TEST_MM4_SHOWDOANSWER', 'test'), opts.show_doanswer, yes_no_passed) }}
+            {{ ui.choice('show_solution', Lang_translate('_TEST_MM4_SHOWSOL', 'test'), opts.show_solution, yes_no_passed) }}
+
+            {% if proctoring is not null %}
+                <hr class="my-4 border-light-subtle">
+
+                <!-- Section 4: Proctoring (plugin) -->
+                <div class="form-section-header mb-3">
+                    <h4 class="form-section-title mb-1">4 - Test Proctoring</h4>
+                </div>
+
+                {{ ui.choice('enable_proctoring', 'Enable proctoring', proctoring ? 1 : 0, yes_no) }}
+            {% endif %}
+
+            {{ extra_html|raw }}
+
+            <div class="form-actions-row d-flex align-items-center gap-2 pt-3 border-top">
+                <button type="submit" class="forma-button btn-sm">
+                    Save changes
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+if (typeof lucide !== 'undefined' && lucide.createIcons) {
+    lucide.createIcons();
+}
+function updateRadioSelection(radio) {
+    document.querySelectorAll('.test-radio-card').forEach(card => card.classList.remove('selected'));
+    if (radio.checked) {
+        radio.closest('.test-radio-card').classList.add('selected');
+    }
+}
+// Per-category / per-custom-field counters only apply to their own "order by" choice
+(function () {
+    const radios = document.querySelectorAll('#defmodality input[name="order_type"]');
+    function syncOrderDetails() {
+        const current = document.querySelector('#defmodality input[name="order_type"]:checked');
+        document.querySelectorAll('#defmodality .order-type-detail').forEach(box => {
+            box.classList.toggle('d-none', !current || box.dataset.orderType !== current.value);
+        });
+    }
+    radios.forEach(radio => radio.addEventListener('change', syncOrderDetails));
+    syncOrderDetails();
+})();
+</script>

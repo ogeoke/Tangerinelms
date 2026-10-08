@@ -67,6 +67,15 @@ namespace {
     $check(preg_match('/(?<![,(\w])#[0-9a-fA-F]{3,8}\b/', $css) === 0, 'no colour is hardcoded: a hex colour only appears as the fallback inside var(...)');
     $check(strpos($css, '<script') === false && substr_count($css, '<style>') === 1 && substr_count($css, '</style>') === 1, 'the styles are one style block and no script');
 
+    $f = P::field('E-mail <x>', P::text('a@b.c'), true);
+    $check(strpos($f, 'pf-field pf-span-2') !== false && strpos($f, 'E-mail &lt;x&gt;') !== false && strpos($f, 'a@b.c') !== false, 'a field has its escaped label above the value, and can be wide');
+    $check(strpos(P::field('A', 'b'), 'pf-span-2') === false && strpos(P::fields($f), '<div class="pf-fields">') === 0, 'a normal field is one column; fields sit in a grid');
+    $sk = P::skill('<b>Go</b>', 'Expert', 5, true);
+    $check(strpos($sk, '&lt;b&gt;Go&lt;/b&gt;') !== false && strpos($sk, '<b>') === false && strpos($sk, 'pf-skill--dev') !== false && strpos($sk, 'developing') !== false && substr_count($sk, 'pf-dot on') === 5, 'a skill escapes its name, shows its level dots and the developing mark');
+    $check(strpos(P::skill('Go', 'Expert', 2), 'developing') === false && strpos(P::skill('Go', 'Expert', 2), 'pf-dots dev') === false, 'a skill that is not being developed has no mark');
+    $check(strpos(P::stat('hard-drive', '0 / 50 MB', 'Disk space', '<div class="pf-stat-bar"></div>'), 'pf-stat-bar') !== false, 'a tile can carry a bar under its label');
+    $check(strpos($css, '.pf-banner') !== false && strpos($css, '.pf-hero-dept') !== false && strpos($css, '.pf-skills') !== false, 'the styles include the banner header, the department line and the skill list');
+
     // ---- the Skills & Career card -------------------------------------------------------------------------------------------
     $GLOBALS['skills'] = [
         $skill('Kafka', 'expert'), $skill('Python', 'advanced'), $skill('React', 'intermediate', true), $skill('Docker', 'intermediate'),
@@ -78,14 +87,14 @@ namespace {
     $check(strpos($html, 'Skills &amp; Career Preferences') !== false || strpos($html, 'Skills & Career Preferences') !== false, 'the card has its title');
     $check(strpos($html, '6 skills') !== false && strpos($html, '2 to develop') !== false, 'the subtitle counts the skills and the ones to develop');
     $pos = function ($needle) use ($html) { return strpos($html, $needle); };
-    $check($pos('>Expert<') < $pos('>Advanced<') && $pos('>Advanced<') < $pos('>Intermediate<') && $pos('>Intermediate<') < $pos('>Beginner<') && $pos('>Beginner<') < $pos('>Novice<'), 'skills are grouped by level, highest first');
-    $check($pos('>Kafka') > $pos('>Expert<') && $pos('>Kafka') < $pos('>Advanced<'), 'a skill sits under its own level');
-    $check(preg_match('/pf-level-name"><span class="pf-dots"[^>]*>(?:<span class="pf-dot on"><\/span>){5}<\/span><span>Expert/', $html) === 1, 'Expert shows 5 filled dots');
-    $check(preg_match('/pf-level-name"><span class="pf-dots"[^>]*><span class="pf-dot on"><\/span>(?:<span class="pf-dot"><\/span>){4}<\/span><span>Novice/', $html) === 1, 'Novice shows 1 filled dot');
-    $check(strpos($html, 'pf-chip pf-chip--accent" title="You want to develop this skill">React') !== false
-        && strpos($html, 'pf-chip pf-chip--accent" title="You want to develop this skill">Go') !== false
-        && strpos($html, 'class="pf-chip">Docker') !== false && strpos($html, 'class="pf-chip">Kafka') !== false, 'in the skill groups a skill to develop is highlighted (with a hint) and the others are plain');
-    $check(strpos($html, 'Developing now') !== false && preg_match('/Developing now.*?React.*?Go/s', $html) === 1, 'a "Developing now" panel lists the skills to develop');
+    $check($pos('>Kafka<') < $pos('>Python<') && $pos('>Python<') < $pos('>Docker<') && $pos('>Docker<') < $pos('>React<') && $pos('>React<') < $pos('>Go<') && $pos('>Go<') < $pos('>COBOL<'),
+        'skills are listed highest level first, and by name within a level');
+    $check(preg_match('/>Kafka<\/span><span class="pf-skill-level">Expert<\/span><\/span><span class="pf-dots" aria-hidden="true">(?:<span class="pf-dot on"><\/span>){5}<\/span>/', $html) === 1, 'Expert shows its level and 5 filled dots');
+    $check(preg_match('/>COBOL<\/span><span class="pf-skill-level">Novice<\/span><\/span><span class="pf-dots" aria-hidden="true"><span class="pf-dot on"><\/span>(?:<span class="pf-dot"><\/span>){4}<\/span>/', $html) === 1, 'Novice shows its level and 1 filled dot');
+    $check(substr_count($html, 'pf-skill pf-skill--dev') === 2 && preg_match('/pf-skill pf-skill--dev"><span><span class="pf-skill-name">React<\/span>.*?developing/s', $html) === 1
+        && preg_match('/pf-skill pf-skill--dev"><span><span class="pf-skill-name">Go<\/span>.*?developing/s', $html) === 1, 'the skills to develop are marked (React and Go), the others are not');
+    $check(strpos($html, 'class="pf-skill"><span><span class="pf-skill-name">Kafka') !== false && strpos($html, 'class="pf-skill"><span><span class="pf-skill-name">Docker') !== false, 'the other skills are plain');
+    $check(substr_count($html, 'pf-dots dev') === 2, 'the dots of a skill to develop use the warning colour');
     $check(strpos($html, 'Head of Engineering') !== false && strpos($html, 'Name of IT') !== false && strpos($html, 'Lead a team') !== false, 'career preferences are shown, with the department name');
     $check(strpos($html, 'Edit skills') !== false && strpos($html, 'ap=cv_edit') !== false && strpos($html, 'Update from CV') !== false && strpos($html, 'ap=cv_upload') !== false, 'the owner gets Edit skills and Update from CV');
     $check(strpos($html, 'Delete my CV data') !== false && strpos($html, 'ap=cv_delete') !== false && strpos($html, 'authentic_request') !== false, 'the owner can delete the CV data (with the request token)');
@@ -93,7 +102,7 @@ namespace {
     // someone else's profile: no buttons, no delete
     $other = CvImportView::profileSection(5, false, $url);
     $check(strpos($other, 'Edit skills') === false && strpos($other, 'Update from CV') === false && strpos($other, 'Delete my CV data') === false && strpos($other, 'ap=cv_') === false, 'another viewer sees the skills but no buttons');
-    $check(strpos($other, 'Kafka') !== false && strpos($other, 'Developing now') !== false, 'and still sees the skills');
+    $check(strpos($other, 'Kafka') !== false && strpos($other, 'developing') !== false, 'and still sees the skills, with the ones in development marked');
 
     // escaping
     $GLOBALS['skills'] = [$skill('<img src=x onerror=alert(1)>', 'expert', true)];
@@ -106,7 +115,7 @@ namespace {
     $GLOBALS['skills'] = [$skill('Odd', 'wizard')];
     $GLOBALS['pref'] = [];
     $html = CvImportView::profileSection(5, true, $url);
-    $check(strpos($html, '>Intermediate<') !== false && strpos($html, 'Odd') !== false, 'an unknown level is shown as intermediate');
+    $check(strpos($html, 'pf-skill-level">Intermediate<') !== false && strpos($html, 'Odd') !== false, 'an unknown level is shown as intermediate');
 
     // nothing yet
     $GLOBALS['skills'] = [];

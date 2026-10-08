@@ -49,62 +49,51 @@ final class CvImportView
                 . (empty($skills) ? 'Upload CV' : 'Update from CV') . '</a>';
         }
 
+        // skills, highest level first and then by name; the ones the learner wants to develop are marked
+        $ordered = $skills;
+        usort($ordered, function ($a, $b) use ($levels, $levelNumber) {
+            $la = $levelNumber[isset($levels[$a['level']]) ? $a['level'] : 'intermediate'];
+            $lb = $levelNumber[isset($levels[$b['level']]) ? $b['level'] : 'intermediate'];
+
+            return [$lb, mb_strtolower($a['name'])] <=> [$la, mb_strtolower($b['name'])];
+        });
         $developing = [];
-        $groups = [];
-        foreach ($skills as $s) {
+        $skillsHtml = '';
+        foreach ($ordered as $s) {
             $level = isset($levels[$s['level']]) ? $s['level'] : 'intermediate';
-            $groups[$level][] = $s;
-            if ($s['develop']) {
+            $skillsHtml .= ProfileCards::skill($s['name'], $levels[$level], $levelNumber[$level] + 1, !empty($s['develop']));
+            if (!empty($s['develop'])) {
                 $developing[] = $s['name'];
             }
         }
-
-        // skills, highest level first
-        $skillsHtml = '';
-        foreach (array_reverse(array_keys($levels)) as $level) {
-            if (empty($groups[$level])) {
-                continue;
-            }
-            $chips = '<span class="pf-chips">';
-            foreach ($groups[$level] as $s) {
-                $chips .= '<span class="pf-chip' . ($s['develop'] ? ' pf-chip--accent' : '') . '"'
-                    . ($s['develop'] ? ' title="You want to develop this skill"' : '') . '>' . self::e($s['name'])
-                    . ($s['develop'] ? '<i data-lucide="trending-up"></i>' : '') . '</span>';
-            }
-            $chips .= '</span>';
-            $skillsHtml .= '<div class="pf-level"><div class="pf-level-name">' . ProfileCards::dots($levelNumber[$level] + 1) . '<span>'
-                . self::e($levels[$level]) . '</span><span class="pf-muted">&middot; ' . count($groups[$level]) . '</span></div>' . $chips . '</div>';
-        }
-        if ($skillsHtml === '') {
-            $skillsHtml = '<div class="pf-empty"><i data-lucide="sparkles"></i><span>No skills yet.'
+        $skillsHtml = $skillsHtml !== ''
+            ? '<div class="pf-skills">' . $skillsHtml . '</div>'
+            : '<div class="pf-empty"><i data-lucide="sparkles"></i><span>No skills yet.'
                 . ($isOwner ? ' Add them with <strong>Edit skills</strong>, or upload your CV and we will suggest them.' : '') . '</span></div>';
-        }
 
-        // the side panels: what the learner is working on, and where they want to go
-        $side = '';
-        if (!empty($developing)) {
-            $side .= '<div class="pf-panel"><h4 class="pf-panel-title"><i data-lucide="trending-up"></i>Developing now</h4>'
-                . ProfileCards::chips($developing, 'accent') . '</div>';
-        }
-        $careerRows = '';
+        // where the learner wants to go
+        $career = '';
         if (!empty($pref['desired_role'])) {
-            $careerRows .= ProfileCards::row('target', 'Desired role', ProfileCards::text($pref['desired_role']));
+            $career .= ProfileCards::field('Desired role', ProfileCards::text($pref['desired_role']));
         }
         if (!empty($pref['desired_department'])) {
-            $careerRows .= ProfileCards::row('building-2', 'Desired department',
+            $career .= ProfileCards::field('Desired department',
                 ProfileCards::text(\FormaLms\lib\Helpers\HelperTool::getItemDesc((string) $pref['desired_department'], 'dept')));
         }
         if (!empty($pref['learning_goals'])) {
-            $careerRows .= ProfileCards::row('flag', 'Learning goals', ProfileCards::text($pref['learning_goals']));
+            $career .= ProfileCards::field('Learning goals', ProfileCards::text($pref['learning_goals']), true);
         }
-        if ($careerRows !== '') {
-            $side .= '<div class="pf-panel"><h4 class="pf-panel-title"><i data-lucide="compass"></i>Career preferences</h4>' . $careerRows . '</div>';
+        $careerRows = $career;
+        if ($career !== '') {
+            $careerHtml = '<div class="pf-panel"><h4 class="pf-panel-title"><i data-lucide="compass"></i>Career preferences</h4>' . ProfileCards::fields($career) . '</div>';
         } elseif ($isOwner) {
-            $side .= '<div class="pf-panel"><h4 class="pf-panel-title"><i data-lucide="compass"></i>Career preferences</h4>'
+            $careerHtml = '<div class="pf-panel"><h4 class="pf-panel-title"><i data-lucide="compass"></i>Career preferences</h4>'
                 . '<span class="pf-muted">Tell us the role you are aiming for: it shapes your course recommendations.</span></div>';
+        } else {
+            $careerHtml = '';
         }
 
-        $body = '<div class="pf-split"><div>' . $skillsHtml . '</div><div>' . $side . '</div></div>';
+        $body = $skillsHtml . $careerHtml;
 
         if ($isOwner && (!empty($skills) || $careerRows !== '' || CvImportService::hasConsent($idUser))) {
             $body .= '<div class="pf-foot"><form method="post" action="' . $url('cv_delete') . '" onsubmit="return confirm(\'Delete your CV-imported skills, career preferences and consent record?\');">'

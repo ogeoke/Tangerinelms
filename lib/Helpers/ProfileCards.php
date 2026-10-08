@@ -68,15 +68,67 @@ final class ProfileCards
 .pf-bar>span{display:block;height:100%;border-radius:999px;background:var(--color-primary,#2e5a27)}
 .pf-foot{display:flex;justify-content:flex-end;padding-top:.5rem;font-size:.82rem}
 .pf-empty{display:flex;align-items:center;gap:.6rem;padding:1rem 0;color:var(--theme-text-muted,#6b7280)}
+.pf-hero{overflow:hidden}
+.pf-banner{height:4.25rem;background:var(--color-primary,#2e5a27)}
+.pf-hero-main{display:flex;align-items:flex-end;gap:1.1rem;flex-wrap:wrap;padding:0 1.25rem .85rem;margin-top:-2.3rem}
+.pf-hero-main .profile-avatar-wrapper{background:var(--theme-surface,#fff);border:3px solid var(--theme-surface,#fff);box-shadow:0 0 0 1px var(--theme-border,#e5e7eb)}
+.pf-hero-name{flex:1;min-width:200px;padding-bottom:.2rem}
+.pf-hero-name h2{margin:0;font-size:1.4rem;font-weight:600;line-height:1.25;color:var(--theme-heading,#212529)}
+.pf-hero-dept{display:flex;align-items:center;gap:.45rem;margin-top:.2rem;color:var(--theme-text-muted,#6b7280)}
+.pf-hero-dept i,.pf-hero-dept svg{width:1rem;height:1rem;color:var(--color-primary,#2e5a27)}
+.pf-hero-actions{padding-bottom:.2rem}
+.pf-hero-actions .profile-actions{margin:0}
+.pf-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.9rem 1.25rem;padding:.85rem 0 .3rem}
+@media (max-width:900px){.pf-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.pf-fields{grid-template-columns:minmax(0,1fr)}}
+.pf-field{min-width:0}
+.pf-field-label{margin-bottom:.15rem;font-size:.74rem;letter-spacing:.04em;text-transform:uppercase;color:var(--theme-text-muted,#6b7280)}
+.pf-field-value{word-break:break-word;color:var(--theme-text,#323338)}
+.pf-span-2{grid-column:span 2}
+@media (max-width:560px){.pf-span-2{grid-column:auto}}
+.pf-stat-bar{margin-top:.35rem}
+.pf-skills{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:.5rem;padding:.7rem 0 .4rem}
+.pf-skill{display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:.5rem .8rem;border:1px solid var(--theme-border,#e5e7eb);border-radius:.6rem}
+.pf-skill--dev{border-color:var(--theme-warning,#b7791f);border-color:color-mix(in srgb,var(--theme-warning,#b7791f) 55%,transparent)}
+.pf-skill-name{font-weight:500;color:var(--theme-heading,#212529)}
+.pf-skill-level{margin-left:.4rem;font-size:.76rem;color:var(--theme-text-muted,#6b7280)}
+.pf-skill-dev{display:inline-flex;align-items:center;gap:.2rem;margin-left:.4rem;font-size:.74rem;color:var(--theme-warning,#b7791f)}
+.pf-skill-dev i,.pf-skill-dev svg{width:.8rem;height:.8rem}
+.pf-dots.dev .pf-dot.on{background:var(--theme-warning,#b7791f)}
 </style>
 CSS;
     }
 
     /** A tile: icon, big value, small label. */
-    public static function stat(string $icon, $value, string $label): string
+    public static function stat(string $icon, $value, string $label, string $extraHtml = ''): string
     {
         return '<div class="pf-stat"><span class="pf-stat-icon"><i data-lucide="' . self::e($icon) . '"></i></span>'
-            . '<div><div class="pf-stat-value">' . self::e($value) . '</div><div class="pf-stat-label">' . self::e($label) . '</div></div></div>';
+            . '<div><div class="pf-stat-value">' . self::e($value) . '</div><div class="pf-stat-label">' . self::e($label) . '</div>' . $extraHtml . '</div></div>';
+    }
+
+    /**
+     * A field of a fields grid: small label above its value. $valueHtml must already be safe (text(), chips() ...).
+     * $wide takes two columns on a wide screen.
+     */
+    public static function field(string $label, string $valueHtml, bool $wide = false): string
+    {
+        return '<div class="pf-field' . ($wide ? ' pf-span-2' : '') . '"><div class="pf-field-label">' . self::e($label) . '</div>'
+            . '<div class="pf-field-value">' . $valueHtml . '</div></div>';
+    }
+
+    /** A grid of fields (built with field()). */
+    public static function fields(string $fieldsHtml): string
+    {
+        return '<div class="pf-fields">' . $fieldsHtml . '</div>';
+    }
+
+    /** One skill: its name, level (text and dots) and a mark when the learner wants to develop it. */
+    public static function skill(string $name, string $levelLabel, int $dots, bool $develop = false): string
+    {
+        return '<div class="pf-skill' . ($develop ? ' pf-skill--dev' : '') . '"><span><span class="pf-skill-name">' . self::e($name) . '</span>'
+            . '<span class="pf-skill-level">' . self::e($levelLabel) . '</span>'
+            . ($develop ? '<span class="pf-skill-dev" title="You want to develop this skill"><i data-lucide="trending-up"></i>developing</span>' : '')
+            . '</span>' . self::dots($dots, 5, $develop) . '</div>';
     }
 
     /**
@@ -156,10 +208,10 @@ CSS;
     }
 
     /** Level dots, e.g. 3 of 5 filled. */
-    public static function dots(int $filled, int $total = 5): string
+    public static function dots(int $filled, int $total = 5, bool $developing = false): string
     {
         $filled = max(0, min($total, $filled));
-        $html = '<span class="pf-dots" aria-hidden="true">';
+        $html = '<span class="pf-dots' . ($developing ? ' dev' : '') . '" aria-hidden="true">';
         for ($i = 1; $i <= $total; ++$i) {
             $html .= '<span class="pf-dot' . ($i <= $filled ? ' on' : '') . '"></span>';
         }

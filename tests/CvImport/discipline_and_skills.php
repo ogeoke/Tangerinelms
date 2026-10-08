@@ -244,8 +244,21 @@ namespace {
     $check(preg_match('/name="add_discipline"[^>]*checked/', $withSuggestions) === 0, 'adding a new entry is unticked when something similar exists');
     $check(strpos($withSuggestions, 'administrator will review it first') !== false, 'the learner is told an administrator reviews a new entry');
     $none = $block->invoke(null, 'Library Science', $opts(['FIN' => 'Finance']));
-    $check(strpos($none, 'data-code=') === false && preg_match('/name="add_discipline"[^>]*checked/', $none) === 1, 'with nothing similar, adding is ticked by default');
+    $check(strpos($none, 'data-code=') === false && preg_match('/name="add_discipline"[^>]*checked/', $none) === 0, 'even with nothing similar, adding is NOT ticked for the learner');
+    $check(preg_match('/name="new_discipline"[^>]*disabled/', $none) === 1 && preg_match('/name="new_discipline"[^>]*disabled/', $withSuggestions) === 1, 'the new-discipline text starts disabled until the learner ticks the box');
+    $check(strpos($none, 'Tick to add it as a new discipline') !== false, 'the wording says the learner has to tick to add it');
     $check($block->invoke(null, 'N/A', $opts([])) === '', 'junk gets no add option');
+
+    // the save step: nothing is inserted unless the learner ticked "add"
+    $reset();
+    S::saveConfirmed(5, ['discipline' => '', 'new_discipline' => 'Library Science']);
+    $check(empty($inserts('core_system_variables')), 'a discipline in the form is NOT added when the box was not ticked');
+    $reset();
+    S::saveConfirmed(5, ['discipline' => '', 'new_discipline' => 'Library Science', 'add_discipline' => '1']);
+    $check(count($inserts('core_system_variables')) === 1, 'it is added when the learner ticked the box');
+    $reset();
+    S::saveConfirmed(5, ['discipline' => 'NOPE', 'new_discipline' => 'Library Science', 'add_discipline' => '1']);
+    $check(count($inserts('core_system_variables')) === 1, 'an unknown picked code does not count as a choice, so the ticked box still adds');
 
     // ---- editing skills by hand ----------------------------------------------------------------
     $reset();

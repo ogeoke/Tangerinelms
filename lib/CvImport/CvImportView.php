@@ -190,8 +190,9 @@ final class CvImportView
     /**
      * When the CV names a field of study that is not in the list. To keep the list from filling up with
      * near-duplicates, the closest existing options are offered first (one click selects one). Adding a
-     * new entry is the last resort: unticked when something similar exists, ticked when nothing is close.
-     * A new entry is reviewed by an administrator before everyone can use it.
+     * new entry is the last resort and always needs a deliberate tick: nothing is added unless the learner
+     * chooses to, even when no existing option is close. A new entry is reviewed by an administrator
+     * before everyone can use it.
      *
      * @param array $disciplineOptions the discipline options the learner can see (code, description)
      */
@@ -216,18 +217,20 @@ final class CvImportView
         }
 
         $intro = empty($suggestions)
-            ? 'Your CV says <strong>' . self::e($name) . '</strong>, which is not in the list. '
+            ? 'Your CV says <strong>' . self::e($name) . '</strong>, which is not in the list and has no close match. '
             : 'None of these fit? ';
 
+        // the box is never ticked for the learner: a new discipline is only added if they choose to
         return '<div id="cv-add-discipline" class="mt-2">' . $suggestionHtml
-            . '<div class="form-check"><input class="form-check-input" type="checkbox" name="add_discipline" id="add_discipline" value="1"' . (empty($suggestions) ? ' checked' : '') . '>'
-            . '<label class="form-check-label" for="add_discipline">' . $intro . 'Add it as a new discipline'
+            . '<div class="form-check"><input class="form-check-input" type="checkbox" name="add_discipline" id="add_discipline" value="1">'
+            . '<label class="form-check-label" for="add_discipline">' . $intro . 'Tick to add it as a new discipline'
             . ($needsApproval ? ' (an administrator will review it first; until then only you can see it):' : ' (everyone will be able to choose it):') . '</label></div>'
-            . '<input type="text" class="form-control mt-1" name="new_discipline" maxlength="60" value="' . self::e($name) . '"></div>'
+            . '<input type="text" class="form-control mt-1" name="new_discipline" maxlength="60" value="' . self::e($name) . '" disabled></div>'
             . '<script>(function(){var s=document.querySelector("select[name=discipline]"),b=document.getElementById("cv-add-discipline");'
             . 'if(!s||!b)return;var box=document.getElementById("add_discipline"),txt=b.querySelector("input[name=new_discipline]");'
-            . 'function t(){var off=s.value!=="";box.disabled=off;txt.disabled=off;b.querySelectorAll(".form-check,input[type=text]").forEach(function(n){n.style.opacity=off?".5":"1";});}'
-            . 's.addEventListener("change",t);'
+            . 'function t(){var off=s.value!=="";box.disabled=off;txt.disabled=off||!box.checked;'
+            . 'b.querySelectorAll(".form-check,input[type=text]").forEach(function(n){n.style.opacity=off?".5":"1";});}'
+            . 's.addEventListener("change",t);box.addEventListener("change",t);'
             . 'b.querySelectorAll(".cv-discipline-suggestion").forEach(function(btn){btn.addEventListener("click",function(){'
             . 's.value=btn.getAttribute("data-code");box.checked=false;s.dispatchEvent(new Event("change"));});});t();})();</script>';
     }

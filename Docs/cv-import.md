@@ -16,9 +16,9 @@ course recommendation page.
    develop"), career preferences. Values that do not match an admin-defined option are left blank and
    shown as "found in your CV but not in our list".
 5. **A discipline from the CV that is not in the list.** To avoid unnecessary new entries the review page first offers the
-   **closest existing options** (one click selects one). Only if none fits can the learner **add it as a new discipline**
-   (unticked when something similar exists, ticked when nothing is close; the wording is editable; ignored if an existing option is
-   picked). Equivalent fields (Computer Science / Information Technology) and anything already in the list, **including disciplines
+   **closest existing options** (one click selects one). Only if none fits can the learner **add it as a new discipline**.
+   The "add" box is **never ticked for the learner** (not even when nothing is close): a discipline is inserted only if the learner
+   deliberately ticks it; the wording is editable once ticked, and the box is ignored if an existing option is picked. Equivalent fields (Computer Science / Information Technology) and anything already in the list, **including disciplines
    still waiting for approval**, are reused instead of duplicated. Junk ("N/A", years, sentences) is never added.
    - **Approval:** a new discipline is saved in `core_system_variables` as `pending` with `added_by` / `added_at`. Until an
      administrator approves it only the learner who added it can see it in dropdowns (everyone else sees approved options only; a
@@ -115,7 +115,8 @@ a new `profile` key (additive; the mobile app does not display it yet).
       engineering job title (Discipline needs a matching option, e.g. Information Technology, in System Variables).
 - [ ] Both new migrations (`Version20261010000001`, `Version20261010000002`) run on MSSQL and MySQL; existing system variables become `approved`.
 - [ ] A CV with a discipline close to an existing one (e.g. Computer Science) shows suggestions; clicking one selects it and disables "add"; "add" is unticked.
-- [ ] A CV with a genuinely new discipline: "add" is ticked; on Save the learner sees it in their own dropdown and on their profile, **other users do not
+- [ ] A CV with a genuinely new discipline: the "add" box starts **unticked** and the text box is disabled; **nothing is inserted if the learner just
+      presses Save**. After ticking it and saving, the learner sees it in their own dropdown and on their profile, **other users do not
       see it**, and it shows under Settings -> System Variables -> Discipline with "Pending approval".
 - [ ] The admins receive the **Discipline awaiting approval** email (event "DisciplineApproval" in Event Manager) with who added it, the discipline
       and a working link to the approval page; it also appears in the Event Manager list of events.

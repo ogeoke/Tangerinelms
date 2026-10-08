@@ -103,7 +103,7 @@ class AppsettingAdmController extends AdmController
                     break;
             }
             if(!empty($message)){
-                UIFeedback::info($message);
+                UIFeedback::error($message);
             }
         }
         $banner = [];

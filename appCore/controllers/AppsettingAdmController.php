@@ -22,6 +22,7 @@ class AppsettingAdmController extends AdmController
 
     public function init()
     {
+        $this->requireGodAdmin();
         $this->model = new AppsettingAdm();
         $this->json = new Services_JSON();
         $this->requestObj = $this->request->request->all();

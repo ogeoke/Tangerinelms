@@ -20,6 +20,7 @@ class PluginmanagerAdmController extends AdmController
 
     public function init()
     {
+        $this->requireGodAdmin();
         $this->model = new PluginmanagerAdm();
         $this->json = new Services_JSON();
     }

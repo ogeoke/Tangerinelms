@@ -114,6 +114,7 @@ final class CvImportService
             }
         }
         $merged['cert_lines'] = array_values(array_unique(array_merge($rules['cert_lines'], $ai['cert_lines'])));
+        $merged['ai_certs'] = $ai['ai_certs'] ?? [];
         $merged['engine'] = 'ai';
 
         return $merged;
@@ -158,6 +159,10 @@ final class CvImportService
             'hobby' => self::clean($post['hobby'] ?? '', 255),
             'years_in_org' => in_array($post['years_in_org'] ?? '', Mapper::YEAR_BUCKETS, true) ? $post['years_in_org'] : '',
         ];
+        // certifications that are not in the admin's list; only written once the column exists (migration)
+        if (self::hasOtherCertColumn()) {
+            $detail['other_certifications'] = self::clean($post['other_certifications'] ?? '', 500);
+        }
 
         $skills = self::cleanSkills($post['skill_name'] ?? [], $post['skill_level'] ?? [], (array) ($post['skill_develop'] ?? []));
         $pref = [
@@ -190,6 +195,11 @@ final class CvImportService
         ]);
 
         return true;
+    }
+
+    public static function hasOtherCertColumn(): bool
+    {
+        return sql_column_exists('core_user_profiledetail', 'other_certifications');
     }
 
     private static function saveDetail(int $idUser, array $d): void

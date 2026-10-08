@@ -46,8 +46,8 @@ a new `profile` key (additive; the mobile app does not display it yet).
 
 | Area | File |
 |---|---|
-| Migration | `Migrations/Version20261008000001.php` — tables `core_user_skill`, `core_user_career_pref`, `core_user_cv_consent` (MySQL + MSSQL) |
-| Engine | `lib/CvImport/TextExtractor.php`, `RulesExtractor.php`, `Mapper.php`, `AiExtractor.php` |
+| Migrations | `Migrations/Version20261008000001.php` — tables `core_user_skill`, `core_user_career_pref`, `core_user_cv_consent`; `Migrations/Version20261009000001.php` — column `core_user_profiledetail.other_certifications` (MySQL + MSSQL) |
+| Engine | `lib/CvImport/TextExtractor.php`, `RulesExtractor.php`, `Mapper.php`, `SkillDictionary.php`, `AiExtractor.php` |
 | Flow | `lib/CvImport/CvImportController.php`, `CvImportService.php`, `CvImportView.php`, `CvImportException.php` |
 | Recommendations | `lib/CvImport/ProfileRecommender.php` |
 | Tests (no DB needed) | `tests/CvImport/layouts.php`, `recommender.php`, `ai.php`, `run.php` (CLI: `php tests/CvImport/run.php cv.docx`) |
@@ -66,7 +66,7 @@ a new `profile` key (additive; the mobile app does not display it yet).
 ## Deploy steps
 
 1. `composer install` (PDF reading needs `smalot/pdfparser`; without it PDF uploads show "upload a DOCX").
-2. Run migrations (creates the three tables). Until then the CV pages and profile row will not work,
+2. Run migrations (creates the three tables and the `other_certifications` column). Until then the CV pages and profile row will not work,
    but the home page still loads (recommendations fail safe).
 3. Optional: configure the API key under Knowledge AI Assistant → Settings to turn on the AI reader.
 
@@ -89,7 +89,11 @@ a new `profile` key (additive; the mobile app does not display it yet).
 - [ ] Wrong type (e.g. .exe renamed .pdf), file over 5 MB, scanned/image-only PDF, damaged file → clear
       error message, no crash.
 - [ ] Consent: upload blocked without the tick; consent row recorded once.
-- [ ] Unmatched values are blank and listed as "not in our list".
+- [ ] Unmatched values are blank and listed as "not in our list" (Discipline); the job title is never shown as a department.
+- [ ] Education Level, Department and Discipline are picked for a CV that says "B.S. in Computer Science" and an
+      engineering job title (Discipline needs a matching option, e.g. Information Technology, in System Variables).
+- [ ] Certifications not in the LMS list appear under **Other certifications**, are saved, and show on the profile.
+- [ ] Skills are found for CVs with different layouts: "Technical Skills", "Soft Skills", labelled groups, skills only in job descriptions.
 - [ ] Remove a skill row, change a level, tick "develop" → saved exactly as shown.
 - [ ] Save updates profile fields **without erasing date of birth / marital status**.
 - [ ] Skills chips, desired role and learning goals show on the profile after saving.

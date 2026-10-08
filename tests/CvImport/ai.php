@@ -2,6 +2,7 @@
 // Usage: php tests/CvImport/ai.php — checks the AI extractor with a fake provider (no network, no key).
 require_once __DIR__ . '/../../lib/CvImport/AiExtractor.php';
 require_once __DIR__ . '/../../lib/CvImport/CvImportException.php';
+require_once __DIR__ . '/../../lib/CvImport/SkillDictionary.php';
 require_once __DIR__ . '/../../lib/CvImport/RulesExtractor.php';
 require_once __DIR__ . '/../../lib/CvImport/Mapper.php';
 require_once __DIR__ . '/../../lib/CvImport/CvImportService.php';

@@ -31,7 +31,7 @@ final class RulesExtractor
         'education' => ['education', 'qualification', 'academic'],
         'certifications' => ['certification', 'certificate', 'licen', 'membership', 'accreditation'],
         'training' => ['training', 'courses'],
-        'skills' => ['skills', 'competenc', 'expertise'],
+        'skills' => ['skills', 'competenc', 'expertise', 'proficienc', 'strengths', 'technolog', 'tech stack'],
         'interests' => ['interests', 'hobbies'],
         'other' => ['achievement', 'project', 'reference', 'award', 'publication', 'language'],
     ];
@@ -40,12 +40,25 @@ final class RulesExtractor
 
     private const COMPANY_HINT = '/\b(ltd|limited|plc|inc|llc|bank|company|co\.|group|systems|services|technologies|university|school|ministry|corporation|corp|holdings|partners|solutions|firm)\b/i';
 
+    /**
+     * Degree patterns per level. The short US forms (B.S., M.S., B.A., M.A., BS, MS ...) are
+     * case-sensitive and must be followed by "in", "of", a comma or the end of the line, so that
+     * "MS Office" or "BA" inside other text is not read as a degree.
+     */
     private const DEGREES = [
-        'PHD' => '/\b(?:ph\.?\s?d|doctorate|doctor of philosophy|d\.?phil)\b/iu',
-        'MSC' => '/\b(?:m\.?\s?sc|masters?(?:\'s)?|mba|m\.?\s?eng|m\.?\s?tech|m\.?\s?ed)\b/iu',
-        'BSC' => '/\b(?:b\.?\s?sc|bachelors?(?:\'s)?|b\.?\s?eng|b\.?\s?tech|b\.?\s?ed|b\.a|llb)\b/iu',
-        'HND' => '/\bh\.?n\.?d\b/iu',
-        'OND' => '/\bo\.?n\.?d\b/iu',
+        'PHD' => ['/\b(?:ph\.?\s?d|doctorate|doctor of philosophy|d\.?phil)\b/iu'],
+        'MSC' => [
+            '/\b(?:m\.?\s?sc|masters?(?:\'s)?|mba|m\.?\s?eng|m\.?\s?tech|m\.?\s?ed|m\.?\s?phil)\b/iu',
+            '/\bM\.\s?[SA]\.?(?=\s|,|$)/u',
+            '/\b(?:MS|MA)(?=\s+(?:in|of)\b|\s*,|\s*$)/u',
+        ],
+        'BSC' => [
+            '/\b(?:b\.?\s?sc|bachelors?(?:\'s)?|b\.?\s?eng|b\.?\s?tech|b\.?\s?ed|b\.a|llb)\b/iu',
+            '/\bB\.\s?[SA]\.?(?=\s|,|$)/u',
+            '/\b(?:BS|BA)(?=\s+(?:in|of)\b|\s*,|\s*$)/u',
+        ],
+        'HND' => ['/\bh\.?n\.?d\b/iu'],
+        'OND' => ['/\bo\.?n\.?d\b/iu'],
     ];
 
     private const SKILL_STOP = [
@@ -63,12 +76,19 @@ final class RulesExtractor
         'academic qualifications' => 'education', 'qualifications' => 'education',
         'technical skills' => 'skills', 'skills' => 'skills', 'key skills' => 'skills', 'core skills' => 'skills',
         'core competencies' => 'skills', 'core competences' => 'skills', 'skills and tools' => 'skills',
+        'soft skills' => 'skills', 'hard skills' => 'skills', 'professional skills' => 'skills', 'other skills' => 'skills',
+        'additional skills' => 'skills', 'transferable skills' => 'skills', 'it skills' => 'skills', 'computer skills' => 'skills',
+        'software skills' => 'skills', 'skills and abilities' => 'skills', 'skills summary' => 'skills', 'strengths' => 'skills',
+        'key strengths' => 'skills', 'core strengths' => 'skills', 'areas of expertise' => 'skills', 'technical expertise' => 'skills',
+        'technical proficiencies' => 'skills', 'tools' => 'skills', 'technologies' => 'skills', 'tech stack' => 'skills',
+        'tools and technologies' => 'skills', 'programming languages' => 'skills', 'languages and frameworks' => 'skills',
         'certifications' => 'certifications', 'certificates' => 'certifications', 'professional membership' => 'certifications',
         'professional certifications' => 'certifications', 'training' => 'training', 'trainings' => 'training',
         'training and development' => 'training', 'courses' => 'training',
         'summary' => 'summary', 'professional summary' => 'summary', 'profile' => 'summary', 'objective' => 'summary',
         'career objective' => 'summary', 'interests' => 'interests', 'hobbies' => 'interests', 'hobbies and interests' => 'interests',
-        'references' => 'other', 'reference' => 'other', 'languages' => 'other', 'projects' => 'other', 'achievements' => 'other',
+        // "Languages" is deliberately not here: "Languages:" is usually a label inside the skills section
+        'references' => 'other', 'reference' => 'other', 'projects' => 'other', 'achievements' => 'other',
     ];
 
     /** @var \DateTimeImmutable */
@@ -93,7 +113,7 @@ final class RulesExtractor
             'current_role' => $this->currentRole($roleLines),
             'degrees' => $this->degrees(!empty($sections['education']) ? $sections['education'] : $lines),
             'cert_lines' => array_values(array_filter(array_map('trim', $education))),
-            'skills' => $this->skills($sections['skills'] ?? []),
+            'skills' => $this->skills($sections["skills"] ?? [], $text, implode(" ", $sections["summary"] ?? [])),
             'learning' => $this->learning(array_merge($sections['education'] ?? [], $sections['training'] ?? [], $sections['certifications'] ?? [])),
             'interests' => $this->interests($sections['interests'] ?? []),
             'summary' => $this->summary($sections['summary'] ?? []),
@@ -141,6 +161,10 @@ final class RulesExtractor
             return null;
         }
         $lower = strtolower($t);
+        // "MAJOR TECHNOLOGY PROJECTS" is a projects section, not a skills one
+        if (strpos($lower, 'project') !== false) {
+            return 'other';
+        }
         foreach (self::SECTION_KEYWORDS as $section => $keywords) {
             foreach ($keywords as $keyword) {
                 if (strpos($lower, $keyword) !== false) {
@@ -343,8 +367,15 @@ final class RulesExtractor
     {
         $found = [];
         foreach ($lines as $line) {
-            foreach (self::DEGREES as $level => $re) {
-                if (!preg_match($re, $line, $m, PREG_OFFSET_CAPTURE)) {
+            foreach (self::DEGREES as $level => $patterns) {
+                $m = null;
+                foreach ($patterns as $re) {
+                    if (preg_match($re, $line, $m, PREG_OFFSET_CAPTURE)) {
+                        break;
+                    }
+                    $m = null;
+                }
+                if ($m === null) {
                     continue;
                 }
                 $after = substr($line, $m[0][1] + strlen($m[0][0]));
@@ -392,12 +423,16 @@ final class RulesExtractor
 
     // ---- skills, interests, summary ---------------------------------------------------------
 
-    private function skills(array $lines): array
+    private function skills(array $lines, string $fullText = "", string $summaryText = ""): array
     {
         $out = [];
         foreach ($this->joinWrappedLines($lines) as $line) {
             if ($this->endsSkillsList($line)) {
                 break;
+            }
+            // "Languages:" on its own is a label for the list on the next line, not a skill
+            if (substr($line, -1) === ':') {
+                continue;
             }
             $extra = [];
             // "Compliance: KYC reviews, due diligence" -> the category and each item
@@ -425,6 +460,23 @@ final class RulesExtractor
                     continue;
                 }
                 $out[$lower] = $part;
+            }
+        }
+
+        // known skills named anywhere in the CV (e.g. only inside the job descriptions)
+        $dictionary = SkillDictionary::find($fullText, SkillDictionary::TECH);
+        $dictionary = array_merge($dictionary, SkillDictionary::find(implode("\n", $lines) . "\n" . $summaryText, SkillDictionary::SOFT));
+        foreach ($dictionary as $term) {
+            $lower = strtolower($term);
+            $already = false;
+            foreach (array_keys($out) as $existing) {
+                if (strpos($existing, $lower) !== false) {
+                    $already = true;
+                    break;
+                }
+            }
+            if (!$already) {
+                $out[$lower] = $term;
             }
         }
 
@@ -465,9 +517,17 @@ final class RulesExtractor
         if (preg_match('/\b(?:19|20)\d{2}\b|\b\d{1,2}\/\d{4}\b/', $line)) {
             return true;
         }
-        foreach (self::DEGREES as $re) {
-            if (preg_match($re, $line)) {
-                return true;
+        return $this->isDegreeLine($line);
+    }
+
+    /** True when the line names a degree (any level). */
+    public function isDegreeLine(string $line): bool
+    {
+        foreach (self::DEGREES as $patterns) {
+            foreach ($patterns as $re) {
+                if (preg_match($re, $line)) {
+                    return true;
+                }
             }
         }
 

@@ -112,9 +112,10 @@ final class CvImportView
         return $html . '</select>';
     }
 
-    private static function row(string $label, string $control, string $note = ''): string
+    private static function row(string $label, string $control, string $note = '', string $help = ''): string
     {
         return '<div class="row mb-3"><label class="col-sm-3 col-form-label">' . $label . '</label><div class="col-sm-9">' . $control
+            . ($help !== '' ? '<div class="form-text">' . self::e($help) . '</div>' : '')
             . ($note !== '' ? '<div class="form-text text-warning">' . $note . '</div>' : '') . '</div></div>';
     }
 
@@ -153,6 +154,14 @@ final class CvImportView
             . self::row('Education Level', self::select('education_level', $options['edulevel'], $f['education_level']))
             . self::row('Discipline', self::select('discipline', $options['discipline'], $f['discipline']), $note('discipline'))
             . self::row('Professional Certification', self::selectMulti('professional_cert', $options['profcert'], $f['professional_cert']), $note('professional_cert'))
+            . (CvImportService::hasOtherCertColumn()
+                ? self::row(
+                    'Other certifications',
+                    '<input type="text" class="form-control" name="other_certifications" maxlength="500" value="' . self::e($f['other_certifications'] ?? '') . '">',
+                    '',
+                    'Certifications from your CV that are not in the list above. Separate them with a semicolon.'
+                )
+                : '')
             . self::row('Learning Interest', '<input type="text" class="form-control" name="learning_interest" maxlength="500" value="' . self::e($f['learning_interest']) . '">')
             . self::row('Hobby', '<input type="text" class="form-control" name="hobby" maxlength="255" value="' . self::e($f['hobby']) . '">')
             . self::row('Organization Grade', self::select('organization_grade', $options['orggrade'], $f['organization_grade']))

@@ -2088,6 +2088,10 @@ class UserProfileViewer
               <div class="col-5 text-muted">Professional Cert</div>
               <div class="col-7">'.$professional_cert.'</div>
           </div>
+  '.(!empty($this->user_profiledetail['other_certifications'])
+      ? '<div class="row mb-2"><div class="col-5 text-muted">Other Certifications</div><div class="col-7">'
+        .htmlspecialchars((string) $this->user_profiledetail['other_certifications'], ENT_QUOTES, 'UTF-8').'</div></div>'
+      : '').'
   
           <div class="row mb-2">
               <div class="col-5 text-muted">Learning Interest</div>

@@ -3,6 +3,7 @@
 if (getenv('CV_VENDOR')) { require_once getenv('CV_VENDOR'); } // optional: autoload file that provides smalot/pdfparser
 require_once __DIR__ . '/../../lib/CvImport/CvImportException.php';
 require_once __DIR__ . '/../../lib/CvImport/TextExtractor.php';
+require_once __DIR__ . '/../../lib/CvImport/SkillDictionary.php';
 require_once __DIR__ . '/../../lib/CvImport/RulesExtractor.php';
 require_once __DIR__ . '/../../lib/CvImport/Mapper.php';
 

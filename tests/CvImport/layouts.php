@@ -1,5 +1,6 @@
 <?php
 // Usage: php tests/CvImport/layouts.php   — checks the rules engine on synthetic CV layouts (no real data).
+require_once __DIR__ . '/../../lib/CvImport/SkillDictionary.php';
 require_once __DIR__ . '/../../lib/CvImport/RulesExtractor.php';
 require_once __DIR__ . '/../../lib/CvImport/Mapper.php';
 
@@ -85,13 +86,65 @@ CRM applications.",
   ['department' => 'BANK_OPS', 'organization_grade' => 'SR', 'education_level' => 'BSC', 'discipline' => 'FIN', 'years_in_org' => '1 - 3 Years']],
 ];
 
+// Layout reported by the developer who tested the upload: US degree style ("B.S."), skills split into
+// labelled groups ("Languages:" on its own line), certifications that are not in the LMS list, and a
+// job title that must not end up as the department.
+$cases['developer feedback: B.S. degree, labelled skill groups, other certifications, engineer title'] = [
+"SENIOR SOFTWARE ENGINEER
+TECHNICAL SKILLS
+Languages:
+Python, TypeScript, SQL
+Frameworks & Tools:
+React, Node.js
+SOFT SKILLS
+Leadership, Mentoring
+EDUCATION
+B.S. in Computer Science
+Example University
+2014 – 2018 | GPA: 3.85/4.0
+CERTIFICATIONS
+AWS Certified Solutions Architect
+Issued 2023
+Certified Public Accountant (CPA)
+WORK EXPERIENCE
+Senior Full Stack Engineer | Example Cloud Tech (2021 – Present)
+• Built services using Go and Kafka, and used MS Office for reports.
+KEY PROJECTS
+Tool [Rust, Docker]",
+  ['education_level' => 'BSC', 'department' => 'IT', 'discipline' => 'ITD', 'organization_grade' => 'SR',
+   'professional_cert' => ['CPA'], 'other_certifications' => 'AWS Certified Solutions Architect',
+   '_skills' => ['Python', 'TypeScript', 'SQL', 'React', 'Node.js', 'Leadership', 'Mentoring', 'Kafka', 'Docker'],
+   '_not_skills' => ['Languages', 'Frameworks & Tools', 'Issued 2023']]];
+
+// short degree forms must not be read from ordinary text ("MS Office", "BA" inside a sentence)
+$cases['MS Office and BA are not degrees'] = [
+"WORK EXPERIENCE
+Office Administrator | Example Ltd (2020 – Present)
+Used MS Office daily and worked with the BA team.",
+  ['education_level' => '']];
+
+$options['discipline'] = $o(['ECO' => 'Economics', 'FIN' => 'Finance', 'ITD' => 'Information Technology']);
+
 $fail = 0;
 foreach ($cases as $name => [$text, $expect]) {
     $mapped = (new Mapper($now))->map((new RulesExtractor($now))->extract($text), $options);
     foreach ($expect as $field => $want) {
+        if ($field === '_skills') {
+            foreach ($want as $skill) {
+                if (!in_array($skill, $mapped['skills'], true)) { $fail++; echo "FAIL [$name] skill missing: $skill\n"; }
+            }
+            continue;
+        }
+        if ($field === '_not_skills') {
+            foreach ($want as $skill) {
+                if (in_array($skill, $mapped['skills'], true)) { $fail++; echo "FAIL [$name] should not be a skill: $skill\n"; }
+            }
+            continue;
+        }
         $got = $mapped['fields'][$field];
         if ($got !== $want) { $fail++; echo "FAIL [$name] $field: expected ", json_encode($want), ' got ', json_encode($got), "\n"; }
     }
+    if (isset($mapped['unmatched']['department'])) { $fail++; echo "FAIL [$name] the job title must never be reported as an unmatched department\n"; }
 }
 echo $fail ? "$fail failure(s)\n" : "all layout checks passed\n";
 exit($fail ? 1 : 0);

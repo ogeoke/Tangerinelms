@@ -21,7 +21,7 @@ final class Mapper
 
     private const DEPT_SYNONYMS = [
         ['/\b(hr|human resources?|people|talent|recruitment)\b/i', 'Human Resources'],
-        ['/\b(it|information technology|software|developer|devops|technology)\b/i', 'Information Technology'],
+        ['/\b(it|information technology|software|developer|devops|technology|engineer(?:ing)?|programmer|full[- ]?stack|front[- ]?end|back[- ]?end|cloud|cyber\w*|computer\w*|informatics|data (?:engineer|scientist))\b/i', 'Information Technology'],
         ['/\b(finance|financial|accounts?|accounting|accountant)\b/i', 'Finance'],
         ['/\btreasury\b/i', 'Treasury'],
         ['/\baudit/i', 'Internal audit'],
@@ -58,6 +58,7 @@ final class Mapper
             'education_level' => '',
             'discipline' => '',
             'professional_cert' => [],
+            'other_certifications' => '',
             'learning_interest' => '',
             'hobby' => '',
             'organization_grade' => '',
@@ -68,14 +69,16 @@ final class Mapper
         $role = $raw['current_role'] ?? null;
         $title = $role['title'] ?? '';
 
-        // department: only the job title is trusted (duties text mentions many departments)
-        if ($title !== '') {
-            $dept = $this->matchDepartment($title, $options['dept'] ?? []);
-            if ($dept !== null) {
-                $fields['department'] = $dept;
-            } else {
-                $unmatched['department'] = $title;
-            }
+        // department = the area of work, never the job title itself. It is inferred from words in the
+        // title ("Software Engineer" -> IT), then from the degree ("Computer Science" -> IT). The duties
+        // text is not used: it mentions many departments. Left blank when no option fits.
+        $degree = $this->highestDegree($raw['degrees'] ?? []);
+        $dept = $title !== '' ? $this->matchDepartment($title, $options['dept'] ?? []) : null;
+        if ($dept === null && $degree !== null && $degree['discipline'] !== '') {
+            $dept = $this->matchDepartment($degree['discipline'], $options['dept'] ?? []);
+        }
+        if ($dept !== null) {
+            $fields['department'] = $dept;
         }
 
         // organization grade from the seniority words in the title
@@ -92,14 +95,14 @@ final class Mapper
         }
 
         // highest degree
-        $degree = $this->highestDegree($raw['degrees'] ?? []);
         if ($degree !== null) {
             $code = $this->optionCodeByCodeOrText($options['edulevel'] ?? [], $degree['level'], $degree['text']);
             if ($code !== null) {
                 $fields['education_level'] = $code;
             }
             if ($degree['discipline'] !== '') {
-                $disc = $this->matchOption($degree['discipline'], $options['discipline'] ?? []);
+                $disc = $this->matchOption($degree['discipline'], $options['discipline'] ?? [])
+                    ?? $this->matchBySynonym($degree['discipline'], $options['discipline'] ?? []);
                 if ($disc !== null) {
                     $fields['discipline'] = $disc;
                 } else {
@@ -111,15 +114,27 @@ final class Mapper
         // professional certifications
         $certLines = $raw['cert_lines'] ?? [];
         $fields['professional_cert'] = $this->matchCerts($certLines, $options['profcert'] ?? []);
+        // certifications that are not in the admin's list are kept as free text ("other certifications")
+        // instead of being dropped; degree lines are not certifications
+        $degreeTexts = array_column($raw['degrees'] ?? [], 'text');
         $leftover = [];
         foreach ($certLines as $line) {
-            if (preg_match(self::CERT_HINT, $line) && strlen($line) <= 90 && !$this->lineMatchesCert($line, $options['profcert'] ?? [])) {
-                $leftover[] = trim(preg_split('/\t+/', $line)[0]);
+            $line = trim(preg_split('/\t+/', $line)[0]);
+            if ($line !== '' && preg_match(self::CERT_HINT, $line) && strlen($line) <= 90
+                && !in_array($line, $degreeTexts, true) && !$this->lineMatchesCert($line, $options['profcert'] ?? [])) {
+                $leftover[] = $line;
             }
         }
-        if (!empty($leftover)) {
-            $unmatched['professional_cert'] = implode('; ', array_slice(array_unique($leftover), 0, 5));
+        foreach ($raw['ai_certs'] ?? [] as $name) {
+            if (!$this->lineMatchesCert($name, $options['profcert'] ?? [])) {
+                $leftover[] = $name;
+            }
         }
+        $unique = [];
+        foreach ($leftover as $name) {
+            $unique[strtolower($name)] = $name;
+        }
+        $fields['other_certifications'] = implode('; ', array_slice(array_values($unique), 0, 8));
 
         $fields['learning_interest'] = implode(', ', $raw['learning'] ?? []);
         $fields['hobby'] = implode(', ', $raw['interests'] ?? []);
@@ -184,6 +199,38 @@ final class Mapper
         }
 
         return $bestScore >= 0.6 ? $best : null;
+    }
+
+    /**
+     * Fields of study that mean much the same thing. If the CV says one and the admin's list has
+     * another from the same group, that option is used ("Computer Science" -> "Information Technology").
+     */
+    private const DISCIPLINE_GROUPS = [
+        ['computer science', 'computing', 'software engineering', 'information technology', 'information systems', 'informatics', 'computer engineering'],
+        ['accounting', 'accountancy', 'finance', 'banking and finance', 'banking', 'financial management'],
+        ['business administration', 'management', 'business management', 'public administration'],
+        ['mass communication', 'communication', 'media studies', 'journalism', 'public relations'],
+        ['electrical engineering', 'electronic engineering', 'electrical and electronic engineering'],
+        ['economics', 'statistics', 'mathematics'],
+        ['law', 'legal studies', 'jurisprudence'],
+    ];
+
+    private function matchBySynonym(string $text, array $options): ?string
+    {
+        $n = $this->norm($text);
+        foreach (self::DISCIPLINE_GROUPS as $group) {
+            if (!in_array($n, $group, true)) {
+                continue;
+            }
+            foreach ($group as $alternative) {
+                $code = $this->matchOption($alternative, $options);
+                if ($code !== null) {
+                    return $code;
+                }
+            }
+        }
+
+        return null;
     }
 
     private function matchDepartment(string $title, array $options): ?string

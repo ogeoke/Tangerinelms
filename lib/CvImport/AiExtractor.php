@@ -147,6 +147,8 @@ final class AiExtractor
             'current_role' => $role,
             'degrees' => array_slice($degrees, 0, 5),
             'cert_lines' => self::list($data['certifications'] ?? [], 10, 90),
+            // every certification the AI named, kept even if it has no "certified"/"diploma" wording
+            'ai_certs' => self::list($data['certifications'] ?? [], 10, 90),
             'skills' => self::list($data['skills'] ?? [], 40, 45, 5),
             'learning' => self::list($data['currently_studying'] ?? [], 6, 80),
             'interests' => self::list($data['interests'] ?? [], 10, 40, 5),

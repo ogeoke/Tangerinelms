@@ -239,7 +239,58 @@ final class Mapper
         return $this->matchOption($text, $options) ?? $this->matchBySynonym($text, $options);
     }
 
-    private const DISCIPLINE_REJECT = ['n/a', 'n a', 'na', 'none', 'general', 'other', 'others', 'degree', 'studies', 'various', 'nil', 'unknown'];
+    /**
+     * The existing options closest to a field of study from the CV, best first, so the learner can pick
+     * one instead of adding a new entry. An option is suggested when it is in the same group of
+     * equivalent fields, shares a meaningful word ("Computer Science" / "Computer Engineering"), or is
+     * spelled very similarly ("Accountancy" / "Accounting").
+     *
+     * @return array [['code' => string, 'description' => string]]
+     */
+    public function suggestDisciplines(string $text, array $options, int $limit = 3): array
+    {
+        $n = $this->norm($text);
+        if ($n === '') {
+            return [];
+        }
+        $tokens = $this->tokens($text);
+        $groupTerms = [];
+        foreach (self::DISCIPLINE_GROUPS as $group) {
+            if (in_array($n, $group, true)) {
+                $groupTerms = array_merge($groupTerms, $group);
+            }
+        }
+
+        $scored = [];
+        foreach ($options as $o) {
+            $d = $this->norm($o['description']);
+            if ($d === '') {
+                continue;
+            }
+            $score = 0.0;
+            if (in_array($d, $groupTerms, true)) {
+                $score += 3;
+            }
+            $shared = count(array_intersect($tokens, $this->tokens($o['description'])));
+            $score += 1.5 * $shared;
+            similar_text($n, $d, $percent);
+            if ($percent >= 60) {
+                $score += $percent / 50;
+            }
+            if ($score >= 1.5) {
+                $scored[] = ['score' => $score, 'code' => $o['code'], 'description' => $o['description']];
+            }
+        }
+        usort($scored, function ($a, $b) {
+            return $b['score'] <=> $a['score'];
+        });
+
+        return array_map(function ($s) {
+            return ['code' => $s['code'], 'description' => $s['description']];
+        }, array_slice($scored, 0, $limit));
+    }
+
+    private const DISCIPLINE_REJECT =['n/a', 'n a', 'na', 'none', 'general', 'other', 'others', 'degree', 'studies', 'various', 'nil', 'unknown'];
 
     /**
      * Cleans a field of study taken from a CV so it is safe to add to the admin's list: no markup,

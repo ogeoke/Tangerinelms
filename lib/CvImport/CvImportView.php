@@ -155,7 +155,7 @@ final class CvImportView
             . '<h4 class="mt-3">Personal information</h4>'
             . self::row('Department', self::select('department', $options['dept'], $f['department']), $note('department'))
             . self::row('Education Level', self::select('education_level', $options['edulevel'], $f['education_level']))
-            . self::row('Discipline', self::select('discipline', $options['discipline'], $f['discipline']) . self::addDisciplineBlock($un['discipline'] ?? ''), isset($un['discipline']) && Mapper::normalizeDiscipline($un['discipline']) === null ? $note('discipline') : '')
+            . self::row('Discipline', self::select('discipline', $options['discipline'], $f['discipline']) . self::addDisciplineBlock($un['discipline'] ?? '', $options['discipline']), isset($un['discipline']) && Mapper::normalizeDiscipline($un['discipline']) === null ? $note('discipline') : '')
             . self::row('Professional Certification', self::selectMulti('professional_cert', $options['profcert'], $f['professional_cert']), $note('professional_cert'))
             . (CvImportService::hasOtherCertColumn()
                 ? self::row(
@@ -188,24 +188,48 @@ final class CvImportView
     }
 
     /**
-     * When the CV names a field of study that is not in the list: offer to add it (ticked by default; the
-     * learner can untick it, edit the wording, or pick an existing option instead).
+     * When the CV names a field of study that is not in the list. To keep the list from filling up with
+     * near-duplicates, the closest existing options are offered first (one click selects one). Adding a
+     * new entry is the last resort: unticked when something similar exists, ticked when nothing is close.
+     * A new entry is reviewed by an administrator before everyone can use it.
+     *
+     * @param array $disciplineOptions the discipline options the learner can see (code, description)
      */
-    private static function addDisciplineBlock(string $raw): string
+    private static function addDisciplineBlock(string $raw, array $disciplineOptions): string
     {
         $name = $raw !== '' ? Mapper::normalizeDiscipline($raw) : null;
         if ($name === null) {
             return '';
         }
+        $suggestions = (new Mapper())->suggestDisciplines($name, $disciplineOptions);
+        $needsApproval = DisciplineApproval::isAvailable();
 
-        return '<div id="cv-add-discipline" class="mt-2">'
-            . '<div class="form-check"><input class="form-check-input" type="checkbox" name="add_discipline" id="add_discipline" value="1" checked>'
-            . '<label class="form-check-label" for="add_discipline">Your CV says <strong>' . self::e($name) . '</strong>, which is not in the list. '
-            . 'Add it to the list of disciplines (everyone will be able to choose it):</label></div>'
+        $suggestionHtml = '';
+        if (!empty($suggestions)) {
+            $suggestionHtml = '<div class="mb-2">Your CV says <strong>' . self::e($name) . '</strong>. Is it close to one of these?'
+                . ' <span class="d-inline-flex flex-wrap gap-1 ms-1">';
+            foreach ($suggestions as $s) {
+                $suggestionHtml .= '<button type="button" class="forma-button forma-button-v1 btn-sm cv-discipline-suggestion" data-code="'
+                    . self::e($s['code']) . '">' . self::e($s['description']) . '</button>';
+            }
+            $suggestionHtml .= '</span></div>';
+        }
+
+        $intro = empty($suggestions)
+            ? 'Your CV says <strong>' . self::e($name) . '</strong>, which is not in the list. '
+            : 'None of these fit? ';
+
+        return '<div id="cv-add-discipline" class="mt-2">' . $suggestionHtml
+            . '<div class="form-check"><input class="form-check-input" type="checkbox" name="add_discipline" id="add_discipline" value="1"' . (empty($suggestions) ? ' checked' : '') . '>'
+            . '<label class="form-check-label" for="add_discipline">' . $intro . 'Add it as a new discipline'
+            . ($needsApproval ? ' (an administrator will review it first; until then only you can see it):' : ' (everyone will be able to choose it):') . '</label></div>'
             . '<input type="text" class="form-control mt-1" name="new_discipline" maxlength="60" value="' . self::e($name) . '"></div>'
             . '<script>(function(){var s=document.querySelector("select[name=discipline]"),b=document.getElementById("cv-add-discipline");'
-            . 'if(!s||!b)return;function t(){var off=s.value!=="";b.style.opacity=off?".5":"1";'
-            . 'b.querySelectorAll("input").forEach(function(i){i.disabled=off;});}s.addEventListener("change",t);t();})();</script>';
+            . 'if(!s||!b)return;var box=document.getElementById("add_discipline"),txt=b.querySelector("input[name=new_discipline]");'
+            . 'function t(){var off=s.value!=="";box.disabled=off;txt.disabled=off;b.querySelectorAll(".form-check,input[type=text]").forEach(function(n){n.style.opacity=off?".5":"1";});}'
+            . 's.addEventListener("change",t);'
+            . 'b.querySelectorAll(".cv-discipline-suggestion").forEach(function(btn){btn.addEventListener("click",function(){'
+            . 's.value=btn.getAttribute("data-code");box.checked=false;s.dispatchEvent(new Event("change"));});});t();})();</script>';
     }
 
     // ---- editing skills by hand ---------------------------------------------------------------

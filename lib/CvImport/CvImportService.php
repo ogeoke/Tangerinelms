@@ -178,7 +178,7 @@ final class CvImportService
             // a discipline that is not in the list yet is added to it, but only if the learner ticked
             // "add it" on the review page and did not pick an existing one
             if ($detail['discipline'] === '' && !empty($post['add_discipline'])) {
-                $found = self::findOrCreateDiscipline((string) ($post['new_discipline'] ?? ''), $options['discipline']);
+                $found = self::findOrCreateDiscipline((string) ($post['new_discipline'] ?? ''), $options['discipline'], $idUser);
                 if ($found !== null) {
                     $detail['discipline'] = $found['code'];
                     $createdDiscipline = $found['created'] ? $found : null;
@@ -198,10 +198,11 @@ final class CvImportService
         }
 
         if ($createdDiscipline !== null) {
-            self::audit('Discipline added to the system list from a CV', 'cv.discipline_added', $idUser, AuditLog::RESULT_SUCCESS, [
-                'Discipline' => $createdDiscipline['description'],
-                'Code' => $createdDiscipline['code'],
-            ]);
+            // "added by" audit entry, and tell the administrators it is waiting for approval
+            DisciplineApproval::auditAdded((int) $createdDiscipline['id'], $createdDiscipline['code'], $createdDiscipline['description'], $idUser);
+            if ($createdDiscipline['pending']) {
+                DisciplineApproval::notifyAdmins($createdDiscipline['description'], $idUser);
+            }
         }
 
         self::audit('CV import saved to profile', 'cv.saved', $idUser, AuditLog::RESULT_SUCCESS, [
@@ -225,40 +226,55 @@ final class CvImportService
      * list, or an equivalent one (Computer Science / Information Technology), is reused instead of
      * creating a duplicate. Must be called inside the save transaction.
      *
-     * @param array $options the current discipline options (code, description)
+     * A new discipline is saved as "pending" with who added it: only that learner sees it until an
+     * administrator approves it (see DisciplineApproval). If the approval columns do not exist yet
+     * (migration not run) it is added as approved, as before.
      *
-     * @return array|null ['code', 'description', 'created' => bool], or null when the text is not usable
+     * @param array $options the discipline options the learner can see (code, description)
+     * @param int   $idUser  the learner adding it
+     *
+     * @return array|null ['code', 'description', 'created' => bool, 'pending' => bool, 'id' => int], or null when the text is not usable
      */
-    public static function findOrCreateDiscipline(string $text, array $options): ?array
+    public static function findOrCreateDiscipline(string $text, array $options, int $idUser = 0): ?array
     {
         $name = Mapper::normalizeDiscipline($text);
         if ($name === null) {
             return null;
         }
-        $existing = (new Mapper())->findExistingDiscipline($name, $options);
-        if ($existing !== null) {
-            return ['code' => $existing, 'description' => $name, 'created' => false];
-        }
 
-        // codes already used in this tenant's scope (the admin screen checks the same way)
-        $taken = array_column($options, 'code');
+        // compare with every discipline in this tenant's scope, pending ones included, so two learners
+        // do not add the same field twice and codes stay unique (the admin screen checks the same way)
+        $all = $options;
         $scope = function_exists('getTenantQuery') ? getTenantQuery('core_system_variables') : '';
-        $res = sql_query('SELECT code FROM core_system_variables WHERE parent_id = ' . self::DISCIPLINE_PARENT . ' ' . $scope);
+        $res = sql_query('SELECT code, description FROM core_system_variables WHERE parent_id = ' . self::DISCIPLINE_PARENT . ' ' . $scope);
         while ($res && ($row = sql_fetch_assoc($res))) {
-            $taken[] = $row['code'];
+            $all[] = ['code' => $row['code'], 'description' => $row['description']];
         }
-        $code = Mapper::codeFor($name, $taken);
 
-        $ok = sql_query('INSERT INTO core_system_variables (parent_id, description, code) VALUES ('
-            . self::DISCIPLINE_PARENT . ", '" . self::esc($name) . "', '" . self::esc($code) . "')");
-        if (!$ok) {
+        $existing = (new Mapper())->findExistingDiscipline($name, $all);
+        if ($existing !== null) {
+            return ['code' => $existing, 'description' => $name, 'created' => false, 'pending' => false, 'id' => 0];
+        }
+        $code = Mapper::codeFor($name, array_column($all, 'code'));
+
+        $pending = DisciplineApproval::isAvailable();
+        if ($pending) {
+            $now = isMssql() ? 'GETDATE()' : 'NOW()';
+            $sql = 'INSERT INTO core_system_variables (parent_id, description, code, status, added_by, added_at) VALUES ('
+                . self::DISCIPLINE_PARENT . ", '" . self::esc($name) . "', '" . self::esc($code) . "', '" . DisciplineApproval::PENDING . "', " . (int) $idUser . ", $now)";
+        } else {
+            $sql = 'INSERT INTO core_system_variables (parent_id, description, code) VALUES ('
+                . self::DISCIPLINE_PARENT . ", '" . self::esc($name) . "', '" . self::esc($code) . "')";
+        }
+        if (!sql_query($sql)) {
             throw new \RuntimeException('discipline write failed');
         }
+        $id = (int) sql_insert_id();
         if (function_exists('updateTenantIdAfterInsert')) {
             updateTenantIdAfterInsert('core_system_variables');
         }
 
-        return ['code' => $code, 'description' => $name, 'created' => true];
+        return ['code' => $code, 'description' => $name, 'created' => true, 'pending' => $pending, 'id' => $id];
     }
 
     public static function hasOtherCertColumn(): bool

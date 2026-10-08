@@ -15,11 +15,23 @@ course recommendation page.
 4. **Review page** shows: personal-information fields (pre-filled), skills (set a level, tick "I want to
    develop"), career preferences. Values that do not match an admin-defined option are left blank and
    shown as "found in your CV but not in our list".
-5. A discipline from the CV that is not in the list is offered as **"add it to the list"** (ticked by default, wording editable,
-   ignored if the learner picks an existing option). On Save it is added to **Settings -> System Variables -> Discipline** with a
-   generated short code, stamped for the tenant like the admin screen does. Equivalent fields (Computer Science / Information
-   Technology) reuse the existing option instead of creating a duplicate. Junk ("N/A", years, sentences) is never added, and an
-   audit entry records every addition.
+5. **A discipline from the CV that is not in the list.** To avoid unnecessary new entries the review page first offers the
+   **closest existing options** (one click selects one). Only if none fits can the learner **add it as a new discipline**
+   (unticked when something similar exists, ticked when nothing is close; the wording is editable; ignored if an existing option is
+   picked). Equivalent fields (Computer Science / Information Technology) and anything already in the list, **including disciplines
+   still waiting for approval**, are reused instead of duplicated. Junk ("N/A", years, sentences) is never added.
+   - **Approval:** a new discipline is saved in `core_system_variables` as `pending` with `added_by` / `added_at`. Until an
+     administrator approves it only the learner who added it can see it in dropdowns (everyone else sees approved options only; a
+     profile can always show its own value). Rows that existed before are `approved`.
+   - **Approval page:** `index.php?r=adm/setting/disciplineapproval` (same permission as System Variables) lists pending disciplines with
+     who added them and **Approve / Reject**. The Discipline tab also shows a banner with the pending count and a "Pending approval" badge.
+     Approve makes it visible to everyone. Reject removes it and clears it from the profiles that used it.
+   - **Notification:** adding a pending discipline raises the **`DisciplineApproval`** event (Event Manager, email, to super admins and
+     admins). The email carries *who added it*, the *discipline* and the *link to the approval page*; it is sent with the
+     `_DISCIPLINE_APPROVAL_TEXT` mail template, which an admin can edit under the email templates.
+   - **Audit log:** three entries - `cv.discipline_added` ("added by": who, the discipline, status pending),
+     `cv.discipline_approved` (approver and who added it) and `cv.discipline_rejected` (rejecter and who added it).
+   - Before the migrations are run a new discipline is added as approved (the old behaviour), with no notification.
 6. **Skills can be edited without a CV:** on the profile, **Edit skills** lets the learner change a skill level, tick "I want to
    develop", add or remove skills and edit career preferences. Skills that came from a CV keep that origin; new ones are manual.
    **Delete my CV data** only removes the CV-imported skills.
@@ -74,8 +86,9 @@ a new `profile` key (additive; the mobile app does not display it yet).
 ## Deploy steps
 
 1. `composer install` (PDF reading needs `smalot/pdfparser`; without it PDF uploads show "upload a DOCX").
-2. Run migrations (creates the three tables and the `other_certifications` column). Until then the CV pages and profile row will not work,
-   but the home page still loads (recommendations fail safe).
+2. Run migrations (creates the three tables and the `other_certifications` column; `Version20261010000001` adds the approval columns to
+   `core_system_variables`; `Version20261010000002` registers the `DisciplineApproval` event, its email template and language text).
+   Until then the CV pages and profile row will not work, but the home page still loads (recommendations fail safe).
 3. Optional: configure the API key under Knowledge AI Assistant → Settings to turn on the AI reader.
 
 ## What has been tested
@@ -100,8 +113,19 @@ a new `profile` key (additive; the mobile app does not display it yet).
 - [ ] Unmatched values are blank and listed as "not in our list" (Discipline); the job title is never shown as a department.
 - [ ] Education Level, Department and Discipline are picked for a CV that says "B.S. in Computer Science" and an
       engineering job title (Discipline needs a matching option, e.g. Information Technology, in System Variables).
-- [ ] A discipline that is not in the list is offered as "add it"; on Save it appears under Settings -> System Variables -> Discipline
-      (and in the dropdown for other users); an equivalent existing option is reused; unticking it leaves Discipline blank; it is audited.
+- [ ] Both new migrations (`Version20261010000001`, `Version20261010000002`) run on MSSQL and MySQL; existing system variables become `approved`.
+- [ ] A CV with a discipline close to an existing one (e.g. Computer Science) shows suggestions; clicking one selects it and disables "add"; "add" is unticked.
+- [ ] A CV with a genuinely new discipline: "add" is ticked; on Save the learner sees it in their own dropdown and on their profile, **other users do not
+      see it**, and it shows under Settings -> System Variables -> Discipline with "Pending approval".
+- [ ] The admins receive the **Discipline awaiting approval** email (event "DisciplineApproval" in Event Manager) with who added it, the discipline
+      and a working link to the approval page; it also appears in the Event Manager list of events.
+- [ ] Approval page: **Approve** makes it visible to all users; **Reject** removes it and clears it from the learner's profile; approving or
+      rejecting twice (two admins, or a refresh) is harmless and shows the "already approved or rejected" message; a non-admin cannot open it.
+- [ ] Audit log has the three entries: `cv.discipline_added`, `cv.discipline_approved`, `cv.discipline_rejected`, each naming who added it.
+- [ ] A second learner whose CV has the same new discipline reuses the pending entry instead of adding another.
+- [ ] In a multi-tenant instance the new discipline is stamped with the tenant, only that tenant's admins can approve it, and the notification
+      reaches the right admins (see the open items below).
+- [ ] The Edit button on System Variables now opens with the full multi-word description (the old table broke on spaces).
 - [ ] **Edit skills** on the profile: change a level, tick/untick develop, add a skill, remove a skill, clear career preferences; the
       profile and the recommendation row reflect it; CV-sourced skills still disappear with **Delete my CV data**, manual ones stay.
 - [ ] Certifications not in the LMS list appear under **Other certifications**, are saved, and show on the profile.
@@ -133,10 +157,15 @@ a new `profile` key (additive; the mobile app does not display it yet).
 ## Known limits / open items
 
 - The AI reader supports OpenAI only (same as the Knowledge Assistant) and has no separate CV-only switch.
-- Department, Discipline and Professional Certification only fill when an admin has added a matching
-  option under System Variables.
+- Department and Professional Certification only fill when an admin has added a matching option under System Variables.
+  Discipline can also be added from a CV, but only after an administrator approves it (see above). Department is **not** auto-added.
+- Discipline approval: the notification goes to the super admin and admin groups, like the other admin alerts. In a multi-tenant
+  instance this may reach staff of the main tenant instead of (or as well as) the tenant's own admins - check on staging.
+  The learner is not told when a discipline is approved or rejected (a rejected one is simply cleared from their profile).
+  To change the wording before approving, use Edit under System Variables -> Discipline.
 - `appLms/lib/lib.user_profile.php` has a second `saveProfileData()` (around line 4271) that was **not**
   reviewed or hardened.
-- Mobile app: display of the new `profile` recommendations is **deferred** (planned last).
+- Mobile app: the display of the new `profile` recommendations is built on the mobile repo branch `feature/profile-recommendations`
+  (not pushed or reviewed yet).
 - The existing learner "Recommendations" sidebar item was assumed to open the home recommendations
   page; confirm where it points.

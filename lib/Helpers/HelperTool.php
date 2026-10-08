@@ -170,7 +170,13 @@ class HelperTool
                 "AND code IN($code) " :
                 "AND code IN('$code') ";
         } else {
-            $codeQuery = "";
+            // a full list (dropdowns): hide disciplines that are still waiting for approval, except the
+            // ones the current user added. A lookup by code is never filtered, so a profile can always
+            // show its own value.
+            $codeQuery = \FormaLms\lib\CvImport\DisciplineApproval::visibilityClause(
+                (int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(),
+                \FormaLms\lib\CvImport\DisciplineApproval::isAvailable()
+            );
         }
 
         $query = "SELECT * FROM core_system_variables WHERE 1=1 $parentIdQuery $codeQuery ORDER BY parent_id, id";

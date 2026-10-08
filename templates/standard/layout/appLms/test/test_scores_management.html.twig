@@ -7,6 +7,7 @@
         <form method="post" action="index.php?modname=test&op=updatepoint" class="test-modern-form mb-4">
             <input type="hidden" name="modname" value="test" />
             <input type="hidden" name="op" value="updatepoint" />
+            <input type="hidden" name="authentic_request" value="{{ Util_getSignature() }}" />
             <input type="hidden" name="idTest" value="{{ idTest }}" />
             <input type="hidden" name="back_url" value="{{ back_url_encoded }}" />
 
@@ -50,6 +51,7 @@
         <form method="post" action="index.php?modname=test&op=modassignpoint" class="test-modern-form">
             <input type="hidden" name="modname" value="test" />
             <input type="hidden" name="op" value="modassignpoint" />
+            <input type="hidden" name="authentic_request" value="{{ Util_getSignature() }}" />
             <input type="hidden" name="idTest" value="{{ idTest }}" />
             <input type="hidden" name="back_url" value="{{ back_url_encoded }}" />
 

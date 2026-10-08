@@ -36,8 +36,11 @@ final class CvImportView
 
         $actions = '';
         if ($isOwner) {
-            $actions = '<a href="' . $url('cv_upload') . '" class="forma-button forma-button-v1 btn-sm float-end">'
-                . (empty($skills) ? 'Upload CV' : 'Update from CV') . '</a>';
+            // skills can be edited by hand at any time; a CV is only one way to fill them in
+            $actions = '<span class="d-flex gap-2">'
+                . '<a href="' . $url('cv_edit') . '" class="forma-button btn-sm">Edit skills</a>'
+                . '<a href="' . $url('cv_upload') . '" class="forma-button forma-button-v1 btn-sm">'
+                . (empty($skills) ? 'Upload CV' : 'Update from CV') . '</a></span>';
         }
 
         $chips = '';
@@ -47,7 +50,7 @@ final class CvImportView
                 . ($s['develop'] ? ' <small class="text-success">&#9650; developing</small>' : '') . '</span>';
         }
         if ($chips === '') {
-            $chips = '<span class="text-muted">No skills yet.' . ($isOwner ? ' Upload your CV to add them.' : '') . '</span>';
+            $chips = '<span class="text-muted">No skills yet.' . ($isOwner ? ' Add them with Edit skills, or upload your CV.' : '') . '</span>';
         }
 
         $prefHtml = '';
@@ -152,7 +155,7 @@ final class CvImportView
             . '<h4 class="mt-3">Personal information</h4>'
             . self::row('Department', self::select('department', $options['dept'], $f['department']), $note('department'))
             . self::row('Education Level', self::select('education_level', $options['edulevel'], $f['education_level']))
-            . self::row('Discipline', self::select('discipline', $options['discipline'], $f['discipline']), $note('discipline'))
+            . self::row('Discipline', self::select('discipline', $options['discipline'], $f['discipline']) . self::addDisciplineBlock($un['discipline'] ?? ''), isset($un['discipline']) && Mapper::normalizeDiscipline($un['discipline']) === null ? $note('discipline') : '')
             . self::row('Professional Certification', self::selectMulti('professional_cert', $options['profcert'], $f['professional_cert']), $note('professional_cert'))
             . (CvImportService::hasOtherCertColumn()
                 ? self::row(
@@ -167,7 +170,9 @@ final class CvImportView
             . self::row('Organization Grade', self::select('organization_grade', $options['orggrade'], $f['organization_grade']))
             . self::row('Years in Organization', $years)
             . '<h4 class="mt-4">Skills</h4><p class="text-muted">Set your level for each skill and tick the ones you want to develop. Remove any that are not right.</p>'
-            . self::skillsTable($proposal['skills'])
+            . self::skillsTable(array_map(function ($name) {
+                return ['name' => $name, 'level' => 'intermediate', 'develop' => false];
+            }, array_values($proposal['skills'])))
             . '<h4 class="mt-4">Career preferences</h4>'
             . self::row('Desired role', '<input type="text" class="form-control" name="desired_role" maxlength="255">')
             . self::row('Desired department', self::select('desired_department', $options['dept'], ''))
@@ -177,10 +182,56 @@ final class CvImportView
             . '<a class="forma-button forma-button-v1" href="' . self::e($backUrl) . '">Cancel</a>'
             . \Form::closeButtonSpace()
             . \Form::closeForm()
-            . '</div></div>'
-            . '<script>document.querySelectorAll(".cv-skill-remove").forEach(function(b){b.addEventListener("click",function(){b.closest("tr").remove();});});</script>';
+            . '</div></div>';
 
         return $html;
+    }
+
+    /**
+     * When the CV names a field of study that is not in the list: offer to add it (ticked by default; the
+     * learner can untick it, edit the wording, or pick an existing option instead).
+     */
+    private static function addDisciplineBlock(string $raw): string
+    {
+        $name = $raw !== '' ? Mapper::normalizeDiscipline($raw) : null;
+        if ($name === null) {
+            return '';
+        }
+
+        return '<div id="cv-add-discipline" class="mt-2">'
+            . '<div class="form-check"><input class="form-check-input" type="checkbox" name="add_discipline" id="add_discipline" value="1" checked>'
+            . '<label class="form-check-label" for="add_discipline">Your CV says <strong>' . self::e($name) . '</strong>, which is not in the list. '
+            . 'Add it to the list of disciplines (everyone will be able to choose it):</label></div>'
+            . '<input type="text" class="form-control mt-1" name="new_discipline" maxlength="60" value="' . self::e($name) . '"></div>'
+            . '<script>(function(){var s=document.querySelector("select[name=discipline]"),b=document.getElementById("cv-add-discipline");'
+            . 'if(!s||!b)return;function t(){var off=s.value!=="";b.style.opacity=off?".5":"1";'
+            . 'b.querySelectorAll("input").forEach(function(i){i.disabled=off;});}s.addEventListener("change",t);t();})();</script>';
+    }
+
+    // ---- editing skills by hand ---------------------------------------------------------------
+
+    public static function editPage(array $skills, array $pref, array $options, string $action, string $backUrl): string
+    {
+        return \getContentHeader('Edit skills', [
+                ['label' => 'User Profile', 'url' => $backUrl],
+                ['label' => 'Edit skills'],
+            ])
+            . '<div class="box"><div class="box-body">'
+            . '<p>Change your level for a skill, tick the ones you want to develop, add new skills or remove the ones that no longer apply. '
+            . 'Your course recommendations use these. <strong>Nothing changes until you press Save.</strong></p>'
+            . \Form::openForm('cv_edit_form', $action)
+            . '<h4 class="mt-3">Skills</h4>'
+            . self::skillsTable($skills)
+            . '<h4 class="mt-4">Career preferences</h4>'
+            . self::row('Desired role', '<input type="text" class="form-control" name="desired_role" maxlength="255" value="' . self::e($pref['desired_role']) . '">')
+            . self::row('Desired department', self::select('desired_department', $options['dept'], (string) $pref['desired_department']))
+            . self::row('Learning goals', '<textarea class="form-control" name="learning_goals" rows="3" maxlength="1000" placeholder="What do you want to learn or achieve next?">' . self::e($pref['learning_goals']) . '</textarea>')
+            . \Form::openButtonSpace()
+            . \Form::getButton('skills_save', 'skills_save', 'Save')
+            . '<a class="forma-button forma-button-v1" href="' . self::e($backUrl) . '">Cancel</a>'
+            . \Form::closeButtonSpace()
+            . \Form::closeForm()
+            . '</div></div>';
     }
 
     private static function selectMulti(string $name, array $options, array $selected): string
@@ -193,24 +244,45 @@ final class CvImportView
         return $html . '</select>';
     }
 
+    /** One editable skill row. $key ties the name, level and "develop" boxes of that row together. */
+    private static function skillRow(string $key, array $skill): string
+    {
+        $levelSelect = '<select class="form-control form-control-sm" name="skill_level[' . $key . ']">';
+        foreach (CvImportService::LEVELS as $value => $label) {
+            $levelSelect .= '<option value="' . $value . '"' . (($skill['level'] ?? 'intermediate') === $value ? ' selected' : '') . '>' . $label . '</option>';
+        }
+        $levelSelect .= '</select>';
+
+        return '<tr><td><input type="text" class="form-control form-control-sm" name="skill_name[' . $key . ']" maxlength="150" value="' . self::e($skill['name'] ?? '') . '" placeholder="Skill"></td>'
+            . '<td>' . $levelSelect . '</td>'
+            . '<td><label><input type="checkbox" name="skill_develop[]" value="' . $key . '"' . (!empty($skill['develop']) ? ' checked' : '') . '> I want to develop</label></td>'
+            . '<td><button type="button" class="btn btn-link btn-sm text-danger cv-skill-remove" title="Remove">&times;</button></td></tr>';
+    }
+
+    /**
+     * The skills table, shared by the review page and the edit page: change the level, tick "develop",
+     * remove a row, or add a new skill. Always shown (even with no skills) so skills can be added by hand.
+     *
+     * @param array $skills [['name', 'level', 'develop']]
+     */
     private static function skillsTable(array $skills): string
     {
-        if (empty($skills)) {
-            return '<p class="text-muted">No skills were found in your CV. You can add them later.</p>';
+        $rows = '';
+        foreach (array_values($skills) as $i => $skill) {
+            $rows .= self::skillRow((string) $i, $skill);
         }
-        $html = '<table class="table table-sm align-middle"><thead><tr><th>Skill</th><th style="width:180px">Level</th><th style="width:130px">Develop</th><th style="width:60px"></th></tr></thead><tbody>';
-        foreach (array_values($skills) as $i => $name) {
-            $levelSelect = '<select class="form-control form-control-sm" name="skill_level[' . $i . ']">';
-            foreach (CvImportService::LEVELS as $key => $label) {
-                $levelSelect .= '<option value="' . $key . '"' . ($key === 'intermediate' ? ' selected' : '') . '>' . $label . '</option>';
-            }
-            $levelSelect .= '</select>';
-            $html .= '<tr><td><input type="text" class="form-control form-control-sm" name="skill_name[' . $i . ']" maxlength="150" value="' . self::e($name) . '"></td>'
-                . '<td>' . $levelSelect . '</td>'
-                . '<td><label><input type="checkbox" name="skill_develop[]" value="' . $i . '"> I want to develop</label></td>'
-                . '<td><button type="button" class="btn btn-link btn-sm text-danger cv-skill-remove" title="Remove">&times;</button></td></tr>';
-        }
+        // the template row for "Add a skill"; __K__ is replaced by a new unique key in the browser
+        $template = self::skillRow('__K__', ['name' => '', 'level' => 'intermediate', 'develop' => false]);
 
-        return $html . '</tbody></table>';
+        return '<table class="table table-sm align-middle"><thead><tr><th>Skill</th><th style="width:180px">Level</th><th style="width:150px">Develop</th><th style="width:60px"></th></tr></thead>'
+            . '<tbody id="cv-skills-body">' . $rows . '</tbody></table>'
+            . '<button type="button" id="cv-skill-add" class="forma-button forma-button-v1 btn-sm">+ Add a skill</button>'
+            . '<script type="text/template" id="cv-skill-template">' . $template . '</script>'
+            . '<script>(function(){var body=document.getElementById("cv-skills-body"),n=0,'
+            . 'tpl=document.getElementById("cv-skill-template").innerHTML;'
+            . 'document.getElementById("cv-skill-add").addEventListener("click",function(){n++;'
+            . 'var t=document.createElement("tbody");t.innerHTML=tpl.replace(/__K__/g,"n"+n);body.appendChild(t.firstElementChild);'
+            . 'var f=body.lastElementChild.querySelector("input[type=text]");if(f)f.focus();});'
+            . 'body.addEventListener("click",function(e){if(e.target.classList.contains("cv-skill-remove")){e.target.closest("tr").remove();}});})();</script>';
     }
 }

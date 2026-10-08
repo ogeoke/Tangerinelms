@@ -173,7 +173,17 @@ final class CvImportService
 
         $db = \FormaLms\db\DbConn::getInstance();
         $db->start_transaction();
+        $createdDiscipline = null;
         try {
+            // a discipline that is not in the list yet is added to it, but only if the learner ticked
+            // "add it" on the review page and did not pick an existing one
+            if ($detail['discipline'] === '' && !empty($post['add_discipline'])) {
+                $found = self::findOrCreateDiscipline((string) ($post['new_discipline'] ?? ''), $options['discipline']);
+                if ($found !== null) {
+                    $detail['discipline'] = $found['code'];
+                    $createdDiscipline = $found['created'] ? $found : null;
+                }
+            }
             self::saveDetail($idUser, $detail);
             self::replaceCvSkills($idUser, $skills);
             self::savePref($idUser, $pref);
@@ -187,6 +197,13 @@ final class CvImportService
             return false;
         }
 
+        if ($createdDiscipline !== null) {
+            self::audit('Discipline added to the system list from a CV', 'cv.discipline_added', $idUser, AuditLog::RESULT_SUCCESS, [
+                'Discipline' => $createdDiscipline['description'],
+                'Code' => $createdDiscipline['code'],
+            ]);
+        }
+
         self::audit('CV import saved to profile', 'cv.saved', $idUser, AuditLog::RESULT_SUCCESS, [
             'Profile fields filled' => count(array_filter($detail, function ($v) {
                 return $v !== '';
@@ -195,6 +212,53 @@ final class CvImportService
         ]);
 
         return true;
+    }
+
+    /** System variable group (parent_id) that holds the disciplines. */
+    private const DISCIPLINE_PARENT = 3;
+
+    /**
+     * Finds the option that already covers a field of study, or adds it to the system variables
+     * (the same table the admin edits under Settings -> System Variables -> Discipline).
+     *
+     * The text is cleaned first (no markup, years or sentences). An option that is already in the
+     * list, or an equivalent one (Computer Science / Information Technology), is reused instead of
+     * creating a duplicate. Must be called inside the save transaction.
+     *
+     * @param array $options the current discipline options (code, description)
+     *
+     * @return array|null ['code', 'description', 'created' => bool], or null when the text is not usable
+     */
+    public static function findOrCreateDiscipline(string $text, array $options): ?array
+    {
+        $name = Mapper::normalizeDiscipline($text);
+        if ($name === null) {
+            return null;
+        }
+        $existing = (new Mapper())->findExistingDiscipline($name, $options);
+        if ($existing !== null) {
+            return ['code' => $existing, 'description' => $name, 'created' => false];
+        }
+
+        // codes already used in this tenant's scope (the admin screen checks the same way)
+        $taken = array_column($options, 'code');
+        $scope = function_exists('getTenantQuery') ? getTenantQuery('core_system_variables') : '';
+        $res = sql_query('SELECT code FROM core_system_variables WHERE parent_id = ' . self::DISCIPLINE_PARENT . ' ' . $scope);
+        while ($res && ($row = sql_fetch_assoc($res))) {
+            $taken[] = $row['code'];
+        }
+        $code = Mapper::codeFor($name, $taken);
+
+        $ok = sql_query('INSERT INTO core_system_variables (parent_id, description, code) VALUES ('
+            . self::DISCIPLINE_PARENT . ", '" . self::esc($name) . "', '" . self::esc($code) . "')");
+        if (!$ok) {
+            throw new \RuntimeException('discipline write failed');
+        }
+        if (function_exists('updateTenantIdAfterInsert')) {
+            updateTenantIdAfterInsert('core_system_variables');
+        }
+
+        return ['code' => $code, 'description' => $name, 'created' => true];
     }
 
     public static function hasOtherCertColumn(): bool
@@ -241,9 +305,77 @@ final class CvImportService
         }
     }
 
-    private static function savePref(int $idUser, array $p): void
+    /**
+     * Saves the learner's own edits of their skills and career preferences (no CV involved).
+     * The edited list replaces the whole list, so a skill can be removed, renamed, re-levelled or
+     * added by hand. Skills that came from a CV keep that origin, new ones are marked as manual.
+     *
+     * @param array $post the edit form fields (skill_name[], skill_level[], skill_develop[], desired_role ...)
+     */
+    public static function saveSkillsAndPrefs(int $idUser, array $post): bool
+    {
+        $options = self::options();
+        $skills = self::cleanSkills($post['skill_name'] ?? [], $post['skill_level'] ?? [], (array) ($post['skill_develop'] ?? []));
+        $pref = [
+            'desired_role' => self::clean($post['desired_role'] ?? '', 255),
+            'desired_department' => self::pickCode($post['desired_department'] ?? '', $options['dept']),
+            'learning_goals' => self::clean($post['learning_goals'] ?? '', 1000),
+        ];
+        $sources = self::getSkillSources($idUser);
+
+        $db = \FormaLms\db\DbConn::getInstance();
+        $db->start_transaction();
+        try {
+            if (!sql_query("DELETE FROM core_user_skill WHERE user_idst = $idUser")) {
+                throw new \RuntimeException('skill delete failed');
+            }
+            foreach ($skills as $s) {
+                $source = $sources[strtolower($s['name'])] ?? 'manual';
+                if (!sql_query("INSERT INTO core_user_skill (user_idst, skill_name, skill_level, want_to_develop, source) VALUES ($idUser, '"
+                    . self::esc($s['name']) . "', '" . self::esc($s['level']) . "', " . (int) $s['develop'] . ", '" . self::esc($source) . "')")) {
+                    throw new \RuntimeException('skill write failed');
+                }
+            }
+            self::savePref($idUser, $pref, true);
+            $db->commit();
+        } catch (\Throwable $e) {
+            $db->rollback();
+            \Log::add('Skills update failed: ' . $e->getMessage());
+            self::audit('Skills update failed', 'skills.update_failed', $idUser, AuditLog::RESULT_FAILED);
+
+            return false;
+        }
+
+        self::audit('Skills and career preferences updated by the learner', 'skills.updated', $idUser, AuditLog::RESULT_SUCCESS, [
+            'Skills' => count($skills),
+            'Marked to develop' => count(array_filter($skills, function ($s) {
+                return $s['develop'] === 1;
+            })),
+        ]);
+
+        return true;
+    }
+
+    /** @return array lower-case skill name => 'cv' | 'manual' */
+    private static function getSkillSources(int $idUser): array
+    {
+        $out = [];
+        $res = sql_query("SELECT skill_name, source FROM core_user_skill WHERE user_idst = $idUser");
+        while ($res && ($r = sql_fetch_assoc($res))) {
+            $out[strtolower($r['skill_name'])] = $r['source'];
+        }
+
+        return $out;
+    }
+
+    private static function savePref(int $idUser, array $p, bool $allowClear = false): void
     {
         if ($p['desired_role'] === '' && $p['desired_department'] === '' && $p['learning_goals'] === '') {
+            // the CV flow leaves existing preferences alone; the edit page lets the learner clear them
+            if ($allowClear) {
+                sql_query('DELETE FROM core_user_career_pref WHERE user_idst = ' . $idUser);
+            }
+
             return;
         }
         $exists = sql_query('SELECT 1 FROM core_user_career_pref WHERE user_idst = ' . $idUser);

@@ -233,6 +233,64 @@ final class Mapper
         return null;
     }
 
+    /** The existing option that already covers this field of study (exact, close or equivalent), or null. */
+    public function findExistingDiscipline(string $text, array $options): ?string
+    {
+        return $this->matchOption($text, $options) ?? $this->matchBySynonym($text, $options);
+    }
+
+    private const DISCIPLINE_REJECT = ['n/a', 'n a', 'na', 'none', 'general', 'other', 'others', 'degree', 'studies', 'various', 'nil', 'unknown'];
+
+    /**
+     * Cleans a field of study taken from a CV so it is safe to add to the admin's list: no markup,
+     * no years or brackets, at most 6 words and 60 characters, Title Case. Null when it does not look
+     * like a field of study (empty, a sentence, a number, "N/A"...).
+     */
+    public static function normalizeDiscipline(string $raw): ?string
+    {
+        $t = trim(strip_tags($raw));
+        $t = preg_replace('/\([^)]*\)/u', ' ', $t) ?? $t;
+        $t = preg_replace('/\b(?:degree|honou?rs|hons|programme|program)\b\.?/iu', ' ', $t) ?? $t;
+        $t = preg_replace('/[^\p{L}\p{N}\s&\'\-]/u', ' ', $t) ?? $t;
+        $t = trim(preg_replace('/\s+/u', ' ', $t) ?? '');
+        if ($t === '' || preg_match('/\d/', $t) || mb_strlen($t) < 2 || mb_strlen($t) > 60) {
+            return null;
+        }
+        $words = explode(' ', $t);
+        if (count($words) > 6 || in_array(mb_strtolower($t), self::DISCIPLINE_REJECT, true)) {
+            return null;
+        }
+        $small = ['and', 'of', 'in', 'for', 'the', 'to', '&'];
+        foreach ($words as $i => $w) {
+            $lower = mb_strtolower($w);
+            if (mb_strlen($w) <= 4 && $w === mb_strtoupper($w) && preg_match('/\p{L}/u', $w)) {
+                continue; // acronym such as IT or HR
+            }
+            $words[$i] = ($i > 0 && in_array($lower, $small, true)) ? $lower : mb_convert_case($lower, MB_CASE_TITLE, 'UTF-8');
+        }
+
+        return implode(' ', $words);
+    }
+
+    /**
+     * A short code for a new option: upper case letters, digits and underscores, at most 40 characters,
+     * made unique against the codes already used in the list.
+     *
+     * @param string[] $takenCodes
+     */
+    public static function codeFor(string $description, array $takenCodes): string
+    {
+        $code = strtoupper(trim(preg_replace('/[^A-Za-z0-9]+/', '_', $description) ?? '', '_'));
+        $code = $code === '' ? 'DISC' : substr($code, 0, 40);
+        $taken = array_map('strtoupper', $takenCodes);
+        $candidate = $code;
+        for ($n = 2; in_array($candidate, $taken, true); $n++) {
+            $candidate = substr($code, 0, 36) . '_' . $n;
+        }
+
+        return $candidate;
+    }
+
     private function matchDepartment(string $title, array $options): ?string
     {
         foreach (self::DEPT_SYNONYMS as [$re, $target]) {

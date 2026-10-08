@@ -11,10 +11,11 @@ namespace FormaLms\lib\CvImport;
  * Routes the CV import actions of the profile page:
  *   cv_upload  consent + file picker      cv_review  read the CV, show values to confirm
  *   cv_save    save what was confirmed    cv_delete  delete the CV-imported data
+ *   cv_edit    edit skills and career preferences by hand    cv_update  save those edits
  */
 final class CvImportController
 {
-    public const ACTIONS = ['cv_upload', 'cv_review', 'cv_save', 'cv_delete'];
+    public const ACTIONS = ['cv_upload', 'cv_review', 'cv_save', 'cv_delete', 'cv_edit', 'cv_update'];
 
     /**
      * @param callable $url fn(string $action): string builds the profile page url for an action
@@ -31,11 +32,28 @@ final class CvImportController
             return ['html' => \getErrorUi('You can only update your own profile.'), 'show_profile' => true];
         }
         $isPost = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST';
-        if ($ap !== 'cv_upload' && !$isPost) {
+        // only the two pages that just show a form may be opened with a plain link; everything else must be a POST
+        if (!in_array($ap, ['cv_upload', 'cv_edit'], true) && !$isPost) {
             return ['html' => '', 'show_profile' => true];
         }
 
         switch ($ap) {
+            case 'cv_edit':
+                return ['html' => CvImportView::editPage(
+                    CvImportService::getSkills($idUser),
+                    CvImportService::getPref($idUser),
+                    CvImportService::options(),
+                    $url('cv_update'),
+                    $backUrl
+                ), 'show_profile' => false];
+
+            case 'cv_update':
+                if (!CvImportService::saveSkillsAndPrefs($idUser, $_POST)) {
+                    return ['html' => \getErrorUi('Your skills could not be saved. Please try again.'), 'show_profile' => true];
+                }
+
+                return ['html' => \getResultUi('Your skills and career preferences were updated.'), 'show_profile' => true];
+
             case 'cv_upload':
                 return ['html' => CvImportView::uploadPage($url('cv_review'), CvImportService::hasConsent($idUser), $backUrl, '', AiExtractor::isAvailable()), 'show_profile' => false];
 

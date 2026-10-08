@@ -15,7 +15,15 @@ course recommendation page.
 4. **Review page** shows: personal-information fields (pre-filled), skills (set a level, tick "I want to
    develop"), career preferences. Values that do not match an admin-defined option are left blank and
    shown as "found in your CV but not in our list".
-5. **Save** writes only what the learner confirmed. **Delete my CV data** removes CV-imported skills,
+5. A discipline from the CV that is not in the list is offered as **"add it to the list"** (ticked by default, wording editable,
+   ignored if the learner picks an existing option). On Save it is added to **Settings -> System Variables -> Discipline** with a
+   generated short code, stamped for the tenant like the admin screen does. Equivalent fields (Computer Science / Information
+   Technology) reuse the existing option instead of creating a duplicate. Junk ("N/A", years, sentences) is never added, and an
+   audit entry records every addition.
+6. **Skills can be edited without a CV:** on the profile, **Edit skills** lets the learner change a skill level, tick "I want to
+   develop", add or remove skills and edit career preferences. Skills that came from a CV keep that origin; new ones are manual.
+   **Delete my CV data** only removes the CV-imported skills.
+7. **Save** writes only what the learner confirmed. **Delete my CV data** removes CV-imported skills,
    career preferences and the consent record.
 
 ## How the CV is read
@@ -92,6 +100,10 @@ a new `profile` key (additive; the mobile app does not display it yet).
 - [ ] Unmatched values are blank and listed as "not in our list" (Discipline); the job title is never shown as a department.
 - [ ] Education Level, Department and Discipline are picked for a CV that says "B.S. in Computer Science" and an
       engineering job title (Discipline needs a matching option, e.g. Information Technology, in System Variables).
+- [ ] A discipline that is not in the list is offered as "add it"; on Save it appears under Settings -> System Variables -> Discipline
+      (and in the dropdown for other users); an equivalent existing option is reused; unticking it leaves Discipline blank; it is audited.
+- [ ] **Edit skills** on the profile: change a level, tick/untick develop, add a skill, remove a skill, clear career preferences; the
+      profile and the recommendation row reflect it; CV-sourced skills still disappear with **Delete my CV data**, manual ones stay.
 - [ ] Certifications not in the LMS list appear under **Other certifications**, are saved, and show on the profile.
 - [ ] Skills are found for CVs with different layouts: "Technical Skills", "Soft Skills", labelled groups, skills only in job descriptions.
 - [ ] Remove a skill row, change a level, tick "develop" → saved exactly as shown.

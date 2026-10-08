@@ -119,3 +119,15 @@ BEGIN
     CREATE INDEX kchat_unanswered_priority ON knowledge_chat_unanswered (status, occurrence_count, last_seen_at)
     CREATE INDEX kchat_unanswered_resolution ON knowledge_chat_unanswered (resolved_knowledge_item_id)
 END;
+
+IF OBJECT_ID('knowledge_chat_embeddings', 'U') IS NULL
+BEGIN
+    CREATE TABLE knowledge_chat_embeddings (
+        content_hash CHAR(64) NOT NULL,
+        model NVARCHAR(64) NOT NULL,
+        dimensions INT NOT NULL,
+        vector_data NVARCHAR(MAX) NOT NULL,
+        created_at DATETIME DEFAULT GETDATE(),
+        CONSTRAINT pk_kchat_embeddings PRIMARY KEY (content_hash, model, dimensions)
+    )
+END;

@@ -63,6 +63,11 @@ class KnowledgeassistantLmsController extends LmsController
     {
         $limit = max(1, min(4, (int)\FormaLms\lib\Get::req('limit', DOTY_INT, 3)));
         $items = (new KnowledgeChatSuggestionService())->getSuggestions(\FormaLms\lib\FormaUser::getCurrentUser(), $limit);
+        // the first starter is about the learner's own learning
+        if (\Plugin\KnowledgeAssistant\Support\Settings::get('personal_enabled', 'on') !== 'off') {
+            array_unshift($items, ['question' => 'What is due for me soon?', 'knowledge_item_id' => 0, 'source_type' => 'personal', 'faq_item_id' => null]);
+            $items = array_slice($items, 0, $limit);
+        }
         $this->json(['success' => true, 'data' => ['suggestions' => $items]]);
     }
 

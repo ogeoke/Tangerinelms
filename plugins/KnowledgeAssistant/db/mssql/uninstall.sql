@@ -5,3 +5,5 @@ IF OBJECT_ID('knowledge_chat_chunks', 'U') IS NOT NULL DROP TABLE knowledge_chat
 IF OBJECT_ID('knowledge_chat_rate_limits', 'U') IS NOT NULL DROP TABLE knowledge_chat_rate_limits;
 IF OBJECT_ID('knowledge_chat_events', 'U') IS NOT NULL DROP TABLE knowledge_chat_events;
 IF OBJECT_ID('knowledge_chat_unanswered', 'U') IS NOT NULL DROP TABLE knowledge_chat_unanswered;
+
+IF OBJECT_ID('knowledge_chat_embeddings', 'U') IS NOT NULL DROP TABLE knowledge_chat_embeddings;

@@ -10,15 +10,21 @@ final class KnowledgeChatIndexer
     private $knowledge;
     private $chunks;
     private $extractor;
+    private $embeddings;
 
-    public function __construct(?KnowledgeService $knowledge = null, ?KnowledgeChatChunkRepository $chunks = null, ?KnowledgeFileTextExtractorInterface $extractor = null)
+    public function __construct(?KnowledgeService $knowledge = null, ?KnowledgeChatChunkRepository $chunks = null, ?KnowledgeFileTextExtractorInterface $extractor = null, ?KnowledgeChatEmbeddingIndexer $embeddings = null)
     {
+        $this->embeddings = $embeddings ?: new KnowledgeChatEmbeddingIndexer();
         $this->knowledge = $knowledge ?: KnowledgeService::getInstance();
         $this->chunks = $chunks ?: new KnowledgeChatChunkRepository();
         $this->extractor = $extractor ?: new KnowledgeFileTextExtractor();
     }
 
-    public function reindexItem(int $knowledgeItemId): bool
+    /**
+     * @param bool $embed also make the embeddings (for search by meaning) of the item's new or changed chunks; a rebuild
+     *                    turns this off and makes them all at the end, in batches
+     */
+    public function reindexItem(int $knowledgeItemId, bool $embed = true): bool
     {
         if ($knowledgeItemId <= 0) {
             return false;
@@ -27,7 +33,12 @@ final class KnowledgeChatIndexer
         if ($item === null) {
             return $this->removeItem($knowledgeItemId);
         }
-        return $this->chunks->replaceItem($knowledgeItemId, $this->buildChunks($item));
+        $ok = $this->chunks->replaceItem($knowledgeItemId, $this->buildChunks($item));
+        if ($ok && $embed) {
+            $this->embeddings->embedMissing(10.0, $knowledgeItemId);
+        }
+
+        return $ok;
     }
 
     public function removeItem(int $knowledgeItemId): bool
@@ -38,7 +49,11 @@ final class KnowledgeChatIndexer
     public function rebuildIndex(): array
     {
         $this->chunks->clear();
-        return $this->indexAllEligibleItems();
+        $result = $this->indexAllEligibleItems();
+        $this->embeddings->purge();
+        $result['embeddings'] = $this->embeddings->embedMissing(20.0);
+
+        return $result;
     }
 
     public function indexAllEligibleItems(): array
@@ -50,7 +65,7 @@ final class KnowledgeChatIndexer
             $page = $this->knowledge->listItems(['public_only' => true], $start, 100, 'id', 'asc');
             foreach ($page['rows'] as $item) {
                 try {
-                    $this->reindexItem((int)$item['id']) ? ++$indexed : $failed[] = (int)$item['id'];
+                    $this->reindexItem((int)$item['id'], false) ? ++$indexed : $failed[] = (int)$item['id'];
                 } catch (\Throwable $e) {
                     $failed[] = (int)$item['id'];
                 }

@@ -23,3 +23,38 @@ Version 1.3 adds contextual retrieval-query rewriting, calibrated retrieval
 confidence, related Knowledge fallback, aggregated unanswered-question
 analytics, and accessible FAQ-derived follow-up suggestions. The cumulative
 driver `update.sql` creates the unanswered-question analytics table.
+
+## Version 1.5: personal answers and search by meaning
+
+**Personal answers.** A learner can ask about their own learning: "What is due this week?", "Which courses are overdue?",
+"How far am I?", "What should I do next?", "What certificates do I have?", "Which courses have I completed?". The assistant
+reads that learner's own enrolments, deadlines, progress and certificates and answers with a link to each course
+(shown under the answer as "Your learning"). Questions about rules or how to do something ("How do I get a certificate?",
+"What is the leave policy?") still go to the Knowledge Repository.
+
+- Which question is about the learner is decided by fixed rules (`Learner/LearnerQuestionMatcher`), not by the AI.
+- The facts always come from the LMS (`Learner/LearnerSnapshot`, `LearnerAnswerComposer`). A course is due on the earliest of
+  the enrolment expiry, the course end date, and first access + days to complete (same rule as Report > Compliance).
+  Due soon = within 14 days. Progress is counted like the progress bar on the course page, for the 10 most urgent open courses.
+- The AI only words the answer. It is sent the learner's course titles, dates, progress and certificate names, nothing else
+  (no name, e-mail or ids). If the AI is not configured or fails, the plain answer is given.
+- Settings: `personal_enabled` (off sends such questions to the Knowledge Repository as before), `personal_use_ai` (off keeps
+  the learner data inside the LMS and always gives the plain answer).
+
+**Search by meaning.** The assistant now finds Knowledge Repository text by meaning as well as by words ("how do I get my
+money back" finds "Refund policy"). Each chunk gets an embedding from the AI provider (default `text-embedding-3-small`,
+256 numbers per chunk), stored in `knowledge_chat_embeddings` by the hash of the chunk text, so an unchanged chunk is never
+embedded twice. The question is embedded at ask time and compared with the stored vectors; the result is joined with the
+keyword result and goes through the same confidence rules. If the provider fails, is not configured, or nothing is embedded
+yet, the keyword search works alone, exactly as before.
+
+- Run **Rebuild index** once after updating: it makes the embeddings in batches and stops after about 20 seconds; run it again
+  until `pending` is 0. Editing a Knowledge item embeds its new chunks.
+- Settings: `semantic_enabled`, `embedding_model`, `embedding_dimensions` (64-1536, default 256), `semantic_floor` and
+  `semantic_ceiling` (similarity in percent that counts as "no match" and as "full match"; defaults 25 and 60, to be tuned on
+  real questions), `semantic_max_chunks` (most vectors compared per question, default 20000).
+- Changing the model or the size makes the old embeddings unused; Rebuild index removes them and embeds again.
+- Each question compares against all stored vectors in PHP. That is fine for thousands of chunks; for a very large repository
+  use a smaller `semantic_max_chunks` or an external vector store.
+
+Tests that need no database or provider: `php plugins/KnowledgeAssistant/tests/personal_assistant.php`.

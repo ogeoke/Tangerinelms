@@ -46,3 +46,15 @@ IF COL_LENGTH('knowledge_chat_conversations', 'archived_by') IS NULL
 
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'kchat_conv_user_archive' AND object_id = OBJECT_ID('knowledge_chat_conversations'))
     CREATE INDEX kchat_conv_user_archive ON knowledge_chat_conversations (user_id, archived_at);
+
+IF OBJECT_ID('knowledge_chat_embeddings', 'U') IS NULL
+BEGIN
+    CREATE TABLE knowledge_chat_embeddings (
+        content_hash CHAR(64) NOT NULL,
+        model NVARCHAR(64) NOT NULL,
+        dimensions INT NOT NULL,
+        vector_data NVARCHAR(MAX) NOT NULL,
+        created_at DATETIME DEFAULT GETDATE(),
+        CONSTRAINT pk_kchat_embeddings PRIMARY KEY (content_hash, model, dimensions)
+    )
+END;

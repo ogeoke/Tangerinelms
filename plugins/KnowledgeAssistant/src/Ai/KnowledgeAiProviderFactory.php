@@ -4,7 +4,7 @@ namespace Plugin\KnowledgeAssistant\Ai;
 
 use Plugin\KnowledgeAssistant\Support\Settings;
 
-final class KnowledgeAiProviderFactory
+class KnowledgeAiProviderFactory
 {
     public function create(): KnowledgeAiProviderInterface
     {

@@ -98,3 +98,12 @@ CREATE TABLE IF NOT EXISTS knowledge_chat_unanswered (
     KEY kchat_unanswered_priority (status, occurrence_count, last_seen_at),
     KEY kchat_unanswered_resolution (resolved_knowledge_item_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS knowledge_chat_embeddings (
+    content_hash CHAR(64) NOT NULL,
+    model VARCHAR(64) NOT NULL,
+    dimensions INT NOT NULL,
+    vector_data LONGTEXT NOT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (content_hash, model, dimensions)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

@@ -153,6 +153,14 @@ class Plugin extends \FormaPlugin
             'knowledgeassistant_provider_test_status' => ['string', 32, 'not_tested', 170],
             'knowledgeassistant_provider_tested_at' => ['string', 32, '', 180],
             'knowledgeassistant_provider_test_message' => ['string', 255, '', 190],
+            'knowledgeassistant_personal_enabled' => ['enum', 3, 'on', 200],
+            'knowledgeassistant_personal_use_ai' => ['enum', 3, 'on', 210],
+            'knowledgeassistant_semantic_enabled' => ['enum', 3, 'on', 220],
+            'knowledgeassistant_embedding_model' => ['string', 80, 'text-embedding-3-small', 230],
+            'knowledgeassistant_embedding_dimensions' => ['int', 4, '256', 240],
+            'knowledgeassistant_semantic_floor' => ['int', 2, '25', 250],
+            'knowledgeassistant_semantic_ceiling' => ['int', 3, '60', 260],
+            'knowledgeassistant_semantic_max_chunks' => ['int', 6, '20000', 270],
         ];
     }
 }

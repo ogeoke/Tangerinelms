@@ -6919,30 +6919,30 @@ input[type="text"].test-search-input::placeholder {
 .form-section-title {
   font-size: 16px;
   font-weight: 600;
-  color: #111827;
+  color: var(--theme-heading);
 }
 .form-section-subtitle {
   font-size: 13.5px;
-  color: #6b7280;
+  color: var(--theme-text-muted);
 }
 .test-radio-card {
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--theme-border);
   border-radius: 10px;
   padding: 14px 16px;
   cursor: pointer;
-  background: #ffffff;
+  background: var(--theme-surface-raised);
   transition: all 0.15s ease;
 }
 .test-radio-card:hover {
-  border-color: #d1d5db;
-  background: #fafafa;
+  border-color: var(--theme-border);
+  background: var(--theme-surface-muted);
 }
 .test-radio-card.selected {
   border-color: var(--color-primary);
-  background: color-mix(in srgb, var(--color-primary) 4%, #ffffff);
+  background: color-mix(in srgb, var(--color-primary) 4%, var(--theme-surface-raised));
   box-shadow: 0 0 0 1px var(--color-primary);
 }
 .test-radio-input {
@@ -6953,23 +6953,23 @@ input[type="text"].test-search-input::placeholder {
   display: block;
   font-weight: 600;
   font-size: 14px;
-  color: #111827;
+  color: var(--theme-heading);
   margin-bottom: 2px;
 }
 .radio-card-desc {
   display: block;
   font-size: 13px;
-  color: #6b7280;
+  color: var(--theme-text-muted);
 }
 .score-input-control,
 .time-input-field {
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--theme-border);
   border-radius: 8px;
   padding: 8px 12px;
   font-size: 14px;
   outline: none;
-  background: #ffffff;
-  color: #111827;
+  background: var(--theme-surface-raised);
+  color: var(--theme-heading);
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 .score-input-control:focus,
@@ -6988,7 +6988,7 @@ input[type="text"].test-search-input::placeholder {
 .time-separator {
   font-size: 20px;
   font-weight: 700;
-  color: #6b7280;
+  color: var(--theme-text-muted);
 }
 .form-check-input {
   accent-color: var(--color-primary);
@@ -7003,7 +7003,7 @@ input[type="text"].test-search-input::placeholder {
 .test-back-nav {
   font-size: 13.5px;
   font-weight: 500;
-  color: #4b5563;
+  color: var(--theme-text);
   transition: color 0.15s ease;
 }
 .test-back-nav:hover {
@@ -7011,8 +7011,8 @@ input[type="text"].test-search-input::placeholder {
 }
 
 .test-import-header-card {
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
+  background: var(--theme-surface-raised);
+  border: 1px solid var(--theme-border);
   border-radius: 14px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
   position: relative;
@@ -7033,13 +7033,13 @@ input[type="text"].test-search-input::placeholder {
 .test-import-title {
   font-size: 20px;
   font-weight: 700;
-  color: #111827;
+  color: var(--theme-heading);
   letter-spacing: -0.01em;
 }
 
 .test-import-subtitle {
   font-size: 13.5px;
-  color: #6b7280;
+  color: var(--theme-text-muted);
 }
 
 .deco-badge {
@@ -7072,7 +7072,7 @@ input[type="text"].test-search-input::placeholder {
 .step-title {
   font-size: 15px;
   font-weight: 600;
-  color: #111827;
+  color: var(--theme-heading);
 }
 
 .file-dropzone {
@@ -7082,9 +7082,9 @@ input[type="text"].test-search-input::placeholder {
   justify-content: center !important;
   text-align: center !important;
   width: 100% !important;
-  border: 2px dashed #d1d5db;
+  border: 2px dashed var(--theme-border);
   border-radius: 12px;
-  background-color: #f9fafb;
+  background-color: var(--theme-surface-muted);
   padding: 36px 20px;
   cursor: pointer;
   transition: border-color 0.2s ease, background-color 0.2s ease;
@@ -7116,7 +7116,7 @@ input[type="text"].test-search-input::placeholder {
   width: 100% !important;
   text-align: center !important;
   margin: 0 auto 10px auto !important;
-  color: #6b7280;
+  color: var(--theme-text-muted);
   transition: color 0.2s ease;
 }
 .dropzone-icon svg,
@@ -7138,7 +7138,7 @@ input[type="text"].test-search-input::placeholder {
   margin: 0 auto 6px auto !important;
   font-size: 14px;
   font-weight: 500;
-  color: #374151;
+  color: var(--theme-text);
   float: none !important;
 }
 
@@ -7148,7 +7148,7 @@ input[type="text"].test-search-input::placeholder {
   text-align: center !important;
   margin: 0 auto !important;
   font-size: 12.5px;
-  color: #9ca3af;
+  color: var(--theme-text-muted);
   float: none !important;
 }
 
@@ -7157,31 +7157,31 @@ input[type="text"].test-search-input::placeholder {
   display: block !important;
   font-size: 13px;
   font-weight: 500;
-  color: #374151;
+  color: var(--theme-text);
   margin-bottom: 6px;
 }
 
 .file-selected-box {
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--theme-border);
   border-radius: 8px;
-  background: #ffffff;
+  background: var(--theme-surface-raised);
   min-height: 42px;
   transition: border-color 0.15s ease;
 }
 .file-selected-box.has-file {
-  border-color: color-mix(in srgb, var(--color-primary) 40%, #e5e7eb);
-  background-color: color-mix(in srgb, var(--color-primary) 2%, #ffffff);
+  border-color: color-mix(in srgb, var(--color-primary) 40%, var(--theme-border));
+  background-color: color-mix(in srgb, var(--color-primary) 2%, var(--theme-surface-raised));
 }
 
 .file-name-text {
   font-size: 13.5px;
-  color: #374151;
+  color: var(--theme-text);
 }
 
 .btn-clear-file {
   border: none;
   background: transparent;
-  color: #9ca3af;
+  color: var(--theme-text-muted);
   padding: 4px;
   border-radius: 4px;
   cursor: pointer;
@@ -7196,8 +7196,8 @@ input[type="text"].test-search-input::placeholder {
 
 
 .instructions-card {
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
+  background: var(--theme-surface-raised);
+  border: 1px solid var(--theme-border);
   border-radius: 12px;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
 }
@@ -7205,19 +7205,19 @@ input[type="text"].test-search-input::placeholder {
 .instructions-title {
   font-size: 15px;
   font-weight: 600;
-  color: #111827;
+  color: var(--theme-heading);
 }
 
 .instructions-body {
   font-size: 13px;
   line-height: 1.5;
-  color: #6b7280;
+  color: var(--theme-text-muted);
 }
 
 .file-type-toggle-bar {
-  background: #f3f4f6;
+  background: var(--theme-surface-muted);
   border-radius: 10px;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--theme-border);
   gap: 4px;
 }
 
@@ -7229,7 +7229,7 @@ input[type="text"].test-search-input::placeholder {
   border-radius: 8px;
   font-size: 13.5px;
   font-weight: 500;
-  color: #4b5563;
+  color: var(--theme-text);
   cursor: pointer;
   transition: all 0.18s ease;
   user-select: none;
@@ -7238,25 +7238,25 @@ input[type="text"].test-search-input::placeholder {
 }
 
 .file-type-toggle-option:hover {
-  color: #111827;
+  color: var(--theme-heading);
   background: rgba(255, 255, 255, 0.6);
 }
 
 .file-type-toggle-option.active {
-  background: #ffffff;
+  background: var(--theme-surface-raised);
   color: var(--color-primary);
   font-weight: 600;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-  border-color: color-mix(in srgb, var(--color-primary) 25%, #e5e7eb);
+  border-color: color-mix(in srgb, var(--color-primary) 25%, var(--theme-border));
 }
 
 .test-input-control {
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--theme-border);
   border-radius: 8px;
   padding: 6px 12px;
   font-size: 13.5px;
-  background: #ffffff;
-  color: #111827;
+  background: var(--theme-surface-raised);
+  color: var(--theme-heading);
   outline: none;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
@@ -7267,7 +7267,7 @@ input[type="text"].test-search-input::placeholder {
 }
 
 .import-options-row {
-  border-top: 1px solid #f3f4f6;
+  border-top: 1px solid var(--theme-border);
 }
 
 /* Test Title Edit Trigger & Modal */
@@ -7278,9 +7278,9 @@ input[type="text"].test-search-input::placeholder {
   width: 28px;
   height: 28px;
   border-radius: 6px;
-  border: 1px solid #e5e7eb;
-  background: #ffffff;
-  color: #6b7280;
+  border: 1px solid var(--theme-border);
+  background: var(--theme-surface-raised);
+  color: var(--theme-text-muted);
   cursor: pointer;
   transition: all 0.15s ease;
   padding: 0;
@@ -7313,21 +7313,21 @@ input[type="text"].test-search-input::placeholder {
   margin: 0 auto;
 }
 .test-modal-content {
-  background: #ffffff;
+  background: var(--theme-surface-raised);
   border-radius: 14px;
   box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--theme-border);
   overflow: hidden;
 }
 .test-modal-title {
   font-size: 16px;
   font-weight: 600;
-  color: #111827;
+  color: var(--theme-heading);
 }
 .btn-close-modal {
   border: none;
   background: transparent;
-  color: #9ca3af;
+  color: var(--theme-text-muted);
   padding: 4px;
   border-radius: 6px;
   cursor: pointer;
@@ -7337,7 +7337,7 @@ input[type="text"].test-search-input::placeholder {
   transition: color 0.15s ease;
 }
 .btn-close-modal:hover {
-  color: #111827;
+  color: var(--theme-heading);
 }
 
 

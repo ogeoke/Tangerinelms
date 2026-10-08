@@ -14,26 +14,30 @@ final class Version20261009000001 extends AbstractMigration
 {
     public function getDescription(): string
     {
-        return 'Add other_certifications to core_user_profiledetail for the CV import';
+        return 'Add other_certifications to core_user_profiledetail for the CV import'; 
     }
 
     public function up(Schema $schema): void
     {
         // nothing to do if the profile table is missing or the column already exists
-        if (!$schema->hasTable('core_user_profiledetail') || $schema->getTable('core_user_profiledetail')->hasColumn('other_certifications')) {
+        if (sql_column_exists('core_user_profiledetail', 'other_certifications')) {
             return;
         }
-        if (getDatabaseDriver() == 'mysqli') {
-            $this->addSql('ALTER TABLE core_user_profiledetail ADD COLUMN other_certifications TEXT NULL');
-        } else {
+
+        if (isMssql()) {
             $this->addSql('ALTER TABLE core_user_profiledetail ADD other_certifications NVARCHAR(500) NULL');
+        } else {
+            $this->addSql('ALTER TABLE core_user_profiledetail ADD COLUMN other_certifications TEXT NULL');
         }
     }
 
     public function down(Schema $schema): void
     {
-        if ($schema->hasTable('core_user_profiledetail') && $schema->getTable('core_user_profiledetail')->hasColumn('other_certifications')) {
-            $this->addSql('ALTER TABLE core_user_profiledetail DROP COLUMN other_certifications');
+        if (!sql_column_exists('core_user_profiledetail', 'other_certifications')) {
+            return;
         }
+
+        $this->addSql('ALTER TABLE core_user_profiledetail DROP COLUMN other_certifications');
+       
     }
 }

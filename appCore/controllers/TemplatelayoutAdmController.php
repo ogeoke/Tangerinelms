@@ -102,6 +102,14 @@ class TemplatelayoutAdmController extends AdmController
         $id = FormaLms\lib\Get::req('id', DOTY_INT, -1);
         if ($id > 0) {
             $output['success'] = $this->model->deleteTemplate($id);
+            if ($output['success']) {
+                \FormaLms\lib\Audit\AuditLog::record('Template Layout Deletion', [
+                    'summary' => 'Template layout deleted',
+                    'event_type' => 'template_layout.deleted',
+                    'category' => 'settings',
+                    'resource' => \FormaLms\lib\Audit\AuditLog::resource('template_layout', $id, null, ['label' => 'Template Layout']),
+                ]);
+            }
         }
         echo $this->json->encode($output);
     }

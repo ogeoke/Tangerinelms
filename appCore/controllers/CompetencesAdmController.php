@@ -777,6 +777,15 @@ class CompetencesAdmController extends AdmController
         }
 
         $res = $this->model->moveCategory($src, $dest);
+        if ($res) {
+            \FormaLms\lib\Audit\AuditLog::record('Competence Category Move', [
+                'summary' => 'Competence category moved to another parent category',
+                'event_type' => 'competence_category.updated',
+                'category' => 'competence',
+                'resource' => \FormaLms\lib\Audit\AuditLog::resource('competence_category', $src, $this->model->getCategoryName($src), ['label' => 'Competence Category']),
+                'context' => ['New Parent Category Id' => (int) $dest],
+            ]);
+        }
         $output['success'] = $res ? true : false;
         if (!$res) {
             $output['message'] = UIFeedback::perror($this->_getErrorMessage('move category'));
@@ -1013,6 +1022,14 @@ class CompetencesAdmController extends AdmController
         $safe_name = preg_replace('/[^A-Za-z0-9_\-]/', '_', $competence_name);
         $filename = $safe_name . '_' . $random_number . '_'. date('Y-m-d_H-i-s') .'.csv';
 
+        \FormaLms\lib\Audit\AuditLog::record('Competence Users Export', [
+            'summary' => 'Users competence results exported to CSV',
+            'event_type' => 'competence.exported',
+            'category' => 'competence',
+            'resource' => \FormaLms\lib\Audit\AuditLog::resource('competence', $id_competence, $competence_name, ['label' => 'Competence']),
+            'context' => ['Users Exported' => is_array($list) ? count($list) : 0, 'Format' => 'CSV'],
+        ]);
+
         header('Content-Type: text/csv; charset=UTF-8');
         header('Content-Disposition: attachment; filename="' . $filename . '"');
 
@@ -1059,6 +1076,14 @@ class CompetencesAdmController extends AdmController
         $random_number = random_int(100000, 999999);
         $safe_name = preg_replace('/[^A-Za-z0-9_\-]/', '_', $competence_name);
         $filename = $safe_name . '_' . $random_number . '_'. date('Y-m-d_H-i-s') .'.html';
+
+        \FormaLms\lib\Audit\AuditLog::record('Competence Users Export', [
+            'summary' => 'Users competence results exported to HTML',
+            'event_type' => 'competence.exported',
+            'category' => 'competence',
+            'resource' => \FormaLms\lib\Audit\AuditLog::resource('competence', $id_competence, $competence_name, ['label' => 'Competence']),
+            'context' => ['Users Exported' => is_array($list) ? count($list) : 0, 'Format' => 'HTML'],
+        ]);
         if (ob_get_length()) ob_end_clean();
         header('Content-Type: text/html; charset=UTF-8');
         header('Content-Disposition: attachment; filename="' . $filename . '"');
@@ -1903,6 +1928,15 @@ class CompetencesAdmController extends AdmController
         $res1 = $this->model->assignCourseCompetences($id_course, $_scores);
         $res2 = $this->model->deleteCourseCompetences($id_course, $_del_selection);
 
+        \FormaLms\lib\Audit\AuditLog::record('Course Competences Update', [
+            'summary' => 'Competences assigned to a course changed',
+            'event_type' => 'course.competences_updated',
+            'category' => 'competence',
+            'resource' => \FormaLms\lib\Audit\AuditLog::course($id_course),
+            'context' => ['Competences Added' => count($new_selection), 'Competences Removed' => count($del_selection)],
+            'result' => ($res1 && $res2) ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+        ]);
+
         //go back to main page, with result message
         Util::jump_to($back_url . '&res=' . ($res1 && $res2 ? 'ok_competences' : 'err_competences'));
     }
@@ -2077,6 +2111,15 @@ class CompetencesAdmController extends AdmController
         $scores = FormaLms\lib\Get::req('score_assigned', DOTY_MIXED, []);
         $res = $this->model->updateCourseCompetences($id_course, $scores);
 
+        \FormaLms\lib\Audit\AuditLog::record('Course Competences Update', [
+            'summary' => 'Competence scores assigned by a course changed',
+            'event_type' => 'course.competences_updated',
+            'category' => 'competence',
+            'resource' => \FormaLms\lib\Audit\AuditLog::course($id_course),
+            'context' => ['Competences Updated' => is_array($scores) ? count($scores) : 0],
+            'result' => $res ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+        ]);
+
         //go back to main page, with result message
 
         Util::jump_to($back_url . '&res=' . ($res ? 'ok_competences' : 'err_competences'));
@@ -2097,6 +2140,15 @@ class CompetencesAdmController extends AdmController
             $output['message'] = UIFeedback::perror($message_text);
         } else {
             $res = $this->model->deleteCourseCompetences((int) $id_course, (int) $id_competence);
+            if ($res) {
+                \FormaLms\lib\Audit\AuditLog::record('Course Competence Removal', [
+                    'summary' => 'Competence removed from a course',
+                    'event_type' => 'course.competences_updated',
+                    'category' => 'competence',
+                    'resource' => \FormaLms\lib\Audit\AuditLog::course($id_course),
+                    'context' => ['Competence' => (string) $this->model->getCompetenceName($id_competence)],
+                ]);
+            }
             $output['success'] = $res ? true : false;
             if (!$res) {
                 $output['message'] = UIFeedback::perror($this->_getErrorMessage('remove course competence'));
@@ -2196,6 +2248,21 @@ class CompetencesAdmController extends AdmController
         echo $this->json->encode($output);
     }
 
+    /**
+     * Audit event for a competence field edited inline from the competences list.
+     */
+    private function auditCompetenceInlineEdit($id_competence, $column, $old_value, $new_value, $language)
+    {
+        \FormaLms\lib\Audit\AuditLog::record('Competence Info Edit', [
+            'summary' => 'Competence ' . $column . ' updated from the list',
+            'event_type' => 'competence.updated',
+            'category' => 'competence',
+            'resource' => \FormaLms\lib\Audit\AuditLog::resource('competence', $id_competence, $this->model->getCompetenceName($id_competence), ['label' => 'Competence']),
+            'context' => ['Language' => (string) $language],
+            'changes' => [$column => ['label' => ucfirst($column), 'old' => \FormaLms\lib\Audit\AuditLog::scalarToString($old_value), 'new' => \FormaLms\lib\Audit\AuditLog::scalarToString($new_value)]],
+        ]);
+    }
+
     public function inline_editTask()
     {
         $id_competence = FormaLms\lib\Get::req('id_competence', DOTY_INT, 0);
@@ -2221,6 +2288,7 @@ class CompetencesAdmController extends AdmController
                     $output = ['success' => $res ? true : false];
                     if ($res) {
                         $output['new_value'] = stripslashes($new_value);
+                        $this->auditCompetenceInlineEdit($id_competence, 'name', $old_value, $new_value, $language);
                     }
                     echo $this->json->encode($output);
                  break;
@@ -2230,6 +2298,7 @@ class CompetencesAdmController extends AdmController
                     $output = ['success' => $res ? true : false];
                     if ($res) {
                         $output['new_value'] = stripslashes($new_value);
+                        $this->auditCompetenceInlineEdit($id_competence, 'description', $old_value, $new_value, $language);
                     }
                     echo $this->json->encode($output);
                  break;
@@ -2238,6 +2307,7 @@ class CompetencesAdmController extends AdmController
                     $res = $this->model->updateCompetenceTypology($id_competence, $new_value);
                     $output = ['success' => $res ? true : false];
                     if ($res) {
+                        $this->auditCompetenceInlineEdit($id_competence, 'typology', $old_value, $new_value, $language);
                         $typologies = $this->model->getCompetenceTypologies();
                         $output['new_value'] = $typologies[$new_value];
                     }
@@ -2248,6 +2318,7 @@ class CompetencesAdmController extends AdmController
                     $res = $this->model->updateCompetenceType($id_competence, $new_value);
                     $output = ['success' => $res ? true : false];
                     if ($res) {
+                        $this->auditCompetenceInlineEdit($id_competence, 'type', $old_value, $new_value, $language);
                         $types = $this->model->getCompetenceTypes();
                         $output['new_value'] = $types[$new_value];
                     }

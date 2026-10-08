@@ -445,7 +445,17 @@ class CatalogLmsController extends LmsController
 
         $this->acl_man->addToGroup($level_idst[$userlevel_subscrip], $id_user);    //UG
 
+        $auditContext = array_filter(['Self enrolment' => 'Yes', 'Edition ID' => $id_edition, 'Classroom Date ID' => $id_date, 'Waiting approval' => $waiting ? 'Yes' : 'No', 'Overbooking' => $overbooking ? 'Yes' : 'No']);
         if ($model->subscribeUser($id_user, $userlevel_subscrip, $waiting, false, false, $overbooking)) {        //UG
+            \FormaLms\lib\Audit\AuditLog::record('Subscribe User to a course', [
+                'summary' => $waiting ? 'User requested enrollment in course (waiting approval)' : 'User enrolled themselves in course',
+                'event_type' => 'enrollment.created',
+                'category' => 'enrollment',
+                'resource' => \FormaLms\lib\Audit\AuditLog::course($id_course, is_array($course_info) ? $course_info : []),
+                'related' => [\FormaLms\lib\Audit\AuditLog::user(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt())],
+                'related_label' => 'User',
+                'context' => $auditContext,
+            ]);
             $res['success'] = true;
             $res['new_status_code'] = '';
 
@@ -603,6 +613,16 @@ class CatalogLmsController extends LmsController
             $res['message'] = UIFeedback::info(Lang::t('_SUBSCRIPTION_CORRECT', 'catalogue'), true);
         } else {
             $this->acl_man->removeFromGroup($level_idst[3], $id_user);
+            \FormaLms\lib\Audit\AuditLog::record('Subscribe User to a course', [
+                'summary' => 'User could not enrol themselves in course',
+                'event_type' => 'enrollment.created',
+                'category' => 'enrollment',
+                'result' => \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+                'resource' => \FormaLms\lib\Audit\AuditLog::course($id_course, is_array($course_info) ? $course_info : []),
+                'related' => [\FormaLms\lib\Audit\AuditLog::user(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt())],
+                'related_label' => 'User',
+                'context' => $auditContext,
+            ]);
             $res['success'] = false;
 
             $res['message'] = UIFeedback::error(Lang::t('_SUBSCRIPTION_ERROR', 'catalogue'), true);
@@ -658,6 +678,17 @@ class CatalogLmsController extends LmsController
 
             $re = $subs_man->multipleSubscribe($users_subsc, $courses, 3);
         }
+
+        \FormaLms\lib\Audit\AuditLog::record('Subscribe User to a learning plan', [
+            'summary' => $re_s ? ($waiting == 1 ? 'User requested enrollment in learning plan (waiting approval)' : 'User enrolled themselves in learning plan') : 'User could not enrol themselves in learning plan',
+            'event_type' => 'enrollment.coursepath_created',
+            'category' => 'enrollment',
+            'result' => $re_s ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+            'resource' => \FormaLms\lib\Audit\AuditLog::resource('coursepath', $id_path, $path_name, ['label' => 'Learning Plan']),
+            'related' => [\FormaLms\lib\Audit\AuditLog::user($id_user)],
+            'related_label' => 'User',
+            'context' => ['Self enrolment' => 'Yes', 'Waiting approval' => $waiting == 1 ? 'Yes' : 'No'],
+        ]);
 
         $res['success'] = true;
         if ($waiting == 1) {
@@ -765,6 +796,22 @@ class CatalogLmsController extends LmsController
                 //directly unsubscribe user
                 $res = $smodel->unsubscribeUser($id_user, $id_course, $id_edition, $id_date);
             }
+        }
+
+        if ((int) $cinfo['auto_unsubscribe'] === 1 || (int) $cinfo['auto_unsubscribe'] === 2) {
+            $auditDirect = (int) $cinfo['auto_unsubscribe'] === 2;
+            \FormaLms\lib\Audit\AuditLog::record($auditDirect ? 'Unsubscribe User from a course' : 'Unsubscribe Request', [
+                'summary' => $auditDirect
+                    ? ($res ? 'User unenrolled themselves from course' : 'User could not unenrol themselves from course')
+                    : ($res ? 'User requested to be unenrolled from course' : 'User unenrolment request could not be submitted'),
+                'event_type' => $auditDirect ? 'enrollment.deleted' : 'enrollment.unsubscribe_requested',
+                'category' => 'enrollment',
+                'result' => $res ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+                'resource' => \FormaLms\lib\Audit\AuditLog::course($id_course, ['name' => $cinfo['name'] ?? null, 'code' => $cinfo['code'] ?? null]),
+                'related' => [\FormaLms\lib\Audit\AuditLog::user($id_user)],
+                'related_label' => 'User',
+                'context' => ['Self unsubscription' => 'Yes'],
+            ]);
         }
 
         if ($res) {

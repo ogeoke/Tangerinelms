@@ -212,7 +212,17 @@ class HomepageAdm extends Model
 
         $mailer = FormaLms\lib\Mailer\FormaMailer::getInstance();
 
-        if ($mailer->SendMail([$recipients], $subject, $body, $sender, [], $params)) {
+        $mailSent = $mailer->SendMail([$recipients], $subject, $body, $sender, [], $params);
+        \FormaLms\lib\Audit\AuditLog::record('User Password Reset Request', [
+            'summary' => $mailSent ? 'Password reset link requested and emailed to the user' : 'Password reset link requested but the email could not be sent',
+            'event_type' => 'user.password_reset_requested',
+            'category' => 'security',
+            'resource' => \FormaLms\lib\Audit\AuditLog::user($user_info[ACL_INFO_IDST], null, false),
+            'userid' => $acl_man->relativeId($user_info[ACL_INFO_USERID]),
+            'result' => $mailSent ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+        ]);
+
+        if ($mailSent) {
             return SUCCESS_SEND_LOST_PWD;
         } else {
             return FAILURE_SEND_LOST_PWD;

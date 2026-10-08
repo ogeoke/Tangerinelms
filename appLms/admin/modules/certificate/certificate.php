@@ -875,6 +875,22 @@ function savecertificateNew()
 
         $certificateId = $id_certificate ?: sql_insert_id();
 
+        // read $certificateId before auditing: the audit insert changes the last insert id
+        $isUpdate = ($load == 1 && !empty($certInfo));
+        \FormaLms\lib\Audit\AuditLog::record($isUpdate ? 'Certificate Template Edit' : 'Certificate Creation', [
+            'summary' => $isUpdate ? 'Certificate updated in the designer' : 'Certificate created in the designer',
+            'event_type' => $isUpdate ? 'certificate.template_updated' : 'certificate.created',
+            'category' => 'certificate',
+            'resource' => \FormaLms\lib\Audit\AuditLog::resource('certificate', $certificateId, stripslashes((string)$name), ['code' => stripslashes((string)$code)]),
+            'changes' => $isUpdate ? \FormaLms\lib\Audit\AuditLog::diff($certInfo, [
+                'code' => $code,
+                'name' => $name,
+                'description' => $description,
+                'user_release' => $user_release,
+            ], ['html' => ['description']]) : [],
+            'context' => ['Orientation' => $orientation === 'P' ? 'Portrait' : 'Landscape'],
+        ]);
+
         echo json_encode([
             'success' => true,
             'message' => 'Certificate saved successfully!',
@@ -1295,10 +1311,19 @@ function del_report_certificate()
 
         if ($deletion_result) {
             $deletion_result = $certificate->delCertificateForUserInCourse($id_certificate, $id_user, $id_course);
+            $certificate_id_deleted = $id_certificate;
             if ($from == 'courselist') {
                 $id_certificate = 0;
             }
             if ($deletion_result) {
+                \FormaLms\lib\Audit\AuditLog::record('Issued Certificate Deletion', [
+                    'summary' => 'Certificate issued to user deleted',
+                    'event_type' => 'certificate.release_deleted',
+                    'category' => 'certificate',
+                    'resource' => \FormaLms\lib\Audit\AuditLog::resource('certificate', $certificate_id_deleted, $certificate_info[CERT_NAME] ?? null),
+                    'related' => [\FormaLms\lib\Audit\AuditLog::user((int)$id_user), \FormaLms\lib\Audit\AuditLog::course((int)$id_course)],
+                    'related_label' => 'User and course',
+                ]);
                 Util::jump_to('index.php?r=alms/course/list_certificate&id_certificate=' . $id_certificate . '&id_course=' . $id_course . '&from=' . $from . '&deletion=1');
             } else { // to improve
                 exit('ERROR ON CERTIFICATE DELETION');
@@ -1346,6 +1371,14 @@ function send_zip_certificates()
         unlink(_files_ . $fileToRemove);
     }
 
+    \FormaLms\lib\Audit\AuditLog::record('Certificates Download', [
+        'summary' => 'Issued certificates downloaded as ZIP',
+        'event_type' => 'certificate.downloaded',
+        'category' => 'certificate',
+        'resource' => \FormaLms\lib\Audit\AuditLog::course($id_course > 0 ? $id_course : null),
+        'context' => ['Certificates' => count($files), 'Format' => 'ZIP'],
+    ]);
+
     sendFile('/tmp/', $zipName);
 }
 
@@ -1366,6 +1399,15 @@ function send_certificate()
 
     $file = $info_report[ASSIGN_CERT_FILE];
     $sendname = $info_report[ASSIGN_CERT_SENDNAME];
+
+    \FormaLms\lib\Audit\AuditLog::record('Certificate Download', [
+        'summary' => 'Issued certificate downloaded',
+        'event_type' => 'certificate.downloaded',
+        'category' => 'certificate',
+        'resource' => \FormaLms\lib\Audit\AuditLog::resource('certificate', $id_certificate, $info_report[CERT_NAME] ?? null),
+        'related' => [\FormaLms\lib\Audit\AuditLog::user((int)$id_user), \FormaLms\lib\Audit\AuditLog::course((int)$id_course)],
+        'related_label' => 'User and course',
+    ]);
 
     //recognize mime type
     $expFileName = explode('.', $file);
@@ -1444,6 +1486,13 @@ function gen_zip_cert()
     foreach ($files as $fileToRemove) {
         unlink($fileToRemove);
     }
+    \FormaLms\lib\Audit\AuditLog::record('Certificates Download', [
+        'summary' => 'Issued certificates downloaded as ZIP',
+        'event_type' => 'certificate.downloaded',
+        'category' => 'certificate',
+        'resource' => \FormaLms\lib\Audit\AuditLog::resource('certificate', null, 'Issued certificates'),
+        'context' => ['Certificates' => count($files), 'Format' => 'ZIP'],
+    ]);
     sendFile(_files_ . '/tmp/', $zipName);
     unlink($filePath);
 }

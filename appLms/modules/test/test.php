@@ -451,6 +451,7 @@ function movequestion($direction)
         WHERE idTest = '$idTest' AND idQuest = '$idQuest'");
     }
     fixPageSequence($idTest);
+    auditTest($idTest, 'Test Question Reorder', 'Question moved ' . $direction . ' in test', 'learning_object.question_moved', ['context' => ['Question ID' => $idQuest]]);
     Util::jump_to('index.php?modname=test&op=modtestgui&idTest=' . $idTest . '&back_url=' . $back_coded);
 }
 
@@ -492,6 +493,7 @@ function movequest()
         WHERE idQuest = '$idQuest'");
     }
     fixPageSequence($idTest);
+    auditTest($idTest, 'Test Question Reorder', 'Question moved to another position in test', 'learning_object.question_moved', ['context' => ['Question ID' => $idQuest, 'From Position' => $source_seq, 'To Position' => $dest_seq]]);
     Util::jump_to('index.php?modname=test&op=modtestgui&idTest=' . $idTest . '&back_url=' . $back_coded);
 }
 
@@ -902,7 +904,9 @@ function updatemodality()
 
     Events::trigger('lms.defmodality.updated', ['idTest' => $idTest, 'tutorComment' => $_REQUEST['tutor_comment'], 'showTutorComment' => $_REQUEST['show_tutor_comment']]);
 
+    $before = getTestSnapshot($idTest);
     $saved = (bool)sql_query($queryString);
+    auditTestSettings($idTest, $before, 'Test Settings Update', 'Test settings updated', $saved);
 
     Util::jump_to('index.php?modname=test&op=defmodality&idTest=' . $idTest . '&back_url=' . $url_coded . '&mod_operation=' . (int)$saved);
 }
@@ -1044,6 +1048,7 @@ function updatetime()
 
     $time_assigned = ($hours * 3600) + ($minutes * 60) + $seconds;
 
+    $before = getTestSnapshot($idTest);
     $update_query = '
     UPDATE ' . $GLOBALS['prefix_lms'] . "_test
     SET time_dependent = '" . $_REQUEST['time_limit'] . "',
@@ -1056,6 +1061,7 @@ function updatetime()
         \FormaLms\lib\Forma::addError($lang->def('_OPERATION_FAILURE'));
         $error = true;
     }
+    auditTestSettings($idTest, $before, 'Test Time Limit Update', 'Test time limit updated', !$error);
 
     if ($_REQUEST['time_limit'] == 2 && !$error) {
         $hours = isset($_POST['time_hours']) ? (int)$_POST['time_hours'] : 0;
@@ -1098,6 +1104,7 @@ function modassigntime()
                 WHERE idTest = '" . $idTest . "' AND idQuest = '" . (int)$idQuest . "'");
             }
         }
+        auditTest($idTest, 'Test Question Time Assignment Update', 'Question difficulty and time limits updated', 'learning_object.updated', ['result' => $re ? 'success' : 'failed']);
         Util::jump_to('index.php?modname=test&op=modtestgui&idTest=' . $idTest . '&back_url=' . $url_coded . '&mod_operation=' . ($re ? 1 : 0));
     }
 
@@ -1284,6 +1291,7 @@ function updatepoint()
     $back_url = urldecode(importVar('back_url'));
     $url_coded = htmlentities(urlencode($back_url));
     $max_score = _getTestMaxScore($idTest);
+    $before = getTestSnapshot($idTest);
 
     if (!sql_query('
     UPDATE ' . $GLOBALS['prefix_lms'] . "_test
@@ -1296,6 +1304,8 @@ function updatepoint()
 
         return;
     }
+
+    auditTestSettings($idTest, $before, 'Test Score Rules Update', 'Test score rules updated');
 
     Util::jump_to('index.php?modname=test&op=modtestgui&idTest=' . $idTest . '&back_url=' . $url_coded);
 }
@@ -1340,6 +1350,7 @@ function modassignpoint()
             $quest_obj = new $type_class($idQuest);
             $score_assign[$idQuest] = $quest_obj->setMaxScore($_REQUEST['new_score_quest'][$idQuest]);
         }
+        auditTest($idTest, 'Test Question Score Assignment Update', 'Question difficulty and scores updated', 'learning_object.updated');
     }
 
     list($test_title) = sql_fetch_row(sql_query('
@@ -1727,6 +1738,7 @@ function doexportquestqb()
             $quest_obj = new $type_class($idQuest);
             $new_id = $quest_obj->copy(0);
         }
+        auditTest($id_test, 'Test Questions Export To Question Bank', 'Test questions copied to the question bank', 'learning_object.copied');
     }
 
     Util::jump_to('index.php?modname=test&op=modtestgui&idTest=' . $id_test . '&back_url=' . $back_coded);
@@ -1910,6 +1922,7 @@ function addfbkrule()
     $save = FormaLms\lib\Get::pReq('save', DOTY_INT, 0);
     if ($save) {
         $asrule->save();
+        auditTest($id_test, 'Test Feedback Rule Creation', 'Feedback rule added to test', 'learning_object.updated');
         Util::jump_to($url_base . 'feedbackman');
         exit();
     }
@@ -1958,6 +1971,7 @@ function editfbkrule()
     $save = FormaLms\lib\Get::pReq('save', DOTY_INT, 0);
     if ($save) {
         $asrule->save();
+        auditTest($id_test, 'Test Feedback Rule Update', 'Feedback rule updated', 'learning_object.updated', ['context' => ['Rule ID' => $rule_id]]);
         Util::jump_to($url_base . 'feedbackman');
         exit();
     }
@@ -1999,6 +2013,7 @@ function delfbkrule()
 
     if (FormaLms\lib\Get::gReq('confirm', DOTY_INT, 0)) { //TODO: change me
         $asrule->delete($rule_id);
+        auditTest($id_test, 'Test Feedback Rule Deletion', 'Feedback rule removed from test', 'learning_object.updated', ['context' => ['Rule ID' => $rule_id]]);
         Util::jump_to($url_base . 'feedbackman');
         exit();
     }
@@ -2047,6 +2062,28 @@ function triggerEvent($idTest, $operation)
         'context' => ['Operation' => $operation],
     ]);
 
+}
+
+function getTestSnapshot($idTest)
+{
+    $row = sql_fetch_assoc(sql_query('SELECT * FROM %lms_test WHERE idTest = ' . (int)$idTest));
+
+    return is_array($row) ? $row : [];
+}
+
+function auditTest($idTest, $action, $summary, $eventType, array $event = [])
+{
+    list($testTitle) = sql_fetch_row(sql_query('SELECT title FROM %lms_test WHERE idTest = ' . (int)$idTest));
+    \FormaLms\lib\Audit\AuditLog::recordLearningObject($action, $summary, $eventType, 'test', (int)$idTest, $testTitle, $event);
+}
+
+function auditTestSettings($idTest, array $before, $action, $summary, $saved = true)
+{
+    $changes = \FormaLms\lib\Audit\AuditLog::diff($before, getTestSnapshot($idTest), ['html' => ['description']]);
+    if ($saved && !$changes) {
+        return;
+    }
+    auditTest($idTest, $action, $summary, 'learning_object.updated', ['result' => $saved ? 'success' : 'failed', 'changes' => $changes]);
 }
 
 function deleteAllQuestions()

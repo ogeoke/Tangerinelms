@@ -1470,6 +1470,14 @@ class HomepageAdmController extends AdmController
         try {
             $data = $_POST;
             $result = TenantHelper::createTenant($data);
+            \FormaLms\lib\Audit\AuditLog::record('Tenant Creation', [
+                'summary' => 'Tenant instance created through the public sign-up form',
+                'event_type' => 'tenant.created',
+                'category' => 'tenant',
+                'resource' => \FormaLms\lib\Audit\AuditLog::resource('tenant', is_array($result) ? ($result['orgId'] ?? null) : null, $data['company_name'] ?? null, ['label' => 'Tenant']),
+                'context' => ['Domain' => (string) ($data['domain'] ?? ''), 'Admin Username' => (string) ($data['username'] ?? '')],
+                'userid' => (string) ($data['username'] ?? ''),
+            ]);
             echo json_encode(['success' => true, 'message' => 'Instance created successfully', 'data' => $result]);
         } catch (Exception $e) {
             echo json_encode(['success' => false, 'message' => $e->getMessage()]);
@@ -1821,6 +1829,14 @@ class HomepageAdmController extends AdmController
         );
 
         CleanupHelper::run($ids);
+
+        \FormaLms\lib\Audit\AuditLog::record('LMS Data Cleanup', [
+            'summary' => 'LMS data cleanup executed (users and related data removed, selected users retained)',
+            'event_type' => 'system.cleanup',
+            'category' => 'security',
+            'resource' => \FormaLms\lib\Audit\AuditLog::resource('system', null, 'LMS cleanup', ['label' => 'System']),
+            'context' => ['Retained User Ids' => implode(', ', $ids)],
+        ]);
 
         logDebugData('cleanup complete', '', true);
     }

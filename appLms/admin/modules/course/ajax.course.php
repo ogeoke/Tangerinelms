@@ -368,6 +368,14 @@ function duplicateCourse()
         $result_dupmen = sql_query($query_dupmen);
     }
     //Util::jump_to('index.php?modname=course&amp;op=course_list&result=ok_course');
+    \FormaLms\lib\Audit\AuditLog::record('Course Duplication', [
+        'summary' => 'Course duplicated',
+        'event_type' => 'course.duplicated',
+        'category' => 'course',
+        'resource' => \FormaLms\lib\Audit\AuditLog::course($new_course_dup),
+        'related' => [\FormaLms\lib\Audit\AuditLog::resource('course', $id_dupcourse, $list_sel['name'] ?? null, ['label' => 'Source Course', 'code' => $list_sel['code'] ?? ''])],
+        'related_label' => 'Duplicated From',
+    ]);
     return true;
 }
 

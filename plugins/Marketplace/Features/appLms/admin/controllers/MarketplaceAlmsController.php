@@ -258,6 +258,13 @@ class MarketplaceAlmsController extends AlmsController
   public function handleUserRequest()
   {
     if ($this->model->insertCourseRequest($_POST)) {
+      \FormaLms\lib\Audit\AuditLog::record('Marketplace Course Request', [
+        'summary' => 'Course requested from the marketplace',
+        'event_type' => 'marketplace.course_requested',
+        'category' => 'course',
+        'resource' => \FormaLms\lib\Audit\AuditLog::resource('marketplace_course', $_POST['course_id'] ?? null, $_POST['course_name'] ?? null, ['label' => 'Marketplace Course']),
+        'context' => ['Number Of Users' => (string) ($_POST['num_of_users'] ?? ''), 'Total' => (string) ($_POST['total'] ?? '')],
+      ]);
       $this->sendMail($_POST);
     }
   }

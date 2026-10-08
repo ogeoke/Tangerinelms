@@ -1898,6 +1898,12 @@ class UsermanagementAdmController extends AdmController
         $root_name = FormaLms\lib\Get::req('modfolder_root', DOTY_STRING, '');
         $res = $this->model->renameRootFolder($root_name);
         if ($res) {
+            \FormaLms\lib\Audit\AuditLog::record('Organization Chart Root Rename', [
+                'summary' => 'Organization chart root name changed',
+                'event_type' => 'org_node.updated',
+                'category' => 'user',
+                'resource' => \FormaLms\lib\Audit\AuditLog::resource('org_node', 0, $root_name, ['label' => 'Organization Node']),
+            ]);
             $output['success'] = true;
             $output['new_name'] = $root_name;
         } else {
@@ -2239,8 +2245,35 @@ class UsermanagementAdmController extends AdmController
         //TODO: EVT_LAUNCH (&)
         //\appCore\Events\DispatcherManager::dispatch(\appCore\Events\Core\User\UsersManagementOrgChartEditNodeFieldsEvent::EVENT_NAME, $event);
 
+        \FormaLms\lib\Audit\AuditLog::record('Organization Node Custom Fields Update', [
+            'summary' => 'Custom fields assigned to organization chart node changed',
+            'event_type' => 'org_node.fields_updated',
+            'category' => 'user',
+            'resource' => $this->auditNodeResource($id_org),
+            'context' => [
+                'Fields Used' => count($fields_use),
+                'Inherited By Sub-nodes' => count($fields_inherit),
+                'Mandatory' => count($fields_mandatory),
+            ],
+        ]);
+
         $output = ['success' => true, 'total' => count($fields_use), 'done' => $count];
         echo $this->json->encode($output);
+    }
+
+    /**
+     * Audit resource for an org chart node (name resolved best effort).
+     */
+    private function auditNodeResource($idOrg)
+    {
+        $name = null;
+        try {
+            $name = $this->model->getFolderTranslation((int) $idOrg) ?: null;
+        } catch (\Throwable $e) {
+            $name = null;
+        }
+
+        return \FormaLms\lib\Audit\AuditLog::resource('org_node', (int) $idOrg, $name, ['label' => 'Organization Node']);
     }
 
     public function assoc()
@@ -2272,6 +2305,15 @@ class UsermanagementAdmController extends AdmController
             $enrollrules = new EnrollrulesAlms();
             $enrollrules->applyRules('_USER_ASSIGNED_TO_TREE', [$id_user], $lang_code, $id_org);
             $enrollrules->applyRulesMultiLang('_USER_ASSIGNED_TO_TREE', [$id_user], $id_org);
+
+            \FormaLms\lib\Audit\AuditLog::record('User Assignment to Node', [
+                'summary' => 'User added to organization chart node',
+                'event_type' => 'user.node_assigned',
+                'category' => 'user',
+                'resource' => \FormaLms\lib\Audit\AuditLog::user($id_user),
+                'related' => [$this->auditNodeResource($id_org)],
+                'related_label' => 'Organization Node',
+            ]);
         }
         $output = ['success' => $success];
         echo $this->json->encode($output);
@@ -2309,6 +2351,15 @@ class UsermanagementAdmController extends AdmController
             $acl_manager->removeFromGroup($idst_org, $id_user);
             $acl_manager->removeFromGroup($idst_orgd, $id_user);
             $success = true;
+
+            \FormaLms\lib\Audit\AuditLog::record('User Removed from Node', [
+                'summary' => 'User removed from organization chart node',
+                'event_type' => 'user.node_unassigned',
+                'category' => 'user',
+                'resource' => \FormaLms\lib\Audit\AuditLog::user($id_user),
+                'related' => [$this->auditNodeResource($id_org)],
+                'related_label' => 'Organization Node',
+            ]);
 
             //TODO: EVT_OBJECT (§)
             //$event = new \appCore\Events\Core\User\UsersManagementOrgChartRemoveEvent();
@@ -2390,6 +2441,16 @@ class UsermanagementAdmController extends AdmController
             $output['success'] = true;
             $output['count'] = count($arr_removed);
             $output['list'] = $arr_removed;
+
+            \FormaLms\lib\Audit\AuditLog::record('Users Removed from Node', [
+                'summary' => 'Users removed from organization chart node',
+                'event_type' => 'user.node_unassigned',
+                'category' => 'user',
+                'resource' => $this->auditNodeResource($id_org),
+                'related' => \FormaLms\lib\Audit\AuditLog::users(array_map('intval', $arr_removed)),
+                'related_total' => count($arr_removed),
+                'related_label' => 'Removed Users',
+            ]);
 
             $model = new UsermanagementAdm();
             $users = [];
@@ -2966,6 +3027,14 @@ class UsermanagementAdmController extends AdmController
                 }
             }
         }
+
+        \FormaLms\lib\Audit\AuditLog::record('User List Export', [
+            'summary' => 'Users exported to CSV',
+            'event_type' => 'user.exported',
+            'category' => 'user',
+            'resource' => \FormaLms\lib\Audit\AuditLog::resource('user', null, 'Users export', ['label' => 'Users']),
+            'context' => ['Users Exported' => isset($arr_users) ? count($arr_users) : 0, 'File' => 'users_export_' . date('Ymd') . '.csv'],
+        ]);
 
         sendStrAsFile($output, 'users_export_' . date('Ymd') . '.csv');
     }

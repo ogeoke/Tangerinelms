@@ -3464,6 +3464,7 @@ class SubscriptionAlmsController extends AlmsController
             }
             $res = sql_query($query);
           }
+          $this->auditInlineDateChange($res, $id_path, $id_course, $id_user, 'Validity', 'enrollment.validity_changed', 'date_begin_validity', 'Validity Start', $old_value, $_new_date);
 
           $output = ['success' => $res ? true : false];
           if ($res) {
@@ -3498,6 +3499,7 @@ class SubscriptionAlmsController extends AlmsController
 
             $res = sql_query($query);
           }
+          $this->auditInlineDateChange($res, $id_path, $id_course, $id_user, 'Validity', 'enrollment.validity_changed', 'date_expire_validity', 'Validity End', $old_value, $_new_date);
 
           $output = ['success' => $res ? true : false];
           if ($res) {
@@ -3518,6 +3520,7 @@ class SubscriptionAlmsController extends AlmsController
           $query = 'UPDATE %lms_courseuser SET date_complete = "' . $_new_date . '" '
             . " WHERE idCourse=" . (int)$id_course . " AND idUser=" . (int)$id_user . " AND edition_id=" . (int)$id_edition;
           $res = sql_query($query);
+          $this->auditInlineDateChange($res, 0, $id_course, $id_user, 'Completion Date', 'enrollment.completion_date_changed', 'date_complete', 'Completion Date', $old_value, $_new_date);
 
           $output = ['success' => $res ? true : false];
           if ($res) {
@@ -3536,6 +3539,26 @@ class SubscriptionAlmsController extends AlmsController
     }
   }
 
+  /**
+   * Audit event for a date edited inline in the enrollments table (course or curriculum).
+   * The old value is the value shown in the table (client side), the new one the stored date.
+   */
+  private function auditInlineDateChange($res, $id_path, $id_course, $id_user, $what, $eventType, $field, $label, $old_value, $new_date)
+  {
+    if (!$res) {
+      return;
+    }
+    $new_text = Format::date($new_date, 'date');
+    if ($id_path > 0) {
+      $this->auditCoursepath('Curriculum Enrollment ' . $what . ' Change', 'Curriculum enrollment ' . strtolower($label) . ' updated', 'enrollment.coursepath_' . $field . '_changed', $id_path, [$id_user], true, [$label => $new_text]);
+
+      return;
+    }
+    $this->auditEnrollment('Enrollment ' . $what . ' Change', 'Enrollment updated', $eventType, [(int)$id_user => ''], [], $id_course, [
+      'changes' => [$field => ['label' => $label, 'old' => (string)$old_value, 'new' => $new_text]],
+    ]);
+  }
+
   public function reset_validity_datesTask()
   {
     $id_course = FormaLms\lib\Get::req('id_course', DOTY_INT, 0);
@@ -3546,6 +3569,9 @@ class SubscriptionAlmsController extends AlmsController
       return;
     }
     $res = $this->model->resetValidityDates($id_course, $id_edition, $id_user);
+    if ($res) {
+      $this->auditEnrollment('Enrollment Validity Change', 'Enrollment validity dates reset', 'enrollment.validity_changed', [(int)$id_user => ''], ['Validity Start' => 'Reset', 'Validity End' => 'Reset'], $id_course);
+    }
     echo $this->json->encode(['success' => $res ? true : false]);
   }
 
@@ -3718,6 +3744,7 @@ class SubscriptionAlmsController extends AlmsController
       return;
     }
     $res = $this->model->resetCoursepathValidityDates($id_path, $id_user);
+    $this->auditCoursepath('Curriculum Enrollment Validity Change', 'Curriculum enrollment validity dates reset', 'enrollment.coursepath_validity_changed', $id_path, [$id_user], (bool)$res, ['Validity Start' => 'Reset', 'Validity End' => 'Reset']);
     echo $this->json->encode(['success' => $res ? true : false]);
   }
 
@@ -3761,6 +3788,10 @@ class SubscriptionAlmsController extends AlmsController
         }
 
         $success = $res1 && $res2;
+        $this->auditCoursepath('Bulk Curriculum Enrollment Update', $success ? 'Curriculum enrollments updated in bulk' : 'Curriculum bulk enrollment update', 'enrollment.coursepath_bulk_updated', $id_path, $users_list, $success, array_filter([
+          'Validity Start' => $set_date_begin > 0 ? $new_date_begin : '',
+          'Validity End' => $set_date_expire > 0 ? $new_date_expire : '',
+        ]));
         $output['success'] = $success;
         if (!$success) {
           $message = '';

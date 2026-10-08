@@ -266,6 +266,13 @@ class DashboardsettingsAdmController extends AdmController
             $response['errors'] = [];
         } else {
             $status = 200;
+            \FormaLms\lib\Audit\AuditLog::record('Dashboard Creation', [
+                'summary' => 'Dashboard layout created',
+                'event_type' => 'dashboard.created',
+                'category' => 'settings',
+                'resource' => \FormaLms\lib\Audit\AuditLog::resource('dashboard', null, $name, ['label' => 'Dashboard']),
+                'context' => ['Status' => (string) ($data['status'] ?? ''), 'Default' => $data['default'] ? 'yes' : 'no'],
+            ]);
         }
 
         echo $this->json_response($status, $response);
@@ -316,6 +323,13 @@ class DashboardsettingsAdmController extends AdmController
             WHERE dashboard_id = $id";
 
             $response = sql_query($sql);
+            \FormaLms\lib\Audit\AuditLog::record('Dashboard Clone', [
+                'summary' => 'Dashboard layout cloned',
+                'event_type' => 'dashboard.created',
+                'category' => 'settings',
+                'resource' => \FormaLms\lib\Audit\AuditLog::resource('dashboard', $dashboard_new_id, $name, ['label' => 'Dashboard']),
+                'context' => ['Cloned From' => $this->auditLayoutName($id) ?: $id],
+            ]);
         }
 
         echo $this->json_response($status, $response);
@@ -341,11 +355,21 @@ class DashboardsettingsAdmController extends AdmController
             $response['errors'] = $errors;
         } else {
             $status = 200;
+            $auditOldName = $this->auditLayoutName($id);
             $response = $this->model->editInlineLayout([
                 'id' => $id,
                 'col' => $col,
                 'new_value' => $new_value,
             ]);
+            if ($response) {
+                \FormaLms\lib\Audit\AuditLog::record('Dashboard Edit', [
+                    'summary' => 'Dashboard layout updated',
+                    'event_type' => 'dashboard.updated',
+                    'category' => 'settings',
+                    'resource' => \FormaLms\lib\Audit\AuditLog::resource('dashboard', $id, $auditOldName, ['label' => 'Dashboard']),
+                    'context' => [(string) $col => (string) $new_value],
+                ]);
+            }
         }
 
         echo $this->json_response($status, $response);
@@ -355,8 +379,16 @@ class DashboardsettingsAdmController extends AdmController
     public function delLayout()
     {
         $status = 400;
-        if ($response = $this->model->delLayout(FormaLms\lib\Get::pReq('id_layout'))) {
+        $auditLayoutId = FormaLms\lib\Get::pReq('id_layout');
+        $auditLayoutName = $this->auditLayoutName($auditLayoutId);
+        if ($response = $this->model->delLayout($auditLayoutId)) {
             $status = 200;
+            \FormaLms\lib\Audit\AuditLog::record('Dashboard Deletion', [
+                'summary' => 'Dashboard layout deleted',
+                'event_type' => 'dashboard.deleted',
+                'category' => 'settings',
+                'resource' => \FormaLms\lib\Audit\AuditLog::resource('dashboard', $auditLayoutId, $auditLayoutName, ['label' => 'Dashboard']),
+            ]);
         }
 
         echo $this->json_response($status, $response);
@@ -366,12 +398,31 @@ class DashboardsettingsAdmController extends AdmController
     public function defaultLayout()
     {
         $status = 400;
-        if ($response = $this->model->defaultLayout(FormaLms\lib\Get::pReq('id_layout'))) {
+        $auditLayoutId = FormaLms\lib\Get::pReq('id_layout');
+        if ($response = $this->model->defaultLayout($auditLayoutId)) {
             $status = 200;
+            \FormaLms\lib\Audit\AuditLog::record('Default Dashboard Change', [
+                'summary' => 'Default dashboard layout changed',
+                'event_type' => 'dashboard.updated',
+                'category' => 'settings',
+                'resource' => \FormaLms\lib\Audit\AuditLog::resource('dashboard', $auditLayoutId, $this->auditLayoutName($auditLayoutId), ['label' => 'Dashboard']),
+            ]);
         }
 
         echo $this->json_response($status, $response);
         exit;
+    }
+
+    private function auditLayoutName($id)
+    {
+        try {
+            $layouts = $this->model->getLayout($id);
+            $layout = array_shift($layouts);
+
+            return $layout ? $layout->getName() : null;
+        } catch (\Throwable $e) {
+            return null;
+        }
     }
 
     private function json_response($code = 200, $message = null)
@@ -420,6 +471,16 @@ class DashboardsettingsAdmController extends AdmController
 
                 $this->model->saveBlockSetting($block, $setting, $dashboard);
             }
+
+            \FormaLms\lib\Audit\AuditLog::record('Dashboard Blocks Update', [
+                'summary' => 'Dashboard blocks configuration updated',
+                'event_type' => 'dashboard.updated',
+                'category' => 'settings',
+                'resource' => \FormaLms\lib\Audit\AuditLog::resource('dashboard', $dashboard, $this->auditLayoutName($dashboard), ['label' => 'Dashboard']),
+                'context' => ['Blocks' => implode(', ', array_map(function ($data) {
+                    return (string) ($data['block'] ?? '');
+                }, $requestSettings))],
+            ]);
         }
 
         echo $this->json->encode($response);
@@ -474,6 +535,13 @@ class DashboardsettingsAdmController extends AdmController
                         $response['error']  = 'Upload succeeded but no file URL returned.';
                     } else {
                         $response['file'] = $fileData['url'];
+                        \FormaLms\lib\Audit\AuditLog::record('Dashboard Block File Upload', [
+                            'summary' => 'File uploaded for a dashboard block',
+                            'event_type' => 'dashboard.updated',
+                            'category' => 'settings',
+                            'resource' => \FormaLms\lib\Audit\AuditLog::resource('dashboard_block', null, (string) $block, ['label' => 'Dashboard Block']),
+                            'context' => ['Field' => (string) $field, 'File' => (string) $_FILES[$fieldName]['name']],
+                        ]);
                     }
                 }
             }

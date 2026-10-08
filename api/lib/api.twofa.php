@@ -43,6 +43,24 @@ class Twofa_API extends API
         }
         $query = "UPDATE %adm_rest_authentication SET twofa_verified = 1 WHERE token = '" . addslashes($token) . "'";
         sql_query($query);
+        $this->auditTwofa(true);
+    }
+
+    /**
+     * Audit event for the second factor verification of the current API session.
+     */
+    private function auditTwofa($ok, $method = '')
+    {
+        $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+        \FormaLms\lib\Audit\AuditLog::record($ok ? 'Two-Factor Verification' : 'Two-Factor Verification Failed', [
+            'summary' => $ok ? 'Second factor verified (REST API)' : 'Second factor verification failed (REST API)',
+            'event_type' => $ok ? 'auth.2fa_verified' : 'auth.2fa_failed',
+            'category' => 'security',
+            'result' => $ok ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+            'severity' => $ok ? 'info' : 'warning',
+            'resource' => \FormaLms\lib\Audit\AuditLog::user((int) $currentUser->getIdSt()),
+            'context' => array_filter(['Source' => 'REST API', 'Method' => $method]),
+        ]);
     }
 
     /**
@@ -299,6 +317,7 @@ class Twofa_API extends API
                         'message' => '2FA verification successful',
                     ];
                 } else {
+                    $this->auditTwofa(false, 'email');
                     http_response_code(400);
                     return [
                         'success' => false,
@@ -333,6 +352,7 @@ class Twofa_API extends API
                         'message' => '2FA verification successful',
                     ];
                 } else {
+                    $this->auditTwofa(false, 'authenticator');
                     http_response_code(400);
                     return [
                         'success' => false,
@@ -544,6 +564,7 @@ class Twofa_API extends API
                     'message' => 'Authenticator setup verified successfully',
                 ];
             } else {
+                $this->auditTwofa(false, 'authenticator setup');
                 http_response_code(400);
                 return [
                     'success' => false,

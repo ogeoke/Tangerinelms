@@ -62,6 +62,7 @@ class Title_Question extends Question
                     . $this->getQuestionType() . '&amp;idTest=' . $idTest . '&amp;back_test=' . $url_encode, $lang->def('_BACK')));
             }
 
+            $this->auditQuestion('Test Question Creation', 'Question added to test', 'learning_object.question_created', sql_insert_id(), $idTest);
             if (isset($_REQUEST['save_and_add_another'])) {
                 Util::jump_to('index.php?modname=question&op=create&type_quest=' . $this->getQuestionType() . '&idTest=' . $idTest . '&back_test=' . $url_encode);
             } else {
@@ -121,6 +122,7 @@ class Title_Question extends Question
                     . getBackUi('index.php?modname=question&amp;op=edit&amp;type_quest='
                     . $this->getQuestionType() . '&amp;idQuest=' . $this->id . '&amp;back_test=' . $url_encode, $lang->def('_BACK')));
             }
+            $this->auditQuestion('Test Question Update', 'Question updated', 'learning_object.question_updated', $this->id);
             Util::jump_to('' . $back_test);
         }
         list($title_quest, $sequence) = sql_fetch_row(sql_query('

@@ -21,6 +21,65 @@ defined('IN_FORMA') or exit('Direct access is forbidden.');
  * @author   Fabio Pirovano <fabio@docebo.com>
  */
 
+/**
+ * Audits a custom field (course/other entity custom fields) operation. The field classes finish every
+ * operation with a redirect (Util::jump_to exits), so the event is recorded from a shutdown function
+ * once the redirect to the "result=success" url is known.
+ */
+/**
+ * Name of a course custom field in the user language, any language as fallback (picked in PHP: portable SQL).
+ */
+function customfield_audit_name($id_field)
+{
+    $name = null;
+    $rs = sql_query("SELECT lang_code, translation FROM %adm_customfield_lang WHERE id_field = '" . (int) $id_field . "'");
+    while ($rs && ($row = sql_fetch_assoc($rs))) {
+        if ($row['translation'] !== '' && ($name === null || $row['lang_code'] === Lang::get())) {
+            $name = $row['translation'];
+        }
+    }
+
+    return $name;
+}
+
+function customfield_audit_register($action, $summary, $eventType, $type_field, $id_field, $name = null, $successWithoutResult = false)
+{
+    register_shutdown_function(function () use ($action, $summary, $eventType, $type_field, $id_field, $name, $successWithoutResult) {
+        try {
+            $succeeded = false;
+            foreach (headers_list() as $header) {
+                if (stripos($header, 'Location:') === 0
+                    && (strpos($header, 'result=success') !== false || ($successWithoutResult && strpos($header, 'result=') === false))) {
+                    $succeeded = true;
+                }
+            }
+            if (!$succeeded) {
+                return;
+            }
+            $idField = (int) $id_field;
+            if ($idField <= 0) {
+                // field just created: it is the most recent one
+                $rs = sql_query('SELECT MAX(id_field) FROM %adm_customfield');
+                if ($rs && ($row = sql_fetch_row($rs))) {
+                    $idField = (int) $row[0];
+                }
+            }
+            if ($idField > 0 && $name === null) {
+                $name = customfield_audit_name($idField);
+            }
+            \FormaLms\lib\Audit\AuditLog::record($action, [
+                'summary' => $summary,
+                'event_type' => $eventType,
+                'category' => 'settings',
+                'resource' => \FormaLms\lib\Audit\AuditLog::resource('custom_field', $idField > 0 ? $idField : null, $name, ['label' => 'Custom Field', 'field_type' => (string) $type_field]),
+                'context' => ['Field Type' => (string) $type_field],
+            ]);
+        } catch (\Throwable $e) {
+            // auditing must never break the operation
+        }
+    });
+}
+
 // XXX: field create
 function field_create($type_field, $back)
 {
@@ -36,6 +95,9 @@ function field_create($type_field, $back)
 
     require_once \FormaLms\lib\Forma::include(_adm_ . '/modules/customfield/', $type_file);
 
+    if (!empty($_POST)) {
+        customfield_audit_register('Custom Field Creation', 'Custom field created', 'custom_field.created', $type_field, 0);
+    }
     $quest_obj = new $type_class(0);
     $quest_obj->setUrl('index.php?modname=customfield&amp;op=manage&amp;fo=create');
     $quest_obj->create($back);
@@ -56,6 +118,9 @@ function field_edit($type_field, $id_field, $back)
 
     require_once \FormaLms\lib\Forma::include(_adm_ . '/modules/customfield/', $type_file);
 
+    if (!empty($_POST) && !isset($_POST['undo'])) {
+        customfield_audit_register('Custom Field Edit', 'Custom field updated', 'custom_field.updated', $type_field, $id_field, null, true);
+    }
     $quest_obj = new $type_class($id_field);
     $quest_obj->setUrl('index.php?modname=customfield&amp;op=manage&amp;fo=edit');
     $quest_obj->edit($back);
@@ -77,6 +142,8 @@ function field_del($type_field, $id_field, $back)
 
     require_once \FormaLms\lib\Forma::include(_adm_ . '/modules/customfield/', $type_file);
 
+    $auditName = customfield_audit_name($id_field);
+    customfield_audit_register('Custom Field Deletion', 'Custom field deleted', 'custom_field.deleted', $type_field, $id_field, $auditName);
     $quest_obj = new $type_class($id_field);
     $quest_obj->setUrl('index.php?modname=customfield&amp;op=manage&amp;fo=del');
     $quest_obj->del($back);
@@ -95,6 +162,8 @@ function field_specialop($type_field, $id_field, $back)
 
     require_once \FormaLms\lib\Forma::include(_adm_ . '/modules/customfield/', $type_file);
 
+    // only audited when the operation ends with a successful redirect
+    customfield_audit_register('Custom Field Options Update', 'Custom field options changed', 'custom_field.updated', $type_field, $id_field);
     $quest_obj = new $type_class($id_field);
     $quest_obj->setUrl('index.php?modname=customfield&amp;op=manage&amp;fo=special');
     $quest_obj->specialop($back);

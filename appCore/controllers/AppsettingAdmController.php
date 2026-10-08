@@ -22,6 +22,7 @@ class AppsettingAdmController extends AdmController
 
     public function init()
     {
+        $this->requireGodAdmin();
         $this->model = new AppsettingAdm();
         $this->json = new Services_JSON();
         $this->requestObj = $this->request->request->all();
@@ -103,7 +104,11 @@ class AppsettingAdmController extends AdmController
                     break;
             }
             if(!empty($message)){
-                UIFeedback::info($message);
+                if (strpos($msg_code, 'ERR_') === 0) {
+                    UIFeedback::error($message);
+                } else {
+                    UIFeedback::info($message);
+                }
             }
         }
         $banner = [];

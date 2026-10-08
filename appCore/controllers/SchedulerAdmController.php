@@ -16,6 +16,7 @@ class SchedulerAdmController extends AdmController
 
     public function init()
     {
+        $this->requireGodAdmin();
         $this->model = new SchedulerAdm();
     }
 

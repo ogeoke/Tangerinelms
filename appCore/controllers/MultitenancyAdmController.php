@@ -25,6 +25,7 @@ class MultitenancyAdmController extends AdmController
 
     public function init()
     {
+        $this->requireGodAdmin();
         $this->model = new MultitenancyAdm();
         $this->json = new Services_JSON();
         $this->requestObj = $this->request->request->all();

@@ -889,7 +889,7 @@ function report_columns_filter()
 
   $obj_report->get_columns_filter($reportTempData['columns_filter_category']);
 
-  if ((int) $obj_report->id_report === 4 && $reportTempData['columns_filter_category'] == 'users') {
+  if ((int) $obj_report->id_report === 4 && $reportTempData['columns_filter_category'] == 'users' && FormaLms\lib\Get::req('substep', DOTY_STRING, '') != 'columns_selection') {
     ob_end_clean();
     return Util::jump_to('index.php?r=adm/userselector/show&showSelectAll=true&instance=reportuser&id=' . $obj_report->id_report);
   }

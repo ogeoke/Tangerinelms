@@ -32,6 +32,31 @@ class AdmController extends Controller
         }
     }
 
+    /**
+     * Subclasses that override init() skip the role check above, so they must call one of these.
+     */
+    protected function requireLogin(): void
+    {
+        $user = \FormaLms\lib\FormaUser::getCurrentUser();
+        if (!$user->isLoggedIn() || $user->isAnonymous()) {
+            $this->denyAccess();
+        }
+    }
+
+    protected function requireGodAdmin(): void
+    {
+        $this->requireLogin();
+        if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
+            $this->denyAccess();
+        }
+    }
+
+    private function denyAccess(): void
+    {
+        http_response_code(403);
+        exit("You can't access");
+    }
+
     public function templatePath()
     {
         return _templates_ . '/' . getTemplate() . '/layout/appCore';

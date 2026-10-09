@@ -257,6 +257,14 @@ function insitem()
 
     $isScorm = true;
     $extractedDir = null;
+    // quota is charged before extraction; give it back whenever the extracted files are thrown away
+    $chargedQuota = 0;
+    $releaseQuota = static function () use (&$chargedQuota) {
+        if ($chargedQuota > 0) {
+            $GLOBALS['course_descriptor']->subFileToUsedSpace(false, $chargedQuota);
+            $chargedQuota = 0;
+        }
+    };
 
     // Upload the file
     if (fsMethod()) {
@@ -319,6 +327,7 @@ function insitem()
                 Util::jump_to('' . $back_url . '&create_result=0');
             }
             $GLOBALS['course_descriptor']->addFileToUsedSpace(false, $zip_extracted_size);
+            $chargedQuota = (int) $zip_extracted_size;
         }
 
         // Extract zip file
@@ -333,6 +342,7 @@ function insitem()
         // Second check on what actually landed on disk; any script rejects the whole package
         if (($rejection = Validator::scormTreeRejection(_files_ . $filepath)) !== null) {
             recursiveRmdir(_files_ . $filepath);
+            $releaseQuota();
             sl_unlink($path . $savefile);
             sl_close_fileoperations();
             \FormaLms\lib\Forma::addError($rejection);
@@ -353,6 +363,8 @@ function insitem()
         }
 
         if ($zip->errorCode() != PCLZIP_ERR_NO_ERROR && $zip->errorCode() != 1) {
+            recursiveRmdir(_files_ . $filepath);
+            $releaseQuota();
             sl_unlink($path . $savefile);
             sl_close_fileoperations();
             $msg = Lang::t('_ERROR_UPLOAD');
@@ -375,6 +387,7 @@ function insitem()
         // nothing references the extracted files yet, so don't leave them behind
         if ($extractedDir !== null) {
             recursiveRmdir($extractedDir);
+            $releaseQuota();
         }
         [$title, $msg] = scorm_safe_package_error($cpm->errCode);
         \FormaLms\lib\Forma::addError($msg);

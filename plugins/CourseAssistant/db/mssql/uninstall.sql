@@ -1,0 +1,2 @@
+IF OBJECT_ID('courseassistant_chunks', 'U') IS NOT NULL DROP TABLE courseassistant_chunks;
+IF OBJECT_ID('courseassistant_index', 'U') IS NOT NULL DROP TABLE courseassistant_index;

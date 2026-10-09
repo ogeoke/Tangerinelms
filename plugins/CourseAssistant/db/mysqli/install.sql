@@ -1,0 +1,27 @@
+CREATE TABLE IF NOT EXISTS courseassistant_index (
+    course_id INT NOT NULL,
+    tenant_id INT UNSIGNED NULL,
+    signature CHAR(40) NOT NULL,
+    summary_json LONGTEXT NULL,
+    indexed_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (course_id),
+    KEY cassist_index_tenant (tenant_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS courseassistant_chunks (
+    id INT NOT NULL AUTO_INCREMENT,
+    course_id INT NOT NULL,
+    tenant_id INT UNSIGNED NULL,
+    source_id INT NOT NULL,
+    source_title VARCHAR(255) NOT NULL,
+    source_type VARCHAR(32) NOT NULL,
+    title VARCHAR(255) NOT NULL,
+    content LONGTEXT NOT NULL,
+    content_hash CHAR(64) NOT NULL,
+    sort_order INT NOT NULL DEFAULT 0,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY cassist_chunk_once (course_id, source_id, sort_order),
+    KEY cassist_chunk_hash (content_hash),
+    KEY cassist_chunk_tenant (tenant_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

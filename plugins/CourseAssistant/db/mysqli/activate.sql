@@ -1,0 +1,1 @@
+-- No schema changes are required when activating the plugin.

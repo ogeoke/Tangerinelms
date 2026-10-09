@@ -7470,6 +7470,12 @@ html[data-theme="dark"] .enjoyhint-active-element {
     width: 100% !important;
   }
 
+  /* The desktop mini-rail (sidebar-mini.sidebar-collapse) reserves 60px; this drawer takes no space. */
+  .sidebar-mini.sidebar-collapse .content-wrapper,
+  .sidebar-mini.sidebar-collapse .main-footer {
+    margin-left: 0 !important;
+  }
+
   /* Dimmed backdrop + scroll lock, matching the 1Gov drawer. */
   body.sidebar-open.theme-primary::before {
     content: "" !important;

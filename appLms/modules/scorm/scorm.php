@@ -149,6 +149,28 @@ function scorm_ajax_response($isAjax, $success, $message, $redirect = '', $title
 }
 
 /**
+ * Undo a half-finished import: drop every row created for the package and, for the local storage method,
+ * the extracted files. Items, organizations, resources and the package row are the only things insitem() writes.
+ */
+function scorm_rollback_import($idscorm_package, $extractedDir = null)
+{
+    $idscorm_package = (int) $idscorm_package;
+
+    $rs = sql_query('SELECT idscorm_organization FROM %lms_scorm_organizations WHERE idscorm_package=' . $idscorm_package);
+    while ($rs && ([$idOrg] = sql_fetch_row($rs)) && $idOrg !== null) {
+        sql_query('DELETE FROM %lms_scorm_items WHERE idscorm_organization=' . (int) $idOrg);
+    }
+    sql_query('DELETE FROM %lms_scorm_organizations WHERE idscorm_package=' . $idscorm_package);
+    sql_query('DELETE FROM %lms_scorm_resources WHERE idscorm_package=' . $idscorm_package);
+    sql_query('DELETE FROM %lms_scorm_package WHERE idscorm_package=' . $idscorm_package);
+
+    if ($extractedDir !== null) {
+        recursiveRmdir($extractedDir);
+    }
+    logError('SCORM import rolled back for package ' . $idscorm_package);
+}
+
+/**
  * User-safe title/message for a CPManager error code. The raw error text may contain server paths,
  * so it is only ever logged, never shown.
  */
@@ -413,6 +435,15 @@ function insitem()
 
     $idscorm_package = sql_insert_id();
 
+    // from here on any exit that is not the success response (error response, redirect, fatal) undoes the import
+    $importDone = false;
+    register_shutdown_function(static function () use (&$importDone, $idscorm_package, $extractedDir, $releaseQuota) {
+        if (!$importDone) {
+            scorm_rollback_import($idscorm_package, $extractedDir);
+            $releaseQuota();
+        }
+    });
+
     \FormaLms\lib\Audit\AuditLog::recordLearningObject('Scorm Learning Object Creation', 'SCORM package uploaded', 'learning_object.created', 'scormorg', $idscorm_package, $_REQUEST['title'] ?? null);
 
     // Create the resources entries
@@ -459,6 +490,8 @@ function insitem()
         scorm_ajax_response($isAjax, false, $msg, '', $title, $so->getErrorCode());
         Util::jump_to('' . $back_url . '&create_result=0');
     }
+
+    $importDone = true;
 
     // Return success response with redirect
     $redirectUrl = $back_url . '&id_lo=' . $idscorm_package . '&create_result=2';

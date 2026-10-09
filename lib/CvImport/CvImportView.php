@@ -44,7 +44,8 @@ final class CvImportView
         $actions = '';
         if ($isOwner) {
             // skills can be edited by hand at any time; a CV is only one way to fill them in
-            $actions = '<a href="' . $url('cv_edit') . '" class="forma-button btn-sm"><i data-lucide="pencil"></i> Edit skills</a>'
+            $actions = '<a href="' . $url('cv_edit') . '" class="forma-button btn-sm"><i data-lucide="pencil"></i> '
+                . (empty($skills) ? 'Add skills' : 'Edit skills') . '</a>'
                 . '<a href="' . $url('cv_upload') . '" class="forma-button forma-button-v1 btn-sm"><i data-lucide="upload"></i> '
                 . (empty($skills) ? 'Upload CV' : 'Update from CV') . '</a>';
         }
@@ -69,7 +70,7 @@ final class CvImportView
         $skillsHtml = $skillsHtml !== ''
             ? '<div class="pf-skills">' . $skillsHtml . '</div>'
             : '<div class="pf-empty"><i data-lucide="sparkles"></i><span>No skills yet.'
-                . ($isOwner ? ' Add them with <strong>Edit skills</strong>, or upload your CV and we will suggest them.' : '') . '</span></div>';
+                . ($isOwner ? ' Add them with <strong>Add skills</strong>, or upload your CV and we will suggest them.' : '') . '</span></div>';
 
         // where the learner wants to go
         $career = '';

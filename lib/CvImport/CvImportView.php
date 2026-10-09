@@ -97,9 +97,9 @@ final class CvImportView
         $body = $skillsHtml . $careerHtml;
 
         if ($isOwner && (!empty($skills) || $careerRows !== '' || CvImportService::hasConsent($idUser))) {
-            $body .= '<div class="pf-foot"><form method="post" action="' . $url('cv_delete') . '" onsubmit="return confirm(\'Delete your CV-imported skills, career preferences and consent record?\');">'
+            $body .= '<div class="pf-foot"><form method="post" action="' . $url('cv_delete') . '" onsubmit="event.preventDefault(); var form = this; confirmAction({ isDelete: true, title: \'Confirm CV data deletion\', message: \'Delete your CV-imported skills, career preferences and consent record?\', confirmText: \'Delete my CV data\', onConfirm: function () { form.submit(); } }); return false;">'
                 . \Form::getAuthenticRequest('cv_delete_form')
-                . '<button type="submit" class="btn btn-link btn-sm text-danger p-0"><i data-lucide="trash-2" style="width:.9rem;height:.9rem"></i> Delete my CV data</button></form></div>';
+                . '<button type="submit" class="forma-button__action forma-delete btn-sm"><i data-lucide="trash-2" style="width:.9rem;height:.9rem"></i> Delete my CV data</button></form></div>';
         }
 
         $subtitle = empty($skills) ? '' : count($skills) . ' skill' . (count($skills) === 1 ? '' : 's')

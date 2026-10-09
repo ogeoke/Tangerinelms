@@ -20,13 +20,41 @@ $htmlData = '';
     <?php
     $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
 
+    // Section card markup (styles at the bottom of this view, scoped to .t365-cf)
+    $openCard = function ($icon, $title, $desc, $modifier = '') {
+        return '<section class="t365-cf-card' . ($modifier ? ' ' . $modifier : '') . '">'
+            . '<header class="t365-cf-card__head">'
+            . '<span class="t365-cf-card__icon" aria-hidden="true"><i data-lucide="' . $icon . '"></i></span>'
+            . '<div><h2 class="t365-cf-card__title">' . $title . '</h2>'
+            . '<p class="t365-cf-card__desc">' . $desc . '</p></div>'
+            . '</header><div class="t365-cf-card__body">';
+    };
+    $closeCard = '</div></section>';
+
+    // Category picker data. Create starts from the category selected in the course list tree,
+    // edit from the course's own category; both post the chosen id as idCategory.
+    $categories = $model->getCategoryForDropdown();
+    $sel_category = (int) ($id_course === false ? $session->get('course_category')['filter_status']['id_category'] : $course['idCategory']);
+    $sel_category_name = $id_course === false ? $name_category : trim(str_replace('&nbsp;', '', $categories[$sel_category] ?? ''));
+    $lbl_change = Lang::t('_CHANGE', 'course', [], false, 'Change');
+    $lbl_select_category = Lang::t('_SELECT_CATEGORY', 'course', [], false, 'Select category');
+
     $htmlData .= (Form::openForm('maskcourse_form', 'index.php?r=' . $base_link_course . '/' . ($id_course === false ? 'newcourse' : 'modcourse'), false, 'post', 'multipart/form-data')
         . Form::getHidden('id_course', 'id_course', $id_course)
-        . Form::openElementSpace()
-        . ($id_course === false ? Form::getLineBox(Lang::t('_CATEGORY_SELECTED', 'course'), $name_category) .
-            Form::getHidden('idCategory', 'idCategory', $session->get('course_category')['filter_status']['id_category']) : Form::getDropdown(Lang::t('_CATEGORY_SELECTED', 'course'), 'idCategory', 'idCategory', $model->getCategoryForDropdown(), $course['idCategory']))
-        . Form::getTextfield(Lang::t('_CODE', 'course').'(<small>Maximum of 6 Alphanumeric Characters</small>)', 'course_code', 'course_code', '6', $course['code'],'','','','required')
-        . Form::getTextfield(Lang::t('_COURSE_NAME', 'course').'(<small>Max Length: 70 characters</small>)', 'course_name', 'course_name', '70', stripslashes($course['name']),'','','','required'));
+        . Form::openElementSpace('form_elem t365-cf')
+        . $openCard('book-open', 'Basic Information', 'Set the core details and description for the course.', 't365-cf-card--basic')
+        . '<div class="t365-cf-cols t365-cf-cols--basic"><div class="t365-cf-col t365-cf-col--stack">'
+        . '<div class="form_line_l t365-cf-category">'
+        . '<p><label class="floating" for="t365-cf-category-name">' . Lang::t('_CATEGORY_SELECTED', 'course') . '</label></p>'
+        . '<div class="t365-cf-category__row">'
+        . '<input type="text" class="form-control textfield" id="t365-cf-category-name" value="' . htmlspecialchars($sel_category_name, ENT_QUOTES) . '" readonly>'
+        . '<button type="button" class="t365-cf-btn t365-cf-btn--outline" id="t365-cf-category-change" aria-haspopup="dialog" aria-controls="t365-cf-catdlg">'
+        . '<i data-lucide="folder-open" aria-hidden="true"></i> ' . $lbl_change . '</button>'
+        . '</div>'
+        . Form::getHidden('idCategory', 'idCategory', $sel_category)
+        . '</div>'
+        . Form::getTextfield(Lang::t('_CODE', 'course'), 'course_code', 'course_code', '10', $course['code'], '', '<small class="t365-cf-help">Maximum of 10 alphanumeric characters</small>', '', 'required')
+        . Form::getTextfield(Lang::t('_COURSE_NAME', 'course'), 'course_name', 'course_name', '70', stripslashes($course['name']), '', '<small class="t365-cf-help">Maximum of 70 characters</small>', '', 'required'));
 
     if ($course['course_type'] == 'classroom' && $has_editions_or_classrooms) {
         //this is a classroom course with editions
@@ -55,14 +83,16 @@ $htmlData = '';
 
     // hiding the "show results" option - is not used (missing functions)
         //. Form::getCheckbox(Lang::t('_SHOW_RESULTS', 'course'), 'show_result', 'show_result', '1', $course['show_result'] == 1)
-    $htmlData .= Form::getSimpleTextarea(Lang::t('_COURSE_BOX_DESCRIPTION', 'course'), 'course_box_descr', 'course_box_descr', $course['box_description'], false, false, false, 5, 22, '', 120)
+    $htmlData .= ($id_course !== false && $course['course_type'] != 'elearning' ? Form::getCheckbox(Lang::t('_CASCADE_MOD_ON_EDITION', 'course'), 'cascade_on_ed', 'cascade_on_ed', 1) : '')
+        . '</div><div class="t365-cf-col t365-cf-col--stack">'
+        . Form::getSimpleTextarea(Lang::t('_COURSE_BOX_DESCRIPTION', 'course'), 'course_box_descr', 'course_box_descr', $course['box_description'], 'form_line_l t365-cf-boxdescr', false, false, 3, 22,
+            '<span class="t365-cf-counter" aria-live="polite"><span id="t365-cf-box-count">' . mb_strlen((string) $course['box_description']) . '</span>/120</span>', 120)
         . Form::getTextarea(Lang::t('_DESCRIPTION', 'course'), 'course_descr', 'course_descr', $course['description'])
-
-        . ($id_course !== false && $course['course_type'] != 'elearning' ? Form::getCheckbox(Lang::t('_CASCADE_MOD_ON_EDITION', 'course'), 'cascade_on_ed', 'cascade_on_ed', 1) : '')
-        . Form::closeElementSpace()
-        . Form::openElementSpace()
+        . '</div></div>'
+        . $closeCard
         //-----------------------MISCELLANEOUS ---------------------------
-        . Form::openCollasableFieldset(Lang::t('_DETAILS', 'course'))
+        . $openCard('settings', Lang::t('_DETAILS', 'course'), 'Configure general course settings and properties.')
+        . '<div class="t365-cf-grid">'
         //-where-show-course----------------------------------------------
         . ($id_course === false ? Form::getDropdown(Lang::t('_COURSE_MENU_TO_ASSIGN', 'course'), 'selected_menu', 'selected_menu', $menu_custom, $sel_custom) : '')
         . Form::getDropdown(Lang::t('_COURSE_LANG_METHOD', 'course'), 'course_lang', 'course_lang', $array_lang, array_search($course['lang_code'], $array_lang))
@@ -72,9 +102,10 @@ $htmlData = '';
     //. (!$classroom ? Form::getCheckbox(Lang::t('_COURSE_EDITION', 'course'), 'course_edition_yes', 'course_edition', 1, $course['course_edition'] == 1) : '' )
     //. Form::getCloseCombo()
 
-    $htmlData .= (Form::getCloseFieldset());
+    $htmlData .= '</div>' . $closeCard;
 
-    $htmlData .= (Form::openCollasableFieldset(Lang::t('_COURSE_SUBSCRIPTION', 'course'))
+    $htmlData .= ('<div class="t365-cf-row">'
+        . $openCard('users', Lang::t('_COURSE_SUBSCRIPTION', 'course'), 'Manage enrollment and subscription settings.')
         //-----------------------COURSE SUBSCRIPTION ---------------------
         . Form::getOpenCombo(Lang::t('_COURSE_SUBSRIBE', 'course'))
         . Form::getRadio(Lang::t('_COURSE_S_GODADMIN', 'course'), 'course_subs_godadmin', 'course_subs', '0', $course['subscribe_method'] == 0)
@@ -88,8 +119,10 @@ $htmlData = '';
         . Form::getRadio(Lang::t('_SUBSCRIPTION_IN_PERIOD', 'course') . ':', 'subscription_period', 'can_subscribe', '2', $course['can_subscribe'] == 2)
         . Form::getCloseCombo()
 
+        . '<div class="t365-cf-sub">'
         . Form::getLineDateLocalField(Lang::t('_SUBSCRIPTION_DATE_BEGIN', 'course') . ':', 'sub_start_date', 'sub_start_date', Format::dbToPicker($course['sub_start_date'],'date'))
         . Form::getLineDateLocalField(Lang::t('_SUBSCRIPTION_DATE_END', 'course') . ':', 'sub_end_date', 'sub_end_date', Format::dbToPicker($course['sub_end_date'],'date'))
+        . '</div>'
 
         . Form::getBreakRow()
         . Form::getOpenCombo(Lang::t('_USER_CAN_UNSUBSCRIBE', 'course'))
@@ -109,10 +142,10 @@ $htmlData = '';
         // . Form::getTextfield(Lang::t('_COURSE_ADVANCE', 'course'), 'advance', 'advance', '11', $course['advance'])
         . Form::getHidden('course_em', 'course_em', '0')
 
-        . Form::getCloseFieldset()
+        . $closeCard
 
         //-display-mode----------------------------------------------------
-        . Form::openCollasableFieldset(Lang::t('_COURSE_DISPLAY_MODE', 'course'))
+        . $openCard('monitor', Lang::t('_COURSE_DISPLAY_MODE', 'course'), 'Control how the course is shown to users.')
 
         //-where-show-course----------------------------------------------
         . Form::getOpenCombo(Lang::t('_WHERE_SHOW_COURSE', 'course'))
@@ -148,9 +181,11 @@ $htmlData = '';
             $course['userStatusOp'] & (1 << _CUS_SUSPEND))
         . Form::getCloseCombo()
 
-        . Form::getCloseFieldset()
+        . $closeCard
+        . '</div>'
 
-        . Form::openCollasableFieldset(Lang::t('_COURSE_TIME_OPTION', 'course'))
+        . '<div class="t365-cf-row">'
+        . $openCard('calendar', Lang::t('_COURSE_TIME_OPTION', 'course'), 'Set the availability period and time limits.')
         . Form::getLineDateLocalField(Lang::t('_DATE_BEGIN', 'course'), 'course_date_begin', 'course_date_begin', Format::dbToPicker($course['date_begin'],'date'))
         . Form::getLineDateLocalField(Lang::t('_DATE_END', 'course'), 'course_date_end', 'course_date_end', Format::dbToPicker($course['date_end'],'date'))
         . Form::getLineBox(
@@ -168,25 +203,29 @@ $htmlData = '';
         . Form::getTextfield(Lang::t('_DAY_OF_VALIDITY', 'course'), 'course_day_of', 'course_day_of', '10', $course['valid_time'])
         . Form::getTextfield(Lang::t('_MEDIUM_TIME', 'course'), 'course_medium_time', 'course_medium_time', '10', $course['mediumTime'])
         . Form::getCheckbox(Lang::t('_SEND_CALENDAR', 'course'), 'send_calendar', 'send_calendar', 1, $course['sendCalendar'])
-        . Form::getCloseFieldset()
+        . $closeCard
 
-        . Form::openCollasableFieldset(Lang::t('_COURSE_SPECIAL_OPTION', 'course'))
+        . $openCard('sliders-horizontal', Lang::t('_COURSE_SPECIAL_OPTION', 'course'), 'Additional limits and booking options.')
         . Form::getTextfield(Lang::t('_MIN_NUM_SUBSCRIBE', 'course'), 'min_num_subscribe', 'min_num_subscribe', '11', $course['min_num_subscribe'])
         . Form::getTextfield(Lang::t('_MAX_NUM_SUBSCRIBE', 'course'), 'max_num_subscribe', 'max_num_subscribe', '11', $course['max_num_subscribe'])
         . Form::getCheckbox(Lang::t('_ALLOW_OVERBOOKING', 'course'), 'allow_overbooking', 'allow_overbooking', '1', $course['allow_overbooking'] == 1)
         . Form::getTextfield(Lang::t('_COURSE_QUOTA', 'course'), 'course_quota', 'course_quota', '11', ($course['course_quota'] != COURSE_QUOTA_INHERIT ? $course['course_quota'] : 0))
         . Form::getCheckbox(Lang::t('_INHERIT_QUOTA', 'course'), 'inherit_quota', 'inherit_quota', '1', $course['course_quota'] == COURSE_QUOTA_INHERIT)
-        . Form::getCloseFieldset()
+        . $closeCard
+        . '</div>'
 
-        . Form::openCollasableFieldset(Lang::t('_DOCUMENT_UPLOAD', 'course'))
+        . $openCard('paperclip', Lang::t('_DOCUMENT_UPLOAD', 'course'), 'Upload course logo and demo material.')
+        . '<div class="t365-cf-cols"><div class="t365-cf-col">'
         //. Form::getExtendedFilefield(Lang::t('_USER_MATERIAL', 'course'), 'course_user_material', 'course_user_material', $course["img_material"])
         //. Form::getExtendedFilefield(Lang::t('_OTHER_USER_MATERIAL', 'course'), 'course_otheruser_material', 'course_otheruser_material', $course["img_othermaterial"])
         // . Form::getTextfield(Lang::t('_SPONSOR_LINK', 'course'), 'course_sponsor_link', 'course_sponsor_link', '255', $course['linkSponsor'])
         // . Form::getExtendedFilefield(Lang::t('_PATHSPONSOR', 'configuration'), 'course_sponsor_logo', 'course_sponsor_logo', $course['imgSponsor'])
         . Form::getExtendedFilefield(Lang::t('_COURSE_LOGO', 'course'), 'course_logo', 'course_logo', $course['img_course'],false,true,true,true,false,false,'','<br><p style="color:red;">The allowed file extensions is: (<strong>.jpeg, .jpg, .png)</strong></p>')
-        . Form::getExtendedFilefield(Lang::t('_COURSE_DEMO', 'course'), 'course_demo', 'course_demo', $course['course_demo'])
         . Form::getCheckbox(Lang::t('_USE_LOGO_IN_COURSELIST', 'course'), 'use_logo_in_courselist', 'use_logo_in_courselist', 1, $course['use_logo_in_courselist'])
-        . Form::getCloseFieldset());
+        . '</div><div class="t365-cf-col">'
+        . Form::getExtendedFilefield(Lang::t('_COURSE_DEMO', 'course'), 'course_demo', 'course_demo', $course['course_demo'])
+        . '</div></div>'
+        . $closeCard);
 
     // Visualizzazione CustomFields
     require_once _adm_ . '/lib/lib.customfield.php';
@@ -195,9 +234,9 @@ $htmlData = '';
 
     if ($fman->getNumberFieldbyArea() > 0) {
         $fields_mask = $fman->playFields($id_course);
-        $htmlData .= (Form::openCollasableFieldset(Lang::t('_CUSTOM_OPTIONS', 'course'))
+        $htmlData .= ($openCard('settings-2', Lang::t('_CUSTOM_OPTIONS', 'course'), 'Additional fields configured for courses.')
             . $fields_mask
-            . Form::getCloseFieldset());
+            . $closeCard);
     }
 
     //TODO: EVT_LAUNCH (&)
@@ -206,17 +245,47 @@ $htmlData = '';
     $eventResult = Events::trigger('lms.course.mask.showing', ['idCourse' => $id_course, 'courseData' => $course, 'htmlData' => $htmlData]);
     $htmlData = $eventResult['htmlData'];
 
-    $htmlData .= (Form::closeElementSpace()
-        . Form::openButtonSpace()
+    $htmlData .= (Form::openButtonSpace('form_elem_button t365-cf-actions')
+        . '<div class="t365-cf-actions__opts">'
         . ((($_REQUEST['r'] == 'alms/course/newcourse') || ($_REQUEST['r'] == 'alms/course/modcourse' && !$subscribed)) ? Form::getCheckbox(Lang::t('_AUTO_SUBSCRIPTION'), 'auto_subscription', 'auto_subscription', '1', true) : '')
-        . Form::getButton('save', 'save', Lang::t('_SAVE'), 'forma-button', 'onclick="showLoadingModal(\'Processing please wait...\');"')
-        . Form::getButton('undo', 'undo', Lang::t('_UNDO'))
-        . Form::closeButtonSpace());
+        . '</div><div class="t365-cf-actions__btns">'
+        . Form::getButton('save', 'save', Lang::t('_SAVE'), 'forma-button t365-cf-btn t365-cf-btn--primary')
+        . Form::getButton('undo', 'undo', Lang::t('_UNDO'), 'forma-button t365-cf-btn t365-cf-btn--secondary', 'formnovalidate')
+        . '</div>'
+        . Form::closeButtonSpace()
+        . Form::closeElementSpace());
 
     $htmlData .= (Form::closeForm());
 
     echo $htmlData;
     ?>
+    <dialog class="t365-cf-catdlg" id="t365-cf-catdlg" aria-labelledby="t365-cf-catdlg-title">
+        <form method="dialog" class="t365-cf-catdlg__box">
+            <header class="t365-cf-catdlg__head">
+                <h2 id="t365-cf-catdlg-title"><?= $lbl_select_category ?></h2>
+                <button type="submit" value="cancel" class="t365-cf-catdlg__close" aria-label="<?= Lang::t('_UNDO') ?>"><i data-lucide="x" aria-hidden="true"></i></button>
+            </header>
+            <input type="search" class="form-control t365-cf-catdlg__search" id="t365-cf-catdlg-search" placeholder="<?= Lang::t('_SEARCH') ?>" aria-label="<?= Lang::t('_SEARCH') ?>">
+            <ul class="t365-cf-catdlg__list" role="radiogroup" aria-labelledby="t365-cf-catdlg-title">
+                <?php foreach ($categories as $cat_id => $cat_label) {
+                    // getCategoryForDropdown indents each level with two &nbsp;
+                    $depth = substr_count($cat_label, '&nbsp;&nbsp;');
+                    $cat_name = trim(str_replace('&nbsp;', '', $cat_label)); ?>
+                    <li style="--depth: <?= (int) $depth ?>">
+                        <label>
+                            <input type="radio" name="t365_cf_category" value="<?= (int) $cat_id ?>" data-name="<?= htmlspecialchars($cat_name, ENT_QUOTES) ?>">
+                            <i data-lucide="<?= $cat_id == 0 ? 'house' : 'folder' ?>" aria-hidden="true"></i>
+                            <span><?= htmlspecialchars($cat_name) ?></span>
+                        </label>
+                    </li>
+                <?php } ?>
+            </ul>
+            <footer class="t365-cf-catdlg__foot">
+                <button type="submit" value="cancel" class="t365-cf-btn t365-cf-btn--secondary"><?= Lang::t('_UNDO') ?></button>
+                <button type="submit" value="confirm" class="t365-cf-btn t365-cf-btn--primary"><?= Lang::t('_SELECT') ?></button>
+            </footer>
+        </form>
+    </dialog>
 </div>
 <script type="text/javascript">
     var D = YAHOO.util.Dom, E = YAHOO.util.Event;
@@ -239,6 +308,109 @@ $htmlData = '';
         });
     });
 
+    // Ignore repeat submits while the first one is in flight. Buttons are not disabled because
+    // the controller reads the clicked button's name (save / undo) from POST. The loading overlay
+    // is shown here rather than on click, so it no longer sticks when HTML5 validation fails.
+    (function () {
+        var form = document.getElementById("maskcourse_form"), submitting = false;
+        if (!form) return;
+        form.addEventListener("submit", function (e) {
+            if (submitting) {
+                e.preventDefault();
+                return;
+            }
+            submitting = true;
+            var isSave = e.submitter ? e.submitter.id === "save" : true;
+            if (isSave && typeof showLoadingModal === "function") showLoadingModal("Processing please wait...");
+            // another handler cancelled this submit: allow the user to retry
+            setTimeout(function () {
+                if (!e.defaultPrevented) return;
+                submitting = false;
+                if (isSave && typeof hideLoadingModal === "function") hideLoadingModal();
+            }, 0);
+        });
+        window.addEventListener("pageshow", function () { submitting = false; });
+    })();
+
+    // Category picker: Change opens the dialog on the current category; only "Select" applies
+    // the choice, so Cancel / Esc keep the previous idCategory.
+    (function () {
+        var dlg = document.getElementById("t365-cf-catdlg"),
+            btn = document.getElementById("t365-cf-category-change"),
+            idInput = document.getElementById("idCategory"),
+            nameInput = document.getElementById("t365-cf-category-name"),
+            search = document.getElementById("t365-cf-catdlg-search");
+        if (!dlg || !btn || !idInput || typeof dlg.showModal !== "function") return;
+        var radios = dlg.querySelectorAll('input[name="t365_cf_category"]');
+
+        function filter(term) {
+            term = term.trim().toLowerCase();
+            radios.forEach(function (r) {
+                r.closest("li").hidden = term !== "" && r.dataset.name.toLowerCase().indexOf(term) === -1;
+            });
+        }
+
+        btn.addEventListener("click", function () {
+            search.value = "";
+            filter("");
+            radios.forEach(function (r) {
+                var current = r.value === idInput.value;
+                r.checked = current;
+                r.closest("li").classList.toggle("is-current", current);
+            });
+            dlg.returnValue = "";
+            dlg.showModal();
+            var checked = dlg.querySelector('input[name="t365_cf_category"]:checked');
+            if (checked) checked.scrollIntoView({block: "nearest"});
+            search.focus();
+        });
+        search.addEventListener("input", function () { filter(search.value); });
+        // Enter in the search box would submit the dialog form as a confirm
+        search.addEventListener("keydown", function (e) { if (e.key === "Enter") e.preventDefault(); });
+        dlg.addEventListener("close", function () {
+            var picked = dlg.querySelector('input[name="t365_cf_category"]:checked');
+            if (dlg.returnValue === "confirm" && picked) {
+                idInput.value = picked.value;
+                nameInput.value = picked.dataset.name;
+            }
+            btn.focus();
+        });
+    })();
+
+    // Course box description counter (bottom-right of the textarea)
+    (function () {
+        var box = document.getElementById("course_box_descr"), out = document.getElementById("t365-cf-box-count");
+        if (!box || !out) return;
+        box.addEventListener("input", function () {
+            out.textContent = box.value.length;
+            out.parentNode.classList.toggle("is-over", box.value.length > 120);
+        });
+    })();
+
+    // Description editor: TinyMCE is initialised globally at 250px, which leaves little writing
+    // room here. Grow this one editor so its editable area is at least 350px and keep that as
+    // the resize minimum. Other pages keep the global setting.
+    (function () {
+        var EDIT_MIN = 350;
+        function grow(ed) {
+            if (ed.id !== "course_descr") return;
+            var box = ed.getContainer(), area = box && box.querySelector(".tox-edit-area");
+            if (!area) return;
+            var chrome = box.offsetHeight - area.offsetHeight;
+            if (area.offsetHeight < EDIT_MIN) box.style.height = (chrome + EDIT_MIN) + "px";
+            ed.settings.min_height = chrome + EDIT_MIN;
+        }
+        function hook() {
+            if (typeof tinymce === "undefined") return;
+            var ed = tinymce.get("course_descr");
+            if (ed) {
+                if (ed.initialized) grow(ed); else ed.on("init", function () { grow(ed); });
+            }
+            tinymce.on("AddEditor", function (e) { e.editor.on("init", function () { grow(e.editor); }); });
+        }
+        if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", hook); else hook();
+    })();
+
     document.addEventListener("DOMContentLoaded", function () {
         const defaultCourseCheckbox = document.getElementById("is_default_course");
         const tenantsWrapper = document.getElementById("existingTenantsWrapper");
@@ -250,3 +422,332 @@ $htmlData = '';
         }
     });
 </script>
+<style>
+    /* Course create/edit form (maskcourse). Everything is scoped to .t365-cf. */
+    .t365-cf, .t365-cf-catdlg {
+        --cf-primary: var(--color-primary, #2e5a27);
+        --cf-title: var(--theme-primary-text, var(--cf-primary));
+        --cf-surface: var(--theme-surface, #fff);
+        --cf-muted-bg: var(--theme-surface-muted, #f5f6f8);
+        --cf-border: var(--theme-border, #e5e7eb);
+        --cf-text: var(--theme-text, #323338);
+        --cf-heading: var(--theme-heading, #212529);
+        --cf-muted: var(--theme-text-muted, #6b7280);
+        --cf-control: var(--theme-control, #fff);
+        --cf-control-text: var(--theme-control-text, #323338);
+        --cf-shadow: var(--theme-shadow, rgba(0, 0, 0, .12));
+        --cf-focus: color-mix(in srgb, var(--cf-primary) 25%, transparent);
+        --cf-label-w: minmax(120px, 38%);
+    }
+    .t365-cf {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        color: var(--cf-text);
+        font-size: 14px;
+    }
+    .t365-cf *, .t365-cf *::before, .t365-cf *::after { box-sizing: border-box; }
+    /* Cards sit on the page background, not inside the default white std_block */
+    .std_block:has(.t365-cf) { background: transparent !important; padding: 0 !important; box-shadow: none !important; border: 0 !important; }
+
+    /* Cards */
+    .t365-cf-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: stretch; }
+    .t365-cf-card {
+        min-width: 0;
+        background: var(--cf-surface);
+        border: 1px solid var(--cf-border);
+        border-radius: 12px;
+        box-shadow: 0 1px 4px color-mix(in srgb, var(--cf-shadow) 45%, transparent);
+    }
+    .t365-cf-card__head { display: flex; align-items: center; gap: 14px; padding: 20px 24px 8px; }
+    .t365-cf-card__icon {
+        display: grid;
+        place-items: center;
+        flex: none;
+        width: 40px;
+        height: 40px;
+        border-radius: 8px;
+        color: #fff;
+        background: var(--cf-primary);
+    }
+    .t365-cf-card__icon svg { width: 20px; height: 20px; }
+    .t365-cf .t365-cf-card__title { margin: 0; font-size: 17px; font-weight: 600; line-height: 1.3; color: var(--cf-title); }
+    .t365-cf .t365-cf-card__desc { margin: 2px 0 0; font-size: 12.5px; line-height: 1.4; color: var(--cf-muted); }
+    .t365-cf-card__body { padding: 16px 24px 12px; }
+
+    .t365-cf-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; }
+    .t365-cf-col { min-width: 0; }
+    .t365-cf-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; }
+    .t365-cf-sub { margin: -4px 0 4px calc(38% + 16px); }
+
+    /* Field lines from lib.form.php: label on the left, control on the right */
+    .t365-cf .form_line_l {
+        float: none;
+        width: auto;
+        max-width: 100%;
+        margin: 0 0 14px;
+        padding: 0;
+        background: none;
+        border: 0;
+    }
+    .t365-cf .form_line_l:has(> p:first-child) {
+        display: grid;
+        grid-template-columns: var(--cf-label-w) minmax(0, 1fr);
+        align-items: center;
+        gap: 8px 16px;
+    }
+    .t365-cf .form_line_l:has(> .grouping) { align-items: start; }
+    .t365-cf .form_line_l > p:first-child { grid-column: 1; margin: 0; padding: 0; float: none; width: auto; }
+    .t365-cf .form_line_l label.floating,
+    .t365-cf .form_line_l p.label_effect,
+    .t365-cf .form_line_l > p > .label_effect {
+        display: block;
+        float: none;
+        width: auto;
+        margin: 0;
+        padding: 0;
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1.4;
+        color: var(--cf-heading);
+        text-align: left;
+    }
+    /* getTextfield wraps required labels in an inline nowrap span */
+    .t365-cf .form_line_l label.floating > span { display: inline; width: auto; white-space: normal !important; }
+    .t365-cf .form_line_l label.floating small { font-weight: 400; font-size: 11px; color: var(--cf-muted); }
+    .t365-cf .t365-cf-sub .form_line_l label.floating { font-weight: 400; }
+
+    /* Stacked lines: description column and the course box counter */
+    .t365-cf-col--stack .form_line_l:has(> p:first-child) { display: block; }
+    .t365-cf-col--stack .form_line_l > p:first-child { margin-bottom: 8px; }
+
+    .t365-cf input.textfield,
+    .t365-cf input[type="text"],
+    .t365-cf input[type="date"],
+    .t365-cf input[type="number"],
+    .t365-cf select.form-control,
+    .t365-cf textarea.form-control {
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        min-height: 38px;
+        margin: 0;
+        padding: 7px 12px;
+        font-size: 13.5px;
+        line-height: 1.4;
+        color: var(--cf-control-text);
+        background-color: var(--cf-control);
+        border: 1px solid var(--cf-border);
+        border-radius: 6px;
+        box-shadow: none;
+    }
+    .t365-cf select.form-control { padding-right: 32px; }
+    .t365-cf textarea.form-control { min-height: 110px; resize: vertical; }
+    .t365-cf input:focus-visible,
+    .t365-cf select:focus-visible,
+    .t365-cf textarea:focus-visible {
+        outline: none;
+        border-color: var(--cf-primary);
+        box-shadow: 0 0 0 3px var(--cf-focus);
+    }
+    .t365-cf input:disabled, .t365-cf select:disabled { opacity: .6; cursor: not-allowed; }
+
+    /* Hour : quarter pickers (the " : " text node becomes its own grid cell) */
+    .t365-cf .form_line_l:has(select.dropdown_nw) { grid-template-columns: var(--cf-label-w) minmax(0, 1fr) auto minmax(0, 1fr); gap: 8px; }
+    .t365-cf .form_line_l:has(select.dropdown_nw) > p:first-child { margin-right: 8px; }
+
+    /* Checkbox and radio lines */
+    .t365-cf .form_line_l:has(> input[type="checkbox"]:first-child),
+    .t365-cf .form_line_l:has(> input[type="radio"]:first-child) {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+    }
+    .t365-cf .grouping { display: flex; flex-direction: column; gap: 9px; }
+    .t365-cf .grouping .form_line_l { margin: 0; }
+    .t365-cf input[type="checkbox"],
+    .t365-cf input[type="radio"] {
+        position: static;
+        opacity: 1;
+        pointer-events: auto;
+        flex: none;
+        width: 16px;
+        height: 16px;
+        margin: 1px 0 0;
+        accent-color: var(--cf-primary);
+        cursor: pointer;
+    }
+    .t365-cf label.label_normal,
+    .t365-cf label.nofloat {
+        float: none;
+        width: auto;
+        margin: 0;
+        padding: 0;
+        font-size: 13px;
+        font-weight: 400;
+        line-height: 1.4;
+        color: var(--cf-text);
+        cursor: pointer;
+    }
+    .t365-cf label.label_normal::before, .t365-cf label.label_normal::after { display: none; }
+
+    /* Basic Information */
+    .t365-cf-cols--basic { gap: 0 40px; }
+    .t365-cf .t365-cf-help { display: block; margin-top: 5px; font-size: 12px; line-height: 1.4; color: var(--cf-muted); }
+    .t365-cf-category__row { display: flex; gap: 10px; }
+    .t365-cf-category__row input[readonly] { flex: 1; min-width: 0; cursor: default; background-color: var(--cf-muted-bg); }
+    :is(.t365-cf, .t365-cf-catdlg) .t365-cf-btn--outline {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        flex: none;
+        min-width: 0;
+        color: var(--cf-primary);
+        background: var(--cf-surface);
+        border: 1px solid var(--cf-primary);
+    }
+    :is(.t365-cf, .t365-cf-catdlg) .t365-cf-btn--outline:hover { background: color-mix(in srgb, var(--cf-primary) 8%, var(--cf-surface)); }
+    .t365-cf-btn--outline svg { width: 16px; height: 16px; }
+    .t365-cf-col--stack .form_line_l:has(> input[type="checkbox"]:first-child) { margin: 4px 0 12px; align-items: center; }
+    .t365-cf-col--stack .form_line_l:has(> input[type="checkbox"]:first-child) label { font-size: 14px; }
+
+    /* Course box description: compact textarea, counter in its bottom-right corner */
+    .t365-cf-boxdescr { position: relative; }
+    .t365-cf-boxdescr label.floating br,
+    .t365-cf-boxdescr label.floating small:last-of-type { display: none; }
+    .t365-cf .t365-cf-boxdescr textarea.form-control { height: 80px; min-height: 80px; padding-bottom: 24px; }
+    .t365-cf-counter {
+        position: absolute;
+        right: 12px;
+        bottom: 7px;
+        font-size: 11.5px;
+        color: var(--cf-muted);
+        pointer-events: none;
+    }
+    .t365-cf-counter.is-over { color: var(--theme-danger, #c62828); }
+
+    /* Rich text editor */
+    .t365-cf .tox-tinymce, .t365-cf .cke { max-width: 100%; border-radius: 6px; }
+
+    /* File uploads: label pinned left like the other rows */
+    .t365-cf .form_extended_file_field {
+        position: relative;
+        margin-bottom: 14px;
+        padding-left: calc(38% + 16px);
+        font-size: 12.5px;
+        line-height: 1.6;
+        color: var(--cf-muted);
+    }
+    .t365-cf .form_extended_file_field > .form_line_l:first-child { display: block; margin-bottom: 0; }
+    .t365-cf .form_extended_file_field > .form_line_l:first-child > p:first-child { position: absolute; left: 0; top: 4px; width: 38%; }
+    .t365-cf .form_extended_file_field .form_line_l { margin-bottom: 0; }
+    .t365-cf .form_extended_file_field .form_line_l p { margin: 0; }
+    .t365-cf .form_extended_file_field input[type="file"] { display: block; max-width: 100%; margin: 0 0 2px; font-size: 13px; color: var(--cf-text); }
+    .t365-cf .form_extended_file_field img { vertical-align: middle; }
+    .t365-cf .form_extended_file_field + .form_line_l { margin-left: calc(38% + 16px); }
+
+    /* Actions */
+    .t365-cf-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin: 0;
+        padding: 4px 0 8px;
+        background: none;
+        border: 0;
+    }
+    .t365-cf-actions .form_line_l { margin: 0; }
+    .t365-cf-actions__btns { display: flex; gap: 10px; margin-left: auto; }
+    :is(.t365-cf, .t365-cf-catdlg) .t365-cf-btn {
+        min-height: 40px;
+        min-width: 96px;
+        margin: 0;
+        padding: 0 20px;
+        font-size: 13.5px;
+        font-weight: 600;
+        border-radius: 6px;
+        cursor: pointer;
+    }
+    :is(.t365-cf, .t365-cf-catdlg) .t365-cf-btn--primary { color: #fff; background: var(--cf-primary); border: 1px solid var(--cf-primary); }
+    :is(.t365-cf, .t365-cf-catdlg) .t365-cf-btn--primary:hover { filter: brightness(1.1); }
+    :is(.t365-cf, .t365-cf-catdlg) .t365-cf-btn--secondary { color: var(--cf-text); background: var(--cf-surface); border: 1px solid var(--cf-border); }
+    :is(.t365-cf, .t365-cf-catdlg) .t365-cf-btn--secondary:hover { background: var(--cf-muted-bg); }
+    :is(.t365-cf, .t365-cf-catdlg) .t365-cf-btn:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--cf-focus); }
+
+    /* Category picker dialog */
+    .t365-cf-catdlg {
+        position: fixed;
+        inset: 0;
+        margin: auto;
+        width: min(480px, calc(100vw - 32px));
+        max-height: min(640px, calc(100vh - 32px));
+        padding: 0;
+        color: var(--cf-text);
+        background: var(--cf-surface);
+        border: 1px solid var(--cf-border);
+        border-radius: 12px;
+        box-shadow: 0 20px 50px var(--cf-shadow);
+    }
+    .t365-cf-catdlg::backdrop { background: rgba(15, 23, 42, .45); }
+    .t365-cf-catdlg *, .t365-cf-catdlg *::before, .t365-cf-catdlg *::after { box-sizing: border-box; }
+    .t365-cf-catdlg__box { display: flex; flex-direction: column; max-height: inherit; margin: 0; }
+    .t365-cf-catdlg__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px 12px; }
+    .t365-cf-catdlg .t365-cf-catdlg__head h2 { margin: 0; font-size: 16px; font-weight: 600; color: var(--cf-heading); }
+    .t365-cf-catdlg__close { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; color: var(--cf-muted); background: none; border: 0; border-radius: 6px; cursor: pointer; }
+    .t365-cf-catdlg__close:hover { background: var(--cf-muted-bg); }
+    .t365-cf-catdlg__close svg { width: 18px; height: 18px; }
+    .t365-cf-catdlg .t365-cf-catdlg__search {
+        width: calc(100% - 40px);
+        min-height: 38px;
+        margin: 0 20px 10px;
+        padding: 7px 12px;
+        font-size: 13.5px;
+        color: var(--cf-control-text);
+        background: var(--cf-control);
+        border: 1px solid var(--cf-border);
+        border-radius: 6px;
+    }
+    .t365-cf-catdlg__list { flex: 1; min-height: 120px; margin: 0; padding: 4px 12px; overflow-y: auto; list-style: none; border-top: 1px solid var(--cf-border); border-bottom: 1px solid var(--cf-border); }
+    .t365-cf-catdlg__list li { margin: 0; padding: 0; }
+    .t365-cf-catdlg__list label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 2px 0;
+        padding: 8px 10px 8px calc(10px + var(--depth, 0) * 20px);
+        font-size: 13.5px;
+        font-weight: 400;
+        color: var(--cf-text);
+        border-radius: 6px;
+        cursor: pointer;
+    }
+    .t365-cf-catdlg__list label:hover { background: var(--cf-muted-bg); }
+    .t365-cf-catdlg__list label:has(input:checked) { color: var(--cf-primary); font-weight: 600; background: color-mix(in srgb, var(--cf-primary) 10%, transparent); }
+    .t365-cf-catdlg__list input[type="radio"] { flex: none; width: 16px; height: 16px; margin: 0; accent-color: var(--cf-primary); }
+    .t365-cf-catdlg__list svg { flex: none; width: 16px; height: 16px; color: var(--cf-muted); }
+    .t365-cf-catdlg__list label:has(input:checked) svg { color: var(--cf-primary); }
+    .t365-cf-catdlg__foot { display: flex; justify-content: flex-end; gap: 10px; padding: 12px 20px 16px; }
+
+    /* Tablet: paired cards stack */
+    @media (max-width: 1199px) {
+        .t365-cf-row { grid-template-columns: minmax(0, 1fr); }
+    }
+    /* Mobile: one column, labels above controls */
+    @media (max-width: 767px) {
+        .t365-cf { gap: 16px; }
+        .t365-cf-cols, .t365-cf-grid { grid-template-columns: minmax(0, 1fr); }
+        .t365-cf .form_line_l:has(> p:first-child) { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+        .t365-cf .form_line_l:has(select.dropdown_nw) { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+        .t365-cf .form_line_l:has(select.dropdown_nw) > p:first-child { grid-column: 1 / -1; }
+        .t365-cf-sub { margin-left: 26px; }
+        .t365-cf .form_extended_file_field { padding-left: 0; }
+        .t365-cf .form_extended_file_field > .form_line_l:first-child > p:first-child { position: static; width: auto; margin-bottom: 6px; }
+        .t365-cf .form_extended_file_field + .form_line_l { margin-left: 0; }
+        .t365-cf-card__head { padding: 16px 16px 4px; }
+        .t365-cf-card__body { padding: 12px 16px 8px; }
+        .t365-cf-actions__btns { width: 100%; }
+        .t365-cf-actions .t365-cf-btn { flex: 1; min-width: 0; }
+    }
+</style>

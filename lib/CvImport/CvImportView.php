@@ -191,7 +191,7 @@ final class CvImportView
             . self::row('Department', self::select('department', $options['dept'], $f['department']), $note('department'))
             . self::row('Education Level', self::select('education_level', $options['edulevel'], $f['education_level']))
             . self::row('Discipline', self::select('discipline', $options['discipline'], $f['discipline']) . self::addDisciplineBlock($un['discipline'] ?? '', $options['discipline']), isset($un['discipline']) && Mapper::normalizeDiscipline($un['discipline']) === null ? $note('discipline') : '')
-            . self::row('Professional Certification', self::selectMulti('professional_cert', $options['profcert'], $f['professional_cert']), $note('professional_cert'))
+            . self::row('Professional Certification', self::selectMulti('professional_cert', $options['profcert'], $f['professional_cert']), $note('professional_cert'),'Search and select all that apply. Certifications found in your CV are already selected.')
             . (CvImportService::hasOtherCertColumn()
                 ? self::row(
                     'Other certifications',
@@ -298,12 +298,19 @@ final class CvImportView
 
     private static function selectMulti(string $name, array $options, array $selected): string
     {
-        $html = '<select class="form-control" name="' . $name . '[]" multiple size="4">';
+        $id = 'cv_' . $name;
+        $html = '<select id="' . self::e($id) . '" class="form-control select2" name="' . self::e($name)
+            . '[]" multiple="multiple" data-placeholder="Select Professional Certification" style="width:100%">';
         foreach ($options as $o) {
-            $html .= '<option value="' . self::e($o['code']) . '"' . (in_array($o['code'], $selected, true) ? ' selected' : '') . '>' . self::e($o['description']) . '</option>';
+            $html .= '<option value="' . self::e($o['code']) . '"' . (in_array($o['code'], $selected, true) ? ' selected' : '') . '>'
+                . self::e($o['description']) . '</option>';
         }
 
-        return $html . '</select>';
+        return $html . '</select>'
+            . '<script>(function(){function init(){var $=window.jQuery,field=$&&$("#' . self::e($id) . '");'
+            . 'if(field&&$.fn&&$.fn.select2&&!field.hasClass("select2-hidden-accessible")){'
+            . 'field.select2({width:"100%",placeholder:"Select Professional Certification"});}}'
+            . 'if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",init,{once:true});}else{init();}})();</script>';
     }
 
     /** One editable skill row. $key ties the name, level and "develop" boxes of that row together. */

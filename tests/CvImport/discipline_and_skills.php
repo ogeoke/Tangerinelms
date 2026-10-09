@@ -12,12 +12,14 @@ namespace FormaLms\db {
         public function start_transaction() { self::$log[] = 'BEGIN'; }
         public function commit() { self::$log[] = 'COMMIT'; }
         public function rollback() { self::$log[] = 'ROLLBACK'; }
+        public function query($q) { $GLOBALS['fakeDb'][] = $q; return false; }
     }
 }
 
 namespace FormaLms\lib {
     class Get { public static function site_url() { return 'https://lms.example/'; } }
     class Forma { public static function getAclManager() { return new \FakeAcl(); } }
+    class FormaUser { public static function getCurrentUser() { return new self(); } public function getIdSt() { return 5; } }
 }
 
 namespace FormaLms\lib\Helpers {
@@ -60,6 +62,13 @@ namespace {
     $GLOBALS['select'] = [];          // 'substring of query' => rows
     $GLOBALS['tenantStamped'] = 0;
     $GLOBALS['approvalColumns'] = true;
+    $GLOBALS['tenantColumns'] = false;
+    $GLOBALS['cloud'] = false;
+    $GLOBALS['currentTenant'] = null;
+    $GLOBALS['requestTenant'] = null;
+    $GLOBALS['learnerTenant'] = [];
+    $GLOBALS['tenants'] = [];
+    $GLOBALS['fakeDb'] = [];
     $GLOBALS['audit'] = [];
     $GLOBALS['alerts'] = [];
     $GLOBALS['logged'] = [];
@@ -79,9 +88,21 @@ namespace {
     function sql_fetch_assoc($r) { return array_shift($r->rows) ?: false; }
     function sql_escape_string($s) { return addslashes($s); }
     function sql_insert_id() { return 77; }
-    function sql_column_exists($t, $c) { return !empty($GLOBALS['approvalColumns']); }
+    function sql_column_exists($t, $c) { return $c === 'tenant_id' ? !empty($GLOBALS['tenantColumns']) : !empty($GLOBALS['approvalColumns']); }
+    function isCloudInstance() { return !empty($GLOBALS['cloud']); }
+    function getCurrentTenantId() { return $GLOBALS['currentTenant']; }
+    class TenantContext
+    {
+        public static function getTenantIdForUser($id) { return $GLOBALS['learnerTenant'][$id] ?? null; }
+        public static function getTenantByOrgId($id) { return $GLOBALS['tenants'][$id] ?? null; }
+    }
     function isMssql() { return false; }
-    function getTenantQuery($t, $prefix = '') { return ' AND ' . ($prefix ? $prefix . '.' : '') . 'tenant_id IS NULL '; }
+    function getTenantQuery($t, $prefix = '')
+    {
+        $p = $prefix ? $prefix . '.' : '';
+
+        return !empty($GLOBALS['requestTenant']) ? " AND {$p}tenant_id = " . (int) $GLOBALS['requestTenant'] . ' ' : " AND {$p}tenant_id IS NULL ";
+    }
     function updateTenantIdAfterInsert($t) { $GLOBALS['tenantStamped']++; return true; }
     function createNewAlert($class, $module, $section, $prio, $desc, $recipients, $composer)
     {
@@ -104,6 +125,8 @@ namespace {
         $GLOBALS['queries'] = []; $GLOBALS['select'] = []; $GLOBALS['tenantStamped'] = 0;
         $GLOBALS['audit'] = []; $GLOBALS['alerts'] = []; $GLOBALS['logged'] = [];
         $GLOBALS['alertThrows'] = false; $GLOBALS['approvalColumns'] = true;
+        $GLOBALS['tenantColumns'] = false; $GLOBALS['cloud'] = false; $GLOBALS['currentTenant'] = null; $GLOBALS['requestTenant'] = null;
+        $GLOBALS['learnerTenant'] = []; $GLOBALS['tenants'] = []; $GLOBALS['fakeDb'] = [];
         D::resetAvailability();
         \FormaLms\db\DbConn::$log = [];
     };
@@ -141,8 +164,8 @@ namespace {
     $check($r !== null && $r['created'] === true && $r['code'] === 'LIBRARY_SCIENCE' && $r['description'] === 'Library Science', 'a new discipline is created');
     $check(count($sv) === 1 && strpos($sv[0], "VALUES (3, 'Library Science', 'LIBRARY_SCIENCE', 'pending', 5, NOW())") !== false, 'inserted under the Discipline group (3) as PENDING with who added it and when');
     $check($r['pending'] === true && $r['id'] === 77, 'the result says it is pending and carries the new id');
-    $check($GLOBALS['tenantStamped'] === 1, 'the new row is stamped with the tenant, like the admin screen does');
-    $check(strpos(implode(' ', $GLOBALS['queries']), 'tenant_id IS NULL') !== false, 'the lookup is limited to the tenant scope');
+    $check($GLOBALS['tenantStamped'] === 0 && strpos($sv[0], 'tenant_id') === false, 'without tenants no tenant is written');
+    $check(strpos(implode(' ', $GLOBALS['queries']), 'tenant_id') === false, 'without a tenant column the lookup has no tenant condition');
 
     $reset();
     $GLOBALS['approvalColumns'] = false;
@@ -226,7 +249,7 @@ namespace {
     $reset();
     $GLOBALS['select']['SELECT id, code, description, added_by FROM core_system_variables'] = [['id' => 77, 'code' => 'LIBRARY_SCIENCE', 'description' => 'Library Science', 'added_by' => 5]];
     $ok = D::reject(77, 9);
-    $check($ok === true && in_array("DELETE FROM core_system_variables WHERE id = 77 AND status = 'pending'", $GLOBALS['queries'], true), 'reject removes the pending discipline (and only a pending one)');
+    $check($ok === true && in_array("DELETE FROM core_system_variables WHERE id = 77 AND status = 'pending' AND tenant_id IS NULL ", $GLOBALS['queries'], true), 'reject removes the pending discipline (only a pending one, only in the admin tenant)');
     $check(in_array("UPDATE core_user_profiledetail SET discipline = '' WHERE discipline = 'LIBRARY_SCIENCE'", $GLOBALS['queries'], true), 'reject clears it from the profiles that used it');
     $a = $auditOf('cv.discipline_rejected');
     $check($a !== null && strpos($flat($a), 'Rejected by') !== false && strpos($flat($a), 'jane') !== false, 'the rejection is audited');
@@ -234,6 +257,126 @@ namespace {
     $reset();
     $GLOBALS['approvalColumns'] = false;
     $check(D::listPending() === [] && D::approve(77, 9) === false && D::reject(77, 9) === false, 'before the migration the approval actions do nothing');
+
+    // ---- tenants ---------------------------------------------------------------------------------------------------
+    $tenantOn = function ($learnerTenants = [5 => 7], $requestTenant = null) {
+        $GLOBALS['cloud'] = true;
+        $GLOBALS['tenantColumns'] = true;
+        $GLOBALS['learnerTenant'] = $learnerTenants;
+        $GLOBALS['requestTenant'] = $requestTenant;
+        $GLOBALS['currentTenant'] = $requestTenant;
+        $GLOBALS['tenants'] = [7 => ['tenant_id' => 7, 'admin_idst' => 9, 'tenant_url' => 'https://acme.lms.example'], 8 => ['tenant_id' => 8, 'admin_idst' => 19, 'tenant_url' => 'https://beta.lms.example']];
+    };
+    $allSql = function () { return implode(' | ', $GLOBALS['queries']); };
+
+    // a learner of a tenant: the discipline is written with the learner's tenant, in the same statement
+    $reset(); $tenantOn();
+    $r = S::findOrCreateDiscipline('library science', $opts(['FIN' => 'Finance']), 5);
+    $sv = $inserts('core_system_variables');
+    $check($r !== null && $r['created'] === true && $r['tenant_id'] === 7, 'a tenant learner\'s new discipline carries the learner\'s tenant');
+    $check(count($sv) === 1 && strpos($sv[0], 'status, added_by, added_at, tenant_id) VALUES') !== false && preg_match("/'pending', 5, NOW\(\), 7\)$/", $sv[0]) === 1, 'the tenant is part of the INSERT (a pending row, who added it, and the tenant)');
+    $check($GLOBALS['tenantStamped'] === 0, 'no separate "stamp the tenant after" update is needed (it could miss when the id was not at hand)');
+    $check(strpos($allSql(), '(tenant_id IS NULL OR tenant_id = 7)') !== false && strpos($allSql(), 'tenant_id = 8') === false, 'the lookup sees the tenant\'s own and the shared disciplines, not another tenant\'s');
+
+    // the same, with the request on another domain: the learner's own tenant still wins
+    $reset(); $tenantOn([5 => 7], 8);
+    $r = S::findOrCreateDiscipline('library science', $opts([]), 5);
+    $check($r['tenant_id'] === 7 && preg_match('/, 7\)$/', $inserts('core_system_variables')[0]) === 1, 'the discipline belongs to the learner\'s tenant, whatever domain the request came in on');
+
+    // two tenants can have a discipline with the same name and code
+    $reset(); $tenantOn([6 => 8]);
+    $GLOBALS['select']['SELECT code, description FROM core_system_variables'] = [];   // tenant 8 has none of its own
+    $r = S::findOrCreateDiscipline('library science', $opts([]), 6);
+    $check($r['created'] === true && $r['code'] === 'LIBRARY_SCIENCE' && $r['tenant_id'] === 8 && preg_match('/, 8\)$/', $inserts('core_system_variables')[0]) === 1
+        && strpos($allSql(), 'tenant_id = 7') === false, 'another tenant can add the same name: it is not mistaken for the first tenant\'s pending entry');
+
+    // main instance on a cloud install: no tenant, only shared rows are looked at
+    $reset(); $tenantOn([]);
+    $r = S::findOrCreateDiscipline('library science', $opts([]), 5);
+    $check($r['tenant_id'] === null && strpos($inserts('core_system_variables')[0], 'tenant_id') === false && strpos($allSql(), 'tenant_id IS NULL') !== false, 'a main-instance learner: no tenant on the row, and the lookup only sees the shared disciplines');
+
+    // not a cloud install: nothing about tenants appears
+    $reset();
+    $GLOBALS['tenantColumns'] = true; $GLOBALS['cloud'] = false;
+    $r = S::findOrCreateDiscipline('library science', $opts([]), 5);
+    $check($r['tenant_id'] === null && strpos($inserts('core_system_variables')[0], ', tenant_id') === false, 'on an install that is not multi-tenant the row has no tenant');
+
+    // before the approval migration, the old insert still gets the tenant
+    $reset(); $tenantOn(); $GLOBALS['approvalColumns'] = false; D::resetAvailability();
+    $r = S::findOrCreateDiscipline('library science', $opts([]), 5);
+    $check(preg_match("/\\(parent_id, description, code, tenant_id\\) VALUES \\(3, 'Library Science', 'LIBRARY_SCIENCE', 7\\)$/", $inserts('core_system_variables')[0]) === 1, 'the fallback insert (no approval columns yet) carries the tenant too');
+
+    // tenant clauses
+    $reset(); $tenantOn();
+    $check(D::tenantClause(7) === ' AND (tenant_id IS NULL OR tenant_id = 7) ' && D::tenantClause(null) === ' AND tenant_id IS NULL ' && D::tenantClause(7, 'sv') === ' AND (sv.tenant_id IS NULL OR sv.tenant_id = 7) ', 'the tenant clause: own plus shared for a tenant, shared only for the main instance, with an optional alias');
+    $GLOBALS['tenantColumns'] = false;
+    $check(D::tenantClause(7) === '', 'no clause when there is no tenant column');
+
+    // the notification goes to the tenant's admins, with the tenant's own link
+    $reset(); $tenantOn();
+    $GLOBALS['select']['SELECT idst FROM core_user WHERE idst IN'] = [['idst' => 2]];
+    D::notifyAdmins('Library Science', 5, 7);
+    $al = $GLOBALS['alerts'][0] ?? null;
+    $check($al !== null && $al['recipients'] === [2, 9], 'only the admins of the learner\'s tenant are told (plus the tenant\'s own admin account)');
+    $check(strpos($allSql(), 'idst IN (1,2,3) AND tenant_id = 7') !== false, 'the admins of the groups are filtered by the learner\'s tenant');
+    $check($al !== null && $al['composer']->subst['[approval_link]'] === 'https://acme.lms.example/appCore/index.php?r=adm/setting/disciplineapproval', 'the link opens the approval page on the tenant\'s own address');
+
+    $reset(); $tenantOn([]);
+    $GLOBALS['select']['SELECT idst FROM core_user WHERE idst IN'] = [['idst' => 1]];
+    D::notifyAdmins('Library Science', 5, null);
+    $al = $GLOBALS['alerts'][0] ?? null;
+    $check($al !== null && $al['recipients'] === [1] && strpos($allSql(), 'AND tenant_id IS NULL') !== false, 'a main-instance learner: only the main instance\'s admins are told, not a tenant\'s');
+    $check($al['composer']->subst['[approval_link]'] === 'https://lms.example/appCore/index.php?r=adm/setting/disciplineapproval', 'and the link is the main address');
+
+    $reset(); $tenantOn();
+    $GLOBALS['select']['SELECT idst FROM core_user WHERE idst IN'] = [];
+    D::notifyAdmins('Library Science', 5, 7);
+    $check(($GLOBALS['alerts'][0]['recipients'] ?? null) === [9], 'a tenant whose admin group is empty still reaches the tenant\'s own admin account');
+
+    $reset();
+    D::notifyAdmins('Library Science', 5, null);
+    $check(($GLOBALS['alerts'][0]['recipients'] ?? null) === [1, 2, 3], 'without tenants the admins are the same as before');
+
+    // approving and rejecting stay inside the tenant
+    $reset(); $tenantOn([5 => 7], 7);
+    $GLOBALS['select']['FROM core_system_variables WHERE id = 77'] = [['id' => 77, 'code' => 'LIBRARY_SCIENCE', 'description' => 'Library Science', 'added_by' => 5, 'tenant_id' => 7]];
+    $check(D::approve(77, 9) === true, 'a tenant admin approves a pending discipline of the tenant');
+    $upd = array_values(array_filter($GLOBALS['queries'], function ($x) { return stripos($x, 'UPDATE core_system_variables') === 0; }));
+    $check(count($upd) === 1 && strpos($upd[0], 'tenant_id = 7') !== false, 'the approve statement is limited to the admin\'s tenant');
+    $check(strpos($flat($auditOf('cv.discipline_approved')), 'Tenant: 7<br>') !== false, 'the approval audit entry says which tenant it was for');
+
+    $reset(); $tenantOn([5 => 7], 7);
+    $GLOBALS['select']['FROM core_system_variables WHERE id = 77'] = [['id' => 77, 'code' => 'LIBRARY_SCIENCE', 'description' => 'Library Science', 'added_by' => 5, 'tenant_id' => 7]];
+    $check(D::reject(77, 9) === true, 'a tenant admin rejects a pending discipline of the tenant');
+    $del = array_values(array_filter($GLOBALS['queries'], function ($x) { return stripos($x, 'DELETE FROM core_system_variables') === 0; }));
+    $clr = array_values(array_filter($GLOBALS['queries'], function ($x) { return stripos($x, 'UPDATE core_user_profiledetail') === 0; }));
+    $check(count($del) === 1 && strpos($del[0], 'tenant_id = 7') !== false, 'the delete is limited to the admin\'s tenant');
+    $check(count($clr) === 1 && strpos($clr[0], "discipline = 'LIBRARY_SCIENCE'") !== false && strpos($clr[0], 'user_idst IN (SELECT idst FROM core_user WHERE tenant_id = 7)') !== false,
+        'only the profiles of that tenant are cleared (another tenant may use the same code for its own discipline)');
+
+    // an admin of another tenant cannot touch it: the lookup is scoped to the admin's own tenant
+    $reset(); $tenantOn([5 => 7], 8);
+    $GLOBALS['select']['FROM core_system_variables WHERE id = 77'] = [];
+    $check(D::approve(77, 19) === false && D::reject(77, 19) === false, 'an admin of another tenant finds nothing to approve or reject');
+    $check(strpos($allSql(), 'tenant_id = 8') !== false && strpos($allSql(), 'tenant_id = 7') === false && empty(array_filter($GLOBALS['queries'], function ($x) { return preg_match('/^(UPDATE|DELETE)/i', $x); })), 'and nothing is changed');
+
+    // the learner's dropdown: the real HelperTool::getSysVariable, scoped by tenant
+    $helperSrc = str_replace("\r\n", "\n", file_get_contents(__DIR__ . '/../../lib/Helpers/HelperTool.php'));
+    preg_match('/    public static function getSysVariable\(.*?(?=\n    (?:public|private|protected) static function )/s', $helperSrc, $mm);
+    $GLOBALS['fakeDb'] = [];
+    eval('namespace FormaLms\\lib\\Helpers; class SysVarProbe { ' . $mm[0] . ' }');
+    $probe = function ($parent, $code = '') { \FormaLms\lib\Helpers\SysVarProbe::getSysVariable($parent, $code); return end($GLOBALS['fakeDb']); };
+    $reset(); $tenantOn([5 => 7], 7);
+    $q = $probe(3);
+    $check(strpos($q, '(tenant_id IS NULL OR tenant_id = 7)') !== false, 'the dropdown shows the tenant\'s own and the shared disciplines');
+    $q = $probe(3, 'LIBRARY_SCIENCE');
+    $check(strpos($q, "code IN('LIBRARY_SCIENCE')") !== false && strpos($q, '(tenant_id IS NULL OR tenant_id = 7)') !== false, 'a lookup by code (a profile showing its own value) is scoped to the tenant too');
+    $q = $probe(1);
+    $check(strpos($q, '(tenant_id IS NULL OR tenant_id = 7)') !== false, 'every other list (department, grade...) is scoped the same way: a tenant values are not shown to another tenant');
+    $reset(); $tenantOn([], null);
+    $check(strpos($probe(3), 'AND tenant_id IS NULL') !== false, 'on the main instance the list is the shared one only');
+    $reset();
+    $check(strpos($probe(3), 'tenant_id') === false, 'without tenants the list is unchanged');
 
     // ---- the review page ---------------------------------------------------------------------------------------------
     $block = new \ReflectionMethod(CvImportView::class, 'addDisciplineBlock');
@@ -304,6 +447,19 @@ namespace {
     $check(preg_match('/name="skill_develop\[\]" value="0" checked/', $html) === 1 && preg_match('/name="skill_develop\[\]" value="1" checked/', $html) === 0, 'only the "develop" skill is ticked');
     $check(strpos($html, 'cv-skill-add') !== false && strpos($html, '__K__') !== false, 'rows can be added');
     $check(strpos($tbl->invoke(null, []), 'cv-skill-add') !== false, 'with no skills the table and the add button still show');
+
+    // ---- recommendations: only the learner's own tenant's courses ---------------------------------------------------
+    require_once __DIR__ . '/../../lib/CvImport/ProfileRecommender.php';
+    class ElearningLms { public function getCourseList($conditions = [], $limit = '') { $GLOBALS['courseConditions'] = $conditions; return []; } }
+    $reset(); $tenantOn([5 => 7], 7);
+    $GLOBALS['select']['FROM core_user_skill'] = [['skill_name' => 'React', 'skill_level' => 'novice', 'want_to_develop' => 1]];
+    $GLOBALS['courseConditions'] = null;
+    \FormaLms\lib\CvImport\ProfileRecommender::recommend(5, 4);
+    $check(is_array($GLOBALS['courseConditions']) && in_array('tenant_id = 7', array_map('trim', $GLOBALS['courseConditions']), true), 'a tenant learner is only recommended the tenants own courses');
+    $reset();
+    $GLOBALS['select']['FROM core_user_skill'] = [['skill_name' => 'React', 'skill_level' => 'novice', 'want_to_develop' => 1]];
+    \FormaLms\lib\CvImport\ProfileRecommender::recommend(5, 4);
+    $check(in_array('tenant_id IS NULL', array_map('trim', $GLOBALS['courseConditions']), true), 'a main-instance learner is only recommended the courses that belong to no tenant');
 
     echo $fail ? "$fail failure(s)\n" : "all discipline, approval and skills checks passed\n";
     exit($fail ? 1 : 0);

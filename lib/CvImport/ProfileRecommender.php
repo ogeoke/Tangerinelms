@@ -190,6 +190,13 @@ final class ProfileRecommender
         if (sql_column_exists('%lms_course', 'enable_recommendation')) {
             $conditions[] = 'enable_recommendation = 1';
         }
+        // only the courses of the learner's own tenant (the main instance: the courses that belong to no tenant)
+        if (function_exists('getTenantQuery')) {
+            $tenantCondition = preg_replace('/^\s*AND\s+/i', '', trim(getTenantQuery('%lms_course')));
+            if ($tenantCondition !== '') {
+                $conditions[] = $tenantCondition;
+            }
+        }
         $courses = (new \ElearningLms())->getCourseList($conditions, self::CANDIDATES);
 
         $out = [];

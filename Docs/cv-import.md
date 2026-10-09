@@ -124,8 +124,15 @@ a new `profile` key (additive; the mobile app does not display it yet).
       rejecting twice (two admins, or a refresh) is harmless and shows the "already approved or rejected" message; a non-admin cannot open it.
 - [ ] Audit log has the three entries: `cv.discipline_added`, `cv.discipline_approved`, `cv.discipline_rejected`, each naming who added it.
 - [ ] A second learner whose CV has the same new discipline reuses the pending entry instead of adding another.
-- [ ] In a multi-tenant instance the new discipline is stamped with the tenant, only that tenant's admins can approve it, and the notification
-      reaches the right admins (see the open items below).
+- [ ] **Multi-tenant** (needs two tenants and the main instance):
+  - a learner of tenant A adds a discipline from a CV: the row has A's `tenant_id`, whichever address the learner used;
+  - it is on A's approval page only (not tenant B's, not the main instance's); an admin of B cannot approve or reject it;
+  - the notification reaches A's admins only (A's super admin/admin groups and A's own admin account), and its link opens the approval
+    page on A's own address; a main-instance learner's discipline notifies the main instance's admins only;
+  - rejecting it clears it only from tenant A's profiles (give tenant B a discipline with the same code first, to be sure);
+  - tenant B has its own "Library Science" with the same code, and the two do not see each other;
+  - the discipline, department and other lists in a learner's dropdown, and the profile page, show that tenant's values and the shared ones
+    only; the "Recommended for your profile" row only has that tenant's courses.
 - [ ] The Edit button on System Variables now opens with the full multi-word description (the old table broke on spaces).
 - [ ] **Edit skills** on the profile: change a level, tick/untick develop, add a skill, remove a skill, clear career preferences; the
       profile and the recommendation row reflect it; CV-sourced skills still disappear with **Delete my CV data**, manual ones stay.
@@ -160,8 +167,10 @@ a new `profile` key (additive; the mobile app does not display it yet).
 - The AI reader supports OpenAI only (same as the Knowledge Assistant) and has no separate CV-only switch.
 - Department and Professional Certification only fill when an admin has added a matching option under System Variables.
   Discipline can also be added from a CV, but only after an administrator approves it (see above). Department is **not** auto-added.
-- Discipline approval: the notification goes to the super admin and admin groups, like the other admin alerts. In a multi-tenant
-  instance this may reach staff of the main tenant instead of (or as well as) the tenant's own admins - check on staging.
+- Multi-tenant: a discipline added from a CV belongs to the learner's tenant and is written with it. Approval, rejection, the
+  notification (recipients and link) and the dropdowns are all limited to that tenant. System Variable lists (department, grade,
+  discipline...) now show a tenant its own values plus the shared ones (no tenant), never another tenant's; the main instance sees the
+  shared ones only. This also applies to every other screen that lists them through `HelperTool::getSysVariable`.
   The learner is not told when a discipline is approved or rejected (a rejected one is simply cleared from their profile).
   To change the wording before approving, use Edit under System Variables -> Discipline.
 - `appLms/lib/lib.user_profile.php` has a second `saveProfileData()` (around line 4271) that was **not**

@@ -199,9 +199,9 @@ final class CvImportService
 
         if ($createdDiscipline !== null) {
             // "added by" audit entry, and tell the administrators it is waiting for approval
-            DisciplineApproval::auditAdded((int) $createdDiscipline['id'], $createdDiscipline['code'], $createdDiscipline['description'], $idUser);
+            DisciplineApproval::auditAdded((int) $createdDiscipline['id'], $createdDiscipline['code'], $createdDiscipline['description'], $idUser, $createdDiscipline['tenant_id'] ?? null);
             if ($createdDiscipline['pending']) {
-                DisciplineApproval::notifyAdmins($createdDiscipline['description'], $idUser);
+                DisciplineApproval::notifyAdmins($createdDiscipline['description'], $idUser, $createdDiscipline['tenant_id'] ?? null);
             }
         }
 
@@ -233,7 +233,7 @@ final class CvImportService
      * @param array $options the discipline options the learner can see (code, description)
      * @param int   $idUser  the learner adding it
      *
-     * @return array|null ['code', 'description', 'created' => bool, 'pending' => bool, 'id' => int], or null when the text is not usable
+     * @return array|null ['code', 'description', 'created' => bool, 'pending' => bool, 'id' => int, 'tenant_id' => int|null], or null when the text is not usable
      */
     public static function findOrCreateDiscipline(string $text, array $options, int $idUser = 0): ?array
     {
@@ -242,39 +242,42 @@ final class CvImportService
             return null;
         }
 
-        // compare with every discipline in this tenant's scope, pending ones included, so two learners
-        // do not add the same field twice and codes stay unique (the admin screen checks the same way)
+        // the discipline belongs to the learner's own tenant (null on the main instance)
+        $tenantId = DisciplineApproval::tenantOfLearner($idUser);
+
+        // compare with every discipline the tenant can use (its own and the shared ones), pending ones included, so two learners
+        // of a tenant do not add the same field twice and codes stay unique; another tenant's disciplines are not looked at
         $all = $options;
-        $scope = function_exists('getTenantQuery') ? getTenantQuery('core_system_variables') : '';
-        $res = sql_query('SELECT code, description FROM core_system_variables WHERE parent_id = ' . self::DISCIPLINE_PARENT . ' ' . $scope);
+        $res = sql_query('SELECT code, description FROM core_system_variables WHERE parent_id = ' . self::DISCIPLINE_PARENT . ' ' . DisciplineApproval::tenantClause($tenantId));
         while ($res && ($row = sql_fetch_assoc($res))) {
             $all[] = ['code' => $row['code'], 'description' => $row['description']];
         }
 
         $existing = (new Mapper())->findExistingDiscipline($name, $all);
         if ($existing !== null) {
-            return ['code' => $existing, 'description' => $name, 'created' => false, 'pending' => false, 'id' => 0];
+            return ['code' => $existing, 'description' => $name, 'created' => false, 'pending' => false, 'id' => 0, 'tenant_id' => $tenantId];
         }
         $code = Mapper::codeFor($name, array_column($all, 'code'));
 
         $pending = DisciplineApproval::isAvailable();
+        // the tenant is written with the row, in the same statement: a row without its tenant would not show on the tenant's
+        // approval page, and the admins of the tenant could never approve it
+        $tenantColumn = $tenantId !== null && DisciplineApproval::hasTenantColumn();
         if ($pending) {
             $now = isMssql() ? 'GETDATE()' : 'NOW()';
-            $sql = 'INSERT INTO core_system_variables (parent_id, description, code, status, added_by, added_at) VALUES ('
-                . self::DISCIPLINE_PARENT . ", '" . self::esc($name) . "', '" . self::esc($code) . "', '" . DisciplineApproval::PENDING . "', " . (int) $idUser . ", $now)";
+            $sql = 'INSERT INTO core_system_variables (parent_id, description, code, status, added_by, added_at' . ($tenantColumn ? ', tenant_id' : '') . ') VALUES ('
+                . self::DISCIPLINE_PARENT . ", '" . self::esc($name) . "', '" . self::esc($code) . "', '" . DisciplineApproval::PENDING . "', " . (int) $idUser . ", $now"
+                . ($tenantColumn ? ', ' . (int) $tenantId : '') . ')';
         } else {
-            $sql = 'INSERT INTO core_system_variables (parent_id, description, code) VALUES ('
-                . self::DISCIPLINE_PARENT . ", '" . self::esc($name) . "', '" . self::esc($code) . "')";
+            $sql = 'INSERT INTO core_system_variables (parent_id, description, code' . ($tenantColumn ? ', tenant_id' : '') . ') VALUES ('
+                . self::DISCIPLINE_PARENT . ", '" . self::esc($name) . "', '" . self::esc($code) . "'" . ($tenantColumn ? ', ' . (int) $tenantId : '') . ')';
         }
         if (!sql_query($sql)) {
             throw new \RuntimeException('discipline write failed');
         }
         $id = (int) sql_insert_id();
-        if (function_exists('updateTenantIdAfterInsert')) {
-            updateTenantIdAfterInsert('core_system_variables');
-        }
 
-        return ['code' => $code, 'description' => $name, 'created' => true, 'pending' => $pending, 'id' => $id];
+        return ['code' => $code, 'description' => $name, 'created' => true, 'pending' => $pending, 'id' => $id, 'tenant_id' => $tenantId];
     }
 
     public static function hasOtherCertColumn(): bool

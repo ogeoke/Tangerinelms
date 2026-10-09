@@ -61,7 +61,7 @@ function initTinyMCEComplex() {
       {title: "Table row 1", selector: "tr", classes: "tablerow1"},
     ],
 
-    height: "250px",
+    height: "200px",
     width: "100%",
     file_browser_callback: function (field_name, url, type, win) {
       tinymce.activeEditor.windowManager.open(
@@ -128,7 +128,7 @@ function initTinyMCESimple(){
     ],
 
 
-    height: "250px",
+    height: "200px",
     width: "100%",
     //file_browser_callback : 'myFileBrowser'
     file_browser_callback: function (field_name, url, type, win) {

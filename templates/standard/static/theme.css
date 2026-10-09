@@ -4561,6 +4561,7 @@ body.dark-skin .select2-container--bootstrap4 .select2-selection--multiple .sele
 
 /* Loading and legacy utility surfaces also need a dark state. */
 body.dark-skin #preloader,
+html[data-theme="dark"] #preloader,
 body.dark-skin #tree-skeleton,
 body.dark-skin #table-skeleton {
   background: var(--theme-background) !important;

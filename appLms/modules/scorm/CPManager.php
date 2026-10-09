@@ -55,7 +55,7 @@ class CPManager
             $fsock = new FSock();
             $contents = $fsock->send_request($filename, null, '');
             if (!$contents) {
-                $this->setError(SPSCORM_E_FILENOTFOND, 'File: ' . $this->path . '/imsmanifest.xml not found');
+                $this->setError(SPSCORM_E_FILENOTFOND, 'File: ' . $this->path . '/imsmanifest.xml not found. The package is not a valid SCORM package: re-publish it from the authoring tool using the SCORM output (not Web/HTML5) and make sure imsmanifest.xml is at the zip root.');
 
                 return false;
             }
@@ -63,7 +63,7 @@ class CPManager
             // Local manifest
             $handle = @fopen($filename, 'r');
             if ($handle === false) {
-                $this->setError(SPSCORM_E_FILENOTFOND, 'File: ' . $this->path . '/imsmanifest.xml not found');
+                $this->setError(SPSCORM_E_FILENOTFOND, 'File: ' . $this->path . '/imsmanifest.xml not found. The package is not a valid SCORM package: re-publish it from the authoring tool using the SCORM output (not Web/HTML5) and make sure imsmanifest.xml is at the zip root.');
 
                 return false;
             }

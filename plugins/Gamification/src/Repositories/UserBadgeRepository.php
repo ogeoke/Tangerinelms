@@ -86,7 +86,7 @@ final class UserBadgeRepository
      */
     public function heldBy(int $userId): array
     {
-        $rows = $this->db->select('SELECT badge_id, COUNT(*) AS times, MAX(awarded_at) AS earned_at FROM {user_badges} WHERE {tenant} AND user_id = :u AND revoked_at IS NULL GROUP BY badge_id', ['u' => $userId]);
+        $rows = $this->db->select('SELECT g.badge_id, COUNT(*) AS times, MAX(g.awarded_at) AS earned_at FROM {user_badges} g JOIN {badges} b ON b.id = g.badge_id AND {tenant:b} WHERE {tenant:g} AND g.user_id = :u AND g.revoked_at IS NULL GROUP BY g.badge_id', ['u' => $userId]);
         $out = [];
         foreach ($rows as $r) {
             $out[(int)$r['badge_id']] = ['badge_id' => (int)$r['badge_id'], 'times' => (int)$r['times'], 'earned_at' => substr((string)$r['earned_at'], 0, 19)];

@@ -54,8 +54,8 @@ final class LeaderboardRepository
         [$from, $where, $params] = $this->board($window, $search, $only);
         $rows = $this->db->select(
             'SELECT b.user_id AS user_id, b.xp AS xp, u.firstname AS firstname, u.lastname AS lastname, lv.level_number AS level_number, lv.name AS level_name, s.current_streak AS streak,'
-            . ' (SELECT COUNT(DISTINCT ub.badge_id) FROM {user_badges} ub WHERE ' . $this->db->scope()->predicate('ub') . ' AND ub.user_id = b.user_id AND ub.revoked_at IS NULL) AS badges'
-            . $from . ' LEFT JOIN {user_state} s ON s.user_id = b.user_id AND {tenant:s} LEFT JOIN {levels} lv ON lv.id = s.level_id'
+            . ' (SELECT COUNT(DISTINCT ub.badge_id) FROM {user_badges} ub JOIN {badges} bb ON bb.id = ub.badge_id AND {tenant:bb} WHERE ' . $this->db->scope()->predicate('ub') . ' AND ub.user_id = b.user_id AND ub.revoked_at IS NULL) AS badges'
+            . $from . ' LEFT JOIN {user_state} s ON s.user_id = b.user_id AND {tenant:s} LEFT JOIN {levels} lv ON lv.id = s.level_id AND {tenant:lv}'
             . $where . ' ORDER BY b.xp DESC, b.user_id',
             $params, $limit, $offset
         );

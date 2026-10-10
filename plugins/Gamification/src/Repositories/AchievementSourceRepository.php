@@ -61,7 +61,7 @@ final class AchievementSourceRepository
                 $scope = $a['scope_ref'] ?? 'any';
                 return ($scope === 'course_tests' ? 0 : $this->quizzesPassed($userId, $min)) + ($scope === 'gamification' ? 0 : $this->courseTestsPassed($userId, $min));
             case 'perfect_quiz':
-                return (int)$this->db->scalar('SELECT COUNT(DISTINCT quiz_id) AS n FROM {quiz_attempts} WHERE {tenant} AND user_id = :u AND status = :s AND is_perfect = 1', ['u' => $userId, 's' => QuizRepository::COMPLETED]);
+                return (int)$this->db->scalar('SELECT COUNT(DISTINCT a.quiz_id) AS n FROM {quiz_attempts} a JOIN {quizzes} z ON z.id = a.quiz_id AND {tenant:z} WHERE {tenant:a} AND a.user_id = :u AND a.status = :s AND a.is_perfect = 1', ['u' => $userId, 's' => QuizRepository::COMPLETED]);
             case 'badge_earned':
                 return $this->badges($userId, $a['scope_ref']);
             case 'level_reached':
@@ -72,7 +72,7 @@ final class AchievementSourceRepository
                 return $this->lms('SELECT COUNT(*) AS n FROM {lms_certificate_assign} ca WHERE ca.id_user = :u', ['u' => $userId])
                     + $this->lms('SELECT COUNT(*) AS n FROM {lms_aggregated_cert_assign} a WHERE a.idUser = :u', ['u' => $userId]);
             case 'poll_answered':
-                return (int)$this->db->scalar('SELECT COUNT(*) AS n FROM {poll_responses} WHERE {tenant} AND user_id = :u', ['u' => $userId]);
+                return (int)$this->db->scalar('SELECT COUNT(*) AS n FROM {poll_responses} r JOIN {polls} p ON p.id = r.poll_id AND {tenant:p} WHERE {tenant:r} AND r.user_id = :u', ['u' => $userId]);
             default:
                 return null; // learning_streak, learning_hours: no trusted source
         }
@@ -97,10 +97,10 @@ final class AchievementSourceRepository
     /** Distinct gamification quizzes with a completed, server-scored passing attempt (>= min %). */
     private function quizzesPassed(int $userId, ?int $min): int
     {
-        $sql = 'SELECT COUNT(DISTINCT quiz_id) AS n FROM {quiz_attempts} WHERE {tenant} AND user_id = :u AND status = :s AND passed = 1';
+        $sql = 'SELECT COUNT(DISTINCT a.quiz_id) AS n FROM {quiz_attempts} a JOIN {quizzes} z ON z.id = a.quiz_id AND {tenant:z} WHERE {tenant:a} AND a.user_id = :u AND a.status = :s AND a.passed = 1';
         $params = ['u' => $userId, 's' => QuizRepository::COMPLETED];
         if ($min !== null) {
-            $sql .= ' AND score_pct >= :min';
+            $sql .= ' AND a.score_pct >= :min';
             $params['min'] = $min;
         }
         return (int)$this->db->scalar($sql, $params);
@@ -131,7 +131,7 @@ final class AchievementSourceRepository
             // One badge: how many times the learner holds it (repeatable badges count each grant).
             return (int)$this->db->scalar('SELECT COUNT(*) AS n FROM {user_badges} WHERE {tenant} AND user_id = :u AND badge_id = :b AND revoked_at IS NULL', ['u' => $userId, 'b' => (int)$m[1]]);
         }
-        $sql = 'SELECT COUNT(DISTINCT ub.badge_id) AS n FROM {user_badges} ub JOIN {badges} b ON b.id = ub.badge_id WHERE {tenant:ub} AND ub.user_id = :u AND ub.revoked_at IS NULL';
+        $sql = 'SELECT COUNT(DISTINCT ub.badge_id) AS n FROM {user_badges} ub JOIN {badges} b ON b.id = ub.badge_id AND {tenant:b} WHERE {tenant:ub} AND ub.user_id = :u AND ub.revoked_at IS NULL';
         $params = ['u' => $userId];
         if ($scopeRef !== null && str_starts_with($scopeRef, 'category:')) {
             $sql .= ' AND b.category = :c';

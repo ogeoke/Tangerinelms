@@ -322,7 +322,7 @@ final class QuizRepository
     /** Attempts submitted in [from, to) (LMS-local), for the Overview's quiz participation. */
     public function attemptsBetween(\DateTimeImmutable $from, \DateTimeImmutable $to): int
     {
-        return (int)$this->db->scalar('SELECT COUNT(*) AS n FROM {quiz_attempts} WHERE {tenant} AND status = :s AND submitted_at >= :f AND submitted_at < :t',
+        return (int)$this->db->scalar('SELECT COUNT(*) AS n FROM {quiz_attempts} a JOIN {quizzes} z ON z.id = a.quiz_id AND {tenant:z} WHERE {tenant:a} AND a.status = :s AND a.submitted_at >= :f AND a.submitted_at < :t',
             ['s' => self::COMPLETED, 'f' => SqlValue::dateTime($from), 't' => SqlValue::dateTime($to)]);
     }
 

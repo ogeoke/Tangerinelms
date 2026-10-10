@@ -212,7 +212,7 @@ final class PollRepository
     /** Responses submitted in [from, to) (LMS-local), for the Overview. */
     public function responsesBetween(\DateTimeImmutable $from, \DateTimeImmutable $to): int
     {
-        return (int)$this->db->scalar('SELECT COUNT(*) AS n FROM {poll_responses} WHERE {tenant} AND submitted_at >= :f AND submitted_at < :t', ['f' => SqlValue::dateTime($from), 't' => SqlValue::dateTime($to)]);
+        return (int)$this->db->scalar('SELECT COUNT(*) AS n FROM {poll_responses} r JOIN {polls} p ON p.id = r.poll_id AND {tenant:p} WHERE {tenant:r} AND r.submitted_at >= :f AND r.submitted_at < :t', ['f' => SqlValue::dateTime($from), 't' => SqlValue::dateTime($to)]);
     }
 
     private static function normalise(array $r): array

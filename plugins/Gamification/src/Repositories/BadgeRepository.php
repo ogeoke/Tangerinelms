@@ -28,13 +28,13 @@ final class BadgeRepository
      */
     public function all(): array
     {
-        $rows = $this->db->select('SELECT ' . self::COLUMNS . ', (SELECT COUNT(DISTINCT g.user_id) FROM {user_badges} g WHERE g.badge_id = b.id AND g.revoked_at IS NULL) AS earned_count FROM {badges} b WHERE {tenant:b} AND b.archived_at IS NULL ORDER BY b.id DESC');
+        $rows = $this->db->select('SELECT ' . self::COLUMNS . ', (SELECT COUNT(DISTINCT g.user_id) FROM {user_badges} g WHERE {tenant:g} AND g.badge_id = b.id AND g.revoked_at IS NULL) AS earned_count FROM {badges} b WHERE {tenant:b} AND b.archived_at IS NULL ORDER BY b.id DESC');
         return array_map([self::class, 'normalise'], $rows);
     }
 
     public function find(int $id): ?array
     {
-        $row = $this->db->selectOne('SELECT ' . self::COLUMNS . ', (SELECT COUNT(DISTINCT g.user_id) FROM {user_badges} g WHERE g.badge_id = b.id AND g.revoked_at IS NULL) AS earned_count FROM {badges} b WHERE {tenant:b} AND b.archived_at IS NULL AND b.id = :id', ['id' => $id]);
+        $row = $this->db->selectOne('SELECT ' . self::COLUMNS . ', (SELECT COUNT(DISTINCT g.user_id) FROM {user_badges} g WHERE {tenant:g} AND g.badge_id = b.id AND g.revoked_at IS NULL) AS earned_count FROM {badges} b WHERE {tenant:b} AND b.archived_at IS NULL AND b.id = :id', ['id' => $id]);
         return $row === null ? null : self::normalise($row);
     }
 
@@ -97,10 +97,10 @@ final class BadgeRepository
      */
     public function stats(): array
     {
-        $top = $this->db->select('SELECT b.id, b.name, b.icon, b.rarity, COUNT(DISTINCT g.user_id) AS holders FROM {badges} b JOIN {user_badges} g ON g.badge_id = b.id AND g.revoked_at IS NULL WHERE {tenant:b} AND b.archived_at IS NULL GROUP BY b.id, b.name, b.icon, b.rarity ORDER BY holders DESC, b.id', [], 5);
+        $top = $this->db->select('SELECT b.id, b.name, b.icon, b.rarity, COUNT(DISTINCT g.user_id) AS holders FROM {badges} b JOIN {user_badges} g ON g.badge_id = b.id AND {tenant:g} AND g.revoked_at IS NULL WHERE {tenant:b} AND b.archived_at IS NULL GROUP BY b.id, b.name, b.icon, b.rarity ORDER BY holders DESC, b.id', [], 5);
         return [
             'badges' => (int)$this->db->scalar('SELECT COUNT(*) AS n FROM {badges} WHERE {tenant} AND archived_at IS NULL'),
-            'holders' => (int)$this->db->scalar('SELECT COUNT(DISTINCT user_id) AS n FROM {user_badges} WHERE {tenant} AND revoked_at IS NULL'),
+            'holders' => (int)$this->db->scalar('SELECT COUNT(DISTINCT g.user_id) AS n FROM {user_badges} g JOIN {badges} b ON b.id = g.badge_id AND {tenant:b} WHERE {tenant:g} AND g.revoked_at IS NULL'),
             'awarded_30d' => $this->awardedBetween(new \DateTimeImmutable('-30 days'), new \DateTimeImmutable('+1 second')),
             'top' => array_map(static fn($r) => ['id' => (int)$r['id'], 'name' => (string)$r['name'], 'icon' => (string)($r['icon'] ?: 'award'), 'rarity' => $r['rarity'] === null ? null : (string)$r['rarity'], 'holders' => (int)$r['holders']], $top),
         ];
@@ -109,7 +109,7 @@ final class BadgeRepository
     /** Badge grants (not revoked) awarded in [from, to). */
     public function awardedBetween(\DateTimeImmutable $from, \DateTimeImmutable $to): int
     {
-        return (int)$this->db->scalar('SELECT COUNT(*) AS n FROM {user_badges} WHERE {tenant} AND revoked_at IS NULL AND awarded_at >= :f AND awarded_at < :t', ['f' => SqlValue::dateTime($from), 't' => SqlValue::dateTime($to)]);
+        return (int)$this->db->scalar('SELECT COUNT(*) AS n FROM {user_badges} g JOIN {badges} b ON b.id = g.badge_id AND {tenant:b} WHERE {tenant:g} AND g.revoked_at IS NULL AND g.awarded_at >= :f AND g.awarded_at < :t', ['f' => SqlValue::dateTime($from), 't' => SqlValue::dateTime($to)]);
     }
 
     private function columns(array $v): array

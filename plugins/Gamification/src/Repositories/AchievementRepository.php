@@ -25,13 +25,13 @@ final class AchievementRepository
     /** Non-archived achievements with how many learners unlocked each, newest first. */
     public function all(): array
     {
-        $rows = $this->db->select('SELECT ' . self::COLUMNS . ', (SELECT COUNT(*) FROM {user_achievements} u WHERE u.achievement_id = a.id AND u.unlocked_at IS NOT NULL AND u.revoked_at IS NULL) AS unlocked_count FROM {achievements} a WHERE {tenant:a} AND a.archived_at IS NULL ORDER BY a.id DESC');
+        $rows = $this->db->select('SELECT ' . self::COLUMNS . ', (SELECT COUNT(*) FROM {user_achievements} u WHERE {tenant:u} AND u.achievement_id = a.id AND u.unlocked_at IS NOT NULL AND u.revoked_at IS NULL) AS unlocked_count FROM {achievements} a WHERE {tenant:a} AND a.archived_at IS NULL ORDER BY a.id DESC');
         return array_map([self::class, 'normalise'], $rows);
     }
 
     public function find(int $id): ?array
     {
-        $row = $this->db->selectOne('SELECT ' . self::COLUMNS . ', (SELECT COUNT(*) FROM {user_achievements} u WHERE u.achievement_id = a.id AND u.unlocked_at IS NOT NULL AND u.revoked_at IS NULL) AS unlocked_count FROM {achievements} a WHERE {tenant:a} AND a.archived_at IS NULL AND a.id = :id', ['id' => $id]);
+        $row = $this->db->selectOne('SELECT ' . self::COLUMNS . ', (SELECT COUNT(*) FROM {user_achievements} u WHERE {tenant:u} AND u.achievement_id = a.id AND u.unlocked_at IS NOT NULL AND u.revoked_at IS NULL) AS unlocked_count FROM {achievements} a WHERE {tenant:a} AND a.archived_at IS NULL AND a.id = :id', ['id' => $id]);
         return $row === null ? null : self::normalise($row);
     }
 
@@ -146,7 +146,7 @@ final class AchievementRepository
     public function openFor(int $userId): array
     {
         $rows = $this->db->select('SELECT ' . self::COLUMNS . ', 0 AS unlocked_count, u.current_progress AS recorded, u.unlocked_at AS learner_unlocked_at, u.id AS learner_row'
-            . ' FROM {achievements} a LEFT JOIN {user_achievements} u ON u.achievement_id = a.id AND u.user_id = :u'
+            . ' FROM {achievements} a LEFT JOIN {user_achievements} u ON u.achievement_id = a.id AND u.user_id = :u AND {tenant:u}'
             . ' WHERE {tenant:a} AND a.archived_at IS NULL AND a.is_active = 1 ORDER BY a.id', ['u' => $userId]);
         $out = [];
         foreach ($rows as $r) {
@@ -162,7 +162,7 @@ final class AchievementRepository
     public function rowsForLearner(int $userId): array
     {
         $out = [];
-        foreach ($this->db->select('SELECT achievement_id, current_progress, unlocked_at, revoked_at FROM {user_achievements} WHERE {tenant} AND user_id = :u', ['u' => $userId]) as $r) {
+        foreach ($this->db->select('SELECT u.achievement_id, u.current_progress, u.unlocked_at, u.revoked_at FROM {user_achievements} u JOIN {achievements} a ON a.id = u.achievement_id AND {tenant:a} WHERE {tenant:u} AND u.user_id = :u', ['u' => $userId]) as $r) {
             $out[(int)$r['achievement_id']] = [
                 'current_progress' => (int)$r['current_progress'],
                 'unlocked_at' => $r['unlocked_at'] !== null && $r['revoked_at'] === null ? substr((string)$r['unlocked_at'], 0, 19) : null,
@@ -175,10 +175,10 @@ final class AchievementRepository
     /** Catalog statistics for the summary cards. */
     public function stats(): array
     {
-        $top = $this->db->select('SELECT a.id, a.name, COUNT(*) AS unlocked FROM {achievements} a JOIN {user_achievements} u ON u.achievement_id = a.id AND u.unlocked_at IS NOT NULL AND u.revoked_at IS NULL WHERE {tenant:a} AND a.archived_at IS NULL GROUP BY a.id, a.name ORDER BY unlocked DESC, a.id', [], 1);
+        $top = $this->db->select('SELECT a.id, a.name, COUNT(*) AS unlocked FROM {achievements} a JOIN {user_achievements} u ON u.achievement_id = a.id AND {tenant:u} AND u.unlocked_at IS NOT NULL AND u.revoked_at IS NULL WHERE {tenant:a} AND a.archived_at IS NULL GROUP BY a.id, a.name ORDER BY unlocked DESC, a.id', [], 1);
         return [
             'achievements' => (int)$this->db->scalar('SELECT COUNT(*) AS n FROM {achievements} WHERE {tenant} AND archived_at IS NULL'),
-            'learners' => (int)$this->db->scalar('SELECT COUNT(DISTINCT user_id) AS n FROM {user_achievements} WHERE {tenant} AND unlocked_at IS NOT NULL AND revoked_at IS NULL'),
+            'learners' => (int)$this->db->scalar('SELECT COUNT(DISTINCT u.user_id) AS n FROM {user_achievements} u JOIN {achievements} a ON a.id = u.achievement_id AND {tenant:a} WHERE {tenant:u} AND u.unlocked_at IS NOT NULL AND u.revoked_at IS NULL'),
             'unlocked_30d' => $this->unlockedBetween(new \DateTimeImmutable('-30 days'), new \DateTimeImmutable('+1 second')),
             'top' => isset($top[0]) ? ['id' => (int)$top[0]['id'], 'name' => (string)$top[0]['name'], 'unlocked' => (int)$top[0]['unlocked']] : null,
         ];
@@ -186,7 +186,7 @@ final class AchievementRepository
 
     public function unlockedBetween(\DateTimeImmutable $from, \DateTimeImmutable $to): int
     {
-        return (int)$this->db->scalar('SELECT COUNT(*) AS n FROM {user_achievements} WHERE {tenant} AND revoked_at IS NULL AND unlocked_at >= :f AND unlocked_at < :t', ['f' => SqlValue::dateTime($from), 't' => SqlValue::dateTime($to)]);
+        return (int)$this->db->scalar('SELECT COUNT(*) AS n FROM {user_achievements} u JOIN {achievements} a ON a.id = u.achievement_id AND {tenant:a} WHERE {tenant:u} AND u.revoked_at IS NULL AND u.unlocked_at >= :f AND u.unlocked_at < :t', ['f' => SqlValue::dateTime($from), 't' => SqlValue::dateTime($to)]);
     }
 
     private function columns(array $v): array

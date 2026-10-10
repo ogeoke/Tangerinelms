@@ -141,14 +141,14 @@ final class ChallengeRepository
     /** Distinct learners who take part in any challenge, and how many of their participations are completed. */
     public function totals(): array
     {
-        $row = $this->db->selectOne('SELECT COUNT(DISTINCT user_id) AS learners, COUNT(*) AS participations, SUM(CASE WHEN completed_at IS NOT NULL THEN 1 ELSE 0 END) AS completions FROM {challenge_participants} WHERE {tenant}');
+        $row = $this->db->selectOne('SELECT COUNT(DISTINCT p.user_id) AS learners, COUNT(*) AS participations, SUM(CASE WHEN p.completed_at IS NOT NULL THEN 1 ELSE 0 END) AS completions FROM {challenge_participants} p JOIN {challenges} c ON c.id = p.challenge_id AND {tenant:c} WHERE {tenant:p}');
         return ['learners' => (int)($row['learners'] ?? 0), 'participations' => (int)($row['participations'] ?? 0), 'completions' => (int)($row['completions'] ?? 0)];
     }
 
     /** Completions in [from, to) (LMS-local), for the Overview. */
     public function completionsBetween(\DateTimeImmutable $from, \DateTimeImmutable $to): int
     {
-        return (int)$this->db->scalar('SELECT COUNT(*) AS n FROM {challenge_participants} WHERE {tenant} AND completed_at >= :f AND completed_at < :t', ['f' => SqlValue::dateTime($from), 't' => SqlValue::dateTime($to)]);
+        return (int)$this->db->scalar('SELECT COUNT(*) AS n FROM {challenge_participants} p JOIN {challenges} c ON c.id = p.challenge_id AND {tenant:c} WHERE {tenant:p} AND p.completed_at >= :f AND p.completed_at < :t', ['f' => SqlValue::dateTime($from), 't' => SqlValue::dateTime($to)]);
     }
 
     // ------------------------------------------------------------------ progress log

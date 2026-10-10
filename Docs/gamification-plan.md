@@ -4598,7 +4598,7 @@ The first run had four survivors, all killed by strengthening the tests rather t
 - The Poll report's privacy threshold (5) on screen and in every export, and Engagement "Net XP" and course completion from Forma's authoritative source.
 - Not in M9: Streak, notification delivery, the dashboard widget, Department, historical leaderboards, highest-ever level, rule analytics.
 
-### M9B2 — Reports on real data (remaining four reports): COMPLETE (awaiting review)
+### M9B2 — Reports on real data (remaining four reports): COMPLETE (approved 2026-10-07, committed `0a223bbab`)
 
 M9B1 was committed as `90d599a21` ("feat(gamification): implement real admin reports") and pushed. M9B2 moves the last four reports to persisted data: Challenge Participation, Quiz Performance, Poll Participation and Gamification Engagement. **All eight Reports are now real.** The preview flag, the "Preview data" markers, the `-preview-data` file names, the preview metadata line and every Reports mock dataset are gone. The approved UI is unchanged; within it:
 - Department is removed from these four reports;
@@ -4779,7 +4779,7 @@ No column is derived from another domain's rows. A reward ledger row alone is XP
 
 The learner side (C) was already scoped: `LearnerRepository::profiles` and the directory apply the `core_user` tenant rule. The rows themselves (A) were already scoped.
 
-**Deferred, not fixed in M9B2 (outside the Activity / Reports scope):** the same pattern exists in five queries, left unchanged by decision and carried to the **Cross-Tenant Join Hardening Audit** (NEXT, below):
+**Deferred from M9B2 (outside the Activity / Reports scope), then confirmed and fixed by the Cross-Tenant Join Hardening Audit (below):** the same pattern existed in five queries:
 1. `AchievementRepository::openFor`: `src/Repositories/AchievementRepository.php:149`, `LEFT JOIN {user_achievements} u` carries no `{tenant:u}`.
 2. `AchievementRepository::stats`: `src/Repositories/AchievementRepository.php:178`, `JOIN {user_achievements} u` carries no `{tenant:u}`.
 3. `AchievementSourceRepository::badges`: `src/Repositories/AchievementSourceRepository.php:134`, the badge category count; `JOIN {badges} b` carries no `{tenant:b}`.
@@ -4857,19 +4857,239 @@ The learner side (C) was already scoped: `LearnerRepository::profiles` and the d
 - **PDF memory:** the 1,000-row PDF builds one HTML table in TCPDF, about 80 MB for Engagement. That is within Forma's 512 MB limit, but above PHP's 128 MB default.
 - **Excel on the real Forma container:** blocked by the missing `ext-zip` (environment).
 - **SQL Server cold start:** the first large export after loading data is slow (Engagement CSV: 39.7 s cold, 3.9 s warm in the final run).
-- **Same tenant pattern outside Activity / Reports:** the five deferred M5 / M7 queries listed under Tenant hardening are unchanged. They are **not fixed**; they belong to the Cross-Tenant Join Hardening Audit.
+- **Same tenant pattern outside Activity / Reports:** the five deferred M5 / M7 queries listed under Tenant hardening were left unchanged in M9B2 and fixed by the Cross-Tenant Join Hardening Audit (below).
 
-### Cross-Tenant Join Hardening Audit: NEXT (not started)
+### Cross-Tenant Join Hardening Audit: COMPLETE (approved 2026-10-10)
 
-The next milestone after M9B2, before Streak or Notifications. It was raised by the M9B2 Activity finding and is not implemented yet. Its purpose:
+The security milestone after M9B2, on `feat/gamification-rebuild` from `0a223bbab` ("feat(gamification): complete real admin reports"). It hardens query paths only: no schema change, no new index, no write-path change, and no change to product semantics (XP, badge history, achievement revocation, Challenge statuses, Quiz calculations, Poll anonymity, Leaderboard ranking, course completion, Reports columns).
 
-- audit every remaining Gamification read-model join;
-- scope every tenant-owned referenced object independently, with its own predicate in its `ON` clause;
-- reproduce inconsistent cross-tenant relationships (a tenant A row pointing at a tenant B object, the same learner id) before fixing;
-- fix the confirmed leaks, starting with the five deferred findings above;
-- add Cloud A/B and Enterprise tests for each;
-- add mutation coverage for every tenant predicate;
-- scan the entire plugin for the same pattern.
+#### Scope
+
+- **Code audited:** all production PHP of `plugins/Gamification/` (`src/`, `Features/` controllers and views, the plugin root files): repositories, services, reports, admin presenters and handlers, Forma event adapters, the outbox processor, exporters, controllers.
+- **What was inventoried:** every `FROM` / `JOIN` (`LEFT`, `INNER`), subquery, `UNION` branch, `EXISTS` / `NOT EXISTS`, aggregate, count, lookup and export query. Statements were rebuilt from the PHP string concatenations with the tokenizer, then every reference was reviewed by hand.
+  - 319 table references in 34 files: 254 to Gamification tables (196 `FROM`, 58 `JOIN`), 36 to core / LMS tables, 29 derived or dynamic tables built by scoped builders (`Figures`, `paidReward`, `rankMap`).
+  - Write templates (`execute()`, `update()`, `insert()`), deliberate cross-tenant reads (`*AcrossTenants`), and every write and event entry point that takes ids.
+- **Tenant model applied (M9B2):** for a row (A) that references a Gamification object (B) for a learner (C), each tenant-owned relation is scoped independently. A scoped does not make B safe; C scoped does not make B safe. Read models fail closed.
+
+#### Tenancy inventory
+
+| Tables | Tenancy |
+|---|---|
+| All 28 Gamification tables (`settings`, `levels`, `rules`, `badges`, `achievements`, `user_state`, `processed_events`, `event_log`, `event_outbox`, `xp_ledger`, `user_badges`, `user_achievements`, `notifications`, `audit_log`, `challenges`, `challenge_participants`, `challenge_progress`, `streak_log`, `leaderboard_cache`, `polls`, `poll_options`, `poll_responses`, `poll_response_options`, `quizzes`, `quiz_questions`, `quiz_options`, `quiz_attempts`, `quiz_answers`) | Tenant-owned: `tenant_id INT NULL`. Cloud is `tenant_id = tenant`; Enterprise is `tenant_id IS NULL`, never 0. |
+| Foreign keys (16) | **Id-only** (`badge_id → badges.id`, ...), not composite with the tenant: the database allows a row of one tenant to reference another tenant's object. Hence the read side must scope every referenced object itself. |
+| `event_outbox` | Different semantics by design: a maintenance table that the outbox worker reads and claims ACROSS tenants (`*AcrossTenants` helpers only), processing each row under its own tenant. |
+| `settings`, `levels` | Uniqueness per tenant through `tenant_uq` (`COALESCE(tenant_id, -1)`). |
+| `user_state` | `UNIQUE (user_id)`: one state row per learner globally (a learner belongs to one tenant). |
+| `user_achievements`, `user_badges` | `UNIQUE (achievement_id, user_id)` / `(badge_id, user_id, grant_seq)`: not tenant-aware (see Remaining concerns). |
+| `core_user` | Forma's; tenant-scoped through its own `tenant_id` column where Forma has one (Cloud), every user on the Enterprise main instance. |
+| `core_setting`, LMS tables (`learning_course`, `learning_courseuser`, tracking, tests, certificates, competences) | Forma's; read by learner id. `learning_course.tenant_id`, where it exists, is applied by Engagement and the course picker. |
+
+#### Original five findings (deferred from M9B2)
+
+Each was reproduced before fixing in all four directions (Cloud A → B, Cloud B → A, Enterprise → Cloud, Cloud → Enterprise) with inconsistent rows on the same learner and object ids. **All five were confirmed; none was a false positive.**
+
+| # | Query | Aliases and predicates before | Joined table tenant-owned | Reproduced leak (before the fix) | Fix |
+|---|---|---|---|---|---|
+| 1 | `AchievementRepository::openFor` (`:148`) | `{achievements} a` scoped; `LEFT JOIN {user_achievements} u` unscoped | yes | Another tenant's unlock row (same learner, same achievement id) **hid this tenant's achievement** from the open list, so the evaluator never awarded it; another tenant's progress (888) became this learner's "recorded" progress. | `{tenant:u}` in the `ON` clause (keeps the LEFT JOIN) |
+| 2 | `AchievementRepository::stats` (`:178`) | `a` scoped; `JOIN {user_achievements} u` unscoped | yes | Three foreign unlocks made this tenant's achievement the "most unlocked" with **3 unlocks** on the admin Achievements cards. | `{tenant:u}` in `ON` |
+| 3 | `AchievementSourceRepository::badges` (`:134`) | `{user_badges} ub` scoped; `JOIN {badges} b` unscoped | yes | A grant row of this tenant pointing at another tenant's badge **credited a category achievement from that badge's category** (1 instead of 0) and counted as a held badge (2 instead of 1). | `{tenant:b}` in `ON` |
+| 4 | `BadgeRepository::stats` (`:100`) | `{badges} b` scoped; `JOIN {user_badges} g` unscoped | yes | Three foreign grants made this tenant's badge a **top badge with 3 holders** on the admin Badges cards. | `{tenant:g}` in `ON` |
+| 5 | `LeaderboardRepository::page` (`:58`) | `{user_state} s` scoped; `LEFT JOIN {levels} lv` unscoped | yes | A state row pointing at another tenant's level showed **that level's name and number** (e.g. "FOREIGN LEVEL", 900) on the learner Leaderboard, the Hub and the admin Leaderboards page. | `{tenant:lv}` in `ON` (the learner stays on the board: LEFT JOIN semantics kept) |
+
+#### Additional findings (full scan)
+
+Four more confirmed, same root cause (correlated count subqueries):
+
+| Query | Reproduced leak | Fix |
+|---|---|---|
+| `AchievementRepository::all()` (`:28`) | `unlocked_count` 3 from another tenant's unlock rows (admin Achievements list) | `{tenant:u}` in the subquery |
+| `AchievementRepository::find()` (`:34`) | the same on one achievement (admin edit, learner detail) | `{tenant:u}` |
+| `BadgeRepository::all()` (`:31`) | `earned_count` 3 from another tenant's grants (admin Badges list) | `{tenant:g}` |
+| `BadgeRepository::find()` (`:37`) | the same on one badge | `{tenant:g}` |
+
+**Aggregate class (full scan, proven on the test servers and on the real Forma install).** Fourteen aggregates span every definition and counted this tenant's OWN rows even when those rows point at another tenant's definition: the row was scoped, the referenced definition was not. This is the same rule M9B2 applied to `Figures`, Learner Summary and Transactions. No foreign metadata was disclosed, but counts were inflated and the surfaces disagreed with one another. For example, the Hub showed 2 badges while the learner's Badges page and the Learner Summary report showed 1.
+
+| Query | Surface | Fix |
+|---|---|---|
+| `BadgeRepository::stats` holders | admin Badges cards | join `{badges}` with `{tenant:b}` |
+| `BadgeRepository::awardedBetween` | admin Badges cards, Overview "Badges awarded" | the same |
+| `AchievementRepository::stats` learners | admin Achievements cards | join `{achievements}` with `{tenant:a}` |
+| `AchievementRepository::unlockedBetween` | Achievements cards, Overview "Achievements unlocked" | the same |
+| `AchievementRepository::rowsForLearner` | Hub counters, learner Achievements state | the same |
+| `UserBadgeRepository::heldBy` | Hub counters, learner Badges state | join `{badges}` with `{tenant:b}` |
+| `ChallengeRepository::totals` | admin Challenges summary | join `{challenges}` with `{tenant:c}` |
+| `ChallengeRepository::completionsBetween` | Overview "Challenge completions" | the same |
+| `PollRepository::responsesBetween` | Overview "Poll participation" | join `{polls}` with `{tenant:p}` |
+| `QuizRepository::attemptsBetween` | Overview "Quiz participation" | join `{quizzes}` with `{tenant:z}` |
+| `LeaderboardRepository::page` badges column | learner Leaderboard, Hub, admin Leaderboards | join `{badges}` with `{tenant:bb}` |
+| `AchievementSourceRepository` `perfect_quiz`, `quiz_passed`, `poll_answered` | achievement progress / unlocks | join `{quizzes}` / `{polls}` with their predicate |
+
+No archived or active filter was added, so archived definitions keep their history. Counts keyed to one already-scoped definition id (for example "attempts of quiz :q" or "participants of challenge :c") need no join: the id is this tenant's.
+
+Everything else is scoped: after the fix every one of the 58 Gamification-table `JOIN`s carries its own predicate in its `ON` clause, and every Gamification-table `FROM` carries its own predicate in its statement, with 13 reviewed exceptions:
+- 4 whose predicate is built in a separate `$where` variable: `QuizPerformanceReport` (`qa`), `AwardsReport` (`ub`, `ua`) and `ChallengeParticipationReport` (`p`);
+- 9 outbox worker queries, deliberately cross-tenant (maintenance table).
+
+Deliberate cross-tenant reads (`*AcrossTenants`) touch only core / LMS tables or the database clock, never a Gamification table.
+
+#### Root cause and fix strategy
+
+- **Root cause:** the `Db` guard requires at least one `{tenant}` token per statement, not one per tenant-owned table. A statement could scope its driving table and still resolve or count a referenced row of another tenant through an id-only relationship. Writes were never affected, because every write path resolves its objects first through a scoped `find()` / `lock()`.
+- **Fix strategy:** the smallest change with the existing template, `{tenant:alias}`, on the referenced table: in the `ON` clause for joins (so a `LEFT JOIN` stays a `LEFT JOIN`), in the subquery's `WHERE` for correlated counts. No ad-hoc tenant SQL, no request-derived tenant, no new helper. 9 predicates for the five findings and their four companions (4 files), plus 14 scoped definition joins for the aggregate class (8 files). In total, 23 query changes in 8 repositories.
+
+#### Surfaces audited
+
+- **Count / page / hydration:** every server-side paginated model builds its count and its page from the same query: Activity, Transactions (aligned in M9B2), the Learners directory, the Leaderboard, and the eight Reports, whose exports snapshot from that query. Behaviour test: with rows pointing at every kind of foreign object, each model's count equals its returned rows, with and without a search.
+- **Search- and filter-dependent joins:**
+  - Transactions' search-only joins are `LEFT JOIN`s that carry their own predicates (`{tenant:ru}`, the `core_user` rule), and its definition joins are unconditional since M9B2.
+  - Learner Summary's base-level join is scoped in both variants.
+  - No ownership boundary depends on a search, filter or sort value.
+- **Sort-dependent joins:** none. Report and list sorts order columns already selected; no join is added for a sort.
+- **Exports:** CSV, Excel and PDF run the providers' own `count` / `page` / `export` queries (Reports) or the repository query (Transactions CSV). The Event Log CSV is built from the scoped rows on the page. Screen and export share one boundary.
+- **Write paths:**
+  - Badge grants, achievement unlocks, challenge joins, poll responses and quiz attempts resolve every referenced id through a scoped `find()` / `lock()` and the learner through `belongsToScope`.
+  - Another tenant's id is refused as not found, and a rule cannot be saved with another tenant's badge.
+  - No write-path change was needed (tested).
+- **Event paths:**
+  - Forma events and outbox rows run under the trusted tenant (the request scope, or the row's own tenant in the worker).
+  - Rules, challenges, quizzes, polls, badges and achievements are loaded through scoped repositories.
+  - A tenant's rule whose stored badge id was edited to another tenant's badge fails in isolation ("That badge no longer exists") and writes nothing (tested).
+- **Repository API:** every Gamification-table lookup by raw id (`find`, `lock`, `get`, `stats`, `openFor`, `page`, `badges`, `level`, ...) carries the tenant predicate itself. Tenant safety is guaranteed at the repository boundary, not assumed from the caller.
+
+#### Tests
+
+- **`TenantJoinIntegrationTestCase`** (MySQL / MariaDB and SQL Server, 10 tests). Every case runs in four directions: Cloud A → B, Cloud B → A, Enterprise → Cloud, Cloud → Enterprise. Each asserts the concrete leaked value and that legitimate same-tenant data stays visible.
+  - Open achievements (#1).
+  - Achievement counts: `stats`, `all`, `find` (#2, +2).
+  - Badge achievement source (#3).
+  - Badge holder counts: `stats`, `all`, `find` (#4, +2).
+  - Leaderboard level, on the repository, the learner standings and the admin standings (#5).
+  - Count / page parity across Leaderboard, Activity, Learners directory and Transactions, with and without search.
+  - Write and event paths.
+  - The aggregate class: every cross-definition aggregate ignores this tenant's rows pointing at another tenant's badge, achievement, challenge, poll or quiz, and still counts legitimate rows.
+  - Two M9B2 gaps the behaviour-only mutation run exposed:
+    - an Activity reward entry whose `ledger_id` points at another tenant's ledger row;
+    - Learner Summary achievements pointing at another tenant's achievement.
+
+    The M9B2 fixtures had made the definition foreign too, or used an achievement id that did not exist, so only the architecture test killed those three mutants.
+
+  Every finding's test fails on the pre-fix code and passes after.
+- **`TenantJoinArchitectureTest`** (unit, 4 tests). It rebuilds statements with the tokenizer (it is not a SQL parser) and checks:
+  - every Gamification-table `JOIN` in the plugin carries `{tenant:alias}` in its `ON` clause;
+  - every Gamification-table `FROM` carries one predicate per declared alias;
+  - the 13 exceptions are asserted individually;
+  - the deferred five and the 14 aggregate-class joins are pinned by targeted assertions.
+
+  It fails on the pre-fix code.
+- **M9B2 regression:** the Activity branch, `latestPerLearner`, `Figures`, Learner Summary, Leaderboard-report, Transactions and Engagement tenant tests all pass unchanged.
+
+#### Verification
+
+- **Reproduction before fixing:** every finding was reproduced with the concrete leaked value (another tenant's level name and number, unlock state, progress, badge category, holder / unlock counts, reward XP) in all four directions, on the pre-fix code, before any change. Every behavioural test fails on the pre-fix code and passes after.
+- **Mutation testing (security):** 51 mutants, each removing exactly one tenant predicate.
+  - 23 are new: the five findings, their four companions, and the 14 aggregate-class joins.
+  - 28 are the M9B2 hardening predicates, re-run as a regression check.
+  - They were run against the BEHAVIOURAL suites only: 8 integration suites; the architecture test was deliberately excluded.
+  - **Final run from a clean baseline: 51 / 51 killed, 0 survivors.**
+  - An intermediate run exposed three M9B2 predicates that only the architecture test had killed: the Activity badge and achievement reward-ledger joins, and Learner Summary achievements. They were closed with behavioural tests, then re-run KILLED.
+  - **Restoration:** the source digest is identical before and after (`46e76c2f9792965d`), and `sha256sum -c` passes for all 230 production files.
+- **Matrix:**
+
+  | Engine | Tests | Assertions | Skipped | Failures | Errors | Warnings |
+  |---|---|---|---|---|---|---|
+  | MySQL 8.0 (unit + schema + infrastructure) | 1,148 | 12,888 | 415 | 0 | 0 | 0 |
+  | MariaDB 10.11 (MySQL-driver suites) | 397 | 4,639 | 8 | 0 | 0 | 0 |
+  | SQL Server 2022 (MSSQL-driver suites) | 397 | 4,575 | 9 | 0 | 0 | 0 |
+
+  - MySQL skips: 407 SQL Server-only tests and the 8 `GMF_PERF` measurements (run separately, below).
+  - MariaDB: the 8 measurements.
+  - SQL Server: the 8 measurements and "SQL Server has no unsigned integers".
+  - Regression suites in the same run: the M9B2 hardening (Activity branches, `latestPerLearner`, `Figures`, Learner Summary, Leaderboard report, Transactions, Engagement polls), M7 Leaderboards and Achievements, M8a, M8b, M9B1, M9B2 and the export tests, all green.
+- **Performance** (median of 7–9 runs, HEAD `0a223bbab` against the final sources, measured twice where noisy):
+  - **Leaderboard** (10,000 learners, 100,000 ledger rows): every page, search, Hub and admin page within run-to-run noise on MySQL, MariaDB and SQL Server (for example, SQL Server admin page 250: 47.8 / 33.9 ms before, 39.3 / 34.1 ms after).
+  - **Catalog** `all` / `find` / `stats` / `openFor` (200,000 grant and unlock rows): within noise on all three engines.
+  - **Overview and Hub aggregates** (80,000 rows per table): within noise on MySQL and SQL Server. MariaDB pays about +25 ms per date-window KPI, for example poll responses 11.6 → 40.5 ms and quiz attempts 16.6 → 40.8 ms: one definition lookup per counted row.
+
+  A semi-join form (`IN (SELECT id ... WHERE {tenant})`) was measured and is not faster, so the plain join was kept. No index was added: none removes the per-row definition check, and nothing measured needs one.
+- **Real Forma** (Enterprise install, `http://127.0.0.1:8901`, one login per user, from a checksum baseline of every Gamification table plus `core_user`, `learning_course`, `learning_courseuser`):
+  - **Legitimate data:** 14 pages captured with the HEAD sources and with the final sources: admin Badges, Achievements, Leaderboards, Overview, Activity, and the Learner Summary, Leaderboard, Badges & Achievements and Engagement reports; learner Hub, Achievements, Badges, Leaderboard and Activity. **Identical, so no legitimate data disappears.** All pages returned 200, with no browser errors.
+  - **Inconsistent data**, seeded for a ghost Cloud tenant (99901):
+    - its badge, achievement, level, challenge, poll and quiz;
+    - its grants and unlocks on Enterprise definitions;
+    - the Enterprise learner's state pointing at its level;
+    - Enterprise rows pointing at its badge, achievement, challenge, poll and quiz.
+
+    With the HEAD sources the admin Overview and the Leaderboards pages showed "9 — XT FOREIGN LEVEL", and every surface was inflated: badge cards 5 → 8, achievement cards 3 → 6, Overview KPIs (badges 5 → 6, achievements 9 → 10, challenge completions 15 → 16, polls 4 → 5, quizzes 7 → 8), Hub badges 1 → 2 and achievements 3 → 4, leaderboard badges 1 → 2. **With the final sources no foreign name and no inflated figure appears anywhere.** The only change is fail-closed: the learner whose state points at the foreign level shows no level ("—" / 0).
+  - **Cleanup:**
+    - every synthetic row was removed (0 left);
+    - the login side effects (2 ledger awards, notifications, processed events, event log and outbox rows, the login rule's counter, `user_state`) were reverted;
+    - **30 of 31 tables are checksum-identical to the baseline**, Gamification tables included.
+    - `core_user` differs only in `lastenter` / `updated_at` of the two test accounts (admin, gmf_learner). The baseline held values written by the M9B2 verification logins, which M9B2 never recorded, so they cannot be restored byte-for-byte; they are set to the last M9B2 login time.
+- **Schema:** unchanged. No migration and no index.
+
+#### Remaining tenant-isolation concerns (not changed here; recorded)
+
+1. **Uniqueness keys are not tenant-aware** (schema): `user_achievements UNIQUE (achievement_id, user_id)` and `user_badges UNIQUE (badge_id, user_id, grant_seq)`. A corrupt foreign row with the same (object, learner) pair can make a legitimate insert of the owning tenant fail (availability, not disclosure). Reads now ignore such a row. Fixing the constraint is a schema change, out of scope here: a read-only audit reproduced the collision on all three engines, and the fix is approved as the separate **Tenant-Aware Grant Uniqueness** milestone (below).
+2. **Achievement course and LMS sources** (`AchievementSourceRepository`: course completion, LO tracking, course tests, certificates) count the learner's own Forma records by learner id, as designed in M7. They do not apply `learning_course.tenant_id` (Engagement and the course picker do). This is a learner's own LMS activity, not another tenant's Gamification data. Aligning it would change course-completion achievement semantics. **Course-Achievement Tenancy: DEFERRED — PRODUCT/DOMAIN DECISION**; the source semantics are not modified.
+3. **MariaDB Overview KPIs** cost about 25 ms more each at 40,000 rows per tenant per table (measured above); acceptable now, and to be watched at larger volumes.
+4. **Real-Forma verification hygiene:** snapshot full `core_user` rows (not only checksums) before any verification login, so that login bookkeeping can always be restored byte-for-byte.
+
+### Tenant-Aware Grant Uniqueness: APPROVED DESIGN — NOT IMPLEMENTED
+
+The next milestone. Its design was approved after a read-only persistence audit; no schema has changed yet.
+
+**Problem (reproduced in the audit).**
+- `user_badges` has `UNIQUE (badge_id, user_id, grant_seq)` and `user_achievements` has `UNIQUE (achievement_id, user_id)`. Neither includes the tenant.
+- An inconsistent row of one tenant therefore blocks the legitimate insert of another. This was reproduced A → B, B → A, Enterprise → Cloud and Cloud → Enterprise, on both tables and all three engines:
+  - MySQL / MariaDB: `1062 Duplicate entry ... for key gmf_user_badges_seq` and `... gmf_user_ach_unique`;
+  - SQL Server: `2601 Cannot insert duplicate key row ... unique index gmf_user_badges_seq` and `... gmf_user_ach_unique`.
+- The grant or unlock is then never awarded. This is availability, not disclosure.
+
+**Domain invariants.**
+- **Badge grant:** one occurrence per (tenant, badge, learner, `grant_seq`):
+  - `grant_seq` is never reused;
+  - revoked grants stay as history and count toward `max_obtainable`;
+  - repeatable badges have one row per occurrence.
+- **Achievement:** exactly one row per (tenant, achievement, learner), holding progress and then the unlock. A revocation is history and is never re-earned or re-awarded.
+- **`grant_key`** is a SHA-256 identity that already embeds the tenant. It stays globally unique and unchanged.
+
+**Approved design (candidate C).** It follows the existing `settings` / `levels` convention, with the foreign-key column kept first because these unique keys also back the foreign keys on MySQL / MariaDB.
+
+- **MySQL / MariaDB:**
+  - Add a generated `tenant_uq = COALESCE(tenant_id, -1)` to `user_badges` and `user_achievements`. It is used only by the unique keys; `tenant_id` itself stays NULL for Enterprise, never 0 and never -1.
+  - Badge unique index: `(badge_id, user_id, grant_seq, tenant_uq)`.
+  - Achievement unique index: `(achievement_id, user_id, tenant_uq)`.
+  - `grant_key` uniqueness is preserved.
+- **SQL Server:**
+  - Badge unique index: `(badge_id, user_id, grant_seq, tenant_id)`.
+  - Achievement unique index: `(achievement_id, user_id, tenant_id)`.
+  - SQL Server treats NULLs as equal in a unique index, so Enterprise uniqueness is enforced without a generated column (verified).
+- **Enterprise** remains `tenant_id IS NULL`. Its uniqueness is still enforced: a duplicate Enterprise row is rejected on all three engines (verified).
+
+**Rejected candidates.**
+- Plain `tenant_id` on MySQL / MariaDB (A): NULLs are distinct there, so it allows duplicate Enterprise rows.
+- A functional key part (B): MariaDB 10.11 does not support it.
+- Separate Cloud and Enterprise keys (D): they work, but need two keys and an extra column per table.
+
+**Deployment order (no data rewrite).**
+1. Add `tenant_uq`. A VIRTUAL column is `ALGORITHM=INSTANT`; a STORED one needs a table copy. SQL Server needs no column.
+2. Create the new unique indexes. `ALGORITHM=INPLACE, LOCK=NONE` succeeds on MySQL / MariaDB. On SQL Server `ONLINE = ON` succeeds on Enterprise / Developer; Standard / Express build offline under a short lock.
+3. **Verify the new indexes are installed** (the schema guard).
+4. **Only then drop the old indexes.** On MySQL / MariaDB this is only possible once a new index leading with the foreign-key column exists. It is in place / metadata-only.
+
+The steps are idempotent (`schema.sql` runs on every update), and an interrupted deployment is safe: while both keys exist the rules are only stricter. The existing data has no duplicates under either key and no cross-tenant collisions.
+
+**Rollback limitation.**
+- Before the old indexes are dropped, rollback is trivial: drop the new index and the column.
+- After they are dropped, the old keys can be recreated only if no cross-tenant pairs were written in the meantime (the very rows the new keys allow). Rollback after step 4 is therefore forward-fix only.
+
+**Impact.**
+- **Concurrency:** unchanged within a tenant. The badge row lock, the tenant-scoped `nextSeq` and the achievement insert-first / re-read path keep their guarantees, and a same-tenant duplicate is still rejected.
+- **Production PHP logic:** no change.
+- **To change:** `db/{mysqli,mssql}/schema.sql`, `tools/gen-schema.py` (FK-leading `tenant_uq` variant), `CanonicalSchema` / `SchemaInstaller` verification, and the schema, upgrade and FK tests.
+- **New tests:** a behavioural collision test and its mutants.
+
+**Course-Achievement Tenancy: DEFERRED — PRODUCT/DOMAIN DECISION.** It is not part of this milestone, and course-achievement source semantics are not modified.
 
 ### Milestones (in order; each ends in a reviewable, tested state)
 
@@ -4885,9 +5105,10 @@ The next milestone after M9B2, before Streak or Notifications. It was raised by 
 | M7 | Learner administration | Tenant-scoped, paged Learners directory from core users; profile endpoint; manual adjustments and reversal via the engine | Adjustment visible in ledger, audit, learner Activity |
 | M8 | Read paths → real data | Learner Hub (rank, streak, activity, mini leaderboard), Activity, Leaderboard (basic); admin Transactions (server CSV), the remaining Overview KPIs; "Preview data" markers. (Levels, badges and achievements on the Hub, learner Badges / Achievements and the Overview badge / achievement widgets are real since M5.) | No mock calls on those paths; empty-database check |
 | M9 | Reports on real data — **COMPLETE** (M9B1 + M9B2) | M9B1: Learner Summary, XP / Transactions, Badges & Achievements, Leaderboard via providers with SQL-level filter, sort and page. M9B2: Challenge, Quiz, Poll (privacy threshold), Engagement | Report totals match the ledger; exports match the page (met, see M9B1 and M9B2) |
-| — | Cross-Tenant Join Hardening Audit — **NEXT** (not started) | Audit and scope every tenant-owned referenced object in all read-model joins; the five deferred M9B2 findings first | Leaks reproduced then fixed; Cloud A/B + Enterprise tests; a killed mutant per tenant predicate; plugin-wide scan |
+| — | Cross-Tenant Join Hardening Audit — **COMPLETE** | Every tenant-owned referenced object in all read-model joins and cross-definition aggregates scoped by its own predicate; the five deferred M9B2 findings, 4 companions and a 14-query aggregate class fixed | Met: leaks reproduced then fixed; Cloud A/B and Enterprise tests; 51 / 51 behavioural security mutants killed; plugin-wide scan |
+| — | Tenant-Aware Grant Uniqueness — **APPROVED — NOT STARTED** | Tenant-aware unique keys on `user_badges` / `user_achievements` (design above) | Collision fixed on three engines; Enterprise uniqueness kept; new indexes verified before the old ones are dropped |
 | M10 | Verification | Tenant isolation pass, both-driver regression, responsive UI regression, §0 updated | All acceptance criteria met |
 
 ---
 
-**STATUS (2026-09-29): PHASE 2 (UI) COMPLETE — PHASE 3 (BACKEND FOUNDATION) IN PROGRESS: M0 + M1 (`ce840eea6`), M2 (`19cd43a92`), M3 (`fcf5af426`) COMPLETE; M4 (`ec19aa114`) COMPLETE; M5 (`123d5110e`) COMPLETE; M6 (`b38ebfba5`) COMPLETE; installer fix (`84f422442`) COMPLETE, real Plugin Manager install succeeded; Phase 4A COMPLETE; Phase 4B (event coverage & reliability hardening) COMPLETE; Phase 4C (persistent event outbox) COMPLETE (`7d36ba511`); Phase 5A (Challenge runtime) COMPLETE (`240688273`); Phase 5B (Poll runtime) COMPLETE (`dc4231f27`); Phase 5C (Quiz runtime) COMPLETE (`993254265`); M7 (Achievements & Leaderboards runtime) COMPLETE (`47371c28f`); M8a (Gamification read models) COMPLETE (`6c103953a`); M8b (Administrative gamification operations) COMPLETE (`dbe1ec939`); M9A (Reports audit) approved; M9B1 (first four reports on real data) COMPLETE (`90d599a21`); M9B2 (Challenge, Quiz, Poll, Engagement reports + referenced-object tenant hardening) COMPLETE, awaiting review — M9 Reports COMPLETE; next: Cross-Tenant Join Hardening Audit (NOT STARTED); Streak and Notifications NOT STARTED**
+**STATUS (2026-09-29): PHASE 2 (UI) COMPLETE — PHASE 3 (BACKEND FOUNDATION) IN PROGRESS: M0 + M1 (`ce840eea6`), M2 (`19cd43a92`), M3 (`fcf5af426`) COMPLETE; M4 (`ec19aa114`) COMPLETE; M5 (`123d5110e`) COMPLETE; M6 (`b38ebfba5`) COMPLETE; installer fix (`84f422442`) COMPLETE, real Plugin Manager install succeeded; Phase 4A COMPLETE; Phase 4B (event coverage & reliability hardening) COMPLETE; Phase 4C (persistent event outbox) COMPLETE (`7d36ba511`); Phase 5A (Challenge runtime) COMPLETE (`240688273`); Phase 5B (Poll runtime) COMPLETE (`dc4231f27`); Phase 5C (Quiz runtime) COMPLETE (`993254265`); M7 (Achievements & Leaderboards runtime) COMPLETE (`47371c28f`); M8a (Gamification read models) COMPLETE (`6c103953a`); M8b (Administrative gamification operations) COMPLETE (`dbe1ec939`); M9A (Reports audit) approved; M9B1 (first four reports on real data) COMPLETE (`90d599a21`); M9B2 (Challenge, Quiz, Poll, Engagement reports + referenced-object tenant hardening) COMPLETE, awaiting review — M9 Reports COMPLETE; Cross-Tenant Join Hardening Audit COMPLETE; next: Tenant-Aware Grant Uniqueness (APPROVED — NOT STARTED); Course-Achievement Tenancy DEFERRED; Streak and Notifications NOT STARTED**

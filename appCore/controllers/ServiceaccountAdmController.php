@@ -185,6 +185,12 @@ class ServiceaccountAdmController extends AdmController
 
     private function renderCodes(string $userid, array $codes): void
     {
+        // the plaintext codes exist only in this response: keep browsers and proxies from storing it
+        if (!headers_sent()) {
+            header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+            header('Pragma: no-cache');
+            header('Expires: 0');
+        }
         $this->render('codes', ['userid' => \FormaLms\lib\Forma::getAclManager()->relativeId($userid), 'codes' => $codes]);
     }
 }

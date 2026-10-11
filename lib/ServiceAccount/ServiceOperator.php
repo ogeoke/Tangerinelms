@@ -242,6 +242,25 @@ final class ServiceOperator
         sql_query('UPDATE core_service_operator SET active = 0 WHERE id_operator = ' . $idOperator);
     }
 
+    public static function isActive(int $idOperator): bool
+    {
+        $res = sql_query('SELECT active FROM core_service_operator WHERE id_operator = ' . $idOperator);
+        $row = $res ? sql_fetch_assoc($res) : null;
+
+        return !empty($row['active']);
+    }
+
+    /** Permanently removes an operator and any pending email code for them (their hashed code and authenticator secret go with the row). */
+    public static function delete(int $idOperator): void
+    {
+        $res = sql_query('SELECT idst, email FROM core_service_operator WHERE id_operator = ' . $idOperator);
+        $row = $res ? sql_fetch_assoc($res) : null;
+        sql_query('DELETE FROM core_service_operator WHERE id_operator = ' . $idOperator);
+        if ($row) {
+            sql_query('DELETE FROM core_auth_tokens WHERE useridst = ' . (int)$row['idst'] . " AND email = '" . sql_escape_string($row['email']) . "'");
+        }
+    }
+
     /** @return array<int,array> flagged accounts, each with its operators */
     public static function accounts(): array
     {

@@ -118,6 +118,35 @@ class ServiceaccountAdmController extends AdmController
         $this->renderList([], [], 'Operator activated.');
     }
 
+    public function deleteoperator()
+    {
+        $idOperator = (int)($_POST['id_operator'] ?? 0);
+        $idst = ServiceOperator::operatorAccount($idOperator);
+        $account = $idst ? (ServiceOperator::accounts()[$idst] ?? null) : null;
+        if (!$account) {
+            $this->renderList(['Unknown operator.']);
+            return;
+        }
+        $operator = null;
+        foreach ($account['operators'] as $o) {
+            if ((int)$o['id_operator'] === $idOperator) {
+                $operator = $o;
+            }
+        }
+        // same rule as deactivating: a flagged account must keep at least one active operator
+        if (ServiceOperator::isActive($idOperator) && ServiceOperator::activeCount($idst) <= 1) {
+            $this->renderList(['A service account needs at least one active operator. Add another one first, or remove the service account flag.']);
+            return;
+        }
+        ServiceOperator::delete($idOperator);
+        $this->audit('Service Operator Deleted', 'auth.service_operator_deleted', $idst, $account['userid'], [
+            'Operator' => $operator['name'] ?? '',
+            'Email' => $operator['email'] ?? '',
+            'Operator ID' => $idOperator,
+        ]);
+        $this->renderList([], [], 'Operator deleted.');
+    }
+
     public function unflag()
     {
         $idst = (int)($_POST['idst'] ?? 0);

@@ -607,6 +607,7 @@ $operatorRow = static function (string $name, string $email, bool $first) use ($
                                                                 aria-hidden="true"></span><?php echo $on ? 'Active' : 'Inactive'; ?></span>
                                                 </td>
                                                 <td>
+                                                    <div class="sa-actions">
                                                     <?php if ($on): ?>
                                                         <button type="button" class="sa-btn sa-btn--outline sa-btn--sm"
                                                                 data-sa-act="deactivate"
@@ -624,6 +625,14 @@ $operatorRow = static function (string $name, string $email, bool $first) use ($
                                                             <i data-lucide="user-check" aria-hidden="true"></i><span>Activate</span>
                                                         </button>
                                                     <?php endif; ?>
+                                                        <button type="button" class="sa-btn sa-btn--danger sa-btn--sm"
+                                                                data-sa-act="delete"
+                                                                data-url="index.php?r=adm/serviceaccount/deleteoperator"
+                                                                data-op="<?php echo (int)$o['id_operator']; ?>"
+                                                                data-confirm="Delete <?php echo $h($o['name']); ?>? This permanently removes the operator, their code and their authenticator setup, and cannot be undone. Audit history keeps their name.">
+                                                            <i data-lucide="trash-2" aria-hidden="true"></i><span>Delete</span>
+                                                        </button>
+                                                    </div>
                                                 </td>
                                             </tr>
                                         <?php endforeach; ?>

@@ -1,0 +1,228 @@
+<style>
+/* Inline on purpose: style_override.css is cached under an unchanged ?v= URL, so new rules would not reach returning users. Scoped to .operator-verify. */
+.operator-verify .operator-verify__field {
+  position: relative;
+}
+.operator-verify .operator-verify__field input {
+  padding: 12px 44px 12px 14px;
+}
+.operator-verify .operator-verify__field input[aria-invalid="true"] {
+  border-color: var(--bs-danger, #dc3545);
+}
+.operator-verify .operator-verify__field > i,
+.operator-verify .operator-verify__field > svg {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  width: 20px;
+  height: 20px;
+  transform: translateY(-50%);
+  color: var(--color-grey-04);
+  pointer-events: none;
+}
+.operator-verify .auth-page__btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+.operator-verify .operator-verify__or {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 14px 0;
+  color: var(--color-grey-04);
+  font-size: 14px;
+  font-weight: 500;
+}
+.operator-verify .operator-verify__or::before,
+.operator-verify .operator-verify__or::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: rgba(0, 0, 0, 0.15);
+}
+.operator-verify .operator-verify__card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  margin: 0;
+  padding: 16px 20px;
+  text-align: left;
+  color: var(--color-primary);
+  background: #fff;
+  border: 1px solid color-mix(in srgb, var(--color-primary) 35%, #fff);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.operator-verify .operator-verify__card:hover {
+  background: color-mix(in srgb, var(--color-primary) 6%, #fff);
+  border-color: var(--color-primary);
+}
+.operator-verify .operator-verify__card:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+.operator-verify .operator-verify__card:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+.operator-verify .operator-verify__card-icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-primary) 12%, #fff);
+}
+.operator-verify .operator-verify__card-icon svg,
+.operator-verify .operator-verify__card-icon i {
+  width: 22px;
+  height: 22px;
+}
+.operator-verify .operator-verify__card-text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+.operator-verify .operator-verify__card-text strong {
+  font-size: 17px;
+  font-weight: 600;
+}
+.operator-verify .operator-verify__card-text small {
+  margin-top: 2px;
+  color: var(--color-grey-04);
+  font-size: 14px;
+}
+.operator-verify .operator-verify__card-arrow {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+}
+.operator-verify .login__footer {
+  justify-content: flex-start;
+  margin-top: 18px;
+}
+@media (max-width: 575.98px) {
+  .operator-verify .operator-verify__card {
+    padding: 14px 16px;
+    gap: 12px;
+  }
+  .operator-verify .operator-verify__card-text strong {
+    font-size: 15px;
+  }
+  .operator-verify .operator-verify__card-text small {
+    font-size: 13px;
+  }
+}
+</style>
+
+<div class="operator-verify w-100 h-100 mx-auto flex-grow-1 d-flex flex-column justify-content-center" style="max-width: 90%;">
+	<div class="d-flex justify-content-center text-center mb-3">
+		<a href="{{ Get_relPath('base') }}"><img class="login_logo" src="{{ Layout_getAppLogo() }}" /></a>
+	</div>
+	<h3 class="text-dark mb-2">
+		{% if step == 'setup' %}Set up your authenticator{% else %}Operator Verification{% endif %}
+		<span class="border-bottom border-3 primary-border d-block mt-1" style="width: 3.5rem;"></span>
+	</h3>
+
+	{% if step == 'setup' %}
+		<div class="text-center mb-2"><img src="{{ qrcode_url }}" alt="{{ twofa_secret }}" width="150"></div>
+		<h6 class="fw-medium mb-2 fs-3"><strong>Step 1:</strong> <small class="fs-4">Scan the QR code, or enter this key in your authenticator app (e.g. Google Authenticator). It is yours alone and is only used for your operator sign-in.</small></h6>
+		<div class="form-control fw-bold primary-color fs-3 mb-3">{{ twofa_secret }}</div>
+		<h6 class="fw-medium mb-3 fs-3"><strong>Step 2:</strong> <small class="fs-4">Enter the 6-digit code your app shows to finish.</small></h6>
+	{% elseif step == 'otp' %}
+		<h6 class="fw-medium mb-4 fs-3">
+			{% if method == 'authenticator' %}
+				Enter the <strong>6-digit code</strong> from your <strong>authenticator app</strong>.
+			{% elseif method == 'email' %}
+				Enter the <strong>6-digit code</strong> we emailed to <strong>{{ email_hint }}</strong>.
+			{% else %}
+				Enter the <strong>6-digit code</strong> from your <strong>authenticator app</strong> or the one emailed to <strong>{{ email_hint }}</strong>.
+			{% endif %}
+		</h6>
+	{% else %}
+		<h6 class="fw-medium mb-4 fs-3">This is a shared service account. Enter your <strong>personal operator code</strong>.</h6>
+	{% endif %}
+
+	{% if msg != false %}
+		<div id="operator_msg" class="alert {{ msg_ok ? 'alert-success' : 'alert-danger' }} mb-3 py-1" role="{{ msg_ok ? 'status' : 'alert' }}">{{ msg|raw }}</div>
+	{% endif %}
+
+	{{ Form_openForm('operator_validation', 'index.php?r=adm/homepage/operatorcode', false, 'post', 'multipart/form-data') }}
+	{% if step == 'code' %}
+		<input type="hidden" name="action" value="validate"/>
+		<div class="auth-page__input-container mb-4">
+			<label class="fs-4" for="operator_code">Operator Code</label>
+			<div class="operator-verify__field">
+				<input type="password" id="operator_code" name="operator_code" maxlength="255" placeholder="Enter your operator code" required autocomplete="off" autofocus{% if msg != false and not msg_ok %} aria-invalid="true" aria-describedby="operator_msg"{% endif %}/>
+				<i data-lucide="key-round" aria-hidden="true"></i>
+			</div>
+		</div>
+	{% else %}
+		<input type="hidden" name="action" value="{{ step == 'setup' ? 'setup' : 'validate_otp' }}"/>
+		<div class="mb-4 d-flex justify-content-between gap-3">
+			{% for i in 1..6 %}
+				<input type="text" maxlength="1" pattern="[0-9]*" inputmode="numeric" class="form-control text-center fs-4 fw-bold otp-input otp-input-square" name="otpcode[]" required autocomplete="off">
+			{% endfor %}
+		</div>
+	{% endif %}
+	<input type="submit" value="Verify" class="auth-page__btn" id="operator_verify_btn"/>
+	{{ Form_closeForm() }}
+
+	{% if step == 'code' and allow_base %}
+		<div class="operator-verify__or" role="separator" aria-label="or"><span>OR</span></div>
+		{{ Form_openForm('operator_base_login', 'index.php?r=adm/homepage/operatorcode', false, 'post', 'multipart/form-data') }}
+		<input type="hidden" name="action" value="base"/>
+		<button type="submit" class="operator-verify__card" id="operator_base_btn">
+			<span class="operator-verify__card-icon"><i data-lucide="lock" aria-hidden="true"></i></span>
+			<span class="operator-verify__card-text">
+				<strong>Sign in with the shared account</strong>
+				<small>Two-factor authentication required</small>
+			</span>
+			<i data-lucide="arrow-right" class="operator-verify__card-arrow" aria-hidden="true"></i>
+		</button>
+		{{ Form_closeForm() }}
+	{% endif %}
+
+	<div class="auth-page__footer-links mw-100">
+		<div class="login__footer">
+			<a href="{{ Get_relPath('base') }}/index.php?r=adm/homepage/operatorcode&action=cancel"><i data-lucide="arrow-left" class="me-2"></i>Back to Login</a>
+			{% if step == 'otp' and method != 'authenticator' %}
+				<a href="{{ Get_relPath('base') }}/index.php?r=adm/homepage/operatorcode&action=resend">Resend code</a>
+			{% endif %}
+		</div>
+	</div>
+</div>
+
+<script>
+(function () {
+	// prevent duplicate submissions and show a loading state, like the login page
+	var forms = document.querySelectorAll('.operator-verify form');
+	forms.forEach(function (form) {
+		form.addEventListener('submit', function (e) {
+			if (form.dataset.submitting) { e.preventDefault(); return; }
+			form.dataset.submitting = '1';
+			var btn = form.querySelector('input[type=submit], button[type=submit]');
+			if (btn) {
+				if (btn.tagName === 'INPUT') { btn.dataset.label = btn.value; btn.value = 'Verifying...'; }
+				btn.setAttribute('aria-busy', 'true');
+				setTimeout(function () { btn.disabled = true; }, 0); // after the browser has read the form
+			}
+		});
+	});
+	// back/forward cache restores the page as it was left: make the buttons usable again
+	window.addEventListener('pageshow', function (e) {
+		if (!e.persisted) { return; }
+		forms.forEach(function (form) {
+			delete form.dataset.submitting;
+			var btn = form.querySelector('input[type=submit], button[type=submit]');
+			if (btn) { btn.disabled = false; btn.removeAttribute('aria-busy'); if (btn.dataset.label) { btn.value = btn.dataset.label; } }
+		});
+	});
+	if (window.lucide && window.lucide.createIcons) { window.lucide.createIcons(); }
+})();
+</script>

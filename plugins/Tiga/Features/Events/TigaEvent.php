@@ -380,7 +380,8 @@ class TigaEvent
             'request_mandatory_fields_compilation',
             'must_renew_pwd',
             'first_time_ldap_user',
-            'validateotp'
+            'validateotp',
+            'validateoperator'
         ];
 
         foreach ($sessionChecks as $key) {

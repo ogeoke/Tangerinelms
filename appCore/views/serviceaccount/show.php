@@ -190,7 +190,7 @@ $operatorRow = static function (string $name, string $email, bool $first) use ($
     .sa-page table.sa-table {
         width: 100%;
         border-collapse: collapse;
-        min-width: 860px;
+        min-width: 940px;
     }
 
     .sa-page .sa-table thead th {
@@ -441,6 +441,32 @@ $operatorRow = static function (string $name, string $email, bool $first) use ($
             flex-basis: 100%;
         }
     }
+    .sa-page .sa-flag {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        white-space: nowrap;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .sa-page .sa-flag svg {
+        width: 15px;
+        height: 15px;
+    }
+
+    .sa-page .sa-flag--on {
+        color: var(--sa-green);
+    }
+
+    .sa-page .sa-flag--off {
+        color: var(--sa-muted);
+    }
+
+    .sa-page .sa-acct.is-unflagged > tr:first-child td:not(:last-child) {
+        color: var(--sa-muted);
+    }
+
 </style>
 
 <div class="sa-page">
@@ -540,6 +566,7 @@ $operatorRow = static function (string $name, string $email, bool $first) use ($
                         <th scope="col">#</th>
                         <th scope="col">Account Username</th>
                         <th scope="col">Operators</th>
+                        <th scope="col">Flag</th>
                         <th scope="col">Email</th>
                         <th scope="col">Status</th>
                         <th scope="col">Actions</th>
@@ -557,12 +584,19 @@ $operatorRow = static function (string $name, string $email, bool $first) use ($
                                     return $o['name'] . ' ' . $o['email'];
                                 }, $a['operators'])));
                         ?>
-                        <tbody class="sa-acct" data-search="<?php echo $h($needle); ?>">
+                        <tbody class="sa-acct <?php echo $a['flagged'] ? '' : 'is-unflagged'; ?>" data-search="<?php echo $h($needle . ($a['flagged'] ? ' flagged' : ' not flagged unflagged')); ?>">
                         <tr>
                             <td><?php echo $n; ?></td>
                             <td><strong><?php echo $h($username); ?></strong></td>
                             <td>
                                 <span class="sa-badge"><?php echo $activeOps; ?> operator<?php echo $activeOps === 1 ? '' : 's'; ?></span>
+                            </td>
+                            <td>
+                                <?php if ($a['flagged']): ?>
+                                    <span class="sa-flag sa-flag--on"><i data-lucide="flag" aria-hidden="true"></i>Flagged</span>
+                                <?php else: ?>
+                                    <span class="sa-flag sa-flag--off"><i data-lucide="flag-off" aria-hidden="true"></i>Not flagged</span>
+                                <?php endif; ?>
                             </td>
                             <td><?php echo $a['email'] !== '' && $a['email'] !== null ? $h($a['email']) : '-'; ?></td>
                             <td><span class="sa-status <?php echo $accActive ? 'sa-status--active' : ''; ?>"><span
@@ -571,12 +605,22 @@ $operatorRow = static function (string $name, string $email, bool $first) use ($
                             </td>
                             <td>
                                 <div class="sa-actions">
+                                    <?php if ($a['flagged']): ?>
                                     <button type="button" class="sa-btn sa-btn--danger sa-btn--sm" data-sa-act="unflag"
                                             data-url="index.php?r=adm/serviceaccount/unflag"
                                             data-idst="<?php echo $idst; ?>"
-                                            data-confirm="Remove the service account flag from <?php echo $h($username); ?>? Sign-in will no longer require an operator code or operator verification for this account. Its operators are kept.">
+                                            data-confirm="Remove the service account flag from <?php echo $h($username); ?>? Sign-in will no longer require an operator code or operator verification for this account. Its operators are kept and it stays in this list so you can restore the flag.">
                                         <i data-lucide="flag-off" aria-hidden="true"></i><span>Remove flag</span>
                                     </button>
+                                    <?php else: ?>
+                                    <button type="button" class="sa-btn sa-btn--outline sa-btn--sm" data-sa-act="restore"
+                                            data-url="index.php?r=adm/serviceaccount/restore"
+                                            data-idst="<?php echo $idst; ?>"
+                                            <?php if (!$activeOps): ?>disabled title="Activate or add an operator first"<?php endif; ?>
+                                            data-confirm="Restore the service account flag on <?php echo $h($username); ?>? Sign-in will require an operator code and operator verification again.">
+                                        <i data-lucide="flag" aria-hidden="true"></i><span>Restore flag</span>
+                                    </button>
+                                    <?php endif; ?>
                                     <button type="button" class="sa-icon-btn"
                                             data-sa-toggle="sa-detail-<?php echo $idst; ?>" aria-expanded="false"
                                             aria-controls="sa-detail-<?php echo $idst; ?>"
@@ -586,7 +630,7 @@ $operatorRow = static function (string $name, string $email, bool $first) use ($
                             </td>
                         </tr>
                         <tr class="sa-detail" id="sa-detail-<?php echo $idst; ?>" hidden>
-                            <td colspan="6">
+                            <td colspan="7">
                                 <div class="sa-detail__inner">
                                     <table class="sa-subtable">
                                         <thead>

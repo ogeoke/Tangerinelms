@@ -114,7 +114,7 @@ class ServiceaccountAdmController extends AdmController
             $this->back(['Unknown operator.']);
             return;
         }
-        if (ServiceOperator::activeCount($idst) <= 1) {
+        if ($account['flagged'] && ServiceOperator::activeCount($idst) <= 1) {
             $this->back(['A service account needs at least one active operator. Add another one first, or remove the service account flag.']);
             return;
         }
@@ -152,8 +152,8 @@ class ServiceaccountAdmController extends AdmController
                 $operator = $o;
             }
         }
-        // same rule as deactivating: a flagged account must keep at least one active operator
-        if (ServiceOperator::isActive($idOperator) && ServiceOperator::activeCount($idst) <= 1) {
+        // same rule as deactivating: a flagged account must keep at least one active operator (an un-flagged one may be emptied)
+        if ($account['flagged'] && ServiceOperator::isActive($idOperator) && ServiceOperator::activeCount($idst) <= 1) {
             $this->back(['A service account needs at least one active operator. Add another one first, or remove the service account flag.']);
             return;
         }
@@ -170,13 +170,42 @@ class ServiceaccountAdmController extends AdmController
     {
         $idst = (int)($_POST['idst'] ?? 0);
         $account = ServiceOperator::accounts()[$idst] ?? null;
-        if (!$account) {
-            $this->back(['Unknown service account.']);
+        if (!$account || !$account['flagged']) {
+            $this->back([$account ? 'This account is not flagged.' : 'Unknown service account.']);
             return;
         }
         ServiceOperator::setFlag($idst, false);
         $this->audit('Service Account Unflagged', 'auth.service_account_unflagged', $idst, $account['userid']);
-        $this->back([], [], 'Service account flag removed. Its operators are kept.');
+        $this->back([], [], $account['operators']
+            ? 'Service account flag removed. Its operators are kept and it stays in the list, so you can restore the flag.'
+            : 'Service account flag removed.');
+    }
+
+    /** Puts the flag back on a listed (un-flagged) account that still has an active operator. */
+    public function restore()
+    {
+        $idst = (int)($_POST['idst'] ?? 0);
+        $account = ServiceOperator::accounts()[$idst] ?? null;
+        if (!$account) {
+            $this->back(['Unknown service account.']);
+            return;
+        }
+        if ($account['flagged']) {
+            $this->back(['This account is already flagged.']);
+            return;
+        }
+        if (!ServiceOperator::isSuperAdmin($idst)) {
+            $this->back(['Only a super admin account can be flagged as a service account.']);
+            return;
+        }
+        $active = ServiceOperator::activeCount($idst);
+        if (!$active) {
+            $this->back(['Activate or add an operator first: a flagged service account needs at least one active operator.']);
+            return;
+        }
+        ServiceOperator::setFlag($idst, true);
+        $this->audit('Service Account Flagged', 'auth.service_account_flagged', $idst, $account['userid'], ['Restored' => 'yes', 'Existing active operators kept' => $active]);
+        $this->back([], [], 'Service account flag restored. Its ' . $active . ' active operator' . ($active === 1 ? '' : 's') . ' can sign in with their current codes.');
     }
 
     /** @return array<int,array{name:string,email:string}> complete rows only */

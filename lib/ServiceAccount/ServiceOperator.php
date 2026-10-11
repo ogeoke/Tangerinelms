@@ -261,14 +261,17 @@ final class ServiceOperator
         }
     }
 
-    /** @return array<int,array> flagged accounts, each with its operators */
+    /** @return array<int,array> service accounts (flagged, or un-flagged with operators left), each with its operators */
     public static function accounts(): array
     {
         $accounts = [];
-        $res = sql_query('SELECT idst, userid, firstname, lastname, email, valid FROM core_user WHERE is_service_account = 1'
+        // flagged accounts, plus un-flagged ones that still have operators (active or inactive) so the flag is easy to restore
+        $res = sql_query('SELECT idst, userid, firstname, lastname, email, valid, is_service_account FROM core_user'
+            . ' WHERE (is_service_account = 1 OR idst IN (SELECT idst FROM core_service_operator))'
             . getTenantQuery('core_user') . ' ORDER BY userid');
         while ($res && ($row = sql_fetch_assoc($res))) {
             $row['operators'] = [];
+            $row['flagged'] = !empty($row['is_service_account']);
             $accounts[(int)$row['idst']] = $row;
         }
         if ($accounts) {

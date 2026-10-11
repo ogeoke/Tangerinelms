@@ -137,6 +137,31 @@ class ServiceaccountAdmController extends AdmController
         $this->back([], [], 'Operator activated.');
     }
 
+    /** Issues a new code for an operator (e.g. a lost or leaked one); shown once, like the first code. */
+    public function regenerate()
+    {
+        $idOperator = (int)($_POST['id_operator'] ?? 0);
+        $idst = ServiceOperator::operatorAccount($idOperator);
+        $account = $idst ? (ServiceOperator::accounts()[$idst] ?? null) : null;
+        $operator = null;
+        foreach (($account['operators'] ?? []) as $o) {
+            if ((int)$o['id_operator'] === $idOperator) {
+                $operator = $o;
+            }
+        }
+        $code = $operator ? ServiceOperator::regenerate($idOperator) : null;
+        if ($code === null) {
+            $this->back(['Unknown operator.']);
+            return;
+        }
+        $this->audit('Service Operator Code Regenerated', 'auth.service_operator_code_regenerated', $idst, $account['userid'], [
+            'Operator' => $operator['name'],
+            'Email' => $operator['email'],
+            'Operator ID' => $idOperator,
+        ]);
+        $this->renderCodes($account['userid'], [['name' => $operator['name'], 'email' => $operator['email'], 'code' => $code]]);
+    }
+
     public function deleteoperator()
     {
         $idOperator = (int)($_POST['id_operator'] ?? 0);

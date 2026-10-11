@@ -212,6 +212,24 @@ final class ServiceOperator
         return $code;
     }
 
+    /**
+     * Replaces an operator's code. The previous code stops working at once; the new one is returned only here
+     * (just its hash is stored). Returns null when the operator does not exist.
+     */
+    public static function regenerate(int $idOperator): ?string
+    {
+        $idst = self::operatorAccount($idOperator);
+        if ($idst === null) {
+            return null;
+        }
+        do {
+            $code = strtoupper(bin2hex(random_bytes(4)));
+        } while (self::verify($code, $idst) !== null);
+        sql_query("UPDATE core_service_operator SET code_hash = '" . sql_escape_string(password_hash($code, PASSWORD_DEFAULT)) . "' WHERE id_operator = " . $idOperator);
+
+        return $code;
+    }
+
     public static function activeCount(int $idst): int
     {
         $res = sql_query('SELECT COUNT(*) AS c FROM core_service_operator WHERE active = 1 AND idst = ' . $idst);

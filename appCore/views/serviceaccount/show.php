@@ -670,6 +670,13 @@ $operatorRow = static function (string $name, string $email, bool $first) use ($
                                                             <i data-lucide="user-check" aria-hidden="true"></i><span>Activate</span>
                                                         </button>
                                                     <?php endif; ?>
+                                                        <button type="button" class="sa-btn sa-btn--outline sa-btn--sm"
+                                                                data-sa-act="regenerate"
+                                                                data-url="index.php?r=adm/serviceaccount/regenerate"
+                                                                data-op="<?php echo (int)$o['id_operator']; ?>"
+                                                                data-confirm="Regenerate the code for <?php echo $h($o['name']); ?>? Their current code stops working immediately. The new code is shown once, so copy it before leaving the next page.">
+                                                            <i data-lucide="refresh-cw" aria-hidden="true"></i><span>Regenerate</span>
+                                                        </button>
                                                         <button type="button" class="sa-btn sa-btn--danger sa-btn--sm"
                                                                 data-sa-act="delete"
                                                                 data-url="index.php?r=adm/serviceaccount/deleteoperator"

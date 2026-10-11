@@ -320,6 +320,17 @@ final class ServiceOperator
         return $row ? (int)$row['idst'] : null;
     }
 
+    /**
+     * True when this session was opened by a named operator of a service account. The base account (signed in without an
+     * operator, id 0) and ordinary admins are not operator sessions.
+     */
+    public static function isOperatorSession(): bool
+    {
+        $op = self::current();
+
+        return $op !== null && !empty($op['id']);
+    }
+
     /** @return array{id:int,name:string}|null operator verified in the current session */
     public static function current(): ?array
     {

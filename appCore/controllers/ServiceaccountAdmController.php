@@ -15,6 +15,20 @@ class ServiceaccountAdmController extends AdmController
     public function init()
     {
         $this->requireGodAdmin();
+        // Operators share the service account, so they must not manage service accounts or operators themselves;
+        // only the base account (and other super admins) can.
+        if (ServiceOperator::isOperatorSession()) {
+            AuditLog::record('Service Account Page Access Denied', [
+                'summary' => 'An operator tried to open the Service Account management page',
+                'event_type' => 'auth.service_account_page_denied',
+                'category' => 'security',
+                'result' => AuditLog::RESULT_DENIED,
+                'severity' => 'warning',
+                'userid' => \FormaLms\lib\Forma::getAclManager()->relativeId(\FormaLms\lib\FormaUser::getCurrentUser()->getUserId()),
+            ]);
+            http_response_code(403);
+            exit("You can't access");
+        }
     }
 
     /** Lists the accounts, showing (once) the outcome of the action that redirected here. */

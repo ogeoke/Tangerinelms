@@ -10,14 +10,24 @@ use FormaLms\lib\ServiceAccount\ServiceOperator;
  */
 class ServiceaccountAdmController extends AdmController
 {
+    private const FLASH = 'service_account_flash';
+
     public function init()
     {
         $this->requireGodAdmin();
     }
 
+    /** Lists the accounts, showing (once) the outcome of the action that redirected here. */
     public function show()
     {
-        $this->renderList();
+        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $flash = $session->get(self::FLASH);
+        if ($flash !== null) {
+            $session->remove(self::FLASH);
+            $session->save();
+        }
+        $flash = is_array($flash) ? $flash : [];
+        $this->renderList($flash['errors'] ?? [], $flash['old'] ?? [], (string)($flash['notice'] ?? ''));
     }
 
     /** Username suggestions for the flag form: super admins only. */
@@ -43,12 +53,14 @@ class ServiceaccountAdmController extends AdmController
         } elseif (!empty($user['is_service_account'])) {
             $errors[] = 'This account is already a service account. Add operators from the list below.';
         }
-        if (!$operators) {
+        // an account that was un-flagged earlier keeps its operators: re-flagging it needs none while it still has an active one
+        $existing = $user ? ServiceOperator::activeCount((int)$user['idst']) : 0;
+        if (!$operators && !$existing) {
             $errors[] = 'Add at least one operator (name and email) before saving. Without an operator nobody could sign in to the service account.';
         }
-        $errors = array_merge($errors, $this->operatorErrors($operators));
+        $errors = array_merge($errors, $this->operatorErrors($operators, $user ? (int)$user['idst'] : 0));
         if ($errors) {
-            $this->renderList($errors, ['userid' => $username, 'operators' => $operators]);
+            $this->back($errors, ['userid' => $username, 'operators' => $operators]);
             return;
         }
 
@@ -58,8 +70,15 @@ class ServiceaccountAdmController extends AdmController
             $codes[] = $op + ['code' => ServiceOperator::create($idst, $op['name'], $op['email'])];
         }
         ServiceOperator::setFlag($idst, true);
-        $this->audit('Service Account Flagged', 'auth.service_account_flagged', $idst, $user['userid'], ['Operators' => implode(', ', array_column($operators, 'name'))]);
-        $this->renderCodes($user['userid'], $codes);
+        $this->audit('Service Account Flagged', 'auth.service_account_flagged', $idst, $user['userid'], [
+            'New operators' => implode(', ', array_column($operators, 'name')),
+            'Existing active operators kept' => $existing,
+        ]);
+        if ($codes) {
+            $this->renderCodes($user['userid'], $codes);
+            return;
+        }
+        $this->back([], [], 'Service account flagged. Its ' . $existing . ' existing active operator' . ($existing === 1 ? '' : 's') . ' can sign in with their current codes.');
     }
 
     public function addoperator()
@@ -75,7 +94,7 @@ class ServiceaccountAdmController extends AdmController
             $errors[] = 'Unknown service account.';
         }
         if ($errors) {
-            $this->renderList($errors);
+            $this->back($errors);
             return;
         }
         $codes = [];
@@ -92,16 +111,16 @@ class ServiceaccountAdmController extends AdmController
         $idst = ServiceOperator::operatorAccount($idOperator);
         $account = $idst ? (ServiceOperator::accounts()[$idst] ?? null) : null;
         if (!$account) {
-            $this->renderList(['Unknown operator.']);
+            $this->back(['Unknown operator.']);
             return;
         }
         if (ServiceOperator::activeCount($idst) <= 1) {
-            $this->renderList(['A service account needs at least one active operator. Add another one first, or remove the service account flag.']);
+            $this->back(['A service account needs at least one active operator. Add another one first, or remove the service account flag.']);
             return;
         }
         ServiceOperator::deactivate($idOperator);
         $this->audit('Service Operator Deactivated', 'auth.service_operator_deactivated', $idst, $account['userid'], ['Operator ID' => $idOperator]);
-        $this->renderList([], [], 'Operator deactivated.');
+        $this->back([], [], 'Operator deactivated.');
     }
 
     public function activate()
@@ -110,12 +129,12 @@ class ServiceaccountAdmController extends AdmController
         $idst = ServiceOperator::operatorAccount($idOperator);
         $account = $idst ? (ServiceOperator::accounts()[$idst] ?? null) : null;
         if (!$account) {
-            $this->renderList(['Unknown operator.']);
+            $this->back(['Unknown operator.']);
             return;
         }
         ServiceOperator::activate($idOperator);
         $this->audit('Service Operator Activated', 'auth.service_operator_activated', $idst, $account['userid'], ['Operator ID' => $idOperator]);
-        $this->renderList([], [], 'Operator activated.');
+        $this->back([], [], 'Operator activated.');
     }
 
     public function deleteoperator()
@@ -124,7 +143,7 @@ class ServiceaccountAdmController extends AdmController
         $idst = ServiceOperator::operatorAccount($idOperator);
         $account = $idst ? (ServiceOperator::accounts()[$idst] ?? null) : null;
         if (!$account) {
-            $this->renderList(['Unknown operator.']);
+            $this->back(['Unknown operator.']);
             return;
         }
         $operator = null;
@@ -135,7 +154,7 @@ class ServiceaccountAdmController extends AdmController
         }
         // same rule as deactivating: a flagged account must keep at least one active operator
         if (ServiceOperator::isActive($idOperator) && ServiceOperator::activeCount($idst) <= 1) {
-            $this->renderList(['A service account needs at least one active operator. Add another one first, or remove the service account flag.']);
+            $this->back(['A service account needs at least one active operator. Add another one first, or remove the service account flag.']);
             return;
         }
         ServiceOperator::delete($idOperator);
@@ -144,7 +163,7 @@ class ServiceaccountAdmController extends AdmController
             'Email' => $operator['email'] ?? '',
             'Operator ID' => $idOperator,
         ]);
-        $this->renderList([], [], 'Operator deleted.');
+        $this->back([], [], 'Operator deleted.');
     }
 
     public function unflag()
@@ -152,12 +171,12 @@ class ServiceaccountAdmController extends AdmController
         $idst = (int)($_POST['idst'] ?? 0);
         $account = ServiceOperator::accounts()[$idst] ?? null;
         if (!$account) {
-            $this->renderList(['Unknown service account.']);
+            $this->back(['Unknown service account.']);
             return;
         }
         ServiceOperator::setFlag($idst, false);
         $this->audit('Service Account Unflagged', 'auth.service_account_unflagged', $idst, $account['userid']);
-        $this->renderList([], [], 'Service account flag removed. Its operators are kept.');
+        $this->back([], [], 'Service account flag removed. Its operators are kept.');
     }
 
     /** @return array<int,array{name:string,email:string}> complete rows only */
@@ -205,6 +224,18 @@ class ServiceaccountAdmController extends AdmController
             'context' => $context,
             'userid' => $actor,
         ]);
+    }
+
+    /**
+     * Post/Redirect/Get: keep the outcome (errors, submitted values, notice; never a code) for one request and send the
+     * browser back to the list, so refreshing never re-submits the action.
+     */
+    private function back(array $errors = [], array $old = [], string $notice = ''): void
+    {
+        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session->set(self::FLASH, ['errors' => $errors, 'old' => $old, 'notice' => $notice]);
+        $session->save();
+        Util::jump_to('index.php?r=adm/serviceaccount/show');
     }
 
     private function renderList(array $errors = [], array $old = [], string $notice = ''): void

@@ -124,17 +124,17 @@ final class ServiceOperator
         return \FormaLms\lib\Forma::getAclManager()->getUserLevelId($idst) === ADMIN_GROUP_GODADMIN;
     }
 
-    /** @return array<int,array{userid:string,name:string}> super admins whose username contains $query */
+    /** @return array<int,array{userid:string,name:string,operators:int}> super admins whose username contains $query, with their active operator count */
     public static function suggestSuperAdmins(string $query, int $limit = 20): array
     {
         $acl = \FormaLms\lib\Forma::getAclManager();
         $godadmin = (int)$acl->getGroupST(ADMIN_GROUP_GODADMIN);
-        $res = sql_query('SELECT u.userid, u.firstname, u.lastname FROM core_user u JOIN ' . $acl->_getTableGroupMembers()
+        $res = sql_query('SELECT u.idst, u.userid, u.firstname, u.lastname FROM core_user u JOIN ' . $acl->_getTableGroupMembers()
             . ' g ON g.idstMember = u.idst AND g.idst = ' . $godadmin
             . " WHERE u.userid LIKE '%" . sql_escape_string(addcslashes($query, '%_')) . "%'" . getTenantQuery('core_user', 'u') . ' ORDER BY u.userid');
         $out = [];
         while ($res && count($out) < $limit && ($row = sql_fetch_assoc($res))) {
-            $out[] = ['userid' => $acl->relativeId($row['userid']), 'name' => trim($row['lastname'] . ' ' . $row['firstname'])];
+            $out[] = ['userid' => $acl->relativeId($row['userid']), 'name' => trim($row['lastname'] . ' ' . $row['firstname']), 'operators' => self::activeCount((int)$row['idst'])];
         }
 
         return $out;

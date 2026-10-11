@@ -376,7 +376,11 @@ include __DIR__ . '/_styles.php';
             }
         });
 
-        if (window.lucide && window.lucide.createIcons) {
+        // This page is the response to a POST and its codes cannot be shown again. Point the address bar at the list so a
+    // refresh asks for the list instead of offering to re-submit the form.
+    if (window.history && window.history.replaceState) { window.history.replaceState(null, '', 'index.php?r=adm/serviceaccount/show'); }
+
+    if (window.lucide && window.lucide.createIcons) {
             window.lucide.createIcons({root: document.querySelector('.sa-page')});
         }
     })();

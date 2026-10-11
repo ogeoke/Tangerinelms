@@ -496,6 +496,7 @@ $operatorRow = static function (string $name, string $email, bool $first) use ($
             </div>
 
             <span class="sa-label">Operators</span>
+            <p class="sa-help" id="sa-existing-note" role="status" hidden></p>
             <div id="sa-op-rows"><?php foreach ($rows as $i => $r) {
                     echo $operatorRow((string)($r['name'] ?? ''), (string)($r['email'] ?? ''), $i === 0);
                 } ?></div>
@@ -753,6 +754,18 @@ $operatorRow = static function (string $name, string $email, bool $first) use ($
         var input = $('#sa_userid'), list = $('#sa_userid_list'), combo = $('#sa-combo'), uErr = $('#sa-userid-error');
         var selected = input.value.trim() ? input.value.trim() : ''; // re-rendered after a server error: the server re-checks it
         var items = [], active = -1, timer, seq = 0;
+        var activeOps = null; // active operators the picked account already has; null = unknown (then at least one is required)
+        var note = $('#sa-existing-note');
+
+        function showOps(n) {
+            activeOps = n;
+            if (n > 0) {
+                note.textContent = 'This account already has ' + n + ' active operator' + (n === 1 ? '' : 's') + '. Adding more here is optional.';
+                note.hidden = false;
+            } else {
+                note.hidden = true;
+            }
+        }
 
         function setSelected(v) {
             selected = v;
@@ -760,6 +773,16 @@ $operatorRow = static function (string $name, string $email, bool $first) use ($
         }
 
         setSelected(selected);
+        if (selected) {
+            fetch('ajax.adm_server.php?r=adm/serviceaccount/suggest&query=' + encodeURIComponent(selected), {credentials: 'same-origin'})
+                .then(function (r) { return r.json(); })
+                .then(function (d) {
+                    (d.users || []).forEach(function (u) {
+                        if (u.userid === selected && input.value.trim() === selected) { showOps(u.operators | 0); }
+                    });
+                })
+                .catch(function () {});
+        }
 
         function open(html) {
             list.innerHTML = html;
@@ -800,6 +823,7 @@ $operatorRow = static function (string $name, string $email, bool $first) use ($
             }
             input.value = u.userid;
             setSelected(u.userid);
+            showOps(u.operators | 0);
             uErr.hidden = true;
             input.removeAttribute('aria-invalid');
             close();
@@ -816,6 +840,7 @@ $operatorRow = static function (string $name, string $email, bool $first) use ($
 
         input.addEventListener('input', function () {
             setSelected('');
+            showOps(null);
             clearTimeout(timer);
             var q = input.value.trim();
             if (q.length < 3) {
@@ -955,7 +980,7 @@ $operatorRow = static function (string $name, string $email, bool $first) use ($
                 toast(uErr.textContent);
                 ok = false;
             }
-            if (!checkOperators(flagForm, $('#sa-ops-error'), true)) {
+            if (!checkOperators(flagForm, $('#sa-ops-error'), !(activeOps > 0))) {
                 ok = false;
             }
             if (!ok) {

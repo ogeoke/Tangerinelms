@@ -131,7 +131,7 @@ final class ServiceOperator
         $godadmin = (int)$acl->getGroupST(ADMIN_GROUP_GODADMIN);
         $res = sql_query('SELECT u.userid, u.firstname, u.lastname FROM core_user u JOIN ' . $acl->_getTableGroupMembers()
             . ' g ON g.idstMember = u.idst AND g.idst = ' . $godadmin
-            . " WHERE u.userid LIKE '%" . sql_escape_string(addcslashes($query, '%_')) . "%' ORDER BY u.userid");
+            . " WHERE u.userid LIKE '%" . sql_escape_string(addcslashes($query, '%_')) . "%'" . getTenantQuery('core_user', 'u') . ' ORDER BY u.userid');
         $out = [];
         while ($res && count($out) < $limit && ($row = sql_fetch_assoc($res))) {
             $out[] = ['userid' => $acl->relativeId($row['userid']), 'name' => trim($row['lastname'] . ' ' . $row['firstname'])];
@@ -232,6 +232,11 @@ final class ServiceOperator
         sql_query('UPDATE core_user SET is_service_account = ' . ($flag ? '1' : 'NULL') . ' WHERE idst = ' . $idst);
     }
 
+    public static function activate(int $idOperator): void
+    {
+        sql_query('UPDATE core_service_operator SET active = 1 WHERE id_operator = ' . $idOperator);
+    }
+
     public static function deactivate(int $idOperator): void
     {
         sql_query('UPDATE core_service_operator SET active = 0 WHERE id_operator = ' . $idOperator);
@@ -241,7 +246,8 @@ final class ServiceOperator
     public static function accounts(): array
     {
         $accounts = [];
-        $res = sql_query('SELECT idst, userid, firstname, lastname FROM core_user WHERE is_service_account = 1 ORDER BY userid');
+        $res = sql_query('SELECT idst, userid, firstname, lastname, email, valid FROM core_user WHERE is_service_account = 1'
+            . getTenantQuery('core_user') . ' ORDER BY userid');
         while ($res && ($row = sql_fetch_assoc($res))) {
             $row['operators'] = [];
             $accounts[(int)$row['idst']] = $row;
@@ -260,7 +266,7 @@ final class ServiceOperator
     public static function findUser(string $username): ?array
     {
         $userid = \FormaLms\lib\Forma::getAclManager()->absoluteId(trim($username));
-        $res = sql_query("SELECT idst, userid, is_service_account FROM core_user WHERE userid = '" . sql_escape_string($userid) . "'");
+        $res = sql_query("SELECT idst, userid, is_service_account FROM core_user WHERE userid = '" . sql_escape_string($userid) . "'" . getTenantQuery('core_user'));
         $row = $res ? sql_fetch_assoc($res) : null;
 
         return $row ?: null;

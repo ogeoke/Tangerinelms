@@ -104,6 +104,20 @@ class ServiceaccountAdmController extends AdmController
         $this->renderList([], [], 'Operator deactivated.');
     }
 
+    public function activate()
+    {
+        $idOperator = (int)($_POST['id_operator'] ?? 0);
+        $idst = ServiceOperator::operatorAccount($idOperator);
+        $account = $idst ? (ServiceOperator::accounts()[$idst] ?? null) : null;
+        if (!$account) {
+            $this->renderList(['Unknown operator.']);
+            return;
+        }
+        ServiceOperator::activate($idOperator);
+        $this->audit('Service Operator Activated', 'auth.service_operator_activated', $idst, $account['userid'], ['Operator ID' => $idOperator]);
+        $this->renderList([], [], 'Operator activated.');
+    }
+
     public function unflag()
     {
         $idst = (int)($_POST['idst'] ?? 0);

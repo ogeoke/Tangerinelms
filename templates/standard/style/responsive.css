@@ -87,6 +87,33 @@
 .simple_search_box {
   margin: 0 !important;
 }
+
+/* DataTables scroll mode (scrollX) on phones: one scrollable table instead of a pinned header
+   and a body whose column widths drift apart. The body's own header row takes over;
+   script/responsive-tables.js forwards taps there to the pinned header for sorting. */
+@media only screen and (max-width: 767.98px) {
+  .dataTables_scroll > .dataTables_scrollHead {
+    display: none !important;
+  }
+  .dataTables_scroll > .dataTables_scrollBody {
+    width: auto !important;
+    overflow-x: auto;
+  }
+  .dataTables_scroll > .dataTables_scrollBody > table.dataTable {
+    width: auto !important;
+  }
+  .dataTables_scroll > .dataTables_scrollBody > table > thead > tr > th {
+    height: auto !important;
+    padding: 8px 10px !important;
+    border-width: 1px !important;
+    visibility: visible !important;
+  }
+  .dataTables_scroll > .dataTables_scrollBody > table > thead > tr > th .dataTables_sizing {
+    height: auto !important;
+    overflow: visible !important;
+  }
+}
+
 .navbar-form {
   margin: 5px 0;
 }

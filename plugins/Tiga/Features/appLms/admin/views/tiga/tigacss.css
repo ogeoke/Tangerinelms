@@ -893,3 +893,31 @@ a.tiga-quick-link:hover{
   margin-left: 0;
   margin-right: 0;
 }
+/* Phones: leaderboard names get the row (avatars step aside), date banner scales down. */
+@media only screen and (max-width: 575.98px) {
+  .leaderboard-table,
+  .g-leaderboard-table {
+    width: 100%;
+  }
+  .leaderboard-table .g-avatar,
+  .g-leaderboard-table .g-avatar {
+    display: none;
+  }
+  .leaderboard-table .g-ranking-number,
+  .g-leaderboard-table .g-ranking-number {
+    width: 28px;
+    height: 28px;
+  }
+  .leaderboard-table .g-user-detail,
+  .g-leaderboard-table .g-user-detail {
+    font-size: 13px;
+    white-space: normal;
+  }
+  .leaderboard-table .g-user-score,
+  .g-leaderboard-table .g-user-score {
+    padding-right: 12px;
+  }
+  .g-dashboard__header .g-dashboard__date span {
+    font-size: 24px;
+  }
+}

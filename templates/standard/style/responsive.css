@@ -88,6 +88,58 @@
   margin: 0 !important;
 }
 
+/* Phones (up to 767px): content stays inside the screen. Each group fixes one layout pattern. */
+@media only screen and (max-width: 767.98px) {
+  /* Wide tables scroll inside their card. Scroll-mode DataTables keep their own containers (below). */
+  .content table.table,
+  .content table.dataTable {
+    display: block;
+    overflow-x: auto;
+  }
+  .content .dataTables_scroll table.dataTable {
+    display: table;
+    overflow: visible;
+  }
+
+  /* Negative grid margins inside cards and tabs push columns past the card edge. */
+  .std_form .row,
+  .supportdesk-dashboard .row,
+  .tab-pane > .row,
+  .dataTables_wrapper > .row {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+  #tablist.yui-b {
+    width: 100% !important;
+  }
+
+  /* Toolbars wrap instead of running past the card. */
+  .content .d-flex.justify-content-between {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .table-actions {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+  .table-actions > * {
+    margin-left: 0 !important;
+    width: auto !important;
+    max-width: 100%;
+  }
+
+  /* Import wizard: step numbers only, so three steps fit. */
+  .user-import-wrap .import-stepper {
+    padding: 1rem;
+  }
+  .user-import-wrap .import-stepper .step-label {
+    display: none;
+  }
+  .user-import-wrap .import-stepper .step-line {
+    margin: 0 0.5rem;
+  }
+}
+
 /* DataTables scroll mode (scrollX) on phones: one scrollable table instead of a pinned header
    and a body whose column widths drift apart. The body's own header row takes over;
    script/responsive-tables.js forwards taps there to the pinned header for sorting. */

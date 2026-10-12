@@ -163,10 +163,6 @@
         // Check if this is the 1Gov instance or modern LMS menu sidebar is present
         const hasModernSidebar = !!document.querySelector('.onegov-general-sidebar, .onegov-lms-menu-sidebar, .lms-general-sidebar') || !!document.querySelector('link[href*="1gov.css"]');
         if (hasModernSidebar) {
-            if (window.jQuery && jQuery.fn && jQuery.fn.pushMenu && jQuery.fn.pushMenu.Constructor) {
-                jQuery.fn.pushMenu.Constructor.Default.collapseScreenSize = 991;
-            }
-
             // Function to synchronize sidebar collapsed state on mobile/tablet viewports
             function syncSidebarState() {
                 if (window.innerWidth < 992) {

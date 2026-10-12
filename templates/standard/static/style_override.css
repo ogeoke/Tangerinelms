@@ -7483,6 +7483,12 @@ html[data-theme="dark"] .enjoyhint-active-element {
   body.sidebar-open.theme-primary {
     overflow: hidden !important;
   }
+
+  /* The mini-rail (sidebar-mini.sidebar-collapse) reserves 60px on desktop; on this breakpoint the drawer takes no space. */
+  .sidebar-mini.sidebar-collapse .content-wrapper,
+  .sidebar-mini.sidebar-collapse .main-footer {
+    margin-left: 0 !important;
+  }
 }
 
 @keyframes fadeInOverlay {

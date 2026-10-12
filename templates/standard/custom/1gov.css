@@ -3773,3 +3773,27 @@ body.dark-skin .onegov-lms-menu-sidebar .sidebar-menu .treeview-menu li.active >
   color: #34d399 !important;
   stroke: #34d399 !important;
 }
+
+/* --- Phone header: the toolbar (language, network, theme, alerts, apps, profile) needs
+   about 320px by itself, so on phones the header logo steps aside. The sidebar drawer
+   already shows the same logo. --- */
+@media (max-width: 575.98px) {
+  .theme-primary.light-skin .onegov-main-header {
+    padding: 0 0 0 8px !important;
+  }
+
+  .theme-primary.light-skin .onegov-main-header .onegov-header-logo-box {
+    display: none !important;
+  }
+
+  .theme-primary.light-skin .onegov-main-header .navbar-custom-menu > .navbar-nav {
+    gap: 2px !important;
+  }
+}
+
+/* Very small phones (320px to 359px): the network status dot goes too. */
+@media (max-width: 359.98px) {
+  .theme-primary.light-skin .onegov-main-header .navbar-custom-menu > .navbar-nav > li.network-menu {
+    display: none !important;
+  }
+}

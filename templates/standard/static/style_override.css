@@ -3896,6 +3896,28 @@ h1.section-coourse__title {
   }
 }
 
+/* Learner banners. Light mode: the My Courses filter bar uses the welcome card surface and the
+   catalogue strip is plain white. Dark mode (below) uses the dark surface and border tokens. */
+.lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) {
+  background: linear-gradient(110deg, color-mix(in srgb, var(--color-primary) 7%, white), color-mix(in srgb, var(--color-primary) 2%, white)) !important;
+  border: 1px solid color-mix(in srgb, var(--color-primary) 10%, #e5eaf1) !important;
+  border-radius: 12px !important;
+}
+
+body .tab_subnav {
+  background: var(--color-white, #ffffff) !important;
+  border: 1px solid color-mix(in srgb, var(--color-primary) 10%, #e5eaf1) !important;
+  border-radius: 12px !important;
+}
+
+body.dark-skin .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1),
+body.dark-skin .tab_subnav,
+html[data-theme="dark"] .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1),
+html[data-theme="dark"] .tab_subnav {
+  background: var(--dark-surface, #111827) !important;
+  border-color: var(--dark-border, #1f2937) !important;
+}
+
 /* Subnav: Course Type & Search */
 .tab_subnav {
   /* background-color: transparent !important; */

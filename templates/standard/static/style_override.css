@@ -3918,6 +3918,168 @@ html[data-theme="dark"] .tab_subnav {
   border-color: var(--dark-border, #1f2937) !important;
 }
 
+/* Dark mode: the filter toggle label uses a lighter green so it reads on the dark surface. */
+body.dark-skin .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .filter-label,
+html[data-theme="dark"] .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .filter-label {
+  color: #34d399 !important;
+}
+
+/* My Courses status filters: a row of chips with even 8px gaps. On phones they form a two-column
+   grid. Colours come from theme tokens, with dark-mode overrides below, and the Lucide icons take
+   the chip's text colour. */
+.lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) {
+  --chip-bg: var(--color-white, #ffffff);
+  --chip-border: #e5eaf1;
+  --chip-text: var(--color-wrapper-text, #374151);
+  --chip-hover-bg: color-mix(in srgb, var(--color-primary) 8%, white);
+  --chip-active-bg: var(--color-primary);
+  display: flex !important;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+body.dark-skin .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1),
+html[data-theme="dark"] .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) {
+  --chip-bg: color-mix(in srgb, var(--dark-surface, #111827) 85%, white);
+  --chip-border: color-mix(in srgb, var(--dark-border, #1f2937) 60%, white);
+  --chip-text: #e5e7eb;
+  --chip-hover-bg: color-mix(in srgb, var(--dark-surface, #111827) 70%, var(--color-primary));
+}
+
+/* The theme's dark rule for unselected pills outranks the chip rule, so the pills get their own dark override. */
+body.dark-skin .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) ul.filterBar li.filterBar__button:not(.selected) > .filterBar__buttonLink,
+html[data-theme="dark"] .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) ul.filterBar li.filterBar__button:not(.selected) > .filterBar__buttonLink {
+  background: var(--chip-bg) !important;
+  border-color: var(--chip-border) !important;
+  color: var(--chip-text) !important;
+}
+
+.lms-layout ul.filterBar.nav-pills {
+  gap: 8px;
+}
+
+.lms-layout ul.filterBar.nav-pills > li.filterBar__button {
+  width: auto !important;
+  min-width: 0 !important;
+  height: auto !important;
+  margin: 0 !important;
+  line-height: normal !important;
+}
+
+.lms-layout ul.filterBar .filterBar__buttonLink {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px !important;
+  padding: 0 14px !important;
+  border: 1px solid var(--chip-border) !important;
+  border-radius: 10px !important;
+  background: var(--chip-bg) !important;
+  color: var(--chip-text) !important;
+  box-shadow: 0 1px 2px rgba(15, 35, 70, .05);
+  font-size: 13px !important;
+  font-weight: 500;
+  line-height: 1 !important;
+  white-space: nowrap;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+
+.lms-layout ul.filterBar .filterBar__buttonLink:hover,
+.lms-layout ul.filterBar .filterBar__buttonLink:focus-visible {
+  background: var(--chip-hover-bg) !important;
+  border-color: var(--color-primary) !important;
+  color: var(--chip-text) !important;
+}
+
+.lms-layout ul.filterBar > li.selected > .filterBar__buttonLink {
+  background: var(--chip-active-bg) !important;
+  border-color: var(--chip-active-bg) !important;
+  color: #ffffff !important;
+  box-shadow: none;
+}
+
+.lms-layout ul.filterBar .filterBar__buttonLink > i,
+.lms-layout ul.filterBar .filterBar__buttonLink > svg {
+  flex: 0 0 auto;
+  width: 14px !important;
+  height: 14px !important;
+  background: transparent !important;
+  color: inherit !important;
+}
+
+/* The theme draws a 30px icon badge behind each pill; the Lucide icon is inline now, so drop the badge. */
+.lms-layout ul.filterBar .filterBar__buttonLink::before {
+  content: none !important;
+  display: none !important;
+}
+
+@media (max-width: 575.98px) {
+  .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .filterBar__legacyContainer,
+  .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .filterBar__buttons {
+    flex: 1 1 100%;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .lms-layout ul.filterBar.nav-pills {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    justify-content: stretch;
+    justify-items: stretch;
+  }
+
+  .lms-layout ul.filterBar .filterBar__buttonLink {
+    width: 100%;
+  }
+}
+
+/* My Courses Apply and Reset buttons: the same chip surfaces, sized to sit with the status pills.
+   Both use the --chip-* tokens set on the filter bar, so light and dark mode both follow the page. */
+.lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) a.filterBar__search,
+.lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) a.filterBar__reset {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  height: 36px !important;
+  padding: 0 16px !important;
+  border: 1px solid var(--chip-border) !important;
+  border-radius: 10px !important;
+  font-size: 13px !important;
+  font-weight: 500;
+  line-height: 1 !important;
+  text-decoration: none !important;
+  box-shadow: 0 1px 2px rgba(15, 35, 70, .05);
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+
+.lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) a.filterBar__search {
+  background: var(--chip-active-bg) !important;
+  border-color: var(--chip-active-bg) !important;
+  color: #ffffff !important;
+  box-shadow: none;
+}
+
+.lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) a.filterBar__reset {
+  background: var(--chip-bg) !important;
+  color: var(--chip-text) !important;
+}
+
+.lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) a.filterBar__search:hover {
+  background: color-mix(in srgb, var(--chip-active-bg) 88%, black) !important;
+  border-color: color-mix(in srgb, var(--chip-active-bg) 88%, black) !important;
+}
+
+.lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) a.filterBar__reset:hover {
+  background: var(--chip-hover-bg) !important;
+  border-color: var(--color-primary) !important;
+  color: var(--chip-text) !important;
+}
+
 /* Subnav: Course Type & Search */
 .tab_subnav {
   /* background-color: transparent !important; */

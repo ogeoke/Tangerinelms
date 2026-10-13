@@ -38,9 +38,11 @@ final class Version20261010000002 extends AbstractMigration
             . '<p><a href="[approval_link]">Review and approve</a></p>'
             . '<p>Until it is approved, only the learner who added it can see it in the list.</p>';
 
-        $this->addSql("INSERT INTO core_mail_templates (title, emailCode, subject, body, status)
-            SELECT 'Discipline Awaiting Approval', '$code', '$subject', '$body', 1
-            WHERE NOT EXISTS (SELECT 1 FROM core_mail_templates WHERE emailCode = '$code')");
+        $this->addSql("INSERT INTO core_mail_templates(title, emailCode, subject, body, status, tenant_id)
+            SELECT 'Discipline Awaiting Approval', '$code', '$subject', '$body', 1, tenants.tenant_id
+            FROM (SELECT DISTINCT tenant_id FROM core_system_variables) tenants
+            WHERE NOT EXISTS ( SELECT 1 FROM core_mail_templates mt WHERE mt.emailCode = '$code' 
+                            AND (mt.tenant_id = tenants.tenant_id OR (mt.tenant_id IS NULL AND tenants.tenant_id IS NULL)) )");
 
         $this->addSql("INSERT INTO core_lang_text (text_key, text_module, text_attributes, plugin_id, created_at, updated_at)
             SELECT '$textKey', 'event_manager', '', 0, $now, $now

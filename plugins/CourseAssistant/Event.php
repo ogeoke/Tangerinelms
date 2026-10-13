@@ -20,6 +20,10 @@ Events::listen('knowledge.repository.widget', static function (): void {
         if (strpos($route, 'lms/courseassistant') === 0) {
             return;
         }
+        // not shown on the test player or on the platform's quizzes and polls
+        if (\Plugin\CourseAssistant\Assessment\AssessmentGuard::isAssessmentPage((string)($_REQUEST['modname'] ?? ''), (string)($_REQUEST['r'] ?? $route))) {
+            return;
+        }
         $courseId = (int)\FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
         if ($courseId <= 0 || (new \Plugin\CourseAssistant\Content\CourseAccess())->course((int)$user->getIdSt(), $courseId) === null) {
             return;

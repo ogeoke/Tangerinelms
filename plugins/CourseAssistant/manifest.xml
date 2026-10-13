@@ -3,7 +3,7 @@
     <title>Course Assistant</title>
     <author>Zercom Systems</author>
     <name>CourseAssistant</name>
-    <version>1.0.0</version>
+    <version>1.1.0</version>
     <description>Help inside a course: questions about the course material, summaries and practice quizzes, from content the learner is enrolled to see.</description>
     <category>knowledge</category>
     <icon>graduation-cap</icon>

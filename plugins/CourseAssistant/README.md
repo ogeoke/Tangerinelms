@@ -45,13 +45,40 @@ When a course can only be read as titles, the assistant says so and does not gue
 - Practice quizzes are not stored. No question text is logged: only the mode, the course and counts.
 - Course text is sent to the configured AI provider. Switch the plugin off with the `courseassistant_enabled` setting.
 
+## Tests and assessments are never answered
+
+The course help must never give a learner the answer to a test, quiz, exam or assessment. Fixed rules, not the AI
+(`Assessment/AssessmentGuard`), and every one is tested:
+
+- **A request for test answers is refused** ("what is the answer to question 4 of the final test?", "give me the answer key",
+  "what should I pick for question 2?"). Nothing is sent to the AI.
+- **A pasted multiple-choice question is refused**: the assistant will not choose among options A, B, C.
+- **A question that is one of the course's real test questions is refused**, even reworded a little or with extra words around it.
+  The real questions are read from the LMS only to recognise them; they are never shown, quoted, logged or given to the AI, and
+  their answers are never read.
+- **A practice quiz never repeats a real test question**: a question that matches one is dropped (and if none is left, no quiz).
+- **Lessons and files that are tests are not read**: a lesson or file named quiz, exam, assessment, answer key, marking scheme,
+  knowledge check and so on, and any piece of text that contains an answer key, is left out of what the AI sees.
+- **Paused during a test**: while the learner has a test attempt of this course in progress (started in the last
+  `courseassistant_test_pause_hours` hours, default 4, 0 = off) every request is refused with a short message.
+- **Not shown on test pages**: the panel is not added on the test player or on quizzes and polls.
+- The AI is also told never to answer or help with tests.
+
+A refusal is logged with its reason (answer request, test question, test in progress) and never the text of the question.
+
+What it cannot do: it cannot see questions built inside a SCORM package (they are scripts, not text), nor the questions of
+the Tiga quiz and poll plugin, so those are not compared; a learner who words a test question in a completely different way is
+not recognised as asking for it. For full protection keep graded questions in the LMS test module (not in lesson files or SCORM
+quiz pages), where this plugin can recognise and protect them.
+
 ## Settings
 
-`courseassistant_enabled` (on), `courseassistant_max_context_chars` (12000), `courseassistant_quiz_questions` (5).
+`courseassistant_enabled` (on), `courseassistant_max_context_chars` (12000), `courseassistant_quiz_questions` (5),
+`courseassistant_test_pause_hours` (4; 0 turns the pause off).
 
 ## Tests
 
-Without a database or an AI provider (51 checks):
+Without a database or an AI provider (107 checks):
 
     php plugins/CourseAssistant/tests/course_assistant.php
 

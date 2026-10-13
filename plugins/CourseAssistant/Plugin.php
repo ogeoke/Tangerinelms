@@ -85,6 +85,7 @@ class Plugin extends \FormaPlugin
             'courseassistant_enabled' => ['enum', 3, 'on', 10],
             'courseassistant_max_context_chars' => ['int', 5, '12000', 20],
             'courseassistant_quiz_questions' => ['int', 2, '5', 30],
+            'courseassistant_test_pause_hours' => ['int', 2, '4', 40],
         ];
     }
 }

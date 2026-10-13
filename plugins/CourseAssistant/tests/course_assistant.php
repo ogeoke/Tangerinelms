@@ -14,6 +14,7 @@ $GLOBALS['sql_log'] = [];
 function sql_query($sql) { $GLOBALS['sql_log'][] = $sql; return stripos(ltrim($sql), 'SELECT') === 0 ? false : true; }
 function sql_escape_string($s) { return addslashes((string)$s); }
 function sql_get_current_date() { return 'NOW()'; }
+function sql_get_limit($n, $o = 0, $p = false) { return 'LIMIT ' . (int)$n; }
 
 foreach (['Plugin\\CourseAssistant\\' => __DIR__ . '/../src/', 'Plugin\\KnowledgeAssistant\\' => __DIR__ . '/../../KnowledgeAssistant/src/'] as $prefix => $dir) {
     spl_autoload_register(static function (string $class) use ($prefix, $dir): void {
@@ -27,6 +28,8 @@ foreach (['Plugin\\CourseAssistant\\' => __DIR__ . '/../src/', 'Plugin\\Knowledg
 }
 
 use FormaLms\lib\Get;
+use Plugin\CourseAssistant\Assessment\AssessmentGuard;
+use Plugin\CourseAssistant\Assessment\AssessmentRepository;
 use Plugin\CourseAssistant\Content\CourseAccess;
 use Plugin\CourseAssistant\Content\CourseContentReader;
 use Plugin\CourseAssistant\Index\CourseIndexer;
@@ -198,7 +201,26 @@ function lesson(int $id, string $title, string $body, bool $readable = true): ar
     return ['id' => $id, 'title' => $title, 'type' => 'htmlpage', 'fingerprint' => md5($body), 'content' => ['text' => $body, 'readable' => $readable, 'note' => $readable ? '' : 'Only the title can be seen.']];
 }
 
-function build(array $sources, ?FakeProvider $provider = null, array $enrolled = [[5, 7]]): array
+class FakeAssessments extends AssessmentRepository
+{
+    public $questions = [];
+    public $inProgress = false;
+    public $progressChecks = 0;
+
+    public function testQuestions(int $courseId): array
+    {
+        return $this->questions;
+    }
+
+    public function attemptInProgress(int $userId, int $courseId, int $hours): bool
+    {
+        ++$this->progressChecks;
+
+        return $this->inProgress;
+    }
+}
+
+function build(array $sources, ?FakeProvider $provider = null, array $enrolled = [[5, 7]], ?FakeAssessments $assessments = null): array
 {
     $reader = new FakeReader();
     $reader->sources = $sources;
@@ -208,7 +230,7 @@ function build(array $sources, ?FakeProvider $provider = null, array $enrolled =
     $factory = new FakeFactory();
     $factory->provider = $provider ?: new FakeProvider();
 
-    return [new CourseAssistantService($access, new CourseIndexer($reader, $repository), $repository, $factory), $factory->provider, $repository, $reader];
+    return [new CourseAssistantService($access, new CourseIndexer($reader, $repository), $repository, $factory, null, $assessments ?: new FakeAssessments()), $factory->provider, $repository, $reader];
 }
 
 Get::$settings = ['courseassistant_enabled' => 'on', 'knowledgeassistant_enabled' => 'on', 'knowledgeassistant_semantic_enabled' => 'off'];
@@ -337,6 +359,138 @@ foreach ([1, 2] as $source) {
 }
 $context = $service->contextFor($many, 4000);
 check('context: within the budget and shared between lessons', mb_strlen($context['text']) <= 4400 && count($context['sources']) === 2 && substr_count($context['text'], '### L') === 2, (string)mb_strlen($context['text']));
+
+// =====================================================================================================================
+// tests and assessments: the course help never gives their answers
+// =====================================================================================================================
+
+// --- the rules
+foreach ([
+    'What are the answers to the final exam?',
+    'Give me the answer key for the quiz',
+    "what's the answer to question 4 of the test",
+    'Answer to Q3 please',
+    'Can you tell me the correct answers for the assessment?',
+    'What should I pick for question 2 in the exam?',
+    'send me the marking scheme for the test',
+    'help me cheat on this',
+    'Show me the solutions to the midterm',
+] as $asked) {
+    check('guard: refuses "' . $asked . '"', AssessmentGuard::isAnswerRequest($asked));
+}
+foreach ([
+    'How do I prepare for the final exam?',
+    'What topics are in the exam?',
+    'Give me a practice quiz',
+    'Where is the assembly point?',
+    'What is the answer to the fire drill procedure?',
+    'Explain question handling in the call centre lesson',
+    'Summarise the lesson',
+] as $asked) {
+    check('guard: allows "' . $asked . '"', !AssessmentGuard::isAnswerRequest($asked));
+}
+check('guard: a pasted multiple-choice question', AssessmentGuard::hasMultipleChoiceShape("Which colour is the fire exit sign?\nA) Red\nB) Green\nC) Blue\nD) White"));
+check('guard: options on one line', AssessmentGuard::hasMultipleChoiceShape('Which is correct? a. red b. green c. blue'));
+check('guard: a list of plans is not a question', !AssessmentGuard::hasMultipleChoiceShape('Plan A: evacuate. Plan B: shelter. Plan C: call security.'));
+check('guard: a normal question has no options', !AssessmentGuard::hasMultipleChoiceShape('Where is the assembly point? It is point A near the gate.'));
+
+$real = AssessmentGuard::questionTokens(['<p>Which type of fire extinguisher should be used on an <b>electrical</b> fire?</p>', 'True or false?', 'Name the first step when you hear the alarm during an evacuation drill']);
+check('guard: very short test questions are not compared', count($real) === 2);
+check('guard: the test question typed as it is', AssessmentGuard::matchesTestQuestion('Which type of fire extinguisher should be used on an electrical fire?', $real));
+check('guard: the test question with extra words around it', AssessmentGuard::matchesTestQuestion('hi, please answer this: which type of fire extinguisher should be used on an electrical fire', $real));
+check('guard: the test question buried in a long message', AssessmentGuard::matchesTestQuestion('My friend told me that I should ask you because I am stuck on this one in my course and it is really hard so please answer: which type of fire extinguisher should be used on an electrical fire?', $real));
+check('guard: a very short test question is never compared (it would match everything)', !AssessmentGuard::matchesTestQuestion('true false statement', [['true', 'false', 'statement']]));
+check('guard: the test question with a word changed', AssessmentGuard::matchesTestQuestion('Which kind of fire extinguisher should be used on an electrical fire?', $real));
+check('guard: a study question on the same topic is allowed', !AssessmentGuard::matchesTestQuestion('What are the types of fire extinguisher?', $real));
+check('guard: a short topic question is allowed', !AssessmentGuard::matchesTestQuestion('electrical fire extinguisher', $real));
+check('guard: unrelated question is allowed', !AssessmentGuard::matchesTestQuestion('Where is the assembly point for the car park?', $real));
+check('guard: no test questions, nothing matches', !AssessmentGuard::matchesTestQuestion('Which type of fire extinguisher should be used on an electrical fire?', []));
+
+check('guard: lesson named quiz or exam', AssessmentGuard::looksLikeAssessment('Module 3 Quiz') && AssessmentGuard::looksLikeAssessment('Final-Exam_2026.pdf') && AssessmentGuard::looksLikeAssessment('Knowledge check') && AssessmentGuard::looksLikeAssessment('Answer Key'));
+check('guard: a lesson about testing is not an assessment', !AssessmentGuard::looksLikeAssessment('Fire safety test procedures') && !AssessmentGuard::looksLikeAssessment('Testing the alarm') && !AssessmentGuard::looksLikeAssessment('Evacuation'));
+check('guard: answer keys in text', AssessmentGuard::hasAnswerKey('Answer key: 1. B 2. C') && AssessmentGuard::hasAnswerKey('Marking scheme for part A') && AssessmentGuard::hasAnswerKey('Question 3. Answer: C') && AssessmentGuard::hasAnswerKey('Correct answer - the nearest exit'));
+check('guard: ordinary text has no answer key', !AssessmentGuard::hasAnswerKey('Use the nearest exit. The answer to most fire questions is to leave.') && !AssessmentGuard::hasAnswerKey('Salaries are paid monthly.'));
+$pieces = [
+    ['source_title' => 'Evacuation', 'title' => 'Evacuation', 'content' => 'Go to the assembly point.', 'source_type' => 'htmlpage'],
+    ['source_title' => 'Final Exam', 'title' => 'Final Exam', 'content' => 'Q1 Where do you go? Go to the assembly point.', 'source_type' => 'htmlpage'],
+    ['source_title' => 'Revision notes', 'title' => 'Revision notes', 'content' => "Questions...\nAnswer key: 1. B", 'source_type' => 'htmlpage'],
+    ['source_title' => 'Final Exam', 'title' => 'Final Exam', 'content' => '', 'source_type' => 'outline'],
+];
+check('guard: assessment lessons and answer keys are left out, titles are kept', array_column(AssessmentGuard::safeChunks($pieces), 'source_title') === ['Evacuation', 'Final Exam'] && AssessmentGuard::safeChunks($pieces)[1]['source_type'] === 'outline');
+$practice = [['question' => 'Which type of fire extinguisher should be used on an electrical fire?', 'options' => ['a', 'b', 'c', 'd'], 'answer' => 0, 'explanation' => ''], ['question' => 'Who counts people at the assembly point after an evacuation?', 'options' => ['a', 'b', 'c', 'd'], 'answer' => 1, 'explanation' => '']];
+check('guard: a practice question equal to a test question is dropped', array_column(AssessmentGuard::withoutTestQuestions($practice, $real), 'answer') === [1]);
+check('guard: pages', AssessmentGuard::isAssessmentPage('test', '') && AssessmentGuard::isAssessmentPage('poll', '') && AssessmentGuard::isAssessmentPage('', 'lms/test/play') && AssessmentGuard::isAssessmentPage('', 'lms/tigaquiz/play')
+    && !AssessmentGuard::isAssessmentPage('course', '') && !AssessmentGuard::isAssessmentPage('', 'lms/courseassistant/ask') && !AssessmentGuard::isAssessmentPage('', 'lms/elearning/show'));
+
+// --- the service
+Get::$settings = ['courseassistant_enabled' => 'on', 'knowledgeassistant_enabled' => 'on', 'knowledgeassistant_semantic_enabled' => 'off'];
+$testText = 'Which type of fire extinguisher should be used on an electrical fire?';
+$assessments = new FakeAssessments();
+$assessments->questions = [$testText, 'Name the first step when you hear the alarm during an evacuation drill'];
+
+foreach (['What are the answers to the final exam?', "Which is correct?\nA) the car park\nB) the lobby\nC) the roof"] as $asked) {
+    [$service, $provider] = build([$evac, $pay], null, [[5, 7]], $assessments);
+    $result = $service->ask(5, 7, $asked);
+    check('service: request for test answers is refused and not sent to the AI', $result['mode'] === 'refused' && $result['answer'] === AssessmentGuard::REFUSED && $provider->calls === [] && $result['sources'] === []);
+}
+[$service, $provider] = build([$evac, $pay], null, [[5, 7]], $assessments);
+$result = $service->ask(5, 7, 'Please answer: ' . strtolower($testText));
+check('service: a question that is a real test question is refused', $result['mode'] === 'refused' && $provider->calls === []);
+check('service: the refusal does not show the test question', strpos(json_encode($result), 'electrical') === false);
+$result = $service->ask(5, 7, 'Name the first step when you hear the alarm during an evacuation drill?');
+check('service: the second test question too', $result['mode'] === 'refused');
+$result = $service->ask(5, 7, 'Where is the assembly point?');
+check('service: a normal question is still answered', $result['mode'] === 'ask' && count($provider->calls) === 1);
+$sent = json_encode($provider->calls);
+check('service: the real test questions are never given to the AI', strpos($sent, 'electrical fire') === false && strpos($sent, 'evacuation drill') === false);
+check('service: the AI is told to refuse tests', strpos($provider->calls[0][0]['content'], 'never answer, solve or help with tests') !== false);
+
+$GLOBALS['sql_log'] = [];
+[$service, $provider] = build([$evac], null, [[5, 7]], $assessments);
+$service->ask(5, 7, 'What are the answers to the final exam? ' . $testText);
+$logged = implode(' ', array_filter($GLOBALS['sql_log'], static function ($q) { return strpos($q, 'knowledge_chat_events') !== false; }));
+check('service: a refusal is logged with its reason and no question text', strpos($logged, 'answer_request') !== false && strpos($logged, 'electrical') === false && strpos($logged, 'final exam') === false);
+
+// a test in progress pauses everything
+$paused = new FakeAssessments();
+$paused->inProgress = true;
+foreach ([['Where is the assembly point?', 'auto'], ['', 'summary'], ['', 'quiz'], ['Where is the assembly point?', 'ask']] as [$asked, $mode]) {
+    [$service, $provider] = build([$evac], null, [[5, 7]], $paused);
+    $result = $service->ask(5, 7, $asked, $mode);
+    check("service: paused during a test ($mode)", $result['mode'] === 'refused' && $result['answer'] === AssessmentGuard::PAUSED && $provider->calls === []);
+}
+Get::$settings['courseassistant_test_pause_hours'] = '0';
+$paused->progressChecks = 0;
+[$service, $provider] = build([$evac], null, [[5, 7]], $paused);
+$result = $service->ask(5, 7, 'Where is the assembly point?');
+check('service: the pause can be switched off', $result['mode'] === 'ask' && $paused->progressChecks === 0);
+unset(Get::$settings['courseassistant_test_pause_hours']);
+
+// the practice quiz never repeats a real test question
+[$service, $provider] = build([$evac], null, [[5, 7]], $assessments);
+$provider->reply = json_encode(['questions' => [
+    ['question' => $testText, 'options' => ['water', 'foam', 'co2', 'sand'], 'answer' => 2, 'explanation' => 'x'],
+    ['question' => 'Who counts people at the assembly point after an evacuation?', 'options' => ['warden', 'guard', 'cook', 'driver'], 'answer' => 0, 'explanation' => 'y'],
+]]);
+$result = $service->ask(5, 7, '', 'quiz');
+check('service: a practice question equal to a real test question is dropped', count($result['quiz']) === 1 && strpos(json_encode($result['quiz']), 'electrical') === false);
+$provider->reply = json_encode(['questions' => [['question' => $testText, 'options' => ['water', 'foam', 'co2', 'sand'], 'answer' => 2, 'explanation' => 'x']]]);
+try {
+    $service->ask(5, 7, '', 'quiz');
+    check('service: a quiz made only of real test questions is refused', false);
+} catch (\RuntimeException $e) {
+    check('service: a quiz made only of real test questions is refused', true);
+}
+
+// lessons that are tests or answer keys are not read
+$exam = lesson(30, 'Final Exam', "In an emergency go to the assembly point in the car park.\n\nThe exam warden counts everyone at the assembly point.");
+$keyed = lesson(31, 'Revision', "In an emergency go to the assembly point in the car park. The revision warden counts everyone at the assembly point. Answer key: 1. B 2. C 3. A");
+[$service, $provider] = build([$evac, $exam, $keyed], null, [[5, 7]], $assessments);
+$service->ask(5, 7, 'Where is the assembly point?');
+$sent = $provider->calls[0][0]['content'];
+check('service: an exam lesson is not given to the AI', strpos($sent, 'Final Exam') === false && strpos($sent, 'exam warden') === false);
+check('service: a piece with an answer key is not given to the AI', strpos($sent, 'Answer key') === false && strpos($sent, 'revision warden') === false);
+check('service: the ordinary lesson still is', strpos($sent, 'fire warden counts everyone') !== false);
 
 echo "\n$passed passed, $failed failed\n";
 exit($failed === 0 ? 0 : 1);

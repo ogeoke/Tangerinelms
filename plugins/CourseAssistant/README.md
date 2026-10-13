@@ -1,7 +1,12 @@
 # Course Assistant
 
 Help inside a course: a learner asks about the course material, asks for a summary, or practises with a short quiz.
-It needs the Knowledge Assistant (1.5.0 or later), whose AI provider, key and model it uses.
+It needs the Knowledge Assistant (1.5.1 or later), whose AI provider, key and model it uses.
+
+**Activate in this order:** KnowledgeRepository, KnowledgeAssistant, CourseAssistant (deactivate in the reverse order). The Plugin
+Manager enforces this: it will not activate the Course Assistant while the Knowledge Assistant is off, and will not deactivate
+or uninstall the Knowledge Assistant while the Course Assistant is on. The API key is entered once, in Knowledge AI Assistant,
+Settings.
 
 ## How it is wired in
 
@@ -12,8 +17,9 @@ The plugin changes no base application code. It touches the LMS in two ways:
 - It registers one route, `lms/courseassistant` (`status` and `ask`).
 
 It makes its own two tables (`courseassistant_index`, `courseassistant_chunks`; MySQL and MSSQL scripts in `db/`) and
-keeps the embeddings in the Knowledge Assistant's `knowledge_chat_embeddings`. The Knowledge Assistant's file reader got
-one small change: it can read from another folder (the lesson folder).
+keeps the embeddings in the Knowledge Assistant's `knowledge_chat_embeddings`. It reads lesson files with the Knowledge
+Assistant's file reader, which since Knowledge Assistant 1.5.1 can be given a folder to read from. This plugin does not edit any
+file of the Knowledge Assistant.
 
 ## What it reads
 

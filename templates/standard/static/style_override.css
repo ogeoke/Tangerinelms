@@ -1725,6 +1725,18 @@ section.content:has(#global_conf) :is(.content-header, .tab-content) {
   background: rgba(0, 0, 0, 0.04) !important;
 }
 
+/* The open sidebar keeps the hovered label visible. The template's mini-sidebar flyout rule hides it on hover. */
+body.sidebar-mini.sidebar-collapse.sidebar-open .main-sidebar .sidebar-menu > li:hover > a > span:not(.pull-right) {
+  display: flex !important;
+  position: static !important;
+  left: auto !important;
+  top: auto !important;
+  width: auto !important;
+  margin-left: 0 !important;
+  padding: 0 !important;
+  background-color: transparent !important;
+}
+
 /* --- Active: top-level item --- */
 .theme-primary.light-skin .sidebar-menu > li.active:not(.treeview) > a {
   background-color: rgba(0, 109, 67, 0.08) !important;

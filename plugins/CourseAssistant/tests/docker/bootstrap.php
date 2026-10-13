@@ -44,7 +44,7 @@ namespace FormaLms\lib {
 
 class Get
 {
-    public static $settings = ['courseassistant_enabled' => 'on', 'knowledgeassistant_enabled' => 'on', 'knowledgeassistant_semantic_enabled' => 'off', 'pathlesson' => 'item/', 'pathscorm' => 'scorm/'];
+    public static $settings = ['courseassistant_enabled' => 'on', 'aicore_enabled' => 'on', 'aicore_semantic_enabled' => 'off', 'pathlesson' => 'item/', 'pathscorm' => 'scorm/'];
 
     public static function sett($k, $d = null)
     {

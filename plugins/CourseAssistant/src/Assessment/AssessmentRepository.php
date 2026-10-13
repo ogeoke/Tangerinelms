@@ -2,7 +2,7 @@
 
 namespace Plugin\CourseAssistant\Assessment;
 
-use Plugin\KnowledgeAssistant\Repository\SqlRepository;
+use Plugin\AiCore\Support\SqlRepository;
 
 /**
  * What the LMS knows about the tests of a course, read only to protect them: the text of their questions (to recognise a

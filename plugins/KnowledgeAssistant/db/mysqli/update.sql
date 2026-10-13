@@ -60,11 +60,3 @@ PREPARE ka_stmt FROM @ka_sql;
 EXECUTE ka_stmt;
 DEALLOCATE PREPARE ka_stmt;
 
-CREATE TABLE IF NOT EXISTS knowledge_chat_embeddings (
-    content_hash CHAR(64) NOT NULL,
-    model VARCHAR(64) NOT NULL,
-    dimensions INT NOT NULL,
-    vector_data LONGTEXT NOT NULL,
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY (content_hash, model, dimensions)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

@@ -6,4 +6,3 @@ DROP TABLE IF EXISTS knowledge_chat_rate_limits;
 DROP TABLE IF EXISTS knowledge_chat_events;
 DROP TABLE IF EXISTS knowledge_chat_unanswered;
 
-DROP TABLE IF EXISTS knowledge_chat_embeddings;

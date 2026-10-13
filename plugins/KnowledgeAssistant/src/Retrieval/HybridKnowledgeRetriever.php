@@ -2,6 +2,8 @@
 
 namespace Plugin\KnowledgeAssistant\Retrieval;
 
+use Plugin\AiCore\Embedding\HybridRanker;
+
 /**
  * Keyword search plus search by meaning. If the meaning search finds nothing or is off, the result is exactly the
  * keyword search, as before.

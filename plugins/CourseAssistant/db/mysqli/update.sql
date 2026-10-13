@@ -25,3 +25,12 @@ CREATE TABLE IF NOT EXISTS courseassistant_chunks (
     KEY cassist_chunk_hash (content_hash),
     KEY cassist_chunk_tenant (tenant_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS courseassistant_events (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    event_type VARCHAR(32) NOT NULL,
+    user_id INT NOT NULL,
+    details_json LONGTEXT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    KEY cassist_event_type (event_type, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

@@ -2,11 +2,11 @@
 
 namespace Plugin\KnowledgeAssistant\Indexing;
 
-use Plugin\KnowledgeAssistant\Ai\KnowledgeAiProviderFactory;
-use Plugin\KnowledgeAssistant\Ai\KnowledgeEmbeddingProviderInterface;
+use Plugin\AiCore\Ai\ProviderFactory;
+use Plugin\AiCore\Ai\EmbeddingProviderInterface;
 use Plugin\KnowledgeAssistant\Repository\KnowledgeChatEmbeddingRepository;
-use Plugin\KnowledgeAssistant\Retrieval\EmbeddingCodec;
-use Plugin\KnowledgeAssistant\Support\Settings;
+use Plugin\AiCore\Embedding\EmbeddingCodec;
+use Plugin\AiCore\Support\Settings as AiSettings;
 
 /**
  * Makes the embeddings of the indexed chunks that do not have one yet. Best effort: a failure never stops the indexing,
@@ -24,10 +24,10 @@ final class KnowledgeChatEmbeddingIndexer
     private $embeddings;
     private $providers;
 
-    public function __construct(?KnowledgeChatEmbeddingRepository $embeddings = null, ?KnowledgeAiProviderFactory $providers = null)
+    public function __construct(?KnowledgeChatEmbeddingRepository $embeddings = null, ?ProviderFactory $providers = null)
     {
         $this->embeddings = $embeddings ?: new KnowledgeChatEmbeddingRepository();
-        $this->providers = $providers ?: new KnowledgeAiProviderFactory();
+        $this->providers = $providers ?: new ProviderFactory('knowledgeassistant');
     }
 
     /**
@@ -38,15 +38,15 @@ final class KnowledgeChatEmbeddingIndexer
      */
     public function embedMissing(float $seconds = 20.0, ?int $itemId = null): array
     {
-        $model = Settings::embeddingModel();
-        $dimensions = Settings::embeddingDimensions();
+        $model = AiSettings::embeddingModel();
+        $dimensions = AiSettings::embeddingDimensions();
         $result = ['embedded' => 0, 'status' => 'ok'];
-        if (!Settings::semanticEnabled()) {
+        if (!AiSettings::semanticEnabled()) {
             $result['status'] = 'off';
         } else {
             try {
                 $provider = $this->providers->create();
-                if (!$provider instanceof KnowledgeEmbeddingProviderInterface || !$provider->isConfigured()) {
+                if (!$provider instanceof EmbeddingProviderInterface || !$provider->isConfigured()) {
                     $result['status'] = 'not_configured';
                 } else {
                     $result['embedded'] = $this->run($provider, $model, $dimensions, $seconds, $itemId);
@@ -65,10 +65,10 @@ final class KnowledgeChatEmbeddingIndexer
      */
     public function purge(): void
     {
-        $this->embeddings->purge(Settings::embeddingModel(), Settings::embeddingDimensions());
+        $this->embeddings->purge(AiSettings::embeddingModel(), AiSettings::embeddingDimensions());
     }
 
-    private function run(KnowledgeEmbeddingProviderInterface $provider, string $model, int $dimensions, float $seconds, ?int $itemId): int
+    private function run(EmbeddingProviderInterface $provider, string $model, int $dimensions, float $seconds, ?int $itemId): int
     {
         $deadline = microtime(true) + $seconds;
         $embedded = 0;

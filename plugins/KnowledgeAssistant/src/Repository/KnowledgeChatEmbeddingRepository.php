@@ -16,7 +16,7 @@ final class KnowledgeChatEmbeddingRepository extends SqlRepository
     public function missing(string $model, int $dimensions, int $limit, ?int $itemId = null): array
     {
         $rows = $this->rows('SELECT kc.content_hash, kc.title, kc.content FROM knowledge_chat_chunks kc WHERE NOT EXISTS ('
-            . 'SELECT 1 FROM knowledge_chat_embeddings e WHERE e.content_hash = kc.content_hash AND e.model = ' . $this->q($model) . ' AND e.dimensions = ' . $dimensions . ')'
+            . 'SELECT 1 FROM aicore_embeddings e WHERE e.content_hash = kc.content_hash AND e.model = ' . $this->q($model) . ' AND e.dimensions = ' . $dimensions . ')'
             . ($itemId !== null ? ' AND kc.knowledge_item_id = ' . $itemId : '')
             . ' ORDER BY kc.id ASC ' . sql_get_limit(max(1, $limit) * 2, 0, true));
         $unique = [];
@@ -32,11 +32,11 @@ final class KnowledgeChatEmbeddingRepository extends SqlRepository
 
     public function store(string $hash, string $model, int $dimensions, string $packed): bool
     {
-        if ($this->row('SELECT 1 AS found FROM knowledge_chat_embeddings WHERE content_hash = ' . $this->q($hash) . ' AND model = ' . $this->q($model) . ' AND dimensions = ' . $dimensions) !== null) {
+        if ($this->row('SELECT 1 AS found FROM aicore_embeddings WHERE content_hash = ' . $this->q($hash) . ' AND model = ' . $this->q($model) . ' AND dimensions = ' . $dimensions) !== null) {
             return true;
         }
 
-        return (bool)sql_query('INSERT INTO knowledge_chat_embeddings (content_hash, model, dimensions, vector_data, created_at) VALUES ('
+        return (bool)sql_query('INSERT INTO aicore_embeddings (content_hash, model, dimensions, vector_data, created_at) VALUES ('
             . $this->q($hash) . ', ' . $this->q($model) . ', ' . $dimensions . ', ' . $this->q($packed) . ', ' . $this->now() . ')');
     }
 
@@ -45,8 +45,8 @@ final class KnowledgeChatEmbeddingRepository extends SqlRepository
      */
     public function purge(string $model, int $dimensions): void
     {
-        sql_query('DELETE FROM knowledge_chat_embeddings WHERE model <> ' . $this->q($model) . ' OR dimensions <> ' . $dimensions
-            . ' OR NOT EXISTS (SELECT 1 FROM knowledge_chat_chunks kc WHERE kc.content_hash = knowledge_chat_embeddings.content_hash)');
+        sql_query('DELETE FROM aicore_embeddings WHERE model <> ' . $this->q($model) . ' OR dimensions <> ' . $dimensions
+            . ' OR NOT EXISTS (SELECT 1 FROM knowledge_chat_chunks kc WHERE kc.content_hash = aicore_embeddings.content_hash)');
     }
 
     /**
@@ -55,7 +55,7 @@ final class KnowledgeChatEmbeddingRepository extends SqlRepository
     public function stats(string $model, int $dimensions): array
     {
         $chunks = $this->row('SELECT COUNT(DISTINCT content_hash) AS total FROM knowledge_chat_chunks');
-        $embedded = $this->row('SELECT COUNT(DISTINCT kc.content_hash) AS total FROM knowledge_chat_chunks kc JOIN knowledge_chat_embeddings e ON e.content_hash = kc.content_hash'
+        $embedded = $this->row('SELECT COUNT(DISTINCT kc.content_hash) AS total FROM knowledge_chat_chunks kc JOIN aicore_embeddings e ON e.content_hash = kc.content_hash'
             . ' AND e.model = ' . $this->q($model) . ' AND e.dimensions = ' . $dimensions);
 
         return ['chunks' => (int)($chunks['total'] ?? 0), 'embedded' => (int)($embedded['total'] ?? 0)];
@@ -70,7 +70,7 @@ final class KnowledgeChatEmbeddingRepository extends SqlRepository
     {
         return $this->rows('SELECT kc.id, kc.knowledge_item_id, e.vector_data FROM knowledge_chat_chunks kc'
             . ' JOIN knowledge_items ki ON ki.id = kc.knowledge_item_id'
-            . ' JOIN knowledge_chat_embeddings e ON e.content_hash = kc.content_hash AND e.model = ' . $this->q($model) . ' AND e.dimensions = ' . $dimensions
+            . ' JOIN aicore_embeddings e ON e.content_hash = kc.content_hash AND e.model = ' . $this->q($model) . ' AND e.dimensions = ' . $dimensions
             . ' WHERE ' . $itemCondition . ' ORDER BY kc.id ASC ' . sql_get_limit($limit, 0, true));
     }
 

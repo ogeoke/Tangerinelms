@@ -1,8 +1,8 @@
 <?php
 
-namespace Plugin\KnowledgeAssistant\Ai;
+namespace Plugin\AiCore\Ai;
 
-final class OpenAiKnowledgeProvider implements KnowledgeAiProviderInterface, KnowledgeEmbeddingProviderInterface
+final class OpenAiProvider implements AiProviderInterface, EmbeddingProviderInterface
 {
     private $apiKey;
     private $model;
@@ -50,10 +50,10 @@ final class OpenAiKnowledgeProvider implements KnowledgeAiProviderInterface, Kno
         return ['success' => $success, 'status' => $status, 'provider' => 'OpenAI', 'model' => $this->model, 'message' => $message, 'diagnostic' => $diagnostic];
     }
 
-    public function generateResponse(array $messages, array $options = []): KnowledgeAiResponse
+    public function generateResponse(array $messages, array $options = []): AiResponse
     {
-        if (!$this->isConfigured()) throw new KnowledgeAiException('The AI provider is not configured.');
-        if (!function_exists('curl_init')) throw new KnowledgeAiException('The server HTTP client is unavailable.');
+        if (!$this->isConfigured()) throw new AiException('The AI provider is not configured.');
+        if (!function_exists('curl_init')) throw new AiException('The server HTTP client is unavailable.');
         $payload = ['model' => $this->model, 'messages' => $messages, 'temperature' => 0.1, 'max_tokens' => max(100, min(4000, (int)($options['max_tokens'] ?? 700)))];
         $curl = curl_init('https://api.openai.com/v1/chat/completions');
         curl_setopt_array($curl, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_CONNECTTIMEOUT => 10, CURLOPT_TIMEOUT => 45, CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . $this->apiKey, 'Content-Type: application/json'], CURLOPT_POSTFIELDS => json_encode($payload)]);
@@ -61,21 +61,21 @@ final class OpenAiKnowledgeProvider implements KnowledgeAiProviderInterface, Kno
         $error = curl_error($curl);
         $status = (int)curl_getinfo($curl, CURLINFO_HTTP_CODE);
         curl_close($curl);
-        if ($body === false || $error !== '') throw new KnowledgeAiException('The AI provider could not be reached.');
+        if ($body === false || $error !== '') throw new AiException('The AI provider could not be reached.');
         $decoded = json_decode($body, true);
-        if ($status < 200 || $status >= 300 || !is_array($decoded)) throw new KnowledgeAiException($status === 429 ? 'The AI provider rate limit was reached.' : 'The AI provider returned an error.');
+        if ($status < 200 || $status >= 300 || !is_array($decoded)) throw new AiException($status === 429 ? 'The AI provider rate limit was reached.' : 'The AI provider returned an error.');
         $text = trim((string)($decoded['choices'][0]['message']['content'] ?? ''));
-        if ($text === '') throw new KnowledgeAiException('The AI provider returned an empty response.');
-        return new KnowledgeAiResponse($text, isset($decoded['usage']['total_tokens']) ? (int)$decoded['usage']['total_tokens'] : null);
+        if ($text === '') throw new AiException('The AI provider returned an empty response.');
+        return new AiResponse($text, isset($decoded['usage']['total_tokens']) ? (int)$decoded['usage']['total_tokens'] : null);
     }
 
     public function embed(array $texts, int $dimensions): array
     {
-        if (!$this->isConfigured()) throw new KnowledgeAiException('The AI provider is not configured.');
-        if (!function_exists('curl_init')) throw new KnowledgeAiException('The server HTTP client is unavailable.');
+        if (!$this->isConfigured()) throw new AiException('The AI provider is not configured.');
+        if (!function_exists('curl_init')) throw new AiException('The server HTTP client is unavailable.');
         $texts = array_values($texts);
         if (!$texts) return [];
-        $model = trim((string)\Plugin\KnowledgeAssistant\Support\Settings::get('embedding_model', 'text-embedding-3-small')) ?: 'text-embedding-3-small';
+        $model = \Plugin\AiCore\Support\Settings::embeddingModel();
         $payload = ['model' => $model, 'input' => $texts];
         // only the text-embedding-3 models can return shorter vectors
         if (strpos($model, 'text-embedding-3') === 0 && $dimensions > 0) $payload['dimensions'] = $dimensions;
@@ -85,16 +85,16 @@ final class OpenAiKnowledgeProvider implements KnowledgeAiProviderInterface, Kno
         $error = curl_error($curl);
         $status = (int)curl_getinfo($curl, CURLINFO_HTTP_CODE);
         curl_close($curl);
-        if ($body === false || $error !== '') throw new KnowledgeAiException('The AI provider could not be reached.');
+        if ($body === false || $error !== '') throw new AiException('The AI provider could not be reached.');
         $decoded = json_decode($body, true);
-        if ($status < 200 || $status >= 300 || !is_array($decoded) || !isset($decoded['data'])) throw new KnowledgeAiException($status === 429 ? 'The AI provider rate limit was reached.' : 'The AI provider returned an error.');
+        if ($status < 200 || $status >= 300 || !is_array($decoded) || !isset($decoded['data'])) throw new AiException($status === 429 ? 'The AI provider rate limit was reached.' : 'The AI provider returned an error.');
         $vectors = [];
         foreach ($decoded['data'] as $item) {
             $vectors[(int)($item['index'] ?? count($vectors))] = array_map('floatval', (array)($item['embedding'] ?? []));
         }
         ksort($vectors);
         $vectors = array_values($vectors);
-        if (count($vectors) !== count($texts) || in_array([], $vectors, true)) throw new KnowledgeAiException('The AI provider returned an incomplete response.');
+        if (count($vectors) !== count($texts) || in_array([], $vectors, true)) throw new AiException('The AI provider returned an incomplete response.');
         return $vectors;
     }
 }

@@ -3,8 +3,8 @@
 namespace Plugin\CourseAssistant\Content;
 
 use Plugin\CourseAssistant\Text\CourseText;
-use Plugin\KnowledgeAssistant\Indexing\KnowledgeFileTextExtractor;
-use Plugin\KnowledgeAssistant\Repository\SqlRepository;
+use Plugin\AiCore\Text\FileTextExtractor;
+use Plugin\AiCore\Support\SqlRepository;
 
 /**
  * Reads what a learner can see of a course: its visible, published, approved learning objects. HTML pages and lesson files
@@ -123,7 +123,7 @@ class CourseContentReader extends SqlRepository
     private function extractFile(array $source): array
     {
         $description = (string)$source['description'];
-        $extractor = new KnowledgeFileTextExtractor($this->lessonDirectory());
+        $extractor = new FileTextExtractor($this->lessonDirectory());
         $attachment = ['original_filename' => $source['file'], 'stored_filename' => $source['file']];
         if (!$extractor->supports($attachment)) {
             return ['text' => $description, 'readable' => false, 'note' => 'Only the title and description can be seen (' . strtolower((string)pathinfo($source['file'], PATHINFO_EXTENSION)) . ' files are not read).'];

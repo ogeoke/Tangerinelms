@@ -1,6 +1,6 @@
 <?php
 
-namespace Plugin\KnowledgeAssistant\Retrieval;
+namespace Plugin\AiCore\Embedding;
 
 /**
  * Stores an embedding (a list of numbers that stands for the meaning of a text) as a short text, and compares two of them.

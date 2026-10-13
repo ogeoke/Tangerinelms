@@ -19,6 +19,9 @@ class Plugin extends \FormaPlugin
             return;
         }
         $loaded = true;
+        // the AI provider, key, embeddings and usage count come from AiCore
+        $aiCore = _plugins_ . '/AiCore/Plugin.php';
+        if (is_file($aiCore)) require_once $aiCore;
         $repositoryPlugin = _plugins_ . '/KnowledgeRepository/Plugin.php';
         if (is_file($repositoryPlugin)) require_once $repositoryPlugin;
         $pluginAutoload = __DIR__ . '/vendor/autoload.php';
@@ -44,9 +47,16 @@ class Plugin extends \FormaPlugin
             && \Plugin\KnowledgeRepository\Plugin::isAvailable();
     }
 
+    public static function aiCoreAvailable(): bool
+    {
+        self::bootstrap();
+        return class_exists('Plugin\\AiCore\\Plugin', false)
+            && \Plugin\AiCore\Plugin::isAvailable();
+    }
+
     /**
      * True only when this plugin itself is active AND its required
-     * KnowledgeRepository dependency is active. Callers that gate access
+     * KnowledgeRepository and AiCore dependencies are active. Callers that gate access
      * (web controllers, mobile API) should use this rather than
      * repositoryAvailable() alone, which does not check this plugin's own
      * activation state.
@@ -54,7 +64,7 @@ class Plugin extends \FormaPlugin
     public static function isAvailable(): bool
     {
         self::bootstrap();
-        return \PluginManager::is_plugin_active(self::getName()) && self::repositoryAvailable();
+        return \PluginManager::is_plugin_active(self::getName()) && self::repositoryAvailable() && self::aiCoreAvailable();
     }
 
     public static function install()
@@ -155,12 +165,6 @@ class Plugin extends \FormaPlugin
             'knowledgeassistant_provider_test_message' => ['string', 255, '', 190],
             'knowledgeassistant_personal_enabled' => ['enum', 3, 'on', 200],
             'knowledgeassistant_personal_use_ai' => ['enum', 3, 'on', 210],
-            'knowledgeassistant_semantic_enabled' => ['enum', 3, 'on', 220],
-            'knowledgeassistant_embedding_model' => ['string', 80, 'text-embedding-3-small', 230],
-            'knowledgeassistant_embedding_dimensions' => ['int', 4, '256', 240],
-            'knowledgeassistant_semantic_floor' => ['int', 2, '25', 250],
-            'knowledgeassistant_semantic_ceiling' => ['int', 3, '60', 260],
-            'knowledgeassistant_semantic_max_chunks' => ['int', 6, '20000', 270],
         ];
     }
 }

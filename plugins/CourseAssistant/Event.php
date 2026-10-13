@@ -9,7 +9,7 @@ require_once __DIR__ . '/Plugin.php';
 Events::listen('knowledge.repository.widget', static function (): void {
     try {
         if (!defined('LMS') || LMS !== true || !\Plugin\CourseAssistant\Plugin::isAvailable() || !\Plugin\CourseAssistant\Support\Settings::enabled()
-            || !\Plugin\KnowledgeAssistant\Support\Settings::enabled()) {
+            || !\Plugin\AiCore\Support\Settings::enabled()) {
             return;
         }
         $user = \FormaLms\lib\FormaUser::getCurrentUser();

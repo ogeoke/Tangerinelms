@@ -9,7 +9,7 @@ use Plugin\KnowledgeAssistant\Repository\KnowledgeChatMessageRepository;
 use Plugin\KnowledgeAssistant\Conversation\KnowledgeChatConversationService;
 use Plugin\KnowledgeAssistant\Repository\KnowledgeUnansweredQuestionRepository;
 use Plugin\KnowledgeAssistant\Analytics\KnowledgeAssistantDashboardService;
-use Plugin\KnowledgeAssistant\Ai\KnowledgeAiProviderFactory;
+use Plugin\AiCore\Ai\ProviderFactory;
 
 class KnowledgeassistantAdmController extends AdmController
 {
@@ -69,7 +69,7 @@ class KnowledgeassistantAdmController extends AdmController
             $result = ['success' => false, 'status' => 'configuration_missing', 'provider' => $configuration['provider'], 'model' => $configuration['model'], 'message' => $configuration['message'], 'diagnostic' => []];
         } else {
             try {
-                $result = (new KnowledgeAiProviderFactory())->create()->testConnection();
+                $result = (new ProviderFactory('knowledgeassistant'))->create()->testConnection();
             } catch (Throwable $e) {
                 $result = ['success' => false, 'status' => 'failed', 'provider' => ucfirst($providerName), 'model' => $model, 'message' => 'The AI provider connection test could not be completed.', 'diagnostic' => ['exception_class' => get_class($e), 'exception_message' => $e->getMessage()]];
             }

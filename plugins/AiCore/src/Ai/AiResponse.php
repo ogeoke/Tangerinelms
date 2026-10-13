@@ -1,8 +1,8 @@
 <?php
 
-namespace Plugin\KnowledgeAssistant\Ai;
+namespace Plugin\AiCore\Ai;
 
-final class KnowledgeAiResponse
+final class AiResponse
 {
     public $text;
     public $tokenUsage;

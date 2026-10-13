@@ -12,20 +12,21 @@ $stub = sys_get_temp_dir() . '/ka_personal_' . getmypid();
 file_put_contents($stub . '/get.php', '<?php namespace FormaLms\lib; class Get { public static $settings = []; public static function sett($k, $d = null) { return array_key_exists($k, self::$settings) ? self::$settings[$k] : $d; } }');
 require_once $stub . '/get.php';
 
-spl_autoload_register(static function (string $class): void {
-    $prefix = 'Plugin\\KnowledgeAssistant\\';
-    if (strpos($class, $prefix) === 0) {
-        $file = __DIR__ . '/../src/' . str_replace('\\', '/', substr($class, strlen($prefix))) . '.php';
-        if (is_file($file)) {
-            require_once $file;
+foreach (['Plugin\\KnowledgeAssistant\\' => __DIR__ . '/../src/', 'Plugin\\AiCore\\' => __DIR__ . '/../../AiCore/src/'] as $prefix => $dir) {
+    spl_autoload_register(static function (string $class) use ($prefix, $dir): void {
+        if (strpos($class, $prefix) === 0) {
+            $file = $dir . str_replace('\\', '/', substr($class, strlen($prefix))) . '.php';
+            if (is_file($file)) {
+                require_once $file;
+            }
         }
-    }
-});
+    });
+}
 
 use FormaLms\lib\Get;
-use Plugin\KnowledgeAssistant\Ai\KnowledgeAiProviderFactory;
-use Plugin\KnowledgeAssistant\Ai\KnowledgeAiResponse;
-use Plugin\KnowledgeAssistant\Ai\KnowledgeEmbeddingProviderInterface;
+use Plugin\AiCore\Ai\ProviderFactory;
+use Plugin\AiCore\Ai\AiResponse;
+use Plugin\AiCore\Ai\EmbeddingProviderInterface;
 use Plugin\KnowledgeAssistant\Conversation\KnowledgeChatService;
 use Plugin\KnowledgeAssistant\Indexing\KnowledgeChatEmbeddingIndexer;
 use Plugin\KnowledgeAssistant\Intent\KnowledgeChatIntentRouter;
@@ -33,9 +34,9 @@ use Plugin\KnowledgeAssistant\Learner\LearnerAnswerComposer;
 use Plugin\KnowledgeAssistant\Learner\LearnerQuestionMatcher as Q;
 use Plugin\KnowledgeAssistant\Learner\LearnerSnapshot;
 use Plugin\KnowledgeAssistant\Repository\KnowledgeChatEmbeddingRepository;
-use Plugin\KnowledgeAssistant\Retrieval\EmbeddingCodec;
+use Plugin\AiCore\Embedding\EmbeddingCodec;
 use Plugin\KnowledgeAssistant\Retrieval\HybridKnowledgeRetriever;
-use Plugin\KnowledgeAssistant\Retrieval\HybridRanker;
+use Plugin\AiCore\Embedding\HybridRanker;
 use Plugin\KnowledgeAssistant\Retrieval\KnowledgeRetrieverInterface;
 
 $fail = 0;
@@ -235,7 +236,7 @@ function sql_get_limit($n, $o = 0, $p = false) { return 'LIMIT ' . (int)$n; }
 $count = function ($needle) { return count(array_filter($GLOBALS['queries'], function ($q) use ($needle) { return strpos($q, $needle) !== false; })); };
 
 // the indexer: batches, stored once, stops when nothing can be stored
-class FakeEmbedder implements KnowledgeEmbeddingProviderInterface, Plugin\KnowledgeAssistant\Ai\KnowledgeAiProviderInterface
+class FakeEmbedder implements EmbeddingProviderInterface, Plugin\AiCore\Ai\AiProviderInterface
 {
     public $calls = [];
     public $fail = false;
@@ -245,18 +246,18 @@ class FakeEmbedder implements KnowledgeEmbeddingProviderInterface, Plugin\Knowle
     public function embed(array $texts, int $dimensions): array
     {
         $this->calls[] = count($texts);
-        if ($this->fail) { throw new Plugin\KnowledgeAssistant\Ai\KnowledgeAiException('down'); }
+        if ($this->fail) { throw new Plugin\AiCore\Ai\AiException('down'); }
         $vectors = array_map(function ($t) { return [0.1, 0.2, 0.3]; }, $texts);
         if ($this->emptyFrom !== null) { foreach (array_keys($vectors) as $i) { if ($i >= $this->emptyFrom) { $vectors[$i] = []; } } }
         return $vectors;
     }
-    public function generateResponse(array $messages, array $options = []): KnowledgeAiResponse { throw new RuntimeException('not used'); }
+    public function generateResponse(array $messages, array $options = []): AiResponse { throw new RuntimeException('not used'); }
     public function testConnection(): array { return []; }
 }
-class FakeFactory extends KnowledgeAiProviderFactory
+class FakeFactory extends ProviderFactory
 {
     public $provider;
-    public function create(): Plugin\KnowledgeAssistant\Ai\KnowledgeAiProviderInterface { return $this->provider; }
+    public function create(): Plugin\AiCore\Ai\AiProviderInterface { return $this->provider; }
 }
 $embedder = new FakeEmbedder();
 $factory = new FakeFactory();
@@ -269,17 +270,17 @@ $GLOBALS['answers'] = [
     'COUNT(DISTINCT kc.content_hash)' => [['total' => 100]],
     'SELECT 1 AS found' => [],
 ];
-Get::$settings = ['knowledgeassistant_semantic_enabled' => 'on'];
+Get::$settings = ['aicore_semantic_enabled' => 'on'];
 $indexer = new KnowledgeChatEmbeddingIndexer(new KnowledgeChatEmbeddingRepository(), $factory);
 $r = $indexer->embedMissing(0.0);
 $check($r['status'] === 'ok' && $r['embedded'] === 48 && $embedder->calls === [48], 'embeddings are made 48 at a time and the run stops at its time budget (got ' . json_encode($r + ['calls' => $embedder->calls]) . ')');
-$check($count('INSERT INTO knowledge_chat_embeddings') === 48 && $count("'text-embedding-3-small', 256") === 48, 'each embedding is stored with its model and size');
+$check($count('INSERT INTO aicore_embeddings') === 48 && $count("'text-embedding-3-small', 256") === 48, 'each embedding is stored with its model and size');
 $GLOBALS['queries'] = [];
 $partial = new FakeEmbedder();
 $partial->emptyFrom = 40;
 $factory->provider = $partial;
 $r = $indexer->embedMissing(0.0);
-$check($r['embedded'] === 40 && $count('INSERT INTO knowledge_chat_embeddings') === 40, 'a text the provider returns no vector for is not stored (it is tried again next time)');
+$check($r['embedded'] === 40 && $count('INSERT INTO aicore_embeddings') === 40, 'a text the provider returns no vector for is not stored (it is tried again next time)');
 $GLOBALS['queries'] = [];
 $stalled = new FakeEmbedder();
 $factory->provider = $stalled;
@@ -288,7 +289,7 @@ $r = $indexer->embedMissing(5.0);
 $check($r['status'] === 'failed' && $r['embedded'] === 0, 'a provider failure is reported, not thrown (the chunks stay searchable by keywords)');
 $off = new FakeEmbedder(); $off->configured = false; $factory->provider = $off;
 $check($indexer->embedMissing(5.0)['status'] === 'not_configured' && $off->calls === [], 'no API key: nothing is sent');
-Get::$settings = ['knowledgeassistant_semantic_enabled' => 'off'];
+Get::$settings = ['aicore_semantic_enabled' => 'off'];
 $factory->provider = $embedder;
 $before = count($embedder->calls);
 $check($indexer->embedMissing(5.0)['status'] === 'off' && count($embedder->calls) === $before, 'switched off: nothing is sent');
@@ -310,7 +311,7 @@ $fakeLearner = new class($snap) { private $s; public function __construct($s) { 
 $aiProvider = new class {
     public $configured = true; public $sent = null; public $fail = false;
     public function isConfigured() { return $this->configured; }
-    public function generateResponse(array $messages, array $options = []) { $this->sent = $messages; if ($this->fail) { throw new RuntimeException('down'); } return new KnowledgeAiResponse('AI worded answer', 55); }
+    public function generateResponse(array $messages, array $options = []) { $this->sent = $messages; if ($this->fail) { throw new RuntimeException('down'); } return new AiResponse('AI worded answer', 55); }
 };
 $fakeProviders = new class($aiProvider) { private $p; public function __construct($p) { $this->p = $p; } public function create() { return $this->p; } };
 $service = (new ReflectionClass(KnowledgeChatService::class))->newInstanceWithoutConstructor();
@@ -343,20 +344,24 @@ $aiProvider->sent = null;
 $out = $answer->invoke($service, 7, 42, 1, 'What is due?', []);
 $check(strpos($out['answer'], 'not enrolled in any course') !== false && $aiProvider->sent === null, 'a learner with no courses gets the plain answer without calling the AI');
 
-// ---- the file reader, given a folder by another plugin (the Course Assistant reads lesson files from the course) ----
-$folder = sys_get_temp_dir() . '/ka_lessons_' . getmypid();
-@mkdir($folder, 0777, true);
-file_put_contents($folder . '/lesson.txt', "First line\r\n\r\n\r\nSecond   line");
-file_put_contents(sys_get_temp_dir() . '/ka_outside_' . getmypid() . '.txt', 'secret');
-$reader = new Plugin\KnowledgeAssistant\Indexing\KnowledgeFileTextExtractor($folder);
-$text = $reader->extract(['original_filename' => 'lesson.txt', 'stored_filename' => 'lesson.txt']);
-$check($reader->supports(['original_filename' => 'lesson.txt']) && strpos($text, 'First line') === 0 && strpos($text, 'Second') !== false, 'the file reader reads a file from the folder it is given');
+// ---- the Knowledge Repository file reader (the reading itself is AiCore's; this finds the file in the repository storage) ----
+$files = sys_get_temp_dir() . '/ka_files_' . getmypid();
+@mkdir($files . '/knowledge/docs', 0777, true);
+file_put_contents($files . '/knowledge/docs/policy.txt', "Leave policy\r\n\r\n\r\nTwenty days");
+file_put_contents($files . '/secret.txt', 'outside the repository');
+define('_files_', $files);
+file_put_contents($stub . '/km.php', '<?php namespace Plugin\KnowledgeRepository; class KnowledgeAttachmentManager { const BASE_STORAGE_PATH = "/knowledge"; }');
+require_once $stub . '/km.php';
+$reader = new Plugin\KnowledgeAssistant\Indexing\KnowledgeFileTextExtractor();
+$attachment = ['original_filename' => 'policy.txt', 'stored_filename' => 'policy.txt', 'storage_path' => 'knowledge/docs'];
+$check($reader->supports($attachment) && strpos($reader->extract($attachment), 'Leave policy') === 0 && $reader->getLastExtractor() === 'txt', 'the repository file reader reads an attachment through AiCore');
 $refused = function (array $attachment) use ($reader) {
     try { $reader->extract($attachment); } catch (RuntimeException $e) { return true; }
     return false;
 };
-$check($refused(['original_filename' => 'nothing.txt', 'stored_filename' => 'nothing.txt']), 'a file that is not in the given folder is refused');
-$check($refused(['original_filename' => 'x.txt', 'stored_filename' => '../ka_outside_' . getmypid() . '.txt']) || $reader->extract(['original_filename' => 'x.txt', 'stored_filename' => '../ka_outside_' . getmypid() . '.txt']) !== 'secret', 'a file name that tries to leave the folder never reads the file outside it');
+$check($refused(['original_filename' => 'secret.txt', 'stored_filename' => 'secret.txt', 'storage_path' => '']), 'a file outside the Knowledge Repository storage is refused');
+$check($refused(['original_filename' => 'secret.txt', 'stored_filename' => 'secret.txt', 'storage_path' => 'knowledge/../']), 'a storage path that climbs out of the repository is refused');
+$check($refused(['original_filename' => 'nothing.txt', 'stored_filename' => 'nothing.txt', 'storage_path' => 'knowledge/docs']), 'a missing file is refused');
 
 echo $fail ? "$fail failure(s)\n" : "all personal assistant checks passed\n";
 exit($fail ? 1 : 0);

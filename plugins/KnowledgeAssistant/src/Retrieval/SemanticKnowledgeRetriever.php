@@ -2,10 +2,13 @@
 
 namespace Plugin\KnowledgeAssistant\Retrieval;
 
-use Plugin\KnowledgeAssistant\Ai\KnowledgeAiProviderFactory;
-use Plugin\KnowledgeAssistant\Ai\KnowledgeEmbeddingProviderInterface;
+use Plugin\AiCore\Embedding\EmbeddingCodec;
+use Plugin\AiCore\Embedding\HybridRanker;
+
+use Plugin\AiCore\Ai\ProviderFactory;
+use Plugin\AiCore\Ai\EmbeddingProviderInterface;
 use Plugin\KnowledgeAssistant\Repository\KnowledgeChatEmbeddingRepository;
-use Plugin\KnowledgeAssistant\Support\Settings;
+use Plugin\AiCore\Support\Settings as AiSettings;
 use Plugin\KnowledgeRepository\KnowledgeService;
 
 /**
@@ -19,25 +22,25 @@ final class SemanticKnowledgeRetriever implements KnowledgeRetrieverInterface
     private $embeddings;
     private $providers;
 
-    public function __construct(?KnowledgeService $knowledge = null, ?KnowledgeChatEmbeddingRepository $embeddings = null, ?KnowledgeAiProviderFactory $providers = null)
+    public function __construct(?KnowledgeService $knowledge = null, ?KnowledgeChatEmbeddingRepository $embeddings = null, ?ProviderFactory $providers = null)
     {
         $this->knowledge = $knowledge ?: KnowledgeService::getInstance();
         $this->embeddings = $embeddings ?: new KnowledgeChatEmbeddingRepository();
-        $this->providers = $providers ?: new KnowledgeAiProviderFactory();
+        $this->providers = $providers ?: new ProviderFactory('knowledgeassistant');
     }
 
     public function search(string $query, int $userId, int $limit = 8): array
     {
         $query = trim((string)preg_replace('/\s+/u', ' ', $query));
-        if ($query === '' || $userId <= 0 || !Settings::semanticEnabled()) {
+        if ($query === '' || $userId <= 0 || !AiSettings::semanticEnabled()) {
             return [];
         }
         try {
             $provider = $this->providers->create();
-            if (!$provider instanceof KnowledgeEmbeddingProviderInterface || !$provider->isConfigured()) {
+            if (!$provider instanceof EmbeddingProviderInterface || !$provider->isConfigured()) {
                 return [];
             }
-            $vectors = $provider->embed([$query], Settings::embeddingDimensions());
+            $vectors = $provider->embed([$query], AiSettings::embeddingDimensions());
         } catch (\Throwable $e) {
             return [];
         }
@@ -46,11 +49,11 @@ final class SemanticKnowledgeRetriever implements KnowledgeRetrieverInterface
             return [];
         }
 
-        $floor = Settings::int('semantic_floor', 25, 0, 90) / 100;
-        $ceiling = Settings::int('semantic_ceiling', 60, 10, 100) / 100;
+        $floor = AiSettings::int('semantic_floor', 25, 0, 90) / 100;
+        $ceiling = AiSettings::int('semantic_ceiling', 60, 10, 100) / 100;
         $limit = max(1, min(20, $limit));
         $scored = [];
-        foreach ($this->embeddings->candidates(Settings::embeddingModel(), Settings::embeddingDimensions(), $this->knowledge->publicCondition('ki'), Settings::int('semantic_max_chunks', 20000, 100, 100000)) as $row) {
+        foreach ($this->embeddings->candidates(AiSettings::embeddingModel(), AiSettings::embeddingDimensions(), $this->knowledge->publicCondition('ki'), AiSettings::int('semantic_max_chunks', 20000, 100, 100000)) as $row) {
             $cosine = EmbeddingCodec::cosine($question, EmbeddingCodec::unpack((string)$row['vector_data']));
             if ($cosine > $floor) {
                 $scored[(int)$row['id']] = $cosine;

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plugin_manifest>
+    <title>AI Core</title>
+    <author>Zercom Systems</author>
+    <name>AiCore</name>
+    <version>1.0.0</version>
+    <description>The shared base of the AI plugins: AI provider, key and model, embeddings, usage and monthly allowance.</description>
+    <category>knowledge</category>
+    <icon>cpu</icon>
+</plugin_manifest>

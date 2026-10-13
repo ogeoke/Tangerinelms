@@ -3,11 +3,16 @@
     <title>Knowledge AI Assistant</title>
     <author>Zercom Systems</author>
     <name>KnowledgeAssistant</name>
-    <version>1.5.1</version>
+    <version>1.6.0</version>
     <description>Grounded AI assistance derived exclusively from the Knowledge Repository.</description>
     <category>knowledge</category>
     <icon>bot</icon>
     <dependencies>
+        <dependency>
+            <name>AiCore</name>
+            <version>1.0.0</version>
+            <required>true</required>
+        </dependency>
         <dependency>
             <name>KnowledgeRepository</name>
             <version>1.0.0</version>

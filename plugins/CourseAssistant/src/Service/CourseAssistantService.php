@@ -11,13 +11,13 @@ use Plugin\CourseAssistant\Index\CourseRanker;
 use Plugin\CourseAssistant\Intent\CourseIntent;
 use Plugin\CourseAssistant\Quiz\QuizParser;
 use Plugin\CourseAssistant\Support\Settings;
-use Plugin\KnowledgeAssistant\Ai\KnowledgeAiProviderFactory;
-use Plugin\KnowledgeAssistant\Ai\KnowledgeEmbeddingProviderInterface;
-use Plugin\KnowledgeAssistant\Conversation\KnowledgeChatRateLimiter;
-use Plugin\KnowledgeAssistant\Repository\KnowledgeChatEmbeddingRepository;
-use Plugin\KnowledgeAssistant\Retrieval\EmbeddingCodec;
-use Plugin\KnowledgeAssistant\Retrieval\HybridRanker;
-use Plugin\KnowledgeAssistant\Support\Settings as KnowledgeSettings;
+use Plugin\AiCore\Ai\ProviderFactory;
+use Plugin\AiCore\Ai\EmbeddingProviderInterface;
+use Plugin\AiCore\Limit\RateLimiter;
+use Plugin\AiCore\Embedding\EmbeddingStore;
+use Plugin\AiCore\Embedding\EmbeddingCodec;
+use Plugin\AiCore\Embedding\HybridRanker;
+use Plugin\AiCore\Support\Settings as AiSettings;
 
 /**
  * Help inside a course: answers about the course material, summaries and practice quizzes. The facts are the course's own
@@ -38,14 +38,14 @@ final class CourseAssistantService
     private $rateLimiter;
     private $assessments;
 
-    public function __construct(?CourseAccess $access = null, ?CourseIndexer $indexer = null, ?CourseIndexRepository $repository = null, ?KnowledgeAiProviderFactory $providers = null, ?KnowledgeChatRateLimiter $rateLimiter = null, ?AssessmentRepository $assessments = null)
+    public function __construct(?CourseAccess $access = null, ?CourseIndexer $indexer = null, ?CourseIndexRepository $repository = null, ?ProviderFactory $providers = null, ?RateLimiter $rateLimiter = null, ?AssessmentRepository $assessments = null)
     {
         $this->assessments = $assessments ?: new AssessmentRepository();
         $this->access = $access ?: new CourseAccess();
         $this->indexer = $indexer ?: new CourseIndexer();
         $this->repository = $repository ?: new CourseIndexRepository();
-        $this->providers = $providers ?: new KnowledgeAiProviderFactory();
-        $this->rateLimiter = $rateLimiter ?: new KnowledgeChatRateLimiter();
+        $this->providers = $providers ?: new ProviderFactory('courseassistant');
+        $this->rateLimiter = $rateLimiter ?: new RateLimiter('courseassistant');
     }
 
     /** What the panel shows before a question: the lessons and which of them the assistant can read. */
@@ -250,17 +250,17 @@ final class CourseAssistantService
      */
     private function semanticScores(int $courseId, string $question, array $chunks): array
     {
-        if (!KnowledgeSettings::semanticEnabled() || !$chunks) {
+        if (!AiSettings::semanticEnabled() || !$chunks) {
             return [];
         }
         try {
             $provider = $this->providers->create();
-            if (!$provider instanceof KnowledgeEmbeddingProviderInterface || !$provider->isConfigured()) {
+            if (!$provider instanceof EmbeddingProviderInterface || !$provider->isConfigured()) {
                 return [];
             }
-            $model = KnowledgeSettings::embeddingModel();
-            $dimensions = KnowledgeSettings::embeddingDimensions();
-            $store = new KnowledgeChatEmbeddingRepository();
+            $model = AiSettings::embeddingModel();
+            $dimensions = AiSettings::embeddingDimensions();
+            $store = new EmbeddingStore();
             $deadline = microtime(true) + 8.0;
             while (microtime(true) < $deadline && ($missing = $this->repository->missingEmbeddings($courseId, $model, $dimensions, 48))) {
                 $vectors = $provider->embed(array_map(static function (array $row): string {
@@ -281,8 +281,8 @@ final class CourseAssistantService
             if (!$stored || !$asked) {
                 return [];
             }
-            $floor = KnowledgeSettings::int('semantic_floor', 25, 0, 99) / 100;
-            $ceiling = KnowledgeSettings::int('semantic_ceiling', 60, 1, 100) / 100;
+            $floor = AiSettings::int('semantic_floor', 25, 0, 99) / 100;
+            $ceiling = AiSettings::int('semantic_ceiling', 60, 1, 100) / 100;
             $scores = [];
             foreach ($stored as $hash => $packed) {
                 $scores[$hash] = HybridRanker::semanticScore(EmbeddingCodec::cosine($asked, EmbeddingCodec::unpack($packed)), $floor, $ceiling);
@@ -332,7 +332,7 @@ final class CourseAssistantService
 
     private function usableCourse(int $userId, int $courseId): array
     {
-        if (!Settings::enabled() || !KnowledgeSettings::enabled()) {
+        if (!Settings::enabled() || !AiSettings::enabled()) {
             throw new \RuntimeException('The course help is currently unavailable.');
         }
         $course = $this->access->course($userId, $courseId);
@@ -351,6 +351,6 @@ final class CourseAssistantService
     private function event(int $userId, int $courseId, array $details): void
     {
         // no question text is kept: only what was asked for and how it was answered
-        sql_query("INSERT INTO knowledge_chat_events (event_type, user_id, details_json, created_at) VALUES ('course_help', " . $userId . ", '" . sql_escape_string(json_encode(['course_id' => $courseId] + $details)) . "', " . sql_get_current_date() . ')');
+        sql_query("INSERT INTO courseassistant_events (event_type, user_id, details_json, created_at) VALUES ('course_help', " . $userId . ", '" . sql_escape_string(json_encode(['course_id' => $courseId] + $details)) . "', " . sql_get_current_date() . ')');
     }
 }

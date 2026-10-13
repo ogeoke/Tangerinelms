@@ -2,7 +2,7 @@
 
 namespace Plugin\CourseAssistant\Index;
 
-use Plugin\KnowledgeAssistant\Repository\SqlRepository;
+use Plugin\AiCore\Support\SqlRepository;
 
 /** The pieces of each course, kept in courseassistant_chunks, and the signature that tells when a course changed. */
 class CourseIndexRepository extends SqlRepository
@@ -47,7 +47,7 @@ class CourseIndexRepository extends SqlRepository
     public function missingEmbeddings(int $courseId, string $model, int $dimensions, int $limit): array
     {
         $rows = $this->rows('SELECT c.content_hash, c.title, c.content FROM courseassistant_chunks c WHERE c.course_id = ' . $courseId . ' AND NOT EXISTS ('
-            . 'SELECT 1 FROM knowledge_chat_embeddings e WHERE e.content_hash = c.content_hash AND e.model = ' . $this->q($model) . ' AND e.dimensions = ' . $dimensions . ') ORDER BY c.id ASC '
+            . 'SELECT 1 FROM aicore_embeddings e WHERE e.content_hash = c.content_hash AND e.model = ' . $this->q($model) . ' AND e.dimensions = ' . $dimensions . ') ORDER BY c.id ASC '
             . sql_get_limit(max(1, $limit) * 2, 0, true));
         $unique = [];
         foreach ($rows as $row) {
@@ -64,7 +64,7 @@ class CourseIndexRepository extends SqlRepository
     public function vectors(int $courseId, string $model, int $dimensions): array
     {
         $vectors = [];
-        foreach ($this->rows('SELECT DISTINCT c.content_hash, e.vector_data FROM courseassistant_chunks c JOIN knowledge_chat_embeddings e ON e.content_hash = c.content_hash AND e.model = '
+        foreach ($this->rows('SELECT DISTINCT c.content_hash, e.vector_data FROM courseassistant_chunks c JOIN aicore_embeddings e ON e.content_hash = c.content_hash AND e.model = '
             . $this->q($model) . ' AND e.dimensions = ' . $dimensions . ' WHERE c.course_id = ' . $courseId) as $row) {
             $vectors[(string)$row['content_hash']] = (string)$row['vector_data'];
         }

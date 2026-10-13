@@ -1,6 +1,6 @@
 <?php
 
-namespace Plugin\KnowledgeAssistant\Retrieval;
+namespace Plugin\AiCore\Embedding;
 
 /**
  * Joins the keyword matches and the meaning matches into one ranked list.

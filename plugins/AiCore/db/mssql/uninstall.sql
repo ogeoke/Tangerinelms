@@ -1,0 +1,3 @@
+IF OBJECT_ID('aicore_usage', 'U') IS NOT NULL DROP TABLE aicore_usage;
+IF OBJECT_ID('aicore_rate_limits', 'U') IS NOT NULL DROP TABLE aicore_rate_limits;
+IF OBJECT_ID('aicore_embeddings', 'U') IS NOT NULL DROP TABLE aicore_embeddings;

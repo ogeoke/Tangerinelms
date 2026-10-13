@@ -2,7 +2,7 @@
 
 namespace Plugin\KnowledgeAssistant\Conversation;
 
-use Plugin\KnowledgeAssistant\Ai\KnowledgeAiProviderFactory;
+use Plugin\AiCore\Ai\ProviderFactory;
 use Plugin\KnowledgeAssistant\Repository\KnowledgeChatConversationRepository;
 use Plugin\KnowledgeAssistant\Repository\KnowledgeChatMessageRepository;
 use Plugin\KnowledgeAssistant\Retrieval\HybridKnowledgeRetriever;
@@ -30,7 +30,7 @@ final class KnowledgeChatService
         $this->messages = new KnowledgeChatMessageRepository();
         $this->retriever = new HybridKnowledgeRetriever();
         $this->contextBuilder = new KnowledgeChatContextBuilder();
-        $this->providers = new KnowledgeAiProviderFactory();
+        $this->providers = new ProviderFactory('knowledgeassistant');
         $this->rateLimiter = new KnowledgeChatRateLimiter();
         $this->intentRouter = new KnowledgeChatIntentRouter();
         $this->conversationResponder = new KnowledgeChatConversationResponder();

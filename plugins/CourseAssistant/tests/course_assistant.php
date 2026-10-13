@@ -16,7 +16,7 @@ function sql_escape_string($s) { return addslashes((string)$s); }
 function sql_get_current_date() { return 'NOW()'; }
 function sql_get_limit($n, $o = 0, $p = false) { return 'LIMIT ' . (int)$n; }
 
-foreach (['Plugin\\CourseAssistant\\' => __DIR__ . '/../src/', 'Plugin\\KnowledgeAssistant\\' => __DIR__ . '/../../KnowledgeAssistant/src/'] as $prefix => $dir) {
+foreach (['Plugin\\CourseAssistant\\' => __DIR__ . '/../src/', 'Plugin\\AiCore\\' => __DIR__ . '/../../AiCore/src/'] as $prefix => $dir) {
     spl_autoload_register(static function (string $class) use ($prefix, $dir): void {
         if (strpos($class, $prefix) === 0) {
             $file = $dir . str_replace('\\', '/', substr($class, strlen($prefix))) . '.php';
@@ -39,9 +39,9 @@ use Plugin\CourseAssistant\Intent\CourseIntent;
 use Plugin\CourseAssistant\Quiz\QuizParser;
 use Plugin\CourseAssistant\Service\CourseAssistantService;
 use Plugin\CourseAssistant\Text\CourseText;
-use Plugin\KnowledgeAssistant\Ai\KnowledgeAiProviderFactory;
-use Plugin\KnowledgeAssistant\Ai\KnowledgeAiProviderInterface;
-use Plugin\KnowledgeAssistant\Ai\KnowledgeAiResponse;
+use Plugin\AiCore\Ai\ProviderFactory;
+use Plugin\AiCore\Ai\AiProviderInterface;
+use Plugin\AiCore\Ai\AiResponse;
 
 $passed = 0;
 $failed = 0;
@@ -162,17 +162,17 @@ class FakeAccess extends CourseAccess
     }
 }
 
-class FakeProvider implements KnowledgeAiProviderInterface
+class FakeProvider implements AiProviderInterface
 {
     public $calls = [];
     public $reply = 'The assembly point is the car park.';
     public $configured = true;
 
-    public function generateResponse(array $messages, array $options = []): KnowledgeAiResponse
+    public function generateResponse(array $messages, array $options = []): AiResponse
     {
         $this->calls[] = $messages;
 
-        return new KnowledgeAiResponse($this->reply, 10);
+        return new AiResponse($this->reply, 10);
     }
 
     public function isConfigured(): bool
@@ -186,11 +186,11 @@ class FakeProvider implements KnowledgeAiProviderInterface
     }
 }
 
-class FakeFactory extends KnowledgeAiProviderFactory
+class FakeFactory extends ProviderFactory
 {
     public $provider;
 
-    public function create(): KnowledgeAiProviderInterface
+    public function create(): AiProviderInterface
     {
         return $this->provider;
     }
@@ -233,7 +233,7 @@ function build(array $sources, ?FakeProvider $provider = null, array $enrolled =
     return [new CourseAssistantService($access, new CourseIndexer($reader, $repository), $repository, $factory, null, $assessments ?: new FakeAssessments()), $factory->provider, $repository, $reader];
 }
 
-Get::$settings = ['courseassistant_enabled' => 'on', 'knowledgeassistant_enabled' => 'on', 'knowledgeassistant_semantic_enabled' => 'off'];
+Get::$settings = ['courseassistant_enabled' => 'on', 'aicore_enabled' => 'on', 'aicore_semantic_enabled' => 'off'];
 $evac = lesson(11, 'Evacuation', "In an emergency go to the assembly point in the car park.\n\nThe fire warden counts everyone at the assembly point.");
 $pay = lesson(12, 'Payroll', 'Salaries are paid on the last working day of each month into your bank account.');
 
@@ -346,7 +346,7 @@ try {
 $GLOBALS['sql_log'] = [];
 [$service] = build([$evac]);
 $service->ask(5, 7, 'Where is the assembly point? My secret is hunter2');
-$logged = implode(' ', array_filter($GLOBALS['sql_log'], static function ($q) { return strpos($q, 'knowledge_chat_events') !== false; }));
+$logged = implode(' ', array_filter($GLOBALS['sql_log'], static function ($q) { return strpos($q, 'courseassistant_events') !== false; }));
 check('event: logged without the question text', strpos($logged, 'course_help') !== false && strpos($logged, 'hunter2') === false);
 
 // --- budget
@@ -423,7 +423,7 @@ check('guard: pages', AssessmentGuard::isAssessmentPage('test', '') && Assessmen
     && !AssessmentGuard::isAssessmentPage('course', '') && !AssessmentGuard::isAssessmentPage('', 'lms/courseassistant/ask') && !AssessmentGuard::isAssessmentPage('', 'lms/elearning/show'));
 
 // --- the service
-Get::$settings = ['courseassistant_enabled' => 'on', 'knowledgeassistant_enabled' => 'on', 'knowledgeassistant_semantic_enabled' => 'off'];
+Get::$settings = ['courseassistant_enabled' => 'on', 'aicore_enabled' => 'on', 'aicore_semantic_enabled' => 'off'];
 $testText = 'Which type of fire extinguisher should be used on an electrical fire?';
 $assessments = new FakeAssessments();
 $assessments->questions = [$testText, 'Name the first step when you hear the alarm during an evacuation drill'];
@@ -448,7 +448,7 @@ check('service: the AI is told to refuse tests', strpos($provider->calls[0][0]['
 $GLOBALS['sql_log'] = [];
 [$service, $provider] = build([$evac], null, [[5, 7]], $assessments);
 $service->ask(5, 7, 'What are the answers to the final exam? ' . $testText);
-$logged = implode(' ', array_filter($GLOBALS['sql_log'], static function ($q) { return strpos($q, 'knowledge_chat_events') !== false; }));
+$logged = implode(' ', array_filter($GLOBALS['sql_log'], static function ($q) { return strpos($q, 'courseassistant_events') !== false; }));
 check('service: a refusal is logged with its reason and no question text', strpos($logged, 'answer_request') !== false && strpos($logged, 'electrical') === false && strpos($logged, 'final exam') === false);
 
 // a test in progress pauses everything
@@ -491,6 +491,21 @@ $sent = $provider->calls[0][0]['content'];
 check('service: an exam lesson is not given to the AI', strpos($sent, 'Final Exam') === false && strpos($sent, 'exam warden') === false);
 check('service: a piece with an answer key is not given to the AI', strpos($sent, 'Answer key') === false && strpos($sent, 'revision warden') === false);
 check('service: the ordinary lesson still is', strpos($sent, 'fire warden counts everyone') !== false);
+
+// --- the plugin stands on AiCore only
+$offenders = [];
+$all = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(__DIR__ . '/..', FilesystemIterator::SKIP_DOTS));
+foreach ($all as $file) {
+    $path = str_replace('\\', '/', $file->getPathname());
+    if ($file->isFile() && substr($path, -4) === '.php' && strpos($path, '/tests/') === false) {
+        if (preg_match('/Plugin\\\\+(KnowledgeAssistant|KnowledgeRepository|CourseCreator)\\\\/', (string)file_get_contents($path))) {
+            $offenders[] = basename($path);
+        }
+    }
+}
+check('plugin: uses no code from the Knowledge Assistant, Knowledge Repository or other AI plugins', $offenders === [], implode(', ', $offenders));
+$manifest = (string)file_get_contents(__DIR__ . '/../manifest.xml');
+check('plugin: the manifest requires AiCore and nothing else', strpos($manifest, '<name>AiCore</name>') !== false && substr_count($manifest, '<dependency>') === 1);
 
 echo "\n$passed passed, $failed failed\n";
 exit($failed === 0 ? 0 : 1);

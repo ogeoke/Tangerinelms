@@ -41,27 +41,27 @@ reads that learner's own enrolments, deadlines, progress and certificates and an
 - Settings: `personal_enabled` (off sends such questions to the Knowledge Repository as before), `personal_use_ai` (off keeps
   the learner data inside the LMS and always gives the plain answer).
 
-**Search by meaning.** The assistant now finds Knowledge Repository text by meaning as well as by words ("how do I get my
-money back" finds "Refund policy"). Each chunk gets an embedding from the AI provider (default `text-embedding-3-small`,
-256 numbers per chunk), stored in `knowledge_chat_embeddings` by the hash of the chunk text, so an unchanged chunk is never
-embedded twice. The question is embedded at ask time and compared with the stored vectors; the result is joined with the
-keyword result and goes through the same confidence rules. If the provider fails, is not configured, or nothing is embedded
-yet, the keyword search works alone, exactly as before.
+**Search by meaning.** The assistant finds Knowledge Repository text by meaning as well as by words ("how do I get my money
+back" finds "Refund policy"). Each chunk gets an embedding from the AI provider, kept by the hash of the chunk text in AiCore's
+`aicore_embeddings` table, so an unchanged chunk is never embedded twice. The question is embedded at ask time and compared with the
+stored vectors; the result is joined with the keyword result and goes through the same confidence rules. If the provider fails, is
+not configured, or nothing is embedded yet, the keyword search works alone, exactly as before.
 
 - Run **Rebuild index** once after updating: it makes the embeddings in batches and stops after about 20 seconds; run it again
   until `pending` is 0. Editing a Knowledge item embeds its new chunks.
-- Settings: `semantic_enabled`, `embedding_model`, `embedding_dimensions` (64-1536, default 256), `semantic_floor` and
-  `semantic_ceiling` (similarity in percent that counts as "no match" and as "full match"; defaults 25 and 60, to be tuned on
-  real questions), `semantic_max_chunks` (most vectors compared per question, default 20000).
-- Changing the model or the size makes the old embeddings unused; Rebuild index removes them and embeds again.
+- The settings for it (`semantic_enabled`, `embedding_model`, `embedding_dimensions`, `semantic_floor`, `semantic_ceiling`,
+  `semantic_max_chunks`) are AiCore's now. See the AiCore README.
 - Each question compares against all stored vectors in PHP. That is fine for thousands of chunks; for a very large repository
   use a smaller `semantic_max_chunks` or an external vector store.
 
-**For other plugins (1.5.1).** The Course Assistant plugin builds on this one: it uses this plugin's AI provider, key and model,
-its embeddings (`knowledge_chat_embeddings`, `EmbeddingCodec`, `HybridRanker`), its chat rate limit and its file reader. It declares
-this plugin as a required dependency, so the Plugin Manager activates this one first and refuses to deactivate or uninstall it
-while the Course Assistant is active. Activate in this order: KnowledgeRepository, KnowledgeAssistant, CourseAssistant. To let
-the Course Assistant read lesson files, `KnowledgeFileTextExtractor` can be given a folder to read from (default: the Knowledge
-Repository storage, as before). Keep these parts' behaviour stable, other plugins rely on them.
+## Version 1.6: built on AiCore
+
+The AI provider, API key and model, the embeddings, the usage count with its monthly allowance and the document reader moved to
+the **AiCore** plugin, which every AI plugin shares. This plugin now **requires AiCore** (activate it first; the Plugin Manager
+enforces the order). Nothing to enter twice: a key and model entered here keep working, because AiCore falls back to this
+plugin's settings when its own are empty. Enter them in AiCore to move over. The chat rate limit stays here (its table is older
+than AiCore). The mobile API catches `Plugin\AiCore\Ai\AiException` for provider failures.
+
+Activate in this order: KnowledgeRepository, AiCore, KnowledgeAssistant. The Course Assistant no longer depends on this plugin.
 
 Tests that need no database or provider: `php plugins/KnowledgeAssistant/tests/personal_assistant.php`.

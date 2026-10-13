@@ -29,3 +29,15 @@ BEGIN
     CREATE INDEX cassist_chunk_hash ON courseassistant_chunks (content_hash)
     CREATE INDEX cassist_chunk_tenant ON courseassistant_chunks (tenant_id)
 END;
+
+IF OBJECT_ID('courseassistant_events', 'U') IS NULL
+BEGIN
+    CREATE TABLE courseassistant_events (
+        id INT IDENTITY(1,1) PRIMARY KEY,
+        event_type NVARCHAR(32) NOT NULL,
+        user_id INT NOT NULL,
+        details_json NVARCHAR(MAX) NULL,
+        created_at DATETIME DEFAULT GETDATE()
+    )
+    CREATE INDEX cassist_event_type ON courseassistant_events (event_type, created_at)
+END;

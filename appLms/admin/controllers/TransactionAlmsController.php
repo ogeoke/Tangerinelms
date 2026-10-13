@@ -118,7 +118,8 @@ class TransactionAlmsController extends AlmsController
             $id_user = FormaLms\lib\Get::req('id_user', DOTY_MIXED, 0);
 
             $mark_not_paid = isset($_POST['not_paid']);
-            if ($this->model->saveTransaction($product_to_activate, $id_trans, $id_user)) {
+            // marked as not paid: the activation is reverted by controlActivation(), only that outcome is audited
+            if ($this->model->saveTransaction($product_to_activate, $id_trans, $id_user, false, !$mark_not_paid)) {
                 $this->model->controlActivation($id_trans, $mark_not_paid);
                 if ($mark_not_paid) {
                     $this->auditTransaction($id_trans, $id_user, $product_to_activate, $mark_not_paid, true);

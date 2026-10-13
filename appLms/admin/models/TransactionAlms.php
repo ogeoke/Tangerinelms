@@ -168,7 +168,10 @@ class TransactionAlms extends Model
         return true;
     }
 
-    public function saveTransaction($product, $id_trans, $id_user, $paid = false)
+    /**
+     * @param bool $audit false when the caller audits the operation itself (e.g. the activation is reverted right after)
+     */
+    public function saveTransaction($product, $id_trans, $id_user, $paid = false, $audit = true)
     {
         if (!is_array($product) || $id_user == 0) {
             return false;
@@ -214,6 +217,10 @@ class TransactionAlms extends Model
                             . " SET paid = '1'"
                             . ' WHERE id_trans = ' . (int) $id_trans;
             $q = sql_query($query);
+        }
+
+        if (!$audit) {
+            return true;
         }
 
         $courses = [];

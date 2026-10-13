@@ -32,7 +32,7 @@ defined('IN_FORMA') or exit('Direct access is forbidden.');
 function field_audit_name($id_common)
 {
     $name = null;
-    $rs = sql_query('SELECT lang_code, translation FROM ' . $GLOBALS['prefix_fw'] . "_field WHERE id_common = '" . (int) $id_common . "'");
+    $rs = sql_query('SELECT lang_code, translation FROM ' . $GLOBALS['prefix_fw'] . "_field WHERE id_common = '" . (int) $id_common . "'" . getTenantQuery($GLOBALS['prefix_fw'] . '_field'));
     while ($rs && ($row = sql_fetch_assoc($rs))) {
         if ($row['translation'] !== '' && ($name === null || $row['lang_code'] === Lang::get())) {
             $name = $row['translation'];
@@ -57,8 +57,8 @@ function field_audit_register($action, $summary, $eventType, $type_field, $id_co
             }
             $idField = (int) $id_common;
             if ($idField <= 0) {
-                // field just created: it is the most recent one
-                $rs = sql_query('SELECT MAX(id_common) FROM ' . $GLOBALS['prefix_fw'] . '_field');
+                // field just created: it is the most recent one of this site (the table is shared by all tenants)
+                $rs = sql_query('SELECT MAX(id_common) FROM ' . $GLOBALS['prefix_fw'] . '_field WHERE 1=1' . getTenantQuery($GLOBALS['prefix_fw'] . '_field'));
                 if ($rs && ($row = sql_fetch_row($rs))) {
                     $idField = (int) $row[0];
                     $name = field_audit_name($idField);

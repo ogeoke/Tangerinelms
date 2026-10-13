@@ -58,8 +58,8 @@ function customfield_audit_register($action, $summary, $eventType, $type_field, 
             }
             $idField = (int) $id_field;
             if ($idField <= 0) {
-                // field just created: it is the most recent one
-                $rs = sql_query('SELECT MAX(id_field) FROM %adm_customfield');
+                // field just created: it is the most recent one of this site (the table is shared by all tenants)
+                $rs = sql_query('SELECT MAX(id_field) FROM %adm_customfield WHERE 1=1' . getTenantQuery('%adm_customfield'));
                 if ($rs && ($row = sql_fetch_row($rs))) {
                     $idField = (int) $row[0];
                 }

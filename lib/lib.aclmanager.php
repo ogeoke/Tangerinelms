@@ -713,8 +713,10 @@ class FormaACLManager
             . " SET valid = '0'"
             . " WHERE idst = '" . $idst . "'";
 
+        $wasValid = $this->isUserValid($idst);
         $result = $this->_executeQuery($query);
-        if ($result) {
+        // only an actual status change is audited (the API sends "valid" on every user update)
+        if ($result && $wasValid !== null && $wasValid !== false) {
             \FormaLms\lib\Audit\AuditLog::record('User Suspension', [
                 'summary' => 'User suspended',
                 'event_type' => 'user.suspended',
@@ -735,8 +737,10 @@ class FormaACLManager
             . " SET valid = '1'"
             . " WHERE idst = '" . $idst . "'";
 
+        $wasValid = $this->isUserValid($idst);
         $result = $this->_executeQuery($query);
-        if ($result) {
+        // only an actual status change is audited (the API sends "valid" on every user update)
+        if ($result && $wasValid !== null && $wasValid !== true) {
             \FormaLms\lib\Audit\AuditLog::record('User Reactivation', [
                 'summary' => 'User reactivated',
                 'event_type' => 'user.reactivated',
@@ -746,6 +750,16 @@ class FormaACLManager
         }
 
         return $result;
+    }
+
+    /**
+     * Whether the user is currently active, null when the user does not exist.
+     */
+    private function isUserValid($idst): ?bool
+    {
+        $row = sql_fetch_row($this->_executeQuery('SELECT valid FROM ' . $this->_getTableUser() . " WHERE idst = '" . (int) $idst . "'"));
+
+        return $row ? (int) $row[0] === 1 : null;
     }
 
     public function getTempUserInfo($idst = false, $random_code = false)

@@ -441,9 +441,175 @@ class HomepageAdmController extends AdmController
         $this->render('validate-otp', $params);
     }
 
+    /**
+     * Second login step for the vendor service account: identify which team member is signing in
+     * (personal operator code), then confirm it with that operator's own second factor: an email code and/or
+     * their authenticator app, following the account's configured 2FA method. Operators enrol their own
+     * authenticator on first use. DISABLE_2FA is honoured like everywhere else.
+     * A verified operator replaces the account's own 2FA (the shared mailbox/secret is not asked again).
+     */
+    public function operatorcode()
+    {
+        $curUser = \FormaLms\lib\FormaUser::getCurrentUser();
+        if (!$this->session->get('validateoperator', false) || $curUser->isAnonymous()) {
+            self::redirect([]);
+            return;
+        }
+
+        $svc = \FormaLms\lib\ServiceAccount\ServiceOperator::class;
+        $idst = (int)$curUser->getIdSt();
+        $account = \FormaLms\lib\Forma::getAclManager()->relativeId($curUser->getUserId());
+        $pending = $this->session->get($svc::SESSION_PENDING_OPERATOR);
+        $action = FormaLms\lib\Get::req('action', DOTY_MIXED, null);
+        $here = 'adm/homepage/operatorcode';
+        $digits = implode('', array_filter((array)FormaLms\lib\Get::req('otpcode', DOTY_MIXED, []), 'ctype_digit'));
+
+        if ($action === 'cancel') {
+            AuthenticationManager::logout();
+            self::redirect(['req' => _login_]);
+            return;
+        }
+
+        // base-account sign-in instead of an operator: only offered when the account's own 2FA applies,
+        // so it can never be a way around a second factor
+        if ($action === 'base' && !$pending && $curUser->required2FA()) {
+            $this->session->remove('validateoperator');
+            $this->session->remove('operator_attempts');
+            $this->session->set($svc::SESSION_OPERATOR, ['id' => 0, 'name' => 'Base account (no operator)']);
+            $this->session->set('validateotp', 1);
+            $this->session->save();
+            \FormaLms\lib\Audit\AuditLog::record('Service Account Base Login', [
+                'summary' => 'Service account signed in as the base account (no operator); account 2FA required',
+                'event_type' => 'auth.service_account_base_login',
+                'category' => 'security',
+                'severity' => 'warning',
+                'userid' => $account,
+            ]);
+            self::redirect(['req' => _otp_url_]);
+            return;
+        }
+
+        if ($action === 'validate' && !$pending) {
+            $operator = $svc::verify((string)FormaLms\lib\Get::req('operator_code', DOTY_MIXED, ''), $idst);
+            if (!$operator) {
+                $this->operatorFailure($account, 'Invalid operator code for service account', INVALID_OPERATOR_CODE);
+                return;
+            }
+            $this->session->remove('operator_attempts');
+            if (!$svc::secondFactorRequired()) {
+                $this->completeOperatorLogin($operator, $curUser, $account);
+                return;
+            }
+            $this->session->set($svc::SESSION_PENDING_OPERATOR, $operator);
+            $this->session->save();
+            $query = [];
+            if ($svc::usesEmail($idst) && !$svc::needsAuthenticatorSetup($idst, $operator)) {
+                $query['msg'] = $svc::sendOtp($idst, $operator)['success'] ? OPERATOR_OTP_SENT : OPERATOR_OTP_ERROR;
+            }
+            self::redirect(['req' => $here, 'query' => $query]);
+            return;
+        }
+
+        if ($pending && $action === 'resend' && $svc::usesEmail($idst)) {
+            self::redirect(['req' => $here, 'query' => ['msg' => $svc::sendOtp($idst, $pending)['success'] ? OPERATOR_OTP_SENT : OPERATOR_OTP_ERROR]]);
+            return;
+        }
+
+        if ($pending && $action === 'setup') {
+            if ($svc::needsAuthenticatorSetup($idst, $pending) && $svc::finishSetup($pending, $digits)) {
+                $this->completeOperatorLogin($pending, $curUser, $account, 'Operator code + authenticator app (enrolled)');
+                return;
+            }
+            $this->operatorFailure($account, 'Invalid authenticator code during setup for operator ' . $pending['name'], INVALID_OPERATOR_OTP);
+            return;
+        }
+
+        if ($pending && $action === 'validate_otp') {
+            if ($svc::verifySecondFactor($idst, $pending, $digits)) {
+                $this->completeOperatorLogin($pending, $curUser, $account);
+                return;
+            }
+            $this->operatorFailure($account, 'Invalid or expired second-factor code for operator ' . $pending['name'], INVALID_OPERATOR_OTP);
+            return;
+        }
+
+        $email = $pending['email'] ?? '';
+        $step = !$pending ? 'code' : ($svc::needsAuthenticatorSetup($idst, $pending) ? 'setup' : 'otp');
+        $params = [
+            'msg' => $this->_translateMsg(FormaLms\lib\Get::req('msg', DOTY_MIXED, null)),
+            'externalPages' => [],
+            'step' => $step,
+            'msg_ok' => FormaLms\lib\Get::req('msg', DOTY_MIXED, null) === OPERATOR_OTP_SENT,
+            'method' => $step === 'code' ? '' : $svc::method($idst),
+            'allow_base' => !$pending && $curUser->required2FA(),
+            'email_hint' => $email !== '' ? preg_replace('/^(.).*(@.*)$/', '$1***$2', $email) : '',
+        ];
+        if ($step === 'setup') {
+            $setup = $svc::startSetup($pending);
+            $params['twofa_secret'] = $setup['secret'];
+            $params['qrcode_url'] = $setup['qrCode'];
+        }
+        $this->showSupportModal();
+        $this->render('operator-code', $params);
+    }
+
+    private function completeOperatorLogin(array $operator, $curUser, string $account, string $verification = ''): void
+    {
+        $svc = \FormaLms\lib\ServiceAccount\ServiceOperator::class;
+        $this->session->remove('validateoperator');
+        $this->session->remove('operator_attempts');
+        $this->session->remove($svc::SESSION_PENDING_OPERATOR);
+        $this->session->set($svc::SESSION_OPERATOR, ['id' => $operator['id'], 'name' => $operator['name']]);
+        $this->session->save();
+        \FormaLms\lib\Audit\AuditLog::record('Service Operator Verified', [
+            'summary' => 'Service account used by ' . $operator['name'],
+            'event_type' => 'auth.operator_verified',
+            'category' => 'security',
+            'context' => ['Verification' => $verification !== '' ? $verification : ($svc::secondFactorRequired() ? 'Operator code + second factor (' . $svc::method((int)$curUser->getIdSt()) . ')' : 'Operator code (2FA disabled)')],
+            'userid' => $account,
+        ]);
+        // the operator just proved their own second factor, so the shared account's 2FA is not asked again
+        self::redirect(['req' => _homepage_]);
+    }
+
+    /** Counts a failed code/OTP attempt, audits it, and signs the session out after too many. */
+    private function operatorFailure(string $account, string $reason, string $msg): void
+    {
+        $audit = \FormaLms\lib\Audit\AuditLog::class;
+        $attempts = (int)$this->session->get('operator_attempts', 0) + 1;
+        $this->session->set('operator_attempts', $attempts);
+        $this->session->save();
+        $audit::record('Service Operator Rejected', [
+            'summary' => $reason,
+            'event_type' => 'auth.operator_rejected',
+            'category' => 'security',
+            'result' => $audit::RESULT_FAILED,
+            'severity' => 'warning',
+            'userid' => $account,
+        ]);
+        if ($attempts >= \FormaLms\lib\ServiceAccount\ServiceOperator::MAX_ATTEMPTS) {
+            AuthenticationManager::logout();
+            self::redirect(['req' => _login_, 'query' => ['msg' => $msg]]);
+            return;
+        }
+        self::redirect(['req' => 'adm/homepage/operatorcode', 'query' => ['msg' => $msg]]);
+    }
+
     private function _translateMsg($msg)
     {
         switch ($msg) {
+            case INVALID_OPERATOR_CODE:
+                $msg_output = 'Invalid operator code';
+                break;
+            case INVALID_OPERATOR_OTP:
+                $msg_output = 'The email code is invalid or has expired';
+                break;
+            case OPERATOR_OTP_SENT:
+                $msg_output = 'A code was sent to your email. Enter it below.';
+                break;
+            case OPERATOR_OTP_ERROR:
+                $msg_output = 'The email code could not be sent. Use "Resend code" to try again.';
+                break;
             case INVALID_REQUEST:
                 $msg_output = Lang::t('_INVALID_REQUEST', 'login');
                 break;
@@ -913,6 +1079,10 @@ class HomepageAdmController extends AdmController
             case FIRST_TIME_LDAP_USER:
                 $this->session->set('first_time_ldap_user', 1);
                 $redirection['req'] = 'lms/ldapuser/setup';
+                break;
+            case REQUIRE_OPERATOR_CODE:
+                $this->session->set('validateoperator', 1);
+                $redirection['req'] = 'adm/homepage/operatorcode';
                 break;
             case REQUIRE_2FA:
                 $this->session->set('validateotp', 1);

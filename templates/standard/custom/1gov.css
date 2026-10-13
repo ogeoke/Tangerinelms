@@ -651,21 +651,6 @@ body.theme-primary.light-skin.fixed .wrapper {
   opacity: 1 !important;
 }
 
-.theme-primary.light-skin .main-header .push-btn:hover i,
-.theme-primary.light-skin .main-header .push-btn:hover i.text-white,
-.theme-primary.light-skin .main-header .push-btn:hover .header-icon,
-.theme-primary.light-skin .main-header .push-btn:hover span,
-.theme-primary.light-skin .main-header .push-btn:hover span.icon-Align-left,
-.theme-primary.light-skin .main-header .push-btn:hover span.icon-Align-left span,
-.theme-primary.light-skin .main-header .push-btn:focus i,
-.theme-primary.light-skin .main-header .push-btn:focus i.text-white,
-.theme-primary.light-skin .main-header .push-btn:focus .header-icon,
-.theme-primary.light-skin .main-header .push-btn:focus span,
-.theme-primary.light-skin .main-header .push-btn:focus span.icon-Align-left,
-.theme-primary.light-skin .main-header .push-btn:focus span.icon-Align-left span {
-  color: var(--color-white) !important;
-}
-
 .theme-primary.light-skin .main-header .bg-theme {
   background: transparent !important;
 }

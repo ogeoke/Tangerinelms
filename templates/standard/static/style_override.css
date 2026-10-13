@@ -2023,8 +2023,17 @@ input:checked + .slider::before {
   /* color: var(--color-white) !important; */
 }
 
-.main-header .push-btn:hover:hover {
-  color: var(--color-primary-hover) !important;
+/* Sidebar toggle hover: a light grey rounded surface, as in the ECMS header. The icon keeps its colour. */
+.main-header .push-btn:hover,
+.onegov-sidebar-trigger:hover {
+  background-color: #f5f5f5 !important;
+  border-color: transparent !important;
+  border-radius: 6px;
+}
+
+body.dark-skin .main-header .push-btn:hover,
+html[data-theme="dark"] .main-header .push-btn:hover {
+  background-color: rgba(255, 255, 255, 0.1) !important;
 }
 
 .theme-primary .table-primary.bg-theme.odd{

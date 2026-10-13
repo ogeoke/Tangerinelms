@@ -5924,6 +5924,29 @@ body .mycourses-list .forma-button--disabled .forma-button__label::before {
   }
 }
 
+/* Catalogue cards: minmax(0, 1fr) columns can shrink, so the grid stays inside the banner width. One column on phones, two up to 1200px. */
+.mycourses-list.catalog_courselist {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+
+@media (min-width: 576px) {
+  .mycourses-list.catalog_courselist {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (min-width: 1200px) {
+  .mycourses-list.catalog_courselist {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (min-width: 1600px) {
+  .mycourses-list.catalog_courselist {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
+}
+
 .page-header.course__last-visited {
   float: none !important;
   clear: both !important;

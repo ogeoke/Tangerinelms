@@ -2962,7 +2962,7 @@ input:checked + .slider::before {
 
 /* Course Logo Image */
 img.section-coourse__img {
-  width: 320px !important;
+  width: clamp(180px, 34%, 320px) !important;
   height: 120px !important;
   border-radius: 10px !important;
   object-fit: cover !important;
@@ -2977,11 +2977,12 @@ img.section-coourse__img {
   flex-direction: column;
   justify-content: center;
   flex-grow: 1;
+  min-width: 0;
 }
 
 h1.section-coourse__title {
   font-family: 'Outfit', 'Inter', 'Segoe UI', sans-serif;
-  font-size: 28px !important;
+  font-size: clamp(22px, 2.5vw + 6px, 28px) !important;
   font-weight: 700 !important;
   color: var(--color-primary) !important;
   margin: 0 0 12px 0 !important;
@@ -3219,6 +3220,7 @@ h1.section-coourse__title {
     text-align: center;
   }
   img.section-coourse__img {
+    width: min(320px, 100%) !important;
     border-radius: 16px !important;
   }
 
@@ -7468,6 +7470,12 @@ html[data-theme="dark"] .enjoyhint-active-element {
   .main-header:not(.onegov-main-header) {
     margin-left: 0 !important;
     width: 100% !important;
+  }
+
+  /* The desktop mini-rail (sidebar-mini.sidebar-collapse) reserves 60px; this drawer takes no space. */
+  .sidebar-mini.sidebar-collapse .content-wrapper,
+  .sidebar-mini.sidebar-collapse .main-footer {
+    margin-left: 0 !important;
   }
 
   /* Dimmed backdrop + scroll lock, matching the 1Gov drawer. */

@@ -2629,6 +2629,11 @@ html body .sidebar-menu > li.active:not(.treeview) {
     margin-left: 0 !important;
     padding-top: 0 !important;
 }
+/* The shell rule above sets height:auto on every content-wrapper, which collapses the SCORM iframe to its 150px default */
+.modal.scorm-modal .modal-container .content-wrapper {
+    height: 100% !important;
+    min-height: 0 !important;
+}
 
 html, body.fixed, body.fixed .wrapper, body.fixed .content-wrapper {
     height: auto !important;

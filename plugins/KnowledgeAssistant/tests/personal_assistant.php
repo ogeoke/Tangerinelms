@@ -343,5 +343,20 @@ $aiProvider->sent = null;
 $out = $answer->invoke($service, 7, 42, 1, 'What is due?', []);
 $check(strpos($out['answer'], 'not enrolled in any course') !== false && $aiProvider->sent === null, 'a learner with no courses gets the plain answer without calling the AI');
 
+// ---- the file reader, given a folder by another plugin (the Course Assistant reads lesson files from the course) ----
+$folder = sys_get_temp_dir() . '/ka_lessons_' . getmypid();
+@mkdir($folder, 0777, true);
+file_put_contents($folder . '/lesson.txt', "First line\r\n\r\n\r\nSecond   line");
+file_put_contents(sys_get_temp_dir() . '/ka_outside_' . getmypid() . '.txt', 'secret');
+$reader = new Plugin\KnowledgeAssistant\Indexing\KnowledgeFileTextExtractor($folder);
+$text = $reader->extract(['original_filename' => 'lesson.txt', 'stored_filename' => 'lesson.txt']);
+$check($reader->supports(['original_filename' => 'lesson.txt']) && strpos($text, 'First line') === 0 && strpos($text, 'Second') !== false, 'the file reader reads a file from the folder it is given');
+$refused = function (array $attachment) use ($reader) {
+    try { $reader->extract($attachment); } catch (RuntimeException $e) { return true; }
+    return false;
+};
+$check($refused(['original_filename' => 'nothing.txt', 'stored_filename' => 'nothing.txt']), 'a file that is not in the given folder is refused');
+$check($refused(['original_filename' => 'x.txt', 'stored_filename' => '../ka_outside_' . getmypid() . '.txt']) || $reader->extract(['original_filename' => 'x.txt', 'stored_filename' => '../ka_outside_' . getmypid() . '.txt']) !== 'secret', 'a file name that tries to leave the folder never reads the file outside it');
+
 echo $fail ? "$fail failure(s)\n" : "all personal assistant checks passed\n";
 exit($fail ? 1 : 0);

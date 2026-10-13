@@ -57,4 +57,11 @@ yet, the keyword search works alone, exactly as before.
 - Each question compares against all stored vectors in PHP. That is fine for thousands of chunks; for a very large repository
   use a smaller `semantic_max_chunks` or an external vector store.
 
+**For other plugins (1.5.1).** The Course Assistant plugin builds on this one: it uses this plugin's AI provider, key and model,
+its embeddings (`knowledge_chat_embeddings`, `EmbeddingCodec`, `HybridRanker`), its chat rate limit and its file reader. It declares
+this plugin as a required dependency, so the Plugin Manager activates this one first and refuses to deactivate or uninstall it
+while the Course Assistant is active. Activate in this order: KnowledgeRepository, KnowledgeAssistant, CourseAssistant. To let
+the Course Assistant read lesson files, `KnowledgeFileTextExtractor` can be given a folder to read from (default: the Knowledge
+Repository storage, as before). Keep these parts' behaviour stable, other plugins rely on them.
+
 Tests that need no database or provider: `php plugins/KnowledgeAssistant/tests/personal_assistant.php`.

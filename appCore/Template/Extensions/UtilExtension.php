@@ -32,6 +32,9 @@ class UtilExtension extends \Twig\Extension\AbstractExtension
             new TwigFunction('Util_userHasMenuAccess', function ($idMenu) {
                 return \CoreMenu::userHasMenuAccess($idMenu);
             }),
+            new TwigFunction('Util_viewSwitch', function () {
+                return \getViewSwitch();
+            }),
             new TwigFunction('Util_isSuperAdmin', function () {
                 return isSuperAdmin();
             }),

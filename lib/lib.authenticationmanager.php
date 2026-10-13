@@ -39,6 +39,11 @@ define('INVALID_CODE', 'invalide_code');
 define('INVALID_OTP', 'invalide_otp');
 define('OTP_ERROR', 'otp_error');
 define('OTP_RESENT', 'otp_resent');
+define('REQUIRE_OPERATOR_CODE', 'require_operator_code');
+define('INVALID_OPERATOR_CODE', 'invalid_operator_code');
+define('INVALID_OPERATOR_OTP', 'invalid_operator_otp');
+define('OPERATOR_OTP_SENT', 'operator_otp_sent');
+define('OPERATOR_OTP_ERROR', 'operator_otp_error');
 
 define('LOGGED_OUT', 'logged_out');
 define('LOST_PWD', 'lost_pwd');
@@ -168,6 +173,9 @@ class AuthenticationManager
         }
         $session->save();
         updateUserSessionToken();
+        if (\FormaLms\lib\ServiceAccount\ServiceOperator::requiresOperator($user->getIdSt())) {
+            return REQUIRE_OPERATOR_CODE;
+        }
         if($user->isFirstTimeLdapUser()){
             return FIRST_TIME_LDAP_USER;
         }

@@ -4155,6 +4155,12 @@ html[data-theme="dark"] .lms-layout nav.filterBar.quick_search_form:has(#course_
   color: var(--chip-text) !important;
 }
 
+/* The field menus open flush under their field. Bootstrap-select's popper adds a second 42px offset on top of top: 100%. */
+.lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .bootstrap-select .dropdown-menu.open {
+  top: 100% !important;
+  transform: none !important;
+}
+
 /* Subnav: Course Type & Search */
 .tab_subnav {
   /* background-color: transparent !important; */

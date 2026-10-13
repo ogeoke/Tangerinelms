@@ -6,6 +6,13 @@ final class KnowledgeFileTextExtractor implements KnowledgeFileTextExtractorInte
 {
     private const SUPPORTED = ['docx', 'pdf', 'txt', 'csv'];
     private $lastExtractor = null;
+    private $baseDirectory;
+
+    /** @param string|null $baseDirectory read files from this directory instead of the Knowledge Repository storage (the course help reads lesson files) */
+    public function __construct(?string $baseDirectory = null)
+    {
+        $this->baseDirectory = $baseDirectory;
+    }
 
     public function supports(array $attachment): bool
     {
@@ -40,8 +47,13 @@ final class KnowledgeFileTextExtractor implements KnowledgeFileTextExtractorInte
         if (function_exists('fsMethod') && fsMethod()) {
             throw new \RuntimeException('Remote file extraction is not available for this storage driver.');
         }
-        $base = realpath(rtrim(_files_, '/\\') . \Plugin\KnowledgeRepository\KnowledgeAttachmentManager::BASE_STORAGE_PATH);
-        $candidate = rtrim(_files_, '/\\') . '/' . trim((string)($attachment['storage_path'] ?? ''), '/\\') . '/' . basename((string)($attachment['stored_filename'] ?? ''));
+        if ($this->baseDirectory !== null) {
+            $base = realpath($this->baseDirectory);
+            $candidate = rtrim($this->baseDirectory, '/\\') . '/' . basename((string)($attachment['stored_filename'] ?? ''));
+        } else {
+            $base = realpath(rtrim(_files_, '/\\') . \Plugin\KnowledgeRepository\KnowledgeAttachmentManager::BASE_STORAGE_PATH);
+            $candidate = rtrim(_files_, '/\\') . '/' . trim((string)($attachment['storage_path'] ?? ''), '/\\') . '/' . basename((string)($attachment['stored_filename'] ?? ''));
+        }
         $path = realpath($candidate);
         if ($base === false || $path === false || ($path !== $base && strpos($path, $base . DIRECTORY_SEPARATOR) !== 0) || !is_file($path)) {
             throw new \RuntimeException('The Knowledge Repository file is missing or outside its storage directory.');

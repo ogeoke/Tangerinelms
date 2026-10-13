@@ -3956,7 +3956,7 @@ html[data-theme="dark"] .lms-layout nav.filterBar.quick_search_form:has(#course_
   --chip-active-bg: var(--color-primary);
   display: flex !important;
   flex-wrap: wrap;
-  justify-content: center;
+  justify-content: flex-start !important;
   gap: 8px;
   width: 100%;
   margin: 0 !important;
@@ -3981,6 +3981,60 @@ html[data-theme="dark"] .lms-layout nav.filterBar.quick_search_form:has(#course_
 
 .lms-layout ul.filterBar.nav-pills {
   gap: 8px;
+}
+
+/* Left-aligned, not centred, from tablets up. The theme and Bootstrap (justify-content-center) centre these by default. */
+@media (min-width: 576px) {
+  .lms-layout ul.filterBar.nav-pills {
+    justify-content: flex-start !important;
+    padding-left: 15px !important;
+  }
+}
+
+.lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) #course_search_simple_filter_options {
+  justify-content: flex-start;
+}
+
+/* From tablets up the fields share one row: the three selects, Apply and Reset, then the search pushed right. */
+@media (min-width: 768px) {
+  .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .filterBar__mainsearch {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .filterBar__mainsearch fieldset {
+    display: flex;
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    margin: 0;
+  }
+
+  .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .filterBar__mainsearch .btn-group.bootstrap-select {
+    float: none;
+    flex: 0 1 165px;
+    width: 165px;
+    max-width: 100%;
+    min-width: 0 !important;
+    margin: 0 !important;
+  }
+
+  .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .filterBar__searchAndReset {
+    width: auto;
+    margin: 0;
+    gap: 8px;
+  }
+
+  .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .filterBar__searchInput {
+    flex: 1 1 130px;
+    width: auto;
+    max-width: 420px;
+    margin: 0 0 0 auto;
+  }
 }
 
 .lms-layout ul.filterBar.nav-pills > li.filterBar__button {

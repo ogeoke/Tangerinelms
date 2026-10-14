@@ -26,13 +26,16 @@ final class Settings
     /** settings that may still be found under the Knowledge Assistant's names */
     private const LEGACY = ['provider', 'api_key', 'model', 'embedding_model', 'embedding_dimensions', 'semantic_enabled', 'semantic_floor', 'semantic_ceiling', 'semantic_max_chunks'];
 
+    /** settings that belong to one provider: a value left over from another provider must never be used with this one */
+    private const PROVIDER_BOUND = ['api_key', 'model', 'embedding_model'];
+
     public static function get(string $name, $default = null)
     {
         $value = \FormaLms\lib\Get::sett('aicore_' . $name, null);
         if ($value !== null && $value !== '') {
             return $value;
         }
-        if (in_array($name, self::LEGACY, true)) {
+        if (in_array($name, self::LEGACY, true) && (!in_array($name, self::PROVIDER_BOUND, true) || self::legacyMatchesProvider())) {
             $legacy = \FormaLms\lib\Get::sett(self::LEGACY_PREFIX . $name, null);
             if ($legacy !== null && $legacy !== '') {
                 return $legacy;
@@ -40,6 +43,21 @@ final class Settings
         }
 
         return $default;
+    }
+
+    /**
+     * True when the Knowledge Assistant's own key and model may be used: AiCore has no provider of its own set, or has the same one the
+     * Knowledge Assistant has. Otherwise an OpenAI key entered long ago would be sent to whatever provider AiCore was switched to.
+     */
+    private static function legacyMatchesProvider(): bool
+    {
+        $own = trim((string)\FormaLms\lib\Get::sett('aicore_provider', ''));
+        if ($own === '') {
+            return true;
+        }
+        $legacy = trim((string)\FormaLms\lib\Get::sett(self::LEGACY_PREFIX . 'provider', '')) ?: 'openai';
+
+        return self::canonical($own) === self::canonical($legacy);
     }
 
     /** the master switch of all AI features */
@@ -62,7 +80,7 @@ final class Settings
     public static function model(): string
     {
         $provider = self::canonical(self::provider());
-        $default = self::CHAT_MODELS[$provider] ?? 'gpt-4.1-mini';
+        $default = self::CHAT_MODELS[$provider] ?? (\Plugin\AiCore\Ai\Presets::has($provider) ? '' : 'gpt-4.1-mini');
         $model = trim((string)self::get('model', $default)) ?: $default;
         // a site that switches provider keeps the OpenAI model name it had: Claude and Gemini have no such model, so use their own
         if (in_array($provider, ['anthropic', 'gemini'], true) && preg_match('/^(gpt-|o\d|chatgpt|text-embedding)/i', $model)) {
@@ -76,7 +94,9 @@ final class Settings
     public static function canonical(string $provider): string
     {
         $provider = strtolower(trim($provider));
-        $aliases = ['claude' => 'anthropic', 'google' => 'gemini', 'azure' => 'azure_openai', 'azure-openai' => 'azure_openai', 'azureopenai' => 'azure_openai'];
+        $aliases = ['claude' => 'anthropic', 'google' => 'gemini', 'azure' => 'azure_openai', 'azure-openai' => 'azure_openai', 'azureopenai' => 'azure_openai',
+            'compatible' => 'openai_compatible', 'openai-compatible' => 'openai_compatible', 'lmstudio' => 'openai_compatible', 'lm_studio' => 'openai_compatible', 'vllm' => 'openai_compatible',
+            'llamacpp' => 'openai_compatible', 'local' => 'ollama', 'mistralai' => 'mistral', 'togetherai' => 'together'];
 
         return $aliases[$provider] ?? $provider;
     }
@@ -96,7 +116,37 @@ final class Settings
         }
         $chat = self::canonical(self::provider());
 
-        return in_array($chat, self::EMBEDDING_PROVIDERS, true) ? $chat : 'openai';
+        return self::canEmbed($chat) ? $chat : 'openai';
+    }
+
+    /** true for a provider that offers embeddings (Claude, Groq and DeepSeek do not) */
+    public static function canEmbed(string $provider): bool
+    {
+        return in_array($provider, self::EMBEDDING_PROVIDERS, true) || (\Plugin\AiCore\Ai\Presets::has($provider) && \Plugin\AiCore\Ai\Presets::embeddings($provider));
+    }
+
+    /** the address of an OpenAI-compatible service or local model; empty = the usual address of the chosen service */
+    public static function compatibleBaseUrl(): string
+    {
+        return trim((string)self::get('compatible_base_url', ''));
+    }
+
+    /** the address of the embeddings service when it is an OpenAI-compatible one; empty = the same as for chat */
+    public static function embeddingBaseUrl(): string
+    {
+        return trim((string)self::get('embedding_base_url', ''));
+    }
+
+    /** seconds a local or hosted compatible model may take to answer (a local model can be slow) */
+    public static function compatibleTimeout(): int
+    {
+        return self::int('compatible_timeout', 120, 10, 600);
+    }
+
+    /** whether the server may call a private-network address (a local model); set by the platform administrator, off by default */
+    public static function allowPrivateEndpoints(): bool
+    {
+        return strtolower(trim((string)self::get('allow_private_endpoints', 'off'))) === 'on';
     }
 
     /** the key of the embeddings provider; empty = the chat key, when both are the same provider */
@@ -130,7 +180,7 @@ final class Settings
     /** the embeddings model set by the site, or the default of the given provider */
     public static function embeddingModelFor(string $provider): string
     {
-        $default = self::EMBEDDING_MODELS[$provider] ?? 'text-embedding-3-small';
+        $default = self::EMBEDDING_MODELS[$provider] ?? (\Plugin\AiCore\Ai\Presets::has($provider) ? \Plugin\AiCore\Ai\Presets::embeddingModel($provider) : 'text-embedding-3-small');
         $model = trim((string)self::get('embedding_model', $default)) ?: $default;
         // after a switch to Gemini, the OpenAI model name left in the settings is of no use to it
         if ($provider === 'gemini' && preg_match('/^text-embedding-(3|ada)/i', $model)) {

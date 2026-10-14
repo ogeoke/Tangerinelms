@@ -34,7 +34,7 @@ class ProviderFactory
     /** @return string[] the providers a site can choose, by the name stored in the setting */
     public static function providers(): array
     {
-        return ['openai' => 'OpenAI', 'anthropic' => 'Anthropic (Claude)', 'gemini' => 'Google Gemini', 'azure_openai' => 'Azure OpenAI'];
+        return ['openai' => 'OpenAI', 'anthropic' => 'Anthropic (Claude)', 'gemini' => 'Google Gemini', 'azure_openai' => 'Azure OpenAI'] + Presets::labels();
     }
 
     public function create(): AiProviderInterface
@@ -43,7 +43,7 @@ class ProviderFactory
             throw new AiException('The AI features are switched off.');
         }
         $name = Settings::canonical(Settings::provider());
-        $chat = $this->make($name, Settings::apiKey(), Settings::model());
+        $chat = $this->make($name, Settings::apiKey(), Settings::model(), false, $name);
         $embedder = $this->embedder($name, $chat);
 
         return $embedder !== null
@@ -52,7 +52,7 @@ class ProviderFactory
     }
 
     /** @throws AiException for a provider that is not known */
-    private function make(string $name, string $apiKey, string $model): AiProviderInterface
+    private function make(string $name, string $apiKey, string $model, bool $forEmbeddings = false, string $chatName = ''): AiProviderInterface
     {
         switch ($name) {
             case 'openai':
@@ -64,7 +64,31 @@ class ProviderFactory
             case 'azure_openai':
                 return new AzureOpenAiProvider($apiKey, $model, Settings::azureEndpoint(), Settings::azureApiVersion());
         }
+        if (Presets::has($name)) {
+            return new OpenAiCompatibleProvider($name, $apiKey, $model, $this->baseUrl($name, $forEmbeddings, $chatName), Settings::allowPrivateEndpoints(), Settings::compatibleTimeout(), Settings::embeddingModelFor($name));
+        }
         throw new AiException('Unsupported AI provider.');
+    }
+
+    /** where a compatible service or local model is: the address set for it, else the usual address of the chosen service */
+    private function baseUrl(string $name, bool $forEmbeddings, string $chatName): string
+    {
+        if ($forEmbeddings) {
+            if (Settings::embeddingBaseUrl() !== '') {
+                return Settings::embeddingBaseUrl();
+            }
+            if ($name !== $chatName) {
+                return Presets::url($name) ?: Settings::compatibleBaseUrl();
+            }
+        }
+
+        return Settings::compatibleBaseUrl() ?: Presets::url($name);
+    }
+
+    /** true when the provider has an embeddings model to use (the compatible services have none until the site names one) */
+    private function embeddingReady(string $name): bool
+    {
+        return Settings::canEmbed($name) && (!Presets::has($name) || Settings::embeddingModelFor($name) !== '');
     }
 
     /** the provider that makes the embeddings, or null when there is none that is ready */
@@ -72,18 +96,19 @@ class ProviderFactory
     {
         $explicit = Settings::embeddingProvider();
         $key = Settings::embeddingApiKey();
+        $chatCan = $chat instanceof EmbeddingProviderInterface && $this->embeddingReady($chatName);
         if ($explicit === '' && $key === '') {
             // nothing set for it: the chat provider, if it can
-            return $chat instanceof EmbeddingProviderInterface ? $chat : null;
+            return $chatCan ? $chat : null;
         }
         $name = $explicit !== '' ? $explicit : Settings::effectiveEmbeddingProvider();
-        if (!in_array($name, Settings::EMBEDDING_PROVIDERS, true)) {
+        if (!$this->embeddingReady($name)) {
             return null;
         }
         if ($name === $chatName && $key === '') {
-            return $chat instanceof EmbeddingProviderInterface ? $chat : null;
+            return $chatCan ? $chat : null;
         }
-        $provider = $this->make($name, $key !== '' ? $key : ($name === $chatName ? Settings::apiKey() : ''), $name === 'azure_openai' ? Settings::embeddingModel() : '');
+        $provider = $this->make($name, $key !== '' ? $key : ($name === $chatName ? Settings::apiKey() : ''), $name === 'azure_openai' || Presets::has($name) ? Settings::embeddingModelFor($name) : '', true, $chatName);
 
         return $provider instanceof EmbeddingProviderInterface && $provider->isConfigured() ? $provider : null;
     }

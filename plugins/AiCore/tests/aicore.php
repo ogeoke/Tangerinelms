@@ -28,7 +28,9 @@ use Plugin\AiCore\Ai\AiResponse;
 use Plugin\AiCore\Ai\AnthropicProvider;
 use Plugin\AiCore\Ai\AzureOpenAiProvider;
 use Plugin\AiCore\Ai\GeminiProvider;
+use Plugin\AiCore\Ai\EndpointGuard;
 use Plugin\AiCore\Ai\Http;
+use Plugin\AiCore\Ai\OpenAiCompatibleProvider;
 use Plugin\AiCore\Ai\MeteredChatProvider;
 use Plugin\AiCore\Ai\EmbeddingProviderInterface;
 use Plugin\AiCore\Ai\MeteredProvider;
@@ -277,8 +279,8 @@ if ($linked) {
 // ---- the other providers: Claude, Gemini, Azure OpenAI (a fake network: nothing here ever reaches a provider) -------------
 $GLOBALS['http'] = ['calls' => [], 'reply' => null];
 $replyWith = function (int $status, $body) { $GLOBALS['http']['reply'] = ['status' => $status, 'body' => is_string($body) ? $body : json_encode($body), 'errno' => 0, 'error' => '']; };
-Http::$transport = function (string $url, array $headers, string $body, int $connect, int $timeout): array {
-    $GLOBALS['http']['calls'][] = ['url' => $url, 'headers' => $headers, 'body' => json_decode($body, true)];
+Http::$transport = function (string $url, array $headers, string $body, int $connect, int $timeout, array $options = []): array {
+    $GLOBALS['http']['calls'][] = ['url' => $url, 'headers' => $headers, 'body' => json_decode($body, true), 'options' => $options, 'timeout' => $timeout];
     $reply = $GLOBALS['http']['reply'];
     if (is_callable($reply)) {
         return $reply(count($GLOBALS['http']['calls']));
@@ -403,7 +405,7 @@ Get::$settings = [];
 
 // the factory with the new providers
 $names = ProviderFactory::providers();
-$check(array_keys($names) === ['openai', 'anthropic', 'gemini', 'azure_openai'], 'the factory lists the four providers');
+$check(array_keys($names) === ['openai', 'anthropic', 'gemini', 'azure_openai', 'openai_compatible', 'ollama', 'groq', 'mistral', 'together', 'deepseek', 'openrouter'], 'the factory lists the providers');
 $usage = function () { return $GLOBALS['queries']; };
 foreach ([['anthropic', AnthropicProvider::class], ['claude', AnthropicProvider::class], ['gemini', GeminiProvider::class], ['google', GeminiProvider::class]] as [$setting, $class]) {
     Get::$settings = ['aicore_provider' => $setting, 'aicore_api_key' => 'k'];
@@ -447,6 +449,145 @@ $check(Settings::model() === 'claude-haiku-5-5', 'switching to Claude: the OpenA
 Get::$settings = ['aicore_provider' => 'anthropic', 'aicore_api_key' => 'k', 'aicore_model' => 'claude-sonnet-5-5'];
 $check(Settings::model() === 'claude-sonnet-5-5', 'a Claude model set by the site is kept');
 Get::$settings = [];
+
+// ---- OpenAI-compatible services and local models -------------------------------------------------------------------------------
+$dns = ['api.groq.com' => ['104.18.1.1'], 'llm.example.com' => ['93.184.216.34'], 'gpu-box' => ['192.168.1.50'], 'sneaky.example.com' => ['10.0.0.5'], 'meta.example.com' => ['169.254.169.254'], 'mixed.example.com' => ['93.184.216.34', '10.0.0.9'], 'localhost' => ['127.0.0.1'], 'api.mistral.ai' => ['104.18.2.2']];
+EndpointGuard::$resolver = function (string $host) use (&$dns) { return $dns[$host] ?? []; };
+
+// the address guard
+foreach (['8.8.8.8' => 'public', '93.184.216.34' => 'public', '127.0.0.1' => 'private', '10.1.2.3' => 'private', '172.16.0.1' => 'private', '172.31.255.255' => 'private', '172.32.0.1' => 'public', '192.168.5.5' => 'private', '100.64.1.1' => 'private',
+    '169.254.169.254' => 'blocked', '169.254.0.1' => 'blocked', '100.100.100.200' => 'blocked', '0.0.0.0' => 'blocked', '224.0.0.1' => 'blocked', '255.255.255.255' => 'blocked',
+    '::1' => 'private', 'fd12::1' => 'private', 'fe80::1' => 'blocked', 'fd00:ec2::254' => 'blocked', '::' => 'blocked', 'ff02::1' => 'blocked', '::ffff:169.254.169.254' => 'blocked', '::ffff:10.0.0.1' => 'private', '2606:4700::1111' => 'public', 'nonsense' => 'blocked'] as $ip => $want) {
+    $check(EndpointGuard::classify($ip) === $want, "address class of $ip is $want (" . EndpointGuard::classify($ip) . ')');
+}
+$g = EndpointGuard::check('https://api.groq.com/openai/v1/', false);
+$check($g['ok'] && $g['base'] === 'https://api.groq.com/openai/v1' && $g['ip'] === '104.18.1.1' && $g['port'] === 443 && $g['secure'], 'guard: a public https address is accepted and its address is kept for pinning');
+$check(!EndpointGuard::check('http://llm.example.com/v1', true)['ok'], 'guard: a service on the internet over plain http is refused, even when private addresses are allowed');
+$check(!EndpointGuard::check('http://gpu-box:8000/v1', false)['ok'] && strpos(EndpointGuard::check('http://gpu-box:8000/v1', false)['error'], 'allow private endpoints') !== false, 'guard: a private address is refused unless the platform allows it, and says how');
+$g = EndpointGuard::check('http://gpu-box:8000/v1', true);
+$check($g['ok'] && $g['private'] && !$g['secure'] && $g['port'] === 8000 && $g['base'] === 'http://gpu-box:8000/v1', 'guard: a private address is accepted when allowed, over http');
+$check(EndpointGuard::check('http://localhost:11434/v1', true)['ok'] && !EndpointGuard::check('http://localhost:11434/v1', false)['ok'], 'guard: localhost only when allowed');
+$check(EndpointGuard::check('http://[::1]:8080/v1', true)['ok'], 'guard: an IPv6 loopback address when allowed');
+foreach (['http://169.254.169.254/latest', 'https://169.254.169.254', 'http://meta.example.com/v1', 'http://[fe80::1]/v1', 'http://[::ffff:169.254.169.254]/v1', 'http://100.100.100.200/'] as $bad) {
+    $check(!EndpointGuard::check($bad, true)['ok'], "guard: $bad is never allowed, even with private addresses allowed");
+}
+$check(!EndpointGuard::check('https://sneaky.example.com/v1', false)['ok'], 'guard: a public name that resolves to a private address is refused (not allowed)');
+$check(!EndpointGuard::check('https://mixed.example.com/v1', false)['ok'], 'guard: one private address among the answers is enough to refuse');
+foreach (['', 'ftp://api.groq.com', 'api.groq.com/v1', 'https://user:pw@api.groq.com/v1', 'https://api.groq.com/v1?key=1', 'https://api.groq.com/v1#x', 'https://unknown.example.org/v1', 'https://api.groq.com:99999/v1', 'file:///etc/passwd', 'gopher://api.groq.com'] as $bad) {
+    $check(!EndpointGuard::check($bad, true)['ok'], "guard: '$bad' is refused");
+}
+
+// the provider
+$resetHttp();
+$gp = new OpenAiCompatibleProvider('groq', 'gsk-secret', 'llama-3.3-70b', 'https://api.groq.com/openai/v1', false, 120);
+$replyWith(200, ['choices' => [['message' => ['content' => "<think>let me think</think>\nThe answer."]]], 'usage' => ['prompt_tokens' => 20, 'completion_tokens' => 9]]);
+$r = $gp->generateResponse($chat, ['max_tokens' => 400]);
+$call = $last();
+$check($call['url'] === 'https://api.groq.com/openai/v1/chat/completions' && $header($call, 'Authorization') === 'Bearer gsk-secret' && $call['body']['model'] === 'llama-3.3-70b' && $call['body']['max_tokens'] === 2400, 'compatible: address, bearer key, model and limit');
+$check($call['options']['resolve'] === ['api.groq.com:443:104.18.1.1'] && empty($call['options']['allow_http']), 'compatible: the call is pinned to the address that was checked, over https only');
+$check($r->text === 'The answer.' && $r->tokenUsage === 29, 'compatible: <think> text is not the answer; tokens from prompt + completion');
+$replyWith(200, ['choices' => [['message' => ['content' => '<think>never finished thinking']]]]);
+try { $gp->generateResponse($chat); $check(false, 'compatible: only thinking'); } catch (AiException $e) { $check(strpos($e->getMessage(), 'empty') !== false, 'compatible: an answer that is only thinking is an empty answer'); }
+$replyWith(200, ['choices' => [['message' => ['content' => [['type' => 'text', 'text' => 'Part one. '], ['type' => 'text', 'text' => 'Part two.']]]]]]);
+$check($gp->generateResponse($chat)->text === 'Part one. Part two.', 'compatible: an answer in parts is joined');
+$replyWith(404, ['error' => "model 'nope' not found"]);
+$check(strpos($gp->testConnection()['message'], 'model is unavailable') !== false, 'compatible: a server that answers {"error": "text"} is understood');
+$replyWith(401, ['error' => ['message' => 'Invalid API Key', 'type' => 'invalid_request_error', 'code' => 'invalid_api_key']]);
+$check(strpos($gp->testConnection()['message'], 'key was rejected') !== false, 'compatible: a bad key is explained');
+// a local model: no key, plain http, longer timeout
+$resetHttp();
+$local = new OpenAiCompatibleProvider('ollama', '', 'llama3.1', 'http://gpu-box:11434/v1', true, 300);
+$replyWith(200, ['choices' => [['message' => ['content' => 'Local answer']]]]);
+$check($local->isConfigured(), 'local model: no key needed');
+$r = $local->generateResponse($chat);
+$call = $last();
+$check($call['url'] === 'http://gpu-box:11434/v1/chat/completions' && $header($call, 'Authorization') === null && $call['options']['allow_http'] === true && $call['options']['resolve'] === ['gpu-box:11434:192.168.1.50'], 'local model: no Authorization header at all, plain http allowed, pinned to the checked address');
+$check($call['timeout'] === 300 && $r->tokenUsage === null, 'local model: the long timeout is used; no token count is estimated by the provider');
+$replyWith(200, ['choices' => [['message' => ['content' => 'OK']]]]);
+$check($local->testConnection()['success'] === true && $last()['timeout'] === 120, 'local model: the connection test allows time for the model to load');
+// refused addresses: no call, no key
+$resetHttp();
+$refused = new OpenAiCompatibleProvider('openai_compatible', 'secret-key', 'm', 'http://gpu-box:11434/v1', false, 60);
+$check(!$refused->isConfigured() && $refused->testConnection()['status'] === 'configuration_missing' && strpos($refused->testConnection()['message'], 'private network') !== false, 'a private address that is not allowed: not configured, and the test says why');
+try { $refused->generateResponse($chat); $check(false, 'refused address'); } catch (AiException $e) { $check(count($GLOBALS['http']['calls']) === 0, 'a refused address: no call is made, so the key goes nowhere'); }
+$meta = new OpenAiCompatibleProvider('openai_compatible', 'secret-key', 'm', 'http://169.254.169.254/latest', true, 60);
+try { $meta->generateResponse($chat); } catch (AiException $e) { }
+$check(!$meta->isConfigured() && count($GLOBALS['http']['calls']) === 0, 'the cloud metadata address is never called, even with private addresses allowed');
+$check(!(new OpenAiCompatibleProvider('openai_compatible', '', '', 'https://api.groq.com/v1', false, 60))->isConfigured(), 'no model name, not configured');
+// embeddings
+Get::$settings = [];
+$resetHttp();
+$mi = new OpenAiCompatibleProvider('mistral', 'mk', 'mistral-small-latest', 'https://api.mistral.ai/v1', false, 120, 'mistral-embed');
+$GLOBALS['http']['reply'] = function (int $n) {
+    $b = $GLOBALS['http']['calls'][$n - 1]['body'];
+    $data = [];
+    foreach (array_reverse(array_keys($b['input'])) as $i) { $data[] = ['index' => $i, 'embedding' => [(float)substr($b['input'][$i], 1), 0.5]]; }
+
+    return ['status' => 200, 'body' => json_encode(['data' => $data]), 'errno' => 0, 'error' => ''];
+};
+$texts = []; for ($i = 1; $i <= 150; $i++) { $texts[] = 't' . $i; }
+$v = $mi->embed($texts, 256);
+$calls = $GLOBALS['http']['calls'];
+$check(count($calls) === 3 && count($calls[0]['body']['input']) === 64 && count($calls[2]['body']['input']) === 22, 'compatible embeddings: 150 texts in 3 calls of at most 64');
+$check($calls[0]['url'] === 'https://api.mistral.ai/v1/embeddings' && $calls[0]['body']['model'] === 'mistral-embed' && !isset($calls[0]['body']['dimensions']), 'compatible embeddings: address, model, and no size field (most services refuse it)');
+$check(count($v) === 150 && $v[0][0] === 1.0 && $v[149][0] === 150.0, 'compatible embeddings: vectors come back in the order of the texts');
+try { (new OpenAiCompatibleProvider('openai_compatible', '', 'm', 'https://api.groq.com/v1', false, 60, ''))->embed(['a'], 8); $check(false, 'no embeddings model'); } catch (AiException $e) { $check(true, 'compatible embeddings: no embeddings model, no call'); }
+
+// the factory and the settings
+$resetHttp();
+Get::$settings = ['aicore_provider' => 'groq', 'aicore_api_key' => 'gk', 'aicore_model' => 'llama-3.3-70b'];
+$p = (new ProviderFactory('x'))->create();
+$check($p instanceof MeteredChatProvider && $p->isConfigured(), 'Groq: chat only (the service has no embeddings), configured with a model and a key');
+Get::$settings = ['aicore_provider' => 'groq', 'aicore_api_key' => 'gk'];
+$check(!(new ProviderFactory('x'))->create()->isConfigured(), 'Groq without a model name is not configured (there is no default model)');
+Get::$settings = ['aicore_provider' => 'mistral', 'aicore_api_key' => 'mk', 'aicore_model' => 'mistral-small-latest'];
+$p = (new ProviderFactory('x'))->create();
+$check($p instanceof MeteredProvider && Settings::embeddingModel() === 'mistral-embed', 'Mistral: chat and embeddings, with its own embeddings model by default');
+Get::$settings = ['aicore_provider' => 'together', 'aicore_api_key' => 'tk', 'aicore_model' => 'm'];
+$check(!((new ProviderFactory('x'))->create() instanceof EmbeddingProviderInterface), 'Together: chat only until an embeddings model is named');
+Get::$settings = ['aicore_provider' => 'together', 'aicore_api_key' => 'tk', 'aicore_model' => 'm', 'aicore_embedding_model' => 'bge-large'];
+$check((new ProviderFactory('x'))->create() instanceof EmbeddingProviderInterface, 'Together: chat and embeddings once the embeddings model is named');
+Get::$settings = ['aicore_provider' => 'ollama', 'aicore_model' => 'llama3.1'];
+$check(!(new ProviderFactory('x'))->create()->isConfigured(), 'Ollama: refused until the platform administrator allows private endpoints');
+Get::$settings = ['aicore_provider' => 'ollama', 'aicore_model' => 'llama3.1', 'aicore_allow_private_endpoints' => 'on'];
+$p = (new ProviderFactory('x'))->create();
+$check($p instanceof MeteredProvider && $p->isConfigured() && Settings::embeddingModel() === 'nomic-embed-text', 'Ollama: allowed, usual local address, no key, chat and embeddings (nomic-embed-text)');
+$resetHttp(); $replyWith(200, ['choices' => [['message' => ['content' => 'hi']]]]);
+$p->generateResponse($chat);
+$check($last()['url'] === 'http://localhost:11434/v1/chat/completions' && $last()['options']['resolve'] === ['localhost:11434:127.0.0.1'], 'Ollama: the usual address, pinned');
+Get::$settings = ['aicore_provider' => 'local', 'aicore_model' => 'llama3.1', 'aicore_allow_private_endpoints' => 'on', 'aicore_compatible_base_url' => 'http://gpu-box:11434/v1'];
+$resetHttp(); $replyWith(200, ['choices' => [['message' => ['content' => 'hi']]]]);
+(new ProviderFactory('x'))->create()->generateResponse($chat);
+$check($last()['url'] === 'http://gpu-box:11434/v1/chat/completions', 'an address set in the settings replaces the usual one (and "local" means Ollama)');
+Get::$settings = ['aicore_provider' => 'lmstudio', 'aicore_model' => 'qwen', 'aicore_allow_private_endpoints' => 'on'];
+$check(!(new ProviderFactory('x'))->create()->isConfigured(), 'a generic compatible service has no usual address: not configured until one is set');
+// chat on a hosted service, embeddings on a local model: each uses its own address and its own key
+Get::$settings = ['aicore_provider' => 'groq', 'aicore_api_key' => 'gsk-secret', 'aicore_model' => 'llama-3.3-70b', 'aicore_embedding_provider' => 'ollama', 'aicore_allow_private_endpoints' => 'on'];
+$p = (new ProviderFactory('x'))->create();
+$check($p instanceof MeteredProvider, 'Groq chat + local Ollama embeddings');
+$resetHttp();
+$GLOBALS['http']['reply'] = ['status' => 200, 'body' => json_encode(['data' => [['index' => 0, 'embedding' => [0.1, 0.2]]]]), 'errno' => 0, 'error' => ''];
+$p->embed(['hello'], 128);
+$call = $last();
+$check($call['url'] === 'http://localhost:11434/v1/embeddings' && $header($call, 'Authorization') === null && $call['body']['model'] === 'nomic-embed-text', 'the embeddings go to the local model, and the chat key is not sent there');
+Get::$settings = ['aicore_provider' => 'groq', 'aicore_api_key' => 'gsk-secret', 'aicore_model' => 'm', 'aicore_embedding_provider' => 'ollama'];
+$check(!((new ProviderFactory('x'))->create() instanceof EmbeddingProviderInterface), 'a local embeddings model is not used while private endpoints are not allowed');
+
+// a key or model left from another provider is never used with this one
+Get::$settings = ['knowledgeassistant_api_key' => 'OLD-OPENAI-KEY', 'knowledgeassistant_model' => 'gpt-4.1-mini', 'aicore_provider' => 'groq'];
+$check(Settings::apiKey() === '' && Settings::model() === '', 'an OpenAI key and model left in the Knowledge Assistant settings are never used with another provider');
+Get::$settings = ['knowledgeassistant_api_key' => 'OLD-OPENAI-KEY', 'aicore_provider' => 'anthropic'];
+$check(Settings::apiKey() === '', 'nor with Claude');
+Get::$settings = ['knowledgeassistant_api_key' => 'KA-KEY', 'knowledgeassistant_provider' => 'anthropic', 'aicore_provider' => 'anthropic'];
+$check(Settings::apiKey() === 'KA-KEY', 'a key entered for the same provider in the Knowledge Assistant is still used');
+Get::$settings = ['knowledgeassistant_api_key' => 'KA-KEY', 'knowledgeassistant_provider' => 'anthropic'];
+$check(Settings::provider() === 'anthropic' && Settings::apiKey() === 'KA-KEY', 'a site that has only the Knowledge Assistant settings keeps working');
+Get::$settings = ['knowledgeassistant_api_key' => 'KA-KEY', 'aicore_provider' => 'openai'];
+$check(Settings::apiKey() === 'KA-KEY', 'OpenAI with a Knowledge Assistant key: still works');
+Get::$settings = [];
+EndpointGuard::$resolver = null;
+Http::$transport = null;
+
 $resetHttp();
 $check(true, 'no real network call was made');
 Http::$transport = null;

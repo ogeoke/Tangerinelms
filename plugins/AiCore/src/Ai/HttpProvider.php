@@ -44,6 +44,29 @@ abstract class HttpProvider implements AiProviderInterface
         return $this->apiKey !== '' && $this->model !== '';
     }
 
+    /** seconds an answer may take */
+    protected function timeout(): int
+    {
+        return 45;
+    }
+
+    protected function testTimeout(): int
+    {
+        return 15;
+    }
+
+    /** extra settings for the network call (see Http::postJson) */
+    protected function httpOptions(): array
+    {
+        return [];
+    }
+
+    /** what the connection test says when the provider is not configured */
+    protected function notConfiguredMessage(): string
+    {
+        return 'Configure an API key and model before testing the connection.';
+    }
+
     public function generateResponse(array $messages, array $options = []): AiResponse
     {
         if (!$this->isConfigured()) {
@@ -51,7 +74,7 @@ abstract class HttpProvider implements AiProviderInterface
         }
         $wanted = max(100, min(4000, (int)($options['max_tokens'] ?? 700)));
         [$url, $headers, $payload] = $this->chatRequest($messages, $wanted + static::THINKING_ROOM);
-        $decoded = $this->send($url, $headers, $payload, 10, 45);
+        $decoded = $this->send($url, $headers, $payload, 10, $this->timeout());
         [$text, $tokens] = $this->parseChat($decoded);
         if (trim($text) === '') {
             throw new AiException($this->declined($decoded) ? 'The AI provider declined the request.' : 'The AI provider returned an empty response.');
@@ -63,13 +86,13 @@ abstract class HttpProvider implements AiProviderInterface
     public function testConnection(): array
     {
         if (!$this->isConfigured()) {
-            return $this->testResult(false, 'configuration_missing', 'Configure an API key and model before testing the connection.');
+            return $this->testResult(false, 'configuration_missing', $this->notConfiguredMessage());
         }
         if (!function_exists('curl_init') && Http::$transport === null) {
             return $this->testResult(false, 'failed', 'The server HTTP client is unavailable.', ['error' => 'PHP cURL extension is unavailable.']);
         }
         [$url, $headers, $payload] = $this->chatRequest([['role' => 'system', 'content' => 'You are performing a connectivity test.'], ['role' => 'user', 'content' => 'Reply with OK.']], 256);
-        $reply = Http::postJson($url, $headers, $payload, 5, 15);
+        $reply = Http::postJson($url, $headers, $payload, 5, $this->testTimeout(), $this->httpOptions());
         if ($reply['body'] === false || $reply['error'] !== '') {
             return $this->testResult(false, 'failed', $reply['errno'] === 28 ? 'The provider did not respond before the request timed out.' : 'The application could not reach the AI provider.',
                 ['http_status' => $reply['status'], 'curl_errno' => $reply['errno'], 'error' => $reply['error']]);
@@ -87,7 +110,7 @@ abstract class HttpProvider implements AiProviderInterface
     /** @return array the decoded answer; throws when the provider cannot be reached or says no */
     protected function send(string $url, array $headers, array $payload, int $connectTimeout, int $timeout): array
     {
-        $reply = Http::postJson($url, $headers, $payload, $connectTimeout, $timeout);
+        $reply = Http::postJson($url, $headers, $payload, $connectTimeout, $timeout, $this->httpOptions());
         if ($reply['body'] === false || $reply['error'] !== '') {
             throw new AiException('The AI provider could not be reached.');
         }

@@ -99,6 +99,10 @@ class Plugin extends \FormaPlugin
             'aicore_monthly_token_limit' => ['int', 10, '0', 110],
             'aicore_azure_endpoint' => ['string', 255, '', 120],
             'aicore_azure_api_version' => ['string', 20, '', 130],
+            'aicore_compatible_base_url' => ['string', 255, '', 140],
+            'aicore_embedding_base_url' => ['string', 255, '', 150],
+            'aicore_compatible_timeout' => ['int', 3, '120', 160],
+            'aicore_allow_private_endpoints' => ['enum', 3, 'off', 170],
         ];
     }
 }

@@ -4,7 +4,7 @@ The shared base of every AI plugin. It holds the things that must exist once, wh
 
 | What | Where |
 | --- | --- |
-| The AI provider, API key and model, entered once | `Support/Settings`, `Ai/ProviderFactory`, `Ai/OpenAiProvider`, `Ai/AnthropicProvider`, `Ai/GeminiProvider`, `Ai/AzureOpenAiProvider` |
+| The AI provider, API key and model, entered once | `Support/Settings`, `Ai/ProviderFactory`, `Ai/OpenAiProvider`, `Ai/AnthropicProvider`, `Ai/GeminiProvider`, `Ai/AzureOpenAiProvider`, `Ai/OpenAiCompatibleProvider`, `Ai/Presets`, `Ai/EndpointGuard` |
 | Usage counting per plugin and per tenant, and a monthly allowance | `Ai/MeteredProvider`, `Usage/UsageMeter` (table `aicore_usage`) |
 | Embeddings (search by meaning): storage, comparing, ranking | `Embedding/EmbeddingStore`, `EmbeddingCodec`, `HybridRanker` (table `aicore_embeddings`) |
 | A per-user rate limit for each AI feature | `Limit/RateLimiter` (table `aicore_rate_limits`) |
@@ -27,7 +27,7 @@ that needs it is active.
 | Setting | Default | Meaning |
 | --- | --- | --- |
 | `aicore_enabled` | on | master switch of every AI feature |
-| `aicore_provider` | openai | the provider: `openai`, `anthropic` (Claude), `gemini` or `azure_openai` |
+| `aicore_provider` | openai | the provider: `openai`, `anthropic` (Claude), `gemini`, `azure_openai`, or an OpenAI-compatible one: `ollama`, `openai_compatible`, `groq`, `mistral`, `together`, `deepseek`, `openrouter` |
 | `aicore_api_key` | | the API key |
 | `aicore_model` | by provider | the chat model. Defaults: `gpt-4.1-mini` (OpenAI), `claude-haiku-5-5` (Claude), `gemini-2.5-flash` (Gemini). Azure OpenAI has none: enter the name of your chat deployment |
 | `aicore_embedding_provider` | | who makes the embeddings when it is not the chat provider (`openai`, `gemini`, `azure_openai`). Needed for search by meaning with Claude |
@@ -38,6 +38,10 @@ that needs it is active.
 | `aicore_semantic_floor`, `aicore_semantic_ceiling` | 25, 60 | similarity (percent) that counts as no match and as a full match |
 | `aicore_semantic_max_chunks` | 20000 | most vectors compared per question |
 | `aicore_monthly_token_limit` | 0 | tokens one site (the platform, or one tenant) may use per month; 0 = no limit |
+| `aicore_compatible_base_url` | | OpenAI-compatible services and local models: the address (for example `http://gpu-box:11434/v1`). Empty = the usual address of the chosen service; the generic `openai_compatible` has none, so it must be set |
+| `aicore_embedding_base_url` | | the address of the embeddings service, when it is an OpenAI-compatible one and not the chat service |
+| `aicore_compatible_timeout` | 120 | seconds an OpenAI-compatible service or local model may take to answer (10-600): a local model can be slow |
+| `aicore_allow_private_endpoints` | off | **platform administrator only.** Lets the server call addresses on a private network (a local model). See "Local models" below |
 | `aicore_azure_endpoint` | | Azure OpenAI only: the address of your resource, for example `https://my-resource.openai.azure.com`. Anything that is not an Azure address is refused, so the key can never be sent elsewhere |
 | `aicore_azure_api_version` | 2024-10-21 | Azure OpenAI only: the API version |
 
@@ -52,6 +56,12 @@ runs the Knowledge Assistant keeps working; to move to AiCore, enter the key her
 | OpenAI (`openai`) | yes | yes | |
 | Anthropic, Claude (`anthropic`) | yes | **no** | Claude has no embeddings. For search by meaning set `aicore_embedding_provider` (and its key); with none set, the plugins search by words |
 | Google Gemini (`gemini`) | yes | yes | The key goes in a header, not in the address. Embeddings are asked for in batches of 100 and cut to the size set |
+| OpenAI-compatible services | yes | if the service has them | One class, `OpenAiCompatibleProvider`, for every service that speaks the OpenAI format. The model name is always entered (there is no default). The key is optional (a local model has none) |
+| &nbsp;&nbsp;`ollama` | yes | yes (`nomic-embed-text`) | A model on your own machine, usual address `http://localhost:11434/v1`. Needs private endpoints allowed |
+| &nbsp;&nbsp;`openai_compatible` | yes | yes, name the model | LM Studio, vLLM, llama.cpp and the like. No usual address: set `aicore_compatible_base_url` |
+| &nbsp;&nbsp;`groq`, `deepseek` | yes | no | Hosted. Usual addresses are built in and can be replaced in the settings |
+| &nbsp;&nbsp;`mistral` | yes | yes (`mistral-embed`) | Hosted |
+| &nbsp;&nbsp;`together`, `openrouter` | yes | yes, name the embeddings model | Hosted |
 | Azure OpenAI (`azure_openai`) | yes | yes | Your own Azure resource: set the address, the key, and the **deployment names** as the models. Name the embeddings deployment after its model (it must contain `embedding-3` to be asked for short vectors) |
 
 Claude is called without a temperature or thinking setting (the current models fix or refuse them) and only its text blocks are
@@ -64,6 +74,26 @@ No AI plugin has to change. All network calls go through `Ai/Http`, which tests 
 **Switching provider** leaves model names behind: a model name that belongs to OpenAI (`gpt-…`, `o3`, `text-embedding-3…`) left in
 the settings is ignored for Claude and Gemini, which then use their own default. Embeddings are kept per model name, so after a
 switch to a different embeddings model the index is built again, and search by words works meanwhile.
+
+## Local models and your own servers
+
+An OpenAI-compatible address is typed in by an administrator and then called by the server, from the server's own place on the
+network. So it is checked (`Ai/EndpointGuard`) before anything is sent, and the call is pinned to the address that was checked:
+
+- A service on the internet must be reached over **https**.
+- **Cloud metadata and link-local addresses are never allowed** (`169.254.x.x`, `fe80::`, `100.100.100.200`, `fd00:ec2::254` ...), nor
+  addresses with a user name, a query or a fragment.
+- **Private addresses** (`localhost`, `10.x`, `172.16-31.x`, `192.168.x`, `fc00::/7`, and names that resolve to them) are refused
+  unless the platform administrator switches on `aicore_allow_private_endpoints`. Then they may use plain http. Leave it off on a
+  shared multi-tenant installation unless every administrator who can edit these settings is trusted with the server's network.
+- A name is resolved here and every address it answers with is checked; one private address among the answers is enough to refuse it.
+- The key is only ever sent to the address in the setting. A key left in the old Knowledge Assistant settings is never used with a
+  different provider than the one it was entered for.
+
+Things to know about local models: they can be slow (raise `aicore_compatible_timeout`; the connection test waits up to two minutes
+for a model to load); a reasoning model's `<think>...</think>` text is removed from the answer; embeddings are asked for in batches of
+64 without a size, so the vectors have the size the model gives (compared by angle, any size works). The first call of the day to a
+local model that has been unloaded is the slow one.
 
 ## Usage and the monthly allowance
 

@@ -28,7 +28,7 @@ If some lessons cannot be added, the course is still made and the page lists the
 
 If the **SCORM Converter** plugin is installed and switched on, a course draft shows an **Export as a SCORM package** button, on the edit page (the edits are saved first) and on a draft that has already become a course. The converter makes one package of the course: an "About this course" lesson (the description and the objectives), then each module as a heading with its lessons, each lesson completed by reaching its end. Lessons with no text yet are left out and listed. You are taken to the converter's page, where the package can be downloaded or added to a course. Nothing is created in the LMS by the export, and the source material never goes into the package.
 
-This is a soft link, not a dependency: this plugin's manifest still names only AiCore, it works the same without the converter (the button is simply not shown), and the one file that knows about it is `src/Export/ScormExport.php`, which uses only the converter's public door (`PluginScormConverterApi`, arrays and strings). The administrator also needs the converter's own menu permission.
+This is a soft link, not a dependency: this plugin's manifest still names only AiCore, it works the same without the converter (the button is simply not shown), and the one file that knows about it is `src/Export/ScormExport.php`, which uses only the converter's public door (`Plugin\ScormConverter\Api`, arrays and strings). The administrator also needs the converter's own menu permission.
 
 ## Drafts for an existing course
 

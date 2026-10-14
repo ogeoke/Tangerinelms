@@ -53,11 +53,56 @@ if (!class_exists('Events')) {
 }
 
 if ($driver === 'mssql') {
+    /**
+     * PDO_ODBC reads the text of a statement as single-byte characters, so any non-ASCII character written inline in the SQL (an em dash, an
+     * accent, a Chinese character) would arrive as several wrong ones. The real pdo_sqlsrv driver sends statements as UTF-8; to match it,
+     * each such character is written as NCHAR(code) joined to the text around it ('Course ' + NCHAR(8212) + ' done').
+     */
+    class OdbcPdo extends \PDO
+    {
+        public static function safe(string $sql): string
+        {
+            if (!preg_match('/[^\x00-\x7F]/', $sql) || !preg_match('//u', $sql)) {
+                return $sql;
+            }
+
+            return preg_replace_callback('/[^\x00-\x7F]+/u', static function (array $m): string {
+                $parts = [];
+                foreach (mb_str_split($m[0], 1, 'UTF-8') as $char) {
+                    $code = mb_ord($char, 'UTF-8');
+                    if ($code > 0xFFFF) {
+                        $code -= 0x10000;
+                        $parts[] = 'NCHAR(' . (0xD800 + ($code >> 10)) . ')+NCHAR(' . (0xDC00 + ($code & 0x3FF)) . ')';
+                    } else {
+                        $parts[] = 'NCHAR(' . $code . ')';
+                    }
+                }
+
+                return "'+" . implode('+', $parts) . "+'";
+            }, $sql);
+        }
+
+        public function prepare(string $query, array $options = []): \PDOStatement|false
+        {
+            return parent::prepare(self::safe($query), $options);
+        }
+
+        public function exec(string $statement): int|false
+        {
+            return parent::exec(self::safe($statement));
+        }
+
+        public function query(string $query, ?int $fetchMode = null, mixed ...$fetchModeArgs): \PDOStatement|false
+        {
+            return $fetchMode === null ? parent::query(self::safe($query)) : parent::query(self::safe($query), $fetchMode, ...$fetchModeArgs);
+        }
+    }
+
     class OdbcMssql extends \FormaLms\db\drivers\Mssql
     {
         public function connect($host, $user, $pwd, $dbname = null)
         {
-            $this->conn = new \PDO('odbc:Driver={ODBC Driver 18 for SQL Server};Server=' . $host . ';TrustServerCertificate=yes;Encrypt=no;MARS_Connection=yes;Database=' . $dbname, $user, $pwd);
+            $this->conn = new OdbcPdo('odbc:Driver={ODBC Driver 18 for SQL Server};Server=' . $host . ';TrustServerCertificate=yes;Encrypt=no;MARS_Connection=yes;Database=' . $dbname, $user, $pwd);
             $this->conn->setAttribute(\PDO::ATTR_ERRMODE, \PDO::ERRMODE_EXCEPTION);
             $GLOBALS['dbConn'] = $this;
 

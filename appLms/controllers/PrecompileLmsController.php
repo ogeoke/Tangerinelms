@@ -75,6 +75,13 @@ class PrecompileLmsController extends LmsController
         require_once _adm_ . '/lib/lib.field.php';
         $fl = new FieldList();
         $fl->storeFieldsForUser($id_user);
+        \FormaLms\lib\Audit\AuditLog::record('User Profile Edit', [
+            'summary' => 'User completed their profile data (mandatory fields)',
+            'event_type' => 'user.profile_updated',
+            'category' => 'user',
+            'resource' => \FormaLms\lib\Audit\AuditLog::user($id_user),
+            'context' => ['Source' => 'Mandatory fields precompile'],
+        ]);
 
         $accept_policy = FormaLms\lib\Get::req('accept_policy', DOTY_INT, 0) > 0;
         $policy_id = FormaLms\lib\Get::req('policy_id', DOTY_INT, -1);

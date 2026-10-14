@@ -188,7 +188,7 @@ class CleanupHelper
             /* =====================================================
              * LOGS, AUDIT & RATE LIMITING
              * ===================================================== */
-            self::clearTable("core_auditlogs");
+            self::clearAuditLogs();
             self::clearTable("core_rate_limit");
             self::clearTable("core_email_rate_limit");
 
@@ -296,6 +296,22 @@ class CleanupHelper
         }
     }
 
+
+    /**
+     * The audit log of this site only. On a multi-tenant installation the table holds every tenant's entries, which a
+     * cleanup of one site must not touch.
+     */
+    private static function clearAuditLogs(): void
+    {
+        $scope = \FormaLms\lib\Audit\AuditTenantScope::readCondition('');
+        if ($scope === '') {
+            self::clearTable('core_auditlogs');
+
+            return;
+        }
+        self::log('Clearing table: core_auditlogs, this site only' . $scope);
+        sql_query('DELETE FROM core_auditlogs WHERE 1 = 1' . $scope);
+    }
 
     private static function clearTable(string $table): void
     {

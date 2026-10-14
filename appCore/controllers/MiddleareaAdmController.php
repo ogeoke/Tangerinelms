@@ -36,6 +36,13 @@ class MiddleareaAdmController extends AdmController
             }
             $order = $order + 1;
         }
+        \FormaLms\lib\Audit\AuditLog::record('Middle Area Order Update', [
+            'summary' => 'Learner area (middle area) blocks reordered',
+            'event_type' => 'settings.updated',
+            'category' => 'settings',
+            'resource' => \FormaLms\lib\Audit\AuditLog::resource('middle_area', null, 'Middle area order', ['label' => 'Middle Area']),
+            'context' => ['New Order' => implode(', ', $elements)],
+        ]);
         echo 'true';
     }
 
@@ -50,6 +57,13 @@ class MiddleareaAdmController extends AdmController
 
             ++$order;
         }
+        \FormaLms\lib\Audit\AuditLog::record('Main Menu Order Update', [
+            'summary' => 'Main menu items reordered',
+            'event_type' => 'settings.updated',
+            'category' => 'settings',
+            'resource' => \FormaLms\lib\Audit\AuditLog::resource('menu', null, 'Main menu order', ['label' => 'Menu']),
+            'context' => ['New Order' => implode(', ', $elements)],
+        ]);
         echo 'true';
     }
 }

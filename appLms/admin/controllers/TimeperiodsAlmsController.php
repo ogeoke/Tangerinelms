@@ -202,6 +202,7 @@ class TimeperiodsAlmsController extends AlmsController
 
         //update data in DB
         $output['success'] = $this->model->createTimePeriod($params);
+        $this->auditTimePeriod('Time Period Creation', 'Time period created', 'time_period.created', null, $title, (bool) $output['success'], [], ['Start Date' => $start_date, 'End Date' => $end_date]);
         echo $this->json->encode($output);
     }
 
@@ -242,8 +243,29 @@ class TimeperiodsAlmsController extends AlmsController
         $params->end_date = $end_date;
 
         //update data in DB
+        $old_record = $this->model->getTimePeriod($id);
         $output['success'] = $this->model->updateTimePeriod($params);
+        $this->auditTimePeriod('Time Period Edit', 'Time period updated', 'time_period.updated', $id, $title, (bool) $output['success'], \FormaLms\lib\Audit\AuditLog::diff(
+            ['title' => $old_record->title ?? '', 'start_date' => $old_record->start_date ?? '', 'end_date' => $old_record->end_date ?? ''],
+            ['title' => $title, 'start_date' => $start_date, 'end_date' => $end_date]
+        ));
         echo $this->json->encode($output);
+    }
+
+    /**
+     * Audit event for a time period change.
+     */
+    private function auditTimePeriod($action, $summary, $eventType, $id, $title, $ok, array $changes = [], array $context = [])
+    {
+        \FormaLms\lib\Audit\AuditLog::record($action, [
+            'summary' => $ok ? $summary : $summary . ' (operation failed)',
+            'event_type' => $eventType,
+            'category' => 'course',
+            'result' => $ok ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+            'resource' => \FormaLms\lib\Audit\AuditLog::resource('time_period', $id, $title),
+            'changes' => $changes,
+            'context' => array_filter($context),
+        ]);
     }
 
     public function delTask()
@@ -264,7 +286,9 @@ class TimeperiodsAlmsController extends AlmsController
         }
 
         //delete data in DB
+        $old_record = $this->model->getTimePeriod($id); // read before it is deleted
         $output['success'] = $this->model->deleteTimePeriod($id);
+        $this->auditTimePeriod('Time Period Deletion', 'Time period deleted', 'time_period.deleted', $id, $old_record->title ?? '', (bool) $output['success']);
         echo $this->json->encode($output);
     }
 }

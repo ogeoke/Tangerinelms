@@ -102,8 +102,11 @@ class EnrollrulesAlmsController extends AlmsController
     {
         checkPerm('view', true, 'enrollrules', 'lms');
         $id_rule = FormaLms\lib\Get::req('id_rule', DOTY_INT, 0);
+        $old_rule = $this->model->getRule($id_rule);
+        $ok = $this->model->changeActivationState($id_rule);
+        $this->auditEnrollRule('Enrollment Rule Status Change', $old_rule && $old_rule->rule_active ? 'Enrollment rule deactivated' : 'Enrollment rule activated', 'enrollment_rule.status_changed', $id_rule, $old_rule->title ?? '', (bool) $ok, ['Status' => $old_rule && $old_rule->rule_active ? 'Inactive' : 'Active']);
         $result = [
-            'success' => ($this->model->changeActivationState($id_rule) ? 'true' : 'false'),
+            'success' => ($ok ? 'true' : 'false'),
         ];
         echo $this->json->encode($result);
     }
@@ -180,8 +183,16 @@ class EnrollrulesAlmsController extends AlmsController
     {
         checkPerm('view', true, 'enrollrules', 'lms');
         $id_log = FormaLms\lib\Get::req('id_log', DOTY_INT, 0);
+        $ok = $this->model->rollbackLog($id_log);
+        \FormaLms\lib\Audit\AuditLog::record('Enrollment Rule Rollback', [
+            'summary' => $ok ? 'Enrollments created by enrollment rules rolled back' : 'Enrollment rules rollback failed',
+            'event_type' => 'enrollment_rule.rolled_back',
+            'category' => 'enrollment',
+            'result' => $ok ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+            'resource' => \FormaLms\lib\Audit\AuditLog::resource('enrollment_rule_log', $id_log),
+        ]);
         $result = [
-            'success' => ($this->model->rollbackLog($id_log) ? 'true' : 'false'),
+            'success' => ($ok ? 'true' : 'false'),
         ];
         echo $this->json->encode($result);
     }
@@ -214,10 +225,28 @@ class EnrollrulesAlmsController extends AlmsController
             'lang_code' => FormaLms\lib\Get::req('lang_code', DOTY_MIXED, ''),
             'rule_type' => FormaLms\lib\Get::req('rule_type', DOTY_MIXED, ''),
         ];
+        $ok = $this->model->createRule($data);
+        $this->auditEnrollRule('Enrollment Rule Creation', 'Enrollment rule created', 'enrollment_rule.created', null, $data['title'], (bool) $ok, ['Rule Type' => $data['rule_type']]);
         $result = [
-            'success' => ($this->model->createRule($data) ? 'true' : 'false'),
+            'success' => ($ok ? 'true' : 'false'),
         ];
         echo $this->json->encode($result);
+    }
+
+    /**
+     * Audit event for an enrollment rule change.
+     */
+    private function auditEnrollRule($action, $summary, $eventType, $id_rule, $title, $ok, array $context = [], array $changes = [])
+    {
+        \FormaLms\lib\Audit\AuditLog::record($action, [
+            'summary' => $ok ? $summary : $summary . ' (operation failed)',
+            'event_type' => $eventType,
+            'category' => 'enrollment',
+            'result' => $ok ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+            'resource' => \FormaLms\lib\Audit\AuditLog::resource('enrollment_rule', $id_rule, $title),
+            'changes' => $changes,
+            'context' => array_filter($context),
+        ]);
     }
 
     /**
@@ -249,8 +278,16 @@ class EnrollrulesAlmsController extends AlmsController
             'title' => FormaLms\lib\Get::req('title', DOTY_MIXED, ''),
             'lang_code' => FormaLms\lib\Get::req('lang_code', DOTY_MIXED, ''),
         ];
+        $old_rule = $this->model->getRule($data['id_rule']);
+        $languages = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+        array_unshift($languages, 'all');
+        $ok = $this->model->updateRule($data);
+        $this->auditEnrollRule('Enrollment Rule Edit', 'Enrollment rule updated', 'enrollment_rule.updated', $data['id_rule'], $data['title'], (bool) $ok, [], $old_rule ? \FormaLms\lib\Audit\AuditLog::diff(
+            ['title' => $old_rule->title, 'lang_code' => $old_rule->lang_code],
+            ['title' => $data['title'], 'lang_code' => $languages[$data['lang_code']] ?? $data['lang_code']]
+        ) : []);
         $result = [
-            'success' => ($this->model->updateRule($data) ? 'true' : 'false'),
+            'success' => ($ok ? 'true' : 'false'),
         ];
         echo $this->json->encode($result);
     }
@@ -262,8 +299,11 @@ class EnrollrulesAlmsController extends AlmsController
     {
         checkPerm('view', true, 'enrollrules', 'lms');
         $id_rule = FormaLms\lib\Get::req('id_rule', DOTY_INT, 0);
+        $old_rule = $this->model->getRule($id_rule); // read before it is deleted
+        $ok = $this->model->deleteRule($id_rule);
+        $this->auditEnrollRule('Enrollment Rule Deletion', 'Enrollment rule deleted', 'enrollment_rule.deleted', $id_rule, $old_rule->title ?? '', (bool) $ok);
         $result = [
-            'success' => ($this->model->deleteRule($id_rule) ? 'true' : 'false'),
+            'success' => ($ok ? 'true' : 'false'),
         ];
         echo $this->json->encode($result);
     }
@@ -393,6 +433,8 @@ class EnrollrulesAlmsController extends AlmsController
                 $re = $this->model->insertEntityRule($id_rule, $id_entity, $course_list);
             }
         }
+        $rule = $this->model->getRule($id_rule);
+        $this->auditEnrollRule('Enrollment Rule Edit', 'Enrollment rule courses per entity updated', 'enrollment_rule.updated', $id_rule, $rule->title ?? '', (bool) $re, ['Entities updated' => count((array) $_POST['entity_course'])]);
         Util::jump_to('index.php?r=alms/enrollrules/show&amp;result=' . ($re ? 'true' : 'false'));
     }
 
@@ -418,6 +460,7 @@ class EnrollrulesAlmsController extends AlmsController
             $course_selection = array_keys($course_list);
 
             $re = $this->model->updateRuleCourseSelection($id_rule, $course_selection);
+            $this->auditEnrollRule('Enrollment Rule Edit', 'Enrollment rule course selection updated', 'enrollment_rule.updated', $id_rule, $rule->title ?? '', (bool) $re, ['Courses selected' => count($course_selection)]);
             Util::jump_to('index.php?r=alms/enrollrules/' . ($rule->rule_type == 'base' ? 'modbaseelem' : 'modelem') . '&amp;id_rule=' . $id_rule . '&amp;result=' . ($re ? 'true' : 'false'));
         }
         if (isset($_GET['load'])) {
@@ -466,6 +509,7 @@ class EnrollrulesAlmsController extends AlmsController
             foreach ($to_del as $i => $id_entity) {
                 $re = $this->model->deleteEntityRule($id_rule, $id_entity);
             }
+            $this->auditEnrollRule('Enrollment Rule Edit', 'Enrollment rule entities updated', 'enrollment_rule.updated', $id_rule, $rule->title ?? '', (bool) $re, ['Entities added' => count($to_add), 'Entities removed' => count($to_del)]);
             Util::jump_to('index.php?r=alms/enrollrules/modelem&amp;id_rule=' . $id_rule . '&amp;result=' . ($re ? 'true' : 'false'));
         }
         //if(isset($_GET['load'])) {
@@ -607,6 +651,8 @@ class EnrollrulesAlmsController extends AlmsController
                 $re = $this->model->insertEntityRule($id_rule, $id_entity, $course_list);
             }
         }
+        $rule = $this->model->getRule($id_rule);
+        $this->auditEnrollRule('Enrollment Rule Edit', 'Base enrollment rule courses per entity updated', 'enrollment_rule.updated', $id_rule, $rule->title ?? '', (bool) $re, ['Entities checked' => count((array) $all_entities)]);
         Util::jump_to('index.php?r=alms/enrollrules/show&amp;result=' . ($re ? 'true' : 'false'));
     }
 

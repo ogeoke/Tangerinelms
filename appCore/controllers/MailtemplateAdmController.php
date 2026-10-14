@@ -145,7 +145,15 @@ class MailtemplateAdmController extends AdmController
 
 
     public function setActive() {
-        $this->model->toggleActive($this->queryString['id']);
+        $result = $this->model->toggleActive($this->queryString['id']);
+        if ($result) {
+            \FormaLms\lib\Audit\AuditLog::record('Mail template active toggle', [
+                'summary' => 'Mail template active status toggled',
+                'event_type' => 'mail_template.updated',
+                'category' => 'settings',
+                'resource' => \FormaLms\lib\Audit\AuditLog::resource('mail_template', $this->queryString['id'], null, ['label' => 'Mail Template']),
+            ]);
+        }
         echo json_encode(["result" => "ok"]);
 
     }

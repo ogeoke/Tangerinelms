@@ -38,6 +38,24 @@ class CoursestatsLmsController extends LmsController
         }
     }
 
+    /**
+     * Audit helper: a teacher/admin changed the tracking or enrollment data of a learner in the current course.
+     */
+    protected function _auditLearnerTracking($action, $summary, $eventType, $id_user, $success, array $context = [], array $changes = [])
+    {
+        \FormaLms\lib\Audit\AuditLog::record($action, [
+            'summary' => $success ? $summary : $summary . ' (failed)',
+            'event_type' => $eventType,
+            'category' => 'learner',
+            'result' => $success ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+            'resource' => \FormaLms\lib\Audit\AuditLog::currentCourse() ?: \FormaLms\lib\Audit\AuditLog::course($this->idCourse),
+            'related' => [\FormaLms\lib\Audit\AuditLog::user($id_user)],
+            'related_label' => 'User',
+            'context' => $context,
+            'changes' => $changes,
+        ]);
+    }
+
     protected function _getErrorMessage($code)
     {
         $message = '';
@@ -656,6 +674,7 @@ class CoursestatsLmsController extends LmsController
         }
 
         $res = $this->model->resetTrack($id_lo, $id_user);
+        $this->_auditLearnerTracking('Learning Object Tracking Reset', 'Learner tracking of a learning object reset', 'learner.lo_track_reset', $id_user, $res, ['Learning Object ID' => $id_lo]);
         Util::jump_to('index.php?r=lms/coursestats/show_user_object&id_user=' . (int) $id_user . '&id_lo=' . (int) $id_lo . '&res=' . ($res ? 'ok_reset' : 'err_reset'));
     }
     public function resetCourseTask()
@@ -727,6 +746,9 @@ class CoursestatsLmsController extends LmsController
                 $smodel = new SubscriptionAlms($this->idCourse);
                 $slist = $smodel->getUserStatusList();
                 $res = $smodel->updateUserStatus($id_user, $new_value);
+                $this->_auditLearnerTracking('Enrollment Status Change', 'Enrollment updated', 'enrollment.status_changed', $id_user, $res, [], [
+                    'status' => ['label' => 'Status', 'old' => (string) $old_value, 'new' => isset($slist[$new_value]) ? $slist[$new_value] : (string) $new_value],
+                ]);
                 $output['success'] = $res ? true : false;
                 $output['new_value'] = isset($slist[$new_value]) ? $slist[$new_value] : '';
                 break;
@@ -850,29 +872,44 @@ class CoursestatsLmsController extends LmsController
         switch ($col) {
             case 'LO_status':
                 $res = $this->model->changeLOUserStatus($id_lo, $id_user, $new_value);
+                $this->_auditLearnerTracking('Learning Object Tracking Edit', 'Learner tracking of a learning object changed manually', 'learner.lo_track_changed', $id_user, $res, ['Learning Object ID' => $id_lo], [
+                    'LO_status' => ['label' => 'Status', 'old' => (string) $old_value, 'new' => (string) $new_value],
+                ]);
                 $output['success'] = $res ? true : false;
                 $output['new_value'] = $new_value;
                 break;
 
             case 'first_access':
                 $res = $this->model->changeLOUserFirstAccess($id_lo, $id_user, $new_value);
+                $this->_auditLearnerTracking('Learning Object Tracking Edit', 'Learner tracking of a learning object changed manually', 'learner.lo_track_changed', $id_user, $res, ['Learning Object ID' => $id_lo], [
+                    'first_access' => ['label' => 'First access', 'old' => (string) $old_value, 'new' => (string) $new_value],
+                ]);
                 $output['new_value'] = $new_value;
                 break;
 
             case 'last_access':
                 $res = $this->model->changeLOUserLastAccess($id_lo, $id_user, $new_value);
+                $this->_auditLearnerTracking('Learning Object Tracking Edit', 'Learner tracking of a learning object changed manually', 'learner.lo_track_changed', $id_user, $res, ['Learning Object ID' => $id_lo], [
+                    'last_access' => ['label' => 'Last access', 'old' => (string) $old_value, 'new' => (string) $new_value],
+                ]);
                 $output['success'] = $res ? true : false;
                 $output['new_value'] = $new_value;
                 break;
 
             case 'first_complete':
                 $res = $this->model->changeLOUserFirstComplete($id_lo, $id_user, $new_value);
+                $this->_auditLearnerTracking('Learning Object Tracking Edit', 'Learner tracking of a learning object changed manually', 'learner.lo_track_changed', $id_user, $res, ['Learning Object ID' => $id_lo], [
+                    'first_complete' => ['label' => 'First completion', 'old' => (string) $old_value, 'new' => (string) $new_value],
+                ]);
                 $output['success'] = $res ? true : false;
                 $output['new_value'] = $new_value;
                 break;
 
             case 'last_complete':
                 $res = $this->model->changeLOUserLastComplete($id_lo, $id_user, $new_value);
+                $this->_auditLearnerTracking('Learning Object Tracking Edit', 'Learner tracking of a learning object changed manually', 'learner.lo_track_changed', $id_user, $res, ['Learning Object ID' => $id_lo], [
+                    'last_complete' => ['label' => 'Last completion', 'old' => (string) $old_value, 'new' => (string) $new_value],
+                ]);
                 $output['success'] = $res ? true : false;
                 $output['new_value'] = $new_value;
                 break;

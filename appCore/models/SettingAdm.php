@@ -251,6 +251,18 @@ class SettingAdm extends Model
             $re = $re && $plat_man->putInHome($_POST['platform_in_home']);
         }
 
+        \FormaLms\lib\Audit\AuditLog::record('Platform Modules Update', [
+            'summary' => 'Platform modules (suite manager) updated',
+            'event_type' => 'settings.updated',
+            'category' => 'settings',
+            'resource' => \FormaLms\lib\Audit\AuditLog::resource('settings', 'suiteman', 'Suite manager', ['label' => 'Settings']),
+            'context' => [
+                'Active Platforms' => implode(', ', array_keys($_POST['activate_platform'] ?? [])),
+                'Platform In Home' => (string) ($_POST['platform_in_home'] ?? ''),
+            ],
+            'result' => $re ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+        ]);
+
         return $re;
     }
 

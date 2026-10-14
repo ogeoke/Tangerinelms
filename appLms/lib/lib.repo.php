@@ -852,6 +852,11 @@ class RepoTreeView extends TreeView
                 // ---------------------------
                 $ret = $lo->del($folder->otherValues[REPOFIELDIDRESOURCE]);
 
+                // SCORM packages are already audited by the SCORM deletion itself
+                if ($ret && $folder->otherValues[REPOFIELDOBJECTTYPE] !== 'scormorg') {
+                    \FormaLms\lib\Audit\AuditLog::recordLearningObject('Learning Object Deletion', 'Learning object deleted', 'learning_object.deleted', $folder->otherValues[REPOFIELDOBJECTTYPE], $folder->id, $folder->otherValues[REPOFIELDTITLE]);
+                }
+
                 return $ret;
             } else {
                 return true;
@@ -1024,6 +1029,11 @@ class RepoTreeView extends TreeView
                         '', /* objective */
                         date('Y-m-d H:i:s'));
                     $this->refresh = true;
+
+                    // SCORM cloning is audited by the SCORM copy itself
+                    if ($saveData['objectType'] !== 'scormorg') {
+                        \FormaLms\lib\Audit\AuditLog::recordLearningObject('Learning Object Copy', 'Learning object copied', 'learning_object.copied', $saveData['objectType'], $idResource, $saveData['name'], ['context' => ['Copied From Object ID' => $saveData['idResource']]]);
+                    }
                 }
             }
             $this->op = 'copyLOEndOk';

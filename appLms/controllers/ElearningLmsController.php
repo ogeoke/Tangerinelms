@@ -73,6 +73,14 @@ class ElearningLmsController extends LmsController
             $fl = new FieldList();
             $idst_user = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
             $res = $fl->storeFieldsForUser($idst_user);
+            \FormaLms\lib\Audit\AuditLog::record('User Profile Edit', [
+                'summary' => $res ? 'User completed their profile data (mandatory fields)' : 'User profile data (mandatory fields) could not be saved',
+                'event_type' => 'user.profile_updated',
+                'category' => 'user',
+                'result' => $res ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+                'resource' => \FormaLms\lib\Audit\AuditLog::user($idst_user),
+                'context' => ['Source' => 'Mandatory fields request'],
+            ]);
         }
         Util::jump_to('index.php?r=elearning/show');
     }
@@ -364,6 +372,22 @@ class ElearningLmsController extends LmsController
             //directly unsubscribe user
             $res = $smodel->unsubscribeUser($id_user, $id_course, $id_edition, $id_date);
             $param .= $res ? '&res=ok_unsub' : '&res=err_unsub';
+        }
+
+        if ((int) $cinfo['auto_unsubscribe'] === 1 || (int) $cinfo['auto_unsubscribe'] === 2) {
+            $auditDirect = (int) $cinfo['auto_unsubscribe'] === 2;
+            \FormaLms\lib\Audit\AuditLog::record($auditDirect ? 'Unsubscribe User from a course' : 'Unsubscribe Request', [
+                'summary' => $auditDirect
+                    ? ($res ? 'User unenrolled themselves from course' : 'User could not unenrol themselves from course')
+                    : ($res ? 'User requested to be unenrolled from course' : 'User unenrolment request could not be submitted'),
+                'event_type' => $auditDirect ? 'enrollment.deleted' : 'enrollment.unsubscribe_requested',
+                'category' => 'enrollment',
+                'result' => $res ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+                'resource' => \FormaLms\lib\Audit\AuditLog::course($id_course, ['name' => $cinfo['name'] ?? null, 'code' => $cinfo['code'] ?? null]),
+                'related' => [\FormaLms\lib\Audit\AuditLog::user($id_user)],
+                'related_label' => 'User',
+                'context' => array_filter(['Self unsubscription' => 'Yes', 'Edition ID' => $id_edition, 'Classroom Date ID' => $id_date]),
+            ]);
         }
 
         Util::jump_to($jump_url);

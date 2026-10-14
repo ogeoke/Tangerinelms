@@ -16,6 +16,24 @@ class Sso_API extends API
     /**
      * Verify SSO token and return user data
      */
+    /**
+     * Audit event for the verification of a single sign-on token (the token itself is never logged).
+     */
+    private function auditSsoVerify($ok, $reason = '', $row = null)
+    {
+        $username = is_array($row) ? ltrim((string) ($row['userid'] ?? ''), '/') : '';
+        \FormaLms\lib\Audit\AuditLog::record($ok ? 'SSO Token Verified' : 'SSO Token Rejected', [
+            'summary' => $ok ? 'Single sign-on token verified' : 'Single sign-on token rejected: ' . $reason,
+            'event_type' => $ok ? 'auth.sso_verified' : 'auth.sso_rejected',
+            'category' => 'security',
+            'result' => $ok ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_DENIED,
+            'severity' => $ok ? 'info' : 'warning',
+            'resource' => $ok && is_array($row) ? \FormaLms\lib\Audit\AuditLog::resource('user', (int) $row['user_id'], $username) : null,
+            'context' => array_filter(['Source' => 'REST API', 'Reason' => $reason]),
+            'userid' => $username !== '' ? $username : 'unknown',
+        ]);
+    }
+
     public function verify(array $params): array
     {
         try {
@@ -50,6 +68,7 @@ class Sso_API extends API
             $res = sql_query($query);
 
             if (!$res || sql_num_rows($res) === 0) {
+                $this->auditSsoVerify(false, 'Invalid token');
                 http_response_code(401);
                 return [
                     'success' => false,
@@ -61,6 +80,7 @@ class Sso_API extends API
             $row = sql_fetch_assoc($res);
 
             if ((int)$row['used'] === 1) {
+                $this->auditSsoVerify(false, 'Token already used', $row);
                 http_response_code(401);
                 return [
                     'success' => false,
@@ -70,6 +90,7 @@ class Sso_API extends API
             }
 
             if (!empty($row['expires_at']) && strtotime($row['expires_at']) < time()) {
+                $this->auditSsoVerify(false, 'Token expired', $row);
                 http_response_code(401);
                 return [
                     'success' => false,
@@ -79,6 +100,7 @@ class Sso_API extends API
             }
 
             sql_query("UPDATE core_sso_tokens SET used = 1 WHERE token = '$token'");
+            $this->auditSsoVerify(true, '', $row);
 
             return [
                 'success' => true,

@@ -655,6 +655,15 @@ function updreader()
             sql_query($query_delete);
         }
     }
+    \FormaLms\lib\Audit\AuditLog::record('Announcement Recipients Change', [
+        'summary' => 'Announcement recipients updated',
+        'event_type' => 'announcement.recipients_changed',
+        'category' => 'announcement',
+        'resource' => \FormaLms\lib\Audit\AuditLog::resource('announcement', $id_advice, null, ['label' => 'Announcement']),
+        'related' => array_filter([\FormaLms\lib\Audit\AuditLog::currentCourse()]),
+        'related_label' => 'Course',
+        'context' => ['Recipients added' => is_array($add_reader) ? count($add_reader) : 0, 'Recipients removed' => is_array($del_reader) ? count($del_reader) : 0],
+    ]);
     if (is_array($dest)) {
         require_once _base_ . '/lib/lib.eventmanager.php';
 

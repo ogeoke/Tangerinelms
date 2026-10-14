@@ -398,8 +398,19 @@ class PluginmanagerAdm extends Model
                             $dependencyCheck = $this->check_dependencies($manifest);
                             if (count($dependencyCheck['forma_version'])) {
                                 $info['unsuitable_forma'] = true;
+                                // this runs every time the list is built: record it once, when the plugin really was active
+                                $wasActive = (int)$info['active'] === 1;
                                 $info['active'] = 0;
                                 $this->setupPlugin($info['name'], false);
+                                if ($wasActive) {
+                                    \FormaLms\lib\Audit\AuditLog::record('Plugin Deactivation', [
+                                        'summary' => 'Plugin disabled automatically: it does not suit this version of the platform',
+                                        'event_type' => 'plugin.disabled_automatically',
+                                        'category' => 'plugin',
+                                        'resource' => \FormaLms\lib\Audit\AuditLog::resource('plugin', null, $info['name'], ['label' => 'Plugin']),
+                                        'context' => ['Version' => (string)($manifest['version'] ?? ''), 'Triggered By' => 'Plugin list check'],
+                                    ]);
+                                }
                             }
 
                             $info['dependency_statuses'] = $this->getDependencyStatuses($manifest);

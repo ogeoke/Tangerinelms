@@ -234,6 +234,21 @@ HTML;
     cout($js);
 }
 
+/**
+ * Audit event for a middle area (LMS home page tabs and menu) change.
+ */
+function middleAreaAudit($action, $summary, $eventType, $name, $ok = true, array $context = [])
+{
+    \FormaLms\lib\Audit\AuditLog::record($action, [
+        'summary' => $ok ? $summary : $summary . ' (operation failed)',
+        'event_type' => $eventType,
+        'category' => 'settings',
+        'result' => $ok ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+        'resource' => \FormaLms\lib\Audit\AuditLog::resource('middle_area_item', null, $name),
+        'context' => array_filter($context),
+    ]);
+}
+
 function switch_active()
 {
     require_once _lms_ . '/lib/lib.middlearea.php';
@@ -247,6 +262,7 @@ function switch_active()
     $man_ma->setObjIdstList($obj_index, $selected);
 
     $re = $man_ma->changeDisableStatus($obj_index);
+    middleAreaAudit('Middle Area Item Status Change', 'Middle area item enabled or disabled', 'middle_area.status_changed', $obj_index, (bool) $re);
 
     Util::jump_to('index.php?modname=middlearea&amp;op=view_area&of_platform=lms&amp;result=' . ($re ? 'ok' : 'err'));
 }
@@ -276,6 +292,7 @@ function switch_menu_active()
 
     if (!$is_homepage) {
         $res = CoreMenu::set($id, ['is_active' => $menu->is_active === 'true' ? 'false' : 'true']);
+        middleAreaAudit('Middle Area Menu Status Change', $menu->is_active === 'true' ? 'Menu entry disabled' : 'Menu entry enabled', 'middle_area.menu_status_changed', $menu->name ?? $menu->mvc_path ?? $id, (bool) $res, ['Menu ID' => $id]);
     } else {
         $res = false;
     }
@@ -290,6 +307,7 @@ function set_home_page()
     $man_ma = new Man_MiddleArea();
     $obj_index = importVar('obj_index', false, '');
     $selected = $man_ma->setHomePageTab($obj_index);
+    middleAreaAudit('Middle Area Home Page Change', 'Home page tab changed', 'middle_area.home_changed', $obj_index);
     Util::jump_to('index.php?modname=middlearea&amp;op=view_area&of_platform=lms&amp;result=ok');
 }
 
@@ -327,6 +345,7 @@ function select_permission()
     if (isset($_POST['okselector'])) {
         $selected = $user_select->getSelection($_POST);
         $re = $man_ma->setObjIdstList($obj_index, $selected);
+        middleAreaAudit('Middle Area Permission Edit', 'View permission of a middle area item updated', 'middle_area.permissions_updated', $obj_index, (bool) $re, ['Users and groups selected' => count((array) $selected)]);
         Util::jump_to('index.php?modname=middlearea&amp;op=view_area&of_platform=lms&amp;result=' . ($re ? 'ok' : 'err'));
     }
 
@@ -400,6 +419,7 @@ function select_menu_permission() //DEPRECATED FOR MULTIUSERSELECTOR
         foreach ($selected as $member) {
             $am->addToRole($role_idst, $member);
         }
+        middleAreaAudit('Middle Area Permission Edit', 'View permission of a menu entry updated', 'middle_area.permissions_updated', $menu->name ?? $menu->mvc_path ?? $id, true, ['Menu ID' => $id, 'Visible to all' => $all ? 'Yes' : '', 'Users and groups selected' => $all ? '' : count((array) $selected)]);
         Util::jump_to('index.php?modname=middlearea&amp;op=view_area&of_platform=lms&amp;result=' . ($re ? 'ok' : 'err'));
     }
 

@@ -166,6 +166,8 @@ switch ($op) {
         } else {
             //if query is ok, I got the inserted ID and I put in session, telling the system I'm using it
             $row = sql_fetch_row(sql_query('SELECT LAST_INSERT_ID()'));
+            require_once _lms_ . '/lib/lib.report.php';
+            report_audit_event('Report Creation', 'Report created', 'report.created', 'report', $row[0], $name, true, ['Report Type ID' => $report['id_report'] ?? '']);
             $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
             $session->set('report_saved', $row[0]);
             $session->save();
@@ -177,11 +179,14 @@ switch ($op) {
     case 'delete_filter':
         $output = [];
         $filter_id = FormaLms\lib\Get::req('filter_id', DOTY_ALPHANUM, '');
+        require_once _lms_ . '/lib/lib.report.php';
+        $old_filter = sql_fetch_assoc(sql_query('SELECT filter_name FROM %lms_report_filter WHERE id_filter=' . (int) $filter_id)) ?: [];
         if (sql_query("DELETE FROM %lms_report_filter WHERE id_filter=$filter_id")) {
             $output['success'] = true;
         } else {
             $output['success'] = false;
         }
+        report_audit_event('Report Deletion', 'Report deleted', 'report.deleted', 'report', $filter_id, $old_filter['filter_name'] ?? null, $output['success']);
         $json = new Services_JSON();
         aout($json->encode($output));
      break;
@@ -196,6 +201,8 @@ switch ($op) {
             $query = "UPDATE %lms_report_schedule SET enabled=$value " .
                 "WHERE id_report_schedule=$id_sched";
             $success = sql_query($query);
+            require_once _lms_ . '/lib/lib.report.php';
+            report_audit_event('Report Schedule Status Change', $value ? 'Report schedule enabled' : 'Report schedule disabled', 'report.schedule_status_changed', 'report_schedule', $id_sched, getScheduleNameById($id_sched), (bool) $success, ['Enabled' => $value ? 'Yes' : 'No']);
         }
         $output['success'] = $success;
         $json = new Services_JSON();
@@ -212,6 +219,8 @@ switch ($op) {
             $query = "UPDATE %lms_report_filter SET is_public=$value " .
                 "WHERE id_filter=$id_rep";
             $success = sql_query($query);
+            require_once _lms_ . '/lib/lib.report.php';
+            report_audit_event('Report Sharing Change', $value ? 'Report made public' : 'Report made private', 'report.sharing_changed', 'report', $id_rep, getReportNameById($id_rep), (bool) $success, ['Public' => $value ? 'Yes' : 'No']);
         }
                 $output['success'] = $success;
         $json = new Services_JSON();

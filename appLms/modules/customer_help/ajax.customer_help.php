@@ -129,6 +129,16 @@ switch ($op) {
                 MAIL_SENDER_ACLNAME => $help_name_from,
             ]);
 
+            \FormaLms\lib\Audit\AuditLog::record('Helpdesk Request Sent', [
+                'summary' => $res ? 'Helpdesk support request sent' : 'Helpdesk support request could not be sent',
+                'event_type' => 'helpdesk.request_sent',
+                'category' => 'support',
+                'result' => $res ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+                'resource' => \FormaLms\lib\Audit\AuditLog::user(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()),
+                'related' => array_filter([\FormaLms\lib\Audit\AuditLog::currentCourse()]),
+                'related_label' => 'Course',
+            ]);
+
             $output = ['success' => $res];
             if (!$res) {
                 $output['message'] = UIFeedback::perror(Lang::t('_OPERATION_FAILURE', 'menu'));

@@ -177,7 +177,13 @@ class LocationAlmsController extends AlmsController
         $location_new = FormaLms\lib\Get::req('location_new', DOTY_STRING, '');
 
         if ($location_new != '') {
+            $old_location = $this->model->getLocation($location_id);
             $answ = $this->model->updateLocation($location_id, $location_new);
+            $this->auditLocation('Location Edit', 'Classroom location updated', 'location.updated', 'location', $location_id, $location_new, (bool) $answ, \FormaLms\lib\Audit\AuditLog::diff(
+                ['location' => $old_location->location ?? ''],
+                ['location' => $location_new],
+                ['labels' => ['location' => 'Location']]
+            ));
 
             $result = [
                 'success' => $answ,
@@ -199,6 +205,7 @@ class LocationAlmsController extends AlmsController
             return;
         }
         $re = $this->model->insertLocation($location);
+        $this->auditLocation('Location Creation', 'Classroom location created', 'location.created', 'location', null, $location, (bool) $re);
 
         $result = [
             'success' => $re,
@@ -220,7 +227,9 @@ class LocationAlmsController extends AlmsController
 
         $re = false;
         if ($location != '') {
+            $old_location = $this->model->getLocation($location); // read before it is deleted
             $re = $this->model->delLocation($location);
+            $this->auditLocation('Location Deletion', 'Classroom location deleted', 'location.deleted', 'location', $location, $old_location->location ?? '', (bool) $re);
         }
         $result = [
             'success' => $re,
@@ -311,7 +320,9 @@ class LocationAlmsController extends AlmsController
 
         $re = false;
         if ($classroom_id != '') {
+            $old_classroom = $this->model->getClassroomDetails($classroom_id); // read before it is deleted
             $re = $this->model->delClassroom($classroom_id);
+            $this->auditLocation('Classroom Deletion', 'Classroom deleted', 'classroom.deleted', 'classroom', $classroom_id, $old_classroom->name ?? '', (bool) $re, [], ['Location ID' => $old_classroom->location_id ?? '']);
         }
         $result = [
             'success' => $re,
@@ -384,6 +395,22 @@ class LocationAlmsController extends AlmsController
             'id_classroom' => $id_classroom,
             'info' => $info,
             '_is_editing' => true,
+        ]);
+    }
+
+    /**
+     * Audit event for a classroom location / classroom change.
+     */
+    private function auditLocation($action, $summary, $eventType, $type, $id, $name, $ok, array $changes = [], array $context = [])
+    {
+        \FormaLms\lib\Audit\AuditLog::record($action, [
+            'summary' => $ok ? $summary : $summary . ' (operation failed)',
+            'event_type' => $eventType,
+            'category' => 'course',
+            'result' => $ok ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+            'resource' => \FormaLms\lib\Audit\AuditLog::resource($type, $id, $name),
+            'changes' => $changes,
+            'context' => array_filter($context),
         ]);
     }
 

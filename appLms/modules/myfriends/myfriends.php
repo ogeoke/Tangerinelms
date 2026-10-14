@@ -107,6 +107,14 @@ function approveuser(&$url)
             case '1': $my_fr->approveFriend($_GET['id_friend']); break;
             case '0': $my_fr->refuseFriend($_GET['id_friend']); break;
         }
+        if (in_array((string) $_GET['action'], ['0', '1', '2'], true)) {
+            \FormaLms\lib\Audit\AuditLog::record('Friend Request Answer', [
+                'summary' => (string) $_GET['action'] === '0' ? 'Friend request refused' : 'Friend request approved',
+                'event_type' => (string) $_GET['action'] === '0' ? 'friend.refused' : 'friend.approved',
+                'category' => 'friend',
+                'resource' => \FormaLms\lib\Audit\AuditLog::user((int) $_GET['id_friend']),
+            ]);
+        }
     }
 
     $users_info = $my_fr->getPendentRequest();
@@ -162,7 +170,15 @@ function searchUser(&$url)
         . '<div class="std_block">', 'content');
 
     if (isset($_POST['send'])) {
-        if ($my_fr->addFriend($_POST['id_friend'], MF_WAITING, $_POST['request'])) {
+        $auditFriendAdded = $my_fr->addFriend($_POST['id_friend'], MF_WAITING, $_POST['request']);
+        \FormaLms\lib\Audit\AuditLog::record('Friend Request Sent', [
+            'summary' => $auditFriendAdded ? 'Friend request sent' : 'Friend request could not be sent',
+            'event_type' => 'friend.requested',
+            'category' => 'friend',
+            'result' => $auditFriendAdded ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+            'resource' => \FormaLms\lib\Audit\AuditLog::user((int) $_POST['id_friend']),
+        ]);
+        if ($auditFriendAdded) {
             Util::jump_to($url->getUrl('result=ok_del'));
         }
         $GLOBALS['page']->add(getErrorUi($lang->def('_ERR_REMOVE_FRIEND')));
@@ -241,7 +257,15 @@ function delfriend(&$url)
         . '<div class="std_block">', 'content');
 
     if (isset($_GET['confirm'])) {
-        if ($my_fr->delFriend($id_friend)) {
+        $auditFriendRemoved = $my_fr->delFriend($id_friend);
+        \FormaLms\lib\Audit\AuditLog::record('Friend Removal', [
+            'summary' => $auditFriendRemoved ? 'Friend removed' : 'Friend could not be removed',
+            'event_type' => 'friend.removed',
+            'category' => 'friend',
+            'result' => $auditFriendRemoved ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+            'resource' => \FormaLms\lib\Audit\AuditLog::user((int) $id_friend),
+        ]);
+        if ($auditFriendRemoved) {
             Util::jump_to($url->getUrl('result=ok_del'));
         }
         $GLOBALS['page']->add(getErrorUi($lang->def('_ERR_REMOVE_FRIEND')));

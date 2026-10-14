@@ -692,6 +692,14 @@ class FormaACLManager
 
         $this->_executeQuery($query);
 
+        \FormaLms\lib\Audit\AuditLog::record('User Registration Pending', [
+            'summary' => $create_by_admin == 0 ? 'User self-registration submitted (awaiting confirmation)' : 'User registration created by an administrator (awaiting confirmation)',
+            'event_type' => 'user.registration_requested',
+            'category' => 'user',
+            'resource' => \FormaLms\lib\Audit\AuditLog::resource('user', $idst, trim($firstname . ' ' . $lastname), ['username' => $this->relativeId($userid), 'email' => $email]),
+            'userid' => $this->relativeId($userid),
+        ]);
+
         return $idst;
     }
 
@@ -705,7 +713,19 @@ class FormaACLManager
             . " SET valid = '0'"
             . " WHERE idst = '" . $idst . "'";
 
-        return $this->_executeQuery($query);
+        $wasValid = $this->isUserValid($idst);
+        $result = $this->_executeQuery($query);
+        // only an actual status change is audited (the API sends "valid" on every user update)
+        if ($result && $wasValid !== null && $wasValid !== false) {
+            \FormaLms\lib\Audit\AuditLog::record('User Suspension', [
+                'summary' => 'User suspended',
+                'event_type' => 'user.suspended',
+                'category' => 'user',
+                'resource' => \FormaLms\lib\Audit\AuditLog::user((int) $idst),
+            ]);
+        }
+
+        return $result;
     }
 
     public function recoverUser($idst)
@@ -717,7 +737,29 @@ class FormaACLManager
             . " SET valid = '1'"
             . " WHERE idst = '" . $idst . "'";
 
-        return $this->_executeQuery($query);
+        $wasValid = $this->isUserValid($idst);
+        $result = $this->_executeQuery($query);
+        // only an actual status change is audited (the API sends "valid" on every user update)
+        if ($result && $wasValid !== null && $wasValid !== true) {
+            \FormaLms\lib\Audit\AuditLog::record('User Reactivation', [
+                'summary' => 'User reactivated',
+                'event_type' => 'user.reactivated',
+                'category' => 'user',
+                'resource' => \FormaLms\lib\Audit\AuditLog::user((int) $idst),
+            ]);
+        }
+
+        return $result;
+    }
+
+    /**
+     * Whether the user is currently active, null when the user does not exist.
+     */
+    private function isUserValid($idst): ?bool
+    {
+        $row = sql_fetch_row($this->_executeQuery('SELECT valid FROM ' . $this->_getTableUser() . " WHERE idst = '" . (int) $idst . "'"));
+
+        return $row ? (int) $row[0] === 1 : null;
     }
 
     public function getTempUserInfo($idst = false, $random_code = false)

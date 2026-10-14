@@ -63,6 +63,7 @@ class BreakPage_QuestionPoll extends QuestionPoll
             errorCommunication(def('_POLL_ERR_INS_QUEST')
                 . getBackUi(Util::str_replace_once('&', '&amp;', $back_poll), Lang::t('_BACK')));
         }
+        $this->auditQuestion('Survey Question Creation', 'Question added to survey', 'learning_object.question_created', sql_insert_id(), $id_poll);
         Util::jump_to('' . $back_poll);
     }
 

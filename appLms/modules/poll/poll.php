@@ -386,6 +386,7 @@ function movequestion($direction)
 		WHERE id_poll = '$id_poll' AND id_quest = '$id_quest'");
     }
     fixPageSequence($id_poll);
+    \FormaLms\lib\Audit\AuditLog::recordLearningObject('Survey Question Reorder', 'Question moved ' . $direction . ' in survey', 'learning_object.question_moved', 'poll', $id_poll, null, ['context' => ['Question ID' => $id_quest]]);
     Util::jump_to('index.php?modname=poll&op=modpollgui&id_poll=' . $id_poll . '&back_url=' . $back_coded);
 }
 
@@ -427,6 +428,7 @@ function movequest()
 		WHERE id_quest = '$id_quest'");
     }
     fixPageSequence($id_poll);
+    \FormaLms\lib\Audit\AuditLog::recordLearningObject('Survey Question Reorder', 'Question moved to another position in survey', 'learning_object.question_moved', 'poll', $id_poll, null, ['context' => ['Question ID' => $id_quest, 'From Position' => $source_seq, 'To Position' => $dest_seq]]);
     Util::jump_to('index.php?modname=poll&op=modpollgui&id_poll=' . $id_poll . '&back_url=' . $back_coded);
 }
 

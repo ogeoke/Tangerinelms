@@ -168,6 +168,13 @@ class LomanagerLmsController extends LmsController
             $reopened = CourseCompletion::reopenForNewObjects($this->idCourse, $newObjects);
             UIFeedback::info(Lang::t('_NEW_LO_LEARNERS_REOPENED', 'storage', ['[count]' => $reopened], false,
                 '[count] learner(s) moved back to "In progress".'));
+            \FormaLms\lib\Audit\AuditLog::record('Course Completion Reopened For New Learning Objects', [
+                'summary' => 'Learners who completed the course must take the new learning object(s)',
+                'event_type' => 'course.completion_reopened',
+                'category' => 'course',
+                'resource' => \FormaLms\lib\Audit\AuditLog::course($this->idCourse),
+                'context' => ['Learners Moved Back To In Progress' => (int) $reopened, 'New Learning Object IDs' => implode(',', (array) $newObjects)],
+            ]);
         }
 
         Util::jump_to('index.php?r=lms/lomanager/show');

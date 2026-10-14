@@ -4,6 +4,7 @@
 // Usage (DB_* set): php run_ai_providers.php
 require __DIR__ . '/harness.php';
 
+use Plugin\AiCore\Ai\EndpointGuard;
 use Plugin\AiCore\Ai\Http;
 use Plugin\AiCore\Ai\ProviderFactory;
 use Plugin\AiCore\Usage\UsageMeter;
@@ -26,6 +27,7 @@ $vector = function (string $text, int $size) use ($concepts): array {
 
     return $v;
 };
+EndpointGuard::$resolver = function (string $host): array { return ['api.mistral.ai' => ['104.18.2.2'], 'api.groq.com' => ['104.18.1.1'], 'localhost' => ['127.0.0.1']][$host] ?? []; };
 $GLOBALS['net'] = [];
 Http::$transport = function (string $url, array $headers, string $body) use ($vector): array {
     $b = json_decode($body, true);
@@ -55,6 +57,15 @@ Http::$transport = function (string $url, array $headers, string $body) use ($ve
         return $ok(['choices' => [['message' => ['content' => 'Azure answer'], 'finish_reason' => 'stop']], 'usage' => ['total_tokens' => 61]]);
     }
 
+    if (in_array($host, ['api.mistral.ai', 'api.groq.com', 'localhost'], true)) {
+        if (strpos($url, '/embeddings') !== false) {
+            return $ok(['data' => array_map(function ($t, $i) use ($vector) { return ['index' => $i, 'embedding' => $vector($t, 8)]; }, $b['input'], array_keys($b['input']))]);
+        }
+        $usage = $host === 'api.mistral.ai' ? ['total_tokens' => 55] : ($host === 'api.groq.com' ? ['prompt_tokens' => 10, 'completion_tokens' => 5] : []);
+
+        return $ok(['choices' => [['message' => ['content' => '<think>hmm</think>' . $host . ' answer']]], 'usage' => $usage]);
+    }
+
     return ['status' => 0, 'body' => false, 'errno' => 6, 'error' => 'unexpected host ' . $host];
 };
 
@@ -73,11 +84,16 @@ $seedKnowledge = function () use ($chunks) {
 };
 
 $scenarios = [
-    'Gemini (chat and embeddings, one key)' => ['settings' => ['aicore_provider' => 'gemini', 'aicore_api_key' => 'gem-key'], 'tokens' => 77, 'embeddings' => 'gemini-embedding-001', 'hosts' => ['generativelanguage.googleapis.com']],
-    'Azure OpenAI (chat and embeddings)' => ['settings' => ['aicore_provider' => 'azure_openai', 'aicore_api_key' => 'az-key', 'aicore_model' => 'chat-dep', 'aicore_azure_endpoint' => 'https://res.openai.azure.com'], 'tokens' => 61, 'embeddings' => 'text-embedding-3-small', 'hosts' => ['res.openai.azure.com']],
-    'Claude chat + Gemini embeddings' => ['settings' => ['aicore_provider' => 'anthropic', 'aicore_api_key' => 'claude-key', 'aicore_embedding_provider' => 'gemini', 'aicore_embedding_api_key' => 'gem-key'], 'tokens' => 42, 'embeddings' => 'gemini-embedding-001', 'hosts' => ['api.anthropic.com', 'generativelanguage.googleapis.com']],
-    'Claude chat + Azure embeddings' => ['settings' => ['aicore_provider' => 'anthropic', 'aicore_api_key' => 'claude-key', 'aicore_embedding_provider' => 'azure_openai', 'aicore_embedding_api_key' => 'az-key', 'aicore_azure_endpoint' => 'https://res.openai.azure.com', 'aicore_embedding_model' => 'text-embedding-3-small'], 'tokens' => 42, 'embeddings' => 'text-embedding-3-small', 'hosts' => ['api.anthropic.com', 'res.openai.azure.com']],
-    'Claude alone (no embeddings)' => ['settings' => ['aicore_provider' => 'anthropic', 'aicore_api_key' => 'claude-key'], 'tokens' => 42, 'embeddings' => null, 'hosts' => ['api.anthropic.com']],
+    'Gemini (chat and embeddings, one key)' => ['settings' => ['aicore_provider' => 'gemini', 'aicore_api_key' => 'gem-key'], 'tokens' => 77, 'embeddings' => 'gemini-embedding-001', 'hosts' => ['generativelanguage.googleapis.com'], 'keys' => ['gem-key' => 'generativelanguage.googleapis.com']],
+    'Azure OpenAI (chat and embeddings)' => ['settings' => ['aicore_provider' => 'azure_openai', 'aicore_api_key' => 'az-key', 'aicore_model' => 'chat-dep', 'aicore_azure_endpoint' => 'https://res.openai.azure.com'], 'tokens' => 61, 'embeddings' => 'text-embedding-3-small', 'hosts' => ['res.openai.azure.com'], 'keys' => ['az-key' => 'res.openai.azure.com']],
+    'Claude chat + Gemini embeddings' => ['settings' => ['aicore_provider' => 'anthropic', 'aicore_api_key' => 'claude-key', 'aicore_embedding_provider' => 'gemini', 'aicore_embedding_api_key' => 'gem-key'], 'tokens' => 42, 'embeddings' => 'gemini-embedding-001', 'hosts' => ['api.anthropic.com', 'generativelanguage.googleapis.com'], 'keys' => ['claude-key' => 'api.anthropic.com', 'gem-key' => 'generativelanguage.googleapis.com']],
+    'Claude chat + Azure embeddings' => ['settings' => ['aicore_provider' => 'anthropic', 'aicore_api_key' => 'claude-key', 'aicore_embedding_provider' => 'azure_openai', 'aicore_embedding_api_key' => 'az-key', 'aicore_azure_endpoint' => 'https://res.openai.azure.com', 'aicore_embedding_model' => 'text-embedding-3-small'], 'tokens' => 42, 'embeddings' => 'text-embedding-3-small', 'hosts' => ['api.anthropic.com', 'res.openai.azure.com'], 'keys' => ['claude-key' => 'api.anthropic.com', 'az-key' => 'res.openai.azure.com']],
+    'Claude alone (no embeddings)' => ['settings' => ['aicore_provider' => 'anthropic', 'aicore_api_key' => 'claude-key'], 'tokens' => 42, 'embeddings' => null, 'hosts' => ['api.anthropic.com'], 'keys' => ['claude-key' => 'api.anthropic.com']],
+    'Mistral (hosted, OpenAI-compatible, chat and embeddings)' => ['settings' => ['aicore_provider' => 'mistral', 'aicore_api_key' => 'mis-key', 'aicore_model' => 'mistral-small-latest'], 'tokens' => 55, 'embeddings' => 'mistral-embed', 'hosts' => ['api.mistral.ai'], 'keys' => ['mis-key' => 'api.mistral.ai']],
+    'Ollama (local model, no key, private address allowed)' => ['settings' => ['aicore_provider' => 'ollama', 'aicore_model' => 'llama3.1', 'aicore_allow_private_endpoints' => 'on'], 'tokens' => 7, 'embeddings' => 'nomic-embed-text', 'hosts' => ['localhost'], 'keys' => []],
+    'Groq chat + local Ollama embeddings' => ['settings' => ['aicore_provider' => 'groq', 'aicore_api_key' => 'gsk-key', 'aicore_model' => 'llama-3.3-70b', 'aicore_embedding_provider' => 'ollama', 'aicore_allow_private_endpoints' => 'on'], 'tokens' => 15, 'embeddings' => 'nomic-embed-text', 'hosts' => ['api.groq.com', 'localhost'], 'keys' => ['gsk-key' => 'api.groq.com']],
+    'Groq alone (the service has no embeddings)' => ['settings' => ['aicore_provider' => 'groq', 'aicore_api_key' => 'gsk-key', 'aicore_model' => 'llama-3.3-70b'], 'tokens' => 15, 'embeddings' => null, 'hosts' => ['api.groq.com'], 'keys' => ['gsk-key' => 'api.groq.com']],
+    'Ollama with private addresses NOT allowed' => ['settings' => ['aicore_provider' => 'ollama', 'aicore_model' => 'llama3.1'], 'refused' => true, 'hosts' => [], 'keys' => []],
 ];
 $secrets = ['gem-key', 'claude-key', 'az-key'];
 
@@ -89,6 +105,17 @@ foreach (['main site' => null, 'tenant 1' => 1] as $siteLabel => $tenant) {
         $GLOBALS['framework'] = ['visuItem' => 25] + $sc['settings'];
         [$refund, $pass] = $seedKnowledge();
         $GLOBALS['net'] = [];
+        if (!empty($sc['refused'])) {
+            check($area, 'refused: not configured, no network call, nothing found, nothing breaks', function () use ($seedKnowledge) {
+                $p = (new ProviderFactory('knowledgeassistant'))->create();
+                $t = $p->testConnection();
+                $r = (new KnowledgeChatEmbeddingIndexer())->embedMissing(5.0);
+                $found = (new SemanticKnowledgeRetriever())->search('refund', 5001, 3);
+
+                return !$p->isConfigured() && $t['status'] === 'configuration_missing' && $r['status'] === 'not_configured' && $found === [] && $GLOBALS['net'] === [] ? true : json_encode([$p->isConfigured(), $t['status'], $r['status'], count($GLOBALS['net'])]);
+            });
+            continue;
+        }
 
         check($area, 'chat answer, tokens counted for this site', function () use ($sc, $tenant) {
             $p = (new ProviderFactory('knowledgeassistant'))->create();
@@ -99,7 +126,7 @@ foreach (['main site' => null, 'tenant 1' => 1] as $siteLabel => $tenant) {
             $rows = Seed::all("SELECT tenant_id, tokens, kind, plugin FROM aicore_usage WHERE kind = 'chat'");
             $mine = (new UsageMeter())->monthTokens();
 
-            return $r->tokenUsage === $sc['tokens'] && count($rows) === 1 && (int)$rows[0]['tokens'] === $sc['tokens'] && $rows[0]['plugin'] === 'knowledgeassistant'
+            return ($r->tokenUsage === null || $r->tokenUsage === $sc["tokens"]) && count($rows) === 1 && (int)$rows[0]['tokens'] === $sc['tokens'] && $rows[0]['plugin'] === 'knowledgeassistant'
                 && ($tenant === null ? $rows[0]['tenant_id'] === null : (int)$rows[0]['tenant_id'] === $tenant) && $mine === $sc['tokens'] ? true : json_encode([$r->tokenUsage, $rows, $mine]);
         });
         check($area, 'connection test succeeds and shows no key', function () {
@@ -136,7 +163,7 @@ foreach (['main site' => null, 'tenant 1' => 1] as $siteLabel => $tenant) {
 
             return $ids && $ids[0] === $pass && !in_array($refund, $ids, true) ? true : json_encode($ids);
         });
-        check($area, 'every call went to the right host with the right key, and no key went to another host', function () use ($sc, $secrets) {
+        check($area, 'every call went to the right host with the right key, and no key went to another host', function () use ($sc) {
             $hosts = array_unique(array_column($GLOBALS['net'], 'host'));
             sort($hosts);
             $want = $sc['hosts'];
@@ -144,18 +171,20 @@ foreach (['main site' => null, 'tenant 1' => 1] as $siteLabel => $tenant) {
             if ($hosts !== $want) {
                 return 'hosts ' . json_encode($hosts) . ' want ' . json_encode($want);
             }
-            $anthropicKeyElsewhere = false;
             foreach ($GLOBALS['net'] as $call) {
                 $text = implode(' ', $call['headers']) . $call['url'] . $call['body'];
-                if ($call['host'] !== 'api.anthropic.com' && strpos($text, 'claude-key') !== false) {
-                    $anthropicKeyElsewhere = true;
+                foreach (['gem-key', 'claude-key', 'az-key', 'mis-key', 'gsk-key'] as $secret) {
+                    $allowed = $sc['keys'][$secret] ?? null;
+                    if (strpos($text, $secret) !== false && $call['host'] !== $allowed) {
+                        return "the key $secret was sent to " . $call['host'];
+                    }
                 }
                 if (strpos($call['url'], '-key') !== false) {
                     return 'a key is in an address: ' . $call['url'];
                 }
             }
 
-            return $anthropicKeyElsewhere ? 'the Claude key was sent to another host' : true;
+            return true;
         });
     }
 }
@@ -174,4 +203,5 @@ check('providers / switch', 'switching the embeddings provider rebuilds the vect
     return $a['embedded'] === 2 && $b['embedded'] === 2 && $b['pending'] === 0 && $models === ['gemini-embedding-001', 'text-embedding-3-small'] ? true : json_encode([$a['embedded'], $b['embedded'], $b['pending'], $models]);
 });
 Http::$transport = null;
+EndpointGuard::$resolver = null;
 finish(__DIR__ . '/out/providers_' . getDatabaseDriver() . '.json');

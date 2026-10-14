@@ -10,7 +10,8 @@ final class Manifest
 {
     /**
      * @param string $version  "1.2" or "2004"
-     * @param array  $items    each: title, href (the start page), files (every file of the item, as package paths)
+     * @param array  $items    each: title, href (the start page), files (every file of the item, as package paths), module
+     *                         (optional: consecutive items with the same module name are grouped under a heading of that name)
      * @param array  $shared   package paths of the files every item uses
      * @param string $seed     anything that makes the identifiers differ from other packages
      */
@@ -47,12 +48,31 @@ final class Manifest
         $w->startElement('organization');
         $w->writeAttribute('identifier', 'ORG-1');
         $w->writeElement('title', $title);
+        $group = '';
+        $modules = 0;
         foreach (array_values($items) as $i => $item) {
+            $module = (string)($item['module'] ?? '');
+            if ($module !== $group) {
+                if ($group !== '') {
+                    $w->endElement();
+                }
+                $group = $module;
+                if ($group !== '') {
+                    // a module: a heading with its lessons inside, not a lesson itself
+                    $w->startElement('item');
+                    $w->writeAttribute('identifier', 'MOD-' . (++$modules));
+                    $w->writeAttribute('isvisible', 'true');
+                    $w->writeElement('title', $group);
+                }
+            }
             $w->startElement('item');
             $w->writeAttribute('identifier', 'ITEM-' . ($i + 1));
             $w->writeAttribute('identifierref', 'RES-' . ($i + 1));
             $w->writeAttribute('isvisible', 'true');
             $w->writeElement('title', $item['title']);
+            $w->endElement();
+        }
+        if ($group !== '') {
             $w->endElement();
         }
         $w->endElement();

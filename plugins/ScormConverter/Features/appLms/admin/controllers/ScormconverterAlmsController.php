@@ -2,6 +2,8 @@
 
 defined('IN_FORMA') or exit('Direct access is forbidden');
 
+use Plugin\ScormConverter\Import\CourseScope;
+use Plugin\ScormConverter\Import\ScormImporter;
 use Plugin\ScormConverter\Input\FileKind;
 use Plugin\ScormConverter\Service\ConverterService;
 use Plugin\ScormConverter\Storage\PackageStore;
@@ -94,8 +96,56 @@ class ScormconverterAlmsController extends AlmsController
         if ($meta === null) {
             $this->redirect('show', ['error' => 'That package was not found. It may have expired: converted packages are kept for ' . Settings::int('retention_hours', 24, 1, 720) . ' hours.']);
         }
+        $canAdd = $this->canAddToCourse();
         $this->flash();
-        $this->render('result', ['meta' => $meta, 'packageToken' => $token, 'hours' => Settings::int('retention_hours', 24, 1, 720)]);
+        $this->render('result', [
+            'meta' => $meta, 'packageToken' => $token, 'hours' => Settings::int('retention_hours', 24, 1, 720), 'token' => $this->token(),
+            'canAdd' => $canAdd, 'courses' => $canAdd ? (new CourseScope())->courses() : [], 'added' => $meta['added'] ?? [],
+        ]);
+    }
+
+    /** Adds the package to a course as a SCORM learning object, so it need not be downloaded and uploaded again. */
+    public function addtocourse()
+    {
+        $this->post();
+        if (!$this->canAddToCourse()) {
+            http_response_code(403);
+            exit('Access denied.');
+        }
+        $token = (string)($_POST['package'] ?? '');
+        $store = new PackageStore();
+        $meta = $store->find($token, $this->userId(), $this->tenantId(), Settings::int('retention_hours', 24, 1, 720));
+        if ($meta === null) {
+            $this->redirect('show', ['error' => 'That package was not found. It may have expired.']);
+        }
+        $courseId = (int)($_POST['course_id'] ?? 0);
+        foreach ($meta['added'] ?? [] as $done) {
+            if ((int)$done['course_id'] === $courseId) {
+                $this->redirect('result', ['token' => $token, 'error' => 'This package was already added to that course.']);
+            }
+        }
+        try {
+            @set_time_limit(0);
+            $made = (new ScormImporter())->import($store->zipPath($token), $courseId, $this->userId(), (string)$meta['title']);
+            $store->markAdded($token, ['course_id' => $courseId, 'course' => $made['course']['name'], 'package_id' => $made['package_id'], 'time' => time()]);
+            \FormaLms\lib\Audit\AuditLog::record('SCORM Package Added to Course', [
+                'summary' => 'SCORM package added to a course by the converter', 'event_type' => 'scorm_converter.added_to_course', 'category' => 'course',
+                'resource' => \FormaLms\lib\Audit\AuditLog::resource('course', $courseId, $made['course']['name'], ['label' => 'Course']),
+                'context' => ['Package' => (string)$meta['title'], 'SCORM package id' => (string)$made['package_id'], 'Size' => $this->megabytes($made['bytes']) . ' MB'],
+            ]);
+            $this->redirect('result', ['token' => $token, 'ok' => 'The package was added to the course "' . $made['course']['name'] . '". Open the course to check it and arrange it with the other objects.']);
+        } catch (\RuntimeException $e) {
+            $this->redirect('result', ['token' => $token, 'error' => $e->getMessage()]);
+        } catch (\Throwable $e) {
+            \FormaLms\lib\Audit\AuditLog::record('SCORM Package Add Failed', ['summary' => 'Adding a SCORM package to a course failed', 'event_type' => 'scorm_converter.error', 'category' => 'course', 'result' => 'failed', 'context' => ['Error' => get_class($e)]]);
+            $this->redirect('result', ['token' => $token, 'error' => 'The package could not be added to the course right now. Download it and upload it to the course instead.']);
+        }
+    }
+
+    /** Putting content into a course needs the same permission as changing the course. */
+    private function canAddToCourse(): bool
+    {
+        return (bool)checkPerm('mod', true, 'course', 'lms');
     }
 
     public function download()

@@ -80,6 +80,21 @@ class PackageStore
         return $meta;
     }
 
+    /** Remembers that the package was added to a course, so the result page can say so and not add it twice. */
+    public function markAdded(string $token, array $entry): void
+    {
+        if (!self::validToken($token)) {
+            return;
+        }
+        $path = $this->base() . '/' . $token . '.json';
+        $meta = json_decode((string)@file_get_contents($path), true);
+        if (!is_array($meta)) {
+            return;
+        }
+        $meta['added'] = array_merge($meta['added'] ?? [], [$entry]);
+        @file_put_contents($path, json_encode($meta, JSON_UNESCAPED_UNICODE));
+    }
+
     public function discard(string $token): void
     {
         if (self::validToken($token)) {

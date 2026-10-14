@@ -20,7 +20,8 @@ final class PackageBuilder
     }
 
     /**
-     * @param array  $items   each: title, page (html of the start page), files (path inside the item's folder => local file)
+     * @param array  $items   each: title, page (html of the start page), files (path inside the item's folder => local file),
+     *                        module (optional: the lessons that follow each other with the same module name are grouped under it)
      * @param string $version "1.2" or "2004"
      *
      * @return array entries (the names in the zip), bytes (size of the zip)
@@ -51,7 +52,7 @@ final class PackageBuilder
                     $this->addFile($zip, $entries, $name, $local);
                     $files[] = $name;
                 }
-                $manifestItems[] = ['title' => $item['title'], 'href' => $folder . '/index.html', 'files' => $files];
+                $manifestItems[] = ['title' => $item['title'], 'href' => $folder . '/index.html', 'files' => $files, 'module' => (string)($item['module'] ?? '')];
             }
             $this->addString($zip, $entries, 'imsmanifest.xml', Manifest::build($version, $title, $manifestItems, $shared, $zipPath . microtime(true)));
         } catch (\Throwable $e) {

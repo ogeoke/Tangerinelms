@@ -797,7 +797,7 @@ check('view: the limits and the saved version are shown', strpos($show, '500 MB'
 check('view: without ffmpeg the page says other formats need conversion first', stripos($show, 'ffmpeg') !== false && stripos($show, 'the PDF, shown in the page') !== false);
 $showTools = renderView('show', ['token' => 'tok', 'maxBytes' => 1048576, 'version' => '1.2', 'extensions' => ['mp4'], 'tools' => ['transcode' => true, 'pdfPages' => true], 'maxFiles' => 20]);
 check('view: with the programs the page says what they add', strpos($showTools, 'mov, avi') !== false && stripos($showTools, 'page pictures') !== false && stripos($showTools, 'ffmpeg') === false);
-$result = renderView('result', ['packageToken' => 'a' . str_repeat('b', 31), 'hours' => 24, 'meta' => ['title' => '<script>x</script>', 'version' => '1.2', 'bytes' => 3145728, 'items' => [['title' => '<b>t</b>', 'type' => 'PDF', 'detail' => '<i>d</i>']]]]);
+$result = renderView('result', ['token' => 'tok', 'canAdd' => false, 'courses' => [], 'added' => [], 'packageToken' => 'a' . str_repeat('b', 31), 'hours' => 24, 'meta' => ['title' => '<script>x</script>', 'version' => '1.2', 'bytes' => 3145728, 'items' => [['title' => '<b>t</b>', 'type' => 'PDF', 'detail' => '<i>d</i>']]]]);
 check('view: the result shows nothing raw and links to the download', strpos($result, '<script>') === false && strpos($result, '<b>t</b>') === false && strpos($result, '<i>d</i>') === false && strpos($result, 'alms/scormconverter/download&amp;token=a') !== false && strpos($result, '3.0 MB') !== false);
 
 $controller = (string)file_get_contents(__DIR__ . '/../Features/appLms/admin/controllers/ScormconverterAlmsController.php');
@@ -808,6 +808,8 @@ check('controller: the token from the address is checked, not used as a path', s
 check('controller: the work folder is always removed', strpos($controller, 'finally') !== false && strpos($controller, 'removeTree($work)') !== false);
 check('controller: uploads are only taken if PHP says they were uploaded', strpos($controller, 'is_uploaded_file') !== false && strpos($controller, 'move_uploaded_file') !== false);
 check('controller: the conversion is audited', strpos($controller, 'scorm_converter.package_created') !== false);
+
+require __DIR__ . '/connect.inc.php';
 
 // ---------------------------------------------------------------- the plugin
 

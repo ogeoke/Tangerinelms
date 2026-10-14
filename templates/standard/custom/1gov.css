@@ -446,20 +446,26 @@ body.dark-skin .tabs-wrapper > ul.nav-underline > li.active {
 }
 
 .onegov-app-switcher-menu {
-  width: 280px;
-  padding: 20px;
-  border-radius: 12px;
+  width: 288px;
+  padding: 10px;
+  border: 0 !important;
+  border-radius: 8px;
   background: var(--color-white);
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.12) !important;
-  border: 1px solid var(--color-ui-grey) !important;
   transform-origin: top right;
   left: auto !important;
   right: 0 !important;
   margin-top: 8px !important;
 }
 
+/* Beats .theme-primary.light-skin .main-header .dropdown-menu (border + shadow) */
+.theme-primary.light-skin .main-header .dropdown-menu.onegov-app-switcher-menu {
+  border: 0 !important;
+  box-shadow: 0 0 0 1px rgba(50, 51, 56, 0.1), 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1) !important;
+}
+
 .dropdown-menu.onegov-app-switcher-menu {
-  padding: 1rem !important;
+  padding: 10px !important;
+  font-size: 14px !important;
 }
 
 .onegov-apps-grid {
@@ -472,11 +478,13 @@ body.dark-skin .tabs-wrapper > ul.nav-underline > li.active {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
+  gap: 8px;
   text-align: center;
   text-decoration: none !important;
   color: var(--color-dark) !important;
   transition: transform 0.2s ease, background-color 0.2s ease;
-  padding: 12px 8px;
+  padding: 0;
   border-radius: 8px;
 }
 
@@ -485,46 +493,55 @@ body.dark-skin .tabs-wrapper > ul.nav-underline > li.active {
   background-color: var(--color-ui-riverstone);
 }
 
+.onegov-app-logo-box {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 109, 67, 0.1); /* var(--color-primary) at 10% */
+}
+
 .onegov-app-logo {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  margin-bottom: 8px;
+  width: 40px;
+  height: 40px;
   object-fit: contain;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-  background-color: var(--color-white);
-  padding: 4px;
-  border: 1px solid var(--color-ui-grey);
+  transform: scale(1.25);
 }
 
 .onegov-app-name {
   font-size: 12px;
-  font-weight: 600;
-  line-height: 1.4;
+  font-weight: 500;
+  line-height: 16px;
   color: var(--color-dark);
 }
 
 .onegov-app-switcher-divider {
   height: 1px;
   background-color: var(--color-ui-grey);
-  margin: 16px 0;
+  margin: 0;
 }
 
 .onegov-admin-btn-wrapper {
-  display: flex;
-  justify-content: center;
-  width: 100%;
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 16px;
 }
 
 .onegov-admin-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 6px;
   border: 1px solid var(--color-primary);
   color: var(--color-white) !important;
   background-color: var(--color-primary);
-  padding: 8px 16px;
+  height: 36px;
+  padding: 0 10px;
+  font-size: 14px;
+  font-weight: 500;
   border-radius: 8px;
   text-decoration: none !important;
   transition: all 0.2s ease;
@@ -3233,15 +3250,13 @@ html[data-theme="light"] {
    1Gov App Switcher Dropdown Header & Dark Mode Support
    ========================================================================== */
 .onegov-app-switcher-header {
-  padding: 0 0 12px 0;
-  margin-bottom: 12px;
-  border-bottom: 1px solid var(--color-ui-grey, #e5e7eb);
+  margin-bottom: 18px; /* gap 10px + space-y-2 8px */
 }
 
 .onegov-app-switcher-title {
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
   color: var(--color-dark, #1f2937);
   display: block;
 }

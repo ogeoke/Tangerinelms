@@ -103,6 +103,7 @@ class Plugin extends \FormaPlugin
             'aicore_embedding_base_url' => ['string', 255, '', 150],
             'aicore_compatible_timeout' => ['int', 3, '120', 160],
             'aicore_allow_private_endpoints' => ['enum', 3, 'off', 170],
+            'aicore_streaming' => ['enum', 3, 'on', 180],
         ];
     }
 }

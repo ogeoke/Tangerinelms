@@ -54,6 +54,35 @@ final class GeminiProvider extends HttpProvider implements EmbeddingProviderInte
         return [$text, $tokens];
     }
 
+    /** the streaming address, and no "stream" field: the address says it */
+    protected function streamRequest(array $messages, int $maxTokens): array
+    {
+        [$url, $headers, $payload] = $this->chatRequest($messages, $maxTokens);
+
+        return [str_replace(':generateContent', ':streamGenerateContent?alt=sse', $url), $headers, $payload];
+    }
+
+    /** each event of a Gemini stream is a complete answer object holding the next piece of text */
+    protected function readStreamEvent(string $event, array $data): array
+    {
+        if (isset($data['error'])) {
+            return ['error' => (string)($data['error']['message'] ?? 'error')];
+        }
+        [$text, $tokens] = $this->parseChat($data);
+        $out = [];
+        if ($text !== '') {
+            $out['text'] = $text;
+        }
+        if ($tokens !== null) {
+            $out['tokens'] = $tokens;
+        }
+        if ($this->declined($data)) {
+            $out['declined'] = true;
+        }
+
+        return $out;
+    }
+
     protected function declined(array $decoded): bool
     {
         return isset($decoded['promptFeedback']['blockReason']) || in_array($decoded['candidates'][0]['finishReason'] ?? '', ['SAFETY', 'PROHIBITED_CONTENT', 'BLOCKLIST', 'RECITATION'], true);

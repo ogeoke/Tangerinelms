@@ -56,6 +56,17 @@ final class AzureOpenAiProvider extends HttpProvider implements EmbeddingProvide
         return [$this->url($this->model, 'chat/completions'), ['api-key: ' . $this->apiKey], $payload];
     }
 
+    protected function streamRequest(array $messages, int $maxTokens): array
+    {
+        [$url, $headers, $payload] = parent::streamRequest($messages, $maxTokens);
+        // the last event carries the token count (API versions from 2024-09 on understand this)
+        if ($this->apiVersion >= '2024-09') {
+            $payload['stream_options'] = ['include_usage' => true];
+        }
+
+        return [$url, $headers, $payload];
+    }
+
     protected function parseChat(array $decoded): array
     {
         $tokens = isset($decoded['usage']['total_tokens']) ? (int)$decoded['usage']['total_tokens'] : null;

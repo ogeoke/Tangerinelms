@@ -117,6 +117,40 @@
         }
     }
 
+    // Reads an answer that arrives as server-sent events: onDelta gets each new piece of text, and the "done" (or "error") event is
+    // the result, the same JSON the ordinary answer has. A reply that is not a stream (an error with a status code, or a site where
+    // streaming is off) is read as plain JSON, so the caller has one path.
+    async function readAnswer(response, onDelta) {
+        if ((response.headers.get('content-type') || '').indexOf('text/event-stream') === -1 || !response.body) return response.json();
+        var reader = response.body.getReader();
+        var decoder = new TextDecoder();
+        var buffer = '';
+        var result = null;
+        function handle(block) {
+            var name = 'message';
+            var data = [];
+            block.split(/\r?\n/).forEach(function (line) {
+                if (line.indexOf('event:') === 0) name = line.slice(6).trim();
+                else if (line.indexOf('data:') === 0) data.push(line.slice(5).replace(/^ /, ''));
+            });
+            if (!data.length) return;
+            var payload = JSON.parse(data.join('\n'));
+            if (name === 'delta') onDelta(payload.text || '');
+            else if (name === 'done' || name === 'error') result = payload;
+        }
+        for (;;) {
+            var chunk = await reader.read();
+            if (chunk.done) break;
+            buffer += decoder.decode(chunk.value, {stream: true});
+            var blocks = buffer.split(/\r?\n\r?\n/);
+            buffer = blocks.pop();
+            blocks.forEach(handle);
+        }
+        if (buffer.trim()) handle(buffer);
+        if (!result) throw new Error('The answer was interrupted. Please try again.');
+        return result;
+    }
+
     async function ask(mode, question, shown) {
         if (busy) return;
         busy = true;
@@ -126,9 +160,15 @@
         data.append('authentic_request', root.dataset.authenticRequest);
         data.append('mode', mode);
         data.append('question', question);
+        // a quiz is one piece of data, not text to read as it is written: only the other answers stream
+        if (mode !== 'quiz') data.append('stream', '1');
+        var started = false;
         try {
             var response = await fetch(url(root.dataset.askUrl), {method: 'POST', body: data, credentials: 'same-origin'});
-            var json = await response.json();
+            var json = await readAnswer(response, function (text) {
+                waiting.textContent = (started ? waiting.textContent : '') + text;
+                started = true;
+            });
             if (!json.success) throw new Error(json.message || 'The course help could not answer.');
             waiting.textContent = json.data.answer;
             addSources(json.data.sources);

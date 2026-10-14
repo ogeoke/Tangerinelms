@@ -2,7 +2,7 @@
 
 namespace Plugin\AiCore\Ai;
 
-final class OpenAiProvider implements AiProviderInterface, EmbeddingProviderInterface
+final class OpenAiProvider implements AiProviderInterface, EmbeddingProviderInterface, StreamingProviderInterface
 {
     private $apiKey;
     private $model;
@@ -67,6 +67,14 @@ final class OpenAiProvider implements AiProviderInterface, EmbeddingProviderInte
         $text = trim((string)($decoded['choices'][0]['message']['content'] ?? ''));
         if ($text === '') throw new AiException('The AI provider returned an empty response.');
         return new AiResponse($text, isset($decoded['usage']['total_tokens']) ? (int)$decoded['usage']['total_tokens'] : null);
+    }
+
+    public function streamResponse(array $messages, array $options, callable $onDelta): AiResponse
+    {
+        if (!$this->isConfigured()) throw new AiException('The AI provider is not configured.');
+        $payload = ['model' => $this->model, 'messages' => $messages, 'temperature' => 0.1, 'max_tokens' => max(100, min(4000, (int)($options['max_tokens'] ?? 700))), 'stream' => true, 'stream_options' => ['include_usage' => true]];
+
+        return StreamReader::read('https://api.openai.com/v1/chat/completions', ['Authorization: Bearer ' . $this->apiKey], $payload, 10, 120, [], [StreamReader::class, 'readOpenAiStyle'], $onDelta);
     }
 
     public function embed(array $texts, int $dimensions): array

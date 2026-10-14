@@ -78,6 +78,12 @@ final class OpenAiCompatibleProvider extends HttpProvider implements EmbeddingPr
         return $e['ok'] ? ['resolve' => [$e['host'] . ':' . $e['port'] . ':' . $e['ip']], 'allow_http' => !$e['secure']] : [];
     }
 
+    /** local reasoning models write their thinking into the answer: take it out as it arrives */
+    protected function streamFilter(): ?ThinkStripper
+    {
+        return new ThinkStripper();
+    }
+
     protected function chatRequest(array $messages, int $maxTokens): array
     {
         return [$this->url('chat/completions'), $this->headers(), ['model' => $this->model, 'messages' => array_values($messages), 'temperature' => 0.1, 'max_tokens' => $maxTokens]];

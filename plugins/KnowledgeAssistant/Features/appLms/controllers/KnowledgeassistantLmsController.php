@@ -119,17 +119,34 @@ class KnowledgeassistantLmsController extends LmsController
 
     public function ask()
     {
+        // stream=1: the answer arrives piece by piece as server-sent events, when the site allows it; otherwise the whole answer, as ever
+        $emitter = !empty($_POST['stream']) && \Plugin\AiCore\Support\Settings::streamingEnabled() ? new \Plugin\AiCore\Stream\SseEmitter() : null;
         try {
-            $data = (new KnowledgeChatService())->ask($this->userId(), (string)($_POST['question'] ?? ''), !empty($_POST['conversation_id']) ? (int)$_POST['conversation_id'] : null);
-            $this->json(['success' => true, 'data' => $data]);
+            $data = (new KnowledgeChatService())->ask($this->userId(), (string)($_POST['question'] ?? ''), !empty($_POST['conversation_id']) ? (int)$_POST['conversation_id'] : null, $emitter === null ? null : static function (string $text) use ($emitter) {
+                return $emitter->send('delta', ['text' => $text]);
+            });
+            $this->respond($emitter, 'done', ['success' => true, 'data' => $data]);
         } catch (InvalidArgumentException $e) {
-            $this->json(['success' => false, 'message' => $e->getMessage()], 422);
+            $this->respond($emitter, 'error', ['success' => false, 'message' => $e->getMessage()], 422);
         } catch (RuntimeException $e) {
-            $this->json(['success' => false, 'message' => $e->getMessage()], 409);
+            $this->respond($emitter, 'error', ['success' => false, 'message' => $e->getMessage()], 409);
         } catch (Throwable $e) {
             $this->logError($e);
-            $this->json(['success' => false, 'message' => 'The assistant could not answer right now. Please try again later.'], 503);
+            $this->respond($emitter, 'error', ['success' => false, 'message' => 'The assistant could not answer right now. Please try again later.'], 503);
         }
+    }
+
+    /**
+     * Ends the request. A stream that has started ends with an event; before anything was sent, the answer is an ordinary one, with its
+     * status code, so a failed request looks the same whether or not the browser asked for a stream.
+     */
+    private function respond(?\Plugin\AiCore\Stream\SseEmitter $emitter, string $event, array $payload, int $status = 200): void
+    {
+        if ($emitter !== null && ($emitter->started() || $event === 'done')) {
+            $emitter->send($event, $payload);
+            exit;
+        }
+        $this->json($payload, $status);
     }
 
     public function delete()

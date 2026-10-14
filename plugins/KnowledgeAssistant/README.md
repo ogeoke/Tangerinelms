@@ -65,3 +65,10 @@ than AiCore). The mobile API catches `Plugin\AiCore\Ai\AiException` for provider
 Activate in this order: KnowledgeRepository, AiCore, KnowledgeAssistant. The Course Assistant no longer depends on this plugin.
 
 Tests that need no database or provider: `php plugins/KnowledgeAssistant/tests/personal_assistant.php`.
+
+## Version 1.7: answers appear as they are written
+
+The widget and the full page show the AI's answer as it is written (server-sent events), then replace it with the finished answer, with
+its sources, follow-up questions and rating buttons. `KnowledgeChatService::ask()` takes an optional callback for the pieces; without it the
+answer is whole, as before, and the mobile API is unchanged. An answer the reader stops is saved with the status `stopped`. Switch it
+off with `aicore_streaming` = off. See the AiCore README, "Streaming".

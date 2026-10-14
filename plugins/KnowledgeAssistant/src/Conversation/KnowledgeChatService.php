@@ -43,7 +43,11 @@ final class KnowledgeChatService
         $this->learner = new LearnerDataProvider();
     }
 
-    public function ask(int $userId, string $question, ?int $conversationId = null): array
+    /**
+     * @param callable|null $onDelta fn(string $text): mixed, given each piece of an AI answer as it is written (false = the reader has gone,
+     *                               stop and keep what was written); answers that are not written by the AI come whole in the result
+     */
+    public function ask(int $userId, string $question, ?int $conversationId = null, ?callable $onDelta = null): array
     {
         if (!Settings::enabled()) throw new \RuntimeException('The Knowledge Assistant is currently unavailable.');
         $question = trim((string)preg_replace('/\s+/u', ' ', $question));
@@ -73,7 +77,7 @@ final class KnowledgeChatService
         $userMessageId = $this->messages->add($conversationId, 'user', $question);
 
         if ($intent === KnowledgeChatIntentRouter::MY_LEARNING) {
-            return $this->answerAboutLearner($conversationId, $userId, $userMessageId, $question, $personalHistory);
+            return $this->answerAboutLearner($conversationId, $userId, $userMessageId, $question, $personalHistory, $onDelta);
         }
 
         if ($intent !== KnowledgeChatIntentRouter::KNOWLEDGE_QUERY) {
@@ -115,10 +119,12 @@ final class KnowledgeChatService
         $system = "You are the organization's Knowledge Repository Assistant. Answer using only the supplied Knowledge Repository context. Do not invent organizational facts, policies, procedures, requirements, contacts, dates, limits, or instructions. If context is insufficient, say so clearly. Use source titles naturally when useful. Keep responses practical and easy to understand." . ($confidence['level'] === 'medium' ? " Begin with a cautious phrase such as 'Based on the available Knowledge Repository information'." : '') . "\n\nKNOWLEDGE REPOSITORY CONTEXT:\n" . $built['context'];
         $aiMessages = [['role' => 'system', 'content' => $system]];
         foreach ($history as $message) $aiMessages[] = ['role' => $message['role'], 'content' => $message['message']];
-        $response = $provider->generateResponse($aiMessages, ['max_tokens' => Settings::int('max_tokens', 700, 100, 4000)]);
+        $aiOptions = ['max_tokens' => Settings::int('max_tokens', 700, 100, 4000)];
+        $response = $onDelta !== null ? $provider->streamResponse($aiMessages, $aiOptions, $onDelta) : $provider->generateResponse($aiMessages, $aiOptions);
         $sources = Settings::get('show_sources', 'on') === 'off' ? [] : $built['sources'];
-        $followUps = Settings::get('follow_ups_enabled', 'on') === 'off' ? [] : $this->followUps->getSuggestions($ranked, $question, Settings::int('follow_up_limit', 3, 1, 3));
-        $messageId = $this->messages->add($conversationId, 'assistant', $response->text, $sources, $response->tokenUsage);
+        // an answer the reader stopped is kept as far as it got, marked as stopped, with no follow-up suggestions
+        $followUps = $response->stopped || Settings::get('follow_ups_enabled', 'on') === 'off' ? [] : $this->followUps->getSuggestions($ranked, $question, Settings::int('follow_up_limit', 3, 1, 3));
+        $messageId = $this->messages->add($conversationId, 'assistant', $response->text, $sources, $response->tokenUsage, $response->stopped ? 'stopped' : 'answered');
         $this->conversations->touch($conversationId);
         $this->event('answered', $userId, $conversationId, ['sources' => count($sources), 'chunks' => $built['chunks'], 'retrieval_query' => $retrievalQuery, 'rewritten' => $rewrite['was_rewritten'], 'confidence' => $confidence]);
         return $this->responsePayload('knowledge', $conversationId, $userId, $userMessageId, $messageId, $response->text, $sources, $confidence['level'], [], $followUps);
@@ -129,7 +135,7 @@ final class KnowledgeChatService
      * own LMS data (never from the request); the AI, when configured, only words them. Without the AI, or if it fails,
      * the plain answer is given.
      */
-    private function answerAboutLearner(int $conversationId, int $userId, int $userMessageId, string $question, array $history): array
+    private function answerAboutLearner(int $conversationId, int $userId, int $userMessageId, string $question, array $history, ?callable $onDelta = null): array
     {
         $snapshot = $this->learner->snapshot($userId);
         $topic = LearnerQuestionMatcher::match($question);
@@ -144,7 +150,8 @@ final class KnowledgeChatService
                     $aiMessages = [['role' => 'system', 'content' => LearnerAnswerComposer::systemPrompt(LearnerAnswerComposer::dataBlock($snapshot))]];
                     foreach ($history as $message) $aiMessages[] = ['role' => $message['role'], 'content' => $message['message']];
                     $aiMessages[] = ['role' => 'user', 'content' => $question];
-                    $response = $provider->generateResponse($aiMessages, ['max_tokens' => Settings::int('max_tokens', 700, 100, 4000)]);
+                    $aiOptions = ['max_tokens' => Settings::int('max_tokens', 700, 100, 4000)];
+                    $response = $onDelta !== null ? $provider->streamResponse($aiMessages, $aiOptions, $onDelta) : $provider->generateResponse($aiMessages, $aiOptions);
                     $text = $response->text;
                     $tokens = $response->tokenUsage;
                     $usedAi = true;

@@ -60,6 +60,12 @@ final class Settings
         return self::canonical($own) === self::canonical($legacy);
     }
 
+    /** answers appear as they are written (server-sent events); off = the whole answer at once, as before */
+    public static function streamingEnabled(): bool
+    {
+        return strtolower(trim((string)self::get('streaming', 'on'))) !== 'off';
+    }
+
     /** the master switch of all AI features */
     public static function enabled(): bool
     {

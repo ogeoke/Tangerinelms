@@ -30,6 +30,11 @@ use Plugin\AiCore\Ai\AzureOpenAiProvider;
 use Plugin\AiCore\Ai\GeminiProvider;
 use Plugin\AiCore\Ai\EndpointGuard;
 use Plugin\AiCore\Ai\Http;
+use Plugin\AiCore\Ai\OpenAiProvider;
+use Plugin\AiCore\Ai\SseParser;
+use Plugin\AiCore\Ai\StreamingProviderInterface;
+use Plugin\AiCore\Ai\ThinkStripper;
+use Plugin\AiCore\Stream\SseEmitter;
 use Plugin\AiCore\Ai\OpenAiCompatibleProvider;
 use Plugin\AiCore\Ai\MeteredChatProvider;
 use Plugin\AiCore\Ai\EmbeddingProviderInterface;
@@ -587,6 +592,202 @@ $check(Settings::apiKey() === 'KA-KEY', 'OpenAI with a Knowledge Assistant key: 
 Get::$settings = [];
 EndpointGuard::$resolver = null;
 Http::$transport = null;
+
+
+// ---- streaming ---------------------------------------------------------------------------------------------------------------
+// the event parser: pieces of any size
+$wire = "event: alpha\r\ndata: {\"a\":1}\r\n\r\n: keep-alive\n\ndata: line one\ndata: line two\n\nevent: omega\ndata: caf\xc3\xa9 \xe2\x82\xac\n\ndata: last";
+foreach ([1, 2, 3, 7, 1000] as $size) {
+    $parser = new SseParser();
+    $events = [];
+    foreach (str_split($wire, $size) as $piece) { $events = array_merge($events, $parser->feed($piece)); }
+    $events = array_merge($events, $parser->finish());
+    $check($events === [['event' => 'alpha', 'data' => '{"a":1}'], ['event' => '', 'data' => "line one\nline two"], ['event' => 'omega', 'data' => "caf\xc3\xa9 \xe2\x82\xac"], ['event' => '', 'data' => 'last']], "SSE parser: the same events from pieces of $size bytes (CRLF, comments, many data lines, multi-byte text, no closing blank line)");
+}
+$parser = new SseParser();
+$check($parser->feed("data: x\r") === [] && $parser->feed("\n\r") === [] && $parser->feed("\n") === [['event' => '', 'data' => 'x']], 'SSE parser: a CR LF cut in two is still one line ending');
+$check((new SseParser())->feed("event: ping\n\n") === [], 'SSE parser: an event with no data is not an event');
+
+// the thinking filter
+foreach ([1, 2, 3, 5, 1000] as $size) {
+    $strip = new ThinkStripper();
+    $out = '';
+    foreach (str_split("<think>I should reason\nabout this</think>\n\nThe answer is 4 < 5 and <b>bold</b>.", $size) as $piece) { $out .= $strip->feed($piece); }
+    $out .= $strip->finish();
+    $check($out === 'The answer is 4 < 5 and <b>bold</b>.', "think filter: thinking removed from pieces of $size bytes, other < kept (got '" . $out . "')");
+}
+$strip = new ThinkStripper();
+$check($strip->feed('Half a tag <thi') . $strip->finish() === 'Half a tag <thi', 'think filter: a tag-like ending that never completes is text');
+$strip = new ThinkStripper();
+$check($strip->feed('<THINK>x</THINK>Hi') . $strip->finish() === 'Hi', 'think filter: any letter case');
+$strip = new ThinkStripper();
+$check($strip->feed('<think>never ends') . $strip->finish() === '', 'think filter: an answer that is only unfinished thinking is empty');
+
+// providers: a fake stream, fed in pieces of three different sizes
+$sse = function (array $events): string { $s = ''; foreach ($events as $e) { $s .= ($e[0] !== '' ? 'event: ' . $e[0] . "\n" : '') . 'data: ' . (is_string($e[1]) ? $e[1] : json_encode($e[1])) . "\n\n"; } return $s; };
+$fakeStream = function (string $body, int $status, int $size, array &$seen) {
+    return function (string $url, array $headers, string $reqBody, int $connect, int $timeout, array $options, callable $onChunk) use ($body, $status, $size, &$seen): array {
+        $seen = ['url' => $url, 'headers' => $headers, 'body' => json_decode($reqBody, true), 'options' => $options, 'timeout' => $timeout, 'fed' => 0];
+        if ($status < 200 || $status >= 300) {
+            return ['status' => $status, 'errno' => 0, 'error' => '', 'body' => $body, 'aborted' => false];
+        }
+        foreach (str_split($body, $size) as $piece) {
+            ++$seen['fed'];
+            if ($onChunk($piece) === false) {
+                return ['status' => $status, 'errno' => 0, 'error' => '', 'body' => '', 'aborted' => true];
+            }
+        }
+
+        return ['status' => $status, 'errno' => 0, 'error' => '', 'body' => '', 'aborted' => false];
+    };
+};
+$run = function (AiProviderInterface $p, string $body, int $size, int $status = 200) use ($fakeStream) {
+    $seen = [];
+    Http::$streamTransport = $fakeStream($body, $status, $size, $seen);
+    $deltas = [];
+    $r = $p->streamResponse([['role' => 'system', 'content' => 'S'], ['role' => 'user', 'content' => 'Q']], ['max_tokens' => 300], function (string $d) use (&$deltas) { $deltas[] = $d; });
+
+    return [$r, $deltas, $seen];
+};
+$raises = function (callable $f) { try { $f(); } catch (AiException $e) { return $e->getMessage(); } return null; };
+
+foreach ([1, 5, 4000] as $size) {
+    // OpenAI-compatible, with thinking written into the answer
+    $local = new OpenAiCompatibleProvider('ollama', '', 'qwen3', 'http://gpu-box:11434/v1', true, 60);
+    EndpointGuard::$resolver = function (string $h) { return ['gpu-box' => ['192.168.1.50']][$h] ?? []; };
+    $body = $sse([['', ['choices' => [['delta' => ['role' => 'assistant', 'content' => '']]]]], ['', ['choices' => [['delta' => ['content' => '<think>hmm, let me']]]]], ['', ['choices' => [['delta' => ['content' => ' think</think>The ans']]]]], ['', ['choices' => [['delta' => ['content' => 'wer.']]]]],
+        ['', ['choices' => [['delta' => [], 'finish_reason' => 'stop']], 'usage' => ['prompt_tokens' => 11, 'completion_tokens' => 4]]], ['', '[DONE]']]);
+    [$r, $deltas, $seen] = $run($local, $body, $size);
+    $check($r->text === 'The answer.' && implode('', $deltas) === 'The answer.' && $r->tokenUsage === 15 && !$r->stopped, "compatible stream ($size-byte pieces): the answer without the thinking, tokens from the usage");
+    $check($seen['body']['stream'] === true && $seen['url'] === 'http://gpu-box:11434/v1/chat/completions' && $seen['options']['allow_http'] === true && $seen['options']['resolve'] === ['gpu-box:11434:192.168.1.50'] && !isset($seen['body']['stream_options']), 'compatible stream: asked to stream, same address and pinning, no stream_options (many servers refuse it)');
+    // stopping early
+    $pieces = 0;
+    Http::$streamTransport = $fakeStream($body, 200, $size, $seen);
+    $r = $local->streamResponse([['role' => 'user', 'content' => 'Q']], [], function (string $d) use (&$pieces) { return ++$pieces < 2 ? true : false; });
+    $check($r->stopped === true && $r->text !== '' && $seen['fed'] < count(str_split($body, $size)) + 1, "stream stopped by the reader ($size): what was written is returned, marked stopped, and the rest is not read");
+    // errors
+    $check(strpos((string)$raises(function () use ($local, $run) { $run($local, '{"error":"model not found"}', 10, 404); }), 'returned an error') !== false, 'stream: a non-2xx answer is an error (its body is not read as an answer)');
+    $check(strpos((string)$raises(function () use ($local, $run) { $run($local, '{"error":"slow down"}', 10, 429); }), 'rate limit') !== false, 'stream: 429 is a rate limit');
+    $mid = $sse([['', ['choices' => [['delta' => ['content' => 'Partial']]]]], ['', ['error' => ['message' => 'server overloaded']]]]);
+    $check(strpos((string)$raises(function () use ($local, $run, $mid, $size) { $run($local, $mid, $size); }), 'stopped before it finished') !== false, 'stream: an error in the middle of an answer is an error, not a short answer');
+    $check(strpos((string)$raises(function () use ($local, $run, $size) { $run($local, "data: [DONE]\n\n", $size); }), 'empty') !== false, 'stream: nothing written is an empty answer');
+    EndpointGuard::$resolver = null;
+
+    // Claude
+    $claude = new AnthropicProvider('sk-ant', '');
+    $body = $sse([['message_start', ['type' => 'message_start', 'message' => ['usage' => ['input_tokens' => 25, 'output_tokens' => 1]]]], ['content_block_start', ['type' => 'content_block_start', 'index' => 0, 'content_block' => ['type' => 'thinking']]],
+        ['content_block_delta', ['type' => 'content_block_delta', 'index' => 0, 'delta' => ['type' => 'thinking_delta', 'thinking' => 'secret reasoning']]], ['ping', ['type' => 'ping']],
+        ['content_block_delta', ['type' => 'content_block_delta', 'index' => 1, 'delta' => ['type' => 'text_delta', 'text' => 'Hello ']]], ['content_block_delta', ['type' => 'content_block_delta', 'index' => 1, 'delta' => ['type' => 'text_delta', 'text' => 'world.']]],
+        ['message_delta', ['type' => 'message_delta', 'delta' => ['stop_reason' => 'end_turn'], 'usage' => ['output_tokens' => 9]]], ['message_stop', ['type' => 'message_stop']]]);
+    [$r, $deltas, $seen] = $run($claude, $body, $size);
+    $check($r->text === 'Hello world.' && implode('', $deltas) === 'Hello world.' && $r->tokenUsage === 34, "Claude stream ($size): text deltas only (not the reasoning), tokens = input + final output");
+    $check($seen['url'] === 'https://api.anthropic.com/v1/messages' && $seen['body']['stream'] === true && !isset($seen['body']['temperature']) && in_array('x-api-key: sk-ant', $seen['headers'], true), 'Claude stream: same address and headers, "stream": true');
+    $check(strpos((string)$raises(function () use ($claude, $run, $sse, $size) { $run($claude, $sse([['error', ['type' => 'error', 'error' => ['type' => 'overloaded_error', 'message' => 'Overloaded']]]]), $size); }), 'returned an error') !== false, 'Claude stream: an error event is an error');
+    $refusal = $sse([['message_start', ['type' => 'message_start', 'message' => ['usage' => ['input_tokens' => 5]]]], ['message_delta', ['type' => 'message_delta', 'delta' => ['stop_reason' => 'refusal'], 'usage' => ['output_tokens' => 0]]], ['message_stop', ['type' => 'message_stop']]]);
+    $check(strpos((string)$raises(function () use ($claude, $run, $refusal, $size) { $run($claude, $refusal, $size); }), 'declined') !== false, 'Claude stream: a refusal says so');
+
+    // Gemini
+    $gem = new GeminiProvider('g-key', '');
+    $body = $sse([['', ['candidates' => [['content' => ['parts' => [['text' => 'thinking', 'thought' => true], ['text' => 'Part one ']]]]], 'usageMetadata' => ['totalTokenCount' => 10]]], ['', ['candidates' => [['content' => ['parts' => [['text' => 'part two.']]], 'finishReason' => 'STOP']], 'usageMetadata' => ['totalTokenCount' => 31]]]]);
+    [$r, $deltas, $seen] = $run($gem, $body, $size);
+    $check($r->text === 'Part one part two.' && $r->tokenUsage === 31, "Gemini stream ($size): thought parts left out, the last token count wins");
+    $check($seen['url'] === 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:streamGenerateContent?alt=sse' && !isset($seen['body']['stream']) && strpos($seen['url'], 'g-key') === false, 'Gemini stream: the streaming address, no "stream" field, the key not in the address');
+    $blocked = $sse([['', ['promptFeedback' => ['blockReason' => 'SAFETY']]]]);
+    $check(strpos((string)$raises(function () use ($gem, $run, $blocked, $size) { $run($gem, $blocked, $size); }), 'declined') !== false, 'Gemini stream: a blocked prompt says so');
+
+    // Azure
+    $az = new AzureOpenAiProvider('az', 'dep', 'https://r.openai.azure.com', '');
+    $body = $sse([['', ['choices' => [['delta' => ['content' => 'Azure ']]]]], ['', ['choices' => [['delta' => ['content' => 'streams.']]]]], ['', ['choices' => [], 'usage' => ['total_tokens' => 40]]], ['', '[DONE]']]);
+    [$r, $deltas, $seen] = $run($az, $body, $size);
+    $check($r->text === 'Azure streams.' && $r->tokenUsage === 40 && $seen['body']['stream_options'] === ['include_usage' => true] && $seen['body']['stream'] === true, "Azure stream ($size): text, tokens from the last event, usage asked for");
+    $old = new AzureOpenAiProvider('az', 'dep', 'https://r.openai.azure.com', '2024-06-01');
+    [$r2, , $seen] = $run($old, $body, $size);
+    $check(!isset($seen['body']['stream_options']) && $r2->text === 'Azure streams.', 'Azure stream: an old API version is not sent stream_options');
+
+    // OpenAI (direct)
+    $oa = new OpenAiProvider('sk-test', '');
+    $body = $sse([['', ['choices' => [['delta' => ['content' => 'Open']]]]], ['', ['choices' => [['delta' => ['content' => 'AI']]]]], ['', ['choices' => [], 'usage' => ['total_tokens' => 22]]], ['', '[DONE]']]);
+    [$r, , $seen] = $run($oa, $body, $size);
+    $check($r->text === 'OpenAI' && $r->tokenUsage === 22 && $seen['url'] === 'https://api.openai.com/v1/chat/completions' && $seen['body']['stream'] === true && $seen['body']['stream_options'] === ['include_usage' => true] && in_array('Authorization: Bearer sk-test', $seen['headers'], true), "OpenAI stream ($size)");
+}
+Http::$streamTransport = null;
+EndpointGuard::$resolver = null;
+
+// metering of a streamed answer
+class FakeStreamer implements AiProviderInterface, StreamingProviderInterface
+{
+    public $pieces = ['Hel', 'lo ', 'there'];
+    public $tokens = 50;
+    public $failAfter = null;
+    public function isConfigured(): bool { return true; }
+    public function testConnection(): array { return []; }
+    public function generateResponse(array $messages, array $options = []): AiResponse { return new AiResponse('whole', 7); }
+    public function streamResponse(array $messages, array $options, callable $onDelta): AiResponse
+    {
+        $text = '';
+        foreach ($this->pieces as $i => $piece) {
+            if ($this->failAfter !== null && $i === $this->failAfter) { throw new AiException('stopped before it finished'); }
+            $text .= $piece;
+            if ($onDelta($piece) === false) { return new AiResponse($text, null, true); }
+        }
+
+        return new AiResponse($text, $this->tokens);
+    }
+}
+$meterOf = function ($inner) { return new MeteredChatProvider($inner, new UsageMeter(), 'knowledgeassistant'); };
+$GLOBALS['env'] = ['cloud' => false, 'tenant' => null];
+Get::$settings = [];
+$reset();
+$got = [];
+$r = $meterOf(new FakeStreamer())->streamResponse([['role' => 'user', 'content' => 'Q']], [], function ($d) use (&$got) { $got[] = $d; });
+$check($got === ['Hel', 'lo ', 'there'] && $r->text === 'Hello there' && $count('INSERT INTO aicore_usage') === 1 && strpos(implode(' ', $GLOBALS['queries']), "'chat', 50,") !== false, 'metered stream: the pieces pass through, and the tokens the provider reported are counted once');
+$reset();
+$f = new FakeStreamer();
+$f->tokens = null;
+$meterOf($f)->streamResponse([['role' => 'user', 'content' => 'abcdefgh']], [], function ($d) {});
+$check($count('INSERT INTO aicore_usage') === 1 && strpos(implode(' ', $GLOBALS['queries']), "'chat', 5,") !== false, 'metered stream: without a count from the provider, it is estimated from the question and the answer (8 + 11 characters)');
+$reset();
+$f = new FakeStreamer();
+$f->failAfter = 2;
+try { $meterOf($f)->streamResponse([['role' => 'user', 'content' => 'Q']], [], function ($d) {}); $check(false, 'metered stream failure'); } catch (AiException $e) { $check($count('INSERT INTO aicore_usage') === 1, 'metered stream: what was written before a failure is still counted'); }
+$reset();
+$f = new FakeStreamer();
+$f->failAfter = 0;
+try { $meterOf($f)->streamResponse([['role' => 'user', 'content' => 'Q']], [], function ($d) {}); } catch (AiException $e) { }
+$check($count('INSERT INTO aicore_usage') === 0, 'metered stream: a failure before anything was written costs nothing');
+$reset();
+$r = $meterOf(new FakeStreamer())->streamResponse([['role' => 'user', 'content' => 'Q']], [], function ($d) { return false; });
+$check($r->stopped === true && $r->text === 'Hel' && $count('INSERT INTO aicore_usage') === 1, 'metered stream: stopped by the reader, what was written is returned and counted');
+$reset();
+$got = [];
+$r = $meterOf(new ChatOnly())->streamResponse([['role' => 'user', 'content' => 'Q']], [], function ($d) use (&$got) { $got[] = $d; });
+$check($got === ['x'] && $r->text === 'x', 'metered stream: a provider that cannot stream gives its whole answer as one piece');
+$reset();
+Get::$settings = ['aicore_monthly_token_limit' => '100'];
+$GLOBALS['answers']['SUM(tokens)'] = [['total' => 100]];
+$called = false;
+$inner = new FakeStreamer();
+try { $meterOf($inner)->streamResponse([['role' => 'user', 'content' => 'Q']], [], function ($d) use (&$called) { $called = true; }); $check(false, 'allowance'); } catch (AiException $e) { $check(!$called, 'metered stream: over the monthly allowance, nothing is streamed'); }
+Get::$settings = [];
+
+// the SSE emitter
+$bytes = [];
+SseEmitter::$writer = function (string $b) use (&$bytes) { $bytes[] = $b; return true; };
+$em = new SseEmitter();
+$check(!$em->started(), 'emitter: nothing sent until the first event');
+$check($em->send('delta', ['text' => "line1\nline2 \"quoted\" café"]) === true && $em->started(), 'emitter: the first event opens the stream');
+$check(strpos($bytes[0], ':') === 0 && strlen($bytes[0]) > 2048 && substr($bytes[0], -2) === "\n\n", 'emitter: a first comment line pads the start, so a proxy that buffers starts sending');
+$check($bytes[1] === "event: delta\ndata: {\"text\":\"line1\\nline2 \\\"quoted\\\" café\"}\n\n", 'emitter: one event, JSON on one line (new lines inside the text are escaped)');
+$em->send('done', ['ok' => true]);
+$check(count($bytes) === 3, 'emitter: the stream is opened once');
+SseEmitter::$writer = function (string $b) { return false; };
+$check((new SseEmitter())->send('delta', ['text' => 'x']) === false, 'emitter: send says false when the reader has gone');
+SseEmitter::$writer = null;
+Get::$settings = [];
+$check(Settings::streamingEnabled(), 'streaming is on by default');
+Get::$settings = ['aicore_streaming' => 'off'];
+$check(!Settings::streamingEnabled(), 'streaming can be switched off');
+Get::$settings = [];
 
 $resetHttp();
 $check(true, 'no real network call was made');

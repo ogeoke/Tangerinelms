@@ -6,7 +6,7 @@ namespace Plugin\AiCore\Ai;
  * What the providers that talk plain JSON over HTTPS have in common: one chat request, the reading of its answer, the way a failed
  * call is explained, and the connection test. A provider only says how its own request and answer look.
  */
-abstract class HttpProvider implements AiProviderInterface
+abstract class HttpProvider implements AiProviderInterface, StreamingProviderInterface
 {
     /** a model that thinks before it answers counts that thinking against the same limit as the answer: leave room for it */
     protected const THINKING_ROOM = 2000;
@@ -81,6 +81,46 @@ abstract class HttpProvider implements AiProviderInterface
         }
 
         return new AiResponse(trim($text), $tokens);
+    }
+
+    public function streamResponse(array $messages, array $options, callable $onDelta): AiResponse
+    {
+        if (!$this->isConfigured()) {
+            throw new AiException('The AI provider is not configured.');
+        }
+        $wanted = max(100, min(4000, (int)($options['max_tokens'] ?? 700)));
+        [$url, $headers, $payload] = $this->streamRequest($messages, $wanted + static::THINKING_ROOM);
+        $this->resetStream();
+
+        return StreamReader::read($url, $headers, $payload, 10, max($this->timeout(), 120), $this->httpOptions(), function (string $event, array $data): array {
+            return $this->readStreamEvent($event, $data);
+        }, $onDelta, $this->streamFilter());
+    }
+
+    /** @return array [url, header lines, payload] of the request for a streamed answer: the chat request, asked to stream */
+    protected function streamRequest(array $messages, int $maxTokens): array
+    {
+        [$url, $headers, $payload] = $this->chatRequest($messages, $maxTokens);
+        $payload['stream'] = true;
+
+        return [$url, $headers, $payload];
+    }
+
+    /** @return array what one event of the stream says: see StreamReader::read */
+    protected function readStreamEvent(string $event, array $data): array
+    {
+        return StreamReader::readOpenAiStyle($event, $data);
+    }
+
+    /** called before each streamed answer, for a provider that keeps count across the events of one */
+    protected function resetStream(): void
+    {
+    }
+
+    /** takes text out of the answer as it arrives (thinking written into the answer), or null */
+    protected function streamFilter(): ?ThinkStripper
+    {
+        return null;
     }
 
     public function testConnection(): array

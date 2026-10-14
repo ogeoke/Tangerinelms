@@ -49,6 +49,47 @@ final class AnthropicProvider extends HttpProvider
         return [$text, $tokens];
     }
 
+    private $streamIn;
+    private $streamOut;
+
+    protected function resetStream(): void
+    {
+        $this->streamIn = $this->streamOut = null;
+    }
+
+    /** the events of a Claude stream: message_start, content_block_delta (text_delta), message_delta, message_stop, error, ping */
+    protected function readStreamEvent(string $event, array $data): array
+    {
+        switch ($data['type'] ?? $event) {
+            case 'message_start':
+                $usage = (array)($data['message']['usage'] ?? []);
+                $this->streamIn = (int)($usage['input_tokens'] ?? 0);
+                $this->streamOut = (int)($usage['output_tokens'] ?? 0);
+
+                return ['tokens' => $this->streamIn + $this->streamOut];
+            case 'content_block_delta':
+                // thinking_delta and the like are the model's reasoning, not the answer
+                return ($data['delta']['type'] ?? '') === 'text_delta' ? ['text' => (string)($data['delta']['text'] ?? '')] : [];
+            case 'message_delta':
+                $out = [];
+                if (isset($data['usage']['output_tokens'])) {
+                    $this->streamOut = (int)$data['usage']['output_tokens'];
+                    $out['tokens'] = (int)$this->streamIn + $this->streamOut;
+                }
+                if (($data['delta']['stop_reason'] ?? '') === 'refusal') {
+                    $out['declined'] = true;
+                }
+
+                return $out;
+            case 'message_stop':
+                return ['done' => true];
+            case 'error':
+                return ['error' => (string)($data['error']['message'] ?? 'error')];
+        }
+
+        return [];
+    }
+
     protected function declined(array $decoded): bool
     {
         return ($decoded['stop_reason'] ?? '') === 'refusal';

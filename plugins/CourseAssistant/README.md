@@ -70,6 +70,11 @@ the Tiga quiz and poll plugin, so those are not compared; a learner who words a 
 not recognised as asking for it. For full protection keep graded questions in the LMS test module (not in lesson files or SCORM
 quiz pages), where this plugin can recognise and protect them.
 
+## Streaming
+
+A question and a summary appear as they are written (see the AiCore README, "Streaming"); a practice quiz is built whole and is never
+streamed. Answers that are refused (tests and assessments), or that need no AI, come whole. Switch it off with `aicore_streaming` = off.
+
 ## Settings
 
 `courseassistant_enabled` (on), `courseassistant_max_context_chars` (12000), `courseassistant_quiz_questions` (5),

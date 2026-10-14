@@ -5,6 +5,7 @@ The shared base of every AI plugin. It holds the things that must exist once, wh
 | What | Where |
 | --- | --- |
 | The AI provider, API key and model, entered once | `Support/Settings`, `Ai/ProviderFactory`, `Ai/OpenAiProvider`, `Ai/AnthropicProvider`, `Ai/GeminiProvider`, `Ai/AzureOpenAiProvider`, `Ai/OpenAiCompatibleProvider`, `Ai/Presets`, `Ai/EndpointGuard` |
+| Answers shown as they are written | `Ai/StreamingProviderInterface`, `Ai/StreamReader`, `Ai/SseParser`, `Ai/ThinkStripper`, `Stream/SseEmitter` |
 | Usage counting per plugin and per tenant, and a monthly allowance | `Ai/MeteredProvider`, `Usage/UsageMeter` (table `aicore_usage`) |
 | Embeddings (search by meaning): storage, comparing, ranking | `Embedding/EmbeddingStore`, `EmbeddingCodec`, `HybridRanker` (table `aicore_embeddings`) |
 | A per-user rate limit for each AI feature | `Limit/RateLimiter` (table `aicore_rate_limits`) |
@@ -41,6 +42,7 @@ that needs it is active.
 | `aicore_compatible_base_url` | | OpenAI-compatible services and local models: the address (for example `http://gpu-box:11434/v1`). Empty = the usual address of the chosen service; the generic `openai_compatible` has none, so it must be set |
 | `aicore_embedding_base_url` | | the address of the embeddings service, when it is an OpenAI-compatible one and not the chat service |
 | `aicore_compatible_timeout` | 120 | seconds an OpenAI-compatible service or local model may take to answer (10-600): a local model can be slow |
+| `aicore_streaming` | on | answers appear as they are written (see "Streaming"); off = the whole answer at once |
 | `aicore_allow_private_endpoints` | off | **platform administrator only.** Lets the server call addresses on a private network (a local model). See "Local models" below |
 | `aicore_azure_endpoint` | | Azure OpenAI only: the address of your resource, for example `https://my-resource.openai.azure.com`. Anything that is not an Azure address is refused, so the key can never be sent elsewhere |
 | `aicore_azure_api_version` | 2024-10-21 | Azure OpenAI only: the API version |
@@ -74,6 +76,34 @@ No AI plugin has to change. All network calls go through `Ai/Http`, which tests 
 **Switching provider** leaves model names behind: a model name that belongs to OpenAI (`gpt-…`, `o3`, `text-embedding-3…`) left in
 the settings is ignored for Claude and Gemini, which then use their own default. Embeddings are kept per model name, so after a
 switch to a different embeddings model the index is built again, and search by words works meanwhile.
+
+## Streaming
+
+The Knowledge Assistant (the floating widget and the full page) and the Course Assistant (a question or a summary) show the answer
+as it is written, instead of after a wait. A quiz is not streamed (it is data, not text), and neither are the one-shot structured
+answers of Admin Insights and the Course Creator. The mobile API (`api.knowledge-ai.php`) is unchanged.
+
+**How it works.** The browser asks with `stream=1`. The server calls the provider with `streamResponse()` (every provider streams:
+OpenAI, Azure OpenAI, Claude, Gemini and the compatible services), reads the provider's events with `Ai/SseParser`, and sends each piece
+to the browser as a server-sent event (`Stream/SseEmitter`): `delta` events with the text, then one `done` event with exactly the JSON
+the ordinary answer has (sources, follow-up questions, message id), or an `error` event. The page shows the pieces as they come and then
+replaces them with the finished answer, so what is on screen at the end is always what was saved. A provider that cannot stream
+gives its whole answer as one piece.
+
+- **An error before the first piece is an ordinary error** (status 422, 409, 503, with JSON), whether or not a stream was asked for.
+  An error in the middle is an `error` event, and nothing half-written is saved: the question stays in the conversation.
+- **If the reader goes away** (the page is closed), the provider call is stopped, what was written is saved with the status `stopped`
+  and no follow-up questions, and the tokens used are counted.
+- **Tokens** are counted once per answer, after it, from the provider's own count when it gives one (estimated from the text
+  otherwise), per tenant, against the monthly allowance. An answer over the allowance is not started.
+- **The thinking** that local reasoning models write into their answer (`<think>...</think>`) is removed as the answer arrives.
+- **Switching it off:** `aicore_streaming` = off. The browser then gets the whole answer as before.
+- **The session** is saved and released when the stream starts, so a long answer does not hold up the user's other requests.
+
+**Servers and proxies.** The stream is sent with `Cache-Control: no-cache, no-transform` and `X-Accel-Buffering: no`, compression is
+turned off for it, and a first padded comment line starts a proxy that buffers. Some setups still buffer the whole reply (a reverse
+proxy with `proxy_buffering on`, `mod_deflate`, some CDNs); the answer then simply appears at the end, as it did before streaming,
+and nothing breaks. For nginx in front of PHP-FPM: `proxy_buffering off;` (or `fastcgi_buffering off;`) for these two addresses.
 
 ## Local models and your own servers
 

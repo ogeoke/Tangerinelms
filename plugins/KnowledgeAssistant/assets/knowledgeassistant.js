@@ -269,6 +269,40 @@
         } catch (error) { renameError.textContent = error.message; }
     });
     renameDialog.querySelector('.ka-rename-cancel').addEventListener('click', function () { renameDialog.hidden = true; pendingRename = null; });
+    // Reads an answer that arrives as server-sent events: onDelta gets each new piece of text, and the "done" (or "error") event is
+    // the result, the same JSON the ordinary answer has. A reply that is not a stream (an error with a status code, or a site where
+    // streaming is off) is read as plain JSON, so the caller has one path.
+    async function readAnswer(response, onDelta) {
+        if ((response.headers.get('content-type') || '').indexOf('text/event-stream') === -1 || !response.body) return response.json();
+        var reader = response.body.getReader();
+        var decoder = new TextDecoder();
+        var buffer = '';
+        var result = null;
+        function handle(block) {
+            var name = 'message';
+            var data = [];
+            block.split(/\r?\n/).forEach(function (line) {
+                if (line.indexOf('event:') === 0) name = line.slice(6).trim();
+                else if (line.indexOf('data:') === 0) data.push(line.slice(5).replace(/^ /, ''));
+            });
+            if (!data.length) return;
+            var payload = JSON.parse(data.join('\n'));
+            if (name === 'delta') onDelta(payload.text || '');
+            else if (name === 'done' || name === 'error') result = payload;
+        }
+        for (;;) {
+            var chunk = await reader.read();
+            if (chunk.done) break;
+            buffer += decoder.decode(chunk.value, {stream: true});
+            var blocks = buffer.split(/\r?\n\r?\n/);
+            buffer = blocks.pop();
+            blocks.forEach(handle);
+        }
+        if (buffer.trim()) handle(buffer);
+        if (!result) throw new Error('The answer was interrupted. Please try again.');
+        return result;
+    }
+
     var submitQuestion = async function (value) {
         var question = String(value || '').trim();
         if (!question || send.disabled) return;
@@ -282,15 +316,26 @@
         data.append('authentic_request', app.dataset.authenticRequest);
         data.append('question', question);
         if (app.dataset.conversationId) data.append('conversation_id', app.dataset.conversationId);
+        data.append('stream', '1');
+        var writing = null;
+        var written = '';
         try {
             status.textContent = 'Generating answer…';
             var response = await fetch(app.dataset.askUrl, {method: 'POST', body: data, credentials: 'same-origin'});
-            var json = await response.json();
+            var json = await readAnswer(response, function (text) {
+                if (!writing) writing = addMessage('assistant', '', [], null, localTimestamp());
+                written += text;
+                writing.querySelector('.ka-bubble').innerHTML = esc(written).replace(/\n/g, '<br>');
+                scrollToLatest();
+            });
+            // the finished answer replaces the one being written: it has the sources, the rating buttons and the follow-up questions
+            if (writing) { writing.remove(); writing = null; }
             if (!json.success) throw new Error(json.message || 'Unable to answer.');
             updateMessageTimestamp(userArticle, json.data.user_message);
             syncConversation(json.data.conversation_id, json.data.conversation_title || question, isNewConversation);
             addMessage('assistant', json.data.answer, json.data.sources, json.data.message_id, json.data.assistant_message, json.data.related || [], json.data.follow_ups || []);
         } catch (error) {
+            if (writing) writing.remove();
             addMessage('assistant', error.message || 'The assistant could not answer right now.', [], null, localTimestamp());
         } finally {
             status.textContent = '';

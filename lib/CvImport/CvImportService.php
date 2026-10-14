@@ -28,14 +28,13 @@ final class CvImportService
     // ---- reading ----------------------------------------------------------------------------
 
     /** System variable options used by the profile form, keyed as the Mapper expects. */
-    public static function options(): array
+    public static function options(?int $idUser = null): array
     {
+        $tenantId = $idUser === null ? SystemVariables::requestTenantId() : DisciplineApproval::tenantOfLearner($idUser);
+        $viewerId = $idUser ?? (int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
         $out = [];
-        foreach (['dept' => 1, 'edulevel' => 2, 'discipline' => 3, 'profcert' => 4, 'orggrade' => 5] as $key => $parent) {
-            $out[$key] = [];
-            foreach (\FormaLms\lib\Helpers\HelperTool::getSysVariable($parent) as $row) {
-                $out[$key][] = ['code' => $row['code'], 'description' => $row['description']];
-            }
+        foreach (array_keys(SystemVariables::GROUP_CODES) as $key) {
+            $out[$key] = SystemVariables::rows($key, $tenantId, $viewerId);
         }
 
         return $out;
@@ -81,7 +80,7 @@ final class CvImportService
         }
 
         $raw = self::extractRaw($text);
-        $proposal = (new Mapper())->map($raw, self::options());
+        $proposal = (new Mapper())->map($raw, self::options($idUser));
         $proposal['engine'] = $raw['engine'] ?? 'rules';
 
         self::audit('CV read for profile import', 'cv.extracted', $idUser, AuditLog::RESULT_SUCCESS, [
@@ -148,7 +147,7 @@ final class CvImportService
      */
     public static function saveConfirmed(int $idUser, array $post): bool
     {
-        $options = self::options();
+        $options = self::options($idUser);
         $detail = [
             'department' => self::pickCode($post['department'] ?? '', $options['dept']),
             'education_level' => self::pickCode($post['education_level'] ?? '', $options['edulevel']),
@@ -215,9 +214,6 @@ final class CvImportService
         return true;
     }
 
-    /** System variable group (parent_id) that holds the disciplines. */
-    private const DISCIPLINE_PARENT = 3;
-
     /**
      * Finds the option that already covers a field of study, or adds it to the system variables
      * (the same table the admin edits under Settings -> System Variables -> Discipline).
@@ -230,7 +226,7 @@ final class CvImportService
      * administrator approves it (see DisciplineApproval). If the approval columns do not exist yet
      * (migration not run) it is added as approved, as before.
      *
-     * @param array $options the discipline options the learner can see (code, description)
+     * @param array $options retained for callers; reuse is checked against the learner's actual group
      * @param int   $idUser  the learner adding it
      *
      * @return array|null ['code', 'description', 'created' => bool, 'pending' => bool, 'id' => int, 'tenant_id' => int|null], or null when the text is not usable
@@ -244,11 +240,14 @@ final class CvImportService
 
         // the discipline belongs to the learner's own tenant (null on the main instance)
         $tenantId = DisciplineApproval::tenantOfLearner($idUser);
+        $parentId = SystemVariables::parentId('discipline', $tenantId);
+        if ($parentId === null) {
+            return null;
+        }
 
-        // compare with every discipline the tenant can use (its own and the shared ones), pending ones included, so two learners
-        // of a tenant do not add the same field twice and codes stay unique; another tenant's disciplines are not looked at
-        $all = $options;
-        $res = sql_query('SELECT code, description FROM core_system_variables WHERE parent_id = ' . self::DISCIPLINE_PARENT . ' ' . DisciplineApproval::tenantClause($tenantId));
+        // Include pending entries when checking for duplicates, within the learner's actual group.
+        $all = [];
+        $res = sql_query('SELECT code, description FROM core_system_variables WHERE parent_id = ' . $parentId . SystemVariables::tenantScope($tenantId));
         while ($res && ($row = sql_fetch_assoc($res))) {
             $all[] = ['code' => $row['code'], 'description' => $row['description']];
         }
@@ -266,11 +265,11 @@ final class CvImportService
         if ($pending) {
             $now = isMssql() ? 'GETDATE()' : 'NOW()';
             $sql = 'INSERT INTO core_system_variables (parent_id, description, code, status, added_by, added_at' . ($tenantColumn ? ', tenant_id' : '') . ') VALUES ('
-                . self::DISCIPLINE_PARENT . ", '" . self::esc($name) . "', '" . self::esc($code) . "', '" . DisciplineApproval::PENDING . "', " . (int) $idUser . ", $now"
+                . $parentId . ", '" . self::esc($name) . "', '" . self::esc($code) . "', '" . DisciplineApproval::PENDING . "', " . (int) $idUser . ", $now"
                 . ($tenantColumn ? ', ' . (int) $tenantId : '') . ')';
         } else {
             $sql = 'INSERT INTO core_system_variables (parent_id, description, code' . ($tenantColumn ? ', tenant_id' : '') . ') VALUES ('
-                . self::DISCIPLINE_PARENT . ", '" . self::esc($name) . "', '" . self::esc($code) . "'" . ($tenantColumn ? ', ' . (int) $tenantId : '') . ')';
+                . $parentId . ", '" . self::esc($name) . "', '" . self::esc($code) . "'" . ($tenantColumn ? ', ' . (int) $tenantId : '') . ')';
         }
         if (!sql_query($sql)) {
             throw new \RuntimeException('discipline write failed');
@@ -333,7 +332,7 @@ final class CvImportService
      */
     public static function saveSkillsAndPrefs(int $idUser, array $post): bool
     {
-        $options = self::options();
+        $options = self::options($idUser);
         $skills = self::cleanSkills($post['skill_name'] ?? [], $post['skill_level'] ?? [], (array) ($post['skill_develop'] ?? []));
         $pref = [
             'desired_role' => self::clean($post['desired_role'] ?? '', 255),

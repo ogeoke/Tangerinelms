@@ -1182,7 +1182,7 @@ class SettingAdm extends Model
 
         // disciplines that learners added from their CV wait here until an administrator approves them
         $pendingBanner = '';
-        if (\FormaLms\lib\CvImport\DisciplineApproval::isAvailable() && (int) $regroup === \FormaLms\lib\CvImport\DisciplineApproval::PARENT) {
+        if (\FormaLms\lib\CvImport\DisciplineApproval::isAvailable() && (int) $regroup === \FormaLms\lib\CvImport\DisciplineApproval::parentId()) {
             $pendingCount = count(\FormaLms\lib\CvImport\DisciplineApproval::listPending());
             if ($pendingCount > 0) {
                 $pendingBanner = '<div class="alert alert-warning d-flex justify-content-between align-items-center">'

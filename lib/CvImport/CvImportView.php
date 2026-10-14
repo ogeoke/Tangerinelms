@@ -79,7 +79,7 @@ final class CvImportView
         }
         if (!empty($pref['desired_department'])) {
             $career .= ProfileCards::field('Desired department',
-                ProfileCards::text(\FormaLms\lib\Helpers\HelperTool::getItemDesc((string) $pref['desired_department'], 'dept')));
+                ProfileCards::text(SystemVariables::description((string) $pref['desired_department'], 'dept', DisciplineApproval::tenantOfLearner($idUser))));
         }
         if (!empty($pref['learning_goals'])) {
             $career .= ProfileCards::field('Learning goals', ProfileCards::text($pref['learning_goals']), true);

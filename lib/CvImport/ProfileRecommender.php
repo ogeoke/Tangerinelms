@@ -136,6 +136,7 @@ final class ProfileRecommender
     /** Builds the weighted search terms from the saved profile. */
     public static function signalsFor(int $idUser): array
     {
+        $tenantId = DisciplineApproval::tenantOfLearner($idUser);
         $signals = [];
         $add = function (string $term, float $weight, string $source) use (&$signals) {
             $term = trim($term);
@@ -165,11 +166,11 @@ final class ProfileRecommender
             foreach (preg_split('/[;,]+/', (string) $detail['learning_interest']) ?: [] as $interest) {
                 $add($interest, 3.0, 'your learning interest');
             }
-            $add(\FormaLms\lib\Helpers\HelperTool::getItemDesc((string) $detail['department'], 'dept'), 1.5, 'your department');
-            $add(\FormaLms\lib\Helpers\HelperTool::getItemDesc((string) $detail['discipline'], 'discipline'), 1.0, 'your discipline');
+            $add(SystemVariables::description((string) $detail['department'], 'dept', $tenantId), 1.5, 'your department');
+            $add(SystemVariables::description((string) $detail['discipline'], 'discipline', $tenantId), 1.0, 'your discipline');
         }
         if (!empty($pref['desired_department'])) {
-            $add(\FormaLms\lib\Helpers\HelperTool::getItemDesc((string) $pref['desired_department'], 'dept'), 2.0, 'the department you want to move to');
+            $add(SystemVariables::description((string) $pref['desired_department'], 'dept', $tenantId), 2.0, 'the department you want to move to');
         }
 
         return $signals;

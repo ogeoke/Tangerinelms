@@ -22,13 +22,18 @@ use FormaLms\lib\Audit\AuditLog;
  */
 final class DisciplineApproval
 {
-    public const PARENT = 3;
     public const PENDING = 'pending';
     public const APPROVED = 'approved';
     public const EVENT_CLASS = 'DisciplineApproval';
 
     /** @var bool|null cached for the request: the column check is a query */
     private static $available = null;
+
+    /** The Discipline group in the tenant whose CV approval page is open. */
+    public static function parentId(): ?int
+    {
+        return SystemVariables::parentId('discipline', SystemVariables::requestTenantId());
+    }
 
     /** True once the migration that adds status / added_by / approved_by has run. */
     public static function isAvailable(): bool
@@ -63,10 +68,9 @@ final class DisciplineApproval
         if (!function_exists('isCloudInstance') || !isCloudInstance() || !self::hasTenantColumn()) {
             return null;
         }
-        $tenant = class_exists('\TenantContext') ? \TenantContext::getTenantIdForUser($idUser) : null;
-        if ($tenant === null && function_exists('getCurrentTenantId')) {
-            $tenant = getCurrentTenantId();
-        }
+        // A null tenant from the user's record means the main instance, even on a tenant URL.
+        $tenant = class_exists('\TenantContext') ? \TenantContext::getTenantIdForUser($idUser)
+            : (function_exists('getCurrentTenantId') ? getCurrentTenantId() : null);
 
         return $tenant ? (int) $tenant : null;
     }
@@ -152,10 +156,14 @@ final class DisciplineApproval
         if (!self::isAvailable()) {
             return [];
         }
+        $parentId = self::parentId();
+        if ($parentId === null) {
+            return [];
+        }
         $scope = function_exists('getTenantQuery') ? getTenantQuery('core_system_variables', 'sv') : '';
         $res = sql_query('SELECT sv.id, sv.code, sv.description, sv.added_by, sv.added_at, u.userid, u.firstname, u.lastname'
             . ' FROM core_system_variables sv LEFT JOIN core_user u ON u.idst = sv.added_by'
-            . " WHERE sv.parent_id = " . self::PARENT . " AND sv.status = '" . self::PENDING . "' " . $scope
+            . " WHERE sv.parent_id = " . $parentId . " AND sv.status = '" . self::PENDING . "' " . $scope
             . ' ORDER BY sv.id');
         $rows = [];
         while ($res && ($r = sql_fetch_assoc($res))) {
@@ -291,9 +299,13 @@ final class DisciplineApproval
         if (!self::isAvailable() || $id <= 0) {
             return null;
         }
+        $parentId = self::parentId();
+        if ($parentId === null) {
+            return null;
+        }
         $scope = function_exists('getTenantQuery') ? getTenantQuery('core_system_variables') : '';
         $res = sql_query('SELECT id, code, description, added_by' . (self::hasTenantColumn() ? ', tenant_id' : '') . ' FROM core_system_variables WHERE id = ' . (int) $id
-            . ' AND parent_id = ' . self::PARENT . " AND status = '" . self::PENDING . "' " . $scope);
+            . ' AND parent_id = ' . $parentId . " AND status = '" . self::PENDING . "' " . $scope);
         $r = $res ? sql_fetch_assoc($res) : false;
 
         return $r ? [

@@ -42,7 +42,7 @@ final class CvImportController
                 return ['html' => CvImportView::editPage(
                     CvImportService::getSkills($idUser),
                     CvImportService::getPref($idUser),
-                    CvImportService::options(),
+                    CvImportService::options($idUser),
                     $url('cv_update'),
                     $backUrl
                 ), 'show_profile' => false];
@@ -72,7 +72,7 @@ final class CvImportController
                     return ['html' => CvImportView::uploadPage($url('cv_review'), true, $backUrl, $e->getMessage(), $aiOn), 'show_profile' => false];
                 }
 
-                return ['html' => CvImportView::reviewPage($proposal, CvImportService::options(), $url('cv_save'), $backUrl), 'show_profile' => false];
+                return ['html' => CvImportView::reviewPage($proposal, CvImportService::options($idUser), $url('cv_save'), $backUrl), 'show_profile' => false];
 
             case 'cv_save':
                 if (!CvImportService::saveConfirmed($idUser, $_POST)) {

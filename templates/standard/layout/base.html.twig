@@ -297,6 +297,40 @@
             return true;
         };
 
+        // EnjoyHint only scrolls the page body, so a target inside the sidebar can be highlighted while clipped.
+        // Scroll every clipping ancestor so the target sits inside it, once the sidebar has finished sliding in.
+        const revealInScrollBoxes = function (selector) {
+            setTimeout(function () {
+                const el = document.querySelector(selector);
+                if (!el) return;
+                for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+                    if (p.scrollHeight <= p.clientHeight + 1 || window.getComputedStyle(p).overflowY === 'visible') continue;
+                    const box = p.getBoundingClientRect();
+                    const r = el.getBoundingClientRect();
+                    if (r.top >= box.top && r.bottom <= box.bottom) continue;
+                    p.scrollTop += (r.top - box.top) - (box.height - r.height) / 2;
+                }
+            }, 350);
+        };
+
+        // Explicit selector/event: EnjoyHint takes a key's selector from its second space-separated token,
+        // which cut 'next .sidebar-menu li:first-child a' down to '.sidebar-menu'.
+        // The sidebar slides in over 300ms and AdminLTE's push-menu click handler runs after a step's click
+        // handler, so the open is deferred past that handler and the target is measured after the slide.
+        const sidebarStep = function (event, selector, text) {
+            return {
+                selector: selector,
+                event: event,
+                event_type: event === 'next' ? 'next' : undefined,
+                description: text,
+                timeout: 350,
+                onBeforeStart: function () {
+                    setTimeout(openMobileSidebar, 0);
+                    revealInScrollBoxes(selector);
+                }
+            };
+        };
+
         // Only include fullscreen toggle step if the button is actually visible and rendered on screen
         const fsBtn = document.querySelector('.full-screen');
         if (fsBtn && isElementVisible(fsBtn)) {
@@ -321,49 +355,25 @@
             {
                 'next .content': 'This is<br>your Dashboard<br>area.<br>Click "Next"<br>to continue.',
                 'onBeforeStart': closeMobileSidebar
-            },
-            {
-                'next .sidebar-menu li:first-child a': 'This is your menu bar!<br>Click "Next" to continue.',
-                'onBeforeStart': openMobileSidebar
-            },
-            {
-                'next a[href*="mycourses/show"]': 'Here you can find your Courses.<br>Click "Next" to continue.',
-                'onBeforeStart': openMobileSidebar
-            },
-            {
-                'next a[href*="catalog/show"]': 'Browse the Course Catalogue here.',
-                'onBeforeStart': openMobileSidebar
-            },
-            {
-                'next a[href*="index.php?modname=helpdesk&op=popup&sop=unregistercourse&of_platform=lms"]': 'Click here to request help from the admin.',
-                'onBeforeStart': openMobileSidebar
-            },
-            {
-                'next a[href="index.php?r=lms/home/show"]': 'Here you can find your Course Recommendations.',
-                'onBeforeStart': openMobileSidebar
-            },
-            {
-                'next a[href*="mycertificate/show"]': 'View your Certificates here.',
-                'onBeforeStart': openMobileSidebar
-            },
-            {
-                'next a[href*="modname=mycompetences"]': 'Track your Competences here.',
-                'onBeforeStart': openMobileSidebar
-            },
-            {
-                'next a[href*="message/show"]': 'Check your Messages here.',
-                'onBeforeStart': openMobileSidebar
-            },
-            {
-                'click a[href*="mycourses/show"]': 'Click here to view your Courses.',
-                'onBeforeStart': openMobileSidebar
             }
+        );
+
+        candidateSteps.push(
+            sidebarStep('next', '.sidebar-menu li:first-child a', 'This is your menu bar!<br>Click "Next" to continue.'),
+            sidebarStep('next', 'a[href*="mycourses/show"]', 'Here you can find your Courses.<br>Click "Next" to continue.'),
+            sidebarStep('next', 'a[href*="catalog/show"]', 'Browse the Course Catalogue here.'),
+            sidebarStep('next', 'a[href*="index.php?modname=helpdesk&op=popup&sop=unregistercourse&of_platform=lms"]', 'Click here to request help from the admin.'),
+            sidebarStep('next', 'a[href="index.php?r=lms/home/show"]', 'Here you can find your Course Recommendations.'),
+            sidebarStep('next', 'a[href*="mycertificate/show"]', 'View your Certificates here.'),
+            sidebarStep('next', 'a[href*="modname=mycompetences"]', 'Track your Competences here.'),
+            sidebarStep('next', 'a[href*="message/show"]', 'Check your Messages here.'),
+            sidebarStep('click', 'a[href*="mycourses/show"]', 'Click here to view your Courses.')
         );
 
         const sidebarHintSteps = candidateSteps.filter(step => {
             const key = Object.keys(step).find(k => k.startsWith('next ') || k.startsWith('click '));
-            if (!key) return true;
-            const sel = key.replace(/^(next|click)\s+/, '');
+            const sel = step.selector || (key && key.replace(/^(next|click)\s+/, ''));
+            if (!sel) return true;
             const el = document.querySelector(sel);
             if (!el) return false;
             const isInSidebar = el.closest('.main-sidebar, .sidebar-menu, .onegov-general-sidebar, .onegov-lms-menu-sidebar');

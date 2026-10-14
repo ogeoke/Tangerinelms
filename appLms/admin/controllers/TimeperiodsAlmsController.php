@@ -53,6 +53,10 @@ class TimeperiodsAlmsController extends AlmsController
      */
     public function showTask()
     {
+        if (!$this->permissions['view']) {
+            return;
+        }
+
         //we will need some date input fields in popups; since we can't declare them
         //in an ajax response (for the moment), than prepare here the necessary script
         Form::loadDatefieldScript();
@@ -69,6 +73,12 @@ class TimeperiodsAlmsController extends AlmsController
      */
     public function gettimeperiodslistTask()
     {
+        if (!$this->permissions['view']) {
+            echo $this->json->encode(['success' => false, 'message' => $this->_getMessage('no permission')]);
+
+            return;
+        }
+
         //read input data (table parameters and filter)
         $startIndex = FormaLms\lib\Get::req('startIndex', DOTY_INT, 0);
         $results = FormaLms\lib\Get::req('results', DOTY_INT, FormaLms\lib\Get::sett('visuItem'));
@@ -131,6 +141,8 @@ class TimeperiodsAlmsController extends AlmsController
         if (!$this->permissions['add']) {
             $output = ['success' => false, 'message' => $this->_getMessage('no permission')];
             echo $this->json->encode($output);
+
+            return;
         }
 
         $this->render('add', [
@@ -146,6 +158,8 @@ class TimeperiodsAlmsController extends AlmsController
         if (!$this->permissions['mod']) {
             $output = ['success' => false, 'message' => $this->_getMessage('no permission')];
             echo $this->json->encode($output);
+
+            return;
         }
 
         $id = FormaLms\lib\Get::req('id', DOTY_INT, 0);
@@ -178,6 +192,8 @@ class TimeperiodsAlmsController extends AlmsController
         if (!$this->permissions['add']) {
             $output = ['success' => false, 'message' => $this->_getMessage('no permission')];
             echo $this->json->encode($output);
+
+            return;
         }
 
         //prepare output variable
@@ -211,6 +227,8 @@ class TimeperiodsAlmsController extends AlmsController
         if (!$this->permissions['mod']) {
             $output = ['success' => false, 'message' => $this->_getMessage('no permission')];
             echo $this->json->encode($output);
+
+            return;
         }
 
         //prepare output variable
@@ -273,6 +291,8 @@ class TimeperiodsAlmsController extends AlmsController
         if (!$this->permissions['del']) {
             $output = ['success' => false, 'message' => $this->_getMessage('no permission')];
             echo $this->json->encode($output);
+
+            return;
         }
 
         //prepare output variable

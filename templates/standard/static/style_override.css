@@ -4661,7 +4661,7 @@ body .course-box__last-visited .course-box__cover {
   background: 
     radial-gradient(circle closest-side, var(--color) 99%, transparent 100%) 
     center top / var(--stroke) var(--stroke) no-repeat,
-    conic-gradient(from 0deg, var(--color) 0%, transparent 100%);
+    conic-gradient(from 0deg, transparent 0%, var(--color) 100%);
   -webkit-mask: radial-gradient(
     farthest-side,
     transparent calc(100% - var(--stroke)),

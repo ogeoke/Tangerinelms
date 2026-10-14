@@ -417,14 +417,14 @@ class Tags
         list($tags_founded['count']) = sql_fetch_row(sql_query($query));
 
         $query = '
-		SELECT res.id_resource, res.resource_type, rel.id_course, res.title,  res.sample_text, res.permalink, COUNT(*) as occurences
+		SELECT res.id_resource, res.resource_type, MAX(rel.id_course) AS id_course, res.title,  res.sample_text, res.permalink, COUNT(*) as occurences
 		FROM ' . $this->_tagrel_t . ' AS rel
 			JOIN ' . $this->_resource_t . " AS res
 			ON ( rel.id_resource = res.id_resource AND rel.resource_type = res.resource_type )
 		WHERE rel.id_tag = '" . $id_tags . "'"
             . ($resource_type !== false ? " AND res.resource_type = '" . $this->resource_type . "' " : '')
             . ($course_filter !== false ? ' AND rel.id_course IN ( ' . implode(',', $course_filter) . ' ) ' : '')
-        . ' GROUP BY res.id_resource, res.resource_type '
+        . ' GROUP BY res.id_resource, res.resource_type, res.title, res.sample_text, res.permalink '
         . ' ORDER BY occurences DESC, res.title ';
         if ($ini) {
             $query .= ' LIMIT ' . (int) $ini . ', ' . (int) $limit;
@@ -455,7 +455,7 @@ class Tags
                 $query .= " OR ( rel.resource_type = '" . $type . "' AND rel.id_resource IN ( " . implode(',', $id_list) . ' ) ) ';
             }
         }
-        $query .= ' GROUP BY rel.id_tag, rel.id_resource ';
+        $query .= ' GROUP BY rel.id_tag, rel.id_resource, rel.resource_type, t.id_tag, t.tag_name ';
         $re = sql_query($query);
 
         while (list($id_tag, $tag, $id_resource, $resource_type) = sql_fetch_row($re)) {

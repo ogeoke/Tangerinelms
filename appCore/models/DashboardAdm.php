@@ -538,7 +538,7 @@ class DashboardAdm extends Model
 
         $query = 'SELECT MAX(enterTime) FROM %lms_tracksession '
             . " WHERE enterTime>'" . $last_date . " 00:00:00' "
-            . " AND enterTime<='" . $today . " 23:59:59' GROUP BY idUser";
+            . " AND enterTime<='" . $today . " 23:59:59'";
         if ($this->user_level != ADMIN_GROUP_GODADMIN) {
             if ($this->users_filter !== false) {
                 if (empty($this->users_filter)) {
@@ -555,6 +555,8 @@ class DashboardAdm extends Model
                 }
             }
         }
+        // the conditions above belong before GROUP BY
+        $query .= ' GROUP BY idUser';
         $res = sql_query($query);
         while (list($last_access) = $this->db->fetch_row($res)) {
             $date = date('Y-m-d', strtotime($last_access));
@@ -627,7 +629,7 @@ class DashboardAdm extends Model
 
         $query = 'SELECT MAX(enterTime) FROM %lms_tracksession '
             . " WHERE enterTime>'" . $last_date . " 00:00:00' "
-            . " AND enterTime<='" . $today . " 23:59:59' GROUP BY idUser";
+            . " AND enterTime<='" . $today . " 23:59:59'";
 
         if ($this->user_level != ADMIN_GROUP_GODADMIN) {
             if ($this->users_filter !== false) {
@@ -645,6 +647,8 @@ class DashboardAdm extends Model
                 }
             }
         }
+        // the conditions above belong before GROUP BY
+        $query .= ' GROUP BY idUser';
         $res = sql_query($query);
 
         while (list($last_access) = $this->db->fetch_row($res)) {

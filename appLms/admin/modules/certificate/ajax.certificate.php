@@ -185,6 +185,14 @@ switch ($op) {
                 'template' => $template,
                 'cert_download_name' => $cert_download_name,
             ];
+            \FormaLms\lib\Audit\AuditLog::record('Certificate Download', [
+                'summary' => 'Issued certificate downloaded',
+                'event_type' => 'certificate.downloaded',
+                'category' => 'certificate',
+                'resource' => \FormaLms\lib\Audit\AuditLog::resource('certificate', $id_certificate, $info_report[CERT_NAME] ?? null),
+                'related' => [\FormaLms\lib\Audit\AuditLog::user((int)$id_user), \FormaLms\lib\Audit\AuditLog::course((int)$id_course)],
+                'related_label' => 'User and course',
+            ]);
         } catch (Exception $e) {
             $output = ['success' => false, 'error' => $e->getMessage()];
         }
@@ -280,6 +288,15 @@ switch ($op) {
                     'template' => $template,
                     'cert_download_name' => $cert_download_name,
                 ];
+                \FormaLms\lib\Audit\AuditLog::record('Aggregated Certificate Download', [
+                    'summary' => 'Issued aggregated certificate downloaded',
+                    'event_type' => 'aggregated_certificate.downloaded',
+                    'category' => 'certificate',
+                    'resource' => \FormaLms\lib\Audit\AuditLog::resource('aggregated_certificate', $id_certificate),
+                    'related' => [\FormaLms\lib\Audit\AuditLog::user((int)$id_user)],
+                    'related_label' => 'User',
+                    'context' => ['Association ID' => $id_association],
+                ]);
 
             } catch (Exception $e) {
 

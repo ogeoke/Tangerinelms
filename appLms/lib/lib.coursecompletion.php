@@ -359,6 +359,15 @@ class CourseCompletion
             'new_data' => $new_data,
         ]);
 
+        \FormaLms\lib\Audit\AuditLog::record('Course Reopened', [
+            'summary' => 'Completed course reopened for the user (new learning objects to complete)',
+            'event_type' => 'enrollment.reopened',
+            'category' => 'enrollment',
+            'resource' => \FormaLms\lib\Audit\AuditLog::course((int) $idCourse),
+            'related' => [\FormaLms\lib\Audit\AuditLog::user((int) $idUser)],
+            'related_label' => 'User',
+        ]);
+
         return true;
     }
 

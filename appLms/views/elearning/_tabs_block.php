@@ -10,7 +10,9 @@
       } else {
         $html .= '<li class="js-label-menu-filter w-150 filterBar__button" data-value="' . $key . '">';
       }
-      $html .= '<a class="icon--filter-' . (strlen($key) > 0 ? $key : '0') . ' filterBar__buttonLink" href="#" >' . $value . '</a>';
+      $iconKey = strlen($key) > 0 ? (string) $key : '0';
+      $icon = ['all' => 'layers', '2' => 'circle-check', '1' => 'clock', '0' => 'sparkles'][$iconKey] ?? 'list';
+      $html .= '<a class="btn-sm filterBar__buttonLink" href="#" ><i data-lucide="' . $icon . '" aria-hidden="true"></i>' . $value . '</a>';
       $html .= '</li>';
     }
     $html .= '</ul>';

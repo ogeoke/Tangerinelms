@@ -149,6 +149,15 @@ class LangAdmController extends AdmController
             return;
         }
         $re = $this->model->newLanguage($lang_code, $lang_description, $lang_direction, $lang_browsercode);
+        if ($re) {
+            \FormaLms\lib\Audit\AuditLog::record('Language Creation', [
+                'summary' => 'Language created',
+                'event_type' => 'language.created',
+                'category' => 'settings',
+                'resource' => \FormaLms\lib\Audit\AuditLog::resource('language', $lang_code, $lang_description, ['label' => 'Language']),
+                'context' => ['Direction' => $lang_direction, 'Browser Code' => $lang_browsercode],
+            ]);
+        }
 
         $result = [
             'success' => $re,
@@ -164,7 +173,21 @@ class LangAdmController extends AdmController
         $lang_direction = FormaLms\lib\Get::req('lang_direction', DOTY_STRING, 'ltr');
         $lang_browsercode = FormaLms\lib\Get::req('lang_browsercode', DOTY_STRING, '');
 
+        $auditOldLang = $this->model->getLanguage($lang_code);
         $answ = $this->model->updateLanguage($lang_code, $lang_description, $lang_direction, $lang_browsercode);
+        if ($answ) {
+            $auditOldLang = (array) $auditOldLang;
+            \FormaLms\lib\Audit\AuditLog::record('Language Edit', [
+                'summary' => 'Language updated',
+                'event_type' => 'language.updated',
+                'category' => 'settings',
+                'resource' => \FormaLms\lib\Audit\AuditLog::resource('language', $lang_code, $lang_description, ['label' => 'Language']),
+                'changes' => \FormaLms\lib\Audit\AuditLog::diff(
+                    ['lang_description' => $auditOldLang['lang_description'] ?? null, 'lang_direction' => $auditOldLang['lang_direction'] ?? null, 'lang_browsercode' => $auditOldLang['lang_browsercode'] ?? null],
+                    ['lang_description' => $lang_description, 'lang_direction' => $lang_direction, 'lang_browsercode' => $lang_browsercode]
+                ),
+            ]);
+        }
 
         $result = [
             'success' => $answ,
@@ -214,6 +237,14 @@ class LangAdmController extends AdmController
         $re = false;
         if ($lang_code != '') {
             $re = $this->model->delLanguage($lang_code);
+            if ($re) {
+                \FormaLms\lib\Audit\AuditLog::record('Language Deletion', [
+                    'summary' => 'Language deleted',
+                    'event_type' => 'language.deleted',
+                    'category' => 'settings',
+                    'resource' => \FormaLms\lib\Audit\AuditLog::resource('language', $lang_code, null, ['label' => 'Language']),
+                ]);
+            }
         }
         $result = [
             'success' => $re,
@@ -226,6 +257,13 @@ class LangAdmController extends AdmController
     {
         $lang_code = FormaLms\lib\Get::req('lang_code', DOTY_STRING, '');
         $text_items = FormaLms\lib\Get::req('text_items', DOTY_MIXED, []);
+
+        \FormaLms\lib\Audit\AuditLog::record('Language Export', [
+            'summary' => 'Language labels exported',
+            'event_type' => 'language.exported',
+            'category' => 'settings',
+            'resource' => \FormaLms\lib\Audit\AuditLog::resource('language', $lang_code, null, ['label' => 'Language']),
+        ]);
 
         $this->model->exportTranslation($lang_code, $text_items);
     }
@@ -303,6 +341,14 @@ class LangAdmController extends AdmController
         }
 
         $re = $this->model->importTranslation($filePath, $overwrite, $noadd_miss);
+        \FormaLms\lib\Audit\AuditLog::record('Language Import', [
+            'summary' => 'Language labels imported',
+            'event_type' => 'language.imported',
+            'category' => 'settings',
+            'resource' => \FormaLms\lib\Audit\AuditLog::resource('language', $langCode, null, ['label' => 'Language']),
+            'context' => ['Import Type' => (string) $importType, 'Overwrite Existing' => $overwrite ? 'yes' : 'no', 'Skip Missing' => $noadd_miss ? 'yes' : 'no'],
+            'result' => $re ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+        ]);
 
         Util::jump_to('index.php?r=adm/lang/show');
     }
@@ -332,6 +378,14 @@ class LangAdmController extends AdmController
                         $output = ['success' => $res ? true : false];
                         if ($res) {
                             $output['new_value'] = stripslashes($newValue);
+                            \FormaLms\lib\Audit\AuditLog::record('Language Label Edit', [
+                                'summary' => 'Language label translation updated',
+                                'event_type' => 'language.label_updated',
+                                'category' => 'settings',
+                                'resource' => \FormaLms\lib\Audit\AuditLog::resource('language_label', $id_text, null, ['label' => 'Language Label']),
+                                'context' => ['Language' => (string) $language],
+                                'changes' => ['translation' => ['label' => 'Translation', 'old' => \FormaLms\lib\Audit\AuditLog::scalarToString($oldValue), 'new' => \FormaLms\lib\Audit\AuditLog::scalarToString($newValue)]],
+                            ]);
                         }
                         echo $this->json->encode($output);
 
@@ -488,6 +542,16 @@ class LangAdmController extends AdmController
         $old_value = urldecode(FormaLms\lib\Get::req('old_value', DOTY_MIXED, ''));
 
         $re = $this->model->saveTranslation($id_text, $lang_code, $new_value);
+        if ($re) {
+            \FormaLms\lib\Audit\AuditLog::record('Language Label Edit', [
+                'summary' => 'Language label translation updated',
+                'event_type' => 'language.label_updated',
+                'category' => 'settings',
+                'resource' => \FormaLms\lib\Audit\AuditLog::resource('language_label', $id_text, null, ['label' => 'Language Label']),
+                'context' => ['Language' => (string) $lang_code],
+                'changes' => ['translation' => ['label' => 'Translation', 'old' => \FormaLms\lib\Audit\AuditLog::scalarToString($old_value), 'new' => \FormaLms\lib\Audit\AuditLog::scalarToString($new_value)]],
+            ]);
+        }
         $res = [
             'success' => $re,
             'new_value' => $new_value,
@@ -529,6 +593,14 @@ class LangAdmController extends AdmController
                     $re = $re && $this->model->insertTranslation($id_text, $lang_code, $translation);
                 }
             }
+            \FormaLms\lib\Audit\AuditLog::record('Language Key Creation', [
+                'summary' => 'Language key created',
+                'event_type' => 'language.label_created',
+                'category' => 'settings',
+                'resource' => \FormaLms\lib\Audit\AuditLog::resource('language_label', $id_text, $lang_key, ['label' => 'Language Label']),
+                'context' => ['Module' => (string) $lang_module],
+                'result' => $re ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+            ]);
         }
         $output = [
             'success' => ($re ? true : false),
@@ -545,6 +617,15 @@ class LangAdmController extends AdmController
 
         if (!empty($translation)) {
             $re = $this->model->updateTranslation($idText, $langModule, $translation);
+            if ($re) {
+                \FormaLms\lib\Audit\AuditLog::record('Language Label Reset', [
+                    'summary' => 'Language label translation reset',
+                    'event_type' => 'language.label_updated',
+                    'category' => 'settings',
+                    'resource' => \FormaLms\lib\Audit\AuditLog::resource('language_label', $idText, null, ['label' => 'Language Label']),
+                    'context' => ['Language' => (string) $langModule],
+                ]);
+            }
         }
 
         $output = [
@@ -559,6 +640,14 @@ class LangAdmController extends AdmController
         $id_text = FormaLms\lib\Get::req('id_text', DOTY_INT, 0);
 
         $re = $this->model->deleteKey($id_text);
+        if ($re) {
+            \FormaLms\lib\Audit\AuditLog::record('Language Key Deletion', [
+                'summary' => 'Language key deleted',
+                'event_type' => 'language.label_deleted',
+                'category' => 'settings',
+                'resource' => \FormaLms\lib\Audit\AuditLog::resource('language_label', $id_text, null, ['label' => 'Language Label']),
+            ]);
+        }
         $res = [
             'success' => $re,
             'message' => ($re ? Lang::t('_OPERATION_SUCCESSFUL', 'admin_lang') : Lang::t('_UNABLE_TO_DELETE', 'standard')),
@@ -595,6 +684,15 @@ class LangAdmController extends AdmController
         foreach ($langKeys as $langKey) {
             if (!empty($langKey['translation'])) {
                 $re = $this->model->updateTranslation($langKey['idText'], $langKey['langCode'], $langKey['translation']);
+                if ($re) {
+                    \FormaLms\lib\Audit\AuditLog::record('Language Label Edit', [
+                        'summary' => 'Language label translation updated from import comparison',
+                        'event_type' => 'language.label_updated',
+                        'category' => 'settings',
+                        'resource' => \FormaLms\lib\Audit\AuditLog::resource('language_label', $langKey['idText'], null, ['label' => 'Language Label']),
+                        'context' => ['Language' => (string) $langKey['langCode']],
+                    ]);
+                }
 
                 $output[] = [
                     'langKey' => $langKey,

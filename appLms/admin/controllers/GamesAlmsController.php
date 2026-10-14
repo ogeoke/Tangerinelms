@@ -183,6 +183,7 @@ class GamesAlmsController extends AlmsController
         //print_r($data); die();
 
         $id_game = $this->model->save($data);
+        $this->auditGame('Game Creation', 'Game created', 'game.created', $id_game, $data['title'], (bool) $id_game, [], ['Type' => $data['type_of'], 'Start Date' => $data['start_date'], 'End Date' => $data['end_date']]);
         if (!$id_game) {
             UIFeedback::error(Lang::t('_OPERATION_FAILURE', 'games'));
             $this->add($data);
@@ -234,6 +235,7 @@ class GamesAlmsController extends AlmsController
         if ($create_result >= 1) {
             if ($this->model->save($data)) {
                 $data = $this->model->findByPk($data['id_game']);
+                $this->auditGame('Game Content Edit', 'Game content attached', 'game.content_updated', $data['id_game'], $data['title'] ?? '', true, [], ['Type' => $data['type_of'] ?? '']);
                 if ($data['type_of'] == 'file' || $data['type_of'] == 'scorm') { // Save resource as uncategorized
                     require_once _lms_ . '/lib/lib.kbres.php';
                     $kbres = new KbRes();
@@ -245,7 +247,9 @@ class GamesAlmsController extends AlmsController
             }
         } else {
             // destroy the empty game
-            $this->model->delByPk($data['id_game']);
+            $empty_game = $this->model->findByPk($data['id_game']);
+            $deleted = $this->model->delByPk($data['id_game']);
+            $this->auditGame('Game Deletion', 'Game without content discarded', 'game.deleted', $data['id_game'], $empty_game['title'] ?? '', (bool) $deleted);
         }
         Util::jump_to('index.php?r=alms/games/show&error=1');
     }
@@ -295,7 +299,9 @@ class GamesAlmsController extends AlmsController
         $data['start_date'] = Format::pickerToDb($data['start_date'], 'date');
         $data['end_date'] = Format::pickerToDb($data['end_date'], 'date');
 
+        $old_game = $this->model->findByPk($data['id_game']);
         $id_game = $this->model->save($data);
+        $this->auditGame('Game Edit', 'Game updated', 'game.updated', $data['id_game'], $data['title'], (bool) $id_game, is_array($old_game) ? \FormaLms\lib\Audit\AuditLog::diff($old_game, $data, ['fields' => ['title', 'start_date', 'end_date', 'play_chance', 'description', 'type_of'], 'html' => ['description']]) : []);
         if (!$id_game) {
             UIFeedback::error(Lang::t('_OPERATION_FAILURE', 'games'));
             $this->add($data);
@@ -354,6 +360,8 @@ class GamesAlmsController extends AlmsController
         $mod_result = FormaLms\lib\Get::req('mod_result', DOTY_INT, 0);
         if ($mod_result >= 1) {
             if ($this->model->save($data)) {
+                $game = $this->model->findByPk($data['id_game']);
+                $this->auditGame('Game Content Edit', 'Game content changed', 'game.content_updated', $data['id_game'], $game['title'] ?? '', true, [], ['Type' => $game['type_of'] ?? '']);
                 Util::jump_to('index.php?r=alms/games/show&success=1');
             }
         }
@@ -402,7 +410,24 @@ class GamesAlmsController extends AlmsController
         } else {
             $output['success'] = false;
         }
+        $this->auditGame('Game Deletion', 'Game deleted', 'game.deleted', $id_game, $data['title'] ?? '', !empty($output['success']));
         echo $this->json->encode($output);
+    }
+
+    /**
+     * Audit event for a game change.
+     */
+    private function auditGame($action, $summary, $eventType, $id_game, $title, $ok, array $changes = [], array $context = [])
+    {
+        \FormaLms\lib\Audit\AuditLog::record($action, [
+            'summary' => $ok ? $summary : $summary . ' (operation failed)',
+            'event_type' => $eventType,
+            'category' => 'course',
+            'result' => $ok ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+            'resource' => \FormaLms\lib\Audit\AuditLog::resource('game', $id_game, $title),
+            'changes' => $changes,
+            'context' => array_filter($context),
+        ]);
     }
 
     /**
@@ -438,7 +463,13 @@ class GamesAlmsController extends AlmsController
             $old_selection = $this->model->accessList($id_game);
             $new_selection = $user_selector->getSelection();
             //save
-            if ($this->model->updateAccessList($id_game, $old_selection, $new_selection)) {
+            $access_ok = $this->model->updateAccessList($id_game, $old_selection, $new_selection);
+            $game = $this->model->findByPk($id_game);
+            $this->auditGame('Game Access Update', 'Game access list updated', 'game.access_updated', $id_game, $game['title'] ?? '', (bool) $access_ok, [], [
+                'Users and groups before' => count((array) $old_selection),
+                'Users and groups after' => count((array) $new_selection),
+            ]);
+            if ($access_ok) {
                 Util::jump_to('index.php?r=alms/games/show&success=1');
             } else {
                 Util::jump_to('index.php?r=alms/games/show&error=1');
@@ -512,6 +543,13 @@ class GamesAlmsController extends AlmsController
                 $type, $env, $env_parent_id, $param, $alt_desc, $lang, $force_visible,
                 $is_mobile, $folders, $json_tags
             );
+            \FormaLms\lib\Audit\AuditLog::record('Knowledge Base Resource Categorization', [
+                'summary' => 'Game resource categorized in the knowledge base',
+                'event_type' => 'kb.resource_categorized',
+                'category' => 'course',
+                'resource' => \FormaLms\lib\Audit\AuditLog::resource('kb_resource', $res_id, $name),
+                'context' => array_filter(['Source' => 'Games', 'Source ID' => $env_parent_id]),
+            ]);
 
             Util::jump_to('index.php?r=alms/games/show');
         } elseif (isset($_POST['org_categorize_cancel'])) {

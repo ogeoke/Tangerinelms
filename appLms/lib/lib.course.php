@@ -2202,11 +2202,28 @@ class Man_CourseUser
         $counter = 0;
         $subs = $this->getUserSubscriptionsInfo($id_user);
 
+        $auditEnrollment = function ($idCourse, $ok, $summary, $reason = '') use ($id_user) {
+            \FormaLms\lib\Audit\AuditLog::record('Subscribe User to a course', [
+                'summary' => $summary,
+                'event_type' => 'enrollment.created',
+                'category' => 'enrollment',
+                'result' => $ok ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+                'resource' => $idCourse ? \FormaLms\lib\Audit\AuditLog::course((int) $idCourse) : \FormaLms\lib\Audit\AuditLog::resource('course', null, null),
+                'related' => [\FormaLms\lib\Audit\AuditLog::user((int) $id_user)],
+                'related_label' => 'User',
+                'context' => array_filter(['Source' => 'Course autoregistration code', 'Reason' => $reason]),
+            ]);
+        };
+
         if ($result_course_count == false || $result_course_count == 0) {
+            $auditEnrollment(0, false, 'Course autoregistration code not valid', 'Invalid code');
+
             return 0;
         }
         // return -2 if course subscription is not allowed
         if ($result_course_active == false || $result_course_active == 0) {
+            $auditEnrollment(0, false, 'Course autoregistration code rejected (subscription not allowed)', 'Subscription not allowed');
+
             return -2;
         }
         while (list($idCourse) = sql_fetch_row($result_course)) {
@@ -2215,9 +2232,12 @@ class Man_CourseUser
                 if ($result) {
                     ++$counter;
                 }
+                $auditEnrollment($idCourse, (bool) $result, $result ? 'User enrolled in course with autoregistration code' : 'User could not be enrolled with autoregistration code');
             }
         }
         if (($result_course_count != 0 && $result_course_count !==false) && ($counter == 0)) {
+            $auditEnrollment(0, false, 'Course autoregistration code rejected (already enrolled)', 'Already enrolled');
+
             return -1;
         }
 
@@ -2346,6 +2366,16 @@ class FormaCourse
         }
 
         $this->course_info['course_vote'] = $this->course_info['course_vote'] + $score;
+
+        \FormaLms\lib\Audit\AuditLog::record('Course Rating', [
+            'summary' => 'User rated the course',
+            'event_type' => 'learner.course_rated',
+            'category' => 'learner',
+            'resource' => \FormaLms\lib\Audit\AuditLog::course((int) $this->id_course, is_array($this->course_info) ? $this->course_info : []),
+            'related' => [\FormaLms\lib\Audit\AuditLog::user((int) $id_user)],
+            'related_label' => 'User',
+            'context' => ['Rating' => $user_score_to_save],
+        ]);
 
         return $this->course_info['course_vote'];
     }

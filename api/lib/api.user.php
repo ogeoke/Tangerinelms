@@ -1724,6 +1724,14 @@ class User_API extends API
                         $q = 'DELETE FROM core_admin_tree WHERE idst=' . $selected_group . ' and idstAdmin=' . $id_admin;
                     }
                     $r = sql_query($q);
+                    \FormaLms\lib\Audit\AuditLog::record($op == 'assign' ? 'Administrator Users Scope Assignment' : 'Administrator Users Scope Revocation', [
+                        'summary' => $op == 'assign' ? 'Users scope assigned to administrator (REST API)' : 'Users scope revoked from administrator (REST API)',
+                        'event_type' => 'administration.scope_changed',
+                        'category' => 'administration',
+                        'result' => $r ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+                        'resource' => \FormaLms\lib\Audit\AuditLog::user($id_admin),
+                        'context' => ['Source' => 'REST API', 'Group / node ID' => $selected_group],
+                    ]);
                     if ($r) {
                         $output = ['success' => true, 'message' => $op . ' user success'];
                     }
@@ -1916,6 +1924,15 @@ class User_API extends API
             }
         }
 
+        \FormaLms\lib\Audit\AuditLog::record('User Assignment to Node', [
+            'summary' => !empty($output['success']) ? 'User assigned to organization node (REST API)' : 'User could not be assigned to organization node (REST API)',
+            'event_type' => 'org_node.user_assigned',
+            'category' => 'organization',
+            'result' => !empty($output['success']) ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+            'resource' => \FormaLms\lib\Audit\AuditLog::user((int) $id_user),
+            'context' => ['Source' => 'REST API', 'Organization code(s)' => $params['code_new_org'] ?? ''],
+        ]);
+
         return $output;
     }
 
@@ -1953,6 +1970,14 @@ class User_API extends API
         $acl_man->removeFromGroup($idst_orgd, $id_user);
         $output['success'] = true;
 
+        \FormaLms\lib\Audit\AuditLog::record('User Removed from Node', [
+            'summary' => 'User removed from organization node (REST API)',
+            'event_type' => 'org_node.user_removed',
+            'category' => 'organization',
+            'resource' => \FormaLms\lib\Audit\AuditLog::user((int) $id_user),
+            'context' => ['Source' => 'REST API', 'Organization code' => $code_org, 'Organization ID' => $id_org],
+        ]);
+
         return $output;
     }
 
@@ -1986,6 +2011,14 @@ class User_API extends API
             $res = sql_query($query);
             $output['message_code'] = 'Codice organigramma modificato con successo';
         }
+
+        \FormaLms\lib\Audit\AuditLog::record('Organization Node Rename', [
+            'summary' => 'Organization node renamed / recoded (REST API)',
+            'event_type' => 'org_node.updated',
+            'category' => 'organization',
+            'resource' => \FormaLms\lib\Audit\AuditLog::resource('org_node', $id_org, $name_org ?: null, ['label' => 'Organization Node']),
+            'context' => array_filter(['Source' => 'REST API', 'New code' => $code_org]),
+        ]);
 
         return $output;
     }
@@ -2182,6 +2215,14 @@ class User_API extends API
             $ssoUrl = $siteUrl
                 . 'index.php?r=adm/homepage/sso&token='
                 . urlencode($encoded);
+
+            \FormaLms\lib\Audit\AuditLog::record('SSO Link Generated', [
+                'summary' => 'Single sign-on link generated (REST API)',
+                'event_type' => 'security.sso_link_generated',
+                'category' => 'security',
+                'resource' => \FormaLms\lib\Audit\AuditLog::user((int) ($user[ACL_INFO_IDST] ?? 0), is_array($user) ? $user : null),
+                'context' => array_filter(['Source' => 'REST API', 'Tenant ID' => $tenant_id, 'Course ID' => $id_course]),
+            ]);
 
             return [
                 'success' => true,

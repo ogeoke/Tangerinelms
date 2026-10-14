@@ -1038,6 +1038,7 @@ class Certificate
 
         $new_data['cert_file'] = $cert_file;
         $new_data['on_date'] = $the_date;
+        $this->auditCertificateIssue('Certificate Release', 'Certificate released to user', 'certificate.released', $id_certificate, $name, $id_user, $id_course, $isAggregatedCert, $id_association);
         Events::trigger('lms.certificate_user.assigned', [
             'id_user' => $id_user,
             'id_certificate' => $id_certificate,
@@ -1050,6 +1051,28 @@ class Certificate
         }
 
         $this->getPdf($cert_structure, $name, $bgimage, $orientation, $download, false);
+    }
+
+    /**
+     * Audit event for a certificate issued (released or generated) to a user.
+     */
+    private function auditCertificateIssue($action, $summary, $eventType, $id_certificate, $name, $id_user, $id_course, $isAggregatedCert, $id_association)
+    {
+        $related = [\FormaLms\lib\Audit\AuditLog::user((int) $id_user)];
+        $label = 'User';
+        if ((int) $id_course > 0) {
+            $related[] = \FormaLms\lib\Audit\AuditLog::course((int) $id_course);
+            $label = 'User and course';
+        }
+        \FormaLms\lib\Audit\AuditLog::record($action, [
+            'summary' => $summary,
+            'event_type' => $eventType,
+            'category' => 'certificate',
+            'resource' => \FormaLms\lib\Audit\AuditLog::resource('certificate', $id_certificate, $name),
+            'related' => $related,
+            'related_label' => $label,
+            'context' => array_filter(['Aggregated certificate' => $isAggregatedCert ? 'Yes' : '', 'Association ID' => $isAggregatedCert ? (int) $id_association : '']),
+        ]);
     }
 
     public function generate_certificate($id_certificate, $id_user, $id_course, $array_substituton = false, $from_multi = false, $id_association = 0)
@@ -1136,6 +1159,7 @@ class Certificate
 
         $new_data['cert_template'] = $cert_structure;
         $new_data['on_date'] = $the_date;
+        $this->auditCertificateIssue('Certificate Generation', 'Certificate generated for user', 'certificate.generated', $id_certificate, $name, $id_user, $id_course, $isAggregatedCert, $id_association);
         Events::trigger('lms.certificate_user.assigned', [
             'id_user' => $id_user,
             'id_certificate' => $id_certificate,

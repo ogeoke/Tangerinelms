@@ -713,6 +713,8 @@ function updateitem(){
 
      sql_query("UPDATE %lms_scorm_organizations SET org_identifier='".$cpm->defaultOrg."', title='" . sanitizeData($scorm_title) . "' WHERE idscorm_package=$idscorm_package");
 
+    \FormaLms\lib\Audit\AuditLog::recordLearningObject('Scorm Learning Object Update', 'SCORM package re-uploaded', 'learning_object.updated', 'scormorg', $idscorm_package, $scorm_title, ['context' => ['File Name' => $_FILES['attach']['name'] ?? null]]);
+
     Util::jump_to('' . $back_url . '&id_lo=' . $idscorm_package . '&edit_result=0');
 
 }

@@ -90,8 +90,9 @@ class PluginmanagerAdmController extends AdmController
             // online update downloads and extracts a package into plugins/: code reaches the server only by deployment
             $this->rejectPackageOperation('Blocked Plugin Online Update', 'plugin.online_update_blocked', $pluginName);
         }
+        $previous = $this->model->getPluginFromDB($plugin, 'name');
         $res = $this->model->updatePlugin($plugin, $online);
-        $this->auditPlugin('Plugin Update', 'Plugin updated', 'plugin.updated', $pluginName, $res, ['Source' => $online ? 'Online' : 'Local package']);
+        $this->auditPlugin('Plugin Update', 'Plugin updated', 'plugin.updated', $pluginName, $res, ['Source' => $online ? 'Online' : 'Local package', 'Previous Version' => (string)($previous['version'] ?? '')]);
         if ($res) {
             Util::jump_to('index.php?r=adm/pluginmanager/show&active_tab=' . $plugin . '&result=ok');
         } else {
@@ -224,6 +225,10 @@ class PluginmanagerAdmController extends AdmController
 
     private function auditPlugin($action, $summary, $eventType, $pluginName, $ok, array $context = [])
     {
+        $version = (string)(PluginmanagerAdm::readPluginManifest($pluginName)['version'] ?? '');
+        if ($version !== '' && !isset($context['Version'])) {
+            $context = ['Version' => $version] + $context;
+        }
         \FormaLms\lib\Audit\AuditLog::record($action, [
             'summary' => $ok ? $summary : $summary . ' (operation failed)',
             'event_type' => $eventType,

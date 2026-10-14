@@ -143,6 +143,11 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                 }
                 list($idLesson) = sql_fetch_row(sql_query('SELECT LAST_INSERT_ID()'));
                 $idLessons[] = $idLesson;
+
+                \FormaLms\lib\Audit\AuditLog::recordLearningObject('File Learning Object Creation', empty($response['errors']['files'][$fileIndex]) ? 'File uploaded' : 'File upload failed', 'learning_object.created', 'item', $idLesson, $fileItem['title'], [
+                    'result' => empty($response['errors']['files'][$fileIndex]) ? 'success' : 'failed',
+                    'context' => ['File Name' => $file['name'], 'File Size' => ($file['size'] ?? 0) . ' bytes'],
+                ]);
             }
         }
 
@@ -308,6 +313,11 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                     if (isset($idCourse) && defined('LMS')) {
                         $GLOBALS['course_descriptor']->addFileToUsedSpace(_files_ . $path . $savefile);
                     }
+
+                    \FormaLms\lib\Audit\AuditLog::recordLearningObject('File Learning Object Update', empty($response['errors']['files'][$fileIndex]) ? 'File replaced' : 'File replacement failed', 'learning_object.updated', 'item', $idLesson, $fileItem['title'], [
+                        'result' => empty($response['errors']['files'][$fileIndex]) ? 'success' : 'failed',
+                        'context' => ['File Name' => $file['name'], 'File Size' => ($file['size'] ?? 0) . ' bytes'],
+                    ]);
                 }
             }
         } else {
@@ -316,6 +326,8 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
             if (!sql_query($update_query)) {
                 $response['errors'][] = Lang::t('_FILE_OPERATION_FAILURE', 'item');
+            } else {
+                \FormaLms\lib\Audit\AuditLog::recordLearningObject('File Learning Object Update', 'File title/description updated', 'learning_object.updated', 'item', (int) $idLesson, $title);
             }
             $back_url = FormaLms\lib\Get::site_url() . _folder_lms_ . '/' . $back_url;
         }

@@ -122,6 +122,17 @@ class HelpdeskLmsController extends LmsController
             }
         }
 
+        \FormaLms\lib\Audit\AuditLog::record('Helpdesk Request Sent', [
+            'summary' => $mail_success ? 'Helpdesk support request sent' : 'Helpdesk support request could not be sent',
+            'event_type' => 'helpdesk.request_sent',
+            'category' => 'support',
+            'result' => $mail_success ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+            'resource' => \FormaLms\lib\Audit\AuditLog::user(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()),
+            'related' => array_filter([\FormaLms\lib\Audit\AuditLog::currentCourse()]),
+            'related_label' => 'Course',
+            'context' => ['Subject' => $oggetto, 'Attachments' => count($attachments)],
+        ]);
+
         if ($mail_success) {
             // Auto-reply to the user
             $auto_reply_subject = "Support Request Received";

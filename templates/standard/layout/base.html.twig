@@ -148,6 +148,7 @@
 <script src="{{ Get_relPath('base') }}/templates/modern/assets/vendor_components/sweetalert/sweetalert.min.js"></script>
 <script src="{{ Layout_getPath() }}script/lms-notifications.js"></script>
 <script src="{{ Layout_getPath() }}script/network-status.js"></script>
+<script src="{{ Layout_getPath() }}script/responsive-tables.js?v={{ Template_getVersion() }}"></script>
 <script>
     userId = "{{ Util_getCurrentUserIdSt()|e('js') }}";
     document.addEventListener('DOMContentLoaded', function () {
@@ -162,10 +163,6 @@
         // Check if this is the 1Gov instance or modern LMS menu sidebar is present
         const hasModernSidebar = !!document.querySelector('.onegov-general-sidebar, .onegov-lms-menu-sidebar, .lms-general-sidebar') || !!document.querySelector('link[href*="1gov.css"]');
         if (hasModernSidebar) {
-            if (window.jQuery && jQuery.fn && jQuery.fn.pushMenu && jQuery.fn.pushMenu.Constructor) {
-                jQuery.fn.pushMenu.Constructor.Default.collapseScreenSize = 991;
-            }
-
             // Function to synchronize sidebar collapsed state on mobile/tablet viewports
             function syncSidebarState() {
                 if (window.innerWidth < 992) {

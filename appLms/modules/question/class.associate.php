@@ -95,6 +95,7 @@ class Associate_Question extends Question
                 }
             }
 
+            $this->auditQuestion('Test Question Creation', 'Question added to test', 'learning_object.question_created', $idQuest, $idTest);
             if (isset($_POST['save_and_add_another'])) {
                 Util::jump_to('index.php?modname=question&op=create&type_quest=' . $this->getQuestionType() . '&idTest=' . (int)$idTest . '&back_test=' . $url_encode);
             } else {
@@ -408,6 +409,7 @@ class Associate_Question extends Question
                 }
             }
 
+            $this->auditQuestion('Test Question Update', 'Question updated', 'learning_object.question_updated', $this->id);
             if (isset($_POST['save_and_add_another'])) {
                 list($idTest) = sql_fetch_row(sql_query('SELECT idTest FROM ' . $GLOBALS['prefix_lms'] . "_testquest WHERE idQuest = '" . (int)$this->id . "'"));
                 Util::jump_to('index.php?modname=question&op=create&type_quest=' . $this->getQuestionType() . '&idTest=' . (int)$idTest . '&back_test=' . $url_encode);

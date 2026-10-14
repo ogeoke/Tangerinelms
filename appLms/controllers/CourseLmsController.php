@@ -232,6 +232,8 @@ class CourseLmsController extends LmsController
                 $show_level |= (1 << $lv);
             }
         }
+        require_once _lms_ . '/lib/lib.course.php';
+        $auditOldCourse = (new FormaCourse($session->get('idCourse')))->getAllInfo() ?: [];
         $query_course = "
 	                    UPDATE %lms_course
 	                    SET code = '" . $this->request->get("course_code") . "',
@@ -252,6 +254,17 @@ class CourseLmsController extends LmsController
         if (!sql_query($query_course)) {
             $re = false;
         }
+
+        $auditNewCourse = (new FormaCourse($session->get('idCourse')))->getAllInfo() ?: [];
+        $auditChanges = \FormaLms\lib\Audit\AuditLog::diff($auditOldCourse, $auditNewCourse, CourseAlms::auditCourseDiffOptions());
+        \FormaLms\lib\Audit\AuditLog::record('Course Info Edit', [
+            'summary' => $re ? ($auditChanges ? 'Course information updated' : 'Course information saved (no field changes detected)') : 'Course information could not be updated',
+            'event_type' => 'course.updated',
+            'category' => 'course',
+            'result' => $re ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+            'resource' => \FormaLms\lib\Audit\AuditLog::course($session->get('idCourse'), $auditNewCourse ?: $auditOldCourse),
+            'changes' => $auditChanges,
+        ]);
 
         $acl_man = \FormaLms\lib\Forma::getAclManager();
         $course_dates = getCourseDates($session->get('idCourse'));

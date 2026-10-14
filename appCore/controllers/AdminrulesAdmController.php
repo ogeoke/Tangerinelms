@@ -214,6 +214,16 @@ class AdminrulesAdmController extends AdmController
 
             $output['success'] = $preference->saveLangAdminRules($idst, $new_lang);
 
+            if ($output['success']) {
+                \FormaLms\lib\Audit\AuditLog::record('Administrator Profile Languages Update', [
+                    'summary' => 'Languages available to an administrator profile changed',
+                    'event_type' => 'admin_profile.updated',
+                    'category' => 'administration',
+                    'resource' => \FormaLms\lib\Audit\AuditLog::resource('admin_profile', $idst, $this->model->getGroupName($idst), ['label' => 'Admin Profile']),
+                    'context' => ['Languages' => implode(', ', array_keys($_POST['admin_lang'] ?? []))],
+                ]);
+            }
+
             echo $this->json->encode($output);
         } else {
             $body = Form::openForm('add_rules_form', 'ajax.adm_server.php?r=adm/adminrules/lang&confirm=1')
@@ -406,6 +416,16 @@ class AdminrulesAdmController extends AdmController
         $new_value = FormaLms\lib\Get::req('new_value', DOTY_STRING, '');
 
         $result = $this->model->renameProfile($idst, $new_value);
+
+        if ($result) {
+            \FormaLms\lib\Audit\AuditLog::record('Administrator Profile Rename', [
+                'summary' => 'Administrator profile renamed',
+                'event_type' => 'admin_profile.updated',
+                'category' => 'administration',
+                'resource' => \FormaLms\lib\Audit\AuditLog::resource('admin_profile', $idst, $new_value, ['label' => 'Admin Profile']),
+                'changes' => ['name' => ['label' => 'Name', 'old' => \FormaLms\lib\Audit\AuditLog::scalarToString($old_value), 'new' => \FormaLms\lib\Audit\AuditLog::scalarToString($new_value)]],
+            ]);
+        }
 
         $output = [
             'success' => $result,

@@ -220,6 +220,7 @@ class Numerical_Question extends Question
                     errorCommunication($lang->def('_OPERATION_FAILURE') . getBackUi(Util::str_replace_once('&', '&amp;', $back_test), $lang->def('_BACK')));
                 }
             }
+            $this->auditQuestion('Test Question Creation', 'Question added to test', 'learning_object.question_created', $idQuest, $idTest);
             //back to question list
             Util::jump_to($back_test);
         }
@@ -421,6 +422,7 @@ class Numerical_Question extends Question
                     errorCommunication($lang->def('_OPERATION_FAILURE') . getBackUi(Util::str_replace_once('&', '&amp;', $back_test), $lang->def('_BACK')));
                 }
             }
+            $this->auditQuestion('Test Question Update', 'Question updated', 'learning_object.question_updated', $this->id);
             //back to question list
             Util::jump_to('' . $back_test);
         }

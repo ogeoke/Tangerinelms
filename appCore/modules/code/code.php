@@ -381,6 +381,13 @@ function addCode()
         $result = $code_manager->addCode($code, $id_code_group, $unlimited_use);
 
         if ($result && $result !== 'dup') {
+            \FormaLms\lib\Audit\AuditLog::record('Registration Code Creation', [
+                'summary' => 'Registration code added to a code group (code value not logged)',
+                'event_type' => 'code.created',
+                'category' => 'settings',
+                'resource' => \FormaLms\lib\Audit\AuditLog::resource('code_group', $id_code_group, null, ['label' => 'Code Group']),
+                'context' => ['Unlimited Use' => $unlimited_use ? 'yes' : 'no'],
+            ]);
             Util::jump_to('index.php?modname=code&amp;op=code_list&id_code_group=' . $id_code_group . '&result=ok');
         } elseif ($result === 'dup') {
             Util::jump_to('index.php?modname=code&amp;op=code_list&id_code_group=' . $id_code_group . '&result=err_dup');
@@ -426,6 +433,13 @@ function modCode()
         $result = $code_manager->modCode($code, $old_code, $unlimited_use);
 
         if ($result && $result !== 'dup') {
+            \FormaLms\lib\Audit\AuditLog::record('Registration Code Edit', [
+                'summary' => 'Registration code updated (code value not logged)',
+                'event_type' => 'code.updated',
+                'category' => 'settings',
+                'resource' => \FormaLms\lib\Audit\AuditLog::resource('code_group', $id_code_group, null, ['label' => 'Code Group']),
+                'context' => ['Unlimited Use' => $unlimited_use ? 'yes' : 'no', 'Code Value Changed' => $code !== $old_code ? 'yes' : 'no'],
+            ]);
             Util::jump_to('index.php?modname=code&amp;op=code_list&id_code_group=' . $id_code_group . '&result=ok');
         } elseif ($result === 'dup') {
             Util::jump_to('index.php?modname=code&amp;op=code_list&id_code_group=' . $id_code_group . '&result=err_dup');
@@ -456,6 +470,12 @@ function delCode()
 
     if (FormaLms\lib\Get::req('confirm', DOTY_MIXED, '')) {
         if ($code_manager->delCode($code)) {
+            \FormaLms\lib\Audit\AuditLog::record('Registration Code Deletion', [
+                'summary' => 'Registration code deleted (code value not logged)',
+                'event_type' => 'code.deleted',
+                'category' => 'settings',
+                'resource' => \FormaLms\lib\Audit\AuditLog::resource('code_group', $id_code_group, null, ['label' => 'Code Group']),
+            ]);
             Util::jump_to('index.php?modname=code&amp;op=code_list&id_code_group=' . $id_code_group . '&result=ok');
         }
         Util::jump_to('index.php?modname=code&amp;op=code_list&id_code_group=' . $id_code_group . '&result=err');
@@ -663,6 +683,15 @@ function importCode_step2()
 
     $src->close();
     unset($row);
+
+    \FormaLms\lib\Audit\AuditLog::record('Registration Codes Import', [
+        'summary' => 'Registration codes imported from file (code values not logged)',
+        'event_type' => 'code.imported',
+        'category' => 'settings',
+        'resource' => \FormaLms\lib\Audit\AuditLog::resource('code_group', $id_code_group, null, ['label' => 'Code Group']),
+        'context' => ['Codes Added' => count($code_added), 'Already Present' => count($code_present), 'Errors' => count($code_error), 'File' => (string) $_FILES['file_import']['name']],
+        'result' => count($code_added) > 0 || count($code_error) === 0 ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+    ]);
 
     sl_open_fileoperations();
 
@@ -880,6 +909,14 @@ function generateCode()
                     }
                 }
             }
+
+            \FormaLms\lib\Audit\AuditLog::record('Registration Codes Generation', [
+                'summary' => 'Registration codes generated (code values not logged)',
+                'event_type' => 'code.generated',
+                'category' => 'settings',
+                'resource' => \FormaLms\lib\Audit\AuditLog::resource('code_group', $id_code_group, null, ['label' => 'Code Group']),
+                'context' => ['Codes Requested' => (int) $code_number, 'Unlimited Use' => $unlimited_use ? 'yes' : 'no'],
+            ]);
 
             Util::jump_to('index.php?modname=code&amp;op=list');
             break;

@@ -289,6 +289,12 @@ class CartLmsController extends LmsController
         }
 
         if ($id_trans === false) {
+            \FormaLms\lib\Audit\AuditLog::record('Course Purchase Order', [
+                'summary' => 'Course order could not be created from cart',
+                'event_type' => 'payment.order_created',
+                'category' => 'payment',
+                'result' => \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+            ]);
             $result = [
                 'success' => false,
                 'message' => UIFeedback::error(Lang::t('_ERROR_CREATE_TRANS', 'catalogue'), true),
@@ -296,6 +302,7 @@ class CartLmsController extends LmsController
         } else {
             $course_info = $this->model->getCartList(true);
             $total_price = 0;
+            $auditCourses = [];
 
             foreach ($cart as $id_course => $extra) {
                 $formaCourse = new FormaCourse($id_course);
@@ -331,6 +338,7 @@ class CartLmsController extends LmsController
                             sql_query($query);
 
                             $total_price += $course_info[$id_course . '_' . $id_date . '_0']['price'];
+                            $auditCourses[(int) $id_course] = \FormaLms\lib\Audit\AuditLog::course($id_course, ['name' => $course_info[$id_course . '_' . $id_date . '_0']['name'] ?? null, 'code' => $course_info[$id_course . '_' . $id_date . '_0']['code'] ?? null]);
                         }
                     }
                 } elseif (isset($extra['edition'])) {
@@ -352,6 +360,7 @@ class CartLmsController extends LmsController
                             sql_query($query);
 
                             $total_price += $course_info[$id_course . '_0_' . $id_edition]['price'];
+                            $auditCourses[(int) $id_course] = \FormaLms\lib\Audit\AuditLog::course($id_course, ['name' => $course_info[$id_course . '_0_' . $id_edition]['name'] ?? null, 'code' => $course_info[$id_course . '_0_' . $id_edition]['code'] ?? null]);
                         }
                     }
                 } else {
@@ -372,6 +381,7 @@ class CartLmsController extends LmsController
                         sql_query($query);
 
                         $total_price += $course_info[$id_course . '_0_0']['price'];
+                        $auditCourses[(int) $id_course] = \FormaLms\lib\Audit\AuditLog::course($id_course, ['name' => $course_info[$id_course . '_0_0']['name'] ?? null, 'code' => $course_info[$id_course . '_0_0']['code'] ?? null]);
                     }
                 }
             }
@@ -380,6 +390,16 @@ class CartLmsController extends LmsController
             if (Learning_Cart::cartItemCount() == 0) {
                 $this->session->set('lms_cart', []);
             }
+
+            \FormaLms\lib\Audit\AuditLog::record('Course Purchase Order', [
+                'summary' => 'Course order created from cart (' . ($wire ? 'wire payment' : 'online payment') . ')',
+                'event_type' => 'payment.order_created',
+                'category' => 'payment',
+                'resource' => \FormaLms\lib\Audit\AuditLog::resource('transaction', $id_trans, null, ['label' => 'Transaction']),
+                'related' => array_values($auditCourses),
+                'related_label' => 'Courses',
+                'context' => ['Total price' => $total_price, 'Payment method' => $wire ? 'Wire' : 'Online'],
+            ]);
 
             $this->session->set('cart_transaction', $id_trans);
             $this->session->save();

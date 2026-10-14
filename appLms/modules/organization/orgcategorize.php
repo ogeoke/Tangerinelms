@@ -127,6 +127,10 @@ function organization_categorize_save(&$treeView, $idItem)
     if ($res_id > 0) {
         $kbres->setResourceTags($res_id, $tags_arr);
         $kbres->assignToFolders($res_id, explode(',', $folders));
+
+        \FormaLms\lib\Audit\AuditLog::recordLearningObject('Learning Object Categorization Update', 'Learning object categorization updated', 'learning_object.updated', (string) $data[REPOFIELDOBJECTTYPE], $idItem, $data[REPOFIELDTITLE], [
+            'context' => ['Knowledge Base Resource ID' => $res_id, 'Resource Name' => $name],
+        ]);
     }
 }
 

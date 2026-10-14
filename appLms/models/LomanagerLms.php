@@ -26,6 +26,7 @@ class LomanagerLms extends Model
     private $tdb = null;
     private $treeView = null;
     private $module = null;
+    private $tdbType = self::ORGDIRDB;
 
     public function __construct()
     {
@@ -62,8 +63,38 @@ class LomanagerLms extends Model
                 throw new Error('Missing directory type in self constructor');
         }
         $this->treeView = new Org_TreeView($this->tdb, $type);
+        $this->tdbType = $type;
 
         return $this->tdb;
+    }
+
+    /**
+     * Audit log entry for a change made from the learning object manager (course organization,
+     * public repository or personal repository). Best effort, never alters the operation.
+     *
+     * @param Folder|null $folder the tree node, read before the change when the node is removed or renamed
+     */
+    private function auditLo(string $action, string $summary, string $eventType, $folder, array $event = [], $title = null)
+    {
+        $repositories = [
+            self::ORGDIRDB => 'Course organization',
+            self::REPODIRDB => 'Public repository',
+            self::HOMEREPODIRDB => 'My files repository',
+        ];
+        $objectType = $folder ? (string) $folder->otherValues[REPOFIELDOBJECTTYPE] : '';
+        $event['context'] = ($event['context'] ?? []) + ['Repository' => $repositories[$this->tdbType] ?? $this->tdbType];
+        if ($this->tdbType !== self::ORGDIRDB) {
+            $event['related'] = [];
+        }
+        \FormaLms\lib\Audit\AuditLog::recordLearningObject(
+            $action,
+            $summary,
+            $eventType,
+            $objectType !== '' ? $objectType : 'folder',
+            $folder ? $folder->id : null,
+            $title ?? ($folder ? $folder->otherValues[REPOFIELDTITLE] : null),
+            $event
+        );
     }
 
     public function getTdb()
@@ -150,14 +181,31 @@ class LomanagerLms extends Model
             $lo->del($folder->otherValues[REPOFIELDIDRESOURCE]);
         }
 
-        return $this->tdb->_deleteTree($folder);
+        $result = $this->tdb->_deleteTree($folder);
+
+        // SCORM packages are already audited by the SCORM deletion itself
+        if ($result && $folder && $folder->otherValues[REPOFIELDOBJECTTYPE] !== 'scormorg') {
+            $isFolder = (string) $folder->otherValues[REPOFIELDOBJECTTYPE] === '';
+            $this->auditLo($isFolder ? 'Learning Object Folder Deletion' : 'Learning Object Deletion', $isFolder ? 'Folder deleted' : 'Learning object deleted', 'learning_object.deleted', $folder);
+        }
+
+        return $result;
     }
 
     public function renameFolder($id, $newName)
     {
         $folder = $this->tdb->getFolderById((string) $id);
+        $oldTitle = $folder ? $folder->otherValues[REPOFIELDTITLE] : null;
 
-        return $this->tdb->renameFolder($folder, $newName);
+        $result = $this->tdb->renameFolder($folder, $newName);
+
+        if ($folder && $result !== false) {
+            $this->auditLo('Learning Object Rename', 'Learning object renamed', 'learning_object.updated', $folder, [
+                'changes' => \FormaLms\lib\Audit\AuditLog::diff(['title' => $oldTitle], ['title' => $newName]),
+            ], $newName);
+        }
+
+        return $result;
     }
 
     public function moveFolder($id, $newParentId)
@@ -165,14 +213,30 @@ class LomanagerLms extends Model
         $folder = $this->tdb->getFolderById((string) $id);
         $newParent = $this->tdb->getFolderById((string) $newParentId);
 
-        return $folder->move($newParent);
+        $result = $folder->move($newParent);
+
+        if ($folder && $result !== false) {
+            $this->auditLo('Learning Object Move', 'Learning object moved to another folder', 'learning_object.moved', $folder, [
+                'context' => ['New Parent Folder' => $newParent ? $newParent->otherValues[REPOFIELDTITLE] : $newParentId],
+            ]);
+        }
+
+        return $result;
     }
 
     public function reorder($idToMove, $newParent, $newOrder)
     {
         $folder = $this->tdb->getFolderById((string) $idToMove);
 
-        return $folder->reorder($newParent, $newOrder);
+        $result = $folder->reorder($newParent, $newOrder);
+
+        if ($folder && $result !== false) {
+            $this->auditLo('Learning Object Reorder', 'Learning object order changed', 'learning_object.moved', $folder, [
+                'context' => ['New Parent Folder ID' => $newParent],
+            ]);
+        }
+
+        return $result;
     }
 
     public function copy($id, $fromType)
@@ -220,11 +284,20 @@ class LomanagerLms extends Model
                         date('Y-m-d H:i:s')
                     );
 
+                    if ($saveData['objectType'] !== 'scormorg') { // SCORM cloning is audited by the SCORM copy itself
+                        $this->auditLo('Learning Object Copy', 'Learning object copied', 'learning_object.copied', null, [
+                            'context' => ['Copied From Object ID' => $saveData['idResource'], 'New Object ID' => $idResource, 'Copied From' => $saveData['repo'] ?? ''],
+                        ], $saveData['name']);
+                    }
+
                     return $idReference;
                 }
             } elseif ($this->session->get('idCourse')) {
                 // It's a directory
-                return $this->tdb->addFolderById(0, $saveData['name'], $this->session->get('idCourse'));
+                $result = $this->tdb->addFolderById(0, $saveData['name'], $this->session->get('idCourse'));
+                $this->auditLo('Learning Object Folder Creation', 'Folder created (pasted)', 'learning_object.created', null, [], $saveData['name']);
+
+                return $result;
             }
         }
 
@@ -233,7 +306,10 @@ class LomanagerLms extends Model
 
     public function addFolderById($selectedNode, $folderName, $idCourse)
     {
-        return $this->tdb->addFolderById($selectedNode, $folderName, $idCourse);
+        $result = $this->tdb->addFolderById($selectedNode, $folderName, $idCourse);
+        $this->auditLo('Learning Object Folder Creation', 'Folder created', 'learning_object.created', null, [], $folderName);
+
+        return $result;
     }
 
     public function getLoTypes()

@@ -92,6 +92,35 @@ class Question
     }
 
     /**
+     * Audit log entry for a question added to or changed in a test. Best effort, never alters the operation.
+     *
+     * @param int      $idQuest question identifier
+     * @param int|null $idTest  test identifier, looked up from the question when not known
+     */
+    protected function auditQuestion(string $action, string $summary, string $eventType, $idQuest, $idTest = null)
+    {
+        if (!$idTest) {
+            list($idTest) = sql_fetch_row(sql_query('SELECT idTest FROM %lms_testquest WHERE idQuest = ' . (int) $idQuest));
+        }
+        if (!(int) $idTest) {
+            // question of the question bank (not attached to a test)
+            \FormaLms\lib\Audit\AuditLog::record(str_replace('Test Question', 'Question Bank Question', $action), [
+                'summary' => $eventType === 'learning_object.question_created' ? 'Question added to the question bank' : 'Question of the question bank updated',
+                'event_type' => $eventType,
+                'category' => 'learning_object',
+                'resource' => \FormaLms\lib\Audit\AuditLog::resource('question_bank', null, 'Question Bank'),
+                'context' => ['Question ID' => (int) $idQuest, 'Question Type' => $this->getQuestionType()],
+            ]);
+
+            return;
+        }
+        list($testTitle) = sql_fetch_row(sql_query('SELECT title FROM %lms_test WHERE idTest = ' . (int) $idTest));
+        \FormaLms\lib\Audit\AuditLog::recordLearningObject($action, $summary, $eventType, 'test', (int) $idTest, $testTitle, [
+            'context' => ['Question ID' => (int) $idQuest, 'Question Type' => $this->getQuestionType()],
+        ]);
+    }
+
+    /**
      * Return all available question types for LMS test creation
      *
      * @return array

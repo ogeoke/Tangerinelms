@@ -33,6 +33,23 @@ require_once _base_ . '/appLms/admin/models/CourseAlms.php';
 class Course_API extends API
 {
     /**
+     * Audit helper for state changes made through the REST API.
+     */
+    private function auditApi($action, $summary, $eventType, $category, array $resource, $ok = true, array $related = [], array $context = [], array $changes = [])
+    {
+        \FormaLms\lib\Audit\AuditLog::record($action, [
+            'summary' => $ok ? $summary : $summary . ' (operation failed)',
+            'event_type' => $eventType,
+            'category' => $category,
+            'result' => $ok ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+            'resource' => $resource,
+            'related' => $related,
+            'context' => ['Source' => 'REST API'] + $context,
+            'changes' => $changes,
+        ]);
+    }
+
+    /**
      * @param $date
      * @param string $format
      *
@@ -701,6 +718,7 @@ class Course_API extends API
         $acl_man->addToGroup($level_idst[$user_level], $user_id);
 
         $subscribe_ok = $model->subscribeUser($user_id, $user_level, $waiting, false, false);
+        $this->auditApi('Subscribe User to a course', $waiting ? 'User enrollment requested (waiting approval)' : 'User enrolled in course', 'enrollment.created', 'enrollment', \FormaLms\lib\Audit\AuditLog::course($courseId, is_array($cinfo) ? $cinfo : []), (bool) $subscribe_ok, [\FormaLms\lib\Audit\AuditLog::user((int) $user_id, $user_data ?: null)], array_filter(['Edition ID' => $edition_id, 'Classroom Date ID' => $classroom_id, 'Waiting approval' => $waiting ? 'Yes' : '']));
 
         if (!$subscribe_ok) {
             $acl_man->removeFromGroup($level_idst[$user_level], $user_id);
@@ -823,6 +841,7 @@ class Course_API extends API
                 $acl_man->removeFromGroup($level_idst[$old_level], $user_id);
                 $acl_man->addToGroup($level_idst[$user_level], $user_id);
                 $ok = $model->updateUserLevel($user_id, $user_level);
+                $this->auditApi('Enrollment Level Change', 'Enrollment updated', 'enrollment.level_changed', 'enrollment', \FormaLms\lib\Audit\AuditLog::course($courseId), (bool) $ok, [\FormaLms\lib\Audit\AuditLog::user((int) $user_id)], array_filter(['Edition ID' => $edition_id, 'Classroom Date ID' => $classroom_id]), ['level' => ['label' => 'Level', 'old' => (string) $old_level, 'new' => (string) $user_level]]);
                 if (!$ok) {
                     $update_ok = false;
                 }
@@ -833,7 +852,9 @@ class Course_API extends API
         // -- update status -----
         if (!empty($user_status)) {
             if (isset($status_arr[$user_status])) {
-                if ($model->updateUserStatus($user_id, $user_status)) {
+                $auditStatusOk = $model->updateUserStatus($user_id, $user_status);
+                $this->auditApi('Enrollment Status Change', 'Enrollment updated', 'enrollment.status_changed', 'enrollment', \FormaLms\lib\Audit\AuditLog::course($courseId), (bool) $auditStatusOk, [\FormaLms\lib\Audit\AuditLog::user((int) $user_id)], array_filter(['Edition ID' => $edition_id, 'Classroom Date ID' => $classroom_id]), ['status' => ['label' => 'Status', 'old' => '', 'new' => (string) $status_arr[$user_status]]]);
+                if ($auditStatusOk) {
                     // SET EDIT STATUS SUBSCRIPTION EVENT
                     // $event = new \appCore\Events\Core\Courses\CourseSubscriptionEditStatusEvent();
                     // $userModel = new UsermanagementAdm();
@@ -918,6 +939,7 @@ class Course_API extends API
         $old_level = $model->getUserLevel($user_id);
 
         $delete_ok = $model->delUser($user_id);
+        $this->auditApi('Unsubscribe User from a course', 'User unenrolled from course', 'enrollment.deleted', 'enrollment', \FormaLms\lib\Audit\AuditLog::course($courseId), (bool) $delete_ok, [\FormaLms\lib\Audit\AuditLog::user((int) $user_id)], array_filter(['Edition ID' => $edition_id, 'Classroom Date ID' => $classroom_id]));
 
         if ($delete_ok) {
             if (empty($edition_id) && empty($classroom_id)) {
@@ -1078,9 +1100,10 @@ class Course_API extends API
                 list($control) = sql_fetch_row(sql_query($query_control));
 
                 if ($control == 0) {
-                    $subscribe->subscribeUser($userId, $id_course, '3');
+                    $auditSubscribed = $subscribe->subscribeUser($userId, $id_course, '3');
 
                     $course_info = Man_Course::getCourseInfo($id_course);
+                    $this->auditApi('Subscribe User to a course', 'User enrolled in course with registration code', 'enrollment.created', 'enrollment', \FormaLms\lib\Audit\AuditLog::course((int) $id_course, is_array($course_info) ? $course_info : []), (bool) $auditSubscribed, [\FormaLms\lib\Audit\AuditLog::user((int) $userId)], ['Method' => 'Registration code']);
 
                     $array_course_name[$counter] = $course_info['name'];
 
@@ -1984,6 +2007,7 @@ class Course_API extends API
 
         if (!empty($info)) {
             $res = $this->_delCourse($courseId);
+            $this->auditApi('Course Deletion', 'Course deleted', 'course.deleted', 'course', \FormaLms\lib\Audit\AuditLog::course($courseId, is_array($info) ? $info : []), (bool) $res, [], ['Course Type' => $info['course_type'] ?? '']);
         }
 
         if ($res) {
@@ -3766,7 +3790,67 @@ class Course_API extends API
                 $response = parent::call($name, $params);
         }
 
+        $this->auditApiCall($name, is_array($params) ? $params : [], $response);
+
         return $response;
+    }
+
+    /**
+     * Audit entry for the REST API operations that change data and are not already audited by the model they call
+     * (course insert/update and enrollment operations are audited where they are executed).
+     */
+    private function auditApiCall($name, array $params, $response)
+    {
+        try {
+            $key = strtolower((string) $name);
+            $ok = is_array($response) && !empty($response['success']) && $response['success'] !== 'false';
+            $courseId = (int) ($params['course_id'] ?? $params['idCourse'] ?? 0);
+            $idDate = (int) ($params['id_date'] ?? $params['classroom_id'] ?? 0);
+            $course = $courseId > 0 ? \FormaLms\lib\Audit\AuditLog::course($courseId) : \FormaLms\lib\Audit\AuditLog::resource('course', null, null);
+
+            switch ($key) {
+                case 'addcategory':
+                    $this->auditApi('Category Creation', 'Course category created', 'course_category.created', 'course', \FormaLms\lib\Audit\AuditLog::resource('course_category', $response['category_id'] ?? null, $params['name'] ?? null, ['label' => 'Category']), $ok, [], ['Parent Category ID' => $params['category_id'] ?? 0]);
+                    break;
+                case 'updatecategory':
+                    $this->auditApi('Category Info Edit', 'Course category updated', 'course_category.updated', 'course', \FormaLms\lib\Audit\AuditLog::resource('course_category', $params['idCategory'] ?? null, $params['name'] ?? null, ['label' => 'Category']), $ok, [], [], ['name' => ['label' => 'Name', 'old' => '', 'new' => (string) ($params['name'] ?? '')]]);
+                    break;
+                case 'copycourse':
+                    $this->auditApi('Course Duplication', 'Course duplicated', 'course.duplicated', 'course', \FormaLms\lib\Audit\AuditLog::course((int) ($response['new_course_id'] ?? 0), ['name' => $response['new_course_name'] ?? null]), $ok, [\FormaLms\lib\Audit\AuditLog::resource('course', $courseId, null, ['label' => 'Source Course'])], []);
+                    break;
+                case 'addclassroom':
+                    $this->auditApi('Classroom Date Creation', 'Classroom date created', 'classroom_date.created', 'course', $course, $ok, [], array_filter(['Classroom Date ID' => $response['id_date'] ?? '', 'Date Code' => $params['classroom_code'] ?? '', 'Date Name' => $params['classroom_name'] ?? '']));
+                    break;
+                case 'updateclassroom':
+                    $this->auditApi('Classroom Date Edit', 'Classroom date updated', 'classroom_date.updated', 'course', $course, $ok, [], array_filter(['Classroom Date ID' => $idDate]));
+                    break;
+                case 'deleteclassroom':
+                    $this->auditApi('Classroom Date Deletion', 'Classroom date deleted', 'classroom_date.deleted', 'course', $course, $ok, [], array_filter(['Classroom Date ID' => $idDate]));
+                    break;
+                case 'addday':
+                case 'deleteday':
+                case 'updateday':
+                    $this->auditApi('Classroom Date Schedule Edit', 'Classroom date days updated', 'classroom_date.schedule_updated', 'course', $course, $ok, [], array_filter(['Classroom Date ID' => $idDate, 'Operation' => $key]));
+                    break;
+                case 'assignaggregatecertificateusers':
+                    $this->auditApi('Aggregated Certificate User Assignment', 'Users assigned to aggregated certificate association', 'certificate.aggregated_users_assigned', 'certificate', \FormaLms\lib\Audit\AuditLog::resource('certificate_association', $params['association_id'] ?? null, null, ['label' => 'Association']), $ok, [], ['Users' => count(array_filter(explode(',', (string) ($params['users'] ?? '')))), 'Courses' => count(array_filter(explode(',', (string) ($params['courses'] ?? ''))))]);
+                    break;
+                case 'addcertificates':
+                    $this->auditApi('Course Certificate Assignment', 'Certificates assigned to course', 'certificate.assigned', 'certificate', $course, $ok);
+                    break;
+                case 'removecertificates':
+                    $this->auditApi('Course Certificate Assignment Removal', 'Certificate assignments removed from course', 'certificate.assignment_removed', 'certificate', $course, $ok);
+                    break;
+                case 'putintroductioncourse':
+                    $this->auditApi('Course Introduction Edit', 'Course introduction page saved', 'course.introduction_updated', 'course', $course, $ok);
+                    break;
+                case 'deleteintroductioncourse':
+                    $this->auditApi('Course Introduction Deletion', 'Course introduction page deleted', 'course.introduction_deleted', 'course', $course, $ok);
+                    break;
+            }
+        } catch (\Throwable $e) {
+            // auditing must never alter the API response
+        }
     }
 
     // New endpoints

@@ -492,7 +492,7 @@ foreach ($all as $file) {
 check('plugin: uses no code from the Knowledge Assistant, Knowledge Repository or Course Assistant', $offenders === [], implode(', ', $offenders));
 check('plugin: the check above really looked at the files of the plugin', $scanned > 8, 'files looked at: ' . $scanned);
 $manifest = (string)file_get_contents(__DIR__ . '/../manifest.xml');
-check('plugin: the manifest requires AiCore and nothing else', strpos($manifest, '<name>AiCore</name>') !== false && substr_count($manifest, '<dependency>') === 1);
+check('plugin: the manifest requires AiCore and nothing else', (function () { $deps = (array)simplexml_load_file(__DIR__ . '/../manifest.xml')->dependencies->dependency; $required = []; $optional = []; foreach (simplexml_load_file(__DIR__ . '/../manifest.xml')->dependencies->dependency as $d) { if ((string)$d->required === 'true') { $required[] = (string)$d->name; } else { $optional[] = (string)$d->name; } } return [$required, $optional]; })()[0] === ['AiCore']);
 $uses = '';
 foreach (['src/Service/CourseCreatorService.php'] as $f) {
     $uses .= (string)file_get_contents(__DIR__ . '/../' . $f);

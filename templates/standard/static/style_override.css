@@ -2122,6 +2122,29 @@ html[data-theme="dark"] .main-header .push-btn:hover {
   z-index: 999999999 !important;
 }
 
+/* SCORM player: keep the modal card and its title bar, and fill the card below the title bar with no extra space above the player and no scroller */
+.modal.scorm-modal .modal-container {
+  overflow: hidden !important;
+}
+.modal.scorm-modal.open .modal-container > .content-wrapper {
+  position: absolute !important;
+  top: 15px !important;
+  right: 15px !important;
+  bottom: 15px !important;
+  left: 15px !important;
+  width: auto !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+.modal.scorm-modal #overlay_iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
 .badges-tab-section,
 .courses-tab-section,
 .messages-tab-section,

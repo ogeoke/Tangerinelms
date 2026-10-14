@@ -504,14 +504,14 @@ class DashboardAdm extends Model
             if ($this->user_level != ADMIN_GROUP_GODADMIN) {
                 if ($this->users_filter !== false) {
                     if (empty($this->users_filter)) {
-                        $query .= ' AND 0 ';
+                        $query .= ' AND 1 = 0 ';
                     } else {
                         $query .= ' AND idUser IN (' . implode(',', $this->users_filter) . ') ';
                     }
                 }
                 if ($this->courses_filter !== false) {
                     if (empty($this->courses_filter)) {
-                        $query .= ' AND 0 ';
+                        $query .= ' AND 1 = 0 ';
                     } else {
                         $query .= ' AND idCourse IN (' . implode(',', $this->courses_filter) . ')';
                     }
@@ -542,14 +542,14 @@ class DashboardAdm extends Model
         if ($this->user_level != ADMIN_GROUP_GODADMIN) {
             if ($this->users_filter !== false) {
                 if (empty($this->users_filter)) {
-                    $query .= ' AND 0 ';
+                    $query .= ' AND 1 = 0 ';
                 } else {
                     $query .= ' AND idUser IN (' . implode(',', $this->users_filter) . ') ';
                 }
             }
             if ($this->courses_filter !== false) {
                 if (empty($this->courses_filter)) {
-                    $query .= ' AND 0 ';
+                    $query .= ' AND 1 = 0 ';
                 } else {
                     $query .= ' AND idCourse IN (' . implode(',', $this->courses_filter) . ')';
                 }
@@ -589,7 +589,7 @@ class DashboardAdm extends Model
         if ($this->user_level != ADMIN_GROUP_GODADMIN) {
             if ($this->users_filter !== false) {
                 if (empty($this->users_filter)) {
-                    $query .= ' AND 0 ';
+                    $query .= ' AND 1 = 0 ';
                 } else {
                     $query .= ' AND idst IN (' . implode(',', $this->users_filter) . ') ';
                 }
@@ -632,14 +632,14 @@ class DashboardAdm extends Model
         if ($this->user_level != ADMIN_GROUP_GODADMIN) {
             if ($this->users_filter !== false) {
                 if (empty($this->users_filter)) {
-                    $query .= ' AND 0 ';
+                    $query .= ' AND 1 = 0 ';
                 } else {
                     $query .= ' AND idUser IN (' . implode(',', $this->users_filter) . ') ';
                 }
             }
             if ($this->courses_filter !== false) {
                 if (empty($this->courses_filter)) {
-                    $query .= ' AND 0 ';
+                    $query .= ' AND 1 = 0 ';
                 } else {
                     $query .= ' AND idCourse IN (' . implode(',', $this->courses_filter) . ')';
                 }
@@ -686,7 +686,7 @@ class DashboardAdm extends Model
         if ($this->user_level != ADMIN_GROUP_GODADMIN) {
             if ($this->users_filter !== false) {
                 if (empty($this->users_filter)) {
-                    $query .= ' AND 0 ';
+                    $query .= ' AND 1 = 0 ';
                 } else {
                     $query .= ' AND idst IN (' . implode(',', $this->users_filter) . ') ';
                 }
@@ -731,14 +731,14 @@ class DashboardAdm extends Model
         if ($this->user_level != ADMIN_GROUP_GODADMIN) {
             if ($this->users_filter !== false) {
                 if (empty($this->users_filter)) {
-                    $query .= ' AND 0 ';
+                    $query .= ' AND 1 = 0 ';
                 } else {
                     $query .= ' AND idUser IN (' . implode(',', $this->users_filter) . ') ';
                 }
             }
             if ($this->courses_filter !== false) {
                 if (empty($this->courses_filter)) {
-                    $query .= ' AND 0 ';
+                    $query .= ' AND 1 = 0 ';
                 } else {
                     $query .= ' AND idCourse IN (' . implode(',', $this->courses_filter) . ')';
                 }
@@ -777,14 +777,14 @@ class DashboardAdm extends Model
         if ($this->user_level != ADMIN_GROUP_GODADMIN) {
             if ($this->users_filter !== false) {
                 if (empty($this->users_filter)) {
-                    $query .= ' AND 0 ';
+                    $query .= ' AND 1 = 0 ';
                 } else {
                     $query .= ' AND idUser IN (' . implode(',', $this->users_filter) . ') ';
                 }
             }
             if ($this->courses_filter !== false) {
                 if (empty($this->courses_filter)) {
-                    $query .= ' AND 0 ';
+                    $query .= ' AND 1 = 0 ';
                 } else {
                     $query .= ' AND idCourse IN (' . implode(',', $this->courses_filter) . ')';
                 }
@@ -823,14 +823,14 @@ class DashboardAdm extends Model
         if ($this->user_level != ADMIN_GROUP_GODADMIN) {
             if ($this->users_filter !== false) {
                 if (empty($this->users_filter)) {
-                    $query .= ' AND 0 ';
+                    $query .= ' AND 1 = 0 ';
                 } else {
                     $query .= ' AND idUser IN (' . implode(',', $this->users_filter) . ') ';
                 }
             }
             if ($this->courses_filter !== false) {
                 if (empty($this->courses_filter)) {
-                    $query .= ' AND 0 ';
+                    $query .= ' AND 1 = 0 ';
                 } else {
                     $query .= ' AND idCourse IN (' . implode(',', $this->courses_filter) . ')';
                 }
@@ -871,14 +871,14 @@ class DashboardAdm extends Model
         if ($this->user_level != ADMIN_GROUP_GODADMIN) {
             if ($this->users_filter !== false) {
                 if (empty($this->users_filter)) {
-                    $query .= ' AND 0 ';
+                    $query .= ' AND 1 = 0 ';
                 } else {
                     $query .= ' AND idUser IN (' . implode(',', $this->users_filter) . ') ';
                 }
             }
             if ($this->courses_filter !== false) {
                 if (empty($this->courses_filter)) {
-                    $query .= ' AND 0 ';
+                    $query .= ' AND 1 = 0 ';
                 } else {
                     $query .= ' AND idCourse IN (' . implode(',', $this->courses_filter) . ')';
                 }
@@ -924,14 +924,14 @@ class DashboardAdm extends Model
         if ($this->user_level != ADMIN_GROUP_GODADMIN) {
             if ($this->users_filter !== false) {
                 if (empty($this->users_filter)) {
-                    $query .= ' AND 0 ';
+                    $query .= ' AND 1 = 0 ';
                 } else {
                     $query .= ' AND idUser IN (' . implode(',', $this->users_filter) . ') ';
                 }
             }
             if ($this->courses_filter !== false) {
                 if (empty($this->courses_filter)) {
-                    $query .= ' AND 0 ';
+                    $query .= ' AND 1 = 0 ';
                 } else {
                     $query .= ' AND idCourse IN (' . implode(',', $this->courses_filter) . ')';
                 }
@@ -977,14 +977,14 @@ class DashboardAdm extends Model
         if ($this->user_level != ADMIN_GROUP_GODADMIN) {
             if ($this->users_filter !== false) {
                 if (empty($this->users_filter)) {
-                    $query .= ' AND 0 ';
+                    $query .= ' AND 1 = 0 ';
                 } else {
                     $query .= ' AND idUser IN (' . implode(',', $this->users_filter) . ') ';
                 }
             }
             if ($this->courses_filter !== false) {
                 if (empty($this->courses_filter)) {
-                    $query .= ' AND 0 ';
+                    $query .= ' AND 1 = 0 ';
                 } else {
                     $query .= ' AND idCourse IN (' . implode(',', $this->courses_filter) . ')';
                 }

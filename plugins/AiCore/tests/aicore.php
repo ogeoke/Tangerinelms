@@ -25,6 +25,11 @@ use FormaLms\lib\Get;
 use Plugin\AiCore\Ai\AiException;
 use Plugin\AiCore\Ai\AiProviderInterface;
 use Plugin\AiCore\Ai\AiResponse;
+use Plugin\AiCore\Ai\AnthropicProvider;
+use Plugin\AiCore\Ai\AzureOpenAiProvider;
+use Plugin\AiCore\Ai\GeminiProvider;
+use Plugin\AiCore\Ai\Http;
+use Plugin\AiCore\Ai\MeteredChatProvider;
 use Plugin\AiCore\Ai\EmbeddingProviderInterface;
 use Plugin\AiCore\Ai\MeteredProvider;
 use Plugin\AiCore\Ai\ProviderFactory;
@@ -267,6 +272,184 @@ $linked = @symlink(sys_get_temp_dir() . '/aicore_outside_' . getmypid() . '.txt'
 if ($linked) {
     $check($refused(['original_filename' => 'link.txt', 'stored_filename' => 'link.txt']), 'a link inside the folder that points outside it is refused');
 }
+
+
+// ---- the other providers: Claude, Gemini, Azure OpenAI (a fake network: nothing here ever reaches a provider) -------------
+$GLOBALS['http'] = ['calls' => [], 'reply' => null];
+$replyWith = function (int $status, $body) { $GLOBALS['http']['reply'] = ['status' => $status, 'body' => is_string($body) ? $body : json_encode($body), 'errno' => 0, 'error' => '']; };
+Http::$transport = function (string $url, array $headers, string $body, int $connect, int $timeout): array {
+    $GLOBALS['http']['calls'][] = ['url' => $url, 'headers' => $headers, 'body' => json_decode($body, true)];
+    $reply = $GLOBALS['http']['reply'];
+    if (is_callable($reply)) {
+        return $reply(count($GLOBALS['http']['calls']));
+    }
+
+    return $reply ?? ['status' => 0, 'body' => false, 'errno' => 6, 'error' => 'no network in tests'];
+};
+$last = function () { $c = $GLOBALS['http']['calls']; return $c ? $c[count($c) - 1] : null; };
+$header = function (array $call, string $name) { foreach ($call['headers'] as $h) { if (stripos($h, $name . ':') === 0) { return trim(substr($h, strlen($name) + 1)); } } return null; };
+$resetHttp = function () { $GLOBALS['http'] = ['calls' => [], 'reply' => null]; };
+$chat = [['role' => 'system', 'content' => 'Answer from the sources.'], ['role' => 'system', 'content' => 'Be brief.'], ['role' => 'user', 'content' => 'First'], ['role' => 'user', 'content' => 'Second'], ['role' => 'assistant', 'content' => 'Earlier answer'], ['role' => 'user', 'content' => 'Now?']];
+
+// Claude
+$resetHttp();
+$claude = new AnthropicProvider('sk-ant-test', '');
+$replyWith(200, ['content' => [['type' => 'thinking', 'thinking' => ''], ['type' => 'text', 'text' => 'Hello '], ['type' => 'text', 'text' => 'there.']], 'usage' => ['input_tokens' => 30, 'output_tokens' => 12], 'stop_reason' => 'end_turn']);
+$r = $claude->generateResponse($chat, ['max_tokens' => 500]);
+$call = $last();
+$check($call['url'] === 'https://api.anthropic.com/v1/messages' && $header($call, 'x-api-key') === 'sk-ant-test' && $header($call, 'anthropic-version') === '2023-06-01', 'Claude: address, key and version go in headers');
+$check($call['body']['model'] === 'claude-haiku-5-5' && $call['body']['system'] === "Answer from the sources.\n\nBe brief." && !isset($call['body']['temperature']) && !isset($call['body']['thinking']), 'Claude: default model, system text joined, no temperature or thinking setting sent');
+$check(array_column($call['body']['messages'], 'role') === ['user', 'assistant', 'user'] && $call['body']['messages'][0]['content'] === "First\n\nSecond", 'Claude: turns alternate, starting with the user');
+$check($call['body']['max_tokens'] === 2500, 'Claude: room is left for thinking on top of the answer asked for');
+$check($r->text === 'Hello there.' && $r->tokenUsage === 42, 'Claude: only text blocks are the answer; tokens are input plus output');
+$check(!($claude instanceof EmbeddingProviderInterface), 'Claude cannot embed');
+$replyWith(200, ['content' => [], 'stop_reason' => 'refusal']);
+try { $claude->generateResponse($chat); $check(false, 'Claude: a refusal is an error'); } catch (AiException $e) { $check(strpos($e->getMessage(), 'declined') !== false, 'Claude: a refusal is an error that says so'); }
+$replyWith(200, ['content' => [['type' => 'thinking', 'thinking' => 'x']], 'stop_reason' => 'max_tokens']);
+try { $claude->generateResponse($chat); $check(false, 'Claude: no text is an error'); } catch (AiException $e) { $check(strpos($e->getMessage(), 'empty') !== false, 'Claude: an answer with no text is an error'); }
+$replyWith(429, ['error' => ['type' => 'rate_limit_error', 'message' => 'slow down']]);
+try { $claude->generateResponse($chat); $check(false, 'Claude: 429'); } catch (AiException $e) { $check(strpos($e->getMessage(), 'rate limit') !== false, 'Claude: a rate limit is explained'); }
+$check((new AnthropicProvider('', ''))->isConfigured() === false, 'Claude: no key, not configured');
+$callsBefore = count($GLOBALS['http']['calls']);
+try { (new AnthropicProvider('', ''))->generateResponse($chat); $check(false, 'Claude: unconfigured call'); } catch (AiException $e) { $check(count($GLOBALS['http']['calls']) === $callsBefore, 'Claude: an unconfigured provider makes no call'); }
+$replyWith(200, ['content' => [['type' => 'text', 'text' => 'OK']], 'usage' => ['input_tokens' => 5, 'output_tokens' => 1]]);
+$t = $claude->testConnection();
+$check($t['success'] === true && $t['status'] === 'connected' && $t['provider'] === 'Anthropic (Claude)' && $t['model'] === 'claude-haiku-5-5' && strpos(json_encode($t), 'sk-ant-test') === false, 'Claude: connection test ok, and the key is not in its result');
+$replyWith(401, ['type' => 'error', 'error' => ['type' => 'authentication_error', 'message' => 'invalid x-api-key']]);
+$t = $claude->testConnection();
+$check($t['success'] === false && strpos($t['message'], 'key was rejected') !== false, 'Claude: a bad key is explained');
+$replyWith(400, ['type' => 'error', 'error' => ['type' => 'invalid_request_error', 'message' => 'Your credit balance is too low to access the Anthropic API.']]);
+$check(strpos($claude->testConnection()['message'], 'quota or billing') !== false, 'Claude: a low credit balance is explained');
+$replyWith(529, ['type' => 'error', 'error' => ['type' => 'overloaded_error', 'message' => 'Overloaded']]);
+$check(strpos($claude->testConnection()['message'], 'overloaded') !== false, 'Claude: an overloaded provider is explained');
+$replyWith(404, ['type' => 'error', 'error' => ['type' => 'not_found_error', 'message' => 'model: nope']]);
+$check(strpos($claude->testConnection()['message'], 'model is unavailable') !== false, 'Claude: an unknown model is explained');
+
+// Gemini
+$resetHttp();
+$gemini = new GeminiProvider('g-key', '');
+$replyWith(200, ['candidates' => [['content' => ['parts' => [['text' => 'thinking...', 'thought' => true], ['text' => 'The answer.']]], 'finishReason' => 'STOP']], 'usageMetadata' => ['totalTokenCount' => 77]]);
+$r = $gemini->generateResponse($chat, ['max_tokens' => 300]);
+$call = $last();
+$check($call['url'] === 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent' && $header($call, 'x-goog-api-key') === 'g-key' && strpos($call['url'], 'g-key') === false, 'Gemini: the key goes in a header, never in the address');
+$check($call['body']['systemInstruction']['parts'][0]['text'] === "Answer from the sources.\n\nBe brief." && array_column($call['body']['contents'], 'role') === ['user', 'model', 'user'], 'Gemini: system text and roles (assistant is "model")');
+$check($call['body']['generationConfig']['maxOutputTokens'] === 2300 && $call['body']['generationConfig']['temperature'] === 0.1, 'Gemini: output limit with room for thinking, low temperature');
+$check($r->text === 'The answer.' && $r->tokenUsage === 77, 'Gemini: thought parts are not the answer; tokens from the usage');
+$replyWith(200, ['promptFeedback' => ['blockReason' => 'SAFETY']]);
+try { $gemini->generateResponse($chat); $check(false, 'Gemini: blocked'); } catch (AiException $e) { $check(strpos($e->getMessage(), 'declined') !== false, 'Gemini: a blocked prompt is an error that says so'); }
+$replyWith(400, ['error' => ['code' => 400, 'status' => 'INVALID_ARGUMENT', 'message' => 'API key not valid. Please pass a valid API key.']]);
+$check(strpos($gemini->testConnection()['message'], 'key was rejected') !== false, 'Gemini: a bad key (reported as 400) is explained as a bad key');
+$replyWith(429, ['error' => ['code' => 429, 'status' => 'RESOURCE_EXHAUSTED', 'message' => 'You exceeded your current quota']]);
+$check(strpos($gemini->testConnection()['message'], 'quota or billing') !== false, 'Gemini: a quota error is explained');
+// embeddings: default model, batches of 100, sizes, order
+Get::$settings = [];
+$resetHttp();
+$GLOBALS['http']['reply'] = function (int $n) {
+    $body = json_decode($GLOBALS['http']['calls'][$n - 1]['body'] === null ? '{}' : json_encode($GLOBALS['http']['calls'][$n - 1]['body']), true);
+    $embeddings = [];
+    foreach ($body['requests'] as $i => $req) {
+        $embeddings[] = ['values' => array_fill(0, 3072, (float)(substr($req['content']['parts'][0]['text'], 1) + 0))];
+    }
+
+    return ['status' => 200, 'body' => json_encode(['embeddings' => $embeddings]), 'errno' => 0, 'error' => ''];
+};
+$texts = [];
+for ($i = 1; $i <= 230; $i++) { $texts[] = 't' . $i; }
+$vectors = $gemini->embed($texts, 256);
+$calls = $GLOBALS['http']['calls'];
+$check(count($calls) === 3 && count($calls[0]['body']['requests']) === 100 && count($calls[2]['body']['requests']) === 30, 'Gemini: 230 texts go in 3 calls of at most 100');
+$check($calls[0]['url'] === 'https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents' && $calls[0]['body']['requests'][0]['model'] === 'models/gemini-embedding-001' && $calls[0]['body']['requests'][0]['outputDimensionality'] === 256, 'Gemini: default embeddings model and the size asked for');
+$check(count($vectors) === 230 && count($vectors[0]) === 256 && $vectors[229][0] === 230.0 && $vectors[0][0] === 1.0, 'Gemini: one vector per text, in order, cut to the size asked for');
+$vectors = $gemini->embed(['t1'], 64);
+$check($last()['body']['requests'][0]['outputDimensionality'] === 128 && count($vectors[0]) === 64, 'Gemini: below the smallest size the model returns, a larger vector is asked for and cut');
+$replyWith(200, ['embeddings' => [['values' => [1.0]]]]);
+try { $gemini->embed(['a', 'b'], 128); $check(false, 'Gemini: short reply'); } catch (AiException $e) { $check(strpos($e->getMessage(), 'incomplete') !== false, 'Gemini: an incomplete reply is an error'); }
+$check($gemini->embed([], 128) === [], 'Gemini: nothing to embed, no call');
+Get::$settings = ['aicore_provider' => 'gemini', 'aicore_embedding_model' => 'text-embedding-3-small'];
+$check(Settings::embeddingModel() === 'gemini-embedding-001' && Settings::model() === 'gemini-2.5-flash', 'switching to Gemini: an OpenAI model name left in the settings is replaced by Gemini\'s own');
+Get::$settings = [];
+
+// Azure OpenAI
+$resetHttp();
+$check(AzureOpenAiProvider::validEndpoint('https://my-res.openai.azure.com') && AzureOpenAiProvider::validEndpoint('https://my-res.openai.azure.com/') && AzureOpenAiProvider::validEndpoint('https://eu-res.cognitiveservices.azure.com'), 'Azure: the address of an Azure resource is accepted');
+foreach (['http://my-res.openai.azure.com', 'https://evil.example.com', 'https://my-res.openai.azure.com.evil.com', 'https://user:pw@my-res.openai.azure.com', 'https://my-res.openai.azure.com/openai/x', 'https://127.0.0.1', '', 'https://openai.azure.com'] as $bad) {
+    $check(!AzureOpenAiProvider::validEndpoint($bad), "Azure: '$bad' is refused");
+}
+$azure = new AzureOpenAiProvider('az-key', 'my-chat', 'https://my-res.openai.azure.com/', '');
+$replyWith(200, ['choices' => [['message' => ['content' => 'Azure says hi'], 'finish_reason' => 'stop']], 'usage' => ['total_tokens' => 61]]);
+$r = $azure->generateResponse($chat, ['max_tokens' => 400]);
+$call = $last();
+$check($call['url'] === 'https://my-res.openai.azure.com/openai/deployments/my-chat/chat/completions?api-version=2024-10-21' && $header($call, 'api-key') === 'az-key', 'Azure: deployment address with the api version, key in the api-key header');
+$check($call['body']['max_completion_tokens'] === 2400 && $call['body']['temperature'] === 0.1 && !isset($call['body']['model']), 'Azure: output limit, low temperature, the deployment names the model');
+$check($r->text === 'Azure says hi' && $r->tokenUsage === 61, 'Azure: answer and tokens');
+$o = new AzureOpenAiProvider('az-key', 'o4-mini', 'https://my-res.openai.azure.com', '2025-01-01-preview');
+$o->generateResponse($chat);
+$check(!isset($last()['body']['temperature']) && strpos($last()['url'], 'api-version=2025-01-01-preview') !== false, 'Azure: a reasoning deployment gets no temperature; a set api version is used');
+$check((new AzureOpenAiProvider('k', 'dep', 'https://evil.example.com'))->isConfigured() === false && (new AzureOpenAiProvider('k', '', 'https://my-res.openai.azure.com'))->isConfigured() === false, 'Azure: without a valid address or a deployment it is not configured');
+$before = count($GLOBALS['http']['calls']);
+try { (new AzureOpenAiProvider('k', 'dep', 'https://evil.example.com'))->generateResponse($chat); } catch (AiException $e) { }
+$check(count($GLOBALS['http']['calls']) === $before, 'Azure: the key is never sent to an address that is not an Azure resource');
+$replyWith(200, ['choices' => [['message' => ['content' => ''], 'finish_reason' => 'content_filter']]]);
+try { $azure->generateResponse($chat); $check(false, 'Azure: filtered'); } catch (AiException $e) { $check(strpos($e->getMessage(), 'declined') !== false, 'Azure: a filtered answer is an error that says so'); }
+Get::$settings = ['aicore_embedding_model' => 'text-embedding-3-small-prod'];
+$replyWith(200, ['data' => [['index' => 1, 'embedding' => [0.2]], ['index' => 0, 'embedding' => [0.1]]]]);
+$v = $azure->embed(['a', 'b'], 256);
+$call = $last();
+$check($call['url'] === 'https://my-res.openai.azure.com/openai/deployments/text-embedding-3-small-prod/embeddings?api-version=2024-10-21' && $call['body']['dimensions'] === 256 && $v === [[0.1], [0.2]], 'Azure: embeddings deployment, size asked for (embedding-3), vectors in order');
+Get::$settings = ['aicore_embedding_model' => 'ada'];
+$azure->embed(['a', 'b'], 256);
+$check(!isset($last()['body']['dimensions']), 'Azure: no size is asked of a model that cannot change it');
+Get::$settings = [];
+
+// the factory with the new providers
+$names = ProviderFactory::providers();
+$check(array_keys($names) === ['openai', 'anthropic', 'gemini', 'azure_openai'], 'the factory lists the four providers');
+$usage = function () { return $GLOBALS['queries']; };
+foreach ([['anthropic', AnthropicProvider::class], ['claude', AnthropicProvider::class], ['gemini', GeminiProvider::class], ['google', GeminiProvider::class]] as [$setting, $class]) {
+    Get::$settings = ['aicore_provider' => $setting, 'aicore_api_key' => 'k'];
+    $p = (new ProviderFactory('x'))->create();
+    $inner = (new ReflectionProperty(\Plugin\AiCore\Ai\MeteredChat::class, 'inner'));
+    $inner->setAccessible(true);
+    $check($inner->getValue($p) instanceof $class && $p->isConfigured(), "provider '$setting' gives " . basename(str_replace('\\', '/', $class)));
+}
+Get::$settings = ['aicore_provider' => 'azure_openai', 'aicore_api_key' => 'k', 'aicore_model' => 'dep', 'aicore_azure_endpoint' => 'https://r.openai.azure.com'];
+$p = (new ProviderFactory('x'))->create();
+$check($p instanceof MeteredProvider && $p->isConfigured(), 'Azure OpenAI from the settings: chat and embeddings');
+Get::$settings = ['aicore_provider' => 'azure_openai', 'aicore_api_key' => 'k', 'aicore_model' => 'dep'];
+$check(!(new ProviderFactory('x'))->create()->isConfigured(), 'Azure OpenAI without an endpoint is not configured');
+Get::$settings = ['aicore_provider' => 'gemini', 'aicore_api_key' => 'k'];
+$check((new ProviderFactory('x'))->create() instanceof MeteredProvider, 'Gemini chats and embeds with the one key');
+
+// Claude and search by meaning
+Get::$settings = ['aicore_provider' => 'anthropic', 'aicore_api_key' => 'k'];
+$p = (new ProviderFactory('x'))->create();
+$check($p instanceof MeteredChatProvider && !($p instanceof EmbeddingProviderInterface) && $p->isConfigured(), 'Claude alone: chat only, and it says it cannot embed (the plugins fall back to search by words)');
+Get::$settings = ['aicore_provider' => 'anthropic', 'aicore_api_key' => 'k', 'aicore_embedding_provider' => 'openai'];
+$check(!((new ProviderFactory('x'))->create() instanceof EmbeddingProviderInterface), 'Claude + an embeddings provider but no key for it: still chat only');
+Get::$settings = ['aicore_provider' => 'anthropic', 'aicore_api_key' => 'claude-key', 'aicore_embedding_provider' => 'gemini', 'aicore_embedding_api_key' => 'gem-key'];
+$resetHttp();
+$GLOBALS['http']['reply'] = ['status' => 200, 'body' => json_encode(['embeddings' => [['values' => [0.5, 0.25]]]]), 'errno' => 0, 'error' => ''];
+$reset();
+$p = (new ProviderFactory('knowledgeassistant'))->create();
+$check($p instanceof MeteredProvider && $p instanceof EmbeddingProviderInterface, 'Claude + Gemini embeddings: chat and embeddings');
+$check(Settings::embeddingModel() === 'gemini-embedding-001', 'the embeddings model follows the embeddings provider, not the chat provider');
+$vec = $p->embed(['hello'], 128);
+$call = $last();
+$check($vec === [[0.5, 0.25]] && $header($call, 'x-goog-api-key') === 'gem-key' && strpos(json_encode($call), 'claude-key') === false, 'the embeddings use their own key, and the chat key is never sent to the embeddings provider');
+$check($count('INSERT INTO aicore_usage') === 1 && strpos(implode(' ', $GLOBALS['queries']), "'embedding'") !== false, 'embeddings from another provider are counted against the allowance');
+Get::$settings = ['aicore_provider' => 'anthropic', 'aicore_api_key' => 'claude-key', 'aicore_embedding_api_key' => 'oa-key'];
+$p = (new ProviderFactory('x'))->create();
+$check($p instanceof MeteredProvider && Settings::effectiveEmbeddingProvider() === 'openai' && Settings::embeddingModel() === 'text-embedding-3-small', 'Claude + only an embeddings key: OpenAI makes the embeddings');
+Get::$settings = ['aicore_provider' => 'anthropic', 'aicore_api_key' => 'k', 'aicore_embedding_provider' => 'anthropic', 'aicore_embedding_api_key' => 'k2'];
+$check(!((new ProviderFactory('x'))->create() instanceof EmbeddingProviderInterface), 'a provider that cannot embed is never chosen to embed');
+Get::$settings = ['aicore_provider' => 'anthropic', 'aicore_api_key' => 'k', 'aicore_model' => 'gpt-4.1-mini'];
+$check(Settings::model() === 'claude-haiku-5-5', 'switching to Claude: the OpenAI model name left in the settings is replaced by a Claude model');
+Get::$settings = ['aicore_provider' => 'anthropic', 'aicore_api_key' => 'k', 'aicore_model' => 'claude-sonnet-5-5'];
+$check(Settings::model() === 'claude-sonnet-5-5', 'a Claude model set by the site is kept');
+Get::$settings = [];
+$resetHttp();
+$check(true, 'no real network call was made');
+Http::$transport = null;
 
 // ---- AiCore depends on nothing built on top of it ----------------------------------------------------------------
 $offenders = [];

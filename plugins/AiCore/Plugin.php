@@ -88,6 +88,8 @@ class Plugin extends \FormaPlugin
             'aicore_provider' => ['string', 32, '', 20],
             'aicore_api_key' => ['password', 255, '', 30],
             'aicore_model' => ['string', 80, '', 40],
+            'aicore_embedding_provider' => ['string', 32, '', 45],
+            'aicore_embedding_api_key' => ['password', 255, '', 47],
             'aicore_embedding_model' => ['string', 80, '', 50],
             'aicore_embedding_dimensions' => ['int', 4, '', 60],
             'aicore_semantic_enabled' => ['enum', 3, 'on', 70],
@@ -95,6 +97,8 @@ class Plugin extends \FormaPlugin
             'aicore_semantic_ceiling' => ['int', 3, '', 90],
             'aicore_semantic_max_chunks' => ['int', 6, '', 100],
             'aicore_monthly_token_limit' => ['int', 10, '0', 110],
+            'aicore_azure_endpoint' => ['string', 255, '', 120],
+            'aicore_azure_api_version' => ['string', 20, '', 130],
         ];
     }
 }

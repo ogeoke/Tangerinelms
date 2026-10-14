@@ -71,7 +71,7 @@ class KnowledgeassistantAdmController extends AdmController
             try {
                 $result = (new ProviderFactory('knowledgeassistant'))->create()->testConnection();
             } catch (Throwable $e) {
-                $result = ['success' => false, 'status' => 'failed', 'provider' => ucfirst($providerName), 'model' => $model, 'message' => 'The AI provider connection test could not be completed.', 'diagnostic' => ['exception_class' => get_class($e), 'exception_message' => $e->getMessage()]];
+                $result = ['success' => false, 'status' => 'failed', 'provider' => self::providerLabel($providerName), 'model' => $model, 'message' => 'The AI provider connection test could not be completed.', 'diagnostic' => ['exception_class' => get_class($e), 'exception_message' => $e->getMessage()]];
             }
         }
         $testedAt = date('Y-m-d H:i:s');
@@ -274,6 +274,15 @@ class KnowledgeassistantAdmController extends AdmController
         return $data;
     }
 
+    /** the name of the provider as people know it ("Anthropic (Claude)", not "anthropic") */
+    private static function providerLabel(string $provider): string
+    {
+        $labels = ProviderFactory::providers();
+        $key = \Plugin\AiCore\Support\Settings::canonical($provider);
+
+        return $labels[$key] ?? ucfirst($provider);
+    }
+
     private function providerStatus(): array
     {
         $provider = (string)\FormaLms\lib\Get::sett('knowledgeassistant_provider', 'openai');
@@ -287,7 +296,7 @@ class KnowledgeassistantAdmController extends AdmController
             $message = !$hasKey ? 'Configure an API key before testing the connection.' : 'Configure the provider and model before testing the connection.';
         }
         $labels = ['connected' => 'Connected', 'failed' => 'Connection Failed', 'configuration_missing' => 'Configuration Missing', 'not_tested' => 'Not Tested'];
-        return ['provider' => ucfirst($provider ?: 'Not configured'), 'model' => $model ?: 'Not configured', 'api_key_configured' => $hasKey, 'status' => $status, 'status_label' => $labels[$status] ?? 'Not Tested', 'message' => $message, 'tested_at_display' => $testedAt !== '' ? date('M j, Y g:i A', strtotime($testedAt)) : 'Never'];
+        return ['provider' => $provider === '' ? 'Not configured' : self::providerLabel($provider), 'model' => $model ?: 'Not configured', 'api_key_configured' => $hasKey, 'status' => $status, 'status_label' => $labels[$status] ?? 'Not Tested', 'message' => $message, 'tested_at_display' => $testedAt !== '' ? date('M j, Y g:i A', strtotime($testedAt)) : 'Never'];
     }
 
     private function storeProviderTest(string $status, string $testedAt, string $message): void

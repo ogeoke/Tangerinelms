@@ -9,8 +9,13 @@ use Plugin\AiCore\Usage\UsageMeter;
  * Gives an AI plugin the configured provider. Every AI plugin asks this factory, so the provider, the key and the model are
  * set in one place, and the provider it gets counts its usage and respects the site's monthly allowance.
  *
- * Only OpenAI is wired up. A new provider is a class that implements AiProviderInterface (and EmbeddingProviderInterface to
- * make embeddings) plus one line in create(); no AI plugin has to change.
+ * OpenAI, Anthropic (Claude), Google Gemini and Azure OpenAI are wired up. A new provider is a class that implements
+ * AiProviderInterface (and EmbeddingProviderInterface to make embeddings) plus one line in make() and one in providers(); no AI
+ * plugin has to change.
+ *
+ * Claude makes no embeddings. A site that chats with Claude and wants search by meaning sets an embeddings provider
+ * (aicore_embedding_provider) and its key (aicore_embedding_api_key); without them, the plugins get a provider that says it cannot
+ * embed and fall back to search by words.
  */
 class ProviderFactory
 {
@@ -26,19 +31,60 @@ class ProviderFactory
         $this->meter = $meter ?: new UsageMeter();
     }
 
+    /** @return string[] the providers a site can choose, by the name stored in the setting */
+    public static function providers(): array
+    {
+        return ['openai' => 'OpenAI', 'anthropic' => 'Anthropic (Claude)', 'gemini' => 'Google Gemini', 'azure_openai' => 'Azure OpenAI'];
+    }
+
     public function create(): AiProviderInterface
     {
         if (!Settings::enabled()) {
             throw new AiException('The AI features are switched off.');
         }
-        switch (Settings::provider()) {
-            case 'openai':
-                $provider = new OpenAiProvider(Settings::apiKey(), Settings::model());
-                break;
-            default:
-                throw new AiException('Unsupported AI provider.');
-        }
+        $name = Settings::canonical(Settings::provider());
+        $chat = $this->make($name, Settings::apiKey(), Settings::model());
+        $embedder = $this->embedder($name, $chat);
 
-        return new MeteredProvider($provider, $this->meter, $this->plugin);
+        return $embedder !== null
+            ? new MeteredProvider($chat, $this->meter, $this->plugin, $embedder)
+            : new MeteredChatProvider($chat, $this->meter, $this->plugin);
+    }
+
+    /** @throws AiException for a provider that is not known */
+    private function make(string $name, string $apiKey, string $model): AiProviderInterface
+    {
+        switch ($name) {
+            case 'openai':
+                return new OpenAiProvider($apiKey, $model);
+            case 'anthropic':
+                return new AnthropicProvider($apiKey, $model);
+            case 'gemini':
+                return new GeminiProvider($apiKey, $model);
+            case 'azure_openai':
+                return new AzureOpenAiProvider($apiKey, $model, Settings::azureEndpoint(), Settings::azureApiVersion());
+        }
+        throw new AiException('Unsupported AI provider.');
+    }
+
+    /** the provider that makes the embeddings, or null when there is none that is ready */
+    private function embedder(string $chatName, AiProviderInterface $chat): ?EmbeddingProviderInterface
+    {
+        $explicit = Settings::embeddingProvider();
+        $key = Settings::embeddingApiKey();
+        if ($explicit === '' && $key === '') {
+            // nothing set for it: the chat provider, if it can
+            return $chat instanceof EmbeddingProviderInterface ? $chat : null;
+        }
+        $name = $explicit !== '' ? $explicit : Settings::effectiveEmbeddingProvider();
+        if (!in_array($name, Settings::EMBEDDING_PROVIDERS, true)) {
+            return null;
+        }
+        if ($name === $chatName && $key === '') {
+            return $chat instanceof EmbeddingProviderInterface ? $chat : null;
+        }
+        $provider = $this->make($name, $key !== '' ? $key : ($name === $chatName ? Settings::apiKey() : ''), $name === 'azure_openai' ? Settings::embeddingModel() : '');
+
+        return $provider instanceof EmbeddingProviderInterface && $provider->isConfigured() ? $provider : null;
     }
 }

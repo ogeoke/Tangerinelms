@@ -24,9 +24,13 @@ include __DIR__ . '/_tabs.php'; ?>
             <option value="on" <?= $settings['enabled'] === 'on' ? 'selected' : '' ?>>On</option>
             <option value="off" <?= $settings['enabled'] === 'off' ? 'selected' : '' ?>>Off</option>
         </select></label>
+    <?php $currentProvider = \Plugin\AiCore\Support\Settings::canonical((string)$settings['provider']) ?: 'openai'; ?>
     <label>Provider<select name="provider">
-            <option value="openai">OpenAI</option>
-        </select></label>
+            <?php foreach (\Plugin\AiCore\Ai\ProviderFactory::providers() as $providerKey => $providerName): ?>
+                <option value="<?= htmlspecialchars($providerKey, ENT_QUOTES, 'UTF-8') ?>" <?= $currentProvider === $providerKey ? 'selected' : '' ?>><?= htmlspecialchars($providerName, ENT_QUOTES, 'UTF-8') ?></option>
+            <?php endforeach; ?>
+        </select><small>Anthropic (Claude) does not make embeddings: for search by meaning, set an embeddings provider and key in the AiCore
+            settings. Azure OpenAI also needs its address and, as the model, the name of the chat deployment, in the AiCore settings.</small></label>
     <label>API Key<input type="password" name="api_key" value="" autocomplete="new-password"
                          placeholder="Leave blank to keep the current key"><small>The stored key is never returned to
             this page.</small><small class="ka-provider-unsaved" hidden>Save the settings before testing a newly entered

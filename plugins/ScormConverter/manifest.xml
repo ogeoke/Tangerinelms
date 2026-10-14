@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plugin_manifest>
+    <title>SCORM Converter</title>
+    <author>Zercom Systems</author>
+    <name>ScormConverter</name>
+    <version>1.0.0</version>
+    <description>Turns video, audio, PDF, Word, PowerPoint, pictures and text files into SCORM packages that report completion to the LMS.</description>
+    <category>content</category>
+    <icon>file-archive</icon>
+</plugin_manifest>

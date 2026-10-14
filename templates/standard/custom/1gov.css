@@ -446,7 +446,7 @@ body.dark-skin .tabs-wrapper > ul.nav-underline > li.active {
 }
 
 .onegov-app-switcher-menu {
-  width: 288px;
+  width: 288px !important; /* beats AdminLTE's .main-header .navbar-nav > li.dropdown > .dropdown-menu { width: auto } */
   padding: 10px;
   border: 0 !important;
   border-radius: 8px;

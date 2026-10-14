@@ -449,7 +449,7 @@ class Tags
 		FROM  ' . $this->_tag_t . ' AS t
 			JOIN ' . $this->_tagrel_t . ' AS rel
 			ON ( t.id_tag = rel.id_tag )
-		WHERE 0 ';
+		WHERE 1 = 0 ';
         if (is_array($arr_resources)) {
             foreach ($arr_resources as $type => $id_list) {
                 $query .= " OR ( rel.resource_type = '" . $type . "' AND rel.id_resource IN ( " . implode(',', $id_list) . ' ) ) ';

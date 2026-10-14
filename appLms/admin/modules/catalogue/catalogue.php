@@ -60,7 +60,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                 $query_catalogue = '
                 SELECT idCatalogue, name, description
                 FROM %lms_catalogue
-                WHERE 0
+                WHERE 1 = 0
                 ORDER BY name';
             } else {
                 $query_catalogue = '

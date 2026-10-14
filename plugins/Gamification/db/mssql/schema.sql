@@ -19,6 +19,8 @@
 -- reversal_of_id and winner_rank use filtered unique indexes (WHERE ... IS NOT
 -- NULL). Filtered indexes need QUOTED_IDENTIFIER/ANSI_NULLS ON (the PDO
 -- sqlsrv / ODBC default).
+-- Grant history (user_badges, user_achievements): the unique key starts with
+-- the foreign-key column and ends with tenant_id (one Enterprise row per key).
 -- Statement rules (SchemaInstaller splits exactly like PluginmanagerAdm::
 -- importSqlFile): statements are split on a semicolon at end of line and
 -- comment lines are stripped, so no statement
@@ -336,7 +338,6 @@ BEGIN
         updated_at DATETIME NULL,
         CONSTRAINT gmf_fk_user_ach_achievement FOREIGN KEY (achievement_id) REFERENCES learning_gamification_achievements (id)
     )
-    CREATE UNIQUE INDEX gmf_user_ach_unique ON learning_gamification_user_achievements (achievement_id, user_id)
     CREATE INDEX gmf_user_ach_user ON learning_gamification_user_achievements (user_id, unlocked_at)
     CREATE INDEX gmf_user_ach_tenant ON learning_gamification_user_achievements (tenant_id, unlocked_at)
     CREATE INDEX gmf_user_achievements_tenant ON learning_gamification_user_achievements (tenant_id)
@@ -702,11 +703,16 @@ IF COL_LENGTH('learning_gamification_polls', 'rating_high_label') IS NULL ALTER 
 IF COL_LENGTH('learning_gamification_quiz_attempts', 'score') IS NULL ALTER TABLE learning_gamification_quiz_attempts ADD score INT NULL;
 IF COL_LENGTH('learning_gamification_quiz_attempts', 'max_score') IS NULL ALTER TABLE learning_gamification_quiz_attempts ADD max_score INT NULL;
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'gmf_levels_threshold' AND object_id = OBJECT_ID('learning_gamification_levels')) CREATE UNIQUE INDEX gmf_levels_threshold ON learning_gamification_levels (tenant_id, min_xp);
-IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'gmf_user_badges_seq' AND object_id = OBJECT_ID('learning_gamification_user_badges')) CREATE UNIQUE INDEX gmf_user_badges_seq ON learning_gamification_user_badges (badge_id, user_id, grant_seq);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'gmf_user_badges_key' AND object_id = OBJECT_ID('learning_gamification_user_badges')) CREATE UNIQUE INDEX gmf_user_badges_key ON learning_gamification_user_badges (grant_key) WHERE grant_key IS NOT NULL;
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'gmf_processed_rule_time' AND object_id = OBJECT_ID('learning_gamification_processed_events')) CREATE INDEX gmf_processed_rule_time ON learning_gamification_processed_events (rule_id, user_id, occurred_at);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'gmf_poll_responses_rating' AND object_id = OBJECT_ID('learning_gamification_poll_responses')) CREATE INDEX gmf_poll_responses_rating ON learning_gamification_poll_responses (poll_id, rating);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'gmf_quiz_attempts_score' AND object_id = OBJECT_ID('learning_gamification_quiz_attempts')) CREATE INDEX gmf_quiz_attempts_score ON learning_gamification_quiz_attempts (quiz_id, status, score_pct);
+-- Tenant-aware grant uniqueness (TENANT_KEYS in tools/gen-schema.py): add the tenant key,
+-- create the new unique index, and only then drop the released tenant-blind one.
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'gmf_user_badges_tenant_seq' AND object_id = OBJECT_ID('learning_gamification_user_badges')) CREATE UNIQUE INDEX gmf_user_badges_tenant_seq ON learning_gamification_user_badges (badge_id, user_id, grant_seq, tenant_id);
+IF EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'gmf_user_badges_seq' AND object_id = OBJECT_ID('learning_gamification_user_badges')) AND (SELECT COUNT(*) FROM sys.indexes i JOIN sys.index_columns ic ON ic.object_id = i.object_id AND ic.index_id = i.index_id JOIN sys.columns c ON c.object_id = ic.object_id AND c.column_id = ic.column_id WHERE i.object_id = OBJECT_ID('learning_gamification_user_badges') AND i.name = 'gmf_user_badges_tenant_seq' AND i.is_unique = 1 AND i.has_filter = 0 AND ((ic.key_ordinal = 1 AND c.name = 'badge_id') OR (ic.key_ordinal = 2 AND c.name = 'user_id') OR (ic.key_ordinal = 3 AND c.name = 'grant_seq') OR (ic.key_ordinal = 4 AND c.name = 'tenant_id'))) = 4 AND (SELECT COUNT(*) FROM sys.indexes i JOIN sys.index_columns ic ON ic.object_id = i.object_id AND ic.index_id = i.index_id JOIN sys.columns c ON c.object_id = ic.object_id AND c.column_id = ic.column_id WHERE i.object_id = OBJECT_ID('learning_gamification_user_badges') AND i.name = 'gmf_user_badges_tenant_seq' AND ic.key_ordinal > 0) = 4 DROP INDEX gmf_user_badges_seq ON learning_gamification_user_badges;
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'gmf_user_ach_tenant_unique' AND object_id = OBJECT_ID('learning_gamification_user_achievements')) CREATE UNIQUE INDEX gmf_user_ach_tenant_unique ON learning_gamification_user_achievements (achievement_id, user_id, tenant_id);
+IF EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'gmf_user_ach_unique' AND object_id = OBJECT_ID('learning_gamification_user_achievements')) AND (SELECT COUNT(*) FROM sys.indexes i JOIN sys.index_columns ic ON ic.object_id = i.object_id AND ic.index_id = i.index_id JOIN sys.columns c ON c.object_id = ic.object_id AND c.column_id = ic.column_id WHERE i.object_id = OBJECT_ID('learning_gamification_user_achievements') AND i.name = 'gmf_user_ach_tenant_unique' AND i.is_unique = 1 AND i.has_filter = 0 AND ((ic.key_ordinal = 1 AND c.name = 'achievement_id') OR (ic.key_ordinal = 2 AND c.name = 'user_id') OR (ic.key_ordinal = 3 AND c.name = 'tenant_id'))) = 3 AND (SELECT COUNT(*) FROM sys.indexes i JOIN sys.index_columns ic ON ic.object_id = i.object_id AND ic.index_id = i.index_id JOIN sys.columns c ON c.object_id = ic.object_id AND c.column_id = ic.column_id WHERE i.object_id = OBJECT_ID('learning_gamification_user_achievements') AND i.name = 'gmf_user_ach_tenant_unique' AND ic.key_ordinal > 0) = 3 DROP INDEX gmf_user_ach_unique ON learning_gamification_user_achievements;
 IF COL_LENGTH('learning_gamification_quizzes', 'title') < 510 ALTER TABLE learning_gamification_quizzes ALTER COLUMN title NVARCHAR(255) NOT NULL;
 -- Hash keys released as CHAR(64): NVARCHAR(64) on SQL Server (see RETYPED in tools/gen-schema.py).
 -- The unique index is rebuilt around the type change; the data is kept.

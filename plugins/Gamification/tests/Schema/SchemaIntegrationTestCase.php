@@ -84,6 +84,12 @@ abstract class SchemaIntegrationTestCase extends TestCase
         return (int)$this->db()->scalar($sql) === 1;
     }
 
+    /** The database's current time, as SQL. */
+    private function now(): string
+    {
+        return $this->db()->driver() === 'mssql' ? 'GETDATE()' : 'CURRENT_TIMESTAMP';
+    }
+
     private function assertAccepted(string $sql): void
     {
         $this->assertNull($this->db()->exec($sql), 'should be accepted: ' . $sql);
@@ -248,12 +254,37 @@ abstract class SchemaIntegrationTestCase extends TestCase
         $ub = self::P . 'user_badges';
         $k1 = str_repeat('b', 64);
         $this->assertAccepted("INSERT INTO $ub (tenant_id, user_id, badge_id, grant_seq, grant_key) VALUES (NULL, 42, $badge, 1, '$k1')");
-        $this->assertRejected("INSERT INTO $ub (tenant_id, user_id, badge_id, grant_seq) VALUES (NULL, 42, $badge, 1)", 'same grant number twice');
+        $this->assertRejected("INSERT INTO $ub (tenant_id, user_id, badge_id, grant_seq) VALUES (NULL, 42, $badge, 1)", 'same grant number twice (Enterprise)');
         $this->assertRejected("INSERT INTO $ub (tenant_id, user_id, badge_id, grant_seq, grant_key) VALUES (NULL, 42, $badge, 2, '$k1')", 'same grant key twice');
         $this->assertAccepted("INSERT INTO $ub (tenant_id, user_id, badge_id, grant_seq) VALUES (NULL, 42, $badge, 2)");
-        $this->assertAccepted("INSERT INTO $ub (tenant_id, user_id, badge_id, grant_seq) VALUES (NULL, 42, $badge, 3)");
+        $this->assertAccepted("INSERT INTO $ub (tenant_id, user_id, badge_id, grant_seq, revoked_at) VALUES (NULL, 42, $badge, 3, " . $this->now() . ")");
+        $this->assertRejected("INSERT INTO $ub (tenant_id, user_id, badge_id, grant_seq) VALUES (NULL, 42, $badge, 3)", 'a revoked grant keeps its number: never reused');
         $this->assertAccepted("INSERT INTO $ub (tenant_id, user_id, badge_id, grant_seq) VALUES (NULL, 43, $badge, 1)");
         $this->assertSame(3, $this->rows('user_badges', "badge_id = $badge AND grant_key IS NULL"), 'grants without a key are unlimited (NULLs distinct)');
+    }
+
+    /**
+     * Tenant-aware grant uniqueness: (badge, learner, grant number) is unique
+     * PER TENANT - Cloud tenants are independent, Enterprise (tenant_id IS
+     * NULL) is one tenant: a row of one tenant never blocks another's, a
+     * duplicate within a tenant (Enterprise included) is refused.
+     */
+    #[Depends('testFreshInstallCreatesEveryTableAndSeedsEnterpriseDefaults')]
+    public function testBadgeGrantNumbersAreUniquePerTenantIncludingEnterpriseNull(): void
+    {
+        $this->assertAccepted("INSERT INTO " . self::P . "badges (tenant_id, name, max_obtainable) VALUES (NULL, 'Shared id', 5)");
+        $badge = (int)$this->db()->scalar('SELECT MAX(id) FROM ' . self::P . 'badges');
+        $ub = self::P . 'user_badges';
+        $row = static fn(string $tenant, int $seq): string => "INSERT INTO $ub (tenant_id, user_id, badge_id, grant_seq) VALUES ($tenant, 77, $badge, $seq)";
+        $this->assertAccepted($row('31', 1));
+        $this->assertAccepted($row('32', 1), 'Cloud tenant 32 independent of tenant 31');
+        $this->assertAccepted($row('NULL', 1), 'Enterprise independent of the Cloud tenants');
+        $this->assertRejected($row('NULL', 1), 'duplicate Enterprise grant');
+        $this->assertRejected($row('31', 1), 'duplicate grant in Cloud tenant 31');
+        $this->assertRejected($row('32', 1), 'duplicate grant in Cloud tenant 32');
+        $this->assertAccepted($row('31', 2), 'repeatable badge: the next grant number');
+        $this->assertSame(4, $this->rows('user_badges', "badge_id = $badge AND user_id = 77"));
+        $this->assertRejected("INSERT INTO $ub (tenant_id, user_id, badge_id, grant_seq) VALUES (31, 77, 999999, 1)", 'the foreign key is still enforced');
     }
 
     #[Depends('testFreshInstallCreatesEveryTableAndSeedsEnterpriseDefaults')]
@@ -265,6 +296,24 @@ abstract class SchemaIntegrationTestCase extends TestCase
         $this->assertAccepted("INSERT INTO $ua (tenant_id, user_id, achievement_id) VALUES (NULL, 42, $a)");
         $this->assertRejected("INSERT INTO $ua (tenant_id, user_id, achievement_id) VALUES (NULL, 42, $a)", 'second unlock row');
         $this->assertRejected("DELETE FROM " . self::P . "achievements WHERE id = $a", 'unlocked achievement cannot be hard-deleted');
+    }
+
+    /** One achievement row (progress, then the unlock - revoked or not) per tenant, achievement and learner. */
+    #[Depends('testFreshInstallCreatesEveryTableAndSeedsEnterpriseDefaults')]
+    public function testAchievementRowsAreUniquePerTenantIncludingEnterpriseNull(): void
+    {
+        $this->assertAccepted("INSERT INTO " . self::P . "achievements (tenant_id, name, progress_type) VALUES (NULL, 'Shared goal id', 'xp_earned')");
+        $a = (int)$this->db()->scalar('SELECT MAX(id) FROM ' . self::P . 'achievements');
+        $ua = self::P . 'user_achievements';
+        $row = static fn(string $tenant, string $unlocked = 'NULL', string $revoked = 'NULL'): string => "INSERT INTO $ua (tenant_id, user_id, achievement_id, unlocked_at, revoked_at) VALUES ($tenant, 78, $a, $unlocked, $revoked)";
+        $this->assertAccepted($row('31', $this->now(), $this->now()), 'a revoked unlock (history) in Cloud tenant 31');
+        $this->assertRejected($row('31', $this->now()), 'the revoked unlock is never re-earned: no second row for tenant 31');
+        $this->assertAccepted($row('32'), 'Cloud tenant 32 independent of tenant 31');
+        $this->assertAccepted($row('NULL', $this->now()), 'Enterprise independent of the Cloud tenants');
+        $this->assertRejected($row('NULL'), 'duplicate Enterprise row');
+        $this->assertRejected($row('32'), 'duplicate row in Cloud tenant 32');
+        $this->assertSame(3, $this->rows('user_achievements', "achievement_id = $a AND user_id = 78"));
+        $this->assertRejected("INSERT INTO $ua (tenant_id, user_id, achievement_id) VALUES (31, 78, 999999)", 'the foreign key is still enforced');
     }
 
     // ------------------------------------------------------------------ integrity constraints

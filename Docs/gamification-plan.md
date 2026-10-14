@@ -5029,14 +5029,14 @@ Deliberate cross-tenant reads (`*AcrossTenants`) touch only core / LMS tables or
 
 #### Remaining tenant-isolation concerns (not changed here; recorded)
 
-1. **Uniqueness keys are not tenant-aware** (schema): `user_achievements UNIQUE (achievement_id, user_id)` and `user_badges UNIQUE (badge_id, user_id, grant_seq)`. A corrupt foreign row with the same (object, learner) pair can make a legitimate insert of the owning tenant fail (availability, not disclosure). Reads now ignore such a row. Fixing the constraint is a schema change, out of scope here: a read-only audit reproduced the collision on all three engines, and the fix is approved as the separate **Tenant-Aware Grant Uniqueness** milestone (below).
+1. **Uniqueness keys are not tenant-aware** (schema): `user_achievements UNIQUE (achievement_id, user_id)` and `user_badges UNIQUE (badge_id, user_id, grant_seq)`. A corrupt foreign row with the same (object, learner) pair can make a legitimate insert of the owning tenant fail (availability, not disclosure). Reads now ignore such a row. Fixing the constraint is a schema change, out of scope here: a read-only audit reproduced the collision on all three engines, and it is fixed by the separate **Tenant-Aware Grant Uniqueness** milestone (below, COMPLETE).
 2. **Achievement course and LMS sources** (`AchievementSourceRepository`: course completion, LO tracking, course tests, certificates) count the learner's own Forma records by learner id, as designed in M7. They do not apply `learning_course.tenant_id` (Engagement and the course picker do). This is a learner's own LMS activity, not another tenant's Gamification data. Aligning it would change course-completion achievement semantics. **Course-Achievement Tenancy: DEFERRED — PRODUCT/DOMAIN DECISION**; the source semantics are not modified.
 3. **MariaDB Overview KPIs** cost about 25 ms more each at 40,000 rows per tenant per table (measured above); acceptable now, and to be watched at larger volumes.
 4. **Real-Forma verification hygiene:** snapshot full `core_user` rows (not only checksums) before any verification login, so that login bookkeeping can always be restored byte-for-byte.
 
-### Tenant-Aware Grant Uniqueness: APPROVED DESIGN — NOT IMPLEMENTED
+### Tenant-Aware Grant Uniqueness: COMPLETE — APPROVED (2026-10-14)
 
-The next milestone. Its design was approved after a read-only persistence audit; no schema has changed yet.
+Implemented as approved (candidate C). The audit and the approved design are kept below, followed by the implementation, migration, verification and operational notes.
 
 **Problem (reproduced in the audit).**
 - `user_badges` has `UNIQUE (badge_id, user_id, grant_seq)` and `user_achievements` has `UNIQUE (achievement_id, user_id)`. Neither includes the tenant.
@@ -5089,6 +5089,117 @@ The steps are idempotent (`schema.sql` runs on every update), and an interrupted
 - **To change:** `db/{mysqli,mssql}/schema.sql`, `tools/gen-schema.py` (FK-leading `tenant_uq` variant), `CanonicalSchema` / `SchemaInstaller` verification, and the schema, upgrade and FK tests.
 - **New tests:** a behavioural collision test and its mutants.
 
+#### Implementation
+
+**Keys (both fresh install and upgrade end in exactly this schema).**
+
+| Table | MySQL / MariaDB | SQL Server | Replaces (dropped) |
+|---|---|---|---|
+| `user_badges` | `UNIQUE gmf_user_badges_tenant_seq (badge_id, user_id, grant_seq, tenant_uq)` | `UNIQUE gmf_user_badges_tenant_seq (badge_id, user_id, grant_seq, tenant_id)` | `gmf_user_badges_seq (badge_id, user_id, grant_seq)` |
+| `user_achievements` | `UNIQUE gmf_user_ach_tenant_unique (achievement_id, user_id, tenant_uq)` | `UNIQUE gmf_user_ach_tenant_unique (achievement_id, user_id, tenant_id)` | `gmf_user_ach_unique (achievement_id, user_id)` |
+
+- MySQL / MariaDB: `tenant_uq INT AS (COALESCE(tenant_id, -1)) VIRTUAL` on both tables. `tenant_id` is never written as a sentinel; Enterprise stays `tenant_id IS NULL`.
+- The foreign-key column leads each new key, so on InnoDB the new key backs the FK (the old key could not be dropped otherwise, error 1553).
+- `grant_key` stays globally unique (`gmf_user_badges_key`), unchanged.
+- No production PHP changed: the XP ledger, reward idempotency, `BadgeService::grant` (badge row lock, tenant-scoped `nextSeq`) and `AchievementService::unlock` (insert, duplicate-key catch, scoped re-read) are untouched. They catch any `DbException` and never depend on an index name.
+
+**Files.**
+- `tools/gen-schema.py`: `TENANT_KEYS` (new key, columns, retired key) and `TENANT_UQ_VIRTUAL`. Generates the fresh-install keys (MySQL inside `CREATE TABLE`; SQL Server through the guarded statement only), the guarded upgrade statements, and the `CanonicalSchema` model (`tenant_uq_added`, `unique_keys`, `retired_indexes`).
+- `db/mysqli/schema.sql`, `db/mssql/schema.sql`, `src/Install/CanonicalSchema.php`: regenerated. The FK-compatible table order is unchanged.
+- `src/Install/SchemaInstaller.php`:
+  - `check()` accepts a released table without `tenant_uq` (the update adds it).
+  - `verify()` additionally requires each new key to be UNIQUE, unfiltered and to have exactly the canonical columns in order; it reports a retired key that is still present, and (MySQL / MariaDB) a `tenant_uq` whose expression is not `COALESCE(tenant_id, -1)`. MySQL reports the expression as `coalesce(`tenant_id`,-(1))` and MariaDB as `coalesce(`tenant_id`,-1)`; both are normalised.
+
+**Migration (`schema.sql` runs on every install and update; every step is guarded and idempotent).**
+1. *Inspect / check:* the installer's preflight compares the existing schema with the canonical model (the released schema is accepted).
+2. *Data:* nothing is rewritten. The released data has no duplicate under the new keys (they are strictly finer than the old ones), so creation cannot fail on existing rows.
+3. *Add the column* (MySQL / MariaDB) if missing: `ALTER TABLE … ADD COLUMN tenant_uq … VIRTUAL`.
+4. *Create the new unique key* if missing.
+5. *Verify, then drop:* the released key is dropped only when the new key exists and is UNIQUE, not filtered, and has exactly the canonical columns in the canonical order (MySQL: `information_schema.statistics`; SQL Server: `sys.indexes` / `index_columns`). Otherwise it is left in place.
+6. *Verify:* `SchemaInstaller::verify()` fails the install (stage VERIFY, the old key kept, the reason reported) on any deviation.
+
+While both keys exist the rules are only stricter, so an update interrupted at any step is safe, and the next update completes it (tested after every step).
+
+**Verification.**
+- **Behavioral collision tests**, in four directions (A → B, B → A, Enterprise → Cloud, Cloud → Enterprise; `TenantJoinIntegrationTestCase::testAnotherTenantsStrayRowNeverBlocksALegitimateGrantOrUnlock`):
+  - a stray row of another tenant no longer blocks `grantManual`, `grantAutomatic` (repeatable, grants 1 and 2) or `unlockManual`;
+  - `max_obtainable` still refuses (409);
+  - the stray rows are untouched;
+  - same-tenant duplicates are refused by the keys.
+- **Schema tests** (`SchemaIntegrationTestCase`):
+  - per-tenant uniqueness including Enterprise NULL: duplicate Enterprise and duplicate same-tenant rows are rejected, and tenants 31 / 32 / NULL coexist;
+  - a revoked grant's number is never reused;
+  - the next `grant_seq` is accepted;
+  - one achievement row per (tenant, achievement, learner);
+  - `grant_key` stays global;
+  - foreign keys are enforced.
+- **Upgrade tests** (`SchemaUpgradeTestCase`; fixture `tests/Schema/fixtures/xt/*` = the committed `9597331b1` `schema.sql`):
+  - the defect is reproduced on the released schema;
+  - the update then leaves every grant and unlock identical: Enterprise and tenants 31 / 32, repeatable seq 1–3, revoked grant, progress, unlock and revoked unlock;
+  - the collision is fixed, and duplicates, the global `grant_key` and both foreign keys are still enforced;
+  - reruns are no-ops;
+  - an interruption after each step (6 on MySQL / MariaDB, 4 on SQL Server) never leaves a table without a unique key, and the next update completes it with the data kept;
+  - a wrong replacement (non-unique, or without the tenant) never causes the released key to be dropped: the install fails at VERIFY with the reason, and the other table is still upgraded;
+  - a wrong column order and a wrong `tenant_uq` expression are reported exactly.
+- **Concurrency:** the existing badge and achievement concurrency tests (concurrent replays award once, distinct grants stop at the maximum, concurrent unlocks and evaluations unlock once) pass on the new keys on three engines.
+- **Matrix (final verification, 2026-10-14, `tests/run-matrix.sh`, exit 0)**, including every new test (also the wrong-expression test) and the M7, M8a, M8b, M9B1, M9B2 and Cross-Tenant regressions:
+
+  | Engine | Tests | Assertions | Skipped | Failures | Errors | Warnings |
+  |---|---|---|---|---|---|---|
+  | MySQL 8.0 (unit + schema + infrastructure) | 1,165 | 14,758 | 423 | 0 | 0 | 0 |
+  | MariaDB 10.11 (MySQL-driver suites) | 405 | 6,285 | 8 | 0 | 0 | 0 |
+  | SQL Server 2022 (MSSQL-driver suites) | 405 | 5,331 | 10 | 0 | 0 | 0 |
+
+  Skips:
+  - MySQL: the SQL Server-only suites and the 8 `GMF_PERF` measurements;
+  - MariaDB: the 8 `GMF_PERF` measurements;
+  - SQL Server: the 8 `GMF_PERF` measurements, the unsigned-integer test, and the wrong-`tenant_uq`-expression test (MySQL / MariaDB only: SQL Server keys use `tenant_id` itself).
+
+  An earlier final run showed 2 MySQL upgrade failures (`Cannot drop index 'gmf_user_badges_seq'`). The cause: an isolated mutant re-check (drop-before-create) rewrote `schema.sql` on disk while that run was in progress. The files were verified byte-identical afterwards, the failures did not reproduce in 44 targeted reruns, and a clean run without concurrent activity passed. Lesson: never run mutants concurrently with a matrix.
+- **Final migration checks:**
+  - the generator regenerates `schema.sql` (both engines) and `CanonicalSchema.php` byte-identically;
+  - fresh install, upgrade from the previous committed schema, interrupted-step resume, rejection of a conflicting replacement, wrong column order and wrong expression, no early drop of the old key, foreign keys enforced and idempotent reruns are all covered by the passing suites above on three engines (expression: MySQL / MariaDB).
+- **Mutants:** 12 / 12 killed, each by a behavioral assertion, not by an unrelated setup failure. The first, incoherent version of the sentinel mutant failed at install; it was rewritten and then killed behaviorally. Drop-before-create is refused by InnoDB itself (FK 1553), which fails the update. Implementation and tests are unchanged since the mutant runs. Generator mutants are coherent (schema and canonical model regenerated, so the installer's own verification agrees with them); an unmutated baseline passes every targeted suite. Sources were restored byte-for-byte (SHA-256 checked).
+
+  | Mutant | Killed by |
+  |---|---|
+  | Keys without the tenant | stray-row test (duplicate key), per-tenant schema tests, upgrade tests — three engines |
+  | MySQL keys on nullable `tenant_id` | duplicate Enterprise rows accepted (MySQL / MariaDB) |
+  | Non-unique new key (installer check also weakened) | same-tenant duplicates accepted (three engines). The concurrency tests do **not** kill it: the services serialize on their own, so the key is a second line of defense |
+  | Released key kept | stray-row test (MySQL / MariaDB), upgrade tests (three engines) |
+  | Released key dropped first | interrupted-upgrade test: a table without a unique key |
+  | Drop guard weakened | wrong-replacement test: the released key dropped behind a non-unique key (three engines) |
+  | Sentinel that collides (`COALESCE(tenant_id, 31)`) | Enterprise row blocked by tenant 31 |
+  | Installer: retired-key check, unique-key check, `tenant_uq_added`, expression check or column-order check removed | the corresponding upgrade / verify test |
+
+#### Performance and production impact
+
+Measured on the isolated test servers. Each case starts from the released schema, uses Enterprise + three tenants, and runs the whole new `schema.sql` while a second connection inserts a grant every 20 ms.
+
+| Engine | Rows (grants / achievement rows) | add `tenant_uq` | new badge key | drop old badge key | new achievement key | drop old achievement key | whole update | concurrent insert, max wait |
+|---|---|---|---|---|---|---|---|---|
+| MySQL 8.0 | 100k / 50k | 0.09 s | 0.33 s | 0.01 s | 0.14 s | < 0.01 s | 0.69 s | 76 ms |
+| MySQL 8.0 | 1M / 500k | 0.03 s | 3.44 s | 0.01 s | 1.30 s | < 0.01 s | 4.98 s | 75 ms |
+| MariaDB 10.11 | 100k / 50k | 0.01 s | 0.13 s | 0.02 s | 0.06 s | < 0.01 s | 0.27 s | 12 ms |
+| MariaDB 10.11 | 1M / 500k | 0.04 s | 2.17 s | 0.03 s | 0.68 s | < 0.01 s | 2.97 s | 30 ms |
+| SQL Server 2022 (Developer) | 100k / 50k | — | 0.18 s | 0.10 s | 0.06 s | 0.06 s | 0.45 s | 184 ms |
+| SQL Server 2022 (Developer) | 1M / 500k | — | 0.70 s | 0.12 s | 0.37 s | 0.06 s | 1.31 s | 701 ms |
+
+- **MySQL / MariaDB locking:**
+  - the VIRTUAL column is added `INSTANT` (metadata only, no table copy);
+  - the unique key is built `INPLACE` with concurrent DML allowed (`LOCK=NONE` is the default for a secondary index): writes continued throughout, with only short metadata locks at the start and end;
+  - dropping the old key is in place / metadata-only.
+- **SQL Server locking:**
+  - the statements build the index **offline** (no `ONLINE` option, so that one script works on every edition); writes to that table wait for the build, which is the 701 ms measured at 1M rows;
+  - `ONLINE = ON` is available only on Enterprise / Developer (and Azure SQL), not on Standard / Express / Web, so it is not used, and it is not claimed that all editions support online builds;
+  - dropping a non-clustered index is metadata-only but takes a short schema-modification lock.
+- **Recommendation:** run the update in a normal maintenance window, or at low traffic. Expect seconds per million grant rows; on SQL Server Standard / Express, grant writes pause for the duration of the build. Cross-tenant data is never rewritten.
+- **Rollback limitation:**
+  - before the old keys are dropped, rolling back means dropping the new key and the column;
+  - after they are dropped, the old keys can be recreated only if no cross-tenant (object, learner) pair has been written since — exactly what the new keys allow. Rollback is therefore forward-fix only;
+  - the plugin keeps no down-migration.
+- **Canonical comparison:** a fresh install and an upgraded install both pass `verify()` against the same `CanonicalSchema`. On MySQL / MariaDB, `tenant_uq` is in a different column position after an upgrade (appended); position is not part of the schema contract.
+
 **Course-Achievement Tenancy: DEFERRED — PRODUCT/DOMAIN DECISION.** It is not part of this milestone, and course-achievement source semantics are not modified.
 
 ### Milestones (in order; each ends in a reviewable, tested state)
@@ -5106,9 +5217,9 @@ The steps are idempotent (`schema.sql` runs on every update), and an interrupted
 | M8 | Read paths → real data | Learner Hub (rank, streak, activity, mini leaderboard), Activity, Leaderboard (basic); admin Transactions (server CSV), the remaining Overview KPIs; "Preview data" markers. (Levels, badges and achievements on the Hub, learner Badges / Achievements and the Overview badge / achievement widgets are real since M5.) | No mock calls on those paths; empty-database check |
 | M9 | Reports on real data — **COMPLETE** (M9B1 + M9B2) | M9B1: Learner Summary, XP / Transactions, Badges & Achievements, Leaderboard via providers with SQL-level filter, sort and page. M9B2: Challenge, Quiz, Poll (privacy threshold), Engagement | Report totals match the ledger; exports match the page (met, see M9B1 and M9B2) |
 | — | Cross-Tenant Join Hardening Audit — **COMPLETE** | Every tenant-owned referenced object in all read-model joins and cross-definition aggregates scoped by its own predicate; the five deferred M9B2 findings, 4 companions and a 14-query aggregate class fixed | Met: leaks reproduced then fixed; Cloud A/B and Enterprise tests; 51 / 51 behavioural security mutants killed; plugin-wide scan |
-| — | Tenant-Aware Grant Uniqueness — **APPROVED — NOT STARTED** | Tenant-aware unique keys on `user_badges` / `user_achievements` (design above) | Collision fixed on three engines; Enterprise uniqueness kept; new indexes verified before the old ones are dropped |
+| — | Tenant-Aware Grant Uniqueness — **COMPLETE — APPROVED** | Tenant-aware unique keys on `user_badges` / `user_achievements` (design and implementation above) | Met: collision fixed on three engines (behavioral, four directions); Enterprise uniqueness kept; new key verified before the old one is dropped; interrupted / rerun upgrades tested; 12 / 12 mutants killed |
 | M10 | Verification | Tenant isolation pass, both-driver regression, responsive UI regression, §0 updated | All acceptance criteria met |
 
 ---
 
-**STATUS (2026-09-29): PHASE 2 (UI) COMPLETE — PHASE 3 (BACKEND FOUNDATION) IN PROGRESS: M0 + M1 (`ce840eea6`), M2 (`19cd43a92`), M3 (`fcf5af426`) COMPLETE; M4 (`ec19aa114`) COMPLETE; M5 (`123d5110e`) COMPLETE; M6 (`b38ebfba5`) COMPLETE; installer fix (`84f422442`) COMPLETE, real Plugin Manager install succeeded; Phase 4A COMPLETE; Phase 4B (event coverage & reliability hardening) COMPLETE; Phase 4C (persistent event outbox) COMPLETE (`7d36ba511`); Phase 5A (Challenge runtime) COMPLETE (`240688273`); Phase 5B (Poll runtime) COMPLETE (`dc4231f27`); Phase 5C (Quiz runtime) COMPLETE (`993254265`); M7 (Achievements & Leaderboards runtime) COMPLETE (`47371c28f`); M8a (Gamification read models) COMPLETE (`6c103953a`); M8b (Administrative gamification operations) COMPLETE (`dbe1ec939`); M9A (Reports audit) approved; M9B1 (first four reports on real data) COMPLETE (`90d599a21`); M9B2 (Challenge, Quiz, Poll, Engagement reports + referenced-object tenant hardening) COMPLETE, awaiting review — M9 Reports COMPLETE; Cross-Tenant Join Hardening Audit COMPLETE; next: Tenant-Aware Grant Uniqueness (APPROVED — NOT STARTED); Course-Achievement Tenancy DEFERRED; Streak and Notifications NOT STARTED**
+**STATUS (2026-09-29): PHASE 2 (UI) COMPLETE — PHASE 3 (BACKEND FOUNDATION) IN PROGRESS: M0 + M1 (`ce840eea6`), M2 (`19cd43a92`), M3 (`fcf5af426`) COMPLETE; M4 (`ec19aa114`) COMPLETE; M5 (`123d5110e`) COMPLETE; M6 (`b38ebfba5`) COMPLETE; installer fix (`84f422442`) COMPLETE, real Plugin Manager install succeeded; Phase 4A COMPLETE; Phase 4B (event coverage & reliability hardening) COMPLETE; Phase 4C (persistent event outbox) COMPLETE (`7d36ba511`); Phase 5A (Challenge runtime) COMPLETE (`240688273`); Phase 5B (Poll runtime) COMPLETE (`dc4231f27`); Phase 5C (Quiz runtime) COMPLETE (`993254265`); M7 (Achievements & Leaderboards runtime) COMPLETE (`47371c28f`); M8a (Gamification read models) COMPLETE (`6c103953a`); M8b (Administrative gamification operations) COMPLETE (`dbe1ec939`); M9A (Reports audit) approved; M9B1 (first four reports on real data) COMPLETE (`90d599a21`); M9B2 (Challenge, Quiz, Poll, Engagement reports + referenced-object tenant hardening) COMPLETE, awaiting review — M9 Reports COMPLETE; Cross-Tenant Join Hardening Audit COMPLETE; Tenant-Aware Grant Uniqueness COMPLETE — APPROVED; Course-Achievement Tenancy DEFERRED; Streak NOT STARTED; Notifications NOT STARTED**

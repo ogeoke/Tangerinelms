@@ -19,6 +19,9 @@
 -- COALESCE(tenant_id, -1) used ONLY by those unique indexes (tenant_id itself
 -- stays NULL for Enterprise). Nullable single-column UNIQUE indexes
 -- (reversal_of_id, winner_rank) rely on NULLs being distinct.
+-- Grant history (user_badges, user_achievements): the unique key starts with
+-- the foreign-key column (it also backs the FK) and ends with tenant_uq, a
+-- VIRTUAL generated COALESCE(tenant_id, -1) (added instantly on upgrade).
 -- Statement rules (SchemaInstaller splits exactly like PluginmanagerAdm::
 -- importSqlFile): statements are split on a semicolon at end of line and
 -- comment lines are stripped, so no statement
@@ -282,7 +285,8 @@ CREATE TABLE IF NOT EXISTS learning_gamification_user_badges (
     revoke_reason VARCHAR(500) NULL,
     grant_seq INT NOT NULL DEFAULT 1,
     grant_key CHAR(64) NULL,
-    UNIQUE KEY gmf_user_badges_seq (badge_id, user_id, grant_seq),
+    tenant_uq INT AS (COALESCE(tenant_id, -1)) VIRTUAL,
+    UNIQUE KEY gmf_user_badges_tenant_seq (badge_id, user_id, grant_seq, tenant_uq),
     UNIQUE KEY gmf_user_badges_key (grant_key),
     KEY gmf_user_badges_user (user_id, badge_id),
     KEY gmf_user_badges_badge (tenant_id, badge_id, awarded_at),
@@ -305,7 +309,8 @@ CREATE TABLE IF NOT EXISTS learning_gamification_user_achievements (
     revoke_reason VARCHAR(500) NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME NULL,
-    UNIQUE KEY gmf_user_ach_unique (achievement_id, user_id),
+    tenant_uq INT AS (COALESCE(tenant_id, -1)) VIRTUAL,
+    UNIQUE KEY gmf_user_ach_tenant_unique (achievement_id, user_id, tenant_uq),
     KEY gmf_user_ach_user (user_id, unlocked_at),
     KEY gmf_user_ach_tenant (tenant_id, unlocked_at),
     KEY gmf_user_achievements_tenant (tenant_id),
@@ -650,10 +655,6 @@ SET @gmf_sql = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE learning_gamification_level
 PREPARE gmf_stmt FROM @gmf_sql;
 EXECUTE gmf_stmt;
 DEALLOCATE PREPARE gmf_stmt;
-SET @gmf_sql = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE learning_gamification_user_badges ADD UNIQUE KEY gmf_user_badges_seq (badge_id, user_id, grant_seq)', 'DO 0') FROM information_schema.statistics WHERE table_schema = DATABASE() AND table_name = 'learning_gamification_user_badges' AND index_name = 'gmf_user_badges_seq');
-PREPARE gmf_stmt FROM @gmf_sql;
-EXECUTE gmf_stmt;
-DEALLOCATE PREPARE gmf_stmt;
 SET @gmf_sql = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE learning_gamification_user_badges ADD UNIQUE KEY gmf_user_badges_key (grant_key)', 'DO 0') FROM information_schema.statistics WHERE table_schema = DATABASE() AND table_name = 'learning_gamification_user_badges' AND index_name = 'gmf_user_badges_key');
 PREPARE gmf_stmt FROM @gmf_sql;
 EXECUTE gmf_stmt;
@@ -667,6 +668,32 @@ PREPARE gmf_stmt FROM @gmf_sql;
 EXECUTE gmf_stmt;
 DEALLOCATE PREPARE gmf_stmt;
 SET @gmf_sql = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE learning_gamification_quiz_attempts ADD KEY gmf_quiz_attempts_score (quiz_id, status, score_pct)', 'DO 0') FROM information_schema.statistics WHERE table_schema = DATABASE() AND table_name = 'learning_gamification_quiz_attempts' AND index_name = 'gmf_quiz_attempts_score');
+PREPARE gmf_stmt FROM @gmf_sql;
+EXECUTE gmf_stmt;
+DEALLOCATE PREPARE gmf_stmt;
+-- Tenant-aware grant uniqueness (TENANT_KEYS in tools/gen-schema.py): add the tenant key,
+-- create the new unique index, and only then drop the released tenant-blind one.
+SET @gmf_sql = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE learning_gamification_user_badges ADD COLUMN tenant_uq INT AS (COALESCE(tenant_id, -1)) VIRTUAL', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'learning_gamification_user_badges' AND column_name = 'tenant_uq');
+PREPARE gmf_stmt FROM @gmf_sql;
+EXECUTE gmf_stmt;
+DEALLOCATE PREPARE gmf_stmt;
+SET @gmf_sql = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE learning_gamification_user_badges ADD UNIQUE KEY gmf_user_badges_tenant_seq (badge_id, user_id, grant_seq, tenant_uq)', 'DO 0') FROM information_schema.statistics WHERE table_schema = DATABASE() AND table_name = 'learning_gamification_user_badges' AND index_name = 'gmf_user_badges_tenant_seq');
+PREPARE gmf_stmt FROM @gmf_sql;
+EXECUTE gmf_stmt;
+DEALLOCATE PREPARE gmf_stmt;
+SET @gmf_sql = (SELECT IF(COUNT(*) = 4 AND MAX(non_unique) = 0 AND (SELECT COUNT(*) FROM information_schema.statistics WHERE table_schema = DATABASE() AND table_name = 'learning_gamification_user_badges' AND index_name = 'gmf_user_badges_tenant_seq') = 4 AND (SELECT COUNT(*) FROM information_schema.statistics WHERE table_schema = DATABASE() AND table_name = 'learning_gamification_user_badges' AND index_name = 'gmf_user_badges_seq') > 0, 'ALTER TABLE learning_gamification_user_badges DROP INDEX gmf_user_badges_seq', 'DO 0') FROM information_schema.statistics WHERE table_schema = DATABASE() AND table_name = 'learning_gamification_user_badges' AND index_name = 'gmf_user_badges_tenant_seq' AND ((seq_in_index = 1 AND column_name = 'badge_id') OR (seq_in_index = 2 AND column_name = 'user_id') OR (seq_in_index = 3 AND column_name = 'grant_seq') OR (seq_in_index = 4 AND column_name = 'tenant_uq')));
+PREPARE gmf_stmt FROM @gmf_sql;
+EXECUTE gmf_stmt;
+DEALLOCATE PREPARE gmf_stmt;
+SET @gmf_sql = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE learning_gamification_user_achievements ADD COLUMN tenant_uq INT AS (COALESCE(tenant_id, -1)) VIRTUAL', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'learning_gamification_user_achievements' AND column_name = 'tenant_uq');
+PREPARE gmf_stmt FROM @gmf_sql;
+EXECUTE gmf_stmt;
+DEALLOCATE PREPARE gmf_stmt;
+SET @gmf_sql = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE learning_gamification_user_achievements ADD UNIQUE KEY gmf_user_ach_tenant_unique (achievement_id, user_id, tenant_uq)', 'DO 0') FROM information_schema.statistics WHERE table_schema = DATABASE() AND table_name = 'learning_gamification_user_achievements' AND index_name = 'gmf_user_ach_tenant_unique');
+PREPARE gmf_stmt FROM @gmf_sql;
+EXECUTE gmf_stmt;
+DEALLOCATE PREPARE gmf_stmt;
+SET @gmf_sql = (SELECT IF(COUNT(*) = 3 AND MAX(non_unique) = 0 AND (SELECT COUNT(*) FROM information_schema.statistics WHERE table_schema = DATABASE() AND table_name = 'learning_gamification_user_achievements' AND index_name = 'gmf_user_ach_tenant_unique') = 3 AND (SELECT COUNT(*) FROM information_schema.statistics WHERE table_schema = DATABASE() AND table_name = 'learning_gamification_user_achievements' AND index_name = 'gmf_user_ach_unique') > 0, 'ALTER TABLE learning_gamification_user_achievements DROP INDEX gmf_user_ach_unique', 'DO 0') FROM information_schema.statistics WHERE table_schema = DATABASE() AND table_name = 'learning_gamification_user_achievements' AND index_name = 'gmf_user_ach_tenant_unique' AND ((seq_in_index = 1 AND column_name = 'achievement_id') OR (seq_in_index = 2 AND column_name = 'user_id') OR (seq_in_index = 3 AND column_name = 'tenant_uq')));
 PREPARE gmf_stmt FROM @gmf_sql;
 EXECUTE gmf_stmt;
 DEALLOCATE PREPARE gmf_stmt;

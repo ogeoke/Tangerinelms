@@ -184,14 +184,27 @@ final class SchemaFilesTest extends TestCase
     public function testUpgradeStatementsAreGuarded(): void
     {
         $mysql = self::upgradeStatements('mysqli');
-        $this->assertCount(56, $mysql, '14 guarded upgrades (M5: 5, M6: 2, Phase 5B: 3, Phase 5C: 3 + 1 widened column) x SET/PREPARE/EXECUTE/DEALLOCATE');
+        $this->assertCount(76, $mysql, '19 guarded upgrades (M5: 4, M6: 2, Phase 5B: 3, Phase 5C: 3 + 1 widened column, tenant-aware grant keys: 2 tables x 3 steps) x SET/PREPARE/EXECUTE/DEALLOCATE');
+        $drops = 0;
         foreach (array_chunk($mysql, 4) as [$set, $prepare, $execute, $deallocate]) {
+            if (str_contains($set, ' DROP INDEX ')) {
+                // The tenant-blind key is dropped only behind the new key's exact definition (TENANT_KEYS).
+                $this->assertMatchesRegularExpression("/^SET @gmf_sql = \\(SELECT IF\\(COUNT\\(\\*\\) = \\d AND MAX\\(non_unique\\) = 0 AND \\(SELECT COUNT\\(\\*\\) FROM information_schema\\.statistics WHERE .+? AND index_name = 'gmf_\\w+'\\) = \\d AND \\(SELECT COUNT\\(\\*\\) FROM information_schema\\.statistics WHERE .+? AND index_name = 'gmf_\\w+'\\) > 0, 'ALTER TABLE learning_gamification_\\w+ DROP INDEX gmf_\\w+', 'DO 0'\\) FROM information_schema\\.statistics WHERE .* AND \\(\\(seq_in_index = 1 AND .*\\)\\)\\)$/", $set);
+                $drops++;
+                $this->assertSame(['PREPARE gmf_stmt FROM @gmf_sql', 'EXECUTE gmf_stmt', 'DEALLOCATE PREPARE gmf_stmt'], [$prepare, $execute, $deallocate]);
+                continue;
+            }
             $this->assertMatchesRegularExpression("/^SET @gmf_sql = \\(SELECT IF\\(COUNT\\(\\*\\) = (0, 'ALTER TABLE learning_gamification_\\w+ ADD [^']+'|1, 'ALTER TABLE learning_gamification_\\w+ MODIFY COLUMN [^']+'), 'DO 0'\\) FROM information_schema\\.(columns|statistics) WHERE table_schema = DATABASE\\(\\) AND table_name = 'learning_gamification_\\w+' AND (column|index)_name = '\\w+'( AND character_maximum_length < \\d+)?\\)$/", $set);
             $this->assertSame(['PREPARE gmf_stmt FROM @gmf_sql', 'EXECUTE gmf_stmt', 'DEALLOCATE PREPARE gmf_stmt'], [$prepare, $execute, $deallocate]);
         }
+        $this->assertSame(2, $drops, 'one guarded drop per tenant-blind grant key');
         $mssql = self::upgradeStatements('mssql');
-        $this->assertCount(16, $mssql, '13 added columns / indexes + 1 widened column + 2 CHAR(64) -> NVARCHAR(64) conversions');
+        $this->assertCount(19, $mssql, '12 added columns / indexes + 1 widened column + 2 CHAR(64) -> NVARCHAR(64) conversions + 2 tenant-aware grant keys x (create, guarded drop)');
         foreach ($mssql as $sql) {
+            if (str_starts_with($sql, 'IF EXISTS (SELECT 1 FROM sys.indexes')) {
+                $this->assertMatchesRegularExpression("/^IF EXISTS \\(SELECT 1 FROM sys\\.indexes WHERE name = 'gmf_\\w+' AND object_id = OBJECT_ID\\('learning_gamification_\\w+'\\)\\) AND \\(SELECT COUNT\\(\\*\\) FROM .* i\\.is_unique = 1 AND i\\.has_filter = 0 AND .*\\) = \\d AND \\(SELECT COUNT\\(\\*\\) FROM .* ic\\.key_ordinal > 0\\) = \\d DROP INDEX gmf_\\w+ ON learning_gamification_\\w+$/s", $sql);
+                continue;
+            }
             $this->assertMatchesRegularExpression("/^IF (COL_LENGTH\\('learning_gamification_\\w+', '\\w+'\\) (IS NULL|< \\d+) ALTER TABLE|NOT EXISTS \\(SELECT 1 FROM sys\\.indexes WHERE name = '\\w+' AND object_id = OBJECT_ID\\('learning_gamification_\\w+'\\)\\) CREATE (UNIQUE )?INDEX|EXISTS \\(SELECT 1 FROM sys\\.columns WHERE object_id = OBJECT_ID\\('learning_gamification_\\w+'\\) AND name = '\\w+' AND system_type_id = TYPE_ID\\('char'\\)\\)\\s+BEGIN\\b.*\\bEND$)/s", $sql);
         }
         // What the upgrades add must match the fresh CREATE TABLE.
@@ -207,7 +220,7 @@ final class SchemaFilesTest extends TestCase
     /** @return string[] */
     private static function upgradeStatements(string $driver): array
     {
-        return array_values(array_filter(SqlFile::statements($driver, 'schema'), static fn($s) => (bool)preg_match('/^(SET @gmf_sql|PREPARE gmf_stmt|EXECUTE gmf_stmt|DEALLOCATE PREPARE|IF COL_LENGTH|IF NOT EXISTS \(SELECT 1 FROM sys\.indexes|IF EXISTS \(SELECT 1 FROM sys\.columns)/', $s)));
+        return array_values(array_filter(SqlFile::statements($driver, 'schema'), static fn($s) => (bool)preg_match('/^(SET @gmf_sql|PREPARE gmf_stmt|EXECUTE gmf_stmt|DEALLOCATE PREPARE|IF COL_LENGTH|IF NOT EXISTS \(SELECT 1 FROM sys\.indexes|IF EXISTS \(SELECT 1 FROM sys\.(columns|indexes))/', $s)));
     }
 
     public function testMssqlUsesFilteredIndexesForNullableUniqueColumns(): void
@@ -239,5 +252,40 @@ final class SchemaFilesTest extends TestCase
         $this->assertStringContainsString('UNIQUE KEY gmf_settings_key (tenant_uq, setting_key)', $sql);
         $this->assertStringContainsString('UNIQUE KEY gmf_levels_number (tenant_uq, level_number)', $sql);
         $this->assertStringContainsString('UNIQUE KEY gmf_levels_threshold (tenant_uq, min_xp)', $sql);
+    }
+
+    /**
+     * Tenant-aware grant uniqueness: the grant history keys start with the
+     * foreign-key column (MySQL needs that index for the FK) and end with
+     * the tenant - MySQL / MariaDB a VIRTUAL generated tenant_uq, SQL Server
+     * tenant_id (NULLs equal). The tenant-blind released keys exist only as
+     * the target of the guarded drop; grant_key stays globally unique.
+     */
+    public function testGrantHistoryKeysAreTenantAwareAndBackTheForeignKeys(): void
+    {
+        $mysql = implode("\n", SqlFile::statements('mysqli', 'schema'));
+        $this->assertSame(2, substr_count($mysql, 'tenant_uq INT AS (COALESCE(tenant_id, -1)) VIRTUAL,'), 'fresh CREATE TABLE of both grant tables');
+        $this->assertStringContainsString('UNIQUE KEY gmf_user_badges_tenant_seq (badge_id, user_id, grant_seq, tenant_uq)', $mysql);
+        $this->assertStringContainsString('UNIQUE KEY gmf_user_ach_tenant_unique (achievement_id, user_id, tenant_uq)', $mysql);
+        $this->assertStringContainsString('UNIQUE KEY gmf_user_badges_key (grant_key)', $mysql);
+        $mssql = implode("\n", SqlFile::statements('mssql', 'schema'));
+        $this->assertStringContainsString('CREATE UNIQUE INDEX gmf_user_badges_tenant_seq ON learning_gamification_user_badges (badge_id, user_id, grant_seq, tenant_id)', $mssql);
+        $this->assertStringContainsString('CREATE UNIQUE INDEX gmf_user_ach_tenant_unique ON learning_gamification_user_achievements (achievement_id, user_id, tenant_id)', $mssql);
+        foreach (['mysqli' => $mysql, 'mssql' => $mssql] as $driver => $sql) {
+            foreach (['gmf_user_badges_seq', 'gmf_user_ach_unique'] as $old) {
+                $this->assertDoesNotMatchRegularExpression('/(UNIQUE KEY|CREATE UNIQUE INDEX) ' . $old . '\\b/', $sql, "$driver: $old is never created again");
+                $this->assertMatchesRegularExpression('/DROP INDEX ' . $old . '\\b/', $sql, "$driver: $old is dropped by the update");
+            }
+            // Order: the new key is created before the released key is dropped.
+            $this->assertLessThan(strpos($sql, 'DROP INDEX gmf_user_badges_seq'), strpos($sql, 'gmf_user_badges_tenant_seq ('), $driver);
+            $this->assertLessThan(strpos($sql, 'DROP INDEX gmf_user_ach_unique'), strpos($sql, 'gmf_user_ach_tenant_unique ('), $driver);
+        }
+        foreach (['user_badges' => 'gmf_user_badges_tenant_seq', 'user_achievements' => 'gmf_user_ach_tenant_unique'] as $short => $index) {
+            $table = CanonicalSchema::TABLES[$short];
+            $this->assertTrue($table['tenant_uq'] && $table['tenant_uq_added'], $short);
+            $this->assertContains($index, $table['indexes'], $short);
+            $this->assertSame(['badge_id', 'achievement_id'][$short === 'user_badges' ? 0 : 1], $table['unique_keys'][$index][0][0], "$short: the key starts with the FK column");
+            $this->assertSame(['tenant_uq', 'tenant_id'], [end($table['unique_keys'][$index][0]), end($table['unique_keys'][$index][1])], "$short: the key ends with the tenant");
+        }
     }
 }

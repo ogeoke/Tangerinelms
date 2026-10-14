@@ -397,4 +397,51 @@ abstract class TenantJoinIntegrationTestCase extends M7IntegrationTestCase
             $this->assertNotContains(900 + $n, array_column($service->adminStandings([], 50)['standings'], 'level'), $label . ': the admin Leaderboards page');
         }
     }
+
+    /**
+     * Tenant-Aware Grant Uniqueness: a stray row of another tenant on this
+     * tenant's badge / achievement (same learner id, same grant number) no
+     * longer collides with the legitimate grant or unlock - the unique keys
+     * include the tenant (Enterprise NULL as its own tenant). Duplicates
+     * within one tenant are still refused by the keys, and the domain rules
+     * (max_obtainable, one unlock per learner) are unchanged.
+     */
+    public function testAnotherTenantsStrayRowNeverBlocksALegitimateGrantOrUnlock(): void
+    {
+        foreach ($this->directions() as $n => [$viewer, $foreign, $label]) {
+            $user = self::user($viewer, $viewer === null ? 0 : 9, $n); // fresh Cloud tenant; Enterprise learner 0 is used by no other case
+            $db = self::db($viewer);
+            $once = $this->newBadge($viewer, $label . ' once badge');
+            $twice = $this->newBadge($viewer, $label . ' repeatable badge', 'Learning', 2);
+            $goal = $this->goal($viewer, $label . ' goal');
+            // The stray rows: another tenant, this tenant's definitions and learner id, grant number 1.
+            self::grantRow($foreign, $once, $user);
+            self::grantRow($foreign, $twice, $user);
+            self::sql('INSERT INTO ' . self::table('user_badges') . ' (tenant_id, user_id, badge_id, awarded_at, source_type, grant_seq) VALUES ('
+                . self::t($foreign) . ", $user, $twice, '2026-09-15 10:00:00', 'manual', 2)");
+            self::unlockRow($foreign, $goal, $user, 1, true);
+
+            $badges = new \Plugin\Gamification\Services\BadgeService($db);
+            $first = $badges->grantManual($user, $once, self::ADMIN, 'test');
+            $this->assertSame([\Plugin\Gamification\Rewards\GrantResult::GRANTED, 1], [$first->status, $first->sequence], $label . ': the legitimate grant is not blocked by the stray row');
+            $this->assertSame([\Plugin\Gamification\Rewards\GrantResult::GRANTED, 1], [($r = $badges->grantAutomatic($user, $twice, 'rule', 'rule:tu' . $n, 'a'))->status, $r->sequence], $label . ': repeatable, first grant');
+            $this->assertSame([\Plugin\Gamification\Rewards\GrantResult::GRANTED, 2], [($r = $badges->grantAutomatic($user, $twice, 'rule', 'rule:tu' . $n, 'b'))->status, $r->sequence], $label . ': repeatable, second grant (the stray seq 2 is no obstacle)');
+            $this->assertSame(\Plugin\Gamification\Rewards\GrantResult::LIMIT, $badges->grantAutomatic($user, $twice, 'rule', 'rule:tu' . $n, 'c')->status, $label . ': max_obtainable unchanged');
+            $this->refused(fn() => $badges->grantManual($user, $once, self::ADMIN, 'again'), \Plugin\Gamification\Catalog\CatalogException::CONFLICT); // max_obtainable
+            $unlock = (new \Plugin\Gamification\Services\AchievementService($db))->unlockManual($user, $goal, self::ADMIN, 'test');
+            $this->assertSame(\Plugin\Gamification\Rewards\GrantResult::GRANTED, $unlock->status, $label . ': the legitimate unlock is not blocked by the stray row');
+
+            $owner = $viewer === null ? 'tenant_id IS NULL' : 'tenant_id = ' . $viewer;
+            $this->assertSame(1, $this->rows('user_badges', "$owner AND badge_id = $once AND user_id = $user"), $label);
+            $this->assertSame(2, $this->rows('user_badges', "$owner AND badge_id = $twice AND user_id = $user"), $label);
+            $this->assertSame(1, $this->rows('user_achievements', "$owner AND achievement_id = $goal AND user_id = $user AND unlocked_at IS NOT NULL"), $label);
+            $this->assertSame(4, $this->rows('user_badges', "user_id = $user AND badge_id IN ($once, $twice) AND " . ($foreign === null ? 'tenant_id IS NULL' : 'tenant_id = ' . $foreign))
+                + $this->rows('user_achievements', "user_id = $user AND achievement_id = $goal AND " . ($foreign === null ? 'tenant_id IS NULL' : 'tenant_id = ' . $foreign)), $label . ': the stray rows are untouched');
+            // Same-tenant duplicates are still refused by the keys themselves.
+            foreach (['INSERT INTO ' . self::table('user_badges') . ' (tenant_id, user_id, badge_id, awarded_at, source_type, grant_seq) VALUES (' . self::t($viewer) . ", $user, $once, '2026-09-15 10:00:00', 'manual', 1)",
+                'INSERT INTO ' . self::table('user_achievements') . ' (tenant_id, achievement_id, user_id, current_progress) VALUES (' . self::t($viewer) . ", $goal, $user, 0)"] as $sql) {
+                $this->assertNotNull(self::$raw->exec($sql), $label . ': a same-tenant duplicate is refused: ' . $sql);
+            }
+        }
+    }
 }

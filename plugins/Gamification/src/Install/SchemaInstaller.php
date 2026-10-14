@@ -22,8 +22,12 @@ namespace Plugin\Gamification\Install;
  *   2. run        the statements, split exactly like importSqlFile() (same
  *                 two expressions, same driver, so the same query rewriting),
  *                 stopping at the first failure.
- *   3. verify()   every table, column, type, foreign key and index exists
- *                 and the Enterprise defaults are seeded.
+ *   3. verify()   every table, column, type, foreign key and index exists,
+ *                 the tenant-aware unique keys have exactly their canonical
+ *                 definition (unique, columns in order, unfiltered), the
+ *                 tenant-blind keys they replace are gone, MySQL's tenant_uq
+ *                 is the generated COALESCE(tenant_id, -1), and the
+ *                 Enterprise defaults are seeded.
  *
  * Nothing here drops or rewrites data. quarantine() (used by
  * tools/schema.php) only RENAMES incompatible tables out of the way.
@@ -183,7 +187,16 @@ final class SchemaInstaller
                     $problems[] = "$name: index $index is missing.";
                 }
             }
+            foreach ($table['retired_indexes'] as $index) {
+                if (isset($names['index'][$name][$index])) {
+                    $problems[] = "$name: the tenant-blind unique index $index is still present (the update replaces it).";
+                }
+            }
         }
+        if ($problems !== []) {
+            return $problems;
+        }
+        $problems = array_merge($this->uniqueKeyProblems(), $this->tenantKeyProblems());
         if ($problems !== []) {
             return $problems;
         }
@@ -287,7 +300,8 @@ final class SchemaInstaller
                         . (in_array($expected, ['int', 'bigint'], true) ? ' (signed)' : '') . '.';
                 }
             }
-            if ($this->driver === 'mysqli' && $table['tenant_uq'] && !isset($have['tenant_uq'])) {
+            // A table released before its tenant key (tenant_uq_added) gets it from the update.
+            if ($this->driver === 'mysqli' && $table['tenant_uq'] && !isset($have['tenant_uq']) && ($complete || !$table['tenant_uq_added'])) {
                 $problems[] = "$name: generated column tenant_uq (COALESCE(tenant_id, -1), used by the per-tenant unique keys) is missing.";
             }
         }
@@ -332,6 +346,79 @@ final class SchemaInstaller
             $out['index'][(string)$r['t']][(string)$r['n']] = true;
         }
         return $out;
+    }
+
+    /**
+     * Every tenant-aware unique key (CanonicalSchema unique_keys) must be
+     * unique, unfiltered and made of exactly its columns, in order: the
+     * schema relies on the first column backing the foreign key and on the
+     * last one carrying the tenant.
+     *
+     * @return string[]
+     */
+    private function uniqueKeyProblems(): array
+    {
+        $prefix = CanonicalSchema::PREFIX;
+        $len = strlen($prefix);
+        $sql = $this->driver === 'mssql'
+            ? "SELECT OBJECT_NAME(i.object_id) AS t, i.name AS n, ic.key_ordinal AS s, c.name AS c, i.is_unique AS u, i.has_filter AS f FROM sys.indexes i"
+                . " JOIN sys.index_columns ic ON ic.object_id = i.object_id AND ic.index_id = i.index_id JOIN sys.columns c ON c.object_id = ic.object_id AND c.column_id = ic.column_id"
+                . " WHERE ic.key_ordinal > 0 AND LEFT(OBJECT_NAME(i.object_id), $len) = '$prefix'"
+            : "SELECT TABLE_NAME AS t, INDEX_NAME AS n, SEQ_IN_INDEX AS s, COLUMN_NAME AS c, 1 - NON_UNIQUE AS u, 0 AS f FROM information_schema.STATISTICS"
+                . " WHERE TABLE_SCHEMA = DATABASE() AND LEFT(TABLE_NAME, $len) = '$prefix'";
+        $actual = [];
+        foreach ($this->rows($sql) as $r) {
+            $key = $r['t'] . '.' . $r['n'];
+            $actual[$key]['columns'][(int)$r['s']] = (string)$r['c'];
+            $actual[$key]['unique'] = (int)$r['u'] === 1;
+            $actual[$key]['filtered'] = (int)$r['f'] === 1;
+        }
+        $problems = [];
+        $typeIndex = $this->driver === 'mssql' ? 1 : 0;
+        foreach (CanonicalSchema::TABLES as $short => $table) {
+            foreach ($table['unique_keys'] as $index => $definitions) {
+                $expected = $definitions[$typeIndex];
+                $have = $actual[$prefix . $short . '.' . $index] ?? null;
+                if ($have === null) {
+                    continue; // reported as a missing index
+                }
+                ksort($have['columns']);
+                if (!$have['unique'] || $have['filtered'] || array_values($have['columns']) !== $expected) {
+                    $problems[] = "$prefix$short: index $index must be UNIQUE (" . implode(', ', $expected) . '), found ' . ($have['unique'] ? 'UNIQUE' : 'non-unique')
+                        . ($have['filtered'] ? ' filtered' : '') . ' (' . implode(', ', $have['columns']) . ').';
+                }
+            }
+        }
+        return $problems;
+    }
+
+    /**
+     * MySQL / MariaDB: tenant_uq is the generated COALESCE(tenant_id, -1)
+     * (an ordinary column would let NULL-tenant duplicates through, or hold
+     * whatever was written to it).
+     *
+     * @return string[]
+     */
+    private function tenantKeyProblems(): array
+    {
+        if ($this->driver !== 'mysqli') {
+            return [];
+        }
+        $prefix = CanonicalSchema::PREFIX;
+        $len = strlen($prefix);
+        $expressions = [];
+        foreach ($this->rows("SELECT TABLE_NAME AS t, GENERATION_EXPRESSION AS g FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND COLUMN_NAME = 'tenant_uq' AND LEFT(TABLE_NAME, $len) = '$prefix'") as $r) {
+            // MySQL reports coalesce(`tenant_id`,-(1)), MariaDB coalesce(`tenant_id`,-1).
+            $expressions[(string)$r['t']] = str_replace('-(1)', '-1', strtolower(preg_replace('/[\s`]+/', '', (string)$r['g'])));
+        }
+        $problems = [];
+        foreach (CanonicalSchema::TABLES as $short => $table) {
+            $expression = $expressions[$prefix . $short] ?? null;
+            if ($table['tenant_uq'] && $expression !== null && $expression !== 'coalesce(tenant_id,-1)') {
+                $problems[] = "$prefix$short: tenant_uq must be generated as COALESCE(tenant_id, -1).";
+            }
+        }
+        return $problems;
     }
 
     /** Runs one statement; null on success, else the database error. */

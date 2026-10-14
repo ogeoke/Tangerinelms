@@ -23,7 +23,12 @@ use Plugin\Gamification\Tests\Support\SqlFile;
  *     types, no setting_value, no level_number / tenant_uq - the failed
  *     real install): refused before anything runs; after quarantine (rename,
  *     never drop) the install succeeds and the old data is still there;
- *   - an install interrupted part-way: re-running completes it.
+ *   - an install interrupted part-way: re-running completes it;
+ *   - the Cross-Tenant release (fixtures/xt, the committed schema.sql before
+ *     tenant-aware grant uniqueness): its tenant-blind grant keys are
+ *     replaced in place - new key first, verified, then the old one dropped -
+ *     the data is kept, and an update interrupted after any step finishes
+ *     on the next run.
  *
  * One subclass per driver.
  */
@@ -126,9 +131,10 @@ abstract class SchemaUpgradeTestCase extends TestCase
         $this->assertTrue($this->hasColumn($db, self::P . 'user_badges', 'grant_seq'));
         $this->assertTrue($this->hasColumn($db, self::P . 'user_badges', 'grant_key'));
         $this->assertTrue($this->hasColumn($db, self::P . 'processed_events', 'occurred_at'), 'M6 column');
-        foreach ([['levels', 'gmf_levels_threshold'], ['user_badges', 'gmf_user_badges_seq'], ['user_badges', 'gmf_user_badges_key'], ['processed_events', 'gmf_processed_rule_time']] as [$table, $index]) {
+        foreach ([['levels', 'gmf_levels_threshold'], ['user_badges', 'gmf_user_badges_tenant_seq'], ['user_badges', 'gmf_user_badges_key'], ['processed_events', 'gmf_processed_rule_time']] as [$table, $index]) {
             $this->assertTrue($this->hasIndex($db, $table, $index), "$index added");
         }
+        $this->assertFalse($this->hasIndex($db, 'user_badges', 'gmf_user_badges_seq'), 'the tenant-blind key of a pre-M5 table is never created');
         $this->assertSame(1, (int)$db->scalar('SELECT grant_seq FROM ' . self::P . "user_badges WHERE badge_id = $badge AND user_id = 42"), 'existing grant becomes grant #1');
         $this->assertSame('Points', $db->scalar("SELECT setting_value FROM " . self::P . "settings WHERE tenant_id IS NULL AND setting_key = 'xp_plural'"), 'admin changes survive');
         $this->assertNotNull($db->exec("INSERT INTO " . self::P . "user_badges (tenant_id, user_id, badge_id, grant_seq) VALUES (NULL, 42, $badge, 1)"), 'uniqueness enforced after upgrade');
@@ -356,6 +362,194 @@ abstract class SchemaUpgradeTestCase extends TestCase
         SchemaGuard::reset();
         $this->assertFalse(SchemaGuard::ready($db->connection()->driver, $db->driver()), 'a failed verification records nothing');
         $this->assertSame(0, (int)$db->scalar('SELECT COUNT(*) FROM ' . self::P . "settings WHERE setting_key = '_schema_verified'"));
+    }
+
+    // ------------------------------------------------------------------ tenant-aware grant uniqueness
+
+    /** @return array{unique: bool, columns: string[]}|null an index's key columns in order */
+    private function indexDefinition(Database $db, string $table, string $index): ?array
+    {
+        $sql = $db->driver() === 'mssql'
+            ? "SELECT c.name AS c, i.is_unique AS u FROM sys.indexes i JOIN sys.index_columns ic ON ic.object_id = i.object_id AND ic.index_id = i.index_id"
+                . " JOIN sys.columns c ON c.object_id = ic.object_id AND c.column_id = ic.column_id WHERE i.object_id = OBJECT_ID('" . self::P . "$table') AND i.name = '$index' AND ic.key_ordinal > 0 ORDER BY ic.key_ordinal"
+            : "SELECT column_name AS c, 1 - non_unique AS u FROM information_schema.statistics WHERE table_schema = DATABASE() AND table_name = '" . self::P . "$table' AND index_name = '$index' ORDER BY seq_in_index";
+        $rows = array_map(static fn($r) => array_change_key_case($r), $db->rows($sql));
+        return $rows === [] ? null : ['unique' => (int)$rows[0]['u'] === 1, 'columns' => array_column($rows, 'c')];
+    }
+
+    private static function tenantColumn(Database $db): string
+    {
+        return $db->driver() === 'mssql' ? 'tenant_id' : 'tenant_uq';
+    }
+
+    /** Grant history as stored (every column except the generated tenant_uq), for before / after comparisons. */
+    private function grantHistory(Database $db): array
+    {
+        $badges = $db->rows('SELECT id, tenant_id, user_id, badge_id, grant_seq, grant_key, revoked_at, ledger_id FROM ' . self::P . 'user_badges ORDER BY id');
+        $goals = $db->rows('SELECT id, tenant_id, user_id, achievement_id, current_progress, unlocked_at, revoked_at FROM ' . self::P . 'user_achievements ORDER BY id');
+        return [array_map(static fn($r) => array_change_key_case($r), $badges), array_map(static fn($r) => array_change_key_case($r), $goals)];
+    }
+
+    /**
+     * Cross-Tenant release data: Enterprise and two Cloud tenants on the same
+     * learner, a repeatable badge with a revoked grant, a progress row, an
+     * unlock and a revoked unlock.
+     *
+     * @return array{0: int, 1: int} [badge id, achievement id]
+     */
+    private function seedReleasedGrants(Database $db): array
+    {
+        $this->assertNull($db->exec("INSERT INTO " . self::P . "badges (tenant_id, name, max_obtainable) VALUES (NULL, 'Repeatable', 5)"));
+        $badge = (int)$db->scalar('SELECT MAX(id) FROM ' . self::P . 'badges');
+        $this->assertNull($db->exec("INSERT INTO " . self::P . "achievements (tenant_id, name, progress_type) VALUES (NULL, 'Goal', 'xp_earned')"));
+        $goal = (int)$db->scalar('SELECT MAX(id) FROM ' . self::P . 'achievements');
+        $now = $db->driver() === 'mssql' ? 'GETDATE()' : 'CURRENT_TIMESTAMP';
+        foreach (["(NULL, 42, $badge, 1, '" . str_repeat('c', 64) . "', NULL)", "(NULL, 42, $badge, 2, NULL, $now)", "(NULL, 42, $badge, 3, NULL, NULL)", "(31, 43, $badge, 1, NULL, NULL)", "(32, 44, $badge, 1, NULL, $now)"] as $values) {
+            $this->assertNull($db->exec('INSERT INTO ' . self::P . "user_badges (tenant_id, user_id, badge_id, grant_seq, grant_key, revoked_at) VALUES $values"));
+        }
+        foreach (["(NULL, 42, $goal, 3, NULL, NULL)", "(31, 43, $goal, 1, $now, NULL)", "(32, 44, $goal, 1, $now, $now)"] as $values) {
+            $this->assertNull($db->exec('INSERT INTO ' . self::P . "user_achievements (tenant_id, user_id, achievement_id, current_progress, unlocked_at, revoked_at) VALUES $values"));
+        }
+        return [$badge, $goal];
+    }
+
+    private function assertTenantAwareKeys(Database $db, string $what): void
+    {
+        $t = self::tenantColumn($db);
+        $this->assertSame(['unique' => true, 'columns' => ['badge_id', 'user_id', 'grant_seq', $t]], $this->indexDefinition($db, 'user_badges', 'gmf_user_badges_tenant_seq'), $what);
+        $this->assertSame(['unique' => true, 'columns' => ['achievement_id', 'user_id', $t]], $this->indexDefinition($db, 'user_achievements', 'gmf_user_ach_tenant_unique'), $what);
+        $this->assertNull($this->indexDefinition($db, 'user_badges', 'gmf_user_badges_seq'), "$what: the tenant-blind badge key is gone");
+        $this->assertNull($this->indexDefinition($db, 'user_achievements', 'gmf_user_ach_unique'), "$what: the tenant-blind achievement key is gone");
+        $this->assertSame(['unique' => true, 'columns' => ['grant_key']], $this->indexDefinition($db, 'user_badges', 'gmf_user_badges_key'), "$what: grant_key stays globally unique");
+    }
+
+    public function testUpgradeFromTheCrossTenantReleaseMakesGrantKeysTenantAwareAndKeepsData(): void
+    {
+        $db = $this->fresh();
+        $this->runAll($db, $this->fixture($db, 'xt'), 'Cross-Tenant release install');
+        $this->assertSame(['unique' => true, 'columns' => ['badge_id', 'user_id', 'grant_seq']], $this->indexDefinition($db, 'user_badges', 'gmf_user_badges_seq'), 'fixture: the released tenant-blind key');
+        $this->assertFalse($this->hasColumn($db, self::P . 'user_badges', 'tenant_uq'), 'fixture: no tenant key yet');
+        [$badge, $goal] = $this->seedReleasedGrants($db);
+        $before = $this->grantHistory($db);
+        $this->assertSame([], $this->installer($db)->check(), 'the released schema is accepted (tenant_uq is added by the update)');
+        // The released key: a row of tenant 31 blocks tenant 32's legitimate grant (the defect).
+        $this->assertNotNull($db->exec('INSERT INTO ' . self::P . "user_badges (tenant_id, user_id, badge_id, grant_seq) VALUES (32, 43, $badge, 1)"), 'fixture: tenant-blind before the update');
+
+        $this->installed($db, 'update from the Cross-Tenant release');
+        $this->assertTenantAwareKeys($db, 'after the update');
+        $this->assertSame($before, $this->grantHistory($db), 'every grant and unlock kept, unchanged');
+        $this->assertSame([], $this->installer($db)->verify());
+        // Behaviour after the update.
+        $ub = self::P . 'user_badges';
+        $ua = self::P . 'user_achievements';
+        $this->assertNull($db->exec("INSERT INTO $ub (tenant_id, user_id, badge_id, grant_seq) VALUES (32, 43, $badge, 1)"), 'tenant 32 no longer blocked by tenant 31');
+        $this->assertNull($db->exec("INSERT INTO $ua (tenant_id, user_id, achievement_id) VALUES (32, 43, $goal)"), 'tenant 32 achievement no longer blocked by tenant 31');
+        $this->assertNotNull($db->exec("INSERT INTO $ub (tenant_id, user_id, badge_id, grant_seq) VALUES (NULL, 42, $badge, 2)"), 'Enterprise: a revoked grant number is never reused');
+        $this->assertNotNull($db->exec("INSERT INTO $ub (tenant_id, user_id, badge_id, grant_seq) VALUES (31, 43, $badge, 1)"), 'Cloud: same-tenant duplicate refused');
+        $this->assertNotNull($db->exec("INSERT INTO $ua (tenant_id, user_id, achievement_id) VALUES (NULL, 42, $goal)"), 'Enterprise: one achievement row per learner');
+        $this->assertNotNull($db->exec("INSERT INTO $ua (tenant_id, user_id, achievement_id) VALUES (32, 44, $goal)"), 'Cloud: the revoked unlock keeps its row - never a second one');
+        $this->assertNull($db->exec("INSERT INTO $ub (tenant_id, user_id, badge_id, grant_seq) VALUES (NULL, 42, $badge, 4)"), 'repeatable badge: the next grant number');
+        $this->assertNotNull($db->exec("INSERT INTO $ub (tenant_id, user_id, badge_id, grant_seq, grant_key) VALUES (31, 99, $badge, 1, '" . str_repeat('c', 64) . "')"), 'grant_key stays globally unique');
+        $this->assertNotNull($db->exec("INSERT INTO $ub (tenant_id, user_id, badge_id, grant_seq) VALUES (31, 43, 999999, 2)"), 'foreign key on user_badges kept');
+        $this->assertNotNull($db->exec("INSERT INTO $ua (tenant_id, user_id, achievement_id) VALUES (31, 99, 999999)"), 'foreign key on user_achievements kept');
+
+        // Later updates are no-ops.
+        $history = $this->grantHistory($db);
+        $this->installed($db, 'second update');
+        $this->installed($db, 'third update');
+        $this->assertTenantAwareKeys($db, 'after re-running the update');
+        $this->assertSame($history, $this->grantHistory($db));
+    }
+
+    /**
+     * The update interrupted right after ANY tenant-key step (lost
+     * connection, failing statement): what exists is accepted, nothing is
+     * dropped early, and the next update finishes the job with the data
+     * intact.
+     */
+    public function testAnUpgradeInterruptedAfterAnyTenantKeyStepIsCompletedByTheNextUpdate(): void
+    {
+        $probe = $this->fresh();
+        $statements = $this->installer($probe)->statements();
+        $cuts = [];
+        foreach ($statements as $i => $sql) {
+            if (preg_match('/ADD COLUMN tenant_uq|CREATE UNIQUE INDEX gmf_user_(badges_tenant_seq|ach_tenant_unique)|ADD UNIQUE KEY gmf_user_(badges_tenant_seq|ach_tenant_unique)|DROP INDEX gmf_user_(badges_seq|ach_unique)/', $sql)) {
+                $cuts[] = $probe->driver() === 'mssql' ? $i : $i + 3; // MySQL: after SET / PREPARE / EXECUTE / DEALLOCATE
+            }
+        }
+        $this->assertCount($probe->driver() === 'mssql' ? 4 : 6, $cuts, 'every tenant-key step');
+        foreach ($cuts as $n => $cut) {
+            $db = $this->fresh();
+            $this->runAll($db, $this->fixture($db, 'xt'), 'Cross-Tenant release install');
+            $this->seedReleasedGrants($db);
+            $before = $this->grantHistory($db);
+            $this->runAll($db, array_slice($statements, 0, $cut + 1), "update stopped after tenant-key step $n");
+            $this->assertSame([], $this->installer($db)->check(), "step $n: the partly updated schema is accepted");
+            if ($n < count($cuts) - 1) {
+                $this->assertNotSame([], $this->installer($db)->verify(), "step $n: and not yet complete");
+            }
+            $badgeKeys = (int)($this->indexDefinition($db, 'user_badges', 'gmf_user_badges_seq') !== null) + (int)($this->indexDefinition($db, 'user_badges', 'gmf_user_badges_tenant_seq') !== null);
+            $goalKeys = (int)($this->indexDefinition($db, 'user_achievements', 'gmf_user_ach_unique') !== null) + (int)($this->indexDefinition($db, 'user_achievements', 'gmf_user_ach_tenant_unique') !== null);
+            $this->assertGreaterThanOrEqual(1, $badgeKeys, "step $n: user_badges is never left without a unique key");
+            $this->assertGreaterThanOrEqual(1, $goalKeys, "step $n: user_achievements is never left without a unique key");
+            $this->installed($db, "update after the interruption at step $n");
+            $this->assertTenantAwareKeys($db, "completed after step $n");
+            $this->assertSame($before, $this->grantHistory($db), "step $n: data kept");
+        }
+    }
+
+    /**
+     * The released key is dropped only behind a replacement with exactly the
+     * canonical definition: an index of the new name that is not unique, or
+     * misses the tenant, leaves the released key in place, and the
+     * installer reports the schema unverified instead of passing it.
+     */
+    public function testTheReleasedKeyIsNeverDroppedBehindAWrongReplacement(): void
+    {
+        foreach (['non-unique' => 'CREATE INDEX', 'tenant-blind' => 'CREATE UNIQUE INDEX'] as $case => $create) {
+            $db = $this->fresh();
+            $this->runAll($db, $this->fixture($db, 'xt'), 'Cross-Tenant release install');
+            $columns = $case === 'tenant-blind' ? 'badge_id, user_id, grant_seq' : 'badge_id, user_id, grant_seq, tenant_id';
+            $this->assertNull($db->exec("$create gmf_user_badges_tenant_seq ON " . self::P . "user_badges ($columns)"), $case);
+            $report = $this->installer($db)->install();
+            $this->assertFalse($report->ok, "$case: never verified");
+            $this->assertSame(InstallReport::VERIFY, $report->stage, $case);
+            $this->assertNotNull($this->indexDefinition($db, 'user_badges', 'gmf_user_badges_seq'), "$case: the released key was kept");
+            $this->assertStringContainsString('gmf_user_badges_seq is still present', implode("\n", $report->problems), $case);
+            $this->assertNotNull($this->indexDefinition($db, 'user_achievements', 'gmf_user_ach_tenant_unique'), "$case: the other table was still upgraded");
+            $this->assertNull($this->indexDefinition($db, 'user_achievements', 'gmf_user_ach_unique'), "$case: (its replacement is correct)");
+        }
+    }
+
+    /** verify() names a tenant-aware key with the wrong definition. */
+    public function testVerifyReportsAWrongTenantKeyDefinition(): void
+    {
+        $db = $this->fresh();
+        $this->installed($db, 'fresh install');
+        $t = self::tenantColumn($db);
+        $table = self::P . 'user_achievements';
+        $drop = $db->driver() === 'mssql' ? "DROP INDEX gmf_user_ach_tenant_unique ON $table" : "ALTER TABLE $table DROP INDEX gmf_user_ach_tenant_unique";
+        $this->assertNull($db->exec("CREATE UNIQUE INDEX gmf_user_ach_keep ON $table (achievement_id, user_id, $t)"), 'something must still back the FK (MySQL)');
+        $this->assertNull($db->exec($drop));
+        $this->assertNull($db->exec("CREATE UNIQUE INDEX gmf_user_ach_tenant_unique ON $table ($t, achievement_id, user_id)"));
+        $this->assertSame(["$table: index gmf_user_ach_tenant_unique must be UNIQUE (achievement_id, user_id, $t), found UNIQUE ($t, achievement_id, user_id)."], $this->installer($db)->verify());
+    }
+
+    /**
+     * MySQL / MariaDB: tenant_uq must be exactly COALESCE(tenant_id, -1). A
+     * column of the right name with another expression (here a sentinel that
+     * merges Enterprise with tenant 0) is reported, never passed.
+     */
+    public function testVerifyReportsAWrongTenantKeyExpression(): void
+    {
+        $db = $this->fresh();
+        if ($db->driver() === 'mssql') {
+            $this->markTestSkipped('SQL Server keys use tenant_id itself (NULLs compare equal in a unique index).');
+        }
+        $this->installed($db, 'fresh install');
+        $table = self::P . 'user_badges';
+        $this->assertNull($db->exec("ALTER TABLE $table MODIFY COLUMN tenant_uq INT AS (COALESCE(tenant_id, 0)) VIRTUAL"));
+        $this->assertSame(["$table: tenant_uq must be generated as COALESCE(tenant_id, -1)."], $this->installer($db)->verify());
     }
 
     // ------------------------------------------------------------------ interrupted installs

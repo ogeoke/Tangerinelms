@@ -124,8 +124,7 @@ table('user_badges', 'Badges awarded to learners. Revocation sets revoked_*; row
     col('awarded_at', 'datetime', False, NOW), col('awarded_by', 'int'), col('source_type', 'str32'), col('source_ref', 'str191'),
     col('ledger_id', 'bigint'), col('revoked_at', 'datetime'), col('revoked_by', 'int'), col('revoke_reason', 'str500'),
     col('grant_seq', 'int', False, 1), col('grant_key', 'hash64')],
-    idx=[('gmf_user_badges_seq', ['badge_id', 'user_id', 'grant_seq'], True, None),
-         ('gmf_user_badges_key', ['grant_key'], True, 'grant_key IS NOT NULL'),
+    idx=[('gmf_user_badges_key', ['grant_key'], True, 'grant_key IS NOT NULL'),
          ('gmf_user_badges_user', ['user_id', 'badge_id'], False, None),
          ('gmf_user_badges_badge', ['tenant_id', 'badge_id', 'awarded_at'], False, None)],
     fks=[('gmf_fk_user_badges_badge', 'badge_id', 'badges')])
@@ -135,8 +134,7 @@ table('user_achievements', 'Per-learner achievement progress and unlocks (one ro
     col('current_progress', 'int', False, 0), col('unlocked_at', 'datetime'), col('unlocked_by', 'int'),
     col('ledger_id', 'bigint'), col('revoked_at', 'datetime'), col('revoked_by', 'int'), col('revoke_reason', 'str500'),
     col('created_at', 'datetime', False, NOW), col('updated_at', 'datetime')],
-    idx=[('gmf_user_ach_unique', ['achievement_id', 'user_id'], True, None),
-         ('gmf_user_ach_user', ['user_id', 'unlocked_at'], False, None),
+    idx=[('gmf_user_ach_user', ['user_id', 'unlocked_at'], False, None),
          ('gmf_user_ach_tenant', ['tenant_id', 'unlocked_at'], False, None)],
     fks=[('gmf_fk_user_ach_achievement', 'achievement_id', 'achievements')])
 
@@ -324,14 +322,19 @@ MYSQL_NOTE = """--
 -- need per-tenant uniqueness add tenant_uq, a STORED generated column
 -- COALESCE(tenant_id, -1) used ONLY by those unique indexes (tenant_id itself
 -- stays NULL for Enterprise). Nullable single-column UNIQUE indexes
--- (reversal_of_id, winner_rank) rely on NULLs being distinct."""
+-- (reversal_of_id, winner_rank) rely on NULLs being distinct.
+-- Grant history (user_badges, user_achievements): the unique key starts with
+-- the foreign-key column (it also backs the FK) and ends with tenant_uq, a
+-- VIRTUAL generated COALESCE(tenant_id, -1) (added instantly on upgrade)."""
 MSSQL_NOTE = """--
 -- Uniqueness per tenant: SQL Server treats NULLs as equal in a UNIQUE index,
 -- so UNIQUE (tenant_id, key) already allows one Enterprise (NULL) row per key.
 -- The flip side: a UNIQUE index on a nullable column allows only one NULL, so
 -- reversal_of_id and winner_rank use filtered unique indexes (WHERE ... IS NOT
 -- NULL). Filtered indexes need QUOTED_IDENTIFIER/ANSI_NULLS ON (the PDO
--- sqlsrv / ODBC default)."""
+-- sqlsrv / ODBC default).
+-- Grant history (user_badges, user_achievements): the unique key starts with
+-- the foreign-key column and ends with tenant_id (one Enterprise row per key)."""
 
 # Columns / indexes added after a table's first release (M5). CREATE TABLE
 # above already has them on a fresh install; these guarded statements add them
@@ -340,9 +343,30 @@ ADDED_COLUMNS = [('user_badges', [('grant_seq', 'int', False, 1), ('grant_key', 
                  ('processed_events', [('occurred_at', 'datetime', True, None)]),
                  ('polls', [('rating_low_label', 'str64', True, None), ('rating_high_label', 'str64', True, None)]),
                  ('quiz_attempts', [('score', 'int', True, None), ('max_score', 'int', True, None)])]
-ADDED_INDEXES = [('levels', 'gmf_levels_threshold'), ('user_badges', 'gmf_user_badges_seq'), ('user_badges', 'gmf_user_badges_key'),
+ADDED_INDEXES = [('levels', 'gmf_levels_threshold'), ('user_badges', 'gmf_user_badges_key'),
                  ('processed_events', 'gmf_processed_rule_time'), ('poll_responses', 'gmf_poll_responses_rating'),
                  ('quiz_attempts', 'gmf_quiz_attempts_score')]
+
+# Tenant-aware grant uniqueness (approved design C): unique keys of grant
+# history tables that were released WITHOUT the tenant, replaced in place:
+# (table, new unique index, key columns before the tenant, released index).
+# The key starts with the foreign-key column, so on MySQL / MariaDB it also
+# backs the foreign key (InnoDB needs an index leading with badge_id /
+# achievement_id - the released key was that index). The tenant comes last:
+#   MySQL / MariaDB  tenant_uq, a VIRTUAL generated COALESCE(tenant_id, -1)
+#                    (NULLs are distinct in a MySQL unique index; VIRTUAL so
+#                    an existing table gets it instantly, without a rebuild)
+#   SQL Server       tenant_id itself (NULLs compare equal in a unique index)
+# Upgrade order, each step guarded and idempotent: add tenant_uq; create the
+# new key; drop the released key ONLY when the new key exists with exactly
+# this definition (unique, these columns in this order, not filtered).
+TENANT_KEYS = [('user_badges', 'gmf_user_badges_tenant_seq', ['badge_id', 'user_id', 'grant_seq'], 'gmf_user_badges_seq'),
+               ('user_achievements', 'gmf_user_ach_tenant_unique', ['achievement_id', 'user_id'], 'gmf_user_ach_unique')]
+TENANT_KEY_TABLES = {t for t, _n, _c, _o in TENANT_KEYS}
+TENANT_UQ_VIRTUAL = 'tenant_uq INT AS (COALESCE(tenant_id, -1)) VIRTUAL'
+
+def tenant_key_columns(cols, drv):
+    return cols + ['tenant_uq' if drv == 'mysqli' else 'tenant_id']
 
 # Text columns widened after their first release (Phase 5C): (table, column
 # spec). A guarded statement widens a narrower column in place; the data is
@@ -398,6 +422,35 @@ def migrations(drv):
             out.append('DEALLOCATE PREPARE gmf_stmt;')
         else:
             out.append("IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = '%s' AND object_id = OBJECT_ID('%s')) %s;" % (iname, name, stmt))
+    out.append('-- Tenant-aware grant uniqueness (TENANT_KEYS in tools/gen-schema.py): add the tenant key,')
+    out.append('-- create the new unique index, and only then drop the released tenant-blind one.')
+    for short, new, cols, old in TENANT_KEYS:
+        name = P + short
+        keycols = tenant_key_columns(cols, drv)
+        if my:
+            steps = [("IF(COUNT(*) = 0, 'ALTER TABLE %s ADD COLUMN %s', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = '%s' AND column_name = 'tenant_uq'" % (name, TENANT_UQ_VIRTUAL, name)),
+                     ("IF(COUNT(*) = 0, 'ALTER TABLE %s ADD UNIQUE KEY %s (%s)', 'DO 0') FROM information_schema.statistics WHERE table_schema = DATABASE() AND table_name = '%s' AND index_name = '%s'" % (name, new, ', '.join(keycols), name, new))]
+            match = ' OR '.join("(seq_in_index = %d AND column_name = '%s')" % (i + 1, c) for i, c in enumerate(keycols))
+            steps.append("IF(COUNT(*) = %d AND MAX(non_unique) = 0"
+                         " AND (SELECT COUNT(*) FROM information_schema.statistics WHERE table_schema = DATABASE() AND table_name = '%s' AND index_name = '%s') = %d"
+                         " AND (SELECT COUNT(*) FROM information_schema.statistics WHERE table_schema = DATABASE() AND table_name = '%s' AND index_name = '%s') > 0,"
+                         " 'ALTER TABLE %s DROP INDEX %s', 'DO 0') FROM information_schema.statistics WHERE table_schema = DATABASE() AND table_name = '%s' AND index_name = '%s' AND (%s)"
+                         % (len(keycols), name, new, len(keycols), name, old, name, old, name, new, match))
+            for step in steps:
+                out.append('SET @gmf_sql = (SELECT %s);' % step)
+                out.append('PREPARE gmf_stmt FROM @gmf_sql;')
+                out.append('EXECUTE gmf_stmt;')
+                out.append('DEALLOCATE PREPARE gmf_stmt;')
+        else:
+            out.append("IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = '%s' AND object_id = OBJECT_ID('%s')) CREATE UNIQUE INDEX %s ON %s (%s);" % (new, name, new, name, ', '.join(keycols)))
+            match = ' OR '.join("(ic.key_ordinal = %d AND c.name = '%s')" % (i + 1, c) for i, c in enumerate(keycols))
+            join = ('sys.indexes i JOIN sys.index_columns ic ON ic.object_id = i.object_id AND ic.index_id = i.index_id'
+                    ' JOIN sys.columns c ON c.object_id = ic.object_id AND c.column_id = ic.column_id')
+            out.append("IF EXISTS (SELECT 1 FROM sys.indexes WHERE name = '%s' AND object_id = OBJECT_ID('%s'))"
+                       " AND (SELECT COUNT(*) FROM %s WHERE i.object_id = OBJECT_ID('%s') AND i.name = '%s' AND i.is_unique = 1 AND i.has_filter = 0 AND (%s)) = %d"
+                       " AND (SELECT COUNT(*) FROM %s WHERE i.object_id = OBJECT_ID('%s') AND i.name = '%s' AND ic.key_ordinal > 0) = %d"
+                       " DROP INDEX %s ON %s;"
+                       % (old, name, join, name, new, match, len(keycols), join, name, new, len(keycols), old, name))
     for short, c in WIDENED:
         name = P + short
         length = int(c[1][3:])
@@ -433,6 +486,10 @@ def gen(drv):
                 cols.append('tenant_uq INT AS (COALESCE(tenant_id, -1)) STORED')
             for iname, icols in t['tu']:
                 cols.append('UNIQUE KEY %s (tenant_uq, %s)' % (iname, ', '.join(icols)))
+            for short, new, kcols, _old in TENANT_KEYS:
+                if short == t['short']:
+                    cols.append(TENANT_UQ_VIRTUAL)
+                    cols.append('UNIQUE KEY %s (%s)' % (new, ', '.join(tenant_key_columns(kcols, drv))))
             for iname, icols, uniq, _f in t['idx']:
                 cols.append('%sKEY %s (%s)' % ('UNIQUE ' if uniq else '', iname, ', '.join(icols)))
             cols.append('KEY %s_tenant (tenant_id)' % ('gmf_' + t['short']))
@@ -506,11 +563,14 @@ def php_model():
         for c in t['cols']:
             cols.append("'%s' => ['%s', '%s']" % (c[0], family(c[1], 'mysqli'), family(c[1], 'mssql')))
         fks = ', '.join("'%s' => ['%s', '%s']" % (fn, fc, ref) for fn, fc, ref in t['fks'])
-        idx = [n for n, _c in t['tu']] + [n for n, _c, _u, _f in t['idx']] + ['gmf_%s_tenant' % t['short']]
-        lines.append("        '%s' => [\n            'columns' => [%s],\n            'added' => [%s],\n            'retyped' => [%s],\n            'tenant_uq' => %s,\n            'foreign_keys' => [%s],\n            'indexes' => [%s],\n        ]," % (
+        keys = [k for k in TENANT_KEYS if k[0] == t['short']]
+        idx = [n for n, _c in t['tu']] + [k[1] for k in keys] + [n for n, _c, _u, _f in t['idx']] + ['gmf_%s_tenant' % t['short']]
+        unique_keys = ', '.join("'%s' => [[%s], [%s]]" % (new, ', '.join("'%s'" % c for c in tenant_key_columns(kc, 'mysqli')), ', '.join("'%s'" % c for c in tenant_key_columns(kc, 'mssql'))) for _s, new, kc, _o in keys)
+        retired = ', '.join("'%s'" % old for _s, _n, _c, old in keys)
+        lines.append("        '%s' => [\n            'columns' => [%s],\n            'added' => [%s],\n            'retyped' => [%s],\n            'tenant_uq' => %s,\n            'tenant_uq_added' => %s,\n            'foreign_keys' => [%s],\n            'indexes' => [%s],\n            'unique_keys' => [%s],\n            'retired_indexes' => [%s],\n        ]," % (
             t['short'], ', '.join(cols), ', '.join("'%s'" % a for a in added.get(t['short'], [])),
             ', '.join("'%s' => [null, 'char']" % c for c in retyped.get(t['short'], [])),
-            'true' if t['tu'] else 'false', fks, ', '.join("'%s'" % i for i in idx)))
+            'true' if (t['tu'] or keys) else 'false', 'true' if keys else 'false', fks, ', '.join("'%s'" % i for i in idx), unique_keys, retired))
     settings = ', '.join("'%s'" % k for k, _v in SETTINGS)
     return """<?php
 
@@ -527,9 +587,17 @@ namespace Plugin\\Gamification\\Install;
  *   retyped       column => [MySQL, SQL Server] DATA_TYPE an earlier release
  *                 used (null = unchanged); accepted on an existing table
  *                 before the update converts it, never after
- *   tenant_uq     MySQL only: the STORED generated tenant key column
+ *   tenant_uq     MySQL only: the generated tenant key column
+ *                 COALESCE(tenant_id, -1) (STORED for settings / levels,
+ *                 VIRTUAL for the grant history tables)
+ *   tenant_uq_added  tenant_uq arrived after the table's first release:
+ *                 an existing table may lack it until the update adds it
  *   foreign_keys  constraint => [column, referenced table] (always its id)
  *   indexes       index names the table must have
+ *   unique_keys   tenant-aware unique index => [MySQL columns, SQL Server
+ *                 columns], verified column by column (unique, unfiltered)
+ *   retired_indexes  released indexes the update replaces: present before,
+ *                 never after
  */
 final class CanonicalSchema
 {

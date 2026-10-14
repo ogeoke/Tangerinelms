@@ -1,0 +1,293 @@
+<?php
+
+namespace Plugin\AdminInsights\Report;
+
+use Plugin\AdminInsights\Scope\Scope;
+
+/**
+ * The ready-made reports. Each one is a fixed, read-only query written here, never made up from a question; the question only
+ * chooses the report and its options (see Catalogue). Every query carries the administrator's scope: their learners, their
+ * courses and their tenant. The reply is a table with a plain-words summary and an account of how it was worked out.
+ */
+class Reports
+{
+    /** most enrolments looked at to find the overdue or due soon ones, and most courses in a report that adds up per course */
+    public const SCAN_CAP = 20000;
+    public const GROUP_CAP = 5000;
+
+    private const ENROLMENTS = ' FROM %lms_courseuser cu JOIN %lms_course c ON c.idCourse = cu.idCourse JOIN %adm_user u ON u.idst = cu.idUser';
+
+    private $scope;
+
+    public function __construct(Scope $scope)
+    {
+        $this->scope = $scope;
+    }
+
+    /**
+     * @param array  $params from Catalogue::params
+     * @param string $today  Y-m-d
+     *
+     * @return array report, title, summary, how, columns, rows (at most $maxRows), total, truncated, notes
+     */
+    public function run(string $report, array $params, string $today, int $maxRows): array
+    {
+        $maxRows = max(1, $maxRows);
+        switch ($report) {
+            case 'overdue':
+                return $this->due($report, $params, $today, $maxRows, true);
+            case 'due_soon':
+                return $this->due($report, $params, $today, $maxRows, false);
+            case 'not_started':
+                return $this->notStarted($params, $today, $maxRows);
+            case 'expiring':
+                return $this->expiring($params, $today, $maxRows);
+            case 'inactive':
+                return $this->inactive($params, $today, $maxRows);
+            case 'never_logged_in':
+                return $this->neverLoggedIn($maxRows);
+            case 'completions':
+                return $this->perCourse($report, 'cu.date_complete', 'cu.status = 2', 'Completed', $params, $today, $maxRows);
+            case 'enrolments':
+                return $this->perCourse($report, 'cu.date_inscr', '1 = 1', 'Enrolled', $params, $today, $maxRows);
+            case 'completion_rate':
+                return $this->completionRate($params, $maxRows);
+        }
+        throw new \InvalidArgumentException('That report does not exist.');
+    }
+
+    // ---------------------------------------------------------------- overdue and due soon
+
+    private function due(string $report, array $params, string $today, int $maxRows, bool $overdue): array
+    {
+        $scan = $this->rows('SELECT cu.idUser, u.userid, u.firstname, u.lastname, c.idCourse, c.code, c.name, cu.status, cu.date_first_access, cu.date_expire_validity, c.date_end, c.valid_time'
+            . self::ENROLMENTS . $this->enrolmentWhere($params)
+            . ' AND cu.status IN (0, 1) AND (cu.date_expire_validity IS NOT NULL OR c.date_end IS NOT NULL OR (c.valid_time > 0 AND cu.date_first_access IS NOT NULL))'
+            . ' ORDER BY c.name, u.lastname, u.firstname, cu.idUser' . sql_get_limit(self::SCAN_CAP + 1, 0, true));
+        $notes = [];
+        if (count($scan) > self::SCAN_CAP) {
+            array_pop($scan);
+            $notes[] = 'Only the first ' . self::SCAN_CAP . ' enrolments were checked. Choose a course to narrow it down.';
+        }
+        $found = [];
+        foreach ($scan as $row) {
+            // a completed enrolment is never overdue or due soon (the query leaves them out already)
+            $due = (int)$row['status'] >= 2 ? null : Compliance::dueDate($row);
+            if ($due === null) {
+                continue;
+            }
+            $left = Compliance::daysBetween($today, $due);
+            if ($overdue ? ($left < 0 && -$left >= (int)$params['days']) : ($left >= 0 && $left <= (int)$params['days'])) {
+                $found[] = ['row' => $row, 'due' => $due, 'left' => $left];
+            }
+        }
+        // the most overdue first, or the soonest due first: both are the smallest number of days left first
+        usort($found, function (array $a, array $b): int {
+            return [$a['left'], $this->learner($a['row'])] <=> [$b['left'], $this->learner($b['row'])];
+        });
+        $rows = [];
+        foreach ($found as $one) {
+            $rows[] = $overdue
+                ? [$this->learner($one['row']), $this->course($one['row']), $one['due'], (string)(-$one['left']), (int)$one['row']['status'] === 1 ? 'In progress' : 'Not started']
+                : [$this->learner($one['row']), $this->course($one['row']), $one['due'], (string)$one['left'], (int)$one['row']['status'] === 1 ? 'In progress' : 'Not started'];
+        }
+        $learners = count(array_unique(array_column(array_column($found, 'row'), 'idUser')));
+        $courses = count(array_unique(array_column(array_column($found, 'row'), 'idCourse')));
+        $what = $overdue ? 'overdue' : 'due within ' . (int)$params['days'] . ' days';
+        $summary = $found
+            ? count($found) . ' enrolment' . (count($found) === 1 ? ' is ' : 's are ') . $what . ': ' . $learners . ' learner' . ($learners === 1 ? '' : 's') . ' in ' . $courses . ' course' . ($courses === 1 ? '' : 's') . '.'
+            : 'Nobody is ' . $what . '.';
+
+        return $this->result($report, $overdue ? 'Overdue learners' : 'Due soon', $summary,
+            ($overdue ? 'Enrolments that are not completed and whose due date has passed' . ((int)$params['days'] > 0 ? ' by at least ' . (int)$params['days'] . ' days' : '') : 'Enrolments that are not completed and are due within ' . (int)$params['days'] . ' days')
+            . '. The due date is the earliest of the enrolment expiry date, the course end date, and the first access plus the course\'s days to complete; a course with none of these has no due date.' . $this->courseSentence($params),
+            $overdue ? ['Learner', 'Course', 'Due date', 'Days overdue', 'Progress'] : ['Learner', 'Course', 'Due date', 'Days left', 'Progress'],
+            $rows, count($rows), $maxRows, $notes);
+    }
+
+    // ---------------------------------------------------------------- enrolled but not started, completions about to expire
+
+    private function notStarted(array $params, string $today, int $maxRows): array
+    {
+        $cutoff = (new \DateTimeImmutable($today))->modify('-' . (int)$params['days'] . ' days')->format('Y-m-d') . ' 00:00:00';
+        $where = $this->enrolmentWhere($params) . " AND cu.status = 0 AND cu.date_inscr < '" . $cutoff . "'";
+        [$total, $found] = $this->page('SELECT cu.idUser, u.userid, u.firstname, u.lastname, c.code, c.name, cu.date_inscr' . self::ENROLMENTS . $where, 'cu.date_inscr, c.name, u.lastname, u.firstname, cu.idUser', self::ENROLMENTS . $where, $maxRows);
+        $rows = [];
+        foreach ($found as $row) {
+            $on = Compliance::date($row['date_inscr']);
+            $rows[] = [$this->learner($row), $this->course($row), $on ?? '', $on === null ? '' : (string)Compliance::daysBetween($on, $today)];
+        }
+
+        return $this->result('not_started', 'Enrolled but not started', $total === 0 ? 'Nobody is waiting to start.' : $total . ' enrolment' . ($total === 1 ? ' has' : 's have') . ' not been started after ' . (int)$params['days'] . ' days or more.',
+            'Enrolments with no first access, enrolled at least ' . (int)$params['days'] . ' days ago.' . $this->courseSentence($params),
+            ['Learner', 'Course', 'Enrolled on', 'Days since'], $rows, $total, $maxRows, []);
+    }
+
+    private function expiring(array $params, string $today, int $maxRows): array
+    {
+        $from = $today . ' 00:00:00';
+        $to = (new \DateTimeImmutable($today))->modify('+' . ((int)$params['days'] + 1) . ' days')->format('Y-m-d') . ' 00:00:00';
+        $where = $this->enrolmentWhere($params) . " AND cu.status = 2 AND cu.date_expire_validity >= '" . $from . "' AND cu.date_expire_validity < '" . $to . "'";
+        [$total, $found] = $this->page('SELECT cu.idUser, u.userid, u.firstname, u.lastname, c.code, c.name, cu.date_expire_validity' . self::ENROLMENTS . $where, 'cu.date_expire_validity, c.name, u.lastname, u.firstname, cu.idUser', self::ENROLMENTS . $where, $maxRows);
+        $rows = [];
+        foreach ($found as $row) {
+            $on = Compliance::date($row['date_expire_validity']);
+            $rows[] = [$this->learner($row), $this->course($row), $on ?? '', $on === null ? '' : (string)Compliance::daysBetween($today, $on)];
+        }
+
+        return $this->result('expiring', 'Completions about to expire', $total === 0 ? 'No completion expires in the next ' . (int)$params['days'] . ' days.' : $total . ' completion' . ($total === 1 ? ' expires' : 's expire') . ' within ' . (int)$params['days'] . ' days.',
+            'Completed courses whose expiry date is today or within the next ' . (int)$params['days'] . ' days.' . $this->courseSentence($params),
+            ['Learner', 'Course', 'Expires on', 'Days left'], $rows, $total, $maxRows, []);
+    }
+
+    // ---------------------------------------------------------------- logins
+
+    private function inactive(array $params, string $today, int $maxRows): array
+    {
+        $cutoff = (new \DateTimeImmutable($today))->modify('-' . (int)$params['days'] . ' days')->format('Y-m-d') . ' 00:00:00';
+        $where = $this->learnerWhere() . " AND u.lastenter >= '1971-01-01 00:00:00' AND u.lastenter < '" . $cutoff . "'";
+        [$total, $found] = $this->page('SELECT u.idst, u.userid, u.firstname, u.lastname, u.lastenter FROM %adm_user u' . $where, 'u.lastenter, u.lastname, u.firstname, u.idst', ' FROM %adm_user u' . $where, $maxRows);
+        $rows = [];
+        foreach ($found as $row) {
+            $last = Compliance::date($row['lastenter']);
+            $rows[] = [$this->learner($row), $last ?? '', $last === null ? '' : (string)Compliance::daysBetween($last, $today)];
+        }
+
+        return $this->result('inactive', 'Learners who have not logged in', $total === 0 ? 'Everyone has logged in within ' . (int)$params['days'] . ' days.' : $total . ' learner' . ($total === 1 ? ' has' : 's have') . ' not logged in for ' . (int)$params['days'] . ' days or more.',
+            'Active learners whose last login was at least ' . (int)$params['days'] . ' days ago. Learners who never logged in are in the "Never logged in" report.',
+            ['Learner', 'Last login', 'Days ago'], $rows, $total, $maxRows, []);
+    }
+
+    private function neverLoggedIn(int $maxRows): array
+    {
+        $where = $this->learnerWhere() . " AND (u.lastenter IS NULL OR u.lastenter < '1971-01-01 00:00:00')";
+        [$total, $found] = $this->page('SELECT u.idst, u.userid, u.firstname, u.lastname FROM %adm_user u' . $where, 'u.lastname, u.firstname, u.idst', ' FROM %adm_user u' . $where, $maxRows);
+        $rows = [];
+        foreach ($found as $row) {
+            $rows[] = [$this->learner($row)];
+        }
+
+        return $this->result('never_logged_in', 'Never logged in', $total === 0 ? 'Everyone has logged in at least once.' : $total . ' learner' . ($total === 1 ? ' has' : 's have') . ' never logged in.',
+            'Active learners with no login on record.', ['Learner'], $rows, $total, $maxRows, []);
+    }
+
+    // ---------------------------------------------------------------- per course
+
+    private function perCourse(string $report, string $dateColumn, string $condition, string $label, array $params, string $today, int $maxRows): array
+    {
+        [$from, $to, $period] = Catalogue::period((string)$params['period'], $today);
+        $found = $this->rows('SELECT c.idCourse, c.code, c.name, COUNT(*) AS total' . self::ENROLMENTS
+            . $this->enrolmentWhere($params) . ' AND ' . $condition . ' AND ' . $dateColumn . " >= '" . $from . "' AND " . $dateColumn . " < '" . $to . "'"
+            . ' GROUP BY c.idCourse, c.code, c.name ORDER BY total DESC, c.name' . sql_get_limit(self::GROUP_CAP, 0, true));
+        $rows = [];
+        $all = 0;
+        foreach ($found as $row) {
+            $rows[] = [$this->course($row), (string)(int)$row['total']];
+            $all += (int)$row['total'];
+        }
+        $title = $report === 'completions' ? 'Completions' : 'New enrolments';
+
+        return $this->result($report, $title, $all === 0 ? 'No ' . strtolower($label === 'Completed' ? 'completions' : 'enrolments') . ' in ' . $period . '.' : $all . ' ' . ($label === 'Completed' ? 'completion' : 'enrolment') . ($all === 1 ? '' : 's') . ' in ' . $period . ', in ' . count($rows) . ' course' . (count($rows) === 1 ? '' : 's') . '.',
+            ($label === 'Completed' ? 'Enrolments completed' : 'Learners enrolled') . ' in ' . $period . ', added up for each course.' . $this->courseSentence($params),
+            ['Course', $label], $rows, count($rows), $maxRows, []);
+    }
+
+    private function completionRate(array $params, int $maxRows): array
+    {
+        $found = $this->rows('SELECT c.idCourse, c.code, c.name, COUNT(*) AS enrolled, SUM(CASE WHEN cu.status = 2 THEN 1 ELSE 0 END) AS completed' . self::ENROLMENTS
+            . $this->enrolmentWhere($params) . ' GROUP BY c.idCourse, c.code, c.name ORDER BY enrolled DESC, c.name' . sql_get_limit(self::GROUP_CAP, 0, true));
+        $rows = [];
+        $enrolled = 0;
+        $completed = 0;
+        foreach ($found as $row) {
+            $e = (int)$row['enrolled'];
+            $c = (int)$row['completed'];
+            $rows[] = [$this->course($row), (string)$e, (string)$c, $e > 0 ? round($c * 100 / $e) . '%' : ''];
+            $enrolled += $e;
+            $completed += $c;
+        }
+        // the lowest rate first reads best for the question this report usually answers
+        usort($rows, static function (array $a, array $b): int {
+            return [(int)$a[3], -(int)$a[1], $a[0]] <=> [(int)$b[3], -(int)$b[1], $b[0]];
+        });
+
+        return $this->result('completion_rate', 'Completion rate', $rows ? 'Across ' . count($rows) . ' course' . (count($rows) === 1 ? '' : 's') . ', ' . $completed . ' of ' . $enrolled . ' enrolments are completed (' . round($completed * 100 / max(1, $enrolled)) . '%).' : 'There are no enrolments to report on.',
+            'For each course: the learners enrolled, how many completed it, and the percentage. The courses with the lowest rate come first.' . $this->courseSentence($params),
+            ['Course', 'Enrolled', 'Completed', 'Rate'], $rows, count($rows), $maxRows, []);
+    }
+
+    // ---------------------------------------------------------------- shared
+
+    /** the conditions every enrolment report starts from: real enrolments (not waiting lists) of active learners in real courses, and the scope */
+    private function enrolmentWhere(array $params): string
+    {
+        return " WHERE cu.waiting = 0 AND c.course_type <> 'assessment' AND c.status NOT IN (0, 4) AND u.valid = 1"
+            . (!empty($params['course']) ? ' AND c.idCourse = ' . (int)$params['course'] : '')
+            . $this->scope->learners('cu.idUser') . $this->scope->courses('c.idCourse')
+            . $this->scope->tenant('learning_courseuser', 'cu') . $this->scope->tenant('learning_course', 'c') . $this->scope->tenant('core_user', 'u');
+    }
+
+    /** the conditions the login reports start from: active learners the administrator can see */
+    private function learnerWhere(): string
+    {
+        return " WHERE u.valid = 1 AND u.userid <> '/Anonymous'" . $this->scope->learners('u.idst') . $this->scope->tenant('core_user', 'u');
+    }
+
+    /** @return array [the number of rows, one page of them] */
+    private function page(string $select, string $order, string $fromWhere, int $maxRows): array
+    {
+        $count = $this->rows('SELECT COUNT(*) AS total' . $fromWhere);
+        $total = (int)($count[0]['total'] ?? 0);
+
+        return [$total, $total > 0 ? $this->rows($select . ' ORDER BY ' . $order . sql_get_limit($maxRows, 0, true)) : []];
+    }
+
+    private function result(string $report, string $title, string $summary, string $how, array $columns, array $rows, int $total, int $maxRows, array $notes): array
+    {
+        return [
+            'report' => $report, 'title' => $title, 'summary' => $summary, 'how' => $how . ' Only the learners, courses and tenant you are allowed to see are included.',
+            'columns' => $columns, 'rows' => array_slice($rows, 0, $maxRows), 'total' => $total, 'truncated' => $total > $maxRows, 'notes' => $notes,
+        ];
+    }
+
+    private function courseSentence(array $params): string
+    {
+        if (empty($params['course'])) {
+            return '';
+        }
+        foreach ($this->scope->courseList() as $course) {
+            if ((int)$course['id'] === (int)$params['course']) {
+                return ' Limited to the course "' . $course['name'] . '".';
+            }
+        }
+
+        return '';
+    }
+
+    /** "First Last (userid)", the way the LMS shows a learner */
+    private function learner(array $row): string
+    {
+        $name = trim(trim((string)($row['firstname'] ?? '')) . ' ' . trim((string)($row['lastname'] ?? '')));
+        $userid = ltrim((string)($row['userid'] ?? ''), '/');
+
+        return $name === '' ? $userid : ($userid === '' ? $name : $name . ' (' . $userid . ')');
+    }
+
+    private function course(array $row): string
+    {
+        $code = trim((string)($row['code'] ?? ''));
+
+        return trim((string)$row['name']) . ($code !== '' ? ' (' . $code . ')' : '');
+    }
+
+    protected function rows(string $sql): array
+    {
+        $rows = [];
+        $result = sql_query($sql);
+        while ($result && ($row = sql_fetch_assoc($result))) {
+            $rows[] = $row;
+        }
+
+        return $rows;
+    }
+}

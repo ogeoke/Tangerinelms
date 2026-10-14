@@ -1,0 +1,1 @@
+-- Admin Insights keeps no data of its own: no schema changes are needed to uninstall the plugin.

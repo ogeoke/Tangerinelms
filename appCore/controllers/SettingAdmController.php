@@ -462,31 +462,37 @@ class SettingAdmController extends AdmController
                 'name' => 'User Creation Template',
                 'filename' => 'users_import.csv',
                 'content_type' => 'text/csv; charset=utf-8',
+                'description' => 'Use this CSV template to create multiple user accounts at once. Provide the required user details, including username, first name, last name, email address, and other relevant details. Each row represents a new user.',
             ],
             'courses' => [
                 'name' => 'Course Creation Template',
                 'filename' => 'CourseImport.csv',
                 'content_type' => 'text/csv; charset=utf-8',
+                'description' => 'Use this CSV template to create multiple courses at once. Enter a unique course code, course name for each course, and other relevant information. Each row represents a new course.',
             ],
             'enrollments' => [
                 'name' => 'Course Enrollment Template',
                 'filename' => 'CourseUserImport.csv',
                 'content_type' => 'text/csv; charset=utf-8',
+                'description' => "Use this CSV template to enroll multiple existing users into a course. Enter each user's username in the userid column, with one user per row.",
             ],
             'testquestions' => [
                 'name' => 'Test Question Upload Template (CSV)',
                 'filename' => 'test_question_template.csv',
                 'content_type' => 'text/csv; charset=utf-8',
+                'description' => 'Use this CSV template to upload multiple-choice test questions. Provide the question, correct answer, up to four incorrect answers, and whether to shuffle answers (Y/N). You can also assign questions to categories.',
             ],
             'questionsfeedback' => [
                 'name' => 'Bulk Question Upload Template (With Feedback Option)',
                 'filename' => 'bulk_question_gift_maker_feedback.xlsx',
                 'content_type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                'description' => 'Use this Excel template to prepare multiple-choice questions with feedback. Enter the question title, correct answer, incorrect answers, and feedback for each answer. Copy the generated GIFT output into a UTF-8 text file for import.',
             ],
             'questionsnofeedback' => [
                 'name' => 'Bulk Question Upload Template (Without Feedback Option)',
                 'filename' => 'bulk_question_gift_maker_no_feedback.xlsx',
                 'content_type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                'description' => 'Use this Excel template to prepare multiple-choice questions without individual answer feedback. Enter the question title, correct answer, and incorrect answers. Copy the generated GIFT output into a UTF-8 text file for import.',
             ],
         ];
     }

@@ -38,6 +38,8 @@ const SCORM_IMPORTER_CSS = <<<'CSS'
 .scorm-importer .si-small{font-size:13px}
 .scorm-importer .si-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 20px;text-align:center;border-radius:8px;font-weight:600;font-size:15px;cursor:pointer;border:1px solid var(--si-primary)}
 .scorm-importer .si-btn-outline{background:var(--si-surface);color:var(--si-primary);margin:8px 0 4px}
+.scorm-importer .si-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.scorm-importer .si-actions .si-btn{margin:0}
 .scorm-importer .si-btn-primary{background:var(--si-primary);color:#fff;margin-top:20px}
 .scorm-importer .si-btn:disabled{opacity:.5;cursor:not-allowed}
 .scorm-importer .si-btn-primary:not(:disabled):hover{filter:brightness(1.1)}
@@ -72,7 +74,7 @@ const SCORM_IMPORTER_CSS = <<<'CSS'
 .scorm-importer .si-bullets{list-style:disc;padding-left:20px}
 .scorm-importer .si-bullets li{padding:3px 0}
 @media (max-width:991px){.scorm-importer .si-grid>div{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:575px){.scorm-importer .si-head{flex-direction:column}.scorm-importer .si-card{padding:16px}.scorm-importer .si-btn-primary{width:100%}.scorm-importer .si-drop{padding:22px 12px}}
+@media (max-width:575px){.scorm-importer .si-head{flex-direction:column}.scorm-importer .si-card{padding:16px}.scorm-importer .si-actions .si-btn{width:100%}.scorm-importer .si-drop{padding:22px 12px}}
 CSS;
 
 const SCORM_IMPORTER_JS = <<<'JS'
@@ -82,9 +84,9 @@ const SCORM_IMPORTER_JS = <<<'JS'
     var $ = function (id) { return document.getElementById(id); };
     var form = $("scormform"), input = $("attach"), drop = $("si-drop"), submit = $("scorm_add_submit"),
         fileBox = $("si-file"), remove = $("si-remove"), progress = $("si-progress"), track = $("si-track"),
-        fill = $("si-fill"), pct = $("si-pct"), status = $("si-status"), alertBox = $("si-alert");
+        fill = $("si-fill"), pct = $("si-pct"), status = $("si-status"), alertBox = $("si-alert"), cancel = $("si-cancel");
     var maxMb = parseInt(root.getAttribute("data-max-mb"), 10) || 0;
-    var file = null, busy = false;
+    var file = null, busy = false, xhr = null;
 
     function fmt(bytes) {
         if (bytes >= 1048576) { return (bytes / 1048576).toFixed(1) + " MB"; }
@@ -112,6 +114,9 @@ const SCORM_IMPORTER_JS = <<<'JS'
         remove.disabled = on;
         drop.classList.toggle("is-locked", on);
         submit.disabled = on || !file;
+        cancel.hidden = !on;
+        cancel.disabled = false;
+        cancel.title = "";
         submit.querySelector("span").style.opacity = on ? ".7" : "";
     }
     function setFile(f) {
@@ -149,6 +154,9 @@ const SCORM_IMPORTER_JS = <<<'JS'
         setFile(files[0]);
     });
 
+    // only the transfer can be stopped: once the server has the file it imports to the end, cancelling then would just hide the result
+    cancel.addEventListener("click", function () { if (xhr && !cancel.disabled) { xhr.abort(); } });
+
     window.addEventListener("beforeunload", function (e) { if (busy) { e.preventDefault(); e.returnValue = ""; } });
 
     function fail(title, msg, code) {
@@ -169,7 +177,7 @@ const SCORM_IMPORTER_JS = <<<'JS'
         var fd = new FormData(form);
         fd.set("attach", file, file.name);
         var action = form.getAttribute("action");
-        var xhr = new XMLHttpRequest();
+        xhr = new XMLHttpRequest();
         xhr.open("POST", action + (action.indexOf("?") === -1 ? "?" : "&") + "ajax=1", true);
         xhr.setRequestHeader("X-Requested-With", "XMLHttpRequest");
 
@@ -181,10 +189,17 @@ const SCORM_IMPORTER_JS = <<<'JS'
         });
         // transfer finished: the server still has to extract, validate and import, and reports no granular progress
         xhr.upload.addEventListener("load", function () {
+            cancel.disabled = true;
+            cancel.title = "The package is already uploaded and is being imported";
             pct.textContent = "Processing";
             setProgress(100, "Upload complete. Validating package and importing learning object", "busy");
         });
         xhr.addEventListener("error", function () { fail("Upload failed", "The connection was interrupted. Check your network and try again.", null); });
+        xhr.addEventListener("abort", function () {
+            lock(false);
+            pct.textContent = "0%";
+            setProgress(0, "Upload cancelled. Ready to upload", "idle");
+        });
         xhr.addEventListener("timeout", function () { fail("Upload timed out", "The server took too long to respond. Try again.", null); });
         xhr.addEventListener("load", function () {
             var r = null;

@@ -1364,21 +1364,33 @@ function isSpecialUser($userid = null)
  */
 function getViewSwitch(): ?array
 {
+    if (!isAdmin()) {
+        return null;
+    }
+
     $multiTier = isMultiTier();
+    $userId = \FormaLms\lib\FormaUser::getCurrentUser()->getUserId();
     if (defined('CORE')) {
         $home = $GLOBALS['where_lms_relative'];
         if ($multiTier) {
-            $sso = generateSSO(['username' => \FormaLms\lib\FormaUser::getCurrentUser()->getUserId(), 'url' => getAppUrl()]);
+            $sso = generateSSO(['username' => $userId, 'url' => getAppUrl()]);
             $home = !empty($sso['sso_url']) ? $sso['sso_url'] : $home;
         }
 
         return ['label' => 'Learner View', 'menu' => 'Switch to Learner View', 'icon' => 'user', 'menuIcon' => 'house', 'url' => $home, 'target' => $multiTier ? '_blank' : ''];
     }
-    if (!$multiTier && in_array(\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId(), [ADMIN_GROUP_GODADMIN, ADMIN_GROUP_ADMIN])) {
-        return ['label' => 'Admin Area', 'menu' => 'Switch to Admin View', 'icon' => 'settings', 'menuIcon' => 'settings', 'url' => \FormaLms\lib\Get::rel_path('adm'), 'target' => ''];
+
+    if ($multiTier) {
+        $sso = generateSSO(['username' => $userId, 'url' => getAdminUrl()]);
+        $adminUrl = !empty($sso['sso_url']) ? $sso['sso_url'] : getAdminUrl();
+        if (empty($adminUrl)) {
+            return null;
+        }
+
+        return ['label' => 'Admin Area', 'menu' => 'Switch to Admin View', 'icon' => 'settings', 'menuIcon' => 'settings', 'url' => $adminUrl, 'target' => '_blank'];
     }
 
-    return null;
+    return ['label' => 'Admin Area', 'menu' => 'Switch to Admin View', 'icon' => 'settings', 'menuIcon' => 'settings', 'url' => \FormaLms\lib\Get::rel_path('adm'), 'target' => ''];
 }
 
 function isSuperAdmin()

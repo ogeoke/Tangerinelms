@@ -176,7 +176,7 @@ $GLOBALS['tenant'] = null;
 // --- the service
 class FakeScope extends CourseScope
 {
-    public $courses = [7 => ['id' => 7, 'name' => 'Fire safety', 'code' => 'FS1', 'description' => '<p>Old</p>']];
+    public $courses = [7 => ['id' => 7, 'name' => 'Fire safety', 'code' => 'FS1', 'description' => '<p>Old</p>'], 88 => ['id' => 88, 'name' => 'Edited title', 'code' => 'AI-1', 'description' => '']];
 
     public function __construct()
     {
@@ -207,6 +207,7 @@ class FakeDrafts extends DraftRepository
 {
     public $rows = [];
     public $next = 1;
+    public $statuses = [];
 
     public function save(int $courseId, string $kind, int $userId, array $content, array $sources): int
     {
@@ -230,8 +231,30 @@ class FakeDrafts extends DraftRepository
     public function setStatus(int $id, string $status): bool
     {
         $this->rows[$id]['status'] = $status;
+        $this->statuses[] = [$id, $status];
 
         return true;
+    }
+
+    public function updateContent(int $id, array $content): bool
+    {
+        $this->rows[$id]['content'] = $content;
+
+        return true;
+    }
+
+    public function setCourse(int $id, int $courseId): bool
+    {
+        $this->rows[$id]['course_id'] = $courseId;
+
+        return true;
+    }
+
+    public function openCourseDrafts(int $userId, int $limit = 20): array
+    {
+        return array_values(array_filter($this->rows, static function ($r) use ($userId) {
+            return $r['course_id'] === 0 && $r['kind'] === 'course' && $r['created_by'] === $userId && $r['status'] === 'draft';
+        }));
     }
 }
 
@@ -287,6 +310,23 @@ class FakeLimiter extends RateLimiter
 }
 
 $page = str_repeat('The fire warden counts everyone at the assembly point in the car park. ', 6);
+class FakeBuilder extends \Plugin\CourseCreator\Content\CourseBuilder
+{
+    public $calls = [];
+    public $fail = null;
+    public $failedLessons = [];
+
+    public function create(array $draft, int $userId, string $code): array
+    {
+        $this->calls[] = [$draft, $userId, $code];
+        if ($this->fail !== null) {
+            throw $this->fail;
+        }
+
+        return ['course_id' => 88, 'failed' => $this->failedLessons];
+    }
+}
+
 function build(array $lessons = null): array
 {
     global $page;
@@ -302,11 +342,14 @@ function build(array $lessons = null): array
     $factory->provider = $provider;
     $limiter = new FakeLimiter();
     $written = new ArrayObject();
+    $builder = new FakeBuilder();
     $service = new CourseCreatorService($scope, $reader, $drafts, $factory, $limiter, static function (int $course, string $html) use ($written): bool {
         $written[] = [$course, $html];
 
         return true;
-    });
+    }, $builder);
+
+    $GLOBALS['builder'] = $builder;
 
     return [$service, $provider, $drafts, $limiter, $written];
 }
@@ -409,17 +452,19 @@ $outlineView = renderView('draft', ['token' => 'tok', 'draft' => [
 check('view: an outline draft shows no raw markup from the AI', strpos($outlineView, '<script>') === false);
 check('view: an outline draft offers to use it, a discarded one does not', strpos($outlineView, 'Use as the course description') !== false
     && strpos(renderView('draft', ['token' => 't', 'draft' => ['id' => 5, 'course_id' => 7, 'kind' => 'outline', 'status' => 'discarded', 'created_at' => 'now', 'course' => ['name' => 'C'], 'sources' => [], 'content' => ['description' => 'd', 'objectives' => [], 'outline' => []]]]), 'Use as the course description') === false);
-$showView = renderView('show', ['token' => 'tok', 'courseId' => 7, 'levels' => ['easy', 'medium', 'hard'], 'courses' => [['id' => 7, 'name' => $evil, 'code' => $evil]],
+$showView = renderView('show', ['token' => 'tok', 'courseId' => 7, 'levels' => ['easy', 'medium', 'hard'], 'courseLevels' => [], 'canCreate' => false, 'openCourses' => [], 'courses' => [['id' => 7, 'name' => $evil, 'code' => $evil]],
     'overview' => ['course' => ['name' => $evil], 'lessons' => [['id' => 11, 'title' => $evil, 'type' => 'htmlpage']], 'drafts' => [['id' => 1, 'kind' => 'questions', 'status' => $evil, 'created_at' => 'now']]]]);
 check('view: the course screen shows no raw markup from course data', strpos($showView, '<script>') === false);
 check('view: the course screen posts with the token to both actions', substr_count($showView, 'value="tok"') === 1 && strpos($showView, 'alms/coursecreator/questions') !== false && strpos($showView, 'alms/coursecreator/outline') !== false);
 
 // the controller changes things only by POST with the token
 $controller = (string)file_get_contents(__DIR__ . '/../Features/appLms/admin/controllers/CoursecreatorAlmsController.php');
-foreach (['questions', 'outline', 'apply', 'discard'] as $action) {
+foreach (['questions', 'outline', 'newcourse', 'savecourse', 'apply', 'discard'] as $action) {
     check("controller: $action requires a posted token", preg_match('/function ' . $action . '\(\)\s*\{\s*\$this->post\(\);/', $controller) === 1);
 }
 check('controller: the token is compared in constant time', strpos($controller, 'hash_equals') !== false);
+
+require __DIR__ . '/course_creation.inc.php';
 
 // --- the plugin stands on AiCore only
 $offenders = [];

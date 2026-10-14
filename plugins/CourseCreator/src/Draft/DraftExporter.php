@@ -53,6 +53,35 @@ final class DraftExporter
         return $out;
     }
 
+    /** The whole course draft as plain text: title, description, objectives, then each module with its lessons in full. */
+    public static function courseText(array $draft): string
+    {
+        $out = strtoupper((string)$draft['title']) . "
+
+" . $draft['description'] . "
+
+LEARNING OBJECTIVES
+";
+        foreach ($draft['objectives'] as $objective) {
+            $out .= '- ' . $objective . "
+";
+        }
+        foreach ($draft['modules'] as $i => $module) {
+            $out .= "
+
+MODULE " . ($i + 1) . ': ' . $module['title'] . "
+";
+            foreach ($module['lessons'] as $j => $lesson) {
+                $out .= "
+" . ($i + 1) . '.' . ($j + 1) . ' ' . $lesson['title'] . "
+" . ($lesson['body'] !== '' ? $lesson['body'] : '(not written yet)') . "
+";
+            }
+        }
+
+        return $out;
+    }
+
     /** A cell that starts like a formula is prefixed with an apostrophe so a spreadsheet shows it as text. */
     public static function safeCell(string $value): string
     {

@@ -13,9 +13,12 @@ class DraftRepository extends SqlRepository
 {
     public const KIND_QUESTIONS = 'questions';
     public const KIND_OUTLINE = 'outline';
+    public const KIND_COURSE = 'course';
     public const STATUS_DRAFT = 'draft';
     public const STATUS_USED = 'used';
     public const STATUS_DISCARDED = 'discarded';
+    /** a course is being made from the draft right now; a second request must not make another */
+    public const STATUS_CREATING = 'creating';
 
     public function save(int $courseId, string $kind, int $userId, array $content, array $sources): int
     {
@@ -44,6 +47,21 @@ class DraftRepository extends SqlRepository
         $rows = $this->rows('SELECT id, kind, status, created_by, created_at FROM coursecreator_drafts WHERE course_id = ' . $courseId . $this->tenantCondition() . ' ORDER BY id DESC');
 
         return array_slice($rows, 0, $limit);
+    }
+
+    /** @return array[] the administrator's own course drafts that have not become a course yet, newest first, without the content */
+    public function openCourseDrafts(int $userId, int $limit = 20): array
+    {
+        $rows = $this->rows('SELECT id, kind, status, created_by, created_at FROM coursecreator_drafts WHERE course_id = 0 AND kind = ' . $this->q(self::KIND_COURSE)
+            . ' AND created_by = ' . $userId . ' AND status = ' . $this->q(self::STATUS_DRAFT) . $this->tenantCondition() . ' ORDER BY id DESC');
+
+        return array_slice($rows, 0, $limit);
+    }
+
+    /** Links a draft to the course made from it. */
+    public function setCourse(int $id, int $courseId): bool
+    {
+        return (bool)sql_query('UPDATE coursecreator_drafts SET course_id = ' . $courseId . ', updated_at = ' . $this->now() . ' WHERE id = ' . $id . $this->tenantCondition());
     }
 
     public function setStatus(int $id, string $status): bool

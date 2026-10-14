@@ -8,7 +8,9 @@ use Plugin\CourseCreator\Service\CourseCreatorService;
 
 /**
  * The Course Creator screen for administrators: pick a course, choose the lessons (or paste text), ask for test questions or a
- * description, then review, download, use or discard the drafts. A draft is never put into a test automatically.
+ * description, then review, download, use or discard the drafts. Or ask for a whole new course: the AI plans it, the author
+ * edits the plan and the lesson texts, and creates the course (closed, in preparation) when it is right. A draft is never put
+ * into a test automatically.
  */
 class CoursecreatorAlmsController extends AlmsController
 {
@@ -35,10 +37,15 @@ class CoursecreatorAlmsController extends AlmsController
     public function show()
     {
         $courseId = (int)\FormaLms\lib\Get::req('course_id', DOTY_INT, 0);
-        $params = ['courses' => (new \Plugin\CourseCreator\Content\CourseScope())->courses(), 'overview' => null, 'token' => $this->token(), 'courseId' => $courseId, 'levels' => array_keys(CourseCreatorService::LEVELS)];
+        $service = new CourseCreatorService();
+        $params = [
+            'courses' => (new \Plugin\CourseCreator\Content\CourseScope())->courses(), 'overview' => null, 'token' => $this->token(), 'courseId' => $courseId,
+            'levels' => array_keys(CourseCreatorService::LEVELS), 'courseLevels' => CourseCreatorService::COURSE_LEVELS,
+            'canCreate' => $this->canCreate(), 'openCourses' => $this->canCreate() ? $service->openCourseDrafts($this->userId()) : [],
+        ];
         if ($courseId > 0) {
             try {
-                $params['overview'] = (new CourseCreatorService())->overview($courseId);
+                $params['overview'] = $service->overview($courseId);
             } catch (\RuntimeException $e) {
                 UIFeedback::error($this->e($e->getMessage()));
             }
@@ -51,7 +58,7 @@ class CoursecreatorAlmsController extends AlmsController
     {
         $this->post();
         $courseId = (int)\FormaLms\lib\Get::req('course_id', DOTY_INT, 0);
-        $this->run($courseId, function (CourseCreatorService $service, int $userId) use ($courseId) {
+        $this->run($courseId, 'draft', function (CourseCreatorService $service, int $userId) use ($courseId) {
             return $service->draftQuestions($userId, $courseId, $this->lessonIds(), (string)($_POST['pasted'] ?? ''), (int)($_POST['count'] ?? 5), (string)($_POST['level'] ?? 'medium'));
         });
     }
@@ -60,17 +67,77 @@ class CoursecreatorAlmsController extends AlmsController
     {
         $this->post();
         $courseId = (int)\FormaLms\lib\Get::req('course_id', DOTY_INT, 0);
-        $this->run($courseId, function (CourseCreatorService $service, int $userId) use ($courseId) {
+        $this->run($courseId, 'draft', function (CourseCreatorService $service, int $userId) use ($courseId) {
             return $service->draftOutline($userId, $courseId, $this->lessonIds(), (string)($_POST['pasted'] ?? ''));
         });
+    }
+
+    /** Asks the AI to plan a whole new course. */
+    public function newcourse()
+    {
+        $this->post();
+        $this->mustCreate();
+        $this->run(0, 'course', function (CourseCreatorService $service, int $userId) {
+            return $service->draftCourse($userId, (string)($_POST['brief'] ?? ''), (string)($_POST['audience'] ?? ''), (string)($_POST['level'] ?? 'intermediate'), (int)($_POST['modules'] ?? 3), (int)($_POST['lessons'] ?? 3), (string)($_POST['material'] ?? ''));
+        });
+    }
+
+    /** The edit page of a course draft: every title and text can be changed, lessons written by the AI one at a time. */
+    public function course()
+    {
+        $this->mustCreate();
+        $id = (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0);
+        try {
+            $draft = (new CourseCreatorService())->draft($id, $this->userId());
+        } catch (\RuntimeException $e) {
+            $this->redirect('show', ['error' => $e->getMessage()]);
+        }
+        if ($draft['kind'] !== DraftRepository::KIND_COURSE) {
+            $this->redirect('draft', ['id' => $id]);
+        }
+        if ($draft['course_id'] > 0 || $draft['status'] !== DraftRepository::STATUS_DRAFT) {
+            $this->redirect('draft', ['id' => $id]);
+        }
+        $this->flash();
+        $this->render('course', ['draft' => $draft, 'token' => $this->token()]);
+    }
+
+    /** Saves the edits; with "write" also asks the AI for one lesson, with "create" also makes the course. */
+    public function savecourse()
+    {
+        $this->post();
+        $this->mustCreate();
+        $id = (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0);
+        $service = new CourseCreatorService();
+        try {
+            $service->saveCourse($this->userId(), $id, $_POST);
+            if (isset($_POST['create'])) {
+                $built = $service->createCourse($this->userId(), $id);
+                $this->redirect('draft', ['id' => $id, 'ok' => 'The course was created in preparation status, closed to learners.'
+                    . ($built['failed'] ? ' These lessons could not be added: ' . implode(', ', $built['failed']) . '.' : '')]);
+            }
+            if (isset($_POST['write']) && preg_match('/^(\d+)-(\d+)$/', (string)$_POST['write'], $m)) {
+                $service->writeLesson($this->userId(), $id, (int)$m[1], (int)$m[2]);
+                $this->redirect('course', ['id' => $id, 'ok' => 'The lesson was written. Read it and change what you need.', 'anchor' => 'l' . $m[1] . '-' . $m[2]]);
+            }
+            $this->redirect('course', ['id' => $id, 'ok' => 'Your changes were saved.']);
+        } catch (\Plugin\AiCore\Ai\AiException | \InvalidArgumentException | \RuntimeException $e) {
+            $this->redirect('course', ['id' => $id, 'error' => $e->getMessage()]);
+        } catch (\Throwable $e) {
+            $this->logFailure($e);
+            $this->redirect('course', ['id' => $id, 'error' => 'That could not be done right now. Your changes were saved if you pressed Save. Please try again later.']);
+        }
     }
 
     public function draft()
     {
         try {
-            $draft = (new CourseCreatorService())->draft((int)\FormaLms\lib\Get::req('id', DOTY_INT, 0));
+            $draft = (new CourseCreatorService())->draft((int)\FormaLms\lib\Get::req('id', DOTY_INT, 0), $this->userId());
         } catch (\RuntimeException $e) {
             $this->redirect('show', ['error' => $e->getMessage()]);
+        }
+        if ($draft['kind'] === DraftRepository::KIND_COURSE && $draft['course_id'] === 0 && $draft['status'] === DraftRepository::STATUS_DRAFT) {
+            $this->redirect('course', ['id' => $draft['id']]);
         }
         $this->flash();
         $this->render('draft', ['draft' => $draft, 'token' => $this->token()]);
@@ -79,20 +146,23 @@ class CoursecreatorAlmsController extends AlmsController
     public function download()
     {
         try {
-            $draft = (new CourseCreatorService())->draft((int)\FormaLms\lib\Get::req('id', DOTY_INT, 0));
+            $draft = (new CourseCreatorService())->draft((int)\FormaLms\lib\Get::req('id', DOTY_INT, 0), $this->userId());
         } catch (\RuntimeException $e) {
             http_response_code(404);
             exit('Not found.');
         }
         $format = \FormaLms\lib\Get::req('format', DOTY_ALPHANUM, 'txt');
+        $csv = false;
         if ($draft['kind'] === DraftRepository::KIND_QUESTIONS) {
             $csv = $format === 'csv';
             $body = $csv ? DraftExporter::questionsCsv($draft['content']['questions']) : DraftExporter::questionsText($draft['content']['questions']);
             $name = 'questions-' . $draft['id'] . ($csv ? '.csv' : '.txt');
+        } elseif ($draft['kind'] === DraftRepository::KIND_COURSE) {
+            $body = DraftExporter::courseText($draft['content']);
+            $name = 'course-' . $draft['id'] . '.txt';
         } else {
             $body = DraftExporter::outlineText($draft['content']);
             $name = 'description-' . $draft['id'] . '.txt';
-            $csv = false;
         }
         header('Content-Type: ' . ($csv ? 'text/csv' : 'text/plain') . '; charset=utf-8');
         header('Content-Disposition: attachment; filename="' . $name . '"');
@@ -119,25 +189,44 @@ class CoursecreatorAlmsController extends AlmsController
         $id = (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0);
         try {
             $service = new CourseCreatorService();
-            $courseId = $service->draft($id)['course_id'];
+            $courseId = $service->draft($id, $this->userId())['course_id'];
             $service->discard($this->userId(), $id);
             $this->redirect('show', ['course_id' => $courseId, 'ok' => 'The draft was discarded.']);
-        } catch (\RuntimeException $e) {
+        } catch (\InvalidArgumentException | \RuntimeException $e) {
             $this->redirect('show', ['error' => $e->getMessage()]);
         }
     }
 
-    /** Runs a drafting request and goes to the new draft, or back to the course with the reason. */
-    private function run(int $courseId, callable $draft): void
+    /** Runs a drafting request and goes to the new draft, or back with the reason. */
+    private function run(int $courseId, string $next, callable $draft): void
     {
         try {
             $id = $draft(new CourseCreatorService(), $this->userId());
-            $this->redirect('draft', ['id' => $id, 'ok' => 'The draft is ready. Read it carefully before you use it.']);
+            $this->redirect($next, ['id' => $id, 'ok' => 'The draft is ready. Read it carefully before you use it.']);
         } catch (\Plugin\AiCore\Ai\AiException | \InvalidArgumentException | \RuntimeException $e) {
             $this->redirect('show', ['course_id' => $courseId, 'error' => $e->getMessage()]);
         } catch (\Throwable $e) {
-            \FormaLms\lib\Audit\AuditLog::record('Course Creator Error', ['summary' => 'The AI draft failed', 'event_type' => 'course_creator.error', 'category' => 'course', 'result' => 'failed', 'context' => ['Error' => get_class($e)]]);
+            $this->logFailure($e);
             $this->redirect('show', ['course_id' => $courseId, 'error' => 'The draft could not be made right now. Please try again later.']);
+        }
+    }
+
+    private function logFailure(\Throwable $e): void
+    {
+        \FormaLms\lib\Audit\AuditLog::record('Course Creator Error', ['summary' => 'The AI draft failed', 'event_type' => 'course_creator.error', 'category' => 'course', 'result' => 'failed', 'context' => ['Error' => get_class($e)]]);
+    }
+
+    /** Making a new course needs the same permission as adding a course by hand. */
+    private function canCreate(): bool
+    {
+        return (bool)checkPerm('add', true, 'course', 'lms');
+    }
+
+    private function mustCreate(): void
+    {
+        if (!$this->canCreate()) {
+            http_response_code(403);
+            exit('Access denied.');
         }
     }
 
@@ -179,8 +268,9 @@ class CoursecreatorAlmsController extends AlmsController
     private function redirect(string $action, array $query = []): void
     {
         $_SESSION['coursecreator_flash'] = array_intersect_key($query, ['ok' => 1, 'error' => 1]);
-        unset($query['ok'], $query['error']);
-        Util::jump_to('index.php?r=alms/coursecreator/' . $action . ($query ? '&' . http_build_query($query) : ''));
+        $anchor = isset($query['anchor']) ? '#' . preg_replace('/[^a-z0-9-]/i', '', (string)$query['anchor']) : '';
+        unset($query['ok'], $query['error'], $query['anchor']);
+        Util::jump_to('index.php?r=alms/coursecreator/' . $action . ($query ? '&' . http_build_query($query) : '') . $anchor);
     }
 
     private function flash(): void

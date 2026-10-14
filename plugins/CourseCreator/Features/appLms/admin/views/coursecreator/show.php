@@ -3,14 +3,53 @@ defined('IN_FORMA') or exit('Direct access is forbidden');
 $e = static function ($v): string {
     return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8');
 };
-$kinds = ['questions' => 'Test questions', 'outline' => 'Description and outline'];
+$kinds = ['questions' => 'Test questions', 'outline' => 'Description and outline', 'course' => 'Whole course'];
 ?>
 <h1>Course Creator (AI)</h1>
 <hr>
 
 <div class="std_block">
-    <p>Pick a course and the lessons to write from. The AI drafts test questions, or a description with learning objectives and an outline, using only the text of those lessons. A draft is never put into a test or a course by itself: you read it, then download or use it.</p>
+    <p>The AI can plan and write a whole new course, or help with a course you already have: test questions, or a description with learning objectives and an outline. Everything it writes is a draft. You read it, change it, and only then use it.</p>
 
+    <?php if ($canCreate) { ?>
+        <h2>Create a new course with AI</h2>
+        <form method="post" action="index.php?r=alms/coursecreator/newcourse" id="cc-newcourse">
+            <input type="hidden" name="token" value="<?= $e($token) ?>">
+            <p><label for="cc-brief"><strong>What is the course about?</strong> What should people be able to do after it?</label></p>
+            <textarea name="brief" id="cc-brief" rows="4" class="form-control" maxlength="2000" required></textarea>
+            <p style="margin-top:10px">
+                <label>Who is it for? <input type="text" name="audience" class="form-control" style="width:320px;display:inline-block" maxlength="120" placeholder="for example: new warehouse staff"></label>
+            </p>
+            <p>
+                <label>Level
+                    <select name="level" class="form-control" style="width:auto;display:inline-block">
+                        <?php foreach ($courseLevels as $level) { ?>
+                            <option value="<?= $e($level) ?>"<?= $level === 'intermediate' ? ' selected' : '' ?>><?= $e(ucfirst($level)) ?></option>
+                        <?php } ?>
+                    </select>
+                </label>
+                &nbsp;
+                <label>Modules <input type="number" name="modules" value="3" min="1" max="10" class="form-control" style="width:80px;display:inline-block"></label>
+                &nbsp;
+                <label>Lessons in each <input type="number" name="lessons" value="3" min="1" max="5" class="form-control" style="width:80px;display:inline-block"></label>
+            </p>
+            <p><label for="cc-material"><strong>Your own material</strong> (optional, up to 20,000 characters). If you paste text here, the course follows it and does not add facts from outside. If you leave it empty the AI writes from general knowledge, so check the facts.</label></p>
+            <textarea name="material" id="cc-material" rows="5" class="form-control" maxlength="20000"></textarea>
+            <p style="margin-top:10px"><button type="submit" class="btn btn-primary">Plan the course</button> <small>First you get a plan (title, modules, lesson titles) that you can change. The lessons are written next, one at a time. The course is created only when you click Create.</small></p>
+        </form>
+
+        <?php if ($openCourses) { ?>
+            <h3>Your course drafts in progress</h3>
+            <ul>
+                <?php foreach ($openCourses as $d) { ?>
+                    <li><a href="index.php?r=alms/coursecreator/course&amp;id=<?= (int)$d['id'] ?>">Draft <?= (int)$d['id'] ?></a> <small>(<?= $e($d['created_at']) ?>)</small></li>
+                <?php } ?>
+            </ul>
+        <?php } ?>
+        <hr>
+    <?php } ?>
+
+    <h2>Help with an existing course</h2>
     <form method="get" action="index.php" class="form-inline" style="margin-bottom:20px">
         <input type="hidden" name="r" value="alms/coursecreator/show">
         <label for="cc-course"><strong>Course</strong></label>
@@ -24,13 +63,13 @@ $kinds = ['questions' => 'Test questions', 'outline' => 'Description and outline
     </form>
 
     <?php if ($overview !== null) { ?>
-        <h2><?= $e($overview['course']['name']) ?></h2>
+        <h3><?= $e($overview['course']['name']) ?></h3>
 
         <form method="post" action="index.php?r=alms/coursecreator/questions" id="cc-form">
             <input type="hidden" name="token" value="<?= $e($token) ?>">
             <input type="hidden" name="course_id" value="<?= (int)$courseId ?>">
 
-            <h3>1. Material</h3>
+            <h4>1. Material</h4>
             <?php if (!$overview['lessons']) { ?>
                 <p><em>This course has no lessons the Course Creator can read. Paste some text below instead.</em></p>
             <?php } else { ?>
@@ -44,7 +83,7 @@ $kinds = ['questions' => 'Test questions', 'outline' => 'Description and outline
             <p><label for="cc-pasted"><strong>Or paste text</strong> (optional, up to 20,000 characters; it is used only for this draft and is not kept)</label></p>
             <textarea name="pasted" id="cc-pasted" rows="6" class="form-control" maxlength="20000"></textarea>
 
-            <h3 style="margin-top:20px">2. What to draft</h3>
+            <h4 style="margin-top:20px">2. What to draft</h4>
             <p>
                 <label>Questions <input type="number" name="count" value="5" min="3" max="30" class="form-control" style="width:80px;display:inline-block"></label>
                 &nbsp;
@@ -64,7 +103,7 @@ $kinds = ['questions' => 'Test questions', 'outline' => 'Description and outline
             <p><small>Drafting can take up to a minute. The AI can make mistakes: check every question and every claim against your material.</small></p>
         </form>
 
-        <h3 style="margin-top:30px">Earlier drafts</h3>
+        <h4 style="margin-top:30px">Earlier drafts</h4>
         <?php if (!$overview['drafts']) { ?>
             <p><em>None yet.</em></p>
         <?php } else { ?>

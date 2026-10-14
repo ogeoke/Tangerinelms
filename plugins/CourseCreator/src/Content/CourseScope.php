@@ -26,6 +26,7 @@ class CourseScope
         if ($this->loader !== null) {
             return ($this->loader)($courseId);
         }
+        $this->load();
         $result = (new \CourseAlms())->loadCourse(0, 1, 'c.name', 'ASC', ['idCourse' => $courseId]);
         $row = $result ? sql_fetch_assoc($result) : null;
         if (!$row || (int)$row['idCourse'] !== $courseId) {
@@ -39,11 +40,19 @@ class CourseScope
     public function courses(int $limit = 500): array
     {
         $list = [];
+        $this->load();
         $result = (new \CourseAlms())->loadCourse(0, $limit, 'c.name', 'ASC', []);
         while ($result && ($row = sql_fetch_assoc($result))) {
             $list[] = ['id' => (int)$row['idCourse'], 'name' => (string)$row['name'], 'code' => (string)($row['code'] ?? '')];
         }
 
         return $list;
+    }
+
+    private function load(): void
+    {
+        if (!class_exists('CourseAlms', false)) {
+            require_once \FormaLms\lib\Forma::inc(_lms_ . '/admin/models/CourseAlms.php');
+        }
     }
 }

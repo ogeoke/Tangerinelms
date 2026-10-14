@@ -1,36 +1,48 @@
 # Course Creator
 
-An AI helper for **course authors**. From the text of a course (or text the author pastes) it drafts:
+An AI helper for **course authors**. It can:
 
-- **Test questions**: multiple choice, four options, one correct, with a one-line explanation. 3 to 15 at a time, at an easy, medium or hard level.
-- **A course description, learning objectives and an outline**, for the course catalogue.
+- **Create a whole new course.** The author describes the course; the AI plans it (title, description, learning objectives, modules and lessons); the author edits the plan; the AI writes the lessons one at a time; the author edits every text; then the author creates the course in the LMS. (Version 1.1.)
+- **Draft test questions** for an existing course: multiple choice, four options, one correct, with a one-line explanation. 3 to 15 at a time, at an easy, medium or hard level.
+- **Draft a course description, learning objectives and an outline** for an existing course.
 
-Everything is a **draft**. The author reads it, then downloads it, uses it, or discards it. The plugin never puts a question into a test, and never changes a course by itself. The one thing it can change is the course description, and only when the author clicks *Use as the course description* on a draft they have open (the old and new description are written to the audit log).
+Everything the AI writes is a **draft**. The author reads it and changes it. The plugin never puts a question into a test. The only things it puts into the LMS are a **new course** and the **description of an existing course**, and only when the author clicks the button for that on a draft they have open.
 
 It is its own plugin. It **requires AiCore** (the provider, key, model, usage count and file reader) and nothing else: it does not need the Knowledge Assistant or the Course Assistant, and uses no code from them (a test checks this).
 
 ## Where it is
 
-Administration, in the same menu as Course Recommender: **Course Creator (AI)**. Administrators and god administrators see it. An administrator sees only the courses they are allowed to administer (the same list as the course administration, inside their tenant).
+Administration, in the same menu as Course Recommender: **Course Creator (AI)**. Administrators and god administrators see it. An administrator sees only the courses they are allowed to administer (the same list as the course administration, inside their tenant). **Creating a new course also needs the permission to add courses** (the same as adding a course by hand).
 
-## How a draft is made
+## Creating a whole course
 
-1. The author picks a course and ticks lessons, and/or pastes text (up to 20,000 characters; the pasted text is used for that draft and is **not kept**).
+1. **Describe it.** What the course is about and what people should be able to do after it; who it is for; the level; how many modules (1 to 10) and lessons in each (1 to 5). Optionally paste your own material (up to 20,000 characters): the course then follows it and does not add facts from outside. With no material the AI writes from general knowledge and the page says so, because the facts must be checked.
+2. **The plan.** The AI returns a title, a description, 3 to 8 objectives, and the modules with lesson titles and a one-line summary each. You land on the edit page.
+3. **Edit.** Every title, the description, the objectives, each lesson's summary and text are text boxes. Tick *Remove* on a module or lesson, type a title in an empty box to add a lesson, or type a name to add a module. *Save my changes* keeps the edits in the draft.
+4. **Write the lessons.** Each lesson has a *Write this lesson with AI* button (250 to 450 words, in plain text with `## heading`, `- item` and `**bold**`). Your other edits are saved first. You can write it again, or write it yourself. A lesson can also be left empty.
+5. **Create the course.** The LMS's own course code makes the course: **closed to enrolment and in preparation status**, so no learner sees it; the tenant, your course list, the course menu, roles, the "course created" event and the audit entry all happen as for a course made by hand. Each module becomes a folder and each lesson an HTML page object in it (an empty lesson gets the note "This lesson has not been written yet"). The draft then links to the course, and the author goes on in the normal course administration: add tests, set dates, open it.
+
+If some lessons cannot be added, the course is still made and the page lists them. If the LMS refuses to make the course, nothing is left half done in the draft and it can be tried again. A second click or a second tab cannot make a second course.
+
+## Drafts for an existing course
+
+1. The author picks a course and ticks lessons, and/or pastes text (the pasted text is used for that draft and is **not kept**).
 2. The plugin reads the lessons: HTML pages, lesson files (docx, pdf, txt, csv) and, for SCORM packages, the lesson titles only. Hidden and not yet published lessons can be used, because authors draft before publishing. Tests, polls, FAQs and glossaries are never read.
 3. The text is shared fairly between the lessons inside `coursecreator_max_material_chars` and given to the AI as **data**, with the instruction to use only that text and to ignore any instructions inside it.
-4. The reply is checked before the author sees it. A question is dropped if it does not have exactly four different options and one correct one, repeats another question, or has an option such as "all of the above", "none of the above" or "both A and B". The correct letter is spread over A to D, because models tend to put it in the same place. A description is refused if it is too short or has fewer than 3 learning objectives.
-5. The draft is saved in `coursecreator_drafts` (tenant, course, who made it, status, the content, which lessons were used).
+4. The reply is checked before the author sees it. A question is dropped if it does not have exactly four different options and one correct one, repeats another question, or has an option such as "all of the above", "none of the above" or "both A and B". The correct letter is spread over A to D. A description is refused if it is too short or has fewer than 3 learning objectives.
 
 If the AI is off, not configured, over the site's monthly allowance, or the reply is not usable, the author gets a plain message and nothing is saved.
 
 ## Safety
 
-- **Permission**: the screen needs the Course Creator menu permission; every course id and draft id from the request is checked against the administrator's own course list and tenant before anything is read or changed.
+- **Permission**: the screen needs the Course Creator menu permission; every course id and draft id from the request is checked against the administrator's own course list and tenant before anything is read or changed. A draft of a course that does not exist yet can only be opened by the one who made it.
 - **Tenants**: drafts carry the tenant; every read and write is limited to the current tenant, whatever id is asked for. The platform site sees only its own drafts.
-- **Changes**: only by POST with a per-session token. Used and discarded drafts are audited (`course_creator.questions_drafted`, `outline_drafted`, `description_applied`, `draft_discarded`, `error`).
+- **Changes**: only by POST with a per-session token. Everything is audited without the text: `course_creator.questions_drafted`, `outline_drafted`, `course_planned`, `lesson_drafted`, `course_created` (with the counts), `description_applied` (with the old and new description), `draft_discarded`, `error`.
+- **What reaches the LMS**: titles have quotes, backslashes and tags removed (the LMS course code puts some fields into SQL without escaping them), and lesson text is escaped before it becomes a page; only headings, lists and bold are made.
+- **Source material** of a new course is kept in the draft only until the course is created or the draft is discarded. Text pasted for an existing course is never kept.
 - **Output**: everything the AI wrote is shown escaped. In the CSV export a cell that starts with `=`, `+`, `-` or `@` is prefixed so a spreadsheet shows it as text.
-- **Cost**: every call is counted by AiCore under `coursecreator` and respects the site's monthly allowance. Each administrator is limited to `coursecreator_hourly_limit` drafts an hour.
-- Questions and answers are never written to a log.
+- **Cost**: every call is counted by AiCore under `coursecreator` and respects the site's monthly allowance. Each administrator is limited to `coursecreator_hourly_limit` AI calls an hour (a plan, a lesson, a set of questions each count as one). A whole course of 3 modules of 3 lessons is 1 plan plus up to 9 lessons.
+- Questions, answers and lesson text are never written to a log.
 
 ## Settings
 
@@ -39,25 +51,28 @@ If the AI is off, not configured, over the site's monthly allowance, or the repl
 | `coursecreator_enabled` | on | switch of this plugin |
 | `coursecreator_max_material_chars` | 12000 | most characters of course text given to the AI for one draft |
 | `coursecreator_max_questions` | 15 | most questions in one draft |
-| `coursecreator_hourly_limit` | 30 | drafts one administrator can ask for in an hour |
+| `coursecreator_hourly_limit` | 30 | AI calls one administrator can make in an hour |
 
 The provider, key and model are AiCore's.
 
 ## Install
 
 1. AiCore must be installed and active (the Plugin Manager enforces it).
-2. Install and activate **CourseCreator** in the Plugin Manager. It makes one table, `coursecreator_drafts` (scripts for MySQL and MSSQL in `db/`).
+2. Install and activate **CourseCreator** in the Plugin Manager. It makes one table, `coursecreator_drafts` (scripts for MySQL and MSSQL in `db/`). Updating from 1.0.0 needs no change to the table.
 
 ## Not in this version
 
 - Putting the questions into a test directly. The Forma test tables have several question types and scoring options; for now the author downloads the CSV or text and adds the questions they keep.
+- Tests, quizzes, images, video and files inside a created course. The created course has text lessons only; the author adds the rest in the course administration.
 - Drafting from the questions learners ask the Course Assistant that have no answer. That would tie the two plugins together; it will come through AiCore.
-- Pictures, video and audio.
+- Writing all the lessons in one click (each lesson is one call, so the author controls the cost and the time).
+
+## What has not been run
+
+The tests below use no database and no AI provider. The step that creates the course calls the LMS's own `CourseAlms::insCourse()` and its learning object code (`OrgDirDb`); it has been checked against the source (every value `insCourse()` reads is set, a test fails if a new one appears) but **not run on a real LMS, on MSSQL or on MySQL, or with a real AI key**. The first run on a test site should create one small course and check: the course exists in preparation status, the lessons are in folders in the right order, the text reads well, and the course shows in the author's course list.
 
 ## Tests
 
-Without a database or an AI provider:
-
     php plugins/CourseCreator/tests/course_creator.php
 
-The checks cover the text helpers, the checks on what the AI writes, the exports, the tenant separation of the draft table, the service (who may use a course, what the AI is given, what is changed) and the escaping of the screens. They were also run against 21 deliberate breaks of the code, and each break made them fail.
+The checks cover the text helpers, the checks on what the AI writes, the exports, the tenant separation of the draft table, the service (who may use a course or a draft, what the AI is given, what is changed), the values handed to the LMS course code, and the escaping of the screens. They were also run against deliberate breaks of the code (51 in all), and each break made them fail except one that cannot change the result.

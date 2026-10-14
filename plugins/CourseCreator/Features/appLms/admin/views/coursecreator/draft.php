@@ -4,10 +4,11 @@ $e = static function ($v): string {
     return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8');
 };
 $isQuestions = $draft['kind'] === 'questions';
+$isCourse = $draft['kind'] === 'course';
 $content = $draft['content'];
 $back = 'index.php?r=alms/coursecreator/show&amp;course_id=' . (int)$draft['course_id'];
 ?>
-<h1>Draft <?= $isQuestions ? 'test questions' : 'description and outline' ?></h1>
+<h1><?= $isCourse ? 'Course made from a draft' : 'Draft ' . ($isQuestions ? 'test questions' : 'description and outline') ?></h1>
 <hr>
 
 <div class="std_block">
@@ -24,9 +25,29 @@ $back = 'index.php?r=alms/coursecreator/show&amp;course_id=' . (int)$draft['cour
             return $title . ' (' . $note . ')';
         }, array_keys($draft['sources']['skipped']), $draft['sources']['skipped']))) ?></small></p>
     <?php } ?>
-    <p><strong>This is a draft written by an AI.</strong> It can be wrong. Check it against your material before you use it.</p>
 
-    <?php if ($isQuestions) { ?>
+    <?php if ($isCourse) { ?>
+        <?php if ($draft['course_id'] > 0) { ?>
+            <p>The course was created in preparation status, closed to learners. Open it in the course administration to check it, add tests and other material, set the dates and open it when it is ready.</p>
+            <p><a class="btn btn-primary" href="index.php?r=alms/course/modcourse&amp;id_course=<?= (int)$draft['course_id'] ?>">Open the course</a></p>
+        <?php } ?>
+        <h3><?= $e($content['title']) ?></h3>
+        <?php foreach (preg_split('/\n\s*\n/', (string)$content['description']) ?: [] as $paragraph) { ?>
+            <p><?= $e(trim($paragraph)) ?></p>
+        <?php } ?>
+        <h4>Learning objectives</h4>
+        <ul><?php foreach ($content['objectives'] as $objective) { ?><li><?= $e($objective) ?></li><?php } ?></ul>
+        <h4>Modules and lessons</h4>
+        <ol>
+            <?php foreach ($content['modules'] as $module) { ?>
+                <li><?= $e($module['title']) ?>
+                    <ul><?php foreach ($module['lessons'] as $lesson) { ?><li><?= $e($lesson['title']) ?><?= trim((string)$lesson['body']) === '' ? ' <small>(not written)</small>' : '' ?></li><?php } ?></ul>
+                </li>
+            <?php } ?>
+        </ol>
+        <p><a class="btn btn-default" href="index.php?r=alms/coursecreator/download&amp;id=<?= (int)$draft['id'] ?>">Download the whole text</a></p>
+    <?php } elseif ($isQuestions) { ?>
+        <p><strong>This is a draft written by an AI.</strong> It can be wrong. Check it against your material before you use it.</p>
         <?php foreach ($content['questions'] as $i => $q) { ?>
             <div style="margin-bottom:18px">
                 <p><strong><?= $i + 1 ?>. <?= $e($q['question']) ?></strong></p>
@@ -44,6 +65,7 @@ $back = 'index.php?r=alms/coursecreator/show&amp;course_id=' . (int)$draft['cour
         </p>
         <p><small>Add the questions you keep to your test yourself. The CSV opens in a spreadsheet.</small></p>
     <?php } else { ?>
+        <p><strong>This is a draft written by an AI.</strong> It can be wrong. Check it against your material before you use it.</p>
         <h3>Description</h3>
         <?php foreach (preg_split('/\n\s*\n/', (string)$content['description']) ?: [] as $paragraph) { ?>
             <p><?= $e(trim($paragraph)) ?></p>
@@ -72,8 +94,8 @@ $back = 'index.php?r=alms/coursecreator/show&amp;course_id=' . (int)$draft['cour
 
     <hr>
     <p>
-        <a href="<?= $back ?>">&laquo; Back to the course</a>
-        <?php if ($draft['status'] !== 'discarded') { ?>
+        <a href="<?= $back ?>">&laquo; Back</a>
+        <?php if ($draft['status'] !== 'discarded' && !$isCourse) { ?>
             <form method="post" action="index.php?r=alms/coursecreator/discard" style="display:inline" onsubmit="return confirm('Discard this draft?');">
                 <input type="hidden" name="token" value="<?= $e($token) ?>">
                 <input type="hidden" name="id" value="<?= (int)$draft['id'] ?>">

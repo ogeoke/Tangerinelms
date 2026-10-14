@@ -5190,8 +5190,7 @@ body.dark-skin.theme-primary .main-header .custom-language-picker > a.dropdown-t
 }
 
 /* Lucide icons used by the header controls */
-.theme-primary .main-header .header-icon,
-.theme-primary .onegov-apps-toggle-box .header-icon {
+.theme-primary .main-header .header-icon {
   width: 20px !important;
   height: 20px !important;
   display: inline-block;

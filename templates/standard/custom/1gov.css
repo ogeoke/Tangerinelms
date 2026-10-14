@@ -3494,6 +3494,17 @@ body.sidebar-collapse .onegov-lms-menu-sidebar .sidebar-menu li.header {
   text-transform: uppercase !important;
 }
 
+/* AdminLTE's .sidebar-mini.sidebar-collapse rule (templates/modern style.css, min-width 768px) zeroes section
+   headers. The mobile/tablet toggle opens the drawer without clearing sidebar-collapse, so restore them while open. */
+@media (max-width: 991px) {
+  body.sidebar-open .sidebar-menu li.header {
+    height: auto !important;
+    width: auto !important;
+    visibility: visible !important;
+    overflow: visible !important;
+  }
+}
+
 .light-skin .onegov-lms-menu-sidebar .sidebar-menu > li > a,
 .theme-primary.light-skin .onegov-lms-menu-sidebar .sidebar-menu > li > a,
 body.sidebar-collapse .onegov-lms-menu-sidebar .sidebar-menu > li > a {

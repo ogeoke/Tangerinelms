@@ -816,7 +816,7 @@ require __DIR__ . '/connect.inc.php';
 $manifestText = (string)file_get_contents(__DIR__ . '/../manifest.xml');
 check('plugin: it depends on no other plugin', strpos($manifestText, '<dependency>') === false);
 $offenders = [];
-$all = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(__DIR__ . '/..', FilesystemIterator::SKIP_DOTS));
+$all = new RecursiveIteratorIterator(new RecursiveDirectoryIterator((string)realpath(__DIR__ . '/..'), FilesystemIterator::SKIP_DOTS));
 foreach ($all as $file) {
     $path = str_replace('\\', '/', $file->getPathname());
     if ($file->isFile() && substr($path, -4) === '.php' && strpos($path, '/tests/') === false && preg_match('/Plugin\\\\+(AiCore|KnowledgeAssistant|KnowledgeRepository|CourseAssistant|CourseCreator)\\\\/', (string)file_get_contents($path))) {
@@ -824,6 +824,11 @@ foreach ($all as $file) {
     }
 }
 check('plugin: it uses no code from the AI plugins or any other plugin', $offenders === [], implode(', ', $offenders));
+$looked = 0;
+foreach ($all as $file) {
+    $looked += $file->isFile() && substr($file->getPathname(), -4) === '.php' && strpos(str_replace('\\', '/', $file->getPathname()), '/tests/') === false ? 1 : 0;
+}
+check('plugin: and that check really looked at the files of the plugin', $looked > 20, 'files looked at: ' . $looked);
 $exec = '';
 foreach (['src/Exec/CommandRunner.php'] as $f) {
     $exec .= (string)file_get_contents(__DIR__ . '/../' . $f);
@@ -835,6 +840,7 @@ foreach ($all as $file) {
         $allSource .= file_get_contents($file->getPathname());
     }
 }
+check('plugin: the source that check reads is not empty', strlen($allSource) > 50000, 'bytes: ' . strlen($allSource));
 check('plugin: nothing evaluates code or fetches an address', !preg_match('/\b(eval|assert|create_function|unserialize|include|require)\s*\(\s*\$/', $allSource) && !preg_match('/file_get_contents\(\s*[\'"]https?:/', $allSource) && stripos($allSource, 'curl_') === false);
 
 if (getenv('SC_KEEP_DIR') && !empty($GLOBALS['demo_package'])) {

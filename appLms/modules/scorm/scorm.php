@@ -104,7 +104,10 @@ function additem($object_item)
             <div><strong id="si-alert-title"></strong><p id="si-alert-msg"></p><code id="si-alert-code" hidden></code></div>
         </div>
 
-        <button type="submit" id="scorm_add_submit" class="si-btn si-btn-primary" disabled>' . $ico['upload'] . ' <span>' . $lang->getLangText('_SCORMLOAD') . '</span></button>
+        <div class="si-actions">
+            <button type="submit" id="scorm_add_submit" class="si-btn si-btn-primary" disabled>' . $ico['upload'] . ' <span>' . $lang->getLangText('_SCORMLOAD') . '</span></button>
+            <button type="button" id="si-cancel" class="si-btn si-btn-outline" hidden>' . $ico['x'] . ' <span>Cancel upload</span></button>
+        </div>
     </section>
 
     <aside class="si-side">

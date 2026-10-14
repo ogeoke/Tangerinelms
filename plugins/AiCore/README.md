@@ -13,7 +13,7 @@ The shared base of every AI plugin. It holds the things that must exist once, wh
 It has no screens and no routes. It is installed and switched on from the Plugin Manager; its settings are in the Plugin Manager too.
 
 ```
-KnowledgeAssistant   CourseAssistant   CourseCreator (to come)
+KnowledgeAssistant   CourseAssistant   CourseCreator
           \                 |                 /
                         AiCore
 ```

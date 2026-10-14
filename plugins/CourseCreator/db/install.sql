@@ -1,0 +1,1 @@
+-- Driver-specific schema is located in db/mysqli and db/mssql.

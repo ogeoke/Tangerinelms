@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plugin_manifest>
+    <title>Course Creator</title>
+    <author>Zercom Systems</author>
+    <name>CourseCreator</name>
+    <version>1.0.0</version>
+    <description>Helps course authors: draft test questions and a course description with objectives and an outline from the course material. Everything is a draft the author reviews.</description>
+    <category>knowledge</category>
+    <icon>wand</icon>
+    <dependencies>
+        <dependency>
+            <name>AiCore</name>
+            <version>1.0.0</version>
+            <required>true</required>
+        </dependency>
+    </dependencies>
+</plugin_manifest>

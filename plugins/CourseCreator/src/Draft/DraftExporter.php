@@ -1,0 +1,70 @@
+<?php
+
+namespace Plugin\CourseCreator\Draft;
+
+/**
+ * Turns a draft into a file the author can keep or import elsewhere. Pure functions, no database.
+ */
+final class DraftExporter
+{
+    /** CSV of questions: question, options A-D, correct letter, explanation. Cells that a spreadsheet would run as a formula are made safe. */
+    public static function questionsCsv(array $questions): string
+    {
+        $out = "\xEF\xBB\xBF" . self::line(['Question', 'Option A', 'Option B', 'Option C', 'Option D', 'Correct', 'Explanation']);
+        foreach ($questions as $q) {
+            $out .= self::line(array_merge([$q['question']], $q['options'], [chr(65 + (int)$q['answer']), $q['explanation'] ?? '']));
+        }
+
+        return $out;
+    }
+
+    /** Plain text of questions for reading or pasting; the correct option is marked with an asterisk. */
+    public static function questionsText(array $questions): string
+    {
+        $out = '';
+        foreach ($questions as $i => $q) {
+            $out .= ($i + 1) . '. ' . $q['question'] . "\n";
+            foreach ($q['options'] as $k => $option) {
+                $out .= '   ' . chr(65 + $k) . ') ' . $option . ((int)$q['answer'] === $k ? '  *' : '') . "\n";
+            }
+            if (($q['explanation'] ?? '') !== '') {
+                $out .= '   Why: ' . $q['explanation'] . "\n";
+            }
+            $out .= "\n";
+        }
+
+        return rtrim($out) . "\n";
+    }
+
+    public static function outlineText(array $draft): string
+    {
+        $out = "DESCRIPTION\n" . $draft['description'] . "\n\nLEARNING OBJECTIVES\n";
+        foreach ($draft['objectives'] as $objective) {
+            $out .= '- ' . $objective . "\n";
+        }
+        $out .= "\nOUTLINE\n";
+        foreach ($draft['outline'] as $i => $module) {
+            $out .= ($i + 1) . '. ' . $module['title'] . "\n";
+            foreach ($module['points'] as $point) {
+                $out .= '   - ' . $point . "\n";
+            }
+        }
+
+        return $out;
+    }
+
+    /** A cell that starts like a formula is prefixed with an apostrophe so a spreadsheet shows it as text. */
+    public static function safeCell(string $value): string
+    {
+        $value = str_replace(["\r\n", "\r"], "\n", $value);
+
+        return preg_match('/^[=+\-@\t]/', $value) ? "'" . $value : $value;
+    }
+
+    private static function line(array $cells): string
+    {
+        return implode(',', array_map(static function ($cell): string {
+            return '"' . str_replace('"', '""', self::safeCell((string)$cell)) . '"';
+        }, $cells)) . "\r\n";
+    }
+}

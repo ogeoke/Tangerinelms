@@ -1,0 +1,98 @@
+<?php
+
+namespace Plugin\CourseCreator;
+
+class Plugin extends \FormaPlugin
+{
+    public static function getModule()
+    {
+        return 'coursecreator';
+    }
+
+    public static function bootstrap(): void
+    {
+        static $loaded = false;
+        if ($loaded) {
+            return;
+        }
+        $loaded = true;
+        // the drafting uses the AI provider, key, usage count and file reader of AiCore
+        $aiCore = _plugins_ . '/AiCore/Plugin.php';
+        if (is_file($aiCore)) {
+            require_once $aiCore;
+        }
+        spl_autoload_register(static function (string $class): void {
+            $prefix = __NAMESPACE__ . '\\';
+            if (strpos($class, $prefix) !== 0) {
+                return;
+            }
+            $file = __DIR__ . '/src/' . str_replace('\\', '/', substr($class, strlen($prefix))) . '.php';
+            if (is_file($file)) {
+                require_once $file;
+            }
+        });
+    }
+
+    /** True only when this plugin and AiCore, which it depends on, are both active. */
+    public static function isAvailable(): bool
+    {
+        self::bootstrap();
+
+        return \PluginManager::is_plugin_active(self::getName())
+            && class_exists('Plugin\\AiCore\\Plugin', false)
+            && \Plugin\AiCore\Plugin::isAvailable();
+    }
+
+    public static function install()
+    {
+        self::bootstrap();
+        foreach (self::settingDefinitions() as $name => $definition) {
+            parent::addSetting($name, $definition[0], $definition[1], $definition[2], $definition[3]);
+        }
+        $acl = \FormaLms\lib\Forma::getAclManager();
+        $admins = [$acl->getGroupST(ADMIN_GROUP_ADMIN), $acl->getGroupST(ADMIN_GROUP_GODADMIN)];
+        $menu = ['name' => '_COURSE_CREATOR', 'idParent' => '2', 'ofPlatform' => 'alms'];
+        $menuUnder = ['moduleName' => 'coursecreator', 'defaultName' => '_COURSE_CREATOR', 'associatedToken' => 'view', 'mvcPath' => 'alms/coursecreator/show', 'ofPlatform' => 'alms'];
+        self::addMenu($menu, $menuUnder, $admins);
+        self::registerRequests();
+    }
+
+    public static function activate()
+    {
+        self::bootstrap();
+        self::registerRequests();
+    }
+
+    public static function update($pluginName = null, $pluginVersion = null)
+    {
+        self::bootstrap();
+        foreach (self::settingDefinitions() as $name => $definition) {
+            parent::addSetting($name, $definition[0], $definition[1], $definition[2], $definition[3]);
+        }
+        self::registerRequests();
+
+        return true;
+    }
+
+    public static function uninstall()
+    {
+        // The Plugin Manager runs db/<driver>/uninstall.sql first, then removes the plugin's settings and routes.
+    }
+
+    private static function registerRequests(): void
+    {
+        parent::addRequest('alms', 'coursecreator', 'CoursecreatorAlmsController', 'CoursecreatorAlms');
+    }
+
+    private static function settingDefinitions(): array
+    {
+        return [
+            'coursecreator_enabled' => ['enum', 3, 'on', 10],
+            'coursecreator_max_material_chars' => ['int', 5, '12000', 20],
+            'coursecreator_max_questions' => ['int', 2, '15', 30],
+            'coursecreator_hourly_limit' => ['int', 3, '30', 40],
+        ];
+    }
+}
+
+Plugin::bootstrap();

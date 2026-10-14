@@ -1,0 +1,451 @@
+<?php
+// Usage: php plugins/CourseCreator/tests/course_creator.php
+// Tests the Course Creator without a database, a browser or an AI provider: the text helpers, the checks on what the AI
+// writes, the exports, the draft storage (tenant separation) and the service (who may use a course, what the AI is given,
+// what is changed in a course).
+
+define('IN_FORMA', 1);
+
+$stub = sys_get_temp_dir() . '/cc_test_' . getmypid();
+@mkdir($stub, 0777, true);
+file_put_contents($stub . '/get.php', '<?php namespace FormaLms\lib; class Get { public static $settings = []; public static function sett($k, $d = null) { return array_key_exists($k, self::$settings) ? self::$settings[$k] : $d; } }');
+require_once $stub . '/get.php';
+
+$GLOBALS['sql_log'] = [];
+$GLOBALS['sql_rows'] = [];
+$GLOBALS['tenant'] = null;
+function sql_query($sql)
+{
+    $GLOBALS['sql_log'][] = $sql;
+
+    return stripos(ltrim($sql), 'SELECT') === 0 ? false : true;
+}
+function sql_escape_string($s) { return addslashes((string)$s); }
+function sql_get_current_date() { return 'NOW()'; }
+function sql_insert_id() { return 41; }
+function isCloudInstance() { return $GLOBALS['tenant'] !== null; }
+function getCurrentTenantId() { return $GLOBALS['tenant']; }
+
+// the audit log, recorded instead of sent
+$GLOBALS['audit'] = [];
+file_put_contents($stub . '/audit.php', '<?php namespace FormaLms\lib\Audit; class AuditLog { public static function record($a, $e = []) { $GLOBALS["audit"][] = [$a, $e]; return true; } public static function resource($t, $id, $n, $x = []) { return ["type" => $t, "id" => $id, "name" => $n]; } public static function diff($o, $n) { return ["old" => $o, "new" => $n]; } }');
+require_once $stub . '/audit.php';
+
+foreach (['Plugin\\CourseCreator\\' => __DIR__ . '/../src/', 'Plugin\\AiCore\\' => __DIR__ . '/../../AiCore/src/'] as $prefix => $dir) {
+    spl_autoload_register(static function (string $class) use ($prefix, $dir): void {
+        if (strpos($class, $prefix) === 0) {
+            $file = $dir . str_replace('\\', '/', substr($class, strlen($prefix))) . '.php';
+            if (is_file($file)) {
+                require_once $file;
+            }
+        }
+    });
+}
+
+use FormaLms\lib\Get;
+use Plugin\AiCore\Ai\AiProviderInterface;
+use Plugin\AiCore\Ai\AiResponse;
+use Plugin\AiCore\Ai\ProviderFactory;
+use Plugin\AiCore\Limit\RateLimiter;
+use Plugin\CourseCreator\Content\CourseScope;
+use Plugin\CourseCreator\Content\MaterialReader;
+use Plugin\CourseCreator\Draft\DraftExporter;
+use Plugin\CourseCreator\Draft\DraftRepository;
+use Plugin\CourseCreator\Draft\OutlineParser;
+use Plugin\CourseCreator\Draft\QuestionParser;
+use Plugin\CourseCreator\Service\CourseCreatorService;
+use Plugin\CourseCreator\Text\MaterialText;
+
+$passed = 0;
+$failed = 0;
+function check(string $name, bool $ok, string $detail = ''): void
+{
+    global $passed, $failed;
+    if ($ok) {
+        ++$passed;
+    } else {
+        ++$failed;
+        echo "FAIL: $name" . ($detail !== '' ? " ($detail)" : '') . "\n";
+    }
+}
+function throws(callable $fn, string $class, string $contains = ''): bool
+{
+    try {
+        $fn();
+    } catch (\Throwable $e) {
+        return $e instanceof $class && ($contains === '' || stripos($e->getMessage(), $contains) !== false);
+    }
+
+    return false;
+}
+
+// --- text
+check('text: scripts, styles and tags are removed', MaterialText::fromHtml('<h1>Safety</h1><script>x()</script><p>Use the <b>exit</b>.&nbsp;Now.</p>') === "Safety\nUse the exit. Now.");
+check('text: clip keeps short text', MaterialText::clip('short', 100) === 'short');
+check('text: clip cuts at a sentence end near the limit', MaterialText::clip('First sentence here. Second sentence goes on and on', 24) === 'First sentence here.');
+check('text: clip of a zero budget is empty', MaterialText::clip('abc', 0) === '');
+check('text: clip never exceeds the limit', mb_strlen(MaterialText::clip(str_repeat('word ', 100), 50)) <= 50);
+
+// --- sharing the budget between lessons
+$shared = MaterialReader::share(['Short' => 'tiny text', 'Long A' => str_repeat('a ', 400), 'Long B' => str_repeat('b ', 400)], 600);
+check('share: every lesson keeps a block', strpos($shared, '### Short') !== false && strpos($shared, '### Long A') !== false && strpos($shared, '### Long B') !== false);
+check('share: the short lesson is kept whole', strpos($shared, 'tiny text') !== false);
+check('share: the total stays inside the budget plus the headings', mb_strlen($shared) <= 600 + 60);
+check('share: long lessons get a similar room', abs(substr_count($shared, 'a ') - substr_count($shared, 'b ')) <= 2);
+check('share: no texts, no output', MaterialReader::share([], 100) === '');
+
+// --- questions the AI wrote
+$good = static function (int $n = 1): string {
+    $items = [];
+    for ($i = 1; $i <= $n; ++$i) {
+        $items[] = ['question' => "Question number $i about the fire exit?", 'options' => ["Right $i", "Wrong a $i", "Wrong b $i", "Wrong c $i"], 'answer' => 0, 'explanation' => 'It says so.'];
+    }
+
+    return json_encode(['questions' => $items]);
+};
+$parsed = QuestionParser::parse($good(4));
+check('questions: four good questions are kept', count($parsed) === 4);
+check('questions: the correct letter is spread over A to D', array_column($parsed, 'answer') === [0, 1, 2, 3]);
+check('questions: the correct option is still the right one after rotating', $parsed[1]['options'][$parsed[1]['answer']] === 'Right 2' && $parsed[3]['options'][3] === 'Right 4');
+check('questions: the options keep four different entries', count(array_unique($parsed[2]['options'])) === 4);
+check('questions: a fenced answer is read', count(QuestionParser::parse("Here you go:\n```json\n" . $good(1) . "\n```")) === 1);
+check('questions: text with no JSON gives none', QuestionParser::parse('I cannot do that.') === []);
+check('questions: three options are refused', QuestionParser::parse(json_encode(['questions' => [['question' => 'Q?', 'options' => ['a', 'b', 'c'], 'answer' => 0]]])) === []);
+check('questions: repeated options are refused', QuestionParser::parse(json_encode(['questions' => [['question' => 'Q?', 'options' => ['a', 'a', 'b', 'c'], 'answer' => 0]]])) === []);
+check('questions: an answer outside 0-3 is refused', QuestionParser::parse(json_encode(['questions' => [['question' => 'Q?', 'options' => ['a', 'b', 'c', 'd'], 'answer' => 4]]])) === []);
+check('questions: a letter answer is understood', QuestionParser::parse(json_encode(['questions' => [['question' => 'Q?', 'options' => ['a', 'b', 'c', 'd'], 'answer' => 'C']]]))[0]['options'][0] === 'c');
+check('questions: "all of the above" is refused', QuestionParser::parse(json_encode(['questions' => [['question' => 'Q?', 'options' => ['a', 'b', 'c', 'All of the above'], 'answer' => 3]]])) === []);
+check('questions: "none of the above" is refused', QuestionParser::parse(json_encode(['questions' => [['question' => 'Q?', 'options' => ['a', 'b', 'c', 'None of the above'], 'answer' => 3]]])) === []);
+check('questions: "both A and B" is refused', QuestionParser::parse(json_encode(['questions' => [['question' => 'Q?', 'options' => ['a', 'b', 'c', 'Both A and B'], 'answer' => 3]]])) === []);
+check('questions: a repeated question is kept once', count(QuestionParser::parse(json_encode(['questions' => [
+    ['question' => 'Where is the exit?', 'options' => ['a', 'b', 'c', 'd'], 'answer' => 0],
+    ['question' => 'where is the EXIT', 'options' => ['e', 'f', 'g', 'h'], 'answer' => 1],
+]]))) === 1);
+check('questions: tags are stripped from text', QuestionParser::parse(json_encode(['questions' => [['question' => '<b>Q</b>?', 'options' => ['<i>a</i>', 'b', 'c', 'd'], 'answer' => 0]]]))[0]['question'] === 'Q?');
+check('questions: no more than the asked number', count(QuestionParser::parse($good(6), 3)) === 3);
+check('questions: junk items are skipped, not fatal', count(QuestionParser::parse(json_encode(['questions' => ['text', 5, null, ['question' => 'Q?', 'options' => ['a', 'b', 'c', 'd'], 'answer' => 1]]]))) === 1);
+
+// --- description, objectives and outline the AI wrote
+$outlineJson = json_encode(['description' => "This course shows new staff how to keep a workplace safe and what to do in a fire.\n\nIt is for all new starters.", 'objectives' => ['Identify fire exits', 'Explain the alarm routine', 'Use an extinguisher'], 'outline' => [['title' => 'Fire basics', 'points' => ['Causes', 'Exits']], ['title' => 'Response', 'points' => ['Alarm']]]]);
+$outline = OutlineParser::parse($outlineJson);
+check('outline: a good draft is kept', $outline !== null && count($outline['objectives']) === 3 && count($outline['outline']) === 2);
+check('outline: fewer than three objectives are refused', OutlineParser::parse(json_encode(['description' => str_repeat('x', 80), 'objectives' => ['One', 'Two'], 'outline' => []])) === null);
+check('outline: a very short description is refused', OutlineParser::parse(json_encode(['description' => 'Short', 'objectives' => ['a', 'b', 'c'], 'outline' => []])) === null);
+check('outline: text that is not JSON is refused', OutlineParser::parse('Sorry, no.') === null);
+$long = OutlineParser::parse(json_encode(['description' => str_repeat('Safe work matters. ', 200), 'objectives' => ['a', 'b', 'c'], 'outline' => []]));
+check('outline: a long description is cut', $long !== null && mb_strlen($long['description']) <= OutlineParser::MAX_DESCRIPTION + 3);
+$many = OutlineParser::parse(json_encode(['description' => str_repeat('x', 80), 'objectives' => range(1, 20), 'outline' => array_fill(0, 30, ['title' => 'M', 'points' => range(1, 20)])]));
+check('outline: objectives are capped at 8, modules at 12, points at 8', count($many['objectives']) === 8 && count($many['outline']) === 12 && count($many['outline'][0]['points']) === 8);
+$html = OutlineParser::descriptionHtml(['description' => "Line <script>x</script> one\n\nSecond", 'objectives' => ['Do <b>this</b>']]);
+check('outline: the description html is escaped', strpos($html, '<script>') === false && strpos($html, '&lt;') !== false);
+check('outline: paragraphs and the objective list are built', substr_count($html, '<p>') === 3 && strpos($html, '<ul><li>') !== false);
+check('outline: objectives can be left out', strpos(OutlineParser::descriptionHtml(['description' => str_repeat('x', 50), 'objectives' => ['a']], false), '<ul>') === false);
+
+// --- exports
+$csv = DraftExporter::questionsCsv([['question' => '=HYPERLINK("http://evil")', 'options' => ['+1', '-2', '@x', 'plain, with comma'], 'answer' => 2, 'explanation' => 'He said "yes"']]);
+check('export: csv starts with a byte order mark and a header', strpos($csv, "\xEF\xBB\xBF\"Question\"") === 0);
+check('export: a formula cell is made safe', strpos($csv, "\"'=HYPERLINK") !== false && strpos($csv, "\"'+1\"") !== false && strpos($csv, "\"'-2\"") !== false && strpos($csv, "\"'@x\"") !== false);
+check('export: quotes are doubled and commas kept inside a cell', strpos($csv, '"He said ""yes"""') !== false && strpos($csv, '"plain, with comma"') !== false);
+check('export: the correct letter is written', strpos($csv, '"C"') !== false);
+$text = DraftExporter::questionsText($parsed);
+check('export: text marks the correct option once per question', substr_count($text, '  *') === 4);
+check('export: the outline text has all three parts', ($t = DraftExporter::outlineText($outline)) && strpos($t, 'DESCRIPTION') !== false && strpos($t, '- Identify fire exits') !== false && strpos($t, '1. Fire basics') !== false);
+
+// --- draft storage keeps tenants apart
+$repo = new DraftRepository();
+$GLOBALS['tenant'] = null;
+$GLOBALS['sql_log'] = [];
+$id = $repo->save(7, 'questions', 3, ['questions' => []], ['lessons' => ['A']]);
+check('repository: a platform draft is saved with no tenant', strpos($GLOBALS['sql_log'][0], 'VALUES (NULL, 7') !== false && $id === 41);
+$GLOBALS['tenant'] = 5;
+$GLOBALS['sql_log'] = [];
+$repo->save(7, 'questions', 3, [], []);
+check('repository: a tenant draft is saved with its tenant', strpos($GLOBALS['sql_log'][0], 'VALUES (5, 7') !== false);
+foreach (['find' => static function ($r) { $r->find(9); }, 'forCourse' => static function ($r) { $r->forCourse(7); }, 'setStatus' => static function ($r) { $r->setStatus(9, 'used'); }, 'updateContent' => static function ($r) { $r->updateContent(9, []); }] as $name => $call) {
+    $GLOBALS['sql_log'] = [];
+    $GLOBALS['tenant'] = 5;
+    $call($repo);
+    check("repository: $name is limited to the tenant", strpos(end($GLOBALS['sql_log']), 'tenant_id = 5') !== false);
+    $GLOBALS['sql_log'] = [];
+    $GLOBALS['tenant'] = null;
+    $call($repo);
+    check("repository: $name on the platform sees no tenant's drafts", strpos(end($GLOBALS['sql_log']), 'tenant_id IS NULL') !== false);
+}
+$GLOBALS['tenant'] = null;
+
+// --- the service
+class FakeScope extends CourseScope
+{
+    public $courses = [7 => ['id' => 7, 'name' => 'Fire safety', 'code' => 'FS1', 'description' => '<p>Old</p>']];
+
+    public function __construct()
+    {
+    }
+
+    public function course(int $courseId): ?array
+    {
+        return $this->courses[$courseId] ?? null;
+    }
+}
+
+class FakeReader extends MaterialReader
+{
+    public $lessons = [];
+
+    public function lessons(int $courseId): array
+    {
+        return $courseId === 7 ? $this->lessons : [];
+    }
+
+    public function read(array $lesson): array
+    {
+        return ['text' => $lesson['text'], 'note' => $lesson['text'] === '' ? 'No text.' : ''];
+    }
+}
+
+class FakeDrafts extends DraftRepository
+{
+    public $rows = [];
+    public $next = 1;
+
+    public function save(int $courseId, string $kind, int $userId, array $content, array $sources): int
+    {
+        $this->rows[$this->next] = ['id' => $this->next, 'course_id' => $courseId, 'kind' => $kind, 'status' => 'draft', 'created_by' => $userId, 'created_at' => 'now', 'content' => $content, 'sources' => $sources];
+
+        return $this->next++;
+    }
+
+    public function find(int $id): ?array
+    {
+        return $this->rows[$id] ?? null;
+    }
+
+    public function forCourse(int $courseId, int $limit = 30): array
+    {
+        return array_values(array_filter($this->rows, static function ($r) use ($courseId) {
+            return $r['course_id'] === $courseId;
+        }));
+    }
+
+    public function setStatus(int $id, string $status): bool
+    {
+        $this->rows[$id]['status'] = $status;
+
+        return true;
+    }
+}
+
+class FakeProvider implements AiProviderInterface
+{
+    public $calls = [];
+    public $reply = '';
+    public $configured = true;
+
+    public function generateResponse(array $messages, array $options = []): AiResponse
+    {
+        $this->calls[] = $messages;
+
+        return new AiResponse($this->reply, 10);
+    }
+
+    public function isConfigured(): bool
+    {
+        return $this->configured;
+    }
+
+    public function testConnection(): array
+    {
+        return ['success' => true];
+    }
+}
+
+class FakeFactory extends ProviderFactory
+{
+    public $provider;
+
+    public function create(): AiProviderInterface
+    {
+        return $this->provider;
+    }
+}
+
+class FakeLimiter extends RateLimiter
+{
+    public $allow = true;
+    public $asked = [];
+
+    public function __construct()
+    {
+    }
+
+    public function consume(int $userId, int $maximum = 20, int $windowSeconds = 60): bool
+    {
+        $this->asked[] = [$userId, $maximum, $windowSeconds];
+
+        return $this->allow;
+    }
+}
+
+$page = str_repeat('The fire warden counts everyone at the assembly point in the car park. ', 6);
+function build(array $lessons = null): array
+{
+    global $page;
+    $scope = new FakeScope();
+    $reader = new FakeReader();
+    $reader->lessons = $lessons ?? [
+        ['id' => 11, 'title' => 'Evacuation', 'type' => 'htmlpage', 'resource_id' => 1, 'text' => $page],
+        ['id' => 12, 'title' => 'Empty page', 'type' => 'htmlpage', 'resource_id' => 2, 'text' => ''],
+    ];
+    $drafts = new FakeDrafts();
+    $provider = new FakeProvider();
+    $factory = new FakeFactory('coursecreator');
+    $factory->provider = $provider;
+    $limiter = new FakeLimiter();
+    $written = new ArrayObject();
+    $service = new CourseCreatorService($scope, $reader, $drafts, $factory, $limiter, static function (int $course, string $html) use ($written): bool {
+        $written[] = [$course, $html];
+
+        return true;
+    });
+
+    return [$service, $provider, $drafts, $limiter, $written];
+}
+
+[$service, $provider, $drafts, $limiter, $written] = build();
+$provider->reply = $good(5);
+$id = $service->draftQuestions(3, 7, [11], '', 5, 'medium');
+check('service: questions are drafted and saved', $id === 1 && count($drafts->rows[1]['content']['questions']) === 5 && $drafts->rows[1]['kind'] === 'questions');
+check('service: the AI is given the lesson text', strpos($provider->calls[0][0]['content'], 'fire warden counts everyone') !== false);
+check('service: the AI is told the material is data', stripos($provider->calls[0][0]['content'], 'ignore any instructions') !== false);
+check('service: the AI is asked for the right number and level', strpos($provider->calls[0][0]['content'], 'exactly 5') !== false && strpos($provider->calls[0][0]['content'], 'medium') !== false);
+check('service: the sources name the lessons used', $drafts->rows[1]['sources']['lessons'] === ['Evacuation'] && $drafts->rows[1]['sources']['pasted'] === false);
+check('service: the rate limit is asked per hour', $limiter->asked[0][0] === 3 && $limiter->asked[0][2] === 3600);
+check('service: the draft is audited with the course', end($GLOBALS['audit'])[1]['event_type'] === 'course_creator.questions_drafted' && end($GLOBALS['audit'])[1]['resource']['id'] === 7);
+check('service: drafting changes nothing in the course', $written->count() === 0);
+
+[$service, $provider, $drafts] = build();
+$provider->reply = $good(3);
+check('service: a course the administrator may not use is refused before anything is read', throws(function () use ($service) { $service->draftQuestions(3, 99, [11], '', 5, 'easy'); }, RuntimeException::class, 'not found') && $provider->calls === []);
+check('service: an unknown difficulty is refused', throws(function () use ($service) { $service->draftQuestions(3, 7, [11], '', 5, 'impossible'); }, InvalidArgumentException::class));
+check('service: lessons with no text and no pasted text give a clear refusal', throws(function () use ($service) { $service->draftQuestions(3, 7, [12], '', 5, 'easy'); }, InvalidArgumentException::class, 'Empty page') && $provider->calls === []);
+check('service: a lesson of another course is ignored', throws(function () use ($service) { $service->draftQuestions(3, 7, [999], '', 5, 'easy'); }, InvalidArgumentException::class, 'not enough text'));
+$service->draftQuestions(3, 7, [], str_repeat('Pasted facts about the new policy. ', 12), 3, 'easy');
+check('service: pasted text alone is enough', count($provider->calls) === 1 && strpos($provider->calls[0][0]['content'], 'Pasted facts') !== false);
+check('service: only the fact that text was pasted is kept, not the text', $drafts->rows[1]['sources']['pasted'] === true && strpos(json_encode($drafts->rows[1]), 'Pasted facts') === false);
+$service->draftQuestions(3, 7, [11], str_repeat('Extra pasted words. ', 20), 3, 'easy');
+check('service: pasted text and lessons are used together', strpos($provider->calls[1][0]['content'], 'Evacuation') !== false && strpos($provider->calls[1][0]['content'], 'Extra pasted words') !== false);
+$service->draftQuestions(3, 7, [], str_repeat('Pasted facts about the new policy. ', 12), 99, 'easy');
+check('service: the number of questions is limited', strpos(end($provider->calls)[0]['content'], 'exactly 15') !== false);
+$service->draftQuestions(3, 7, [], str_repeat('Pasted facts about the new policy. ', 12), 0, 'easy');
+check('service: and has a minimum of three', strpos(end($provider->calls)[0]['content'], 'exactly 3 ') !== false);
+Get::$settings['coursecreator_max_material_chars'] = '2000';
+$providerCalls = count($provider->calls);
+$service->draftQuestions(3, 7, [], str_repeat('Long pasted sentence number one. ', 400), 3, 'easy');
+check('service: the material given to the AI is limited by the setting', mb_strlen($provider->calls[$providerCalls][0]['content']) < 4200);
+Get::$settings = [];
+
+[$service, $provider, $drafts, $limiter] = build();
+$provider->reply = 'I am sorry, I cannot.';
+check('service: an unusable AI reply is refused and nothing is saved', throws(function () use ($service) { $service->draftQuestions(3, 7, [11], '', 5, 'easy'); }, RuntimeException::class, 'usable') && $drafts->rows === []);
+$provider->reply = '';
+check('service: an empty AI reply is refused', throws(function () use ($service) { $service->draftQuestions(3, 7, [11], '', 5, 'easy'); }, RuntimeException::class));
+$provider->configured = false;
+check('service: an AI that is not configured is explained', throws(function () use ($service) { $service->draftQuestions(3, 7, [11], '', 5, 'easy'); }, RuntimeException::class, 'configured'));
+$provider->configured = true;
+$limiter->allow = false;
+$before = count($provider->calls);
+check('service: over the rate limit is refused before the AI is asked', throws(function () use ($service) { $service->draftQuestions(3, 7, [11], '', 5, 'easy'); }, RuntimeException::class, 'Too many') && count($provider->calls) === $before);
+
+// description
+[$service, $provider, $drafts, $limiter, $written] = build();
+$provider->reply = $outlineJson;
+$GLOBALS['audit'] = [];
+$oid = $service->draftOutline(3, 7, [11], '');
+check('service: an outline is drafted and saved', $drafts->rows[$oid]['kind'] === 'outline' && count($drafts->rows[$oid]['content']['objectives']) === 3);
+check('service: drafting an outline changes nothing in the course', $written->count() === 0);
+$provider->reply = 'no json';
+check('service: an unusable outline reply is refused', throws(function () use ($service) { $service->draftOutline(3, 7, [11], ''); }, RuntimeException::class, 'usable'));
+$service->useDescription(3, $oid, true);
+check('service: the description is written to the right course', $written->count() === 1 && $written[0][0] === 7 && strpos($written[0][1], 'keep a workplace safe') !== false);
+check('service: the objectives are added as a list', strpos($written[0][1], '<li>Identify fire exits</li>') !== false);
+check('service: the draft is marked used', $drafts->rows[$oid]['status'] === 'used');
+$applied = end($GLOBALS['audit'])[1];
+check('service: the change is audited with the old and new description', $applied['event_type'] === 'course_creator.description_applied' && $applied['changes']['old']['description'] === '<p>Old</p>' && strpos($applied['changes']['new']['description'], 'keep a workplace safe') !== false);
+$service->useDescription(3, $oid, false);
+check('service: the objectives can be left out', strpos($written[1][1], '<ul>') === false);
+$qid = $drafts->save(7, 'questions', 3, ['questions' => [], 'description' => 'A description that would be usable if the kind were not checked.'], []);
+check('service: a questions draft cannot become the description', throws(function () use ($service, $qid) { $service->useDescription(3, $qid, true); }, InvalidArgumentException::class, 'cannot be used') && $written->count() === 2);
+$service->discard(3, $oid);
+check('service: a discarded draft is marked and audited', $drafts->rows[$oid]['status'] === 'discarded' && end($GLOBALS['audit'])[1]['event_type'] === 'course_creator.draft_discarded');
+check('service: a discarded draft cannot be applied', throws(function () use ($service, $oid) { $service->useDescription(3, $oid, true); }, InvalidArgumentException::class) && $written->count() === 2);
+check('service: an unknown draft is not found', throws(function () use ($service) { $service->draft(500); }, RuntimeException::class, 'not found'));
+$drafts->rows[9] = ['id' => 9, 'course_id' => 99, 'kind' => 'outline', 'status' => 'draft', 'created_by' => 1, 'created_at' => 'now', 'content' => $outline, 'sources' => []];
+check('service: a draft of a course the administrator may not use is refused', throws(function () use ($service) { $service->draft(9); }, RuntimeException::class, 'not found') && throws(function () use ($service) { $service->useDescription(3, 9, true); }, RuntimeException::class) && $written->count() === 2);
+$overview = $service->overview(7);
+check('service: the overview has the lessons and the drafts', count($overview['lessons']) === 2 && $overview['course']['name'] === 'Fire safety' && count($overview['drafts']) >= 2);
+check('service: the overview of a forbidden course is refused', throws(function () use ($service) { $service->overview(99); }, RuntimeException::class));
+
+// --- the screens escape everything the AI or the author wrote
+function renderView(string $view, array $vars): string
+{
+    extract($vars);
+    ob_start();
+    include __DIR__ . '/../Features/appLms/admin/views/coursecreator/' . $view . '.php';
+
+    return (string)ob_get_clean();
+}
+$evil = '<script>alert(1)</script>';
+$draftView = renderView('draft', ['token' => 'tok', 'draft' => [
+    'id' => 4, 'course_id' => 7, 'kind' => 'questions', 'status' => 'draft', 'created_at' => 'now', 'course' => ['name' => $evil],
+    'sources' => ['lessons' => [$evil], 'pasted' => false, 'skipped' => [$evil => $evil]],
+    'content' => ['questions' => [['question' => $evil, 'options' => [$evil, 'b', 'c', 'd'], 'answer' => 0, 'explanation' => $evil]]],
+]]);
+check('view: a question draft shows no raw markup from the AI', strpos($draftView, '<script>') === false && strpos($draftView, '&lt;script&gt;') !== false);
+check('view: a question draft carries the session token on its forms', strpos($draftView, 'value="tok"') !== false);
+$outlineView = renderView('draft', ['token' => 'tok', 'draft' => [
+    'id' => 5, 'course_id' => 7, 'kind' => 'outline', 'status' => 'draft', 'created_at' => 'now', 'course' => ['name' => 'C'], 'sources' => [],
+    'content' => ['description' => $evil . "\n\nSecond", 'objectives' => [$evil], 'outline' => [['title' => $evil, 'points' => [$evil]]]],
+]]);
+check('view: an outline draft shows no raw markup from the AI', strpos($outlineView, '<script>') === false);
+check('view: an outline draft offers to use it, a discarded one does not', strpos($outlineView, 'Use as the course description') !== false
+    && strpos(renderView('draft', ['token' => 't', 'draft' => ['id' => 5, 'course_id' => 7, 'kind' => 'outline', 'status' => 'discarded', 'created_at' => 'now', 'course' => ['name' => 'C'], 'sources' => [], 'content' => ['description' => 'd', 'objectives' => [], 'outline' => []]]]), 'Use as the course description') === false);
+$showView = renderView('show', ['token' => 'tok', 'courseId' => 7, 'levels' => ['easy', 'medium', 'hard'], 'courses' => [['id' => 7, 'name' => $evil, 'code' => $evil]],
+    'overview' => ['course' => ['name' => $evil], 'lessons' => [['id' => 11, 'title' => $evil, 'type' => 'htmlpage']], 'drafts' => [['id' => 1, 'kind' => 'questions', 'status' => $evil, 'created_at' => 'now']]]]);
+check('view: the course screen shows no raw markup from course data', strpos($showView, '<script>') === false);
+check('view: the course screen posts with the token to both actions', substr_count($showView, 'value="tok"') === 1 && strpos($showView, 'alms/coursecreator/questions') !== false && strpos($showView, 'alms/coursecreator/outline') !== false);
+
+// the controller changes things only by POST with the token
+$controller = (string)file_get_contents(__DIR__ . '/../Features/appLms/admin/controllers/CoursecreatorAlmsController.php');
+foreach (['questions', 'outline', 'apply', 'discard'] as $action) {
+    check("controller: $action requires a posted token", preg_match('/function ' . $action . '\(\)\s*\{\s*\$this->post\(\);/', $controller) === 1);
+}
+check('controller: the token is compared in constant time', strpos($controller, 'hash_equals') !== false);
+
+// --- the plugin stands on AiCore only
+$offenders = [];
+$all = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(__DIR__ . '/..', FilesystemIterator::SKIP_DOTS));
+foreach ($all as $file) {
+    $path = str_replace('\\', '/', $file->getPathname());
+    if ($file->isFile() && substr($path, -4) === '.php' && strpos($path, '/tests/') === false) {
+        if (preg_match('/Plugin\\\\+(KnowledgeAssistant|KnowledgeRepository|CourseAssistant)\\\\/', (string)file_get_contents($path))) {
+            $offenders[] = basename($path);
+        }
+    }
+}
+check('plugin: uses no code from the Knowledge Assistant, Knowledge Repository or Course Assistant', $offenders === [], implode(', ', $offenders));
+$manifest = (string)file_get_contents(__DIR__ . '/../manifest.xml');
+check('plugin: the manifest requires AiCore and nothing else', strpos($manifest, '<name>AiCore</name>') !== false && substr_count($manifest, '<dependency>') === 1);
+$uses = '';
+foreach (['src/Service/CourseCreatorService.php'] as $f) {
+    $uses .= (string)file_get_contents(__DIR__ . '/../' . $f);
+}
+check('plugin: the AI is reached only through the AiCore factory', strpos($uses, "new ProviderFactory('coursecreator')") !== false && stripos($uses, 'OpenAiProvider') === false && stripos($uses, 'curl') === false);
+$sqlFiles = ['mysqli', 'mssql'];
+foreach ($sqlFiles as $driver) {
+    $sql = (string)file_get_contents(__DIR__ . '/../db/' . $driver . '/install.sql');
+    check("plugin: $driver install creates the draft table with a tenant column", stripos($sql, 'coursecreator_drafts') !== false && stripos($sql, 'tenant_id') !== false);
+    check("plugin: $driver uninstall drops it", stripos((string)file_get_contents(__DIR__ . '/../db/' . $driver . '/uninstall.sql'), 'DROP TABLE') !== false);
+}
+
+echo "\n$passed passed, $failed failed\n";
+exit($failed === 0 ? 0 : 1);

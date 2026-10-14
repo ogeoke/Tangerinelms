@@ -28,6 +28,13 @@ class Subscription_packages_API extends API
     
     public function index($params)
     {
+        /* Lets the tangerinelms.com pricing page read this from the browser. */
+        $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
+        if (in_array($origin, ['https://tangerinelms.com', 'https://www.tangerinelms.com', 'http://localhost:3000'], true)) {
+            header('Access-Control-Allow-Origin: ' . $origin);
+            header('Vary: Origin');
+        }
+        
         try {
             $model = new MultitenancyAdm();
 

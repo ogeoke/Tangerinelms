@@ -301,43 +301,48 @@
     }
 
     function changeSubscriptionStatus(subscriptionId, newStatus) {
-        if (confirm('Are you sure you want to ' + newStatus + ' this subscription?')) {
-            showLoadingModal('Processing please wait...');
-            var formData = new FormData();
-            formData.append('id', subscriptionId);
-            formData.append('status', newStatus);
-            formData.append('authentic_request', $("#subscription_authentic_request").val());
+        confirmAction({
+            title: 'Are you sure?',
+            text: 'Are you sure you want to ' + newStatus + ' this subscription?',
+            confirmText: 'Yes, ' + newStatus,
+            onConfirm: function() {
+                showLoadingModal('Processing please wait...');
+                var formData = new FormData();
+                formData.append('id', subscriptionId);
+                formData.append('status', newStatus);
+                formData.append('authentic_request', $("#subscription_authentic_request").val());
 
-            $.ajax({
-                type: 'POST',
-                url: 'ajax.adm_server.php?r=adm/multitenancy/update_subscription_status',
-                data: formData,
-                cache: false,
-                contentType: false,
-                processData: false ,
-                success: function(data) {
-                    var resp = JSON.parse(data);
-                    if(resp.success){
-                        LMSNotification.success(resp.message);
-                        location.reload();
-                    }
-                    else{
-                        LMSNotification.error(resp.message);
-                    }
-                    hideLoadingModal();
-                },
-                error: function(xhr, status, errorThrown) {
-                    let message = 'An unexpected error occurred';
+                $.ajax({
+                    type: 'POST',
+                    url: 'ajax.adm_server.php?r=adm/multitenancy/update_subscription_status',
+                    data: formData,
+                    cache: false,
+                    contentType: false,
+                    processData: false ,
+                    success: function(data) {
+                        var resp = JSON.parse(data);
+                        if(resp.success){
+                            LMSNotification.success(resp.message);
+                            location.reload();
+                        }
+                        else{
+                            LMSNotification.error(resp.message);
+                        }
+                        hideLoadingModal();
+                    },
+                    error: function(xhr, status, errorThrown) {
+                        let message = 'An unexpected error occurred';
 
-                    if (xhr.responseText) {
-                        var response = JSON.parse(xhr.responseText);
-                        message = response.message;
+                        if (xhr.responseText) {
+                            var response = JSON.parse(xhr.responseText);
+                            message = response.message;
+                        }
+                        hideLoadingModal();
+                        LMSNotification.error(message);
                     }
-                    hideLoadingModal();
-                    LMSNotification.error(message);
-                }
-            });
-        }
+                });
+            }
+        });
     }
 
     $(document).ready(function () {

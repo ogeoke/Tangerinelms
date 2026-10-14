@@ -95,7 +95,21 @@ class SettingAdmController extends AdmController
             'code' => $code,
             'description' => $description,
         ];
+        $auditOld = !empty($id) ? (array) $this->model->getSystemVariable($id) : [];
         $response = $this->model->saveSysVariables($requestData);
+        if (!empty($response['success'])) {
+            \FormaLms\lib\Audit\AuditLog::record(!empty($id) ? 'System Variable Edit' : 'System Variable Creation', [
+                'summary' => !empty($id) ? 'System variable updated' : 'System variable created',
+                'event_type' => !empty($id) ? 'system_variable.updated' : 'system_variable.created',
+                'category' => 'settings',
+                'resource' => \FormaLms\lib\Audit\AuditLog::resource('system_variable', !empty($id) ? $id : null, $code !== '' ? $code : $description, ['label' => 'System Variable']),
+                'changes' => !empty($id) ? \FormaLms\lib\Audit\AuditLog::diff(
+                    ['code' => $auditOld['code'] ?? null, 'description' => $auditOld['description'] ?? null],
+                    ['code' => $code !== '' ? $code : ($auditOld['code'] ?? null), 'description' => $description]
+                ) : [],
+                'context' => ['Parent Id' => (string) $parent_id, 'Description' => $description],
+            ]);
+        }
         echo json_encode($response);
     }
 
@@ -106,8 +120,15 @@ class SettingAdmController extends AdmController
             'message' => 'Sorry an error occured',
         ];
         $id = isset($this->queryString['id']) ? $this->queryString['id'] : '';
+        $auditOld = !empty($id) ? (array) $this->model->getSystemVariable($id) : [];
         $res = $this->model->deleteSysVariables($id);
         if ($res) {
+            \FormaLms\lib\Audit\AuditLog::record('System Variable Deletion', [
+                'summary' => 'System variable deleted',
+                'event_type' => 'system_variable.deleted',
+                'category' => 'settings',
+                'resource' => \FormaLms\lib\Audit\AuditLog::resource('system_variable', $id, $auditOld['code'] ?? ($auditOld['description'] ?? null), ['label' => 'System Variable']),
+            ]);
             $response = [
                 'success' => true,
                 'message' => 'Record deleted successfully',
@@ -176,6 +197,15 @@ class SettingAdmController extends AdmController
 
         $result = $this->model->importSysVariables($parentId, $rows);
 
+        \FormaLms\lib\Audit\AuditLog::record('System Variables Import', [
+            'summary' => 'System variables imported from CSV',
+            'event_type' => 'system_variable.imported',
+            'category' => 'settings',
+            'resource' => \FormaLms\lib\Audit\AuditLog::resource('system_variable', null, 'System variables import', ['label' => 'System Variable']),
+            'context' => ['Parent Id' => (string) $parentId, 'Imported' => (int) ($result['imported'] ?? 0), 'Skipped' => (int) ($result['skipped'] ?? 0), 'File' => (string) ($_FILES['csv_file']['name'] ?? '')],
+            'result' => !empty($result['success']) ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+        ]);
+
         $message = 'Import completed: ' . $result['imported'] . ' imported, ' . $result['skipped'] . ' skipped.';
         if (!empty($result['errors'])) {
             $message .= ' Check the file for errors and retry.';
@@ -204,14 +234,6 @@ class SettingAdmController extends AdmController
                 Util::jump_to('index.php?r=adm/setting/show&active_tab=' . $active_tab);
             }
         } elseif ($model->saveElement($active_tab)) {
-            // User updated system settings
-            Events::trigger('core.logger.activitylog', [
-                'action' => 'User updated system settings',
-                'details' => "User updated system settings: <br>",
-                'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-                'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3)
-            ]);
-
             if ($plugin) {
                 Util::jump_to('index.php?r=adm/pluginmanager/showSettings&plugin=' . $plugin . '&result=ok');
             } else {
@@ -255,6 +277,14 @@ class SettingAdmController extends AdmController
             $success = false;
         }
 
+        \FormaLms\lib\Audit\AuditLog::record('Application Logs Cleared', [
+            'summary' => $success ? 'Application and error log files cleared' : 'Clearing application and error log files failed',
+            'event_type' => 'system.logs_cleared',
+            'category' => 'security',
+            'resource' => \FormaLms\lib\Audit\AuditLog::resource('system', null, 'Application logs', ['label' => 'System']),
+            'result' => $success ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+        ]);
+
         $this->redirectToSettingsShow($success);
     }
 
@@ -274,6 +304,17 @@ class SettingAdmController extends AdmController
         $result = correctTenantCoursesMenu($tenantId, $dryRun);
         $message = $result['message'] ?? 'Course menu correction completed.';
 
+        if (!$dryRun) {
+            \FormaLms\lib\Audit\AuditLog::record('Tenant Course Menus Correction', [
+                'summary' => 'Course menus corrected for a tenant',
+                'event_type' => 'tenant.updated',
+                'category' => 'tenant',
+                'resource' => \FormaLms\lib\Audit\AuditLog::resource('tenant', $tenantId, null, ['label' => 'Tenant']),
+                'context' => ['Result' => (string) $message],
+                'result' => !empty($result['success']) ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+            ]);
+        }
+
         if (!empty($result['success'])) {
             UIFeedback::info($message);
             $this->redirectToSettingsShow(true);
@@ -291,6 +332,17 @@ class SettingAdmController extends AdmController
         $dryRun = (bool) FormaLms\lib\Get::req('dry_run', DOTY_INT, 0);
         $result = correctAllTenantCoursesMenu($dryRun, true);
         $message = $result['summary'] ?? 'Batch course menu correction completed.';
+
+        if (!$dryRun) {
+            \FormaLms\lib\Audit\AuditLog::record('All Tenants Course Menus Correction', [
+                'summary' => 'Course menus corrected for all tenants',
+                'event_type' => 'tenant.updated',
+                'category' => 'tenant',
+                'resource' => \FormaLms\lib\Audit\AuditLog::resource('tenant', null, 'All tenants', ['label' => 'Tenant']),
+                'context' => ['Result' => (string) $message],
+                'result' => !empty($result['success']) ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+            ]);
+        }
 
         if (!empty($result['success'])) {
             UIFeedback::info($message);
@@ -410,31 +462,37 @@ class SettingAdmController extends AdmController
                 'name' => 'User Creation Template',
                 'filename' => 'users_import.csv',
                 'content_type' => 'text/csv; charset=utf-8',
+                'description' => 'Use this CSV template to create multiple user accounts at once. Provide the required user details, including username, first name, last name, email address, and other relevant details. Each row represents a new user.',
             ],
             'courses' => [
                 'name' => 'Course Creation Template',
                 'filename' => 'CourseImport.csv',
                 'content_type' => 'text/csv; charset=utf-8',
+                'description' => 'Use this CSV template to create multiple courses at once. Enter a unique course code, course name for each course, and other relevant information. Each row represents a new course.',
             ],
             'enrollments' => [
                 'name' => 'Course Enrollment Template',
                 'filename' => 'CourseUserImport.csv',
                 'content_type' => 'text/csv; charset=utf-8',
+                'description' => "Use this CSV template to enroll multiple existing users into a course. Enter each user's username in the userid column, with one user per row.",
             ],
             'testquestions' => [
                 'name' => 'Test Question Upload Template (CSV)',
                 'filename' => 'test_question_template.csv',
                 'content_type' => 'text/csv; charset=utf-8',
+                'description' => 'Use this CSV template to upload multiple-choice test questions. Provide the question, correct answer, up to four incorrect answers, and whether to shuffle answers (Y/N). You can also assign questions to categories.',
             ],
             'questionsfeedback' => [
                 'name' => 'Bulk Question Upload Template (With Feedback Option)',
                 'filename' => 'bulk_question_gift_maker_feedback.xlsx',
                 'content_type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                'description' => 'Use this Excel template to prepare multiple-choice questions with feedback. Enter the question title, correct answer, incorrect answers, and feedback for each answer. Copy the generated GIFT output into a UTF-8 text file for import.',
             ],
             'questionsnofeedback' => [
                 'name' => 'Bulk Question Upload Template (Without Feedback Option)',
                 'filename' => 'bulk_question_gift_maker_no_feedback.xlsx',
                 'content_type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                'description' => 'Use this Excel template to prepare multiple-choice questions without individual answer feedback. Enter the question title, correct answer, and incorrect answers. Copy the generated GIFT output into a UTF-8 text file for import.',
             ],
         ];
     }
@@ -492,7 +550,11 @@ class SettingAdmController extends AdmController
                     break;
             }
             if (!empty($message)) {
-                UIFeedback::info($message);
+                if (strpos($msg_code, 'ERR_') === 0) {
+                    UIFeedback::error($message);
+                } else {
+                    UIFeedback::info($message);
+                }
             }
         }
         $banner = [];
@@ -565,6 +627,13 @@ class SettingAdmController extends AdmController
         }
 
         if ($this->model->saveBanner($bannerid, $title, $bannerFilename, $link, $status)) {
+            \FormaLms\lib\Audit\AuditLog::record(empty($bannerid) ? 'Application Banner Creation' : 'Application Banner Edit', [
+                'summary' => empty($bannerid) ? 'Application banner created' : 'Application banner updated',
+                'event_type' => empty($bannerid) ? 'banner.created' : 'banner.updated',
+                'category' => 'settings',
+                'resource' => \FormaLms\lib\Audit\AuditLog::resource('banner', empty($bannerid) ? null : $bannerid, $title, ['label' => 'Banner']),
+                'context' => ['Link' => $link, 'Status' => $status, 'Image Replaced' => $bannerFilename !== '' ? 'yes' : 'no'],
+            ]);
             Util::jump_to("index.php?r=adm/setting/banners&result=ok");
         } else {
             Util::jump_to("index.php?r=adm/setting/banners&result=err");
@@ -645,7 +714,14 @@ class SettingAdmController extends AdmController
     {
         $bannerId = FormaLms\lib\Get::req('bannerid', DOTY_INT);
 
+        $bannerData = $this->model->getBannerById($bannerId);
         if ($this->model->deleteBanner($bannerId)) {
+            \FormaLms\lib\Audit\AuditLog::record('Application Banner Deletion', [
+                'summary' => 'Application banner deleted',
+                'event_type' => 'banner.deleted',
+                'category' => 'settings',
+                'resource' => \FormaLms\lib\Audit\AuditLog::resource('banner', $bannerId, is_array($bannerData) ? ($bannerData['title'] ?? null) : null, ['label' => 'Banner']),
+            ]);
             Util::jump_to("index.php?r=adm/setting/banners&result=ok");
         } else {
             Util::jump_to("index.php?r=adm/setting/banners&result=err");
@@ -658,6 +734,13 @@ class SettingAdmController extends AdmController
         $query = "UPDATE core_setting SET param_value='' where pack IN('appearace_settings','logo_and_favicon','background_sett') AND param_name !='Reset_Appearance' $tenantConditions";
 
         sql_query($query);
+
+        \FormaLms\lib\Audit\AuditLog::record('Appearance Settings Reset', [
+            'summary' => 'Appearance, logo/favicon and background settings reset to defaults',
+            'event_type' => 'settings.updated',
+            'category' => 'settings',
+            'resource' => \FormaLms\lib\Audit\AuditLog::resource('settings', 'appearance', 'Appearance settings', ['label' => 'Settings']),
+        ]);
 
         $this->clearTwigCache();
     }
@@ -741,6 +824,14 @@ class SettingAdmController extends AdmController
             }
         }
 
+        \FormaLms\lib\Audit\AuditLog::record('Restore User Course Enrollments', [
+            'summary' => 'Missing course enrollments restored from tracking data',
+            'event_type' => 'enrollment.restored',
+            'category' => 'enrollment',
+            'resource' => \FormaLms\lib\Audit\AuditLog::resource('system', null, 'Course enrollments restore', ['label' => 'System']),
+            'context' => ['Users Affected' => count($uniqueUsers), 'Enrollments Restored' => $totalAssignments],
+        ]);
+
 //        logDebugData([
 //            'total_users' => count($uniqueUsers),
 //            'total_assignments' => $totalAssignments
@@ -767,6 +858,13 @@ class SettingAdmController extends AdmController
 
         if(!empty($usersToUpdate) && !empty($arrUserGroups)){
             $acl_man->addToGroups($arrUserGroups,$usersToUpdate);
+            \FormaLms\lib\Audit\AuditLog::record('Restore User Group Membership', [
+                'summary' => 'Group memberships of a user copied to users missing them',
+                'event_type' => 'group.members_added',
+                'category' => 'user',
+                'resource' => \FormaLms\lib\Audit\AuditLog::user($idst_user),
+                'context' => ['Groups' => count($arrUserGroups), 'Users Updated' => count($usersToUpdate)],
+            ]);
         }
 
 

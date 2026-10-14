@@ -151,7 +151,19 @@
           that.clear();
         }, 250);
 
-        var isHintInViewport = $(step_data.selector).get(0).getBoundingClientRect();
+        var $targetEl = $(step_data.selector);
+        if (!$targetEl.length || !$targetEl.get(0)) {
+          if (current_step < data.length - 1) {
+            current_step++;
+            stepAction();
+            return;
+          } else {
+            that.clear();
+            options.onEnd();
+            return;
+          }
+        }
+        var isHintInViewport = $targetEl.get(0).getBoundingClientRect();
         if(isHintInViewport.top < 0 || isHintInViewport.bottom > (window.innerHeight || document.documentElement.clientHeight)){
             hideCurrentHint();
             $(document.body).scrollTo(step_data.selector, step_data.scrollAnimationSpeed || 250, {offset: -200});

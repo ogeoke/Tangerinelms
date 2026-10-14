@@ -338,7 +338,11 @@ class Module_Organization extends LmsModule
                 require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.course.php');
                 $idTrack = Track_Object::getIdTrackFromCommon($id_item, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
                 $track = createLOTrack($idTrack, $objectType, $idResource, $idParams, '');
-                if ($track->getStatus() == 'completed' || $track->getStatus() == 'passed') {
+                require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.coursecompletion.php');
+                $idUser = (int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+                // a learner sent back to take new objects must complete them too
+                if (($track->getStatus() == 'completed' || $track->getStatus() == 'passed')
+                    && !CourseCompletion::hasPendingNewObjects((int) $idCourse, $idUser)) {
                     if (!saveTrackStatusChange((int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), (int) $idCourse, _CUS_END)) {
                         errorCommunication($lang->def('_OPERATION_FAILURE'));
 

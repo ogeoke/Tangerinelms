@@ -435,6 +435,8 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         $show_rules    = (int) $_POST['course_show_rules'];
         $idCourse      = (int) $session->get('idCourse');
 
+        require_once _lms_ . '/lib/lib.course.php';
+        $auditOldCourse = (new FormaCourse($idCourse))->getAllInfo() ?: [];
 
         $query_course = '
         UPDATE ' . $GLOBALS['prefix_lms'] . "_course
@@ -457,6 +459,17 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         if (!sql_query($query_course)) {
             $re = false;
         }
+
+        $auditNewCourse = (new FormaCourse($idCourse))->getAllInfo() ?: [];
+        $auditChanges = \FormaLms\lib\Audit\AuditLog::diff($auditOldCourse, $auditNewCourse, CourseAlms::auditCourseDiffOptions());
+        \FormaLms\lib\Audit\AuditLog::record('Course Info Edit', [
+            'summary' => $re ? ($auditChanges ? 'Course information updated' : 'Course information saved (no field changes detected)') : 'Course information could not be updated',
+            'event_type' => 'course.updated',
+            'category' => 'course',
+            'result' => $re ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+            'resource' => \FormaLms\lib\Audit\AuditLog::course($idCourse, $auditNewCourse ?: $auditOldCourse),
+            'changes' => $auditChanges,
+        ]);
 
         $acl_man = \FormaLms\lib\Forma::getAclManager();
         $course_dates = getCourseDates($id_course);
@@ -603,6 +616,15 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             return;
         }
         $GLOBALS['course_descriptor']->addFileToUsedSpace($GLOBALS['where_files_relative'] . _PATH_COURSE . $savefile);
+        \FormaLms\lib\Audit\AuditLog::record('Course Material Upload', [
+            'summary' => 'Course material file added',
+            'event_type' => 'course.material_added',
+            'category' => 'course',
+            'resource' => \FormaLms\lib\Audit\AuditLog::resource('course_file', sql_insert_id(), stripslashes((string) $_POST['title']), ['label' => 'Course File']),
+            'related' => [\FormaLms\lib\Audit\AuditLog::course($idCourse)],
+            'related_label' => 'Course',
+            'context' => ['File name' => $_FILES['attach']['name'] ?? ''],
+        ]);
         Util::jump_to('index.php?r=lms/course/infocourse');
     }
 
@@ -706,6 +728,15 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             return;
         }
         $GLOBALS['course_descriptor']->addFileToUsedSpace(_files_ . _PATH_COURSE . $savefile);
+        \FormaLms\lib\Audit\AuditLog::record('Course Material Update', [
+            'summary' => $savefile != '' ? 'Course material file replaced/updated' : 'Course material file updated',
+            'event_type' => 'course.material_updated',
+            'category' => 'course',
+            'resource' => \FormaLms\lib\Audit\AuditLog::resource('course_file', (int) ($_POST['id_file'] ?? 0), stripslashes((string) $_POST['title']), ['label' => 'Course File']),
+            'related' => [\FormaLms\lib\Audit\AuditLog::course((int) $session->get('idCourse'))],
+            'related_label' => 'Course',
+            'context' => ['File name' => $_FILES['attach']['name'] ?? ''],
+        ]);
         Util::jump_to('index.php?modname=course&op=infocourse');
     }
 
@@ -743,6 +774,15 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
                 return;
             }
+
+            \FormaLms\lib\Audit\AuditLog::record('Course Material Deletion', [
+                'summary' => 'Course material file deleted',
+                'event_type' => 'course.material_deleted',
+                'category' => 'course',
+                'resource' => \FormaLms\lib\Audit\AuditLog::resource('course_file', $idFile, $old_file ? basename($old_file) : null, ['label' => 'Course File']),
+                'related' => [\FormaLms\lib\Audit\AuditLog::course($idCourse)],
+                'related_label' => 'Course',
+            ]);
 
             Util::jump_to('index.php?r=lms/course/infocourse');
         } else {

@@ -89,6 +89,15 @@ class ContentapprovalAlmsController extends AlmsController
 
         $res = $this->model->processContent($selectedIds,$action, $comment);
 
+        \FormaLms\lib\Audit\AuditLog::record('Content Approval Decision', [
+            'summary' => $res ? 'Content approval decision recorded' : 'Content approval decision failed',
+            'event_type' => 'content_approval.decided',
+            'category' => 'course',
+            'resource' => \FormaLms\lib\Audit\AuditLog::resource('content_approval', null, 'Content approval', ['label' => 'Content Approval']),
+            'context' => ['Decision' => (string) $action, 'Items' => is_array($selectedIds) ? count($selectedIds) : 1, 'Comment' => (string) $comment],
+            'result' => $res ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+        ]);
+
         return \Util::jump_to('index.php?r=alms/contentapproval/show&res='. ($res ? 'ok' : 'err'));
     }
 

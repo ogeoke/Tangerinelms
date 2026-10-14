@@ -2,6 +2,7 @@
     {% if Util_use1GovBranding() %}
         <div class="onegov-sidebar-container">
     {% endif %}
+    {% if not Util_use1GovBranding() %}
     <div class="sidebar-header d-lg-none d-flex justify-content-between align-items-center">
         <div class="d-flex align-items-center">
             <span class="light-logo"><img class="main_logo" src="{{ Layout_getAppLogo() }}" alt="logo" style="max-height: 40px;"></span>
@@ -10,6 +11,7 @@
             <i data-lucide="x" class="header-icon" aria-hidden="true"></i>
         </button>
     </div>
+    {% endif %}
     <section class="sidebar position-relative">
         <div class="multinav">
             <div class="multinav-scroll" style="height: 100%;">
@@ -67,6 +69,7 @@
                             </a>
                         </li>
 
+{#                        {% if not Util_is1Gov() and not Util_use1GovBranding() %}#}
                         <li class="header">Achievements</li>
                         <li class="{% if currentPage.isMVC and currentPage.MVC == 'lms/mycertificate/show' %} active {% endif %}" title="Certificates">
                             <a href="index.php?r=lms/mycertificate/show&sop=unregistercourse">
@@ -96,6 +99,22 @@
                             <a href="index.php?r=message/show&sop=unregistercourse">
                                 <i data-lucide="message-circle"></i>
                                 <span>Messages</span></a>
+                        </li>
+{#                        {% endif %}#}
+
+                        <li class="header">Help & Support</li>
+                        <li title="Start Tour" class="sidebar-start-tour-item">
+                            <a href="javascript:void(0);" onclick="if (typeof window.runSidebarHint === 'function') { window.runSidebarHint(); } return false;">
+                                <i data-lucide="globe"></i>
+                                <span>Start Tour</span>
+                            </a>
+                        </li>
+
+                        <li title="Log out" class="onegov-logout-item text-danger">
+                            <a class="text-danger" href="{{ Get_relPath('base') }}/index.php?r={{ Util_getConstant('_logout_') }}" style="color: #ef4444 !important;">
+                                <i data-lucide="log-out" class="text-danger" style="color: #ef4444 !important; stroke: #ef4444 !important;"></i>
+                                <span class="text-danger" style="color: #ef4444 !important;">Log out</span>
+                            </a>
                         </li>
                 </ul>
             </div>

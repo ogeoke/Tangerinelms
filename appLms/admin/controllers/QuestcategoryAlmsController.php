@@ -176,6 +176,7 @@ class QuestcategoryAlmsController extends AlmsController
         $info->name = $name;
         $info->description = $description;
         $res = $this->model->createQuestCategory($info);
+        $this->auditQuestCategory('Question Category Creation', 'Question category created', 'question_category.created', $res ? (int) $res : null, $name, (bool) $res, [], ['Description' => $description]);
         $output['success'] = $res ? true : false;
         if (!$res) {
             $output['message'] = $this->_getMessage('edit error');
@@ -234,12 +235,33 @@ class QuestcategoryAlmsController extends AlmsController
         $info = new stdClass();
         $info->name = $name;
         $info->description = $description;
+        $old_info = $this->model->getQuestCategoryInfo($id_questcategory);
         $res = $this->model->editQuestCategory($id_questcategory, $info);
+        $this->auditQuestCategory('Question Category Edit', 'Question category updated', 'question_category.updated', $id_questcategory, $name, (bool) $res, \FormaLms\lib\Audit\AuditLog::diff(
+            ['name' => $old_info->name ?? '', 'description' => $old_info->description ?? ''],
+            ['name' => $name, 'description' => $description]
+        ));
         $output['success'] = $res ? true : false;
         if (!$res) {
             $output['message'] = $this->_getMessage('edit error');
         }
         echo $this->json->encode($output);
+    }
+
+    /**
+     * Audit event for a question category change.
+     */
+    private function auditQuestCategory($action, $summary, $eventType, $id, $name, $ok, array $changes = [], array $context = [])
+    {
+        \FormaLms\lib\Audit\AuditLog::record($action, [
+            'summary' => $ok ? $summary : $summary . ' (operation failed)',
+            'event_type' => $eventType,
+            'category' => 'course',
+            'result' => $ok ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+            'resource' => \FormaLms\lib\Audit\AuditLog::resource('question_category', $id, $name),
+            'changes' => $changes,
+            'context' => array_filter($context),
+        ]);
     }
 
     public function deleteTask()
@@ -269,7 +291,9 @@ class QuestcategoryAlmsController extends AlmsController
             return;
         }
 
+        $old_info = $this->model->getQuestCategoryInfo($id_questcategory); // read before it is deleted
         $res = $this->model->deleteQuestCategory($id_questcategory);
+        $this->auditQuestCategory('Question Category Deletion', 'Question category deleted', 'question_category.deleted', $id_questcategory, $old_info->name ?? '', (bool) $res);
         $output = ['success' => $res ? true : false];
 
         echo $this->json->encode($output);

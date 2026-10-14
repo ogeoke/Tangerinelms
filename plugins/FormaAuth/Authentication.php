@@ -141,10 +141,12 @@ class Authentication extends \PluginAuthentication implements \PluginAuthenticat
         $user = \FormaLms\lib\FormaUser::createFormaUserFromLogin($login_data['userid'], $login_data['password'], 'public_area'); // XXX: ??? $login_data['lang'])
         if ($user === false) {
             self::_loginFailure($login_data['userid']);
+            self::_auditLoginFailure($login_data['userid'], \FormaLms\lib\Audit\AuditLog::RESULT_FAILED, 'Invalid username or password');
 
             return ACCESS_FAILURE;
         } else if ($user === ACCOUNT_SUSPENDED) {
             self::_loginFailure($login_data['userid']);
+            self::_auditLoginFailure($login_data['userid'], \FormaLms\lib\Audit\AuditLog::RESULT_DENIED, 'Account suspended');
 
             return ACCOUNT_SUSPENDED;
         }
@@ -158,6 +160,23 @@ class Authentication extends \PluginAuthentication implements \PluginAuthenticat
         }
 
         return $user;
+    }
+
+    /**
+     * Audits a rejected login. Only the submitted username is recorded.
+     */
+    private static function _auditLoginFailure($username, $result, $reason)
+    {
+        $username = mb_substr(trim((string)$username), 0, 100);
+        \FormaLms\lib\Audit\AuditLog::record($result === \FormaLms\lib\Audit\AuditLog::RESULT_DENIED ? 'User Login Denied' : 'User Login Failed', [
+            'summary' => 'Sign-in rejected: ' . $reason,
+            'event_type' => $result === \FormaLms\lib\Audit\AuditLog::RESULT_DENIED ? 'auth.login_denied' : 'auth.login_failed',
+            'category' => 'security',
+            'result' => $result,
+            'severity' => 'warning',
+            'context' => ['Attempted Username' => $username, 'Reason' => $reason],
+            'userid' => $username !== '' ? $username : 'unknown',
+        ]);
     }
 
     private static function _loginFailure($username)

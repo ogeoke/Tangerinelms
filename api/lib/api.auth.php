@@ -54,6 +54,24 @@ class Auth_API extends API
      *
      * @return <array> the auth token for the session
      */
+    /**
+     * Audit event for sign-in attempts made through the REST / mobile API.
+     */
+    private function auditApiLogin($username, $ok, $idst = null, $context = [])
+    {
+        $plain = ltrim((string) $username, '/');
+        \FormaLms\lib\Audit\AuditLog::record($ok ? 'User Logged in' : 'User Login Failed', [
+            'summary' => $ok ? 'User signed in (REST API)' : 'Sign-in rejected: invalid credentials (REST API)',
+            'event_type' => $ok ? 'auth.login' : 'auth.login_failed',
+            'category' => 'security',
+            'result' => $ok ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+            'severity' => $ok ? 'info' : 'warning',
+            'resource' => $ok ? \FormaLms\lib\Audit\AuditLog::resource('user', $idst, $plain) : null,
+            'context' => ($ok ? ['Authentication Method' => 'REST API token'] : ['Attempted Username' => $plain, 'Reason' => 'Invalid credentials']) + $context,
+            'userid' => $plain !== '' ? $plain : 'unknown',
+        ]);
+    }
+
     protected function generateToken($username, $password, $third_party = false)
     {
         $query = 'SELECT * FROM %adm_user WHERE '
@@ -102,6 +120,7 @@ class Auth_API extends API
                         "('" . $row->idst . "', '" . $level . "', '" . $token . "', '" . $now . "', NULL, '" . $expire . "', " . $twofaVerified . ')';
                     $res = sql_query($query);
                 }
+                $this->auditApiLogin($row->userid, true, $row->idst, $requires2fa ? ['Second factor' => 'Pending verification'] : []);
                 $result = [
                     'success' => true,
                     'token' => $token,
@@ -111,10 +130,12 @@ class Auth_API extends API
                     'userid' => $row->userid,
                 ];
             } else {
+                $this->auditApiLogin($username, false);
                 http_response_code(400);
                 $result = ['success' => false, 'message' => 'Error: invalid credentials'];
             }
         } else {
+            $this->auditApiLogin($username, false);
             http_response_code(400);
             $result = ['success' => false, 'message' => 'Error: invalid credentials'];
         }

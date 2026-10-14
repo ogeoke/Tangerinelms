@@ -1355,6 +1355,44 @@ function isSpecialUser($userid = null)
     return in_array($cur_userid, $special_users_array);
 }
 
+/**
+ * The control that switches between the two views of the same signed-in user (no new session, no identity change).
+ * Admin area -> Learner View; learner area -> Admin Area, offered only to administrators (the admin area itself still
+ * enforces its own permissions). Returns null when there is nothing to offer, e.g. an ordinary learner.
+ *
+ * @return array{label:string,menu:string,icon:string,menuIcon:string,url:string,target:string}|null
+ */
+function getViewSwitch(): ?array
+{
+    if (!isAdmin()) {
+        return null;
+    }
+
+    $multiTier = isMultiTier();
+    $userId = \FormaLms\lib\FormaUser::getCurrentUser()->getUserId();
+    if (defined('CORE')) {
+        $home = $GLOBALS['where_lms_relative'];
+        if ($multiTier) {
+            $sso = generateSSO(['username' => $userId, 'url' => getAppUrl()]);
+            $home = !empty($sso['sso_url']) ? $sso['sso_url'] : $home;
+        }
+
+        return ['label' => 'Learner View', 'menu' => 'Switch to Learner View', 'icon' => 'user', 'menuIcon' => 'house', 'url' => $home, 'target' => $multiTier ? '_blank' : ''];
+    }
+
+    if ($multiTier) {
+        $sso = generateSSO(['username' => $userId, 'url' => getAdminUrl()]);
+        $adminUrl = !empty($sso['sso_url']) ? $sso['sso_url'] : getAdminUrl();
+        if (empty($adminUrl)) {
+            return null;
+        }
+
+        return ['label' => 'Admin Area', 'menu' => 'Switch to Admin View', 'icon' => 'settings', 'menuIcon' => 'settings', 'url' => $adminUrl, 'target' => '_blank'];
+    }
+
+    return ['label' => 'Admin Area', 'menu' => 'Switch to Admin View', 'icon' => 'settings', 'menuIcon' => 'settings', 'url' => \FormaLms\lib\Get::rel_path('adm'), 'target' => ''];
+}
+
 function isSuperAdmin()
 {
     $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
@@ -1934,6 +1972,82 @@ class Validator
         return self::validateFileExtension($extension, $allowedExtensions);
     }
 
+    /**
+     * True if a file name inside an uploaded package could be run or reconfigured by the web server.
+     * Every dot-separated part is checked so double extensions (shell.php.jpg) and
+     * Windows tricks (shell.php. / shell.php%20 / shell.php::$DATA) are caught.
+     */
+    public static function isDangerousPackagedFile(string $name): bool
+    {
+        $base = strtolower(basename(str_replace('\\', '/', $name)));
+        $base = preg_replace('/:.*$/', '', $base);   // NTFS alternate data stream
+        $base = rtrim($base, '. ');                  // Windows drops trailing dots/spaces
+
+        if (in_array($base, ['.htaccess', '.htpasswd', '.user.ini', 'web.config', 'php.ini'], true)) {
+            return true;
+        }
+
+        $blocked = [
+            'php', 'php2', 'php3', 'php4', 'php5', 'php6', 'php7', 'php8', 'phtml', 'pht', 'phps', 'phar', 'inc',
+            'asp', 'aspx', 'asa', 'asax', 'ashx', 'asmx', 'cer', 'axd', 'jsp', 'jspx', 'cgi', 'pl', 'py', 'rb',
+            'sh', 'bash', 'bat', 'cmd', 'exe', 'dll', 'com', 'msi', 'scr', 'ps1', 'vbs', 'wsf', 'hta', 'jar',
+        ];
+        $parts = explode('.', $base);
+        array_shift($parts); // the name itself is not an extension
+        foreach ($parts as $part) {
+            if (in_array($part, $blocked, true)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Inspect a SCORM zip before anything is extracted.
+     *
+     * @return string|null reason the package must be rejected, or null when it is clean
+     */
+    public static function scormZipRejection(string $zipPath): ?string
+    {
+        $entries = (new PclZip($zipPath))->listContent();
+        if (!is_array($entries) || $entries === []) {
+            return 'The package is not a readable zip archive';
+        }
+
+        foreach ($entries as $entry) {
+            $name = str_replace('\\', '/', (string) $entry['filename']);
+
+            if (strpos($name, "\0") !== false || $name[0] === '/' || preg_match('/^[A-Za-z]:/', $name)
+                || in_array('..', explode('/', $name), true)) {
+                return 'The package contains an unsafe path: ' . self::printableName($name);
+            }
+            if (empty($entry['folder']) && self::isDangerousPackagedFile($name)) {
+                return 'The package contains a server-side script: ' . self::printableName($name);
+            }
+        }
+
+        return null;
+    }
+
+    /** Same check on an already extracted package, as a second line of defence. */
+    public static function scormTreeRejection(string $dir): ?string
+    {
+        $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS));
+        foreach ($it as $file) {
+            if ($file->isLink() || ($file->isFile() && self::isDangerousPackagedFile($file->getFilename()))) {
+                return 'The package contains a server-side script: ' . self::printableName($file->getFilename());
+            }
+        }
+
+        return null;
+    }
+
+    private static function printableName(string $name): string
+    {
+        return htmlspecialchars(substr(preg_replace('/[^\x20-\x7E]/', '?', $name), 0, 80), ENT_QUOTES);
+    }
+
     public static function validateScorm($filePath)
     {
         $allowedMimeTypes = [
@@ -1945,6 +2059,12 @@ class Validator
         $allowedExtensions = ["zip", "pif"];
         $mimeType = mime_content_type($filePath);
         $extension = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
+
+        // octet-stream is accepted above, so also require the zip signature
+        $magic = is_file($filePath) ? (string) file_get_contents($filePath, false, null, 0, 4) : '';
+        if (strncmp($magic, "PK\x03\x04", 4) !== 0 && strncmp($magic, "PK\x05\x06", 4) !== 0) {
+            return false;
+        }
 
         if (
             in_array($mimeType, $allowedMimeTypes) ||

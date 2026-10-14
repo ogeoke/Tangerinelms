@@ -64,10 +64,11 @@ hold-transition light-skin sidebar-mini theme-primary fixed
   {% if not Util_use1GovBranding() %}
   <header class="main-header d-lg-flex justify-content-lg-between">
 	<div class="d-flex align-items-center logo-box justify-content-start">
-		<a href="#" class="waves-effect waves-light nav-link mx-10 push-btn bg-transparent" data-toggle="push-menu" role="button">
-			<i data-lucide="menu" class="header-icon" aria-hidden="true"></i>
+		<a href="#" class="waves-effect waves-light nav-link mx-10 push-btn bg-transparent" data-toggle="push-menu" data-collapse-screen-size="991" role="button">
+			<i data-lucide="panel-left-close" class="header-icon icon-close" aria-hidden="true"></i>
+			<i data-lucide="panel-left-open" class="header-icon icon-open" aria-hidden="true"></i>
 		</a>
-		<!-- Logo (hidden on mobile, visible on desktop) -->
+		<!-- Logo (hidden on mobile, visible on desktop when sidebar collapsed) -->
 		<a href="{{ Get_homePage() }}" class="logo px-0 d-none d-lg-block">
 		  <!-- logo-->
 		  <div class="logo-lg px-0">
@@ -82,8 +83,9 @@ hold-transition light-skin sidebar-mini theme-primary fixed
 	  <div class="app-menu">
 		<ul class="header-megamenu nav">
 			<li class="btn-group nav-item d-none">
-				<a href="#" class="waves-effect waves-light nav-link push-btn" data-toggle="push-menu" role="button">
-					<i data-lucide="menu" class="header-icon" aria-hidden="true"></i>
+				<a href="#" class="waves-effect waves-light nav-link push-btn" data-toggle="push-menu" data-collapse-screen-size="991" role="button">
+					<i data-lucide="panel-left-close" class="header-icon icon-close" aria-hidden="true"></i>
+					<i data-lucide="panel-left-open" class="header-icon icon-open" aria-hidden="true"></i>
 			    </a>
 			</li>
 		</ul>
@@ -91,14 +93,11 @@ hold-transition light-skin sidebar-mini theme-primary fixed
 
       <div class="navbar-custom-menu r-side">
         <ul class="nav navbar-nav">
+			<!-- Learner/Admin view switch -->
+			{% include 'partials/view_switch.html.twig' %}
+
 			<!-- Add the translate widget here -->
 			{% include 'partials/language_switcher.html.twig' %}
-
-			<li class="btn-group nav-item d-lg-inline-flex d-none">
-				<a href="#" data-provide="fullscreen" class="waves-effect waves-light nav-link full-screen" title="Full Screen">
-					<i data-lucide="maximize" class="header-icon" aria-hidden="true"></i>
-			    </a>
-			</li>
 
 			<!-- Network Status (Wifi Toggle) -->
 			{% include 'partials/network-status.html.twig' %}
@@ -114,6 +113,12 @@ hold-transition light-skin sidebar-mini theme-primary fixed
 				{% include 'partials/onegov_app_switcher.html.twig' %}
 			{% endif %}
 
+			<li class="btn-group nav-item d-inline-flex">
+				<a href="#" data-provide="fullscreen" class="waves-effect waves-light nav-link full-screen" title="Full Screen">
+					<i data-lucide="maximize" class="header-icon" aria-hidden="true"></i>
+			    </a>
+			</li>
+
 	      <!-- User Account-->
 		{{ Layout_getZone('profile') }}
 
@@ -123,11 +128,7 @@ hold-transition light-skin sidebar-mini theme-primary fixed
   </header>
   {% endif %}
 
-	{% if Util_use1GovBranding() %}
-		{% include 'partials/onegov_sidebar.html.twig' %}
-	{% else %}
-		{{ Layout_getZone('main-menu') }}
-	{% endif %}
+	{% include 'partials/onegov_sidebar.html.twig' %}
 
   <!-- Content Wrapper. Contains page content -->
 
@@ -152,17 +153,17 @@ hold-transition light-skin sidebar-mini theme-primary fixed
 			<div id="yui-main-boot" class='col-md-12'>
 				{{ direct_play|raw }}
 			</div>
-			<div class="nofloat"></div>
-		</div>
+	  	</div>
 	  </section>
 	  <!-- /.content -->
 	</div>
-</div>
+  </div>
   <!-- /.content-wrapper -->
+
   {{ Layout_getFooter() }}
 
-
 </div>
+<!-- ./wrapper -->
 
 <!-- scripts -->
 {{ Layout_getZone('scripts') }}

@@ -1131,15 +1131,15 @@ class UsermanagementAdmController extends AdmController
                 );
 
                 // User Suspension
-                Events::trigger('core.logger.activitylog', [
-                    'action' => 'User Suspension',
-                    'details' => "User Suspended: <br>" .
-                        "Userid: $idst <br>" .
-                        "Username: $userid<br>",
-                    'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-                    'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
-                    'other_info' => ''
-                ]);
+                if ($output['success']) {
+                    \FormaLms\lib\Audit\AuditLog::record('User Suspension', [
+                        'summary' => 'User account suspended',
+                        'event_type' => 'user.suspended',
+                        'category' => 'user',
+                        'resource' => \FormaLms\lib\Audit\AuditLog::user($idst, $uinfo ?: null),
+                        'changes' => ['valid' => ['label' => 'Status', 'old' => 'Active', 'new' => 'Suspended']],
+                    ]);
+                }
 
 
                 // SET SUSPAND USER EVENT
@@ -1160,17 +1160,15 @@ class UsermanagementAdmController extends AdmController
                 //\appCore\Events\DispatcherManager::dispatch(\appCore\Events\Core\User\UsersManagementUnsuspendEvent::EVENT_NAME, $event);
 
                 // User Reactivation
-                $uinfo = \FormaLms\lib\Forma::getAclManager()->getUser($idst, false);
-                $userid = \FormaLms\lib\Forma::getAclManager()->relativeId($uinfo[ACL_INFO_USERID]);
-                Events::trigger('core.logger.activitylog', [
-                    'action' => 'User Reactivation',
-                    'details' => "User Reactivated: <br>" .
-                        "Userid: $idst <br>" .
-                        "Username: $userid<br>",
-                    'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-                    'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
-                    'other_info' => ''
-                ]);
+                if ($output['success']) {
+                    \FormaLms\lib\Audit\AuditLog::record('User Reactivation', [
+                        'summary' => 'User account reactivated',
+                        'event_type' => 'user.reactivated',
+                        'category' => 'user',
+                        'resource' => \FormaLms\lib\Audit\AuditLog::user($idst),
+                        'changes' => ['valid' => ['label' => 'Status', 'old' => 'Suspended', 'new' => 'Active']],
+                    ]);
+                }
 
             }
         } else {
@@ -1268,16 +1266,17 @@ class UsermanagementAdmController extends AdmController
             }
 
             // User Suspension/Reactivation (Multiple Users)
-            Events::trigger('core.logger.activitylog', [
-                'action' => ($action == 0 ? 'Users Suspension' : 'Users Reactivation'),
-                'details' => ($action == 0 ? 'Users Suspended: <br>' : 'Users Reactivated: <br>') .
-                    implode("<br>", array_map(function ($u_idst, $u_userid) {
-                        return "Userid: $u_idst, Username: $u_userid";
-                    }, $userIdsts, $userIds)),
-                'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-                'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
-                'other_info' => ''
-            ]);
+            if ($output['success']) {
+                \FormaLms\lib\Audit\AuditLog::record($action == 0 ? 'Users Suspension' : 'Users Reactivation', [
+                    'summary' => $action == 0 ? 'User accounts suspended in bulk' : 'User accounts reactivated in bulk',
+                    'event_type' => $action == 0 ? 'user.bulk_suspended' : 'user.bulk_reactivated',
+                    'category' => 'user',
+                    'related' => \FormaLms\lib\Audit\AuditLog::users($userIdsts, $userIds),
+                    'related_total' => count($userIdsts),
+                    'related_label' => 'Users',
+                    'context' => ['New Status' => $action == 0 ? 'Suspended' : 'Active'],
+                ]);
+            }
 
 
         } else {
@@ -1899,6 +1898,12 @@ class UsermanagementAdmController extends AdmController
         $root_name = FormaLms\lib\Get::req('modfolder_root', DOTY_STRING, '');
         $res = $this->model->renameRootFolder($root_name);
         if ($res) {
+            \FormaLms\lib\Audit\AuditLog::record('Organization Chart Root Rename', [
+                'summary' => 'Organization chart root name changed',
+                'event_type' => 'org_node.updated',
+                'category' => 'user',
+                'resource' => \FormaLms\lib\Audit\AuditLog::resource('org_node', 0, $root_name, ['label' => 'Organization Node']),
+            ]);
             $output['success'] = true;
             $output['new_name'] = $root_name;
         } else {
@@ -2240,8 +2245,35 @@ class UsermanagementAdmController extends AdmController
         //TODO: EVT_LAUNCH (&)
         //\appCore\Events\DispatcherManager::dispatch(\appCore\Events\Core\User\UsersManagementOrgChartEditNodeFieldsEvent::EVENT_NAME, $event);
 
+        \FormaLms\lib\Audit\AuditLog::record('Organization Node Custom Fields Update', [
+            'summary' => 'Custom fields assigned to organization chart node changed',
+            'event_type' => 'org_node.fields_updated',
+            'category' => 'user',
+            'resource' => $this->auditNodeResource($id_org),
+            'context' => [
+                'Fields Used' => count($fields_use),
+                'Inherited By Sub-nodes' => count($fields_inherit),
+                'Mandatory' => count($fields_mandatory),
+            ],
+        ]);
+
         $output = ['success' => true, 'total' => count($fields_use), 'done' => $count];
         echo $this->json->encode($output);
+    }
+
+    /**
+     * Audit resource for an org chart node (name resolved best effort).
+     */
+    private function auditNodeResource($idOrg)
+    {
+        $name = null;
+        try {
+            $name = $this->model->getFolderTranslation((int) $idOrg) ?: null;
+        } catch (\Throwable $e) {
+            $name = null;
+        }
+
+        return \FormaLms\lib\Audit\AuditLog::resource('org_node', (int) $idOrg, $name, ['label' => 'Organization Node']);
     }
 
     public function assoc()
@@ -2273,6 +2305,15 @@ class UsermanagementAdmController extends AdmController
             $enrollrules = new EnrollrulesAlms();
             $enrollrules->applyRules('_USER_ASSIGNED_TO_TREE', [$id_user], $lang_code, $id_org);
             $enrollrules->applyRulesMultiLang('_USER_ASSIGNED_TO_TREE', [$id_user], $id_org);
+
+            \FormaLms\lib\Audit\AuditLog::record('User Assignment to Node', [
+                'summary' => 'User added to organization chart node',
+                'event_type' => 'user.node_assigned',
+                'category' => 'user',
+                'resource' => \FormaLms\lib\Audit\AuditLog::user($id_user),
+                'related' => [$this->auditNodeResource($id_org)],
+                'related_label' => 'Organization Node',
+            ]);
         }
         $output = ['success' => $success];
         echo $this->json->encode($output);
@@ -2310,6 +2351,15 @@ class UsermanagementAdmController extends AdmController
             $acl_manager->removeFromGroup($idst_org, $id_user);
             $acl_manager->removeFromGroup($idst_orgd, $id_user);
             $success = true;
+
+            \FormaLms\lib\Audit\AuditLog::record('User Removed from Node', [
+                'summary' => 'User removed from organization chart node',
+                'event_type' => 'user.node_unassigned',
+                'category' => 'user',
+                'resource' => \FormaLms\lib\Audit\AuditLog::user($id_user),
+                'related' => [$this->auditNodeResource($id_org)],
+                'related_label' => 'Organization Node',
+            ]);
 
             //TODO: EVT_OBJECT (§)
             //$event = new \appCore\Events\Core\User\UsersManagementOrgChartRemoveEvent();
@@ -2391,6 +2441,16 @@ class UsermanagementAdmController extends AdmController
             $output['success'] = true;
             $output['count'] = count($arr_removed);
             $output['list'] = $arr_removed;
+
+            \FormaLms\lib\Audit\AuditLog::record('Users Removed from Node', [
+                'summary' => 'Users removed from organization chart node',
+                'event_type' => 'user.node_unassigned',
+                'category' => 'user',
+                'resource' => $this->auditNodeResource($id_org),
+                'related' => \FormaLms\lib\Audit\AuditLog::users(array_map('intval', $arr_removed)),
+                'related_total' => count($arr_removed),
+                'related_label' => 'Removed Users',
+            ]);
 
             $model = new UsermanagementAdm();
             $users = [];
@@ -2967,6 +3027,14 @@ class UsermanagementAdmController extends AdmController
                 }
             }
         }
+
+        \FormaLms\lib\Audit\AuditLog::record('User List Export', [
+            'summary' => 'Users exported to CSV',
+            'event_type' => 'user.exported',
+            'category' => 'user',
+            'resource' => \FormaLms\lib\Audit\AuditLog::resource('user', null, 'Users export', ['label' => 'Users']),
+            'context' => ['Users Exported' => isset($arr_users) ? count($arr_users) : 0, 'File' => 'users_export_' . date('Ymd') . '.csv'],
+        ]);
 
         sendStrAsFile($output, 'users_export_' . date('Ymd') . '.csv');
     }
@@ -3593,6 +3661,41 @@ class UsermanagementAdmController extends AdmController
 
         $res = $this->model->updateMultipleUsers($users, $info);
 
+        // One record for the whole bulk edit: changed fields and non-secret new values, never the password
+        $auditChanges = [];
+        foreach (['firstname' => 'First Name', 'lastname' => 'Last Name', 'email' => 'Email', 'force_change' => 'Force Change At Next Login', 'level' => 'Level'] as $prop => $label) {
+            if (property_exists($info, $prop)) {
+                $value = $info->$prop;
+                if ($prop === 'force_change') {
+                    $value = $value ? 'Yes' : 'No';
+                } elseif ($prop === 'level') {
+                    $value = UsermanagementAdm::levelLabel($value);
+                }
+                $auditChanges[$label] = $value;
+            }
+        }
+        if (property_exists($info, 'password')) {
+            $auditChanges['Sign-in'] = 'New password set by administrator'; // a "password" key would be redacted
+        }
+        if (!empty($info->__fields)) {
+            $auditChanges['Custom Fields'] = count($info->__fields) . ' updated';
+        }
+        if (isset($sel_properties['link_reset_password'])) {
+            $auditChanges['Sign-in Reset Link'] = 'Sent';
+        }
+        $auditIdsts = array_values(array_filter(array_map('intval', $users)));
+        $auditNames = (array)$acl_man->getArrUserST(array_slice($auditIdsts, 0, \FormaLms\lib\Audit\AuditLog::MAX_RELATED), true);
+        \FormaLms\lib\Audit\AuditLog::record('Bulk User Update', [
+            'summary' => $res ? 'Users updated in bulk' : 'Bulk user update failed',
+            'event_type' => 'user.bulk_updated',
+            'category' => isset($auditChanges['Sign-in']) || isset($auditChanges['Level']) || isset($auditChanges['Force Change At Next Login']) ? 'security' : 'user',
+            'result' => $res ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+            'related' => \FormaLms\lib\Audit\AuditLog::users(array_keys($auditNames), array_values($auditNames)),
+            'related_total' => count($auditIdsts),
+            'related_label' => 'Users',
+            'context' => $auditChanges + ['Users' => count($auditIdsts)],
+        ]);
+
         if (!$res) {
             $output = ['success' => false, 'message' => $this->_getErrorMessage('server error')];
         } else {
@@ -3840,8 +3943,15 @@ class UsermanagementAdmController extends AdmController
     public function reset_ldap_passwords()
     {
         if (isSuperAdmin()) {
-            $sql = "UPDATE core_user SET password = 'ldap' WHERE is_ldap = 1 AND password <> 'ldap'";
+            $sql = "UPDATE core_user SET pass = 'ldap' WHERE is_ldap = 1 AND pass <> 'ldap'";
             $query = sql_query($sql);
+            \FormaLms\lib\Audit\AuditLog::record('LDAP Passwords Reset', [
+                'summary' => $query ? 'Local passwords of LDAP users reset' : 'LDAP password reset failed',
+                'event_type' => 'user.ldap_passwords_reset',
+                'category' => 'security',
+                'result' => $query ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+                'context' => $query ? ['Users Affected' => (int)sql_affected_rows()] : [],
+            ]);
             Notification::success('LDAP users password reset successfully');
         } else {
             Notification::error('Unauthorized access');

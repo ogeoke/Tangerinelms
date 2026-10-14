@@ -17,6 +17,17 @@ require_once dirname(__FILE__) . '/lib/TicketAuditLogger.php';
 
 class Plugin extends \FormaPlugin
 {
+    /**
+     * Administrator Profile permissions, enforced by SupportdeskAlmsController:
+     *   view: ticket list/details, add: create tickets, reply: reply, close and reopen,
+     *   manage_tickets: change category/priority, internal notes, resolution summary, file for others,
+     *   del: delete tickets, manage_categories, manage_settings: support emails / CC.
+     */
+    public const ADMIN_PERMISSIONS = ['view', 'add', 'reply', 'manage_tickets', 'del', 'manage_categories', 'manage_settings'];
+
+    /** What every administrator could already do from the UI before permissions were enforced. */
+    private const LEGACY_PERMISSIONS = ['view', 'add', 'reply'];
+
     public static function install(){
         $acl_manager = \FormaLms\lib\Forma::getAclManager();
 
@@ -24,17 +35,21 @@ class Plugin extends \FormaPlugin
         parent::addSetting('supportdesk_supportaltmail', 'string', 255, 'info@zercomsystems.com');
         parent::addSetting('supportdesk_supportcc', 'string', 255, '');
 
-        $permission_admin = [$acl_manager->getGroupST(ADMIN_GROUP_ADMIN)];
+        // Other administrators get access through their Administrator Profile.
         $permission_godadmin = [$acl_manager->getGroupST(ADMIN_GROUP_GODADMIN)];
-        $permission_admins = array_merge($permission_admin,$permission_godadmin);
 
          // CORE MENU
         $menu = ['name' => '_SUPPORT_DESK','idParent'=>'NULL', 'ofPlatform' => 'alms', 'image' => '<i class="fa fa-question-circle-o fa-fw"></i>'];
         $menu_under = ['moduleName' => 'supportdesk', 'defaultName' => '_SUPPORT_DESK', 'associatedToken' => 'view', 'mvcPath' => 'alms/supportdesk/show', 'ofPlatform' => 'alms'];
-        $idMenu = self::addMenu($menu, $menu_under, $permission_admins);
+        $idMenu = self::addMenu($menu, $menu_under, $permission_godadmin);
 
         self::addRequest('alms', 'supportdesk', 'SupportdeskAlmsController', 'SupportdeskAlms');
         self::createCategories();
+        parent::registerAdminPermissions('/lms/admin/supportdesk/', self::ADMIN_PERMISSIONS, self::LEGACY_PERMISSIONS);
+    }
+
+    public static function update(){
+        self::activate();
     }
 
     public static function uninstall(){
@@ -66,6 +81,7 @@ class Plugin extends \FormaPlugin
         self::ensureStatusValues();
         self::ensureDueDateTime();
         self::ensureIndexes();
+        parent::registerAdminPermissions('/lms/admin/supportdesk/', self::ADMIN_PERMISSIONS, self::LEGACY_PERMISSIONS);
     }
 
     public static function deactivate(){

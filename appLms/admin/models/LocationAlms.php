@@ -275,9 +275,21 @@ class LocationAlms extends Model
 			responsable = '" . $responsable . "'
 			WHERE idClassroom = " . $idClassroom . '' . $tenant_query;
 
+        $old_classroom = $this->getClassroomDetails($idClassroom);
         if (!sql_query($query_update)) {
             return false;
         }
+        \FormaLms\lib\Audit\AuditLog::record('Classroom Edit', [
+            'summary' => 'Classroom updated',
+            'event_type' => 'classroom.updated',
+            'category' => 'course',
+            'resource' => \FormaLms\lib\Audit\AuditLog::resource('classroom', $idClassroom, $name),
+            'changes' => \FormaLms\lib\Audit\AuditLog::diff(
+                (array) $old_classroom,
+                ['name' => $name, 'description' => $description, 'location_id' => $id_location, 'room' => $room, 'street' => $street, 'city' => $city, 'state' => $state, 'zip_code' => $zip_code, 'phone' => $phone, 'fax' => $fax, 'capacity' => $capacity, 'disposition' => $disposition, 'instrument' => $instrument, 'available_instrument' => $available_instrument, 'note' => $note, 'responsable' => $responsable],
+                ['html' => ['description', 'disposition', 'instrument', 'available_instrument', 'note']]
+            ),
+        ]);
         Util::jump_to('index.php?r=alms/location/show_classroom&amp;id_location=' . $id_location . '');
     }
 
@@ -308,6 +320,13 @@ class LocationAlms extends Model
             return false;
         }
         updateTenantIdAfterInsert("%lms_classroom", null, "idClassroom");
+        \FormaLms\lib\Audit\AuditLog::record('Classroom Creation', [
+            'summary' => 'Classroom created',
+            'event_type' => 'classroom.created',
+            'category' => 'course',
+            'resource' => \FormaLms\lib\Audit\AuditLog::resource('classroom', null, $name),
+            'context' => array_filter(['Location ID' => $id_location, 'Capacity' => $capacity]),
+        ]);
         Util::jump_to('index.php?r=alms/location/show_classroom&amp;id_location=' . $id_location . '');
     }
 

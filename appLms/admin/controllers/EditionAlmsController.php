@@ -136,7 +136,9 @@ class EditionAlmsController extends AlmsController
         if (isset($_POST['undo'])) {
             Util::jump_to('index.php?r=' . $this->base_link_edition . '/show&id_course=' . $model->getIdCourse());
         } elseif (isset($_POST['ins'])) {
-            if ($model->addEdition()) {
+            $ok = (bool)$model->addEdition(); // returns the insert result, not the new id
+            $this->auditEdition('Edition Creation', 'Course edition created', 'edition.created', $id_course, $course_info, 0, FormaLms\lib\Get::req('code', DOTY_MIXED, ''), FormaLms\lib\Get::req('name', DOTY_MIXED, ''), $ok);
+            if ($ok) {
                 Util::jump_to('index.php?r=' . $this->base_link_edition . '/show&id_course=' . $model->getIdCourse() . '&result=ok');
             }
             Util::jump_to('index.php?r=' . $this->base_link_edition . '/show&id_course=' . $model->getIdCourse() . '&result=err_ins');
@@ -172,7 +174,9 @@ class EditionAlmsController extends AlmsController
         if (isset($_POST['undo'])) {
             Util::jump_to('index.php?r=' . $this->base_link_edition . '/show&id_course=' . $model->getIdCourse());
         } elseif (isset($_POST['mod'])) {
-            if ($model->modEdition()) {
+            $ok = (bool)$model->modEdition();
+            $this->auditEdition('Edition Edit', 'Course edition updated', 'edition.updated', $id_course, null, $id_edition, FormaLms\lib\Get::req('code', DOTY_MIXED, ''), FormaLms\lib\Get::req('name', DOTY_MIXED, ''), $ok, \FormaLms\lib\Audit\AuditLog::diff((array)$edition_info, ['code' => FormaLms\lib\Get::req('code', DOTY_MIXED, ''), 'name' => FormaLms\lib\Get::req('name', DOTY_MIXED, ''), 'date_begin' => FormaLms\lib\Get::req('date_begin', DOTY_MIXED, ''), 'date_end' => FormaLms\lib\Get::req('date_end', DOTY_MIXED, ''), 'max_par' => FormaLms\lib\Get::req('max_par', DOTY_INT, 0), 'status' => FormaLms\lib\Get::req('status', DOTY_INT, 0)]));
+            if ($ok) {
                 Util::jump_to('index.php?r=' . $this->base_link_edition . '/show&id_course=' . $model->getIdCourse() . '&result=ok');
             }
             Util::jump_to('index.php?r=' . $this->base_link_edition . '/show&id_course=' . $model->getIdCourse() . '&result=err_mod');
@@ -205,10 +209,29 @@ class EditionAlmsController extends AlmsController
 
         $model = new EditionAlms($id_course, $id_edition);
 
+        $edition_info = $model->getEditionInfo($id_edition); // read before it is deleted
         $res = ['success' => $model->delEdition()];
+        $this->auditEdition('Edition Deletion', 'Course edition deleted', 'edition.deleted', $id_course, null, $id_edition, $edition_info['code'] ?? '', $edition_info['name'] ?? '', (bool)$res['success']);
 
         $this->data = $this->json->encode($res);
 
         echo $this->data;
+    }
+
+    /**
+     * Audit event for an edition change, with the course as resource.
+     */
+    private function auditEdition($action, $summary, $eventType, $id_course, $course_info, $id_edition, $code, $name, $ok, array $changes = [])
+    {
+        require_once _lms_ . '/lib/lib.course.php';
+        \FormaLms\lib\Audit\AuditLog::record($action, [
+            'summary' => $ok ? $summary : $summary . ' (operation failed)',
+            'event_type' => $eventType,
+            'category' => 'course',
+            'result' => $ok ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+            'resource' => \FormaLms\lib\Audit\AuditLog::course($id_course, $course_info ?: (Man_Course::getCourseInfo($id_course) ?: [])),
+            'context' => array_filter(['Edition ID' => (int)$id_edition ?: '', 'Edition Code' => $code, 'Edition Name' => $name]),
+            'changes' => $changes,
+        ]);
     }
 }

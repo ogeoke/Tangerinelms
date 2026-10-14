@@ -39,6 +39,11 @@ define('INVALID_CODE', 'invalide_code');
 define('INVALID_OTP', 'invalide_otp');
 define('OTP_ERROR', 'otp_error');
 define('OTP_RESENT', 'otp_resent');
+define('REQUIRE_OPERATOR_CODE', 'require_operator_code');
+define('INVALID_OPERATOR_CODE', 'invalid_operator_code');
+define('INVALID_OPERATOR_OTP', 'invalid_operator_otp');
+define('OPERATOR_OTP_SENT', 'operator_otp_sent');
+define('OPERATOR_OTP_ERROR', 'operator_otp_error');
 
 define('LOGGED_OUT', 'logged_out');
 define('LOST_PWD', 'lost_pwd');
@@ -93,15 +98,15 @@ class AuthenticationManager
 
         // User Login
         $userIdst = $user->getIdSt();
-        $username = $user->getUserId();
-        $logInTime = date('Y-m-d H:i:s');
-        $userid = \FormaLms\lib\Forma::getAclManager()->relativeId($username);
+        $userid = \FormaLms\lib\Forma::getAclManager()->relativeId($user->getUserId());
 
-        Events::trigger('core.logger.activitylog', [
-            'action' => 'User Logged in',
-            'details' => "User $userid (ID: $userIdst) has logged in at $logInTime",
-            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+        \FormaLms\lib\Audit\AuditLog::record('User Logged in', [
+            'summary' => 'User signed in',
+            'event_type' => 'auth.login',
+            'category' => 'security',
+            'resource' => \FormaLms\lib\Audit\AuditLog::resource('user', $userIdst, $userid),
+            'context' => ['Authentication Method' => $plugin],
+            'userid' => $userid,
         ]);
         Events::trigger('core.tiga.userlogin');
 
@@ -114,11 +119,10 @@ class AuthenticationManager
         // TODO: lingua
 
         $user = \FormaLms\lib\FormaUser::getCurrentUser();
-        // User Logout
+        // User Logout (captured before the session is invalidated)
         $userIdst = (int)$user->getIdSt();
-        $username = $user->getUserId();
-        $logoutTime = date('Y-m-d H:i:s');
-        $userid = \FormaLms\lib\Forma::getAclManager()->relativeId($username);
+        $userid = \FormaLms\lib\Forma::getAclManager()->relativeId($user->getUserId());
+        $isAnonymous = $user->isAnonymous();
 
         Events::trigger('core.user.logging_out', ['user' => $user]);
 
@@ -128,12 +132,15 @@ class AuthenticationManager
         \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->invalidate();
         setcookie('tenant_data', '', time() - 3600, '/');
 
-        Events::trigger('core.logger.activitylog', [
-            'action' => 'User LogOut',
-            'details' => "User $userid (ID: $userIdst) has logged out at $logoutTime",
-            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
-        ]);
+        if (!$isAnonymous) {
+            \FormaLms\lib\Audit\AuditLog::record('User LogOut', [
+                'summary' => 'User signed out',
+                'event_type' => 'auth.logout',
+                'category' => 'security',
+                'resource' => \FormaLms\lib\Audit\AuditLog::resource('user', $userIdst, $userid),
+                'userid' => $userid,
+            ]);
+        }
 
         Events::trigger('core.user.logged_out', ['user' => $user]);
     }
@@ -171,6 +178,9 @@ class AuthenticationManager
         }
         $session->save();
         updateUserSessionToken();
+        if (\FormaLms\lib\ServiceAccount\ServiceOperator::requiresOperator($user->getIdSt())) {
+            return REQUIRE_OPERATOR_CODE;
+        }
         if($user->isFirstTimeLdapUser()){
             return FIRST_TIME_LDAP_USER;
         }

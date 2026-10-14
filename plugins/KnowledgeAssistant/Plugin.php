@@ -4,6 +4,9 @@ namespace Plugin\KnowledgeAssistant;
 
 class Plugin extends \FormaPlugin
 {
+    /** Administrator Profile permissions, all enforced by KnowledgeassistantAdmController. */
+    public const ADMIN_PERMISSIONS = ['view', 'manage_settings', 'rebuild_index', 'view_analytics', 'manage_conversations', 'delete_conversations'];
+
     public static function getModule()
     {
         return 'knowledgeassistant';
@@ -62,13 +65,14 @@ class Plugin extends \FormaPlugin
         }
         self::registerRequests();
         self::registerMenusAndRoles();
+        parent::registerAdminPermissions('/framework/admin/knowledgeassistant/', self::ADMIN_PERMISSIONS);
     }
 
     public static function activate()
     {
         self::bootstrap();
         self::registerRequests();
-        self::registerAdminConversationRoles();
+        parent::registerAdminPermissions('/framework/admin/knowledgeassistant/', self::ADMIN_PERMISSIONS);
         self::ensureLmsMenuIcon();
     }
 
@@ -79,7 +83,7 @@ class Plugin extends \FormaPlugin
             parent::addSetting($name, $definition[0], $definition[1], $definition[2], $definition[3]);
         }
         self::registerRequests();
-        self::registerAdminConversationRoles();
+        parent::registerAdminPermissions('/framework/admin/knowledgeassistant/', self::ADMIN_PERMISSIONS);
         self::ensureLmsMenuIcon();
         return true;
     }
@@ -100,21 +104,10 @@ class Plugin extends \FormaPlugin
     private static function registerMenusAndRoles(): void
     {
         $acl = \FormaLms\lib\Forma::getAclManager();
-        $godAdmin = $acl->getGroupST(ADMIN_GROUP_GODADMIN);
-        foreach (['view', 'manage_settings', 'rebuild_index', 'view_analytics', 'manage_conversations', 'delete_conversations'] as $permission) {
-            $roleId = self::addRole('/framework/admin/knowledgeassistant/' . $permission);
-            if ($godAdmin) {
-                $acl->addToRole($roleId, $godAdmin);
-            }
-        }
-        $admins = array_filter([
-            $acl->getGroupST(ADMIN_GROUP_ADMIN),
-            $godAdmin,
-        ]);
         self::addMenu(
             ['name' => '_KNOWLEDGE_ASSISTANT', 'idParent' => 3, 'ofPlatform' => 'framework'],
             ['moduleName' => 'knowledgeassistant', 'defaultName' => '_KNOWLEDGE_ASSISTANT', 'associatedToken' => 'view', 'mvcPath' => 'adm/knowledgeassistant/show', 'ofPlatform' => 'framework'],
-            $admins
+            array_filter([$acl->getGroupST(ADMIN_GROUP_GODADMIN)])
         );
         self::addMenu(
             [
@@ -128,22 +121,12 @@ class Plugin extends \FormaPlugin
         );
     }
 
-    private static function registerAdminConversationRoles(): void
-    {
-        $acl = \FormaLms\lib\Forma::getAclManager();
-        $godAdmin = $acl->getGroupST(ADMIN_GROUP_GODADMIN);
-        foreach (['manage_conversations', 'delete_conversations'] as $permission) {
-            $roleId = self::addRole('/framework/admin/knowledgeassistant/' . $permission);
-            if ($godAdmin) $acl->addToRole($roleId, $godAdmin);
-        }
-    }
-
     private static function ensureLmsMenuIcon(): void
     {
         $menu = \CoreMenu::getByMVC('lms/knowledgeassistant/show');
         if (!empty($menu->idMenu)) {
             \CoreMenu::set((int)$menu->idMenu, [
-                'image' => '<i class="icon-Chat2"><span class="path1"></span><span class="path2"></span></i>',
+                'image' => '<i data-lucide="bot-message-square"></i>',
             ]);
         }
     }

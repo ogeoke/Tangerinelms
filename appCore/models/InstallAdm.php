@@ -346,7 +346,7 @@ class InstallAdm extends Model
 
         $driver = [
             'mysqli' => extension_loaded('mysqli'),
-            'mssql'  => extension_loaded('pdo_sqlsrv')
+            'mssql' => extension_loaded('pdo_sqlsrv')
         ];
         if (array_filter($driver)) {
             // mysql client version, in php the version number is a string regcut it
@@ -1104,28 +1104,27 @@ class InstallAdm extends Model
                         $migrator = FormaLms\lib\Database\FormaMigrator::getInstance();
                         $responseMigration = $migrator->executeCommand('migrate', ['debug' => $params['debug']]);
 
-                    } catch(PDOException $e) {
+                    } catch (PDOException $e) {
                         $messages[] = $e->getMessage();
                         $success = false;
                         $type = 'database';
                         \Events::trigger('core.logger.systemlog', [
                             'action' => 'MIGRATION',
                             'details' => "Migration status: " . ($success ? 'Success' : 'Failure') . "<br>" .
-                                        "Message: " . $messages . "<br>",
+                                "Message: " . $messages . "<br>",
                             'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
                             'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
                             'exception' => isset($e) ? $e : null
                         ]);
                         return $this->setResponse($success, $messages, $type)->wrapResponse();
-                    }
-                    catch(Exception $ex){
+                    } catch (Exception $ex) {
                         $messages[] = $ex->getMessage();
                         $success = false;
                         $type = 'database';
                         \Events::trigger('core.logger.systemlog', [
                             'action' => 'MIGRATION',
                             'details' => "Migration status: " . ($success ? 'Success' : 'Failure') . "<br>" .
-                                        "Message: " . $messages . "<br>",
+                                "Message: " . $messages . "<br>",
                             'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
                             'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
                             'exception' => isset($ex) ? $ex : null
@@ -1144,7 +1143,7 @@ class InstallAdm extends Model
                     \Events::trigger('core.logger.systemlog', [
                         'action' => 'MIGRATION',
                         'details' => "Migration status: " . ($responseMigration['success'] ? 'Success' : 'Failure') . "<br>" .
-                                    "Message: " . ($responseMigration['success'] ? _MIGRATION_COMPLETED : $responseMigration['message']) . "<br>",
+                            "Message: " . ($responseMigration['success'] ? _MIGRATION_COMPLETED : $responseMigration['message']) . "<br>",
                         'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
                         'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
                         'exception' => isset($e) ? $e : null
@@ -1565,7 +1564,7 @@ class InstallAdm extends Model
     {
 
         $values = $this->session->get('setValues') ?? [];
-        if(count($values)) {
+        if (count($values)) {
             \FormaLms\db\DbConn::getInstance(
                 false,
                 [
@@ -1676,7 +1675,7 @@ class InstallAdm extends Model
         $values = count($smtpSettings) ? $smtpSettings : $this->session->get('setValues');
         if ($values['useSmtpDatabase'] == 'on') {
 
-            if(!count($smtpSettings)) {
+            if (!count($smtpSettings)) {
                 \FormaLms\db\DbConn::getInstance(
                     false,
                     [
@@ -1693,16 +1692,16 @@ class InstallAdm extends Model
 
             $mailConfigs = $this->getSmtpConfig();
 
-            if(!$update) {
+            if (!$update) {
                 $queryInsert = 'INSERT INTO'
-                . " %adm_mail_configs (title, system) VALUES ('DEFAULT', '1')";
+                    . " %adm_mail_configs (title, system) VALUES ('DEFAULT', '1')";
 
                 $result = sql_query($queryInsert);
 
                 $mailConfigId = sql_insert_id();
             } else {
                 $queryInsert = 'SELECT id FROM'
-                . ' %adm_mail_configs WHERE system = 1 LIMIT 1';
+                    . ' %adm_mail_configs WHERE system = 1 LIMIT 1';
 
                 $result = sql_query($queryInsert);
 
@@ -1714,13 +1713,13 @@ class InstallAdm extends Model
 
             foreach ($mailConfigs['smtp'] as $type => $value) {
                 $realValue = $values[$type] ?? $value;
-                if(!$update) {
+                if (!$update) {
                     $queryInsert = "INSERT INTO"
-                    . " %adm_mail_configs_fields (mailConfigId, type, value) VALUES ('" . $mailConfigId . "', '" . $type . "', '" . $realValue . "')";
+                        . " %adm_mail_configs_fields (mailConfigId, type, value) VALUES ('" . $mailConfigId . "', '" . $type . "', '" . $realValue . "')";
                     $result = sql_query($queryInsert);
                 } else {
                     $queryInsert = "UPDATE"
-                    . " %adm_mail_configs_fields SET value = '" . $realValue ."' WHERE mailConfigId = '" . $mailConfigId . "' AND type = '" . $type . "'";
+                        . " %adm_mail_configs_fields SET value = '" . $realValue . "' WHERE mailConfigId = '" . $mailConfigId . "' AND type = '" . $type . "'";
                     $result = sql_query($queryInsert);
                 }
 
@@ -1769,7 +1768,7 @@ class InstallAdm extends Model
 
         $migrationSettings = FormaLms\lib\Database\FormaMigrator::getInstance()->getMigrationTableSettings();
         $connection = \FormaLms\db\DbConn::getInstance();
-        $createQuery = getQuery('InstallAdm','getCreateQuery',['migrationSettings'=>$migrationSettings]);
+        $createQuery = getQuery('InstallAdm', 'getCreateQuery', ['migrationSettings' => $migrationSettings]);
 
         $creationTable = sql_query($createQuery);
 
@@ -1789,7 +1788,7 @@ class InstallAdm extends Model
                     'dateTime' => $dateTime,
                     'executionTime' => $executionTime
                 ];
-                $insertQuery = getQuery('InstallAdm','getInsertQuery',$params);
+                $insertQuery = getQuery('InstallAdm', 'getInsertQuery', $params);
 
                 sql_query($insertQuery);
             }
@@ -1809,6 +1808,15 @@ class InstallAdm extends Model
     {
         $qtxt = "UPDATE core_setting SET param_value='" . \FormaLms\lib\Version\VersionChecker::getFileVersion() . "' WHERE param_name='core_version'";
         $res = sql_query($qtxt);
+        if ($res) {
+            \FormaLms\lib\Audit\AuditLog::record('Platform Upgrade', [
+                'summary' => 'Platform upgraded to a new version',
+                'event_type' => 'system.upgraded',
+                'category' => 'system',
+                'resource' => \FormaLms\lib\Audit\AuditLog::resource('system', null, 'Platform version', ['label' => 'System']),
+                'context' => ['New Version' => (string) \FormaLms\lib\Version\VersionChecker::getFileVersion()],
+            ]);
+        }
         return $res ? true : false;
     }
 
@@ -1853,15 +1861,18 @@ class InstallAdm extends Model
     public
     function generateLock()
     {
-        $response = false;
         // ----------- Generating lock file -----------------------------
-        if (!file_exists(_base_ . '/forma.lock')) {
-            $lockFile = _base_ . '/forma.lock';
-            touch($lockFile);
-            $response = true;
+        // success stays true only when the file is created, as callers already expect
+        $lockFile = _base_ . '/forma.lock';
+        if (file_exists($lockFile)) {
+            return $this->setResponse(false, ['The lock file (forma.lock) already exists in the application root folder.'], 'exists')->wrapResponse();
         }
 
-        return $this->setResponse($response, [])->wrapResponse();
+        if (!@touch($lockFile)) {
+            return $this->setResponse(false, ['Unable to create forma.lock. Check that the web server can write to the application root folder.'], 'error')->wrapResponse();
+        }
+
+        return $this->setResponse(true, ['forma.lock has been created in the application root folder.'])->wrapResponse();
     }
 
 
@@ -1959,6 +1970,12 @@ class InstallAdm extends Model
         }
 
         $resultMigration = $migrator->executeCommand('migrate', ['debug' => (bool)array_key_exists('debug', $params), 'test' => true]);
+
+        // Doctrine writes no file when there is nothing pending or the dry run fails
+        if (!is_file($resultMigration['message'])) {
+            return $this->setResponse(false, ['No SQL file was generated. There may be no pending migrations to export.'], 'error')->wrapResponse();
+        }
+
         $messages[] = 'CHECK: ' . $resultMigration['message'];
         return $this->setResponse(true, $messages)->wrapResponse();
     }

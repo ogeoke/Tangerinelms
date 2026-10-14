@@ -141,6 +141,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             Util::jump_to('' . $back_url . '&create_result=0');
         }
         list($idLink) = sql_fetch_row(sql_query('SELECT LAST_INSERT_ID()'));
+        \FormaLms\lib\Audit\AuditLog::recordLearningObject('Link Collection Learning Object Creation', 'Link collection created', 'learning_object.created', 'link', $idLink, $_POST['title'] ?? null);
         Util::jump_to('' . $back_url . '&id_lo=' . $idLink . '&create_result=1');
     }
 
@@ -223,6 +224,8 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         Track_Object::updateObjectTitle($idCategory, 'link', $title);
 
+        \FormaLms\lib\Audit\AuditLog::recordLearningObject('Link Collection Learning Object Update', 'Link collection title/description updated', 'learning_object.updated', 'link', $idCategory, $rawTitle);
+
         Util::jump_to('index.php?modname=link&op=modlinkgui&idCategory=' . $idCategory . '&back_url=' . $back_coded);
     }
 
@@ -262,6 +265,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 		SET sequence = '" . ($seq + 1) . "'
 		WHERE idLink = $id_link");
         }
+        \FormaLms\lib\Audit\AuditLog::recordLearningObject('Link Object Reorder', 'Link moved ' . $direction . ' in link collection', 'learning_object.moved', 'link', $id_link, null, ['context' => ['Link Collection ID' => $idCategory]]);
         Util::jump_to('index.php?modname=link&op=modlinkgui&idCategory=' . $idCategory . '&back_url=' . $back_coded);
     }
 
@@ -361,14 +365,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             return;
         }
         $idLink = sql_insert_id();
-        Events::trigger('core.logger.activitylog', [
-            'action' => 'Link Object Creation',
-            'details' => "Link Object Created: <br>" .
-                        "Object ID: $idLink <br>",
-            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
-            'other_info' => ''
-            ]);
+        \FormaLms\lib\Audit\AuditLog::recordLearningObject('Link Object Creation', 'Link added to link collection', 'learning_object.created', 'link', $idLink, $title, ['context' => ['Link Collection ID' => $idCategory]]);
 
         Util::jump_to('index.php?modname=link&op=modlinkgui&idCategory=' . $idCategory . '&back_url=' . $back_coded);
     }
@@ -443,14 +440,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             return;
         }
 
-        Events::trigger('core.logger.activitylog', [
-            'action' => 'Link Object Update',
-            'details' => "Link Object Updated: <br>" .
-                        "Object ID: ".(int) $_POST['idLink']." <br>",
-            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
-            'other_info' => ''
-            ]);
+        \FormaLms\lib\Audit\AuditLog::recordLearningObject('Link Object Update', 'Link updated', 'learning_object.updated', 'link', $id_link, $title, ['context' => ['Link Collection ID' => $idCategory]]);
 
         Util::jump_to('index.php?modname=link&op=modlinkgui&idCategory=' . $idCategory . '&back_url=' . $back_coded);
     }
@@ -485,14 +475,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 		SET sequence = sequence -1
 		WHERE sequence > '" . $seq . "'");
 
-        Events::trigger('core.logger.activitylog', [
-            'action' => 'Link Object Deletion',
-            'details' => "Link Object Deleted: <br>" .
-                        "Object ID: ".(int) $_GET['idLink']." <br>",
-            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
-            'other_info' => ''
-            ]);
+        \FormaLms\lib\Audit\AuditLog::recordLearningObject('Link Object Deletion', 'Link removed from link collection', 'learning_object.deleted', 'link', $id_link, null, ['context' => ['Link Collection ID' => $idCategory]]);
 
             Util::jump_to('index.php?modname=link&op=modlinkgui&idCategory=' . $idCategory . '&back_url=' . $back_coded);
         } else {

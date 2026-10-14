@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <LANGUAGES>
-    <DATE>20250127</DATE>
+    <DATE>20261003</DATE>
     <LANG id="english">
         <lang_code>english</lang_code>
         <lang_description>English</lang_description>
@@ -10,6 +10,7 @@
         <platform id="all">
             <!-- This will create new keys with a new module -->
             <module id="menu">
+                <key id="emaillogger&amp;_RESEND" attributes="" save_date="2026-10-03 00:00:00"><![CDATA[Resend]]></key>
                 <key id="emaillogger&amp;_EMAILLOGGER" attributes="" save_date="2025-01-27 10:32:39">
                     <![CDATA[Emails Logger]]>
                 </key>
@@ -28,7 +29,64 @@
                     <![CDATA[Log Successful Emails]]>
                 </key>
             </module>
-
+            <module id="emaillogger">
+                <key id="emaillogger&amp;_EMAILLOGGER" attributes="" save_date="2026-10-03 00:00:00"><![CDATA[Emails Logger]]></key>
+                <key id="emaillogger&amp;_EL_REPORTS" attributes="" save_date="2026-10-03 00:00:00"><![CDATA[Reports]]></key>
+                <key id="emaillogger&amp;_EL_SUBTITLE" attributes="" save_date="2026-10-03 00:00:00"><![CDATA[Track and review outgoing system emails, delivery status and email activity.]]></key>
+                <key id="emaillogger&amp;_EL_REFRESH" attributes="" save_date="2026-10-03 00:00:00"><![CDATA[Refresh]]></key>
+                <key id="emaillogger&amp;_EL_LAST_UPDATED" attributes="" save_date="2026-10-03 00:00:00"><![CDATA[Last updated]]></key>
+                <key id="emaillogger&amp;_EL_STATISTICS" attributes="" save_date="2026-10-03 00:00:00"><![CDATA[Email statistics]]></key>
+                <key id="emaillogger&amp;_EL_TOTAL_EMAILS" attributes="" save_date="2026-10-03 00:00:00"><![CDATA[Total Emails]]></key>
+                <key id="emaillogger&amp;_EL_SUCCESSFUL" attributes="" save_date="2026-10-03 00:00:00"><![CDATA[Successful]]></key>
+                <key id="emaillogger&amp;_EL_FAILED" attributes="" save_date="2026-10-03 00:00:00"><![CDATA[Failed]]></key>
+                <key id="emaillogger&amp;_EL_SUCCESS" attributes="" save_date="2026-10-03 00:00:00"><![CDATA[Success]]></key>
+                <key id="emaillogger&amp;_EL_UNIQUE_RECIPIENTS" attributes="" save_date="2026-10-03 00:00:00"><![CDATA[Unique Recipients]]></key>
+                <key id="emaillogger&amp;_EL_FILTER_EMAILS" attributes="" save_date="2026-10-03 00:00:00"><![CDATA[Filter Emails]]></key>
+                <key id="emaillogger&amp;_EL_RECIPIENT" attributes="" save_date="2026-10-03 00:00:00"><![CDATA[Recipient]]></key>
+                <key id="emaillogger&amp;_EL_SENDER" attributes="" save_date="2026-10-03 00:00:00"><![CDATA[Sender]]></key>
+                <key id="emaillogger&amp;_EL_SUBJECT" attributes="" save_date="2026-10-03 00:00:00"><![CDATA[Subject]]></key>
+                <key id="emaillogger&amp;_EL_FILTER_RECIPIENT" attributes="" save_date="2026-10-03 00:00:00"><![CDATA[Filter by recipient email]]></key>
+                <key id="emaillogger&amp;_EL_FILTER_SENDER" attributes="" save_date="2026-10-03 00:00:00"><![CDATA[Filter by sender email]]></key>
+                <key id="emaillogger&amp;_EL_FILTER_SUBJECT" attributes="" save_date="2026-10-03 00:00:00"><![CDATA[Filter by subject]]></key>
+                <key id="emaillogger&amp;_EL_STATUS" attributes="" save_date="2026-10-03 00:00:00"><![CDATA[Status]]></key>
+                <key id="emaillogger&amp;_EL_ALL_STATUS" attributes="" save_date="2026-10-03 00:00:00"><![CDATA[All Status]]></key>
+                <key id="emaillogger&amp;_EL_START_DATE" attributes="" save_date="2026-10-03 00:00:00"><![CDATA[Start Date]]></key>
+                <key id="emaillogger&amp;_EL_END_DATE" attributes="" save_date="2026-10-03 00:00:00"><![CDATA[End Date]]></key>
+                <key id="emaillogger&amp;_EL_APPLY_FILTER" attributes="" save_date="2026-10-03 00:00:00"><![CDATA[Apply Filter]]></key>
+                <key id="emaillogger&amp;_EL_CLEAR_FILTER" attributes="" save_date="2026-10-03 00:00:00"><![CDATA[Clear Filter]]></key>
+                <key id="emaillogger&amp;_EL_EMAIL_LOGS" attributes="" save_date="2026-10-03 00:00:00"><![CDATA[Email Logs]]></key>
+                <key id="emaillogger&amp;_EL_SEARCH_EMAILS" attributes="" save_date="2026-10-03 00:00:00"><![CDATA[Search emails...]]></key>
+                <key id="emaillogger&amp;_EL_NO_LOGS" attributes="" save_date="2026-10-03 00:00:00"><![CDATA[No email logs found.]]></key>
+                <key id="emaillogger&amp;_EL_NO_MATCH" attributes="" save_date="2026-10-03 00:00:00"><![CDATA[No emails match the selected filters.]]></key>
+                <key id="emaillogger&amp;_EL_SENT_AT" attributes="" save_date="2026-10-03 00:00:00"><![CDATA[Sent At]]></key>
+                <key id="emaillogger&amp;_EL_ERROR_MESSAGE" attributes="" save_date="2026-10-03 00:00:00"><![CDATA[Error Message]]></key>
+                <key id="emaillogger&amp;_EL_ACTIONS" attributes="" save_date="2026-10-03 00:00:00"><![CDATA[Actions]]></key>
+                <key id="emaillogger&amp;_EL_VIEW_EMAIL" attributes="" save_date="2026-10-03 00:00:00"><![CDATA[View email]]></key>
+                <key id="emaillogger&amp;_EL_RESEND_EMAIL" attributes="" save_date="2026-10-03 00:00:00"><![CDATA[Resend email]]></key>
+                <key id="emaillogger&amp;_EL_DELETE_LOG" attributes="" save_date="2026-10-03 00:00:00"><![CDATA[Delete log]]></key>
+                <key id="emaillogger&amp;_EL_SHOWING" attributes="" save_date="2026-10-03 00:00:00"><![CDATA[Showing [from] to [to] of [total] entries]]></key>
+                <key id="emaillogger&amp;_EL_PREVIOUS" attributes="" save_date="2026-10-03 00:00:00"><![CDATA[Previous]]></key>
+                <key id="emaillogger&amp;_EL_NEXT" attributes="" save_date="2026-10-03 00:00:00"><![CDATA[Next]]></key>
+                <key id="emaillogger&amp;_EL_EMAIL_PREVIEW" attributes="" save_date="2026-10-03 00:00:00"><![CDATA[Email Preview]]></key>
+                <key id="emaillogger&amp;_EL_PREVIEW_SUBTITLE" attributes="" save_date="2026-10-03 00:00:00"><![CDATA[View the full details and content of this email log]]></key>
+                <key id="emaillogger&amp;_EL_CLOSE" attributes="" save_date="2026-10-03 00:00:00"><![CDATA[Close]]></key>
+                <key id="emaillogger&amp;_EL_COPY" attributes="" save_date="2026-10-03 00:00:00"><![CDATA[Copy]]></key>
+                <key id="emaillogger&amp;_EL_COPIED" attributes="" save_date="2026-10-03 00:00:00"><![CDATA[Copied]]></key>
+                <key id="emaillogger&amp;_EL_EMAIL_CONTENT" attributes="" save_date="2026-10-03 00:00:00"><![CDATA[Email Content]]></key>
+                <key id="emaillogger&amp;_EL_RESPONSE_LOG" attributes="" save_date="2026-10-03 00:00:00"><![CDATA[Response Log]]></key>
+                <key id="emaillogger&amp;_EL_ADDITIONAL_INFO" attributes="" save_date="2026-10-03 00:00:00"><![CDATA[Additional Info]]></key>
+                <key id="emaillogger&amp;_EL_IMAGES_BLOCKED" attributes="" save_date="2026-10-03 00:00:00"><![CDATA[Remote images are blocked to protect privacy.]]></key>
+                <key id="emaillogger&amp;_EL_LOAD_IMAGES" attributes="" save_date="2026-10-03 00:00:00"><![CDATA[Load images]]></key>
+                <key id="emaillogger&amp;_EL_DELETE_TITLE" attributes="" save_date="2026-10-03 00:00:00"><![CDATA[Delete Email Log?]]></key>
+                <key id="emaillogger&amp;_EL_DELETE_TEXT" attributes="" save_date="2026-10-03 00:00:00"><![CDATA[Are you sure you want to delete this email log? This action cannot be undone.]]></key>
+                <key id="emaillogger&amp;_EL_CANCEL" attributes="" save_date="2026-10-03 00:00:00"><![CDATA[Cancel]]></key>
+                <key id="emaillogger&amp;_EL_DELETE" attributes="" save_date="2026-10-03 00:00:00"><![CDATA[Delete]]></key>
+                <key id="emaillogger&amp;_EL_DELETED" attributes="" save_date="2026-10-03 00:00:00"><![CDATA[Email log deleted.]]></key>
+                <key id="emaillogger&amp;_EL_LOADING" attributes="" save_date="2026-10-03 00:00:00"><![CDATA[Loading email log...]]></key>
+                <key id="emaillogger&amp;_EL_LOAD_FAILED" attributes="" save_date="2026-10-03 00:00:00"><![CDATA[Unable to load this email log.]]></key>
+                <key id="emaillogger&amp;_EL_RESEND_FAILED" attributes="" save_date="2026-10-03 00:00:00"><![CDATA[The email could not be resent. Check the error message and try again.]]></key>
+                <key id="emaillogger&amp;_EL_NO_PERMISSION" attributes="" save_date="2026-10-03 00:00:00"><![CDATA[You do not have permission to perform this action.]]></key>
+            </module>
         </platform>
     </LANG>
 </LANGUAGES>

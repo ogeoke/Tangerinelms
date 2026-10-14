@@ -28,7 +28,7 @@ class TigaEvent
     protected $curUser;
     protected $userIdst;
 
-    public function __construct()
+    public function __construct(bool $initializeAssets = true)
     {
         $this->pg = new \PluginManager('Tiga');
         if (!$this->pg::is_plugin_active("Tiga")) {
@@ -43,7 +43,9 @@ class TigaEvent
         $this->curUser = \FormaLms\lib\FormaUser::getCurrentUser();
         $this->userIdst = $this->curUser->getIdSt();
 
-        $this->initializeAssets();
+        if ($initializeAssets) {
+            $this->initializeAssets();
+        }
     }
 
     private function initializeAssets()
@@ -378,7 +380,8 @@ class TigaEvent
             'request_mandatory_fields_compilation',
             'must_renew_pwd',
             'first_time_ldap_user',
-            'validateotp'
+            'validateotp',
+            'validateoperator'
         ];
 
         foreach ($sessionChecks as $key) {
@@ -388,6 +391,11 @@ class TigaEvent
         }
 
         return false;
+    }
+
+    public function createDefaultTigaBadgesForTenant(int $tenantId)
+    {
+        return $this->tigaCtrl->createDefaultTigaBadgesForTenant($tenantId);
     }
 
 

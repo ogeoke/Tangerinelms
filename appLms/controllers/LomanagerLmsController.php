@@ -115,7 +115,69 @@ class LomanagerLmsController extends LmsController
         $this->render('show', [
             'tabs' => $tabs,
             'lo_types' => $lo_types,
+            'new_objects_prompt' => $this->getNewObjectsPrompt(),
         ]);
+    }
+
+    /**
+     * Question for the admin when objects were added to a course that learners already completed.
+     *
+     * @return array|null
+     */
+    protected function getNewObjectsPrompt()
+    {
+        if ($this->idCourse <= 0 || !checkPerm('lesson', true, 'storage')) {
+            return null;
+        }
+
+        require_once _lms_ . '/lib/lib.coursecompletion.php';
+        $newObjects = CourseCompletion::getRememberedNewObjects($this->idCourse);
+        if (empty($newObjects)) {
+            return null;
+        }
+
+        $learners = count(CourseCompletion::getCompletedLearnersMissingObjects($this->idCourse, $newObjects));
+        if ($learners === 0) {
+            CourseCompletion::forgetNewObjects($this->idCourse);
+
+            return null;
+        }
+
+        return [
+            'text' => Lang::t('_NEW_LO_COMPLETED_LEARNERS', 'storage', ['[count]' => $learners], false,
+                '[count] learner(s) have already completed this course. Do they need to take the new learning object(s)? '
+                . 'If yes, their course status goes back to "In progress" until they complete the new object(s). '
+                . 'Certificates already issued are kept.'),
+            'yes' => Lang::t('_NEW_LO_REQUIRE_YES', 'storage', [], false, 'Yes, they must take it'),
+            'no' => Lang::t('_NEW_LO_REQUIRE_NO', 'storage', [], false, 'No, keep them completed'),
+        ];
+    }
+
+    /**
+     * Admin's answer to the new objects question.
+     */
+    public function requireNewObjects()
+    {
+        checkPerm('lesson', false, 'storage');
+        require_once _lms_ . '/lib/lib.coursecompletion.php';
+
+        $newObjects = CourseCompletion::getRememberedNewObjects($this->idCourse);
+        CourseCompletion::forgetNewObjects($this->idCourse);
+
+        if (FormaLms\lib\Get::req('require', DOTY_INT, 0) === 1 && !empty($newObjects)) {
+            $reopened = CourseCompletion::reopenForNewObjects($this->idCourse, $newObjects);
+            UIFeedback::info(Lang::t('_NEW_LO_LEARNERS_REOPENED', 'storage', ['[count]' => $reopened], false,
+                '[count] learner(s) moved back to "In progress".'));
+            \FormaLms\lib\Audit\AuditLog::record('Course Completion Reopened For New Learning Objects', [
+                'summary' => 'Learners who completed the course must take the new learning object(s)',
+                'event_type' => 'course.completion_reopened',
+                'category' => 'course',
+                'resource' => \FormaLms\lib\Audit\AuditLog::course($this->idCourse),
+                'context' => ['Learners Moved Back To In Progress' => (int) $reopened, 'New Learning Object IDs' => implode(',', (array) $newObjects)],
+            ]);
+        }
+
+        Util::jump_to('index.php?r=lms/lomanager/show');
     }
 
     public function setCurrentTab()
@@ -262,7 +324,17 @@ class LomanagerLmsController extends LmsController
     public function completeAction()
     {
         $this->model->completeAction();
-        Util::jump_to('index.php?r=lms/lomanager/show');
+        Util::jump_to($this->getCompleteActionUrl());
+    }
+
+    /**
+     * Where to land once completeAction has been processed.
+     *
+     * @return string
+     */
+    protected function getCompleteActionUrl()
+    {
+        return 'index.php?r=lms/lomanager/show';
     }
 
     public static function getLearningObjectIcon($learningObject)

@@ -15,6 +15,7 @@ if (!class_exists('LoggerEvent')) {
 class LoggerEvent
     {
         private static $instance;
+        private $logging = false;
 
         private function __construct() {}
 
@@ -40,8 +41,17 @@ class LoggerEvent
                 return;
             }
 
-            $controller = $pg::get_feature('alms', 'lmslogger');
-            $controller->createLog($eventData);
+            // a failed audit insert fires core.logger.systemlog again; don't recurse into ourselves
+            if ($this->logging) {
+                return;
+            }
+            $this->logging = true;
+            try {
+                $controller = $pg::get_feature('alms', 'lmslogger');
+                $controller->createLog($eventData);
+            } finally {
+                $this->logging = false;
+            }
         }
     }
 }

@@ -101,6 +101,14 @@ class EmailqueueAlmsController extends AlmsController
         $id = FormaLms\lib\Get::req('id', DOTY_INT);
 
         $res = $this->model->deleteQueue($id);
+        if ($res) {
+            \FormaLms\lib\Audit\AuditLog::record('Queued Email Deletion', [
+                'summary' => 'Queued email deleted',
+                'event_type' => 'email_queue.deleted',
+                'category' => 'settings',
+                'resource' => \FormaLms\lib\Audit\AuditLog::resource('queued_email', $id, null, ['label' => 'Queued Email']),
+            ]);
+        }
 
         Util::jump_to("index.php?r=alms/emailqueue/show&result=" . ($res ? 'ok' : 'err'));
     }
@@ -110,6 +118,13 @@ class EmailqueueAlmsController extends AlmsController
         $id = FormaLms\lib\Get::req('id', DOTY_INT);
 
         $res = $this->model->sendNow($id);
+        \FormaLms\lib\Audit\AuditLog::record('Queued Email Send Now', [
+            'summary' => $res ? 'Queued email sent immediately' : 'Sending a queued email immediately failed',
+            'event_type' => 'email_queue.sent',
+            'category' => 'settings',
+            'resource' => \FormaLms\lib\Audit\AuditLog::resource('queued_email', $id, null, ['label' => 'Queued Email']),
+            'result' => $res ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+        ]);
 
         Util::jump_to("index.php?r=alms/emailqueue/show&result=" . ($res ? 'ok' : 'err'));
     }

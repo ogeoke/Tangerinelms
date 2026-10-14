@@ -875,6 +875,22 @@ function savecertificateNew()
 
         $certificateId = $id_certificate ?: sql_insert_id();
 
+        // read $certificateId before auditing: the audit insert changes the last insert id
+        $isUpdate = ($load == 1 && !empty($certInfo));
+        \FormaLms\lib\Audit\AuditLog::record($isUpdate ? 'Certificate Template Edit' : 'Certificate Creation', [
+            'summary' => $isUpdate ? 'Certificate updated in the designer' : 'Certificate created in the designer',
+            'event_type' => $isUpdate ? 'certificate.template_updated' : 'certificate.created',
+            'category' => 'certificate',
+            'resource' => \FormaLms\lib\Audit\AuditLog::resource('certificate', $certificateId, stripslashes((string)$name), ['code' => stripslashes((string)$code)]),
+            'changes' => $isUpdate ? \FormaLms\lib\Audit\AuditLog::diff($certInfo, [
+                'code' => $code,
+                'name' => $name,
+                'description' => $description,
+                'user_release' => $user_release,
+            ], ['html' => ['description']]) : [],
+            'context' => ['Orientation' => $orientation === 'P' ? 'Portrait' : 'Landscape'],
+        ]);
+
         echo json_encode([
             'success' => true,
             'message' => 'Certificate saved successfully!',
@@ -991,16 +1007,12 @@ function savecertificate()
         // Certificate Template Edit
         $oldcertificate_info = filterAssociativeRecords($oldcertificate_info[$id_certificate]);
         $newcertificate_info = filterAssociativeRecords($newcertificate_info[$id_certificate]);
-        Events::trigger('core.logger.activitylog', [
-            'action' => 'Certificate Template Edit',
-            'details' => "Certificate Template Edited: <br>" .
-                        "Certificate ID: $id_certificate <br>".
-                        "Certificate Code: ".$newcertificate_info['code']." <br>".
-                        "Certificate Name: ".$newcertificate_info['name']." <br>".
-                        "Fields Edited: " . implode(', ', getUpdatedKeys($oldcertificate_info,$newcertificate_info)),
-            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
-        'other_info' => ''
+        \FormaLms\lib\Audit\AuditLog::record('Certificate Template Edit', [
+            'summary' => 'Certificate template layout updated',
+            'event_type' => 'certificate.template_updated',
+            'category' => 'certificate',
+            'resource' => \FormaLms\lib\Audit\AuditLog::resource('certificate', $id_certificate, $newcertificate_info['name'] ?? null, ['code' => $newcertificate_info['code'] ?? '']),
+            'changes' => \FormaLms\lib\Audit\AuditLog::diff($oldcertificate_info ?: [], $newcertificate_info ?: [], ['ignore' => ['id_certificate'], 'html' => ['cert_structure', 'description'], 'labels' => ['cert_structure' => 'Template Layout', 'base_language' => 'Language']]),
         ]);
         Util::jump_to('index.php?modname=certificate&op=certificate&result=ok');
     }
@@ -1033,16 +1045,12 @@ function savecertificate()
         // Certificate Edit
         $oldcertificate_info = filterAssociativeRecords($oldcertificate_info[$id_certificate]);
         $newcertificate_info = filterAssociativeRecords($newcertificate_info[$id_certificate]);
-        Events::trigger('core.logger.activitylog', [
-            'action' => 'Certificate Edit',
-            'details' => "Certificate Edited: <br>" .
-                        "Certificate ID: $id_certificate <br>".
-                        "Certificate Code: ".$_POST['code']." <br>".
-                        "Certificate Name: ".$_POST['name']." <br>".
-                        "Fields Edited: " . implode(', ', getUpdatedKeys($oldcertificate_info,$newcertificate_info)),
-            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
-        'other_info' => ''
+        \FormaLms\lib\Audit\AuditLog::record('Certificate Edit', [
+            'summary' => 'Certificate details updated',
+            'event_type' => 'certificate.updated',
+            'category' => 'certificate',
+            'resource' => \FormaLms\lib\Audit\AuditLog::resource('certificate', $id_certificate, $newcertificate_info['name'] ?? null, ['code' => $newcertificate_info['code'] ?? '']),
+            'changes' => \FormaLms\lib\Audit\AuditLog::diff($oldcertificate_info ?: [], $newcertificate_info ?: [], ['ignore' => ['id_certificate'], 'html' => ['cert_structure', 'description'], 'labels' => ['cert_structure' => 'Template Layout', 'base_language' => 'Language']]),
         ]);
 
         Util::jump_to('index.php?modname=certificate&op=certificate&result=ok');
@@ -1074,15 +1082,12 @@ function savecertificate()
         Events::trigger('lms.certificate.created', ['id_certificate' => $id_certificate, 'certificate_info' => $certificate_info]);
 
         // Certificate Creation
-        Events::trigger('core.logger.activitylog', [
-            'action' => 'Certificate Creation',
-            'details' => "Certificate Created: <br>" .
-                        "Certificate ID: $id_certificate <br>".
-                        "Certificate Code: $code <br>".
-                        "Certificate Name: $name",
-            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
-            'other_info' => ''
+        $createdInfo = $certificate_info[$id_certificate] ?? [];
+        \FormaLms\lib\Audit\AuditLog::record('Certificate Creation', [
+            'summary' => 'Certificate created',
+            'event_type' => 'certificate.created',
+            'category' => 'certificate',
+            'resource' => \FormaLms\lib\Audit\AuditLog::resource('certificate', $id_certificate, $createdInfo['name'] ?? stripslashes((string)$name), ['code' => $createdInfo['code'] ?? stripslashes((string)$code)]),
         ]);
 
         Util::jump_to('index.php?modname=certificate&op=elemcertificate&id_certificate=' . $id_certificate);
@@ -1112,15 +1117,11 @@ function delcertificate()
             Events::trigger('lms.certificate.created', ['id_certificate' => $id_certificate, 'certificate_info' => $certificate_info]);
 
             // Certificate Deletion
-            Events::trigger('core.logger.activitylog', [
-                'action' => 'Certificate Deletion',
-                'details' => "Certificate Deleted: <br>" .
-                            "Certificate ID: $id_certificate <br>".
-                            "Certificate Code: {$certificate_info[$id_certificate]['code']} <br>".
-                            "Certificate Name: {$certificate_info[$id_certificate]['name']}",
-                'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-                'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
-            'other_info' => ''
+            \FormaLms\lib\Audit\AuditLog::record('Certificate Deletion', [
+                'summary' => 'Certificate deleted',
+                'event_type' => 'certificate.deleted',
+                'category' => 'certificate',
+                'resource' => \FormaLms\lib\Audit\AuditLog::resource('certificate', $id_certificate, $certificate_info[$id_certificate]['name'] ?? null, ['code' => $certificate_info[$id_certificate]['code'] ?? '']),
             ]);
 
             Util::jump_to('index.php?modname=certificate&op=certificate&result=ok');
@@ -1310,10 +1311,19 @@ function del_report_certificate()
 
         if ($deletion_result) {
             $deletion_result = $certificate->delCertificateForUserInCourse($id_certificate, $id_user, $id_course);
+            $certificate_id_deleted = $id_certificate;
             if ($from == 'courselist') {
                 $id_certificate = 0;
             }
             if ($deletion_result) {
+                \FormaLms\lib\Audit\AuditLog::record('Issued Certificate Deletion', [
+                    'summary' => 'Certificate issued to user deleted',
+                    'event_type' => 'certificate.release_deleted',
+                    'category' => 'certificate',
+                    'resource' => \FormaLms\lib\Audit\AuditLog::resource('certificate', $certificate_id_deleted, $certificate_info[CERT_NAME] ?? null),
+                    'related' => [\FormaLms\lib\Audit\AuditLog::user((int)$id_user), \FormaLms\lib\Audit\AuditLog::course((int)$id_course)],
+                    'related_label' => 'User and course',
+                ]);
                 Util::jump_to('index.php?r=alms/course/list_certificate&id_certificate=' . $id_certificate . '&id_course=' . $id_course . '&from=' . $from . '&deletion=1');
             } else { // to improve
                 exit('ERROR ON CERTIFICATE DELETION');
@@ -1361,6 +1371,14 @@ function send_zip_certificates()
         unlink(_files_ . $fileToRemove);
     }
 
+    \FormaLms\lib\Audit\AuditLog::record('Certificates Download', [
+        'summary' => 'Issued certificates downloaded as ZIP',
+        'event_type' => 'certificate.downloaded',
+        'category' => 'certificate',
+        'resource' => \FormaLms\lib\Audit\AuditLog::course($id_course > 0 ? $id_course : null),
+        'context' => ['Certificates' => count($files), 'Format' => 'ZIP'],
+    ]);
+
     sendFile('/tmp/', $zipName);
 }
 
@@ -1381,6 +1399,15 @@ function send_certificate()
 
     $file = $info_report[ASSIGN_CERT_FILE];
     $sendname = $info_report[ASSIGN_CERT_SENDNAME];
+
+    \FormaLms\lib\Audit\AuditLog::record('Certificate Download', [
+        'summary' => 'Issued certificate downloaded',
+        'event_type' => 'certificate.downloaded',
+        'category' => 'certificate',
+        'resource' => \FormaLms\lib\Audit\AuditLog::resource('certificate', $id_certificate, $info_report[CERT_NAME] ?? null),
+        'related' => [\FormaLms\lib\Audit\AuditLog::user((int)$id_user), \FormaLms\lib\Audit\AuditLog::course((int)$id_course)],
+        'related_label' => 'User and course',
+    ]);
 
     //recognize mime type
     $expFileName = explode('.', $file);
@@ -1459,6 +1486,13 @@ function gen_zip_cert()
     foreach ($files as $fileToRemove) {
         unlink($fileToRemove);
     }
+    \FormaLms\lib\Audit\AuditLog::record('Certificates Download', [
+        'summary' => 'Issued certificates downloaded as ZIP',
+        'event_type' => 'certificate.downloaded',
+        'category' => 'certificate',
+        'resource' => \FormaLms\lib\Audit\AuditLog::resource('certificate', null, 'Issued certificates'),
+        'context' => ['Certificates' => count($files), 'Format' => 'ZIP'],
+    ]);
     sendFile(_files_ . '/tmp/', $zipName);
     unlink($filePath);
 }

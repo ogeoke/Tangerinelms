@@ -23,6 +23,8 @@ defined('IN_FORMA') or exit('Direct access is forbidden.');
 
 const STRPOSTCONTENT = '_content';
 
+require_once __DIR__ . '/importer_assets.php';
+
 function additem($object_item)
 {
     //checkPerm( 'view', FALSE, 'storage' );
@@ -31,163 +33,160 @@ function additem($object_item)
     require_once \FormaLms\lib\Forma::inc(_lib_ . '/lib.form.php');
     $form = new Form();
 
-    //area title
-    $GLOBALS['page']->add(getTitleArea(
-            $lang->getLangText('_SCORMIMGSECTION'),
-            'scorm',
-            $lang->getLangText('_SCORMSECTIONNAME'))
+    // effective limit = the smaller of what PHP accepts for one upload and for the whole request
+    $maxMb = min(iniSizeToMb(ini_get('upload_max_filesize')), iniSizeToMb(ini_get('post_max_size')));
+    $maxLabel = $maxMb >= PHP_INT_MAX ? '' : ($maxMb >= 1024 && $maxMb % 1024 === 0 ? ($maxMb / 1024) . ' GB' : $maxMb . ' MB');
+
+    $backUrl = Util::str_replace_once('&', '&amp;', $object_item->back_url) . '&amp;create_result=0';
+    $svg = static function (string $paths, int $size = 20): string {
+        return '<svg width="' . $size . '" height="' . $size . '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $paths . '</svg>';
+    };
+    $ico = [
+        'cloud' => $svg('<path d="M12 13v8"/><path d="m8 17 4-4 4 4"/><path d="M20 16.7A5 5 0 0 0 18 7h-1.3A8 8 0 1 0 4 15.3"/>', 40),
+        'upload' => $svg('<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>'),
+        'file' => $svg('<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/>', 24),
+        'x' => $svg('<path d="M18 6 6 18"/><path d="m6 6 12 12"/>', 18),
+        'cog' => $svg('<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>', 24),
+        'check' => $svg('<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>'),
+        'info' => $svg('<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>', 24),
+        'warn' => $svg('<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>', 24),
+        'alert' => $svg('<circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/>', 22),
+        'back' => $svg('<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>', 18),
+    ];
+
+    $GLOBALS['page']->add('<div class="std_block scorm-importer" data-max-mb="' . ($maxMb >= PHP_INT_MAX ? 0 : (int) $maxMb) . '">');
+    $GLOBALS['page']->add('<style>' . SCORM_IMPORTER_CSS . '</style>');
+
+    $GLOBALS['page']->add(
+        '<div class="si-head"><div>'
+        . '<h2 class="si-sub">SCORM 1.2 and 2004 importer</h2>'
+        . '<p class="si-desc">Upload a SCORM package (.zip or .pif) to import the learning object into the course. The package will be validated before import.</p>'
+        . '</div><a class="si-back" href="' . $backUrl . '">' . $ico['back'] . '<span>' . $lang->getLangText('_BACK_TOLIST') . '</span></a></div>'
     );
 
     $GLOBALS['page']->add(
-        '<div class="std_block">'
-        . getBackUi(Util::str_replace_once('&', '&amp;', $object_item->back_url) . '&amp;create_result=0',
-            $lang->getLangText('_BACK_TOLIST'))
+        $form->openForm('scormform', 'index.php?modname=scorm&amp;op=insitem', 'si-grid', false, 'multipart/form-data')
     );
-
-    $GLOBALS['page']->add(Form::getFormHeader($lang->def('_SCORM_ADD_FORM')));
-
-    $GLOBALS['page']->add(
-        $form->openForm('scormform',
-            'index.php?modname=scorm&amp;op=insitem',
-            false,
-            false,
-            'multipart/form-data')
-    );
-    $GLOBALS['page']->add($form->openElementSpace());
-
     $GLOBALS['page']->add($form->getHidden('back_url', 'back_url', htmlentities(urlencode($object_item->back_url))));
-    $GLOBALS['page']->add($form->getFilefield($lang->getLangText('_CONTENTPACKAGE'), 'attach', 'attach'));
 
-    // $GLOBALS['page']->add($form->getCheckbox($lang->getLangText('_SCORMIMPORTRESOURCES'),
-    //     'lesson_resources',
-    //     'lesson_resources',
-    //     'import'));
     $GLOBALS['page']->add('
-        <div id="scorm-upload-progress" class="progress mb-2 mt-5" style="display:none;">
-            <div id="scorm-upload-progress-bar" class="progress-bar progress-bar-primary progress-bar-striped progress-bar-animated"
-                 role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"
-                 style="width: 0%;">
-                <span class="">0%</span>
-            </div>
+    <section class="si-card si-main">
+        <div class="si-title"><span class="si-ico si-ico-green">' . $ico['upload'] . '</span>
+            <div><h3>Select SCORM package</h3><p>Choose a SCORM 1.2 or 2004 package file (.zip or .pif).</p></div></div>
+
+        <div id="si-drop" class="si-drop" role="button" tabindex="0" aria-label="Select or drop a SCORM package">
+            <span class="si-drop-ico">' . $ico['cloud'] . '</span>
+            <strong>Drag and drop your SCORM package here</strong>
+            <span class="si-muted">or click to browse</span>
+            <button type="button" id="si-choose" class="si-btn si-btn-outline">' . $ico['file'] . ' Choose File</button>
+            <span class="si-muted si-small">Supported formats: .zip, .pif' . ($maxLabel !== '' ? ' &nbsp;|&nbsp; Max size: ' . $maxLabel : '') . '</span>
+            <input type="file" id="attach" name="attach" accept=".zip,.pif" hidden>
         </div>
-        <div id="scorm-upload-status" class="alert lms-alert"></div>
+
+        <div id="si-file" class="si-file" hidden>
+            <span class="si-file-ico">' . $ico['file'] . '</span>
+            <div class="si-file-meta"><div id="si-file-name" class="si-file-name"></div><div id="si-file-size" class="si-muted"></div></div>
+            <button type="button" id="si-remove" class="si-icon-btn" aria-label="Remove selected file">' . $ico['x'] . '</button>
+        </div>
+
+        <div class="si-title si-title-2"><span class="si-ico si-ico-green">' . $ico['cog'] . '</span>
+            <div><h3>Upload and validate</h3><p>The system will upload the file and validate the SCORM manifest.</p></div></div>
+
+        <div id="si-progress" class="si-progress" hidden>
+            <div class="si-bar-row">
+                <div id="si-track" class="si-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="si-fill" class="si-fill"></div></div>
+                <span id="si-pct" class="si-pct">0%</span>
+            </div>
+            <div id="si-status" class="si-status" aria-live="polite"></div>
+        </div>
+        <div id="si-alert" class="si-alert" role="alert" hidden>
+            <span class="si-alert-ico">' . $ico['alert'] . '</span>
+            <div><strong id="si-alert-title"></strong><p id="si-alert-msg"></p><code id="si-alert-code" hidden></code></div>
+        </div>
+
+        <div class="si-actions">
+            <button type="submit" id="scorm_add_submit" class="si-btn si-btn-primary" disabled>' . $ico['upload'] . ' <span>' . $lang->getLangText('_SCORMLOAD') . '</span></button>
+            <button type="button" id="si-cancel" class="si-btn si-btn-outline" hidden>' . $ico['x'] . ' <span>Cancel upload</span></button>
+        </div>
+    </section>
+
+    <aside class="si-side">
+        <section class="si-card si-info">
+            <div class="si-title"><span class="si-ico si-ico-blue">' . $ico['info'] . '</span><h3>About SCORM import</h3></div>
+            <ul class="si-list">
+                <li><span class="si-ok">' . $ico['check'] . '</span>Supported standards: SCORM 1.2 and SCORM 2004</li>
+                <li><span class="si-ok">' . $ico['check'] . '</span>Package must be a valid .zip or .pif file</li>
+                <li><span class="si-ok">' . $ico['check'] . '</span>The package will be validated automatically</li>
+                <li><span class="si-ok">' . $ico['check'] . '</span>A valid imsmanifest.xml file is required</li>'
+                . ($maxLabel !== '' ? '<li><span class="si-ok">' . $ico['check'] . '</span>Maximum file size: ' . $maxLabel . '</li>' : '') . '
+            </ul>
+        </section>
+        <section class="si-card si-warn">
+            <div class="si-title"><span class="si-ico si-ico-amber">' . $ico['warn'] . '</span><h3>Common issues</h3></div>
+            <ul class="si-bullets">
+                <li>Ensure the package contains a valid imsmanifest.xml file.</li>
+                <li>Check that the file is not corrupted.</li>
+                <li>Make sure the package is SCORM 1.2 or SCORM 2004 compliant.</li>
+                <li>Verify that all required files are included in the package.</li>
+            </ul>
+        </section>
+    </aside>
     ');
-    $GLOBALS['page']->add($form->closeElementSpace());
-    $GLOBALS['page']->add($form->openButtonSpace());
-    $GLOBALS['page']->add($form->getButton(
-        'scorm_add_submit',
-        'scorm_add_submit',
-        $lang->getLangText('_SCORMLOAD'),
-        'forma-button'
-        ));
-    $GLOBALS['page']->add($form->closeButtonSpace());
-    $GLOBALS['page']->add($form->closeForm() . '</div>');
-    $GLOBALS['page']->add('
-        <script>
-        document.addEventListener("DOMContentLoaded", function () {
-            var form            = document.getElementById("scormform");
-            var submitBtn       = document.getElementById("scorm_add_submit");
-            var progressWrap    = document.getElementById("scorm-upload-progress");
-            var progressBar     = document.getElementById("scorm-upload-progress-bar");
-            var statusBox       = document.getElementById("scorm-upload-status");
-
-            if (!form) { return; }
-
-            form.addEventListener("submit", function (e) {
-                e.preventDefault();
-
-                var fileInput = form.querySelector("input[name=\'attach\']");
-                if (!fileInput || !fileInput.files.length) {
-                    statusBox.textContent = "Please choose a file to upload.";
-                    statusBox.className = "alert alert-danger";
-                    return;
-                }
-
-                submitBtn.disabled = true;
-                submitBtn.style.opacity = 0.5;
-                submitBtn.style.cursor = "wait";
-
-                statusBox.textContent = "Uploading... Please wait.";
-                statusBox.className = "alert alert-info";
-                progressWrap.style.display = "block";
-                progressBar.style.width = "0%";
-                progressBar.textContent = "0%";
-
-                var formData = new FormData(form);
-                var xhr = new XMLHttpRequest();
-
-                var action = form.getAttribute("action");
-                var separator = (action.indexOf("?") === -1) ? "?" : "&";
-                xhr.open("POST", action + separator + "ajax=1", true);
-
-                xhr.upload.addEventListener("progress", function (evt) {
-                    if (evt.lengthComputable) {
-                        var percent = Math.round((evt.loaded / evt.total) * 100);
-                        progressBar.style.width = percent + "%";
-                        progressBar.textContent = percent + "%";
-                        statusBox.textContent = "Uploading... " + percent + "%";
-
-                    if (percent === 100) {
-                        statusBox.textContent = "Extracting and processing SCORM package. Please wait...";
-                        statusBox.className = "alert alert-info"; // Blue for info
-                    }
-                    }
-                });
-
-                xhr.onreadystatechange = function () {
-                    if (xhr.readyState !== 4) return;
-
-                    submitBtn.disabled = false;
-                    submitBtn.style.opacity = 1;
-                    submitBtn.style.cursor = "pointer";
-
-                    if (xhr.status !== 200) {
-                        statusBox.textContent = "Upload failed (HTTP " + xhr.status + ").";
-                        statusBox.className = "alert alert-danger";
-                        return;
-                    }
-
-                    var resp;
-                    try {
-                        resp = JSON.parse(xhr.responseText);
-                    } catch (e) {
-                        statusBox.textContent = "Unexpected server response.";
-                        statusBox.className = "alert alert-danger";
-                        return;
-                    }
-
-                    if (resp.success) {
-                        statusBox.textContent = resp.message || "Upload completed successfully.";
-                        statusBox.className = "alert alert-success";
-
-                        if (resp.redirect) {
-                            setTimeout(function () {
-                                window.location.href = resp.redirect;
-                            }, 1500);
-                        }
-                    } else {
-                        statusBox.textContent = resp.message || "Upload failed.";
-                        statusBox.className = "alert alert-danger";
-                    }
-                };
-
-                xhr.send(formData);
-            });
-        });
-        </script>
-    ');
-
+    $GLOBALS['page']->add($form->closeForm());
+    $GLOBALS['page']->add('<script>' . SCORM_IMPORTER_JS . '</script></div>');
 }
-function scorm_ajax_response($isAjax, $success, $message, $redirect = '')
+
+function scorm_ajax_response($isAjax, $success, $message, $redirect = '', $title = '', $code = null)
 {
     if ($isAjax) {
         header('Content-Type: application/json; charset=utf-8');
         echo json_encode([
             'success'  => (bool) $success,
+            'title'    => $title,
             'message'  => $message,
+            'code'     => $code,
             'redirect' => $redirect,
         ]);
         exit;
+    }
+}
+
+/**
+ * Undo a half-finished import: drop every row created for the package and, for the local storage method,
+ * the extracted files. Items, organizations, resources and the package row are the only things insitem() writes.
+ */
+function scorm_rollback_import($idscorm_package, $extractedDir = null)
+{
+    $idscorm_package = (int) $idscorm_package;
+
+    $rs = sql_query('SELECT idscorm_organization FROM %lms_scorm_organizations WHERE idscorm_package=' . $idscorm_package);
+    while ($rs && ([$idOrg] = sql_fetch_row($rs)) && $idOrg !== null) {
+        sql_query('DELETE FROM %lms_scorm_items WHERE idscorm_organization=' . (int) $idOrg);
+    }
+    sql_query('DELETE FROM %lms_scorm_organizations WHERE idscorm_package=' . $idscorm_package);
+    sql_query('DELETE FROM %lms_scorm_resources WHERE idscorm_package=' . $idscorm_package);
+    sql_query('DELETE FROM %lms_scorm_package WHERE idscorm_package=' . $idscorm_package);
+
+    if ($extractedDir !== null) {
+        recursiveRmdir($extractedDir);
+    }
+    logError('SCORM import rolled back for package ' . $idscorm_package);
+}
+
+/**
+ * User-safe title/message for a CPManager error code. The raw error text may contain server paths,
+ * so it is only ever logged, never shown.
+ */
+function scorm_safe_package_error($code)
+{
+    $title = 'SCORM package validation failed';
+    switch ((int) $code) {
+        case SPSCORM_E_FILENOTFOND:
+            return [$title, 'The selected package does not contain a valid imsmanifest.xml file in the expected location. Please verify that you are uploading a properly exported SCORM 1.2 or SCORM 2004 package.'];
+        case SPSCORM_E_INVALIDMANIFEST:
+            return [$title, 'The imsmanifest.xml file in this package is not valid. Please verify that you are uploading a properly exported SCORM 1.2 or SCORM 2004 package.'];
+        default:
+            return [$title, 'The package could not be validated. Please verify that it is a properly exported SCORM 1.2 or SCORM 2004 package and try again.'];
     }
 }
 
@@ -210,7 +209,7 @@ function insitem()
 
     $idCourse = $session->get('idCourse');
     $back_url = html_entity_decode(
-        urldecode($_POST['back_url']),
+        urldecode($_POST['back_url'] ?? ''),
         ENT_QUOTES,
         'UTF-8'
     );
@@ -220,8 +219,15 @@ function insitem()
         || (isset($_SERVER['HTTP_X_REQUESTED_WITH'])
             && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest');
 
+    // PHP drops $_POST and $_FILES entirely when the body is larger than post_max_size
+    if (empty($_POST) && empty($_FILES) && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
+        $msg = 'The uploaded file exceeds the maximum allowed size.';
+        \FormaLms\lib\Forma::addError($msg);
+        scorm_ajax_response($isAjax, false, $msg, '', 'File too large');
+    }
+
     // Check if a file is uploaded
-    if ($_FILES['attach']['name'] == '') {
+    if (($_FILES['attach']['name'] ?? '') == '') {
         $msg = Lang::t('_FILEUNSPECIFIED');
         \FormaLms\lib\Forma::addError($msg);
         scorm_ajax_response($isAjax, false, $msg);
@@ -236,6 +242,13 @@ function insitem()
         \FormaLms\lib\Forma::addError($msg);
         scorm_ajax_response($isAjax, false, $msg);
         Util::jump_to($back_url . '&create_result=0');
+    }
+
+    if (!in_array(strtolower(pathinfo($_FILES['attach']['name'], PATHINFO_EXTENSION)), ['zip', 'pif'], true)) {
+        $msg = 'Only .zip and .pif SCORM packages can be uploaded.';
+        \FormaLms\lib\Forma::addError($msg);
+        scorm_ajax_response($isAjax, false, $msg, '', 'Unsupported file type');
+        Util::jump_to('' . $back_url . '&create_result=0');
     }
 
     // Validate the SCORM package
@@ -254,12 +267,29 @@ function insitem()
         Util::jump_to('' . $back_url . '&create_result=0');
     }
 
+    // Reject the whole package if it carries scripts or unsafe paths
+    if (($rejection = Validator::scormZipRejection($_FILES['attach']['tmp_name'])) !== null) {
+        \FormaLms\lib\Forma::addError($rejection);
+        scorm_ajax_response($isAjax, false, $rejection);
+        Util::jump_to('' . $back_url . '&create_result=0');
+    }
+
     // Define the path and file saving mechanism
     $path = str_replace('\\', '/', '/' . _folder_lms_ . '/' . FormaLms\lib\Get::sett('pathscorm'));
-    $safeName = sanitize_filename($_FILES['attach']['name']);
+    // the stored copy is always <sanitized base name>.zip, whatever extension the client sent
+    $safeName = substr(sanitize_filename(str_replace('.', '_', pathinfo($_FILES['attach']['name'], PATHINFO_FILENAME))), 0, 100) . '.zip';
     $savefile = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . '_' . rand(0, 100) . '_' . time() . '_' . $safeName;
 
     $isScorm = true;
+    $extractedDir = null;
+    // quota is charged before extraction; give it back whenever the extracted files are thrown away
+    $chargedQuota = 0;
+    $releaseQuota = static function () use (&$chargedQuota) {
+        if ($chargedQuota > 0) {
+            $GLOBALS['course_descriptor']->subFileToUsedSpace(false, $chargedQuota);
+            $chargedQuota = 0;
+        }
+    };
 
     // Upload the file
     if (fsMethod()) {
@@ -294,6 +324,7 @@ function insitem()
         }
 
         $filepath = $path . $savefile . STRPOSTCONTENT;
+        $extractedDir = _files_ . $filepath;
         $zip = new PclZip(_files_ . $path . $savefile);
 
         // Check disk quota
@@ -321,6 +352,7 @@ function insitem()
                 Util::jump_to('' . $back_url . '&create_result=0');
             }
             $GLOBALS['course_descriptor']->addFileToUsedSpace(false, $zip_extracted_size);
+            $chargedQuota = (int) $zip_extracted_size;
         }
 
         // Extract zip file
@@ -332,14 +364,18 @@ function insitem()
         $finder = new Symfony\Component\Finder\Finder();
         $finder->files()->in(_files_ . $filepath);
 
-        // Restrict disallowed file types
-        $notAllowedExtentions = ['php', 'exe'];
+        // Second check on what actually landed on disk; any script rejects the whole package
+        if (($rejection = Validator::scormTreeRejection(_files_ . $filepath)) !== null) {
+            recursiveRmdir(_files_ . $filepath);
+            $releaseQuota();
+            sl_unlink($path . $savefile);
+            sl_close_fileoperations();
+            \FormaLms\lib\Forma::addError($rejection);
+            scorm_ajax_response($isAjax, false, $rejection);
+            Util::jump_to('' . $back_url . '&create_result=0');
+        }
+
         foreach ($finder->sortByName() as $file) {
-            $fileParts = pathinfo($file->getPathname());
-            if (in_array($fileParts['extension'], $notAllowedExtentions, true)) {
-                unlink($file->getPathname());
-                continue;
-            }
             $newFile = str_replace('\\', '/', $file);
 
             if (!is_dir(dirname($newFile))) {
@@ -352,6 +388,8 @@ function insitem()
         }
 
         if ($zip->errorCode() != PCLZIP_ERR_NO_ERROR && $zip->errorCode() != 1) {
+            recursiveRmdir(_files_ . $filepath);
+            $releaseQuota();
             sl_unlink($path . $savefile);
             sl_close_fileoperations();
             $msg = Lang::t('_ERROR_UPLOAD');
@@ -369,18 +407,16 @@ function insitem()
 
     // Try to open the content package
     $cpm = new CPManager();
-    if (!$cpm->Open($fileurl)) {
-        $msg = 'Error: ' . $cpm->errText . ' [' . $cpm->errCode . ']';
+    if (!$cpm->Open($fileurl) || !$cpm->ParseManifest()) {
+        logError('SCORM import failed: ' . $cpm->errText . ' [' . $cpm->errCode . ']');
+        // nothing references the extracted files yet, so don't leave them behind
+        if ($extractedDir !== null) {
+            recursiveRmdir($extractedDir);
+            $releaseQuota();
+        }
+        [$title, $msg] = scorm_safe_package_error($cpm->errCode);
         \FormaLms\lib\Forma::addError($msg);
-        scorm_ajax_response($isAjax, false, $msg);
-        Util::jump_to('' . $back_url . '&create_result=0');
-    }
-
-    // Parse the manifest file
-    if (!$cpm->ParseManifest()) {
-        $msg = 'Error: ' . $cpm->errText . ' [' . $cpm->errCode . ']';
-        \FormaLms\lib\Forma::addError($msg);
-        scorm_ajax_response($isAjax, false, $msg);
+        scorm_ajax_response($isAjax, false, $msg, '', $title, $cpm->errCode);
         Util::jump_to('' . $back_url . '&create_result=0');
     }
 
@@ -402,14 +438,16 @@ function insitem()
 
     $idscorm_package = sql_insert_id();
 
-    Events::trigger('core.logger.activitylog', [
-        'action' => 'Scorm Learning Object Creation',
-        'details' => "Scorm Learning Object Created: <br>" .
-            "Object ID: $idscorm_package <br>",
-        'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-        'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
-        'other_info' => ''
-    ]);
+    // from here on any exit that is not the success response (error response, redirect, fatal) undoes the import
+    $importDone = false;
+    register_shutdown_function(static function () use (&$importDone, $idscorm_package, $extractedDir, $releaseQuota) {
+        if (!$importDone) {
+            scorm_rollback_import($idscorm_package, $extractedDir);
+            $releaseQuota();
+        }
+    });
+
+    \FormaLms\lib\Audit\AuditLog::recordLearningObject('Scorm Learning Object Creation', 'SCORM package uploaded', 'learning_object.created', 'scormorg', $idscorm_package, $_REQUEST['title'] ?? null);
 
     // Create the resources entries
     for ($i = 0; $i < $cpm->GetResourceNumber(); ++$i) {
@@ -449,11 +487,14 @@ function insitem()
 
     $so = new Scorm_Organization($cpm->defaultOrg, $idscorm_package, $GLOBALS['dbConn']);
     if ($so->err_code > 0) {
-        $msg = 'Error: ' . $so->getErrorText() . ' [' . $so->getErrorCode() . ']';
+        logError('SCORM import failed: ' . $so->getErrorText() . ' [' . $so->getErrorCode() . ']');
+        [$title, $msg] = scorm_safe_package_error($so->getErrorCode());
         \FormaLms\lib\Forma::addError($msg);
-        scorm_ajax_response($isAjax, false, $msg);
+        scorm_ajax_response($isAjax, false, $msg, '', $title, $so->getErrorCode());
         Util::jump_to('' . $back_url . '&create_result=0');
     }
+
+    $importDone = true;
 
     // Return success response with redirect
     $redirectUrl = $back_url . '&id_lo=' . $idscorm_package . '&create_result=2';
@@ -491,9 +532,15 @@ function updateitem(){
         Util::jump_to('' . $back_url . '&create_result=0');
     }
 
+    if (($rejection = Validator::scormZipRejection($_FILES['attach']['tmp_name'])) !== null) {
+        \FormaLms\lib\Forma::addError($rejection);
+        Util::jump_to('' . $back_url . '&create_result=0');
+    }
+
     $path = str_replace('\\', '/', '/' . _folder_lms_ . '/' . FormaLms\lib\Get::sett('pathscorm'));
 
-    $safeName = sanitize_filename($_FILES['attach']['name']);
+    // the stored copy is always <sanitized base name>.zip, whatever extension the client sent
+    $safeName = substr(sanitize_filename(str_replace('.', '_', pathinfo($_FILES['attach']['name'], PATHINFO_FILENAME))), 0, 100) . '.zip';
     $savefile = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . '_' . rand(0, 100) . '_' . time() . '_' . $safeName;
     if (!file_exists(_files_ . $path . $savefile)) {
         sl_open_fileoperations();
@@ -549,14 +596,16 @@ function updateitem(){
     $finder = new Symfony\Component\Finder\Finder();
     $finder->files()->in(_files_ . $filepath);
 
-    $notAllowedExtentions = ['php', 'exe'];
+    if (($rejection = Validator::scormTreeRejection(_files_ . $filepath)) !== null) {
+        recursiveRmdir(_files_ . $filepath);
+        sl_unlink($path . $savefile);
+        sl_close_fileoperations();
+        \FormaLms\lib\Forma::addError($rejection);
+        Util::jump_to('' . $back_url . '&edit_result=0');
+    }
+
     /** @var SplFileInfo $file */
     foreach ($finder->sortByName() as $file) {
-        $fileParts = pathinfo($file->getPathname());
-        if (in_array($fileParts['extension'], $notAllowedExtentions, true)) {
-            unlink($file->getPathname());
-            continue;
-        }
         $newFile = str_replace('\\', '/', $file);
 
         if (!is_dir(dirname($newFile))) {
@@ -666,6 +715,8 @@ function updateitem(){
     }
 
      sql_query("UPDATE %lms_scorm_organizations SET org_identifier='".$cpm->defaultOrg."', title='" . sanitizeData($scorm_title) . "' WHERE idscorm_package=$idscorm_package");
+
+    \FormaLms\lib\Audit\AuditLog::recordLearningObject('Scorm Learning Object Update', 'SCORM package re-uploaded', 'learning_object.updated', 'scormorg', $idscorm_package, $scorm_title, ['context' => ['File Name' => $_FILES['attach']['name'] ?? null]]);
 
     Util::jump_to('' . $back_url . '&id_lo=' . $idscorm_package . '&edit_result=0');
 
@@ -896,14 +947,7 @@ function _scorm_deleteitem($idscorm_package, $idscorm_organization, $erasetrackc
         sql_query('DELETE FROM %lms_scorm_package WHERE idscorm_package=' . $idscorm_package);
     }
 
-    Events::trigger('core.logger.activitylog', [
-        'action' => 'Scorm Learning Object Deletion',
-        'details' => "Scorm Learning Object Deleted: <br>" .
-                    "Object ID: $idscorm_package <br>",
-        'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-        'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
-        'other_info' => ''
-        ]);
+    \FormaLms\lib\Audit\AuditLog::recordLearningObject('Scorm Learning Object Deletion', 'SCORM package deleted', 'learning_object.deleted', 'scormorg', $idscorm_package);
 }
 
 function _scorm_copyitem($idscorm_package, $idscorm_organization)
@@ -944,15 +988,7 @@ function _scorm_copyitem($idscorm_package, $idscorm_organization)
 
     $new_idscorm_package = sql_insert_id();
 
-    Events::trigger('core.logger.activitylog', [
-        'action' => 'Scorm Learning Object Cloning',
-        'details' => "Scorm Learning Object Cloned: <br>" .
-                    "Main Object ID: $idscorm_package <br>".
-                    "Cloned Object ID: $new_idscorm_package <br>",
-        'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-        'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
-        'other_info' => ''
-        ]);
+    \FormaLms\lib\Audit\AuditLog::recordLearningObject('Scorm Learning Object Cloning', 'SCORM package copied', 'learning_object.copied', 'scormorg', $new_idscorm_package, null, ['context' => ['Copied From Package ID' => $idscorm_package]]);
 
     /* copy resources */
     $rs_resources = sql_query(" SELECT idsco,'" . $new_idscorm_package . "',scormtype,href "

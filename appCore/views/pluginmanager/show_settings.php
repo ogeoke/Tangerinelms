@@ -13,6 +13,15 @@
 
 echo getTitleArea(Lang::t('_PLUGIN_SETTINGS', 'configuration'));
 echo '<button type="button" onclick="location.href=\'index.php?r=adm/pluginmanager/show\'" class="forma-button my-4">' . Lang::t('_BACK') . '</button>';
+
+if (!empty($provenance)) {
+    echo '<dl class="box p-3 mb-4 row g-0" aria-label="Plugin details">';
+    foreach ($provenance as $label => $value) {
+        echo '<dt class="col-sm-2 text-muted fw-normal">' . htmlspecialchars($label, ENT_QUOTES, 'UTF-8') . '</dt>'
+            . '<dd class="col-sm-10 mb-1">' . htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8') . '</dd>';
+    }
+    echo '</dl>';
+}
 echo Form::openForm('conf_option', 'index.php?r=adm/setting/save&plugin=' . $plugin, 'box p-4')
     . Form::openElementSpace()
     . Form::getHidden('active_tab', 'active_tab', $regroup);

@@ -352,6 +352,14 @@ class KnowledgerepoAdmController extends AdmController
 
         $itemId = (int)$result['id'];
 
+        $this->auditKnowledge(
+            $mode === 'create' ? 'Knowledge Item Creation' : 'Knowledge Item Edit',
+            $mode === 'create' ? 'Knowledge item created' : 'Knowledge item updated',
+            $mode === 'create' ? 'knowledge_item.created' : 'knowledge_item.updated',
+            'knowledge_item', 'Knowledge Item', $itemId, $data['title'],
+            ['Status' => (string)$requestedStatus, 'Type' => (string)$data['type']]
+        );
+
         $tagsRaw = (string)\FormaLms\lib\Get::pReq('tags', DOTY_STRING, '');
         $tags = array_values(array_unique(array_filter(array_map('trim', explode(',', $tagsRaw)), static function ($t) {
             return $t !== '';
@@ -425,6 +433,11 @@ class KnowledgerepoAdmController extends AdmController
 
         $result = $this->model->setStatus($id, $status);
 
+        if (!empty($result['ok'])) {
+            $auditItem = $this->model->getItemDetail($id);
+            $this->auditKnowledge('Knowledge Item Status Change', 'Knowledge item status changed', 'knowledge_item.status_changed', 'knowledge_item', 'Knowledge Item', $id, $auditItem['title'] ?? null, ['New Status' => $status]);
+        }
+
         echo $this->json->encode([
             'success' => (bool)$result['ok'],
             'message' => $result['ok']
@@ -445,8 +458,12 @@ class KnowledgerepoAdmController extends AdmController
 
         $id = (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0);
 
+        $auditItem = $this->model->getItemDetail($id);
         $this->attachmentManager->deleteAllForItem($id);
         $deleted = $this->model->deleteItem($id, (int)\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+        if ($deleted) {
+            $this->auditKnowledge('Knowledge Item Deletion', 'Knowledge item deleted', 'knowledge_item.deleted', 'knowledge_item', 'Knowledge Item', $id, $auditItem['title'] ?? null);
+        }
 
         echo $this->json->encode([
             'success' => $deleted,
@@ -484,6 +501,8 @@ class KnowledgerepoAdmController extends AdmController
         }
 
         $block = $this->model->getContent($result['id']);
+
+        $this->auditKnowledge('Knowledge Content Block Creation', 'Content block added to a knowledge item', 'knowledge_item.updated', 'knowledge_item', 'Knowledge Item', $itemId, null, ['Block Type' => $contentType]);
 
         $this->jsonOut([
             'success' => true,
@@ -588,6 +607,7 @@ class KnowledgerepoAdmController extends AdmController
 
         if ($result['ok']) {
             Events::trigger('knowledge.repository.changed', ['action' => 'update', 'knowledge_item_id' => $itemId]);
+            $this->auditKnowledge('Knowledge Content Block Edit', 'Content block of a knowledge item saved', 'knowledge_item.updated', 'knowledge_item', 'Knowledge Item', $itemId, null, ['Block Type' => $contentType, 'Block Id' => (string)$contentId]);
         }
 
         $this->jsonOut([
@@ -621,6 +641,10 @@ class KnowledgerepoAdmController extends AdmController
             (string)\FormaLms\lib\Get::req('direction', DOTY_ALPHANUM, 'down') === 'up' ? 'up' : 'down'
         );
 
+        if ($ok) {
+            $this->auditKnowledge('Knowledge Content Block Order', 'Content block moved', 'knowledge_item.updated', 'knowledge_content', 'Content Block', (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0));
+        }
+
         $this->jsonOut(['success' => $ok]);
     }
 
@@ -641,7 +665,12 @@ class KnowledgerepoAdmController extends AdmController
             }
         }
 
-        $this->jsonOut(['success' => $this->model->deleteContent($id)]);
+        $deletedBlock = $this->model->deleteContent($id);
+        if ($deletedBlock) {
+            $this->auditKnowledge('Knowledge Content Block Deletion', 'Content block removed from a knowledge item', 'knowledge_item.updated', 'knowledge_item', 'Knowledge Item', $block['knowledge_item_id'] ?? null, null, ['Block Type' => (string)($block['content_type'] ?? ''), 'Block Id' => (string)$id]);
+        }
+
+        $this->jsonOut(['success' => $deletedBlock]);
     }
 
     /** Parse a pasted FAQ text or an uploaded .txt/.csv file into question/answer pairs for review. */
@@ -719,6 +748,8 @@ class KnowledgerepoAdmController extends AdmController
             'knowledge_item_id' => (int)$attachment['knowledge_item_id'],
         ]);
 
+        $this->auditKnowledge('Knowledge Attachment Upload', 'File attached to a knowledge item', 'knowledge_item.updated', 'knowledge_item', 'Knowledge Item', (int)$attachment['knowledge_item_id'], null, ['File' => (string)($file['name'] ?? '')]);
+
         $this->jsonOut(['success' => true, 'attachment' => $attachment]);
     }
 
@@ -733,6 +764,7 @@ class KnowledgerepoAdmController extends AdmController
         $deleted = $this->attachmentManager->delete($attachmentId);
         if ($deleted && $attachment) {
             Events::trigger('knowledge.repository.changed', ['action' => 'update', 'knowledge_item_id' => (int)$attachment['knowledge_item_id']]);
+            $this->auditKnowledge('Knowledge Attachment Deletion', 'Attachment removed from a knowledge item', 'knowledge_item.updated', 'knowledge_item', 'Knowledge Item', (int)$attachment['knowledge_item_id'], null, ['Attachment Id' => (string)$attachmentId]);
         }
         $this->jsonOut(['success' => $deleted]);
     }
@@ -872,6 +904,11 @@ class KnowledgerepoAdmController extends AdmController
             'sort_order' => (int)\FormaLms\lib\Get::pReq('sort_order', DOTY_INT, 0),
         ]);
 
+        if (!empty($result['ok'])) {
+            $auditCategoryId = (int)\FormaLms\lib\Get::pReq('id', DOTY_INT, 0);
+            $this->auditKnowledge($auditCategoryId > 0 ? 'Knowledge Category Edit' : 'Knowledge Category Creation', $auditCategoryId > 0 ? 'Knowledge category updated' : 'Knowledge category created', $auditCategoryId > 0 ? 'knowledge_category.updated' : 'knowledge_category.created', 'knowledge_category', 'Knowledge Category', $auditCategoryId ?: ($result['id'] ?? null), (string)\FormaLms\lib\Get::pReq('name', DOTY_STRING, ''), ['Status' => (string)\FormaLms\lib\Get::pReq('status', DOTY_ALPHANUM, 'active')]);
+        }
+
         foreach ($result['errors'] as $errorKey) {
             UIFeedback::error($errorKey);
         }
@@ -895,6 +932,11 @@ class KnowledgerepoAdmController extends AdmController
             'sort_order' => (int)\FormaLms\lib\Get::req('sort_order', DOTY_INT, 0),
         ]);
 
+        if (!empty($result['ok'])) {
+            $auditCategoryId = (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0);
+            $this->auditKnowledge($auditCategoryId > 0 ? 'Knowledge Category Edit' : 'Knowledge Category Creation', $auditCategoryId > 0 ? 'Knowledge category updated' : 'Knowledge category created', $auditCategoryId > 0 ? 'knowledge_category.updated' : 'knowledge_category.created', 'knowledge_category', 'Knowledge Category', $auditCategoryId ?: ($result['id'] ?? null), (string)\FormaLms\lib\Get::req('name', DOTY_STRING, ''), ['Status' => (string)\FormaLms\lib\Get::req('status', DOTY_ALPHANUM, 'active')]);
+        }
+
         $this->jsonOut(['success' => (bool)$result['ok'], 'errors' => $result['errors']]);
     }
 
@@ -913,7 +955,12 @@ class KnowledgerepoAdmController extends AdmController
             return $this->jsonOut(['success' => false, 'message' => 'Move or delete its subcategories first.']);
         }
 
-        $this->jsonOut(['success' => $this->model->deleteCategory($id), 'message' => 'Category deleted.']);
+        $categoryDeleted = $this->model->deleteCategory($id);
+        if ($categoryDeleted) {
+            $this->auditKnowledge('Knowledge Category Deletion', 'Knowledge category deleted', 'knowledge_category.deleted', 'knowledge_category', 'Knowledge Category', $id);
+        }
+
+        $this->jsonOut(['success' => $categoryDeleted, 'message' => 'Category deleted.']);
     }
 
     public function movecategory()
@@ -926,6 +973,10 @@ class KnowledgerepoAdmController extends AdmController
             (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0),
             (string)\FormaLms\lib\Get::req('direction', DOTY_ALPHANUM, 'down') === 'up' ? 'up' : 'down'
         );
+
+        if ($ok) {
+            $this->auditKnowledge('Knowledge Category Order', 'Knowledge category moved', 'knowledge_category.updated', 'knowledge_category', 'Knowledge Category', (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0));
+        }
 
         $this->jsonOut(['success' => $ok]);
     }
@@ -1013,6 +1064,10 @@ class KnowledgerepoAdmController extends AdmController
             (string)\FormaLms\lib\Get::req('name', DOTY_STRING, '')
         );
 
+        if ($ok) {
+            $this->auditKnowledge('Knowledge Tag Rename', 'Knowledge tag renamed', 'knowledge_tag.updated', 'knowledge_tag', 'Knowledge Tag', (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0), (string)\FormaLms\lib\Get::req('name', DOTY_STRING, ''));
+        }
+
         $this->jsonOut(['success' => $ok]);
     }
 
@@ -1027,6 +1082,10 @@ class KnowledgerepoAdmController extends AdmController
             (string)\FormaLms\lib\Get::req('name', DOTY_STRING, ''),
             (string)\FormaLms\lib\Get::req('slug', DOTY_STRING, '')
         );
+        if (!empty($result['ok'])) {
+            $auditTagId = (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0);
+            $this->auditKnowledge($auditTagId > 0 ? 'Knowledge Tag Edit' : 'Knowledge Tag Creation', $auditTagId > 0 ? 'Knowledge tag updated' : 'Knowledge tag created', $auditTagId > 0 ? 'knowledge_tag.updated' : 'knowledge_tag.created', 'knowledge_tag', 'Knowledge Tag', $auditTagId ?: ($result['id'] ?? null), (string)\FormaLms\lib\Get::req('name', DOTY_STRING, ''));
+        }
         $this->jsonOut(['success' => (bool)$result['ok'], 'errors' => $result['errors']]);
     }
 
@@ -1037,6 +1096,9 @@ class KnowledgerepoAdmController extends AdmController
         }
 
         $ok = $this->model->deleteTag((int)\FormaLms\lib\Get::req('id', DOTY_INT, 0));
+        if ($ok) {
+            $this->auditKnowledge('Knowledge Tag Deletion', 'Knowledge tag deleted', 'knowledge_tag.deleted', 'knowledge_tag', 'Knowledge Tag', (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0));
+        }
         $this->jsonOut(['success' => $ok, 'message' => $ok ? 'Tag deleted.' : 'The tag could not be deleted.']);
     }
 
@@ -1078,6 +1140,9 @@ class KnowledgerepoAdmController extends AdmController
         $ids = (array)\FormaLms\lib\Get::req('ids', DOTY_MIXED, []);
         $ids = array_values(array_map('intval', array_filter($ids)));
         $ok = $this->model->reorderContents($ids);
+        if ($ok) {
+            $this->auditKnowledge('Knowledge Content Block Order', 'Content blocks reordered', 'knowledge_item.updated', 'knowledge_content', 'Content Block', null, 'Content blocks order', ['Blocks' => count($ids)]);
+        }
 
         $this->jsonOut(['success' => $ok]);
     }
@@ -1255,6 +1320,21 @@ class KnowledgerepoAdmController extends AdmController
         $value = $_POST[$key] ?? '';
 
         return is_string($value) ? $value : '';
+    }
+
+    /**
+     * Audit event for a Knowledge Repository change (best effort, never alters the flow).
+     */
+    private function auditKnowledge(string $action, string $summary, string $eventType, string $resourceType, string $resourceLabel, $id, $name = null, array $context = [], string $result = 'success'): void
+    {
+        \FormaLms\lib\Audit\AuditLog::record($action, [
+            'summary' => $summary,
+            'event_type' => $eventType,
+            'category' => 'knowledge',
+            'resource' => \FormaLms\lib\Audit\AuditLog::resource($resourceType, $id ? (int)$id : null, $name !== null && $name !== '' ? (string)$name : null, ['label' => $resourceLabel]),
+            'context' => $context,
+            'result' => $result,
+        ]);
     }
 
     private function jsonOut(array $output): void

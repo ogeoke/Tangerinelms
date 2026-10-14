@@ -4,6 +4,9 @@ namespace Plugin\KnowledgeRepository;
 
 class Plugin extends \FormaPlugin
 {
+    /** Administrator Profile permissions, all enforced by KnowledgerepoAdmController. */
+    public const ADMIN_PERMISSIONS = ['view', 'add', 'mod', 'del', 'publish', 'manage_categories', 'manage_tags'];
+
     public static function getModule()
     {
         return 'knowledgerepo';
@@ -58,6 +61,7 @@ class Plugin extends \FormaPlugin
         self::bootstrap();
         self::registerRequests();
         self::adoptLegacyMenus();
+        parent::registerAdminPermissions('/framework/admin/knowledgerepo/', self::ADMIN_PERMISSIONS);
         return true;
     }
 
@@ -90,23 +94,21 @@ class Plugin extends \FormaPlugin
         self::adoptLegacyMenus();
         $acl = \FormaLms\lib\Forma::getAclManager();
         $godAdmin = $acl->getGroupST(ADMIN_GROUP_GODADMIN);
-        foreach (['view', 'add', 'mod', 'del', 'publish', 'manage_categories', 'manage_tags'] as $permission) {
-            $roleId = self::ensureRole($acl, '/framework/admin/knowledgerepo/' . $permission);
-            if ($godAdmin) $acl->addToRole($roleId, $godAdmin);
-        }
         $users = array_filter([$acl->getGroupST('/framework/level/godadmin'), $acl->getGroupST('/framework/level/admin'), $acl->getGroupST('/framework/level/user')]);
         $lmsRole = self::ensureRole($acl, '/lms/course/public/knowledgerepo/view');
         foreach ($users as $group) $acl->addToRole($lmsRole, $group);
 
         $adminMenu = \CoreMenu::getByMVC('adm/knowledgerepo/show');
         if (empty($adminMenu->idMenu)) {
-            self::addMenu(['name' => '_KNOWLEDGE_REPO', 'image' => '<i data-lucide="database"></i>', 'sequence' => 6, 'idParent' => 3, 'ofPlatform' => 'framework'], ['moduleName' => 'knowledgerepo', 'defaultName' => '_KNOWLEDGE_REPO', 'associatedToken' => 'view', 'mvcPath' => 'adm/knowledgerepo/show', 'ofPlatform' => 'framework', 'sequence' => 6], array_filter([$acl->getGroupST(ADMIN_GROUP_ADMIN), $godAdmin]));
+            self::addMenu(['name' => '_KNOWLEDGE_REPO', 'image' => '<i data-lucide="database"></i>', 'sequence' => 6, 'idParent' => 3, 'ofPlatform' => 'framework'], ['moduleName' => 'knowledgerepo', 'defaultName' => '_KNOWLEDGE_REPO', 'associatedToken' => 'view', 'mvcPath' => 'adm/knowledgerepo/show', 'ofPlatform' => 'framework', 'sequence' => 6], array_filter([$godAdmin]));
         }
         $lmsMenu = \CoreMenu::getByMVC('lms/knowledgerepo/show');
         if (empty($lmsMenu->idMenu)) {
             self::addMenu(['name' => '_KNOWLEDGE_REPO', 'image' => '<i data-lucide="database"></i>', 'sequence' => 4, 'idParent' => null, 'ofPlatform' => 'lms'], ['moduleName' => 'knowledgerepo', 'defaultName' => '_KNOWLEDGE_REPO', 'associatedToken' => 'view', 'mvcPath' => 'lms/knowledgerepo/show', 'ofPlatform' => 'lms', 'sequence' => 4], $users);
         }
         self::adoptLegacyMenus();
+        // Admin access is granted per Administrator Profile, after the menu exists.
+        parent::registerAdminPermissions('/framework/admin/knowledgerepo/', self::ADMIN_PERMISSIONS);
     }
 
     private static function adoptLegacyMenus(): void

@@ -3,16 +3,13 @@
     <!-- Header Navbar -->
     <nav class="navbar navbar-static-top">
         <div class="d-flex align-items-center">
-            <!-- Sidebar toggle button for mobile/tablet -->
-            <div class="app-menu d-lg-none">
-                <ul class="header-megamenu nav">
-                    <li class="btn-group nav-item">
-                        <a href="#" class="waves-effect waves-light nav-link push-btn" data-toggle="push-menu"
-                           role="button">
-                            <i data-lucide="menu" class="header-icon" aria-hidden="true"></i>
-                        </a>
-                    </li>
-                </ul>
+            <!-- Sidebar toggle button for mobile/tablet (desktop toggle lives in sidebar column 1) -->
+            <div class="app-menu d-lg-none d-flex align-items-center">
+                <button type="button" class="btn p-0 push-btn onegov-sidebar-trigger" data-toggle="push-menu" data-collapse-screen-size="991" aria-label="Toggle Sidebar">
+                    <i data-lucide="panel-left" class="header-icon" aria-hidden="true"></i>
+                    <span class="sr-only">Toggle Sidebar</span>
+                </button>
+                <div data-orientation="vertical" role="none" data-slot="separator" class="bg-border shrink-0 !self-center mx-2 onegov-header-separator"></div>
             </div>
 
             <!-- Header Logo -->
@@ -25,16 +22,11 @@
 
         <div class="navbar-custom-menu r-side">
             <ul class="nav navbar-nav">
+                <!-- Learner/Admin view switch -->
+                {% include 'partials/view_switch.html.twig' %}
+
                 <!-- Add the translate widget here -->
                 {% include 'partials/language_switcher.html.twig' %}
-
-                <!-- Full Screen -->
-                <li class="btn-group nav-item d-lg-inline-flex d-none">
-                    <a href="#" data-provide="fullscreen" class="waves-effect waves-light bg-theme nav-link full-screen onegov-header-toggle"
-                       title="Full Screen">
-                        <i data-lucide="maximize" class="header-icon" aria-hidden="true"></i>
-                    </a>
-                </li>
 
                 <!-- Network Status (Wifi Toggle) -->
                 {% include 'partials/network-status.html.twig' %}

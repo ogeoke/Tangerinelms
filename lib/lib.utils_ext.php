@@ -517,6 +517,25 @@ if (!function_exists('computeEmailRateLimitData')) {
     }
 }
 
+if (!function_exists("sessionFingerprint")) {
+    /**
+     * Fingerprint bound to the session. It identifies the browser family and major version, not the device:
+     * switching device emulation or resizing/rotating a window changes platform text, the "Mobile" token and
+     * wrapper tokens in the User-Agent, and that must not look like a new device.
+     */
+    function sessionFingerprint(): string
+    {
+        $ua = (string)($_SERVER['HTTP_USER_AGENT'] ?? '');
+        $browser = $ua;
+        // order matters: Edge/Opera/Chrome also say "Safari", Chrome-based apps also say "Chrome"
+        if (preg_match('/\b(Firefox|Edg|OPR|Chrome|Version)\/(\d+)/', $ua, $m)) {
+            $browser = $m[1] . '/' . $m[2];
+        }
+
+        return hash('sha256', $browser);
+    }
+}
+
 if (!function_exists("updateUserSessionToken")) {
     function updateUserSessionToken(int $userIdst = null)
     {
@@ -539,7 +558,7 @@ if (!function_exists("updateUserSessionToken")) {
 
         $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
         $sessionToken = bin2hex(random_bytes(32));
-        $fingerprint = hash('sha256', $_SERVER['HTTP_USER_AGENT'] ?? '');
+        $fingerprint = sessionFingerprint();
 
         $session->set("session_token", $sessionToken);
         $session->set("fingerprint", $fingerprint);
@@ -596,7 +615,9 @@ if (!function_exists("validateUserSession")) {
 
         $storedToken = $session->get("session_token");
         $storedFingerprint = $session->get("fingerprint");
-        $currentFingerprint = hash('sha256', $_SERVER['HTTP_USER_AGENT'] ?? '');
+        $currentFingerprint = sessionFingerprint();
+        // sessions opened before the normalised fingerprint hold the raw User-Agent hash
+        $legacyFingerprint = hash('sha256', $_SERVER['HTTP_USER_AGENT'] ?? '');
 
         if (!$dbToken) {
             return false;
@@ -606,7 +627,7 @@ if (!function_exists("validateUserSession")) {
             return false;
         }
 
-        if ($storedFingerprint !== $currentFingerprint) {
+        if ($storedFingerprint !== $currentFingerprint && $storedFingerprint !== $legacyFingerprint) {
             return false;
         }
 
@@ -1198,6 +1219,24 @@ if (!function_exists('is1GovSource')) {
         $sourceSystem = $_SERVER['HTTP_X_SOURCE_SYSTEM'] ?? '';
 
         return is_string($sourceSystem) && strcasecmp(trim($sourceSystem), '1Gov') === 0;
+    }
+}
+
+if (!function_exists('isDev')) {
+    function isDev(): bool
+    {
+        $env = strtolower(trim((string)\EnvUtil::getEnv('APP_ENV')));
+
+        return in_array($env, ['dev', 'development', 'local'], true);
+    }
+}
+
+if (!function_exists('isProd')) {
+    function isProd(): bool
+    {
+        $env = strtolower(trim((string)\EnvUtil::getEnv('APP_ENV')));
+
+        return in_array($env, ['prod', 'production', 'live'], true);
     }
 }
 

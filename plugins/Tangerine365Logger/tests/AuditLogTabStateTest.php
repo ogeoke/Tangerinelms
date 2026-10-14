@@ -7,6 +7,7 @@ require_once dirname(__DIR__) . '/Features/lib/AuditLogTabState.php';
 final class AuditLogTabStateTest extends TestCase
 {
     /** @dataProvider tabProvider */
+    #[\PHPUnit\Framework\Attributes\DataProvider('tabProvider')]
     public function testTabResolution($requested, $expectedTab, $expectedType, $expectedTypeId)
     {
         $state = AuditLogTabState::resolve($requested, true);
@@ -16,7 +17,7 @@ final class AuditLogTabStateTest extends TestCase
         $this->assertSame($expectedTypeId, $state['log_type_id']);
     }
 
-    public function tabProvider()
+    public static function tabProvider()
     {
         return [
             'activity' => ['activitylogs', 'activitylogs', 'activity', 1],

@@ -175,8 +175,11 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
             $to_time = $to_time_h . ':' . $to_time_m . ':00';
 
-            if ($date < date('Y-m-d') || $date < $deadline) {
+            if ($date < date('Y-m-d')) {
                 Util::jump_to('index.php?modname=reservation&op=add_event&amp;error=date');
+            }
+            if ($date < $deadline) {
+                Util::jump_to('index.php?modname=reservation&op=add_event&amp;error=deadline');
             }
 
             if ($from_time >= $to_time) {
@@ -205,7 +208,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         if ($error !== '') {
             switch ($error) {
                 case 'date':
-                    $out->add(getErrorUi($lang->def('_WRONG_DATE')));
+                    $out->add(getErrorUi("The selected date is in the past. Please select a future date."));
                 break;
 
                 case 'time':
@@ -214,6 +217,10 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
                 case 'laboratory':
                     $out->add(getErrorUi($lang->def('_LOCATION_BUSY')));
+                break;
+                
+                case 'deadline':
+                    $out->add(getErrorUi("The deadline cannot be after the event date. Please select a valid deadline."));
                 break;
             }
         }
@@ -938,6 +945,14 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         $excel = $excel_header . $excel_data;
 
+        \FormaLms\lib\Audit\AuditLog::record('Reservation Registrations Export', [
+            'summary' => 'Users registered to a reservation event exported to Excel',
+            'event_type' => 'reservation.registrations_exported',
+            'category' => 'report',
+            'resource' => \FormaLms\lib\Audit\AuditLog::resource('reservation_event', $id_event),
+            'context' => ['Users exported' => is_array($user_info) ? count($user_info) : 0, 'Format' => 'XLS'],
+        ]);
+
         header('Content-type: application/x-msdownload');
         header('Content-Disposition: attachment; filename=students.xls');
         header('Pragma: no-cache');
@@ -1127,6 +1142,13 @@ function setRoomViewPerm()
 
         $roomperm->addReservationPerm('view', $id_event, $arr_selection);
         $roomperm->removeReservationPerm('view', $id_event, $arr_unselected);
+        \FormaLms\lib\Audit\AuditLog::record('Reservation View Permission Edit', [
+            'summary' => 'Users allowed to view a reservation event updated',
+            'event_type' => 'reservation.permissions_updated',
+            'category' => 'course',
+            'resource' => \FormaLms\lib\Audit\AuditLog::resource('reservation_event', $id_event),
+            'context' => ['Users selected' => count((array) $arr_selection)],
+        ]);
 
         Util::jump_to(str_replace('&amp;', '&', $back_url));
     } elseif (isset($_POST['cancelselector'])) {

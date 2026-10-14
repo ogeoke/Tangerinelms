@@ -352,7 +352,9 @@ class ClassroomAlmsController extends AlmsController
       Util::jump_to('index.php?r=' . $this->baseLinkClassroom . '/classroom&id_course=' . $this->model->getIdCourse());
     }
     if (isset($_POST['save'])) {
-      if ($idDate = $this->model->saveNewDate()) {
+      $idDate = $this->model->saveNewDate();
+      $this->auditClassroomDate('Classroom Date Creation', 'Classroom date created', 'classroom_date.created', $idDate, FormaLms\lib\Get::req('code', DOTY_MIXED, ''), FormaLms\lib\Get::req('name', DOTY_MIXED, ''), (bool)$idDate);
+      if ($idDate) {
         Util::jump_to('index.php?r=' . $this->baseLinkClassroom . '/classroomDateDays&id_course=' . $this->model->getIdCourse() . '&id_date=' . $idDate);
       }
     }
@@ -409,7 +411,9 @@ class ClassroomAlmsController extends AlmsController
       Util::jump_to('index.php?r=' . $this->baseLinkClassroom . '/classroom&id_course=' . $this->model->getIdCourse());
     }
     if (isset($_POST['save'])) {
-      if ($this->model->updateDate()) {
+      $ok = (bool)$this->model->updateDate();
+      $this->auditClassroomDate('Classroom Date Edit', 'Classroom date updated', 'classroom_date.updated', $this->idDate, FormaLms\lib\Get::req('code', DOTY_MIXED, ''), FormaLms\lib\Get::req('name', DOTY_MIXED, ''), $ok);
+      if ($ok) {
         Util::jump_to('index.php?r=' . $this->baseLinkClassroom . '/classroom&id_course=' . $this->model->getIdCourse() . '&result=ok_ins');
       }
     }
@@ -473,6 +477,11 @@ class ClassroomAlmsController extends AlmsController
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       $this->model->removeDateDay($removedDays);
       $result = $this->model->updateDateDays($postData);
+      $dateInfo = $this->model->getDateInfo();
+      $this->auditClassroomDate('Classroom Date Schedule Edit', 'Classroom date days updated', 'classroom_date.schedule_updated', $this->idDate, $dateInfo['code'] ?? '', $dateInfo['name'] ?? '', (bool)$result, [
+        'Days Removed' => is_array($removedDays) ? count($removedDays) : '',
+        'Days Submitted' => is_array($postData) ? count($postData) : '',
+      ]);
 
       $response = [
         'success' => 'true',
@@ -485,6 +494,7 @@ class ClassroomAlmsController extends AlmsController
 
       if ($sendCalendar) {
         $this->sendCalendarToAllSubscribers();
+        $this->auditClassroomDate('Classroom Calendar Sent', 'Calendar sent to all subscribers of the classroom date', 'classroom_date.calendar_sent', $this->idDate, $dateInfo['code'] ?? '', $dateInfo['name'] ?? '', true);
       }
       echo json_encode($response);
 
@@ -562,7 +572,9 @@ class ClassroomAlmsController extends AlmsController
       }
     }
 
+    $dateInfo = $this->model->getDateInfo(); // read before it is deleted
     $res = ['success' => $this->model->delClassroom($customFields)];
+    $this->auditClassroomDate('Classroom Date Deletion', 'Classroom date deleted', 'classroom_date.deleted', $this->idDate, $dateInfo['code'] ?? '', $dateInfo['name'] ?? '', (bool)$res['success']);
 
     $this->data = $this->json->encode($res);
 
@@ -615,6 +627,7 @@ class ClassroomAlmsController extends AlmsController
     $row = sql_fetch_array($res);
     $course_code = $row[0];
     $edition_name = $row[1];
+    $this->auditClassroomDate('Classroom Attendance Export', 'Classroom attendance exported to Excel', 'classroom_date.attendance_exported', $this->idDate, $course_code, $edition_name, true, ['Format' => 'XLS']);
 
     header('Content-type: application/x-msdownload');
     header('Content-Disposition: attachment; filename=export_presenze_[' . $course_code . ']_' . $file_parameters . '.xls');
@@ -677,7 +690,10 @@ class ClassroomAlmsController extends AlmsController
   protected function presence()
   {
     if (isset($_POST['save'])) {
-      if ($this->model->savePresence()) {
+      $presence_ok = (bool)$this->model->savePresence();
+      $dateInfo = $this->model->getDateInfo();
+      $this->auditClassroomDate('Classroom Attendance Edit', 'Classroom attendance saved', 'classroom_date.attendance_updated', $this->idDate, $dateInfo['code'] ?? '', $dateInfo['name'] ?? '', $presence_ok);
+      if ($presence_ok) {
         Util::jump_to('index.php?r=' . $this->baseLinkClassroom . '/classroom&id_course=' . $this->model->getIdCourse() . '&result=ok');
       } else {
         Util::jump_to('index.php?r=' . $this->baseLinkClassroom . '/classroom&id_course=' . $this->model->getIdCourse() . '&result=err_pres');
@@ -743,6 +759,7 @@ class ClassroomAlmsController extends AlmsController
             . " WHERE idCourse = " . (int)$this->idCourse;
 
           $res = sql_query($query);
+          $this->auditCourseField('Name', $old_value, $new_value, (bool)$res);
         }
 
         echo $json->encode(['success' => $res, 'new_value' => $new_value, 'old_value' => $old_value]);
@@ -757,6 +774,7 @@ class ClassroomAlmsController extends AlmsController
             . " WHERE idCourse = " . (int)$this->idCourse;
 
           $res = sql_query($query);
+          $this->auditCourseField('Code', $old_value, $new_value, (bool)$res);
         }
 
         echo $json->encode(['success' => $res, 'new_value' => stripslashes($new_value), 'old_value' => stripslashes($old_value)]);
@@ -764,9 +782,27 @@ class ClassroomAlmsController extends AlmsController
     }
   }
 
+  /**
+   * Audit event for a course name/code edited inline from the classroom list.
+   */
+  private function auditCourseField($label, $old, $new, $ok)
+  {
+    require_once _lms_ . '/lib/lib.course.php';
+    \FormaLms\lib\Audit\AuditLog::record('Course Info Edit', [
+      'summary' => $ok ? 'Course ' . strtolower($label) . ' updated' : 'Course ' . strtolower($label) . ' updated (operation failed)',
+      'event_type' => 'course.updated',
+      'category' => 'course',
+      'result' => $ok ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+      'resource' => \FormaLms\lib\Audit\AuditLog::course($this->idCourse, Man_Course::getCourseInfo($this->idCourse) ?: []),
+      'changes' => ['field' => ['label' => $label, 'old' => stripslashes((string)$old), 'new' => stripslashes((string)$new)]],
+    ]);
+  }
+
   // EXPORT EXCEL IN PDF
   public function registro()
   {
+    $this->auditClassroomDate('Classroom Attendance Register Export', 'Classroom attendance register exported to PDF', 'classroom_date.register_exported', $this->idDate, '', '', true, ['Format' => 'PDF']);
+
     require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/pdf/lib.pdf.php');
 
     $query = 'SELECT name FROM learning_course WHERE idCourse=' . $this->idCourse;
@@ -1042,7 +1078,14 @@ class ClassroomAlmsController extends AlmsController
       }
 
       $res = $this->model->classroom_man->insDatePresence($this->model->getIdCourse(), $this->model->getIdDate(), $user, $days, $score_min);
-      if ($res && sql_affected_rows() > 0) {
+      $import_ok = $res && sql_affected_rows() > 0;
+      $dateInfo = $this->model->getDateInfo();
+      $this->auditClassroomDate('Classroom Attendance Import', 'Classroom attendance imported from CSV', 'classroom_date.attendance_imported', $this->idDate, $dateInfo['code'] ?? '', $dateInfo['name'] ?? '', $import_ok, [
+        'Rows Processed' => $counter,
+        'Users Not Found' => $user_error,
+        'Users Enrolled By Import' => count($users_to_subscribe),
+      ]);
+      if ($import_ok) {
         Util::jump_to('index.php?r=' . $this->baseLinkClassroom . '/presence&id_course=' . $this->model->getIdCourse() . '&id_date=' . $this->model->getIdDate() . '&result=ok');
       } else {
         Util::jump_to('index.php?r=' . $this->baseLinkClassroom . '/presence&id_course=' . $this->model->getIdCourse() . '&id_date=' . $this->model->getIdDate() . '&result=err_pres');
@@ -1075,6 +1118,8 @@ class ClassroomAlmsController extends AlmsController
     $course_info = $cmodel->getInfo($this->idCourse, false, $this->idDate);
     $course_name = ($course_info['code'] !== '' ? '[' . $course_info['code'] . '] ' : '') . $course_info['name'];
     $filename = 'attendance_[' . $course_info['code'] . ']_' . date('Y_m_d_H_i_s') . '.csv';
+    $dateInfo = $this->model->getDateInfo();
+    $this->auditClassroomDate('Classroom Attendance Export', 'Classroom attendance exported to CSV', 'classroom_date.attendance_exported', $this->idDate, $dateInfo['code'] ?? '', $dateInfo['name'] ?? '', true, ['Format' => 'CSV']);
 
     // Set CSV headers
     header('Content-Type: text/csv; charset=utf-8');
@@ -1141,4 +1186,19 @@ class ClassroomAlmsController extends AlmsController
     exit;
   }
 
+  /**
+   * Audit event for a classroom date change, with the course as resource.
+   */
+  private function auditClassroomDate($action, $summary, $eventType, $idDate, $code, $name, $ok, array $context = [])
+  {
+    require_once _lms_ . '/lib/lib.course.php';
+    \FormaLms\lib\Audit\AuditLog::record($action, [
+      'summary' => $ok ? $summary : $summary . ' (operation failed)',
+      'event_type' => $eventType,
+      'category' => 'course',
+      'result' => $ok ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+      'resource' => \FormaLms\lib\Audit\AuditLog::course($this->idCourse, Man_Course::getCourseInfo($this->idCourse) ?: []),
+      'context' => array_filter(['Classroom Date ID' => (int)$idDate ?: '', 'Date Code' => $code, 'Date Name' => $name] + $context),
+    ]);
+  }
 }

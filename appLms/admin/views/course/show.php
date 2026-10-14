@@ -408,12 +408,6 @@ if ($permissions["subscribe"]) {
                 ")</span></a>"
             : "");
 }
-// $_table_params["rel_actions"] .= $filter_dropdown;
-    $aiCourseBuilderUrl = strtolower(\EnvUtil::getEnv('AI_COURSE_BUILDER_URL'));
-    if(!empty($aiCourseBuilderUrl)) {
-        $_table_params["rel_actions"] .= '<a href="index.php?r=alms/course/ai_course_builder" target="_blank">
-                Create AI Course</a>';
-    }
 
 $this->widget("table", $_table_params);
 ?>
@@ -481,7 +475,7 @@ function resetEvent(e) {
 
     text.value = '';
     waiting.checked = false;
-    descendants.checked = false;
+    descendants.checked = true;
     classroom.checked = false;
     if (tenant_id) tenant_id.selectedIndex = 0;
 

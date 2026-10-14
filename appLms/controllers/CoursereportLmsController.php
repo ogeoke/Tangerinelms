@@ -32,6 +32,19 @@ class CoursereportLmsController extends LmsController
 
     protected $model;
 
+    /**
+     * Audit helper for gradebook operations performed by a teacher/admin in the current course.
+     */
+    protected function _auditGradebook($action, $summary, $eventType, array $extra = [])
+    {
+        \FormaLms\lib\Audit\AuditLog::record($action, $extra + [
+            'summary' => $summary,
+            'event_type' => $eventType,
+            'category' => 'gradebook',
+            'resource' => \FormaLms\lib\Audit\AuditLog::currentCourse() ?: \FormaLms\lib\Audit\AuditLog::course($this->idCourse),
+        ]);
+    }
+
     public function init()
     {
         $this->idCourse = (int) $this->session->get('idCourse');
@@ -1351,6 +1364,13 @@ class CoursereportLmsController extends LmsController
             $max_score = (float) sanitizeData($_POST['max_score']);
         }
 
+        $auditOldScores = [];
+        if (isset($_POST['user_score'])) {
+            $auditScores = &$test_man->getTestsScores([$id_test]);
+            $auditOldScores = $auditScores[$id_test] ?? [];
+            unset($auditScores);
+        }
+
         // Save report modification
         if (isset($_POST['user_score'])) {
             $query_upd_report = "
@@ -1373,6 +1393,26 @@ class CoursereportLmsController extends LmsController
                 . " WHERE  id_course = '" . $id_course . "' AND id_source = '" . $id_test . "' AND source_of = '" . CoursereportLms::SOURCE_OF_TEST . "'";
             $re = sql_query($query_upd_report);
         }
+
+        $auditChanges = [];
+        if (isset($_POST['user_score']) && is_array($_POST['user_score'])) {
+            $auditAcl = \FormaLms\lib\Forma::getAclManager();
+            foreach ($_POST['user_score'] as $auditUser => $auditScore) {
+                $auditBefore = isset($auditOldScores[$auditUser]['score']) ? $auditOldScores[$auditUser]['score'] : null;
+                if (count($auditChanges) < \FormaLms\lib\Audit\AuditLog::MAX_CHANGES && ($auditBefore === null || (float) $auditBefore != (float) $auditScore)) {
+                    $auditChanges['score_' . (int) $auditUser] = [
+                        'label' => 'Score of ' . ltrim((string) $auditAcl->getUserName((int) $auditUser), '/'),
+                        'old' => $auditBefore === null ? '' : (string) $auditBefore,
+                        'new' => (string) $auditScore,
+                    ];
+                }
+            }
+        }
+        $this->_auditGradebook('Gradebook Test Update', $re ? ($auditChanges ? 'Test scores overridden in gradebook' : 'Test gradebook settings updated') : 'Test gradebook update failed', $auditChanges ? 'gradebook.score_changed' : 'gradebook.updated', [
+            'result' => $re ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+            'changes' => $auditChanges,
+            'context' => ['Test ID' => $id_test, 'Weight' => $weight, 'Show to user' => $show_to_user, 'Use for final score' => $use_for_final, 'Max score' => $max_score],
+        ]);
 
         return $re;
     }
@@ -1467,7 +1507,14 @@ class CoursereportLmsController extends LmsController
         }
         if (isset($_POST['confirm_reset'])) {
             $id_user = importVar('id_user', true, 0);
-            if ($test_man->deleteTestTrack($id_test, $id_user)) {
+            $auditReset = $test_man->deleteTestTrack($id_test, $id_user);
+            $this->_auditGradebook('Test Attempt Reset', $auditReset ? 'Test attempt of a learner reset' : 'Test attempt of a learner could not be reset', 'gradebook.test_reset', [
+                'result' => $auditReset ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+                'related' => [\FormaLms\lib\Audit\AuditLog::user($id_user)],
+                'related_label' => 'User',
+                'context' => ['Test ID' => $id_test, 'Test' => isset($test_info[$id_test]['title']) ? strip_tags($test_info[$id_test]['title']) : ''],
+            ]);
+            if ($auditReset) {
                 $GLOBALS['page']->add(getResultUi($lang->def('_OPERATION_SUCCESSFUL')), 'content');
             } //($lang->def('_RESET_TRACK_SUCCESS')), 'content');
             else {
@@ -1923,6 +1970,11 @@ class CoursereportLmsController extends LmsController
             $test_man = new GroupTestManagement();
 
             $test_man->deleteReview($id_test, $id_user, $id_track, $number_time);
+            $this->_auditGradebook('Test Attempt Deletion', 'Test attempt of a learner deleted', 'gradebook.test_attempt_deleted', [
+                'related' => [\FormaLms\lib\Audit\AuditLog::user($id_user)],
+                'related_label' => 'User',
+                'context' => ['Test ID' => $id_test, 'Track ID' => $id_track, 'Attempt number' => $number_time],
+            ]);
 
             $acl_man = \FormaLms\lib\Forma::getAclManager();
 
@@ -2148,6 +2200,10 @@ class CoursereportLmsController extends LmsController
 
         // XXX: Find test from organization
         $re = $test_man->roundTestScore($id_test);
+        $this->_auditGradebook('Gradebook Scores Rounded', $re ? 'Test scores rounded' : 'Test scores rounding failed', 'gradebook.scores_rounded', [
+            'result' => $re ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+            'context' => ['Test ID' => $id_test],
+        ]);
 
         //Util::jump_to('index.php?r=coursereport/coursereport&amp;result=' . ($re ? 'ok' : 'err'));
     }
@@ -2166,6 +2222,10 @@ class CoursereportLmsController extends LmsController
 
         // XXX: Find test from organization
         $re = $report_man->roundReportScore($idReport);
+        $this->_auditGradebook('Gradebook Scores Rounded', $re ? 'Report scores rounded' : 'Report scores rounding failed', 'gradebook.scores_rounded', [
+            'result' => $re ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+            'context' => ['Report ID' => $idReport],
+        ]);
 
         //Util::jump_to('index.php?r=coursereport/coursereport&amp;result=' . ($re ? 'ok' : 'err'));
     }
@@ -2304,6 +2364,11 @@ class CoursereportLmsController extends LmsController
                 $re = $re && sql_query($query_scores);
             }
         }
+
+        $this->_auditGradebook('Gradebook Final Score Recalculation', $re ? 'Final scores recalculated' : 'Final scores recalculation failed', 'gradebook.final_recalculated', [
+            'result' => $re ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+            'context' => ['Users' => count($final_score)],
+        ]);
     }
 
     public function addscorm()
@@ -3054,6 +3119,11 @@ class CoursereportLmsController extends LmsController
 		SET sequence = sequence + 1
 		WHERE id_course = '" . $this->idCourse . "' AND id_report = '" . $id_report . "'");
         }
+
+        $this->_auditGradebook('Gradebook Column Moved', $re ? 'Gradebook column reordered' : 'Gradebook column reorder failed', 'gradebook.reordered', [
+            'result' => $re ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+            'context' => ['Report ID' => $id_report, 'Direction' => $direction],
+        ]);
 
         Util::jump_to('index.php?r=coursereport/coursereport&amp;result=' . ($re ? 'ok' : 'err'));
     }

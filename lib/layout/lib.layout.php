@@ -862,7 +862,7 @@ class Layout
 
         $logo = [
             'main' => $path . ($is1Gov ? 'images/onegov_logo.png' : 'images/company_logo.png'),
-            'secondary' => $path . 'images/company_logo-white.png',
+            'secondary' => $path . ($is1Gov ? 'images/onegov_logo_white.png' : 'images/company_logo-white.png'),
             'favicon' => $path . ($is1Gov ? 'images/onegov_favicon.png' : 'images/favicon.png'),
         ];
 
@@ -921,6 +921,9 @@ class Layout
     public static function getClientStyle()
     {
         $clientName = strtolower(getClientName());
+        if ($clientName === '1gov' && !self::use1GovBranding()) {
+            return '';
+        }
         if (!empty($clientName)) {
             $clientScriptPath = self::path() . 'custom/' . $clientName . '.css';
             if (file_exists($clientScriptPath)) {
@@ -1211,20 +1214,33 @@ class Layout
 
     public static function getTabClass()
     {
-        $clientName = self::getClientName();
-        $instance = strtolower(\EnvUtil::getEnv('APP_INSTANCE') ?: '');
-
-        return strtolower($clientName) === '1gov' || $instance === '1gov' ? 'nav nav-underline' : 'nav nav-pills';
+        return self::use1GovBranding() ? 'nav nav-underline' : 'nav nav-pills';
     }
 
     /**
      * Whether to apply 1Gov branding (logo, favicon, colors).
-     * Returns true only when the instance is 1Gov AND the request
-     * originates from the 1Gov portal (not direct access from the base domain).
+     * Mirrors Util_use1GovBranding (appCore/Template/Extensions/UtilExtension.php):
+     * true when the instance is 1Gov AND the request either originates from
+     * the 1Gov portal, or we're in a local/dev environment (no gateway header).
      */
     private static function use1GovBranding(): bool
     {
-        return \FormaLms\lib\OneGov\OneGovAuthService::is1Gov() && is1GovSource();
+        return \FormaLms\lib\OneGov\OneGovAuthService::is1Gov()
+            && (is1GovSource() || self::isDev());
+    }
+
+    private static function isDev(): bool
+    {
+        $env = strtolower(trim((string) \EnvUtil::getEnv('APP_ENV')));
+
+        return in_array($env, ['dev', 'development', 'local'], true);
+    }
+
+    private static function isProd(): bool
+    {
+        $env = strtolower(trim((string) \EnvUtil::getEnv('APP_ENV')));
+
+        return in_array($env, ['prod', 'production', 'live'], true);
     }
 
 }

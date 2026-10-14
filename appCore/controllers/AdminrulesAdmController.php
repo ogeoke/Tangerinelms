@@ -84,12 +84,11 @@ class AdminrulesAdmController extends AdmController
 
             if($result){
                 // Administrator Profile Creation
-                Events::trigger('core.logger.activitylog', [
-                    'action' => 'Administrator Profile Creation',
-                    'details' => "New Administrator Profile Created: <br>" .
-                                "Profile Name: $name",
-                    'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-                    'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+                \FormaLms\lib\Audit\AuditLog::record('Administrator Profile Creation', [
+                    'summary' => 'Administrator profile created',
+                    'event_type' => 'admin_profile.created',
+                    'category' => 'administration',
+                    'resource' => \FormaLms\lib\Audit\AuditLog::resource('admin_profile', is_numeric($result) ? $result : null, stripslashes($name), ['label' => 'Admin Profile']),
                 ]);
             }
 
@@ -124,12 +123,11 @@ class AdminrulesAdmController extends AdmController
 
         if($result){
             // Administrator Profile deletion
-            Events::trigger('core.logger.activitylog', [
-                'action' => 'Administrator Profile deletion',
-                'details' => "New Administrator Profile deleted: <br>" .
-                            "Profile Name: $name",
-                'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-                'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+            \FormaLms\lib\Audit\AuditLog::record('Administrator Profile deletion', [
+                'summary' => 'Administrator profile deleted',
+                'event_type' => 'admin_profile.deleted',
+                'category' => 'administration',
+                'resource' => \FormaLms\lib\Audit\AuditLog::resource('admin_profile', $idst, $name, ['label' => 'Admin Profile']),
             ]);
         }
 
@@ -163,16 +161,17 @@ class AdminrulesAdmController extends AdmController
                 }
             }
 
+            $old_rules = $preference->getProfileRules($idst);
             $output['success'] = $preference->saveSpecialAdminRules($idst, $new_rules);
 
             if($output['success']){
                 // Updated Admin Rules Special
-                Events::trigger('core.logger.activitylog', [
-                    'action' => 'Updated Admin Rules Special',
-                    'details' => "Updated Admin Rules Special for: <br>" .
-                                "Profile Name: $name",
-                    'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-                    'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+                \FormaLms\lib\Audit\AuditLog::record('Updated Admin Rules Special', [
+                    'summary' => 'Administrator profile rules updated',
+                    'event_type' => 'admin_profile.rules_updated',
+                    'category' => 'administration',
+                    'resource' => \FormaLms\lib\Audit\AuditLog::resource('admin_profile', $idst, $name, ['label' => 'Admin Profile']),
+                    'changes' => \FormaLms\lib\Audit\AuditLog::diff(array_intersect_key($old_rules, $new_rules), $new_rules),
                 ]);
             }
 
@@ -215,6 +214,16 @@ class AdminrulesAdmController extends AdmController
 
             $output['success'] = $preference->saveLangAdminRules($idst, $new_lang);
 
+            if ($output['success']) {
+                \FormaLms\lib\Audit\AuditLog::record('Administrator Profile Languages Update', [
+                    'summary' => 'Languages available to an administrator profile changed',
+                    'event_type' => 'admin_profile.updated',
+                    'category' => 'administration',
+                    'resource' => \FormaLms\lib\Audit\AuditLog::resource('admin_profile', $idst, $this->model->getGroupName($idst), ['label' => 'Admin Profile']),
+                    'context' => ['Languages' => implode(', ', array_keys($_POST['admin_lang'] ?? []))],
+                ]);
+            }
+
             echo $this->json->encode($output);
         } else {
             $body = Form::openForm('add_rules_form', 'ajax.adm_server.php?r=adm/adminrules/lang&confirm=1')
@@ -251,16 +260,37 @@ class AdminrulesAdmController extends AdmController
                 $adm_perm = array_keys($_POST['adm_perm']);
             }
 
+            require_once _base_ . '/lib/lib.preference.php';
+            $old_perm = array_values((new AdminPreference())->getAdminPerm($idst));
             $res = $this->model->saveAdminPerm($idst, $adm_perm);
 
             if($res){
                 // Updated Admin Menu Permission
-                Events::trigger('core.logger.activitylog', [
-                    'action' => 'Updated Admin Menu Permission',
-                    'details' => "Updated Admin Menu Permission for: <br>" .
-                                "Profile Name: $name",
-                    'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-                    'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
+                $granted = array_diff($adm_perm, $old_perm);
+                $revoked = array_diff($old_perm, $adm_perm);
+                $roleNames = [];
+                if ($granted || $revoked) {
+                    $roleIds = implode(',', array_map('intval', array_merge($granted, $revoked)));
+                    $roleRs = sql_query('SELECT idst, roleid FROM %adm_role WHERE idst IN (' . $roleIds . ')');
+                    while ($roleRs && (list($roleIdst, $roleId) = sql_fetch_row($roleRs))) {
+                        $roleNames[$roleIdst] = $roleId;
+                    }
+                }
+                $describe = static function (array $ids) use ($roleNames) {
+                    return implode(', ', array_map(static function ($id) use ($roleNames) {
+                        return $roleNames[$id] ?? ('#' . $id);
+                    }, $ids));
+                };
+                \FormaLms\lib\Audit\AuditLog::record('Updated Admin Menu Permission', [
+                    'summary' => ($granted || $revoked) ? 'Administrator profile permissions changed' : 'Administrator profile permissions saved (no changes)',
+                    'event_type' => 'admin_profile.permissions_updated',
+                    'category' => 'administration',
+                    'resource' => \FormaLms\lib\Audit\AuditLog::resource('admin_profile', $idst, $name, ['label' => 'Admin Profile']),
+                    'context' => [
+                        'Permissions Granted' => $granted ? count($granted) . ': ' . $describe($granted) : '',
+                        'Permissions Revoked' => $revoked ? count($revoked) . ': ' . $describe($revoked) : '',
+                        'Total Permissions' => count($adm_perm),
+                    ],
                 ]);
             }
             $result_message = $res
@@ -344,16 +374,14 @@ class AdminrulesAdmController extends AdmController
                     $userIds[] = $this->acl_man->relativeId($userRec[ACL_INFO_USERID]);
                 }
                 // Added Users to admin profile
-                Events::trigger('core.logger.activitylog', [
-                    'action' => 'Added Users to admin profile',
-                    'details' => "Users added to admin profile: <br>" .
-                        "Profile Name: $profileName<br>" .
-                        "Users List: <br>" .
-                        implode("<br>", array_map(function ($u_idst, $u_userid) {
-                            return "Userid: $u_idst, Username: $u_userid";
-                        }, $userIdsts, $userIds)) . "<br>",
-                    'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-                    'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3)
+                \FormaLms\lib\Audit\AuditLog::record('Added Users to admin profile', [
+                    'summary' => 'Users assigned to administrator profile',
+                    'event_type' => 'admin_profile.members_added',
+                    'category' => 'administration',
+                    'resource' => \FormaLms\lib\Audit\AuditLog::resource('admin_profile', $idst, $profileName, ['label' => 'Admin Profile']),
+                    'related' => \FormaLms\lib\Audit\AuditLog::users(array_values($user_selected), $userIds),
+                    'related_total' => count($user_selected),
+                    'related_label' => 'Users',
                 ]);
                 Util::jump_to('index.php?r=adm/adminrules/admin_manage&idst=' . $idst . '&amp;res=ok_ins');
             }
@@ -389,6 +417,16 @@ class AdminrulesAdmController extends AdmController
 
         $result = $this->model->renameProfile($idst, $new_value);
 
+        if ($result) {
+            \FormaLms\lib\Audit\AuditLog::record('Administrator Profile Rename', [
+                'summary' => 'Administrator profile renamed',
+                'event_type' => 'admin_profile.updated',
+                'category' => 'administration',
+                'resource' => \FormaLms\lib\Audit\AuditLog::resource('admin_profile', $idst, $new_value, ['label' => 'Admin Profile']),
+                'changes' => ['name' => ['label' => 'Name', 'old' => \FormaLms\lib\Audit\AuditLog::scalarToString($old_value), 'new' => \FormaLms\lib\Audit\AuditLog::scalarToString($new_value)]],
+            ]);
+        }
+
         $output = [
             'success' => $result,
             'new_value' => $new_value,
@@ -413,13 +451,13 @@ class AdminrulesAdmController extends AdmController
             $userRec = $this->acl_man->getUser($idst_member, false);
             $u_userid = $this->acl_man->relativeId($userRec[ACL_INFO_USERID]);
             // Remove Users from admin profile
-            Events::trigger('core.logger.activitylog', [
-                'action' => 'Remove Users from admin profile',
-                'details' => "Users removed from admin profile: <br>" .
-                            "Profile Name: $profileName<br>".
-                            "Userid: $idst_member, Username: $u_userid",
-                'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-                'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3)
+            \FormaLms\lib\Audit\AuditLog::record('Remove Users from admin profile', [
+                'summary' => 'User removed from administrator profile',
+                'event_type' => 'admin_profile.member_removed',
+                'category' => 'administration',
+                'resource' => \FormaLms\lib\Audit\AuditLog::resource('admin_profile', $idst, $profileName, ['label' => 'Admin Profile']),
+                'related' => [\FormaLms\lib\Audit\AuditLog::user($idst_member, $userRec ?: null)],
+                'related_label' => 'User',
             ]);
         }
 

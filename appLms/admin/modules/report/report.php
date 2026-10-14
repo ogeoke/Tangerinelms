@@ -889,7 +889,7 @@ function report_columns_filter()
 
   $obj_report->get_columns_filter($reportTempData['columns_filter_category']);
 
-  if ((int) $obj_report->id_report === 4 && $reportTempData['columns_filter_category'] == 'users') {
+  if ((int) $obj_report->id_report === 4 && $reportTempData['columns_filter_category'] == 'users' && FormaLms\lib\Get::req('substep', DOTY_STRING, '') != 'columns_selection') {
     ob_end_clean();
     return Util::jump_to('index.php?r=adm/userselector/show&showSelectAll=true&instance=reportuser&id=' . $obj_report->id_report);
   }
@@ -1035,6 +1035,10 @@ function report_show_results($idrep = false)
 
   if ($download != false) {
     $export_filename = 'report_' . $filter_name . '_' . date('d_m_Y');
+    if (in_array($download, ['htm', 'csv', 'xls'], true)) {
+      require_once _lms_ . '/lib/lib.report.php';
+      report_audit_event('Report Export', 'Report exported', 'report.exported', 'report', $idrep ?: null, $filter_name, true, ['Format' => strtoupper($download === 'htm' ? 'html' : $download), 'Report Type' => $class_name ?? '']);
+    }
     switch ($download) {
       case 'htm':
         sendStrAsFile($obj_report->getHTML($data['columns_filter_category'], $data), $export_filename . '.html');
@@ -1604,6 +1608,8 @@ function download_report(){
       $filePath = $report_store_folder . '/' . $fileName;
 
       if (file_exists($filePath)) {
+          require_once _lms_ . '/lib/lib.report.php';
+          report_audit_event('Report Download', 'Generated report file downloaded', 'report.downloaded', 'report', $report_id, getReportNameById($report_id), true, ['Format' => $downloadType, 'File' => $fileName]);
           header('Content-Description: File Transfer');
           header('Content-Type: application/octet-stream');
           header('Content-Disposition: attachment; filename="' . $fileName . '"');
@@ -1711,11 +1717,15 @@ function reportDispatch($op)
       break;
     case 'generate_report':
       $reportId = FormaLms\lib\Get::req('idrep', DOTY_INT, false);
+      require_once _lms_ . '/lib/lib.report.php';
+      report_audit_event('Report Generation Request', 'Report generation requested', 'report.generation_requested', 'report', $reportId, getReportNameById($reportId));
       report_queue_save($reportId,true);
       break;
     case 'regenerate_report':
         $reportId = FormaLms\lib\Get::req('idrep', DOTY_INT, false);
         $params = ['report_status' => 'pending'];
+        require_once _lms_ . '/lib/lib.report.php';
+        report_audit_event('Report Generation Request', 'Report regeneration requested', 'report.generation_requested', 'report', $reportId, getReportNameById($reportId));
         report_queue_update($reportId, $params,true);
         break;
   } // end switch

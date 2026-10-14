@@ -88,13 +88,98 @@
             return value ? value.charAt(0).toUpperCase() + value.slice(1) : '';
         }
 
+        function element(tag, className, text) {
+            var node = document.createElement(tag);
+            if (className) node.className = className;
+            if (text !== undefined) node.textContent = text;
+            return node;
+        }
+
+        function fillList(container, rows) {
+            container.textContent = '';
+            (rows || []).forEach(function (row) {
+                var wrap = element('div');
+                wrap.appendChild(element('dt', '', row.label));
+                var value = element('dd');
+                value.appendChild(element('span', '', row.value === '' ? '—' : row.value));
+                wrap.appendChild(value);
+                container.appendChild(wrap);
+            });
+        }
+
+        function toggleSection(selector, visible) {
+            var section = drawerLayer.querySelector(selector);
+            if (section) section.hidden = !visible;
+        }
+
+        function changeValue(value, kind) {
+            var node = element('span', 'audit-change__value audit-change__value--' + kind, value === '' ? '(empty)' : value);
+            if (value === '') node.classList.add('is-empty');
+            return node;
+        }
+
+        function populateStructured(view) {
+            view = view || {};
+            var resourceFields = view.resource_fields || [], related = view.related || [], changes = view.changes || [], context = view.context || [];
+
+            drawerLayer.querySelector('[data-detail-resource-type]').textContent = view.resource_type || 'Resource';
+            fillList(drawerLayer.querySelector('[data-detail-resource]'), resourceFields);
+            var relatedWrap = drawerLayer.querySelector('[data-detail-related-wrap]'), relatedList = drawerLayer.querySelector('[data-detail-related]');
+            relatedList.textContent = '';
+            related.forEach(function (item) {
+                relatedList.appendChild(element('li', '', item));
+            });
+            if (view.related_total > related.length) relatedList.appendChild(element('li', 'audit-related__more', '… and ' + (view.related_total - related.length) + ' more'));
+            drawerLayer.querySelector('[data-detail-related-label]').textContent = (view.related_label || 'Related') + ' (' + (view.related_total || related.length) + ')';
+            relatedWrap.hidden = related.length === 0;
+            toggleSection('[data-detail-resource-section]', resourceFields.length > 0 || related.length > 0);
+
+            var changesBox = drawerLayer.querySelector('[data-detail-changes]');
+            changesBox.textContent = '';
+            changes.forEach(function (change) {
+                var row = element('div', 'audit-change' + (change.redacted ? ' audit-change--redacted' : ''));
+                row.appendChild(element('strong', 'audit-change__field', change.label));
+                var values = element('div', 'audit-change__values');
+                values.appendChild(changeValue(change.old, 'old'));
+                values.appendChild(element('span', 'audit-change__arrow', '→'));
+                values.appendChild(changeValue(change.new, 'new'));
+                row.appendChild(values);
+                changesBox.appendChild(row);
+            });
+            toggleSection('[data-detail-changes-section]', changes.length > 0);
+
+            fillList(drawerLayer.querySelector('[data-detail-context]'), context);
+            toggleSection('[data-detail-context-section]', context.length > 0);
+
+            var outcomes = view.outcomes || [], outcomesBox = drawerLayer.querySelector('[data-detail-outcomes]');
+            outcomesBox.textContent = '';
+            outcomes.forEach(function (group) {
+                var wrap = element('div', 'audit-related'), list = element('ul', '');
+                wrap.appendChild(element('h4', '', group.label + ' (' + group.total + ')'));
+                if (!group.items.length) list.appendChild(element('li', 'audit-related__more', 'None'));
+                group.items.forEach(function (item) {
+                    list.appendChild(element('li', '', item));
+                });
+                if (group.more > 0) list.appendChild(element('li', 'audit-related__more', '… and ' + group.more + ' more (not stored in the audit log)'));
+                wrap.appendChild(list);
+                outcomesBox.appendChild(wrap);
+            });
+            toggleSection('[data-detail-outcomes-section]', outcomes.length > 0);
+
+            var resultRow = drawerLayer.querySelector('[data-detail-result-row]');
+            resultRow.hidden = !view.result_label;
+            drawerLayer.querySelector('[data-detail-result]').textContent = view.result_label || '';
+        }
+
         function populateDrawer(log) {
             drawerData = log;
+            populateStructured(log.presentation);
             setDetail('[data-detail-id]', String(log.id));
             setDetail('[data-detail-type-breadcrumb]', titleCase(log.logtype) + ' Logs');
             setDetail('[data-detail-action]', log.action);
             setDetail('[data-detail-action-row]', log.action);
-            setDetail('[data-detail-event-type]', log.event_type || titleCase(log.logtype) + ' event');
+            var presentation = log.presentation || {};
+            setDetail('[data-detail-event-type]', presentation.resource_title ? (presentation.resource_type ? presentation.resource_type + ': ' : '') + presentation.resource_title : (log.event_type || titleCase(log.logtype) + ' event'));
             setDetail('[data-detail-date]', log.date);
             setDetail('[data-detail-date-row]', log.date);
             setDetail('[data-detail-user]', log.userid);

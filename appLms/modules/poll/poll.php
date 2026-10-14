@@ -98,14 +98,7 @@ function inspoll()
 
     list($id_poll) = sql_fetch_row(sql_query('SELECT LAST_INSERT_ID()'));
     if ($id_poll > 0) {
-        Events::trigger('core.logger.activitylog', [
-            'action' => 'Survey Object Creation',
-            'details' => "Survey Object Created: <br>" .
-                        "Object ID: $id_poll <br>",
-            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
-            'other_info' => ''
-            ]);
+        \FormaLms\lib\Audit\AuditLog::recordLearningObject('Survey Object Creation', 'Survey created', 'learning_object.created', 'poll', $id_poll, $title);
 
         Util::jump_to('' . urldecode($_POST['back_url']) . '&id_lo=' . $id_poll . '&create_result=1');
     } else {
@@ -182,14 +175,7 @@ function uppoll()
         return;
     }
 
-    Events::trigger('core.logger.activitylog', [
-        'action' => 'Survey Object Update',
-        'details' => "Survey Object Updated: <br>" .
-                    "Object ID: $id_poll <br>",
-        'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-        'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
-        'other_info' => ''
-        ]);
+    \FormaLms\lib\Audit\AuditLog::recordLearningObject('Survey Object Update', 'Survey title/description updated', 'learning_object.updated', 'poll', $id_poll, $title);
 
     require_once _lms_ . '/class.module/track.object.php';
     Track_Object::updateObjectTitle($id_poll, 'poll', $_POST['title']);
@@ -400,6 +386,7 @@ function movequestion($direction)
 		WHERE id_poll = '$id_poll' AND id_quest = '$id_quest'");
     }
     fixPageSequence($id_poll);
+    \FormaLms\lib\Audit\AuditLog::recordLearningObject('Survey Question Reorder', 'Question moved ' . $direction . ' in survey', 'learning_object.question_moved', 'poll', $id_poll, null, ['context' => ['Question ID' => $id_quest]]);
     Util::jump_to('index.php?modname=poll&op=modpollgui&id_poll=' . $id_poll . '&back_url=' . $back_coded);
 }
 
@@ -441,6 +428,7 @@ function movequest()
 		WHERE id_quest = '$id_quest'");
     }
     fixPageSequence($id_poll);
+    \FormaLms\lib\Audit\AuditLog::recordLearningObject('Survey Question Reorder', 'Question moved to another position in survey', 'learning_object.question_moved', 'poll', $id_poll, null, ['context' => ['Question ID' => $id_quest, 'From Position' => $source_seq, 'To Position' => $dest_seq]]);
     Util::jump_to('index.php?modname=poll&op=modpollgui&id_poll=' . $id_poll . '&back_url=' . $back_coded);
 }
 
@@ -622,14 +610,7 @@ function delquest()
 		SET sequence = sequence -1
 		WHERE sequence > '$seq'");
         fixPageSequence($id_poll);
-        Events::trigger('core.logger.activitylog', [
-            'action' => 'Survey Object Deletion',
-            'details' => "Survey Object Deleted: <br>" .
-                        "Object ID: $id_poll <br>",
-            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
-            'other_info' => ''
-            ]);
+        \FormaLms\lib\Audit\AuditLog::recordLearningObject('Survey Question Deletion', 'Question removed from survey', 'learning_object.question_deleted', 'poll', $id_poll, null, ['context' => ['Question ID' => $id_quest, 'Question Type' => $type_quest]]);
         Util::jump_to('index.php?modname=poll&op=modpollgui&id_poll=' . $id_poll . '&back_url=' . $url_coded);
     } else {
         $GLOBALS['page']->add(

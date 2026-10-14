@@ -3,6 +3,9 @@ $e = static function ($value) {
     return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
 };
 $date = !empty($logDetails['created_at']) ? Format::date($logDetails['created_at'], 'datetime', true) : '';
+$view = $presentation ?? AuditLogPresenter::present($logDetails);
+$resourceType = $view['resource_type'] ?: 'Resource';
+$subtitle = $view['resource_title'] !== '' ? $resourceType . ': ' . $view['resource_title'] : ($logDetails['event_type'] ?: ucfirst($logDetails['logtype']) . ' event');
 ?>
 <div class="audit-page audit-detail-page">
     <header class="audit-heading">
@@ -15,7 +18,7 @@ $date = !empty($logDetails['created_at']) ? Format::date($logDetails['created_at
         <a class="audit-btn" href="javascript:history.back()"><i data-lucide="chevron-left"></i> Back to Logs</a>
         <section class="audit-detail__hero"><span class="audit-detail__mark"></span>
             <div><h2><?= $e($logDetails['action']); ?></h2>
-                <p><?= $e($logDetails['event_type'] ?: ucfirst($logDetails['logtype']) . ' event'); ?></p>
+                <p><?= $e($subtitle); ?></p>
                 <time><i data-lucide="calendar"></i> <?= $e($date); ?></time>
             </div>
             <span class="audit-status audit-status--<?= $e($logDetails['severity']); ?>"><i></i><?= $e(ucfirst($logDetails['severity'])); ?></span>
@@ -36,6 +39,77 @@ $date = !empty($logDetails['created_at']) ? Format::date($logDetails['created_at
                 </div>
             </article>
         </section>
+        <?php if ($view['resource_fields'] || $view['related']): ?>
+            <section class="audit-detail__section"><h3>Affected <?= $e($resourceType); ?></h3>
+                <dl>
+                    <?php foreach ($view['resource_fields'] as $field): ?>
+                        <div>
+                            <dt><?= $e($field['label']); ?></dt>
+                            <dd><span><?= $e($field['value']); ?></span></dd>
+                        </div>
+                    <?php endforeach; ?>
+                </dl>
+                <?php if ($view['related']): ?>
+                    <div class="audit-related"><h4><?= $e($view['related_label'] . ' (' . $view['related_total'] . ')'); ?></h4>
+                        <ul>
+                            <?php foreach ($view['related'] as $item): ?>
+                                <li><?= $e($item); ?></li>
+                            <?php endforeach; ?>
+                            <?php if ($view['related_total'] > count($view['related'])): ?>
+                                <li class="audit-related__more">… and <?= (int)($view['related_total'] - count($view['related'])); ?> more</li>
+                            <?php endif; ?>
+                        </ul>
+                    </div>
+                <?php endif; ?>
+            </section>
+        <?php endif; ?>
+        <?php if ($view['changes']): ?>
+            <section class="audit-detail__section"><h3>Changes</h3>
+                <div class="audit-changes">
+                    <?php foreach ($view['changes'] as $change): ?>
+                        <div class="audit-change<?= $change['redacted'] ? ' audit-change--redacted' : ''; ?>">
+                            <strong class="audit-change__field"><?= $e($change['label']); ?></strong>
+                            <div class="audit-change__values">
+                                <span class="audit-change__value audit-change__value--old<?= $change['old'] === '' ? ' is-empty' : ''; ?>"><?= $e($change['old'] === '' ? '(empty)' : $change['old']); ?></span>
+                                <span class="audit-change__arrow">→</span>
+                                <span class="audit-change__value audit-change__value--new<?= $change['new'] === '' ? ' is-empty' : ''; ?>"><?= $e($change['new'] === '' ? '(empty)' : $change['new']); ?></span>
+                            </div>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+            </section>
+        <?php endif; ?>
+        <?php if ($view['context']): ?>
+            <section class="audit-detail__section"><h3>Additional Details</h3>
+                <dl>
+                    <?php foreach ($view['context'] as $item): ?>
+                        <div>
+                            <dt><?= $e($item['label']); ?></dt>
+                            <dd><span><?= $e($item['value']); ?></span></dd>
+                        </div>
+                    <?php endforeach; ?>
+                </dl>
+            </section>
+        <?php endif; ?>
+        <?php if ($view['outcomes']): ?>
+            <section class="audit-detail__section"><h3>Results by User</h3>
+                <?php foreach ($view['outcomes'] as $group): ?>
+                    <div class="audit-related"><h4><?= $e($group['label'] . ' (' . $group['total'] . ')'); ?></h4>
+                        <ul>
+                            <?php if (!$group['items']): ?>
+                                <li class="audit-related__more">None</li>
+                            <?php endif; ?>
+                            <?php foreach ($group['items'] as $item): ?>
+                                <li><?= $e($item); ?></li>
+                            <?php endforeach; ?>
+                            <?php if ($group['more'] > 0): ?>
+                                <li class="audit-related__more">… and <?= (int)$group['more']; ?> more (not stored in the audit log)</li>
+                            <?php endif; ?>
+                        </ul>
+                    </div>
+                <?php endforeach; ?>
+            </section>
+        <?php endif; ?>
         <section class="audit-detail__section"><h3>Event Details</h3>
             <dl>
                 <div>
@@ -46,6 +120,12 @@ $date = !empty($logDetails['created_at']) ? Format::date($logDetails['created_at
                     <dt>Log Type</dt>
                     <dd><?= $e(ucfirst($logDetails['logtype'])); ?></dd>
                 </div>
+                <?php if ($view['result_label'] !== ''): ?>
+                    <div>
+                        <dt>Result</dt>
+                        <dd><?= $e($view['result_label']); ?></dd>
+                    </div>
+                <?php endif; ?>
                 <div>
                     <dt>Date &amp; Time</dt>
                     <dd><?= $e($date); ?></dd>
@@ -69,7 +149,7 @@ $date = !empty($logDetails['created_at']) ? Format::date($logDetails['created_at
             </dl>
         </section>
         <section class="audit-detail__section"><h3>Description</h3>
-            <div class="audit-description"><?= nl2br($e(stripslashes((string)$logDetails['detail']))); ?></div>
+            <div class="audit-description"><?= nl2br($e($view['description'])); ?></div>
         </section>
         <details class="audit-technical">
             <summary><span><i data-lucide="chevron-down"></i> Technical Information</span>

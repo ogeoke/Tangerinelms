@@ -476,8 +476,9 @@ class AggregatedCertificate implements Accessible
 
     public function getCoursePathList()
     {
+        $tenant_query = getTenantQuery('%lms_coursepath');
         $q = ' SELECT id_path, path_name, path_descr
-             FROM %lms_coursepath ';
+             FROM %lms_coursepath where 1=1 ' . $tenant_query ;
         $rs = sql_query($q);
 
         $coursepathArr['data'] = [];
@@ -1047,6 +1048,17 @@ class AggregatedCertificate implements Accessible
             . intval($id_association)
             . ') ';
         $rs = sql_query($query);
+        if ($rs) {
+            \FormaLms\lib\Audit\AuditLog::record('Aggregated Certificate Assignment', [
+                'summary' => 'Aggregated certificate made available to user (requirements completed)',
+                'event_type' => 'aggregated_certificate.assigned',
+                'category' => 'certificate',
+                'resource' => \FormaLms\lib\Audit\AuditLog::resource('aggregated_certificate', $id_certificate, $this->getAggrCertName($id_certificate) ?: null),
+                'related' => [\FormaLms\lib\Audit\AuditLog::user((int) $id_user)],
+                'related_label' => 'User',
+                'context' => ['Association ID' => (int) $id_association],
+            ]);
+        }
 
         return $rs;
     }

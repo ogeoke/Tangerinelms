@@ -92,5 +92,11 @@ Events::listen('core.tiga.badgeNotify',function($event){
     $tigaEvent->run('badgeNotifier',[$eventData]);
 });
 
+Events::listen('core.tenant.created', function($event) {
+    $tigaEvent = new TigaEvent(false);
 
+    $tenantId = (int) $event['tenantId'];
+
+    $tigaEvent->run('createDefaultTigaBadgesForTenant', [$tenantId]);
+});
 

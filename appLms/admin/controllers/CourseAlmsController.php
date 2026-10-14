@@ -140,7 +140,7 @@ class CourseAlmsController extends AlmsController
             $courseFilter = [];
             $courseFilter['text'] = '';
             $courseFilter['classroom'] = false;
-            $courseFilter['descendants'] = false;
+            $courseFilter['descendants'] = true;
             $courseFilter['waiting'] = false;
             $courseFilter['tenant_id'] = null;
             $this->session->set('course_filter', $courseFilter);
@@ -426,15 +426,13 @@ class CourseAlmsController extends AlmsController
                     $result['new_name'] = stripslashes($new_name);
 
                     // Category Info Edit
-                    Events::trigger('core.logger.activitylog', [
-                        'action' => 'Category Info Edit',
-                        'details' => "Category Info Edited: <br>" .
-                            "Category ID: $node_id <br>" .
-                            "Old Category Name: $old_name <br>" .
-                            "New Category Name: $new_name",
-                        'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-                        'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
-                        'other_info' => ''
+                    \FormaLms\lib\Audit\AuditLog::record('Category Info Edit', [
+                        'summary' => 'Course category updated',
+                        'event_type' => 'course_category.updated',
+                        'category' => 'course',
+                        'resource' => \FormaLms\lib\Audit\AuditLog::resource('course_category', $node_id, stripslashes($new_name), ['label' => 'Category']),
+                        'changes' => \FormaLms\lib\Audit\AuditLog::diff(['name' => $old_name], ['name' => stripslashes($new_name)]),
+                        'context' => ['Status' => $new_status],
                     ]);
 
                 }
@@ -475,14 +473,12 @@ class CourseAlmsController extends AlmsController
                         $success = true;
 
                         // Category Creation
-                        Events::trigger('core.logger.activitylog', [
-                            'action' => 'Category Creation',
-                            'details' => "New Category Created: <br>" .
-                                "Category ID: $new_node_id <br>" .
-                                "Category Name: $node_name",
-                            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-                            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
-                            'other_info' => ''
+                        \FormaLms\lib\Audit\AuditLog::record('Category Creation', [
+                            'summary' => 'Course category created',
+                            'event_type' => 'course_category.created',
+                            'category' => 'course',
+                            'resource' => \FormaLms\lib\Audit\AuditLog::resource('course_category', $new_node_id, stripslashes($node_name), ['label' => 'Category']),
+                            'context' => ['Parent Category ID' => $node_id],
                         ]);
 
                     }
@@ -514,15 +510,14 @@ class CourseAlmsController extends AlmsController
                 $result = ['success' => $treecat->deleteTreeById($node_id)];
 
                 // Category Deletion
-                Events::trigger('core.logger.activitylog', [
-                    'action' => 'Category Deletion',
-                    'details' => "Category Deleted: <br>" .
-                        "Category ID: $node_id <br>" .
-                        "Category Name: $cat_name",
-                    'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-                    'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
-                    'other_info' => ''
-                ]);
+                if ($result['success']) {
+                    \FormaLms\lib\Audit\AuditLog::record('Category Deletion', [
+                        'summary' => 'Course category deleted',
+                        'event_type' => 'course_category.deleted',
+                        'category' => 'course',
+                        'resource' => \FormaLms\lib\Audit\AuditLog::resource('course_category', $node_id, $cat_name, ['label' => 'Category']),
+                    ]);
+                }
 
                 echo $this->json->encode($result);
                 break;
@@ -539,6 +534,16 @@ class CourseAlmsController extends AlmsController
                 $node_dest = FormaLms\lib\Get::req('dest', DOTY_INT, 0);
                 $model = new CoursecategoryAlms();
                 $result = ['success' => $model->moveFolder($node_id, $node_dest)];
+
+                // Category Move
+                \FormaLms\lib\Audit\AuditLog::record('Category Move', [
+                    'summary' => $result['success'] ? 'Course category moved' : 'Course category moved (operation failed)',
+                    'event_type' => 'course_category.moved',
+                    'category' => 'course',
+                    'result' => $result['success'] ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+                    'resource' => \FormaLms\lib\Audit\AuditLog::resource('course_category', $node_id, $treecat->getCategoryName($node_id), ['label' => 'Category']),
+                    'context' => ['Destination Category ID' => $node_dest],
+                ]);
 
                 echo $this->json->encode($result);
                 break;
@@ -574,7 +579,8 @@ class CourseAlmsController extends AlmsController
         $id_category = FormaLms\lib\Get::req('node_id', DOTY_INT, (int)$this->_getSessionTreeData('id_category', 0));
         $filter_text = $this->session->get('course_filter')['text'];
         $classroom = $this->session->get('course_filter')['classroom'];
-        $descendants = $this->session->get('course_filter')['descendants'];
+        // Defaults to true when no filter is stored yet (e.g. right after Reset)
+        $descendants = $this->session->get('course_filter')['descendants'] ?? true;
         $waiting = $this->session->get('course_filter')['waiting'];
         $tenant_id = $this->session->get('course_filter')['tenant_id'];
         $courseStatus = FormaLms\lib\Get::req('view', DOTY_STRING, '');
@@ -775,6 +781,7 @@ class CourseAlmsController extends AlmsController
             $query = "SELECT * FROM %lms_course WHERE idCourse = '" . $idCourseToDulicate . "' ";
             $result = sql_query($query);
             $courseData = sql_fetch_assoc($result);
+            $sourceCourseInfo = $courseData ?: [];
 
             foreach ($courseData as $k => $v) {
                 $courseData[$k] = sql_escape_string($v);
@@ -1249,6 +1256,23 @@ class CourseAlmsController extends AlmsController
                 }
             }
 
+            require_once _lms_ . '/lib/lib.course.php';
+            $newCourse = new FormaCourse($newCourseId);
+            $copied = array_keys(array_filter([
+                'Images' => !empty($duplicateImages),
+                'Learning Objects' => !empty($learningObjectsIdOrgs),
+                'Announcements' => !empty($duplicateAdvice),
+            ]));
+            \FormaLms\lib\Audit\AuditLog::record('Course Duplication', [
+                'summary' => 'Course duplicated',
+                'event_type' => 'course.duplicated',
+                'category' => 'course',
+                'resource' => \FormaLms\lib\Audit\AuditLog::course($newCourseId, $newCourse->getAllInfo() ?: []),
+                'related' => [\FormaLms\lib\Audit\AuditLog::resource('course', $idCourseToDulicate, $sourceCourseInfo['name'] ?? null, ['label' => 'Source Course', 'code' => $sourceCourseInfo['code'] ?? ''])],
+                'related_label' => 'Duplicated From',
+                'context' => ['Copied Content' => $copied ? implode(', ', $copied) : 'Course settings only'],
+            ]);
+
             ob_clean();
             echo $this->json->encode(['success' => true]);
         }
@@ -1281,7 +1305,31 @@ class CourseAlmsController extends AlmsController
 
             // , $list_of_assign_obj, $list_of_who
 
-            if (!$cert->updateCertificateCourseAssign($id_course, $_POST['certificate_assign'], $_POST['certificate_ex_assign'], $point_required, $_POST['certificate_assign_minutes'])) {
+            $old_assign = [];
+            foreach ((array) $cert->getCourseCertificate($id_course) as $id_cert => $assign_info) {
+                $old_assign['certificate_' . $id_cert] = (int) ($assign_info['available_for_status'] ?? 0);
+            }
+            $new_assign = [];
+            $assign_labels = [];
+            foreach ((array) $cert->getCertificateList() as $id_cert => $cert_row) {
+                $assign_labels['certificate_' . $id_cert] = 'Certificate: ' . $cert_row[CERT_NAME];
+                $old_assign += ['certificate_' . $id_cert => 0];
+                $new_assign['certificate_' . $id_cert] = (int) ($_POST['certificate_assign'][$id_cert] ?? 0);
+            }
+            $assign_ok = $cert->updateCertificateCourseAssign($id_course, $_POST['certificate_assign'], $_POST['certificate_ex_assign'], $point_required, $_POST['certificate_assign_minutes']);
+            $assign_status_values = [0 => 'Not assigned', AVS_ASSIGN_FOR_ALL_STATUS => 'Assigned for all statuses', AVS_ASSIGN_FOR_STATUS_INCOURSE => 'Assigned when in course', AVS_ASSIGN_FOR_STATUS_COMPLETED => 'Assigned when completed'];
+            \FormaLms\lib\Audit\AuditLog::record('Course Certificate Assignment Edit', [
+                'summary' => $assign_ok ? 'Certificates assigned to the course updated' : 'Certificates assigned to the course updated (operation failed)',
+                'event_type' => 'course.certificate_updated',
+                'category' => 'certificate',
+                'result' => $assign_ok ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+                'resource' => \FormaLms\lib\Audit\AuditLog::course($id_course, $this->model->getInfo($id_course) ?: []),
+                'changes' => \FormaLms\lib\Audit\AuditLog::diff($old_assign, $new_assign, [
+                    'labels' => $assign_labels,
+                    'values' => array_fill_keys(array_keys($new_assign), $assign_status_values),
+                ]),
+            ]);
+            if (!$assign_ok) {
                 Util::jump_to('index.php?r=' . $this->base_link_course . '/show&err=_up_cert_err');
             } else {
                 Util::jump_to('index.php?r=' . $this->base_link_course . '/show&res=_up_cert_ok');
@@ -1419,6 +1467,14 @@ class CourseAlmsController extends AlmsController
             $course_idst = &$course_man->getCourseIdstGroupLevel($id_course);
 
             $result = createCourseMenuFromCustom($id_custom, $id_course, $course_idst);
+            \FormaLms\lib\Audit\AuditLog::record('Course Menu Edit', [
+                'summary' => $result ? 'Course menu replaced with a custom menu' : 'Course menu replaced with a custom menu (operation failed)',
+                'event_type' => 'course.menu_updated',
+                'category' => 'course',
+                'result' => $result ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+                'resource' => \FormaLms\lib\Audit\AuditLog::course($id_course, $this->model->getInfo($id_course) ?: []),
+                'context' => ['Custom Menu ID' => $id_custom],
+            ]);
 
             if ($this->session->get('idCourse') == $id_course) {
                 $query = "SELECT module.idModule, main.idMain
@@ -1772,29 +1828,16 @@ class CourseAlmsController extends AlmsController
         $applyToExistingTenants = FormaLms\lib\Get::req('applyToExistingTenants', DOTY_INT, 0);
 
         $op_res = $this->model->updateDefaultCourse($courseId, $action, $applyToExistingTenants);
+        \FormaLms\lib\Audit\AuditLog::record('Default Course Update', [
+            'summary' => $action === 'set' ? 'Course set as default course' : 'Course removed from default courses',
+            'event_type' => 'course.default_updated',
+            'category' => 'course',
+            'result' => $op_res ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+            'resource' => \FormaLms\lib\Audit\AuditLog::course($courseId, $this->model->getInfo($courseId) ?: []),
+            'context' => ['Applied to existing tenants' => $applyToExistingTenants ? 'Yes' : ''],
+        ]);
         $res = ['success' => $op_res, 'course_id' => $courseId, 'action' => $action];
 
         echo $this->json->encode($res);
-    }
-
-    public function ai_course_builder()
-    {
-        $idst = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
-        $token = bin2hex(random_bytes(32));
-
-        $expiresAt = date('Y-m-d H:i:s', strtotime('+10 minutes'));
-
-        sql_query("DELETE FROM core_sso_tokens WHERE user_id = $idst");
-
-        sql_query("
-            INSERT INTO core_sso_tokens (user_id, token, expires_at)
-            VALUES ($idst, '$token', '$expiresAt')
-        ");
-
-        $redirectUrl = strtolower(\EnvUtil::getEnv('AI_COURSE_BUILDER_URL'));
-        $redirectUrl .= "/sso-login?token=" . urlencode($token);
-
-        header("Location: $redirectUrl");
-        exit;
     }
 }

@@ -1,8 +1,8 @@
 .admin-dashboard {
     --dash-page: #f7f9fc;
     --dash-surface: #ffffff;
-    --dash-text: #10244a;
-    --dash-heading: #082b63;
+    --dash-text: color-mix(in srgb, var(--color-primary) 70%, black 30%);
+    --dash-heading: color-mix(in srgb, var(--color-primary) 85%, black 15%);
     --dash-muted: #687792;
     --dash-border: #e5eaf1;
     color-scheme: light;
@@ -59,28 +59,6 @@ html[data-theme="dark"] .dashboard-welcome {
     width: 17px;
     height: 17px;
     color: var(--color-primary);
-}
-
-.dashboard-welcome {
-    background: linear-gradient(110deg, color-mix(in srgb, var(--color-primary) 7%, white), color-mix(in srgb, var(--color-primary) 2%, white));
-    border: 1px solid color-mix(in srgb, var(--color-primary) 10%, #e5eaf1);
-    border-radius: 12px;
-    padding: 23px 24px;
-    margin-bottom: 18px;
-}
-
-.dashboard-welcome__eyebrow,
-.dashboard-welcome > p {
-    margin: 0;
-    color: #52627d;
-}
-
-.dashboard-welcome h2 {
-    color: var(--dash-heading);
-    font-size: clamp(1.55rem, 2.3vw, 2.25rem);
-    line-height: 1.15;
-    margin: 5px 0 9px;
-    font-weight: 500;
 }
 
 .dashboard-quick-actions {
@@ -346,17 +324,105 @@ html[data-theme="dark"] .dashboard-welcome {
 
 .top-courses li {
     display: grid;
-    grid-template-columns: 26px 38px minmax(100px, 1fr) minmax(125px, .55fr);
+    grid-template-columns: 26px 36px minmax(0, 1fr) 62px 62px minmax(96px, .7fr);
     align-items: center;
     gap: 10px;
-    padding: 8px 0;
+    padding: 9px 0;
+}
+
+.top-courses li + li:not(.top-courses__head + li) {
+    border-top: 1px solid var(--dash-border);
+}
+
+.top-courses__head {
+    margin-bottom: 4px;
+    padding: 8px 0 !important;
+    border-radius: 8px;
+    background: #f5f7fb;
+    color: #344766;
+    font-size: .7rem;
+    font-weight: 600;
+}
+
+.top-courses__head > span {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    white-space: nowrap;
+}
+
+.top-courses__head > span:first-child {
+    justify-content: center;
+}
+
+.top-courses__head-course {
+    grid-column: 2 / 4;
+}
+
+.top-courses__head svg {
+    width: 13px;
+    height: 13px;
+    flex: none;
+}
+
+.top-courses__hint {
+    position: relative;
+    display: inline-flex;
+    cursor: help;
+    color: var(--dash-muted);
+}
+
+.top-courses__hint::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    top: calc(100% + 8px);
+    right: -6px;
+    z-index: 20;
+    width: max-content;
+    max-width: 220px;
+    padding: 7px 10px;
+    border-radius: 6px;
+    background: var(--color-primary);
+    color: #fff;
+    font-size: .7rem;
+    font-weight: 500;
+    line-height: 1.35;
+    white-space: normal;
+    box-shadow: 0 6px 18px rgba(15, 35, 70, .18);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity .12s ease;
+}
+
+.top-courses__hint:hover::after,
+.top-courses__hint:focus-visible::after {
+    opacity: 1;
+    visibility: visible;
+}
+
+.top-courses__metric {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.top-courses__metric strong {
+    color: var(--color-primary);
+    font-size: .8rem;
+    line-height: 1.2;
+}
+
+.top-courses__metric small {
+    font-size: .66rem;
+    color: var(--dash-muted);
 }
 
 .top-courses__progress {
-    display: grid;
-    grid-template-columns: minmax(70px, 1fr) 42px;
-    align-items: center;
-    gap: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
     min-width: 0;
 }
 
@@ -392,7 +458,7 @@ html[data-theme="dark"] .dashboard-welcome {
 }
 
 .top-courses__name strong {
-    color: #142b51;
+    color: var(--color-primary);
     font-size: .78rem;
     white-space: nowrap;
     text-overflow: ellipsis;
@@ -419,11 +485,10 @@ html[data-theme="dark"] .dashboard-welcome {
 }
 
 .top-courses__percentage {
-    color: #263b5d;
-    font-size: .75rem;
-    font-weight: 600;
+    color: var(--color-primary);
+    font-size: .8rem;
+    font-weight: 700;
     line-height: 1;
-    text-align: right;
     white-space: nowrap;
 }
 
@@ -683,12 +748,30 @@ html[data-theme="dark"] .dashboard-welcome {
     }
 
     .top-courses li {
-        grid-template-columns: 26px 34px minmax(120px, 1fr);
+        grid-template-columns: 26px 34px repeat(3, minmax(0, 1fr));
+        row-gap: 6px;
     }
 
-    .top-courses__progress {
-        grid-column: 2 / 4;
-        width: 100%;
+    /* Column labels are inline on each row here; keep only "Access Rate" + its hint. */
+    .top-courses__head {
+        background: none !important;
+    }
+
+    .top-courses__head > span:not(:last-child) {
+        display: none;
+    }
+
+    .top-courses__head > span:last-child {
+        grid-column: 1 / -1;
+        justify-content: flex-end;
+    }
+
+    .top-courses__name {
+        grid-column: 3 / -1;
+    }
+
+    .top-courses__metric--enrolled {
+        grid-column: 3;
     }
 
     .reports-form {

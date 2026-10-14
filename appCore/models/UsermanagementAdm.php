@@ -1113,6 +1113,16 @@ class UsermanagementAdm extends Model implements Accessible
         return $output;
     }
 
+    /**
+     * Readable name of an ADMIN_GROUP_* level for audit events.
+     */
+    public static function levelLabel($level)
+    {
+        $labels = [ADMIN_GROUP_GODADMIN => 'Super Administrator', ADMIN_GROUP_ADMIN => 'Administrator', ADMIN_GROUP_USER => 'User'];
+
+        return $labels[$level] ?? (string)$level;
+    }
+
     public function getUserLevel($idst = false)
     {
         $level = ADMIN_GROUP_USER;
@@ -1381,6 +1391,17 @@ class UsermanagementAdm extends Model implements Accessible
                     //subscribe user to level group
                     $lev_group = $acl_man->getGroupST($level);
                     $acl_man->addToGroup($lev_group, $idst);
+
+                    // level groups live outside the user row, so updateUser()'s profile audit cannot see this change
+                    if ($old_level !== $level) {
+                        \FormaLms\lib\Audit\AuditLog::record('User Level Change', [
+                            'summary' => 'User administrator level changed',
+                            'event_type' => 'user.level_changed',
+                            'category' => 'security',
+                            'resource' => \FormaLms\lib\Audit\AuditLog::user($idst),
+                            'changes' => ['level' => ['label' => 'Level', 'old' => self::levelLabel($old_level), 'new' => self::levelLabel($level)]],
+                        ]);
+                    }
                 }
 
                 //set preferences
@@ -2741,6 +2762,18 @@ class UsermanagementAdm extends Model implements Accessible
         $query = "UPDATE %adm_user SET pass='" . $this->aclManager->encrypt($new_password) . "', force_change = '" . (int)$force_changepwd . "' WHERE idst=" . (int)$idst;
         $res = sql_query($query);
 
+        // raw update outside FormaACLManager::updateUser(), which audits other password changes
+        if ($res) {
+            $auditUser = \FormaLms\lib\Audit\AuditLog::user($idst);
+            \FormaLms\lib\Audit\AuditLog::record('User Password Reset', [
+                'summary' => 'Password set by an administrator',
+                'event_type' => 'user.password_reset',
+                'category' => 'security',
+                'resource' => $auditUser,
+                'context' => ['Force Change At Next Login' => $force_changepwd ? 'Yes' : 'No'],
+            ]);
+        }
+
         return $res ? true : false; //TO DO: check affected rows
     }
 
@@ -2805,6 +2838,16 @@ class UsermanagementAdm extends Model implements Accessible
         $this->aclManager->deleteTempUsers($approved);
 
         if (!empty($approved)) {
+            \FormaLms\lib\Audit\AuditLog::record('Pending Users Approval', [
+                'summary' => 'Pending user registrations approved',
+                'event_type' => 'user.registration_approved',
+                'category' => 'user',
+                'resource' => \FormaLms\lib\Audit\AuditLog::resource('user', null, 'Pending registrations', ['label' => 'Users']),
+                'related' => \FormaLms\lib\Audit\AuditLog::users(array_map('intval', $approved)),
+                'related_total' => count($approved),
+                'related_label' => 'Approved Users',
+            ]);
+
             $pl_man = &PlatformManager::createInstance();
             $array_subst = ['[url]' => FormaLms\lib\Get::site_url()]; //$GLOBALS[$pl_man->getHomePlatform()]['url']);
             $msg_composer2 = new EventMessageComposer();
@@ -2820,7 +2863,32 @@ class UsermanagementAdm extends Model implements Accessible
 
     public function deleteWaitingUsers($arr_idst)
     {
-        return $this->aclManager->deleteTempUsers($arr_idst);
+        $auditInfo = [];
+        try {
+            $auditInfo = (array) $this->aclManager->getTempUsers(is_array($arr_idst) ? $arr_idst : [$arr_idst], false);
+        } catch (\Throwable $e) {
+            $auditInfo = [];
+        }
+        $result = $this->aclManager->deleteTempUsers($arr_idst);
+
+        if ($result && !empty($arr_idst)) {
+            $ids = is_array($arr_idst) ? $arr_idst : [$arr_idst];
+            $usernames = [];
+            foreach ($ids as $idst) {
+                $usernames[] = isset($auditInfo[$idst]['userid']) ? $this->aclManager->relativeId($auditInfo[$idst]['userid']) : '';
+            }
+            \FormaLms\lib\Audit\AuditLog::record('Pending Users Rejection', [
+                'summary' => 'Pending user registrations deleted',
+                'event_type' => 'user.registration_rejected',
+                'category' => 'user',
+                'resource' => \FormaLms\lib\Audit\AuditLog::resource('user', null, 'Pending registrations', ['label' => 'Users']),
+                'related' => \FormaLms\lib\Audit\AuditLog::users(array_map('intval', $ids), $usernames),
+                'related_total' => count($ids),
+                'related_label' => 'Deleted Requests',
+            ]);
+        }
+
+        return $result;
     }
 
     public function getWaitingUsersIds($filter = false)
@@ -4086,6 +4154,16 @@ class UsermanagementAdm extends Model implements Accessible
 
             sql_query("DELETE FROM core_deleted_user WHERE idst IN ($restoredList)");
             sql_query("DELETE FROM learning_courseuser_deleted WHERE idUser IN ($restoredList)");
+
+            \FormaLms\lib\Audit\AuditLog::record('Deleted Users Restore', [
+                'summary' => 'Deleted users restored',
+                'event_type' => 'user.restored',
+                'category' => 'user',
+                'resource' => \FormaLms\lib\Audit\AuditLog::resource('user', null, 'Restored users', ['label' => 'Users']),
+                'related' => \FormaLms\lib\Audit\AuditLog::users(array_map('intval', $restored)),
+                'related_total' => count($restored),
+                'related_label' => 'Restored Users',
+            ]);
         }
 
         return count($restored) > 0;

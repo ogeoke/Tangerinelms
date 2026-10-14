@@ -19,8 +19,35 @@ defined('IN_FORMA') or exit('Direct access is forbidden.');
  */
 
 if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+    /**
+     * Audit event for a curriculum (course path) change; $related lists users or courses involved.
+     */
+    function coursepathAudit($action, $summary, $eventType, $id_path, $ok, array $context = [], array $related = [], $related_label = '', $category = 'course')
+    {
+        $path_info = [];
+        $row = sql_fetch_assoc(sql_query('SELECT path_code, path_name FROM %lms_coursepath WHERE id_path = ' . (int) $id_path));
+        if ($row) {
+            $path_info = $row;
+        }
+        $event = [
+            'summary' => $ok ? $summary : $summary . ' (operation failed)',
+            'event_type' => $eventType,
+            'category' => $category,
+            'result' => $ok ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+            'resource' => \FormaLms\lib\Audit\AuditLog::resource('coursepath', $id_path, $path_info['path_name'] ?? null, ['label' => 'Curriculum', 'code' => $path_info['path_code'] ?? '']),
+            'context' => array_filter($context),
+        ];
+        if ($related) {
+            $event['related'] = array_slice($related, 0, \FormaLms\lib\Audit\AuditLog::MAX_RELATED);
+            $event['related_total'] = count($related);
+            $event['related_label'] = $related_label;
+        }
+        \FormaLms\lib\Audit\AuditLog::record($action, $event);
+    }
+
     function pathlist()
     {
+        $tenant_query = getTenantQuery( "%lms_coursepath");
         checkPerm('view');
 
         require_once _base_ . '/lib/lib.table.php';
@@ -39,7 +66,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         $query_pathlist = '
 	SELECT id_path, path_code, path_name, path_descr
-	FROM %lms_coursepath ';
+	FROM %lms_coursepath WHERE 1 ' . $tenant_query;
 
         if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
             require_once _base_ . '/lib/lib.preference.php';
@@ -55,7 +82,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                         . " WHERE idUser = '" . $id_user . "'";
 
                 $result = sql_query($query);
-                $admin_courses['coursepath'] = [];
+                $admin_courses['coursepath'] =  $admin_courses['coursepath'] ?? [];
 
                 while (list($id_path) = sql_fetch_row($result)) {
                     $admin_courses['coursepath'][$id_path] = $id_path;
@@ -76,11 +103,11 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             }
 
             if ($all_courses) {
-                $query_pathlist .= 'WHERE 1 ';
+                $query_pathlist .= 'AND 1 ';
             } elseif (empty($admin_courses['coursepath'])) {
-                $query_pathlist .= 'WHERE 0';
+                $query_pathlist .= 'AND 0';
             } else {
-                $query_pathlist .= 'WHERE id_path IN (' . implode(',', $admin_courses['coursepath']) . ') ';
+                $query_pathlist .= 'AND id_path IN (' . implode(',', $admin_courses['coursepath']) . ') ';
             }
         }
         $query_pathlist .= ' ORDER BY path_name ';
@@ -265,7 +292,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         $path_code = sanitizeData($_POST['path_code']);
         $path_descr = sanitizeData($_POST['path_descr']);
         $subscribe_method = sanitizeInt($_POST['subscribe_method']);
-
+        $tenant_query = getTenantQuery($GLOBALS['prefix_lms'] . "_coursepath");
         if(!empty($_POST['path_name'])){
             $_POST['path_name'] = sanitizeData($_POST['path_name']);
             $path_name = $_POST['path_name'];
@@ -282,7 +309,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 			path_name = '" . $path_name . "',
 			path_descr = '" . $path_descr . "',
 			subscribe_method = '" . $subscribe_method . "'
-		WHERE id_path = '" . $idPath . "'";
+		WHERE id_path = '" . $idPath . "'" . $tenant_query;
             $re = sql_query($query_update);
         } else {
             // Create new
@@ -296,6 +323,9 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             $re = sql_query($query_insert);
 
             list($id_path) = sql_fetch_row(sql_query('SELECT LAST_INSERT_ID()'));
+            if ($re) {
+                updateTenantIdAfterInsert($GLOBALS['prefix_lms'] . "_coursepath", null, 'id_path');
+            }
             if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
                 require_once _base_ . '/lib/lib.preference.php';
                 $adminManager = new AdminPreference();
@@ -641,6 +671,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         $path_man = new CoursePath_Manager();
         $path_man->moveDown($id_path, $id_slot, $id_course);
+        coursepathAudit('Curriculum Order Change', 'Course moved down in curriculum', 'coursepath.reordered', $id_path, true, ['Slot ID' => $id_slot], [\FormaLms\lib\Audit\AuditLog::course($id_course)], 'Course');
         Util::jump_to('index.php?modname=coursepath&op=pathelem&of_platform=lms&id_path=' . $id_path);
     }
 
@@ -656,6 +687,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         $path_man = new CoursePath_Manager();
         $path_man->moveUp($id_path, $id_slot, $id_course);
+        coursepathAudit('Curriculum Order Change', 'Course moved up in curriculum', 'coursepath.reordered', $id_path, true, ['Slot ID' => $id_slot], [\FormaLms\lib\Audit\AuditLog::course($id_course)], 'Course');
         Util::jump_to('index.php?modname=coursepath&op=pathelem&of_platform=lms&id_path=' . $id_path);
     }
 
@@ -721,6 +753,14 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                 $re = $re && $subs_man->multipleSubscribe($users, $added_courses, 3);
             }
 
+            coursepathAudit('Curriculum Courses Edit', 'Courses of curriculum slot updated', 'coursepath.courses_updated', $id_path, $re, [
+                'Slot ID' => $id_slot,
+                'Courses added' => count($added_courses),
+                'Courses removed' => count($removed_courses),
+                'Enrolled users updated' => !empty($users) ? count($users) : '',
+            ], array_map(static function ($id_c) {
+                return \FormaLms\lib\Audit\AuditLog::course($id_c);
+            }, array_merge($added_courses, $removed_courses)), 'Courses added or removed');
             if (!$re) {
                 exit('<a href="index.php?modname=coursepath&op=pathelem&of_platform=lms&id_path=' . $id_path . '">waths happen in insert ???</a>');
             }
@@ -880,6 +920,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 	UPDATE ' . $GLOBALS['prefix_lms'] . "_coursepath_courses
 	SET prerequisites = '" . $new_prerequisites . "'
 	WHERE id_path = '" . $id_path . "' AND id_item = '" . $id_course . "'");
+        coursepathAudit('Curriculum Prerequisites Edit', 'Course prerequisites in curriculum updated', 'coursepath.prerequisites_updated', $id_path, (bool) $re, ['Prerequisite course IDs' => $new_prerequisites], [\FormaLms\lib\Audit\AuditLog::course($id_course)], 'Course');
 
         Util::jump_to('index.php?modname=coursepath&op=pathelem&amp;id_path=' . $id_path . '&amp;result=' . ($re ? 'ok' : 'err'));
     }
@@ -908,6 +949,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                     $re = $re && $subs_man->unsubscribeUsers($users, $id_course);
                 }
             }
+            coursepathAudit('Curriculum Course Removal', 'Course removed from curriculum', 'coursepath.course_removed', $id_path, (bool) $re, ['Slot ID' => $id_slot, 'Enrolled users unenrolled from the course' => !empty($users) ? count($users) : ''], [\FormaLms\lib\Audit\AuditLog::course($id_course)], 'Course');
             Util::jump_to('index.php?modname=coursepath&op=pathelem&amp;id_path=' . $id_path . '&amp;result=' . ($re ? 'ok' : 'err'));
         } else {
             require_once _base_ . '/lib/lib.form.php';
@@ -972,6 +1014,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             $subs_man = new CourseSubscribe_Management();
 
             $re = true;
+            $users_subsc = [];
             if (isset($_POST['approve_user'])) {
                 $users_subsc = [];
                 foreach ($_POST['approve_user'] as $id_user => $v) {
@@ -999,6 +1042,12 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 				WHERE id_path = '" . $id_path . "' AND idUser = '" . $id_user . "'";
                     $re = $re && sql_query($text_query);
                 }
+            }
+            if (!empty($users_subsc)) {
+                coursepathAudit('Approve Curriculum Subscription', 'Curriculum enrollment requests approved', 'enrollment.coursepath_approved', $id_path, (bool) $re, ['Users' => count($users_subsc), 'Courses' => count($courses)], \FormaLms\lib\Audit\AuditLog::users($users_subsc), 'Users', 'enrollment');
+            }
+            if (!empty($_POST['deny_user'])) {
+                coursepathAudit('Deny Curriculum Subscription', 'Curriculum enrollment requests denied', 'enrollment.coursepath_denied', $id_path, (bool) $re, ['Users' => count($_POST['deny_user'])], \FormaLms\lib\Audit\AuditLog::users(array_map('intval', array_keys($_POST['deny_user']))), 'Users', 'enrollment');
             }
             Util::jump_to('index.php?modname=coursepath&amp;op=pathlist&of_platform=lms&result=' . ($re ? 'ok' : 'err'));
         }
@@ -1243,6 +1292,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                 if ($waiting == 0) {
                     $re = $re && $subs_man->multipleSubscribe($users_subsc, $courses, 3);
                 }
+                coursepathAudit('Subscribe Users to a curriculum', $waiting ? 'Users requested enrollment in curriculum (waiting approval)' : 'Users enrolled in curriculum and its courses', 'enrollment.coursepath_created', $id_path, (bool) $re, ['Users' => count($user_selected), 'Courses' => count($courses)], \FormaLms\lib\Audit\AuditLog::users($users_subsc), 'Users', 'enrollment');
 
                 Util::jump_to('index.php?modname=coursepath&amp;op=pathlist&of_platform=lms&result=' . ($re ? 'ok' : 'err'));
             }
@@ -1357,6 +1407,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         if ($waiting == 0) {
             $re = $re && $subs_man->multipleSubscribe($users_subsc, $courses, 3);
         }
+        coursepathAudit('Subscribe Users to a curriculum', $waiting ? 'Users requested enrollment in curriculum (waiting approval)' : 'Users enrolled in curriculum and its courses', 'enrollment.coursepath_created', $id_path, (bool) $re, ['Users' => count($user_selected), 'Courses' => count($courses), 'Classroom dates' => count($array_id_date), 'Editions' => count($array_id_edition)], \FormaLms\lib\Audit\AuditLog::users($users_subsc), 'Users', 'enrollment');
 
         Util::jump_to('index.php?modname=coursepath&amp;op=pathlist&of_platform=lms&result=' . ($re ? 'ok' : 'err'));
     }
@@ -1383,6 +1434,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             } else {
                 $re = $cpath_man->saveSlot($id_slot, $_POST['min_selection'], $_POST['max_selection']);
             }
+            coursepathAudit($id_slot == false ? 'Curriculum Slot Creation' : 'Curriculum Slot Edit', $id_slot == false ? 'Curriculum slot created' : 'Curriculum slot updated', $id_slot == false ? 'coursepath.slot_created' : 'coursepath.slot_updated', $id_path, (bool) $re, ['Slot ID' => $id_slot, 'Min selection' => $_POST['min_selection'], 'Max selection' => $_POST['max_selection']]);
             Util::jump_to('index.php?modname=coursepath&amp;op=pathelem&amp;id_path=' . $id_path);
         }
 
@@ -1439,6 +1491,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         if (isset($_POST['confirm'])) {
             if ($id_slot != false) {
                 $re = $cpath_man->deleteSlot($id_slot, $id_path);
+                coursepathAudit('Curriculum Slot Deletion', 'Curriculum slot deleted', 'coursepath.slot_deleted', $id_path, (bool) $re, ['Slot ID' => $id_slot]);
             }
             Util::jump_to('index.php?modname=coursepath&amp;op=pathelem&amp;id_path=' . $id_path);
         }

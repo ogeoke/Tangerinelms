@@ -884,19 +884,39 @@ class CourseAlms extends Model
         $course = new FormaCourse($id_course);
         Events::trigger('lms.course.created', ['id_course' => $id_course, 'course' => $course, 'parameters' => $data_params]);
         // Course Creation
-        Events::trigger('core.logger.activitylog', [
-            'action' => 'Course Creation',
-            'details' => "New Course Created: <br>" .
-                "Course ID: $id_course <br>" .
-                "Course Code: {$data_params['course_code']} <br>" .
-                "Course Name: {$data_params['course_name']} <br>" .
-                "Course Type: {$data_params['course_type']}",
-            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
-            'other_info' => ''
+        $courseInfo = $course->getAllInfo() ?: ['code' => $data_params['course_code'] ?? '', 'name' => $data_params['course_name'] ?? ''];
+        \FormaLms\lib\Audit\AuditLog::record('Course Creation', [
+            'summary' => 'New course created',
+            'event_type' => 'course.created',
+            'category' => 'course',
+            'resource' => \FormaLms\lib\Audit\AuditLog::course($id_course, $courseInfo),
+            'context' => ['Course Type' => $courseInfo['course_type'] ?? ($data_params['course_type'] ?? '')],
         ]);
 
         return $res;
+    }
+
+    /**
+     * Options used to describe learning_course changes in the audit log.
+     */
+    public static function auditCourseDiffOptions()
+    {
+        return [
+            'ignore' => ['idCourse', 'create_date', 'created_at', 'tenant_id', 'course_vote', 'imported_from_connection', 'calendarId'],
+            'html' => ['description', 'box_description'],
+            'values' => [
+                'subscribe_method' => ['0' => 'Administrators only', '1' => 'Moderated (admin approval)', '2' => 'Free'],
+                'can_subscribe' => ['0' => 'Closed', '1' => 'Open', '2' => 'Open in period'],
+                'status' => ['0' => 'Preparation', '1' => 'Available', '2' => 'Confirmed', '3' => 'Concluded', '4' => 'Cancelled'],
+                'selling' => ['0' => 'No', '1' => 'Yes'],
+                'is_default_course' => ['0' => 'No', '1' => 'Yes'],
+                'enable_recommendation' => ['0' => 'No', '1' => 'Yes'],
+                'point_to_all' => ['0' => 'No', '1' => 'Yes'],
+                'allow_overbooking' => ['0' => 'No', '1' => 'Yes'],
+                'direct_play' => ['0' => 'No', '1' => 'Yes'],
+                'auto_unsubscribe' => ['0' => 'Not allowed', '1' => 'Needs approval', '2' => 'Allowed'],
+            ],
+        ];
     }
 
     public function upCourse($id_course = null, $data_params = null)
@@ -1200,18 +1220,16 @@ class CourseAlms extends Model
         $new_course = new FormaCourse($id_course);
         Events::trigger('lms.course.updated', ['id_course' => $id_course, 'old_course' => $course_man, 'new_course' => $new_course]);
 
-        // Course Creation
-        $oldCourseInfo = $course_man->getAllInfo();
-        $newCourseInfo = $new_course->getAllInfo();        
-        // Course Info Edit
-        Events::trigger('core.logger.activitylog', [
-            'action' => 'Course Info Edit',
-            'details' => "Course Info Edited: <br>" .
-                "Course ID: $courseId <br>" .
-                "Fields Edited: " . implode(', ', getUpdatedKeys($oldCourseInfo, $newCourseInfo)),
-            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
-            'other_info' => ''
+        // Course Info Edit: $course_man was loaded before the UPDATE, $new_course after it.
+        $oldCourseInfo = $course_man->getAllInfo() ?: [];
+        $newCourseInfo = $new_course->getAllInfo() ?: [];
+        $changes = \FormaLms\lib\Audit\AuditLog::diff($oldCourseInfo, $newCourseInfo, self::auditCourseDiffOptions());
+        \FormaLms\lib\Audit\AuditLog::record('Course Info Edit', [
+            'summary' => $changes ? 'Course information updated' : 'Course information saved (no field changes detected)',
+            'event_type' => 'course.updated',
+            'category' => 'course',
+            'resource' => \FormaLms\lib\Audit\AuditLog::course($id_course, $newCourseInfo ?: $oldCourseInfo),
+            'changes' => $changes,
         ]);
 
     if($date_changed){
@@ -1507,18 +1525,14 @@ class CourseAlms extends Model
 
         Events::trigger('lms.course.deleted', ['id_course' => $id_course, 'course' => $course]);
 
-        // Course Deletion
-        $courseData = $course->getAllInfo();
-        Events::trigger('core.logger.activitylog', [
-            'action' => 'Course Deletion',
-            'details' => "New Course Deleted: <br>" .
-                "Course ID: $id_course <br>" .
-                "Course Code: {$courseData['code']} <br>" .
-                "Course Name: {$courseData['name']} <br>" .
-                "Course Type: {$courseData['course_type']}",
-            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
-            'other_info' => ''
+        // Course Deletion ($course was loaded before the delete, so the snapshot survives it)
+        $courseData = $course->getAllInfo() ?: [];
+        \FormaLms\lib\Audit\AuditLog::record('Course Deletion', [
+            'summary' => 'Course deleted',
+            'event_type' => 'course.deleted',
+            'category' => 'course',
+            'resource' => \FormaLms\lib\Audit\AuditLog::course($id_course, $courseData),
+            'context' => ['Course Type' => $courseData['course_type'] ?? ''],
         ]);
 
         return true;

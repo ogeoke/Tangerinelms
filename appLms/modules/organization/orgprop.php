@@ -96,6 +96,7 @@ function organization_property_prereqisites(&$treeView, $idItem, &$form, &$lang)
 
     $GLOBALS['page']->add($form->getHidden('selfPrerequisites', 'selfPrerequisites', $values['selfPrerequisites']));
     $GLOBALS['page']->add($form->getHidden('isTerminator', 'isTerminator', $values['isTerminator']));
+    $GLOBALS['page']->add($form->getHidden('backfillCompleted', 'backfillCompleted', $values['backfillCompleted']));
     $GLOBALS['page']->add($form->getHidden('ignoreScore', 'ignoreScore', $values['ignoreScore']));
     $GLOBALS['page']->add($form->getHidden('visibility', 'visibility', $values['visibility']));
     $GLOBALS['page']->add($form->getHidden('milestone', 'milestone', $values['milestone']));
@@ -199,6 +200,24 @@ function organization_property_settings(&$treeView, $idItem, &$form, &$lang)
                                     [$lang->def('_NO') => '0',
                                             $lang->def('_YES') => '1', ],
                                     $values['isTerminator']));
+
+        // learners who completed this object before it became the end object marker
+        require_once _lms_ . '/lib/lib.coursecompletion.php';
+        $pendingUsers = count(CourseCompletion::getUsersPendingForEndObject($idItem, $treeView->tdb->idCourse));
+        if ($pendingUsers > 0) {
+            $GLOBALS['page']->add(
+                $form->getRadioSet(Lang::t('_ORG_BACKFILL_COMPLETED', 'organization', ['[count]' => $pendingUsers], false,
+                                        '[count] learner(s) already completed this object, but their course is not marked as completed. '
+                                        . 'When this object is the end object marker, mark their course as completed now? '
+                                        . 'The completion date will be the date they completed this object.'),
+                                    'backfillCompleted',
+                                    'backfillCompleted',
+                                    [$lang->def('_NO') => '0',
+                                            $lang->def('_YES') => '1', ],
+                                    $values['backfillCompleted']));
+        } else {
+            $GLOBALS['page']->add($form->getHidden('backfillCompleted', 'backfillCompleted', '0'));
+        }
 
         $GLOBALS['page']->add($form->getBreakRow());
 
@@ -437,6 +456,7 @@ function organization_property_common(&$treeView, $idItem, &$form, &$lang, &$fol
     if (isset($_POST['stay_on_properties'])) {
         $values['selfPrerequisites'] = $_POST['selfPrerequisites'];
         $values['isTerminator'] = $_POST['isTerminator'];
+        $values['backfillCompleted'] = $_POST['backfillCompleted'] ?? '0';
         $values['ignoreScore'] = $_POST['ignoreScore'];
         $values['objectType'] = $_POST['objectType'];
         $values['idResource'] = $_POST['idResource'];
@@ -464,6 +484,7 @@ function organization_property_common(&$treeView, $idItem, &$form, &$lang, &$fol
 
         $values['title'] = $data[REPOFIELDTITLE];
         $values['isTerminator'] = $data[ORGFIELDISTERMINATOR];
+        $values['backfillCompleted'] = '0';
         $values['ignoreScore'] = $data[ORGFIELDIGNORESCORE];
         $values['objectType'] = $data[REPOFIELDOBJECTTYPE];
         $values['idResource'] = $data[REPOFIELDIDRESOURCE];

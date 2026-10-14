@@ -127,12 +127,26 @@ class DashboardAdmController extends AdmController
     public function deactivate()
     {
         $output = ['success' => $this->model->deactivateFeeds()];
+        \FormaLms\lib\Audit\AuditLog::record('Dashboard Feeds Deactivation', [
+            'summary' => 'Dashboard news feeds deactivated',
+            'event_type' => 'settings.updated',
+            'category' => 'settings',
+            'resource' => \FormaLms\lib\Audit\AuditLog::resource('settings', 'dashboard_feeds', 'Dashboard feeds', ['label' => 'Settings']),
+            'result' => $output['success'] ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+        ]);
         echo $this->json->encode($output);
     }
 
     public function activate()
     {
         $output = ['success' => $this->model->activateFeeds()];
+        \FormaLms\lib\Audit\AuditLog::record('Dashboard Feeds Activation', [
+            'summary' => 'Dashboard news feeds activated',
+            'event_type' => 'settings.updated',
+            'category' => 'settings',
+            'resource' => \FormaLms\lib\Audit\AuditLog::resource('settings', 'dashboard_feeds', 'Dashboard feeds', ['label' => 'Settings']),
+            'result' => $output['success'] ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+        ]);
         echo $this->json->encode($output);
     }
 

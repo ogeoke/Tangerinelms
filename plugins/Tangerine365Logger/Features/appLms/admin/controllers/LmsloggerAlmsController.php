@@ -2,6 +2,7 @@
 defined('IN_FORMA') or exit('Direct access is forbidden');
 include_once _plugins_ . '/Tangerine365Logger/Features/Events/LoggerEvent.php';
 include_once _plugins_ . '/Tangerine365Logger/Features/lib/AuditLogTabState.php';
+include_once _plugins_ . '/Tangerine365Logger/Features/lib/AuditLogPresenter.php';
 
 class LmsloggerAlmsController extends AlmsController
 {
@@ -14,8 +15,8 @@ class LmsloggerAlmsController extends AlmsController
     {
         $this->model = new LmsloggerAlms();
         $base = \FormaLms\lib\Get::rel_path('base') . '/plugins/Tangerine365Logger/Features/appLms/admin/views/lmslogger/';
-        $this->cssPath = $base . 'lmslogger.css?v=1.1.1';
-        $this->jsPath = $base . 'lmslogger.js?v=1.1.1';
+        $this->cssPath = $base . 'lmslogger.css?v=1.2.0';
+        $this->jsPath = $base . 'lmslogger.js?v=1.3.0';
     }
 
     public function viewPath()
@@ -95,9 +96,30 @@ class LmsloggerAlmsController extends AlmsController
             'logtype' => $info['logtype'] ?? 'activity', 'userid' => $userid, 'action' => $info['action'], 'detail' => $info['details'] ?? '',
             'url' => $info['page_url'] ?? ($_SERVER['HTTP_REFERER'] ?? ''), 'originatingfile' => $info['originating_file'] ?? ($_SERVER['SCRIPT_FILENAME'] ?? ''),
             'debuginfo' => 'Date: ' . date('Y-m-d H:i:s') . "\n" . implode("\n", $debug), 'severity' => $info['severity'] ?? '',
-            'event_type' => $info['event_type'] ?? '', 'category' => $info['category'] ?? '', 'metadata' => is_array($info['metadata'] ?? null) ? json_encode($info['metadata']) : ($info['metadata'] ?? ''),
+            'event_type' => $info['event_type'] ?? '', 'category' => $info['category'] ?? '', 'metadata' => $this->metadataFor($info['metadata'] ?? null),
         ]);
         return $this->model->insLogRecord($data);
+    }
+
+    /**
+     * Normalises event metadata to JSON, redacting sensitive keys as a second
+     * line of defence for callers that do not go through AuditLog.
+     */
+    private function metadataFor($metadata)
+    {
+        if (is_string($metadata)) {
+            $decoded = trim($metadata) === '' ? [] : json_decode($metadata, true);
+            if (!is_array($decoded)) return '';
+            $metadata = $decoded;
+        }
+        $operator = \FormaLms\lib\ServiceAccount\ServiceOperator::current();
+        if ($operator) {
+            // shared vendor account: record which team member performed the action
+            $metadata = is_array($metadata) ? $metadata : [];
+            $metadata['context']['Service Operator'] = $operator['name'] . (!empty($operator['id']) ? ' (#' . $operator['id'] . ')' : '');
+        }
+        if (!is_array($metadata) || !$metadata) return '';
+        return \FormaLms\lib\Audit\AuditLog::encodeMetadata(\FormaLms\lib\Audit\AuditLog::sanitize($metadata));
     }
 
     private function requestedLog()
@@ -116,7 +138,7 @@ class LmsloggerAlmsController extends AlmsController
             Util::jump_to('index.php?r=alms/lmslogger/show&result=err');
             return;
         }
-        $this->render('viewlog', ['logDetails' => $log, 'view' => true]);
+        $this->render('viewlog', ['logDetails' => $log, 'presentation' => AuditLogPresenter::present($log), 'view' => true]);
     }
 
     public function logdetails()
@@ -130,6 +152,7 @@ class LmsloggerAlmsController extends AlmsController
             exit;
         }
 
+        $view = AuditLogPresenter::present($log);
         echo json_encode([
             'ok' => true,
             'log' => [
@@ -146,8 +169,9 @@ class LmsloggerAlmsController extends AlmsController
                 'date' => !empty($log['created_at']) ? \Format::date($log['created_at'], 'datetime', true) : '',
                 'url' => (string)($log['url'] ?? ''),
                 'originatingfile' => (string)($log['originatingfile'] ?? ''),
-                'detail' => stripslashes((string)($log['detail'] ?? '')),
+                'detail' => $view['description'],
                 'debuginfo' => preg_replace('/<br\s*\/?>/i', "\n", stripslashes((string)($log['debuginfo'] ?? ''))),
+                'presentation' => $view,
                 'pdf_url' => 'index.php?r=alms/lmslogger/downloadlog&id=' . (int)$log['id'],
                 'text_url' => 'index.php?r=alms/lmslogger/exportlogtext&id=' . (int)$log['id'],
             ],
@@ -157,7 +181,7 @@ class LmsloggerAlmsController extends AlmsController
 
     private function textFor(array $log)
     {
-        return "AUDIT LOG DETAILS\n\nDate: " . ($log['created_at'] ?? '') . "\nLog Type: {$log['logtype']}\nSeverity: {$log['severity']}\nUser: {$log['userid']}\nIP: {$log['ip']}\nOS: {$log['osplatform']}\nBrowser: {$log['browser']}\nAction: {$log['action']}\nDescription: " . stripslashes((string)$log['detail']) . "\nURL: {$log['url']}\nOriginating File: {$log['originatingfile']}\n\nTechnical Information:\n" . stripslashes((string)$log['debuginfo']) . "\n";
+        return AuditLogPresenter::toText($log);
     }
 
     public function exportlogtext()
@@ -183,7 +207,8 @@ class LmsloggerAlmsController extends AlmsController
             return;
         }
         require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/pdf/lib.pdf.php');
-        $html = '<h1>Audit Log Details</h1><pre style="white-space:pre-wrap">' . $this->e($this->textFor($log)) . '</pre>';
+        // TCPDF renders <pre> in its core Courier font, which has no arrow glyph
+        $html = '<h1>Audit Log Details</h1><pre style="white-space:pre-wrap">' . $this->e(str_replace('→', '->', $this->textFor($log))) . '</pre>';
         $pdf = new PDF('P');
         $pdf->SetFont('dejavusans', '', 10);
         $pdf->SetMargins(10, 10, 10);
@@ -196,12 +221,22 @@ class LmsloggerAlmsController extends AlmsController
         $tab = \FormaLms\lib\Get::req('active_tab', DOTY_ALPHANUM, 'activitylogs');
         if ($tab === 'systemlogs' && !$this->specialUser()) $tab = 'activitylogs';
         $logs = $this->model->getAuditLogs($tab === 'systemlogs' ? 'system' : 'activity', $this->filters(), \FormaLms\lib\Get::req('page', DOTY_INT, 1), \FormaLms\lib\Get::req('limit', DOTY_INT, 25));
+        $exportContext = ['Log Type' => $tab === 'systemlogs' ? 'System' : 'Activity', 'Entries' => count($logs['data'] ?? [])];
+        foreach (array_filter($this->filters(), 'strlen') as $filter => $value) {
+            $exportContext['Filter: ' . ucwords(str_replace('_', ' ', $filter))] = $value;
+        }
+        \FormaLms\lib\Audit\AuditLog::record('Audit Log Export', [
+            'summary' => 'Audit log entries exported to CSV',
+            'event_type' => 'auditlog.exported',
+            'category' => 'security',
+            'context' => $exportContext,
+        ]);
         @ob_end_clean();
         header('Content-Type: text/csv; charset=UTF-8');
         header('Content-Disposition: attachment; filename="auditlogs_' . date('Ymd_His') . '.csv"');
         $out = fopen('php://output', 'wb');
-        fputcsv($out, ['Date', 'User', 'Action', 'IP Address', 'URL', 'Status']);
-        foreach ($logs['data'] as $row) fputcsv($out, [$row['created_at'], $row['userid'], $row['action'], $row['ip'], $row['url'], $row['severity']]);
+        fputcsv($out, ['Date', 'User', 'Action', 'Resource', 'IP Address', 'URL', 'Status']);
+        foreach ($logs['data'] as $row) fputcsv($out, [$row['created_at'], $row['userid'], $row['action'], AuditLogPresenter::resourceSummary($row), $row['ip'], $row['url'], $row['severity']]);
         fclose($out);
         exit;
     }
@@ -213,6 +248,14 @@ class LmsloggerAlmsController extends AlmsController
             return;
         }
         $ok = $this->model->clearSystemLogs();
+        // recorded as an activity log, so it survives the clear (which only removes system logs)
+        \FormaLms\lib\Audit\AuditLog::record('System Logs Cleared', [
+            'summary' => $ok ? 'All system logs deleted' : 'Clearing system logs failed',
+            'event_type' => 'auditlog.system_cleared',
+            'category' => 'security',
+            'result' => $ok ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+            'context' => $ok ? ['Entries Deleted' => (int)sql_affected_rows()] : [],
+        ]);
         Util::jump_to('index.php?r=alms/lmslogger/show&active_tab=systemlogs&result=' . ($ok ? 'ok' : 'err'));
     }
 }

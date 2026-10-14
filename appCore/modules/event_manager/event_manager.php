@@ -56,6 +56,15 @@ function event_manager_view($op)
                 break;
             }
         }
+        \FormaLms\lib\Audit\AuditLog::record('Event Notification Settings Update', [
+            'summary' => 'Event notification settings (permission and channels) updated',
+            'event_type' => 'settings.updated',
+            'category' => 'settings',
+            'resource' => \FormaLms\lib\Audit\AuditLog::resource('settings', 'event_manager', 'Event notification settings', ['label' => 'Settings']),
+            'context' => ['Events Configured' => count($arr_permission)],
+            'result' => $result ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+        ]);
+
         if ($result) {
             $out->add(getResultUi($lang->def('_OPERATION_SUCCESSFUL')));
         } else {
@@ -351,6 +360,15 @@ function event_special_view($op)
                 break;
             }
         }
+
+        \FormaLms\lib\Audit\AuditLog::record('Event Notification Classes Update', [
+            'summary' => 'Event notification classes and recipients updated',
+            'event_type' => 'settings.updated',
+            'category' => 'settings',
+            'resource' => \FormaLms\lib\Audit\AuditLog::resource('settings', 'event_manager_special', 'Event notification classes', ['label' => 'Settings']),
+            'context' => ['Entries Saved' => count($arr_platform), 'New Event Class' => (!empty($arr_platform[0]) ? (string) ($arr_class[0] ?? '') : '')],
+            'result' => ($result1 && $result2) ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+        ]);
 
         if ($result1 && $result2) {
             $out->add(getResultUi($lang->def('_OPERATION_SUCCESSFUL')));

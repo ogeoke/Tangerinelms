@@ -24,7 +24,7 @@ class LmsloggerAlms extends Model
 
     private function where($logtype, array $filters)
     {
-        $where = ' WHERE 1=1 ' . getTenantQuery('core_auditlogs', 'a', 'tenant_id');
+        $where = ' WHERE 1=1 ' . \FormaLms\lib\Audit\AuditTenantScope::readCondition('a');
         if (isset($this->logtypeMap[$logtype])) $where .= ' AND a.logtype=' . (int)$this->logtypeMap[$logtype];
         if (!empty($filters['id'])) $where .= ' AND a.id=' . (int)$filters['id'];
         foreach (['userid', 'action', 'ip'] as $field) {
@@ -41,7 +41,7 @@ class LmsloggerAlms extends Model
         }
         if (!empty($filters['search'])) {
             $term = $this->esc($filters['search']);
-            $where .= " AND (a.userid LIKE '%$term%' OR a.action LIKE '%$term%' OR a.ip LIKE '%$term%' OR a.url LIKE '%$term%')";
+            $where .= " AND (a.userid LIKE '%$term%' OR a.action LIKE '%$term%' OR a.ip LIKE '%$term%' OR a.url LIKE '%$term%' OR a.detail LIKE '%$term%')";
         }
         return $where;
     }
@@ -76,7 +76,7 @@ class LmsloggerAlms extends Model
 
     public function getStatistics()
     {
-        $tenant = getTenantQuery('core_auditlogs', 'a', 'tenant_id');
+        $tenant = \FormaLms\lib\Audit\AuditTenantScope::readCondition('a');
         $result = sql_query("SELECT COUNT(*) AS total_count, SUM(CASE WHEN a.logtype=1 THEN 1 ELSE 0 END) AS activity_count, SUM(CASE WHEN a.logtype=2 THEN 1 ELSE 0 END) AS system_count, SUM(CASE WHEN LOWER(COALESCE(a.severity,'')) IN ('warning','error','critical') OR (a.severity IS NULL AND (LOWER(a.action) LIKE '%error%' OR LOWER(a.action) LIKE '%failed%')) THEN 1 ELSE 0 END) AS issue_count FROM core_auditlogs a WHERE 1=1 $tenant");
         $row = $result ? sql_fetch_assoc($result) : [];
         return ['total' => (int)($row['total_count'] ?? 0), 'activity' => (int)($row['activity_count'] ?? 0), 'system' => (int)($row['system_count'] ?? 0), 'issues' => (int)($row['issue_count'] ?? 0)];
@@ -91,15 +91,22 @@ class LmsloggerAlms extends Model
         $fields = ['userid', 'ip', 'osplatform', 'browser', 'action', 'detail', 'url', 'originatingfile', 'debuginfo', 'event_type', 'category', 'metadata'];
         $v = [];
         foreach ($fields as $field) $v[$field] = $this->esc($data[$field] ?? '');
-        $sql = "INSERT INTO core_auditlogs (userid,ip,osplatform,browser,action,detail,url,originatingfile,debuginfo,logtype,severity,event_type,category,metadata) VALUES ('{$v['userid']}','{$v['ip']}','{$v['osplatform']}','{$v['browser']}','{$v['action']}','{$v['detail']}','{$v['url']}','{$v['originatingfile']}','{$v['debuginfo']}'," . (int)$this->logtypeMap[$type] . ",'" . $this->esc($severity) . "','{$v['event_type']}','{$v['category']}','{$v['metadata']}')";
+        // the tenant is written with the entry, not added afterwards: an entry never exists without it
+        $tenantId = \FormaLms\lib\Audit\AuditTenantScope::writeTenantId();
+        $tenantColumn = $tenantId !== null ? ',tenant_id' : '';
+        $tenantValue = $tenantId !== null ? ',' . (int)$tenantId : '';
+        $sql = "INSERT INTO core_auditlogs (userid,ip,osplatform,browser,action,detail,url,originatingfile,debuginfo,logtype,severity,event_type,category,metadata$tenantColumn) VALUES ('{$v['userid']}','{$v['ip']}','{$v['osplatform']}','{$v['browser']}','{$v['action']}','{$v['detail']}','{$v['url']}','{$v['originatingfile']}','{$v['debuginfo']}'," . (int)$this->logtypeMap[$type] . ",'" . $this->esc($severity) . "','{$v['event_type']}','{$v['category']}','{$v['metadata']}'$tenantValue)";
         $result = sql_query($sql);
-        if ($result) updateTenantIdAfterInsert('core_auditlogs', null);
+        if (!$result) {
+            // ponytail: pre-1.1.0 schema fallback; run the plugin update (db/*/update.sql) to restore the new columns
+            $result = sql_query("INSERT INTO core_auditlogs (userid,ip,osplatform,browser,action,detail,url,originatingfile,debuginfo,logtype$tenantColumn) VALUES ('{$v['userid']}','{$v['ip']}','{$v['osplatform']}','{$v['browser']}','{$v['action']}','{$v['detail']}','{$v['url']}','{$v['originatingfile']}','{$v['debuginfo']}'," . (int)$this->logtypeMap[$type] . "$tenantValue)");
+        }
         return $result;
     }
 
     public function getLogActions($type)
     {
-        $tenant = getTenantQuery('core_auditlogs', 'a', 'tenant_id');
+        $tenant = \FormaLms\lib\Audit\AuditTenantScope::readCondition('a');
         $result = sql_query('SELECT DISTINCT a.action FROM core_auditlogs a WHERE a.logtype=' . (int)$type . " AND a.action<>'' $tenant ORDER BY a.action");
         $actions = [];
         while ($result && ($row = sql_fetch_assoc($result))) $actions[] = $row['action'];
@@ -108,7 +115,8 @@ class LmsloggerAlms extends Model
 
     public function clearSystemLogs()
     {
-        $tenant = getTenantQuery('core_auditlogs', '', 'tenant_id');
+        // only this site's own system logs: never another tenant's
+        $tenant = \FormaLms\lib\Audit\AuditTenantScope::readCondition('');
         return sql_query("DELETE FROM core_auditlogs WHERE logtype=2 $tenant");
     }
 

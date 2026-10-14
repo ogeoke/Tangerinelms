@@ -36,6 +36,19 @@ class RequestHandler
         }
     }
 
+    /** adm controllers reachable without a session (login, SSO, installer); everything else needs a login. */
+    private const PUBLIC_ADM_CONTROLLERS = ['homepage', 'system'];
+
+    private function isBlockedAnonymous(): bool
+    {
+        if (strtolower($this->mvc_app) !== 'adm' || in_array(strtolower($this->mvc_name), self::PUBLIC_ADM_CONTROLLERS, true)) {
+            return false;
+        }
+        $user = \FormaLms\lib\FormaUser::getCurrentUser();
+
+        return !$user->isLoggedIn() || $user->isAnonymous();
+    }
+
     private function valid()
     {
         if (isset($this->mvc_app) && isset($this->mvc_name) && isset($this->task)) {
@@ -52,6 +65,11 @@ class RequestHandler
                 $mvc_app = $this->mvc_app;
                 $mvc_name = $this->mvc_name;
                 $task = $this->task;
+
+                if ($this->isBlockedAnonymous()) {
+                    http_response_code(403);
+                    exit("You can't access");
+                }
 
                 $user = \FormaLms\lib\FormaUser::getCurrentUser();
                 if ($user->isLoggedIn() && !$user->isAnonymous() && !in_array($task, ['check_inactivity', 'network_status'])) {

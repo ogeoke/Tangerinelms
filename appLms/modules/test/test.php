@@ -35,6 +35,25 @@ function loadTestStatus($save_name)
     return $save->load($save_name);
 }
 
+// XXX: one-time creation tokens, the same creation form can only ever create one test
+define('TEST_CREATE_TOKENS', 'test_create_tokens');
+define('TEST_CREATE_TOKENS_MAX', 20);
+
+function issueTestCreateToken()
+{
+    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+    $tokens = $session->get(TEST_CREATE_TOKENS, []);
+
+    $token = bin2hex(random_bytes(16));
+    $tokens[$token] = 0; // 0 = not used yet, otherwise the id of the test it created
+    $tokens = array_slice($tokens, -TEST_CREATE_TOKENS_MAX, null, true);
+
+    $session->set(TEST_CREATE_TOKENS, $tokens);
+    $session->save();
+
+    return $token;
+}
+
 // XXX: addtest
 function addtest($object_test)
 {
@@ -58,16 +77,49 @@ function addtest($object_test)
         . Form::openElementSpace()
         . Form::getHidden('back_url', 'back_url', htmlentities(urlencode($object_test->back_url)))
         . Form::getHidden('obj_type', 'obj_type', $object_test->getObjectType())
+        . Form::getHidden('create_token', 'create_token', issueTestCreateToken())
         . Form::getTextfield($lang->def('_TITLE'), 'title', 'title', '255')
         . Form::getTextarea($lang->def('_DESCRIPTION'), 'textof', 'textof')
         . Form::closeElementSpace()
 
         . Form::openButtonSpace()
-        . Form::getButton('button_ins', 'button_ins', $lang->def('_TEST_INSERT'), 'forma-button', 'onClick="showLoadingModal(\'Creating Test. Please Wait...\');"')
+        . Form::getButton('button_ins', 'button_ins', $lang->def('_TEST_INSERT'), 'forma-button')
         . Form::closeButtonSpace()
 
         . Form::closeForm()
-        . '</div>', 'content');
+        . '</div>'
+        . '<script type="text/javascript">
+        (function () {
+            var form = document.getElementById("addtest_form");
+            var button = document.getElementById("button_ins");
+            if (!form || !button) return;
+            var label = button.value;
+
+            function reset() {
+                form.removeAttribute("data-submitting");
+                button.disabled = false;
+                button.value = label;
+                if (typeof hideLoadingModal === "function") hideLoadingModal();
+            }
+
+            // the submit event only fires once browser validation has passed
+            form.addEventListener("submit", function (e) {
+                if (form.hasAttribute("data-submitting")) {
+                    e.preventDefault();
+                    return;
+                }
+                form.setAttribute("data-submitting", "1");
+                button.disabled = true;
+                button.value = "Creating...";
+                if (typeof showLoadingModal === "function") showLoadingModal("Creating Test. Please Wait...");
+            });
+
+            // page restored from the back/forward cache: allow a new attempt
+            window.addEventListener("pageshow", function (e) {
+                if (e.persisted) reset();
+            });
+        })();
+        </script>', 'content');
 }
 
 // XXX: instest
@@ -83,6 +135,15 @@ function instest()
         $_REQUEST['title'] = $lang->def('_NOTITLE');
     }
 
+    // a creation form already processed (double submit, replayed request) must not create another test:
+    // answer with the outcome of the first submission instead
+    $create_token = FormaLms\lib\Get::req('create_token', DOTY_ALPHANUM, '');
+    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+    $create_tokens = $session->get(TEST_CREATE_TOKENS, []);
+    if ($create_token !== '' && !empty($create_tokens[$create_token])) {
+        Util::jump_to('' . urldecode($_REQUEST['back_url']) . '&id_lo=' . (int)$create_tokens[$create_token] . '&create_result=1');
+    }
+
     $ins_query = '
     INSERT INTO ' . $GLOBALS['prefix_lms'] . "_test
     ( author, title, description, obj_type)
@@ -96,14 +157,15 @@ function instest()
 
     list($id_test) = sql_fetch_row(sql_query('SELECT LAST_INSERT_ID()'));
 
-    Events::trigger('core.logger.activitylog', [
-        'action' => 'Test Object Creation',
-        'details' => "Test Object Created: <br>" .
-            "Object ID: $id_test <br>",
-        'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-        'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
-        'other_info' => ''
-    ]);
+    // bind the token to the new test in the same session write that follows the check above, so a concurrent
+    // duplicate request (serialized by the session lock) sees it as already used
+    if ($create_token !== '' && array_key_exists($create_token, $create_tokens) && $id_test > 0) {
+        $create_tokens[$create_token] = (int)$id_test;
+        $session->set(TEST_CREATE_TOKENS, $create_tokens);
+        $session->save();
+    }
+
+    \FormaLms\lib\Audit\AuditLog::recordLearningObject('Test Object Creation', 'Test created', 'learning_object.created', 'test', $id_test, $_REQUEST['title'] ?? null);
 
     $test = Learning_Test::load($id_test);
 
@@ -157,14 +219,7 @@ function uptest(Learning_Test $obj_test = null)
             return;
         }
 
-        Events::trigger('core.logger.activitylog', [
-            'action' => 'Test Object Update',
-            'details' => "Test Object Updated: <br>" .
-                "Object ID: $id_test <br>",
-            'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-            'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
-            'other_info' => ''
-        ]);
+        \FormaLms\lib\Audit\AuditLog::recordLearningObject('Test Object Update', 'Test title/description updated', 'learning_object.updated', 'test', $id_test, $_REQUEST['title'] ?? null);
 
         if (isset($obj_test) && is_object($obj_test)) {
             require_once _lms_ . '/class.module/track.object.php';
@@ -177,7 +232,7 @@ function uptest(Learning_Test $obj_test = null)
 }
 
 // XXX: getTestHeaderData
-function getTestHeaderData($idTest, $back_url, $active_tab = 'test_options')
+function getTestHeaderData($idTest, $back_url, $active_tab = 'questions')
 {
     $url_encode = urlencode($back_url);
     list($test_title, $test_desc) = sql_fetch_row(sql_query('SELECT title, description FROM %lms_test WHERE idTest = ' . (int)$idTest));
@@ -204,7 +259,8 @@ function getTestHeaderData($idTest, $back_url, $active_tab = 'test_options')
         'total_question_types' => $num_types,
         'active_tab' => $active_tab,
         'tab_urls' => [
-            'defmodality' => 'index.php?modname=test&op=modtestgui&idTest=' . (int)$idTest . '&back_url=' . $url_encode,
+            'questions' => 'index.php?modname=test&op=modtestgui&idTest=' . (int)$idTest . '&back_url=' . $url_encode,
+            'defmodality' => 'index.php?modname=test&op=defmodality&idTest=' . (int)$idTest . '&back_url=' . $url_encode,
             'deftime' => 'index.php?modname=test&op=deftime&idTest=' . (int)$idTest . '&back_url=' . $url_encode,
             'defpoint' => 'index.php?modname=test&op=defpoint&idTest=' . (int)$idTest . '&back_url=' . $url_encode,
             'feedbackman' => 'index.php?modname=test&op=feedbackman&idTest=' . (int)$idTest . '&back_url=' . $url_encode,
@@ -343,7 +399,7 @@ function modtestgui($object_test)
         );
     }
 
-    $header_data = getTestHeaderData($object_test->getId(), $object_test->back_url, 'test_options');
+    $header_data = getTestHeaderData($object_test->getId(), $object_test->back_url, 'questions');
     $template_data = array_merge($header_data, [
         'available_types' => $available_types,
         'questions' => $questions_data,
@@ -395,6 +451,7 @@ function movequestion($direction)
         WHERE idTest = '$idTest' AND idQuest = '$idQuest'");
     }
     fixPageSequence($idTest);
+    auditTest($idTest, 'Test Question Reorder', 'Question moved ' . $direction . ' in test', 'learning_object.question_moved', ['context' => ['Question ID' => $idQuest]]);
     Util::jump_to('index.php?modname=test&op=modtestgui&idTest=' . $idTest . '&back_url=' . $back_coded);
 }
 
@@ -436,6 +493,7 @@ function movequest()
         WHERE idQuest = '$idQuest'");
     }
     fixPageSequence($idTest);
+    auditTest($idTest, 'Test Question Reorder', 'Question moved to another position in test', 'learning_object.question_moved', ['context' => ['Question ID' => $idQuest, 'From Position' => $source_seq, 'To Position' => $dest_seq]]);
     Util::jump_to('index.php?modname=test&op=modtestgui&idTest=' . $idTest . '&back_url=' . $back_coded);
 }
 
@@ -652,34 +710,21 @@ function defmodality()
 
     $lang = FormaLanguage::createInstance('test');
 
-    require_once _base_ . '/lib/lib.form.php';
     require_once _base_ . '/lib/lib.json.php';
 
     $idTest = importVar('idTest', true, 0);
-    $db = \FormaLms\db\DbConn::getInstance();
-    $res = $db->query("SELECT obj_type FROM %lms_test WHERE idTest = '" . (int)$idTest . "'");
-    $test_type = sql_fetch_assoc($res);
-    $object_test = createLO($test_type['obj_type'], $idTest);
-
     $back_url = urldecode(importVar('back_url'));
-    $url_coded = htmlentities(urlencode($back_url));
 
-    $result = sql_fetch_assoc(sql_query("
-    SELECT title, description, display_type, order_type, shuffle_answer, question_random_number,
+    $opts = sql_fetch_assoc(sql_query("
+    SELECT display_type, order_type, shuffle_answer, question_random_number,
         save_keep, mod_doanswer, can_travel,
         show_score, show_score_cat, show_doanswer, show_solution,
         max_attempt, hide_info,
         order_info, cf_info, use_suspension, suspension_num_attempts, suspension_num_hours, suspension_prerequisites, mandatory_answer, retain_answers_history
     FROM %lms_test
-    WHERE idTest = '" . $idTest . "'"));
+    WHERE idTest = '" . (int)$idTest . "'"));
 
-    extract($result);
-
-    [$tot_quest] = sql_fetch_row(sql_query('
-    SELECT COUNT(*)
-    FROM ' . $GLOBALS['prefix_lms'] . "_testquest
-    WHERE idTest = '" . (int)$idTest . "' AND type_quest <> 'title' AND type_quest <> 'break_page'"));
-
+    $arr_id_quest = [];
     $re_quest = sql_query('
     SELECT idQuest
     FROM ' . $GLOBALS['prefix_lms'] . "_testquest
@@ -688,319 +733,96 @@ function defmodality()
         $arr_id_quest[] = $idQuest;
     }
 
-    $GLOBALS['page']->add(
-        getTitleArea($lang->def('_TEST_SECTION'), 'test')
-        . '<div class="std_block">'
-        . '<div class="title_big">' . $lang->def('_TEST_MODALITY') . '</div>'
-        . getBackUi('index.php?modname=test&amp;op=modtestgui&amp;idTest=' . $idTest . '&amp;back_url=' . $url_coded, $lang->def('_BACK'))
+    $json = new Services_JSON(SERVICES_JSON_LOOSE_TYPE);
 
-        . Form::openForm('defmodality', 'index.php?modname=test&amp;op=updatemodality')
-
-        . Form::getOpenFieldset($lang->def('_TEST_MM_ONE'))
-
-        . Form::getHidden('idTest', 'idTest', $idTest)
-        . Form::getHidden('back_url', 'back_url', $url_coded)
-        . Form::getRadio($lang->def('_TEST_MM1_GROUPING'), 'display_type_page', 'display_type', 0, !$display_type)
-        . Form::getRadio($lang->def('_TEST_MM1_ONEFORPAGE'), 'display_type_one', 'display_type', 1, $display_type)
-        . '<br />',
-        'content'
-    );
-    //-order-----------------------------------------------------
-
+    //-random choice per category---------------------------------
     $cat_info = [];
-    if ($order_info != '') {
-        require_once _base_ . '/lib/lib.json.php';
-        $json = new Services_JSON(SERVICES_JSON_LOOSE_TYPE);
-        $arr = $json->decode($order_info);
-        if (is_array($arr)) {
-            foreach ($arr as $value) {
-                $cat_info[$value['id_category']] = $value['selected'];
-            }
+    $arr = $opts['order_info'] != '' ? $json->decode($opts['order_info']) : null;
+    if (is_array($arr)) {
+        foreach ($arr as $value) {
+            $cat_info[$value['id_category']] = $value['selected'];
         }
     }
 
-    $has_categories = false;
     $categories = [];
     $query = 'SELECT tq.idCategory, qc.name, COUNT(tq.idcategory) FROM %lms_testquest AS tq LEFT JOIN %lms_quest_category AS qc '
         . " ON tq.idCategory = qc.idCategory WHERE idTest='" . (int)$idTest . "' GROUP BY tq.idCategory, qc.name";
     $res = sql_query($query);
-    if (sql_num_rows($res) > 0) {
-        $has_categories = true;
-        while (list($id_cat, $name_cat, $num_quest) = sql_fetch_row($res)) {
-            if ($id_cat == 0) {
-                $name_cat = $lang->def('_NO_CATEGORY');
-            }
-            if (isset($cat_info[$id_cat])) {
-                $selected = $cat_info[$id_cat];
-            } else {
-                $selected = '0';
-            }
-            $categories[$id_cat] = ['name' => $name_cat, 'total' => $num_quest, 'selected' => (int)$selected];
-        }
+    while (list($id_cat, $name_cat, $num_quest) = sql_fetch_row($res)) {
+        $categories[] = [
+            'id' => (int)$id_cat,
+            'name' => $id_cat == 0 ? $lang->def('_NO_CATEGORY') : $name_cat,
+            'total' => (int)$num_quest,
+            'selected' => (int)($cat_info[$id_cat] ?? 0),
+        ];
     }
 
-    $script = '';
-    if ($has_categories) {
-        $GLOBALS['page']->add('<script type="text/javascript">
-                function toggleCategoryList(o) {
-                    var ul = document.getElementById(\'category_list\'), radio = document.getElementById(\'order_type_random_category\');
-                    if (ul && radio) {
-                        if (radio.checked) ul.style.display = "block"; else ul.style.display = "none";
-                    }
-                }
-            </script>', 'page_head');
-        $script = 'onclick="toggleCategoryList();"';
-    }
-
-    $GLOBALS['page']->add(
-        '<div class="text_bold">' . $lang->def('_ORDER_BY') . '</div>'
-        . Form::getRadio($lang->def('_TEST_MM1_SEQUENCE'), 'order_type_seq', 'order_type', 0, $order_type == 0)
-        . Form::getRadio($lang->def('_TEST_MM1_RANDOM'), 'order_type_random', 'order_type', 1, $order_type == 1),
-        'content'
-    );
-    //-random question
-    $input_field = Form::getInputTextfield('textfield_nowh', 'question_random_number', 'question_random_number', $question_random_number, 4, '', '');
-    $label = str_replace('[random_quest]', '</label>' . $input_field . '<label for="question_random_number">', $lang->def('_TEST_MM1_QUESTION_RANDOM_NUMBER'));
-
-    $GLOBALS['page']->add(
-        Form::openFormLine()
-        . Form::getInputRadio('order_type_random_quest', 'order_type', 2, $order_type == 2, '')
-        . '<label for="order_type_random_quest">' . $lang->def('_ORDER_TYPE_RANDOM') . '</label> - '
-        . '<label for="question_random_number">'
-        . str_replace('[tot_quest]', $tot_quest, $label)
-        . '</label>'
-        . Form::closeFormLine(),
-        'content'
-    );
-
-    //------------------------------------------------------------------------------
-    $label = '';
-
-    $category_selector = '<ul id="category_list" style="display:' . ($order_type == 3 ? 'block' : 'none') . '">';
-    foreach ($categories as $key => $value) {
-        $input_field = Form::getInputTextfield('textfield_nowh', 'question_random_category_' . $key, 'question_random_category[' . $key . ']', $value['selected'], 4, '', '');
-
-        $category_selector .= '<li><label for="question_random_category_' . $key . '">' . $value['name'] . ':</label> '
-            . str_replace(['[random_quest]', '[tot_quest]'], [$input_field, $value['total']], $lang->def('_TEST_MM1_QUESTION_RANDOM_NUMBER'))
-            . '</li>';
-    }
-
-    $category_selector .= '</ul>';
-
-    $GLOBALS['page']->add(
-        Form::openFormLine()
-        . Form::getInputRadio('order_type_random_category', 'order_type', 3, $order_type == 3, $script)
-        . '<label for="order_type_random_category">' . $lang->def('_ORDER_TYPE_CATEGORY') . '</label>'
-        . $category_selector
-        . Form::closeFormLine()
-        . '<br />',
-        'content'
-    );
-
-    //Tabella Categorie
+    //-random choice per custom field------------------------------
     require_once _adm_ . '/lib/lib.customfield.php';
     $fman = new CustomFieldList();
     $fman->setFieldArea('LO_TEST');
     $fields_mask = $fman->playFieldsFlat();
 
     $cust_info = [];
-    if ($cf_info != '') {
-        require_once _base_ . '/lib/lib.json.php';
-        $json = new Services_JSON(SERVICES_JSON_LOOSE_TYPE);
-        $arr = $json->decode($cf_info);
-        if (is_array($arr)) {
-            foreach ($arr as $value) {
-                $cust_info[$value['id_cf_son']] = $value['selected'];
-            }
+    $arr = $opts['cf_info'] != '' ? $json->decode($opts['cf_info']) : null;
+    if (is_array($arr)) {
+        foreach ($arr as $value) {
+            $cust_info[$value['id_cf_son']] = $value['selected'];
         }
     }
 
+    $custom_fields = [];
     $cust_order_type = 4;
-
     foreach ($fields_mask as $field) {
-        $cust_order_type = $cust_order_type + 1;
-        $category_selector = '<ul id="customfield_' . $field['id'] . '_list" style="display:' . '"block"' . '">';
+        ++$cust_order_type;
+        $values = [];
         foreach ($field['value'] as $key => $value) {
-            $tot_quest = $fman->getNumberOfObjFieldEntryData($field['id'], $key, $arr_id_quest);
-            $sel_quest = $cust_info[$key];
-            $input_field = Form::getInputTextfield('textfield_nowh', 'question_random_customfield_' . $key, 'question_random_customfield[' . $key . ']', $sel_quest, $cust_order_type, '', '');
-            $category_selector .= '<li><label for="question_random_customfield_' . $key . '">' . $value . ':</label> '
-                . str_replace(['[random_quest]', '[tot_quest]'], [$input_field, $tot_quest], $lang->def('_TEST_MM1_QUESTION_RANDOM_NUMBER'))
-                . '</li>';
+            $values[] = [
+                'id' => $key,
+                'name' => $value,
+                'total' => (int)$fman->getNumberOfObjFieldEntryData($field['id'], $key, $arr_id_quest ?: null),
+                'selected' => (int)($cust_info[$key] ?? 0),
+            ];
         }
-        $category_selector .= '</ul>';
-        $GLOBALS['page']->add(
-            Form::openFormLine()
-            . Form::getInputRadio('order_type_random_customfield' . $field['id'] . '', 'order_type', $cust_order_type, $order_type == $cust_order_type, '')
-            . '<label for="order_type_random_customfield' . $field['id'] . '">' . $field['name'] . '</label>'
-            . $category_selector
-            . Form::closeFormLine()
-            . '<br />',
-            'content'
-        );
+        $custom_fields[] = [
+            'id' => $field['id'],
+            'name' => $field['name'],
+            'order_type' => $cust_order_type,
+            'values' => $values,
+        ];
     }
-
-    //------------------------------------------------------------------------------
-    /*
-    $chart_options_decoded = new stdClass();
-    if ($chart_options!="") {
-        $json = new Services_JSON(SERVICES_JSON_LOOSE_TYPE);
-        $decoded = $json->decode($chart_options);
-    }
-    $chart_options_decoded->use_charts = (isset($decoded['use_charts']) ? (bool)$decoded['use_charts'] : false);
-    $chart_options_decoded->selected_chart = (isset($decoded['selected_chart']) ? (string)$decoded['selected_chart'] : 'column');
-    $chart_options_decoded->show_mode = (isset($decoded['show_mode']) ? $decoded['show_mode'] : 'teacher');
-
-    $chart_list = array(
-            'stacked' => $lang->def('_STACKED_CHART'),
-            'bar' => $lang->def('_BAR_CHART'),
-            //'radar' => $lang->def('_RADAR_CHART'),
-            'column' => $lang->def('_COLUMN_CHART')
-        );
-
-    $chart_show = array(
-            'teacher' => $lang->def('_SHOWMODE_TEACHER'),
-            'course' => $lang->def('_SHOWMODE_COURSE')
-        );
-
-    $chart_list = array_flip($chart_list);
-    $chart_show = array_flip($chart_show);
-    */
-    //-order-answer----------------------------------------------
-    $GLOBALS['page']->add(
-        '<div class="text_bold">' . $lang->def('_TEST_MM1_ANSWER_ORDER') . '</div>'
-        . Form::getRadio($lang->def('_TEST_MM1_ANSWER_SEQUENCE'), 'shuffle_answer_seq', 'shuffle_answer', 0, !$shuffle_answer)
-        . Form::getRadio($lang->def('_TEST_MM1_ANSWER_RANDOM'), 'shuffle_answer_random', 'shuffle_answer', 1, $shuffle_answer) . Form::getCloseFieldset()
-
-        . Form::getOpenFieldset($lang->def('_TEST_MM_TWO'))
-        //visualization of the info
-        . Form::getCheckBox($lang->def('_MANDATORY_ANSWER'), 'mandatory_answer', 'mandatory_answer', 1, $mandatory_answer)
-        . $lang->def('_TEST_MM2_HIDE_INFO') . '<br />'
-        . '<input class="valign_middle" type="radio" id="mod_hide_info_no" name="mod_hide_info" value="0"'
-        . (!$hide_info ? '  checked="checked"' : '') . ' /> '
-        . '<label for="mod_doanswer_no">' . $lang->def('_NO') . '</label>&nbsp;&nbsp;'
-        . '<input class="valign_middle" type="radio" id="mod_hide_info_yes" name="mod_hide_info" value="1"'
-        . ($hide_info ? '  checked="checked"' : '') . ' /> '
-        . '<label for="mod_doanswer_yes">' . $lang->def('_YES') . '</label>'
-        . '<br /><br />'
-        //can modify answer
-        . $lang->def('_TEST_MM2_MODANSWER') . '<br />'
-        . '<input class="valign_middle" type="radio" id="mod_doanswer_no" name="mod_doanswer" value="0"'
-        . (!$mod_doanswer ? '  checked="checked"' : '') . ' /> '
-        . '<label for="mod_doanswer_no">' . $lang->def('_NO') . '</label>&nbsp;&nbsp;'
-        . '<input class="valign_middle" type="radio" id="mod_doanswer_yes" name="mod_doanswer" value="1"'
-        . ($mod_doanswer ? '  checked="checked"' : '') . ' /> '
-        . '<label for="mod_doanswer_yes">' . $lang->def('_YES') . '</label>'
-        . '<br /><br />'
-        // can travel trought page
-        . $lang->def('_TEST_MM2_CANTRAVEL') . '<br />'
-        . '<input class="valign_middle" type="radio" id="can_travel_no" name="can_travel" value="0"'
-        . (!$can_travel ? '  checked="checked"' : '') . ' /> '
-        . '<label for="can_travel_no">' . $lang->def('_NO') . '</label>&nbsp;&nbsp;'
-        . '<input class="valign_middle" type="radio" id="can_travel_yes" name="can_travel" value="1"'
-        . ($can_travel ? '  checked="checked"' : '') . ' /> '
-        . '<label for="can_travel_yes">' . $lang->def('_YES') . '</label>'
-        . '<br /><br />'
-        //can freeze
-        . $lang->def('_TEST_MM2_SAVEKEEP') . '<br />'
-        . '<input class="valign_middle" type="radio" id="save_keep_no" name="save_keep" value="0"'
-        . ($save_keep == 0 ? '  checked="checked"' : '') . ' /> '
-        . '<label for="save_keep_no">' . $lang->def('_NO') . '</label>&nbsp;&nbsp;'
-        . '<input class="valign_middle" type="radio" id="save_keep_yes" name="save_keep" value="1"'
-        . ($save_keep == 1 ? '  checked="checked"' : '') . ' /> '
-        . '<label for="save_keep_yes">' . $lang->def('_YES') . '</label>'
-        . '<br /><br />',
-        'content'
-    );
-
-    $section_str = '';
-    $section_str .= Form::getTextfield($lang->def('_MAX_ATTEMPT'), 'max_attempt', 'max_attempt', 3, $max_attempt);
-    $section_str .= Form::getCheckBox($lang->def('_RETAIN_ANSWERS_HISTORY'), 'retain_answers_history', 'retain_answers_history', 1, $retain_answers_history);
-    $section_str .= Form::getCheckbox($lang->def('_USE_SUSPENSION'), 'use_suspension', 'use_suspension', 1, $use_suspension, 'onclick="setSuspension();"');
-    $section_str .= Form::getTextfield($lang->def('_SUSPENSION_NUM_ATTEMPTS'), 'suspension_num_attempts', 'suspension_num_attempts', 5, $suspension_num_attempts);
-    $section_str .= Form::getTextfield($lang->def('_SUSPENSION_NUM_HOURS'), 'suspension_num_hours', 'suspension_num_hours', 5, $suspension_num_hours);
-    $section_str .= Form::getCheckBox($lang->def('_SUSPENSION_PREREQUISITES'), 'suspension_prerequisites', 'suspension_prerequisites', 1, $suspension_prerequisites);
-    $section_str .= '<br /><br />';
-    $section_str .= Form::getCloseFieldset();
-
-    $section_str .= Form::getOpenFieldset($lang->def('_TEST_MM_FOUR'));
-    $section_str .= $lang->def('_TEST_MM4_SHOWTOT') . '<br />';
-    $section_str .= '<input class="valign_middle" type="radio" id="show_tot_no" name="show_tot" value="0"' . (!$show_score ? '  checked="checked"' : '') . ' /> ';
-    $section_str .= '<label for="show_tot_no">' . $lang->def('_NO') . '</label>&nbsp;&nbsp;';
-    $section_str .= '<input class="valign_middle" type="radio" id="show_tot_yes" name="show_tot" value="1"' . ($show_score ? '  checked="checked"' : '') . ' /> ';
-    $section_str .= '<label for="show_tot_yes">' . $lang->def('_YES') . '</label>';
-    $section_str .= '<br /><br />';
-
-    $section_str .= $lang->def('_TEST_MM4_SHOWCAT') . '<br />';
-    $section_str .= '<input class="valign_middle" type="radio" id="show_cat_no" name="show_cat" value="0"' . (!$show_score_cat ? '  checked="checked"' : '') . ' /> ';
-    $section_str .= '<label for="show_cat_no">' . $lang->def('_NO') . '</label>&nbsp;&nbsp;';
-    $section_str .= '<input class="valign_middle" type="radio" id="show_cat_yes" name="show_cat" value="1"' . ($show_score_cat ? '  checked="checked"' : '') . ' /> ';
-    $section_str .= '<label for="show_cat_yes">' . $lang->def('_YES') . '</label>';
-    $section_str .= '<br /><br />';
-
-    $section_str .= $lang->def('_TEST_MM4_SHOWDOANSWER') . '<br />';
-    $section_str .= '<input class="valign_middle" type="radio" id="show_doanswer_no" name="show_doanswer" value="0"' . ($show_doanswer == 0 ? '  checked="checked"' : '') . ' /> ';
-    $section_str .= '<label for="show_doanswer_no">' . $lang->def('_NO') . '</label>&nbsp;&nbsp;';
-    $section_str .= '<input class="valign_middle" type="radio" id="show_doanswer_yes" name="show_doanswer" value="1"' . ($show_doanswer == 1 ? '  checked="checked"' : '') . ' /> ';
-    $section_str .= '<label for="show_doanswer_yes">' . $lang->def('_YES') . '</label>&nbsp;&nbsp;';
-    $section_str .= '<input class="valign_middle" type="radio" id="show_doanswer_yes_if_passed" name="show_doanswer" value="2"' . ($show_doanswer == 2 ? '  checked="checked"' : '') . ' /> ';
-    $section_str .= '<label for="show_doanswer_yes_if_passed">' . $lang->def('_YES_IF_PASSED') . '</label>';
-    $section_str .= '<br /><br />';
-
-    $section_str .= $lang->def('_TEST_MM4_SHOWSOL') . '<br />';
-    $section_str .= '<input class="valign_middle" type="radio" id="show_solution_no" name="show_solution" value="0"' . ($show_solution == 0 ? '  checked="checked"' : '') . ' /> ';
-    $section_str .= '<label for="show_solution_no">' . $lang->def('_NO') . '</label>&nbsp;&nbsp;';
-    $section_str .= '<input class="valign_middle" type="radio" id="show_solution_yes" name="show_solution" value="1"' . ($show_solution == 1 ? '  checked="checked"' : '') . ' /> ';
-    $section_str .= '<label for="show_solution_yes">' . $lang->def('_YES') . '</label>&nbsp;&nbsp;';
-    $section_str .= '<input class="valign_middle" type="radio" id="show_solution_yes_if_passed" name="show_solution" value="2"' . ($show_solution == 2 ? '  checked="checked"' : '') . ' /> ';
-    $section_str .= '<label for="show_solution_yes_if_passed">' . $lang->def('_YES_IF_PASSED') . '</label>';
-    $section_str .= '<br /><br />';
-    $section_str .= Form::getCloseFieldset();
 
     //Handle proctoring plugin for individual test
+    $proctoring = null;
     $pg = new PluginManager('Proctoring');
     $proctoringPlugin = $pg->get_plugin("Proctoring");
     if ($proctoringPlugin !== false) {
-        $section_str .= $proctoringPlugin->getSettingGui($idTest);
+        $proctoring = $proctoringPlugin->isProctoringEnabledForTest($idTest);
     }
 
     $eventResult = Events::trigger('lms.defmodality.updating', ['idTest' => $idTest]);
-    $section_str .= $eventResult['htmlData'];
 
-    $GLOBALS['page']->add($section_str, 'content');
-    $GLOBALS['page']->add(
-        '<br /><br />'
-        . Form::getCloseFieldset(),
-        'content'
+    if (isset($_GET['mod_operation'])) {
+        $GLOBALS['page']->add(getResultUi($lang->def($_GET['mod_operation'] ? '_OPERATION_SUCCESSFUL' : '_OPERATION_FAILURE')), 'content');
+    }
+
+    $header_data = getTestHeaderData($idTest, $back_url, 'test_options');
+    $template_data = array_merge($header_data, [
+        'opts' => $opts,
+        'tot_quest' => count($arr_id_quest),
+        'categories' => $categories,
+        'custom_fields' => $custom_fields,
+        'proctoring' => $proctoring,
+        'extra_html' => $eventResult['htmlData'] ?? '',
+    ]);
+
+    $rendered_html = \FormaLms\appCore\Template\TwigManager::getInstance()->render(
+        'test_options.html.twig',
+        $template_data,
+        _templates_ . '/standard/layout/appLms/test'
     );
 
-    //}
-
-    $GLOBALS['page']->add(
-        '<div class="align_right">'
-        . '<input class="forma-button" type="submit" value="' . $lang->def('_SAVE') . '" />'
-        . '</div>'
-        . Form::closeForm()
-        . getBackUi('index.php?modname=test&amp;op=modtestgui&amp;idTest=' . $idTest . '&amp;back_url=' . $url_coded, $lang->def('_BACK'))
-        . '</div>',
-        'content'
-    );
-
-    //----------------------------------------------------------------------------
-    $script = '<script type="text/javascript">
-            function setSuspension() {/*
-                if (document.getElementById("use_suspension").checked) {
-                    document.getElementById("suspension_num_attempts").disabled = false;
-                    document.getElementById("suspension_num_hours").disabled = false;
-                    document.getElementById("suspension_prerequisites").disabled = false;
-                } else {
-                    document.getElementById("suspension_num_attempts").disabled = true;
-                    document.getElementById("suspension_num_hours").disabled = true;
-                    document.getElementById("suspension_prerequisites").disabled = true;
-                }
-            */}
-        </script>';
-    cout($script, 'content');
+    $GLOBALS['page']->add('<div class="p-3">' . $rendered_html . '</div>', 'content');
 }
 
 // XXX: updatemodality
@@ -1082,11 +904,11 @@ function updatemodality()
 
     Events::trigger('lms.defmodality.updated', ['idTest' => $idTest, 'tutorComment' => $_REQUEST['tutor_comment'], 'showTutorComment' => $_REQUEST['show_tutor_comment']]);
 
-    if (!sql_query($queryString)) {
-        \FormaLms\lib\Forma::addError($lang->def('_OPERATION_FAILURE'));
-    }
+    $before = getTestSnapshot($idTest);
+    $saved = (bool)sql_query($queryString);
+    auditTestSettings($idTest, $before, 'Test Settings Update', 'Test settings updated', $saved);
 
-    Util::jump_to('index.php?modname=test&op=modtestgui&idTest=' . $idTest . '&back_url=' . $url_coded);
+    Util::jump_to('index.php?modname=test&op=defmodality&idTest=' . $idTest . '&back_url=' . $url_coded . '&mod_operation=' . (int)$saved);
 }
 
 // XXX: deftime
@@ -1226,6 +1048,7 @@ function updatetime()
 
     $time_assigned = ($hours * 3600) + ($minutes * 60) + $seconds;
 
+    $before = getTestSnapshot($idTest);
     $update_query = '
     UPDATE ' . $GLOBALS['prefix_lms'] . "_test
     SET time_dependent = '" . $_REQUEST['time_limit'] . "',
@@ -1238,6 +1061,7 @@ function updatetime()
         \FormaLms\lib\Forma::addError($lang->def('_OPERATION_FAILURE'));
         $error = true;
     }
+    auditTestSettings($idTest, $before, 'Test Time Limit Update', 'Test time limit updated', !$error);
 
     if ($_REQUEST['time_limit'] == 2 && !$error) {
         $hours = isset($_POST['time_hours']) ? (int)$_POST['time_hours'] : 0;
@@ -1280,6 +1104,7 @@ function modassigntime()
                 WHERE idTest = '" . $idTest . "' AND idQuest = '" . (int)$idQuest . "'");
             }
         }
+        auditTest($idTest, 'Test Question Time Assignment Update', 'Question difficulty and time limits updated', 'learning_object.updated', ['result' => $re ? 'success' : 'failed']);
         Util::jump_to('index.php?modname=test&op=modtestgui&idTest=' . $idTest . '&back_url=' . $url_coded . '&mod_operation=' . ($re ? 1 : 0));
     }
 
@@ -1466,6 +1291,7 @@ function updatepoint()
     $back_url = urldecode(importVar('back_url'));
     $url_coded = htmlentities(urlencode($back_url));
     $max_score = _getTestMaxScore($idTest);
+    $before = getTestSnapshot($idTest);
 
     if (!sql_query('
     UPDATE ' . $GLOBALS['prefix_lms'] . "_test
@@ -1478,6 +1304,8 @@ function updatepoint()
 
         return;
     }
+
+    auditTestSettings($idTest, $before, 'Test Score Rules Update', 'Test score rules updated');
 
     Util::jump_to('index.php?modname=test&op=modtestgui&idTest=' . $idTest . '&back_url=' . $url_coded);
 }
@@ -1522,6 +1350,7 @@ function modassignpoint()
             $quest_obj = new $type_class($idQuest);
             $score_assign[$idQuest] = $quest_obj->setMaxScore($_REQUEST['new_score_quest'][$idQuest]);
         }
+        auditTest($idTest, 'Test Question Score Assignment Update', 'Question difficulty and scores updated', 'learning_object.updated');
     }
 
     list($test_title) = sql_fetch_row(sql_query('
@@ -1909,6 +1738,7 @@ function doexportquestqb()
             $quest_obj = new $type_class($idQuest);
             $new_id = $quest_obj->copy(0);
         }
+        auditTest($id_test, 'Test Questions Export To Question Bank', 'Test questions copied to the question bank', 'learning_object.copied');
     }
 
     Util::jump_to('index.php?modname=test&op=modtestgui&idTest=' . $id_test . '&back_url=' . $back_coded);
@@ -2092,6 +1922,7 @@ function addfbkrule()
     $save = FormaLms\lib\Get::pReq('save', DOTY_INT, 0);
     if ($save) {
         $asrule->save();
+        auditTest($id_test, 'Test Feedback Rule Creation', 'Feedback rule added to test', 'learning_object.updated');
         Util::jump_to($url_base . 'feedbackman');
         exit();
     }
@@ -2140,6 +1971,7 @@ function editfbkrule()
     $save = FormaLms\lib\Get::pReq('save', DOTY_INT, 0);
     if ($save) {
         $asrule->save();
+        auditTest($id_test, 'Test Feedback Rule Update', 'Feedback rule updated', 'learning_object.updated', ['context' => ['Rule ID' => $rule_id]]);
         Util::jump_to($url_base . 'feedbackman');
         exit();
     }
@@ -2181,6 +2013,7 @@ function delfbkrule()
 
     if (FormaLms\lib\Get::gReq('confirm', DOTY_INT, 0)) { //TODO: change me
         $asrule->delete($rule_id);
+        auditTest($id_test, 'Test Feedback Rule Deletion', 'Feedback rule removed from test', 'learning_object.updated', ['context' => ['Rule ID' => $rule_id]]);
         Util::jump_to($url_base . 'feedbackman');
         exit();
     }
@@ -2225,16 +2058,32 @@ function deleteSelectedQuestions()
 function triggerEvent($idTest, $operation)
 {
     $test_title = sql_fetch_row(sql_query("SELECT title FROM %lms_test WHERE idTest = '" . (int)$idTest . "'"));
-    Events::trigger('core.logger.activitylog', [
-        'action' => "Test Question Deletion",
-        'details' => "$operation: <br>" .
-            "ID: $idTest: <br>" .
-            "Test Title: $test_title[0] <br>",
-        'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-        'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
-        'other_info' => ''
+    \FormaLms\lib\Audit\AuditLog::recordLearningObject('Test Question Deletion', 'Questions removed from test', 'learning_object.question_deleted', 'test', (int)$idTest, $test_title[0] ?? null, [
+        'context' => ['Operation' => $operation],
     ]);
 
+}
+
+function getTestSnapshot($idTest)
+{
+    $row = sql_fetch_assoc(sql_query('SELECT * FROM %lms_test WHERE idTest = ' . (int)$idTest));
+
+    return is_array($row) ? $row : [];
+}
+
+function auditTest($idTest, $action, $summary, $eventType, array $event = [])
+{
+    list($testTitle) = sql_fetch_row(sql_query('SELECT title FROM %lms_test WHERE idTest = ' . (int)$idTest));
+    \FormaLms\lib\Audit\AuditLog::recordLearningObject($action, $summary, $eventType, 'test', (int)$idTest, $testTitle, $event);
+}
+
+function auditTestSettings($idTest, array $before, $action, $summary, $saved = true)
+{
+    $changes = \FormaLms\lib\Audit\AuditLog::diff($before, getTestSnapshot($idTest), ['html' => ['description']]);
+    if ($saved && !$changes) {
+        return;
+    }
+    auditTest($idTest, $action, $summary, 'learning_object.updated', ['result' => $saved ? 'success' : 'failed', 'changes' => $changes]);
 }
 
 function deleteAllQuestions()

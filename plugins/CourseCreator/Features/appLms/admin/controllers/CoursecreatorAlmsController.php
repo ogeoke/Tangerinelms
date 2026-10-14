@@ -99,10 +99,10 @@ class CoursecreatorAlmsController extends AlmsController
             $this->redirect('draft', ['id' => $id]);
         }
         $this->flash();
-        $this->render('course', ['draft' => $draft, 'token' => $this->token()]);
+        $this->render('course', ['draft' => $draft, 'token' => $this->token(), 'scorm' => $this->scormOffered()]);
     }
 
-    /** Saves the edits; with "write" also asks the AI for one lesson, with "create" also makes the course. */
+    /** Saves the edits; with "write" also asks the AI for one lesson, with "create" also makes the course, with "export" also makes a SCORM package. */
     public function savecourse()
     {
         $this->post();
@@ -115,6 +115,9 @@ class CoursecreatorAlmsController extends AlmsController
                 $built = $service->createCourse($this->userId(), $id);
                 $this->redirect('draft', ['id' => $id, 'ok' => 'The course was created in preparation status, closed to learners.'
                     . ($built['failed'] ? ' These lessons could not be added: ' . implode(', ', $built['failed']) . '.' : '')]);
+            }
+            if (isset($_POST['export'])) {
+                $this->exportAndGo($service, $id);
             }
             if (isset($_POST['write']) && preg_match('/^(\d+)-(\d+)$/', (string)$_POST['write'], $m)) {
                 $service->writeLesson($this->userId(), $id, (int)$m[1], (int)$m[2]);
@@ -140,7 +143,41 @@ class CoursecreatorAlmsController extends AlmsController
             $this->redirect('course', ['id' => $draft['id']]);
         }
         $this->flash();
-        $this->render('draft', ['draft' => $draft, 'token' => $this->token()]);
+        $this->render('draft', ['draft' => $draft, 'token' => $this->token(), 'scorm' => $this->scormOffered()]);
+    }
+
+    /** Exports a course draft (one that has already become a course, or any other) as a SCORM package. */
+    public function exportscorm()
+    {
+        $this->post();
+        $id = (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0);
+        try {
+            $this->exportAndGo(new CourseCreatorService(), $id);
+        } catch (\InvalidArgumentException | \RuntimeException $e) {
+            $this->redirect('draft', ['id' => $id, 'error' => $e->getMessage()]);
+        }
+    }
+
+    /**
+     * Makes the package and sends the administrator to the SCORM Converter's page for it. The address comes from the other
+     * plugin, so it is only followed if it is exactly the converter's result page for a package.
+     */
+    private function exportAndGo(CourseCreatorService $service, int $id): void
+    {
+        if (!$this->scormOffered()) {
+            throw new \RuntimeException('The SCORM Converter is not available to you.');
+        }
+        $made = $service->exportScorm($this->userId(), $id, (string)($_POST['scorm_version'] ?? '1.2'));
+        if (!preg_match('/^index\.php\?r=alms\/scormconverter\/result&token=[a-f0-9]{32}$/', (string)$made['url'])) {
+            throw new \RuntimeException('The SCORM package was made but its page could not be opened.');
+        }
+        Util::jump_to($made['url']);
+    }
+
+    /** The export is offered only when the SCORM Converter is installed and active, and the administrator may open its pages. */
+    private function scormOffered(): bool
+    {
+        return (new CourseCreatorService())->scormAvailable() && checkPerm('view', true, 'scormconverter', 'lms');
     }
 
     public function download()

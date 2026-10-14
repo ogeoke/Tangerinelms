@@ -46,6 +46,22 @@ $back = 'index.php?r=alms/coursecreator/show&amp;course_id=' . (int)$draft['cour
             <?php } ?>
         </ol>
         <p><a class="btn btn-default" href="index.php?r=alms/coursecreator/download&amp;id=<?= (int)$draft['id'] ?>">Download the whole text</a></p>
+        <?php if (!empty($scorm)) { ?>
+            <form method="post" action="index.php?r=alms/coursecreator/exportscorm">
+                <input type="hidden" name="token" value="<?= $e($token) ?>">
+                <input type="hidden" name="id" value="<?= (int)$draft['id'] ?>">
+                <p>
+                    <label>SCORM version
+                        <select name="scorm_version" class="form-control" style="width:auto;display:inline-block">
+                            <option value="1.2">SCORM 1.2</option>
+                            <option value="2004">SCORM 2004</option>
+                        </select>
+                    </label>
+                    <button type="submit" class="btn btn-default">Export as a SCORM package</button>
+                    <small>For download, or to add to another course. Nothing is created in the LMS.</small>
+                </p>
+            </form>
+        <?php } ?>
     <?php } elseif ($isQuestions) { ?>
         <p><strong>This is a draft written by an AI.</strong> It can be wrong. Check it against your material before you use it.</p>
         <?php foreach ($content['questions'] as $i => $q) { ?>

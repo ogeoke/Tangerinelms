@@ -74,6 +74,18 @@ $counts = \Plugin\CourseCreator\Draft\CourseDraft::counts($c);
             <button type="submit" name="create" value="1" class="btn btn-primary" onclick="return confirm('Create this course now? It is made closed, in preparation status, and you can keep editing it in the course administration.');">Create the course</button>
         </p>
         <p><small>Saving keeps your edits in this draft. Writing a lesson with AI saves your other edits first.</small></p>
+        <?php if (!empty($scorm)) { ?>
+            <p>
+                <label>SCORM version
+                    <select name="scorm_version" class="form-control" style="width:auto;display:inline-block">
+                        <option value="1.2">SCORM 1.2</option>
+                        <option value="2004">SCORM 2004</option>
+                    </select>
+                </label>
+                <button type="submit" name="export" value="1" class="btn btn-default">Export as a SCORM package</button>
+                <small>Makes a SCORM package of the lessons that have text, with your edits, for download or to add to a course. Nothing is created in the LMS.</small>
+            </p>
+        <?php } ?>
     </form>
 
     <p>

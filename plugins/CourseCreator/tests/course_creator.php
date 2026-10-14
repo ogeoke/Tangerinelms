@@ -53,9 +53,12 @@ use Plugin\CourseCreator\Draft\DraftExporter;
 use Plugin\CourseCreator\Draft\DraftRepository;
 use Plugin\CourseCreator\Draft\OutlineParser;
 use Plugin\CourseCreator\Draft\QuestionParser;
+use Plugin\CourseCreator\Export\ScormExport;
 use Plugin\CourseCreator\Service\CourseCreatorService;
 use Plugin\CourseCreator\Text\MaterialText;
 
+$GLOBALS['scormThere'] = true;
+$GLOBALS['scormCalls'] = [];
 $passed = 0;
 $failed = 0;
 function check(string $name, bool $ok, string $detail = ''): void
@@ -347,7 +350,13 @@ function build(array $lessons = null): array
         $written[] = [$course, $html];
 
         return true;
-    }, $builder);
+    }, $builder, $GLOBALS['scormExport'] = new ScormExport(static function (): bool {
+        return $GLOBALS['scormThere'];
+    }, static function (array $course, string $version, int $userId): array {
+        $GLOBALS['scormCalls'][] = [$course, $version, $userId];
+
+        return ['token' => str_repeat('a', 32), 'url' => 'index.php?r=alms/scormconverter/result&token=' . str_repeat('a', 32), 'lessons' => 3, 'skipped' => ['Not written'], 'bytes' => 100];
+    }));
 
     $GLOBALS['builder'] = $builder;
 
@@ -465,19 +474,23 @@ foreach (['questions', 'outline', 'newcourse', 'savecourse', 'apply', 'discard']
 check('controller: the token is compared in constant time', strpos($controller, 'hash_equals') !== false);
 
 require __DIR__ . '/course_creation.inc.php';
+require __DIR__ . '/scorm_export.inc.php';
 
 // --- the plugin stands on AiCore only
 $offenders = [];
-$all = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(__DIR__ . '/..', FilesystemIterator::SKIP_DOTS));
+$scanned = 0;
+$all = new RecursiveIteratorIterator(new RecursiveDirectoryIterator((string)realpath(__DIR__ . '/..'), FilesystemIterator::SKIP_DOTS));
 foreach ($all as $file) {
     $path = str_replace('\\', '/', $file->getPathname());
     if ($file->isFile() && substr($path, -4) === '.php' && strpos($path, '/tests/') === false) {
+        ++$scanned;
         if (preg_match('/Plugin\\\\+(KnowledgeAssistant|KnowledgeRepository|CourseAssistant)\\\\/', (string)file_get_contents($path))) {
             $offenders[] = basename($path);
         }
     }
 }
 check('plugin: uses no code from the Knowledge Assistant, Knowledge Repository or Course Assistant', $offenders === [], implode(', ', $offenders));
+check('plugin: the check above really looked at the files of the plugin', $scanned > 8, 'files looked at: ' . $scanned);
 $manifest = (string)file_get_contents(__DIR__ . '/../manifest.xml');
 check('plugin: the manifest requires AiCore and nothing else', strpos($manifest, '<name>AiCore</name>') !== false && substr_count($manifest, '<dependency>') === 1);
 $uses = '';

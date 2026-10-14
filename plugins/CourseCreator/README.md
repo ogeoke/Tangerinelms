@@ -24,6 +24,12 @@ Administration, in the same menu as Course Recommender: **Course Creator (AI)**.
 
 If some lessons cannot be added, the course is still made and the page lists them. If the LMS refuses to make the course, nothing is left half done in the draft and it can be tried again. A second click or a second tab cannot make a second course.
 
+## Exporting a course as a SCORM package (optional)
+
+If the **SCORM Converter** plugin is installed and switched on, a course draft shows an **Export as a SCORM package** button, on the edit page (the edits are saved first) and on a draft that has already become a course. The converter makes one package of the course: an "About this course" lesson (the description and the objectives), then each module as a heading with its lessons, each lesson completed by reaching its end. Lessons with no text yet are left out and listed. You are taken to the converter's page, where the package can be downloaded or added to a course. Nothing is created in the LMS by the export, and the source material never goes into the package.
+
+This is a soft link, not a dependency: this plugin's manifest still names only AiCore, it works the same without the converter (the button is simply not shown), and the one file that knows about it is `src/Export/ScormExport.php`, which uses only the converter's public door (`PluginScormConverterApi`, arrays and strings). The administrator also needs the converter's own menu permission.
+
 ## Drafts for an existing course
 
 1. The author picks a course and ticks lessons, and/or pastes text (the pasted text is used for that draft and is **not kept**).
@@ -75,4 +81,4 @@ The tests below use no database and no AI provider. The step that creates the co
 
     php plugins/CourseCreator/tests/course_creator.php
 
-The checks cover the text helpers, the checks on what the AI writes, the exports, the tenant separation of the draft table, the service (who may use a course or a draft, what the AI is given, what is changed), the values handed to the LMS course code, and the escaping of the screens. They were also run against deliberate breaks of the code (51 in all), and each break made them fail except one that cannot change the result.
+The checks cover the text helpers, the checks on what the AI writes, the exports, the tenant separation of the draft table, the service (who may use a course or a draft, what the AI is given, what is changed), the values handed to the LMS course code, and the escaping of the screens. They were also run against deliberate breaks of the code (about 70 in all), and each break made them fail except one that cannot change the result.

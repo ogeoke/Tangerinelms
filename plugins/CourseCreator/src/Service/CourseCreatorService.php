@@ -11,6 +11,7 @@ use Plugin\CourseCreator\Draft\CourseDraft;
 use Plugin\CourseCreator\Draft\DraftRepository;
 use Plugin\CourseCreator\Draft\OutlineParser;
 use Plugin\CourseCreator\Draft\QuestionParser;
+use Plugin\CourseCreator\Export\ScormExport;
 use Plugin\CourseCreator\Support\Settings;
 use Plugin\CourseCreator\Text\MaterialText;
 
@@ -37,10 +38,12 @@ final class CourseCreatorService
     private $rateLimiter;
     private $courseWriter;
     private $builder;
+    private $scorm;
 
     /** @param callable|null $courseWriter fn(int $courseId, string $descriptionHtml): bool, for tests */
-    public function __construct(?CourseScope $scope = null, ?MaterialReader $reader = null, ?DraftRepository $drafts = null, ?ProviderFactory $providers = null, ?RateLimiter $rateLimiter = null, ?callable $courseWriter = null, ?CourseBuilder $builder = null)
+    public function __construct(?CourseScope $scope = null, ?MaterialReader $reader = null, ?DraftRepository $drafts = null, ?ProviderFactory $providers = null, ?RateLimiter $rateLimiter = null, ?callable $courseWriter = null, ?CourseBuilder $builder = null, ?ScormExport $scorm = null)
     {
+        $this->scorm = $scorm ?: new ScormExport();
         $this->scope = $scope ?: new CourseScope();
         $this->reader = $reader ?: new MaterialReader();
         $this->drafts = $drafts ?: new DraftRepository();
@@ -150,6 +153,34 @@ final class CourseCreatorService
     public function openCourseDrafts(int $userId): array
     {
         return $this->drafts->openCourseDrafts($userId);
+    }
+
+    /** Whether the optional SCORM Converter plugin is there to export a course draft. */
+    public function scormAvailable(): bool
+    {
+        return $this->scorm->available();
+    }
+
+    /**
+     * Exports a course draft as a SCORM package with the SCORM Converter plugin, when that is installed. Nothing in the LMS
+     * changes: the package is kept for the administrator on the converter's result page, where it can be downloaded or added to
+     * a course. Works for a draft that is still being edited and for one that has already become a course.
+     *
+     * @return array token, url (the converter's result page), lessons, skipped, bytes
+     *
+     * @throws \InvalidArgumentException when the draft is not a course draft, or no lesson has text yet
+     * @throws \RuntimeException         when the converter is not there
+     */
+    public function exportScorm(int $userId, int $draftId, string $version): array
+    {
+        $draft = $this->draft($draftId, $userId);
+        if ($draft['kind'] !== DraftRepository::KIND_COURSE || $draft['status'] === DraftRepository::STATUS_DISCARDED) {
+            throw new \InvalidArgumentException('Only a course draft can be exported as a SCORM package.');
+        }
+        $made = $this->scorm->export($draft['content'], $userId, $version);
+        $this->audit('Course Creator SCORM Export', 'Course draft exported as a SCORM package', 'course_creator.scorm_exported', $draft['course_id'], (string)$draft['content']['title'], ['Draft' => (string)$draftId, 'Lessons' => (string)$made['lessons'], 'Left out' => (string)count($made['skipped'])]);
+
+        return $made;
     }
 
     public function discard(int $userId, int $draftId): void

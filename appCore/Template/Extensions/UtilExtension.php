@@ -87,19 +87,19 @@ class UtilExtension extends \Twig\Extension\AbstractExtension
                         [
                             'name' => 'Gov ECMS',
                             'app' => 'wfm',
-                            'logo' => 'https://www.convergenceondemand.com/static/img/1Gov/ECMS.svg',
+                            'logo' => 'https://res.cloudinary.com/dmwoafliu/image/upload/v1791397176/ECMS_1_onj16l.png',
                             'url' => 'https://govtest.convergenceondemand.com/wfm/',
                         ],
                         [
                             'name' => 'Gov InMail',
                             'app' => 'govmail',
-                            'logo' => 'https://www.convergenceondemand.com/static/img/1Gov/Email.png',
+                            'logo' => 'https://govlmssandbox.convergenceondemand.com/ecms/_next/image?url=https%3A%2F%2Fres.cloudinary.com%2Fdmwoafliu%2Fimage%2Fupload%2Fv1791397174%2FInmail_ymmbja.png&w=256&q=75',
                             'url' => 'https://govtest.convergenceondemand.com/govmail/',
                         ],
                         [
                             'name' => 'Gov Drive',
                             'app' => 'cde',
-                            'logo' => 'https://www.convergenceondemand.com/static/img/1Gov/GovDrive3.svg',
+                            'logo' => 'https://res.cloudinary.com/dmwoafliu/image/upload/v1791397176/Drive_xmskpf.png',
                             'url' => 'https://govtest.convergenceondemand.com/cde/',
                         ],
                     ],

@@ -494,16 +494,19 @@ check('service: the ordinary lesson still is', strpos($sent, 'fire warden counts
 
 // --- the plugin stands on AiCore only
 $offenders = [];
-$all = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(__DIR__ . '/..', FilesystemIterator::SKIP_DOTS));
+$scanned = 0;
+$all = new RecursiveIteratorIterator(new RecursiveDirectoryIterator((string)realpath(__DIR__ . '/..'), FilesystemIterator::SKIP_DOTS));
 foreach ($all as $file) {
     $path = str_replace('\\', '/', $file->getPathname());
     if ($file->isFile() && substr($path, -4) === '.php' && strpos($path, '/tests/') === false) {
+        ++$scanned;
         if (preg_match('/Plugin\\\\+(KnowledgeAssistant|KnowledgeRepository|CourseCreator)\\\\/', (string)file_get_contents($path))) {
             $offenders[] = basename($path);
         }
     }
 }
 check('plugin: uses no code from the Knowledge Assistant, Knowledge Repository or other AI plugins', $offenders === [], implode(', ', $offenders));
+check('plugin: the check above really looked at the files of the plugin', $scanned > 8, 'files looked at: ' . $scanned);
 $manifest = (string)file_get_contents(__DIR__ . '/../manifest.xml');
 check('plugin: the manifest requires AiCore and nothing else', strpos($manifest, '<name>AiCore</name>') !== false && substr_count($manifest, '<dependency>') === 1);
 

@@ -265,14 +265,6 @@
         const isMobile = window.innerWidth < 992;
         const candidateSteps = [];
 
-        if (isMobile && document.querySelector('.main-header [data-toggle="push-menu"]')) {
-            candidateSteps.push({
-                'next .main-header [data-toggle="push-menu"]': 'This button toggles your sidebar navigation.<br>Click "Next" to continue.',
-                'shape': 'circle',
-                'onBeforeStart': closeMobileSidebar
-            });
-        }
-
         candidateSteps.push(
             {
                 'next .navbar-custom-menu': 'This is your navigation menu!<br>Click "Next" to continue.',
@@ -295,6 +287,21 @@
                 p = p.parentElement;
             }
             return true;
+        };
+
+        // Marks the first visible candidate so EnjoyHint can target it with a unique selector
+        const tagTarget = function (name, candidates) {
+            document.querySelectorAll('[data-tour-target="' + name + '"]').forEach(function (el) {
+                el.removeAttribute('data-tour-target');
+            });
+            for (let i = 0; i < candidates.length; i++) {
+                const el = Array.from(document.querySelectorAll(candidates[i])).find(isElementVisible);
+                if (el) {
+                    el.setAttribute('data-tour-target', name);
+                    return '[data-tour-target="' + name + '"]';
+                }
+            }
+            return null;
         };
 
         // EnjoyHint only scrolls the page body, so a target inside the sidebar can be highlighted while clipped.
@@ -357,6 +364,22 @@
                 'onBeforeStart': closeMobileSidebar
             }
         );
+
+        // The sidebar is off-canvas until toggled on mobile/tablet (and hidden once collapsed on desktop),
+        // so the learner opens it with the toggle before the menu links are pointed at
+        const sidebarToggle = tagTarget('sidebar-toggle', [
+            '.main-header [data-toggle="push-menu"]',
+            '.onegov-apps-toggle-box [data-toggle="push-menu"]'
+        ]);
+        if (sidebarToggle && (isMobile || document.body.classList.contains('sidebar-collapse'))) {
+            candidateSteps.push({
+                selector: sidebarToggle,
+                event: 'click',
+                description: 'Tap this button to open the sidebar.',
+                shape: 'circle',
+                onBeforeStart: closeMobileSidebar
+            });
+        }
 
         candidateSteps.push(
             sidebarStep('next', '.sidebar-menu li:first-child a', 'This is your menu bar!<br>Click "Next" to continue.'),

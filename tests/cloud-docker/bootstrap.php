@@ -47,6 +47,11 @@ if (!class_exists('Events')) {
                 $GLOBALS['sql_errors'][] = $data['exception']->getMessage() . ' :: ' . trim(preg_replace('/\s+/', ' ', str_replace(['<br>', 'An error occured while processing the below query:', 'Query:'], ' ', $data['details'])));
             }
 
+            // a test can ask to see what the audit log would receive (EVENT_LOG = a file)
+            if ($name === 'core.logger.activitylog' && getenv('EVENT_LOG')) {
+                file_put_contents(getenv('EVENT_LOG'), json_encode($data) . "\n", FILE_APPEND);
+            }
+
             return $data;
         }
     }

@@ -111,7 +111,7 @@ The provider, key and model are AiCore's.
 
 ## Install
 
-1. AiCore 1.6 or later must be installed and active (the Plugin Manager enforces it).
+1. AiCore 1.7 or later must be installed and active (the Plugin Manager enforces it).
 2. Install and activate **CourseCreator** in the Plugin Manager. It makes one table, `coursecreator_drafts` (scripts for MySQL and MSSQL in `db/`). Updating from 1.0.0 needs no change to the table.
 
 ## Not in this version

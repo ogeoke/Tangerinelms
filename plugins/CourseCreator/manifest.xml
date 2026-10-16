@@ -10,7 +10,7 @@
     <dependencies>
         <dependency>
             <name>AiCore</name>
-            <version>1.6.0</version>
+            <version>1.7.0</version>
             <required>true</required>
         </dependency>
         <dependency>

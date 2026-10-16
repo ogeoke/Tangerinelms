@@ -19,9 +19,11 @@ function wipe(): void
 {
     foreach (['learning_courseuser', 'learning_course', 'learning_category', 'learning_course_recommendations', 'learning_competence', 'learning_competence_lang', 'learning_competence_user',
         'learning_competence_course', 'core_fncrole', 'core_fncrole_group', 'core_fncrole_competence', 'core_admin_tree', 'core_admin_course', 'core_group_members', 'core_group', 'core_user', 'core_st',
-        'learning_catalogue', 'learning_catalogue_entry', 'aicore_rate_limits', 'knowledge_chat_rate_limits'] as $t) {
+        'learning_catalogue', 'learning_catalogue_entry', 'aicore_rate_limits', 'knowledge_chat_rate_limits', 'aicore_usage'] as $t) {
         Seed::exec("DELETE FROM $t");
     }
+    // a test that sets the monthly AI allowance must not leave it set for the next one
+    Seed::exec("UPDATE core_setting SET param_value = '0' WHERE param_name = 'aicore_monthly_token_limit'");
 }
 
 function mkuser(string $userid, ?int $tenant, array $extra = []): int
@@ -158,7 +160,8 @@ function set_user(int $idst, string $level): void
     $pref->setValue($u, new class {
         public function getPreference($path)
         {
-            return null;
+            // a signed-in user always has a language; the rest of the preferences are not read here
+            return $path === 'ui.language' ? 'english' : null;
         }
     });
     \FormaLms\lib\FormaUser::setCurrentUser($u);

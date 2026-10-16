@@ -51,6 +51,20 @@ class ProviderFactory
             : new MeteredChatProvider($chat, $this->meter, $this->plugin);
     }
 
+    /**
+     * The picture maker, or null when the site has no way to make pictures (no OpenAI key, and no picture service address set). Pictures are
+     * counted in the same monthly allowance as the rest.
+     */
+    public function createImages(): ?\Plugin\AiCore\Image\ImageGeneratorInterface
+    {
+        if (!Settings::enabled()) {
+            return null;
+        }
+        $generator = new \Plugin\AiCore\Image\OpenAiImageGenerator(Settings::imageApiKey(), Settings::imageModel(), Settings::imageQuality(), Settings::imageBaseUrl(), Settings::allowPrivateEndpoints(), Settings::compatibleTimeout());
+
+        return $generator->isConfigured() ? new \Plugin\AiCore\Image\MeteredImages($generator, $this->meter, $this->plugin) : null;
+    }
+
     /** @throws AiException for a provider that is not known */
     private function make(string $name, string $apiKey, string $model, bool $forEmbeddings = false, string $chatName = ''): AiProviderInterface
     {

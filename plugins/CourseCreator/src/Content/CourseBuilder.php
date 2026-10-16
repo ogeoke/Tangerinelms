@@ -5,6 +5,7 @@ namespace Plugin\CourseCreator\Content;
 use Plugin\AiCore\Support\SqlRepository;
 use Plugin\CourseCreator\Draft\CourseDraft;
 use Plugin\CourseCreator\Draft\LessonHtml;
+use Plugin\CourseCreator\Image\ImageStore;
 
 /**
  * Makes a real course in the LMS from a course draft. It does not write the course tables itself: the course is saved by the
@@ -18,8 +19,18 @@ class CourseBuilder extends SqlRepository
 {
     public const BOX_DESCRIPTION_MAX = 140;
 
+    private $images;
+    private $imagesFailed = 0;
+
+    public function __construct(?ImageStore $images = null)
+    {
+        $this->images = $images ?: new ImageStore();
+    }
+
     /**
-     * @return array course_id, failed (titles of lessons that could not be added)
+     * @param array $draft the course draft; with 'draft_id', the pictures of its lessons are put in the lessons
+     *
+     * @return array course_id, failed (titles of lessons that could not be added), images_failed (pictures that could not be added; their lessons were made without)
      *
      * @throws \RuntimeException when the LMS could not make the course
      */
@@ -44,7 +55,10 @@ class CourseBuilder extends SqlRepository
         }
         $courseId = (int)$row['idCourse'];
 
-        return ['course_id' => $courseId, 'failed' => $this->lessons($courseId, $draft, $userId)];
+        $this->imagesFailed = 0;
+        $failed = $this->lessons($courseId, $draft, $userId);
+
+        return ['course_id' => $courseId, 'failed' => $failed, 'images_failed' => $this->imagesFailed];
     }
 
     /**
@@ -132,6 +146,7 @@ class CourseBuilder extends SqlRepository
                 try {
                     $html = LessonHtml::fromText((string)$lesson['body']);
                     $html = $html !== '' ? $html : '<p>' . CourseDraft::PLACEHOLDER . '</p>';
+                    $html = $this->picture($draft, $lesson, $courseId) . $html;
                     if (!sql_query('INSERT INTO %lms_htmlpage (title, textof, author) VALUES (' . $this->q($lesson['title']) . ', ' . $this->q($html) . ', ' . $userId . ')')) {
                         throw new \RuntimeException('page');
                     }
@@ -144,6 +159,25 @@ class CourseBuilder extends SqlRepository
         }
 
         return $failed;
+    }
+
+    /** the picture of a lesson as the top of its page, or nothing (and a count) when the picture cannot be put there */
+    private function picture(array $draft, array $lesson, int $courseId): string
+    {
+        $image = $lesson['image'] ?? null;
+        if (!is_array($image) || empty($image['key']) || empty($draft['draft_id'])) {
+            return '';
+        }
+        try {
+            $address = $this->images->publish((int)$draft['draft_id'], (string)$image['key'], $courseId);
+        } catch (\Throwable $e) {
+            ++$this->imagesFailed;
+
+            return '';
+        }
+        $alt = \Plugin\CourseCreator\Image\ImagePrompt::alt($image['alt'] ?? '', (string)($image['subject'] ?? ''), (string)$lesson['title']);
+
+        return '<p><img src="' . htmlspecialchars($address, ENT_QUOTES, 'UTF-8') . '" alt="' . htmlspecialchars($alt, ENT_QUOTES, 'UTF-8') . '" style="max-width:100%;height:auto;"></p>';
     }
 
     private function load(): void

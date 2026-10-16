@@ -69,11 +69,25 @@ On the course page, **Questions learners asked that the course could not answer*
 - Audit: `faqs_drafted`, `questions_dismissed`, `faq_created`, with counts and titles; never question or answer text.
 - Drafting is one AI call and counts against the hourly limit; making the FAQ makes no call.
 
+## Pictures in a new course (version 1.7)
+
+Each lesson on the edit page of a course draft has a **Picture for this lesson** box. The picture is the top of the lesson page when the course is created.
+
+- **Make a picture with AI.** The author may describe what it shows (otherwise the lesson summary, then the title, is used) and presses the button. Only that description and the lesson title go to the picture service, inside fixed rules (no text in the picture, no logos, no real or recognisable people). **The lesson text, the source material and anything about learners are never sent.** The picture is shown to the author at once. It is labelled as made by AI.
+- **Change it.** *Make another picture* (with new words) replaces the picture, and the old one is deleted only when the new one is ready, so a refusal or an error keeps the old one. The author can instead **upload their own** PNG, JPEG or WebP, or **remove** the picture. The text a person who cannot see the picture reads (alt text) is the author's to edit; it starts as the description.
+- **What is kept.** A picture the AI makes or the author uploads is read as a picture and drawn again as a JPEG at most 1280 pixels wide (anything else a file can carry is dropped; a file that only has a picture's name, a GIF, an SVG or a PHP file is refused). It is kept for the draft in `files/appLms/coursecreator/<draft>/` under a random name, and shown to the author through the plugin, which checks the draft is theirs (not at a public address). When the course is created it is copied to `files/common/users/ai-<course>-<name>.jpg`, where the LMS's own editor keeps page pictures, and the lesson page gets `<img src="/files/common/users/..." alt="...">`. The draft's own copies are deleted when the course is created or the draft is thrown away; a picture of a lesson that was removed is deleted when the draft is saved.
+- **Cost.** A picture is counted in the AiCore monthly allowance, in tokens, as "Course Creator" (what the picture service reports; 4000 when it does not say). Each administrator is limited to `coursecreator_hourly_image_limit` pictures an hour (default 20). No picture is made unless the author presses the button.
+- **Switching off.** `coursecreator_images` = off hides the AI picture button (uploads still work). Without a picture key in AI Core the box says AI pictures are not available.
+- Audit: `course_creator.image_made`, `image_uploaded`, `image_removed` (draft and lesson number only, never the words) and the course audit counts the pictures.
+- A SCORM package exported from a **draft** does not contain the pictures; they are added when the course is created in the LMS.
+
+AI pictures can show odd or wrong things: the author must look at each one. The picture service decides what it will draw; if it refuses a description the author gets a plain message and changes the words.
+
 ## Safety
 
 - **Permission**: the screen needs the Course Creator menu permission; every course id and draft id from the request is checked against the administrator's own course list and tenant before anything is read or changed. A draft of a course that does not exist yet can only be opened by the one who made it.
 - **Tenants**: drafts carry the tenant; every read and write is limited to the current tenant, whatever id is asked for. The platform site sees only its own drafts.
-- **Changes**: only by POST with a per-session token. Everything is audited without the text: `course_creator.questions_drafted`, `outline_drafted`, `course_planned`, `lesson_drafted`, `lesson_stopped`, `test_created`, `faqs_drafted`, `questions_dismissed`, `faq_created`, `course_created` (with the counts), `description_applied` (with the old and new description), `draft_discarded`, `error`.
+- **Changes**: only by POST with a per-session token. Everything is audited without the text: `course_creator.questions_drafted`, `outline_drafted`, `course_planned`, `lesson_drafted`, `lesson_stopped`, `test_created`, `faqs_drafted`, `questions_dismissed`, `faq_created`, `image_made`, `image_uploaded`, `image_removed`, `course_created` (with the counts), `description_applied` (with the old and new description), `draft_discarded`, `error`.
 - **What reaches the LMS**: titles have quotes, backslashes and tags removed (the LMS course code puts some fields into SQL without escaping them), and lesson text is escaped before it becomes a page; only headings, lists and bold are made.
 - **Source material** of a new course is kept in the draft only until the course is created or the draft is discarded. Text pasted for an existing course is never kept.
 - **Output**: everything the AI wrote is shown escaped. In the CSV export a cell that starts with `=`, `+`, `-` or `@` is prefixed so a spreadsheet shows it as text.
@@ -88,17 +102,19 @@ On the course page, **Questions learners asked that the course could not answer*
 | `coursecreator_max_material_chars` | 12000 | most characters of course text given to the AI for one draft |
 | `coursecreator_max_questions` | 15 | most questions in one draft |
 | `coursecreator_hourly_limit` | 30 | AI calls one administrator can make in an hour |
+| `coursecreator_images` | on | off hides the AI picture button (uploads still work) |
+| `coursecreator_hourly_image_limit` | 20 | AI pictures one administrator can make in an hour |
 
 The provider, key and model are AiCore's.
 
 ## Install
 
-1. AiCore 1.5 or later must be installed and active (the Plugin Manager enforces it).
+1. AiCore 1.6 or later must be installed and active (the Plugin Manager enforces it).
 2. Install and activate **CourseCreator** in the Plugin Manager. It makes one table, `coursecreator_drafts` (scripts for MySQL and MSSQL in `db/`). Updating from 1.0.0 needs no change to the table.
 
 ## Not in this version
 
-- Tests, quizzes, images, video and files inside a created course. The created course has text lessons only; the author adds the rest in the course administration.
+- Video and files inside a created course. The created course has text lessons with an optional picture each; the author adds the rest in the course administration.
 - Writing all the lessons in one click (each lesson is one call, so the author controls the cost and the time).
 
 ## What has not been run

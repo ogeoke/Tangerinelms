@@ -3,14 +3,14 @@
     <title>Course Creator</title>
     <author>Zercom Systems</author>
     <name>CourseCreator</name>
-    <version>1.6.0</version>
+    <version>1.7.0</version>
     <description>Helps course authors: plans and writes a whole new course for the author to edit and create, and drafts test questions and course descriptions from course material. Everything is a draft the author reviews.</description>
     <category>knowledge</category>
     <icon>wand</icon>
     <dependencies>
         <dependency>
             <name>AiCore</name>
-            <version>1.5.0</version>
+            <version>1.6.0</version>
             <required>true</required>
         </dependency>
         <dependency>

@@ -71,7 +71,7 @@ check('ready: no title is a problem', CourseDraft::problems(['title' => ' ', 'mo
 check('ready: no modules is a problem', CourseDraft::problems(['title' => 'T', 'modules' => []]) !== []);
 check('ready: a module with no lessons is named in the problem', ($p = CourseDraft::problems(['title' => 'T', 'modules' => [['title' => 'Lonely', 'lessons' => []]]])) && strpos(implode(' ', $p), 'Lonely') !== false);
 $counted = CourseDraft::counts(['modules' => [['title' => 'M', 'lessons' => [['body' => str_repeat('word ', 30)], ['body' => ''], ['body' => 'short']]]]]);
-check('ready: lessons with enough text count as written', $counted === ['modules' => 1, 'lessons' => 3, 'written' => 1]);
+check('ready: lessons with enough text count as written', $counted === ['modules' => 1, 'lessons' => 3, 'written' => 1, 'images' => 0]);
 check('text: a very long lesson is cut', mb_strlen(CourseDraft::body(str_repeat('a', 50000))) === CourseDraft::MAX_BODY);
 
 // --- lesson text to a page
@@ -322,7 +322,7 @@ check('view: the edit page shows no raw markup from the AI', strpos($courseView,
 check('view: the edit page carries the token and the draft id', strpos($courseView, 'value="tok"') !== false && strpos($courseView, 'name="id" value="6"') !== false);
 check('view: the first button of the edit form is a plain Save, not a call to the AI', strpos($courseView, 'aria-hidden="true">Save</button>') !== false && strpos($courseView, 'aria-hidden="true">Save</button>') < strpos($courseView, 'name="write"'));
 check('view: every lesson has its own write button with its place', strpos($courseView, 'name="write" value="0-0"') !== false && strpos($courseView, 'name="write" value="0-1"') !== false);
-check('view: with streaming on, the form asks the script to stream and the script is loaded', strpos($courseView, 'id="cc-courseform" data-stream="1"') !== false && strpos($courseView, '/plugins/CourseCreator/assets/coursecreator-stream.js?v=') !== false);
+check('view: with streaming on, the form asks the script to stream and the script is loaded', strpos($courseView, 'id="cc-courseform" enctype="multipart/form-data" data-stream="1"') !== false && strpos($courseView, '/plugins/CourseCreator/assets/coursecreator-stream.js?v=') !== false);
 \FormaLms\lib\Get::$settings['aicore_streaming'] = 'off';
 $noStreamView = renderView('course', ['token' => 'tok', 'draft' => $courseDraftForView]);
 unset(\FormaLms\lib\Get::$settings['aicore_streaming']);

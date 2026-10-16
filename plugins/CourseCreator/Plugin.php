@@ -91,6 +91,8 @@ class Plugin extends \FormaPlugin
             'coursecreator_max_material_chars' => ['int', 5, '12000', 20],
             'coursecreator_max_questions' => ['int', 2, '15', 30],
             'coursecreator_hourly_limit' => ['int', 3, '30', 40],
+            'coursecreator_images' => ['enum', 3, 'on', 50],
+            'coursecreator_hourly_image_limit' => ['int', 3, '20', 60],
         ];
     }
 }

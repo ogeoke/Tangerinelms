@@ -11,6 +11,9 @@ use Plugin\CourseCreator\Content\TestBuilder;
 use Plugin\CourseCreator\Content\CourseScope;
 use Plugin\CourseCreator\Content\MaterialReader;
 use Plugin\CourseCreator\Draft\CourseDraft;
+use Plugin\CourseCreator\Image\ImagePrompt;
+use Plugin\CourseCreator\Image\ImageProcessor;
+use Plugin\CourseCreator\Image\ImageStore;
 use Plugin\CourseCreator\Draft\DraftRepository;
 use Plugin\CourseCreator\Draft\FaqParser;
 use Plugin\CourseCreator\Draft\OutlineParser;
@@ -48,10 +51,12 @@ final class CourseCreatorService
     private $tests;
     private $unanswered;
     private $faqs;
+    private $images;
+    private $imageLimiter;
     private $scorm;
 
     /** @param callable|null $courseWriter fn(int $courseId, string $descriptionHtml): bool, for tests */
-    public function __construct(?CourseScope $scope = null, ?MaterialReader $reader = null, ?DraftRepository $drafts = null, ?ProviderFactory $providers = null, ?RateLimiter $rateLimiter = null, ?callable $courseWriter = null, ?CourseBuilder $builder = null, ?ScormExport $scorm = null, ?TestBuilder $tests = null, ?UnansweredStore $unanswered = null, ?FaqBuilder $faqs = null)
+    public function __construct(?CourseScope $scope = null, ?MaterialReader $reader = null, ?DraftRepository $drafts = null, ?ProviderFactory $providers = null, ?RateLimiter $rateLimiter = null, ?callable $courseWriter = null, ?CourseBuilder $builder = null, ?ScormExport $scorm = null, ?TestBuilder $tests = null, ?UnansweredStore $unanswered = null, ?FaqBuilder $faqs = null, ?ImageStore $images = null, ?RateLimiter $imageLimiter = null)
     {
         $this->scorm = $scorm ?: new ScormExport();
         $this->scope = $scope ?: new CourseScope();
@@ -64,6 +69,8 @@ final class CourseCreatorService
         $this->tests = $tests ?: new TestBuilder();
         $this->unanswered = $unanswered ?: new UnansweredStore();
         $this->faqs = $faqs ?: new FaqBuilder();
+        $this->images = $images ?: new ImageStore();
+        $this->imageLimiter = $imageLimiter ?: new RateLimiter('coursecreator_images');
     }
 
     /** What the screen shows for a course: its name, the lessons that can be read, and the drafts made so far. */
@@ -208,6 +215,7 @@ final class CourseCreatorService
             $content = $draft['content'];
             $content['material'] = '';
             $this->drafts->updateContent($draftId, $content);
+            $this->images->deleteDraft($draftId);
         }
         if ($draft['kind'] === DraftRepository::KIND_FAQS && $draft['course_id'] > 0) {
             // the questions of a draft that is thrown away wait for an answer again
@@ -295,9 +303,124 @@ final class CourseCreatorService
         $draft = $this->openCourseDraft($userId, $draftId);
         $content = CourseDraft::fromForm($post, $draft['content']);
         $this->drafts->updateContent($draftId, $content);
+        // a picture of a lesson that was removed is not kept
+        $this->images->sweep($draftId, CourseDraft::imageKeys($content));
         $draft['content'] = $content;
 
         return $draft;
+    }
+
+    /** true when the site can make pictures and has not switched them off for the Course Creator */
+    public function imagesAvailable(): bool
+    {
+        if (Settings::get('images', 'on') === 'off') {
+            return false;
+        }
+        try {
+            return $this->providers->createImages() !== null;
+        } catch (\Throwable $e) {
+            return false;
+        }
+    }
+
+    /**
+     * Makes a picture for one lesson with the AI, from the title of the lesson and the words the author gave (never the lesson text). A picture the
+     * lesson already had is replaced only when the new one is ready, so a failure leaves the old one.
+     *
+     * @return array the lesson's picture: key, alt, subject, source
+     */
+    public function makeImage(int $userId, int $draftId, int $module, int $lesson, string $subject, string $alt = ''): array
+    {
+        $draft = $this->openCourseDraft($userId, $draftId);
+        $target = $draft['content']['modules'][$module]['lessons'][$lesson] ?? null;
+        if ($target === null) {
+            throw new \InvalidArgumentException('That lesson is not in the draft.');
+        }
+        if (Settings::get('images', 'on') === 'off') {
+            throw new \RuntimeException('Pictures are switched off for the Course Creator.');
+        }
+        $generator = $this->providers->createImages();
+        if ($generator === null) {
+            throw new \RuntimeException('Pictures cannot be made yet. Ask an administrator to set a picture key in AI Core (OpenAI).');
+        }
+        $subject = ImagePrompt::subject($subject);
+        $subject = $subject !== '' ? $subject : ImagePrompt::suggest($target['title'], (string)$target['summary']);
+        if (!$this->imageLimiter->consume($userId, Settings::int('hourly_image_limit', 20, 1, 500), 3600)) {
+            throw new \RuntimeException('Too many pictures were requested. Please try again later.');
+        }
+        $made = $generator->generate(ImagePrompt::build($target['title'], $subject), 'wide');
+        $prepared = ImageProcessor::normalize($made->bytes);
+
+        return $this->putImage($userId, $draftId, $module, $lesson, $prepared['bytes'], ['alt' => ImagePrompt::alt($alt, $subject, $target['title']), 'subject' => $subject, 'source' => 'ai'], 'course_creator.image_made', 'Course Creator Image Made', 'Picture made with AI for a lesson');
+    }
+
+    /**
+     * Uses a picture the author uploaded for one lesson, in place of the one it had. The file is read as a picture and drawn again as a JPEG.
+     *
+     * @return array the lesson's picture: key, alt, subject, source
+     */
+    public function uploadImage(int $userId, int $draftId, int $module, int $lesson, string $bytes, string $alt = ''): array
+    {
+        $draft = $this->openCourseDraft($userId, $draftId);
+        $target = $draft['content']['modules'][$module]['lessons'][$lesson] ?? null;
+        if ($target === null) {
+            throw new \InvalidArgumentException('That lesson is not in the draft.');
+        }
+        $prepared = ImageProcessor::normalize($bytes);
+
+        return $this->putImage($userId, $draftId, $module, $lesson, $prepared['bytes'], ['alt' => ImagePrompt::alt($alt, '', $target['title']), 'subject' => '', 'source' => 'upload'], 'course_creator.image_uploaded', 'Course Creator Image Uploaded', 'Picture uploaded for a lesson');
+    }
+
+    public function removeImage(int $userId, int $draftId, int $module, int $lesson): void
+    {
+        $draft = $this->openCourseDraft($userId, $draftId);
+        $content = $draft['content'];
+        if (!isset($content['modules'][$module]['lessons'][$lesson])) {
+            throw new \InvalidArgumentException('That lesson is not in the draft.');
+        }
+        $old = $content['modules'][$module]['lessons'][$lesson]['image']['key'] ?? null;
+        if ($old === null) {
+            return;
+        }
+        unset($content['modules'][$module]['lessons'][$lesson]['image']);
+        $this->drafts->updateContent($draftId, $content);
+        $this->images->delete($draftId, (string)$old);
+        $this->audit('Course Creator Image Removed', 'Picture removed from a lesson', 'course_creator.image_removed', 0, (string)$content['title'], ['Draft' => (string)$draftId, 'Lesson' => ($module + 1) . '.' . ($lesson + 1)]);
+    }
+
+    /** The bytes of a picture of a draft, for the author who owns the draft; null when the draft has no such picture. */
+    public function imageBytes(int $userId, int $draftId, string $key): ?string
+    {
+        $draft = $this->draft($draftId, $userId);
+        if ($draft['kind'] !== DraftRepository::KIND_COURSE || !in_array($key, CourseDraft::imageKeys($draft['content']), true)) {
+            return null;
+        }
+
+        return $this->images->read($draftId, $key);
+    }
+
+    private function putImage(int $userId, int $draftId, int $module, int $lesson, string $jpeg, array $meta, string $event, string $action, string $summary): array
+    {
+        $key = ImageStore::newKey();
+        $this->images->put($draftId, $key, $jpeg);
+        // read again: the file took time to make, and the author may have saved other changes meanwhile
+        $draft = $this->openCourseDraft($userId, $draftId);
+        $content = $draft['content'];
+        if (!isset($content['modules'][$module]['lessons'][$lesson])) {
+            $this->images->delete($draftId, $key);
+
+            throw new \InvalidArgumentException('That lesson is not in the draft any more.');
+        }
+        $old = $content['modules'][$module]['lessons'][$lesson]['image']['key'] ?? null;
+        $image = ['key' => $key] + $meta;
+        $content['modules'][$module]['lessons'][$lesson]['image'] = $image;
+        $this->drafts->updateContent($draftId, $content);
+        if (is_string($old)) {
+            $this->images->delete($draftId, $old);
+        }
+        $this->audit($action, $summary, $event, 0, (string)$content['title'], ['Draft' => (string)$draftId, 'Lesson' => ($module + 1) . '.' . ($lesson + 1), 'Replaced a picture' => $old === null ? 'no' : 'yes']);
+
+        return $image;
     }
 
     /**
@@ -562,7 +685,7 @@ final class CourseCreatorService
         $this->drafts->setStatus($draftId, DraftRepository::STATUS_CREATING);
         try {
             $code = 'AI-' . $draftId . '-' . strtoupper(substr(bin2hex(random_bytes(3)), 0, 5));
-            $built = $this->builder->create($draft['content'], $userId, $code);
+            $built = $this->builder->create($draft['content'] + ['draft_id' => $draftId], $userId, $code);
         } catch (\Throwable $e) {
             $this->drafts->setStatus($draftId, DraftRepository::STATUS_DRAFT);
 
@@ -573,9 +696,11 @@ final class CourseCreatorService
         $this->drafts->updateContent($draftId, $content);
         $this->drafts->setCourse($draftId, $built['course_id']);
         $this->drafts->setStatus($draftId, DraftRepository::STATUS_USED);
+        // the pictures were copied into the course; the draft's own copies are not needed any more
+        $this->images->deleteDraft($draftId);
         $counts = CourseDraft::counts($content);
         $this->audit('Course Creator Course Created', 'Course created from an AI draft', 'course_creator.course_created', $built['course_id'], $content['title'], [
-            'Draft' => (string)$draftId, 'Modules' => (string)$counts['modules'], 'Lessons' => (string)$counts['lessons'], 'Lessons written' => (string)$counts['written'], 'Lessons not added' => (string)count($built['failed']),
+            'Draft' => (string)$draftId, 'Modules' => (string)$counts['modules'], 'Lessons' => (string)$counts['lessons'], 'Lessons written' => (string)$counts['written'], 'Lessons not added' => (string)count($built['failed']), 'Pictures' => (string)$counts['images'], 'Pictures not added' => (string)(int)($built['images_failed'] ?? 0),
         ]);
 
         return $built + ['lessons' => $counts['lessons']];

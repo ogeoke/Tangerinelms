@@ -145,6 +145,14 @@ Menu: Admin area, under the settings group, "AI usage and limits" (`index.php?r=
 
 Not shown, on purpose: any question or answer (the usage table does not hold them), a cost in money (prices differ by provider and change), and a tenant's allowance (set in that tenant's own AI Core settings). No email warning is sent; the warning is on the screen.
 
+### Pictures (version 1.6)
+
+`ProviderFactory::createImages()` gives an AI plugin a picture maker (`Image\ImageGeneratorInterface`), or `null` when the site cannot make pictures. Like text, a picture is counted in the monthly allowance (kind `image`, the tokens the service reports, 4000 when it does not say) and refused when the allowance is used.
+
+- Pictures come from OpenAI (`gpt-image-1`, or `dall-e-3` / `dall-e-2`), or from any service with the same `/images/generations` format at `aicore_image_base_url` (checked by the same address guard as local models; private addresses need "allow private endpoints"). Claude and Gemini chat keys are never sent to OpenAI: pictures use `aicore_image_api_key`, or the chat key only when the chat provider is OpenAI.
+- Settings: `aicore_image_model` (default gpt-image-1), `aicore_image_quality` (low, medium or high; default low, enough for a lesson banner), `aicore_image_api_key`, `aicore_image_base_url`.
+- Only a picture sent back inside the answer is used. An address in the answer is never fetched. The bytes must be a real PNG, JPEG or WebP picture of up to 12 MB or they are refused. A refusal by the service's safety system, a key problem, a model the account cannot use, a quota or a timeout each get a plain message.
+
 ### Unanswered learner questions (version 1.5)
 
 When the Course Assistant finds nothing in a course to answer a learner's question from, it can hand the question to AiCore (`Unanswered\UnansweredStore::record()`), so the Course Creator can later draft FAQ answers. The two plugins do not know each other; both only use AiCore.

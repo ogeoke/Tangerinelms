@@ -70,6 +70,7 @@ final class CourseDraft
     public static function fromForm(array $post, array $previous): array
     {
         $draft = $previous;
+        $known = self::imageKeys($previous);
         $draft['title'] = self::title($post['title'] ?? ($previous['title'] ?? ''));
         $draft['description'] = self::paragraphs($post['description'] ?? '', OutlineParser::MAX_DESCRIPTION);
         $draft['objectives'] = self::lines(preg_split('/\R/u', (string)($post['objectives'] ?? '')) ?: [], 8);
@@ -88,7 +89,14 @@ final class CourseDraft
                 if ($title === '' && $body === '') {
                     continue;
                 }
-                $lessons[] = ['title' => $title !== '' ? $title : 'Untitled lesson', 'summary' => self::oneLine($lesson['summary'] ?? '', 300), 'body' => $body];
+                $entry = ['title' => $title !== '' ? $title : 'Untitled lesson', 'summary' => self::oneLine($lesson['summary'] ?? '', 300), 'body' => $body];
+                $image = self::image($lesson, $known);
+                if ($image !== null) {
+                    $entry['image'] = $image;
+                    // one picture, one lesson: a key used twice in the form is used by the first only
+                    $known = array_values(array_diff($known, [$image['key']]));
+                }
+                $lessons[] = $entry;
             }
             foreach (is_array($module['new_lessons'] ?? null) ? $module['new_lessons'] : [] as $new) {
                 $title = self::title($new);
@@ -109,6 +117,38 @@ final class CourseDraft
         $draft['modules'] = array_slice($modules, 0, self::MAX_MODULES);
 
         return $draft;
+    }
+
+    /**
+     * The picture of a lesson as the form sends it: the key of a picture the draft already has (a key that is not the draft's is ignored, so a
+     * form cannot point a lesson at any other file), what a person who cannot see it reads, and what it shows.
+     *
+     * @param string[] $known the keys of the pictures the draft has
+     */
+    public static function image(array $lesson, array $known): ?array
+    {
+        $key = $lesson['image_key'] ?? '';
+        if (!is_string($key) || !in_array($key, $known, true)) {
+            return null;
+        }
+        $source = ($lesson['image_source'] ?? '') === 'upload' ? 'upload' : 'ai';
+
+        return ['key' => $key, 'alt' => \Plugin\CourseCreator\Image\ImagePrompt::subject($lesson['image_alt'] ?? ''), 'subject' => \Plugin\CourseCreator\Image\ImagePrompt::subject($lesson['image_subject'] ?? ''), 'source' => $source];
+    }
+
+    /** @return string[] the keys of the pictures lessons of the draft use */
+    public static function imageKeys(array $draft): array
+    {
+        $keys = [];
+        foreach ($draft['modules'] ?? [] as $module) {
+            foreach ($module['lessons'] ?? [] as $lesson) {
+                if (!empty($lesson['image']['key']) && is_string($lesson['image']['key'])) {
+                    $keys[] = $lesson['image']['key'];
+                }
+            }
+        }
+
+        return $keys;
     }
 
     /** @return string[] what stops the draft from becoming a course; empty when it is ready */
@@ -133,11 +173,12 @@ final class CourseDraft
         return $problems;
     }
 
-    /** @return array modules, lessons, written (lessons that have text) */
+    /** @return array modules, lessons, written (lessons that have text), images */
     public static function counts(array $draft): array
     {
         $lessons = 0;
         $written = 0;
+        $images = count(self::imageKeys($draft));
         foreach ($draft['modules'] ?? [] as $module) {
             foreach ($module['lessons'] ?? [] as $lesson) {
                 ++$lessons;
@@ -147,7 +188,7 @@ final class CourseDraft
             }
         }
 
-        return ['modules' => count($draft['modules'] ?? []), 'lessons' => $lessons, 'written' => $written];
+        return ['modules' => count($draft['modules'] ?? []), 'lessons' => $lessons, 'written' => $written, 'images' => $images];
     }
 
     /**

@@ -155,6 +155,40 @@ final class Settings
         return strtolower(trim((string)self::get('allow_private_endpoints', 'off'))) === 'on';
     }
 
+    /** the model that makes pictures; OpenAI's gpt-image-1 unless the site names another */
+    public static function imageModel(): string
+    {
+        return trim((string)self::get('image_model', '')) ?: 'gpt-image-1';
+    }
+
+    /** low, medium or high: higher costs more; low is enough for a lesson banner */
+    public static function imageQuality(): string
+    {
+        $quality = strtolower(trim((string)self::get('image_quality', 'low')));
+
+        return in_array($quality, ['low', 'medium', 'high'], true) ? $quality : 'low';
+    }
+
+    /** the address of an OpenAI-compatible picture service; empty = OpenAI itself */
+    public static function imageBaseUrl(): string
+    {
+        return trim((string)self::get('image_base_url', ''));
+    }
+
+    /**
+     * The key for pictures: the one set for them, else the chat key when the chat provider is OpenAI (the only chat key that is also a picture
+     * key). A key of another provider is never sent to OpenAI.
+     */
+    public static function imageApiKey(): string
+    {
+        $own = trim((string)self::get('image_api_key', ''));
+        if ($own !== '') {
+            return $own;
+        }
+
+        return self::canonical(self::provider()) === 'openai' ? self::apiKey() : '';
+    }
+
     /** the key of the embeddings provider; empty = the chat key, when both are the same provider */
     public static function embeddingApiKey(): string
     {

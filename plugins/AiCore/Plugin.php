@@ -135,6 +135,10 @@ class Plugin extends \FormaPlugin
             'aicore_allow_private_endpoints' => ['enum', 3, 'off', 170],
             'aicore_streaming' => ['enum', 3, 'on', 180],
             'aicore_unanswered_days' => ['int', 3, '0', 190],
+            'aicore_image_model' => ['string', 80, '', 200],
+            'aicore_image_quality' => ['string', 8, 'low', 210],
+            'aicore_image_api_key' => ['password', 255, '', 220],
+            'aicore_image_base_url' => ['string', 255, '', 230],
         ];
     }
 }

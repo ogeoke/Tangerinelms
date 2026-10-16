@@ -100,7 +100,7 @@ class CoursecreatorAlmsController extends AlmsController
             $this->redirect('draft', ['id' => $id]);
         }
         $this->flash();
-        $this->render('course', ['draft' => $draft, 'token' => $this->token(), 'scorm' => $this->scormOffered()]);
+        $this->render('course', ['draft' => $draft, 'token' => $this->token(), 'scorm' => $this->scormOffered(), 'images' => (new CourseCreatorService())->imagesAvailable()]);
     }
 
     /**
@@ -160,10 +160,17 @@ class CoursecreatorAlmsController extends AlmsController
             if (isset($_POST['create'])) {
                 $built = $service->createCourse($this->userId(), $id);
                 $this->redirect('draft', ['id' => $id, 'ok' => 'The course was created in preparation status, closed to learners.'
-                    . ($built['failed'] ? ' These lessons could not be added: ' . implode(', ', $built['failed']) . '.' : '')]);
+                    . ($built['failed'] ? ' These lessons could not be added: ' . implode(', ', $built['failed']) . '.' : '')
+                    . (!empty($built['images_failed']) ? ' ' . (int)$built['images_failed'] . ' picture(s) could not be added; add them in the course administration.' : '')]);
             }
             if (isset($_POST['export'])) {
                 $this->exportAndGo($service, $id);
+            }
+            foreach (['image_make' => 'made', 'image_upload' => 'uploaded', 'image_remove' => 'removed'] as $button => $done) {
+                if (isset($_POST[$button]) && preg_match('/^(\d+)-(\d+)$/', (string)$_POST[$button], $m)) {
+                    $this->lessonImage($service, $id, $button, (int)$m[1], (int)$m[2]);
+                    $this->redirect('course', ['id' => $id, 'ok' => 'The picture was ' . $done . '.' . ($button === 'image_remove' ? '' : ' Look at it, and change it if you want a different one.'), 'anchor' => 'l' . $m[1] . '-' . $m[2]]);
+                }
             }
             if (isset($_POST['write']) && preg_match('/^(\d+)-(\d+)$/', (string)$_POST['write'], $m)) {
                 $service->writeLesson($this->userId(), $id, (int)$m[1], (int)$m[2]);
@@ -282,6 +289,53 @@ class CoursecreatorAlmsController extends AlmsController
         } catch (\InvalidArgumentException | \RuntimeException $e) {
             $this->redirect('draft', ['id' => $id, 'error' => $e->getMessage()]);
         }
+    }
+
+    /** Makes, uploads or removes the picture of one lesson (the edits on the page were saved just before). */
+    private function lessonImage(CourseCreatorService $service, int $id, string $button, int $module, int $lesson): void
+    {
+        $post = $_POST['modules'][$module]['lessons'][$lesson] ?? [];
+        $subject = (string)($post['image_subject'] ?? '');
+        $alt = (string)($post['image_alt'] ?? '');
+        if ($button === 'image_make') {
+            $service->makeImage($this->userId(), $id, $module, $lesson, $subject, $alt);
+        } elseif ($button === 'image_remove') {
+            $service->removeImage($this->userId(), $id, $module, $lesson);
+        } else {
+            $slot = $module . '-' . $lesson;
+            $file = $_FILES['image_file'] ?? null;
+            $error = (int)($file['error'][$slot] ?? UPLOAD_ERR_NO_FILE);
+            if ($error === UPLOAD_ERR_NO_FILE) {
+                throw new \InvalidArgumentException('Choose a picture file first.');
+            }
+            $temp = (string)($file['tmp_name'][$slot] ?? '');
+            if ($error !== UPLOAD_ERR_OK || $temp === '' || !is_uploaded_file($temp) || (int)($file['size'][$slot] ?? 0) > \Plugin\CourseCreator\Image\ImageProcessor::MAX_INPUT_BYTES) {
+                throw new \InvalidArgumentException('The picture could not be uploaded. Use a PNG, JPEG or WebP file of up to ' . (int)(\Plugin\CourseCreator\Image\ImageProcessor::MAX_INPUT_BYTES / 1000000) . ' MB.');
+            }
+            $service->uploadImage($this->userId(), $id, $module, $lesson, (string)file_get_contents($temp), $alt);
+        }
+    }
+
+    /** Shows a picture of a draft to the administrator who owns the draft. */
+    public function image()
+    {
+        $this->mustCreate();
+        $bytes = null;
+        try {
+            $bytes = (new CourseCreatorService())->imageBytes($this->userId(), (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0), (string)($_GET['k'] ?? ''));
+        } catch (\RuntimeException $e) {
+            $bytes = null;
+        }
+        if ($bytes === null) {
+            http_response_code(404);
+            exit('Not found.');
+        }
+        header('Content-Type: image/jpeg');
+        header('Content-Length: ' . strlen($bytes));
+        header('X-Content-Type-Options: nosniff');
+        header('Cache-Control: private, max-age=300');
+        echo $bytes;
+        exit;
     }
 
     /**

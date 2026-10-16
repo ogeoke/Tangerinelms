@@ -352,9 +352,53 @@ class FakeProvider implements AiProviderInterface, \Plugin\AiCore\Ai\StreamingPr
     }
 }
 
+class FakeImages implements \Plugin\AiCore\Image\ImageGeneratorInterface
+{
+    public $prompts = [];
+    public $fail = null;
+    public $bytes = null;
+
+    public function isConfigured(): bool
+    {
+        return true;
+    }
+
+    public function generate(string $prompt, string $shape = 'wide'): \Plugin\AiCore\Image\GeneratedImage
+    {
+        $this->prompts[] = [$prompt, $shape];
+        if ($this->fail !== null) {
+            throw $this->fail;
+        }
+
+        return new \Plugin\AiCore\Image\GeneratedImage($this->bytes ?? makePicture('png', 400, 250), 'image/png', 900);
+    }
+}
+
+function makePicture(string $type, int $w, int $h, bool $alpha = false): string
+{
+    $im = imagecreatetruecolor($w, $h);
+    if ($alpha) {
+        imagealphablending($im, false);
+        imagefill($im, 0, 0, imagecolorallocatealpha($im, 255, 0, 0, 127));
+        imagesavealpha($im, true);
+    } else {
+        imagefill($im, 0, 0, imagecolorallocate($im, 10, 120, 200));
+    }
+    ob_start();
+    $type === 'png' ? imagepng($im) : ($type === 'webp' ? imagewebp($im) : ($type === 'gif' ? imagegif($im) : imagejpeg($im)));
+
+    return (string)ob_get_clean();
+}
+
 class FakeFactory extends ProviderFactory
 {
     public $provider;
+    public $images = null;
+
+    public function createImages(): ?\Plugin\AiCore\Image\ImageGeneratorInterface
+    {
+        return $this->images;
+    }
 
     public function create(): AiProviderInterface
     {
@@ -487,8 +531,10 @@ class FakeFaqs extends \Plugin\CourseCreator\Content\FaqBuilder
     }
 }
 
+$GLOBALS['imageDir'] = sys_get_temp_dir() . '/cc_img_' . getmypid();
 function build(array $lessons = null): array
 {
+    exec('rm -rf ' . escapeshellarg($GLOBALS['imageDir']));
     global $page;
     $scope = $GLOBALS['scope'] = new FakeScope();
     $reader = new FakeReader();
@@ -513,7 +559,9 @@ function build(array $lessons = null): array
         $GLOBALS['scormCalls'][] = [$course, $version, $userId];
 
         return ['token' => str_repeat('a', 32), 'url' => 'index.php?r=alms/scormconverter/result&token=' . str_repeat('a', 32), 'lessons' => 3, 'skipped' => ['Not written'], 'bytes' => 100];
-    }), $GLOBALS['tests'] = new FakeTests(), $GLOBALS['unanswered'] = new FakeUnanswered(), $GLOBALS['faqs'] = new FakeFaqs());
+    }), $GLOBALS['tests'] = new FakeTests(), $GLOBALS['unanswered'] = new FakeUnanswered(), $GLOBALS['faqs'] = new FakeFaqs(), $GLOBALS['imageStore'] = new \Plugin\CourseCreator\Image\ImageStore($GLOBALS['imageDir'] . '/drafts', $GLOBALS['imageDir'] . '/public'), $GLOBALS['imageLimiter'] = new FakeLimiter());
+    $GLOBALS['factory'] = $factory;
+    $factory->images = $GLOBALS['fakeImages'] = new FakeImages();
 
     $GLOBALS['builder'] = $builder;
 
@@ -814,6 +862,170 @@ $out = FaqParser::parse(faqReply([['n' => 1, 'covered' => true, 'answer' => '<b>
 check('faqparser: tags are removed and a long answer is cut', $out[0]['covered'] === true && mb_strlen($out[0]['answer']) <= FaqParser::MAX_ANSWER && strpos($out[0]['answer'], '<') === false);
 $out = FaqParser::parse(faqReply([['n' => 1, 'covered' => true, 'answer' => $answer]]), $asked, ['A']);
 check('faqparser: an answer that names no lesson cannot be checked', $out[0]['covered'] === false);
+
+// ---- pictures
+use Plugin\CourseCreator\Image\ImagePrompt;
+use Plugin\CourseCreator\Image\ImageProcessor;
+use Plugin\CourseCreator\Image\ImageStore;
+
+check('picture prompt: only words, no tags, no backslashes, one line, limited', ImagePrompt::subject("  A <b>fire</b>\n exit\\door\t sign  ") === 'A fire exit/door sign' && mb_strlen(ImagePrompt::subject(str_repeat('word ', 200))) <= ImagePrompt::MAX_SUBJECT && ImagePrompt::subject(['x']) === '');
+$prompt = ImagePrompt::build('Evacuation', 'Staff walking to the assembly point');
+check('picture prompt: the lesson title and the author\'s words go in, with the fixed rules', strpos($prompt, '"Evacuation"') !== false && strpos($prompt, 'Staff walking to the assembly point') !== false && strpos($prompt, 'no text') !== false && strpos($prompt, 'no real or recognisable people') !== false && strpos($prompt, 'no logos') !== false);
+check('picture prompt: with no words of the author the title is shown', strpos(ImagePrompt::build('Evacuation', ''), 'The picture shows: Evacuation.') !== false);
+check('picture prompt: a suggestion is the summary, else the title', ImagePrompt::suggest('Title', 'The summary.') === 'The summary.' && ImagePrompt::suggest('Title', '') === 'Title');
+check('picture prompt: alt text is what the author wrote, else the description, else the title', ImagePrompt::alt('Mine', 'D', 'T') === 'Mine' && ImagePrompt::alt('', 'D', 'T') === 'D' && ImagePrompt::alt('', '', 'T') === 'T' && mb_strlen(ImagePrompt::alt(str_repeat('a', 400), '', '')) <= 200);
+
+$png = makePicture('png', 400, 250);
+$out = ImageProcessor::normalize($png);
+$info = getimagesizefromstring($out['bytes']);
+check('picture processor: a PNG becomes a JPEG of the same size', $info['mime'] === 'image/jpeg' && $out['width'] === 400 && $out['height'] === 250);
+check('picture processor: JPEG and WebP are accepted', getimagesizefromstring(ImageProcessor::normalize(makePicture('jpeg', 300, 300))['bytes'])['mime'] === 'image/jpeg' && getimagesizefromstring(ImageProcessor::normalize(makePicture('webp', 300, 300))['bytes'])['mime'] === 'image/jpeg');
+$wide = ImageProcessor::normalize(makePicture('png', 3000, 1500));
+check('picture processor: a big picture is made 1280 wide, keeping its shape', $wide['width'] === 1280 && $wide['height'] === 640 && getimagesizefromstring($wide['bytes'])[0] === 1280);
+$flat = ImageProcessor::normalize(makePicture('png', 100, 100, true));
+$im = imagecreatefromstring($flat['bytes']);
+$rgb = imagecolorat($im, 50, 50);
+check('picture processor: transparent parts become white', (($rgb >> 16) & 255) > 240 && (($rgb >> 8) & 255) > 240 && ($rgb & 255) > 240);
+foreach ([['a GIF', makePicture('gif', 100, 100)], ['text', 'hello this is not a picture'], ['an SVG', '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><script>alert(1)</script></svg>'], ['a PHP file', '<?php echo 1; ?>'], ['nothing', ''], ['a tiny picture', makePicture('png', 8, 8)], ['a PNG cut short', substr($png, 0, 60)]] as [$what, $bytes]) {
+    check("picture processor: $what is refused", throws(function () use ($bytes) { ImageProcessor::normalize($bytes); }, InvalidArgumentException::class));
+}
+check('picture processor: a file that is too big is refused before it is read', throws(function () { ImageProcessor::normalize(str_repeat('a', ImageProcessor::MAX_INPUT_BYTES + 1)); }, InvalidArgumentException::class, 'MB'));
+check('picture processor: a PNG with a script after its end is drawn again, so the script is gone', strpos(ImageProcessor::normalize($png . '<?php system("id"); ?>')['bytes'], '<?php') === false);
+
+$dir = sys_get_temp_dir() . '/cc_store_' . getmypid();
+exec('rm -rf ' . escapeshellarg($dir));
+$store = new ImageStore($dir . '/d', $dir . '/p');
+$key = ImageStore::newKey();
+check('picture store: a key is 16 hex characters and nothing else is a key', preg_match('/^[a-f0-9]{16}$/', $key) === 1 && !ImageStore::validKey('../etc/passwd') && !ImageStore::validKey('ABCDEF0123456789') && !ImageStore::validKey('') && !ImageStore::validKey(null) && !ImageStore::validKey($key . '/'));
+$store->put(5, $key, 'JPEGBYTES');
+check('picture store: a picture is kept per draft and read back', $store->has(5, $key) && $store->read(5, $key) === 'JPEGBYTES' && !$store->has(6, $key) && $store->read(6, $key) === null);
+check('picture store: a bad key or draft is refused and reads nothing', throws(function () use ($store) { $store->put(5, '../../x', 'a'); }, InvalidArgumentException::class) && throws(function () use ($store, $key) { $store->put(0, $key, 'a'); }, InvalidArgumentException::class) && $store->read(5, '../../etc/passwd') === null);
+$url = $store->publish(5, $key, 12);
+check('picture store: publishing copies the picture for the course and gives its address', preg_match('#^/files/common/users/ai-12-' . $key . '\.jpg$#', $url) === 1 && is_file($dir . '/p/ai-12-' . $key . '.jpg') && file_get_contents($dir . '/p/ai-12-' . $key . '.jpg') === 'JPEGBYTES');
+check('picture store: a missing picture or no course cannot be published', throws(function () use ($store) { $store->publish(5, ImageStore::newKey(), 12); }, RuntimeException::class) && throws(function () use ($store, $key) { $store->publish(5, $key, 0); }, RuntimeException::class));
+$other = ImageStore::newKey();
+$store->put(5, $other, 'B');
+$store->sweep(5, [$key]);
+check('picture store: sweeping keeps the pictures in use and removes the rest', $store->has(5, $key) && !$store->has(5, $other));
+$store->delete(5, $key);
+check('picture store: a picture can be deleted', !$store->has(5, $key));
+$store->put(5, $key, 'A');
+$store->deleteDraft(5);
+check('picture store: a draft\'s folder is removed with its pictures', !is_dir($dir . '/d/5'));
+exec('rm -rf ' . escapeshellarg($dir));
+
+// the draft form
+$known = [str_repeat('a', 16), str_repeat('b', 16)];
+$previous = ['title' => 'T', 'modules' => [['title' => 'M', 'lessons' => [['title' => 'L1', 'summary' => '', 'body' => '', 'image' => ['key' => $known[0], 'alt' => 'x', 'subject' => 'y', 'source' => 'ai']], ['title' => 'L2', 'summary' => '', 'body' => '', 'image' => ['key' => $known[1], 'alt' => '', 'subject' => '', 'source' => 'upload']]]]]];
+$post = ['title' => 'T', 'description' => '', 'objectives' => '', 'modules' => [['title' => 'M', 'lessons' => [
+    ['title' => 'L1', 'image_key' => $known[0], 'image_alt' => 'A <b>picture</b> of exits', 'image_subject' => 'Exits', 'image_source' => 'ai'],
+    ['title' => 'L2', 'image_key' => $known[0], 'image_alt' => 'again'],
+    ['title' => 'L3', 'image_key' => str_repeat('c', 16)],
+    ['title' => 'L4', 'image_key' => '../../etc/passwd'],
+    ['title' => 'L5', 'image_key' => $known[1], 'image_source' => 'upload'],
+    ['title' => 'L6'],
+]]]];
+$form = \Plugin\CourseCreator\Draft\CourseDraft::fromForm($post, $previous);
+$l = $form['modules'][0]['lessons'];
+check('draft form: a lesson keeps a picture the draft has, with the alt text cleaned', $l[0]['image']['key'] === $known[0] && $l[0]['image']['alt'] === 'A picture of exits' && $l[0]['image']['subject'] === 'Exits' && $l[0]['image']['source'] === 'ai');
+check('draft form: a picture belongs to one lesson only (the first that names it)', !isset($l[1]['image']));
+check('draft form: a key the draft does not have is ignored, so a form cannot point at another file', !isset($l[2]['image']) && !isset($l[3]['image']));
+check('draft form: an uploaded picture stays uploaded; a lesson with none has none', $l[4]['image']['source'] === 'upload' && !isset($l[5]['image']));
+check('draft form: the keys in use and the count follow the lessons', \Plugin\CourseCreator\Draft\CourseDraft::imageKeys($form) === [$known[0], $known[1]] && \Plugin\CourseCreator\Draft\CourseDraft::counts($form)['images'] === 2);
+$removed = ['modules' => [['title' => 'M', 'lessons' => [['title' => 'L1', 'image_key' => $known[0], 'remove' => '1'], ['title' => 'L2']]]]];
+check('draft form: a removed lesson takes its picture with it', !in_array($known[0], \Plugin\CourseCreator\Draft\CourseDraft::imageKeys(\Plugin\CourseCreator\Draft\CourseDraft::fromForm($removed, $previous)), true));
+
+// the service
+function imageDraft(): array
+{
+    global $drafts;
+    $content = ['title' => 'Safety course', 'description' => str_repeat('d', 60), 'objectives' => ['a', 'b', 'c'], 'material' => '', 'modules' => [['title' => 'Module one', 'lessons' => [
+        ['title' => 'Evacuation', 'summary' => 'How to leave the building.', 'body' => 'SECRET LESSON TEXT about the keypad code 1234.'],
+        ['title' => 'Alarms', 'summary' => '', 'body' => '']]]]];
+
+    return [$drafts->save(0, 'course', 3, $content, ['pasted' => false, 'lessons' => []]), $content];
+}
+[$service, $provider, $drafts, $limiter, $written] = build();
+[$did, $content] = imageDraft();
+$store = $GLOBALS['imageStore'];
+$images = $GLOBALS['fakeImages'];
+$GLOBALS['audit'] = [];
+check('picture service: pictures are available when the site has a picture maker', $service->imagesAvailable() === true);
+$made = $service->makeImage(3, $did, 0, 0, 'People leaving through a green exit door', '');
+check('picture service: a picture is made, kept for the draft and set on the lesson', $store->has($did, $made['key']) && getimagesizefromstring($store->read($did, $made['key']))['mime'] === 'image/jpeg' && $drafts->rows[$did]['content']['modules'][0]['lessons'][0]['image']['key'] === $made['key'] && $made['source'] === 'ai');
+check('picture service: the maker is asked a wide picture of the author\'s words and the lesson title', count($images->prompts) === 1 && $images->prompts[0][1] === 'wide' && strpos($images->prompts[0][0], 'People leaving through a green exit door') !== false && strpos($images->prompts[0][0], '"Evacuation"') !== false);
+check('picture service: the lesson text is never sent to the picture maker', strpos($images->prompts[0][0], 'SECRET') === false && strpos($images->prompts[0][0], '1234') === false);
+check('picture service: the alt text defaults to the description', $made['alt'] === 'People leaving through a green exit door' && $made['subject'] === 'People leaving through a green exit door');
+$ev = end($GLOBALS['audit'])[1];
+check('picture service: it is audited without the words', $ev['event_type'] === 'course_creator.image_made' && strpos(json_encode($ev), 'green exit') === false && strpos(json_encode($ev), 'SECRET') === false);
+check('picture service: the rate limit is asked per hour with its own scope', $GLOBALS['imageLimiter']->asked[0][0] === 3 && $GLOBALS['imageLimiter']->asked[0][2] === 3600 && $limiter->asked === []);
+$again = $service->makeImage(3, $did, 0, 0, '', 'My alt');
+check('picture service: a new picture replaces the old one (the old file is gone), and empty words use the summary', !$store->has($did, $made['key']) && $store->has($did, $again['key']) && $again['key'] !== $made['key'] && $again['alt'] === 'My alt' && strpos($images->prompts[1][0], 'How to leave the building.') !== false);
+$images->fail = new \Plugin\AiCore\Ai\AiException('The picture service would not make a picture from that description. Change the description and try again.');
+check('picture service: a refusal by the picture service is shown and the old picture stays', throws(function () use ($service, $did) { $service->makeImage(3, $did, 0, 0, 'x', ''); }, \Plugin\AiCore\Ai\AiException::class, 'Change the description') && $store->has($did, $again['key']) && $drafts->rows[$did]['content']['modules'][0]['lessons'][0]['image']['key'] === $again['key']);
+$images->fail = null;
+$images->bytes = 'this is not a picture';
+check('picture service: bytes that are not a picture are refused and nothing is kept', throws(function () use ($service, $did) { $service->makeImage(3, $did, 0, 1, 'x', ''); }, InvalidArgumentException::class) && !isset($drafts->rows[$did]['content']['modules'][0]['lessons'][1]['image']));
+$images->bytes = null;
+$GLOBALS['imageLimiter']->allow = false;
+$n = count($images->prompts);
+check('picture service: over the picture limit nothing is sent', throws(function () use ($service, $did) { $service->makeImage(3, $did, 0, 1, 'x', ''); }, RuntimeException::class, 'Too many') && count($images->prompts) === $n);
+$GLOBALS['imageLimiter']->allow = true;
+check('picture service: a lesson that is not in the draft is refused before the maker is asked', throws(function () use ($service, $did) { $service->makeImage(3, $did, 4, 4, 'x', ''); }, InvalidArgumentException::class) && count($images->prompts) === $n);
+check('picture service: another administrator cannot use the draft', throws(function () use ($service, $did) { $service->makeImage(99, $did, 0, 1, 'x', ''); }, RuntimeException::class, 'not found'));
+Get::$settings['coursecreator_images'] = 'off';
+check('picture service: switched off for the Course Creator, nothing is made and none is offered', throws(function () use ($service, $did) { $service->makeImage(3, $did, 0, 1, 'x', ''); }, RuntimeException::class, 'switched off') && $service->imagesAvailable() === false);
+Get::$settings = [];
+$GLOBALS['factory']->images = null;
+check('picture service: without a picture maker the message says what to do, and none is offered', throws(function () use ($service, $did) { $service->makeImage(3, $did, 0, 1, 'x', ''); }, RuntimeException::class, 'picture key') && $service->imagesAvailable() === false);
+$GLOBALS['factory']->images = $images;
+
+$up = $service->uploadImage(3, $did, 0, 1, makePicture('png', 500, 300), 'The alarm panel');
+check('picture service: an uploaded picture is drawn again as a JPEG and set on the lesson', $up['source'] === 'upload' && $up['alt'] === 'The alarm panel' && getimagesizefromstring($store->read($did, $up['key']))['mime'] === 'image/jpeg' && $up['subject'] === '');
+check('picture service: an upload that is not a PNG, JPEG or WebP picture is refused and the lesson keeps what it had', throws(function () use ($service, $did) { $service->uploadImage(3, $did, 0, 1, '<svg onload="alert(1)"></svg>', ''); }, InvalidArgumentException::class) && $drafts->rows[$did]['content']['modules'][0]['lessons'][1]['image']['key'] === $up['key']);
+check('picture service: an upload without alt text takes the lesson title', $service->uploadImage(3, $did, 0, 0, makePicture('jpeg', 100, 100), '')['alt'] === 'Evacuation');
+$unused = ImageStore::newKey();
+$store->put($did, $unused, 'LEFTOVER');
+$ownerBytes = $service->imageBytes(3, $did, $up['key']);
+check('picture service: the owner can read the picture of the draft', is_string($ownerBytes) && getimagesizefromstring($ownerBytes)['mime'] === 'image/jpeg');
+check('picture service: a key the draft does not use, or another administrator, reads nothing', $service->imageBytes(3, $did, $unused) === null && $service->imageBytes(3, $did, str_repeat('0', 16)) === null && $service->imageBytes(3, $did, '../../x') === null && throws(function () use ($service, $did, $up) { $service->imageBytes(99, $did, $up['key']); }, RuntimeException::class));
+$service->removeImage(3, $did, 0, 1);
+check('picture service: a picture can be removed, from the lesson and from the disk', !isset($drafts->rows[$did]['content']['modules'][0]['lessons'][1]['image']) && !$store->has($did, $up['key']) && end($GLOBALS['audit'])[1]['event_type'] === 'course_creator.image_removed');
+$GLOBALS['audit'] = [];
+$service->removeImage(3, $did, 0, 1);
+check('picture service: removing what is not there does nothing', $GLOBALS['audit'] === []);
+
+$keepKey = $drafts->rows[$did]['content']['modules'][0]['lessons'][0]['image']['key'];
+$stray = ImageStore::newKey();
+$store->put($did, $stray, 'x');
+$service->saveCourse(3, $did, ['title' => 'Safety course', 'description' => str_repeat('d', 60), 'objectives' => "a\nb\nc", 'modules' => [['title' => 'Module one', 'lessons' => [['title' => 'Evacuation', 'body' => 'text', 'image_key' => $keepKey], ['title' => 'Alarms']]]]]);
+check('picture service: saving keeps the pictures in use and removes the others', $store->has($did, $keepKey) && !$store->has($did, $stray));
+
+// making the course
+$published = [];
+$service->createCourse(3, $did);
+check('picture service: the course is made from the draft with its id, so the pictures can be found', $GLOBALS['builder']->calls[0][0]['draft_id'] === $did && $GLOBALS['builder']->calls[0][0]['modules'][0]['lessons'][0]['image']['key'] === $keepKey);
+check('picture service: the draft\'s own pictures are removed once the course is made', !$store->has($did, $keepKey));
+check('picture service: the audit of the course counts the pictures', end($GLOBALS['audit'])[1]['context']['Pictures'] === '1' && end($GLOBALS['audit'])[1]['context']['Pictures not added'] === '0');
+[$service, $provider, $drafts] = build();
+[$did, $content] = imageDraft();
+$made = $service->makeImage(3, $did, 0, 0, 'x', '');
+$service->discard(3, $did);
+check('picture service: throwing the draft away removes its pictures', !$GLOBALS['imageStore']->has($did, $made['key']));
+
+// the builder puts the picture in the lesson
+$store = new ImageStore(sys_get_temp_dir() . '/cc_b_' . getmypid() . '/d', sys_get_temp_dir() . '/cc_b_' . getmypid() . '/p');
+$k = ImageStore::newKey();
+$store->put(9, $k, 'JPEG');
+$builder = new \Plugin\CourseCreator\Content\CourseBuilder($store);
+$pic = new ReflectionMethod($builder, 'picture');
+$pic->setAccessible(true);
+$html = $pic->invoke($builder, ['draft_id' => 9], ['title' => 'Evac <1>', 'image' => ['key' => $k, 'alt' => 'Exit "door" <b>', 'subject' => '']], 44);
+check('course builder: the lesson starts with its picture, address and alt text escaped', strpos($html, '<img src="/files/common/users/ai-44-' . $k . '.jpg"') === 0 || strpos($html, '<p><img src="/files/common/users/ai-44-' . $k . '.jpg"') === 0);
+check('course builder: the alt text cannot break out of the page', strpos($html, 'alt="Exit &quot;door&quot;"') !== false && substr_count($html, '<img') === 1);
+check('course builder: a lesson without a picture, or a picture that is gone, gets nothing', $pic->invoke($builder, ['draft_id' => 9], ['title' => 'x'], 44) === '' && $pic->invoke($builder, ['draft_id' => 9], ['title' => 'x', 'image' => ['key' => ImageStore::newKey(), 'alt' => '']], 44) === '' && $pic->invoke($builder, [], ['title' => 'x', 'image' => ['key' => $k]], 44) === '');
+exec('rm -rf ' . escapeshellarg(sys_get_temp_dir() . '/cc_b_' . getmypid()));
+exec('rm -rf ' . escapeshellarg($GLOBALS['imageDir']));
 
 echo "\n$passed passed, $failed failed\n";
 exit($failed === 0 ? 0 : 1);

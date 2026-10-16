@@ -3,7 +3,7 @@
     <title>AI Core</title>
     <author>Zercom Systems</author>
     <name>AiCore</name>
-    <version>1.5.0</version>
+    <version>1.6.0</version>
     <description>The shared base of the AI plugins: AI provider, key and model, embeddings, usage and monthly allowance.</description>
     <category>knowledge</category>
     <icon>cpu</icon>

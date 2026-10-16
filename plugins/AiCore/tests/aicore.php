@@ -953,5 +953,86 @@ $store->purge();
 $check($GLOBALS['queries'][0] === 'DELETE FROM aicore_unanswered WHERE tenant_id IS NULL', 'unanswered: when the site stops keeping questions, all of its questions are deleted');
 Get::$settings = [];
 
+// ---- pictures
+use Plugin\AiCore\Image\MeteredImages;
+use Plugin\AiCore\Image\OpenAiImageGenerator;
+$gd = imagecreatetruecolor(8, 8);
+ob_start();
+imagejpeg($gd);
+$jpeg = (string)ob_get_clean();
+$GLOBALS['http'] = ['calls' => [], 'reply' => null];
+Http::$transport = function (string $url, array $headers, string $body, int $connect, int $timeout, array $options = []): array {
+    $GLOBALS['http']['calls'][] = ['url' => $url, 'headers' => $headers, 'body' => json_decode($body, true), 'options' => $options];
+
+    return $GLOBALS['http']['reply'] ?? ['status' => 0, 'body' => false, 'errno' => 6, 'error' => 'no network'];
+};
+$ok = function ($b64 = null, $usage = ['total_tokens' => 1500]) use ($jpeg) { return ['status' => 200, 'body' => json_encode(['data' => [['b64_json' => $b64 ?? base64_encode($jpeg)]], 'usage' => $usage]), 'errno' => 0, 'error' => '']; };
+$fails = function (callable $f, string $needle) { try { $f(); } catch (AiException $e) { return stripos($e->getMessage(), $needle) !== false ? true : $e->getMessage(); } return 'no exception'; };
+$GLOBALS['http']['reply'] = $ok();
+$generator = new OpenAiImageGenerator('sk-test', '', 'low');
+$image = $generator->generate('A calm office');
+$call = $GLOBALS['http']['calls'][0];
+$check($image->mime === 'image/jpeg' && $image->bytes === $jpeg && $image->tokens === 1500, 'pictures: the picture comes back as bytes with its type and the tokens the service said');
+$check($call['url'] === 'https://api.openai.com/v1/images/generations' && $call['headers'] === ['Authorization: Bearer sk-test'] && $call['body']['model'] === 'gpt-image-1' && $call['body']['size'] === '1536x1024' && $call['body']['quality'] === 'low' && $call['body']['n'] === 1, 'pictures: OpenAI gets a wide, low quality, single picture by default');
+$generator->generate('A calm office', 'square');
+$check($GLOBALS['http']['calls'][1]['body']['size'] === '1024x1024', 'pictures: a square one can be asked for');
+$check((new OpenAiImageGenerator('k', 'dall-e-3'))->payload('x', 'wide')['response_format'] === 'b64_json' && (new OpenAiImageGenerator('k', 'dall-e-2'))->payload('x', 'wide')['size'] === '1024x1024', 'pictures: dall-e models are asked for the picture inside the answer');
+$check($fails(function () use ($generator) { $generator->generate('   '); }, 'Describe') === true, 'pictures: an empty description is refused before anything is sent');
+$check($fails(function () { (new OpenAiImageGenerator('', 'gpt-image-1'))->generate('x'); }, 'not been configured') === true && !(new OpenAiImageGenerator('', ''))->isConfigured() && $generator->isConfigured(), 'pictures: without a key (and no address) the maker is not configured');
+foreach ([[400, ['error' => ['code' => 'moderation_blocked', 'message' => 'Your request was rejected by the safety system.']], 'Change the description'], [401, [], 'key was refused'], [403, ['error' => ['message' => 'Your organization must be verified to use the model gpt-image-1']], 'verified'], [404, ['error' => ['message' => 'model not found']], 'picture model'], [429, ['error' => ['code' => 'insufficient_quota', 'message' => 'You exceeded your quota']], 'quota'], [429, [], 'busy'], [500, [], 'error']] as [$status, $body, $needle]) {
+    $GLOBALS['http']['reply'] = ['status' => $status, 'body' => json_encode($body), 'errno' => 0, 'error' => ''];
+    $check($fails(function () use ($generator) { $generator->generate('x'); }, $needle) === true, "pictures: HTTP $status is explained in plain words ($needle)");
+}
+$GLOBALS['http']['reply'] = ['status' => 0, 'body' => false, 'errno' => 28, 'error' => 'timeout'];
+$check($fails(function () use ($generator) { $generator->generate('x'); }, 'in time') === true, 'pictures: a timeout is explained');
+foreach ([['not base64!!', 'not a picture'], [base64_encode('hello, this is not an image'), 'not a picture'], ['', 'no picture'], [base64_encode('<svg xmlns="http://www.w3.org/2000/svg"></svg>'), 'not a picture']] as [$b64, $needle]) {
+    $GLOBALS['http']['reply'] = $ok($b64);
+    $check($fails(function () use ($generator) { $generator->generate('x'); }, $needle) === true, 'pictures: an answer that is not a picture (' . substr($b64, 0, 12) . ') is refused');
+}
+$GLOBALS['http']['reply'] = ['status' => 200, 'body' => json_encode(['data' => [['url' => 'http://169.254.169.254/latest']]]), 'errno' => 0, 'error' => ''];
+$before = count($GLOBALS['http']['calls']);
+$check($fails(function () use ($generator) { $generator->generate('x'); }, 'no picture') === true && count($GLOBALS['http']['calls']) === $before + 1, 'pictures: an address in the answer is never followed');
+// a service of the site's own
+$dns = ['images.example.com' => ['93.184.216.34']];
+EndpointGuard::$resolver = function (string $host) use ($dns) { return $dns[$host] ?? []; };
+$GLOBALS['http']['reply'] = $ok();
+$own = new OpenAiImageGenerator('', 'my-model', 'low', 'https://images.example.com/v1');
+$own->generate('x');
+$call = end($GLOBALS['http']['calls']);
+$check($call['url'] === 'https://images.example.com/v1/images/generations' && $call['headers'] === [] && $call['options']['resolve'] === ['images.example.com:443:93.184.216.34'], 'pictures: a service set by the site is called at its checked address, with no key when there is none');
+$check($fails(function () { (new OpenAiImageGenerator('k', 'm', 'low', 'http://169.254.169.254/v1'))->generate('x'); }, 'never allowed') === true && $fails(function () { (new OpenAiImageGenerator('k', 'm', 'low', 'http://10.0.0.5/v1', false))->generate('x'); }, 'private') === true, 'pictures: metadata and private addresses are refused');
+EndpointGuard::$resolver = null;
+// the allowance and the count
+$GLOBALS['http']['reply'] = $ok();
+$reset();
+Get::$settings = [];
+$metered = new MeteredImages($generator, new UsageMeter(), 'coursecreator');
+$metered->generate('x');
+$check($count("'coursecreator', 'image', 1500") === 1, 'pictures: what the service says it cost is counted for the plugin');
+$reset();
+$GLOBALS['http']['reply'] = $ok(null, []);
+$metered->generate('x');
+$check($count("'image', " . MeteredImages::ASSUMED_TOKENS) === 1, 'pictures: when the service does not say, a fixed amount is counted');
+$reset();
+Get::$settings = ['aicore_monthly_token_limit' => '100'];
+$GLOBALS['answers']['SUM(tokens)'] = [['total' => 100]];
+$calls = count($GLOBALS['http']['calls']);
+$check($fails(function () use ($metered) { $metered->generate('x'); }, 'allowance') === true && count($GLOBALS['http']['calls']) === $calls, 'pictures: over the monthly allowance nothing is sent');
+Get::$settings = [];
+// the settings and the factory
+Get::$settings = ['aicore_provider' => 'openai', 'aicore_api_key' => 'sk-chat'];
+$check(Settings::imageApiKey() === 'sk-chat' && Settings::imageModel() === 'gpt-image-1' && Settings::imageQuality() === 'low', 'pictures: with OpenAI for chat its key is used, and the model and quality have defaults');
+Get::$settings = ['aicore_provider' => 'anthropic', 'aicore_api_key' => 'sk-claude'];
+$check(Settings::imageApiKey() === '', 'pictures: the key of another provider is never used for pictures');
+Get::$settings = ['aicore_provider' => 'anthropic', 'aicore_api_key' => 'sk-claude', 'aicore_image_api_key' => 'sk-img', 'aicore_image_quality' => 'extreme'];
+$check(Settings::imageApiKey() === 'sk-img' && Settings::imageQuality() === 'low', 'pictures: a key set for pictures wins, and an unknown quality becomes low');
+$check((new ProviderFactory('coursecreator'))->createImages() instanceof MeteredImages, 'pictures: the factory gives a picture maker when a picture key is set');
+Get::$settings = ['aicore_provider' => 'anthropic', 'aicore_api_key' => 'sk-claude'];
+$check((new ProviderFactory('coursecreator'))->createImages() === null, 'pictures: and none when the site has no picture key (Claude cannot make pictures)');
+Get::$settings = ['aicore_enabled' => 'off', 'aicore_image_api_key' => 'sk-img'];
+$check((new ProviderFactory('coursecreator'))->createImages() === null, 'pictures: and none when the AI is switched off');
+Get::$settings = [];
+Http::$transport = null;
+
 echo $fail ? "$fail failure(s)\n" : "all AiCore checks passed\n";
 exit($fail ? 1 : 0);

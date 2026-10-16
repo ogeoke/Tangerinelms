@@ -6,7 +6,9 @@ require __DIR__ . '/harness.php';
 use Plugin\AiCore\Ai\EndpointGuard;
 EndpointGuard::$resolver = null;
 $GLOBALS['framework'] = ['aicore_provider' => 'ollama', 'aicore_model' => (string)($_COOKIE['model'] ?? 'fast'), 'aicore_compatible_base_url' => 'http://127.0.0.1:' . (getenv('UPSTREAM_PORT') ?: '18084') . '/v1',
-    'aicore_allow_private_endpoints' => 'on', 'aicore_semantic_enabled' => 'off', 'aicore_streaming' => 'off', 'aicore_compatible_timeout' => '60', 'aicore_unanswered_days' => (string)($_COOKIE['days'] ?? '30')];
+    'aicore_allow_private_endpoints' => 'on', 'aicore_semantic_enabled' => 'off', 'aicore_streaming' => 'off', 'aicore_compatible_timeout' => '60', 'aicore_unanswered_days' => (string)($_COOKIE['days'] ?? '30'),
+    // the learner limits are high unless a test asks for the real ones (cookies permin, perhour, perday)
+    'courseassistant_per_minute' => (string)($_COOKIE['permin'] ?? '60'), 'courseassistant_per_hour' => (string)($_COOKIE['perhour'] ?? '500'), 'courseassistant_per_day' => (string)($_COOKIE['perday'] ?? '2000')];
 set_tenant(null);
 set_user((int)($_COOKIE['user'] ?? 0), ADMIN_GROUP_GODADMIN);
 if (!defined('_deeppath_')) { define('_deeppath_', '/'); }

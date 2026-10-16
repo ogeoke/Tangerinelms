@@ -228,5 +228,126 @@ check($A, 'setting 0 deletes what the platform kept, and keeps what a tenant kep
 
     return $keep() === 0 && $platform === 0 && $tenant === 1 ? true : json_encode([$keep(), $platform, $tenant]);
 });
+
+// ---- the allowance of each tenant is the platform's to set; money; the notices at 80% and 100%
+use Plugin\AiCore\Limit\AllowanceNotifier;
+use Plugin\AiCore\Limit\AllowancePolicy;
+use Plugin\AiCore\Usage\UsageMeter;
+Seed::exec('DELETE FROM aicore_tenant_limits');
+Seed::exec('DELETE FROM aicore_limit_notices');
+Seed::insert('core_domain_configs', ['orgId' => 3, 'title' => 'Quiet Co', 'domain' => 'quiet.example']);
+$limitOf = function (int $tenant): ?int { $r = Seed::all('SELECT token_limit FROM aicore_tenant_limits WHERE tenant_id = ' . $tenant); return $r ? (int)$r[0]['token_limit'] : null; };
+$lastEvent = function (): array { $lines = array_values(array_filter(explode("\n", (string)@file_get_contents(sys_get_temp_dir() . '/usage_audit.log')))); return $lines ? (json_decode(end($lines), true) ?: []) : []; };
+check($A, 'every tenant is listed, also one that used nothing, so that each can be given an allowance', function () use ($report, $now) {
+    $got = array_column($report->tenants($now), null, 'id');
+
+    return isset($got[3]) && $got[3]['tokens'] === 0 && $got[3]['name'] === 'Quiet Co' && $got[3]['source'] === 'own' && isset($got[1]) && isset($got[2]) ? true : json_encode(array_keys($got));
+});
+check($A, 'the super administrator sets the allowance of one tenant: the row is made, the page shows it, the tenant\'s percentage follows, and the change is audited', function () use ($limitOf, $report, $now, $lastEvent) {
+    @unlink(sys_get_temp_dir() . '/usage_audit.log');
+    $r = hit('/savetenantlimit', ['level' => 'god'], ['token' => 'tok', 'tenant' => '1', 'limit' => '500']);
+    $page = hit('/usage', ['level' => 'god']);
+    $one = array_column($report->tenants($now), null, 'id')[1];
+    $ev = $lastEvent();
+
+    return $r['status'] === 302 && strpos($r['location'], 'msg=tenantsaved') !== false && $limitOf(1) === 500 && $one['limit'] === 500 && $one['source'] === 'tenant' && $one['percent'] === (int)floor($one['tokens'] * 100 / 500) && strpos($page['body'], 'value="500"') !== false
+        && ($ev['event_type'] ?? '') === 'aicore.tenant_limit_changed' && strpos((string)($ev['details'] ?? ''), '"default" → "500"') !== false && strpos((string)($ev['details'] ?? ''), 'Acme Ltd') !== false ? true : json_encode([$r['location'], $limitOf(1), $one, $ev]);
+});
+check($A, 'a tenant that does not exist, a bad number, a wrong token and anyone who is not the super administrator change nothing', function () use ($limitOf) {
+    $before = Seed::all('SELECT COUNT(*) AS c FROM aicore_tenant_limits')[0]['c'];
+    $out = [hit('/savetenantlimit', ['level' => 'god'], ['token' => 'tok', 'tenant' => '4242', 'limit' => '10']), hit('/savetenantlimit', ['level' => 'god'], ['token' => 'tok', 'tenant' => '1', 'limit' => 'abc']), hit('/savetenantlimit', ['level' => 'god'], ['token' => 'tok', 'tenant' => '1', 'limit' => '-5']),
+        hit('/savetenantlimit', ['level' => 'god'], ['token' => 'tok', 'tenant' => '1', 'limit' => '99999999999999']), hit('/savetenantlimit', ['level' => 'god'], ['token' => 'wrong', 'tenant' => '1', 'limit' => '10']),
+        hit('/savetenantlimit', ['level' => 'admin'], ['token' => 'tok', 'tenant' => '1', 'limit' => '10']), hit('/savetenantlimit', ['level' => 'god', 'tenant' => 1], ['token' => 'tok', 'tenant' => '1', 'limit' => '10']), hit('/savedefaulttenantlimit', ['level' => 'admin'], ['token' => 'tok', 'limit' => '10'])];
+    $after = Seed::all('SELECT COUNT(*) AS c FROM aicore_tenant_limits')[0]['c'];
+
+    return array_column($out, 'status') === [302, 302, 302, 302, 400, 403, 403, 403] && strpos($out[0]['location'], 'tenantinvalid') !== false && strpos($out[2]['location'], 'tenantinvalid') !== false && $before === $after && $limitOf(1) === 500 ? true : json_encode([array_column($out, 'status'), $before, $after]);
+});
+check($A, 'the default allowance of the tenants: tenants without their own follow it, a tenant with its own does not', function () use ($report, $now) {
+    $r = hit('/savedefaulttenantlimit', ['level' => 'god'], ['token' => 'tok', 'limit' => '300']);
+    $got = array_column($report->tenants($now), null, 'id');
+
+    return strpos($r['location'], 'defaultsaved') !== false && $got[3]['limit'] === 300 && $got[3]['source'] === 'default' && $got[2]['limit'] === 300 && $got[1]['limit'] === 500 && $got[1]['source'] === 'tenant' ? true : json_encode($got);
+});
+check($A, 'the meter stops a tenant at the allowance the platform set, a tenant cannot raise its own, and one tenant using its allowance does not stop another', function () {
+    $meter = new UsageMeter();
+    set_tenant(3);
+    // the tenant writes a huge allowance in its own settings: it no longer counts
+    $GLOBALS['framework']['aicore_monthly_token_limit'] = '999999999';
+    Seed::exec('DELETE FROM aicore_usage WHERE tenant_id = 3');
+    $meter->record('courseassistant', 'chat', 299);
+    $meter->assertWithinLimit();
+    $meter->record('courseassistant', 'chat', 2);
+    $blocked = false;
+    try { $meter->assertWithinLimit(); } catch (Plugin\AiCore\Ai\AiException $e) { $blocked = true; }
+    set_tenant(2);
+    $other = true;
+    try { $meter->assertWithinLimit(); } catch (Plugin\AiCore\Ai\AiException $e) { $other = false; }
+    set_tenant(null);
+    unset($GLOBALS['framework']['aicore_monthly_token_limit']);
+
+    return $blocked && $other ? true : json_encode([$blocked, $other]);
+});
+check($A, 'the notices: passing 80% and then 100% tells once each (audit event, e-mail to the addresses set, never twice in a month)', function () {
+    Seed::exec('DELETE FROM aicore_usage WHERE tenant_id = 3');
+    Seed::exec('DELETE FROM aicore_limit_notices');
+    $sent = [];
+    $events = [];
+    AllowanceNotifier::$mailer = function (array $to, string $subject, string $body) use (&$sent) { $sent[] = [$to, $subject, $body]; };
+    Plugin\AiCore\Audit\AiAudit::$sink = function (string $action, array $event) use (&$events) { $events[] = $event['event_type']; };
+    $GLOBALS['framework']['aicore_alert_email'] = 'boss@example.com';
+    $meter = new UsageMeter();
+    set_tenant(3);
+    $meter->record('courseassistant', 'chat', 200);
+    $none = count($sent) + count($events);
+    $meter->record('courseassistant', 'chat', 50);
+    $meter->record('courseassistant', 'chat', 10);
+    $meter->record('courseassistant', 'chat', 50);
+    $meter->record('courseassistant', 'chat', 5);
+    set_tenant(null);
+    AllowanceNotifier::$mailer = null;
+    Plugin\AiCore\Audit\AiAudit::$sink = null;
+    unset($GLOBALS['framework']['aicore_alert_email']);
+    $rows = Seed::all('SELECT level FROM aicore_limit_notices WHERE tenant_id = 3 ORDER BY level');
+
+    return $none === 0 && $events === ['aicore.allowance_warning', 'aicore.allowance_reached'] && count($sent) === 2 && $sent[0][0] === ['boss@example.com'] && strpos($sent[0][1], 'Quiet Co') !== false && strpos($sent[1][1], 'AI paused') !== false && array_column($rows, 'level') == [80, 100] ? true : json_encode([$none, $events, count($sent), $rows]);
+});
+check($A, 'clearing an allowance (empty) takes the row away, and clearing the default takes the tenants back to their own settings', function () use ($limitOf, $report, $now) {
+    hit('/savetenantlimit', ['level' => 'god'], ['token' => 'tok', 'tenant' => '1', 'limit' => '']);
+    hit('/savedefaulttenantlimit', ['level' => 'god'], ['token' => 'tok', 'limit' => '']);
+    $got = array_column($report->tenants($now), null, 'id');
+
+    return $limitOf(1) === null && $limitOf(0) === null && $got[1]['source'] === 'own' && $got[3]['source'] === 'own' ? true : json_encode($got);
+});
+check($A, 'prices: with none set the page shows no money; with prices it shows an estimate that is tokens times the price, per kind, and the change is audited with no address', function () use ($report, $now, $lastEvent) {
+    Seed::exec("DELETE FROM core_setting WHERE param_name IN ('aicore_price_chat', 'aicore_price_image', 'aicore_price_embedding', 'aicore_currency', 'aicore_alert_email')");
+    foreach (['aicore_price_chat' => '', 'aicore_price_image' => '', 'aicore_price_embedding' => '', 'aicore_currency' => '$', 'aicore_alert_email' => ''] as $name => $value) {
+        Seed::insert('core_setting', ['param_name' => $name, 'param_value' => $value, 'value_type' => 'string', 'max_size' => 255, 'pack' => 'AiCore', 'regroup' => 99, 'sequence' => 300]);
+    }
+    Seed::exec("DELETE FROM aicore_usage WHERE tenant_id IS NULL AND kind <> 'chat'");
+    Seed::insert('aicore_usage', ['tenant_id' => null, 'plugin' => 'coursecreator', 'kind' => 'image', 'tokens' => 100000, 'created_at' => date('Y-m-d H:i:s')]);
+    $before = hit('/usage', ['level' => 'god']);
+    @unlink(sys_get_temp_dir() . '/usage_audit.log');
+    $r = hit('/savecost', ['level' => 'god'], ['token' => 'tok', 'price_chat' => '2', 'price_image' => '40,5', 'price_embedding' => '', 'currency' => '€', 'alert_email' => 'a@example.com, b@example.com']);
+    $page = hit('/usage', ['level' => 'god']);
+    $summary = $report->summary(null, $now);
+    $chat = (int)Seed::all("SELECT SUM(tokens) AS t FROM aicore_usage WHERE tenant_id IS NULL AND kind = 'chat' AND created_at >= '" . date('Y-m-01 00:00:00', $now) . "'")[0]['t'];
+    $want = round($chat * 2 / 1000000 + 100000 * 40.5 / 1000000, 4);
+    $ev = $lastEvent();
+
+    return strpos($before['body'], '≈') === false && strpos($r['location'], 'costsaved') !== false && abs($summary['cost'] - $want) < 0.0001 && strpos($page['body'], '≈ €') !== false && strpos($page['body'], 'value="a@example.com, b@example.com"') !== false
+        && ($ev['event_type'] ?? '') === 'aicore.cost_settings_changed' && strpos((string)($ev['details'] ?? ''), 'example.com') === false && strpos((string)($ev['details'] ?? ''), 'Alert addresses: 2') !== false ? true : json_encode([$summary['cost'], $want, $ev]);
+});
+check($A, 'prices: a negative or text price, a long symbol, a bad address, six addresses and a wrong token are refused and change nothing', function () {
+    $good = ['token' => 'tok', 'price_chat' => '2', 'price_image' => '40', 'price_embedding' => '', 'currency' => '€', 'alert_email' => 'a@example.com'];
+    $bads = [['price_chat' => '-1'], ['price_chat' => 'free'], ['price_image' => '1000000'], ['currency' => 'EURO!'], ['currency' => "a'b"], ['alert_email' => 'not-an-address'], ['alert_email' => 'a@x.com,b@x.com,c@x.com,d@x.com,e@x.com,f@x.com']];
+    $out = [];
+    foreach ($bads as $bad) { $out[] = hit('/savecost', ['level' => 'god'], $bad + $good); }
+    $wrong = hit('/savecost', ['level' => 'god'], ['token' => 'wrong'] + $good);
+    $value = Seed::all("SELECT param_value FROM core_setting WHERE param_name = 'aicore_price_chat'")[0]['param_value'];
+    $ok = true;
+    foreach ($out as $r) { $ok = $ok && strpos($r['location'], 'costinvalid') !== false; }
+
+    return $ok && $wrong['status'] === 400 && $value === '2' ? true : json_encode([array_column($out, 'location'), $wrong['status'], $value]);
+});
 proc_terminate($server);
 finish(__DIR__ . '/out/ai_usage_' . getDatabaseDriver() . '.json');

@@ -193,15 +193,22 @@ check($A, 'the tokens of an answer are counted for the Course Assistant, and no 
 
     return count($usage) === 1 && $usage[0]['plugin'] === 'courseassistant' && (int)$usage[0]['tokens'] === 55 && strpos($events, 'ZEBRA') === false && strpos($events, 'course_help') !== false ? true : json_encode([$usage, $events]);
 });
-check($A, 'too many questions in a minute is 429 RATE_LIMITED, and only for that learner', function () use ($learner, $course, $W, $upstreamCalls) {
+check($A, 'too many questions in a minute is 429 RATE_LIMITED, and only for that learner; the hour and the day limits say how many', function () use ($learner, $course, $W) {
     $fast = $W['l5'];
     enrol($fast, $course, null);
     Seed::exec('DELETE FROM aicore_rate_limits');
-    $last = null;
-    for ($i = 0; $i < 21; $i++) { $last = api('ask', ['course_id' => $course, 'question' => 'What do I do when the alarm sounds at the assembly point? ' . $i], $fast); }
-    $other = api('ask', ['course_id' => $course, 'question' => 'What should I do with a small fire?'], $learner);
+    $codes = [];
+    for ($i = 0; $i < 6; $i++) { $codes[] = api('ask', ['course_id' => $course, 'question' => 'What do I do when the alarm sounds at the assembly point? ' . $i], $fast, ['permin' => '5'])['status']; }
+    $other = api('ask', ['course_id' => $course, 'question' => 'What should I do with a small fire?'], $learner, ['permin' => '5']);
+    Seed::exec('DELETE FROM aicore_rate_limits');
+    $h = [];
+    for ($i = 0; $i < 3; $i++) { $h[] = api('ask', ['course_id' => $course, 'question' => 'What do I do at the assembly point? ' . $i], $fast, ['perhour' => '2']); }
+    Seed::exec('DELETE FROM aicore_rate_limits');
+    $d = [];
+    for ($i = 0; $i < 3; $i++) { $d[] = api('ask', ['course_id' => $course, 'question' => 'What do I do at the assembly point? ' . $i], $fast, ['perday' => '2']); }
 
-    return $last['status'] === 429 && $last['json']['error']['code'] === 'RATE_LIMITED' && $other['status'] === 200 ? true : json_encode([$last['status'], $last['json'], $other['status']]);
+    return $codes === [200, 200, 200, 200, 200, 429] && $other['status'] === 200 && $h[2]['status'] === 429 && $h[2]['json']['error']['code'] === 'RATE_LIMITED' && strpos($h[2]['json']['message'], 'limit of 2 questions an hour') !== false
+        && $d[2]['status'] === 429 && strpos($d[2]['json']['message'], 'limit of 2 questions a day') !== false && $h[1]['status'] === 200 ? true : json_encode([$codes, $other['status'], $h[2], $d[2]]);
 });
 check($A, 'the error codes the app is promised are all still messages the service really throws', function () {
     $service = (string)file_get_contents(_plugins_ . '/CourseAssistant/src/Service/CourseAssistantService.php');
@@ -209,6 +216,7 @@ check($A, 'the error codes the app is promised are all still messages the servic
     preg_match_all("/^\s+'([^']+)' => \[\d{3}, '[A-Z_]+'\],$/m", $source, $m);
     if (count($m[1]) < 6) { return 'found ' . count($m[1]) . ' mapped messages'; }
     foreach ($m[1] as $message) { if (strpos($service, "'" . $message . "'") === false) { return "the service no longer says: $message"; } }
+    if (strpos($service, "'You have reached the limit of '") === false || strpos($source, "'You have reached the limit of '") === false) { return 'the hour and day limit messages are not in both'; }
 
     return true;
 });

@@ -170,11 +170,15 @@ function set_user(int $idst, string $level): void
 /** the LMS reads APP_INSTANCE from the .env file in the site root (EnvUtil); the file is a throwaway of this harness, removed at the end */
 function set_tenant(?int $tenant): void
 {
-    static $tick = 1000000000;
+    static $tick = 0;
     $env = _base_ . '/.env';
+    // a web server process of a test also writes this file; the modification time must differ from everything written before, by any process
+    clearstatcache(true, $env);
+    $stamp = max($tick + 1, (int)microtime(true), is_file($env) ? (int)filemtime($env) + 1 : 0);
+    $tick = $stamp;
     file_put_contents($env, 'APP_INSTANCE=' . ($tenant === null ? 'main' : 'cloud') . "\n");
     // EnvUtil caches by modification time in whole seconds: give each switch its own time
-    touch($env, ++$tick);
+    touch($env, $stamp);
     clearstatcache(true, $env);
     $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
     if ($tenant === null) {

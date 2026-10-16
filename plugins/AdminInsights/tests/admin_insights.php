@@ -37,6 +37,10 @@ function sql_get_limit($limit, $offset = 0, $pagination = false)
 {
     return " LIMIT $limit OFFSET $offset";
 }
+function getDatabaseDriver()
+{
+    return $GLOBALS['driver'] ?? 'mysqli';
+}
 function getTenantQuery($table, $alias = '')
 {
     return ' AND ' . ($alias !== '' ? $alias . '.' : '') . 'tenant_id IS NULL /*' . $table . '*/';
@@ -314,6 +318,27 @@ answers(['/c\.date_end, c\.valid_time/' => $big]);
 $capped = $reports->run('overdue', ['course' => 0, 'days' => 0, 'period' => null], $TODAY, 5);
 check('overdue: a very big site is checked up to a limit and says so', $capped['notes'] !== [] && strpos($capped['notes'][0], (string)Reports::SCAN_CAP) !== false && $capped['total'] === Reports::SCAN_CAP && count($capped['rows']) === 5 && $capped['truncated'] === true);
 check('overdue: the scan asks for one more than the limit, so it knows there is more', strpos($GLOBALS['queries'][0], 'LIMIT ' . (Reports::SCAN_CAP + 1)) !== false);
+// the database narrows the scan to the enrolments that can be in the answer (TODAY is 2026-10-14)
+$sqlOf = function (string $report, int $days, string $driver = 'mysqli') use ($TODAY) {
+    $GLOBALS['queries'] = [];
+    $GLOBALS['driver'] = $driver;
+    (new Reports(new FakeScope()))->run($report, ['course' => 0, 'days' => $days, 'period' => null], $TODAY, 10);
+    unset($GLOBALS['driver']);
+
+    return $GLOBALS['queries'][0];
+};
+$o0 = $sqlOf('overdue', 0);
+check('window: overdue asks the database for enrolments with a date before today (a date earlier than yesterday is not needed)', strpos($o0, "cu.date_expire_validity < '2026-10-14 00:00:00'") !== false && strpos($o0, "c.date_end < '2026-10-14 00:00:00'") !== false && strpos($o0, "DATE_ADD(cu.date_first_access, INTERVAL c.valid_time DAY) < '2026-10-14 00:00:00'") !== false);
+check('window: overdue by at least 5 days moves the date back to 5 days ago, the end of that day', strpos($sqlOf('overdue', 5), "cu.date_expire_validity < '2026-10-10 00:00:00'") !== false);
+check('window: overdue by at least 1 day is the same as 0 (a date from today is not overdue)', $sqlOf('overdue', 1) === $o0);
+check('window: a date before 1971 or the zero date is not counted as a date', strpos($o0, "cu.date_expire_validity >= '1971-01-01 00:00:00'") !== false && strpos($o0, "c.date_end >= '1971-01-01 00:00:00'") !== false);
+$d14 = $sqlOf('due_soon', 14);
+check('window: due soon asks for no date before today, and one date up to and including the 14th day', strpos($d14, "cu.date_expire_validity >= '2026-10-14 00:00:00'") !== false && strpos($d14, "cu.date_expire_validity < '2026-10-29 00:00:00'") !== false && strpos($d14, "c.date_end < '2026-10-29 00:00:00'") !== false);
+check('window: a missing date cannot make the whole condition unknown (each date is asked whether it exists first)', strpos($d14, '(cu.date_expire_validity IS NOT NULL AND cu.date_expire_validity >=') !== false && strpos($d14, 'COALESCE(c.valid_time, 0) > 0 AND cu.date_first_access IS NOT NULL') !== false && strpos($d14, '(NOT (cu.date_expire_validity IS NOT NULL') !== false);
+$m14 = $sqlOf('due_soon', 14, 'mssql');
+check('window: on MSSQL the days to complete are added with DATEADD, on MySQL with DATE_ADD', strpos($m14, 'DATEADD(day, c.valid_time, cu.date_first_access)') !== false && strpos($m14, 'DATE_ADD') === false && strpos($d14, 'DATEADD') === false);
+check('window: the rule is still applied to every row that comes back (the window only narrows the rows)', strpos(file_get_contents(__DIR__ . '/../src/Report/Reports.php'), 'Compliance::dueDate($row)') !== false);
+
 
 answers(['/^SELECT COUNT\(\*\) AS total/' => [['total' => '2']], '/date_inscr FROM/' => [['idUser' => 1, 'userid' => '/ada', 'firstname' => 'Ada', 'lastname' => 'Obi', 'code' => 'FS1', 'name' => 'Fire Safety', 'date_inscr' => '2026-09-20 10:00:00'], ['idUser' => 2, 'userid' => '/ben', 'firstname' => '', 'lastname' => '', 'code' => '', 'name' => 'Data Privacy', 'date_inscr' => '0000-00-00 00:00:00']]]);
 $ns = $reports->run('not_started', ['course' => 0, 'days' => 14, 'period' => null], $TODAY, 200);

@@ -63,6 +63,7 @@ class Reports
         $scan = $this->rows('SELECT cu.idUser, u.userid, u.firstname, u.lastname, c.idCourse, c.code, c.name, cu.status, cu.date_first_access, cu.date_expire_validity, c.date_end, c.valid_time'
             . self::ENROLMENTS . $this->enrolmentWhere($params)
             . ' AND cu.status IN (0, 1) AND (cu.date_expire_validity IS NOT NULL OR c.date_end IS NOT NULL OR (c.valid_time > 0 AND cu.date_first_access IS NOT NULL))'
+            . $this->dueWindow($today, (int)$params['days'], $overdue)
             . ' ORDER BY c.name, u.lastname, u.firstname, cu.idUser' . sql_get_limit(self::SCAN_CAP + 1, 0, true));
         $notes = [];
         if (count($scan) > self::SCAN_CAP) {
@@ -70,6 +71,8 @@ class Reports
             $notes[] = 'Only the first ' . self::SCAN_CAP . ' enrolments were checked. Choose a course to narrow it down.';
         }
         $found = [];
+        $learnersSeen = [];
+        $coursesSeen = [];
         foreach ($scan as $row) {
             // a completed enrolment is never overdue or due soon (the query leaves them out already)
             $due = (int)$row['status'] >= 2 ? null : Compliance::dueDate($row);
@@ -78,21 +81,23 @@ class Reports
             }
             $left = Compliance::daysBetween($today, $due);
             if ($overdue ? ($left < 0 && -$left >= (int)$params['days']) : ($left >= 0 && $left <= (int)$params['days'])) {
-                $found[] = ['row' => $row, 'due' => $due, 'left' => $left];
+                // the learner's name is worked out once, here, not each time the list is compared with itself
+                $found[] = ['row' => $row, 'due' => $due, 'left' => $left, 'name' => $this->learner($row)];
+                $learnersSeen[$row['idUser']] = true;
+                $coursesSeen[$row['idCourse']] = true;
             }
         }
         // the most overdue first, or the soonest due first: both are the smallest number of days left first
-        usort($found, function (array $a, array $b): int {
-            return [$a['left'], $this->learner($a['row'])] <=> [$b['left'], $this->learner($b['row'])];
+        usort($found, static function (array $a, array $b): int {
+            return [$a['left'], $a['name']] <=> [$b['left'], $b['name']];
         });
+        // only the rows that are shown are written out; the summary counts all of them
         $rows = [];
-        foreach ($found as $one) {
-            $rows[] = $overdue
-                ? [$this->learner($one['row']), $this->course($one['row']), $one['due'], (string)(-$one['left']), (int)$one['row']['status'] === 1 ? 'In progress' : 'Not started']
-                : [$this->learner($one['row']), $this->course($one['row']), $one['due'], (string)$one['left'], (int)$one['row']['status'] === 1 ? 'In progress' : 'Not started'];
+        foreach (array_slice($found, 0, $maxRows) as $one) {
+            $rows[] = [$one['name'], $this->course($one['row']), $one['due'], (string)($overdue ? -$one['left'] : $one['left']), (int)$one['row']['status'] === 1 ? 'In progress' : 'Not started'];
         }
-        $learners = count(array_unique(array_column(array_column($found, 'row'), 'idUser')));
-        $courses = count(array_unique(array_column(array_column($found, 'row'), 'idCourse')));
+        $learners = count($learnersSeen);
+        $courses = count($coursesSeen);
         $what = $overdue ? 'overdue' : 'due within ' . (int)$params['days'] . ' days';
         $summary = $found
             ? count($found) . ' enrolment' . (count($found) === 1 ? ' is ' : 's are ') . $what . ': ' . $learners . ' learner' . ($learners === 1 ? '' : 's') . ' in ' . $courses . ' course' . ($courses === 1 ? '' : 's') . '.'
@@ -102,7 +107,60 @@ class Reports
             ($overdue ? 'Enrolments that are not completed and whose due date has passed' . ((int)$params['days'] > 0 ? ' by at least ' . (int)$params['days'] . ' days' : '') : 'Enrolments that are not completed and are due within ' . (int)$params['days'] . ' days')
             . '. The due date is the earliest of the enrolment expiry date, the course end date, and the first access plus the course\'s days to complete; a course with none of these has no due date.' . $this->courseSentence($params),
             $overdue ? ['Learner', 'Course', 'Due date', 'Days overdue', 'Progress'] : ['Learner', 'Course', 'Due date', 'Days left', 'Progress'],
-            $rows, count($rows), $maxRows, $notes);
+            $rows, count($found), $maxRows, $notes);
+    }
+
+    /**
+     * The part of the due date rule the database can decide, so that only the enrolments that can be in the answer are read (a site with many
+     * enrolments would otherwise hit the scan limit, and the limit is taken in course order, so overdue learners in later courses were not
+     * seen). The due date is the earliest of up to three dates, so:
+     *   - overdue by at least N days: at least one of the dates is on or before (today - max(N, 1)) days
+     *   - due within N days: none of the dates is before today, and at least one is on or before (today + N) days
+     * A date of the year 1970 or earlier, or the zero date, is not a date (Compliance::date), so it is left out of both tests (and a missing date
+     * is never a "NULL" that could make a whole condition unknown: each date is first asked whether it exists). The rule is
+     * still applied to every row that comes back (Compliance::dueDate), so this can only narrow the rows, never change an answer.
+     */
+    private function dueWindow(string $today, int $days, bool $overdue): string
+    {
+        $days = max(0, $days);
+        $day = new \DateTimeImmutable($today);
+        $real = "'1971-01-01 00:00:00'";
+        // the three dates of the rule, as [column that holds it, expression for its value, condition for it to exist]
+        $dates = [
+            ['cu.date_expire_validity', 'cu.date_expire_validity', '(cu.date_expire_validity IS NOT NULL AND cu.date_expire_validity >= ' . $real . ')'],
+            ['c.date_end', 'c.date_end', '(c.date_end IS NOT NULL AND c.date_end >= ' . $real . ')'],
+            ['first access', $this->dateAdd('cu.date_first_access', 'c.valid_time'), '(COALESCE(c.valid_time, 0) > 0 AND cu.date_first_access IS NOT NULL AND cu.date_first_access >= ' . $real . ')'],
+        ];
+        if ($overdue) {
+            $bound = "'" . $day->modify('-' . (max($days, 1) - 1) . ' days')->format('Y-m-d') . " 00:00:00'";
+            $any = [];
+            foreach ($dates as [$name, $value, $exists]) {
+                $any[] = '(' . $exists . ' AND ' . $value . ' < ' . $bound . ')';
+            }
+
+            return ' AND (' . implode(' OR ', $any) . ')';
+        }
+        $from = "'" . $day->format('Y-m-d') . " 00:00:00'";
+        $upTo = "'" . $day->modify('+' . ($days + 1) . ' days')->format('Y-m-d') . " 00:00:00'";
+        $none = [];
+        $any = [];
+        foreach ($dates as [$name, $value, $exists]) {
+            $none[] = '(NOT ' . $exists . ' OR ' . $value . ' >= ' . $from . ')';
+            $any[] = '(' . $exists . ' AND ' . $value . ' < ' . $upTo . ')';
+        }
+
+        return ' AND ' . implode(' AND ', $none) . ' AND (' . implode(' OR ', $any) . ')';
+    }
+
+    /** a date plus a number of days, written for the database in use */
+    private function dateAdd(string $date, string $days): string
+    {
+        return $this->mssql() ? 'DATEADD(day, ' . $days . ', ' . $date . ')' : 'DATE_ADD(' . $date . ', INTERVAL ' . $days . ' DAY)';
+    }
+
+    protected function mssql(): bool
+    {
+        return function_exists('getDatabaseDriver') && getDatabaseDriver() === 'mssql';
     }
 
     // ---------------------------------------------------------------- enrolled but not started, completions about to expire

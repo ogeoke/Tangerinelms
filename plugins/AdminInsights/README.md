@@ -54,7 +54,7 @@ To add a report: add it to `Catalogue::REPORTS`, add its query to `Reports::run(
 | `admininsights_max_rows` | 200 | rows shown on the screen (a CSV has up to 5000) |
 | `admininsights_hourly_limit` | 30 | questions one administrator can ask the AI in an hour |
 
-Running a report (from the list or after a question) is limited to 300 an hour per administrator. Overdue and due soon look at up to 20,000 enrolments and say so when a site has more (choose a course to narrow it). Every AI call is counted by AiCore under `admininsights` and respects the site's monthly allowance.
+Running a report (from the list or after a question) is limited to 300 an hour per administrator. Overdue and due soon let the database leave out the enrolments that cannot be in the answer (the part of the due date rule the database can decide: see `Reports::dueWindow()`), then apply the whole rule to every enrolment that is left; they look at up to 20,000 of those and say so when a site has more (choose a course to narrow it). Before this, the first 20,000 enrolments of any kind were looked at, in course order, so on a big site learners in later courses were missed: on a test site of 120,000 enrolments the answer was 10,026 overdue when the true number was 19,130. Every AI call is counted by AiCore under `admininsights` and respects the site's monthly allowance.
 
 ## Audit
 

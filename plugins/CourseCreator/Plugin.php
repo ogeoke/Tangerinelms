@@ -93,6 +93,7 @@ class Plugin extends \FormaPlugin
             'coursecreator_hourly_limit' => ['int', 3, '30', 40],
             'coursecreator_images' => ['enum', 3, 'on', 50],
             'coursecreator_hourly_image_limit' => ['int', 3, '20', 60],
+            'coursecreator_max_images' => ['int', 2, '10', 70],
         ];
     }
 }

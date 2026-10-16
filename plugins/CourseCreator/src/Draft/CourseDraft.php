@@ -16,6 +16,9 @@ final class CourseDraft
     public const MAX_TITLE = 120;
     public const MAX_BODY = 12000;
     public const MIN_BODY = 80;
+    /** most pictures (and places for pictures) one lesson can have, and the farthest a picture can be put into a lesson (in blocks) */
+    public const MAX_IMAGES = 12;
+    public const MAX_AFTER = 500;
     public const PLACEHOLDER = 'This lesson has not been written yet.';
 
     /** @return array|null the outline the AI wrote (no lesson text yet), or null when it is not a usable course */
@@ -90,11 +93,20 @@ final class CourseDraft
                     continue;
                 }
                 $entry = ['title' => $title !== '' ? $title : 'Untitled lesson', 'summary' => self::oneLine($lesson['summary'] ?? '', 300), 'body' => $body];
-                $image = self::image($lesson, $known);
-                if ($image !== null) {
-                    $entry['image'] = $image;
-                    // one picture, one lesson: a key used twice in the form is used by the first only
-                    $known = array_values(array_diff($known, [$image['key']]));
+                $pictures = [];
+                foreach (is_array($lesson['images'] ?? null) ? array_values($lesson['images']) : [] as $row) {
+                    $picture = is_array($row) ? self::picture($row, $known) : null;
+                    if ($picture !== null) {
+                        $pictures[] = $picture;
+                        // one picture, one lesson: a key used twice in the form is used by the first only
+                        $known = array_values(array_diff($known, [$picture['key']]));
+                    }
+                    if (count($pictures) >= self::MAX_IMAGES) {
+                        break;
+                    }
+                }
+                if ($pictures) {
+                    $entry['images'] = $pictures;
                 }
                 $lessons[] = $entry;
             }
@@ -120,30 +132,57 @@ final class CourseDraft
     }
 
     /**
-     * The picture of a lesson as the form sends it: the key of a picture the draft already has (a key that is not the draft's is ignored, so a
-     * form cannot point a lesson at any other file), what a person who cannot see it reads, and what it shows.
+     * One picture of a lesson as the form sends it: the key of a picture the draft already has (a key that is not the draft's is ignored, so a form
+     * cannot point a lesson at any other file; an empty key is a place for a picture that has not been made yet), what a person who cannot see it reads,
+     * what it shows, where it goes (after how many blocks of the lesson) and where it came from.
      *
      * @param string[] $known the keys of the pictures the draft has
      */
-    public static function image(array $lesson, array $known): ?array
+    public static function picture(array $row, array $known): ?array
     {
-        $key = $lesson['image_key'] ?? '';
-        if (!is_string($key) || !in_array($key, $known, true)) {
-            return null;
+        $key = $row['key'] ?? '';
+        $key = is_string($key) && $key !== '' ? $key : '';
+        if ($key !== '' && !in_array($key, $known, true)) {
+            // a key the draft does not have is no picture; what was typed beside it is kept as a place for one
+            $key = '';
         }
-        $source = ($lesson['image_source'] ?? '') === 'upload' ? 'upload' : 'ai';
+        $source = ($row['source'] ?? '') === 'upload' && $key !== '' ? 'upload' : 'ai';
+        $after = isset($row['after']) && is_numeric($row['after']) ? max(0, min(self::MAX_AFTER, (int)$row['after'])) : 0;
 
-        return ['key' => $key, 'alt' => \Plugin\CourseCreator\Image\ImagePrompt::subject($lesson['image_alt'] ?? ''), 'subject' => \Plugin\CourseCreator\Image\ImagePrompt::subject($lesson['image_subject'] ?? ''), 'source' => $source];
+        return ['key' => $key, 'alt' => \Plugin\CourseCreator\Image\ImagePrompt::subject($row['alt'] ?? ''), 'subject' => \Plugin\CourseCreator\Image\ImagePrompt::subject($row['subject'] ?? ''), 'source' => $source, 'after' => $after];
     }
 
-    /** @return string[] the keys of the pictures lessons of the draft use */
+    /**
+     * The pictures of a lesson, in the order they were put in. A draft made when a lesson could have only one picture (the field "image") reads the same way.
+     *
+     * @return array[] each: key (empty for a place with no picture yet), alt, subject, source, after
+     */
+    public static function pictures(array $lesson): array
+    {
+        $rows = is_array($lesson['images'] ?? null) ? array_values($lesson['images']) : [];
+        if (!$rows && !empty($lesson['image']['key'])) {
+            $rows = [['after' => 0] + (array)$lesson['image']];
+        }
+        $out = [];
+        foreach ($rows as $row) {
+            if (is_array($row)) {
+                $out[] = ['key' => (string)($row['key'] ?? ''), 'alt' => (string)($row['alt'] ?? ''), 'subject' => (string)($row['subject'] ?? ''), 'source' => ($row['source'] ?? '') === 'upload' ? 'upload' : 'ai', 'after' => (int)($row['after'] ?? 0)];
+            }
+        }
+
+        return $out;
+    }
+
+    /** @return string[] the keys of the pictures lessons of the draft use (places with no picture have none) */
     public static function imageKeys(array $draft): array
     {
         $keys = [];
         foreach ($draft['modules'] ?? [] as $module) {
             foreach ($module['lessons'] ?? [] as $lesson) {
-                if (!empty($lesson['image']['key']) && is_string($lesson['image']['key'])) {
-                    $keys[] = $lesson['image']['key'];
+                foreach (self::pictures($lesson) as $picture) {
+                    if ($picture['key'] !== '') {
+                        $keys[] = $picture['key'];
+                    }
                 }
             }
         }

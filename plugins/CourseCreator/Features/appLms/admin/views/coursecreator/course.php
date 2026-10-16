@@ -4,6 +4,8 @@ $e = static function ($v): string {
     return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8');
 };
 $c = $draft['content'];
+$images = $images ?? false;
+$maxImages = $maxImages ?? 10;
 $counts = \Plugin\CourseCreator\Draft\CourseDraft::counts($c);
 ?>
 <h1>Draft course: <?= $e($c['title']) ?></h1>
@@ -54,34 +56,61 @@ $counts = \Plugin\CourseCreator\Draft\CourseDraft::counts($c);
                         </p>
                         <p><input type="text" name="modules[<?= $mi ?>][lessons][<?= $li ?>][summary]" class="form-control" maxlength="300" value="<?= $e($lesson['summary']) ?>" placeholder="What this lesson teaches (in one sentence)" aria-label="Summary of lesson <?= $mi + 1 ?>.<?= $li + 1 ?>"></p>
                         <p><textarea name="modules[<?= $mi ?>][lessons][<?= $li ?>][body]" rows="<?= $lesson['body'] === '' ? 3 : 12 ?>" class="form-control" aria-label="Text of lesson <?= $mi + 1 ?>.<?= $li + 1 ?>" placeholder="The text of the lesson. Write it yourself, or let the AI write it."><?= $e($lesson['body']) ?></textarea></p>
-                        <?php $image = $lesson['image'] ?? null; $slot = $mi . '-' . $li; ?>
+                        <?php
+                        $pictures = \Plugin\CourseCreator\Draft\CourseDraft::pictures($lesson);
+                        $blocks = \Plugin\CourseCreator\Draft\LessonHtml::blocks((string)$lesson['body']);
+                        $empties = count(array_filter($pictures, static function ($p) { return $p['key'] === ''; }));
+                        $base = 'modules[' . $mi . '][lessons][' . $li . '][images]';
+                        ?>
                         <div style="background:#f7f7f7;border:1px solid #e3e3e3;padding:10px 12px;margin-bottom:10px">
-                            <strong>Picture for this lesson</strong>
-                            <?php if ($image) { ?>
-                                <input type="hidden" name="modules[<?= $mi ?>][lessons][<?= $li ?>][image_key]" value="<?= $e($image['key']) ?>">
-                                <input type="hidden" name="modules[<?= $mi ?>][lessons][<?= $li ?>][image_source]" value="<?= $e($image['source']) ?>">
-                                <p><img src="index.php?r=alms/coursecreator/image&amp;id=<?= (int)$draft['id'] ?>&amp;k=<?= $e($image['key']) ?>" alt="<?= $e($image['alt']) ?>" style="max-width:320px;height:auto;border:1px solid #ccc;display:block">
-                                    <small><?= $image['source'] === 'ai' ? 'Made by AI. AI pictures can be wrong or odd: look at it before you use it.' : 'Uploaded by you.' ?></small></p>
-                                <p><label>What a person who cannot see it reads (alt text)<br>
-                                    <input type="text" name="modules[<?= $mi ?>][lessons][<?= $li ?>][image_alt]" class="form-control" maxlength="300" value="<?= $e($image['alt']) ?>"></label></p>
-                            <?php } else { ?>
-                                <p><small>No picture yet. The lesson is made without one unless you add one.</small></p>
+                            <strong>Pictures for this lesson</strong> <small>(<?= count($pictures) ?> of up to <?= (int)$maxImages ?>)</small>
+                            <?php if (!$pictures) { ?><p><small>No pictures yet. The lesson is made without any unless you add some.</small></p><?php } ?>
+                            <?php foreach ($pictures as $pi => $picture) { $slot = $mi . '-' . $li . '-' . $pi; ?>
+                                <div style="border-top:1px solid #e3e3e3;padding-top:8px;margin-top:8px">
+                                    <input type="hidden" name="<?= $e($base) ?>[<?= $pi ?>][key]" value="<?= $e($picture['key']) ?>">
+                                    <input type="hidden" name="<?= $e($base) ?>[<?= $pi ?>][source]" value="<?= $e($picture['source']) ?>">
+                                    <strong>Picture <?= $pi + 1 ?></strong>
+                                    <?php if ($picture['key'] !== '') { ?>
+                                        <img src="index.php?r=alms/coursecreator/image&amp;id=<?= (int)$draft['id'] ?>&amp;k=<?= $e($picture['key']) ?>" alt="<?= $e($picture['alt']) ?>" style="max-width:320px;height:auto;border:1px solid #ccc;display:block;margin:6px 0">
+                                        <small><?= $picture['source'] === 'ai' ? 'Made by AI and marked "AI Generated". AI pictures can be wrong or odd: look at it before you use it.' : 'Uploaded by you.' ?></small>
+                                    <?php } else { ?>
+                                        <p><small>Not made yet.</small></p>
+                                    <?php } ?>
+                                    <p><label>Where it goes in the lesson<br>
+                                        <select name="<?= $e($base) ?>[<?= $pi ?>][after]" class="form-control" style="max-width:520px">
+                                            <option value="0"<?= $picture['after'] === 0 ? ' selected' : '' ?>>At the top of the lesson</option>
+                                            <?php foreach ($blocks as $bi => $html) { $text = trim(html_entity_decode(strip_tags($html), ENT_QUOTES, 'UTF-8')); ?>
+                                                <option value="<?= $bi + 1 ?>"<?= $picture['after'] === $bi + 1 ? ' selected' : '' ?>>After: <?= $e(mb_substr($text, 0, 60)) . (mb_strlen($text) > 60 ? '...' : '') ?></option>
+                                            <?php } ?>
+                                            <?php if ($picture['after'] > count($blocks)) { ?><option value="<?= (int)$picture['after'] ?>" selected>At the end of the lesson</option><?php } ?>
+                                        </select></label></p>
+                                    <?php if (!empty($images)) { ?>
+                                        <p><label>What the AI picture should show<br>
+                                            <input type="text" name="<?= $e($base) ?>[<?= $pi ?>][subject]" class="form-control" maxlength="300" value="<?= $e($picture['subject']) ?>" placeholder="<?= $e(\Plugin\CourseCreator\Image\ImagePrompt::suggest($lesson['title'], (string)$lesson['summary'])) ?>"></label></p>
+                                    <?php } else { ?>
+                                        <input type="hidden" name="<?= $e($base) ?>[<?= $pi ?>][subject]" value="<?= $e($picture['subject']) ?>">
+                                    <?php } ?>
+                                    <p><label>What a person who cannot see it reads (alt text)<br>
+                                        <input type="text" name="<?= $e($base) ?>[<?= $pi ?>][alt]" class="form-control" maxlength="300" value="<?= $e($picture['alt']) ?>"></label></p>
+                                    <?php if (!empty($images)) { ?>
+                                        <button type="submit" name="image_make" value="<?= $slot ?>" class="btn btn-default btn-sm" onclick="this.textContent='Making the picture, this takes up to a minute...';"><?= $picture['key'] !== '' ? 'Make another with AI (replaces this one)' : 'Make this picture with AI' ?></button>
+                                    <?php } ?>
+                                    <label style="margin-left:8px">Or use your own (PNG, JPEG or WebP) <input type="file" name="image_file[<?= $slot ?>]" accept="image/png,image/jpeg,image/webp"></label>
+                                    <button type="submit" name="image_upload" value="<?= $slot ?>" class="btn btn-default btn-sm">Use this file</button>
+                                    <button type="submit" name="image_remove" value="<?= $slot ?>" class="btn btn-link btn-sm">Remove this picture</button>
+                                </div>
                             <?php } ?>
-                            <?php if (!empty($images)) { ?>
-                                <p><label>What the AI picture should show<br>
-                                    <input type="text" name="modules[<?= $mi ?>][lessons][<?= $li ?>][image_subject]" class="form-control" maxlength="300" value="<?= $e($image['subject'] ?? '') ?>" placeholder="<?= $e(\Plugin\CourseCreator\Image\ImagePrompt::suggest($lesson['title'], (string)$lesson['summary'])) ?>"></label>
-                                    <small>Leave it empty to use the lesson summary. Only this and the lesson title are sent to the picture service, not the lesson text. The AI is told to put no text or real people in the picture.</small></p>
-                                <button type="submit" name="image_make" value="<?= $slot ?>" class="btn btn-default btn-sm" onclick="this.textContent='Making the picture, this takes up to a minute...';"><?= $image ? 'Make another picture with AI (replaces this one)' : 'Make a picture with AI' ?></button>
-                            <?php } else { ?>
-                                <p><small>AI pictures are not available (no picture key is set in AI Core). You can still upload your own.</small></p>
-                            <?php } ?>
-                            <p style="margin-top:8px"><label>Or use your own (PNG, JPEG or WebP)
-                                <input type="file" name="image_file[<?= $slot ?>]" accept="image/png,image/jpeg,image/webp"></label>
-                                <button type="submit" name="image_upload" value="<?= $slot ?>" class="btn btn-default btn-sm">Use this file</button>
-                                <?php if ($image) { ?>
-                                    <button type="submit" name="image_remove" value="<?= $slot ?>" class="btn btn-link btn-sm">Remove the picture</button>
+                            <p style="margin-top:10px">
+                                <?php if (count($pictures) < $maxImages) { ?>
+                                    <button type="submit" name="image_add" value="<?= $mi ?>-<?= $li ?>" class="btn btn-default btn-sm">Add a picture</button>
+                                    <button type="submit" name="image_plan" value="<?= $mi ?>-<?= $li ?>" class="btn btn-default btn-sm">Add a picture for each section</button>
+                                <?php } ?>
+                                <?php if (!empty($images) && $empties > 0) { ?>
+                                    <button type="submit" name="image_make_empty" value="<?= $mi ?>-<?= $li ?>" class="btn btn-primary btn-sm" onclick="this.textContent='Making the pictures, this takes a minute or two...';">Make the empty pictures with AI (up to 4 at a time)</button>
                                 <?php } ?>
                             </p>
+                            <?php if (empty($images)) { ?><p><small>AI pictures are not available (no picture key is set in AI Core, or they are switched off). You can still upload your own.</small></p>
+                            <?php } else { ?><p><small>Only what you write for a picture and the lesson title are sent to the picture service, not the lesson text. Pictures the AI makes carry the words "AI Generated" in the bottom right corner. Adding a place for a picture costs nothing; making one counts against the monthly allowance.</small></p><?php } ?>
                         </div>
                         <p><button type="submit" name="write" value="<?= $mi ?>-<?= $li ?>" class="btn btn-default btn-sm"><?= $lesson['body'] === '' ? 'Write this lesson with AI' : 'Write it again with AI (replaces the text above)' ?></button></p>
                     </div>

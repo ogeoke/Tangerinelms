@@ -144,9 +144,8 @@ class CourseBuilder extends SqlRepository
             }
             foreach ($module['lessons'] as $lesson) {
                 try {
-                    $html = LessonHtml::fromText((string)$lesson['body']);
-                    $html = $html !== '' ? $html : '<p>' . CourseDraft::PLACEHOLDER . '</p>';
-                    $html = $this->picture($draft, $lesson, $courseId) . $html;
+                    $html = LessonHtml::withPictures((string)$lesson['body'], $this->pictures($draft, $lesson, $courseId));
+                    $html = trim(strip_tags($html)) !== '' ? $html : $html . '<p>' . CourseDraft::PLACEHOLDER . '</p>';
                     if (!sql_query('INSERT INTO %lms_htmlpage (title, textof, author) VALUES (' . $this->q($lesson['title']) . ', ' . $this->q($html) . ', ' . $userId . ')')) {
                         throw new \RuntimeException('page');
                     }
@@ -161,23 +160,30 @@ class CourseBuilder extends SqlRepository
         return $failed;
     }
 
-    /** the picture of a lesson as the top of its page, or nothing (and a count) when the picture cannot be put there */
-    private function picture(array $draft, array $lesson, int $courseId): string
+    /**
+     * The pictures of a lesson, as the HTML to put in its page, by the number of blocks they come after. A picture that cannot be put there is left
+     * out and counted (the lesson is still made).
+     *
+     * @return string[][]
+     */
+    private function pictures(array $draft, array $lesson, int $courseId): array
     {
-        $image = $lesson['image'] ?? null;
-        if (!is_array($image) || empty($image['key']) || empty($draft['draft_id'])) {
-            return '';
+        $out = [];
+        foreach (CourseDraft::pictures($lesson) as $picture) {
+            if ($picture['key'] === '' || empty($draft['draft_id'])) {
+                continue;
+            }
+            try {
+                $address = $this->images->publish((int)$draft['draft_id'], $picture['key'], $courseId);
+            } catch (\Throwable $e) {
+                ++$this->imagesFailed;
+                continue;
+            }
+            $alt = \Plugin\CourseCreator\Image\ImagePrompt::alt($picture['alt'], (string)$picture['subject'], (string)$lesson['title']);
+            $out[$picture['after']][] = '<p><img src="' . htmlspecialchars($address, ENT_QUOTES, 'UTF-8') . '" alt="' . htmlspecialchars($alt, ENT_QUOTES, 'UTF-8') . '" style="max-width:100%;height:auto;"></p>';
         }
-        try {
-            $address = $this->images->publish((int)$draft['draft_id'], (string)$image['key'], $courseId);
-        } catch (\Throwable $e) {
-            ++$this->imagesFailed;
 
-            return '';
-        }
-        $alt = \Plugin\CourseCreator\Image\ImagePrompt::alt($image['alt'] ?? '', (string)($image['subject'] ?? ''), (string)$lesson['title']);
-
-        return '<p><img src="' . htmlspecialchars($address, ENT_QUOTES, 'UTF-8') . '" alt="' . htmlspecialchars($alt, ENT_QUOTES, 'UTF-8') . '" style="max-width:100%;height:auto;"></p>';
+        return $out;
     }
 
     private function load(): void

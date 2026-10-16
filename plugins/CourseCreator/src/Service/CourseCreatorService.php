@@ -12,6 +12,7 @@ use Plugin\CourseCreator\Content\CourseScope;
 use Plugin\CourseCreator\Content\MaterialReader;
 use Plugin\CourseCreator\Draft\CourseDraft;
 use Plugin\AiCore\Audit\AiAudit;
+use Plugin\CourseCreator\Draft\LessonHtml;
 use Plugin\CourseCreator\Image\ImagePrompt;
 use Plugin\CourseCreator\Image\ImageProcessor;
 use Plugin\CourseCreator\Image\ImageStore;
@@ -198,7 +199,9 @@ final class CourseCreatorService
         if ($draft['kind'] !== DraftRepository::KIND_COURSE || $draft['status'] === DraftRepository::STATUS_DISCARDED) {
             throw new \InvalidArgumentException('Only a course draft can be exported as a SCORM package.');
         }
-        $made = $this->scorm->export($draft['content'], $userId, $version);
+        $made = $this->scorm->export($draft['content'], $userId, $version, function (string $key) use ($draftId): ?string {
+            return $this->images->read($draftId, $key);
+        });
         $this->audit('Course Creator SCORM Export', 'Course draft exported as a SCORM package', 'course_creator.scorm_exported', $draft['course_id'], (string)$draft['content']['title'], ['Draft' => (string)$draftId, 'Lessons' => (string)$made['lessons'], 'Left out' => (string)count($made['skipped'])]);
 
         return $made;
@@ -324,18 +327,109 @@ final class CourseCreatorService
         }
     }
 
+    /** how many pictures one lesson may have (the platform's setting, never more than the hard limit) */
+    public function maxImages(): int
+    {
+        return Settings::int('max_images', 10, 1, CourseDraft::MAX_IMAGES);
+    }
+
     /**
-     * Makes a picture for one lesson with the AI, from the title of the lesson and the words the author gave (never the lesson text). A picture the
-     * lesson already had is replaced only when the new one is ready, so a failure leaves the old one.
+     * Adds a place for a picture to a lesson. It costs nothing: the picture is made (or uploaded) afterwards.
      *
-     * @return array the lesson's picture: key, alt, subject, source
+     * @param int|null $after after how many blocks of the lesson the picture goes (null: after the last picture, at the end of the lesson text)
+     *
+     * @return int the number of the new picture in the lesson
      */
-    public function makeImage(int $userId, int $draftId, int $module, int $lesson, string $subject, string $alt = ''): array
+    public function addImageSlot(int $userId, int $draftId, int $module, int $lesson, ?int $after = null, string $subject = ''): int
+    {
+        $draft = $this->openCourseDraft($userId, $draftId);
+        $content = $draft['content'];
+        $target = $content['modules'][$module]['lessons'][$lesson] ?? null;
+        if ($target === null) {
+            throw new \InvalidArgumentException('That lesson is not in the draft.');
+        }
+        $pictures = CourseDraft::pictures($target);
+        if (count($pictures) >= $this->maxImages()) {
+            throw new \InvalidArgumentException('A lesson can have up to ' . $this->maxImages() . ' pictures.');
+        }
+        $subject = ImagePrompt::subject($subject);
+        $pictures[] = ['key' => '', 'alt' => '', 'subject' => $subject !== '' ? $subject : ImagePrompt::suggest($target['title'], (string)$target['summary']), 'source' => 'ai',
+            'after' => $after !== null ? max(0, min(CourseDraft::MAX_AFTER, $after)) : count(LessonHtml::blocks((string)$target['body']))];
+        $content['modules'][$module]['lessons'][$lesson]['images'] = $pictures;
+        unset($content['modules'][$module]['lessons'][$lesson]['image']);
+        $this->drafts->updateContent($draftId, $content);
+
+        return count($pictures) - 1;
+    }
+
+    /**
+     * Adds a place for a picture to each section of a lesson: one at the top, and one after each heading (a lesson with no headings gets one after every
+     * fourth block). Each is named after its section. Nothing is made yet, and what the lesson has already is kept.
+     *
+     * @return int how many places were added
+     */
+    public function planImageSlots(int $userId, int $draftId, int $module, int $lesson): int
+    {
+        $draft = $this->openCourseDraft($userId, $draftId);
+        $content = $draft['content'];
+        $target = $content['modules'][$module]['lessons'][$lesson] ?? null;
+        if ($target === null) {
+            throw new \InvalidArgumentException('That lesson is not in the draft.');
+        }
+        $pictures = CourseDraft::pictures($target);
+        $taken = array_column($pictures, 'after');
+        $wanted = [[0, ImagePrompt::suggest($target['title'], (string)$target['summary'])]];
+        $headings = LessonHtml::headings((string)$target['body']);
+        if ($headings) {
+            foreach ($headings as $heading) {
+                $wanted[] = [$heading['index'] + 1, $target['title'] . ': ' . $heading['text']];
+            }
+        } else {
+            $count = count(LessonHtml::blocks((string)$target['body']));
+            for ($at = 4; $at <= $count; $at += 4) {
+                $wanted[] = [$at, $target['title']];
+            }
+        }
+        $added = 0;
+        foreach ($wanted as [$after, $subject]) {
+            if (count($pictures) >= $this->maxImages()) {
+                break;
+            }
+            if (in_array($after, $taken, true)) {
+                continue;
+            }
+            $pictures[] = ['key' => '', 'alt' => '', 'subject' => ImagePrompt::subject($subject), 'source' => 'ai', 'after' => $after];
+            $taken[] = $after;
+            ++$added;
+        }
+        if ($added === 0) {
+            return 0;
+        }
+        usort($pictures, static function (array $a, array $b): int {
+            return $a['after'] <=> $b['after'];
+        });
+        $content['modules'][$module]['lessons'][$lesson]['images'] = $pictures;
+        unset($content['modules'][$module]['lessons'][$lesson]['image']);
+        $this->drafts->updateContent($draftId, $content);
+
+        return $added;
+    }
+
+    /**
+     * Makes (or makes again) one picture of a lesson with the AI, from the title of the lesson and the words of that picture (never the lesson text),
+     * and marks it "AI Generated" in a corner. A picture there already is replaced only when the new one is ready, so a failure leaves the old one.
+     *
+     * @param int $index the number of the picture in the lesson
+     *
+     * @return array the picture: key, alt, subject, source, after
+     */
+    public function makeImage(int $userId, int $draftId, int $module, int $lesson, int $index): array
     {
         $draft = $this->openCourseDraft($userId, $draftId);
         $target = $draft['content']['modules'][$module]['lessons'][$lesson] ?? null;
-        if ($target === null) {
-            throw new \InvalidArgumentException('That lesson is not in the draft.');
+        $pictures = $target === null ? [] : CourseDraft::pictures($target);
+        if (!isset($pictures[$index])) {
+            throw new \InvalidArgumentException('That picture is not in the draft.');
         }
         if (Settings::get('images', 'on') === 'off') {
             throw new \RuntimeException('Pictures are switched off for the Course Creator.');
@@ -344,49 +438,99 @@ final class CourseCreatorService
         if ($generator === null) {
             throw new \RuntimeException('Pictures cannot be made yet. Ask an administrator to set a picture key in AI Core (OpenAI).');
         }
-        $subject = ImagePrompt::subject($subject);
+        $slot = $pictures[$index];
+        $subject = ImagePrompt::subject($slot['subject']);
         $subject = $subject !== '' ? $subject : ImagePrompt::suggest($target['title'], (string)$target['summary']);
         if (!$this->imageLimiter->consume($userId, Settings::int('hourly_image_limit', 20, 1, 500), 3600)) {
             throw new \RuntimeException('Too many pictures were requested. Please try again later.');
         }
         $made = $generator->generate(ImagePrompt::build($target['title'], $subject), 'wide');
         $prepared = ImageProcessor::normalize($made->bytes);
+        $marked = ImageProcessor::watermark($prepared['bytes']);
 
-        return $this->putImage($userId, $draftId, $module, $lesson, $prepared['bytes'], ['alt' => ImagePrompt::alt($alt, $subject, $target['title']), 'subject' => $subject, 'source' => 'ai'], 'course_creator.image_made', 'Course Creator Image Made', 'Picture made with AI for a lesson');
+        return $this->putImage($userId, $draftId, $module, $lesson, $slot, $marked, ['alt' => ImagePrompt::alt($slot['alt'], $subject, $target['title']), 'subject' => $subject, 'source' => 'ai'], 'course_creator.image_made', 'Course Creator Image Made', 'Picture made with AI for a lesson');
     }
 
     /**
-     * Uses a picture the author uploaded for one lesson, in place of the one it had. The file is read as a picture and drawn again as a JPEG.
+     * Makes the pictures of a lesson that have a place and no picture yet, a few at a time (each takes a while, and a request must not run for minutes).
+     * It stops at the first failure and keeps what it made.
      *
-     * @return array the lesson's picture: key, alt, subject, source
+     * @return array made (how many), left (places still empty), error (the message of the failure, or '')
      */
-    public function uploadImage(int $userId, int $draftId, int $module, int $lesson, string $bytes, string $alt = ''): array
+    public function makeEmptyImages(int $userId, int $draftId, int $module, int $lesson, int $atMost = 4): array
     {
         $draft = $this->openCourseDraft($userId, $draftId);
         $target = $draft['content']['modules'][$module]['lessons'][$lesson] ?? null;
         if ($target === null) {
             throw new \InvalidArgumentException('That lesson is not in the draft.');
         }
-        $prepared = ImageProcessor::normalize($bytes);
+        $empty = [];
+        foreach (CourseDraft::pictures($target) as $i => $picture) {
+            if ($picture['key'] === '') {
+                $empty[] = $i;
+            }
+        }
+        $made = 0;
+        $error = '';
+        foreach (array_slice($empty, 0, max(1, min(6, $atMost))) as $i) {
+            try {
+                $this->makeImage($userId, $draftId, $module, $lesson, $i);
+                ++$made;
+            } catch (\Throwable $e) {
+                if ($made === 0) {
+                    throw $e;
+                }
+                $error = $e->getMessage();
+                break;
+            }
+        }
 
-        return $this->putImage($userId, $draftId, $module, $lesson, $prepared['bytes'], ['alt' => ImagePrompt::alt($alt, '', $target['title']), 'subject' => '', 'source' => 'upload'], 'course_creator.image_uploaded', 'Course Creator Image Uploaded', 'Picture uploaded for a lesson');
+        return ['made' => $made, 'left' => count($empty) - $made, 'error' => $error];
     }
 
-    public function removeImage(int $userId, int $draftId, int $module, int $lesson): void
+    /**
+     * Uses a picture the author uploaded for one picture of a lesson, in place of the one it had. The file is read as a picture and drawn again as a
+     * JPEG. An uploaded picture is the author's own, so it is not marked.
+     *
+     * @return array the picture: key, alt, subject, source, after
+     */
+    public function uploadImage(int $userId, int $draftId, int $module, int $lesson, int $index, string $bytes): array
+    {
+        $draft = $this->openCourseDraft($userId, $draftId);
+        $target = $draft['content']['modules'][$module]['lessons'][$lesson] ?? null;
+        $pictures = $target === null ? [] : CourseDraft::pictures($target);
+        if (!isset($pictures[$index])) {
+            throw new \InvalidArgumentException('That picture is not in the draft.');
+        }
+        $prepared = ImageProcessor::normalize($bytes);
+        $slot = $pictures[$index];
+
+        return $this->putImage($userId, $draftId, $module, $lesson, $slot, $prepared['bytes'], ['alt' => ImagePrompt::alt($slot['alt'], '', $target['title']), 'subject' => $slot['subject'], 'source' => 'upload'], 'course_creator.image_uploaded', 'Course Creator Image Uploaded', 'Picture uploaded for a lesson');
+    }
+
+    /** Takes one picture (and its place) out of a lesson, and its file with it. */
+    public function removeImage(int $userId, int $draftId, int $module, int $lesson, int $index): void
     {
         $draft = $this->openCourseDraft($userId, $draftId);
         $content = $draft['content'];
-        if (!isset($content['modules'][$module]['lessons'][$lesson])) {
-            throw new \InvalidArgumentException('That lesson is not in the draft.');
+        $target = $content['modules'][$module]['lessons'][$lesson] ?? null;
+        $pictures = $target === null ? [] : CourseDraft::pictures($target);
+        if (!isset($pictures[$index])) {
+            throw new \InvalidArgumentException('That picture is not in the draft.');
         }
-        $old = $content['modules'][$module]['lessons'][$lesson]['image']['key'] ?? null;
-        if ($old === null) {
-            return;
+        $old = $pictures[$index]['key'];
+        array_splice($pictures, $index, 1);
+        if ($pictures) {
+            $content['modules'][$module]['lessons'][$lesson]['images'] = $pictures;
+        } else {
+            unset($content['modules'][$module]['lessons'][$lesson]['images']);
         }
         unset($content['modules'][$module]['lessons'][$lesson]['image']);
         $this->drafts->updateContent($draftId, $content);
-        $this->images->delete($draftId, (string)$old);
-        $this->audit('Course Creator Image Removed', 'Picture removed from a lesson', 'course_creator.image_removed', 0, (string)$content['title'], ['Draft' => (string)$draftId, 'Lesson' => ($module + 1) . '.' . ($lesson + 1)]);
+        if ($old !== '') {
+            $this->images->delete($draftId, $old);
+            $this->audit('Course Creator Image Removed', 'Picture removed from a lesson', 'course_creator.image_removed', 0, (string)$content['title'], ['Draft' => (string)$draftId, 'Lesson' => ($module + 1) . '.' . ($lesson + 1)]);
+        }
     }
 
     /** The bytes of a picture of a draft, for the author who owns the draft; null when the draft has no such picture. */
@@ -400,28 +544,38 @@ final class CourseCreatorService
         return $this->images->read($draftId, $key);
     }
 
-    private function putImage(int $userId, int $draftId, int $module, int $lesson, string $jpeg, array $meta, string $event, string $action, string $summary): array
+    private function putImage(int $userId, int $draftId, int $module, int $lesson, array $slot, string $jpeg, array $meta, string $event, string $action, string $summary): array
     {
         $key = ImageStore::newKey();
         $this->images->put($draftId, $key, $jpeg);
-        // read again: the file took time to make, and the author may have saved other changes meanwhile
+        // read again: the file took time to make, and the author may have saved other changes meanwhile; the picture is found again by its place and key
         $draft = $this->openCourseDraft($userId, $draftId);
         $content = $draft['content'];
-        if (!isset($content['modules'][$module]['lessons'][$lesson])) {
+        $pictures = isset($content['modules'][$module]['lessons'][$lesson]) ? CourseDraft::pictures($content['modules'][$module]['lessons'][$lesson]) : [];
+        $found = null;
+        foreach ($pictures as $i => $picture) {
+            if ($picture['key'] === $slot['key'] && $picture['after'] === $slot['after'] && ($slot['key'] !== '' || $picture['subject'] === $slot['subject'])) {
+                $found = $i;
+                break;
+            }
+        }
+        if ($found === null) {
             $this->images->delete($draftId, $key);
 
-            throw new \InvalidArgumentException('That lesson is not in the draft any more.');
+            throw new \InvalidArgumentException('That picture is not in the draft any more.');
         }
-        $old = $content['modules'][$module]['lessons'][$lesson]['image']['key'] ?? null;
-        $image = ['key' => $key] + $meta;
-        $content['modules'][$module]['lessons'][$lesson]['image'] = $image;
+        $old = $pictures[$found]['key'];
+        $picture = ['key' => $key, 'after' => $pictures[$found]['after']] + $meta;
+        $pictures[$found] = $picture;
+        $content['modules'][$module]['lessons'][$lesson]['images'] = $pictures;
+        unset($content['modules'][$module]['lessons'][$lesson]['image']);
         $this->drafts->updateContent($draftId, $content);
-        if (is_string($old)) {
+        if ($old !== '') {
             $this->images->delete($draftId, $old);
         }
-        $this->audit($action, $summary, $event, 0, (string)$content['title'], ['Draft' => (string)$draftId, 'Lesson' => ($module + 1) . '.' . ($lesson + 1), 'Replaced a picture' => $old === null ? 'no' : 'yes']);
+        $this->audit($action, $summary, $event, 0, (string)$content['title'], ['Draft' => (string)$draftId, 'Lesson' => ($module + 1) . '.' . ($lesson + 1), 'Picture' => (string)($found + 1), 'Replaced a picture' => $old === '' ? 'no' : 'yes']);
 
-        return $image;
+        return $picture;
     }
 
     /**

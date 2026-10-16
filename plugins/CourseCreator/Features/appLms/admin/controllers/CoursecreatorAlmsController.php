@@ -103,7 +103,7 @@ class CoursecreatorAlmsController extends AlmsController
             $this->redirect('draft', ['id' => $id]);
         }
         $this->flash();
-        $this->render('course', ['draft' => $draft, 'token' => $this->token(), 'scorm' => $this->scormOffered(), 'images' => (new CourseCreatorService())->imagesAvailable()]);
+        $this->render('course', ['draft' => $draft, 'token' => $this->token(), 'scorm' => $this->scormOffered(), 'images' => (new CourseCreatorService())->imagesAvailable(), 'maxImages' => (new CourseCreatorService())->maxImages()]);
     }
 
     /**
@@ -170,10 +170,12 @@ class CoursecreatorAlmsController extends AlmsController
             if (isset($_POST['export'])) {
                 $this->exportAndGo($service, $id);
             }
-            foreach (['image_make' => 'made', 'image_upload' => 'uploaded', 'image_remove' => 'removed'] as $button => $done) {
-                if (isset($_POST[$button]) && preg_match('/^(\d+)-(\d+)$/', (string)$_POST[$button], $m)) {
-                    $this->lessonImage($service, $id, $button, (int)$m[1], (int)$m[2]);
-                    $this->redirect('course', ['id' => $id, 'ok' => 'The picture was ' . $done . '.' . ($button === 'image_remove' ? '' : ' Look at it, and change it if you want a different one.'), 'anchor' => 'l' . $m[1] . '-' . $m[2]]);
+            foreach (['image_make' => 'The picture was made. Look at it, and change it if you want a different one.', 'image_upload' => 'The picture was uploaded.', 'image_remove' => 'The picture was removed.',
+                'image_add' => 'A place for a picture was added. Say what it should show, then make the picture or upload your own.', 'image_plan' => 'Places for pictures were added, one for each section. Check what each should show, then make the pictures.',
+                'image_make_empty' => null] as $button => $done) {
+                if (isset($_POST[$button]) && preg_match('/^(\d+)-(\d+)(?:-(\d+))?$/', (string)$_POST[$button], $m)) {
+                    $message = $this->lessonImage($service, $id, $button, (int)$m[1], (int)$m[2], isset($m[3]) ? (int)$m[3] : 0) ?? $done;
+                    $this->redirect('course', ['id' => $id, 'ok' => $message, 'anchor' => 'l' . $m[1] . '-' . $m[2]]);
                 }
             }
             if (isset($_POST['write']) && preg_match('/^(\d+)-(\d+)$/', (string)$_POST['write'], $m)) {
@@ -297,29 +299,54 @@ class CoursecreatorAlmsController extends AlmsController
         }
     }
 
-    /** Makes, uploads or removes the picture of one lesson (the edits on the page were saved just before). */
-    private function lessonImage(CourseCreatorService $service, int $id, string $button, int $module, int $lesson): void
+    /**
+     * Adds, makes, uploads or removes the pictures of one lesson (the edits on the page were saved just before).
+     *
+     * @return string|null what to tell the author, when it is more than the usual
+     */
+    private function lessonImage(CourseCreatorService $service, int $id, string $button, int $module, int $lesson, int $index): ?string
     {
-        $post = $_POST['modules'][$module]['lessons'][$lesson] ?? [];
-        $subject = (string)($post['image_subject'] ?? '');
-        $alt = (string)($post['image_alt'] ?? '');
-        if ($button === 'image_make') {
-            $service->makeImage($this->userId(), $id, $module, $lesson, $subject, $alt);
-        } elseif ($button === 'image_remove') {
-            $service->removeImage($this->userId(), $id, $module, $lesson);
-        } else {
-            $slot = $module . '-' . $lesson;
-            $file = $_FILES['image_file'] ?? null;
-            $error = (int)($file['error'][$slot] ?? UPLOAD_ERR_NO_FILE);
-            if ($error === UPLOAD_ERR_NO_FILE) {
-                throw new \InvalidArgumentException('Choose a picture file first.');
-            }
-            $temp = (string)($file['tmp_name'][$slot] ?? '');
-            if ($error !== UPLOAD_ERR_OK || $temp === '' || !is_uploaded_file($temp) || (int)($file['size'][$slot] ?? 0) > \Plugin\CourseCreator\Image\ImageProcessor::MAX_INPUT_BYTES) {
-                throw new \InvalidArgumentException('The picture could not be uploaded. Use a PNG, JPEG or WebP file of up to ' . (int)(\Plugin\CourseCreator\Image\ImageProcessor::MAX_INPUT_BYTES / 1000000) . ' MB.');
-            }
-            $service->uploadImage($this->userId(), $id, $module, $lesson, (string)file_get_contents($temp), $alt);
+        $userId = $this->userId();
+        switch ($button) {
+            case 'image_add':
+                $service->addImageSlot($userId, $id, $module, $lesson);
+
+                return null;
+            case 'image_plan':
+                $added = $service->planImageSlots($userId, $id, $module, $lesson);
+                if ($added === 0) {
+                    throw new \InvalidArgumentException('Every section of this lesson has a place for a picture already, or the lesson has all the pictures it can have.');
+                }
+
+                return null;
+            case 'image_make':
+                $service->makeImage($userId, $id, $module, $lesson, $index);
+
+                return null;
+            case 'image_make_empty':
+                // each picture takes a while: a few are made in one request, and the request is allowed the time
+                @set_time_limit(300);
+                $made = $service->makeEmptyImages($userId, $id, $module, $lesson);
+
+                return $made['made'] . ' picture' . ($made['made'] === 1 ? ' was' : 's were') . ' made.' . ($made['left'] > 0 ? ' ' . $made['left'] . ' still to make' . ($made['error'] !== '' ? ' (' . $made['error'] . ')' : ': press the button again for the next ones.') : '');
+            case 'image_remove':
+                $service->removeImage($userId, $id, $module, $lesson, $index);
+
+                return null;
         }
+        $slot = $module . '-' . $lesson . '-' . $index;
+        $file = $_FILES['image_file'] ?? null;
+        $error = (int)($file['error'][$slot] ?? UPLOAD_ERR_NO_FILE);
+        if ($error === UPLOAD_ERR_NO_FILE) {
+            throw new \InvalidArgumentException('Choose a picture file first.');
+        }
+        $temp = (string)($file['tmp_name'][$slot] ?? '');
+        if ($error !== UPLOAD_ERR_OK || $temp === '' || !is_uploaded_file($temp) || (int)($file['size'][$slot] ?? 0) > \Plugin\CourseCreator\Image\ImageProcessor::MAX_INPUT_BYTES) {
+            throw new \InvalidArgumentException('The picture could not be uploaded. Use a PNG, JPEG or WebP file of up to ' . (int)(\Plugin\CourseCreator\Image\ImageProcessor::MAX_INPUT_BYTES / 1000000) . ' MB.');
+        }
+        $service->uploadImage($userId, $id, $module, $lesson, $index, (string)file_get_contents($temp));
+
+        return null;
     }
 
     /** Shows a picture of a draft to the administrator who owns the draft. */
@@ -455,7 +482,7 @@ class CoursecreatorAlmsController extends AlmsController
     /** what the button pressed on the course edit page asks for */
     private function saveFeature(): string
     {
-        foreach (['image_make' => 'image', 'write' => 'lesson', 'create' => 'course_create', 'export' => 'scorm_export'] as $button => $feature) {
+        foreach (['image_make' => 'image', 'image_make_empty' => 'image', 'write' => 'lesson', 'create' => 'course_create', 'export' => 'scorm_export'] as $button => $feature) {
             if (isset($_POST[$button])) {
                 return $feature;
             }

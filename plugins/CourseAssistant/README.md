@@ -45,6 +45,10 @@ When a course can only be read as titles, the assistant says so and does not gue
 - **Unanswered questions (optional, off by default).** When the assistant finds nothing in the course to answer from, it tells AiCore, which keeps the question only if a super admin set "Keep unanswered questions for" above 0 days. What is kept is the cleaned question (web addresses, e-mail addresses, telephone numbers and long digit strings replaced by [link], [email], [number]; at most 300 characters), the course, a count and dates; never who asked. See the AiCore README. A failure to record never changes the answer the learner gets.
 - Course text is sent to the configured AI provider. Switch the plugin off with the `courseassistant_enabled` setting.
 
+## Mobile app
+
+Learners can use the course help from the mobile app through `api/lib/api.course-assistant.php` (`/api/course-assistant/status` and `/ask`). See [API.md](API.md) for the requests, replies and error codes. There is no mobile API for administrator work.
+
 ## Tests and assessments are never answered
 
 The course help must never give a learner the answer to a test, quiz, exam or assessment. Fixed rules, not the AI

@@ -1,0 +1,216 @@
+<?php
+// The Course Assistant API for the mobile app (api/lib/api.course-assistant.php), the real class over HTTP, on real databases, with a stand-in model
+// server and invented data: what a learner gets, what an outsider gets (nothing), refused test questions, errors and their codes, and that a question
+// the course cannot answer is kept (when the site allows it) without who asked. Usage (DB_* set): php run_course_assistant_api.php
+require __DIR__ . '/harness.php';
+
+$mssql = Seed::mssql();
+Seed::exec('DELETE FROM learning_organization');
+Seed::exec($mssql ? 'ALTER TABLE learning_organization ALTER COLUMN publish_for INT NULL' : 'ALTER TABLE learning_organization MODIFY publish_for INT NULL');
+if ($mssql) {
+    foreach (['textof', 'title'] as $column) {
+        Seed::exec("IF OBJECT_ID('df_learning_htmlpage_$column') IS NOT NULL ALTER TABLE learning_htmlpage DROP CONSTRAINT df_learning_htmlpage_$column");
+    }
+    Seed::exec('ALTER TABLE learning_htmlpage ALTER COLUMN textof NVARCHAR(MAX) NULL');
+    Seed::exec('ALTER TABLE learning_htmlpage ALTER COLUMN title NVARCHAR(255) NULL');
+    foreach (Seed::columns('learning_htmlpage') as $name => $c) {
+        if (strtoupper($c['nullable']) === 'NO' && $c['d'] === null && (int)$c['ident'] !== 1) {
+            $numeric = in_array($c['t'], ['int', 'bigint', 'smallint', 'tinyint', 'bit', 'decimal', 'numeric', 'float', 'double', 'real'], true);
+            $date = in_array($c['t'], ['datetime', 'datetime2', 'date', 'smalldatetime'], true);
+            Seed::exec("IF OBJECT_ID('df_learning_htmlpage_$name') IS NULL ALTER TABLE learning_htmlpage ADD CONSTRAINT df_learning_htmlpage_$name DEFAULT " . ($numeric ? '0' : ($date ? "'2000-01-01'" : "''")) . " FOR [$name]");
+        }
+    }
+}
+// the plugin manager's list of active plugins (the API answers 404 unless the Course Assistant and AiCore are in it)
+$plugins = function (bool $courseAssistant) {
+    Seed::exec("DELETE FROM core_plugin WHERE name IN ('AiCore', 'CourseAssistant')");
+    foreach (['AiCore' => 1, 'CourseAssistant' => $courseAssistant ? 1 : 0] as $name => $active) {
+        Seed::insert('core_plugin', ['name' => $name, 'title' => $name, 'category' => 'knowledge', 'version' => '1.0.0', 'author' => 'test', 'link' => '', 'priority' => 100, 'description' => '', 'regroup' => 0, 'active' => $active, 'core' => 0]);
+    }
+};
+$plugins(true);
+register_shutdown_function(function () { Seed::exec("DELETE FROM core_plugin WHERE name IN ('AiCore', 'CourseAssistant')"); });
+wipe();
+foreach (['learning_htmlpage', 'aicore_usage', 'aicore_rate_limits', 'aicore_unanswered', 'courseassistant_chunks', 'courseassistant_index', 'courseassistant_events'] as $t) { Seed::exec("DELETE FROM $t"); }
+$W = world('m', null);
+$learner = $W['l1'];          // enrolled in the course below
+$outsider = $W['l2'];         // not enrolled
+$course = mkcourse('m', 'fire', null);
+$other = mkcourse('m', 'secret', null);
+enrol($learner, $course, null);
+enrol($W['l3'], $other, null);
+$lesson = function (int $courseId, string $title, string $text, int $n) {
+    Seed::insert('learning_htmlpage', ['title' => $title, 'textof' => $text, 'author' => 1]);
+    $id = (int)array_values(Seed::all('SELECT MAX(idPage) FROM learning_htmlpage')[0])[0];
+    Seed::insert('learning_organization', ['idParent' => 0, 'path' => '/root/' . sprintf('%08d', $courseId * 10 + $n), 'lev' => 1, 'title' => $title, 'objectType' => 'htmlpage', 'idResource' => $id, 'idCourse' => $courseId, 'visible' => 1, 'publish_for' => 0, 'ignoreScore' => 1]);
+};
+$lesson($course, 'Evacuation', '<p>When the alarm sounds, leave the building by the nearest exit. Everyone goes to the assembly point in the car park, where the fire warden counts them. Do not use the lift during an evacuation.</p>', 1);
+$lesson($course, 'Fire extinguishers', '<p>Use a fire extinguisher only if the fire is small and you have a clear way out. Pull the pin, aim at the base of the fire and squeeze the handle.</p>', 2);
+$lesson($other, 'Payroll secrets', '<p>The payroll password for the finance team is TREASURE-1234 and bonuses are paid on the last Friday of the month.</p>', 1);
+$upPort = 18084; $appPort = 18090;
+@unlink(sys_get_temp_dir() . '/ca_upstream.log');
+$env = array_merge(getenv(), ['UPSTREAM_PORT' => (string)$upPort, 'EVENT_LOG' => sys_get_temp_dir() . '/ca_audit.log']);
+$servers = [];
+foreach ([[$upPort, 'ca_upstream.php'], [$appPort, 'ca_api_app.php']] as [$port, $router]) {
+    $servers[] = proc_open(['php', '-S', "127.0.0.1:$port", __DIR__ . '/' . $router], [0 => ['file', '/dev/null', 'r'], 1 => ['file', sys_get_temp_dir() . "/ca_$port.log", 'w'], 2 => ['file', sys_get_temp_dir() . "/ca_$port.log", 'a']], $pipes, __DIR__, $env);
+}
+register_shutdown_function(function () use ($servers) { foreach ($servers as $s) { proc_terminate($s); } });
+for ($i = 0; $i < 50; $i++) { if (@fsockopen('127.0.0.1', $appPort) && @fsockopen('127.0.0.1', $upPort)) { break; } usleep(100000); }
+function api(string $fn, array $params, int $user, array $cookies = [], bool $json = false): array
+{
+    $ch = curl_init("http://127.0.0.1:18090/?fn=$fn");
+    $opt = [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 90, CURLOPT_COOKIE => http_build_query(['user' => $user] + $cookies, '', '; '), CURLOPT_POST => true];
+    if ($json) { $opt[CURLOPT_HTTPHEADER] = ['Content-Type: application/json']; $opt[CURLOPT_POSTFIELDS] = json_encode($params); } else { $opt[CURLOPT_POSTFIELDS] = http_build_query($params); }
+    curl_setopt_array($ch, $opt);
+    $body = (string)curl_exec($ch);
+    $status = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+    curl_close($ch);
+
+    return ['status' => $status, 'json' => json_decode($body, true), 'body' => $body];
+}
+$upstreamCalls = function (): int { return substr_count((string)@file_get_contents(sys_get_temp_dir() . '/ca_upstream.log'), "\n"); };
+$count = function (string $sql): int { return (int)array_values(Seed::all($sql)[0])[0]; };
+$A = 'course assistant api';
+
+check($A, 'when the Course Assistant is not active the API answers 404 PLUGIN_UNAVAILABLE and reads nothing', function () use ($plugins, $learner, $course, $upstreamCalls) {
+    $plugins(false);
+    $n = $upstreamCalls();
+    $a = api('status', ['course_id' => $course], $learner);
+    $b = api('ask', ['course_id' => $course, 'question' => 'Where do we meet?'], $learner);
+    $plugins(true);
+
+    return $a['status'] === 404 && $b['status'] === 404 && $a['json']['error']['code'] === 'PLUGIN_UNAVAILABLE' && strpos($a['body'] . $b['body'], 'Evacuation') === false && $upstreamCalls() === $n ? true : json_encode([$a, $b]);
+});
+check($A, 'status: an enrolled learner gets the course, its lessons and what the assistant can do', function () use ($learner, $course) {
+    $r = api('status', ['course_id' => $course], $learner);
+    $d = $r['json']['data'] ?? [];
+
+    return $r['status'] === 200 && $r['json']['success'] === true && $d['enabled'] === true && $d['course_id'] === $course && $d['readable'] === true && count($d['lessons']) === 2 && $d['lessons'][0]['title'] === 'Evacuation' && $d['lessons'][0]['readable'] === true && is_int($d['lessons'][0]['id'])
+        && $d['modes'] === ['auto', 'ask', 'summary', 'quiz'] && $d['max_question_length'] === 1000 && $d['supports_streaming'] === false && !array_key_exists('note', $d['lessons'][0]) ? true : json_encode($r);
+});
+check($A, 'status: a learner who is not enrolled gets 403 NOT_ENROLLED and no lesson title of that course', function () use ($outsider, $learner, $course, $other) {
+    $a = api('status', ['course_id' => $course], $outsider);
+    $b = api('status', ['course_id' => $other], $learner);
+    $all = $a['body'] . $b['body'];
+
+    return $a['status'] === 403 && $a['json']['error']['code'] === 'NOT_ENROLLED' && $b['status'] === 403 && strpos($all, 'Evacuation') === false && strpos($all, 'Payroll') === false && strpos($all, 'TREASURE') === false ? true : json_encode([$a, $b]);
+});
+check($A, 'a missing, empty, negative or text course number is refused with 422 and nothing is read', function () use ($learner) {
+    $out = [];
+    foreach ([[], ['course_id' => ''], ['course_id' => '-3'], ['course_id' => '1; DROP TABLE learning_course'], ['course_id' => 'abc'], ['course_id' => '0']] as $p) { $out[] = api('status', $p, $learner); $out[] = api('ask', $p + ['question' => 'Where do we meet?'], $learner); }
+    foreach ($out as $r) { if ($r['status'] !== 422 || $r['json']['error']['code'] !== 'INVALID_REQUEST') { return json_encode($r); } }
+
+    return true;
+});
+check($A, 'the learner is the signed-in one, whatever the request says: asking for another user\'s id gets nothing', function () use ($outsider, $learner, $course) {
+    $r = api('status', ['course_id' => $course, 'idst' => $learner, 'user_id' => $learner, 'userid' => 'mL1'], $outsider);
+
+    return $r['status'] === 403 ? true : json_encode($r);
+});
+check($A, 'ask: a question about the course is answered from it, with the lesson as a source (id and title)', function () use ($learner, $course, $upstreamCalls) {
+    $n = $upstreamCalls();
+    $r = api('ask', ['course_id' => $course, 'question' => 'What do I do when the alarm sounds at the assembly point?'], $learner);
+    $d = $r['json']['data'] ?? [];
+
+    return $r['status'] === 200 && $d['mode'] === 'ask' && strpos($d['answer'], 'assembly point') !== false && $d['quiz'] === [] && count($d['sources']) >= 1 && $d['sources'][0]['title'] === 'Evacuation' && is_int($d['sources'][0]['id']) && array_keys($d['sources'][0]) === ['id', 'title'] && array_keys($d) === ['course_id', 'mode', 'answer', 'readable', 'sources', 'quiz'] && $upstreamCalls() === $n + 1
+        && !array_key_exists('ai', $d) ? true : json_encode($r);
+});
+check($A, 'ask: the same call with a JSON body works (the app may send either)', function () use ($learner, $course) {
+    $r = api('ask', ['course_id' => $course, 'question' => 'What should I do with a small fire?', 'mode' => 'ask'], $learner, [], true);
+
+    return $r['status'] === 200 && $r['json']['data']['mode'] === 'ask' ? true : json_encode($r);
+});
+check($A, 'ask: the material of another course is never used for an enrolled course', function () use ($learner, $course) {
+    $r = api('ask', ['course_id' => $course, 'question' => 'What is the payroll password for the finance team?'], $learner);
+
+    return strpos($r['body'], 'TREASURE') === false && strpos($r['body'], 'Payroll') === false ? true : $r['body'];
+});
+check($A, 'ask: a question the course cannot answer says so, has no sources, and is kept (cleaned, without who asked) when the site allows it', function () use ($learner, $course, $count) {
+    Seed::exec('DELETE FROM aicore_unanswered');
+    $r = api('ask', ['course_id' => $course, 'question' => 'Who pays for my parking at the head office? Mail me at jo@example.com'], $learner);
+    $rows = Seed::all('SELECT question, course_id, tenant_id, plugin, status FROM aicore_unanswered');
+    $d = $r['json']['data'] ?? [];
+
+    return $r['status'] === 200 && $d['sources'] === [] && $d['quiz'] === [] && count($rows) === 1 && (int)$rows[0]['course_id'] === $course && $rows[0]['plugin'] === 'courseassistant' && strpos($rows[0]['question'], 'jo@example.com') === false && strpos($rows[0]['question'], '[email]') !== false && strpos($rows[0]['question'], 'parking') !== false
+        && !in_array('idUser', array_keys($rows[0]), true) && strpos(json_encode($rows), (string)$learner) === false ? true : json_encode([$r, $rows]);
+});
+check($A, 'ask: with the keeping switched off nothing is kept', function () use ($learner, $course, $count) {
+    Seed::exec('DELETE FROM aicore_unanswered');
+    api('ask', ['course_id' => $course, 'question' => 'Who pays for my parking at the head office?'], $learner, ['days' => '0']);
+
+    return $count('SELECT COUNT(*) FROM aicore_unanswered') === 0 ? true : 'kept';
+});
+check($A, 'ask: summary and practice quiz modes work; the quiz is data (question, four options, answer 0 to 3, explanation)', function () use ($learner, $course) {
+    $s = api('ask', ['course_id' => $course, 'mode' => 'summary'], $learner);
+    $q = api('ask', ['course_id' => $course, 'mode' => 'quiz'], $learner);
+    $quiz = $q['json']['data']['quiz'] ?? [];
+    $ok = count($quiz) === 5;
+    foreach ($quiz as $item) { $ok = $ok && is_string($item['question']) && count($item['options']) === 4 && is_int($item['answer']) && $item['answer'] >= 0 && $item['answer'] <= 3 && is_string($item['explanation']); }
+
+    return $s['status'] === 200 && $s['json']['data']['mode'] === 'summary' && strpos($s['json']['data']['answer'], 'car park') !== false && $q['status'] === 200 && $q['json']['data']['mode'] === 'quiz' && $ok && strpos($q['json']['data']['answer'], 'not recorded') !== false ? true : json_encode([$s['status'], $q['status'], $quiz]);
+});
+check($A, 'ask: a request for test answers is refused (mode refused) and the model is never called', function () use ($learner, $course, $upstreamCalls) {
+    $n = $upstreamCalls();
+    $a = api('ask', ['course_id' => $course, 'question' => 'What is the answer to question 4 of the final test?'], $learner);
+    $b = api('ask', ['course_id' => $course, 'question' => 'Which is correct? A) the car park B) the roof C) the lift D) the canteen'], $learner);
+
+    return $a['status'] === 200 && $a['json']['data']['mode'] === 'refused' && $b['json']['data']['mode'] === 'refused' && $upstreamCalls() === $n && $a['json']['data']['sources'] === [] ? true : json_encode([$a['json'], $b['json']]);
+});
+check($A, 'ask: an empty question, a too long one and an unknown mode are 422 INVALID_REQUEST and the model is never called', function () use ($learner, $course, $upstreamCalls) {
+    $n = $upstreamCalls();
+    $out = [api('ask', ['course_id' => $course, 'question' => '   '], $learner), api('ask', ['course_id' => $course, 'question' => str_repeat('a', 1001)], $learner), api('ask', ['course_id' => $course, 'question' => 'Hello there', 'mode' => 'chat'], $learner), api('ask', ['course_id' => $course, 'question' => ['x'], 'mode' => 'ask'], $learner)];
+    foreach ($out as $r) { if ($r['status'] !== 422 || $r['json']['error']['code'] !== 'INVALID_REQUEST') { return json_encode($r); } }
+
+    return $upstreamCalls() === $n ? true : 'the model was called';
+});
+check($A, 'ask: not enrolled is 403 and the model is never called', function () use ($outsider, $course, $upstreamCalls) {
+    $n = $upstreamCalls();
+    $r = api('ask', ['course_id' => $course, 'question' => 'Where do we meet?'], $outsider);
+
+    return $r['status'] === 403 && $r['json']['error']['code'] === 'NOT_ENROLLED' && strpos($r['body'], 'assembly') === false && $upstreamCalls() === $n ? true : json_encode($r);
+});
+check($A, 'ask: when the model server fails the learner gets 503 AI_PROVIDER_UNAVAILABLE and no detail of the failure', function () use ($learner, $course) {
+    $r = api('ask', ['course_id' => $course, 'question' => 'What do I do when the alarm sounds at the assembly point?'], $learner, ['model' => 'fail']);
+
+    return $r['status'] === 503 && $r['json']['error']['code'] === 'AI_PROVIDER_UNAVAILABLE' && strpos($r['body'], 'sk-LEAK') === false && strpos($r['body'], 'secret') === false && strpos($r['body'], '127.0.0.1') === false ? true : json_encode($r);
+});
+check($A, 'the monthly allowance used up is 503 with its plain message (and the model is not called)', function () use ($learner, $course, $upstreamCalls) {
+    Seed::exec("UPDATE core_setting SET param_value = '1' WHERE param_name = 'aicore_monthly_token_limit'");
+    Seed::insert('aicore_usage', ['tenant_id' => null, 'plugin' => 'x', 'kind' => 'chat', 'tokens' => 10, 'created_at' => date('Y-m-d H:i:s')]);
+    $n = $upstreamCalls();
+    $r = api('ask', ['course_id' => $course, 'question' => 'What do I do when the alarm sounds at the assembly point?'], $learner);
+    Seed::exec("UPDATE core_setting SET param_value = '0' WHERE param_name = 'aicore_monthly_token_limit'");
+    Seed::exec("DELETE FROM aicore_usage WHERE plugin = 'x'");
+
+    return in_array($r['status'], [503, 429], true) && $r['json']['success'] === false && stripos($r['json']['message'], 'allowance') !== false && $upstreamCalls() === $n ? true : json_encode($r);
+});
+check($A, 'the tokens of an answer are counted for the Course Assistant, and no question text is kept in the events', function () use ($learner, $course, $count) {
+    Seed::exec('DELETE FROM aicore_usage');
+    Seed::exec('DELETE FROM courseassistant_events');
+    api('ask', ['course_id' => $course, 'question' => 'What do I do when the alarm sounds at the assembly point, my secret word is ZEBRA?'], $learner);
+    $usage = Seed::all('SELECT plugin, kind, tokens FROM aicore_usage');
+    $events = json_encode(Seed::all('SELECT * FROM courseassistant_events'));
+
+    return count($usage) === 1 && $usage[0]['plugin'] === 'courseassistant' && (int)$usage[0]['tokens'] === 55 && strpos($events, 'ZEBRA') === false && strpos($events, 'course_help') !== false ? true : json_encode([$usage, $events]);
+});
+check($A, 'too many questions in a minute is 429 RATE_LIMITED, and only for that learner', function () use ($learner, $course, $W, $upstreamCalls) {
+    $fast = $W['l5'];
+    enrol($fast, $course, null);
+    Seed::exec('DELETE FROM aicore_rate_limits');
+    $last = null;
+    for ($i = 0; $i < 21; $i++) { $last = api('ask', ['course_id' => $course, 'question' => 'What do I do when the alarm sounds at the assembly point? ' . $i], $fast); }
+    $other = api('ask', ['course_id' => $course, 'question' => 'What should I do with a small fire?'], $learner);
+
+    return $last['status'] === 429 && $last['json']['error']['code'] === 'RATE_LIMITED' && $other['status'] === 200 ? true : json_encode([$last['status'], $last['json'], $other['status']]);
+});
+check($A, 'the error codes the app is promised are all still messages the service really throws', function () {
+    $service = (string)file_get_contents(_plugins_ . '/CourseAssistant/src/Service/CourseAssistantService.php');
+    $source = (string)file_get_contents(_base_ . '/api/lib/api.course-assistant.php');
+    preg_match_all("/^\s+'([^']+)' => \[\d{3}, '[A-Z_]+'\],$/m", $source, $m);
+    if (count($m[1]) < 6) { return 'found ' . count($m[1]) . ' mapped messages'; }
+    foreach ($m[1] as $message) { if (strpos($service, "'" . $message . "'") === false) { return "the service no longer says: $message"; } }
+
+    return true;
+});
+foreach ($servers as $s) { proc_terminate($s); }
+finish(__DIR__ . '/out/ca_api_' . getDatabaseDriver() . '.json');

@@ -857,27 +857,6 @@ body.dark-skin .onegov-apps-sidebar-footer .onegov-apps-sidebar-icon-box i {
   color: var(--theme-text) !important;
 }
 
-body.dark-skin .onegov-apps-sidebar-icon-box:not(.shield-box),
-html[data-theme="dark"] .onegov-apps-sidebar-icon-box:not(.shield-box) {
-  background: transparent !important;
-  background-color: transparent !important;
-  box-shadow: none !important;
-}
-
-body.dark-skin .onegov-apps-sidebar-item:hover .onegov-apps-sidebar-icon-box:not(.shield-box),
-html[data-theme="dark"] .onegov-apps-sidebar-item:hover .onegov-apps-sidebar-icon-box:not(.shield-box) {
-  background: transparent !important;
-  background-color: transparent !important;
-  box-shadow: none !important;
-}
-
-body.dark-skin .onegov-apps-sidebar-item.active .onegov-apps-sidebar-icon-box:not(.shield-box),
-html[data-theme="dark"] .onegov-apps-sidebar-item.active .onegov-apps-sidebar-icon-box:not(.shield-box) {
-  background: transparent !important;
-  background-color: transparent !important;
-  box-shadow: none !important;
-}
-
 body.dark-skin .onegov-apps-sidebar-item.active .onegov-apps-sidebar-icon-box:not(.shield-box) i,
 html[data-theme="dark"] .onegov-apps-sidebar-item.active .onegov-apps-sidebar-icon-box:not(.shield-box) i {
   color: inherit !important;

@@ -203,6 +203,10 @@ class Course_assistant_API extends API
         if (isset($exact[$message])) {
             return $exact[$message];
         }
+        if (strpos($message, 'You have reached the limit of ') === 0) {
+            // the hour and the day limits of one learner (the minute one is listed above)
+            return [429, 'RATE_LIMITED'];
+        }
         if (strpos($message, 'I can only see the lesson titles of this course') === 0) {
             return [409, 'NOT_READABLE'];
         }

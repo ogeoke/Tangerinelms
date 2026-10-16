@@ -41,3 +41,17 @@ CREATE TABLE IF NOT EXISTS aicore_unanswered (
     KEY aicore_unanswered_course (course_id, status, last_seen),
     KEY aicore_unanswered_key (course_id, question_key)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS aicore_tenant_limits (
+    tenant_id INT NOT NULL PRIMARY KEY,
+    token_limit BIGINT NOT NULL,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS aicore_limit_notices (
+    tenant_id INT NOT NULL,
+    month_key CHAR(7) NOT NULL,
+    level INT NOT NULL,
+    notified_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (tenant_id, month_key, level)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

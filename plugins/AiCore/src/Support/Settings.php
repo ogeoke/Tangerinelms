@@ -189,6 +189,35 @@ final class Settings
         return self::canonical(self::provider()) === 'openai' ? self::apiKey() : '';
     }
 
+    /** the e-mail addresses told when a site passes 80% and 100% of its allowance (the platform's setting; up to 5 valid addresses) */
+    public static function alertEmails(): array
+    {
+        $out = [];
+        foreach (preg_split('/[\s,;]+/', (string)self::get('alert_email', ''), -1, PREG_SPLIT_NO_EMPTY) ?: [] as $address) {
+            if (filter_var($address, FILTER_VALIDATE_EMAIL) && !in_array($address, $out, true)) {
+                $out[] = $address;
+            }
+        }
+
+        return array_slice($out, 0, 5);
+    }
+
+    /** the price of a million tokens of a kind (chat, image, embedding), for the estimate in money; null when the platform has not set it */
+    public static function price(string $kind): ?float
+    {
+        $value = str_replace(',', '.', trim((string)self::get('price_' . $kind, '')));
+
+        return $value !== '' && is_numeric($value) && (float)$value >= 0 && (float)$value <= 100000 ? (float)$value : null;
+    }
+
+    /** the symbol shown before an estimate in money */
+    public static function currency(): string
+    {
+        $symbol = trim((string)self::get('currency', '$'));
+
+        return $symbol !== '' && mb_strlen($symbol) <= 4 ? htmlspecialchars_decode(strip_tags($symbol)) : '$';
+    }
+
     /** the key of the embeddings provider; empty = the chat key, when both are the same provider */
     public static function embeddingApiKey(): string
     {

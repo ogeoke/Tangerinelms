@@ -2,6 +2,8 @@
 
 defined('IN_FORMA') or exit('Direct access is forbidden.');
 
+use Plugin\AiCore\Audit\AiAudit;
+use Plugin\AiCore\Limit\AllowancePolicy;
 use Plugin\AiCore\Usage\UsageAccess;
 use Plugin\AiCore\Usage\UsageReport;
 
@@ -37,7 +39,10 @@ class AicoreAdmController extends AdmController
         $tenant = isset($_GET['tenant']) && (int)$_GET['tenant'] > 0 ? (int)$_GET['tenant'] : null;
         $tenantName = $tenant === null ? null : ($report->tenantName($tenant) ?? 'Tenant ' . $tenant);
         $messages = ['saved' => 'The monthly allowance was saved.', 'invalid' => 'Enter a whole number of tokens, 0 or more (0 means no limit).',
-            'keepsaved' => 'The setting for unanswered questions was saved.', 'keepinvalid' => 'Enter a whole number of days from 0 to 365 (0 means they are not kept).'];
+            'keepsaved' => 'The setting for unanswered questions was saved.', 'keepinvalid' => 'Enter a whole number of days from 0 to 365 (0 means they are not kept).',
+            'tenantsaved' => 'The allowance of the tenant was saved.', 'tenantinvalid' => 'Enter a whole number of tokens, 0 or more (0 means no limit), or leave it empty to follow the default.',
+            'defaultsaved' => 'The default allowance of the tenants was saved.', 'costsaved' => 'The prices and the alert addresses were saved.',
+            'costinvalid' => 'A price must be a number from 0 to 100000 (or empty), the symbol at most 4 characters, and the alert addresses valid e-mail addresses (up to 5).'];
         $this->render('usage', [
             'summary' => $report->summary($tenant, $now),
             'features' => $report->byFeature($tenant, $now),
@@ -48,7 +53,11 @@ class AicoreAdmController extends AdmController
             'month' => date('F Y', $now),
             'token' => $this->token(),
             'message' => $messages[(string)($_GET['msg'] ?? '')] ?? '',
-            'failed' => in_array((string)($_GET['msg'] ?? ''), ['invalid', 'keepinvalid'], true),
+            'failed' => in_array((string)($_GET['msg'] ?? ''), ['invalid', 'keepinvalid', 'tenantinvalid', 'costinvalid'], true),
+            'tenantDefault' => ($rows = (new AllowancePolicy())->all()) && array_key_exists(AllowancePolicy::DEFAULT_ROW, $rows) ? $rows[AllowancePolicy::DEFAULT_ROW] : null,
+            'prices' => ['chat' => $this->rawSetting('aicore_price_chat'), 'image' => $this->rawSetting('aicore_price_image'), 'embedding' => $this->rawSetting('aicore_price_embedding')],
+            'currency' => \Plugin\AiCore\Support\Settings::currency(),
+            'alertEmails' => $this->rawSetting('aicore_alert_email'),
             'keepDays' => $this->platformSetting('aicore_unanswered_days'),
             'streaming' => \Plugin\AiCore\Support\Settings::streamingEnabled(),
             'platformLimit' => $this->platformLimit(),
@@ -95,6 +104,98 @@ class AicoreAdmController extends AdmController
             }
         }
         Util::jump_to('index.php?r=adm/aicore/usage&msg=keepsaved');
+    }
+
+    /**
+     * Sets the allowance of one tenant (empty = it follows the default again). Only the platform's super administrator can: a tenant's own settings no
+     * longer count once the platform has set an allowance for it or a default.
+     */
+    public function savetenantlimit()
+    {
+        $this->post();
+        $tenant = (int)($_POST['tenant'] ?? 0);
+        $raw = trim((string)($_POST['limit'] ?? ''));
+        $report = new UsageReport();
+        if ($tenant <= 0 || $report->tenantName($tenant) === null || ($raw !== '' && !preg_match('/^\d{1,13}$/', $raw)) || ($raw !== '' && (int)$raw > AllowancePolicy::MAX)) {
+            Util::jump_to('index.php?r=adm/aicore/usage&msg=tenantinvalid');
+        }
+        $policy = new AllowancePolicy();
+        $old = $policy->all()[$tenant] ?? null;
+        $new = $raw === '' ? null : (int)$raw;
+        if ($policy->set($tenant, $new)) {
+            AiAudit::record('AI Tenant Allowance Update', 'The monthly AI allowance of a tenant was changed', 'aicore.tenant_limit_changed', 'settings', ['tenant', $tenant, (string)$report->tenantName($tenant), 'Tenant'], [],
+                'success', self::diff(['monthly_token_limit' => $old === null ? 'default' : (string)$old], ['monthly_token_limit' => $new === null ? 'default' : (string)$new]));
+        }
+        Util::jump_to('index.php?r=adm/aicore/usage&msg=tenantsaved');
+    }
+
+    /** Sets the allowance every tenant has unless one was set for it (empty = none, so each tenant's own setting applies as before). */
+    public function savedefaulttenantlimit()
+    {
+        $this->post();
+        $raw = trim((string)($_POST['limit'] ?? ''));
+        if ($raw !== '' && (!preg_match('/^\d{1,13}$/', $raw) || (int)$raw > AllowancePolicy::MAX)) {
+            Util::jump_to('index.php?r=adm/aicore/usage&msg=tenantinvalid');
+        }
+        $policy = new AllowancePolicy();
+        $old = $policy->all()[AllowancePolicy::DEFAULT_ROW] ?? null;
+        $new = $raw === '' ? null : (int)$raw;
+        if ($policy->set(AllowancePolicy::DEFAULT_ROW, $new)) {
+            AiAudit::record('AI Default Tenant Allowance Update', 'The default monthly AI allowance of the tenants was changed', 'aicore.default_tenant_limit_changed', 'settings', ['settings', 'aicore_tenant_default', 'Default allowance of the tenants', 'Settings'], [],
+                'success', self::diff(['default_limit' => $old === null ? 'none' : (string)$old], ['default_limit' => $new === null ? 'none' : (string)$new]));
+        }
+        Util::jump_to('index.php?r=adm/aicore/usage&msg=defaultsaved');
+    }
+
+    /** Sets the prices (per million tokens) behind the estimate in money, the symbol, and the e-mail addresses told at 80% and 100% of an allowance. */
+    public function savecost()
+    {
+        $this->post();
+        $values = [];
+        foreach (['chat', 'image', 'embedding'] as $kind) {
+            $raw = str_replace(',', '.', trim((string)($_POST['price_' . $kind] ?? '')));
+            if ($raw !== '' && (!preg_match('/^\d{1,6}(\.\d{1,4})?$/', $raw) || (float)$raw > 100000)) {
+                Util::jump_to('index.php?r=adm/aicore/usage&msg=costinvalid');
+            }
+            $values['aicore_price_' . $kind] = $raw;
+        }
+        $currency = trim(strip_tags((string)($_POST['currency'] ?? '$')));
+        $addresses = preg_split('/[\s,;]+/', (string)($_POST['alert_email'] ?? ''), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+        foreach ($addresses as $address) {
+            if (!filter_var($address, FILTER_VALIDATE_EMAIL)) {
+                Util::jump_to('index.php?r=adm/aicore/usage&msg=costinvalid');
+            }
+        }
+        if ($currency === '' || mb_strlen($currency) > 4 || count($addresses) > 5 || preg_match('/[\'"\\\\]/', $currency)) {
+            Util::jump_to('index.php?r=adm/aicore/usage&msg=costinvalid');
+        }
+        $values['aicore_currency'] = $currency;
+        $old = [];
+        $new = [];
+        foreach ($values as $name => $value) {
+            $old[$name] = (string)$this->rawSetting($name);
+            $new[$name] = $value;
+            sql_query("UPDATE core_setting SET param_value = '" . sql_escape_string($value) . "' WHERE param_name = '" . $name . "'" . $this->platformRows());
+        }
+        $oldAddresses = array_filter(preg_split('/[\s,;]+/', (string)$this->rawSetting('aicore_alert_email'), -1, PREG_SPLIT_NO_EMPTY) ?: []);
+        $addressText = implode(', ', array_unique($addresses));
+        sql_query("UPDATE core_setting SET param_value = '" . sql_escape_string($addressText) . "' WHERE param_name = 'aicore_alert_email'" . $this->platformRows());
+        $changes = self::diff($old, $new);
+        if ($changes || count($oldAddresses) !== count(array_unique($addresses))) {
+            // the addresses are personal data: the log says how many there are, not what they are
+            AiAudit::record('AI Cost Settings Update', 'The prices behind the AI estimate in money, or the alert addresses, were changed', 'aicore.cost_settings_changed', 'settings', ['settings', 'aicore_prices', 'AI prices and alerts', 'Settings'],
+                ['Alert addresses' => (string)count(array_unique($addresses))], 'success', $changes);
+        }
+        Util::jump_to('index.php?r=adm/aicore/usage&msg=costsaved');
+    }
+
+    /** a platform setting as text ('' when there is none) */
+    private function rawSetting(string $name): string
+    {
+        $result = sql_query("SELECT param_value FROM core_setting WHERE param_name = '" . $name . "'" . $this->platformRows());
+        $row = $result ? sql_fetch_assoc($result) : null;
+
+        return $row ? (string)$row['param_value'] : '';
     }
 
     /** the changes of a setting, in the audit log's shape (empty when the audit log is not there) */

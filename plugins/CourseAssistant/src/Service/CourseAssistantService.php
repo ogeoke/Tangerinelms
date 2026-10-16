@@ -26,6 +26,11 @@ use Plugin\AiCore\Support\Settings as AiSettings;
  */
 final class CourseAssistantService
 {
+    /** what one learner may ask: a minute, an hour, a day (the platform can change them) */
+    public const PER_MINUTE = 5;
+    public const PER_HOUR = 30;
+    public const PER_DAY = 100;
+
     public const MODES = ['auto', CourseIntent::ASK, CourseIntent::SUMMARY, CourseIntent::QUIZ];
 
     /** pieces given to the AI for a question */
@@ -38,9 +43,13 @@ final class CourseAssistantService
     private $rateLimiter;
     private $assessments;
     private $unanswered;
+    private $hourLimiter;
+    private $dayLimiter;
 
-    public function __construct(?CourseAccess $access = null, ?CourseIndexer $indexer = null, ?CourseIndexRepository $repository = null, ?ProviderFactory $providers = null, ?RateLimiter $rateLimiter = null, ?AssessmentRepository $assessments = null, ?\Plugin\AiCore\Unanswered\UnansweredStore $unanswered = null)
+    public function __construct(?CourseAccess $access = null, ?CourseIndexer $indexer = null, ?CourseIndexRepository $repository = null, ?ProviderFactory $providers = null, ?RateLimiter $rateLimiter = null, ?AssessmentRepository $assessments = null, ?\Plugin\AiCore\Unanswered\UnansweredStore $unanswered = null, ?RateLimiter $hourLimiter = null, ?RateLimiter $dayLimiter = null)
     {
+        $this->hourLimiter = $hourLimiter ?: new RateLimiter('courseassistant_hour');
+        $this->dayLimiter = $dayLimiter ?: new RateLimiter('courseassistant_day');
         $this->assessments = $assessments ?: new AssessmentRepository();
         $this->unanswered = $unanswered ?: new \Plugin\AiCore\Unanswered\UnansweredStore();
         $this->access = $access ?: new CourseAccess();
@@ -81,9 +90,7 @@ final class CourseAssistantService
             }
         }
         $course = $this->usableCourse($userId, $courseId);
-        if (!$this->rateLimiter->consume($userId)) {
-            throw new \RuntimeException('Too many questions were sent. Please wait a moment and try again.');
-        }
+        $this->withinLimits($userId);
         // tests and assessments: never answered, never helped with, whatever the learner asks for
         $tests = null;
         $block = $this->assessmentBlock($userId, $courseId, $question, $tests);
@@ -109,6 +116,25 @@ final class CourseAssistantService
         unset($result['ai']);
 
         return ['mode' => $mode, 'readable' => $readable] + $result;
+    }
+
+    /**
+     * How much one learner may ask: a few questions a minute (so a button held down or a script does not run up the bill), a number an hour and a
+     * number a day. The limits are the platform's to change (courseassistant_per_minute, _per_hour, _per_day).
+     */
+    private function withinLimits(int $userId): void
+    {
+        if (!$this->rateLimiter->consume($userId, Settings::int('per_minute', self::PER_MINUTE, 1, 60), 60)) {
+            throw new \RuntimeException('Too many questions were sent. Please wait a moment and try again.');
+        }
+        $hour = Settings::int('per_hour', self::PER_HOUR, 1, 500);
+        if (!$this->hourLimiter->consume($userId, $hour, 3600)) {
+            throw new \RuntimeException('You have reached the limit of ' . $hour . ' questions an hour. Please try again later.');
+        }
+        $day = Settings::int('per_day', self::PER_DAY, 1, 2000);
+        if (!$this->dayLimiter->consume($userId, $day, 86400)) {
+            throw new \RuntimeException('You have reached the limit of ' . $day . ' questions a day. Please come back tomorrow.');
+        }
     }
 
     private function answer(int $userId, int $courseId, string $question, array $chunks, bool $readable, array $summary, ?callable $onDelta = null): array

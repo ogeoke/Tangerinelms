@@ -63,7 +63,7 @@ Parameters: `course_id`, `question` (needed for `auto` and `ask`; at most 1000 c
 | 422 | `INVALID_REQUEST` | no or bad `course_id`, empty or too long question, unknown mode |
 | 403 | `NOT_ENROLLED` | the learner is not enrolled in the course (or it is not open) |
 | 409 | `NOT_READABLE` | summary or quiz asked for a course whose lessons cannot be read |
-| 429 | `RATE_LIMITED` | too many questions in a minute (20), or the AI provider's own limit |
+| 429 | `RATE_LIMITED` | the learner reached a limit (5 questions a minute, 30 an hour, 100 a day, by default; the message says which), or the AI provider's own limit |
 | 503 | `ASSISTANT_UNAVAILABLE` | the course help is switched off on this site |
 | 503 | `AI_PROVIDER_UNAVAILABLE` | the AI is not configured, cannot be reached, or the site's monthly allowance is used |
 | 503 | `QUIZ_UNAVAILABLE` | a quiz could not be written this time; try again |

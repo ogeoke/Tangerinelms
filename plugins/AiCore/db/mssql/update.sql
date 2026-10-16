@@ -53,3 +53,23 @@ BEGIN
     CREATE INDEX aicore_unanswered_course ON aicore_unanswered (course_id, status, last_seen)
     CREATE INDEX aicore_unanswered_key ON aicore_unanswered (course_id, question_key)
 END;
+
+IF OBJECT_ID('aicore_tenant_limits', 'U') IS NULL
+BEGIN
+    CREATE TABLE aicore_tenant_limits (
+        tenant_id INT NOT NULL PRIMARY KEY,
+        token_limit BIGINT NOT NULL,
+        updated_at DATETIME DEFAULT GETDATE()
+    )
+END;
+
+IF OBJECT_ID('aicore_limit_notices', 'U') IS NULL
+BEGIN
+    CREATE TABLE aicore_limit_notices (
+        tenant_id INT NOT NULL,
+        month_key CHAR(7) NOT NULL,
+        level INT NOT NULL,
+        notified_at DATETIME DEFAULT GETDATE(),
+        CONSTRAINT pk_aicore_limit_notices PRIMARY KEY (tenant_id, month_key, level)
+    )
+END;

@@ -86,6 +86,9 @@ class Plugin extends \FormaPlugin
             'courseassistant_max_context_chars' => ['int', 5, '12000', 20],
             'courseassistant_quiz_questions' => ['int', 2, '5', 30],
             'courseassistant_test_pause_hours' => ['int', 2, '4', 40],
+            'courseassistant_per_minute' => ['int', 2, '5', 50],
+            'courseassistant_per_hour' => ['int', 3, '30', 60],
+            'courseassistant_per_day' => ['int', 4, '100', 70],
         ];
     }
 }

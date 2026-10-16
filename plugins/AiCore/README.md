@@ -131,7 +131,16 @@ Every AI call made through `ProviderFactory` is counted: which plugin, chat or e
 tenant. Never what was asked or answered. When a site has used `aicore_monthly_token_limit` tokens this calendar month, further calls
 are refused with a clear message before they reach the provider (so nothing more is paid) and start again on the first of the month.
 Tenants are counted apart: one tenant using its allowance does not stop another.
-The limit is one value for all sites for now; a limit per tenant is a later step.
+Each site has its own allowance, **and only the platform's super administrator decides it** (see "Allowances", below).
+
+### Allowances, money and alerts (version 1.7)
+
+On the AI usage and limits screen (super administrator only):
+
+- **One allowance for the platform and one for each tenant.** The platform's is `aicore_monthly_token_limit`. A tenant's is set in the table of tenants (an empty box means it follows the default), and a **default for every tenant** is set under it. They are kept in `aicore_tenant_limits`, not in the tenant's own settings, so **a tenant administrator cannot raise its own allowance**. Every site is counted on its own: a tenant that uses its allowance does not stop another. 0 means no limit. While the platform has set neither an allowance for a tenant nor a default, a tenant's own AI Core setting applies, as it did before; the screen says so ("not set by the platform").
+- **Alerts.** When a site's use passes **80%** and when it reaches **100%** (its AI features then pause until the 1st), the platform is told once for that month: an audit event (`aicore.allowance_warning`, `aicore.allowance_reached`) and, if you typed addresses (up to 5) under "Prices and alerts", an e-mail with the site, the figures and the day the count restarts. A notice that cannot be e-mailed never stops the AI call.
+- **Money.** Type what a million tokens cost you for text, pictures and embeddings (they are priced very differently) and the screen shows an estimate next to the tokens, for the platform, each feature and each tenant. It is an estimate: the invoice of your AI provider decides. With no price set, no money is shown.
+- **Learners.** The Course Assistant limits each learner (5 questions a minute, 30 an hour, 100 a day by default; `courseassistant_per_minute`, `_per_hour`, `_per_day`).
 
 ### The AI usage and limits screen (version 1.4)
 

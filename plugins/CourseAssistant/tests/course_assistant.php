@@ -253,6 +253,72 @@ Get::$settings = ['courseassistant_enabled' => 'on', 'aicore_enabled' => 'on', '
 $evac = lesson(11, 'Evacuation', "In an emergency go to the assembly point in the car park.\n\nThe fire warden counts everyone at the assembly point.");
 $pay = lesson(12, 'Payroll', 'Salaries are paid on the last working day of each month into your bank account.');
 
+function throws2(callable $f, string $needle): bool
+{
+    try {
+        $f();
+    } catch (\RuntimeException $e) {
+        return strpos($e->getMessage(), $needle) !== false;
+    }
+
+    return false;
+}
+
+// --- how much one learner may ask
+class LimitFake extends \Plugin\AiCore\Limit\RateLimiter
+{
+    public $allow = true;
+    public $calls = [];
+
+    public function __construct()
+    {
+    }
+
+    public function consume(int $userId, int $maximum = 20, int $windowSeconds = 60): bool
+    {
+        $this->calls[] = [$userId, $maximum, $windowSeconds];
+
+        return $this->allow;
+    }
+}
+function limited(LimitFake $minute, LimitFake $hour, LimitFake $day): CourseAssistantService
+{
+    $reader = new FakeReader();
+    $reader->sources = [$GLOBALS['evac']];
+    $repository = new FakeRepository();
+    $access = new FakeAccess();
+    $access->enrolled = [[5, 7]];
+    $factory = new FakeFactory();
+    $factory->provider = new FakeProvider();
+
+    return new CourseAssistantService($access, new CourseIndexer($reader, $repository), $repository, $factory, $minute, new FakeAssessments(), new FakeUnanswered(), $hour, $day);
+}
+$GLOBALS['evac'] = $evac;
+[$m, $h, $d] = [new LimitFake(), new LimitFake(), new LimitFake()];
+limited($m, $h, $d)->ask(5, 7, 'Where is the assembly point?');
+check('limits: by default 5 a minute, 30 an hour and 100 a day for each learner', $m->calls === [[5, 5, 60]] && $h->calls === [[5, 30, 3600]] && $d->calls === [[5, 100, 86400]]);
+Get::$settings['courseassistant_per_minute'] = '2';
+Get::$settings['courseassistant_per_hour'] = '9';
+Get::$settings['courseassistant_per_day'] = '40';
+[$m, $h, $d] = [new LimitFake(), new LimitFake(), new LimitFake()];
+limited($m, $h, $d)->ask(5, 7, 'Where is the assembly point?');
+check('limits: the platform can change them', $m->calls[0][1] === 2 && $h->calls[0][1] === 9 && $d->calls[0][1] === 40);
+Get::$settings['courseassistant_per_minute'] = '9999';
+Get::$settings['courseassistant_per_hour'] = '0';
+[$m, $h, $d] = [new LimitFake(), new LimitFake(), new LimitFake()];
+limited($m, $h, $d)->ask(5, 7, 'Where is the assembly point?');
+check('limits: a silly value is brought back into range (at most 60 a minute, at least 1 an hour)', $m->calls[0][1] === 60 && $h->calls[0][1] === 1);
+Get::$settings = ['courseassistant_enabled' => 'on', 'aicore_enabled' => 'on', 'aicore_semantic_enabled' => 'off'];
+[$m, $h, $d] = [new LimitFake(), new LimitFake(), new LimitFake()];
+$m->allow = false;
+check('limits: too many in a minute is refused with the message the app knows, and the other limits are not used up', throws2(function () use ($m, $h, $d) { limited($m, $h, $d)->ask(5, 7, 'Where is the assembly point?'); }, 'Too many questions were sent') && $h->calls === [] && $d->calls === []);
+[$m, $h, $d] = [new LimitFake(), new LimitFake(), new LimitFake()];
+$h->allow = false;
+check('limits: the hour limit says how many and when to come back', throws2(function () use ($m, $h, $d) { limited($m, $h, $d)->ask(5, 7, 'Where is the assembly point?'); }, 'limit of 30 questions an hour'));
+[$m, $h, $d] = [new LimitFake(), new LimitFake(), new LimitFake()];
+$d->allow = false;
+check('limits: the day limit says how many and when to come back', throws2(function () use ($m, $h, $d) { limited($m, $h, $d)->ask(5, 7, 'Where is the assembly point?'); }, 'limit of 100 questions a day'));
+
 // --- indexer
 [$service, $provider, $repository, $reader] = build([$evac, $pay]);
 $indexer = new CourseIndexer($reader, $repository);

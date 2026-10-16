@@ -849,7 +849,7 @@ $GLOBALS['answers'] = ['SUM(tokens) AS total' => [['total' => null]]];
 $check($report->summary(null, $NOW)['used'] === 0, 'usage screen: no usage at all is zero');
 
 $reset();
-$GLOBALS['answers'] = ['GROUP BY plugin' => [['plugin' => 'coursecreator', 'calls' => '4', 'tokens' => '300'], ['plugin' => 'knowledgeassistant', 'calls' => '30', 'tokens' => '600'], ['plugin' => 'something_new', 'calls' => '1', 'tokens' => '100']]];
+$GLOBALS['answers'] = ['GROUP BY plugin, kind' => [], 'GROUP BY plugin' => [['plugin' => 'coursecreator', 'calls' => '4', 'tokens' => '300'], ['plugin' => 'knowledgeassistant', 'calls' => '30', 'tokens' => '600'], ['plugin' => 'something_new', 'calls' => '1', 'tokens' => '100']]];
 $feat = $report->byFeature(null, $NOW);
 $check(array_column($feat, 'feature') === ['Knowledge Assistant', 'Course Creator', 'something_new'] && array_column($feat, 'tokens') === [600, 300, 100] && array_column($feat, 'share') === [60, 30, 10] && array_column($feat, 'calls') === [30, 4, 1], 'usage screen: by feature, the biggest first, with names people know (an unknown plugin keeps its own name) and the share of the month');
 $check($report->byFeature(null, $NOW) !== [] && strpos(end($GLOBALS['queries']), 'tenant_id IS NULL') !== false, 'usage screen: by feature asks for the platform only');
@@ -863,13 +863,100 @@ $check(count($days) === 30 && $days[0]['date'] === '2026-09-17' && $days[29]['da
 $check(strpos($GLOBALS['queries'][0], "created_at >= '2026-09-17 00:00:00'") !== false, 'usage screen: the daily figures start 29 days before today');
 
 $reset();
-$GLOBALS['answers'] = ['GROUP BY tenant_id' => [['tenant_id' => '3', 'calls' => '2', 'tokens' => '10'], ['tenant_id' => '9', 'calls' => '5', 'tokens' => '500'], ['tenant_id' => '4', 'calls' => '1', 'tokens' => '10']],
+$GLOBALS['answers'] = ['GROUP BY tenant_id, kind' => [], 'FROM aicore_tenant_limits' => [['tenant_id' => '9', 'token_limit' => '1000'], ['tenant_id' => '0', 'token_limit' => '200']], 'GROUP BY tenant_id' => [['tenant_id' => '3', 'calls' => '2', 'tokens' => '10'], ['tenant_id' => '9', 'calls' => '5', 'tokens' => '500'], ['tenant_id' => '4', 'calls' => '1', 'tokens' => '10']],
     'FROM core_domain_configs' => [['orgId' => '9', 'title' => 'Acme Ltd', 'domain' => 'acme.example'], ['orgId' => '3', 'title' => '', 'domain' => 'three.example']]];
 $tenants = $report->tenants($NOW);
 $check(array_column($tenants, 'id') === [9, 3, 4] && array_column($tenants, 'name') === ['Acme Ltd', 'three.example', 'Tenant 4'], 'usage screen: by tenant, the biggest first, named by title, else domain, else its number (ties by number)');
-$check(strpos($GLOBALS['queries'][0], 'tenant_id IS NOT NULL') !== false && $report->tenantName(9) === 'Acme Ltd' && $report->tenantName(1234) === null, 'usage screen: only tenants that used the AI; a tenant that does not exist has no name');
+$check($report->tenantName(9) === 'Acme Ltd' && $report->tenantName(1234) === null, 'usage screen: a tenant that does not exist has no name');
+$byId = array_column($tenants, null, 'id');
+$check($byId[9]['limit'] === 1000 && $byId[9]['source'] === 'tenant' && $byId[9]['percent'] === 50 && $byId[3]['limit'] === 200 && $byId[3]['source'] === 'default' && $byId[3]['percent'] === 5, 'usage screen: each tenant shows its own allowance, or the default, and how much of it is used');
 Get::$settings = [];
 
+
+// ---- the allowance of each tenant is the platform's to set
+use Plugin\AiCore\Limit\AllowanceNotifier;
+use Plugin\AiCore\Limit\AllowancePolicy;
+use Plugin\AiCore\Usage\CostEstimator;
+$policy = new AllowancePolicy();
+$reset();
+Get::$settings = ['aicore_monthly_token_limit' => '5000'];
+$GLOBALS['answers'] = ['FROM aicore_tenant_limits' => []];
+$check($policy->limitFor(null) === ['limit' => 5000, 'source' => 'platform'], 'allowance: the platform has its own allowance');
+$check($policy->limitFor(7) === ['limit' => 0, 'source' => 'own'], 'allowance: with nothing set for a tenant or for the tenants, the platform cannot say what the tenant\'s own setting is');
+$GLOBALS['env'] = ['cloud' => true, 'tenant' => 7];
+$check($policy->limitFor(7) === ['limit' => 5000, 'source' => 'own'] && $policy->current() === ['limit' => 5000, 'source' => 'own'], 'allowance: as before, a tenant\'s own setting applies while the platform has set nothing');
+$GLOBALS['answers'] = ['FROM aicore_tenant_limits' => [['tenant_id' => '0', 'token_limit' => '300']]];
+$check($policy->current() === ['limit' => 300, 'source' => 'default'], 'allowance: once the platform sets a default, the tenant\'s own setting (5000 here) no longer counts');
+$GLOBALS['answers'] = ['FROM aicore_tenant_limits' => [['tenant_id' => '0', 'token_limit' => '300'], ['tenant_id' => '7', 'token_limit' => '0']]];
+$check($policy->current() === ['limit' => 0, 'source' => 'tenant'], 'allowance: an allowance set for the tenant wins over the default (here 0: no limit for this one)');
+$GLOBALS['answers'] = ['FROM aicore_tenant_limits' => [['tenant_id' => '0', 'token_limit' => '300'], ['tenant_id' => '7', 'token_limit' => '50']], 'SUM(tokens) AS total' => [['total' => '50']]];
+$blocked = false;
+try { (new UsageMeter())->assertWithinLimit(); } catch (AiException $e) { $blocked = true; }
+$GLOBALS['env'] = ['cloud' => false, 'tenant' => null];
+$check($blocked, 'allowance: the meter stops a tenant at the allowance the platform set for it');
+$GLOBALS['answers'] = ['FROM aicore_tenant_limits' => [['tenant_id' => '7', 'token_limit' => '50']]];
+$GLOBALS['env'] = ['cloud' => true, 'tenant' => 8];
+Get::$settings = ['aicore_monthly_token_limit' => '0'];
+$GLOBALS['answers']['SUM(tokens) AS total'] = [['total' => '999999']];
+$other = false;
+try { (new UsageMeter())->assertWithinLimit(); } catch (AiException $e) { $other = true; }
+$GLOBALS['env'] = ['cloud' => false, 'tenant' => null];
+$check(!$other, 'allowance: the allowance of tenant 7 does not stop tenant 8');
+$reset();
+$GLOBALS['answers'] = ['FROM aicore_tenant_limits' => [['tenant_id' => '7', 'token_limit' => '50']]];
+$check($policy->set(7, 50) === false && $policy->set(7, 60) === true && $count('DELETE FROM aicore_tenant_limits WHERE tenant_id = 7') === 1 && $count('INSERT INTO aicore_tenant_limits') === 1 && $policy->set(7, null) === true && $policy->set(9, null) === false, 'allowance: setting the same number changes nothing; a new number replaces the row; empty takes the row away');
+$bad = 0;
+foreach ([-1, AllowancePolicy::MAX + 1] as $v) { try { $policy->set(7, $v); } catch (InvalidArgumentException $e) { ++$bad; } }
+try { $policy->set(-3, 5); } catch (InvalidArgumentException $e) { ++$bad; }
+$check($bad === 3, 'allowance: a negative or enormous allowance, or a negative tenant, is refused');
+
+// ---- the notices at 80% and 100%
+$sent = [];
+AllowanceNotifier::$mailer = function (array $to, string $subject, string $body) use (&$sent) { $sent[] = [$to, $subject, $body]; };
+$events = [];
+\Plugin\AiCore\Audit\AiAudit::$sink = function (string $action, array $event) use (&$events) { $events[] = [$action, $event]; };
+$notifier = new AllowanceNotifier();
+Get::$settings = ['aicore_alert_email' => 'boss@example.com, not-an-email, second@example.com; boss@example.com'];
+$reset();
+$GLOBALS['answers'] = ['FROM aicore_limit_notices' => []];
+$NOWN = strtotime('2026-10-16 10:00:00');
+$check($notifier->after(null, 'The platform', 0, 0, 999, $NOWN) === [] && $sent === [], 'notice: a site with no allowance is told nothing');
+$check($notifier->after(null, 'The platform', 1000, 0, 700, $NOWN) === [] && $sent === [], 'notice: below 80% nothing is told');
+$told = $notifier->after(null, 'The platform', 1000, 700, 810, $NOWN);
+$check($told === [80] && count($sent) === 1 && $sent[0][0] === ['boss@example.com', 'second@example.com'] && strpos($sent[0][1], 'warning') !== false && strpos($sent[0][2], '81%') === false && strpos($sent[0][2], '80%') !== false && strpos($sent[0][2], '2026-11-01') !== false, 'notice: passing 80% e-mails the valid addresses once, with the day the count restarts');
+$check($events[0][1]['event_type'] === 'aicore.allowance_warning' && $events[0][1]['context']['Level'] === '80%' && strpos(json_encode($events), 'boss@example.com') === false, 'notice: it is an audit event too, without the addresses');
+$check($count("INSERT INTO aicore_limit_notices (tenant_id, month_key, level, notified_at) VALUES (0, '2026-10', 80") === 1, 'notice: the platform is kept as site 0, per month and level');
+$GLOBALS['answers'] = ['FROM aicore_limit_notices' => [['level' => '80']]];
+$sent = [];
+$check($notifier->after(null, 'The platform', 1000, 810, 900, $NOWN) === [] && $sent === [], 'notice: a level already told this month is not told again');
+$GLOBALS['answers'] = ['FROM aicore_limit_notices' => []];
+$sent = [];
+$both = $notifier->after(7, 'Acme', 1000, 100, 1500, $NOWN);
+$check($both === [80, 100] && count($sent) === 2 && strpos($sent[1][1], 'AI paused') !== false && strpos($sent[1][2], 'paused until 2026-11-01') !== false && end($events)[1]['event_type'] === 'aicore.allowance_reached', 'notice: a call that jumps from 10% to 150% tells both levels, and 100% says the AI is paused');
+Get::$settings = [];
+$sent = [];
+$GLOBALS['answers'] = ['FROM aicore_limit_notices' => []];
+$notifier->after(null, 'The platform', 1000, 0, 1000, $NOWN);
+$check($sent === [] && end($events)[1]['event_type'] === 'aicore.allowance_reached', 'notice: with no address set nobody is e-mailed, and the audit event is still made');
+AllowanceNotifier::$mailer = function () { throw new RuntimeException('smtp down'); };
+Get::$settings = ['aicore_alert_email' => 'boss@example.com'];
+$threw = false;
+try { $notifier->after(null, 'The platform', 1000, 0, 1000, strtotime('2026-11-02')); } catch (Throwable $t) { $threw = true; }
+$check(!$threw, 'notice: an e-mail that cannot be sent never stops the AI call');
+AllowanceNotifier::$mailer = null;
+\Plugin\AiCore\Audit\AiAudit::$sink = null;
+Get::$settings = [];
+
+// ---- money
+$check(CostEstimator::estimate(['chat' => 2000000, 'image' => 500000], ['chat' => 0.5, 'image' => 40.0]) === 21.0, 'money: tokens times the price of a million, for each kind');
+$check(CostEstimator::estimate(['chat' => 1000000], []) === null && CostEstimator::estimate([], []) === null, 'money: no price set means no estimate');
+$check(CostEstimator::estimate(['chat' => 1000000, 'embedding' => 9000000], ['chat' => 2.0]) === 2.0 && CostEstimator::estimate([], ['chat' => 2.0]) === 0.0, 'money: a kind with no price counts as nothing, and no use is zero');
+$check(CostEstimator::format(12.3456, '$') === '≈ $12.35' && CostEstimator::format(0.0123, '€') === '≈ €0.012' && CostEstimator::format(0.0, '$') === '≈ $0.00' && CostEstimator::format(null, '$') === '', 'money: shown with two decimals, three under one, as an estimate');
+Get::$settings = ['aicore_price_chat' => '1,50', 'aicore_price_image' => ' 40 ', 'aicore_price_embedding' => 'free', 'aicore_currency' => ''];
+$check(CostEstimator::prices() === ['chat' => 1.5, 'image' => 40.0] && Settings::currency() === '$', 'money: a comma is a decimal point, text is no price, an empty symbol is a dollar sign');
+Get::$settings = ['aicore_price_chat' => '-3', 'aicore_price_image' => '9999999', 'aicore_currency' => 'EURO!'];
+$check(CostEstimator::prices() === [] && Settings::currency() === '$', 'money: a negative or absurd price is no price, and a symbol longer than 4 characters is not used');
+Get::$settings = [];
 
 // ---- JSON in a text column: line breaks and quotes must survive
 $jsonData = ['t' => "line one\nline two\ttab", 'q' => 'a "quote"', 'b' => 'back\\slash', 'u' => 'Café 中文', 'n' => 1];

@@ -139,6 +139,11 @@ class Plugin extends \FormaPlugin
             'aicore_image_quality' => ['string', 8, 'low', 210],
             'aicore_image_api_key' => ['password', 255, '', 220],
             'aicore_image_base_url' => ['string', 255, '', 230],
+            'aicore_alert_email' => ['string', 255, '', 240],
+            'aicore_price_chat' => ['string', 10, '', 250],
+            'aicore_price_image' => ['string', 10, '', 260],
+            'aicore_price_embedding' => ['string', 10, '', 270],
+            'aicore_currency' => ['string', 4, '$', 280],
         ];
     }
 }

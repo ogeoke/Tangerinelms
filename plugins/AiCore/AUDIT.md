@@ -13,6 +13,11 @@ The first column is checked by a test: an event type in the code that is not lis
 | `aicore.limit_changed` | settings | success | the super administrator changed the monthly allowance (AI usage screen) | old and new number |
 | `aicore.unanswered_days_changed` | settings | success | the days unanswered learner questions are kept were changed | old and new number |
 | `aicore.unanswered_deleted` | privacy | success | setting the days to 0 deleted kept learner questions | how many were deleted |
+| `aicore.tenant_limit_changed` | settings | success | the super administrator set or cleared the allowance of one tenant | tenant, old and new number |
+| `aicore.default_tenant_limit_changed` | settings | success | the default allowance of the tenants was changed | old and new number |
+| `aicore.cost_settings_changed` | settings | success | the prices behind the estimate in money, or the alert addresses, were changed | old and new prices; how many alert addresses (never the addresses) |
+| `aicore.allowance_warning` | ai | success | a site passed 80% of its monthly allowance (told once a month) | the site, the figures, the day the count restarts |
+| `aicore.allowance_reached` | ai | success | a site used all of its monthly allowance and its AI features paused (told once a month) | the site, the figures, the day the count restarts |
 | `aicore.access_denied` | security | denied | someone who is not the super administrator asked for the AI usage screen or tried to change its settings | the page asked for |
 | `course_creator.questions_drafted` | course | success | test questions drafted from a course | course, draft, counts |
 | `course_creator.outline_drafted` | course | success | a description and outline drafted for a course | course, draft |

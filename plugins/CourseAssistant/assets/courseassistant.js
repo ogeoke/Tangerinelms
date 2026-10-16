@@ -28,9 +28,25 @@
     var actions = el('div', 'ca-actions');
     var summaryButton = el('button', 'ca-action', 'Summarise');
     var quizButton = el('button', 'ca-action', 'Practice quiz');
-    summaryButton.type = quizButton.type = 'button';
+    var newButton = el('button', 'ca-action', 'New conversation');
+    newButton.hidden = true;
+    summaryButton.type = quizButton.type = newButton.type = 'button';
     actions.appendChild(summaryButton);
     actions.appendChild(quizButton);
+    actions.appendChild(newButton);
+    var memoryNote = el('p', 'ca-note ca-memory');
+    memoryNote.hidden = true;
+    // what the customer says about the use of what is typed here (its privacy notice), when it has given an address
+    var privacy = null;
+    if (/^https?:\/\//i.test(root.dataset.privacyUrl || '')) {
+        privacy = el('p', 'ca-note');
+        var link = el('a', '', 'How your questions are used');
+        link.href = root.dataset.privacyUrl;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        privacy.appendChild(el('span', '', 'Your questions are sent to an AI service to be answered. '));
+        privacy.appendChild(link);
+    }
     var messages = el('div', 'ca-messages');
     messages.setAttribute('aria-live', 'polite');
     var form = el('form', 'ca-form');
@@ -46,6 +62,8 @@
     panel.appendChild(header);
     panel.appendChild(note);
     panel.appendChild(actions);
+    panel.appendChild(memoryNote);
+    if (privacy) panel.appendChild(privacy);
     panel.appendChild(messages);
     panel.appendChild(form);
     root.appendChild(trigger);
@@ -111,9 +129,42 @@
             if (!json.data.readable) {
                 summaryButton.disabled = quizButton.disabled = true;
             }
+            await loadHistory();
         } catch (error) {
             note.textContent = error.message || 'The course help is unavailable.';
             summaryButton.disabled = quizButton.disabled = send.disabled = true;
+        }
+    }
+
+    // What was said before in this course: the learner's own conversation, kept for a number of days unless they start a new one.
+    async function loadHistory() {
+        if (!root.dataset.historyUrl) return;
+        try {
+            var response = await fetch(url(root.dataset.historyUrl), {credentials: 'same-origin'});
+            var json = await response.json();
+            if (!json.success || !json.data.enabled) return;
+            memoryNote.textContent = 'This conversation is kept for you for ' + json.data.days + ' day' + (json.data.days === 1 ? '' : 's') + ', so you can ask follow-up questions. “New conversation” deletes it.';
+            memoryNote.hidden = false;
+            newButton.hidden = false;
+            json.data.messages.forEach(function (message) { addMessage(message.role === 'assistant' ? 'assistant' : 'user', message.text); });
+        } catch (error) {
+            // the conversation is a convenience: the panel works without it
+        }
+    }
+
+    async function startAgain() {
+        if (busy || !root.dataset.clearUrl) return;
+        busy = true;
+        try {
+            var response = await fetch(url(root.dataset.clearUrl), {method: 'POST', body: new FormData(), credentials: 'same-origin'});
+            var json = await response.json();
+            if (!json.success) throw new Error(json.message);
+            while (messages.firstChild) messages.removeChild(messages.firstChild);
+            addMessage('assistant', 'The conversation was deleted. Ask a new question.');
+        } catch (error) {
+            addMessage('assistant', error.message || 'The conversation could not be deleted.').classList.add('ca-error');
+        } finally {
+            busy = false;
         }
     }
 
@@ -194,6 +245,7 @@
     close.addEventListener('click', function () { open(false); trigger.focus(); });
     panel.addEventListener('keydown', function (event) { if (event.key === 'Escape') { open(false); trigger.focus(); } });
     summaryButton.addEventListener('click', function () { ask('summary', '', 'Summarise this course'); });
+    newButton.addEventListener('click', startAgain);
     quizButton.addEventListener('click', function () { ask('quiz', '', 'Give me a practice quiz'); });
     form.addEventListener('submit', function (event) {
         event.preventDefault();

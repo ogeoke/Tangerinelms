@@ -33,6 +33,9 @@ Events::listen('knowledge.repository.widget', static function (): void {
             'authenticRequest' => \Util::getSignature(),
             'askUrl' => 'index.php?r=lms/courseassistant/ask',
             'statusUrl' => 'index.php?r=lms/courseassistant/status',
+            'historyUrl' => 'index.php?r=lms/courseassistant/history',
+            'clearUrl' => 'index.php?r=lms/courseassistant/clear',
+            'privacyUrl' => \Plugin\AiCore\Support\Settings::privacyUrl(),
             'basePath' => \FormaLms\lib\Get::rel_path('base'),
         ];
         $esc = static function ($value): string {

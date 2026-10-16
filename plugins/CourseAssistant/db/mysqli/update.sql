@@ -34,3 +34,15 @@ CREATE TABLE IF NOT EXISTS courseassistant_events (
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     KEY cassist_event_type (event_type, created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS courseassistant_memory (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    course_id INT NOT NULL,
+    tenant_id INT NULL,
+    role VARCHAR(10) NOT NULL,
+    content VARCHAR(2000) NOT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    KEY cassist_memory_learner (user_id, course_id, id),
+    KEY cassist_memory_age (created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

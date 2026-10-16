@@ -11,17 +11,28 @@ final class QuestionCleaner
     public const MAX_LENGTH = 300;
     public const MIN_LETTERS = 8;
 
-    /** @return string|null the question as it may be kept, or null when it is not worth keeping (too short, or only numbers and symbols) */
-    public static function clean(string $question): ?string
+    /**
+     * A text with the personal details taken out and the spacing made plain: web addresses, e-mail addresses, telephone numbers and long numbers are
+     * replaced by [link], [email] and [number]; a backslash becomes a slash; control characters and runs of spaces become one space. Nothing is cut or
+     * refused: that is for clean() and for whoever keeps the text.
+     */
+    public static function redact(string $text): string
     {
         // a backslash is kept as a slash: the LMS's text handling takes slashes off (and on SQL Server doubles them), so it could not be read back as typed
-        $text = trim((string)preg_replace('/[\p{Cc}\s]+/u', ' ', str_replace('\\', '/', $question)));
+        $text = trim((string)preg_replace('/[\p{Cc}\s]+/u', ' ', str_replace('\\', '/', $text)));
         // web addresses and e-mail addresses first (they hold the other patterns), then telephone numbers and any long number (a card, an id, a date of birth)
         $text = (string)preg_replace('~\bhttps?://\S+|\bwww\.\S+~iu', '[link]', $text);
         $text = (string)preg_replace('/[\p{L}\p{N}._%+\-]+@[\p{L}\p{N}.\-]+\.\p{L}{2,}/u', '[email]', $text);
         $text = (string)preg_replace('/(?<![\p{L}\p{N}])\+?\d[\d\s().\-\/]{5,}\d(?![\p{L}\p{N}])/u', '[number]', $text);
         $text = (string)preg_replace('/\d{5,}/u', '[number]', $text);
-        $text = trim((string)preg_replace('/\s+/u', ' ', $text));
+
+        return trim((string)preg_replace('/\s+/u', ' ', $text));
+    }
+
+    /** @return string|null the question as it may be kept, or null when it is not worth keeping (too short, or only numbers and symbols) */
+    public static function clean(string $question): ?string
+    {
+        $text = self::redact($question);
         if (preg_match_all('/\p{L}/u', (string)preg_replace('/\[(?:link|email|number)\]/', '', $text)) < self::MIN_LETTERS) {
             return null;
         }

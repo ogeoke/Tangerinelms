@@ -26,6 +26,8 @@ require_once _base_ . '/api/lib/lib.api.php';
  * Routes (module "course-assistant" -> class Course_assistant_API); GET or POST both work, POST is the intended one:
  *   /api/course-assistant/status   params: course_id         what the assistant can do in this course
  *   /api/course-assistant/ask      params: course_id, question?, mode?   (mode: auto | ask | summary | quiz; question is needed for auto and ask)
+ *   /api/course-assistant/history  params: course_id         what this learner said so far in this course (their own conversation, if the platform keeps it)
+ *   /api/course-assistant/clear    params: course_id         POST only: the learner starts a new conversation, and what was kept is deleted
  *
  * Every answer is one complete reply (no streaming). Errors are {success:false, message, error:{code}} with the HTTP status in the table
  * of mapRuntimeError(); the message is safe to show to the learner.
@@ -101,6 +103,9 @@ class Course_assistant_API extends API
                 'modes' => self::MODES,
                 'max_question_length' => self::MAX_QUESTION_LENGTH,
                 'supports_streaming' => false,
+                'memory' => \Plugin\CourseAssistant\Memory\ConversationMemory::enabled(),
+                'memory_days' => \Plugin\CourseAssistant\Memory\ConversationMemory::days(),
+                'privacy_url' => \Plugin\AiCore\Support\Settings::privacyUrl(),
             ]];
         } catch (\Throwable $e) {
             return $this->failure($e, 'status');
@@ -137,6 +142,39 @@ class Course_assistant_API extends API
             ]];
         } catch (\Throwable $e) {
             return $this->failure($e, 'ask');
+        }
+    }
+
+    // ------------------------------------------------------------------ the conversation
+
+    /** Route: /api/course-assistant/history (param: course_id). The learner's own conversation in this course: enabled (does the platform keep it), days, messages ([{role: user|assistant, text}], oldest first). */
+    public function history($params)
+    {
+        $courseId = $this->courseId($params);
+        if ($courseId <= 0) {
+            return $this->fail(422, 'Missing course reference.', 'INVALID_REQUEST');
+        }
+        try {
+            return ['success' => true, 'message' => 'Conversation fetched successfully', 'data' => (new CourseAssistantService())->history($this->currentUserId(), $courseId) + ['course_id' => $courseId]];
+        } catch (\Throwable $e) {
+            return $this->failure($e, 'history');
+        }
+    }
+
+    /** Route: POST /api/course-assistant/clear (param: course_id). A new conversation: what was kept for this learner in this course is deleted. */
+    public function clear($params)
+    {
+        if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+            return $this->fail(405, 'Use POST to start a new conversation.', 'METHOD_NOT_ALLOWED');
+        }
+        $courseId = $this->courseId($params);
+        if ($courseId <= 0) {
+            return $this->fail(422, 'Missing course reference.', 'INVALID_REQUEST');
+        }
+        try {
+            return ['success' => true, 'message' => 'The conversation was deleted', 'data' => ['course_id' => $courseId, 'deleted' => (new CourseAssistantService())->clearHistory($this->currentUserId(), $courseId)]];
+        } catch (\Throwable $e) {
+            return $this->failure($e, 'clear');
         }
     }
 

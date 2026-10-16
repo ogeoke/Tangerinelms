@@ -958,6 +958,14 @@ Get::$settings = ['aicore_price_chat' => '-3', 'aicore_price_image' => '9999999'
 $check(CostEstimator::prices() === [] && Settings::currency() === '$', 'money: a negative or absurd price is no price, and a symbol longer than 4 characters is not used');
 Get::$settings = [];
 
+// ---- the address of the privacy page
+foreach ([['https://example.com/privacy', 'https://example.com/privacy'], ['http://intranet.example/p?x=1', 'http://intranet.example/p?x=1'], ['javascript:alert(1)', ''], ['//evil.example/x', ''], ['ftp://example.com/x', ''], ['https://exa mple.com', ''], ['https://example.com/"onmouseover="x', ''], ['https://example.com/<script>', ''], ['  https://example.com/p  ', 'https://example.com/p'], ['', ''], ['https://example.com/' . str_repeat('a', 300), '']] as [$in, $out]) {
+    Get::$settings = ['aicore_privacy_url' => $in];
+    $check(Settings::privacyUrl() === $out, 'privacy: the address "' . substr($in, 0, 40) . '" gives "' . substr($out, 0, 40) . '"');
+}
+Get::$settings = [];
+$check(strpos((string)file_get_contents(__DIR__ . '/../PRIVACY.md'), 'courseassistant_memory') !== false && strpos((string)file_get_contents(__DIR__ . '/../PRIVACY.md'), 'aicore_privacy_url') !== false, 'privacy: the privacy page names the tables and the setting');
+
 // ---- JSON in a text column: line breaks and quotes must survive
 $jsonData = ['t' => "line one\nline two\ttab", 'q' => 'a "quote"', 'b' => 'back\\slash', 'u' => 'Café 中文', 'n' => 1];
 $lit = JsonColumn::literal($jsonData);

@@ -89,6 +89,7 @@ class Plugin extends \FormaPlugin
             'courseassistant_per_minute' => ['int', 2, '5', 50],
             'courseassistant_per_hour' => ['int', 3, '30', 60],
             'courseassistant_per_day' => ['int', 4, '100', 70],
+            'courseassistant_memory_days' => ['int', 3, '30', 80],
         ];
     }
 }

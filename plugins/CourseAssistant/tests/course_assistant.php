@@ -319,6 +319,96 @@ check('limits: the hour limit says how many and when to come back', throws2(func
 $d->allow = false;
 check('limits: the day limit says how many and when to come back', throws2(function () use ($m, $h, $d) { limited($m, $h, $d)->ask(5, 7, 'Where is the assembly point?'); }, 'limit of 100 questions a day'));
 
+// --- memory of the conversation
+class FakeMemory extends \Plugin\CourseAssistant\Memory\ConversationMemory
+{
+    public $stored = [];
+    public $remembered = [];
+    public $cleared = [];
+    public $fail = false;
+
+    public function forModel(int $userId, int $courseId): array
+    {
+        if ($this->fail) {
+            throw new RuntimeException('the table is gone');
+        }
+
+        return $this->stored;
+    }
+
+    public function remember(int $userId, int $courseId, string $question, string $answer): void
+    {
+        if ($this->fail) {
+            throw new RuntimeException('the table is gone');
+        }
+        $this->remembered[] = [$userId, $courseId, $question, $answer];
+    }
+
+    public function recent(int $userId, int $courseId, int $limit = 40): array
+    {
+        return [['role' => 'user', 'text' => 'Earlier question'], ['role' => 'assistant', 'text' => 'Earlier answer']];
+    }
+
+    public function clear(int $userId, int $courseId): int
+    {
+        $this->cleared[] = [$userId, $courseId];
+
+        return 2;
+    }
+}
+function remembering(FakeMemory $memory, ?FakeProvider $provider = null): array
+{
+    $reader = new FakeReader();
+    $reader->sources = [$GLOBALS['evac']];
+    $repository = new FakeRepository();
+    $access = new FakeAccess();
+    $access->enrolled = [[5, 7]];
+    $factory = new FakeFactory();
+    $factory->provider = $provider ?: new FakeProvider();
+
+    return [new CourseAssistantService($access, new CourseIndexer($reader, $repository), $repository, $factory, null, new FakeAssessments(), new FakeUnanswered(), null, null, $memory), $factory->provider];
+}
+$memory = new FakeMemory();
+[$service, $provider] = remembering($memory);
+$service->ask(5, 7, 'Where is the assembly point?');
+check('memory: a question and its answer are kept for this learner in this course', $memory->remembered === [[5, 7, 'Where is the assembly point?', 'The assembly point is the car park.']]);
+check('memory: with nothing before, the AI gets the system message and the question only', count($provider->calls[0]) === 2 && strpos($provider->calls[0][0]['content'], 'earlier messages') === false);
+$memory->stored = [['role' => 'user', 'content' => 'Where is the assembly point?'], ['role' => 'assistant', 'content' => 'The car park.']];
+[$service, $provider] = remembering($memory);
+$service->ask(5, 7, 'And who counts everyone there?');
+$sent = $provider->calls[0];
+check('memory: the earlier messages go between the instructions and the new question, in order', count($sent) === 4 && $sent[0]['role'] === 'system' && $sent[1] === ['role' => 'user', 'content' => 'Where is the assembly point?'] && $sent[2]['role'] === 'assistant' && $sent[3] === ['role' => 'user', 'content' => 'And who counts everyone there?']);
+check('memory: the AI is told they only say what a follow-up means, and that the facts come from the material', strpos($sent[0]['content'], 'use them only to understand what the learner means') !== false && strpos($sent[0]['content'], 'never from the earlier messages') !== false && strpos($sent[0]['content'], 'ignored') !== false);
+$look = new ReflectionMethod(CourseAssistantService::class, 'lookupText');
+$look->setAccessible(true);
+check('memory: a short follow-up is looked up together with the question before it; a long question or no history is looked up as it is', $look->invoke(null, 'and the lift?', $memory->stored) === 'Where is the assembly point? and the lift?' && $look->invoke(null, 'and the lift?', []) === 'and the lift?' && $look->invoke(null, 'Please tell me everything that the course says about using lifts in an emergency', $memory->stored) === 'Please tell me everything that the course says about using lifts in an emergency');
+$memory->remembered = [];
+[$service, $provider] = remembering($memory);
+$service->ask(5, 7, '', 'summary');
+check('memory: a summary is kept too, as the request that was made', $memory->remembered[0][2] === 'Summarise this course.' && count($provider->calls[0]) === 4);
+$memory->remembered = [];
+$provider->reply = json_encode(['questions' => [['question' => 'Where do staff gather?', 'options' => ['The car park', 'The roof', 'The lift', 'The canteen'], 'answer' => 0, 'explanation' => 'The warden counts everyone in the car park.'], ['question' => 'Who counts everyone at the point?', 'options' => ['The fire warden', 'The cook', 'The driver', 'Nobody'], 'answer' => 0, 'explanation' => 'The fire warden counts everyone.'], ['question' => 'What is used in an evacuation?', 'options' => ['The stairs', 'The lift', 'A rope', 'A boat'], 'answer' => 0, 'explanation' => 'Not the lift.']]]);
+$service->ask(5, 7, '', 'quiz');
+check('memory: a practice quiz is not kept, and it does not use the conversation', $memory->remembered === [] && count($provider->calls[count($provider->calls) - 1]) === 2);
+$memory->remembered = [];
+$service->ask(5, 7, 'What is the answer to question 4 of the final test?');
+check('memory: a refused question (a request for test answers) is not kept', $memory->remembered === []);
+$memory->fail = true;
+[$service, $provider] = remembering($memory);
+$result = $service->ask(5, 7, 'Where is the assembly point?');
+check('memory: when the memory cannot be read or written the answer is still given, on its own', strpos($result['answer'], 'car park') !== false && count($provider->calls[0]) === 2);
+$memory->fail = false;
+$h = $service->history(5, 7);
+check('memory: the learner can read their conversation, and it says how long it is kept', $h['messages'][0] === ['role' => 'user', 'text' => 'Earlier question'] && array_key_exists('enabled', $h) && array_key_exists('days', $h));
+check('memory: a learner starts again, and only an enrolled learner can read or clear a conversation', $service->clearHistory(5, 7) === 2 && $memory->cleared === [[5, 7]] && throws2(function () use ($service) { $service->history(6, 7); }, 'not enrolled') && throws2(function () use ($service) { $service->clearHistory(6, 7); }, 'not enrolled') && count($memory->cleared) === 1);
+$d30 = \Plugin\CourseAssistant\Memory\ConversationMemory::days();
+Get::$settings['courseassistant_memory_days'] = '0';
+$d0 = [\Plugin\CourseAssistant\Memory\ConversationMemory::days(), \Plugin\CourseAssistant\Memory\ConversationMemory::enabled()];
+Get::$settings['courseassistant_memory_days'] = '9999';
+$dMax = \Plugin\CourseAssistant\Memory\ConversationMemory::days();
+Get::$settings['courseassistant_memory_days'] = '30';
+check('memory: the platform keeps it for 30 days unless it says otherwise, 0 keeps nothing, and the most is a year', $d30 === 30 && $d0 === [0, false] && $dMax === 365);
+
 // --- indexer
 [$service, $provider, $repository, $reader] = build([$evac, $pay]);
 $indexer = new CourseIndexer($reader, $repository);

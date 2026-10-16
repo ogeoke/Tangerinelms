@@ -125,6 +125,10 @@ for a model to load); a reasoning model's `<think>...</think>` text is removed f
 64 without a size, so the vectors have the size the model gives (compared by angle, any size works). The first call of the day to a
 local model that has been unloaded is the slow one.
 
+## Privacy
+
+What the AI features send to an AI company, what the LMS keeps, who can see it, and for how long are in [PRIVACY.md](PRIVACY.md), with a notice to adapt, a checklist for the agreement with the AI company, and what to do when someone asks about their data. Read it before the first use.
+
 ## Usage and the monthly allowance
 
 Every AI call made through `ProviderFactory` is counted: which plugin, chat or embedding, how many tokens, when, and for which

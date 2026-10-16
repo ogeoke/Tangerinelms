@@ -144,6 +144,7 @@ class Plugin extends \FormaPlugin
             'aicore_price_image' => ['string', 10, '', 260],
             'aicore_price_embedding' => ['string', 10, '', 270],
             'aicore_currency' => ['string', 4, '$', 280],
+            'aicore_privacy_url' => ['string', 255, '', 290],
         ];
     }
 }

@@ -36,6 +36,36 @@ class CourseassistantLmsController extends LmsController
         }
     }
 
+    /** What the learner said so far in this course (the learner's own memory of it), for the panel. */
+    public function history()
+    {
+        try {
+            $this->json(['success' => true, 'data' => (new CourseAssistantService())->history($this->userId(), $this->courseId())]);
+        } catch (RuntimeException $e) {
+            $this->json(['success' => false, 'message' => $e->getMessage()], 409);
+        } catch (Throwable $e) {
+            $this->logError($e);
+            $this->json(['success' => false, 'message' => 'The conversation could not load right now.'], 503);
+        }
+    }
+
+    /** The learner starts a new conversation: what was kept of the old one is deleted. A POST from the page, with the signature of the session. */
+    public function clear()
+    {
+        if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+            $this->json(['success' => false, 'message' => 'Invalid request.'], 405);
+        }
+        try {
+            $n = (new CourseAssistantService())->clearHistory($this->userId(), $this->courseId());
+            $this->json(['success' => true, 'data' => ['deleted' => $n]]);
+        } catch (RuntimeException $e) {
+            $this->json(['success' => false, 'message' => $e->getMessage()], 409);
+        } catch (Throwable $e) {
+            $this->logError($e);
+            $this->json(['success' => false, 'message' => 'The conversation could not be cleared right now.'], 503);
+        }
+    }
+
     public function ask()
     {
         // stream=1: the answer arrives piece by piece as server-sent events, when the site allows it; otherwise the whole answer, as ever.

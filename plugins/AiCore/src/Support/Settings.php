@@ -218,6 +218,17 @@ final class Settings
         return $symbol !== '' && mb_strlen($symbol) <= 4 ? htmlspecialchars_decode(strip_tags($symbol)) : '$';
     }
 
+    /**
+     * The address of the page where the customer explains how the AI features use people's data (its privacy notice); learners are given a link to it
+     * next to the Course Assistant. Only an http or https address is used: anything else (a script address, a file) is nothing.
+     */
+    public static function privacyUrl(): string
+    {
+        $url = trim((string)self::get('privacy_url', ''));
+
+        return $url !== '' && mb_strlen($url) <= 255 && preg_match('~^https?://[^\s<>"\'\\\\]+$~i', $url) === 1 && filter_var($url, FILTER_VALIDATE_URL) !== false ? $url : '';
+    }
+
     /** the key of the embeddings provider; empty = the chat key, when both are the same provider */
     public static function embeddingApiKey(): string
     {

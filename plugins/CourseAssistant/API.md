@@ -56,6 +56,17 @@ Parameters: `course_id`, `question` (needed for `auto` and `ask`; at most 1000 c
 - `quiz` is a practice quiz, not recorded anywhere: `[ { "question": "...", "options": ["a","b","c","d"], "answer": 0, "explanation": "..." } ]` where `answer` is the index (0 to 3) of the right option. The app marks it itself.
 - The text is plain text (it may have line breaks and "- " list lines), not HTML.
 
+## history and clear
+
+    POST {site}/api/course-assistant/history      course_id=12
+    POST {site}/api/course-assistant/clear        course_id=12        (POST only)
+
+The assistant remembers the conversation of a learner in a course, so that a follow-up ("and what about the lift?") is understood. It is the learner's own: it is shown to that learner only, never to an administrator, and personal details (e-mail addresses, web addresses, telephone numbers, long numbers) are taken out of it before it is kept. The platform keeps it for a number of days (30 by default; 0 = nothing is kept and every question stands alone). `ask` uses it by itself: the app sends nothing extra.
+
+`history` returns `{ "enabled": true, "days": 30, "messages": [ { "role": "user", "text": "..." }, { "role": "assistant", "text": "..." } ], "course_id": 12 }` (oldest first, up to 40 messages; empty when nothing is kept). Show it when the learner opens the assistant. `status` also says `memory` and `memory_days`.
+
+`clear` is the "New conversation" button: it deletes what was kept (`{ "deleted": 8 }`). Practice quizzes, refused requests for test answers and failed answers are never kept. Using a conversation adds to the tokens of an answer (the last 6 exchanges go with a new question).
+
 ## Errors
 
 | HTTP | `error.code` | When |
@@ -68,6 +79,7 @@ Parameters: `course_id`, `question` (needed for `auto` and `ask`; at most 1000 c
 | 503 | `AI_PROVIDER_UNAVAILABLE` | the AI is not configured, cannot be reached, or the site's monthly allowance is used |
 | 503 | `QUIZ_UNAVAILABLE` | a quiz could not be written this time; try again |
 | 404 | `PLUGIN_UNAVAILABLE` | the Course Assistant (or AiCore) is not active on this site |
+| 405 | `METHOD_NOT_ALLOWED` | `clear` was not sent as a POST |
 | 409 | `REQUEST_CONFLICT` | anything else the service refuses; `message` says why |
 
 `message` is always safe to show. It never holds a key, an address or a technical detail.

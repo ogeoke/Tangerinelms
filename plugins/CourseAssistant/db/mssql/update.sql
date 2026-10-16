@@ -41,3 +41,18 @@ BEGIN
     )
     CREATE INDEX cassist_event_type ON courseassistant_events (event_type, created_at)
 END;
+
+IF OBJECT_ID('courseassistant_memory', 'U') IS NULL
+BEGIN
+    CREATE TABLE courseassistant_memory (
+        id INT IDENTITY(1,1) PRIMARY KEY,
+        user_id INT NOT NULL,
+        course_id INT NOT NULL,
+        tenant_id INT NULL,
+        role NVARCHAR(10) NOT NULL,
+        content NVARCHAR(2000) NOT NULL,
+        created_at DATETIME DEFAULT GETDATE()
+    )
+    CREATE INDEX cassist_memory_learner ON courseassistant_memory (user_id, course_id, id)
+    CREATE INDEX cassist_memory_age ON courseassistant_memory (created_at)
+END;

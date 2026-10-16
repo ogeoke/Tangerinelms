@@ -21,7 +21,7 @@ $c = (new ReflectionClass('CoursecreatorAlmsController'))->newInstanceWithoutCon
 if ($path === '/course') {
     $service = new Plugin\CourseCreator\Service\CourseCreatorService();
     $draft = $service->draft((int)$_GET['id'], (int)($_COOKIE['user'] ?? getenv('TEST_USER')));
-    $token = 'tok'; $scorm = false; $images = $service->imagesAvailable();
+    $token = 'tok'; $scorm = false; $images = $service->imagesAvailable(); $maxImages = $service->maxImages();
     echo '<!doctype html><meta charset="utf-8"><body>';
     include _plugins_ . '/CourseCreator/Features/appLms/admin/views/coursecreator/course.php';
     return;

@@ -2,6 +2,8 @@
 
 namespace Plugin\KnowledgeAssistant\Repository;
 
+use Plugin\KnowledgeRepository\KnowledgeTenantScope;
+
 final class KnowledgeChatConversationRepository extends SqlRepository
 {
     public function create(int $userId, string $title): int
@@ -15,9 +17,10 @@ final class KnowledgeChatConversationRepository extends SqlRepository
         return $this->row('SELECT * FROM knowledge_chat_conversations WHERE id = ' . $id . ' AND user_id = ' . $userId);
     }
 
+    /** A conversation as the administration sees it: only those of users the viewer may analyse (cloud tenants). */
     public function find(int $id): ?array
     {
-        return $this->row('SELECT c.*, u.userid, u.firstname, u.lastname, (SELECT COUNT(*) FROM knowledge_chat_messages m WHERE m.conversation_id = c.id) AS message_count FROM knowledge_chat_conversations c LEFT JOIN core_user u ON u.idst = c.user_id WHERE c.id = ' . $id);
+        return $this->row('SELECT c.*, u.userid, u.firstname, u.lastname, (SELECT COUNT(*) FROM knowledge_chat_messages m WHERE m.conversation_id = c.id) AS message_count FROM knowledge_chat_conversations c LEFT JOIN core_user u ON u.idst = c.user_id WHERE c.id = ' . $id . $this->scopeAnd(KnowledgeTenantScope::usersSql('c.user_id')));
     }
 
     public function ownedActive(int $id, int $userId): ?array
@@ -86,7 +89,7 @@ final class KnowledgeChatConversationRepository extends SqlRepository
 
     public function listForAdministration(int $limit = 200): array
     {
-        return $this->rows('SELECT c.*, u.userid, u.firstname, u.lastname, (SELECT COUNT(*) FROM knowledge_chat_messages m WHERE m.conversation_id = c.id) AS message_count FROM knowledge_chat_conversations c LEFT JOIN core_user u ON u.idst = c.user_id ORDER BY c.updated_at DESC, c.id DESC ' . sql_get_limit($limit, 0, true));
+        return $this->rows('SELECT c.*, u.userid, u.firstname, u.lastname, (SELECT COUNT(*) FROM knowledge_chat_messages m WHERE m.conversation_id = c.id) AS message_count FROM knowledge_chat_conversations c LEFT JOIN core_user u ON u.idst = c.user_id WHERE 1 = 1' . $this->scopeAnd(KnowledgeTenantScope::usersSql('c.user_id')) . ' ORDER BY c.updated_at DESC, c.id DESC ' . sql_get_limit($limit, 0, true));
     }
 
     public function touch(int $id): void
@@ -106,7 +109,7 @@ final class KnowledgeChatConversationRepository extends SqlRepository
 
     public function permanentlyDelete(int $id): bool
     {
-        if ($this->row('SELECT id FROM knowledge_chat_conversations WHERE id = ' . $id) === null) {
+        if ($this->find($id) === null) {
             return false;
         }
         sql_start_transaction();

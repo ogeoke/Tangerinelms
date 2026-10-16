@@ -272,6 +272,22 @@ final class KnowledgeTenantScope
         return $tenant !== null ? $alias . '.tenant_id = ' . $tenant : $alias . '.tenant_id IS NULL';
     }
 
+    /**
+     * Records made by users (assistant conversations, feedback, events) the viewer may analyse: those of their
+     * tenant's users, or the main site's for a platform viewer (the base Super Admin: everyone's). $userColumn
+     * holds the user's idst. Ownership comes from core_user, so these records need no tenant column.
+     */
+    public static function usersSql(string $userColumn): string
+    {
+        if (!self::active() || self::isPlatformAdmin()) {
+            return '';
+        }
+        $tenant = self::tenantId();
+
+        return $userColumn . ' IN (SELECT tu.idst FROM core_user tu WHERE '
+            . ($tenant !== null ? 'tu.tenant_id = ' . $tenant : '(tu.tenant_id IS NULL OR tu.tenant_id = 0)') . ')';
+    }
+
     // ---------------------------------------------------------------- internals
 
     public static function hasColumns(): bool

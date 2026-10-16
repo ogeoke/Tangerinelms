@@ -117,7 +117,21 @@ Manual check on a Cloud instance after the update. Use a tenant A admin, a tenan
 - `downloadattachment&id=<other tenant's file>` is refused;
 - `/api/knowledge/getResource?knowledgeId=<other tenant's item>` returns 404.
 
-## Known limits
+## Knowledge Assistant analytics (KnowledgeAssistant 1.5.0)
 
-- The Knowledge Assistant's own admin analytics (conversations, unanswered questions, feedback) are not yet split
-  per tenant. Unanswered questions are grouped installation-wide by question text, which needs a schema change.
+A tenant admin sees only the activity of their tenant's users. The base Super Admin sees everything. Enterprise mode is
+unchanged.
+
+- **Conversations, messages, feedback and events** have no tenant column. They are scoped through the user who made
+  them (`core_user.tenant_id`, `KnowledgeTenantScope::usersSql()`). This covers the conversation list, opening,
+  archiving, restoring and deleting a conversation, and every dashboard figure.
+- **Knowledge gaps** (`knowledge_chat_unanswered`) have a `tenant_id`: the asking user's tenant, or `0` for the main
+  site and for every question outside Cloud mode. Questions are unique per `(tenant_id, normalized_question)`.
+  Gaps recorded before 1.5.0 cannot be attributed, so they get `0` and only the base Super Admin and main-site admins
+  see them.
+- Best-match and resolved knowledge titles on a gap are shown only when the viewer may see that knowledge.
+- **Index health** on a tenant's dashboard covers that tenant's published knowledge and published global knowledge.
+
+Upgrade: Administration > Plugins, update **Knowledge AI Assistant** to 1.5.0. `db/<driver>/update.sql` is safe to run
+repeatedly. Tests: `plugins/KnowledgeAssistant/tests/tenant_isolation.php`, which takes the same environment variables
+as the test above.

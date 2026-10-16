@@ -3,7 +3,7 @@
     <title>Course Creator</title>
     <author>Zercom Systems</author>
     <name>CourseCreator</name>
-    <version>1.3.0</version>
+    <version>1.4.0</version>
     <description>Helps course authors: plans and writes a whole new course for the author to edit and create, and drafts test questions and course descriptions from course material. Everything is a draft the author reviews.</description>
     <category>knowledge</category>
     <icon>wand</icon>

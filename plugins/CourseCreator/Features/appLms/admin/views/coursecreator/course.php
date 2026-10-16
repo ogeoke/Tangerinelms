@@ -21,7 +21,7 @@ $counts = \Plugin\CourseCreator\Draft\CourseDraft::counts($c);
         Lessons without text are created with a note that they are not written yet.
     </p>
 
-    <form method="post" action="index.php?r=alms/coursecreator/savecourse" id="cc-courseform">
+    <form method="post" action="index.php?r=alms/coursecreator/savecourse" id="cc-courseform"<?= \Plugin\AiCore\Support\Settings::streamingEnabled() ? ' data-stream="1"' : '' ?>>
         <input type="hidden" name="token" value="<?= $e($token) ?>">
         <input type="hidden" name="id" value="<?= (int)$draft['id'] ?>">
         <?php /* the first submit button is what the Enter key presses: make it a plain Save, never a call to the AI */ ?>
@@ -98,3 +98,4 @@ $counts = \Plugin\CourseCreator\Draft\CourseDraft::counts($c);
         <button type="submit" class="btn btn-link">Discard this draft</button>
     </form>
 </div>
+<script src="<?= $e(\FormaLms\lib\Get::rel_path('base')) ?>/plugins/CourseCreator/assets/coursecreator-stream.js?v=<?= (int)@filemtime(__DIR__ . '/../../../../../assets/coursecreator-stream.js') ?>" defer></script>

@@ -8,7 +8,7 @@ define('IN_FORMA', 1);
 
 $stub = sys_get_temp_dir() . '/cc_test_' . getmypid();
 @mkdir($stub, 0777, true);
-file_put_contents($stub . '/get.php', '<?php namespace FormaLms\lib; class Get { public static $settings = []; public static function sett($k, $d = null) { return array_key_exists($k, self::$settings) ? self::$settings[$k] : $d; } }');
+file_put_contents($stub . '/get.php', '<?php namespace FormaLms\lib; class Get { public static $settings = []; public static function sett($k, $d = null) { return array_key_exists($k, self::$settings) ? self::$settings[$k] : $d; } public static function rel_path($x = "") { return ""; } }');
 require_once $stub . '/get.php';
 
 $GLOBALS['sql_log'] = [];
@@ -261,17 +261,40 @@ class FakeDrafts extends DraftRepository
     }
 }
 
-class FakeProvider implements AiProviderInterface
+class FakeProvider implements AiProviderInterface, \Plugin\AiCore\Ai\StreamingProviderInterface
 {
     public $calls = [];
     public $reply = '';
     public $configured = true;
+
+    public $streamCalls = 0;
+    /** @var string[]|null pieces to stream; null streams the reply in three parts */
+    public $pieces = null;
 
     public function generateResponse(array $messages, array $options = []): AiResponse
     {
         $this->calls[] = $messages;
 
         return new AiResponse($this->reply, 10);
+    }
+
+    public function streamResponse(array $messages, array $options, callable $onDelta): AiResponse
+    {
+        $this->calls[] = $messages;
+        ++$this->streamCalls;
+        $pieces = $this->pieces ?? [substr($this->reply, 0, 20), substr($this->reply, 20, 40), substr($this->reply, 60)];
+        if ($pieces === []) {
+            return new AiResponse('', 0, true);
+        }
+        $text = '';
+        foreach ($pieces as $piece) {
+            $text .= $piece;
+            if ($onDelta($piece) === false) {
+                return new AiResponse($text, 5, true);
+            }
+        }
+
+        return new AiResponse($text, 10);
     }
 
     public function isConfigured(): bool

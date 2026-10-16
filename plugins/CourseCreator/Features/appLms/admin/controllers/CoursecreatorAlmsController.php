@@ -102,6 +102,51 @@ class CoursecreatorAlmsController extends AlmsController
         $this->render('course', ['draft' => $draft, 'token' => $this->token(), 'scorm' => $this->scormOffered()]);
     }
 
+    /**
+     * Writes one lesson with the AI and shows it as it is written (server-sent events), when the site allows streaming. The edits on the page
+     * are saved first, as the Write button of the form does. The page asks for this with a script; without the script the form button still works.
+     * A failure before the first word is an ordinary JSON error; a stopped lesson is not saved.
+     */
+    public function streamlesson()
+    {
+        $this->post();
+        $this->mustCreate();
+        $id = (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0);
+        $emitter = \Plugin\AiCore\Support\Settings::streamingEnabled() ? new \Plugin\AiCore\Stream\SseEmitter() : null;
+        try {
+            if (!preg_match('/^(\d+)-(\d+)$/', (string)($_POST['write'] ?? ''), $m)) {
+                throw new \InvalidArgumentException('That lesson is not in the draft.');
+            }
+            $service = new CourseCreatorService();
+            $service->saveCourse($this->userId(), $id, $_POST);
+            $draft = $service->writeLesson($this->userId(), $id, (int)$m[1], (int)$m[2], $emitter === null ? null : static function (string $text) use ($emitter) {
+                return $emitter->send('delta', ['text' => $text]);
+            });
+            if (!empty($draft['stopped'])) {
+                $this->respond($emitter, 'done', ['success' => true, 'stopped' => true]);
+            }
+            $this->respond($emitter, 'done', ['success' => true, 'stopped' => false, 'body' => (string)$draft['content']['modules'][(int)$m[1]]['lessons'][(int)$m[2]]['body']]);
+        } catch (\Plugin\AiCore\Ai\AiException | \InvalidArgumentException | \RuntimeException $e) {
+            $this->respond($emitter, 'error', ['success' => false, 'message' => $e->getMessage()], 422);
+        } catch (\Throwable $e) {
+            $this->logFailure($e);
+            $this->respond($emitter, 'error', ['success' => false, 'message' => 'The lesson could not be written right now. Your changes were saved. Please try again later.'], 503);
+        }
+    }
+
+    /** Ends a streamed request with an event; a request that never started a stream gets an ordinary JSON answer with its status. */
+    private function respond(?\Plugin\AiCore\Stream\SseEmitter $emitter, string $event, array $payload, int $status = 200): void
+    {
+        if ($emitter !== null && ($emitter->started() || $event === 'done')) {
+            $emitter->send($event, $payload);
+            exit;
+        }
+        http_response_code($status);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode($payload);
+        exit;
+    }
+
     /** Saves the edits; with "write" also asks the AI for one lesson, with "create" also makes the course, with "export" also makes a SCORM package. */
     public function savecourse()
     {

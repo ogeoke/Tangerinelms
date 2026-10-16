@@ -163,6 +163,40 @@ check('lesson: a lesson that is not in the draft is refused before the AI is ask
 $provider->reply = 'Too short.';
 check('lesson: a reply that is too short is refused and the old text is kept', throws(function () use ($service, $id) { $service->writeLesson(3, $id, 0, 0); }, RuntimeException::class, 'usable') && $drafts->rows[$id]['content']['modules'][0]['lessons'][0]['body'] === $body);
 
+// --- streamed lessons: the text arrives as it is written, and what is stopped is not kept
+$provider->reply = "## Lifting\n\nBend your knees, keep the load close to your body and lift with your legs, not your back. Never twist while carrying.\n\n## Key points\n\n- Knees bent\n- Load close";
+$provider->pieces = null;
+$savedBefore = $drafts->rows[$id]['content']['modules'][0]['lessons'][0]['body'];
+$got = [];
+$streamsBefore = $provider->streamCalls;
+$askedBefore = count($limiter->asked);
+$GLOBALS['audit'] = [];
+$result = $service->writeLesson(3, $id, 0, 0, function (string $piece) use (&$got) { $got[] = $piece; return true; });
+check('stream lesson: the text arrives in pieces and the pieces add up to the lesson that is saved', count($got) === 3 && \Plugin\CourseCreator\Draft\CourseDraft::body(implode('', $got)) === $drafts->rows[$id]['content']['modules'][0]['lessons'][0]['body'] && $provider->streamCalls === $streamsBefore + 1);
+check('stream lesson: it counts against the hourly limit once and is audited as drafted', count($limiter->asked) === $askedBefore + 1 && end($GLOBALS['audit'])[1]['event_type'] === 'course_creator.lesson_drafted' && empty($result['stopped']));
+$GLOBALS['audit'] = [];
+$provider->pieces = ["## Lifting\n\nBend your knees and ", 'keep the load close to your body ', 'and lift with your legs.'];
+$stopAfter = 0;
+$before = $drafts->rows[$id]['content']['modules'][0]['lessons'][0]['body'];
+$result = $service->writeLesson(3, $id, 0, 0, function (string $piece) use (&$stopAfter) { return ++$stopAfter < 2; });
+check('stream lesson: stopped by the author, the draft keeps its old text', !empty($result['stopped']) && $drafts->rows[$id]['content']['modules'][0]['lessons'][0]['body'] === $before);
+check('stream lesson: a stopped lesson is audited as stopped, not as drafted, and its text is not in the log', end($GLOBALS['audit'])[1]['event_type'] === 'course_creator.lesson_stopped' && count($GLOBALS['audit']) === 1 && strpos(json_encode($GLOBALS['audit']), 'Bend your knees') === false);
+$provider->pieces = [];
+$result = $service->writeLesson(3, $id, 0, 0, function (string $piece) { return false; });
+check('stream lesson: stopped before a single word was written is a stop, not an error', !empty($result['stopped']) && $drafts->rows[$id]['content']['modules'][0]['lessons'][0]['body'] === $before);
+$provider->pieces = ['Too short.'];
+check('stream lesson: a finished reply that is too short is refused and the old text is kept', throws(function () use ($service, $id) { $service->writeLesson(3, $id, 0, 0, function ($p) { return true; }); }, RuntimeException::class, 'usable') && $drafts->rows[$id]['content']['modules'][0]['lessons'][0]['body'] === $before);
+$provider->pieces = [''];
+check('stream lesson: a finished reply with no text is an error', throws(function () use ($service, $id) { $service->writeLesson(3, $id, 0, 0, function ($p) { return true; }); }, RuntimeException::class, 'did not answer'));
+$callsNow = count($provider->calls);
+check('stream lesson: a lesson that is not in the draft is refused before the AI is asked', throws(function () use ($service, $id) { $service->writeLesson(3, $id, 5, 5, function ($p) { return true; }); }, InvalidArgumentException::class) && count($provider->calls) === $callsNow);
+check('stream lesson: another administrator cannot stream a lesson of this draft', throws(function () use ($service, $id) { $service->writeLesson(4, $id, 0, 0, function ($p) { return true; }); }, RuntimeException::class) && count($provider->calls) === $callsNow);
+$provider->pieces = null;
+$streamsBefore = $provider->streamCalls;
+$provider->reply = "## Lifting\n\nBend your knees, keep the load close to your body and lift with your legs, not your back. Never twist while carrying.\n\n## Key points\n\n- Knees bent\n- Load close";
+$service->writeLesson(3, $id, 0, 0);
+check('stream lesson: without a callback nothing is streamed (the ordinary path is unchanged)', $provider->streamCalls === $streamsBefore);
+
 // --- creating the course
 $builder->calls = [];
 $GLOBALS['audit'] = [];
@@ -232,6 +266,11 @@ check('view: the edit page shows no raw markup from the AI', strpos($courseView,
 check('view: the edit page carries the token and the draft id', strpos($courseView, 'value="tok"') !== false && strpos($courseView, 'name="id" value="6"') !== false);
 check('view: the first button of the edit form is a plain Save, not a call to the AI', strpos($courseView, 'aria-hidden="true">Save</button>') !== false && strpos($courseView, 'aria-hidden="true">Save</button>') < strpos($courseView, 'name="write"'));
 check('view: every lesson has its own write button with its place', strpos($courseView, 'name="write" value="0-0"') !== false && strpos($courseView, 'name="write" value="0-1"') !== false);
+check('view: with streaming on, the form asks the script to stream and the script is loaded', strpos($courseView, 'id="cc-courseform" data-stream="1"') !== false && strpos($courseView, '/plugins/CourseCreator/assets/coursecreator-stream.js?v=') !== false);
+\FormaLms\lib\Get::$settings['aicore_streaming'] = 'off';
+$noStreamView = renderView('course', ['token' => 'tok', 'draft' => $courseDraftForView]);
+unset(\FormaLms\lib\Get::$settings['aicore_streaming']);
+check('view: with streaming off, the form does not ask for it and the Write button is the ordinary one', strpos($noStreamView, 'data-stream') === false && strpos($noStreamView, 'name="write" value="0-0"') !== false);
 check('view: the edit page says the course is made closed and that the AI can be wrong', stripos($courseView, 'in preparation') !== false && stripos($courseView, 'can be wrong') !== false);
 check('view: without source material the page warns to check the facts', stripos($courseView, 'No source material') !== false);
 check('view: there is a create button that asks first', strpos($courseView, 'name="create"') !== false && strpos($courseView, 'confirm(') !== false);

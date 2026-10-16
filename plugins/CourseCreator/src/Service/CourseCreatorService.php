@@ -286,9 +286,12 @@ final class CourseCreatorService
     /**
      * Asks the AI to write the text of one lesson, from the course plan (and the source material, when there is some).
      *
+     * @param callable|null $onDelta fn(string $text): bool called with each piece of the lesson as it is written; false stops it. A lesson that
+     *                               is stopped is not saved (the draft keeps its old text) and the result has 'stopped' => true
+     *
      * @return array the draft with the new text in place
      */
-    public function writeLesson(int $userId, int $draftId, int $module, int $lesson): array
+    public function writeLesson(int $userId, int $draftId, int $module, int $lesson, ?callable $onDelta = null): array
     {
         $draft = $this->openCourseDraft($userId, $draftId);
         $content = $draft['content'];
@@ -306,6 +309,7 @@ final class CourseCreatorService
         }
         $material = (string)($content['material'] ?? '');
         $audience = (string)($content['audience'] ?? '');
+        $stopped = false;
         $text = $this->generate(
             'You write one lesson of an e-learning course. Write the lesson called "' . $target['title'] . '" in module "' . $content['modules'][$module]['title'] . '". '
             . ($target['summary'] !== '' ? 'It should teach: ' . $target['summary'] . ' ' : '')
@@ -317,8 +321,17 @@ final class CourseCreatorService
             . "\n\nCOURSE: " . $content['title'] . "\nOBJECTIVES:\n- " . implode("\n- ", $content['objectives']) . "\n\nCOURSE PLAN:\n" . $outline
             . ($material !== '' ? "\nSOURCE MATERIAL:\n" . $material : ''),
             'Write the lesson.',
-            1800
+            1800,
+            $onDelta,
+            $stopped
         );
+        if ($stopped) {
+            // the author stopped it: what was written is not a finished lesson, so the draft is left as it was
+            $this->audit('Course Creator Lesson Stopped', 'Lesson writing was stopped before it was finished', 'course_creator.lesson_stopped', 0, $content['title'], ['Draft' => (string)$draftId, 'Lesson' => $target['title']]);
+            $draft['stopped'] = true;
+
+            return $draft;
+        }
         $body = CourseDraft::body($text);
         if (mb_strlen($body) < CourseDraft::MIN_BODY) {
             throw new \RuntimeException('The AI did not write a usable lesson this time. Please try again.');
@@ -417,14 +430,17 @@ final class CourseCreatorService
         }
     }
 
-    private function generate(string $system, string $user, int $maxTokens): string
+    private function generate(string $system, string $user, int $maxTokens, ?callable $onDelta = null, bool &$stopped = false): string
     {
         $provider = $this->providers->create();
         if (!$provider->isConfigured()) {
             throw new \RuntimeException('The AI has not been configured yet. Ask an administrator to enter the key in AI Core.');
         }
-        $text = trim($provider->generateResponse([['role' => 'system', 'content' => $system], ['role' => 'user', 'content' => $user]], ['max_tokens' => $maxTokens])->text);
-        if ($text === '') {
+        $messages = [['role' => 'system', 'content' => $system], ['role' => 'user', 'content' => $user]];
+        $response = $onDelta !== null ? $provider->streamResponse($messages, ['max_tokens' => $maxTokens], $onDelta) : $provider->generateResponse($messages, ['max_tokens' => $maxTokens]);
+        $stopped = (bool)$response->stopped;
+        $text = trim($response->text);
+        if ($text === '' && !$stopped) {
             throw new \RuntimeException('The AI did not answer. Please try again.');
         }
 

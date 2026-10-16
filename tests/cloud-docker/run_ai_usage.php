@@ -179,5 +179,54 @@ check($A, 'a limit below the use shows the pause on the page', function () use (
 
     return strpos($page['body'], 'The monthly allowance has been used') !== false && strpos($page['body'], 'paused') !== false ? true : substr(strip_tags($page['body']), 0, 300);
 });
+
+// ---- how long unanswered learner questions are kept
+$keep = function () { return (int)(Seed::all("SELECT param_value FROM core_setting WHERE param_name = 'aicore_unanswered_days'" . (Seed::has('core_setting', 'tenant_id') ? ' AND (tenant_id IS NULL OR tenant_id = 0)' : ''))[0]['param_value'] ?? -1); };
+Seed::exec("DELETE FROM core_setting WHERE param_name = 'aicore_unanswered_days'");
+Seed::insert('core_setting', ['param_name' => 'aicore_unanswered_days', 'param_value' => '0', 'value_type' => 'int', 'max_size' => 3, 'pack' => 'AiCore', 'regroup' => 99, 'sequence' => 111]);
+check($A, 'the days for unanswered questions start at 0 (nothing kept)', function () use ($keep) {
+    return $keep() === 0 ? true : $keep();
+});
+check($A, 'an administrator who is not the super administrator, and the god administrator of a tenant, cannot change the days (403) and nothing changes', function () use ($keep) {
+    $a = hit('/savekeep', ['level' => 'admin'], ['token' => 'tok', 'days' => '30']);
+    $t = hit('/savekeep', ['level' => 'god', 'tenant' => 1], ['token' => 'tok', 'days' => '30']);
+
+    return [$a['status'], $t['status']] === [403, 403] && $keep() === 0 ? true : json_encode([$a['status'], $t['status'], $keep()]);
+});
+check($A, 'a wrong token and a bad number (letters, negative, over 365, decimal, empty) change nothing', function () use ($keep) {
+    $bad = [['token' => 'wrong', 'days' => '30'], ['token' => 'tok', 'days' => 'abc'], ['token' => 'tok', 'days' => '-1'], ['token' => 'tok', 'days' => '366'], ['token' => 'tok', 'days' => '1.5'], ['token' => 'tok', 'days' => '']];
+    $out = [];
+    foreach ($bad as $post) { $out[] = hit('/savekeep', ['level' => 'god'], $post); }
+    $ok = $out[0]['status'] === 400;
+    for ($i = 1; $i < count($out); $i++) { $ok = $ok && strpos($out[$i]['location'], 'msg=keepinvalid') !== false; }
+
+    return $ok && $keep() === 0 ? true : json_encode([array_column($out, 'status'), array_column($out, 'location'), $keep()]);
+});
+check($A, 'the super administrator sets the days: the page shows them, the change is audited with the old and new number, and a tenant row is left alone', function () use ($keep) {
+    @unlink(sys_get_temp_dir() . '/usage_audit.log');
+    if (Seed::has('core_setting', 'tenant_id')) {
+        Seed::exec("DELETE FROM core_setting WHERE param_name = 'aicore_unanswered_days' AND tenant_id = 1");
+        Seed::insert('core_setting', ['param_name' => 'aicore_unanswered_days', 'param_value' => '7', 'value_type' => 'int', 'max_size' => 3, 'pack' => 'AiCore', 'regroup' => 99, 'sequence' => 111, 'tenant_id' => 1]);
+    }
+    $r = hit('/savekeep', ['level' => 'god'], ['token' => 'tok', 'days' => '30']);
+    $page = hit('/usage', ['level' => 'god']);
+    $log = (string)@file_get_contents(sys_get_temp_dir() . '/usage_audit.log');
+    $tenantRow = Seed::has('core_setting', 'tenant_id') ? (int)Seed::all("SELECT param_value FROM core_setting WHERE param_name = 'aicore_unanswered_days' AND tenant_id = 1")[0]['param_value'] : 7;
+    if (Seed::has('core_setting', 'tenant_id')) { Seed::exec("DELETE FROM core_setting WHERE param_name = 'aicore_unanswered_days' AND tenant_id = 1"); }
+
+    return $keep() === 30 && strpos($r['location'], 'msg=keepsaved') !== false && strpos($page['body'], 'name="days"') !== false && strpos($page['body'], 'value="30"') !== false && $tenantRow === 7
+        && strpos($log, 'aicore.unanswered_days_changed') !== false && strpos((string)(json_decode(trim((string)strtok($log, "\n")), true)['details'] ?? ''), '"0" → "30"') !== false ? true : json_encode([$keep(), $r['location'], $tenantRow, substr($log, 0, 400)]);
+});
+check($A, 'setting 0 deletes what the platform kept, and keeps what a tenant kept', function () use ($keep) {
+    Seed::exec('DELETE FROM aicore_unanswered');
+    Seed::insert('aicore_unanswered', ['tenant_id' => null, 'plugin' => 'courseassistant', 'course_id' => 1, 'question_key' => sha1('a'), 'question' => 'A platform question', 'times' => 1, 'status' => 'open', 'first_seen' => date('Y-m-d H:i:s'), 'last_seen' => date('Y-m-d H:i:s')]);
+    Seed::insert('aicore_unanswered', ['tenant_id' => 1, 'plugin' => 'courseassistant', 'course_id' => 1, 'question_key' => sha1('b'), 'question' => 'A tenant question', 'times' => 1, 'status' => 'open', 'first_seen' => date('Y-m-d H:i:s'), 'last_seen' => date('Y-m-d H:i:s')]);
+    $r = hit('/savekeep', ['level' => 'god'], ['token' => 'tok', 'days' => '0']);
+    $platform = (int)array_values(Seed::all('SELECT COUNT(*) FROM aicore_unanswered WHERE tenant_id IS NULL')[0])[0];
+    $tenant = (int)array_values(Seed::all('SELECT COUNT(*) FROM aicore_unanswered WHERE tenant_id = 1')[0])[0];
+    Seed::exec('DELETE FROM aicore_unanswered');
+
+    return $keep() === 0 && $platform === 0 && $tenant === 1 ? true : json_encode([$keep(), $platform, $tenant]);
+});
 proc_terminate($server);
 finish(__DIR__ . '/out/ai_usage_' . getDatabaseDriver() . '.json');

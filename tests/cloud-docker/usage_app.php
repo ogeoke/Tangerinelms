@@ -23,4 +23,5 @@ $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 $c = (new ReflectionClass('TestAicoreAdm'))->newInstanceWithoutConstructor();
 $c->init();
 if ($path === '/savelimit') { $c->savelimit(); return; }
+if ($path === '/savekeep') { $c->savekeep(); return; }
 $c->usage();

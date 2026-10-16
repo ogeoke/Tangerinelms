@@ -44,7 +44,9 @@ if (\Plugin\ScormConverter\Api::available()) {
 }
 ```
 
-The caller needs no dependency on this plugin. Each lesson becomes one SCO, completed by reaching its end; modules become headings in the course outline. The HTML of every lesson goes through `HtmlGuard`, which keeps only plain text tags (paragraphs, headings, lists, bold, italic, underline, tables) and removes everything else, so what the caller sends cannot put a script or a picture into a package. Lessons with no text are left out and reported.
+The caller needs no dependency on this plugin. Each lesson becomes one SCO, completed by reaching its end; modules become headings in the course outline. The HTML of every lesson goes through `HtmlGuard`, which keeps only plain text tags (paragraphs, headings, lists, bold, italic, underline, tables) and removes everything else, so what the caller sends cannot put a script or a picture into a package through the HTML. Lessons with no text are left out and reported.
+
+**Pictures (version 1.2).** A lesson may bring `images`: a list of `['bytes' => <a PNG, JPEG or WebP file>, 'alt' => 'text']`, and its HTML puts each where it goes with a paragraph that holds only `[[image:N]]` (N from 0). The picture is checked here (a real PNG, JPEG or WebP of up to 3 MB, at most 12 a lesson), written as a file of the lesson's folder in the package, and shown as `<figure><img src="media/picture-N.jpg" alt="..."></figure>` where its place was. A place with no good picture is left out; a picture with no place is not packaged. `Api::takesPictures()` tells a caller whether this converter does this: an older one would show the place as text, so a caller must leave pictures out when it is false or missing.
 
 ## What is not converted
 

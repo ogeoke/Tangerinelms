@@ -22,6 +22,12 @@ final class Api
         return class_exists('PluginManager') && \PluginManager::is_plugin_active('ScormConverter') && Settings::enabled();
     }
 
+    /** Whether lessons handed over here may bring pictures (version 1.2): a caller that cannot be sure leaves them out, because a place for a picture would show as text in an older converter. */
+    public static function takesPictures(): bool
+    {
+        return true;
+    }
+
     /**
      * @param array  $course  title; intro (optional: title, html); modules: each title and lessons (each title and html)
      * @param string $version "1.2" or "2004"

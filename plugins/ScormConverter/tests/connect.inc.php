@@ -87,6 +87,33 @@ check('lessons: an unknown version becomes 1.2', (new LessonsPackager())->build(
 check('lessons: an introduction alone is not a course', throws(function () use ($d) { (new LessonsPackager())->build(['title' => 'T', 'intro' => ['html' => '<p>x</p>'], 'modules' => []], '1.2', "$d/i.zip"); }, InvalidArgumentException::class, 'no lesson') && !is_file("$d/i.zip"));
 check('lessons: lessons without any text give nothing to package', throws(function () use ($d) { (new LessonsPackager())->build(['title' => 'T', 'modules' => [['title' => 'M', 'lessons' => [['title' => 'L', 'html' => '<script>x</script>']]]]], '1.2', "$d/e.zip"); }, InvalidArgumentException::class) && !is_file("$d/e.zip"));
 check('lessons: nothing at all gives nothing', throws(function () use ($d) { (new LessonsPackager())->build([], '1.2', "$d/n.zip"); }, InvalidArgumentException::class));
+
+// ---- pictures in a lesson
+$jpg = (function () { $im = imagecreatetruecolor(40, 30); ob_start(); imagejpeg($im); return (string)ob_get_clean(); })();
+$png = (function () { $im = imagecreatetruecolor(40, 30); ob_start(); imagepng($im); return (string)ob_get_clean(); })();
+$d = fresh('pictures');
+$with = ['title' => 'Pictures', 'modules' => [['title' => 'M', 'lessons' => [
+    ['title' => 'Has pictures', 'html' => '<p>[[image:0]]</p><h3>Part</h3><p>Words here.</p><p>[[image:1]]</p><p>More words.</p><p>[[image:5]]</p><p><img src="http://evil.example/x.png" onerror="x()"> after</p>',
+        'images' => [['bytes' => $jpg, 'alt' => 'An "exit" <b>sign</b>'], ['bytes' => $png, 'alt' => '']]],
+    ['title' => 'Bad pictures', 'html' => '<p>Intro words.</p><p>[[image:0]]</p><p>[[image:1]]</p><p>Last words.</p>', 'images' => [['bytes' => '<?php system("id"); ?>', 'alt' => 'x'], ['bytes' => '<svg xmlns="http://www.w3.org/2000/svg"><script>1</script></svg>', 'alt' => 'y']]],
+    ['title' => 'Only places', 'html' => '<p>[[image:0]]</p>', 'images' => [['bytes' => $jpg, 'alt' => 'z']]],
+]]]];
+$made = (new LessonsPackager())->build($with, '1.2', "$d/p.zip");
+$names = zipNames("$d/p.zip");
+$page = (string)zipRead("$d/p.zip", 'sco1/index.html');
+check('pictures: a picture is a file of the lesson\'s folder and the page shows it where its place was', in_array('sco1/media/picture-1.jpg', $names, true) && in_array('sco1/media/picture-2.png', $names, true) && strpos($page, '<figure><img src="media/picture-1.jpg" alt="An &quot;exit&quot; &lt;b&gt;sign&lt;/b&gt;"></figure><h3>Part</h3>') !== false && strpos($page, '<p>Words here.</p><figure><img src="media/picture-2.png" alt=""></figure><p>More words.</p>') !== false);
+check('pictures: the file is the picture that was handed over, and the names are accepted by the LMS rules', zipRead("$d/p.zip", 'sco1/media/picture-1.jpg') === $jpg && array_filter($names, static function ($n) { return PackageRules::problem($n) !== null; }) === []);
+check('pictures: a place with no picture is left out, and a picture an html brings itself never reaches the page', strpos($page, '[[image') === false && strpos($page, 'evil.example') === false && strpos($page, 'onerror') === false && substr_count($page, '<img') === 2);
+$page2 = (string)zipRead("$d/p.zip", 'sco2/index.html');
+check('pictures: bytes that are not a picture (a script, an SVG) are not in the package and their places are left out', strpos($page2, '<img') === false && strpos($page2, '[[image') === false && !preg_grep('~^sco2/media/~', $names) && strpos($page2, 'Intro words.') !== false);
+check('pictures: a lesson that is only places for pictures has no text, so it is left out and reported', in_array('Only places', $made['skipped'], true) && !in_array('sco3/index.html', $names, true));
+check('pictures: no temporary file is left behind', count(glob(sys_get_temp_dir() . '/scopic*')) === 0);
+$many = ['title' => 'T', 'modules' => [['title' => 'M', 'lessons' => [['title' => 'L', 'html' => '<p>Words.</p>' . str_repeat('<p>[[image:0]]</p>', 1) . '<p>[[image:20]]</p>', 'images' => array_fill(0, 30, ['bytes' => $jpg, 'alt' => 'a'])]]]]];
+(new LessonsPackager())->build($many, '1.2', "$d/many.zip");
+check('pictures: a lesson brings no more than the limit, and a place past it is left out', count(preg_grep('~^sco1/media/~', zipNames("$d/many.zip"))) === 1 && strpos((string)zipRead("$d/many.zip", 'sco1/index.html'), 'picture-21') === false);
+$huge = ['title' => 'T', 'modules' => [['title' => 'M', 'lessons' => [['title' => 'L', 'html' => '<p>Words.</p><p>[[image:0]]</p>', 'images' => [['bytes' => $jpg . str_repeat('x', LessonsPackager::MAX_PICTURE_BYTES), 'alt' => 'a']]]]]]];
+(new LessonsPackager())->build($huge, '1.2', "$d/huge.zip");
+check('pictures: a picture over the size limit is left out', !preg_grep('~^sco1/media/~', zipNames("$d/huge.zip")));
 $big = ['title' => 'T', 'modules' => [['title' => 'M', 'lessons' => array_fill(0, LessonsPackager::MAX_LESSONS + 1, ['title' => 'L', 'html' => '<p>x</p>'])]]];
 check('lessons: far too many lessons are refused', throws(function () use ($d, $big) { (new LessonsPackager())->build($big, '1.2', "$d/big.zip"); }, InvalidArgumentException::class, 'more than'));
 check('lessons: odd input types do not break it', (function () use ($d) {

@@ -16,6 +16,9 @@ use Plugin\ScormConverter\Package\ScoPage;
 final class LessonsPackager
 {
     public const MAX_LESSONS = 300;
+    /** pictures one lesson may bring, and the size of one (they are drawn again by the caller; this is a limit of the package) */
+    public const MAX_PICTURES = 12;
+    public const MAX_PICTURE_BYTES = 3000000;
 
     private $builder;
 
@@ -25,7 +28,10 @@ final class LessonsPackager
     }
 
     /**
-     * @param array  $course  title; intro (optional: title, html); modules: each title and lessons (each title and html)
+     * @param array  $course  title; intro (optional: title, html); modules: each title and lessons (each title and html, and optionally images)
+     *                        A lesson's pictures are a list, each with bytes (a PNG, JPEG or WebP file) and alt; in the html a paragraph that holds only
+     *                        "[[image:N]]" is the place of the N-th picture (from 0). Nothing else in the html can bring a picture: the pictures are
+     *                        checked here and written as files of the package.
      * @param string $version "1.2" or "2004"
      *
      * @return array title, lessons (the SCOs written: title, module), skipped (titles of lessons without text), bytes, version
@@ -41,6 +47,7 @@ final class LessonsPackager
         $summary = [];
         $skipped = [];
         $options = ['version' => $version, 'threshold' => 100, 'minSeconds' => 0];
+        $temporary = [];
 
         $intro = is_array($course['intro'] ?? null) ? HtmlGuard::clean(self::text($course['intro']['html'] ?? '')) : '';
         if (self::hasText($intro)) {
@@ -53,14 +60,15 @@ final class LessonsPackager
             foreach (is_array($module) && is_array($module['lessons'] ?? null) ? $module['lessons'] : [] as $lesson) {
                 $lessonTitle = Names::clean(self::text(is_array($lesson) ? ($lesson['title'] ?? '') : ''), 'Lesson');
                 $html = HtmlGuard::clean(self::text(is_array($lesson) ? ($lesson['html'] ?? '') : ''));
-                if (!self::hasText($html)) {
+                if (!self::hasText(self::withoutPlaces($html))) {
                     $skipped[] = $lessonTitle;
                     continue;
                 }
+                [$html, $files] = self::pictures($html, is_array($lesson) && is_array($lesson['images'] ?? null) ? $lesson['images'] : [], $temporary);
                 if (count($items) >= self::MAX_LESSONS) {
                     throw new \InvalidArgumentException('The course has more than ' . self::MAX_LESSONS . ' lessons, which is more than one package should hold.');
                 }
-                $items[] = ['title' => $lessonTitle, 'module' => $moduleTitle, 'page' => ScoPage::render(['mode' => ScoPage::MODE_SCROLL, 'html' => $html, 'title' => $lessonTitle], $options), 'files' => []];
+                $items[] = ['title' => $lessonTitle, 'module' => $moduleTitle, 'page' => ScoPage::render(['mode' => ScoPage::MODE_SCROLL, 'html' => $html, 'title' => $lessonTitle], $options), 'files' => $files];
                 $summary[] = ['title' => $lessonTitle, 'module' => $moduleTitle];
             }
         }
@@ -70,9 +78,59 @@ final class LessonsPackager
         })) {
             throw new \InvalidArgumentException('There is no lesson with text to put in a package.');
         }
-        $built = $this->builder->build($items, $title, $version, $zipPath);
+        try {
+            $built = $this->builder->build($items, $title, $version, $zipPath);
+        } finally {
+            foreach ($temporary as $file) {
+                @unlink($file);
+            }
+        }
 
         return ['title' => $title, 'lessons' => $summary, 'skipped' => $skipped, 'bytes' => $built['bytes'], 'version' => $version];
+    }
+
+    /**
+     * Puts the pictures of a lesson where it has their places. A picture that is not a real PNG, JPEG or WebP file, is too big or is one too many is
+     * left out, and so is a place that has no picture: the lesson is still made.
+     *
+     * @param string[] $temporary the temporary files written, to be taken away when the package is made (filled in)
+     *
+     * @return array [html, files (path inside the lesson's folder => local file)]
+     */
+    private static function pictures(string $html, array $images, array &$temporary): array
+    {
+        $files = [];
+        $figures = [];
+        // only a picture that has its place in the lesson goes into the package
+        preg_match_all('~<p>\[\[image:(\d{1,2})\]\]</p>~', $html, $used);
+        $used = array_map('intval', $used[1]);
+        foreach (array_slice(array_values($images), 0, self::MAX_PICTURES) as $n => $image) {
+            if (!in_array($n, $used, true)) {
+                continue;
+            }
+            $bytes = is_array($image) && is_string($image['bytes'] ?? null) ? $image['bytes'] : '';
+            $info = $bytes !== '' && strlen($bytes) <= self::MAX_PICTURE_BYTES ? @getimagesizefromstring($bytes) : false;
+            $extension = is_array($info) ? ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'][$info['mime'] ?? ''] ?? null : null;
+            $local = $extension !== null ? tempnam(sys_get_temp_dir(), 'scopic') : false;
+            if ($extension === null || $local === false || file_put_contents($local, $bytes) !== strlen($bytes)) {
+                continue;
+            }
+            $temporary[] = $local;
+            $name = 'picture-' . ($n + 1) . '.' . $extension;
+            $files['media/' . $name] = $local;
+            $figures[$n] = '<figure><img src="media/' . $name . '" alt="' . htmlspecialchars(mb_substr(trim(self::text($image['alt'] ?? '')), 0, 200), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '"></figure>';
+        }
+        $html = (string)preg_replace_callback('~<p>\[\[image:(\d{1,2})\]\]</p>~', static function (array $m) use ($figures): string {
+            return $figures[(int)$m[1]] ?? '';
+        }, $html);
+
+        return [$html, $files];
+    }
+
+    /** the lesson's html without the places of its pictures, to tell whether it has any text */
+    private static function withoutPlaces(string $html): string
+    {
+        return (string)preg_replace('~<p>\[\[image:\d{1,2}\]\]</p>~', '', $html);
     }
 
     /** a value from the caller as text: anything that is not a string or a number is nothing */

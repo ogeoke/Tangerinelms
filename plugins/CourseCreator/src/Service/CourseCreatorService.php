@@ -5,6 +5,7 @@ namespace Plugin\CourseCreator\Service;
 use Plugin\AiCore\Ai\ProviderFactory;
 use Plugin\AiCore\Limit\RateLimiter;
 use Plugin\CourseCreator\Content\CourseBuilder;
+use Plugin\CourseCreator\Content\TestBuilder;
 use Plugin\CourseCreator\Content\CourseScope;
 use Plugin\CourseCreator\Content\MaterialReader;
 use Plugin\CourseCreator\Draft\CourseDraft;
@@ -38,10 +39,11 @@ final class CourseCreatorService
     private $rateLimiter;
     private $courseWriter;
     private $builder;
+    private $tests;
     private $scorm;
 
     /** @param callable|null $courseWriter fn(int $courseId, string $descriptionHtml): bool, for tests */
-    public function __construct(?CourseScope $scope = null, ?MaterialReader $reader = null, ?DraftRepository $drafts = null, ?ProviderFactory $providers = null, ?RateLimiter $rateLimiter = null, ?callable $courseWriter = null, ?CourseBuilder $builder = null, ?ScormExport $scorm = null)
+    public function __construct(?CourseScope $scope = null, ?MaterialReader $reader = null, ?DraftRepository $drafts = null, ?ProviderFactory $providers = null, ?RateLimiter $rateLimiter = null, ?callable $courseWriter = null, ?CourseBuilder $builder = null, ?ScormExport $scorm = null, ?TestBuilder $tests = null)
     {
         $this->scorm = $scorm ?: new ScormExport();
         $this->scope = $scope ?: new CourseScope();
@@ -51,6 +53,7 @@ final class CourseCreatorService
         $this->rateLimiter = $rateLimiter ?: new RateLimiter('coursecreator');
         $this->courseWriter = $courseWriter;
         $this->builder = $builder ?: new CourseBuilder();
+        $this->tests = $tests ?: new TestBuilder();
     }
 
     /** What the screen shows for a course: its name, the lessons that can be read, and the drafts made so far. */
@@ -342,6 +345,62 @@ final class CourseCreatorService
         $draft['content'] = $content;
 
         return $draft;
+    }
+
+    /**
+     * Puts questions of a draft of test questions into a NEW test of the draft's course. The test is added to the course hidden; the administrator
+     * checks it and sets every option of the test, as for a test made by hand. A test that exists is never touched. The AI is not asked anything here.
+     *
+     * @param int[] $picked the numbers (from 0) of the questions to use
+     *
+     * @return array test_id, organization_id, questions, title
+     *
+     * @throws \InvalidArgumentException for a draft that is not one of test questions, or no question chosen
+     * @throws \RuntimeException         when the LMS could not make the test
+     */
+    public function addToTest(int $userId, int $draftId, string $title, array $picked): array
+    {
+        $draft = $this->draft($draftId, $userId);
+        if ($draft['kind'] !== DraftRepository::KIND_QUESTIONS || $draft['course_id'] <= 0 || $draft['status'] !== DraftRepository::STATUS_DRAFT) {
+            throw new \InvalidArgumentException('Only the questions of a draft that is still open can be put in a test.');
+        }
+        $all = (array)($draft['content']['questions'] ?? []);
+        $chosen = [];
+        // whole numbers only: anything else in the request is not a question number
+        $numbers = array_filter($picked, static function ($value): bool {
+            return is_int($value) || (is_string($value) && ctype_digit($value));
+        });
+        foreach (array_unique(array_map('intval', $numbers)) as $index) {
+            if (isset($all[$index])) {
+                $chosen[$index] = $all[$index];
+            }
+        }
+        if (!$chosen) {
+            throw new \InvalidArgumentException('Tick at least one question.');
+        }
+        ksort($chosen);
+        $title = CourseDraft::title($title);
+        $title = $title !== '' ? mb_substr($title, 0, 120) : CourseDraft::title(mb_substr('Test: ' . $draft['course']['name'], 0, 120));
+        // claim the draft first, so a second click or a second tab cannot make a second test at the same time
+        if (!$this->drafts->claim($draftId, DraftRepository::STATUS_DRAFT, DraftRepository::STATUS_CREATING)) {
+            throw new \RuntimeException('These questions are being put in a test already. Please wait a moment.');
+        }
+        try {
+            $built = $this->tests->create($draft['course_id'], $title, array_values($chosen), $userId);
+        } catch (\Throwable $e) {
+            $this->drafts->setStatus($draftId, DraftRepository::STATUS_DRAFT);
+
+            throw $e instanceof \RuntimeException || $e instanceof \InvalidArgumentException ? $e : new \RuntimeException('The test could not be made.');
+        }
+        $content = $draft['content'];
+        $content['tests'][] = ['id' => $built['test_id'], 'title' => $title, 'questions' => $built['questions'], 'at' => date('Y-m-d H:i:s')];
+        $this->drafts->updateContent($draftId, $content);
+        $this->drafts->setStatus($draftId, DraftRepository::STATUS_DRAFT);
+        $this->audit('Course Creator Test Created', 'A test was made from the questions of an AI draft', 'course_creator.test_created', $draft['course_id'], (string)$draft['course']['name'], [
+            'Draft' => (string)$draftId, 'Test' => $title, 'Test ID' => (string)$built['test_id'], 'Questions' => (string)$built['questions'], 'Shown to learners' => 'no, until the administrator makes it visible',
+        ]);
+
+        return $built + ['title' => $title];
     }
 
     /**

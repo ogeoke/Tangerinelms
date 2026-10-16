@@ -41,11 +41,26 @@ This is a soft link, not a requirement: the manifest lists the converter as an *
 
 If the AI is off, not configured, over the site's monthly allowance, or the reply is not usable, the author gets a plain message and nothing is saved.
 
+## Putting questions into a test (version 1.5)
+
+A draft of test questions has a **Make a new test with the ticked questions** button (for an administrator who may change courses). Tick the questions to keep, give the test a title, press the button:
+
+- A **new** test is made in the draft's course. A test that exists is never opened, changed or added to.
+- It is made the way the LMS makes any test, with the LMS's own code: the test row as the "new test" form saves it (title and description), every question through the LMS's own question class (the same as a question imported from a GIFT file with one right answer: a **single answer** question, four answers, the right one scoring 1 and the others 0, no penalty, on one page, in the order of the draft, no question-bank category), and the test as a learning object of the course. The explanation the AI wrote is the comment of the right answer.
+- **The AI sets no option.** Time, points, how the questions are shown, shuffling, feedback, pages, who sees the result: all stay as the LMS creates a new test, for the administrator to set. The question types that need more thought (several right answers, free text, matching) are not made.
+- The test is added to the course **hidden**, so no learner sees it until the administrator has opened it in the course, set its options and made it visible.
+- The text is stored the way the editor stores it (markup characters as entities), whatever the AI wrote.
+- If anything fails, or the LMS's own object code ends the request, the test and its questions are taken away: nothing half made is left. Two clicks cannot make two tests at once; a draft that was used is marked on its page ("Already put in a test") and asks before making another.
+- Audit: `course_creator.test_created`, with the draft, the test's title and number, and the count of questions; never the questions.
+- No AI call is made and nothing counts against the hourly limit.
+
+**What was checked and what was not.** The unit tests, and `tests/cloud-docker/run_course_creator_test.php` (kept on the `test/cloud-docker-harness` branch) on MySQL 8 and SQL Server 2022: what is written, that an existing test is unchanged, that a failure leaves nothing, and the real controller over HTTP. It has **not** been run on a real LMS or with the LMS's own test screens: open the new test in the course and check how it reads and plays before relying on it. On MySQL columns that hold only 3-byte characters (the `utf8` character set), an emoji in a question cannot be stored: that is a limit of the LMS's tables, not of this plugin.
+
 ## Safety
 
 - **Permission**: the screen needs the Course Creator menu permission; every course id and draft id from the request is checked against the administrator's own course list and tenant before anything is read or changed. A draft of a course that does not exist yet can only be opened by the one who made it.
 - **Tenants**: drafts carry the tenant; every read and write is limited to the current tenant, whatever id is asked for. The platform site sees only its own drafts.
-- **Changes**: only by POST with a per-session token. Everything is audited without the text: `course_creator.questions_drafted`, `outline_drafted`, `course_planned`, `lesson_drafted`, `lesson_stopped`, `course_created` (with the counts), `description_applied` (with the old and new description), `draft_discarded`, `error`.
+- **Changes**: only by POST with a per-session token. Everything is audited without the text: `course_creator.questions_drafted`, `outline_drafted`, `course_planned`, `lesson_drafted`, `lesson_stopped`, `test_created`, `course_created` (with the counts), `description_applied` (with the old and new description), `draft_discarded`, `error`.
 - **What reaches the LMS**: titles have quotes, backslashes and tags removed (the LMS course code puts some fields into SQL without escaping them), and lesson text is escaped before it becomes a page; only headings, lists and bold are made.
 - **Source material** of a new course is kept in the draft only until the course is created or the draft is discarded. Text pasted for an existing course is never kept.
 - **Output**: everything the AI wrote is shown escaped. In the CSV export a cell that starts with `=`, `+`, `-` or `@` is prefixed so a spreadsheet shows it as text.
@@ -70,7 +85,6 @@ The provider, key and model are AiCore's.
 
 ## Not in this version
 
-- Putting the questions into a test directly. The Forma test tables have several question types and scoring options; for now the author downloads the CSV or text and adds the questions they keep.
 - Tests, quizzes, images, video and files inside a created course. The created course has text lessons only; the author adds the rest in the course administration.
 - Drafting from the questions learners ask the Course Assistant that have no answer. That would tie the two plugins together; it will come through AiCore.
 - Writing all the lessons in one click (each lesson is one call, so the author controls the cost and the time).

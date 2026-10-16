@@ -25,7 +25,7 @@ class DraftRepository extends SqlRepository
         $tenant = Tenant::currentId();
         $ok = sql_query('INSERT INTO coursecreator_drafts (tenant_id, course_id, kind, status, created_by, content_json, sources_json, created_at) VALUES ('
             . ($tenant === null ? 'NULL' : $tenant) . ', ' . $courseId . ', ' . $this->q($kind) . ', ' . $this->q(self::STATUS_DRAFT) . ', ' . $userId . ', '
-            . $this->q(json_encode($content, JSON_UNESCAPED_UNICODE)) . ', ' . $this->q(json_encode($sources, JSON_UNESCAPED_UNICODE)) . ', ' . $this->now() . ')');
+            . $this->qJson($content, JSON_UNESCAPED_UNICODE) . ', ' . $this->qJson($sources, JSON_UNESCAPED_UNICODE) . ', ' . $this->now() . ')');
         if (!$ok) {
             throw new \RuntimeException('The draft could not be saved.');
         }
@@ -64,6 +64,14 @@ class DraftRepository extends SqlRepository
         return (bool)sql_query('UPDATE coursecreator_drafts SET course_id = ' . $courseId . ', updated_at = ' . $this->now() . ' WHERE id = ' . $id . $this->tenantCondition());
     }
 
+    /** Changes the status only if it is still $from, and says whether this call was the one that changed it (so two clicks cannot both go on). */
+    public function claim(int $id, string $from, string $to): bool
+    {
+        sql_query('UPDATE coursecreator_drafts SET status = ' . $this->q($to) . ', updated_at = ' . $this->now() . ' WHERE id = ' . $id . ' AND status = ' . $this->q($from) . $this->tenantCondition());
+
+        return (int)sql_affected_rows() === 1;
+    }
+
     public function setStatus(int $id, string $status): bool
     {
         return (bool)sql_query('UPDATE coursecreator_drafts SET status = ' . $this->q($status) . ', updated_at = ' . $this->now() . ' WHERE id = ' . $id . $this->tenantCondition());
@@ -71,7 +79,7 @@ class DraftRepository extends SqlRepository
 
     public function updateContent(int $id, array $content): bool
     {
-        return (bool)sql_query('UPDATE coursecreator_drafts SET content_json = ' . $this->q(json_encode($content, JSON_UNESCAPED_UNICODE)) . ', updated_at = ' . $this->now() . ' WHERE id = ' . $id . $this->tenantCondition());
+        return (bool)sql_query('UPDATE coursecreator_drafts SET content_json = ' . $this->qJson($content, JSON_UNESCAPED_UNICODE) . ', updated_at = ' . $this->now() . ' WHERE id = ' . $id . $this->tenantCondition());
     }
 
     private function tenantCondition(): string
@@ -86,8 +94,8 @@ class DraftRepository extends SqlRepository
         return [
             'id' => (int)$row['id'], 'course_id' => (int)$row['course_id'], 'kind' => (string)$row['kind'], 'status' => (string)$row['status'],
             'created_by' => (int)$row['created_by'], 'created_at' => (string)$row['created_at'],
-            'content' => json_decode((string)$row['content_json'], true) ?: [],
-            'sources' => json_decode((string)($row['sources_json'] ?? ''), true) ?: [],
+            'content' => \Plugin\AiCore\Support\JsonColumn::decode($row['content_json']),
+            'sources' => \Plugin\AiCore\Support\JsonColumn::decode($row['sources_json'] ?? ''),
         ];
     }
 }

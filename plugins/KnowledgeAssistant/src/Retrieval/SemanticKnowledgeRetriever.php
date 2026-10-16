@@ -80,7 +80,7 @@ final class SemanticKnowledgeRetriever implements KnowledgeRetrieverInterface
             if (!$visible[$itemId]) {
                 continue;
             }
-            $metadata = json_decode((string)$row['metadata_json'], true) ?: [];
+            $metadata = \Plugin\AiCore\Support\JsonColumn::decode($row['metadata_json']);
             $rows[] = [
                 'knowledge_item_id' => $itemId,
                 'content_id' => $row['content_id'] !== null ? (int)$row['content_id'] : null,

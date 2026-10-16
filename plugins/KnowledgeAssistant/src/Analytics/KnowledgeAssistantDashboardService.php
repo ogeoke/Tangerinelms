@@ -13,7 +13,7 @@ final class KnowledgeAssistantDashboardService extends SqlRepository
         $events = $this->knowledgeEvents();
         $confidence = ['high' => 0, 'medium' => 0, 'low' => 0, 'none' => 0];
         foreach ($events as $event) {
-            $details = json_decode((string)($event['details_json'] ?? ''), true) ?: [];
+            $details = \Plugin\AiCore\Support\JsonColumn::decode($event['details_json'] ?? '');
             $level = (string)($details['confidence']['level'] ?? '');
             if (isset($confidence[$level])) ++$confidence[$level];
         }
@@ -78,7 +78,7 @@ final class KnowledgeAssistantDashboardService extends SqlRepository
         $usage = [];
         foreach ($this->rows("SELECT sources_json FROM knowledge_chat_messages WHERE role = 'assistant' AND sources_json IS NOT NULL") as $row) {
             $seen = [];
-            foreach (json_decode((string)$row['sources_json'], true) ?: [] as $source) {
+            foreach (\Plugin\AiCore\Support\JsonColumn::decode($row['sources_json']) as $source) {
                 $id = (int)($source['id'] ?? 0);
                 if ($id <= 0 || isset($seen[$id])) continue;
                 $seen[$id] = true;

@@ -23,6 +23,8 @@ function sql_query($sql)
 function sql_escape_string($s) { return addslashes((string)$s); }
 function sql_get_current_date() { return 'NOW()'; }
 function sql_insert_id() { return 41; }
+function getDatabaseDriver() { return $GLOBALS['driver'] ?? 'mysqli'; }
+function sql_affected_rows() { return $GLOBALS['affected'] ?? 1; }
 function isCloudInstance() { return $GLOBALS['tenant'] !== null; }
 function getCurrentTenantId() { return $GLOBALS['tenant']; }
 
@@ -40,6 +42,24 @@ foreach (['Plugin\\CourseCreator\\' => __DIR__ . '/../src/', 'Plugin\\AiCore\\' 
             }
         }
     });
+}
+
+class QuestionRaw
+{
+    public $qtype = null;
+    public $id_category = 0;
+    public $quest_text = false;
+    public $difficult = 3;
+    public $time_assigned = 0;
+    public $answers = [];
+}
+class AnswerRaw
+{
+    public $is_correct = 0;
+    public $text = false;
+    public $comment = false;
+    public $score_correct = 0;
+    public $score_penalty = 0;
 }
 
 use FormaLms\lib\Get;
@@ -164,6 +184,17 @@ $GLOBALS['tenant'] = 5;
 $GLOBALS['sql_log'] = [];
 $repo->save(7, 'questions', 3, [], []);
 check('repository: a tenant draft is saved with its tenant', strpos($GLOBALS['sql_log'][0], 'VALUES (5, 7') !== false);
+$GLOBALS['sql_log'] = [];
+$GLOBALS['tenant'] = null;
+$GLOBALS['affected'] = 1;
+check('repository: claim changes the status only if it still is the old one, on the platform only, and says it did', $repo->claim(9, 'draft', 'creating') === true && strpos($GLOBALS['sql_log'][0], "SET status = 'creating'") !== false && strpos($GLOBALS['sql_log'][0], "AND status = 'draft'") !== false && strpos($GLOBALS['sql_log'][0], 'tenant_id IS NULL') !== false);
+$GLOBALS['affected'] = 0;
+check('repository: claim says no when another click got there first', $repo->claim(9, 'draft', 'creating') === false);
+unset($GLOBALS['affected']);
+$GLOBALS['tenant'] = 5;
+$repo->claim(9, 'draft', 'creating');
+check('repository: claim is limited to the tenant', strpos(end($GLOBALS['sql_log']), 'tenant_id = 5') !== false);
+$GLOBALS['tenant'] = null;
 foreach (['find' => static function ($r) { $r->find(9); }, 'forCourse' => static function ($r) { $r->forCourse(7); }, 'setStatus' => static function ($r) { $r->setStatus(9, 'used'); }, 'updateContent' => static function ($r) { $r->updateContent(9, []); }] as $name => $call) {
     $GLOBALS['sql_log'] = [];
     $GLOBALS['tenant'] = 5;
@@ -235,6 +266,19 @@ class FakeDrafts extends DraftRepository
     {
         $this->rows[$id]['status'] = $status;
         $this->statuses[] = [$id, $status];
+
+        return true;
+    }
+
+    public $claimFails = false;
+
+    public function claim(int $id, string $from, string $to): bool
+    {
+        if ($this->claimFails || ($this->rows[$id]['status'] ?? '') !== $from) {
+            return false;
+        }
+        $this->rows[$id]['status'] = $to;
+        $this->statuses[] = [$id, $to];
 
         return true;
     }
@@ -353,10 +397,26 @@ class FakeBuilder extends \Plugin\CourseCreator\Content\CourseBuilder
     }
 }
 
+class FakeTests extends \Plugin\CourseCreator\Content\TestBuilder
+{
+    public $calls = [];
+    public $fail = null;
+
+    public function create(int $courseId, string $title, array $questions, int $userId): array
+    {
+        $this->calls[] = [$courseId, $title, $questions, $userId];
+        if ($this->fail !== null) {
+            throw $this->fail;
+        }
+
+        return ['test_id' => 501, 'organization_id' => 902, 'questions' => count($questions)];
+    }
+}
+
 function build(array $lessons = null): array
 {
     global $page;
-    $scope = new FakeScope();
+    $scope = $GLOBALS['scope'] = new FakeScope();
     $reader = new FakeReader();
     $reader->lessons = $lessons ?? [
         ['id' => 11, 'title' => 'Evacuation', 'type' => 'htmlpage', 'resource_id' => 1, 'text' => $page],
@@ -379,7 +439,7 @@ function build(array $lessons = null): array
         $GLOBALS['scormCalls'][] = [$course, $version, $userId];
 
         return ['token' => str_repeat('a', 32), 'url' => 'index.php?r=alms/scormconverter/result&token=' . str_repeat('a', 32), 'lessons' => 3, 'skipped' => ['Not written'], 'bytes' => 100];
-    }));
+    }), $GLOBALS['tests'] = new FakeTests());
 
     $GLOBALS['builder'] = $builder;
 

@@ -188,7 +188,31 @@ class CoursecreatorAlmsController extends AlmsController
             $this->redirect('course', ['id' => $draft['id']]);
         }
         $this->flash();
-        $this->render('draft', ['draft' => $draft, 'token' => $this->token(), 'scorm' => $this->scormOffered()]);
+        $this->render('draft', ['draft' => $draft, 'token' => $this->token(), 'scorm' => $this->scormOffered(), 'canAddToTest' => (bool)checkPerm('mod', true, 'course', 'lms')]);
+    }
+
+    /**
+     * Puts the chosen questions of a draft into a new test of the draft's course. Needs the permission to change courses. The test is made hidden;
+     * the administrator sets its options and makes it visible in the course, as for any test.
+     */
+    public function addtotest()
+    {
+        $this->post();
+        if (!checkPerm('mod', true, 'course', 'lms')) {
+            http_response_code(403);
+            exit('Access denied.');
+        }
+        $id = (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0);
+        try {
+            $built = (new CourseCreatorService())->addToTest($this->userId(), $id, (string)($_POST['title'] ?? ''), is_array($_POST['q'] ?? null) ? $_POST['q'] : []);
+            $this->redirect('draft', ['id' => $id, 'ok' => 'The test "' . $built['title'] . '" was made in the course with ' . $built['questions'] . ' question' . ($built['questions'] === 1 ? '' : 's')
+                . '. It is hidden from learners. Open it in the course to set its options, check the questions and make it visible.']);
+        } catch (\Plugin\AiCore\Ai\AiException | \InvalidArgumentException | \RuntimeException $e) {
+            $this->redirect('draft', ['id' => $id, 'error' => $e->getMessage()]);
+        } catch (\Throwable $e) {
+            $this->logFailure($e);
+            $this->redirect('draft', ['id' => $id, 'error' => 'The test could not be made right now. Nothing was added. Please try again later.']);
+        }
     }
 
     /** Exports a course draft (one that has already become a course, or any other) as a SCORM package. */

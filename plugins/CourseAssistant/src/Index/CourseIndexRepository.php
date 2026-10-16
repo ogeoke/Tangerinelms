@@ -13,7 +13,7 @@ class CourseIndexRepository extends SqlRepository
         if ($row === null) {
             return null;
         }
-        $row['summary'] = json_decode((string)$row['summary_json'], true) ?: [];
+        $row['summary'] = \Plugin\AiCore\Support\JsonColumn::decode($row['summary_json']);
 
         return $row;
     }
@@ -33,7 +33,7 @@ class CourseIndexRepository extends SqlRepository
                 . (int)$chunk['sort_order'] . ', ' . $this->now() . ')');
         }
         sql_query('INSERT INTO courseassistant_index (course_id, tenant_id, signature, summary_json, indexed_at) VALUES ('
-            . $courseId . ', ' . $tenant . ', ' . $this->q($signature) . ', ' . $this->q(json_encode($summary)) . ', ' . $this->now() . ')');
+            . $courseId . ', ' . $tenant . ', ' . $this->q($signature) . ', ' . $this->qJson($summary, 0) . ', ' . $this->now() . ')');
     }
 
     /** @return array rows in reading order */

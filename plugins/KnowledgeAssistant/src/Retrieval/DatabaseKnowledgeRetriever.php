@@ -41,7 +41,7 @@ final class DatabaseKnowledgeRetriever implements KnowledgeRetrieverInterface
                 $itemId = (int)$row['knowledge_item_id'];
                 if (!array_key_exists($itemId, $visible)) $visible[$itemId] = $this->knowledge->getVisibleItem($itemId, false) !== null;
                 if (!$visible[$itemId] || (float)$row['relevance'] <= 0) continue;
-                $metadata = json_decode((string)$row['metadata_json'], true) ?: [];
+                $metadata = \Plugin\AiCore\Support\JsonColumn::decode($row['metadata_json']);
                 $rows[] = ['knowledge_item_id' => $itemId, 'content_id' => $row['content_id'] !== null ? (int)$row['content_id'] : null, 'faq_item_id' => $row['faq_item_id'] !== null ? (int)$row['faq_item_id'] : null, 'attachment_id' => $row['attachment_id'] !== null ? (int)$row['attachment_id'] : null, 'chunk_type' => $row['chunk_type'], 'title' => $row['title'], 'content' => $row['content'], 'score' => (float)$row['relevance'], 'source_title' => $row['source_title'], 'source_type' => $row['source_type'], 'source_url' => $metadata['source_url'] ?? ('index.php?r=lms/knowledgerepo/view&id=' . $itemId), 'section' => $metadata['section'] ?? $row['title'], 'filename' => $metadata['filename'] ?? null, 'extension' => $metadata['extension'] ?? null];
                 if (count($rows) >= $limit) break;
             }

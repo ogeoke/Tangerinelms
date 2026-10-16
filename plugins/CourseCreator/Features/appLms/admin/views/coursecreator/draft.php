@@ -64,22 +64,42 @@ $back = 'index.php?r=alms/coursecreator/show&amp;course_id=' . (int)$draft['cour
         <?php } ?>
     <?php } elseif ($isQuestions) { ?>
         <p><strong>This is a draft written by an AI.</strong> It can be wrong. Check it against your material before you use it.</p>
-        <?php foreach ($content['questions'] as $i => $q) { ?>
-            <div style="margin-bottom:18px">
-                <p><strong><?= $i + 1 ?>. <?= $e($q['question']) ?></strong></p>
-                <ol type="A" style="margin-bottom:4px">
-                    <?php foreach ($q['options'] as $k => $option) { ?>
-                        <li<?= (int)$q['answer'] === $k ? ' style="font-weight:bold"' : '' ?>><?= $e($option) ?><?= (int)$q['answer'] === $k ? ' &nbsp;&#10003; correct' : '' ?></li>
-                    <?php } ?>
-                </ol>
-                <?php if ($q['explanation'] !== '') { ?><small>Why: <?= $e($q['explanation']) ?></small><?php } ?>
-            </div>
+        <?php $addable = !empty($canAddToTest) && $draft['course_id'] > 0 && $draft['status'] === 'draft'; ?>
+        <?php if (!empty($content['tests'])) { ?>
+            <p><strong>Already put in a test:</strong>
+                <?php foreach ($content['tests'] as $made) { ?>"<?= $e($made['title']) ?>" (<?= (int)$made['questions'] ?> question<?= (int)$made['questions'] === 1 ? '' : 's' ?>, <?= $e($made['at']) ?>)&nbsp; <?php } ?>
+                <a href="index.php?r=alms/course/modcourse&amp;id_course=<?= (int)$draft['course_id'] ?>">Open the course</a></p>
         <?php } ?>
+        <form method="post" action="index.php?r=alms/coursecreator/addtotest"<?= !empty($content['tests']) ? ' onsubmit="return confirm(\'These questions were already put in a test. Make another new test with them?\');"' : '' ?>>
+            <input type="hidden" name="token" value="<?= $e($token) ?>">
+            <input type="hidden" name="id" value="<?= (int)$draft['id'] ?>">
+            <?php foreach ($content['questions'] as $i => $q) { ?>
+                <div style="margin-bottom:18px">
+                    <p><?php if ($addable) { ?><label><input type="checkbox" name="q[]" value="<?= (int)$i ?>" checked> <?php } ?><strong><?= $i + 1 ?>. <?= $e($q['question']) ?></strong><?php if ($addable) { ?></label><?php } ?></p>
+                    <ol type="A" style="margin-bottom:4px">
+                        <?php foreach ($q['options'] as $k => $option) { ?>
+                            <li<?= (int)$q['answer'] === $k ? ' style="font-weight:bold"' : '' ?>><?= $e($option) ?><?= (int)$q['answer'] === $k ? ' &nbsp;&#10003; correct' : '' ?></li>
+                        <?php } ?>
+                    </ol>
+                    <?php if ($q['explanation'] !== '') { ?><small>Why: <?= $e($q['explanation']) ?></small><?php } ?>
+                </div>
+            <?php } ?>
+            <?php if ($addable) { ?>
+                <div class="well" style="padding:12px">
+                    <p><strong>Put the ticked questions in a test</strong></p>
+                    <p><label for="cc-testtitle">Title of the new test</label>
+                        <input type="text" name="title" id="cc-testtitle" class="form-control" maxlength="120" style="width:60%" value="<?= $e('Test: ' . $draft['course']['name']) ?>"></p>
+                    <p><small>A <em>new</em> test is made in this course; a test that exists is never changed. The AI only wrote the questions: they are single answer questions, one correct answer each, and the explanation is the comment of the right answer. Every option of the test (time, points, how questions are shown, feedback, pages) is left as the LMS makes a new test, for you to set. The test is hidden from learners until you make it visible in the course.</small></p>
+                    <button type="submit" class="btn btn-primary">Make a new test with the ticked questions</button>
+                </div>
+            <?php } elseif ($draft['course_id'] > 0 && $draft['status'] === 'draft') { ?>
+                <p><small>You do not have the permission to change courses, so the questions cannot be put in a test. You can still download them.</small></p>
+            <?php } ?>
+        </form>
         <p>
-            <a class="btn btn-primary" href="index.php?r=alms/coursecreator/download&amp;id=<?= (int)$draft['id'] ?>&amp;format=csv">Download CSV</a>
+            <a class="btn btn-default" href="index.php?r=alms/coursecreator/download&amp;id=<?= (int)$draft['id'] ?>&amp;format=csv">Download CSV</a>
             <a class="btn btn-default" href="index.php?r=alms/coursecreator/download&amp;id=<?= (int)$draft['id'] ?>&amp;format=txt">Download text</a>
         </p>
-        <p><small>Add the questions you keep to your test yourself. The CSV opens in a spreadsheet.</small></p>
     <?php } else { ?>
         <p><strong>This is a draft written by an AI.</strong> It can be wrong. Check it against your material before you use it.</p>
         <h3>Description</h3>

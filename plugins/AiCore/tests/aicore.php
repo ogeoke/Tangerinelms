@@ -47,6 +47,7 @@ use Plugin\AiCore\Limit\RateLimiter;
 use Plugin\AiCore\Support\Settings;
 use Plugin\AiCore\Support\Tenant;
 use Plugin\AiCore\Text\FileTextExtractor;
+use Plugin\AiCore\Support\JsonColumn;
 use Plugin\AiCore\Usage\UsageAccess;
 use Plugin\AiCore\Usage\UsageMeter;
 use Plugin\AiCore\Usage\UsageReport;
@@ -74,6 +75,7 @@ function sql_query($sql)
 function sql_fetch_assoc($res) { $row = $res->current(); $res->next(); return $row === null ? null : $row; }
 function sql_escape_string($s) { return addslashes((string)$s); }
 function sql_get_current_date() { return 'NOW()'; }
+function getDatabaseDriver() { return $GLOBALS['driver'] ?? 'mysqli'; }
 function sql_get_date_format($column, $format) { return " DATE_FORMAT($column, '%Y-%m-%d') "; }
 const ADMIN_GROUP_GODADMIN = '/framework/level/godadmin';
 const ADMIN_GROUP_ADMIN = '/framework/level/admin';
@@ -864,6 +866,21 @@ $tenants = $report->tenants($NOW);
 $check(array_column($tenants, 'id') === [9, 3, 4] && array_column($tenants, 'name') === ['Acme Ltd', 'three.example', 'Tenant 4'], 'usage screen: by tenant, the biggest first, named by title, else domain, else its number (ties by number)');
 $check(strpos($GLOBALS['queries'][0], 'tenant_id IS NOT NULL') !== false && $report->tenantName(9) === 'Acme Ltd' && $report->tenantName(1234) === null, 'usage screen: only tenants that used the AI; a tenant that does not exist has no name');
 Get::$settings = [];
+
+
+// ---- JSON in a text column: line breaks and quotes must survive
+$jsonData = ['t' => "line one\nline two\ttab", 'q' => 'a "quote"', 'b' => 'back\\slash', 'u' => 'Café 中文', 'n' => 1];
+$lit = JsonColumn::literal($jsonData);
+$check($lit[0] === "'" && substr($lit, -1) === "'" && stripslashes(substr($lit, 1, -1)) === json_encode($jsonData, JSON_UNESCAPED_UNICODE) && strpos(substr($lit, 1, -1), '\\\\n') !== false, 'json column: the document is written with its own backslashes (the escaping of the driver is all that is added; nothing is taken off)');
+$check(JsonColumn::decode(json_encode($jsonData, JSON_UNESCAPED_UNICODE)) === $jsonData, 'json column: a document reads back as it was (MySQL)');
+$check(JsonColumn::decode('') === [] && JsonColumn::decode(null) === [] && JsonColumn::decode('not json') === [] && JsonColumn::decode('"just a string"') === [] && JsonColumn::decode('5') === [], 'json column: empty, missing or unreadable text is an empty list, never an error');
+$GLOBALS['driver'] = 'mssql';
+$doubled = str_replace('\\', '\\\\', json_encode($jsonData, JSON_UNESCAPED_UNICODE));   // what the LMS's MSSQL driver stores: every backslash twice
+$check(JsonColumn::decode($doubled) === $jsonData, 'json column: on MSSQL the doubled backslashes are taken off first, so line breaks and quotes come back');
+$check(JsonColumn::decode('{"a":"no backslash"}') === ['a' => 'no backslash'], 'json column: on MSSQL a document without backslashes reads as it is');
+$check(JsonColumn::decode('{"a":"x\\\\y"}') === ['a' => 'x\\y'], 'json column: on MSSQL a text that cannot be read after taking the doubling off is read as it is (documents saved by the old code)');
+unset($GLOBALS['driver']);
+$check(JsonColumn::decode('{"a":"x\\\\ny"}') === ['a' => 'x\\ny'], 'json column: on MySQL nothing is taken off: a stored \\\\n is a backslash and an n');
 
 echo $fail ? "$fail failure(s)\n" : "all AiCore checks passed\n";
 exit($fail ? 1 : 0);

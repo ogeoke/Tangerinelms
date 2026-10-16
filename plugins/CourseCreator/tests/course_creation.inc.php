@@ -197,6 +197,62 @@ $provider->reply = "## Lifting\n\nBend your knees, keep the load close to your b
 $service->writeLesson(3, $id, 0, 0);
 check('stream lesson: without a callback nothing is streamed (the ordinary path is unchanged)', $provider->streamCalls === $streamsBefore);
 
+// --- putting the questions of a draft into a new test
+$builderBefore = $GLOBALS['builder'];
+[$tService, $tProvider, $tDrafts, $tLimiter, $tWritten] = build();
+$tProvider->reply = $good(5);
+$qid = $tService->draftQuestions(3, 7, [11], '', 5, 'medium');
+$tests = $GLOBALS['tests'];
+$aiCalls = count($tProvider->calls);
+$askedBefore = count($tLimiter->asked);
+$made = $tService->addToTest(3, $qid, '  Safety "check"  ', ['1', 3, '3', 'x', 99, -1]);
+check('test: only the chosen questions go in, in the order of the draft, each once (a number that is not a question is ignored)', $made['questions'] === 2 && $tests->calls[0][2] === [$tDrafts->rows[$qid]['content']['questions'][1], $tDrafts->rows[$qid]['content']['questions'][3]] && $tests->calls[0][0] === 7 && $tests->calls[0][3] === 3);
+check('test: the title is made safe for the LMS (no quotes) and kept', $tests->calls[0][1] === 'Safety ”check”' && $made['title'] === $tests->calls[0][1] && $made['test_id'] === 501);
+check('test: nothing is asked of the AI and nothing counts against the hourly limit', count($tProvider->calls) === $aiCalls && count($tLimiter->asked) === $askedBefore);
+check('test: the draft keeps a note of the test and is open again (so the questions can still be downloaded)', $tDrafts->rows[$qid]['content']['tests'][0]['id'] === 501 && $tDrafts->rows[$qid]['content']['tests'][0]['questions'] === 2 && $tDrafts->rows[$qid]['status'] === 'draft' && $tDrafts->statuses === [[$qid, 'creating'], [$qid, 'draft']]);
+check('test: the questions of the draft are not changed by it', count($tDrafts->rows[$qid]['content']['questions']) === 5);
+$ev = end($GLOBALS['audit'])[1];
+check('test: it is audited with the test and the counts only, not the questions, and says learners do not see it', $ev['event_type'] === 'course_creator.test_created' && $ev['context']['Questions'] === '2' && $ev['context']['Test ID'] === '501' && strpos(json_encode($ev), 'fire warden') === false && strpos(json_encode($ev), 'until the administrator makes it visible') !== false && $ev['resource']['id'] === 7);
+$tService->addToTest(3, $qid, '', [0]);
+check('test: no title gives "Test: " and the course name', strpos($tests->calls[1][1], 'Test: ') === 0 && mb_strlen($tests->calls[1][1]) <= 126);
+$tService->addToTest(3, $qid, str_repeat('long ', 60), [0]);
+check('test: a very long title is cut', mb_strlen($tests->calls[2][1]) <= 120);
+check('test: no question ticked is refused before anything is made', throws(function () use ($tService, $qid) { $tService->addToTest(3, $qid, 'T', []); }, InvalidArgumentException::class, 'Tick') && throws(function () use ($tService, $qid) { $tService->addToTest(3, $qid, 'T', [40, -3]); }, InvalidArgumentException::class, 'Tick') && count($tests->calls) === 3);
+$callsNow = count($tests->calls);
+$GLOBALS['scope']->courses = [];
+check('test: an administrator who cannot use the draft\'s course cannot put its questions in a test', throws(function () use ($tService, $qid) { $tService->addToTest(3, $qid, 'T', [0]); }, RuntimeException::class) && count($tests->calls) === $callsNow);
+$GLOBALS['scope']->courses = [7 => ['id' => 7, 'name' => 'Fire safety', 'code' => 'FS1', 'description' => '']];
+$planId = $tDrafts->save(7, 'outline', 3, ['description' => 'd', 'objectives' => ['a', 'b', 'c'], 'outline' => []], []);
+$courseDraftId = $tDrafts->save(0, 'course', 3, ['title' => 'x'], []);
+check('test: a draft that is not of test questions (an outline, a plan for a new course) is refused', throws(function () use ($tService, $planId) { $tService->addToTest(3, $planId, 'T', [0]); }, InvalidArgumentException::class, 'still open') && throws(function () use ($tService, $courseDraftId) { $tService->addToTest(3, $courseDraftId, 'T', [0]); }, InvalidArgumentException::class, 'still open') && count($tests->calls) === $callsNow);
+$tDrafts->rows[$qid]['status'] = 'discarded';
+check('test: a draft that was thrown away is refused', throws(function () use ($tService, $qid) { $tService->addToTest(3, $qid, 'T', [0]); }, InvalidArgumentException::class, 'still open') && count($tests->calls) === $callsNow);
+$tDrafts->rows[$qid]['status'] = 'draft';
+$tDrafts->claimFails = true;
+check('test: a second click while the first is working is stopped before it makes anything', throws(function () use ($tService, $qid) { $tService->addToTest(3, $qid, 'T', [0]); }, RuntimeException::class, 'already') && count($tests->calls) === $callsNow);
+$tDrafts->claimFails = false;
+$tests->fail = new RuntimeException('The LMS could not make the test, and nothing was added. Please try again.');
+$notesBefore = count($tDrafts->rows[$qid]['content']['tests']);
+check('test: when the LMS cannot make the test the author is told, the draft is open again and nothing is noted', throws(function () use ($tService, $qid) { $tService->addToTest(3, $qid, 'T', [0]); }, RuntimeException::class, 'nothing was added') && $tDrafts->rows[$qid]['status'] === 'draft' && count($tDrafts->rows[$qid]['content']['tests']) === $notesBefore);
+$tests->fail = new Error('boom');
+check('test: an unexpected error is turned into a plain message and the draft is open again', throws(function () use ($tService, $qid) { $tService->addToTest(3, $qid, 'T', [0]); }, RuntimeException::class, 'could not be made') && $tDrafts->rows[$qid]['status'] === 'draft');
+$tests->fail = null;
+
+$GLOBALS['builder'] = $builderBefore;
+
+// the question as the LMS's own import holds it
+$raw = \Plugin\CourseCreator\Content\TestBuilder::raw(['question' => 'Is 1 < 2 & "x" true?', 'options' => ['Yes', 'No', 'It\'s <b>maybe</b>', 'Never'], 'answer' => 2, 'explanation' => 'Because 1 < 2.']);
+check('raw: a single answer question with four answers', $raw->qtype === 'choice' && count($raw->answers) === 4 && $raw->id_category === 0 && $raw->difficult === 3 && $raw->time_assigned === 0);
+check('raw: exactly one answer is correct and scores 1; the others score 0; none has a penalty (the same as a GIFT question with one right answer)', array_column($raw->answers, 'is_correct') === [0, 0, 1, 0] && array_column($raw->answers, 'score_correct') === [0, 0, 1, 0] && array_sum(array_column($raw->answers, 'score_penalty')) === 0);
+check('raw: the text is stored as the editor stores it (markup characters as entities) and is ready for the import, which removes the slashes', stripslashes($raw->quest_text) === 'Is 1 &lt; 2 &amp; "x" true?' && stripslashes($raw->answers[2]->text) === "It's &lt;b&gt;maybe&lt;/b&gt;");
+check('raw: the explanation is the comment of the right answer only', stripslashes($raw->answers[2]->comment) === 'Because 1 &lt; 2.' && $raw->answers[0]->comment === '' && $raw->answers[1]->comment === '' && $raw->answers[3]->comment === '');
+$raw0 = \Plugin\CourseCreator\Content\TestBuilder::raw(['question' => 'Q?', 'options' => ['a', 'b', 'c', 'd'], 'answer' => 0, 'explanation' => '']);
+$GLOBALS['driver'] = 'mssql';
+$rawM = \Plugin\CourseCreator\Content\TestBuilder::raw(['question' => 'Path C:\\temp and it\'s', 'options' => ['a', 'b', 'c', 'd'], 'answer' => 0, 'explanation' => '']);
+unset($GLOBALS['driver']);
+check('raw: on MSSQL a backslash gets one more level of slashes, because the LMS takes slashes off twice there (the import, then its own text cleaning)', stripslashes(stripslashes($rawM->quest_text)) === "Path C:\\temp and it's" && stripslashes($rawM->quest_text) !== "Path C:\\temp and it's");
+check('raw: no explanation, no comment', $raw0->answers[0]->comment === '' && $raw0->answers[0]->is_correct === 1);
+
 // --- creating the course
 $builder->calls = [];
 $GLOBALS['audit'] = [];

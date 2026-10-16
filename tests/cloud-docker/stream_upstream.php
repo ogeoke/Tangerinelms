@@ -8,7 +8,7 @@ if (parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) !== '/v1/chat/completions')
 $model = (string)($body['model'] ?? 'fast');
 if (empty($body['stream'])) {
     header('Content-Type: application/json');
-    echo json_encode(['choices' => [['message' => ['content' => 'Whole answer about the refund policy.']]], 'usage' => ['total_tokens' => 12]]);
+    echo json_encode(['choices' => [['message' => ['content' => $model === 'slow' ? implode(' ', array_map(function ($i) { return "word$i"; }, range(1, 40))) : 'Whole answer about the refund policy.']]], 'usage' => ['total_tokens' => 12]]);
     return;
 }
 ignore_user_abort(true);

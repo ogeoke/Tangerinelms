@@ -163,6 +163,8 @@ When the Course Assistant finds nothing in a course to answer a learner's questi
 - A failure to record never changes what the learner sees.
 - Table `aicore_unanswered` (scripts for MySQL and MSSQL in `db/`; the 1.5 update script creates it).
 
+**Audit log.** Every event this plugin writes, including refusals and failures (with a reason code, never the words), is listed in `plugins/AiCore/AUDIT.md`; a test keeps that list and the code the same.
+
 ## For a developer writing an AI plugin
 
 1. Declare AiCore in `manifest.xml` as a required dependency, and load it in your `Plugin::bootstrap()`:

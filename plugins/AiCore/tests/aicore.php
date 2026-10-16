@@ -1034,5 +1034,74 @@ $check((new ProviderFactory('coursecreator'))->createImages() === null, 'picture
 Get::$settings = [];
 Http::$transport = null;
 
+// ---- the audit log of the AI plugins
+use Plugin\AiCore\Audit\AiAudit;
+$events = [];
+AiAudit::$sink = function (string $action, array $event) use (&$events) { $events[] = [$action, $event]; };
+AiAudit::record('Test', 'Something happened', 'aicore.test', 'course', ['course', 7, 'Fire safety', 'Course'], ['Count' => 3, 'Long' => str_repeat('x', 500), 'Nested' => ['a'], 'Obj' => new stdClass(), 'Nothing' => null]);
+$e = $events[0][1];
+$check($e['event_type'] === 'aicore.test' && $e['category'] === 'course' && $e['result'] === 'success' && $e['summary'] === 'Something happened' && $e['context']['Count'] === '3' && strlen($e['context']['Long']) === 200 && !isset($e['context']['Nested']) && !isset($e['context']['Obj']) && $e['context']['Nothing'] === '', 'audit: an event has the same shape, the context is text only and cut');
+$events = [];
+AiAudit::failed('X', 'a.failed', 'lesson', new AiException('The monthly AI allowance of this site has been used. It starts again next month.'), [], ['course', null, 'X', 'X']);
+$check($events[0][1]['result'] === 'denied' && $events[0][1]['context']['Reason'] === 'allowance_used' && $events[0][1]['context']['Feature'] === 'lesson' && $events[0][1]['category'] === 'ai', 'audit: an allowance used up is a refusal with its reason');
+$messages = [
+    'The monthly AI allowance of this site has been used. It starts again next month.' => 'allowance_used',
+    'The AI provider rate limit was reached.' => 'rate_limited',
+    'The picture service is busy. Please try again in a minute.' => 'rate_limited',
+    'The AI provider is not configured.' => 'not_configured',
+    'The AI features are switched off.' => 'not_configured',
+    'Pictures cannot be made yet. Ask an administrator to set a picture key in AI Core (OpenAI).' => 'not_configured',
+    'The API key was rejected by the provider.' => 'key_rejected',
+    'The key was refused by the picture service.' => 'key_rejected',
+    'The provider rejected the request because of quota or billing limits.' => 'quota',
+    'The configured model is unavailable or inaccessible.' => 'model_unavailable',
+    'The picture model is not available to this account. Ask an administrator to check the picture model in AI Core.' => 'model_unavailable',
+    'The AI provider declined the request.' => 'refused_by_provider',
+    'The picture service would not make a picture from that description. Change the description and try again.' => 'refused_by_provider',
+    'The AI provider could not be reached.' => 'unreachable',
+    'The picture service did not answer in time. Please try again.' => 'unreachable',
+    'The provider is overloaded right now. Try again in a moment.' => 'unreachable',
+    'The AI provider returned an error.' => 'provider_error',
+    'Something nobody expected' => 'provider_error',
+];
+foreach ($messages as $message => $reason) {
+    $check(AiAudit::reasonOf(new AiException($message)) === $reason, "audit: '$message' is $reason");
+}
+$check(AiAudit::reasonOf(new RuntimeException('Too many drafts were requested. Please try again later.')) === 'rate_limited' && AiAudit::reasonOf(new RuntimeException('Too many pictures were requested. Please try again later.')) === 'rate_limited', 'audit: one of our own hourly limits is a refusal for rate');
+$check(AiAudit::reasonOf(new RuntimeException('SQLSTATE[HY000]: model quota allowance rate limit')) === 'unexpected' && AiAudit::reasonOf(new Error('Call to undefined function')) === 'unexpected' && AiAudit::reasonOf(new RuntimeException('Pictures cannot be made yet. Ask an administrator to set a picture key in AI Core (OpenAI).')) === 'not_configured', 'audit: a failure of ours is "unexpected", whatever words its message has, and its message is never kept');
+$events = [];
+AiAudit::failed('X', 'a.failed', 'image', new RuntimeException('Disk full: /var/www/secret/path sk-LEAK'), [], ['course', null, 'X', 'X']);
+$check($events[0][1]['context']['Reason'] === 'unexpected' && strpos(json_encode($events), 'sk-LEAK') === false && strpos(json_encode($events), '/var/www') === false && $events[0][1]['result'] === 'failed', 'audit: the words of an unexpected error are not recorded');
+$events = [];
+AiAudit::denied('X', 'a.denied', 'view', 'no_permission', ['aicore', null, 'Usage', 'AI Core']);
+$check($events[0][1]['result'] === 'denied' && $events[0][1]['category'] === 'security' && $events[0][1]['context']['Reason'] === 'no_permission', 'audit: a request refused for permission is a security event');
+AiAudit::$sink = function () { throw new RuntimeException('the audit log is down'); };
+$threw = false;
+try { AiAudit::record('X', 's', 'a.x', 'course', ['course', null, null]); } catch (Throwable $t) { $threw = true; }
+$check(!$threw, 'audit: a failure of the audit log never reaches the work being audited');
+AiAudit::$sink = null;
+// the list in AUDIT.md and the events in the code are the same
+$doc = (string)file_get_contents(__DIR__ . '/../AUDIT.md');
+preg_match_all('/^\| `([a-z_]+\.[a-z_]+)` \|/m', $doc, $m);
+$documented = array_unique($m[1]);
+$inCode = [];
+$noAudit = [];
+foreach (['AiCore', 'CourseCreator', 'AdminInsights', 'CourseAssistant'] as $plugin) {
+    $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(realpath(__DIR__ . '/../../' . $plugin), FilesystemIterator::SKIP_DOTS));
+    foreach ($it as $file) {
+        $path = (string)$file;
+        if (substr($path, -4) !== '.php' || strpos($path, '/tests/') !== false || strpos($path, '/vendor/') !== false) { continue; }
+        $text = (string)file_get_contents($path);
+        if ($plugin === 'CourseAssistant' && stripos($text, 'AuditLog') !== false) { $noAudit[] = basename($path); }
+        preg_match_all("/'((?:aicore|course_creator|admin_insights)\.[a-z_]+)'/", $text, $found);
+        $inCode = array_merge($inCode, $found[1]);
+    }
+}
+$check($noAudit === [], 'audit: the Course Assistant writes nothing about what learners ask to the audit log (' . implode(', ', $noAudit) . ')');
+$inCode = array_unique($inCode);
+sort($documented);
+sort($inCode);
+$check($documented === $inCode, 'audit: AUDIT.md lists exactly the event types in the code (' . json_encode(array_merge(array_diff($inCode, $documented), array_diff($documented, $inCode))) . ')');
+
 echo $fail ? "$fail failure(s)\n" : "all AiCore checks passed\n";
 exit($fail ? 1 : 0);

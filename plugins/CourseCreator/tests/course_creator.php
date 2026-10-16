@@ -1027,5 +1027,21 @@ check('course builder: a lesson without a picture, or a picture that is gone, ge
 exec('rm -rf ' . escapeshellarg(sys_get_temp_dir() . '/cc_b_' . getmypid()));
 exec('rm -rf ' . escapeshellarg($GLOBALS['imageDir']));
 
+// ---- failures are recorded with a reason code
+[$service] = build();
+$GLOBALS['audit'] = [];
+$service->auditFailure(new \Plugin\AiCore\Ai\AiException('The monthly AI allowance of this site has been used. It starts again next month.'), 'lesson', 7);
+$ev = end($GLOBALS['audit'])[1];
+check('audit failure: an allowance used up is a refusal for the feature, with the course', $ev['event_type'] === 'course_creator.request_failed' && $ev['result'] === 'denied' && $ev['context']['Feature'] === 'lesson' && $ev['context']['Reason'] === 'allowance_used' && $ev['resource']['id'] === 7 && $ev['category'] === 'ai');
+$service->auditFailure(new \Plugin\AiCore\Ai\AiException('The AI provider returned an error. secret-detail sk-LEAK'), 'questions', 7);
+$ev = end($GLOBALS['audit'])[1];
+check('audit failure: a provider error is a failure with a code, and its words are not recorded', $ev['result'] === 'failed' && $ev['context']['Reason'] === 'provider_error' && strpos(json_encode($ev), 'sk-LEAK') === false && strpos(json_encode($ev), 'secret-detail') === false);
+$service->auditFailure(new RuntimeException('Too many pictures were requested. Please try again later.'), 'image', 0);
+$ev = end($GLOBALS['audit'])[1];
+check('audit failure: our own hourly limit is a refusal for rate; a draft with no course has no course id', $ev['result'] === 'denied' && $ev['context']['Reason'] === 'rate_limited' && $ev['resource']['id'] === null && $ev['context']['Feature'] === 'image');
+$service->auditFailure(new RuntimeException('Disk full at /var/www/secret'), 'course_create', 99);
+$ev = end($GLOBALS['audit'])[1];
+check('audit failure: a course the administrator may not use is not named, and an unexpected failure says only "unexpected"', $ev['context']['Reason'] === 'unexpected' && strpos(json_encode($ev), '/var/www') === false && $ev['resource']['name'] === 'Course Creator');
+
 echo "\n$passed passed, $failed failed\n";
 exit($failed === 0 ? 0 : 1);

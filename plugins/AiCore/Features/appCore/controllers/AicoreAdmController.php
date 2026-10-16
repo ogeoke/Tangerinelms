@@ -17,6 +17,8 @@ class AicoreAdmController extends AdmController
     {
         \Plugin\AiCore\Plugin::bootstrap();
         if (!UsageAccess::currentUserAllowed()) {
+            // an administrator who is not the super administrator, or a tenant's, asked for the screen or tried to change its settings
+            \Plugin\AiCore\Audit\AiAudit::denied('AI Usage Screen Denied', 'aicore.access_denied', 'usage_screen', 'not_super_admin', ['aicore', null, 'AI usage and limits', 'AI Core'], ['Page' => (string)($_GET['r'] ?? '')]);
             http_response_code(403);
             exit('Access denied.');
         }
@@ -64,13 +66,8 @@ class AicoreAdmController extends AdmController
         $new = (int)$raw;
         $old = $this->platformLimit();
         sql_query("UPDATE core_setting SET param_value = '" . $new . "' WHERE param_name = 'aicore_monthly_token_limit'" . $this->platformRows());
-        if ($new !== $old && class_exists('FormaLms\\lib\\Audit\\AuditLog')) {
-            \FormaLms\lib\Audit\AuditLog::record('AI Monthly Allowance Update', [
-                'summary' => 'The monthly AI allowance of the platform was changed',
-                'event_type' => 'aicore.limit_changed', 'category' => 'settings',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('settings', 'aicore_monthly_token_limit', 'AI monthly allowance', ['label' => 'Settings']),
-                'changes' => \FormaLms\lib\Audit\AuditLog::diff(['monthly_token_limit' => (string)$old], ['monthly_token_limit' => (string)$new]),
-            ]);
+        if ($new !== $old) {
+            \Plugin\AiCore\Audit\AiAudit::record('AI Monthly Allowance Update', 'The monthly AI allowance of the platform was changed', 'aicore.limit_changed', 'settings', ['settings', 'aicore_monthly_token_limit', 'AI monthly allowance', 'Settings'], [], 'success', self::diff(['monthly_token_limit' => (string)$old], ['monthly_token_limit' => (string)$new]));
         }
         Util::jump_to('index.php?r=adm/aicore/usage&msg=saved');
     }
@@ -86,19 +83,24 @@ class AicoreAdmController extends AdmController
         $new = (int)$raw;
         $old = $this->platformSetting('aicore_unanswered_days');
         sql_query("UPDATE core_setting SET param_value = '" . $new . "' WHERE param_name = 'aicore_unanswered_days'" . $this->platformRows());
-        if ($new === 0) {
-            // not kept any more: what was kept is deleted now, not left until someone looks
-            sql_query('DELETE FROM aicore_unanswered WHERE tenant_id IS NULL');
+        if ($new !== $old) {
+            \Plugin\AiCore\Audit\AiAudit::record('AI Unanswered Questions Setting Update', 'The days the platform keeps unanswered learner questions were changed', 'aicore.unanswered_days_changed', 'settings', ['settings', 'aicore_unanswered_days', 'Unanswered questions kept for (days)', 'Settings'], [], 'success', self::diff(['unanswered_days' => (string)$old], ['unanswered_days' => (string)$new]));
         }
-        if ($new !== $old && class_exists('FormaLms\\lib\\Audit\\AuditLog')) {
-            \FormaLms\lib\Audit\AuditLog::record('AI Unanswered Questions Setting Update', [
-                'summary' => 'The days the platform keeps unanswered learner questions were changed',
-                'event_type' => 'aicore.unanswered_days_changed', 'category' => 'settings',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('settings', 'aicore_unanswered_days', 'Unanswered questions kept for (days)', ['label' => 'Settings']),
-                'changes' => \FormaLms\lib\Audit\AuditLog::diff(['unanswered_days' => (string)$old], ['unanswered_days' => (string)$new]),
-            ]);
+        if ($new === 0) {
+            // not kept any more: what was kept is deleted now, not left until someone looks; a deletion of learners' questions is recorded with how many
+            sql_query('DELETE FROM aicore_unanswered WHERE tenant_id IS NULL');
+            $deleted = (int)sql_affected_rows();
+            if ($deleted > 0) {
+                \Plugin\AiCore\Audit\AiAudit::record('AI Unanswered Questions Deleted', 'Kept learner questions were deleted because the platform stopped keeping them', 'aicore.unanswered_deleted', 'privacy', ['settings', 'aicore_unanswered_days', 'Unanswered questions', 'Settings'], ['Questions deleted' => (string)$deleted]);
+            }
         }
         Util::jump_to('index.php?r=adm/aicore/usage&msg=keepsaved');
+    }
+
+    /** the changes of a setting, in the audit log's shape (empty when the audit log is not there) */
+    private static function diff(array $old, array $new): array
+    {
+        return class_exists('FormaLms\\lib\\Audit\\AuditLog') ? \FormaLms\lib\Audit\AuditLog::diff($old, $new) : [];
     }
 
     /** the platform's own setting, as the plugin manager keeps it: a tenant's own rows are not read or touched */

@@ -94,6 +94,8 @@ AI pictures can show odd or wrong things: the author must look at each one. The 
 - **Cost**: every call is counted by AiCore under `coursecreator` and respects the site's monthly allowance. Each administrator is limited to `coursecreator_hourly_limit` AI calls an hour (a plan, a lesson, a set of questions each count as one). A whole course of 3 modules of 3 lessons is 1 plan plus up to 9 lessons.
 - Questions, answers and lesson text are never written to a log.
 
+**Audit log.** Every event this plugin writes, including refusals and failures (with a reason code, never the words), is listed in `plugins/AiCore/AUDIT.md`; a test keeps that list and the code the same.
+
 ## Settings
 
 | Setting | Default | Meaning |

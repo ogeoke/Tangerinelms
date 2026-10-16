@@ -21,9 +21,12 @@ class CoursecreatorAlmsController extends AlmsController
     public function init()
     {
         \Plugin\CourseCreator\Plugin::bootstrap();
-        if (!\Plugin\CourseCreator\Plugin::isAvailable() || !checkPerm('view', true, self::mod_name, 'lms')) {
+        if (!\Plugin\CourseCreator\Plugin::isAvailable()) {
             http_response_code(403);
             exit('Access denied.');
+        }
+        if (!checkPerm('view', true, self::mod_name, 'lms')) {
+            $this->deny('view');
         }
         $this->model = new CoursecreatorAlms();
     }
@@ -61,7 +64,7 @@ class CoursecreatorAlmsController extends AlmsController
         $courseId = (int)\FormaLms\lib\Get::req('course_id', DOTY_INT, 0);
         $this->run($courseId, 'draft', function (CourseCreatorService $service, int $userId) use ($courseId) {
             return $service->draftQuestions($userId, $courseId, $this->lessonIds(), (string)($_POST['pasted'] ?? ''), (int)($_POST['count'] ?? 5), (string)($_POST['level'] ?? 'medium'));
-        });
+        }, 'questions');
     }
 
     public function outline()
@@ -70,7 +73,7 @@ class CoursecreatorAlmsController extends AlmsController
         $courseId = (int)\FormaLms\lib\Get::req('course_id', DOTY_INT, 0);
         $this->run($courseId, 'draft', function (CourseCreatorService $service, int $userId) use ($courseId) {
             return $service->draftOutline($userId, $courseId, $this->lessonIds(), (string)($_POST['pasted'] ?? ''));
-        });
+        }, 'outline');
     }
 
     /** Asks the AI to plan a whole new course. */
@@ -80,7 +83,7 @@ class CoursecreatorAlmsController extends AlmsController
         $this->mustCreate();
         $this->run(0, 'course', function (CourseCreatorService $service, int $userId) {
             return $service->draftCourse($userId, (string)($_POST['brief'] ?? ''), (string)($_POST['audience'] ?? ''), (string)($_POST['level'] ?? 'intermediate'), (int)($_POST['modules'] ?? 3), (int)($_POST['lessons'] ?? 3), (string)($_POST['material'] ?? ''));
-        });
+        }, 'course_plan');
     }
 
     /** The edit page of a course draft: every title and text can be changed, lessons written by the AI one at a time. */
@@ -128,9 +131,10 @@ class CoursecreatorAlmsController extends AlmsController
             }
             $this->respond($emitter, 'done', ['success' => true, 'stopped' => false, 'body' => (string)$draft['content']['modules'][(int)$m[1]]['lessons'][(int)$m[2]]['body']]);
         } catch (\Plugin\AiCore\Ai\AiException | \InvalidArgumentException | \RuntimeException $e) {
+            $this->problem($e, 'lesson', 0);
             $this->respond($emitter, 'error', ['success' => false, 'message' => $e->getMessage()], 422);
         } catch (\Throwable $e) {
-            $this->logFailure($e);
+            $this->logFailure($e, 'lesson');
             $this->respond($emitter, 'error', ['success' => false, 'message' => 'The lesson could not be written right now. Your changes were saved. Please try again later.'], 503);
         }
     }
@@ -178,9 +182,10 @@ class CoursecreatorAlmsController extends AlmsController
             }
             $this->redirect('course', ['id' => $id, 'ok' => 'Your changes were saved.']);
         } catch (\Plugin\AiCore\Ai\AiException | \InvalidArgumentException | \RuntimeException $e) {
+            $this->problem($e, $this->saveFeature(), 0);
             $this->redirect('course', ['id' => $id, 'error' => $e->getMessage()]);
         } catch (\Throwable $e) {
-            $this->logFailure($e);
+            $this->logFailure($e, $this->saveFeature());
             $this->redirect('course', ['id' => $id, 'error' => 'That could not be done right now. Your changes were saved if you pressed Save. Please try again later.']);
         }
     }
@@ -207,8 +212,7 @@ class CoursecreatorAlmsController extends AlmsController
     {
         $this->post();
         if (!checkPerm('mod', true, 'course', 'lms')) {
-            http_response_code(403);
-            exit('Access denied.');
+            $this->deny('test');
         }
         $id = (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0);
         try {
@@ -216,9 +220,10 @@ class CoursecreatorAlmsController extends AlmsController
             $this->redirect('draft', ['id' => $id, 'ok' => 'The test "' . $built['title'] . '" was made in the course with ' . $built['questions'] . ' question' . ($built['questions'] === 1 ? '' : 's')
                 . '. It is hidden from learners. Open it in the course to set its options, check the questions and make it visible.']);
         } catch (\Plugin\AiCore\Ai\AiException | \InvalidArgumentException | \RuntimeException $e) {
+            $this->problem($e, 'test', 0);
             $this->redirect('draft', ['id' => $id, 'error' => $e->getMessage()]);
         } catch (\Throwable $e) {
-            $this->logFailure($e);
+            $this->logFailure($e, 'test');
             $this->redirect('draft', ['id' => $id, 'error' => 'The test could not be made right now. Nothing was added. Please try again later.']);
         }
     }
@@ -232,9 +237,10 @@ class CoursecreatorAlmsController extends AlmsController
             $id = (new CourseCreatorService())->draftFaqs($this->userId(), $courseId, is_array($_POST['q'] ?? null) ? $_POST['q'] : []);
             $this->redirect('draft', ['id' => $id, 'ok' => 'The FAQ answers are ready. Read them carefully before you use them.']);
         } catch (\Plugin\AiCore\Ai\AiException | \InvalidArgumentException | \RuntimeException $e) {
+            $this->problem($e, 'faqs', $courseId);
             $this->redirect('show', ['course_id' => $courseId, 'error' => $e->getMessage()]);
         } catch (\Throwable $e) {
-            $this->logFailure($e);
+            $this->logFailure($e, 'faqs');
             $this->redirect('show', ['course_id' => $courseId, 'error' => 'The FAQ answers could not be drafted right now. Please try again later.']);
         }
     }
@@ -250,7 +256,7 @@ class CoursecreatorAlmsController extends AlmsController
         } catch (\InvalidArgumentException | \RuntimeException $e) {
             $this->redirect('show', ['course_id' => $courseId, 'error' => $e->getMessage()]);
         } catch (\Throwable $e) {
-            $this->logFailure($e);
+            $this->logFailure($e, 'dismiss');
             $this->redirect('show', ['course_id' => $courseId, 'error' => 'That could not be done right now. Please try again later.']);
         }
     }
@@ -263,8 +269,7 @@ class CoursecreatorAlmsController extends AlmsController
     {
         $this->post();
         if (!checkPerm('mod', true, 'course', 'lms')) {
-            http_response_code(403);
-            exit('Access denied.');
+            $this->deny('faq');
         }
         $id = (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0);
         try {
@@ -272,9 +277,10 @@ class CoursecreatorAlmsController extends AlmsController
             $this->redirect('draft', ['id' => $id, 'ok' => 'The FAQ "' . $built['title'] . '" was made in the course with ' . $built['items'] . ' question' . ($built['items'] === 1 ? '' : 's')
                 . '. It is hidden from learners. Open it in the course, read the answers and make it visible.']);
         } catch (\Plugin\AiCore\Ai\AiException | \InvalidArgumentException | \RuntimeException $e) {
+            $this->problem($e, 'faq', 0);
             $this->redirect('draft', ['id' => $id, 'error' => $e->getMessage()]);
         } catch (\Throwable $e) {
-            $this->logFailure($e);
+            $this->logFailure($e, 'faq');
             $this->redirect('draft', ['id' => $id, 'error' => 'The FAQ could not be made right now. Nothing was added. Please try again later.']);
         }
     }
@@ -418,22 +424,52 @@ class CoursecreatorAlmsController extends AlmsController
     }
 
     /** Runs a drafting request and goes to the new draft, or back with the reason. */
-    private function run(int $courseId, string $next, callable $draft): void
+    private function run(int $courseId, string $next, callable $draft, string $feature = 'draft'): void
     {
         try {
             $id = $draft(new CourseCreatorService(), $this->userId());
             $this->redirect($next, ['id' => $id, 'ok' => 'The draft is ready. Read it carefully before you use it.']);
         } catch (\Plugin\AiCore\Ai\AiException | \InvalidArgumentException | \RuntimeException $e) {
+            $this->problem($e, $feature, $courseId);
             $this->redirect('show', ['course_id' => $courseId, 'error' => $e->getMessage()]);
         } catch (\Throwable $e) {
-            $this->logFailure($e);
+            $this->logFailure($e, $feature);
             $this->redirect('show', ['course_id' => $courseId, 'error' => 'The draft could not be made right now. Please try again later.']);
         }
     }
 
-    private function logFailure(\Throwable $e): void
+    /** An unexpected failure: recorded with the kind of error and the feature, never its message. */
+    private function logFailure(\Throwable $e, string $feature = ''): void
     {
-        \FormaLms\lib\Audit\AuditLog::record('Course Creator Error', ['summary' => 'The AI draft failed', 'event_type' => 'course_creator.error', 'category' => 'course', 'result' => 'failed', 'context' => ['Error' => get_class($e)]]);
+        \Plugin\AiCore\Audit\AiAudit::record('Course Creator Error', 'The AI draft failed', 'course_creator.error', 'course', ['course_creator', null, 'Course Creator', 'Course Creator'], ['Error' => get_class($e), 'Feature' => $feature], 'failed');
+    }
+
+    /** A request the AI or a limit refused or failed is recorded with the reason as a code; the author's own mistakes (an empty box, a bad file) are not. */
+    private function problem(\Throwable $e, string $feature, int $courseId): void
+    {
+        if ($e instanceof \Plugin\AiCore\Ai\AiException || stripos($e->getMessage(), 'Too many') === 0) {
+            (new CourseCreatorService())->auditFailure($e, $feature, $courseId);
+        }
+    }
+
+    /** what the button pressed on the course edit page asks for */
+    private function saveFeature(): string
+    {
+        foreach (['image_make' => 'image', 'write' => 'lesson', 'create' => 'course_create', 'export' => 'scorm_export'] as $button => $feature) {
+            if (isset($_POST[$button])) {
+                return $feature;
+            }
+        }
+
+        return 'save';
+    }
+
+    /** a request without the permission the screen needs is recorded, then refused */
+    private function deny(string $feature): void
+    {
+        \Plugin\AiCore\Audit\AiAudit::denied('Course Creator Denied', 'course_creator.access_denied', $feature, 'no_permission', ['course_creator', null, 'Course Creator', 'Course Creator']);
+        http_response_code(403);
+        exit('Access denied.');
     }
 
     /** Making a new course needs the same permission as adding a course by hand. */
@@ -445,8 +481,7 @@ class CoursecreatorAlmsController extends AlmsController
     private function mustCreate(): void
     {
         if (!$this->canCreate()) {
-            http_response_code(403);
-            exit('Access denied.');
+            $this->deny('create');
         }
     }
 

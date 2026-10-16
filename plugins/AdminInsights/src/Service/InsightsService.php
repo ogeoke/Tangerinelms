@@ -168,6 +168,12 @@ final class InsightsService
         return ['Report' => $report, 'Source' => $source, 'Course' => $course, 'Days' => $params['days'] === null ? '' : (string)$params['days'], 'Period' => (string)$params['period'], 'Rows' => (string)$result['total']];
     }
 
+    /** A question the AI or a limit refused or could not answer: the feature and the reason as a code, never the question or the provider's words. */
+    public function auditFailure(\Throwable $e, string $feature): void
+    {
+        \Plugin\AiCore\Audit\AiAudit::failed('Admin Insights Request Failed', 'admin_insights.request_failed', $feature, $e, [], ['admin_insights', null, 'Admin Insights', 'Admin Insights']);
+    }
+
     private function audit(string $action, string $summary, string $eventType, array $context): void
     {
         if (!class_exists('FormaLms\\lib\\Audit\\AuditLog')) {

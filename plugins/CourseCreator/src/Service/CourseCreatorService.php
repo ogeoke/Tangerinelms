@@ -11,6 +11,7 @@ use Plugin\CourseCreator\Content\TestBuilder;
 use Plugin\CourseCreator\Content\CourseScope;
 use Plugin\CourseCreator\Content\MaterialReader;
 use Plugin\CourseCreator\Draft\CourseDraft;
+use Plugin\AiCore\Audit\AiAudit;
 use Plugin\CourseCreator\Image\ImagePrompt;
 use Plugin\CourseCreator\Image\ImageProcessor;
 use Plugin\CourseCreator\Image\ImageStore;
@@ -784,17 +785,22 @@ final class CourseCreatorService
 
     private function audit(string $action, string $summary, string $eventType, int $courseId, string $courseName, array $context, array $changes = []): void
     {
-        if (!class_exists('FormaLms\\lib\\Audit\\AuditLog')) {
-            return;
+        AiAudit::record($action, $summary, $eventType, 'course', ['course', $courseId > 0 ? $courseId : null, $courseName, 'Course'], $context, AiAudit::SUCCESS, $changes);
+    }
+
+    /**
+     * A request the AI or a limit refused or could not do, recorded with the feature and the reason as a code (never the provider's words).
+     * The controller calls this for AI failures and rate limits only: an author's own mistake is not an audit event.
+     */
+    public function auditFailure(\Throwable $e, string $feature, int $courseId = 0): void
+    {
+        $name = '';
+        try {
+            $course = $courseId > 0 ? $this->scope->course($courseId) : null;
+            $name = $course !== null ? (string)$course['name'] : '';
+        } catch (\Throwable $ignored) {
+            $name = '';
         }
-        $event = [
-            'summary' => $summary, 'event_type' => $eventType, 'category' => 'course',
-            'resource' => \FormaLms\lib\Audit\AuditLog::resource('course', $courseId > 0 ? $courseId : null, $courseName, ['label' => 'Course']),
-            'context' => $context,
-        ];
-        if ($changes) {
-            $event['changes'] = $changes;
-        }
-        \FormaLms\lib\Audit\AuditLog::record($action, $event);
+        AiAudit::failed('Course Creator Request Failed', 'course_creator.request_failed', $feature, $e, [], ['course', $courseId > 0 ? $courseId : null, $name !== '' ? $name : 'Course Creator', 'Course']);
     }
 }

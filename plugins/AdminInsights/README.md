@@ -81,3 +81,5 @@ The tests use no database, no browser and no AI provider. The queries have been 
     php plugins/AdminInsights/tests/admin_insights.php
 
 They cover the options and periods, the due-date rule, the course matching, the AI's answer (including hostile ones: SQL in a course or in the days, a report that does not exist, instructions in the question), the scope (god administrator, administrator, nobody, no courses), every report's output and its SQL, the service (limits, audit without data, refusing a course that is not allowed), the CSV, the screen's escaping, the controller's checks and the independence of the plugin. They were also run against 74 deliberate breaks of the code; each break made them fail.
+
+**Audit log.** Every event this plugin writes, including refusals and failures (with a reason code, never the words), is listed in `plugins/AiCore/AUDIT.md`; a test keeps that list and the code the same.

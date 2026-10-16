@@ -18,7 +18,12 @@ class AdmininsightsAlmsController extends AlmsController
     public function init()
     {
         \Plugin\AdminInsights\Plugin::bootstrap();
-        if (!\Plugin\AdminInsights\Plugin::isAvailable() || !checkPerm('view', true, self::mod_name, 'lms')) {
+        if (!\Plugin\AdminInsights\Plugin::isAvailable()) {
+            http_response_code(403);
+            exit('Access denied.');
+        }
+        if (!checkPerm('view', true, self::mod_name, 'lms')) {
+            \Plugin\AiCore\Audit\AiAudit::denied('Admin Insights Denied', 'admin_insights.access_denied', 'view', 'no_permission', ['admin_insights', null, 'Admin Insights', 'Admin Insights']);
             http_response_code(403);
             exit('Access denied.');
         }
@@ -82,10 +87,14 @@ class AdmininsightsAlmsController extends AlmsController
             $outcome = $work(new InsightsService());
             $this->screen(['outcome' => $outcome, 'question' => $question]);
         } catch (\InvalidArgumentException | \RuntimeException $e) {
+            if ($e instanceof \Plugin\AiCore\Ai\AiException || stripos($e->getMessage(), 'Too many') === 0) {
+                (new InsightsService())->auditFailure($e, $question === '' ? 'run' : 'ask');
+            }
             // plain messages written for the administrator: no question, name or data in them
             $this->screen(['error' => $e->getMessage(), 'question' => $question]);
         } catch (\Throwable $e) {
             $this->logError($e);
+            (new InsightsService())->auditFailure($e, $question === '' ? 'run' : 'ask');
             $this->screen(['error' => 'The question could not be answered right now. Please try again later, or pick a report below.', 'question' => $question]);
         }
     }

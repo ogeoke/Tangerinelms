@@ -4,7 +4,8 @@ namespace Plugin\AiCore;
 
 /**
  * The shared base of the AI plugins: the AI provider, key and model, the embeddings store, usage counting with a monthly
- * allowance, a rate limiter and a document text reader. It has no screens of its own; its settings are in the Plugin Manager.
+ * allowance, a rate limiter and a document text reader. Its settings are in the Plugin Manager; its one screen, AI usage and limits,
+ * is for the platform's super administrator only.
  * The Knowledge Assistant, the Course Assistant and the Course Creator depend on it, not on each other.
  */
 class Plugin extends \FormaPlugin
@@ -55,11 +56,15 @@ class Plugin extends \FormaPlugin
         foreach (self::settingDefinitions() as $name => $definition) {
             parent::addSetting($name, $definition[0], $definition[1], $definition[2], $definition[3]);
         }
+        self::registerRequests();
+        self::ensureUsageMenu();
     }
 
     public static function activate()
     {
         self::bootstrap();
+        self::registerRequests();
+        self::ensureUsageMenu();
     }
 
     public static function update($pluginName = null, $pluginVersion = null)
@@ -68,6 +73,8 @@ class Plugin extends \FormaPlugin
         foreach (self::settingDefinitions() as $name => $definition) {
             parent::addSetting($name, $definition[0], $definition[1], $definition[2], $definition[3]);
         }
+        self::registerRequests();
+        self::ensureUsageMenu();
 
         return true;
     }
@@ -75,6 +82,29 @@ class Plugin extends \FormaPlugin
     public static function uninstall()
     {
         // The Plugin Manager runs db/<driver>/uninstall.sql first, then removes the plugin's settings.
+    }
+
+    private static function registerRequests(): void
+    {
+        parent::addRequest('adm', 'aicore', 'AicoreAdmController', 'AicoreAdm');
+    }
+
+    /**
+     * The menu entry of the usage screen, for the super administrator group only (the screen checks the user again, and that the site is the
+     * platform). Added once: installing, activating and updating can all call this.
+     */
+    private static function ensureUsageMenu(): void
+    {
+        $exists = sql_query("SELECT 1 FROM %adm_menu WHERE name = '_AI_USAGE' AND of_platform = 'framework'");
+        if ($exists && sql_num_rows($exists) > 0) {
+            return;
+        }
+        $acl = \FormaLms\lib\Forma::getAclManager();
+        self::addMenu(
+            ['name' => '_AI_USAGE', 'idParent' => 3, 'ofPlatform' => 'framework'],
+            ['moduleName' => 'aicore', 'defaultName' => '_AI_USAGE', 'associatedToken' => 'view', 'mvcPath' => 'adm/aicore/usage', 'ofPlatform' => 'framework'],
+            array_filter([$acl->getGroupST(ADMIN_GROUP_GODADMIN)])
+        );
     }
 
     /**

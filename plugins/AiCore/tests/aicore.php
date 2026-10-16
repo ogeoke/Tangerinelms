@@ -47,7 +47,9 @@ use Plugin\AiCore\Limit\RateLimiter;
 use Plugin\AiCore\Support\Settings;
 use Plugin\AiCore\Support\Tenant;
 use Plugin\AiCore\Text\FileTextExtractor;
+use Plugin\AiCore\Usage\UsageAccess;
 use Plugin\AiCore\Usage\UsageMeter;
+use Plugin\AiCore\Usage\UsageReport;
 
 // ---- the environment ---------------------------------------------------------------------------------
 $GLOBALS['env'] = ['cloud' => false, 'tenant' => null];
@@ -72,6 +74,9 @@ function sql_query($sql)
 function sql_fetch_assoc($res) { $row = $res->current(); $res->next(); return $row === null ? null : $row; }
 function sql_escape_string($s) { return addslashes((string)$s); }
 function sql_get_current_date() { return 'NOW()'; }
+function sql_get_date_format($column, $format) { return " DATE_FORMAT($column, '%Y-%m-%d') "; }
+const ADMIN_GROUP_GODADMIN = '/framework/level/godadmin';
+const ADMIN_GROUP_ADMIN = '/framework/level/admin';
 
 $fail = 0;
 $check = function ($ok, $msg) use (&$fail) { if (!$ok) { $fail++; echo "FAIL: $msg\n"; } };
@@ -805,6 +810,60 @@ foreach ($it as $file) {
     }
 }
 $check($offenders === [], 'AiCore uses no code from the plugins built on it (' . implode(', ', $offenders) . ')');
+
+
+// ---- the usage screen: who may open it, and the figures --------------------------------------------------
+$check(UsageAccess::allowed('/framework/level/godadmin', null), 'usage screen: the super administrator of the platform may open it');
+$check(!UsageAccess::allowed('/framework/level/godadmin', 5), 'usage screen: the god administrator of a tenant may not');
+$check(!UsageAccess::allowed('/framework/level/admin', null) && !UsageAccess::allowed('/framework/level/user', null) && !UsageAccess::allowed('', null), 'usage screen: an administrator, a learner, nobody signed in may not');
+$check(!UsageAccess::allowed('/framework/level/godadmin ', null) && !UsageAccess::allowed('godadmin', null), 'usage screen: only the exact level counts');
+
+$NOW = strtotime('2026-10-16 15:30:00');
+$report = new UsageReport();
+$reset();
+Get::$settings = ['aicore_monthly_token_limit' => '1000'];
+$GLOBALS['answers'] = ['SUM(tokens) AS total' => function ($sql) { return [['total' => strpos($sql, 'created_at < ') !== false ? '400' : '850']]; }];
+$sum = $report->summary(null, $NOW);
+$check($sum['used'] === 850 && $sum['previous'] === 400 && $sum['limit'] === 1000 && $sum['percent'] === 85 && !$sum['blocked'] && $sum['resetsOn'] === '2026-11-01' && $sum['daysLeft'] === 16, 'usage screen: this month, last month, the limit, the percentage and the day the count restarts');
+$check(strpos($GLOBALS['queries'][0], "created_at >= '2026-10-01 00:00:00'") !== false && strpos($GLOBALS['queries'][0], 'tenant_id IS NULL') !== false && strpos($GLOBALS['queries'][1], "created_at >= '2026-09-01 00:00:00' AND created_at < '2026-10-01 00:00:00'") !== false, 'usage screen: the month starts on the 1st; the platform means no tenant; last month ends where this one starts');
+$GLOBALS['answers'] = ['SUM(tokens) AS total' => [['total' => '1000']]];
+$check($report->summary(null, $NOW)['blocked'] && $report->summary(null, $NOW)['percent'] === 100, 'usage screen: at the limit the AI is paused, as the meter does');
+$meterBlocks = false;
+try { (new UsageMeter())->assertWithinLimit(); } catch (AiException $e) { $meterBlocks = true; }
+$check($meterBlocks === $report->summary(null, $NOW)['blocked'], 'usage screen: it says "paused" exactly when the meter stops the calls');
+$GLOBALS['answers'] = ['SUM(tokens) AS total' => [['total' => '5']]];
+Get::$settings = ['aicore_monthly_token_limit' => '0'];
+$none = $report->summary(null, $NOW);
+$check($none['limit'] === 0 && $none['percent'] === null && !$none['blocked'], 'usage screen: no limit means no percentage and never paused');
+Get::$settings = ['aicore_monthly_token_limit' => '1000'];
+$reset();
+$GLOBALS['answers'] = ['SUM(tokens) AS total' => [['total' => '5000']]];
+$ten = $report->summary(7, $NOW);
+$check($ten['limit'] === 0 && $ten['percent'] === null && !$ten['blocked'] && strpos($GLOBALS['queries'][0], 'tenant_id = 7') !== false, "usage screen: a tenant's figures are its own; the platform's limit is not applied to it");
+$GLOBALS['answers'] = ['SUM(tokens) AS total' => [['total' => null]]];
+$check($report->summary(null, $NOW)['used'] === 0, 'usage screen: no usage at all is zero');
+
+$reset();
+$GLOBALS['answers'] = ['GROUP BY plugin' => [['plugin' => 'coursecreator', 'calls' => '4', 'tokens' => '300'], ['plugin' => 'knowledgeassistant', 'calls' => '30', 'tokens' => '600'], ['plugin' => 'something_new', 'calls' => '1', 'tokens' => '100']]];
+$feat = $report->byFeature(null, $NOW);
+$check(array_column($feat, 'feature') === ['Knowledge Assistant', 'Course Creator', 'something_new'] && array_column($feat, 'tokens') === [600, 300, 100] && array_column($feat, 'share') === [60, 30, 10] && array_column($feat, 'calls') === [30, 4, 1], 'usage screen: by feature, the biggest first, with names people know (an unknown plugin keeps its own name) and the share of the month');
+$check($report->byFeature(null, $NOW) !== [] && strpos(end($GLOBALS['queries']), 'tenant_id IS NULL') !== false, 'usage screen: by feature asks for the platform only');
+$GLOBALS['answers'] = [];
+$check($report->byFeature(null, $NOW) === [], 'usage screen: no usage, no rows');
+
+$reset();
+$GLOBALS['answers'] = ['GROUP BY' => [['usage_day' => '2026-10-16', 'tokens' => '700'], ['usage_day' => '2026-10-10 ', 'tokens' => '50'], ['usage_day' => '2026-08-01', 'tokens' => '9']]];
+$days = $report->byDay(null, $NOW);
+$check(count($days) === 30 && $days[0]['date'] === '2026-09-17' && $days[29]['date'] === '2026-10-16' && $days[29]['tokens'] === 700 && $days[23]['date'] === '2026-10-10' && $days[23]['tokens'] === 50 && array_sum(array_column($days, 'tokens')) === 750, 'usage screen: the last 30 days, today last, missing days are 0, a day outside the window is left out');
+$check(strpos($GLOBALS['queries'][0], "created_at >= '2026-09-17 00:00:00'") !== false, 'usage screen: the daily figures start 29 days before today');
+
+$reset();
+$GLOBALS['answers'] = ['GROUP BY tenant_id' => [['tenant_id' => '3', 'calls' => '2', 'tokens' => '10'], ['tenant_id' => '9', 'calls' => '5', 'tokens' => '500'], ['tenant_id' => '4', 'calls' => '1', 'tokens' => '10']],
+    'FROM core_domain_configs' => [['orgId' => '9', 'title' => 'Acme Ltd', 'domain' => 'acme.example'], ['orgId' => '3', 'title' => '', 'domain' => 'three.example']]];
+$tenants = $report->tenants($NOW);
+$check(array_column($tenants, 'id') === [9, 3, 4] && array_column($tenants, 'name') === ['Acme Ltd', 'three.example', 'Tenant 4'], 'usage screen: by tenant, the biggest first, named by title, else domain, else its number (ties by number)');
+$check(strpos($GLOBALS['queries'][0], 'tenant_id IS NOT NULL') !== false && $report->tenantName(9) === 'Acme Ltd' && $report->tenantName(1234) === null, 'usage screen: only tenants that used the AI; a tenant that does not exist has no name');
+Get::$settings = [];
 
 echo $fail ? "$fail failure(s)\n" : "all AiCore checks passed\n";
 exit($fail ? 1 : 0);

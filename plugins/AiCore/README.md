@@ -11,7 +11,7 @@ The shared base of every AI plugin. It holds the things that must exist once, wh
 | A per-user rate limit for each AI feature | `Limit/RateLimiter` (table `aicore_rate_limits`) |
 | Reading the text of docx, pdf, txt and csv files | `Text/FileTextExtractor` |
 
-It has no screens and no routes. It is installed and switched on from the Plugin Manager; its settings are in the Plugin Manager too.
+It has one screen, **AI usage and limits** (version 1.4), for the platform's super administrator only; see "Usage and the monthly allowance". It is installed and switched on from the Plugin Manager; its settings are in the Plugin Manager too.
 
 ```
 KnowledgeAssistant   CourseAssistant   CourseCreator
@@ -132,6 +132,18 @@ tenant. Never what was asked or answered. When a site has used `aicore_monthly_t
 are refused with a clear message before they reach the provider (so nothing more is paid) and start again on the first of the month.
 Tenants are counted apart: one tenant using its allowance does not stop another.
 The limit is one value for all sites for now; a limit per tenant is a later step.
+
+### The AI usage and limits screen (version 1.4)
+
+Menu: Admin area, under the settings group, "AI usage and limits" (`index.php?r=adm/aicore/usage`). **Only the platform's super administrator** (the god administrator, on the platform site) can open it or its menu entry: any other administrator, and the god administrator of a tenant, get "Access denied" (`Usage\UsageAccess`). It shows, in **tokens only**:
+
+- this month's use of the platform, against its monthly allowance (a bar, the percentage, last month, the day the count restarts, a warning from 80% and a notice when the AI is paused);
+- the use by feature (Knowledge Assistant, Course Assistant, Course Creator, Admin Insights, recommendations), with calls and share;
+- the use for each of the last 30 days;
+- the use of every tenant this month, each one a link to that tenant's own figures (the same page with `&tenant=N`);
+- a form for the platform's monthly allowance (0 = no limit). The change is a POST with a session token, checked as a whole number from 0 to 2,000,000,000, written to the platform's setting row only (a tenant's own row is never touched), and audited as `aicore.limit_changed` with the old and new number.
+
+Not shown, on purpose: any question or answer (the usage table does not hold them), a cost in money (prices differ by provider and change), and a tenant's allowance (set in that tenant's own AI Core settings). No email warning is sent; the warning is on the screen.
 
 ## For a developer writing an AI plugin
 

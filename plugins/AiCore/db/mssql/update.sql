@@ -34,3 +34,22 @@ BEGIN
     )
     CREATE INDEX aicore_usage_month ON aicore_usage (tenant_id, created_at)
 END;
+
+IF OBJECT_ID('aicore_unanswered', 'U') IS NULL
+BEGIN
+    CREATE TABLE aicore_unanswered (
+        id INT IDENTITY(1,1) PRIMARY KEY,
+        tenant_id INT NULL,
+        plugin NVARCHAR(40) NOT NULL,
+        course_id INT NOT NULL,
+        question_key CHAR(40) NOT NULL,
+        question NVARCHAR(300) NOT NULL,
+        times INT NOT NULL DEFAULT 1,
+        status NVARCHAR(12) NOT NULL DEFAULT 'open',
+        draft_id INT NULL,
+        first_seen DATETIME NOT NULL,
+        last_seen DATETIME NOT NULL
+    )
+    CREATE INDEX aicore_unanswered_course ON aicore_unanswered (course_id, status, last_seen)
+    CREATE INDEX aicore_unanswered_key ON aicore_unanswered (course_id, question_key)
+END;

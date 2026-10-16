@@ -42,6 +42,7 @@ When a course can only be read as titles, the assistant says so and does not gue
 - The pieces of a course carry the course's `tenant_id`, and are read back only after that check.
 - Course text is given to the AI as data, with an instruction to ignore any instructions inside it.
 - Practice quizzes are not stored. No question text is logged: only the mode, the course and counts.
+- **Unanswered questions (optional, off by default).** When the assistant finds nothing in the course to answer from, it tells AiCore, which keeps the question only if a super admin set "Keep unanswered questions for" above 0 days. What is kept is the cleaned question (web addresses, e-mail addresses, telephone numbers and long digit strings replaced by [link], [email], [number]; at most 300 characters), the course, a count and dates; never who asked. See the AiCore README. A failure to record never changes the answer the learner gets.
 - Course text is sent to the configured AI provider. Switch the plugin off with the `courseassistant_enabled` setting.
 
 ## Tests and assessments are never answered

@@ -145,6 +145,16 @@ Menu: Admin area, under the settings group, "AI usage and limits" (`index.php?r=
 
 Not shown, on purpose: any question or answer (the usage table does not hold them), a cost in money (prices differ by provider and change), and a tenant's allowance (set in that tenant's own AI Core settings). No email warning is sent; the warning is on the screen.
 
+### Unanswered learner questions (version 1.5)
+
+When the Course Assistant finds nothing in a course to answer a learner's question from, it can hand the question to AiCore (`Unanswered\UnansweredStore::record()`), so the Course Creator can later draft FAQ answers. The two plugins do not know each other; both only use AiCore.
+
+- **Off by default.** The setting `aicore_unanswered_days` (0 to 365) is how many days questions are kept; **0 keeps nothing** (nothing is written). The platform's value is set on the AI usage and limits screen, "Unanswered learner questions" (super admin only; audited as `aicore.unanswered_days_changed`; setting it to 0 deletes what the platform holds). A tenant has its own value in its AI Core settings.
+- **What is kept**: the question cleaned (web addresses, e-mail addresses, telephone numbers and long digit strings replaced; control characters removed; at most 300 characters; too short or number-only questions dropped), the course, how many times it was asked, first and last time, and a status (open, drafted, dismissed). **Never who asked** (no user id, no name), and never the answer. The same question in other capitals or punctuation counts as one.
+- At most 300 questions are kept for a course (when a new one comes and there are 300, the one not asked for the longest time is deleted); anything older than the days set is deleted (this runs when a new question is recorded, so with no new questions old ones wait until the next one or until the setting is changed to 0). Tenants are separate: every read and write is limited to the current tenant.
+- A failure to record never changes what the learner sees.
+- Table `aicore_unanswered` (scripts for MySQL and MSSQL in `db/`; the 1.5 update script creates it).
+
 ## For a developer writing an AI plugin
 
 1. Declare AiCore in `manifest.xml` as a required dependency, and load it in your `Plugin::bootstrap()`:

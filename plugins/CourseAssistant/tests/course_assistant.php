@@ -220,6 +220,22 @@ class FakeAssessments extends AssessmentRepository
     }
 }
 
+class FakeUnanswered extends \Plugin\AiCore\Unanswered\UnansweredStore
+{
+    public $recorded = [];
+    public $fail = false;
+
+    public function record(string $plugin, int $courseId, string $question): bool
+    {
+        if ($this->fail) {
+            throw new RuntimeException('the table is missing');
+        }
+        $this->recorded[] = [$plugin, $courseId, $question];
+
+        return true;
+    }
+}
+
 function build(array $sources, ?FakeProvider $provider = null, array $enrolled = [[5, 7]], ?FakeAssessments $assessments = null): array
 {
     $reader = new FakeReader();
@@ -230,7 +246,7 @@ function build(array $sources, ?FakeProvider $provider = null, array $enrolled =
     $factory = new FakeFactory();
     $factory->provider = $provider ?: new FakeProvider();
 
-    return [new CourseAssistantService($access, new CourseIndexer($reader, $repository), $repository, $factory, null, $assessments ?: new FakeAssessments()), $factory->provider, $repository, $reader];
+    return [new CourseAssistantService($access, new CourseIndexer($reader, $repository), $repository, $factory, null, $assessments ?: new FakeAssessments(), $GLOBALS['unanswered'] = new FakeUnanswered()), $factory->provider, $repository, $reader];
 }
 
 Get::$settings = ['courseassistant_enabled' => 'on', 'aicore_enabled' => 'on', 'aicore_semantic_enabled' => 'off'];
@@ -296,6 +312,22 @@ check('ask: the lesson is named as the source', $result['sources'] === [['id' =>
 [$service, $provider] = build([$evac, $pay]);
 $result = $service->ask(5, 7, 'What is the dress code for the gala dinner?');
 check('ask: unrelated question is not sent to the AI', $provider->calls === [] && strpos($result['answer'], "couldn't find") !== false);
+
+// ---- a question the course material cannot answer is kept for the course's author (when the site allows it), without who asked
+[$service, $provider] = build([$evac, $pay]);
+$un = $GLOBALS['unanswered'];
+$service->ask(5, 7, '  What is the   dress code for the gala dinner?  ');
+check('unanswered: a question the material has nothing for is handed to the store with the plugin, the course and the question only (no user)', $un->recorded === [['courseassistant', 7, 'What is the dress code for the gala dinner?']]);
+$service->ask(5, 7, 'Where is the assembly point?');
+check('unanswered: a question that was answered is not kept', count($un->recorded) === 1);
+$service->ask(5, 7, '', 'summary');
+check('unanswered: a summary is not a question and is not kept', count($un->recorded) === 1);
+$un->fail = true;
+$result = $service->ask(5, 7, 'What is the dress code for the gala dinner?');
+check('unanswered: if keeping the question fails, the learner still gets the answer', strpos($result['answer'], "couldn't find") !== false);
+[$service2, $provider2] = build([lesson(14, 'Welcome video', '', false)]);
+$service2->ask(5, 7, 'What is the dress code for the gala dinner?');
+check('unanswered: when the lessons cannot be read at all, the question says nothing about the course and is not kept', $GLOBALS['unanswered']->recorded === []);
 
 [$service, $provider] = build([lesson(14, 'Welcome video', '', false)]);
 $result = $service->ask(5, 7, 'What does the video say about safety?');

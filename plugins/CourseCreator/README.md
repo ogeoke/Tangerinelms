@@ -56,11 +56,24 @@ A draft of test questions has a **Make a new test with the ticked questions** bu
 
 **What was checked and what was not.** The unit tests, and `tests/cloud-docker/run_course_creator_test.php` (kept on the `test/cloud-docker-harness` branch) on MySQL 8 and SQL Server 2022: what is written, that an existing test is unchanged, that a failure leaves nothing, and the real controller over HTTP. It has **not** been run on a real LMS or with the LMS's own test screens: open the new test in the course and check how it reads and plays before relying on it. On MySQL columns that hold only 3-byte characters (the `utf8` character set), an emoji in a question cannot be stored: that is a limit of the LMS's tables, not of this plugin.
 
+## FAQs from questions the Course Assistant could not answer (version 1.6)
+
+When the Course Assistant cannot answer a learner from the course, AiCore can keep that question (see the AiCore README, "Unanswered learner questions"). **This is off until a super admin switches it on**; with it off the course page says so and nothing is kept. The two plugins never call each other: the assistant writes to AiCore, this plugin reads from AiCore.
+
+On the course page, **Questions learners asked that the course could not answer** lists the waiting questions (cleaned, with how many times each was asked; never who asked). Tick up to 12 and press **Draft FAQ answers**, or **Set aside** the ones that are not useful.
+
+- The AI is given the questions and the lessons of the course, and nothing about the learners. It answers **only from the lessons**; if the material does not answer a question it says so and writes no answer, and the question is listed for a person to answer. The questions and the material are given as data: instructions inside them are ignored.
+- An answer is offered only if it is long enough, names a lesson that was given to the AI, and holds no web address or e-mail address. Anything else becomes "a person has to answer".
+- **Make a new FAQ with the ticked answers**: only answers found in the material can be ticked. A **new** FAQ (the LMS's own category and questions, added to the course as a learning object with the LMS's own code) is made and is **hidden** until the administrator reads it and makes it visible. An FAQ that exists is never opened or changed. Nothing half made is left if something fails; two clicks cannot make two FAQs at once.
+- Throwing the draft away puts its questions back in the waiting list.
+- Audit: `faqs_drafted`, `questions_dismissed`, `faq_created`, with counts and titles; never question or answer text.
+- Drafting is one AI call and counts against the hourly limit; making the FAQ makes no call.
+
 ## Safety
 
 - **Permission**: the screen needs the Course Creator menu permission; every course id and draft id from the request is checked against the administrator's own course list and tenant before anything is read or changed. A draft of a course that does not exist yet can only be opened by the one who made it.
 - **Tenants**: drafts carry the tenant; every read and write is limited to the current tenant, whatever id is asked for. The platform site sees only its own drafts.
-- **Changes**: only by POST with a per-session token. Everything is audited without the text: `course_creator.questions_drafted`, `outline_drafted`, `course_planned`, `lesson_drafted`, `lesson_stopped`, `test_created`, `course_created` (with the counts), `description_applied` (with the old and new description), `draft_discarded`, `error`.
+- **Changes**: only by POST with a per-session token. Everything is audited without the text: `course_creator.questions_drafted`, `outline_drafted`, `course_planned`, `lesson_drafted`, `lesson_stopped`, `test_created`, `faqs_drafted`, `questions_dismissed`, `faq_created`, `course_created` (with the counts), `description_applied` (with the old and new description), `draft_discarded`, `error`.
 - **What reaches the LMS**: titles have quotes, backslashes and tags removed (the LMS course code puts some fields into SQL without escaping them), and lesson text is escaped before it becomes a page; only headings, lists and bold are made.
 - **Source material** of a new course is kept in the draft only until the course is created or the draft is discarded. Text pasted for an existing course is never kept.
 - **Output**: everything the AI wrote is shown escaped. In the CSV export a cell that starts with `=`, `+`, `-` or `@` is prefixed so a spreadsheet shows it as text.
@@ -80,18 +93,19 @@ The provider, key and model are AiCore's.
 
 ## Install
 
-1. AiCore must be installed and active (the Plugin Manager enforces it).
+1. AiCore 1.5 or later must be installed and active (the Plugin Manager enforces it).
 2. Install and activate **CourseCreator** in the Plugin Manager. It makes one table, `coursecreator_drafts` (scripts for MySQL and MSSQL in `db/`). Updating from 1.0.0 needs no change to the table.
 
 ## Not in this version
 
 - Tests, quizzes, images, video and files inside a created course. The created course has text lessons only; the author adds the rest in the course administration.
-- Drafting from the questions learners ask the Course Assistant that have no answer. That would tie the two plugins together; it will come through AiCore.
 - Writing all the lessons in one click (each lesson is one call, so the author controls the cost and the time).
 
 ## What has not been run
 
 The tests below use no database and no AI provider. The step that creates the course calls the LMS's own `CourseAlms::insCourse()` and its learning object code (`OrgDirDb`); it has been checked against the source (every value `insCourse()` reads is set, a test fails if a new one appears) but **not run on a real LMS, on MSSQL or on MySQL, or with a real AI key**. The first run on a test site should create one small course and check: the course exists in preparation status, the lessons are in folders in the right order, the text reads well, and the course shows in the author's course list.
+
+**FAQs (1.6)** have been checked only by the unit tests so far (below); see the harness notes in the commit for the database and HTTP runs. Not run on a real LMS: open the new FAQ in the course administration and read it before making it visible.
 
 ## Tests
 

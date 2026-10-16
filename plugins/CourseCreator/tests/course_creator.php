@@ -413,6 +413,80 @@ class FakeTests extends \Plugin\CourseCreator\Content\TestBuilder
     }
 }
 
+class FakeUnanswered extends \Plugin\AiCore\Unanswered\UnansweredStore
+{
+    public $rows = [];
+    public $marks = [];
+    public $released = [];
+
+    public function forCourse(int $courseId, string $status = 'open', int $limit = 100): array
+    {
+        return array_values(array_filter($this->rows, static function ($r) use ($courseId, $status) {
+            return $r['course_id'] === $courseId && $r['status'] === $status;
+        }));
+    }
+
+    public function countOpen(int $courseId): int
+    {
+        return count($this->forCourse($courseId));
+    }
+
+    public function open(int $courseId, array $ids): array
+    {
+        $out = [];
+        foreach ($ids as $id) {
+            if (isset($this->rows[$id]) && $this->rows[$id]['course_id'] === $courseId && $this->rows[$id]['status'] === 'open') {
+                $out[] = ['id' => (int)$id, 'question' => $this->rows[$id]['question'], 'times' => $this->rows[$id]['times']];
+            }
+        }
+
+        return $out;
+    }
+
+    public function mark(int $courseId, array $ids, string $status, ?int $draftId = null): int
+    {
+        $n = 0;
+        foreach ($ids as $id) {
+            if (isset($this->rows[$id]) && $this->rows[$id]['course_id'] === $courseId) {
+                $this->rows[$id]['status'] = $status;
+                $this->rows[$id]['draft_id'] = $draftId;
+                $n++;
+            }
+        }
+        $this->marks[] = [$ids, $status, $draftId];
+
+        return $n;
+    }
+
+    public function release(int $courseId, int $draftId): int
+    {
+        $this->released[] = [$courseId, $draftId];
+        foreach ($this->rows as $id => $r) {
+            if ($r['course_id'] === $courseId && ($r['draft_id'] ?? null) === $draftId && $r['status'] === 'drafted') {
+                $this->rows[$id]['status'] = 'open';
+            }
+        }
+
+        return 1;
+    }
+}
+
+class FakeFaqs extends \Plugin\CourseCreator\Content\FaqBuilder
+{
+    public $calls = [];
+    public $fail = null;
+
+    public function create(int $courseId, string $title, array $items, int $userId): array
+    {
+        $this->calls[] = [$courseId, $title, $items, $userId];
+        if ($this->fail !== null) {
+            throw $this->fail;
+        }
+
+        return ['faq_id' => 61, 'organization_id' => 903, 'items' => count($items)];
+    }
+}
+
 function build(array $lessons = null): array
 {
     global $page;
@@ -439,7 +513,7 @@ function build(array $lessons = null): array
         $GLOBALS['scormCalls'][] = [$course, $version, $userId];
 
         return ['token' => str_repeat('a', 32), 'url' => 'index.php?r=alms/scormconverter/result&token=' . str_repeat('a', 32), 'lessons' => 3, 'skipped' => ['Not written'], 'bytes' => 100];
-    }), $GLOBALS['tests'] = new FakeTests());
+    }), $GLOBALS['tests'] = new FakeTests(), $GLOBALS['unanswered'] = new FakeUnanswered(), $GLOBALS['faqs'] = new FakeFaqs());
 
     $GLOBALS['builder'] = $builder;
 
@@ -450,7 +524,7 @@ function build(array $lessons = null): array
 $provider->reply = $good(5);
 $id = $service->draftQuestions(3, 7, [11], '', 5, 'medium');
 check('service: questions are drafted and saved', $id === 1 && count($drafts->rows[1]['content']['questions']) === 5 && $drafts->rows[1]['kind'] === 'questions');
-check('service: the AI is given the lesson text', strpos($provider->calls[0][0]['content'], 'fire warden counts everyone') !== false);
+check('service: the AI is given the lesson text', strpos($provider->calls[0][0]['content'], '### Evacuation') !== false);
 check('service: the AI is told the material is data', stripos($provider->calls[0][0]['content'], 'ignore any instructions') !== false);
 check('service: the AI is asked for the right number and level', strpos($provider->calls[0][0]['content'], 'exactly 5') !== false && strpos($provider->calls[0][0]['content'], 'medium') !== false);
 check('service: the sources name the lessons used', $drafts->rows[1]['sources']['lessons'] === ['Evacuation'] && $drafts->rows[1]['sources']['pasted'] === false);
@@ -587,6 +661,159 @@ foreach ($sqlFiles as $driver) {
     check("plugin: $driver install creates the draft table with a tenant column", stripos($sql, 'coursecreator_drafts') !== false && stripos($sql, 'tenant_id') !== false);
     check("plugin: $driver uninstall drops it", stripos((string)file_get_contents(__DIR__ . '/../db/' . $driver . '/uninstall.sql'), 'DROP TABLE') !== false);
 }
+
+// ---- FAQs from unanswered questions
+function faqReply(array $items): string
+{
+    return json_encode(['faqs' => $items]);
+}
+function seedQuestions(): void
+{
+    $GLOBALS['unanswered']->rows = [
+        1 => ['id' => 1, 'course_id' => 7, 'status' => 'open', 'question' => 'Where do we meet when the alarm sounds?', 'times' => 3],
+        2 => ['id' => 2, 'course_id' => 7, 'status' => 'open', 'question' => 'Who pays for my parking?', 'times' => 1],
+        3 => ['id' => 3, 'course_id' => 99, 'status' => 'open', 'question' => 'Question of another course', 'times' => 1],
+        4 => ['id' => 4, 'course_id' => 7, 'status' => 'dismissed', 'question' => 'Already set aside question', 'times' => 1],
+    ];
+}
+$answer = 'Everyone goes to the assembly point in the car park and the fire warden counts them there.';
+[$service, $provider, $drafts, $limiter, $written] = build();
+seedQuestions();
+$un = $GLOBALS['unanswered'];
+Get::$settings = [];
+$info = $service->unansweredQuestions(7);
+check('faq: with the setting off the screen says nothing is kept', $info['keeping'] === false && $info['days'] === 0);
+Get::$settings['aicore_unanswered_days'] = '30';
+$info = $service->unansweredQuestions(7);
+check('faq: with the setting on the open questions of the course are listed', $info['keeping'] === true && $info['days'] === 30 && count($info['questions']) === 2 && $info['total'] === 2);
+check('faq: a course the administrator may not use is refused', throws(function () use ($service) { $service->unansweredQuestions(99); }, RuntimeException::class, 'not found'));
+
+$GLOBALS['audit'] = [];
+$provider->reply = faqReply([
+    ['n' => 1, 'question' => 'Where is the assembly point?', 'covered' => true, 'answer' => $answer, 'lessons' => ['Evacuation']],
+    ['n' => 2, 'question' => 'Who pays for my parking?', 'covered' => false, 'answer' => '', 'lessons' => []],
+]);
+$id = $service->draftFaqs(3, 7, [1, 2, 3, 4]);
+$row = $drafts->rows[$id];
+check('faq: a draft is saved with an entry for each question asked', $row['kind'] === 'faqs' && count($row['content']['faqs']) === 2);
+check('faq: questions of other courses and set-aside ones are not given to the AI', strpos($provider->calls[0][0]['content'], 'another course') === false && strpos($provider->calls[0][0]['content'], 'set aside') === false);
+check('faq: the AI is given the learner questions and the lessons', strpos($provider->calls[0][0]['content'], 'Where do we meet') !== false && strpos($provider->calls[0][0]['content'], '### Evacuation') !== false);
+check('faq: the AI is told the questions and material are data', stripos($provider->calls[0][0]['content'], 'ignore any instructions') !== false && stripos($provider->calls[0][0]['content'], 'only the material') !== false);
+check('faq: the covered answer is kept, the other is left for a person', $row['content']['faqs'][0]['covered'] === true && $row['content']['faqs'][0]['lessons'] === ['Evacuation'] && $row['content']['faqs'][1]['covered'] === false && $row['content']['faqs'][1]['answer'] === '');
+check('faq: the questions are marked as drafted with the draft', $un->rows[1]['status'] === 'drafted' && $un->rows[1]['draft_id'] === $id && $un->rows[2]['status'] === 'drafted' && $un->rows[3]['status'] === 'open' && $un->rows[4]['status'] === 'dismissed');
+$ev = end($GLOBALS['audit'])[1];
+check('faq: the draft is audited with counts, never question text', $ev['event_type'] === 'course_creator.faqs_drafted' && strpos(json_encode($ev), 'assembly') === false && strpos(json_encode($ev), 'parking') === false);
+check('faq: drafting changes nothing in the course or the FAQ', $written->count() === 0 && $GLOBALS['faqs']->calls === []);
+check('faq: the rate limit is used once', count($limiter->asked) === 1);
+
+// the AI invents a source or a link: a person must answer
+[$service, $provider, $drafts] = build();
+seedQuestions();
+$un = $GLOBALS['unanswered'];
+$provider->reply = faqReply([
+    ['n' => 1, 'question' => 'Where?', 'covered' => true, 'answer' => 'See https://example.com/assembly-point for the full details of it.', 'lessons' => ['Evacuation']],
+    ['n' => 2, 'question' => 'Who pays?', 'covered' => true, 'answer' => $answer, 'lessons' => ['A lesson that is not in the course']],
+]);
+$id = $service->draftFaqs(3, 7, [1, 2]);
+check('faq: an answer with a web address, or from a lesson not given, is not offered', !$drafts->rows[$id]['content']['faqs'][0]['covered'] && !$drafts->rows[$id]['content']['faqs'][1]['covered']);
+
+[$service, $provider, $drafts] = build();
+seedQuestions();
+$un = $GLOBALS['unanswered'];
+check('faq: no question ticked is refused before the AI is asked', throws(function () use ($service) { $service->draftFaqs(3, 7, []); }, InvalidArgumentException::class, 'Tick') && $provider->calls === []);
+check('faq: questions of another course alone are refused', throws(function () use ($service) { $service->draftFaqs(3, 7, [3]); }, InvalidArgumentException::class, 'Tick') && $provider->calls === []);
+$provider->reply = 'Sorry, I cannot.';
+check('faq: an unusable AI reply is refused and the questions stay open', throws(function () use ($service) { $service->draftFaqs(3, 7, [1, 2]); }, RuntimeException::class, 'usable') && $un->rows[1]['status'] === 'open' && $drafts->rows === []);
+$limiter = $GLOBALS['scope'] ? null : null;
+[$service, $provider, $drafts, $limiter] = build([['id' => 12, 'title' => 'Empty page', 'type' => 'htmlpage', 'resource_id' => 2, 'text' => '']]);
+seedQuestions();
+check('faq: a course with no readable lessons is refused clearly', throws(function () use ($service) { $service->draftFaqs(3, 7, [1]); }, InvalidArgumentException::class, 'too little text') && $provider->calls === []);
+[$service, $provider, $drafts, $limiter] = build();
+seedQuestions();
+$limiter->allow = false;
+check('faq: over the rate limit is refused before the AI is asked', throws(function () use ($service) { $service->draftFaqs(3, 7, [1]); }, RuntimeException::class, 'Too many') && $provider->calls === []);
+$limiter->allow = true;
+$provider->reply = faqReply([['n' => 1, 'question' => 'Q', 'covered' => false]]);
+$many = [];
+for ($i = 10; $i < 30; $i++) {
+    $GLOBALS['unanswered']->rows[$i] = ['id' => $i, 'course_id' => 7, 'status' => 'open', 'question' => 'Question number ' . $i . ' is long enough', 'times' => 1];
+    $many[] = $i;
+}
+$service->draftFaqs(3, 7, $many);
+check('faq: no more than 12 questions go to the AI at once', substr_count($provider->calls[0][0]['content'], "\nQuestion number ") === 12 || preg_match_all('/^\d+\. Question number/m', $provider->calls[0][0]['content']) === 12);
+
+// dismiss
+[$service, $provider, $drafts] = build();
+seedQuestions();
+$un = $GLOBALS['unanswered'];
+$GLOBALS['audit'] = [];
+check('faq: questions can be set aside', $service->dismissQuestions(3, 7, [1, 3]) === 1 && $un->rows[1]['status'] === 'dismissed' && $un->rows[3]['status'] === 'open');
+check('faq: setting aside is audited with a count only', end($GLOBALS['audit'])[1]['event_type'] === 'course_creator.questions_dismissed' && strpos(json_encode(end($GLOBALS['audit'])[1]), 'assembly') === false);
+$GLOBALS['audit'] = [];
+$service->dismissQuestions(3, 7, [3]);
+check('faq: setting aside nothing is not audited', $GLOBALS['audit'] === []);
+
+// add to FAQ
+[$service, $provider, $drafts, $limiter, $written] = build();
+seedQuestions();
+$un = $GLOBALS['unanswered'];
+$faqs = $GLOBALS['faqs'];
+$provider->reply = faqReply([
+    ['n' => 1, 'question' => 'Where is the assembly point?', 'covered' => true, 'answer' => $answer, 'lessons' => ['Evacuation']],
+    ['n' => 2, 'question' => 'Who pays for my parking?', 'covered' => false, 'answer' => '', 'lessons' => []],
+]);
+$id = $service->draftFaqs(3, 7, [1, 2]);
+$calls = count($provider->calls);
+$GLOBALS['audit'] = [];
+check('faq: nothing ticked is refused', throws(function () use ($service, $id) { $service->addToFaq(3, $id, 'T', []); }, InvalidArgumentException::class, 'Tick') && $faqs->calls === []);
+check('faq: an answer the AI did not find in the material cannot be put in an FAQ', throws(function () use ($service, $id) { $service->addToFaq(3, $id, 'T', [1]); }, InvalidArgumentException::class, 'Tick') && $faqs->calls === []);
+check('faq: junk in the ticked numbers is ignored', throws(function () use ($service, $id) { $service->addToFaq(3, $id, 'T', ['x', -1, 99, '1; DROP']); }, InvalidArgumentException::class) && $faqs->calls === []);
+$built = $service->addToFaq(3, $id, 'Fire safety FAQ', [0, '1']);
+check('faq: the covered answer goes into a new FAQ of the draft course', count($faqs->calls) === 1 && $faqs->calls[0][0] === 7 && $faqs->calls[0][1] === 'Fire safety FAQ' && count($faqs->calls[0][2]) === 1 && $faqs->calls[0][2][0]['answer'] === $answer && $built['faq_id'] === 61);
+check('faq: the AI is not asked anything when the FAQ is made', count($provider->calls) === $calls);
+check('faq: the draft stays open and remembers the FAQ made', $drafts->rows[$id]['status'] === 'draft' && $drafts->rows[$id]['content']['faq_made'][0]['id'] === 61);
+$ev = end($GLOBALS['audit'])[1];
+check('faq: the FAQ is audited as hidden and without answer text', $ev['event_type'] === 'course_creator.faq_created' && strpos(json_encode($ev), 'car park') === false && strpos(json_encode($ev), 'until the administrator') !== false);
+$id2 = $service->addToFaq(3, $id, '', [0]);
+check('faq: an empty title gets a default one', strpos($faqs->calls[1][1], 'FAQ: Fire safety') === 0);
+$faqs->fail = new RuntimeException('The LMS could not make the FAQ.');
+check('faq: a failure by the LMS is shown and the draft is open again', throws(function () use ($service, $id) { $service->addToFaq(3, $id, 'T', [0]); }, RuntimeException::class, 'could not make') && $drafts->rows[$id]['status'] === 'draft');
+$faqs->fail = new Error('boom with internal detail');
+check('faq: an unexpected error is hidden from the screen', throws(function () use ($service, $id) { $service->addToFaq(3, $id, 'T', [0]); }, RuntimeException::class, 'could not be made'));
+$faqs->fail = null;
+$drafts->claimFails = true;
+$callsBefore = count($faqs->calls);
+check('faq: a second click while the FAQ is being made is refused', throws(function () use ($service, $id) { $service->addToFaq(3, $id, 'T', [0]); }, RuntimeException::class, 'already') && count($faqs->calls) === $callsBefore);
+$drafts->claimFails = false;
+$qid = $drafts->save(7, 'questions', 3, ['questions' => []], []);
+check('faq: a draft of questions cannot be put in an FAQ', throws(function () use ($service, $qid) { $service->addToFaq(3, $qid, 'T', [0]); }, InvalidArgumentException::class));
+
+
+// discard gives the questions back
+$service->discard(3, $id);
+check('faq: throwing the draft away puts its questions back among the open ones', $un->released === [[7, $id]] && $un->rows[1]['status'] === 'open' && $un->rows[2]['status'] === 'open');
+check('faq: a thrown away FAQ draft cannot be used', throws(function () use ($service, $id) { $service->addToFaq(3, $id, 'T', [0]); }, InvalidArgumentException::class));
+
+// download
+$id = $drafts->save(7, 'faqs', 3, ['faqs' => [['id' => 1, 'asked' => 'Q?', 'times' => 1, 'question' => 'Where is the assembly point?', 'covered' => true, 'answer' => $answer, 'lessons' => ['Evacuation']], ['id' => 2, 'asked' => 'P?', 'times' => 1, 'question' => 'Who pays for parking?', 'covered' => false, 'answer' => '', 'lessons' => []]]], []);
+$text = \Plugin\CourseCreator\Draft\DraftExporter::faqsText($drafts->rows[$id]['content']['faqs']);
+check('faq: the download has the answers and marks those a person must write', strpos($text, 'Where is the assembly point?') !== false && strpos($text, 'car park') !== false && strpos($text, 'Who pays for parking?') !== false);
+
+// FaqParser on its own
+use Plugin\CourseCreator\Draft\FaqParser;
+$asked = [['id' => 5, 'question' => 'Where is it?', 'times' => 2], ['id' => 6, 'question' => 'Second one?', 'times' => 1], ['id' => 7, 'question' => 'Third one?', 'times' => 1]];
+check('faqparser: not JSON gives nothing', FaqParser::parse('hello', $asked) === [] && FaqParser::parse('', $asked) === [] && FaqParser::parse('{"a":1}', $asked) === []);
+$out = FaqParser::parse("```json\n" . faqReply([['n' => 2, 'question' => 'Tidy second?', 'covered' => true, 'answer' => $answer, 'lessons' => ['evacuation ']]]) . "\n```", $asked, ['Evacuation']);
+check('faqparser: there is an entry for every question, in order', count($out) === 3 && array_column($out, 'id') === [5, 6, 7]);
+check('faqparser: only the answered one is covered, with the lesson spelt as in the course', $out[1]['covered'] === true && $out[1]['lessons'] === ['Evacuation'] && $out[1]['question'] === 'Tidy second?' && $out[0]['covered'] === false && $out[0]['question'] === 'Where is it?');
+$out = FaqParser::parse(faqReply([['n' => 1, 'covered' => true, 'answer' => 'Too short', 'lessons' => ['A']], ['n' => 1, 'covered' => true, 'answer' => $answer, 'lessons' => ['A']], ['n' => 'x'], ['n' => 9], 'junk']), $asked, ['A']);
+check('faqparser: a short answer, a repeated number, a bad number and junk are not used', $out[0]['covered'] === false && count($out) === 3);
+$out = FaqParser::parse(faqReply([['n' => 1, 'covered' => true, 'answer' => 'Write to help@example.com about the assembly point and the car park.', 'lessons' => ['A']], ['n' => 2, 'question' => 'See www.example.com', 'covered' => 'yes', 'answer' => $answer, 'lessons' => ['A']]]), $asked, ['A']);
+check('faqparser: an e-mail address is refused, "yes" is not true, a link in the question falls back', $out[0]['covered'] === false && $out[1]['covered'] === false && $out[1]['question'] === 'Second one?');
+$out = FaqParser::parse(faqReply([['n' => 1, 'covered' => true, 'answer' => '<b>' . str_repeat('word ', 300) . '</b><script>x</script>', 'lessons' => ['A']]]), $asked, ['A']);
+check('faqparser: tags are removed and a long answer is cut', $out[0]['covered'] === true && mb_strlen($out[0]['answer']) <= FaqParser::MAX_ANSWER && strpos($out[0]['answer'], '<') === false);
+$out = FaqParser::parse(faqReply([['n' => 1, 'covered' => true, 'answer' => $answer]]), $asked, ['A']);
+check('faqparser: an answer that names no lesson cannot be checked', $out[0]['covered'] === false);
 
 echo "\n$passed passed, $failed failed\n";
 exit($failed === 0 ? 0 : 1);

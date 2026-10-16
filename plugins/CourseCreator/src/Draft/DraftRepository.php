@@ -14,6 +14,7 @@ class DraftRepository extends SqlRepository
     public const KIND_QUESTIONS = 'questions';
     public const KIND_OUTLINE = 'outline';
     public const KIND_COURSE = 'course';
+    public const KIND_FAQS = 'faqs';
     public const STATUS_DRAFT = 'draft';
     public const STATUS_USED = 'used';
     public const STATUS_DISCARDED = 'discarded';

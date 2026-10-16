@@ -37,10 +37,12 @@ final class CourseAssistantService
     private $providers;
     private $rateLimiter;
     private $assessments;
+    private $unanswered;
 
-    public function __construct(?CourseAccess $access = null, ?CourseIndexer $indexer = null, ?CourseIndexRepository $repository = null, ?ProviderFactory $providers = null, ?RateLimiter $rateLimiter = null, ?AssessmentRepository $assessments = null)
+    public function __construct(?CourseAccess $access = null, ?CourseIndexer $indexer = null, ?CourseIndexRepository $repository = null, ?ProviderFactory $providers = null, ?RateLimiter $rateLimiter = null, ?AssessmentRepository $assessments = null, ?\Plugin\AiCore\Unanswered\UnansweredStore $unanswered = null)
     {
         $this->assessments = $assessments ?: new AssessmentRepository();
+        $this->unanswered = $unanswered ?: new \Plugin\AiCore\Unanswered\UnansweredStore();
         $this->access = $access ?: new CourseAccess();
         $this->indexer = $indexer ?: new CourseIndexer();
         $this->repository = $repository ?: new CourseIndexRepository();
@@ -113,6 +115,16 @@ final class CourseAssistantService
     {
         $best = $this->rankedPieces($userId, $courseId, $question, $chunks);
         if (!$best) {
+            // the course material has nothing for this question: if the site allows it, the question (without who asked, and without personal details)
+            // is kept, so that the course's author can write the answer. When the lessons cannot be read at all, that says nothing about the question.
+            if ($readable) {
+                try {
+                    $this->unanswered->record('courseassistant', $courseId, $question);
+                } catch (\Throwable $e) {
+                    // keeping a question must never stop the answer
+                }
+            }
+
             return ['answer' => $this->notFound($readable, $summary), 'quiz' => [], 'sources' => [], 'ai' => false];
         }
         $context = '';

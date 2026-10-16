@@ -3,7 +3,8 @@ defined('IN_FORMA') or exit('Direct access is forbidden');
 $e = static function ($v): string {
     return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8');
 };
-$kinds = ['questions' => 'Test questions', 'outline' => 'Description and outline', 'course' => 'Whole course'];
+$unanswered = $unanswered ?? null;
+$kinds = ['questions' => 'Test questions', 'outline' => 'Description and outline', 'course' => 'Whole course', 'faqs' => 'FAQ answers'];
 ?>
 <h1>Course Creator (AI)</h1>
 <hr>
@@ -102,6 +103,40 @@ $kinds = ['questions' => 'Test questions', 'outline' => 'Description and outline
             </p>
             <p><small>Drafting can take up to a minute. The AI can make mistakes: check every question and every claim against your material.</small></p>
         </form>
+
+        <?php if ($unanswered !== null) { ?>
+            <h4 style="margin-top:30px">Questions learners asked that the course could not answer</h4>
+            <?php if (!$unanswered['keeping']) { ?>
+                <p><em>The Course Assistant is not keeping these questions. A super administrator can turn this on (AI usage and limits, "Keep unanswered questions"). Until then nothing is kept.</em></p>
+            <?php } elseif (!$unanswered['questions']) { ?>
+                <p><em>None are waiting.</em> <small>Questions the Course Assistant cannot answer from this course are kept without the name of who asked, with e-mail addresses, telephone numbers, web addresses and long numbers taken out, for <?= (int)$unanswered['days'] ?> days.</small></p>
+            <?php } else { ?>
+                <form method="post" action="index.php?r=alms/coursecreator/faqs" id="cc-faqs">
+                    <input type="hidden" name="token" value="<?= $e($token) ?>">
+                    <input type="hidden" name="course_id" value="<?= (int)$courseId ?>">
+                    <p><small>These are kept without the name of who asked, with e-mail addresses, telephone numbers, web addresses and long numbers taken out, and are deleted after <?= (int)$unanswered['days'] ?> days. The most asked come first.</small></p>
+                    <table class="table table-striped">
+                        <thead><tr><th></th><th>Question</th><th>Asked</th><th>Last asked</th></tr></thead>
+                        <tbody>
+                        <?php foreach ($unanswered['questions'] as $q) { ?>
+                            <tr>
+                                <td><input type="checkbox" name="q[]" value="<?= (int)$q['id'] ?>" aria-label="Choose this question"></td>
+                                <td><?= $e($q['question']) ?></td>
+                                <td><?= (int)$q['times'] ?> time<?= (int)$q['times'] === 1 ? '' : 's' ?></td>
+                                <td><?= $e($q['last_seen']) ?></td>
+                            </tr>
+                        <?php } ?>
+                        </tbody>
+                    </table>
+                    <?php if ($unanswered['total'] > count($unanswered['questions'])) { ?><p><small>Showing the first <?= count($unanswered['questions']) ?> of <?= (int)$unanswered['total'] ?>.</small></p><?php } ?>
+                    <p>
+                        <button type="submit" class="btn btn-primary">Draft FAQ answers for the ticked questions</button>
+                        <button type="submit" class="btn btn-default" formaction="index.php?r=alms/coursecreator/dismissquestions" onclick="return confirm('Set the ticked questions aside? They will not be shown again.');">Set the ticked questions aside</button>
+                    </p>
+                    <p><small>The AI answers only from the lessons of this course. Where the lessons do not answer a question, it says so and leaves it for you. At most <?= (int)\Plugin\CourseCreator\Service\CourseCreatorService::MAX_FAQ_QUESTIONS ?> questions are drafted at a time.</small></p>
+                </form>
+            <?php } ?>
+        <?php } ?>
 
         <h4 style="margin-top:30px">Earlier drafts</h4>
         <?php if (!$overview['drafts']) { ?>

@@ -100,5 +100,14 @@ $most = max(1, $busiest);
             <button type="submit" class="btn btn-primary">Save</button>
             <p class="aiu-muted" style="margin:8px 0 0">When the platform has used its allowance, its AI features stop until the first of next month. Each tenant has its own allowance, set in that tenant's AI Core settings. Streaming of answers is <?= $streaming ? 'on' : 'off' ?> (AI Core setting <code>aicore_streaming</code>).</p>
         </form>
+
+        <h2>Unanswered learner questions</h2>
+        <form method="post" action="index.php?r=adm/aicore/savekeep" class="aiu-card">
+            <input type="hidden" name="token" value="<?= $e($token) ?>">
+            <label for="aiu-keep"><strong>Keep the questions the Course Assistant could not answer, for this many days</strong> (0 means they are not kept)</label><br>
+            <input type="text" inputmode="numeric" name="days" id="aiu-keep" value="<?= (int)$keepDays ?>" maxlength="3" style="width:100px">
+            <button type="submit" class="btn btn-primary">Save</button>
+            <p class="aiu-muted" style="margin:8px 0 0">When a learner asks the Course Assistant something the course does not cover, the question can be kept so the course's author can write an FAQ answer from it. Only the question is kept, <strong>without the name of who asked</strong>, with e-mail addresses, telephone numbers, web addresses and long numbers taken out; it is deleted after this many days. Only administrators who can use that course can see it. At 0 nothing is kept, and what was kept is deleted when you save.</p>
+        </form>
     <?php } ?>
 </div>

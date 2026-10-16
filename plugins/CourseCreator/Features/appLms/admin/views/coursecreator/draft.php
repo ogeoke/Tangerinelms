@@ -5,10 +5,11 @@ $e = static function ($v): string {
 };
 $isQuestions = $draft['kind'] === 'questions';
 $isCourse = $draft['kind'] === 'course';
+$isFaqs = $draft['kind'] === 'faqs';
 $content = $draft['content'];
 $back = 'index.php?r=alms/coursecreator/show&amp;course_id=' . (int)$draft['course_id'];
 ?>
-<h1><?= $isCourse ? 'Course made from a draft' : 'Draft ' . ($isQuestions ? 'test questions' : 'description and outline') ?></h1>
+<h1><?= $isCourse ? 'Course made from a draft' : 'Draft ' . ($isFaqs ? 'FAQ answers' : ($isQuestions ? 'test questions' : 'description and outline')) ?></h1>
 <hr>
 
 <div class="std_block">
@@ -62,6 +63,45 @@ $back = 'index.php?r=alms/coursecreator/show&amp;course_id=' . (int)$draft['cour
                 </p>
             </form>
         <?php } ?>
+    <?php } elseif ($isFaqs) { ?>
+        <?php $addable = !empty($canAddToTest) && $draft['course_id'] > 0 && $draft['status'] === 'draft'; ?>
+        <p><strong>This is a draft written by an AI.</strong> It can be wrong. Every answer is written only from the lessons of the course: check each one against them before you use it.</p>
+        <?php if (!empty($content['faq_made'])) { ?>
+            <p><strong>Already put in an FAQ:</strong>
+                <?php foreach ($content['faq_made'] as $made) { ?>"<?= $e($made['title']) ?>" (<?= (int)$made['items'] ?> question<?= (int)$made['items'] === 1 ? '' : 's' ?>, <?= $e($made['at']) ?>)&nbsp; <?php } ?>
+                <a href="index.php?r=alms/course/modcourse&amp;id_course=<?= (int)$draft['course_id'] ?>">Open the course</a></p>
+        <?php } ?>
+        <form method="post" action="index.php?r=alms/coursecreator/addtofaq"<?= !empty($content['faq_made']) ? ' onsubmit="return confirm(\'These answers were already put in an FAQ. Make another new FAQ with them?\');"' : '' ?>>
+            <input type="hidden" name="token" value="<?= $e($token) ?>">
+            <input type="hidden" name="id" value="<?= (int)$draft['id'] ?>">
+            <h3>Answered from the course material</h3>
+            <?php $any = false; foreach ($content['faqs'] as $i => $f) { if (!$f['covered']) { continue; } $any = true; ?>
+                <div style="margin-bottom:18px">
+                    <p><?php if ($addable) { ?><label><input type="checkbox" name="f[]" value="<?= (int)$i ?>" checked> <?php } ?><strong><?= $e($f['question']) ?></strong><?php if ($addable) { ?></label><?php } ?>
+                        <small>(asked <?= (int)$f['times'] ?> time<?= (int)$f['times'] === 1 ? '' : 's' ?>)</small></p>
+                    <p style="margin-left:<?= $addable ? '22' : '0' ?>px"><?= nl2br($e($f['answer'])) ?></p>
+                    <?php if ($f['lessons']) { ?><p style="margin-left:<?= $addable ? '22' : '0' ?>px"><small>From: <?= $e(implode(', ', $f['lessons'])) ?></small></p><?php } ?>
+                </div>
+            <?php } ?>
+            <?php if (!$any) { ?><p><em>None of the questions is answered by the course material.</em></p><?php } ?>
+            <h3>Not answered by the course material: a person has to answer these</h3>
+            <?php $none = true; foreach ($content['faqs'] as $f) { if ($f['covered']) { continue; } $none = false; ?>
+                <p>&bull; <?= $e($f['question']) ?> <small>(asked <?= (int)$f['times'] ?> time<?= (int)$f['times'] === 1 ? '' : 's' ?>)</small></p>
+            <?php } ?>
+            <?php if ($none) { ?><p><em>None.</em></p><?php } ?>
+            <?php if ($addable && $any) { ?>
+                <div class="well" style="padding:12px">
+                    <p><strong>Put the ticked answers in an FAQ</strong></p>
+                    <p><label for="cc-faqtitle">Title of the new FAQ</label>
+                        <input type="text" name="title" id="cc-faqtitle" class="form-control" maxlength="120" style="width:60%" value="<?= $e('FAQ: ' . $draft['course']['name']) ?>"></p>
+                    <p><small>A <em>new</em> FAQ is made in this course; an FAQ that exists is never changed. It is hidden from learners until you have opened it in the course, read the answers and made it visible.</small></p>
+                    <button type="submit" class="btn btn-primary">Make a new FAQ with the ticked answers</button>
+                </div>
+            <?php } elseif ($any && $draft['course_id'] > 0 && $draft['status'] === 'draft') { ?>
+                <p><small>You do not have the permission to change courses, so the answers cannot be put in an FAQ. You can still download them.</small></p>
+            <?php } ?>
+        </form>
+        <p><a class="btn btn-default" href="index.php?r=alms/coursecreator/download&amp;id=<?= (int)$draft['id'] ?>">Download text</a></p>
     <?php } elseif ($isQuestions) { ?>
         <p><strong>This is a draft written by an AI.</strong> It can be wrong. Check it against your material before you use it.</p>
         <?php $addable = !empty($canAddToTest) && $draft['course_id'] > 0 && $draft['status'] === 'draft'; ?>

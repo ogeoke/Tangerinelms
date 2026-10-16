@@ -25,3 +25,19 @@ CREATE TABLE IF NOT EXISTS aicore_usage (
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     KEY aicore_usage_month (tenant_id, created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS aicore_unanswered (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    tenant_id INT NULL,
+    plugin VARCHAR(40) NOT NULL,
+    course_id INT NOT NULL,
+    question_key CHAR(40) NOT NULL,
+    question VARCHAR(300) NOT NULL,
+    times INT NOT NULL DEFAULT 1,
+    status VARCHAR(12) NOT NULL DEFAULT 'open',
+    draft_id INT NULL,
+    first_seen DATETIME NOT NULL,
+    last_seen DATETIME NOT NULL,
+    KEY aicore_unanswered_course (course_id, status, last_seen),
+    KEY aicore_unanswered_key (course_id, question_key)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

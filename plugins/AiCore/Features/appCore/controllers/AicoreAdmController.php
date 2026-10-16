@@ -34,7 +34,8 @@ class AicoreAdmController extends AdmController
         $report = new UsageReport();
         $tenant = isset($_GET['tenant']) && (int)$_GET['tenant'] > 0 ? (int)$_GET['tenant'] : null;
         $tenantName = $tenant === null ? null : ($report->tenantName($tenant) ?? 'Tenant ' . $tenant);
-        $messages = ['saved' => 'The monthly allowance was saved.', 'invalid' => 'Enter a whole number of tokens, 0 or more (0 means no limit).'];
+        $messages = ['saved' => 'The monthly allowance was saved.', 'invalid' => 'Enter a whole number of tokens, 0 or more (0 means no limit).',
+            'keepsaved' => 'The setting for unanswered questions was saved.', 'keepinvalid' => 'Enter a whole number of days from 0 to 365 (0 means they are not kept).'];
         $this->render('usage', [
             'summary' => $report->summary($tenant, $now),
             'features' => $report->byFeature($tenant, $now),
@@ -45,7 +46,8 @@ class AicoreAdmController extends AdmController
             'month' => date('F Y', $now),
             'token' => $this->token(),
             'message' => $messages[(string)($_GET['msg'] ?? '')] ?? '',
-            'failed' => ($_GET['msg'] ?? '') === 'invalid',
+            'failed' => in_array((string)($_GET['msg'] ?? ''), ['invalid', 'keepinvalid'], true),
+            'keepDays' => $this->platformSetting('aicore_unanswered_days'),
             'streaming' => \Plugin\AiCore\Support\Settings::streamingEnabled(),
             'platformLimit' => $this->platformLimit(),
         ]);
@@ -73,6 +75,32 @@ class AicoreAdmController extends AdmController
         Util::jump_to('index.php?r=adm/aicore/usage&msg=saved');
     }
 
+    /** Sets how many days the platform keeps the questions the Course Assistant could not answer (0 = not kept, and what is kept is deleted). */
+    public function savekeep()
+    {
+        $this->post();
+        $raw = trim((string)($_POST['days'] ?? ''));
+        if (!preg_match('/^\d{1,3}$/', $raw) || (int)$raw > 365) {
+            Util::jump_to('index.php?r=adm/aicore/usage&msg=keepinvalid');
+        }
+        $new = (int)$raw;
+        $old = $this->platformSetting('aicore_unanswered_days');
+        sql_query("UPDATE core_setting SET param_value = '" . $new . "' WHERE param_name = 'aicore_unanswered_days'" . $this->platformRows());
+        if ($new === 0) {
+            // not kept any more: what was kept is deleted now, not left until someone looks
+            sql_query('DELETE FROM aicore_unanswered WHERE tenant_id IS NULL');
+        }
+        if ($new !== $old && class_exists('FormaLms\\lib\\Audit\\AuditLog')) {
+            \FormaLms\lib\Audit\AuditLog::record('AI Unanswered Questions Setting Update', [
+                'summary' => 'The days the platform keeps unanswered learner questions were changed',
+                'event_type' => 'aicore.unanswered_days_changed', 'category' => 'settings',
+                'resource' => \FormaLms\lib\Audit\AuditLog::resource('settings', 'aicore_unanswered_days', 'Unanswered questions kept for (days)', ['label' => 'Settings']),
+                'changes' => \FormaLms\lib\Audit\AuditLog::diff(['unanswered_days' => (string)$old], ['unanswered_days' => (string)$new]),
+            ]);
+        }
+        Util::jump_to('index.php?r=adm/aicore/usage&msg=keepsaved');
+    }
+
     /** the platform's own setting, as the plugin manager keeps it: a tenant's own rows are not read or touched */
     private function platformRows(): string
     {
@@ -81,7 +109,12 @@ class AicoreAdmController extends AdmController
 
     private function platformLimit(): int
     {
-        $result = sql_query("SELECT param_value FROM core_setting WHERE param_name = 'aicore_monthly_token_limit'" . $this->platformRows());
+        return $this->platformSetting('aicore_monthly_token_limit');
+    }
+
+    private function platformSetting(string $name): int
+    {
+        $result = sql_query("SELECT param_value FROM core_setting WHERE param_name = '" . $name . "'" . $this->platformRows());
         $row = $result ? sql_fetch_assoc($result) : null;
 
         return $row ? max(0, (int)$row['param_value']) : 0;

@@ -41,11 +41,12 @@ class CoursecreatorAlmsController extends AlmsController
         $params = [
             'courses' => (new \Plugin\CourseCreator\Content\CourseScope())->courses(), 'overview' => null, 'token' => $this->token(), 'courseId' => $courseId,
             'levels' => array_keys(CourseCreatorService::LEVELS), 'courseLevels' => CourseCreatorService::COURSE_LEVELS,
-            'canCreate' => $this->canCreate(), 'openCourses' => $this->canCreate() ? $service->openCourseDrafts($this->userId()) : [],
+            'unanswered' => null, 'canCreate' => $this->canCreate(), 'openCourses' => $this->canCreate() ? $service->openCourseDrafts($this->userId()) : [],
         ];
         if ($courseId > 0) {
             try {
                 $params['overview'] = $service->overview($courseId);
+                $params['unanswered'] = $service->unansweredQuestions($courseId);
             } catch (\RuntimeException $e) {
                 UIFeedback::error($this->e($e->getMessage()));
             }
@@ -215,6 +216,62 @@ class CoursecreatorAlmsController extends AlmsController
         }
     }
 
+    /** Drafts FAQ answers for the ticked questions learners asked that the Course Assistant could not answer. */
+    public function faqs()
+    {
+        $this->post();
+        $courseId = (int)\FormaLms\lib\Get::req('course_id', DOTY_INT, 0);
+        try {
+            $id = (new CourseCreatorService())->draftFaqs($this->userId(), $courseId, is_array($_POST['q'] ?? null) ? $_POST['q'] : []);
+            $this->redirect('draft', ['id' => $id, 'ok' => 'The FAQ answers are ready. Read them carefully before you use them.']);
+        } catch (\Plugin\AiCore\Ai\AiException | \InvalidArgumentException | \RuntimeException $e) {
+            $this->redirect('show', ['course_id' => $courseId, 'error' => $e->getMessage()]);
+        } catch (\Throwable $e) {
+            $this->logFailure($e);
+            $this->redirect('show', ['course_id' => $courseId, 'error' => 'The FAQ answers could not be drafted right now. Please try again later.']);
+        }
+    }
+
+    /** Sets the ticked questions aside, for good. */
+    public function dismissquestions()
+    {
+        $this->post();
+        $courseId = (int)\FormaLms\lib\Get::req('course_id', DOTY_INT, 0);
+        try {
+            $n = (new CourseCreatorService())->dismissQuestions($this->userId(), $courseId, is_array($_POST['q'] ?? null) ? $_POST['q'] : []);
+            $this->redirect('show', ['course_id' => $courseId, 'ok' => $n . ' question' . ($n === 1 ? ' was' : 's were') . ' set aside.']);
+        } catch (\InvalidArgumentException | \RuntimeException $e) {
+            $this->redirect('show', ['course_id' => $courseId, 'error' => $e->getMessage()]);
+        } catch (\Throwable $e) {
+            $this->logFailure($e);
+            $this->redirect('show', ['course_id' => $courseId, 'error' => 'That could not be done right now. Please try again later.']);
+        }
+    }
+
+    /**
+     * Puts the chosen answers of an FAQ draft into a new FAQ of the draft's course. Needs the permission to change courses. The FAQ is made hidden;
+     * the administrator reads it and makes it visible in the course.
+     */
+    public function addtofaq()
+    {
+        $this->post();
+        if (!checkPerm('mod', true, 'course', 'lms')) {
+            http_response_code(403);
+            exit('Access denied.');
+        }
+        $id = (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0);
+        try {
+            $built = (new CourseCreatorService())->addToFaq($this->userId(), $id, (string)($_POST['title'] ?? ''), is_array($_POST['f'] ?? null) ? $_POST['f'] : []);
+            $this->redirect('draft', ['id' => $id, 'ok' => 'The FAQ "' . $built['title'] . '" was made in the course with ' . $built['items'] . ' question' . ($built['items'] === 1 ? '' : 's')
+                . '. It is hidden from learners. Open it in the course, read the answers and make it visible.']);
+        } catch (\Plugin\AiCore\Ai\AiException | \InvalidArgumentException | \RuntimeException $e) {
+            $this->redirect('draft', ['id' => $id, 'error' => $e->getMessage()]);
+        } catch (\Throwable $e) {
+            $this->logFailure($e);
+            $this->redirect('draft', ['id' => $id, 'error' => 'The FAQ could not be made right now. Nothing was added. Please try again later.']);
+        }
+    }
+
     /** Exports a course draft (one that has already become a course, or any other) as a SCORM package. */
     public function exportscorm()
     {
@@ -263,6 +320,9 @@ class CoursecreatorAlmsController extends AlmsController
             $csv = $format === 'csv';
             $body = $csv ? DraftExporter::questionsCsv($draft['content']['questions']) : DraftExporter::questionsText($draft['content']['questions']);
             $name = 'questions-' . $draft['id'] . ($csv ? '.csv' : '.txt');
+        } elseif ($draft['kind'] === DraftRepository::KIND_FAQS) {
+            $body = DraftExporter::faqsText($draft['content']['faqs']);
+            $name = 'faqs-' . $draft['id'] . '.txt';
         } elseif ($draft['kind'] === DraftRepository::KIND_COURSE) {
             $body = DraftExporter::courseText($draft['content']);
             $name = 'course-' . $draft['id'] . '.txt';

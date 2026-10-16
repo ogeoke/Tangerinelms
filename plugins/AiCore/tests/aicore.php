@@ -48,6 +48,8 @@ use Plugin\AiCore\Support\Settings;
 use Plugin\AiCore\Support\Tenant;
 use Plugin\AiCore\Text\FileTextExtractor;
 use Plugin\AiCore\Support\JsonColumn;
+use Plugin\AiCore\Unanswered\QuestionCleaner;
+use Plugin\AiCore\Unanswered\UnansweredStore;
 use Plugin\AiCore\Usage\UsageAccess;
 use Plugin\AiCore\Usage\UsageMeter;
 use Plugin\AiCore\Usage\UsageReport;
@@ -75,6 +77,7 @@ function sql_query($sql)
 function sql_fetch_assoc($res) { $row = $res->current(); $res->next(); return $row === null ? null : $row; }
 function sql_escape_string($s) { return addslashes((string)$s); }
 function sql_get_current_date() { return 'NOW()'; }
+function sql_affected_rows() { return $GLOBALS['affected'] ?? 1; }
 function getDatabaseDriver() { return $GLOBALS['driver'] ?? 'mysqli'; }
 function sql_get_date_format($column, $format) { return " DATE_FORMAT($column, '%Y-%m-%d') "; }
 const ADMIN_GROUP_GODADMIN = '/framework/level/godadmin';
@@ -881,6 +884,74 @@ $check(JsonColumn::decode('{"a":"no backslash"}') === ['a' => 'no backslash'], '
 $check(JsonColumn::decode('{"a":"x\\\\y"}') === ['a' => 'x\\y'], 'json column: on MSSQL a text that cannot be read after taking the doubling off is read as it is (documents saved by the old code)');
 unset($GLOBALS['driver']);
 $check(JsonColumn::decode('{"a":"x\\\\ny"}') === ['a' => 'x\\ny'], 'json column: on MySQL nothing is taken off: a stored \\\\n is a backslash and an n');
+
+
+// ---- questions the AI could not answer: what is kept, and how
+$check(QuestionCleaner::clean("  What is   the\n refund policy  for\tgifts? ") === 'What is the refund policy for gifts?', 'unanswered: spaces and line breaks are made one space');
+$check(QuestionCleaner::clean('Please write to me at jo.smith+test@example.co.uk about the refund') === 'Please write to me at [email] about the refund', 'unanswered: an e-mail address is taken out');
+$check(QuestionCleaner::clean('My number is +44 (0)20 7946 0958, how do refunds work?') === 'My number is [number], how do refunds work?', 'unanswered: a telephone number is taken out');
+$check(QuestionCleaner::clean('Where do I find https://intranet.example.com/hr/form?id=77 for leave?') === 'Where do I find [link] for leave?' && QuestionCleaner::clean('see www.example.com/x for the holiday rules please') === 'see [link] for the holiday rules please', 'unanswered: a web address is taken out');
+$check(QuestionCleaner::clean('My employee id 482915 cannot log in to the course') === 'My employee id [number] cannot log in to the course' && QuestionCleaner::clean('Card 4111 1111 1111 1111 was refused when I paid') === 'Card [number] was refused when I paid', 'unanswered: a long number (an id, a card) is taken out');
+$check(QuestionCleaner::clean('What does C:\\temp\\new mean for the exit plan?') === 'What does C:/temp/new mean for the exit plan?', 'unanswered: a backslash is kept as a slash');
+$check(QuestionCleaner::clean('What happens after 14 days on page 12 of the guide?') === 'What happens after 14 days on page 12 of the guide?', 'unanswered: ordinary short numbers stay');
+$check(QuestionCleaner::clean('12345 67890') === null && QuestionCleaner::clean('ok?') === null && QuestionCleaner::clean('') === null && QuestionCleaner::clean('jo@example.com 555 0100 2233') === null, 'unanswered: a text with too little left to be a question is not kept');
+$check(QuestionCleaner::clean('如何申请退款以及需要多长时间处理') !== null && QuestionCleaner::clean('Où trouver la politique de remboursement ?') === 'Où trouver la politique de remboursement ?', 'unanswered: any language counts as letters');
+$long = str_repeat('word ', 100);
+$cut = QuestionCleaner::clean($long);
+$check(mb_strlen($cut) <= 301 && mb_substr($cut, -1) === '…' && strpos($cut, 'wor…') === false, 'unanswered: a very long text is cut at a word');
+$check(QuestionCleaner::key('What is the Refund policy?') === QuestionCleaner::key('  what is the refund   policy ') && QuestionCleaner::key('What is the refund policy?') !== QuestionCleaner::key('What is the refund period?') && strlen(QuestionCleaner::key('x')) === 40, 'unanswered: the same question in other capitals, spacing or punctuation has the same key; a different one has not');
+
+$reset();
+Get::$settings = [];
+$store = new UnansweredStore();
+$check(UnansweredStore::days() === 0 && $store->record('courseassistant', 7, 'What is the refund policy for gifts?') === false && $GLOBALS['queries'] === [], 'unanswered: with no setting at all (the default) nothing is kept: keeping questions is something a site turns on');
+Get::$settings = ['aicore_unanswered_days' => '9999'];
+$check(UnansweredStore::days() === 365, 'unanswered: the days are kept within a year');
+Get::$settings = ['aicore_unanswered_days' => '0'];
+$check($store->record('courseassistant', 7, 'What is the refund policy for gifts?') === false && $GLOBALS['queries'] === [], 'unanswered: with 0 days (the default) nothing is kept and no query is made');
+Get::$settings = ['aicore_unanswered_days' => '30'];
+$check($store->record('courseassistant', 0, 'What is the refund policy for gifts?') === false && $store->record('courseassistant', 7, 'ok?') === false && $GLOBALS['queries'] === [], 'unanswered: no course, or no question, is not kept');
+$reset();
+$GLOBALS['answers'] = ['SELECT id FROM aicore_unanswered' => [], 'SELECT COUNT(*)' => [['total' => '3']]];
+$check($store->record('courseassistant', 7, 'What is the refund policy for gifts? Email me at a@b.org') === true, 'unanswered: a new question is kept');
+$insert = array_values(array_filter($GLOBALS['queries'], function ($q) { return strpos($q, 'INSERT INTO aicore_unanswered') === 0; }))[0] ?? '';
+$check($insert !== '' && strpos($insert, 'tenant_id IS NULL') === false && strpos($insert, "VALUES (NULL, 'courseassistant', 7, '") !== false && strpos($insert, 'What is the refund policy for gifts? Email me at [email]') !== false && strpos($insert, 'a@b.org') === false && strpos($insert, "'open'") !== false, 'unanswered: the platform keeps it with no tenant, the e-mail address taken out, open');
+$check(strpos($insert, 'INSERT INTO aicore_unanswered (tenant_id, plugin, course_id, question_key, question, times, status, draft_id, first_seen, last_seen) VALUES') === 0, 'unanswered: what is kept is the tenant, plugin, course, question and its counts and dates: nothing that says who asked');
+$reset();
+$GLOBALS['answers'] = ['SELECT id FROM aicore_unanswered' => [['id' => '41']]];
+$store->record('courseassistant', 7, 'what is the REFUND policy for gifts');
+$check($count('UPDATE aicore_unanswered SET times = times + 1') === 1 && $count('INSERT INTO aicore_unanswered') === 0 && strpos(implode(' ', $GLOBALS['queries']), 'WHERE id = 41') !== false, 'unanswered: the same question again is counted, not kept twice');
+$reset();
+$GLOBALS['answers'] = ['SELECT id FROM aicore_unanswered WHERE course_id = 7 AND question_key' => [], 'SELECT COUNT(*)' => [['total' => '300']], 'ORDER BY last_seen ASC' => [['id' => '9']]];
+$store->record('courseassistant', 7, 'What is the refund policy for gifts?');
+$check($count('DELETE FROM aicore_unanswered WHERE id = 9') === 1 && $count('INSERT INTO aicore_unanswered') === 1, 'unanswered: a course keeps at most 300 questions: the one not asked for the longest time goes');
+$GLOBALS['env'] = ['cloud' => true, 'tenant' => 5];
+$reset();
+$GLOBALS['answers'] = ['SELECT id FROM aicore_unanswered' => [], 'SELECT COUNT(*)' => [['total' => '0']]];
+$store->record('courseassistant', 7, 'What is the refund policy for gifts?');
+$tenantInsert = array_values(array_filter($GLOBALS['queries'], function ($q) { return strpos($q, 'INSERT INTO aicore_unanswered') === 0; }))[0] ?? '';
+$check(strpos($tenantInsert, "VALUES (5, 'courseassistant', 7") !== false && strpos(implode(' ', array_slice($GLOBALS['queries'], 0, 2)), 'tenant_id = 5') !== false, "unanswered: a tenant's question is kept for that tenant, and looked for only among that tenant's");
+$reset();
+$GLOBALS['answers'] = ['FROM aicore_unanswered WHERE course_id = 7 AND status' => [['id' => '2', 'question' => 'Q two', 'times' => '5', 'last_seen' => '2026-10-10 10:00:00', 'status' => 'open', 'draft_id' => null], ['id' => '1', 'question' => 'Q one', 'times' => '2', 'last_seen' => '2026-10-12 10:00:00', 'status' => 'open', 'draft_id' => '8']]];
+$list = $store->forCourse(7);
+$check(count($list) === 2 && $list[0]['id'] === 2 && $list[0]['times'] === 5 && $list[1]['draft_id'] === 8 && strpos($GLOBALS['queries'][0], 'tenant_id = 5') !== false && strpos($GLOBALS['queries'][0], "status = 'open'") !== false, 'unanswered: the list of a course is the open questions of that site, most asked first');
+$GLOBALS['env'] = ['cloud' => false, 'tenant' => null];
+$reset();
+$GLOBALS['answers'] = ['id IN (' => [['id' => '3', 'question' => 'Q three', 'times' => '1'], ['id' => '1', 'question' => 'Q one', 'times' => '2']]];
+$open = $store->open(7, ['3', 'x', 99, 1, 3, '0']);
+$check(array_column($open, 'id') === [3, 1] && strpos($GLOBALS['queries'][0], 'id IN (3,99,1)') !== false && strpos($GLOBALS['queries'][0], 'course_id = 7') !== false && $store->open(7, []) === [], 'unanswered: only numbers are used; only the open questions of this course and site come back, in the order asked for');
+$reset();
+$GLOBALS['affected'] = 2;
+$check($store->mark(7, [4, '5', 'x', 4], 'drafted', 12) === 2 && strpos($GLOBALS['queries'][0], "SET status = 'drafted', draft_id = 12 WHERE course_id = 7 AND tenant_id IS NULL AND id IN (4,5)") !== false && $store->mark(7, [1], 'whatever') === 0, 'unanswered: marking changes only the questions of this course and site, and only to a known status');
+unset($GLOBALS['affected']);
+$reset();
+$store->purge();
+$check(strpos($GLOBALS['queries'][0], 'DELETE FROM aicore_unanswered WHERE tenant_id IS NULL AND last_seen < ') !== false, 'unanswered: what is older than the days kept is deleted');
+Get::$settings = ['aicore_unanswered_days' => '0'];
+$reset();
+$store->purge();
+$check($GLOBALS['queries'][0] === 'DELETE FROM aicore_unanswered WHERE tenant_id IS NULL', 'unanswered: when the site stops keeping questions, all of its questions are deleted');
+Get::$settings = [];
 
 echo $fail ? "$fail failure(s)\n" : "all AiCore checks passed\n";
 exit($fail ? 1 : 0);

@@ -36,6 +36,28 @@ final class DraftExporter
         return rtrim($out) . "\n";
     }
 
+    /** Plain text of an FAQ draft: the answers that can be used, then the questions the material does not answer. */
+    public static function faqsText(array $faqs): string
+    {
+        $out = '';
+        $open = [];
+        foreach ($faqs as $faq) {
+            if (!$faq['covered']) {
+                $open[] = $faq;
+                continue;
+            }
+            $out .= 'Q: ' . $faq['question'] . "\n" . 'A: ' . $faq['answer'] . "\n" . ($faq['lessons'] ? '   From: ' . implode(', ', $faq['lessons']) . "\n" : '') . "\n";
+        }
+        if ($open) {
+            $out .= "NOT ANSWERED BY THE COURSE MATERIAL (a person has to answer these):\n";
+            foreach ($open as $faq) {
+                $out .= '- ' . $faq['question'] . ' (asked ' . (int)$faq['times'] . ' time' . ((int)$faq['times'] === 1 ? '' : 's') . ")\n";
+            }
+        }
+
+        return rtrim($out) . "\n";
+    }
+
     public static function outlineText(array $draft): string
     {
         $out = "DESCRIPTION\n" . $draft['description'] . "\n\nLEARNING OBJECTIVES\n";

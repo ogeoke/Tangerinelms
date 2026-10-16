@@ -3,7 +3,8 @@
 // it gets (so a test can see that a refused request never reached it) and fails when the model name is "fail".
 $body = json_decode(file_get_contents('php://input'), true) ?: [];
 if (parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) !== '/v1/chat/completions') { http_response_code(404); echo '{}'; return; }
-file_put_contents(sys_get_temp_dir() . '/ca_upstream.log', json_encode(['model' => $body['model'] ?? '', 'system' => substr((string)($body['messages'][0]['content'] ?? ''), 0, 80)]) . "\n", FILE_APPEND);
+file_put_contents(sys_get_temp_dir() . '/ca_upstream.log', json_encode(['model' => $body['model'] ?? '', 'system' => substr((string)($body['messages'][0]['content'] ?? ''), 0, 80), 'roles' => implode(',', array_column($body['messages'] ?? [], 'role')),
+    'text' => implode(' | ', array_map(function ($m) { return substr((string)$m['content'], 0, 400); }, array_slice($body['messages'] ?? [], 1)))]) . "\n", FILE_APPEND);
 if (($body['model'] ?? '') === 'fail') { http_response_code(500); echo json_encode(['error' => ['message' => 'secret upstream detail sk-LEAK']]); return; }
 $system = (string)($body['messages'][0]['content'] ?? '');
 if (strpos($system, 'You write practice quizzes') !== false) {

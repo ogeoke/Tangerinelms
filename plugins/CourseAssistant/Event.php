@@ -46,7 +46,8 @@ Events::listen('knowledge.repository.widget', static function (): void {
         };
         echo '<link rel="stylesheet" href="' . $asset('courseassistant.css') . '">'
             . '<div class="ca-widget" data-course-id="' . (int)$widget['courseId'] . '" data-authentic-request="' . $esc($widget['authenticRequest']) . '"'
-            . ' data-ask-url="' . $esc($widget['askUrl']) . '" data-status-url="' . $esc($widget['statusUrl']) . '"></div>'
+            . ' data-ask-url="' . $esc($widget['askUrl']) . '" data-status-url="' . $esc($widget['statusUrl']) . '" data-history-url="' . $esc($widget['historyUrl']) . '"'
+            . ' data-clear-url="' . $esc($widget['clearUrl']) . '" data-privacy-url="' . $esc($widget['privacyUrl']) . '"></div>'
             . '<script src="' . $asset('courseassistant.js') . '" defer></script>';
     } catch (\Throwable $e) {
         // the course help must never break a page

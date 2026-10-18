@@ -40,7 +40,7 @@ class CourseassistantLmsController extends LmsController
     public function history()
     {
         try {
-            $this->json(['success' => true, 'data' => (new CourseAssistantService())->history($this->userId(), $this->courseId())]);
+            $this->json(['success' => true, 'data' => (new CourseAssistantService())->history($this->userId(), $this->courseId(), $this->conversation($_GET))]);
         } catch (RuntimeException $e) {
             $this->json(['success' => false, 'message' => $e->getMessage()], 409);
         } catch (Throwable $e) {
@@ -49,14 +49,19 @@ class CourseassistantLmsController extends LmsController
         }
     }
 
-    /** The learner starts a new conversation: what was kept of the old one is deleted. A POST from the page, with the signature of the session. */
+    /** The learner deletes a conversation (the one named by conversation_id; all of theirs in this course when none is named). A POST from the page, with the signature of the session. */
     public function clear()
     {
         if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
             $this->json(['success' => false, 'message' => 'Invalid request.'], 405);
         }
+        // the panel deletes one conversation at a time: a request that names none is not taken to mean "all of them"
+        $conversation = $this->conversation($_POST + $_GET);
+        if ($conversation === null || $conversation === 0) {
+            $this->json(['success' => false, 'message' => 'Choose which conversation to delete.'], 422);
+        }
         try {
-            $n = (new CourseAssistantService())->clearHistory($this->userId(), $this->courseId());
+            $n = (new CourseAssistantService())->clearHistory($this->userId(), $this->courseId(), $conversation);
             $this->json(['success' => true, 'data' => ['deleted' => $n]]);
         } catch (RuntimeException $e) {
             $this->json(['success' => false, 'message' => $e->getMessage()], 409);
@@ -75,7 +80,7 @@ class CourseassistantLmsController extends LmsController
         try {
             $data = (new CourseAssistantService())->ask($this->userId(), $this->courseId(), (string)($_POST['question'] ?? ''), $mode, $emitter === null ? null : static function (string $text) use ($emitter) {
                 return $emitter->send('delta', ['text' => $text]);
-            });
+            }, $this->conversation($_POST));
             $this->respond($emitter, 'done', ['success' => true, 'data' => $data]);
         } catch (InvalidArgumentException $e) {
             $this->respond($emitter, 'error', ['success' => false, 'message' => $e->getMessage()], 422);
@@ -98,6 +103,17 @@ class CourseassistantLmsController extends LmsController
             exit;
         }
         $this->json($payload, $status);
+    }
+
+    /** conversation_id: a number = that conversation, "new" = a new one, nothing = the one used last */
+    private function conversation(array $source): ?int
+    {
+        $value = $source['conversation_id'] ?? null;
+        if ($value === 'new') {
+            return 0;
+        }
+
+        return is_scalar($value) && ctype_digit((string)$value) && (int)$value > 0 ? (int)$value : null;
     }
 
     private function userId(): int

@@ -326,32 +326,60 @@ class FakeMemory extends \Plugin\CourseAssistant\Memory\ConversationMemory
     public $remembered = [];
     public $cleared = [];
     public $fail = false;
+    public $threadList = [['id' => 3, 'title' => 'Where is the assembly point?', 'updated' => '2026-01-01 10:00:00', 'messages' => 2]];
+    public $roomFull = false;
+    public $asked = [];
 
-    public function forModel(int $userId, int $courseId): array
+    public function threads(int $userId, int $courseId): array
+    {
+        return $this->threadList;
+    }
+
+    public function latest(int $userId, int $courseId): ?int
+    {
+        return $this->threadList ? $this->threadList[0]['id'] : null;
+    }
+
+    public function owns(int $userId, int $courseId, int $threadId): bool
+    {
+        return $userId === 5 && in_array($threadId, array_column($this->threadList, 'id'), true);
+    }
+
+    public function assertRoom(int $userId, int $courseId): void
+    {
+        if ($this->roomFull) {
+            throw new RuntimeException('You already have 10 conversations in this course. Delete one to start a new one.');
+        }
+    }
+
+    public function forModel(int $userId, int $courseId, int $threadId): array
     {
         if ($this->fail) {
             throw new RuntimeException('the table is gone');
         }
+        $this->asked[] = $threadId;
 
         return $this->stored;
     }
 
-    public function remember(int $userId, int $courseId, string $question, string $answer): void
+    public function remember(int $userId, int $courseId, ?int $threadId, string $question, string $answer): int
     {
         if ($this->fail) {
             throw new RuntimeException('the table is gone');
         }
-        $this->remembered[] = [$userId, $courseId, $question, $answer];
+        $this->remembered[] = [$userId, $courseId, $question, $answer, $threadId];
+
+        return $threadId ?? 9;
     }
 
-    public function recent(int $userId, int $courseId, int $limit = 40): array
+    public function recent(int $userId, int $courseId, int $threadId, int $limit = 40): array
     {
         return [['role' => 'user', 'text' => 'Earlier question'], ['role' => 'assistant', 'text' => 'Earlier answer']];
     }
 
-    public function clear(int $userId, int $courseId): int
+    public function clear(int $userId, int $courseId, ?int $threadId = null): int
     {
-        $this->cleared[] = [$userId, $courseId];
+        $this->cleared[] = [$userId, $courseId, $threadId];
 
         return 2;
     }
@@ -371,7 +399,7 @@ function remembering(FakeMemory $memory, ?FakeProvider $provider = null): array
 $memory = new FakeMemory();
 [$service, $provider] = remembering($memory);
 $service->ask(5, 7, 'Where is the assembly point?');
-check('memory: a question and its answer are kept for this learner in this course', $memory->remembered === [[5, 7, 'Where is the assembly point?', 'The assembly point is the car park.']]);
+check('memory: a question and its answer are kept for this learner in this course', $memory->remembered === [[5, 7, 'Where is the assembly point?', 'The assembly point is the car park.', 3]]);
 check('memory: with nothing before, the AI gets the system message and the question only', count($provider->calls[0]) === 2 && strpos($provider->calls[0][0]['content'], 'earlier messages') === false);
 $memory->stored = [['role' => 'user', 'content' => 'Where is the assembly point?'], ['role' => 'assistant', 'content' => 'The car park.']];
 [$service, $provider] = remembering($memory);
@@ -400,7 +428,29 @@ check('memory: when the memory cannot be read or written the answer is still giv
 $memory->fail = false;
 $h = $service->history(5, 7);
 check('memory: the learner can read their conversation, and it says how long it is kept', $h['messages'][0] === ['role' => 'user', 'text' => 'Earlier question'] && array_key_exists('enabled', $h) && array_key_exists('days', $h));
-check('memory: a learner starts again, and only an enrolled learner can read or clear a conversation', $service->clearHistory(5, 7) === 2 && $memory->cleared === [[5, 7]] && throws2(function () use ($service) { $service->history(6, 7); }, 'not enrolled') && throws2(function () use ($service) { $service->clearHistory(6, 7); }, 'not enrolled') && count($memory->cleared) === 1);
+check('memory: a learner starts again, and only an enrolled learner can read or clear a conversation', $service->clearHistory(5, 7) === 2 && $memory->cleared === [[5, 7, null]] && throws2(function () use ($service) { $service->history(6, 7); }, 'not enrolled') && throws2(function () use ($service) { $service->clearHistory(6, 7); }, 'not enrolled') && count($memory->cleared) === 1);
+// several conversations
+$memory = new FakeMemory();
+[$service, $provider] = remembering($memory);
+$r = $service->ask(5, 7, 'Where is the assembly point?');
+check('conversations: with none named the question goes to the one used last, and the answer says which', $memory->asked === [3] && $r['conversation_id'] === 3 && $memory->remembered[0][4] === 3);
+$memory = new FakeMemory();
+[$service, $provider] = remembering($memory);
+$r = $service->ask(5, 7, 'Where is the assembly point?', 'auto', null, 0);
+check('conversations: "new" starts a conversation: nothing earlier goes to the AI and the answer is kept in a new one', $memory->asked === [] && count($provider->calls[0]) === 2 && $memory->remembered[0][4] === null && $r['conversation_id'] === 9);
+$memory = new FakeMemory();
+$memory->roomFull = true;
+[$service, $provider] = remembering($memory);
+$before = count($provider->calls);
+check('conversations: a new one is refused at once when the learner has as many as allowed, and the AI is not called', throws2(function () use ($service) { $service->ask(5, 7, 'Where is the assembly point?', 'auto', null, 0); }, 'already have 10 conversations') && count($provider->calls) === $before && $memory->remembered === []);
+$r = $service->ask(5, 7, 'Where is the assembly point?');
+check('conversations: at the limit the learner can still go on in the one they have', $r['conversation_id'] === 3);
+check('conversations: a conversation that is not the learner\'s own is refused, whatever its number', throws2(function () use ($service) { $service->ask(5, 7, 'Where is the assembly point?', 'auto', null, 4); }, 'not found') && throws2(function () use ($service) { $service->history(5, 7, 4); }, 'not found') && throws2(function () use ($service) { $service->clearHistory(5, 7, 4); }, 'not found') && count($memory->cleared) === 0);
+$h = $service->history(5, 7, 3);
+check('conversations: history gives the list, the limit and the messages of the one asked for', $h['conversation_id'] === 3 && count($h['conversations']) === 1 && $h['max_conversations'] === 10 && $h['messages'][0]['text'] === 'Earlier question' && $service->history(5, 7)['conversation_id'] === 3);
+check('conversations: one conversation can be deleted by number', $service->clearHistory(5, 7, 3) === 2 && $memory->cleared === [[5, 7, 3]]);
+$memory->threadList = [];
+check('conversations: with none yet, history is empty and the first question starts one', $service->history(5, 7)['messages'] === [] && $service->history(5, 7)['conversation_id'] === null && $service->ask(5, 7, 'Where is the assembly point?')['conversation_id'] === 9);
 $d30 = \Plugin\CourseAssistant\Memory\ConversationMemory::days();
 Get::$settings['courseassistant_memory_days'] = '0';
 $d0 = [\Plugin\CourseAssistant\Memory\ConversationMemory::days(), \Plugin\CourseAssistant\Memory\ConversationMemory::enabled()];

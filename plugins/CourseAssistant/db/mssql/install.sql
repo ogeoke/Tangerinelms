@@ -49,10 +49,27 @@ BEGIN
         user_id INT NOT NULL,
         course_id INT NOT NULL,
         tenant_id INT NULL,
+        thread_id INT NOT NULL DEFAULT 0,
         role NVARCHAR(10) NOT NULL,
         content NVARCHAR(2000) NOT NULL,
         created_at DATETIME DEFAULT GETDATE()
     )
     CREATE INDEX cassist_memory_learner ON courseassistant_memory (user_id, course_id, id)
+    CREATE INDEX cassist_memory_thread ON courseassistant_memory (thread_id, id)
     CREATE INDEX cassist_memory_age ON courseassistant_memory (created_at)
+END;
+
+IF OBJECT_ID('courseassistant_threads', 'U') IS NULL
+BEGIN
+    CREATE TABLE courseassistant_threads (
+        id INT IDENTITY(1,1) PRIMARY KEY,
+        user_id INT NOT NULL,
+        course_id INT NOT NULL,
+        tenant_id INT NULL,
+        title NVARCHAR(80) NOT NULL DEFAULT '',
+        created_at DATETIME DEFAULT GETDATE(),
+        updated_at DATETIME DEFAULT GETDATE()
+    )
+    CREATE INDEX cassist_thread_learner ON courseassistant_threads (user_id, course_id, updated_at)
+    CREATE INDEX cassist_thread_age ON courseassistant_threads (updated_at)
 END;

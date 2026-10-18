@@ -32,6 +32,7 @@ final class CourseAssistantService
     public const PER_MINUTE = 5;
     public const PER_HOUR = 30;
     public const PER_DAY = 100;
+    public const NO_CONVERSATION = 'That conversation was not found.';
     /** about fifteen to twenty questions with their course text; the platform changes it (courseassistant_daily_tokens, 0 = no limit) */
     public const DAILY_TOKENS = 60000;
 
@@ -81,20 +82,23 @@ final class CourseAssistantService
      *
      * @return array mode, answer, quiz (questions), sources (lesson titles), readable
      */
-    public function ask(int $userId, int $courseId, string $question, string $mode = 'auto', ?callable $onDelta = null): array
+    /**
+     * @param int|null $conversation which conversation the question belongs to: null = the one used last (or a first one), 0 = a new one, otherwise the learner's own conversation with that id
+     */
+    public function ask(int $userId, int $courseId, string $question, string $mode = 'auto', ?callable $onDelta = null, ?int $conversation = null): array
     {
         // every AI call of this answer counts against the learner's tokens for the day (platform setting courseassistant_daily_tokens, 0 = no limit)
         LearnerBudget::actAs($userId, Settings::int('daily_tokens', self::DAILY_TOKENS, 0, 2000000));
         try {
             LearnerBudget::assertWithin();
 
-            return $this->answerQuestion($userId, $courseId, $question, $mode, $onDelta);
+            return $this->answerQuestion($userId, $courseId, $question, $mode, $onDelta, $conversation);
         } finally {
             LearnerBudget::release();
         }
     }
 
-    private function answerQuestion(int $userId, int $courseId, string $question, string $mode, ?callable $onDelta): array
+    private function answerQuestion(int $userId, int $courseId, string $question, string $mode, ?callable $onDelta, ?int $conversation): array
     {
         $question = trim((string)preg_replace('/\s+/u', ' ', $question));
         if (!in_array($mode, self::MODES, true)) {
@@ -109,6 +113,7 @@ final class CourseAssistantService
             }
         }
         $course = $this->usableCourse($userId, $courseId);
+        $thread = $this->conversationFor($userId, $courseId, $conversation);
         $this->withinLimits($userId);
         // tests and assessments: never answered, never helped with, whatever the learner asks for
         $tests = null;
@@ -127,19 +132,19 @@ final class CourseAssistantService
         $chunks = AssessmentGuard::safeChunks($index['chunks']);
 
         // what was said before in this course (the learner's own, if the platform keeps it): a question is understood in its light, a quiz stands alone
-        $history = $mode === CourseIntent::QUIZ ? [] : $this->remembered($userId, $courseId);
+        $history = $mode === CourseIntent::QUIZ || $thread === null ? [] : $this->remembered($userId, $courseId, $thread);
         if ($mode === CourseIntent::ASK) {
             $result = $this->answer($userId, $courseId, $question, $chunks, $readable, $index['summary'], $onDelta, $history);
         } else {
             $result = $this->summaryOrQuiz($mode, $question, $chunks, $readable, $userId, $courseId, $tests, $onDelta, $history);
         }
         if ($mode !== CourseIntent::QUIZ) {
-            $this->remember($userId, $courseId, $mode === CourseIntent::SUMMARY && $question === '' ? 'Summarise this course.' : $question, (string)$result['answer']);
+            $thread = $this->remember($userId, $courseId, $thread, $mode === CourseIntent::SUMMARY && $question === '' ? 'Summarise this course.' : $question, (string)$result['answer']) ?? $thread;
         }
         $this->event($userId, $courseId, ['mode' => $mode, 'pieces' => count($result['sources']), 'readable' => $readable, 'ai' => $result['ai']]);
         unset($result['ai']);
 
-        return ['mode' => $mode, 'readable' => $readable] + $result;
+        return ['mode' => $mode, 'readable' => $readable, 'conversation_id' => $thread] + $result;
     }
 
     /**
@@ -161,46 +166,92 @@ final class CourseAssistantService
         }
     }
 
-    /** the last exchanges of this learner in this course, for the AI; nothing when the platform keeps no memory, or when it cannot be read */
-    private function remembered(int $userId, int $courseId): array
+    /**
+     * Which conversation a question belongs to: null = the one used last, none yet = a new one is made when the answer is kept; 0 = a new one (refused
+     * at once when the learner already has as many as allowed); otherwise that conversation, which must be the learner's own.
+     *
+     * @return int|null the conversation, or null when the question starts a new one
+     */
+    private function conversationFor(int $userId, int $courseId, ?int $conversation): ?int
+    {
+        if (!ConversationMemory::enabled()) {
+            return null;
+        }
+        if ($conversation === null) {
+            return $this->memory->latest($userId, $courseId);
+        }
+        if ($conversation === 0) {
+            $this->memory->assertRoom($userId, $courseId);
+
+            return null;
+        }
+        if (!$this->memory->owns($userId, $courseId, $conversation)) {
+            throw new \RuntimeException(self::NO_CONVERSATION);
+        }
+
+        return $conversation;
+    }
+
+    /** the last exchanges of this learner in this conversation, for the AI; nothing when the platform keeps no memory, or when it cannot be read */
+    private function remembered(int $userId, int $courseId, int $thread): array
     {
         try {
-            return $this->memory->forModel($userId, $courseId);
+            return $this->memory->forModel($userId, $courseId, $thread);
         } catch (\Throwable $e) {
             return [];
         }
     }
 
-    /** keeping the exchange must never stop the answer */
-    private function remember(int $userId, int $courseId, string $question, string $answer): void
+    /** keeping the exchange must never stop the answer; @return int|null the conversation it was kept in, null when nothing was kept */
+    private function remember(int $userId, int $courseId, ?int $thread, string $question, string $answer): ?int
     {
         try {
-            $this->memory->remember($userId, $courseId, $question, $answer);
+            return $this->memory->remember($userId, $courseId, $thread, $question, $answer) ?: null;
         } catch (\Throwable $e) {
-            // the answer was given
+            return null;   // the answer was given
         }
     }
 
     /**
-     * What the learner said so far in this course, for the chat panel: whether the platform keeps it, for how many days, and the messages (the
-     * learner's own, oldest first).
+     * What the learner said so far in this course, for the chat panel: whether the platform keeps it, for how many days, how many conversations may be
+     * kept, the conversations, and the messages of one of them (the one asked for, or the one used last; the learner's own, oldest first).
      */
-    public function history(int $userId, int $courseId): array
+    public function history(int $userId, int $courseId, ?int $conversation = null): array
     {
         $this->usableCourse($userId, $courseId);
+        $threads = $this->memory->threads($userId, $courseId);
+        $selected = $conversation ?? ($threads ? $threads[0]['id'] : null);
+        if ($conversation !== null && $conversation > 0 && !$this->memory->owns($userId, $courseId, $conversation)) {
+            throw new \RuntimeException(self::NO_CONVERSATION);
+        }
 
-        return ['enabled' => ConversationMemory::enabled(), 'days' => ConversationMemory::days(), 'messages' => $this->memory->recent($userId, $courseId)];
+        return ['enabled' => ConversationMemory::enabled(), 'days' => ConversationMemory::days(), 'max_conversations' => ConversationMemory::maxConversations(), 'conversations' => $threads,
+            'conversation_id' => $selected ?: null, 'messages' => $selected ? $this->memory->recent($userId, $courseId, $selected) : []];
     }
 
-    /** The learner starts a new conversation: what was kept for them in this course is deleted. @return int how many messages */
-    public function clearHistory(int $userId, int $courseId): int
+    /** The conversations of the learner in this course (the panel's list): see history(). */
+    public function conversations(int $userId, int $courseId): array
+    {
+        $h = $this->history($userId, $courseId, 0);
+
+        return ['enabled' => $h['enabled'], 'days' => $h['days'], 'max_conversations' => $h['max_conversations'], 'conversations' => $h['conversations']];
+    }
+
+    /**
+     * The learner deletes one conversation, or every one of theirs in this course (null).
+     *
+     * @return int how many messages
+     */
+    public function clearHistory(int $userId, int $courseId, ?int $conversation = null): int
     {
         $this->usableCourse($userId, $courseId);
+        if ($conversation !== null && !$this->memory->owns($userId, $courseId, $conversation)) {
+            throw new \RuntimeException(self::NO_CONVERSATION);
+        }
 
-        return $this->memory->clear($userId, $courseId);
+        return $this->memory->clear($userId, $courseId, $conversation);
     }
 
-    /** a short follow-up ("and the lift?") is looked up together with the question before it, so that the right lesson is found */
     private static function lookupText(string $question, array $history): string
     {
         if (!$history || count(preg_split('/\s+/u', trim($question), -1, PREG_SPLIT_NO_EMPTY) ?: []) > 8) {

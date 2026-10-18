@@ -23,7 +23,7 @@ This page is for the person at your organisation who answers the question "what 
 | What | Where | Who can see it | For how long | How to stop or delete it |
 | --- | --- | --- | --- | --- |
 | **Tokens used** (a count of how much each feature used, per site, per day) | `aicore_usage` | the platform's super administrator, on the AI usage screen | forever (counts only: no text, no user) | not personal data |
-| **A learner's conversation with the Course Assistant** (their questions, with e-mail addresses, web addresses, telephone numbers and long numbers taken out, and the answers) | `courseassistant_memory`, with the user's number | **the learner only**; no administrator and no report shows it | `courseassistant_memory_days` days (30 by default; 0 keeps nothing), at most 40 messages for one learner in one course | the learner's **New conversation** button, or `clear` in the app, deletes it at once; set the days to 0 to keep none |
+| **A learner's conversation with the Course Assistant** (their questions, with e-mail addresses, web addresses, telephone numbers and long numbers taken out, and the answers) | `courseassistant_memory` and `courseassistant_threads` (the learner's separate conversations, with a title taken from the first question), with the user's number | **the learner only**; no administrator and no report shows it | `courseassistant_memory_days` days (30 by default; 0 keeps nothing), at most 40 messages for one learner in one course | the learner's **New conversation** button, or `clear` in the app, deletes it at once; set the days to 0 to keep none |
 | **Questions the Course Assistant could not answer** (cleaned, **without who asked**) | `aicore_unanswered` | the administrators who can use that course (Course Creator) | **off by default**; when on, `aicore_unanswered_days` days | set the days to 0 on the AI usage screen: what was kept is deleted when you save |
 | **How the Course Assistant was used** (the course, the mode, how many pieces: **no question, no answer**) | `courseassistant_events`, with the user's number | the database only | until you clear it | not text |
 | **Drafts of the Course Creator** (text the author wrote or the AI drafted, source material only until the course is made) | `coursecreator_drafts`, with the author's number | the author | until the draft is discarded or used | discard the draft |
@@ -58,7 +58,7 @@ The platform can show a link to your privacy page next to the course help (AI Co
 
 | A person asks | Where it is | What to do |
 | --- | --- | --- |
-| "What do you hold about my questions to the course help?" | `courseassistant_memory` where `user_id` is theirs (and `courseassistant_events`, counts only) | export the rows of that user; they can also read their conversation in the panel |
+| "What do you hold about my questions to the course help?" | `courseassistant_memory` and `courseassistant_threads` where `user_id` is theirs (and `courseassistant_events`, counts only) | export the rows of that user; they can also read their conversation in the panel |
 | "Delete it" | the same | they use **New conversation** in each course, or delete the rows of that user |
 | "Did you keep a question I could not get an answer to?" | `aicore_unanswered` | it has **no user** in it: it cannot be tied to a person, only found by its words if the person tells you what they asked |
 | "What drafts did I write?" | `coursecreator_drafts`, `files/appLms/coursecreator` | for authors: delete the drafts |

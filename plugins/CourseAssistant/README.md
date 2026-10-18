@@ -49,11 +49,11 @@ When a course can only be read as titles, the assistant says so and does not gue
 
 The assistant remembers what a learner said in a course, so that a follow-up ("and what about the lift?") is understood. Facts still come only from the course material; the earlier messages only say what the learner means.
 
-- **The learner's own.** It is kept for one learner in one course, shown to that learner only (never to an administrator, never in a report, never in the audit log), and **e-mail addresses, web addresses, telephone numbers and long numbers are taken out before it is kept**. The panel shows it again when the learner comes back, says how many days it is kept, and has **New conversation**, which deletes it at once (the app has `history` and `clear`).
-- **How long.** `courseassistant_memory_days`: 30 by default, from 1 to 365; **0 keeps nothing**, and every question stands alone as before. At most 40 messages for one learner in one course. Older ones are deleted as the assistant is used.
-- **What is used.** The last six exchanges go to the AI with a new question (this adds to its tokens). A short follow-up is looked up together with the question before it, so the right lesson is found.
+- **The learner's own.** It is kept for one learner in one course, in up to 10 separate conversations (`courseassistant_max_conversations`, 1 to 50; at the limit the learner deletes one to start another), shown to that learner only (never to an administrator, never in a report, never in the audit log), and **e-mail addresses, web addresses, telephone numbers and long numbers are taken out before it is kept**. The panel shows it again when the learner comes back, says how many days it is kept, and has **New conversation**, **Delete this conversation** and, once there are two or more, a list to go back to an earlier one (the app has `history`, `conversations` and `clear`).
+- **How long.** `courseassistant_memory_days`: 30 by default, from 1 to 365; **0 keeps nothing**, and every question stands alone as before. At most 40 messages in one conversation. Older ones are deleted as the assistant is used.
+- **What is used.** The last six exchanges of the conversation being used go to the AI with a new question (this adds to its tokens). A short follow-up is looked up together with the question before it, so the right lesson is found.
 - **What is not kept.** A practice quiz, a refused request for test answers, and a failed answer. A question that is not answered because the course does not cover it is kept with the others (the learner will ask a follow-up), but it is **not** the same as the list of unanswered questions, which keeps no user.
-- Table `courseassistant_memory` (user, course, tenant, role, text, date). Tenants are kept apart.
+- Tables `courseassistant_threads` (the conversations: user, course, tenant, title, dates) and `courseassistant_memory` (user, course, tenant, conversation, role, text, date). Tenants are kept apart.
 - A link to the customer's privacy page (`aicore_privacy_url`) is shown in the panel. See `plugins/AiCore/PRIVACY.md`.
 
 ## How much one learner may ask

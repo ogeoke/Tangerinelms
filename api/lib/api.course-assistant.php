@@ -105,6 +105,7 @@ class Course_assistant_API extends API
                 'supports_streaming' => false,
                 'memory' => \Plugin\CourseAssistant\Memory\ConversationMemory::enabled(),
                 'memory_days' => \Plugin\CourseAssistant\Memory\ConversationMemory::days(),
+                'max_conversations' => \Plugin\CourseAssistant\Memory\ConversationMemory::maxConversations(),
                 'privacy_url' => \Plugin\AiCore\Support\Settings::privacyUrl(),
             ]];
         } catch (\Throwable $e) {
@@ -128,10 +129,11 @@ class Course_assistant_API extends API
         $mode = strtolower(trim((string)($params['mode'] ?? 'auto')));
         $question = is_scalar($params['question'] ?? null) ? (string)$params['question'] : '';
         try {
-            $result = (new CourseAssistantService())->ask($this->currentUserId(), $courseId, $question, $mode === '' ? 'auto' : $mode);
+            $result = (new CourseAssistantService())->ask($this->currentUserId(), $courseId, $question, $mode === '' ? 'auto' : $mode, null, $this->conversation($params));
 
             return ['success' => true, 'message' => 'Answer fetched successfully', 'data' => [
                 'course_id' => $courseId,
+                'conversation_id' => $result['conversation_id'] ?? null,
                 'mode' => (string)$result['mode'],
                 'answer' => (string)$result['answer'],
                 'readable' => (bool)$result['readable'],
@@ -155,13 +157,27 @@ class Course_assistant_API extends API
             return $this->fail(422, 'Missing course reference.', 'INVALID_REQUEST');
         }
         try {
-            return ['success' => true, 'message' => 'Conversation fetched successfully', 'data' => (new CourseAssistantService())->history($this->currentUserId(), $courseId) + ['course_id' => $courseId]];
+            return ['success' => true, 'message' => 'Conversation fetched successfully', 'data' => (new CourseAssistantService())->history($this->currentUserId(), $courseId, $this->conversation($params)) + ['course_id' => $courseId]];
         } catch (\Throwable $e) {
             return $this->failure($e, 'history');
         }
     }
 
-    /** Route: POST /api/course-assistant/clear (param: course_id). A new conversation: what was kept for this learner in this course is deleted. */
+    /** Route: /api/course-assistant/conversations (param: course_id). The learner's conversations in this course, the one used last first: enabled, days, max_conversations, conversations ([{id, title, updated, messages}]). */
+    public function conversations($params)
+    {
+        $courseId = $this->courseId($params);
+        if ($courseId <= 0) {
+            return $this->fail(422, 'Missing course reference.', 'INVALID_REQUEST');
+        }
+        try {
+            return ['success' => true, 'message' => 'Conversations fetched successfully', 'data' => (new CourseAssistantService())->conversations($this->currentUserId(), $courseId) + ['course_id' => $courseId]];
+        } catch (\Throwable $e) {
+            return $this->failure($e, 'conversations');
+        }
+    }
+
+    /** Route: POST /api/course-assistant/clear (params: course_id, conversation_id?). Deletes that conversation, or all of this learner's in this course when none is named. */
     public function clear($params)
     {
         if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
@@ -172,13 +188,24 @@ class Course_assistant_API extends API
             return $this->fail(422, 'Missing course reference.', 'INVALID_REQUEST');
         }
         try {
-            return ['success' => true, 'message' => 'The conversation was deleted', 'data' => ['course_id' => $courseId, 'deleted' => (new CourseAssistantService())->clearHistory($this->currentUserId(), $courseId)]];
+            return ['success' => true, 'message' => 'The conversation was deleted', 'data' => ['course_id' => $courseId, 'deleted' => (new CourseAssistantService())->clearHistory($this->currentUserId(), $courseId, $this->conversation($params))]];
         } catch (\Throwable $e) {
             return $this->failure($e, 'clear');
         }
     }
 
     // ------------------------------------------------------------------ helpers
+
+    /** conversation_id: a number = that conversation, "new" = start a new one, absent = the one used last */
+    private function conversation($params): ?int
+    {
+        $value = is_array($params) ? ($params['conversation_id'] ?? null) : null;
+        if (is_string($value) && strtolower($value) === 'new') {
+            return 0;
+        }
+
+        return is_scalar($value) && ctype_digit((string)$value) && (int)$value > 0 ? (int)$value : null;
+    }
 
     private function courseId($params): int
     {
@@ -238,9 +265,13 @@ class Course_assistant_API extends API
             'I could not write a quiz this time. Please try again.' => [503, 'QUIZ_UNAVAILABLE'],
             'I cannot read that lesson, only its title.' => [409, 'NOT_READABLE'],
             \Plugin\AiCore\Limit\LearnerBudget::MESSAGE => [429, 'DAILY_LIMIT'],
+            \Plugin\CourseAssistant\Service\CourseAssistantService::NO_CONVERSATION => [404, 'CONVERSATION_NOT_FOUND'],
         ];
         if (isset($exact[$message])) {
             return $exact[$message];
+        }
+        if (strpos($message, 'You already have ') === 0) {
+            return [409, 'CONVERSATION_LIMIT'];
         }
         if (strpos($message, 'You have reached the limit of ') === 0) {
             // the hour and the day limits of one learner (the minute one is listed above)

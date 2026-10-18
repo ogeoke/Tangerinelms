@@ -40,9 +40,23 @@ CREATE TABLE IF NOT EXISTS courseassistant_memory (
     user_id INT NOT NULL,
     course_id INT NOT NULL,
     tenant_id INT NULL,
+    thread_id INT NOT NULL DEFAULT 0,
     role VARCHAR(10) NOT NULL,
     content VARCHAR(2000) NOT NULL,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     KEY cassist_memory_learner (user_id, course_id, id),
+    KEY cassist_memory_thread (thread_id, id),
     KEY cassist_memory_age (created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS courseassistant_threads (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    course_id INT NOT NULL,
+    tenant_id INT NULL,
+    title VARCHAR(80) NOT NULL DEFAULT '',
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    KEY cassist_thread_learner (user_id, course_id, updated_at),
+    KEY cassist_thread_age (updated_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

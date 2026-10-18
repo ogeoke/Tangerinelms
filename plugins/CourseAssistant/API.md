@@ -56,16 +56,20 @@ Parameters: `course_id`, `question` (needed for `auto` and `ask`; at most 1000 c
 - `quiz` is a practice quiz, not recorded anywhere: `[ { "question": "...", "options": ["a","b","c","d"], "answer": 0, "explanation": "..." } ]` where `answer` is the index (0 to 3) of the right option. The app marks it itself.
 - The text is plain text (it may have line breaks and "- " list lines), not HTML.
 
-## history and clear
+## Conversations: history, conversations and clear
 
-    POST {site}/api/course-assistant/history      course_id=12
-    POST {site}/api/course-assistant/clear        course_id=12        (POST only)
+    POST {site}/api/course-assistant/history          course_id=12 [conversation_id=7]
+    POST {site}/api/course-assistant/conversations    course_id=12
+    POST {site}/api/course-assistant/clear            course_id=12 [conversation_id=7]    (POST only)
 
-The assistant remembers the conversation of a learner in a course, so that a follow-up ("and what about the lift?") is understood. It is the learner's own: it is shown to that learner only, never to an administrator, and personal details (e-mail addresses, web addresses, telephone numbers, long numbers) are taken out of it before it is kept. The platform keeps it for a number of days (30 by default; 0 = nothing is kept and every question stands alone). `ask` uses it by itself: the app sends nothing extra.
+The assistant remembers what a learner asked in a course, so that a follow-up ("and what about the lift?") is understood. A learner can keep several separate conversations in a course (10 at most by default, `max_conversations`), for example one for each subject. They are the learner's own: shown to that learner only, never to an administrator, and personal details (e-mail addresses, web addresses, telephone numbers, long numbers) are taken out before they are kept. The platform keeps them for a number of days (30 by default; 0 = nothing is kept and every question stands alone).
 
-`history` returns `{ "enabled": true, "days": 30, "messages": [ { "role": "user", "text": "..." }, { "role": "assistant", "text": "..." } ], "course_id": 12 }` (oldest first, up to 40 messages; empty when nothing is kept). Show it when the learner opens the assistant. `status` also says `memory` and `memory_days`.
+- **`ask`** takes an optional `conversation_id`: a number = add to that conversation; `new` = start a new one; nothing = the conversation used last (or a first one). The answer says which one it went to (`data.conversation_id`; `null` when nothing is kept). Only the earlier messages of that conversation go to the AI.
+- **`conversations`** returns `{ "enabled": true, "days": 30, "max_conversations": 10, "conversations": [ { "id": 7, "title": "What do I do when the alarm...", "updated": "2026-10-18 10:15:00", "messages": 4 } ], "course_id": 12 }`, the one used last first. The title is the first question, shortened.
+- **`history`** returns the same, plus `conversation_id` (the one shown: the one asked for, or the one used last) and its `messages` (`[ { "role": "user", "text": "..." }, { "role": "assistant", "text": "..." } ]`, oldest first, up to 40). Show it when the learner opens the assistant or picks a conversation. `status` also says `memory`, `memory_days` and `max_conversations`.
+- **`clear`** deletes one conversation (`conversation_id`) or, with none, all of the learner's in this course (`{ "deleted": 8 }` messages). Starting a new conversation needs no call: send `conversation_id=new` with the next question. At the limit it is refused with `CONVERSATION_LIMIT`: let the learner delete one first.
 
-`clear` is the "New conversation" button: it deletes what was kept (`{ "deleted": 8 }`). Practice quizzes, refused requests for test answers and failed answers are never kept. Using a conversation adds to the tokens of an answer (the last 6 exchanges go with a new question).
+Practice quizzes, refused requests for test answers and failed answers are never kept. Using a conversation adds to the tokens of an answer (the last 6 exchanges of that conversation go with a new question).
 
 ## Errors
 
@@ -80,6 +84,8 @@ The assistant remembers the conversation of a learner in a course, so that a fol
 | 503 | `AI_PROVIDER_UNAVAILABLE` | the AI is not configured, cannot be reached, or the site's monthly allowance is used |
 | 503 | `QUIZ_UNAVAILABLE` | a quiz could not be written this time; try again |
 | 404 | `PLUGIN_UNAVAILABLE` | the Course Assistant (or AiCore) is not active on this site |
+| 404 | `CONVERSATION_NOT_FOUND` | `conversation_id` is not one of this learner's conversations in this course |
+| 409 | `CONVERSATION_LIMIT` | the learner already has the most conversations allowed; delete one to start another |
 | 405 | `METHOD_NOT_ALLOWED` | `clear` was not sent as a POST |
 | 409 | `REQUEST_CONFLICT` | anything else the service refuses; `message` says why |
 

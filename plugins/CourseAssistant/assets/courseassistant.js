@@ -29,11 +29,19 @@
     var summaryButton = el('button', 'ca-action', 'Summarise');
     var quizButton = el('button', 'ca-action', 'Practice quiz');
     var newButton = el('button', 'ca-action', 'New conversation');
-    newButton.hidden = true;
-    summaryButton.type = quizButton.type = newButton.type = 'button';
+    var deleteButton = el('button', 'ca-action', 'Delete this conversation');
+    newButton.hidden = deleteButton.hidden = true;
+    summaryButton.type = quizButton.type = newButton.type = deleteButton.type = 'button';
     actions.appendChild(summaryButton);
     actions.appendChild(quizButton);
     actions.appendChild(newButton);
+    actions.appendChild(deleteButton);
+    // the learner's conversations in this course (only shown when the platform keeps them)
+    var threadsBox = el('label', 'ca-threads', 'Conversation ');
+    var threads = el('select', 'ca-thread-list');
+    threads.setAttribute('aria-label', 'Conversation');
+    threadsBox.appendChild(threads);
+    threadsBox.hidden = true;
     var memoryNote = el('p', 'ca-note ca-memory');
     memoryNote.hidden = true;
     // what the customer says about the use of what is typed here (its privacy notice), when it has given an address
@@ -62,18 +70,30 @@
     panel.appendChild(header);
     panel.appendChild(note);
     panel.appendChild(actions);
-    panel.appendChild(memoryNote);
-    if (privacy) panel.appendChild(privacy);
+    panel.appendChild(threadsBox);
     panel.appendChild(messages);
     panel.appendChild(form);
+    panel.appendChild(memoryNote);
+    if (privacy) panel.appendChild(privacy);
     root.appendChild(trigger);
     root.appendChild(panel);
 
     var loaded = false;
+    var loading = null;   // the panel is still fetching its status and the conversation: nothing the learner does may be undone by it
     var busy = false;
 
-    function url(base) {
-        return base + (base.indexOf('?') === -1 ? '?' : '&') + 'course_id=' + encodeURIComponent(root.dataset.courseId) + '&authentic_request=' + encodeURIComponent(root.dataset.authenticRequest);
+    // while an answer is being written (or a conversation deleted) the buttons that would change the conversation wait
+    function setBusy(state) {
+        busy = state;
+        newButton.disabled = deleteButton.disabled = threads.disabled = state;
+    }
+    // the conversation being read and added to: a number, 'new' (the next question starts one) or null (nothing yet)
+    var current = null;
+    var conversations = [];
+    var maxConversations = 10;
+
+    function url(base, extra) {
+        return base + (base.indexOf('?') === -1 ? '?' : '&') + 'course_id=' + encodeURIComponent(root.dataset.courseId) + '&authentic_request=' + encodeURIComponent(root.dataset.authenticRequest) + (extra || '');
     }
 
     function addMessage(role, text) {
@@ -115,9 +135,15 @@
         messages.scrollTop = messages.scrollHeight;
     }
 
-    async function load() {
-        if (loaded) return;
+    function load() {
+        if (loaded) return loading;
         loaded = true;
+        loading = start();
+
+        return loading;
+    }
+
+    async function start() {
         try {
             var response = await fetch(url(root.dataset.statusUrl), {credentials: 'same-origin'});
             var json = await response.json();
@@ -136,35 +162,77 @@
         }
     }
 
-    // What was said before in this course: the learner's own conversation, kept for a number of days unless they start a new one.
-    async function loadHistory() {
+    function clearMessages() {
+        while (messages.firstChild) messages.removeChild(messages.firstChild);
+    }
+
+    function showConversations(list, selected) {
+        conversations = list;
+        while (threads.firstChild) threads.removeChild(threads.firstChild);
+        list.forEach(function (c) {
+            var option = el('option', '', c.title || 'Conversation');
+            option.value = String(c.id);
+            if (c.id === selected) option.selected = true;
+            threads.appendChild(option);
+        });
+        threadsBox.hidden = list.length < 2;
+        deleteButton.hidden = !(typeof current === 'number');
+    }
+
+    // What was said before in this course: the learner's own conversations, kept for a number of days unless they delete them.
+    async function loadHistory(conversation) {
         if (!root.dataset.historyUrl) return;
         try {
-            var response = await fetch(url(root.dataset.historyUrl), {credentials: 'same-origin'});
+            var response = await fetch(url(root.dataset.historyUrl, conversation ? '&conversation_id=' + encodeURIComponent(conversation) : ''), {credentials: 'same-origin'});
             var json = await response.json();
             if (!json.success || !json.data.enabled) return;
-            memoryNote.textContent = 'This conversation is kept for you for ' + json.data.days + ' day' + (json.data.days === 1 ? '' : 's') + ', so you can ask follow-up questions. “New conversation” deletes it.';
+            maxConversations = json.data.max_conversations || maxConversations;
+            memoryNote.textContent = 'Your conversations are kept for you for ' + json.data.days + ' day' + (json.data.days === 1 ? '' : 's') + ' (up to ' + maxConversations + ' in this course), so you can ask follow-up questions. Delete one at any time.';
             memoryNote.hidden = false;
             newButton.hidden = false;
+            current = json.data.conversation_id || null;
+            clearMessages();
             json.data.messages.forEach(function (message) { addMessage(message.role === 'assistant' ? 'assistant' : 'user', message.text); });
+            showConversations(json.data.conversations, current);
         } catch (error) {
             // the conversation is a convenience: the panel works without it
         }
     }
 
-    async function startAgain() {
-        if (busy || !root.dataset.clearUrl) return;
-        busy = true;
+    async function startNew() {
+        if (loading) await loading;
+        if (busy) return;
+        if (conversations.length >= maxConversations) {
+            addMessage('assistant', 'You already have ' + maxConversations + ' conversations in this course. Delete one to start a new one.').classList.add('ca-error');
+            return;
+        }
+        current = 'new';
+        clearMessages();
+        addMessage('assistant', 'A new conversation. Ask your question.');
+        deleteButton.hidden = true;
+    }
+
+    async function deleteCurrent() {
+        if (busy || typeof current !== 'number' || !root.dataset.clearUrl) return;
+        setBusy(true);
         try {
-            var response = await fetch(url(root.dataset.clearUrl), {method: 'POST', body: new FormData(), credentials: 'same-origin'});
+            var body = new FormData();
+            body.append('conversation_id', String(current));
+            var response = await fetch(url(root.dataset.clearUrl), {method: 'POST', body: body, credentials: 'same-origin'});
             var json = await response.json();
             if (!json.success) throw new Error(json.message);
-            while (messages.firstChild) messages.removeChild(messages.firstChild);
-            addMessage('assistant', 'The conversation was deleted. Ask a new question.');
+            current = null;
+            setBusy(false);
+            await loadHistory();
+            if (current === null) {
+                clearMessages();
+                showConversations([], null);
+            }
+            addMessage('assistant', 'The conversation was deleted.');
         } catch (error) {
             addMessage('assistant', error.message || 'The conversation could not be deleted.').classList.add('ca-error');
         } finally {
-            busy = false;
+            setBusy(false);
         }
     }
 
@@ -202,9 +270,21 @@
         return result;
     }
 
+    // the list after a first question started a conversation (the messages on the page stay as they are)
+    async function refreshList() {
+        try {
+            var response = await fetch(url(root.dataset.historyUrl, '&conversation_id=' + encodeURIComponent(current)), {credentials: 'same-origin'});
+            var json = await response.json();
+            if (json.success && json.data.enabled) showConversations(json.data.conversations, current);
+        } catch (error) {
+            // the list is a convenience
+        }
+    }
+
     async function ask(mode, question, shown) {
         if (busy) return;
-        busy = true;
+        setBusy(true);
+        if (loading) await loading;
         addMessage('user', shown);
         var waiting = addMessage('assistant', 'Thinking…');
         var data = new FormData();
@@ -213,6 +293,7 @@
         data.append('question', question);
         // a quiz is one piece of data, not text to read as it is written: only the other answers stream
         if (mode !== 'quiz') data.append('stream', '1');
+        if (current !== null && mode !== 'quiz') data.append('conversation_id', String(current));
         var started = false;
         try {
             var response = await fetch(url(root.dataset.askUrl), {method: 'POST', body: data, credentials: 'same-origin'});
@@ -221,14 +302,17 @@
                 started = true;
             });
             if (!json.success) throw new Error(json.message || 'The course help could not answer.');
+            var startedNew = json.data.conversation_id && json.data.conversation_id !== current;
+            if (json.data.conversation_id) current = json.data.conversation_id;
             waiting.textContent = json.data.answer;
             addSources(json.data.sources);
             if (json.data.quiz && json.data.quiz.length) addQuiz(json.data.quiz);
+            if (startedNew) refreshList();
         } catch (error) {
             waiting.textContent = error.message || 'The course help could not answer.';
             waiting.classList.add('ca-error');
         } finally {
-            busy = false;
+            setBusy(false);
         }
     }
 
@@ -245,7 +329,9 @@
     close.addEventListener('click', function () { open(false); trigger.focus(); });
     panel.addEventListener('keydown', function (event) { if (event.key === 'Escape') { open(false); trigger.focus(); } });
     summaryButton.addEventListener('click', function () { ask('summary', '', 'Summarise this course'); });
-    newButton.addEventListener('click', startAgain);
+    newButton.addEventListener('click', startNew);
+    deleteButton.addEventListener('click', deleteCurrent);
+    threads.addEventListener('change', function () { if (!busy) loadHistory(threads.value); });
     quizButton.addEventListener('click', function () { ask('quiz', '', 'Give me a practice quiz'); });
     form.addEventListener('submit', function (event) {
         event.preventDefault();

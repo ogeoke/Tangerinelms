@@ -14,6 +14,7 @@ use Plugin\CourseAssistant\Quiz\QuizParser;
 use Plugin\CourseAssistant\Support\Settings;
 use Plugin\AiCore\Ai\ProviderFactory;
 use Plugin\AiCore\Ai\EmbeddingProviderInterface;
+use Plugin\AiCore\Limit\LearnerBudget;
 use Plugin\AiCore\Limit\RateLimiter;
 use Plugin\AiCore\Embedding\EmbeddingStore;
 use Plugin\AiCore\Embedding\EmbeddingCodec;
@@ -31,6 +32,8 @@ final class CourseAssistantService
     public const PER_MINUTE = 5;
     public const PER_HOUR = 30;
     public const PER_DAY = 100;
+    /** about fifteen to twenty questions with their course text; the platform changes it (courseassistant_daily_tokens, 0 = no limit) */
+    public const DAILY_TOKENS = 60000;
 
     public const MODES = ['auto', CourseIntent::ASK, CourseIntent::SUMMARY, CourseIntent::QUIZ];
 
@@ -79,6 +82,19 @@ final class CourseAssistantService
      * @return array mode, answer, quiz (questions), sources (lesson titles), readable
      */
     public function ask(int $userId, int $courseId, string $question, string $mode = 'auto', ?callable $onDelta = null): array
+    {
+        // every AI call of this answer counts against the learner's tokens for the day (platform setting courseassistant_daily_tokens, 0 = no limit)
+        LearnerBudget::actAs($userId, Settings::int('daily_tokens', self::DAILY_TOKENS, 0, 2000000));
+        try {
+            LearnerBudget::assertWithin();
+
+            return $this->answerQuestion($userId, $courseId, $question, $mode, $onDelta);
+        } finally {
+            LearnerBudget::release();
+        }
+    }
+
+    private function answerQuestion(int $userId, int $courseId, string $question, string $mode, ?callable $onDelta): array
     {
         $question = trim((string)preg_replace('/\s+/u', ' ', $question));
         if (!in_array($mode, self::MODES, true)) {

@@ -237,6 +237,7 @@ class Course_assistant_API extends API
             'The assistant could not answer right now.' => [503, 'AI_PROVIDER_UNAVAILABLE'],
             'I could not write a quiz this time. Please try again.' => [503, 'QUIZ_UNAVAILABLE'],
             'I cannot read that lesson, only its title.' => [409, 'NOT_READABLE'],
+            \Plugin\AiCore\Limit\LearnerBudget::MESSAGE => [429, 'DAILY_LIMIT'],
         ];
         if (isset($exact[$message])) {
             return $exact[$message];

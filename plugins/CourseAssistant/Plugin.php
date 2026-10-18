@@ -90,6 +90,7 @@ class Plugin extends \FormaPlugin
             'courseassistant_per_hour' => ['int', 3, '30', 60],
             'courseassistant_per_day' => ['int', 4, '100', 70],
             'courseassistant_memory_days' => ['int', 3, '30', 80],
+            'courseassistant_daily_tokens' => ['int', 7, '60000', 90],
         ];
     }
 }

@@ -58,7 +58,7 @@ The assistant remembers what a learner said in a course, so that a follow-up ("a
 
 ## How much one learner may ask
 
-By default 5 questions a minute, 30 an hour and 100 a day for each learner (`courseassistant_per_minute`, `courseassistant_per_hour`, `courseassistant_per_day`). Past a limit the learner is told which one and when to come back, and nothing is sent to the AI. The site as a whole is also held to its monthly allowance (AI Core).
+By default 5 questions a minute, 30 an hour and 100 a day for each learner (`courseassistant_per_minute`, `courseassistant_per_hour`, `courseassistant_per_day`). Past a limit the learner is told which one and when to come back, and nothing is sent to the AI. Each learner also has a budget of AI tokens per day (`courseassistant_daily_tokens`, 60000 by default, about fifteen to twenty questions; 0 = no limit), because a few long questions cost as much as many short ones. When it is used the learner is told to come back tomorrow. The site as a whole is also held to its monthly allowance (AI Core).
 
 ## Mobile app
 

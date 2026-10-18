@@ -55,3 +55,17 @@ CREATE TABLE IF NOT EXISTS aicore_limit_notices (
     notified_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (tenant_id, month_key, level)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS aicore_usage_month (
+    tenant_id INT NOT NULL,
+    month_key CHAR(7) NOT NULL,
+    tokens BIGINT NOT NULL DEFAULT 0,
+    PRIMARY KEY (tenant_id, month_key)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS aicore_user_day (
+    user_id INT NOT NULL,
+    day_key CHAR(10) NOT NULL,
+    tokens BIGINT NOT NULL DEFAULT 0,
+    PRIMARY KEY (user_id, day_key)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

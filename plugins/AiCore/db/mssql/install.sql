@@ -73,3 +73,19 @@ BEGIN
         CONSTRAINT pk_aicore_limit_notices PRIMARY KEY (tenant_id, month_key, level)
     )
 END;
+
+IF OBJECT_ID('aicore_usage_month', 'U') IS NULL
+    CREATE TABLE aicore_usage_month (
+        tenant_id INT NOT NULL,
+        month_key CHAR(7) NOT NULL,
+        tokens BIGINT NOT NULL DEFAULT 0,
+        CONSTRAINT aicore_usage_month_pk PRIMARY KEY (tenant_id, month_key)
+    );
+
+IF OBJECT_ID('aicore_user_day', 'U') IS NULL
+    CREATE TABLE aicore_user_day (
+        user_id INT NOT NULL,
+        day_key CHAR(10) NOT NULL,
+        tokens BIGINT NOT NULL DEFAULT 0,
+        CONSTRAINT aicore_user_day_pk PRIMARY KEY (user_id, day_key)
+    );

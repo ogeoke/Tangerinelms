@@ -4,6 +4,7 @@ namespace Plugin\AiCore\Usage;
 
 use Plugin\AiCore\Ai\AiException;
 use Plugin\AiCore\Limit\AllowanceNotifier;
+use Plugin\AiCore\Limit\LearnerBudget;
 use Plugin\AiCore\Limit\AllowancePolicy;
 use Plugin\AiCore\Support\Settings;
 use Plugin\AiCore\Support\SqlRepository;
@@ -22,9 +23,24 @@ class UsageMeter extends SqlRepository
             return;
         }
         $tenant = Tenant::currentId();
+        $this->monthTokens();   // counts what was recorded before the running totals existed, once, before this call is added
         sql_query('INSERT INTO aicore_usage (tenant_id, plugin, kind, tokens, created_at) VALUES ('
             . ($tenant === null ? 'NULL' : $tenant) . ', ' . $this->q(mb_substr($plugin, 0, 40)) . ', ' . $this->q(mb_substr($kind, 0, 16)) . ', ' . $tokens . ', ' . $this->now() . ')');
+        $this->totals()->add($this->monthKey($tenant), $tokens);
+        if (LearnerBudget::user() !== null) {
+            LearnerBudget::add(LearnerBudget::user(), $tokens);
+        }
         $this->warn($tenant, $tokens);
+    }
+
+    private function totals(): RunningTotal
+    {
+        return new RunningTotal('aicore_usage_month', ['tenant_id', 'month_key']);
+    }
+
+    private function monthKey(?int $tenant, ?int $now = null): array
+    {
+        return ['tenant_id' => $tenant ?? 0, 'month_key' => date('Y-m', $now ?? time())];
     }
 
     /** tells the platform when this call took the site past 80% or 100% of its allowance; never lets a failure reach the AI call */
@@ -43,21 +59,30 @@ class UsageMeter extends SqlRepository
         }
     }
 
-    /** tokens this site has used since the first of the month */
+    /** tokens this site has used since the first of the month: one row read; worked out from the detail rows only the first time */
     public function monthTokens(?int $now = null): int
     {
         $tenant = Tenant::currentId();
-        $row = $this->row('SELECT SUM(tokens) AS total FROM aicore_usage WHERE created_at >= ' . $this->q(date('Y-m-01 00:00:00', $now ?? time()))
-            . ' AND ' . ($tenant === null ? 'tenant_id IS NULL' : 'tenant_id = ' . $tenant));
+        $key = $this->monthKey($tenant, $now);
+        $total = $this->totals()->get($key);
+        if ($total === null) {
+            $row = $this->row('SELECT SUM(tokens) AS total FROM aicore_usage WHERE created_at >= ' . $this->q(date('Y-m-01 00:00:00', $now ?? time()))
+                . ' AND ' . ($tenant === null ? 'tenant_id IS NULL' : 'tenant_id = ' . $tenant));
+            $total = (int)($row['total'] ?? 0);
+            $this->totals()->start($key, $total);
+            $total = $this->totals()->get($key) ?? $total;
+        }
 
-        return (int)($row['total'] ?? 0);
+        return $total;
     }
 
     /**
      * @throws AiException when the site has used its monthly allowance
+     * @throws \Plugin\AiCore\Limit\LearnerBudgetException when the learner the call is made for has used the day's tokens
      */
     public function assertWithinLimit(): void
     {
+        LearnerBudget::assertWithin();
         $limit = (new AllowancePolicy())->current()['limit'];
         if ($limit > 0 && $this->monthTokens() >= $limit) {
             throw new AiException('The monthly AI allowance of this site has been used. It starts again next month.');

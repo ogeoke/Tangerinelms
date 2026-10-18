@@ -74,6 +74,7 @@ The assistant remembers the conversation of a learner in a course, so that a fol
 | 422 | `INVALID_REQUEST` | no or bad `course_id`, empty or too long question, unknown mode |
 | 403 | `NOT_ENROLLED` | the learner is not enrolled in the course (or it is not open) |
 | 409 | `NOT_READABLE` | summary or quiz asked for a course whose lessons cannot be read |
+| 429 | `DAILY_LIMIT` | the learner has used the day's AI tokens (`courseassistant_daily_tokens`); the message says to come back tomorrow, the app may translate it by the code |
 | 429 | `RATE_LIMITED` | the learner reached a limit (5 questions a minute, 30 an hour, 100 a day, by default; the message says which), or the AI provider's own limit |
 | 503 | `ASSISTANT_UNAVAILABLE` | the course help is switched off on this site |
 | 503 | `AI_PROVIDER_UNAVAILABLE` | the AI is not configured, cannot be reached, or the site's monthly allowance is used |

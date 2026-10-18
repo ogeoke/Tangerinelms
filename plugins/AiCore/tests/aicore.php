@@ -61,9 +61,36 @@ function getCurrentTenantId() { return $GLOBALS['env']['tenant']; }
 
 $GLOBALS['queries'] = [];
 $GLOBALS['answers'] = [];
+/** the running totals table, as far as the plugin uses it: read a row, start it, add to it (keyed by the first two values of the statement) */
+function totals_model($sql)
+{
+    if (!preg_match('/aicore_usage_month|aicore_user_day/', $sql)) {
+        return null;
+    }
+    if (stripos(ltrim($sql), 'SELECT') === 0 && preg_match("/(tenant_id|user_id) = (\\d+) AND (month_key|day_key) = '([^']+)'/", $sql, $m)) {
+        $key = $m[2] . '|' . $m[4];
+
+        return new ArrayIterator(isset($GLOBALS['totals'][$key]) ? [['tokens' => $GLOBALS['totals'][$key]]] : []);
+    }
+    if (preg_match("/VALUES \\((\\d+), '([^']+)', (\\d+)\\)/", $sql, $m)) {
+        $key = $m[1] . '|' . $m[2];
+        if (stripos($sql, 'INSERT IGNORE') !== false) {
+            $GLOBALS['totals'][$key] = $GLOBALS['totals'][$key] ?? (int)$m[3];
+        } else {
+            $GLOBALS['totals'][$key] = ($GLOBALS['totals'][$key] ?? 0) + (int)$m[3];
+        }
+
+        return true;
+    }
+
+    return true;
+}
 function sql_query($sql)
 {
     $GLOBALS['queries'][] = $sql;
+    if (($model = totals_model($sql)) !== null) {
+        return $model;
+    }
     foreach ($GLOBALS['answers'] as $pattern => $rows) {
         if (strpos($sql, $pattern) !== false) {
             $rows = is_callable($rows) ? $rows($sql) : $rows;
@@ -87,7 +114,33 @@ $fail = 0;
 $check = function ($ok, $msg) use (&$fail) { if (!$ok) { $fail++; echo "FAIL: $msg\n"; } };
 $near = function ($a, $b, $eps = 1e-4) { return abs($a - $b) <= $eps; };
 $count = function ($needle) { return count(array_filter($GLOBALS['queries'], function ($q) use ($needle) { return strpos($q, $needle) !== false; })); };
-$reset = function () { $GLOBALS['queries'] = []; $GLOBALS['answers'] = []; };
+$reset = function () { $GLOBALS['totals'] = []; $GLOBALS['queries'] = []; $GLOBALS['answers'] = []; };
+
+// ---- the learner's daily tokens --------------------------------------------------------------------
+$reset();
+\Plugin\AiCore\Limit\LearnerBudget::release();
+\Plugin\AiCore\Limit\LearnerBudget::assertWithin();
+$check(true, 'with no learner the budget never stops anything');
+\Plugin\AiCore\Limit\LearnerBudget::actAs(7, 100);
+\Plugin\AiCore\Limit\LearnerBudget::add(7, 60);
+\Plugin\AiCore\Limit\LearnerBudget::assertWithin();
+\Plugin\AiCore\Limit\LearnerBudget::add(7, 40);
+$stopped = false;
+try { \Plugin\AiCore\Limit\LearnerBudget::assertWithin(); } catch (\Plugin\AiCore\Limit\LearnerBudgetException $e) { $stopped = $e->getMessage() === \Plugin\AiCore\Limit\LearnerBudget::MESSAGE; }
+$check($stopped && \Plugin\AiCore\Limit\LearnerBudget::used(7) === 100 && \Plugin\AiCore\Limit\LearnerBudget::used(8) === 0, "a learner who has used the day's tokens is stopped with the plain message, and another learner is not counted");
+\Plugin\AiCore\Limit\LearnerBudget::actAs(7, 0);
+\Plugin\AiCore\Limit\LearnerBudget::assertWithin();
+$check(true, '0 means no limit');
+\Plugin\AiCore\Limit\LearnerBudget::actAs(7, 100);
+$GLOBALS['queries'] = [];
+(new UsageMeter())->record('courseassistant', 'chat', 25);
+$check(\Plugin\AiCore\Limit\LearnerBudget::used(7) === 125, 'what an AI call costs while answering for a learner is counted for that learner');
+\Plugin\AiCore\Limit\LearnerBudget::release();
+(new UsageMeter())->record('knowledgeassistant', 'chat', 25);
+$check(\Plugin\AiCore\Limit\LearnerBudget::used(7) === 125, 'after release the calls are no learner\'s');
+$GLOBALS['queries'] = [];
+\Plugin\AiCore\Limit\LearnerBudget::forgetBefore(2);
+$check($count('DELETE FROM aicore_user_day WHERE day_key < \'' . date('Y-m-d', strtotime('-2 days')) . '\'') === 1, 'the totals of days gone by are removed');
 
 // ---- settings ------------------------------------------------------------------------------------------
 Get::$settings = [];
@@ -145,8 +198,11 @@ $meter = new UsageMeter();
 $provider = new MeteredProvider($inner, $meter, 'courseassistant');
 $response = $provider->generateResponse([['role' => 'user', 'content' => 'hi']]);
 $check($response->text === 'answer' && $inner->chatCalls === 1, 'a metered provider answers like the one under it');
-$check($count('INSERT INTO aicore_usage') === 1 && $count("'courseassistant', 'chat', 120") === 1 && $count('SUM(tokens)') === 0, 'the tokens are counted per plugin; with no limit no query for the total is made');
-$check(strpos($GLOBALS['queries'][0], 'tenant_id') !== false && strpos($GLOBALS['queries'][0], 'VALUES (NULL,') !== false, 'the platform site counts for itself (no tenant)');
+$check($count('INSERT INTO aicore_usage (') === 1 && $count("'courseassistant', 'chat', 120") === 1 && $count('SUM(tokens)') === 1, 'the tokens are counted per plugin; the first call of a month adds up what was recorded before, once');
+$GLOBALS['queries'] = [];
+$provider->generateResponse([['role' => 'user', 'content' => 'hi']]);
+$check($count('SUM(tokens)') === 0 && $count('aicore_usage_month') >= 1, 'after that the total is one row that is added to, never added up again');
+$check($count('INSERT INTO aicore_usage (tenant_id') === 1 && $count('VALUES (NULL, ') >= 1, 'the platform site counts for itself (no tenant)');
 $vectors = $provider->embed(['abcdefgh', 'ijkl'], 256);
 $check(count($vectors) === 2 && $count("'embedding', 3") === 1, 'an embedding is counted by an estimate (about 4 characters a token): 12 characters = 3');
 $reset();
@@ -165,7 +221,7 @@ try {
 $reset();
 (new UsageMeter())->record('x', 'chat', 0);
 (new UsageMeter())->record('x', 'chat', -5);
-$check($count('INSERT INTO aicore_usage') === 0, 'a call that used no tokens leaves no usage row');
+$check($count('INSERT INTO aicore_usage (') === 0, 'a call that used no tokens leaves no usage row');
 
 // the allowance
 Get::$settings = ['aicore_monthly_token_limit' => '1000'];
@@ -195,7 +251,7 @@ $GLOBALS['answers']['SUM(tokens)'] = [['total' => 5]];
 (new UsageMeter())->assertWithinLimit();
 $check(strpos(implode(' ', $GLOBALS['queries']), 'tenant_id = 4') !== false && strpos(implode(' ', $GLOBALS['queries']), 'tenant_id IS NULL') === false, "a tenant's allowance counts only that tenant's usage");
 (new UsageMeter())->record('x', 'chat', 10);
-$check($count('VALUES (4,') === 1, "a tenant's usage is recorded with its tenant");
+$check($count('created_at) VALUES (4,') === 1, "a tenant's usage is recorded with its tenant");
 $GLOBALS['env'] = ['cloud' => true, 'tenant' => null];
 $reset();
 (new UsageMeter())->assertWithinLimit();
@@ -453,7 +509,7 @@ $check(Settings::embeddingModel() === 'gemini-embedding-001', 'the embeddings mo
 $vec = $p->embed(['hello'], 128);
 $call = $last();
 $check($vec === [[0.5, 0.25]] && $header($call, 'x-goog-api-key') === 'gem-key' && strpos(json_encode($call), 'claude-key') === false, 'the embeddings use their own key, and the chat key is never sent to the embeddings provider');
-$check($count('INSERT INTO aicore_usage') === 1 && strpos(implode(' ', $GLOBALS['queries']), "'embedding'") !== false, 'embeddings from another provider are counted against the allowance');
+$check($count('INSERT INTO aicore_usage (') === 1 && strpos(implode(' ', $GLOBALS['queries']), "'embedding'") !== false, 'embeddings from another provider are counted against the allowance');
 Get::$settings = ['aicore_provider' => 'anthropic', 'aicore_api_key' => 'claude-key', 'aicore_embedding_api_key' => 'oa-key'];
 $p = (new ProviderFactory('x'))->create();
 $check($p instanceof MeteredProvider && Settings::effectiveEmbeddingProvider() === 'openai' && Settings::embeddingModel() === 'text-embedding-3-small', 'Claude + only an embeddings key: OpenAI makes the embeddings');
@@ -750,24 +806,24 @@ Get::$settings = [];
 $reset();
 $got = [];
 $r = $meterOf(new FakeStreamer())->streamResponse([['role' => 'user', 'content' => 'Q']], [], function ($d) use (&$got) { $got[] = $d; });
-$check($got === ['Hel', 'lo ', 'there'] && $r->text === 'Hello there' && $count('INSERT INTO aicore_usage') === 1 && strpos(implode(' ', $GLOBALS['queries']), "'chat', 50,") !== false, 'metered stream: the pieces pass through, and the tokens the provider reported are counted once');
+$check($got === ['Hel', 'lo ', 'there'] && $r->text === 'Hello there' && $count('INSERT INTO aicore_usage (') === 1 && strpos(implode(' ', $GLOBALS['queries']), "'chat', 50,") !== false, 'metered stream: the pieces pass through, and the tokens the provider reported are counted once');
 $reset();
 $f = new FakeStreamer();
 $f->tokens = null;
 $meterOf($f)->streamResponse([['role' => 'user', 'content' => 'abcdefgh']], [], function ($d) {});
-$check($count('INSERT INTO aicore_usage') === 1 && strpos(implode(' ', $GLOBALS['queries']), "'chat', 5,") !== false, 'metered stream: without a count from the provider, it is estimated from the question and the answer (8 + 11 characters)');
+$check($count('INSERT INTO aicore_usage (') === 1 && strpos(implode(' ', $GLOBALS['queries']), "'chat', 5,") !== false, 'metered stream: without a count from the provider, it is estimated from the question and the answer (8 + 11 characters)');
 $reset();
 $f = new FakeStreamer();
 $f->failAfter = 2;
-try { $meterOf($f)->streamResponse([['role' => 'user', 'content' => 'Q']], [], function ($d) {}); $check(false, 'metered stream failure'); } catch (AiException $e) { $check($count('INSERT INTO aicore_usage') === 1, 'metered stream: what was written before a failure is still counted'); }
+try { $meterOf($f)->streamResponse([['role' => 'user', 'content' => 'Q']], [], function ($d) {}); $check(false, 'metered stream failure'); } catch (AiException $e) { $check($count('INSERT INTO aicore_usage (') === 1, 'metered stream: what was written before a failure is still counted'); }
 $reset();
 $f = new FakeStreamer();
 $f->failAfter = 0;
 try { $meterOf($f)->streamResponse([['role' => 'user', 'content' => 'Q']], [], function ($d) {}); } catch (AiException $e) { }
-$check($count('INSERT INTO aicore_usage') === 0, 'metered stream: a failure before anything was written costs nothing');
+$check($count('INSERT INTO aicore_usage (') === 0, 'metered stream: a failure before anything was written costs nothing');
 $reset();
 $r = $meterOf(new FakeStreamer())->streamResponse([['role' => 'user', 'content' => 'Q']], [], function ($d) { return false; });
-$check($r->stopped === true && $r->text === 'Hel' && $count('INSERT INTO aicore_usage') === 1, 'metered stream: stopped by the reader, what was written is returned and counted');
+$check($r->stopped === true && $r->text === 'Hel' && $count('INSERT INTO aicore_usage (') === 1, 'metered stream: stopped by the reader, what was written is returned and counted');
 $reset();
 $got = [];
 $r = $meterOf(new ChatOnly())->streamResponse([['role' => 'user', 'content' => 'Q']], [], function ($d) use (&$got) { $got[] = $d; });

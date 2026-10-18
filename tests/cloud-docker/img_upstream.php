@@ -6,6 +6,7 @@ if (parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) !== '/v1/images/generations
 file_put_contents(sys_get_temp_dir() . '/img_upstream.log', json_encode($body) . "\n", FILE_APPEND);
 header('Content-Type: application/json');
 $prompt = (string)($body['prompt'] ?? '');
+if (strpos($prompt, 'SLOW') !== false) { usleep(1200000); }
 if (strpos($prompt, 'REFUSE') !== false) { http_response_code(400); echo json_encode(['error' => ['code' => 'moderation_blocked', 'message' => 'Rejected by the safety system.']]); return; }
 if (strpos($prompt, 'BROKEN') !== false) { echo json_encode(['data' => [['b64_json' => base64_encode('not a picture at all')]]]); return; }
 $im = imagecreatetruecolor(640, 400);

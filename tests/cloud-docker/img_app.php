@@ -26,4 +26,5 @@ if ($path === '/course') {
     include _plugins_ . '/CourseCreator/Features/appLms/admin/views/coursecreator/course.php';
     return;
 }
-$c->{['/savecourse' => 'savecourse', '/image' => 'image'][$path]}();
+if (preg_match('~/plugins/CourseCreator/assets/([\w.-]+\.js)$~', $path, $m)) { header('Content-Type: text/javascript'); readfile(_plugins_ . '/CourseCreator/assets/' . $m[1]); return; }
+$c->{['/savecourse' => 'savecourse', '/image' => 'image', '/makepicture' => 'makepicture'][$path]}();

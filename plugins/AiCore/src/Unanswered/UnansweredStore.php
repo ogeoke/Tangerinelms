@@ -145,6 +145,22 @@ class UnansweredStore extends SqlRepository
         return (int)sql_affected_rows();
     }
 
+    /**
+     * The scheduled cleanup: the platform's own questions follow the platform's days (none kept when it keeps none); a tenant's follow the tenant's days when
+     * that tenant is using the assistant, and in any case nothing is kept longer than a year, which is the most any site can choose.
+     *
+     * @return int how many were deleted
+     */
+    public function purgeAll(): int
+    {
+        $days = self::days();
+        sql_query('DELETE FROM aicore_unanswered WHERE tenant_id IS NULL' . ($days > 0 ? ' AND last_seen < ' . $this->q(date('Y-m-d H:i:s', time() - $days * 86400)) : ''));
+        $deleted = (int)sql_affected_rows();
+        sql_query('DELETE FROM aicore_unanswered WHERE tenant_id IS NOT NULL AND last_seen < ' . $this->q(date('Y-m-d H:i:s', time() - 365 * 86400)));
+
+        return $deleted + (int)sql_affected_rows();
+    }
+
     private function site(): string
     {
         $tenant = Tenant::currentId();

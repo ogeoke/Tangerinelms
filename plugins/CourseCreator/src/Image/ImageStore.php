@@ -83,6 +83,19 @@ class ImageStore
         }
     }
 
+    /** @return array the draft folders there are: draft number => when the folder was last changed */
+    public function folders(): array
+    {
+        $out = [];
+        foreach (glob($this->base . '/*', GLOB_ONLYDIR) ?: [] as $dir) {
+            if (ctype_digit(basename($dir))) {
+                $out[(int)basename($dir)] = (int)filemtime($dir);
+            }
+        }
+
+        return $out;
+    }
+
     public function deleteDraft(int $draftId): void
     {
         $this->sweep($draftId, []);

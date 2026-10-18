@@ -195,6 +195,24 @@ class ConversationMemory extends SqlRepository
         return $deleted;
     }
 
+    /**
+     * The scheduled cleanup (see UnansweredStore::purgeAll for the rule): the platform's own conversations follow the platform's days, a tenant's are
+     * never kept longer than a year. Conversations left empty are removed too.
+     *
+     * @return int how many messages were deleted
+     */
+    public function purgeAll(): int
+    {
+        $days = self::days();
+        $cut = $this->q(date('Y-m-d H:i:s', time() - ($days > 0 ? $days : 365) * 86400));
+        $old = $this->q(date('Y-m-d H:i:s', time() - 365 * 86400));
+        sql_query('DELETE FROM courseassistant_memory WHERE ' . ($days > 0 ? '(tenant_id IS NULL AND created_at < ' . $cut . ') OR (tenant_id IS NOT NULL AND created_at < ' . $old . ')' : 'tenant_id IS NULL OR created_at < ' . $old));
+        $deleted = (int)sql_affected_rows();
+        sql_query('DELETE FROM courseassistant_threads WHERE NOT EXISTS (SELECT 1 FROM courseassistant_memory m WHERE m.thread_id = courseassistant_threads.id) AND updated_at < ' . $this->q(date('Y-m-d H:i:s', time() - 86400)));
+
+        return $deleted;
+    }
+
     private function shorten(string $text, int $max): string
     {
         $text = trim($text);

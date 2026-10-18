@@ -1,0 +1,8 @@
+# Failures that are expected until the branches named here are merged: they are bugs of the LMS code itself (lms-prod), found by these tests, with a fix on a branch.
+# Format: <driver> <script> <the not-ok counts as the runner prints them> # why
+# A line only matches when the counts are exactly these, so a new failure in the same script is still a failure.
+mysqli run_group_by_fixes {"WRONG":4} # dashboard charts and tag search: fixed on fix/reports-and-compliance (not merged)
+mssql run_group_by_fixes {"SQLERR":5} # the same, on SQL Server
+mssql run_and0_fixes {"SQLERR":21} # "AND 0" conditions SQL Server rejects: fixed on fix/courseAlms-and-0-mssql (not merged)
+mssql run_admin_insights {"SQLERR":7} # the same conditions, reached by the Admin Insights reports
+mssql run_ai_repositories {"SQLERR":2} # the same, reached by the Course Creator's course list for an administrator with no courses

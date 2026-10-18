@@ -58,13 +58,13 @@ register_shutdown_function(function () use ($servers) { foreach ($servers as $s)
 for ($i = 0; $i < 50; $i++) { if (@fsockopen('127.0.0.1', $appPort) && @fsockopen('127.0.0.1', $upPort)) { break; } usleep(100000); }
 $A = 'course assistant panel';
 $node = trim((string)shell_exec('which node'));
-$pw = '/opt/node22/lib/node_modules/playwright';
+$pw = getenv('PLAYWRIGHT_DIR') ?: '/opt/node22/lib/node_modules/playwright';
 $browser = function (string $steps) use ($node, $pw, $learner, $course, $appPort) {
     $script = <<<JS
 const { chromium } = require('$pw');
 let p;
 (async () => {
-  const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
+  const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium' });
   const ctx = await b.newContext({ viewport: { width: 520, height: 900 } });
   await ctx.addCookies([{ name: 'user', value: '$learner', url: 'http://127.0.0.1:$appPort' }, { name: 'course', value: '$course', url: 'http://127.0.0.1:$appPort' }]);
   p = await ctx.newPage();

@@ -137,14 +137,14 @@ check($A, 'the usage of a streamed lesson is counted once, for this site', funct
 
 // ---- the real edit page and its script, in a browser
 $node = trim((string)shell_exec('which node'));
-$pw = '/opt/node22/lib/node_modules/playwright';
+$pw = getenv('PLAYWRIGHT_DIR') ?: '/opt/node22/lib/node_modules/playwright';
 check($A, 'in a browser: the real page shows the lesson as it is written, Stop keeps the draft, and the finished lesson replaces the box', function () use ($mk, $lesson, $OLD, $pw, $node) {
     if ($node === '' || !is_dir($pw)) { return ['note' => 'no node/playwright here: the browser test was not run']; }
     $id = $mk();
     $script = <<<JS
 const { chromium } = require('$pw');
 (async () => {
-  const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
+  const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium' });
   const p = await b.newPage();
   const errors = []; p.on('pageerror', e => errors.push(String(e)));
   await p.context().addCookies([{ name: 'model', value: 'slow', url: 'http://127.0.0.1:18084' }]);
@@ -183,7 +183,7 @@ check($A, 'in a browser: left to finish, the lesson is saved and the box shows t
     $script = <<<JS
 const { chromium } = require('$pw');
 (async () => {
-  const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
+  const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium' });
   const p = await b.newPage();
   await p.context().addCookies([{ name: 'model', value: 'slow', url: 'http://127.0.0.1:18084' }]);
   await p.goto('http://127.0.0.1:18084/course?id=$id');

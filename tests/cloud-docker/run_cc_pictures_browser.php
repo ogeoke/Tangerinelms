@@ -83,14 +83,14 @@ function hit(string $path, array $cookies = [], ?array $post = null, array $file
 }
 $A = 'course creator pictures (browser)';
 $node = trim((string)shell_exec('which node'));
-$pw = '/opt/node22/lib/node_modules/playwright';
+$pw = getenv('PLAYWRIGHT_DIR') ?: '/opt/node22/lib/node_modules/playwright';
 $have = $node !== '' && is_dir($pw);
 $browser = function (string $steps) use ($node, $pw, $appPort, $draftId, $god) {
     $script = <<<JS
 const { chromium } = require('$pw');
 let p;
 (async () => {
-  const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
+  const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium' });
   const ctx = await b.newContext({ viewport: { width: 1100, height: 900 } });
   await ctx.addCookies([{ name: 'user', value: '$god', url: 'http://127.0.0.1:$appPort' }]);
   p = await ctx.newPage();
@@ -131,6 +131,7 @@ check($A, 'the lesson\'s empty pictures are made one after the other: the page i
   out.firstShownWhileSecondMaking = true;
   await p.waitForFunction(() => document.querySelectorAll('.cc-picture img').length === 3 && /3 pictures were made/.test(document.body.innerText), null, {timeout: 30000});
   out.imgs = await p.locator('.cc-picture img').count();
+  await p.waitForFunction(() => Array.from(document.querySelectorAll('.cc-picture img')).every(i => i.complete && i.naturalWidth > 0), null, {timeout: 10000}).catch(() => {});
   out.loaded = await p.evaluate(() => Array.from(document.querySelectorAll('.cc-picture img')).every(i => i.complete && i.naturalWidth > 0));
   out.notMadeLeft = await p.locator('text=Not made yet').count();
   out.makeLabels = await p.locator('button[name="image_make"]').allTextContents();

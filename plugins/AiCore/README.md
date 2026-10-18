@@ -210,3 +210,15 @@ The PDF reader needs Composer: run `composer install` in `plugins/AiCore` (`smal
 Without a database or an AI provider:
 
     php plugins/AiCore/tests/aicore.php
+
+## Scheduled cleanup (version 1.8)
+
+The LMS scheduler task **AI Maintenance Task** (added by the migration `Version20261018000001`; Administration > Scheduler, once a day by default, can be switched off or changed there) deletes what the AI plugins keep for a number of days, **even when nobody uses the assistant any more**:
+
+- learners' conversations with the Course Assistant past `courseassistant_memory_days` (and conversations left empty);
+- unanswered questions past `aicore_unanswered_days`;
+- Course Creator drafts, with their pictures, not touched for `coursecreator_draft_days` (180 by default, 0 = keep) and picture folders whose draft is gone (a draft being made into a course is never touched);
+- the call-by-call usage rows older than `aicore_usage_keep_months` (13 by default, 0 = keep; the monthly totals stay);
+- the learners' day totals and the finished rate-limit windows.
+
+It deletes by age only and keeps nothing of what it deletes; the scheduler log gets counts only. The platform's own data follows the platform's days; a tenant's data is never kept longer than a year (the most any site can choose), while a shorter period a tenant chose is still applied as it uses the assistant. An AI plugin that keeps data adds its own `Plugin\<Name>\Maintenance\Cleanup` implementing `AiCore\Maintenance\Cleanable`.

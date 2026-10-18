@@ -210,6 +210,24 @@ check($A, 'too many questions in a minute is 429 RATE_LIMITED, and only for that
     return $codes === [200, 200, 200, 200, 200, 429] && $other['status'] === 200 && $h[2]['status'] === 429 && $h[2]['json']['error']['code'] === 'RATE_LIMITED' && strpos($h[2]['json']['message'], 'limit of 2 questions an hour') !== false
         && $d[2]['status'] === 429 && strpos($d[2]['json']['message'], 'limit of 2 questions a day') !== false && $h[1]['status'] === 200 ? true : json_encode([$codes, $other['status'], $h[2], $d[2]]);
 });
+check($A, 'a learner who has used the day\'s tokens gets 429 DAILY_LIMIT and the model is not called; others are not affected; it starts again the next day', function () use ($learner, $course, $W, $upstreamCalls) {
+    $heavy = $W['l5'];
+    enrol($heavy, $course, null);
+    Seed::exec('DELETE FROM aicore_rate_limits'); Seed::exec('DELETE FROM aicore_user_day');
+    $codes = [];
+    for ($i = 0; $i < 2; $i++) { $codes[] = api('ask', ['course_id' => $course, 'question' => 'What do I do when the alarm sounds at the assembly point? ' . $i], $heavy, ['dailytok' => '100'])['status']; }
+    $n = $upstreamCalls();
+    $over = api('ask', ['course_id' => $course, 'question' => 'What do I do when the alarm sounds at the assembly point? again'], $heavy, ['dailytok' => '100']);
+    $calledAfter = $upstreamCalls() - $n;
+    $other = api('ask', ['course_id' => $course, 'question' => 'What do I do when the alarm sounds at the assembly point? fire'], $learner, ['dailytok' => '100']);
+    $used = (int)Seed::all('SELECT tokens FROM aicore_user_day WHERE user_id = ' . $heavy)[0]['tokens'];
+    Seed::exec("UPDATE aicore_user_day SET day_key = '" . date('Y-m-d', strtotime('-1 day')) . "'");
+    $tomorrow = api('ask', ['course_id' => $course, 'question' => 'What do I do when the alarm sounds at the assembly point? next day'], $heavy, ['dailytok' => '100']);
+    Seed::exec('DELETE FROM aicore_user_day');
+
+    return $codes === [200, 200] && $over['status'] === 429 && $over['json']['error']['code'] === 'DAILY_LIMIT' && $calledAfter === 0 && strpos($over['json']['message'], 'come back tomorrow') !== false
+        && $other['status'] === 200 && $used === 110 && $tomorrow['status'] === 200 ? true : json_encode([$codes, $over['json'], $calledAfter, $other['status'], $used, $tomorrow['status']]);
+});
 check($A, 'status says whether the conversation is kept and where the privacy page is (only a real http or https address)', function () use ($learner, $course) {
     $r = api('status', ['course_id' => $course], $learner);
     $bad = api('status', ['course_id' => $course], $learner, ['privacy' => 'javascript:alert(1)']);

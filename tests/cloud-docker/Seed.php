@@ -18,7 +18,24 @@ class Seed
         return getDatabaseDriver() === 'mssql';
     }
 
+    /** the plugin keeps running totals beside the detail rows; a test that changes the detail rows behind the plugin's back resets them */
+    private static function resetTotals(string $table): void
+    {
+        if ($table === 'aicore_usage' && self::has('aicore_usage_month', 'tokens')) {
+            self::run('DELETE FROM aicore_usage_month');
+        }
+    }
+
     public static function exec(string $sql)
+    {
+        if (preg_match('/^\s*DELETE\s+FROM\s+aicore_usage\b/i', $sql)) {
+            self::resetTotals('aicore_usage');
+        }
+
+        return self::run($sql);
+    }
+
+    private static function run(string $sql)
     {
         $c = self::conn();
         if ($c instanceof PDO) {
@@ -74,6 +91,7 @@ class Seed
     /** @return int the generated identity value, or 0 */
     public static function insert(string $table, array $values): int
     {
+        self::resetTotals($table);
         $cols = self::columns($table);
         if (!$cols) {
             throw new RuntimeException("no such table $table");

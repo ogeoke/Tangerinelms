@@ -183,7 +183,7 @@ class Selector_CoursePath
 
             if (!$all_courses) {
                 if (empty($admin_courses['coursepath'])) {
-                    $query_coursepath .= ' AND 0 ';
+                    $query_coursepath .= ' AND 1 = 0 ';
                 } else {
                     $query_coursepath .= ' AND id_path IN (' . implode(',', $admin_courses['coursepath']) . ') ';
                 }

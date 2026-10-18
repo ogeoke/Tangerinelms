@@ -97,12 +97,12 @@ function displayCourseList(&$url, $order_type)
     if (!empty($catalogues)) {
         $cat_courses = $cat_man->getAllCourseOfUser(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
         if (empty($cat_courses)) {
-            $where_course .= ' AND 0 ';
+            $where_course .= ' AND 1 = 0 ';
         } else {
             $where_course .= ' AND c.idCourse IN ( ' . implode(',', $cat_courses) . ' ) ';
         }
     } elseif (FormaLms\lib\Get::sett('on_catalogue_empty') == 'off') {
-        $where_course .= ' AND 0 ';
+        $where_course .= ' AND 1 = 0 ';
     }
 
     $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();

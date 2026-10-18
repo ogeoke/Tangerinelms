@@ -480,7 +480,7 @@ class DynamicUserFilter
                     : ''
                 );
         } else {
-            $query = $base_query . ' WHERE 0 '
+            $query = $base_query . ' WHERE 1 = 0 '
                 . (!empty($std_condition)
                     ? ' OR  ( ' . implode(' ) OR idst IN ( ', $std_condition) . ' ) '
                     : ''

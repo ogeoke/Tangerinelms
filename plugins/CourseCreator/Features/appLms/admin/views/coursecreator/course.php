@@ -6,6 +6,8 @@ $e = static function ($v): string {
 $c = $draft['content'];
 $images = $images ?? false;
 $maxImages = $maxImages ?? 10;
+$maxFiles = $maxFiles ?? 5;
+$maxFileMb = $maxFileMb ?? 10;
 $counts = \Plugin\CourseCreator\Draft\CourseDraft::counts($c);
 ?>
 <h1>Draft course: <?= $e($c['title']) ?></h1>
@@ -111,6 +113,25 @@ $counts = \Plugin\CourseCreator\Draft\CourseDraft::counts($c);
                             </p>
                             <?php if (empty($images)) { ?><p><small>AI pictures are not available (no picture key is set in AI Core, or they are switched off). You can still upload your own.</small></p>
                             <?php } else { ?><p><small>Only what you write for a picture and the lesson title are sent to the picture service, not the lesson text. Pictures the AI makes carry the words "AI Generated" in the bottom right corner. Adding a place for a picture costs nothing; making one counts against the monthly allowance.</small></p><?php } ?>
+                        </div>
+                        <?php $attached = \Plugin\CourseCreator\Draft\CourseDraft::files($lesson); $filesBase = 'modules[' . $mi . '][lessons][' . $li . '][files]'; ?>
+                        <div class="cc-files" style="background:#f7f7f7;border:1px solid #e3e3e3;padding:10px 12px;margin-bottom:10px">
+                            <strong>Files for learners</strong> <small>(<?= count($attached) ?> of up to <?= (int)$maxFiles ?>)</small>
+                            <?php if (!$attached) { ?><p><small>No files. Attach a handout, a worksheet or a template and learners can download it from the course, right after this lesson.</small></p><?php } ?>
+                            <?php foreach ($attached as $fi => $file) { ?>
+                                <div style="border-top:1px solid #e3e3e3;padding-top:6px;margin-top:6px">
+                                    <input type="hidden" name="<?= $e($filesBase) ?>[<?= $fi ?>][key]" value="<?= $e($file['key']) ?>">
+                                    <label>Name learners see <input type="text" name="<?= $e($filesBase) ?>[<?= $fi ?>][name]" class="form-control" style="display:inline-block;max-width:340px" maxlength="80" value="<?= $e($file['name']) ?>"></label>
+                                    <small><?= $e($file['file']) ?>, <?= $e(\Plugin\CourseCreator\Attachment\AttachmentPolicy::size($file['size'])) ?></small>
+                                    <a href="index.php?r=alms/coursecreator/file&amp;id=<?= (int)$draft['id'] ?>&amp;k=<?= $e($file['key']) ?>" class="btn btn-link btn-sm">Download</a>
+                                    <button type="submit" name="file_remove" value="<?= $mi ?>-<?= $li ?>-<?= $fi ?>" class="btn btn-link btn-sm">Remove this file</button>
+                                </div>
+                            <?php } ?>
+                            <?php if (count($attached) < $maxFiles) { ?>
+                                <p style="margin-top:8px"><label>Attach a file <input type="file" name="lesson_file[<?= $mi ?>-<?= $li ?>]" accept=".pdf,.docx,.xlsx,.pptx,.odt,.ods,.odp,.txt,.csv,.rtf"></label>
+                                    <button type="submit" name="file_upload" value="<?= $mi ?>-<?= $li ?>" class="btn btn-default btn-sm">Attach this file</button></p>
+                            <?php } ?>
+                            <p><small>Allowed: <?= $e(\Plugin\CourseCreator\Attachment\AttachmentPolicy::kinds()) ?>, up to <?= (int)$maxFileMb ?> MB each. Files with macros, scripts or embedded programs are refused. The AI never reads these files and they are never sent to it.<?= !empty($scorm) ? ' They are not part of a SCORM package.' : '' ?></small></p>
                         </div>
                         <p><button type="submit" name="write" value="<?= $mi ?>-<?= $li ?>" class="btn btn-default btn-sm"><?= $lesson['body'] === '' ? 'Write this lesson with AI' : 'Write it again with AI (replaces the text above)' ?></button></p>
                     </div>

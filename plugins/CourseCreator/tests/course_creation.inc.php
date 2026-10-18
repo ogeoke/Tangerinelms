@@ -71,7 +71,7 @@ check('ready: no title is a problem', CourseDraft::problems(['title' => ' ', 'mo
 check('ready: no modules is a problem', CourseDraft::problems(['title' => 'T', 'modules' => []]) !== []);
 check('ready: a module with no lessons is named in the problem', ($p = CourseDraft::problems(['title' => 'T', 'modules' => [['title' => 'Lonely', 'lessons' => []]]])) && strpos(implode(' ', $p), 'Lonely') !== false);
 $counted = CourseDraft::counts(['modules' => [['title' => 'M', 'lessons' => [['body' => str_repeat('word ', 30)], ['body' => ''], ['body' => 'short']]]]]);
-check('ready: lessons with enough text count as written', $counted === ['modules' => 1, 'lessons' => 3, 'written' => 1, 'images' => 0]);
+check('ready: lessons with enough text count as written', $counted === ['modules' => 1, 'lessons' => 3, 'written' => 1, 'images' => 0, 'files' => 0]);
 check('text: a very long lesson is cut', mb_strlen(CourseDraft::body(str_repeat('a', 50000))) === CourseDraft::MAX_BODY);
 
 // --- lesson text to a page

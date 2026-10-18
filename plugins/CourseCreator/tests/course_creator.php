@@ -1059,6 +1059,7 @@ check('picture service: a picture and its place are taken out of the lesson and 
 $service->removeImage(3, $did, 0, 0, 0);
 check('picture service: taking out the last one leaves a lesson with no pictures', lessonPictures($did) === [] && !isset($drafts->rows[$did]['content']['modules'][0]['lessons'][0]['images']));
 
+
 // as many pictures as the lesson needs
 $added = $service->planImageSlots(3, $did, 0, 0);
 $plan = lessonPictures($did);
@@ -1157,6 +1158,86 @@ check('audit failure: our own hourly limit is a refusal for rate; a draft with n
 $service->auditFailure(new RuntimeException('Disk full at /var/www/secret'), 'course_create', 99);
 $ev = end($GLOBALS['audit'])[1];
 check('audit failure: a course the administrator may not use is not named, and an unexpected failure says only "unexpected"', $ev['context']['Reason'] === 'unexpected' && strpos(json_encode($ev), '/var/www') === false && $ev['resource']['name'] === 'Course Creator');
+
+// ---- files attached to lessons
+use Plugin\CourseCreator\Attachment\AttachmentPolicy;
+function makeZipDoc(array $entries): string
+{
+    $file = tempnam(sys_get_temp_dir(), 'zipdoc');
+    $zip = new ZipArchive();
+    $zip->open($file, ZipArchive::CREATE | ZipArchive::OVERWRITE);
+    foreach ($entries as $name => $content) { $zip->addFromString($name, $content); }
+    $zip->close();
+    $bytes = file_get_contents($file);
+    unlink($file);
+
+    return $bytes;
+}
+$docx = makeZipDoc(['[Content_Types].xml' => '<x/>', 'word/document.xml' => '<w/>']);
+$xlsx = makeZipDoc(['[Content_Types].xml' => '<x/>', 'xl/workbook.xml' => '<w/>']);
+$pptx = makeZipDoc(['[Content_Types].xml' => '<x/>', 'ppt/presentation.xml' => '<w/>']);
+$odt = makeZipDoc(['mimetype' => 'application/vnd.oasis.opendocument.text', 'content.xml' => '<c/>']);
+$pdf = "%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\ntrailer\n<< /Root 1 0 R >>\n%%EOF";
+$allowed = [['Handout.pdf', $pdf, 'pdf'], ['Worksheet.docx', $docx, 'docx'], ['Budget.xlsx', $xlsx, 'xlsx'], ['Slides.pptx', $pptx, 'pptx'], ['Notes.odt', $odt, 'odt'], ['Readme.TXT', "plain text\n", 'txt'], ['Table.csv', "a,b\n1,2\n", 'csv'], ['Letter.rtf', '{\rtf1 hello}', 'rtf']];
+$okAll = true;
+foreach ($allowed as [$name, $bytes, $ext]) { try { $i = AttachmentPolicy::inspect($bytes, $name, 10485760); $okAll = $okAll && $i['ext'] === $ext && substr($i['name'], -strlen($ext) - 1) === '.' . $ext; } catch (Throwable $e) { $okAll = false; echo "  not allowed: $name " . $e->getMessage() . "\n"; } }
+check('files: PDF, Word, Excel, PowerPoint, OpenDocument, text, CSV and RTF documents are allowed', $okAll);
+$refused = function (string $bytes, string $name, string $contains = '') { return throws(function () use ($bytes, $name) { AttachmentPolicy::inspect($bytes, $name, 10485760); }, InvalidArgumentException::class, $contains); };
+check('files: programs, scripts, web pages, archives, pictures with a document name and old binary Office formats are refused by name', $refused('MZ', 'setup.exe') && $refused('<?php', 'x.php') && $refused('<html>', 'page.html') && $refused('<svg/>', 'p.svg') && $refused($docx, 'old.zip') && $refused($docx, 'macro.docm') && $refused("\xD0\xCF\x11\xE0", 'old.doc') && $refused("\xD0\xCF\x11\xE0", 'old.xls') && $refused($pdf, 'noextension') && $refused($pdf, 'x.pdf.exe'));
+check('files: a file is looked at, not trusted by its name: an exe called .pdf, a text called .docx, a zip called .xlsx, an odt with the wrong type are refused', $refused('MZ' . str_repeat('x', 100), 'a.pdf', 'not a PDF') && $refused('just text', 'a.docx', 'not a Word') && $refused(makeZipDoc(['a.txt' => 'x']), 'a.xlsx', 'not a Excel') && $refused(makeZipDoc(['mimetype' => 'application/zip', 'content.xml' => 'x']), 'a.odt', 'not a OpenDocument'));
+check('files: macros, embedded programs and objects in a document are refused', $refused(makeZipDoc(['word/document.xml' => '<w/>', 'word/vbaProject.bin' => 'x']), 'm.docx', 'macros') && $refused(makeZipDoc(['xl/workbook.xml' => '<w/>', 'xl/embeddings/oleObject1.bin' => 'x']), 'e.xlsx', 'macros') && $refused(makeZipDoc(['ppt/presentation.xml' => '<w/>', 'ppt/payload.exe' => 'x']), 'p.pptx', 'macros') && $refused('{\rtf1 {\*\objdata 0105}}', 'o.rtf', 'embedded object'));
+check('files: a PDF that holds scripts or launches programs is refused, even when the name is hidden with # codes', $refused($pdf . "\n/JavaScript (app.alert(1))", 'j.pdf', 'scripts') && $refused($pdf . "\n/S /Launch", 'l.pdf', 'scripts') && $refused($pdf . "\n/#4aava#53cript (x)", 'h.pdf', 'scripts') && $refused($pdf . "\n/EmbeddedFile", 'f.pdf', 'scripts'));
+check('files: an empty file, a file that is too large and a text with NUL bytes are refused with a plain message', $refused('', 'e.txt', 'empty') && throws(function () { AttachmentPolicy::inspect(str_repeat('a', 2000), 'big.txt', 1000); }, InvalidArgumentException::class, 'larger than') && $refused("a\0b", 'n.txt', 'not a text'));
+$n = AttachmentPolicy::inspect($pdf, "../../etc/pass wd/..\\Quarterly report (final)!.pdf", 100000);
+$long = AttachmentPolicy::inspect($pdf, str_repeat('é', 200) . '.pdf', 100000);
+check('files: the name is made safe: no path, no odd marks, never empty, at most 80 characters, and the extension is the checked one', $n['name'] === 'Quarterly report (final).pdf' && $n['title'] === 'Quarterly report (final)' && mb_strlen($long['title']) === 80 && AttachmentPolicy::inspect($pdf, '.pdf', 100000)['title'] === 'File');
+
+[$service, $provider, $drafts, $limiter, $written] = build();
+[$did, $content] = imageDraft();
+$store = $GLOBALS['imageStore'];
+$GLOBALS['audit'] = [];
+$lessonFiles = function (int $lesson = 0) use ($did, $drafts) { return CourseDraft::files($drafts->rows[$did]['content']['modules'][0]['lessons'][$lesson]); };
+$f1 = $service->attachBytes(3, $did, 0, 0, $pdf, 'Handout.pdf');
+check('files service: a file is attached to the lesson and kept for the draft under a random name, with its name, kind and size', $f1['ext'] === 'pdf' && $f1['name'] === 'Handout' && $f1['file'] === 'Handout.pdf' && $f1['size'] === strlen($pdf) && ImageStore::validKey($f1['key']) && $store->readFile($did, $f1['key']) === $pdf && $lessonFiles()[0] === $f1);
+$ev = end($GLOBALS['audit'])[1];
+check('files service: it is audited without the file name or its content', $ev['event_type'] === 'course_creator.file_attached' && strpos(json_encode($ev), 'Handout') === false && $ev['context']['Kind'] === 'pdf' && $ev['context']['Lesson'] === '1.1');
+$service->attachBytes(3, $did, 0, 0, $docx, 'Worksheet.docx');
+$service->attachBytes(3, $did, 0, 1, "a,b\n", 'Data.csv');
+check('files service: a lesson can have several files, in order, and another lesson has its own', count($lessonFiles(0)) === 2 && $lessonFiles(0)[1]['ext'] === 'docx' && count($lessonFiles(1)) === 1);
+Get::$settings['coursecreator_max_files'] = '2';
+check('files service: the limit per lesson is the platform\'s setting', $service->maxFiles() === 2 && throws(function () use ($service, $did, $pdf) { $service->attachBytes(3, $did, 0, 0, $pdf, 'Third.pdf'); }, InvalidArgumentException::class, 'up to 2 files') && count($lessonFiles(0)) === 2);
+Get::$settings['coursecreator_max_files'] = '50';
+Get::$settings['coursecreator_max_file_mb'] = '1';
+check('files service: the hard limits hold whatever the setting says (10 files, 50 MB), and the size setting is in MB', $service->maxFiles() === 10 && $service->maxFileBytes() === 1048576 && throws(function () use ($service, $did) { $service->attachBytes(3, $did, 0, 1, str_repeat('a', 1048577), 'big.txt'); }, InvalidArgumentException::class, 'larger than 1 MB'));
+Get::$settings = [];
+Get::$settings['file_upload_whitelist'] = 'pdf, TXT,';
+check('files service: the site\'s own list of accepted upload types is honoured', throws(function () use ($service, $did, $docx) { $service->attachBytes(3, $did, 0, 1, $docx, 'Not allowed here.docx'); }, InvalidArgumentException::class, 'does not accept .docx') && $service->attachBytes(3, $did, 0, 1, "x\n", 'Fine.txt')['ext'] === 'txt');
+$service->removeFile(3, $did, 0, 1, 1);
+Get::$settings = [];
+check('files service: a refused file leaves no trace in the draft or on the disk', throws(function () use ($service, $did) { $service->attachBytes(3, $did, 0, 1, 'MZ', 'virus.exe'); }, InvalidArgumentException::class) && count($lessonFiles(1)) === 1 && count(glob($GLOBALS['imageDir'] . '/drafts/' . $did . '/*.att')) === 3);
+check('files service: a lesson that is not in the draft, and another administrator, are refused', throws(function () use ($service, $did, $pdf) { $service->attachBytes(3, $did, 0, 9, $pdf, 'a.pdf'); }, InvalidArgumentException::class, 'not in the draft') && throws(function () use ($service, $did, $pdf) { $service->attachBytes(99, $did, 0, 0, $pdf, 'a.pdf'); }, RuntimeException::class, 'not found'));
+$dl = $service->fileBytes(3, $did, $f1['key']);
+check('files service: the owner downloads the file; another administrator, a key the draft does not have or a path gets nothing', $dl['file'] === 'Handout.pdf' && $dl['bytes'] === $pdf && $service->fileBytes(3, $did, str_repeat('a', 16)) === null && $service->fileBytes(3, $did, '../../x') === null && throws(function () use ($service, $did, $f1) { $service->fileBytes(99, $did, $f1['key']); }, RuntimeException::class, 'not found'));
+// the edit form: files follow their keys
+$form = ['title' => 'Safety course', 'description' => str_repeat('d', 60), 'objectives' => "a\nb\nc", 'modules' => [['title' => 'Module one', 'lessons' => [
+    ['title' => 'Evacuation', 'summary' => '', 'body' => 'text', 'files' => [['key' => $f1['key'], 'name' => 'Evacuation handout'], ['key' => $f1['key'], 'name' => 'twice'], ['key' => '../../etc/passwd', 'name' => 'x'], ['key' => str_repeat('b', 16), 'name' => 'unknown'], 'junk']],
+    ['title' => 'Alarms', 'summary' => '', 'body' => 'text']]]]];
+$service->saveCourse(3, $did, $form);
+$kept = $lessonFiles(0);
+check('files form: the author can rename a file; a key used twice, a path, a key the draft does not have and junk are dropped', count($kept) === 1 && $kept[0]['key'] === $f1['key'] && $kept[0]['name'] === 'Evacuation handout' && $kept[0]['file'] === 'Handout.pdf' && $kept[0]['size'] === strlen($pdf));
+check('files form: a file no lesson keeps any more is deleted from the disk (the second file of lesson 1 and the one of lesson 2 were not in the form)', count(glob($GLOBALS['imageDir'] . '/drafts/' . $did . '/*.att')) === 1 && $lessonFiles(1) === []);
+$counted = CourseDraft::counts($drafts->rows[$did]['content']);
+check('files: the count of files follows the lessons', $counted['files'] === 1);
+$f2 = $service->attachBytes(3, $did, 0, 1, "x\n", 'Second.txt');
+$service->removeFile(3, $did, 0, 0, 0);
+check('files service: a file is taken off a lesson and off the disk, and only that one', $lessonFiles(0) === [] && $store->readFile($did, $f1['key']) === null && $store->readFile($did, $f2['key']) === "x\n" && end($GLOBALS['audit'])[1]['event_type'] === 'course_creator.file_removed');
+check('files service: a file that is not in the draft is refused', throws(function () use ($service, $did) { $service->removeFile(3, $did, 0, 0, 0); }, InvalidArgumentException::class, 'not in the draft'));
+$withoutLesson = $form; $withoutLesson['modules'][0]['lessons'][1]['remove'] = '1';
+$withoutLesson['modules'][0]['lessons'][1]['files'] = [['key' => $f2['key'], 'name' => 'Second']];
+$service->saveCourse(3, $did, $withoutLesson);
+check('files form: a removed lesson takes its files with it', $store->readFile($did, $f2['key']) === null);
+$service->discard(3, $did);
+check('files: a draft that is thrown away deletes its files', !is_dir($GLOBALS['imageDir'] . '/drafts/' . $did) || (glob($GLOBALS['imageDir'] . '/drafts/' . $did . '/*') ?: []) === []);
 
 echo "\n$passed passed, $failed failed\n";
 exit($failed === 0 ? 0 : 1);

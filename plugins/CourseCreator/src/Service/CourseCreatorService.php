@@ -4,6 +4,7 @@ namespace Plugin\CourseCreator\Service;
 
 use Plugin\AiCore\Ai\ProviderFactory;
 use Plugin\AiCore\Limit\RateLimiter;
+use Plugin\CourseCreator\Attachment\AttachmentPolicy;
 use Plugin\CourseCreator\Content\CourseBuilder;
 use Plugin\AiCore\Unanswered\UnansweredStore;
 use Plugin\CourseCreator\Content\FaqBuilder;
@@ -309,6 +310,7 @@ final class CourseCreatorService
         $this->drafts->updateContent($draftId, $content);
         // a picture of a lesson that was removed is not kept
         $this->images->sweep($draftId, CourseDraft::imageKeys($content));
+        $this->images->sweepFiles($draftId, array_keys(CourseDraft::fileRows($content)));
         $draft['content'] = $content;
 
         return $draft;
@@ -531,6 +533,124 @@ final class CourseCreatorService
             $this->images->delete($draftId, $old);
             $this->audit('Course Creator Image Removed', 'Picture removed from a lesson', 'course_creator.image_removed', 0, (string)$content['title'], ['Draft' => (string)$draftId, 'Lesson' => ($module + 1) . '.' . ($lesson + 1)]);
         }
+    }
+
+    /** how many files one lesson may have (the platform's setting, never more than the hard limit) */
+    public function maxFiles(): int
+    {
+        return Settings::int('max_files', 5, 1, AttachmentPolicy::MAX_FILES);
+    }
+
+    /** the largest file that may be attached, in bytes (the platform's setting in MB, never more than the hard limit) */
+    public function maxFileBytes(): int
+    {
+        return Settings::int('max_file_mb', 10, 1, AttachmentPolicy::MAX_MB) * 1048576;
+    }
+
+    /**
+     * Attaches a file that was sent from the page (one entry of $_FILES) to a lesson; see attachBytes().
+     *
+     * @return array the file as the draft keeps it
+     */
+    public function attachFile(int $userId, int $draftId, int $module, int $lesson, array $upload): array
+    {
+        $error = (int)($upload['error'] ?? UPLOAD_ERR_NO_FILE);
+        if ($error === UPLOAD_ERR_NO_FILE) {
+            throw new \InvalidArgumentException('Choose a file first.');
+        }
+        if ($error === UPLOAD_ERR_INI_SIZE || $error === UPLOAD_ERR_FORM_SIZE) {
+            throw new \InvalidArgumentException('The file is larger than this site accepts.');
+        }
+        if ($error !== UPLOAD_ERR_OK || !is_uploaded_file((string)($upload['tmp_name'] ?? ''))) {
+            throw new \InvalidArgumentException('The file could not be received. Please try again.');
+        }
+        $bytes = @file_get_contents((string)$upload['tmp_name']);
+        if ($bytes === false) {
+            throw new \InvalidArgumentException('The file could not be read. Please try again.');
+        }
+
+        return $this->attachBytes($userId, $draftId, $module, $lesson, $bytes, (string)($upload['name'] ?? ''));
+    }
+
+    /**
+     * Attaches a file to a lesson: learners will be able to download it from the course. The file is looked at (see AttachmentPolicy), kept for the draft under a
+     * random name, and never read by the AI or sent to it.
+     *
+     * @return array the file as the draft keeps it
+     */
+    public function attachBytes(int $userId, int $draftId, int $module, int $lesson, string $bytes, string $name): array
+    {
+        $draft = $this->openCourseDraft($userId, $draftId);
+        $target = $draft['content']['modules'][$module]['lessons'][$lesson] ?? null;
+        if ($target === null) {
+            throw new \InvalidArgumentException('That lesson is not in the draft.');
+        }
+        if (count(CourseDraft::files($target)) >= $this->maxFiles()) {
+            throw new \InvalidArgumentException('A lesson can have up to ' . $this->maxFiles() . ' files.');
+        }
+        $info = AttachmentPolicy::inspect($bytes, $name, $this->maxFileBytes());
+        // the site's own list of file types it accepts as uploads is honoured too
+        $siteList = array_map('trim', explode(',', strtolower(trim((string)\FormaLms\lib\Get::sett('file_upload_whitelist', ''), ','))));
+        if ($siteList !== [''] && !in_array($info['ext'], $siteList, true)) {
+            throw new \InvalidArgumentException('This site does not accept .' . $info['ext'] . ' files as uploads.');
+        }
+        $key = ImageStore::newKey();
+        $this->images->putFile($draftId, $key, $bytes);
+        // read again: the author may have saved other changes while the file was being checked
+        $draft = $this->openCourseDraft($userId, $draftId);
+        $content = $draft['content'];
+        if (!isset($content['modules'][$module]['lessons'][$lesson])) {
+            $this->images->deleteFile($draftId, $key);
+
+            throw new \InvalidArgumentException('That lesson is not in the draft any more.');
+        }
+        $files = CourseDraft::files($content['modules'][$module]['lessons'][$lesson]);
+        $row = ['key' => $key, 'name' => $info['title'], 'ext' => $info['ext'], 'file' => $info['name'], 'size' => strlen($bytes)];
+        $files[] = $row;
+        $content['modules'][$module]['lessons'][$lesson]['files'] = $files;
+        $this->drafts->updateContent($draftId, $content);
+        $this->audit('Course Creator File Attached', 'File attached to a lesson', 'course_creator.file_attached', 0, (string)$content['title'], ['Draft' => (string)$draftId, 'Lesson' => ($module + 1) . '.' . ($lesson + 1), 'Kind' => $info['ext'], 'Size' => strlen($bytes) . ' bytes']);
+
+        return $row;
+    }
+
+    /** Takes one attached file out of a lesson, and its copy with it. */
+    public function removeFile(int $userId, int $draftId, int $module, int $lesson, int $index): void
+    {
+        $draft = $this->openCourseDraft($userId, $draftId);
+        $content = $draft['content'];
+        $target = $content['modules'][$module]['lessons'][$lesson] ?? null;
+        $files = $target === null ? [] : CourseDraft::files($target);
+        if (!isset($files[$index])) {
+            throw new \InvalidArgumentException('That file is not in the draft.');
+        }
+        $old = $files[$index]['key'];
+        array_splice($files, $index, 1);
+        if ($files) {
+            $content['modules'][$module]['lessons'][$lesson]['files'] = $files;
+        } else {
+            unset($content['modules'][$module]['lessons'][$lesson]['files']);
+        }
+        $this->drafts->updateContent($draftId, $content);
+        $this->images->deleteFile($draftId, $old);
+        $this->audit('Course Creator File Removed', 'File removed from a lesson', 'course_creator.file_removed', 0, (string)$content['title'], ['Draft' => (string)$draftId, 'Lesson' => ($module + 1) . '.' . ($lesson + 1)]);
+    }
+
+    /**
+     * An attached file of a draft, for the author who owns the draft.
+     *
+     * @return array|null file (the file name), bytes; null when the draft has no such file
+     */
+    public function fileBytes(int $userId, int $draftId, string $key): ?array
+    {
+        $draft = $this->draft($draftId, $userId);
+        $row = $draft['kind'] === DraftRepository::KIND_COURSE ? (CourseDraft::fileRows($draft['content'])[$key] ?? null) : null;
+        if ($row === null) {
+            return null;
+        }
+        $bytes = $this->images->readFile($draftId, $key);
+
+        return $bytes === null ? null : ['file' => $row['file'], 'bytes' => $bytes];
     }
 
     /** The bytes of a picture of a draft, for the author who owns the draft; null when the draft has no such picture. */
@@ -855,7 +975,7 @@ final class CourseCreatorService
         $this->images->deleteDraft($draftId);
         $counts = CourseDraft::counts($content);
         $this->audit('Course Creator Course Created', 'Course created from an AI draft', 'course_creator.course_created', $built['course_id'], $content['title'], [
-            'Draft' => (string)$draftId, 'Modules' => (string)$counts['modules'], 'Lessons' => (string)$counts['lessons'], 'Lessons written' => (string)$counts['written'], 'Lessons not added' => (string)count($built['failed']), 'Pictures' => (string)$counts['images'], 'Pictures not added' => (string)(int)($built['images_failed'] ?? 0),
+            'Draft' => (string)$draftId, 'Modules' => (string)$counts['modules'], 'Lessons' => (string)$counts['lessons'], 'Lessons written' => (string)$counts['written'], 'Lessons not added' => (string)count($built['failed']), 'Pictures' => (string)$counts['images'], 'Pictures not added' => (string)(int)($built['images_failed'] ?? 0), 'Files' => (string)$counts['files'], 'Files not added' => (string)(int)($built['files_failed'] ?? 0),
         ]);
 
         return $built + ['lessons' => $counts['lessons']];

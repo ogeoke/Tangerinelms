@@ -21,16 +21,20 @@ class CourseBuilder extends SqlRepository
 
     private $images;
     private $imagesFailed = 0;
+    private $filesFailed = 0;
+    /** @var callable|null puts a file into the LMS's lesson files: (path under the LMS files folder, bytes) => bool; a test gives its own */
+    private $storeFile;
 
-    public function __construct(?ImageStore $images = null)
+    public function __construct(?ImageStore $images = null, ?callable $storeFile = null)
     {
         $this->images = $images ?: new ImageStore();
+        $this->storeFile = $storeFile;
     }
 
     /**
      * @param array $draft the course draft; with 'draft_id', the pictures of its lessons are put in the lessons
      *
-     * @return array course_id, failed (titles of lessons that could not be added), images_failed (pictures that could not be added; their lessons were made without)
+     * @return array course_id, failed (titles of lessons that could not be added), images_failed (pictures that could not be added; their lessons were made without), files_failed (attached files that could not be added)
      *
      * @throws \RuntimeException when the LMS could not make the course
      */
@@ -56,9 +60,10 @@ class CourseBuilder extends SqlRepository
         $courseId = (int)$row['idCourse'];
 
         $this->imagesFailed = 0;
+        $this->filesFailed = 0;
         $failed = $this->lessons($courseId, $draft, $userId);
 
-        return ['course_id' => $courseId, 'failed' => $failed, 'images_failed' => $this->imagesFailed];
+        return ['course_id' => $courseId, 'failed' => $failed, 'images_failed' => $this->imagesFailed, 'files_failed' => $this->filesFailed];
     }
 
     /**
@@ -151,6 +156,7 @@ class CourseBuilder extends SqlRepository
                     }
                     $pageId = (int)sql_insert_id();
                     $organisation->addItem($folderId, $lesson['title'], 'htmlpage', $pageId, '0', '0', $userId, '1.0', '_DIFFICULT_MEDIUM', '', '', '', '', date('Y-m-d H:i:s'));
+                    $this->files($organisation, $folderId, $courseId, $draft, $lesson, $userId);
                 } catch (\Throwable $e) {
                     $failed[] = $lesson['title'];
                 }
@@ -158,6 +164,72 @@ class CourseBuilder extends SqlRepository
         }
 
         return $failed;
+    }
+
+    /**
+     * The files attached to a lesson become file lessons (the LMS's own "file" learning object) right after the lesson, so a learner downloads them from the
+     * course like any other file. A file that cannot be added is counted and left out; the lesson is still made.
+     */
+    private function files(\OrgDirDb $organisation, int $folderId, int $courseId, array $draft, array $lesson, int $userId): void
+    {
+        foreach (CourseDraft::files($lesson) as $file) {
+            try {
+                $bytes = empty($draft['draft_id']) ? null : $this->images->readFile((int)$draft['draft_id'], $file['key']);
+                if ($bytes === null) {
+                    throw new \RuntimeException('file');
+                }
+                $saved = $courseId . '_' . random_int(0, 100) . '_' . time() . '_' . $file['key'] . '_' . $file['file'];
+                $path = '/' . (defined('_folder_lms_') ? _folder_lms_ : 'appLms') . '/' . \FormaLms\lib\Get::sett('pathlesson') . $saved;
+                if (!$this->put($path, $bytes)) {
+                    throw new \RuntimeException('file');
+                }
+                $title = $file['name'] !== '' ? $file['name'] : $file['file'];
+                if (!sql_query('INSERT INTO %lms_materials_lesson (author, title, description, path) VALUES (' . $userId . ', ' . $this->q($title) . ", '', " . $this->q($saved) . ')')) {
+                    throw new \RuntimeException('file');
+                }
+                $itemId = (int)sql_insert_id();
+                $organisation->addItem($folderId, $title, 'item', $itemId, '0', '0', $userId, '1.0', '_DIFFICULT_MEDIUM', '', '', '', '', date('Y-m-d H:i:s'));
+            } catch (\Throwable $e) {
+                ++$this->filesFailed;
+            }
+        }
+    }
+
+    /**
+     * Puts a file where the LMS keeps lesson files. A site that stores uploads on another service (the LMS's file service) gets it through the LMS's own
+     * upload strategy; a site that stores them on its own disk gets the file written there directly, because the LMS's local upload only takes files that
+     * came from a browser upload (move_uploaded_file), which this one did not.
+     */
+    private function put(string $path, string $bytes): bool
+    {
+        if ($this->storeFile !== null) {
+            return (bool)($this->storeFile)($path, $bytes);
+        }
+        $strategy = \UploadStrategyFactory::getStrategy();
+        if ($strategy instanceof \LocalUploadStrategy) {
+            $target = _files_ . $path;
+            $dir = dirname($target);
+            if (!is_dir($dir) && !@mkdir($dir, 0775, true) && !is_dir($dir)) {
+                return false;
+            }
+            $ok = @file_put_contents($target, $bytes) === strlen($bytes);
+            if ($ok) {
+                @chmod($target, 0664);
+            }
+
+            return $ok;
+        }
+        $temp = tempnam(sys_get_temp_dir(), 'ccfile');
+        try {
+            if (@file_put_contents($temp, $bytes) !== strlen($bytes)) {
+                return false;
+            }
+            $result = $strategy->upload($temp, $path);
+
+            return !empty($result['success']);
+        } finally {
+            @unlink($temp);
+        }
     }
 
     /**
@@ -191,6 +263,7 @@ class CourseBuilder extends SqlRepository
         require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.manmenu.php');
         require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.course.php');
         require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/organization/orglib.php');
+        require_once _base_ . '/lib/FsMethod/UploadStrategyFactory.php';
         if (!class_exists('CourseAlms', false)) {
             require_once \FormaLms\lib\Forma::inc(_lms_ . '/admin/models/CourseAlms.php');
         }

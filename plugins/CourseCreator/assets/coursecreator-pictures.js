@@ -72,7 +72,7 @@
 
     async function makeOne(slot) {
         var data = new FormData(form);
-        Array.from(data.keys()).filter(function (k) { return k.indexOf('image_file') === 0; }).forEach(function (k) { data.delete(k); });
+        Array.from(data.keys()).filter(function (k) { return k.indexOf('image_file') === 0 || k.indexOf('lesson_file') === 0; }).forEach(function (k) { data.delete(k); });
         data.set('slot', slot);
         var json;
         try {

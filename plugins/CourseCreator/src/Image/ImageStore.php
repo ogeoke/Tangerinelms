@@ -83,6 +83,54 @@ class ImageStore
         }
     }
 
+    /** keeps a file attached to a lesson (its bytes were checked by AttachmentPolicy), under its key */
+    public function putFile(int $draftId, string $key, string $bytes): void
+    {
+        if (!self::validKey($key) || $draftId <= 0) {
+            throw new \InvalidArgumentException('That file name is not valid.');
+        }
+        $dir = $this->dir($draftId);
+        if (!is_dir($dir) && !@mkdir($dir, 0775, true) && !is_dir($dir)) {
+            throw new \RuntimeException('The file could not be saved (the folder cannot be made).');
+        }
+        $file = $dir . '/' . $key . '.att';
+        $temp = $file . '.tmp';
+        if (@file_put_contents($temp, $bytes) !== strlen($bytes) || !@rename($temp, $file)) {
+            @unlink($temp);
+
+            throw new \RuntimeException('The file could not be saved.');
+        }
+        @chmod($file, 0664);
+    }
+
+    /** @return string|null the bytes of an attached file, or null when there is none with this key in this draft */
+    public function readFile(int $draftId, string $key): ?string
+    {
+        if (!self::validKey($key) || $draftId <= 0) {
+            return null;
+        }
+        $bytes = @file_get_contents($this->dir($draftId) . '/' . $key . '.att');
+
+        return $bytes === false ? null : $bytes;
+    }
+
+    public function deleteFile(int $draftId, string $key): void
+    {
+        if (self::validKey($key) && $draftId > 0) {
+            @unlink($this->dir($draftId) . '/' . $key . '.att');
+        }
+    }
+
+    /** removes the attached files of the draft that no lesson uses any more */
+    public function sweepFiles(int $draftId, array $keep): void
+    {
+        foreach (glob($this->dir($draftId) . '/*.att') ?: [] as $file) {
+            if (!in_array(basename($file, '.att'), $keep, true)) {
+                @unlink($file);
+            }
+        }
+    }
+
     /** @return array the draft folders there are: draft number => when the folder was last changed */
     public function folders(): array
     {
@@ -99,6 +147,7 @@ class ImageStore
     public function deleteDraft(int $draftId): void
     {
         $this->sweep($draftId, []);
+        $this->sweepFiles($draftId, []);
         @rmdir($this->dir($draftId));
     }
 

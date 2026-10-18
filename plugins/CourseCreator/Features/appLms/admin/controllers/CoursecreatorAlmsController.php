@@ -103,7 +103,7 @@ class CoursecreatorAlmsController extends AlmsController
             $this->redirect('draft', ['id' => $id]);
         }
         $this->flash();
-        $this->render('course', ['draft' => $draft, 'token' => $this->token(), 'scorm' => $this->scormOffered(), 'images' => (new CourseCreatorService())->imagesAvailable(), 'maxImages' => (new CourseCreatorService())->maxImages()]);
+        $this->render('course', ['draft' => $draft, 'token' => $this->token(), 'scorm' => $this->scormOffered(), 'images' => (new CourseCreatorService())->imagesAvailable(), 'maxImages' => (new CourseCreatorService())->maxImages(), 'maxFiles' => (new CourseCreatorService())->maxFiles(), 'maxFileMb' => (int)((new CourseCreatorService())->maxFileBytes() / 1048576)]);
     }
 
     /**
@@ -196,7 +196,8 @@ class CoursecreatorAlmsController extends AlmsController
                 $built = $service->createCourse($this->userId(), $id);
                 $this->redirect('draft', ['id' => $id, 'ok' => 'The course was created in preparation status, closed to learners.'
                     . ($built['failed'] ? ' These lessons could not be added: ' . implode(', ', $built['failed']) . '.' : '')
-                    . (!empty($built['images_failed']) ? ' ' . (int)$built['images_failed'] . ' picture(s) could not be added; add them in the course administration.' : '')]);
+                    . (!empty($built['images_failed']) ? ' ' . (int)$built['images_failed'] . ' picture(s) could not be added; add them in the course administration.' : '')
+                    . (!empty($built['files_failed']) ? ' ' . (int)$built['files_failed'] . ' file(s) could not be added; add them in the course administration.' : '')]);
             }
             if (isset($_POST['export'])) {
                 $this->exportAndGo($service, $id);
@@ -207,6 +208,12 @@ class CoursecreatorAlmsController extends AlmsController
                 if (isset($_POST[$button]) && preg_match('/^(\d+)-(\d+)(?:-(\d+))?$/', (string)$_POST[$button], $m)) {
                     $message = $this->lessonImage($service, $id, $button, (int)$m[1], (int)$m[2], isset($m[3]) ? (int)$m[3] : 0) ?? $done;
                     $this->redirect('course', ['id' => $id, 'ok' => $message, 'anchor' => 'l' . $m[1] . '-' . $m[2]]);
+                }
+            }
+            foreach (['file_upload' => 'The file was attached. Learners will download it from the course.', 'file_remove' => 'The file was removed.'] as $button => $done) {
+                if (isset($_POST[$button]) && preg_match('/^(\d+)-(\d+)(?:-(\d+))?$/', (string)$_POST[$button], $m)) {
+                    $this->lessonFile($service, $id, $button, (int)$m[1], (int)$m[2], isset($m[3]) ? (int)$m[3] : 0);
+                    $this->redirect('course', ['id' => $id, 'ok' => $done, 'anchor' => 'l' . $m[1] . '-' . $m[2]]);
                 }
             }
             if (isset($_POST['write']) && preg_match('/^(\d+)-(\d+)$/', (string)$_POST['write'], $m)) {
@@ -328,6 +335,45 @@ class CoursecreatorAlmsController extends AlmsController
         } catch (\InvalidArgumentException | \RuntimeException $e) {
             $this->redirect('draft', ['id' => $id, 'error' => $e->getMessage()]);
         }
+    }
+
+    /** Attaches a file to a lesson, or takes one off (the edits on the page were saved just before). */
+    private function lessonFile(CourseCreatorService $service, int $id, string $button, int $module, int $lesson, int $index): void
+    {
+        $userId = $this->userId();
+        if ($button === 'file_remove') {
+            $service->removeFile($userId, $id, $module, $lesson, $index);
+
+            return;
+        }
+        $file = $_FILES['lesson_file'] ?? null;
+        $slot = $module . '-' . $lesson;
+        $service->attachFile($userId, $id, $module, $lesson, [
+            'name' => (string)($file['name'][$slot] ?? ''), 'tmp_name' => (string)($file['tmp_name'][$slot] ?? ''), 'size' => (int)($file['size'][$slot] ?? 0), 'error' => (int)($file['error'][$slot] ?? UPLOAD_ERR_NO_FILE),
+        ]);
+    }
+
+    /** A file attached to a lesson, sent back to the author who owns the draft as a download (never shown inside the page). */
+    public function file()
+    {
+        $this->mustCreate();
+        $found = null;
+        try {
+            $found = (new CourseCreatorService())->fileBytes($this->userId(), (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0), (string)($_GET['k'] ?? ''));
+        } catch (\RuntimeException $e) {
+            $found = null;
+        }
+        if ($found === null) {
+            http_response_code(404);
+            exit('Not found.');
+        }
+        header('Content-Type: ' . \Plugin\CourseCreator\Attachment\AttachmentPolicy::downloadType((string)pathinfo($found['file'], PATHINFO_EXTENSION)));
+        header('Content-Disposition: attachment; filename="' . preg_replace('/[^A-Za-z0-9._() -]/', '_', $found['file']) . '"');
+        header('Content-Length: ' . strlen($found['bytes']));
+        header('X-Content-Type-Options: nosniff');
+        header('Cache-Control: private, no-store');
+        echo $found['bytes'];
+        exit;
     }
 
     /**
@@ -513,7 +559,7 @@ class CoursecreatorAlmsController extends AlmsController
     /** what the button pressed on the course edit page asks for */
     private function saveFeature(): string
     {
-        foreach (['image_make' => 'image', 'image_make_empty' => 'image', 'write' => 'lesson', 'create' => 'course_create', 'export' => 'scorm_export'] as $button => $feature) {
+        foreach (['image_make' => 'image', 'image_make_empty' => 'image', 'file_upload' => 'file', 'file_remove' => 'file', 'write' => 'lesson', 'create' => 'course_create', 'export' => 'scorm_export'] as $button => $feature) {
             if (isset($_POST[$button])) {
                 return $feature;
             }

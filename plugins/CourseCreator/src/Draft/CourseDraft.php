@@ -74,6 +74,7 @@ final class CourseDraft
     {
         $draft = $previous;
         $known = self::imageKeys($previous);
+        $knownFiles = self::fileRows($previous);
         $draft['title'] = self::title($post['title'] ?? ($previous['title'] ?? ''));
         $draft['description'] = self::paragraphs($post['description'] ?? '', OutlineParser::MAX_DESCRIPTION);
         $draft['objectives'] = self::lines(preg_split('/\R/u', (string)($post['objectives'] ?? '')) ?: [], 8);
@@ -107,6 +108,18 @@ final class CourseDraft
                 }
                 if ($pictures) {
                     $entry['images'] = $pictures;
+                }
+                // attached files: only the files the draft has, each once, with the name the author gave it
+                $attached = [];
+                foreach (is_array($lesson['files'] ?? null) ? array_values($lesson['files']) : [] as $row) {
+                    $key = is_array($row) && is_string($row['key'] ?? null) ? $row['key'] : '';
+                    if ($key !== '' && isset($knownFiles[$key]) && count($attached) < \Plugin\CourseCreator\Attachment\AttachmentPolicy::MAX_FILES) {
+                        $attached[] = ['name' => self::oneLine($row['name'] ?? '', 80) ?: $knownFiles[$key]['name']] + $knownFiles[$key];
+                        unset($knownFiles[$key]);
+                    }
+                }
+                if ($attached) {
+                    $entry['files'] = $attached;
                 }
                 $lessons[] = $entry;
             }
@@ -173,6 +186,38 @@ final class CourseDraft
         return $out;
     }
 
+    /**
+     * The files attached to a lesson, in order.
+     *
+     * @return array[] each: key, name (what the lesson list shows), ext, file (the file name), size (bytes)
+     */
+    public static function files(array $lesson): array
+    {
+        $out = [];
+        foreach (is_array($lesson['files'] ?? null) ? array_values($lesson['files']) : [] as $row) {
+            if (is_array($row) && is_string($row['key'] ?? null) && $row['key'] !== '') {
+                $out[] = ['key' => $row['key'], 'name' => (string)($row['name'] ?? ''), 'ext' => (string)($row['ext'] ?? ''), 'file' => (string)($row['file'] ?? ''), 'size' => (int)($row['size'] ?? 0)];
+            }
+        }
+
+        return $out;
+    }
+
+    /** @return array key => the file as the draft has it, for every lesson of the draft */
+    public static function fileRows(array $draft): array
+    {
+        $rows = [];
+        foreach ($draft['modules'] ?? [] as $module) {
+            foreach ($module['lessons'] ?? [] as $lesson) {
+                foreach (self::files($lesson) as $file) {
+                    $rows[$file['key']] = $file;
+                }
+            }
+        }
+
+        return $rows;
+    }
+
     /** @return string[] the keys of the pictures lessons of the draft use (places with no picture have none) */
     public static function imageKeys(array $draft): array
     {
@@ -212,12 +257,13 @@ final class CourseDraft
         return $problems;
     }
 
-    /** @return array modules, lessons, written (lessons that have text), images */
+    /** @return array modules, lessons, written (lessons that have text), images, files */
     public static function counts(array $draft): array
     {
         $lessons = 0;
         $written = 0;
         $images = count(self::imageKeys($draft));
+        $files = count(self::fileRows($draft));
         foreach ($draft['modules'] ?? [] as $module) {
             foreach ($module['lessons'] ?? [] as $lesson) {
                 ++$lessons;
@@ -227,7 +273,7 @@ final class CourseDraft
             }
         }
 
-        return ['modules' => count($draft['modules'] ?? []), 'lessons' => $lessons, 'written' => $written, 'images' => $images];
+        return ['modules' => count($draft['modules'] ?? []), 'lessons' => $lessons, 'written' => $written, 'images' => $images, 'files' => $files];
     }
 
     /**

@@ -48,7 +48,7 @@
         var data = new FormData(form);
         data.set('write', button.value);
         // a picture chosen for upload is not sent with a lesson that is being written
-        Array.from(data.keys()).filter(function (k) { return k.indexOf('image_file') === 0; }).forEach(function (k) { data.delete(k); });
+        Array.from(data.keys()).filter(function (k) { return k.indexOf('image_file') === 0 || k.indexOf('lesson_file') === 0; }).forEach(function (k) { data.delete(k); });
         var oldText = box.value;
         var oldLabel = button.textContent;
         var stopper = new AbortController();

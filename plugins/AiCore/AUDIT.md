@@ -33,6 +33,8 @@ The first column is checked by a test: an event type in the code that is not lis
 | `course_creator.image_made` | course | success | a picture made with AI for a lesson | draft, lesson number, whether it replaced one |
 | `course_creator.image_uploaded` | course | success | the author uploaded a picture for a lesson | draft, lesson number, whether it replaced one |
 | `course_creator.image_removed` | course | success | a picture removed from a lesson | draft, lesson number |
+| `course_creator.file_attached` | course | success | a file attached to a lesson for learners to download | draft, lesson number, kind of file (pdf, docx, ...), size in bytes; never the name or content |
+| `course_creator.file_removed` | course | success | a file taken off a lesson | draft, lesson number |
 | `course_creator.scorm_exported` | course | success | a course draft exported as a SCORM package | draft, counts |
 | `course_creator.draft_discarded` | course | success | a draft thrown away | course, draft, kind |
 | `course_creator.request_failed` | ai | failed or denied | an AI request of the Course Creator failed, or the AI or an hourly limit refused it | feature, reason code, course |

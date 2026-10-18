@@ -156,7 +156,7 @@ Menu: Admin area, under the settings group, "AI usage and limits" (`index.php?r=
 - the use of every tenant this month, each one a link to that tenant's own figures (the same page with `&tenant=N`);
 - a form for the platform's monthly allowance (0 = no limit). The change is a POST with a session token, checked as a whole number from 0 to 2,000,000,000, written to the platform's setting row only (a tenant's own row is never touched), and audited as `aicore.limit_changed` with the old and new number.
 
-Not shown, on purpose: any question or answer (the usage table does not hold them), a cost in money (prices differ by provider and change), and a tenant's allowance (set in that tenant's own AI Core settings). No email warning is sent; the warning is on the screen.
+Not shown, on purpose: any question or answer (the usage table does not hold them). Since version 1.7 the screen also shows an estimate in money (when prices are typed in), each tenant's allowance (set here, by the super administrator only) and sends the 80% and 100% alerts (see "Allowances, money and alerts" above); since 1.8 the totals it reads are kept in one row a month, so it stays fast however many calls a site makes.
 
 ### Pictures (version 1.6)
 
@@ -222,3 +222,8 @@ The LMS scheduler task **AI Maintenance Task** (added by the migration `Version2
 - the learners' day totals and the finished rate-limit windows.
 
 It deletes by age only and keeps nothing of what it deletes; the scheduler log gets counts only. The platform's own data follows the platform's days; a tenant's data is never kept longer than a year (the most any site can choose), while a shorter period a tenant chose is still applied as it uses the assistant. An AI plugin that keeps data adds its own `Plugin\<Name>\Maintenance\Cleanup` implementing `AiCore\Maintenance\Cleanable`.
+
+## Learners' daily tokens and the speed of the counting (version 1.8)
+
+- **Per learner, per day.** The Course Assistant stops a learner who has used `courseassistant_daily_tokens` tokens (60000 by default, 0 = no limit) in a day; every AI call made while answering them counts (`Limit/LearnerBudget`, table `aicore_user_day`: a learner number, a day, a total; nothing about what was asked).
+- **Running totals.** What a site has used this month is one row (`aicore_usage_month`) that each call adds to, so checking the allowance reads one row. Measured on MySQL 8 and SQL Server 2022 with `tests/cloud-docker/load_ai_usage.php` (invented rows, one small test machine): with 3 million calls already made in a month, checking the allowance took about 0.6 s and recording a call about 0.6 s (the old way added the month up each time); now recording takes under 0.01 s whatever the volume, and the check is one row read; the first check after the upgrade (or of a new month) adds up what was recorded before, once (about 0.6 s at 3 million calls). 8 programs calling at the same moment keep the total exact (`load_ai_concurrent.php`). The call-by-call rows stay for the usage screen and are removed after `aicore_usage_keep_months` months.

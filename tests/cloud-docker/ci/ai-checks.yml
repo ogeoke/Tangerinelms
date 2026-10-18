@@ -2,8 +2,8 @@
 # database tests on MySQL 8 and SQL Server 2022 (throwaway containers, invented data, no AI company called). It fails when anything fails.
 #
 # To switch it on: copy this file to .github/workflows/ai-checks.yml on lms-prod. It takes the test kit from the branch test/cloud-docker-harness, so the
-# kit does not have to be merged into the product. Until the two fix branches (fix/courseAlms-and-0-mssql, fix/reports-and-compliance) are merged, the
-# few failures they cause are listed in tests/cloud-docker/known_failures.txt and shown as KNOWN, not as failures.
+# kit does not have to be merged into the product. Until fix/courseAlms-and-0-mssql is merged, the
+# few failures it fixes are listed in tests/cloud-docker/known_failures.txt and shown as KNOWN, not as failures.
 name: AI checks
 
 on:

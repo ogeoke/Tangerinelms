@@ -26,17 +26,8 @@ final class SseEmitter
             return;
         }
         $this->started = true;
-        // the session is not needed while the answer is written; do not keep the user's other requests waiting for it
-        try {
-            if (class_exists('\\FormaLms\\lib\\Session\\SessionManager')) {
-                $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
-                if ($session !== null) {
-                    $session->save();
-                }
-            }
-        } catch (\Throwable $e) {
-            // the stream works without this
-        }
+        // The session stays open: the LMS reads it again while the answer is still being written (its database connection looks in it),
+        // and a session that was closed cannot be started again once the first bytes are sent.
         if (self::$writer === null) {
             ignore_user_abort(true);
             @set_time_limit(0);

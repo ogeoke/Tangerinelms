@@ -31,7 +31,7 @@ $plugins = function (bool $courseAssistant) {
 $plugins(true);
 register_shutdown_function(function () { Seed::exec("DELETE FROM core_plugin WHERE name IN ('AiCore', 'CourseAssistant')"); });
 wipe();
-foreach (['learning_htmlpage', 'aicore_usage', 'aicore_rate_limits', 'aicore_unanswered', 'courseassistant_chunks', 'courseassistant_index', 'courseassistant_events', 'courseassistant_memory'] as $t) { Seed::exec("DELETE FROM $t"); }
+foreach (['learning_htmlpage', 'aicore_usage', 'aicore_rate_limits', 'aicore_unanswered', 'courseassistant_chunks', 'courseassistant_index', 'courseassistant_events', 'courseassistant_memory', 'courseassistant_threads'] as $t) { Seed::exec("DELETE FROM $t"); }
 $W = world('m', null);
 $learner = $W['l1'];          // enrolled in the course below
 $outsider = $W['l2'];         // not enrolled
@@ -112,7 +112,7 @@ check($A, 'ask: a question about the course is answered from it, with the lesson
     $r = api('ask', ['course_id' => $course, 'question' => 'What do I do when the alarm sounds at the assembly point?'], $learner);
     $d = $r['json']['data'] ?? [];
 
-    return $r['status'] === 200 && $d['mode'] === 'ask' && strpos($d['answer'], 'assembly point') !== false && $d['quiz'] === [] && count($d['sources']) >= 1 && $d['sources'][0]['title'] === 'Evacuation' && is_int($d['sources'][0]['id']) && array_keys($d['sources'][0]) === ['id', 'title'] && array_keys($d) === ['course_id', 'mode', 'answer', 'readable', 'sources', 'quiz'] && $upstreamCalls() === $n + 1
+    return $r['status'] === 200 && $d['mode'] === 'ask' && strpos($d['answer'], 'assembly point') !== false && $d['quiz'] === [] && count($d['sources']) >= 1 && $d['sources'][0]['title'] === 'Evacuation' && is_int($d['sources'][0]['id']) && array_keys($d['sources'][0]) === ['id', 'title'] && array_keys($d) === ['course_id', 'conversation_id', 'mode', 'answer', 'readable', 'sources', 'quiz'] && $upstreamCalls() === $n + 1
         && !array_key_exists('ai', $d) ? true : json_encode($r);
 });
 check($A, 'ask: the same call with a JSON body works (the app may send either)', function () use ($learner, $course) {
@@ -228,6 +228,77 @@ check($A, 'a learner who has used the day\'s tokens gets 429 DAILY_LIMIT and the
     return $codes === [200, 200] && $over['status'] === 429 && $over['json']['error']['code'] === 'DAILY_LIMIT' && $calledAfter === 0 && strpos($over['json']['message'], 'come back tomorrow') !== false
         && $other['status'] === 200 && $used === 110 && $tomorrow['status'] === 200 ? true : json_encode([$codes, $over['json'], $calledAfter, $other['status'], $used, $tomorrow['status']]);
 });
+$Q = 'What do I do when the alarm sounds at the assembly point? ';
+check($A, 'several conversations: each question goes to the conversation named (new starts one), history and the AI see only that conversation', function () use ($learner, $course, $Q) {
+    Seed::exec('DELETE FROM courseassistant_memory'); Seed::exec('DELETE FROM courseassistant_threads');
+    $a = api('ask', ['course_id' => $course, 'question' => $Q . 'one'], $learner);
+    $b = api('ask', ['course_id' => $course, 'question' => $Q . 'two (a new subject)', 'conversation_id' => 'new'], $learner);
+    $c = api('ask', ['course_id' => $course, 'question' => $Q . 'three'], $learner);          // no id: the one used last (two)
+    $ida = $a['json']['data']['conversation_id']; $idb = $b['json']['data']['conversation_id'];
+    @unlink(sys_get_temp_dir() . '/ca_upstream.log');
+    $d = api('ask', ['course_id' => $course, 'question' => $Q . 'four', 'conversation_id' => $ida], $learner);   // back to one
+    $log = json_decode(trim((string)strtok((string)file_get_contents(sys_get_temp_dir() . '/ca_upstream.log'), "\n")), true);
+    $ha = api('history', ['course_id' => $course, 'conversation_id' => $ida], $learner)['json']['data'];
+    $hb = api('history', ['course_id' => $course, 'conversation_id' => $idb], $learner)['json']['data'];
+    $hl = api('history', ['course_id' => $course], $learner)['json']['data'];
+
+    return is_int($ida) && is_int($idb) && $ida !== $idb && $c['json']['data']['conversation_id'] === $idb && $d['json']['data']['conversation_id'] === $ida
+        && count($ha['messages']) === 4 && count($hb['messages']) === 4 && strpos(json_encode($ha['messages']), 'three') === false && strpos(json_encode($hb['messages']), 'four') === false && strpos(json_encode($hb['messages']), 'two (a new subject)') !== false
+        && $hl['conversation_id'] === $ida && count($hl['conversations']) === 2 && $hl['conversations'][0]['id'] === $ida && $hl['max_conversations'] === 10
+        && $log['roles'] === 'system,user,assistant,user' && strpos($log['text'], 'one') !== false && strpos($log['text'], 'three') === false ? true : json_encode([$ida, $idb, $c['json']['data']['conversation_id'], $log, $hl['conversations']]);
+});
+check($A, 'several conversations: the list gives each a title from its first question (personal details out), newest first, with the number of messages; /conversations says the same', function () use ($learner, $course) {
+    Seed::exec('DELETE FROM courseassistant_memory'); Seed::exec('DELETE FROM courseassistant_threads');
+    $q1 = 'What do I do when the alarm sounds at the assembly point? mail jo@example.com';
+    api('ask', ['course_id' => $course, 'question' => $q1], $learner);
+    sleep(1);
+    api('ask', ['course_id' => $course, 'question' => 'Is the lift safe when the alarm sounds at the assembly point?', 'conversation_id' => 'new'], $learner);
+    $l = api('conversations', ['course_id' => $course], $learner)['json']['data'];
+    $c = $l['conversations'];
+
+    return count($c) === 2 && strpos($c[1]['title'], 'What do I do when the alarm') === 0 && strpos($c[1]['title'], 'example.com') === false && strpos($c[0]['title'], 'Is the lift safe') === 0 && $c[0]['messages'] === 2 && mb_strlen($c[1]['title']) <= 60 && $l['max_conversations'] === 10 && $l['enabled'] === true ? true : json_encode($l);
+});
+check($A, 'several conversations: at the limit a new one is refused (409 CONVERSATION_LIMIT, model not called); the others still work; deleting one makes room', function () use ($learner, $course, $Q, $upstreamCalls) {
+    Seed::exec('DELETE FROM courseassistant_memory'); Seed::exec('DELETE FROM courseassistant_threads');
+    $ids = [];
+    foreach (['a', 'b'] as $x) { $ids[] = api('ask', ['course_id' => $course, 'question' => $Q . $x, 'conversation_id' => 'new'], $learner, ['maxconv' => '2'])['json']['data']['conversation_id']; }
+    $n = $upstreamCalls();
+    $refused = api('ask', ['course_id' => $course, 'question' => $Q . 'c', 'conversation_id' => 'new'], $learner, ['maxconv' => '2']);
+    $calls = $upstreamCalls() - $n;
+    $still = api('ask', ['course_id' => $course, 'question' => $Q . 'd', 'conversation_id' => $ids[0]], $learner, ['maxconv' => '2']);
+    $del = api('clear', ['course_id' => $course, 'conversation_id' => $ids[1]], $learner, ['maxconv' => '2']);
+    $ok = api('ask', ['course_id' => $course, 'question' => $Q . 'e', 'conversation_id' => 'new'], $learner, ['maxconv' => '2']);
+
+    return $refused['status'] === 409 && $refused['json']['error']['code'] === 'CONVERSATION_LIMIT' && strpos($refused['json']['message'], 'already have 2 conversations') !== false && $calls === 0 && $still['status'] === 200 && $del['json']['data']['deleted'] === 2 && $ok['status'] === 200 ? true : json_encode([$ids, $refused['json'], $calls, $still['status'], $del['json'], $ok['status']]);
+});
+check($A, 'several conversations: a conversation is its learner\'s own: another learner (and one not enrolled) is told 404 / 403, can neither read, add to nor delete it, and their own are not touched', function () use ($learner, $outsider, $course, $W, $Q, $count) {
+    Seed::exec('DELETE FROM courseassistant_memory'); Seed::exec('DELETE FROM courseassistant_threads'); Seed::exec('DELETE FROM aicore_rate_limits');
+    $mine = api('ask', ['course_id' => $course, 'question' => $Q . 'mine', 'conversation_id' => 'new'], $learner)['json']['data']['conversation_id'];
+    $other = $W['l5'];
+    enrol($other, $course, null);
+    $read = api('history', ['course_id' => $course, 'conversation_id' => $mine], $other);
+    $add = api('ask', ['course_id' => $course, 'question' => $Q . 'intruder', 'conversation_id' => $mine], $other);
+    $del = api('clear', ['course_id' => $course, 'conversation_id' => $mine], $other);
+    $out = api('history', ['course_id' => $course, 'conversation_id' => $mine], $outsider);
+    $theirs = api('ask', ['course_id' => $course, 'question' => $Q . 'theirs'], $other)['json']['data']['conversation_id'];
+
+    return $read['status'] === 404 && $read['json']['error']['code'] === 'CONVERSATION_NOT_FOUND' && $add['status'] === 404 && $del['status'] === 404 && $out['status'] === 403 && strpos($read['body'] . $add['body'], 'mine') === false
+        && $theirs !== $mine && $count('SELECT COUNT(*) FROM courseassistant_memory WHERE thread_id = ' . $mine) === 2 && $count('SELECT COUNT(*) FROM courseassistant_memory WHERE user_id = ' . $other) === 2 ? true : json_encode([$read['json'], $add['json'], $del['json'], $out['status']]);
+});
+check($A, 'several conversations: clear with an id deletes that conversation only; clear with none deletes all of the learner\'s in this course (and none in another course)', function () use ($learner, $course, $other, $Q, $count) {
+    Seed::exec('DELETE FROM courseassistant_memory'); Seed::exec('DELETE FROM courseassistant_threads'); Seed::exec('DELETE FROM aicore_rate_limits');
+    $ids = [];
+    foreach (['a', 'b', 'c'] as $x) { $ids[] = api('ask', ['course_id' => $course, 'question' => $Q . $x, 'conversation_id' => 'new'], $learner)['json']['data']['conversation_id']; }
+    Seed::insert('courseassistant_threads', ['user_id' => $learner, 'course_id' => $other, 'tenant_id' => null, 'title' => 'Another course', 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s')]);
+    $oneThread = (int)array_values(Seed::all('SELECT MAX(id) FROM courseassistant_threads')[0])[0];
+    Seed::insert('courseassistant_memory', ['user_id' => $learner, 'course_id' => $other, 'tenant_id' => null, 'thread_id' => $oneThread, 'role' => 'user', 'content' => 'Another course', 'created_at' => date('Y-m-d H:i:s')]);
+    $one = api('clear', ['course_id' => $course, 'conversation_id' => $ids[0]], $learner);
+    $left = $count('SELECT COUNT(*) FROM courseassistant_threads WHERE course_id = ' . $course);
+    $all = api('clear', ['course_id' => $course], $learner);
+    $after = [$count('SELECT COUNT(*) FROM courseassistant_threads WHERE course_id = ' . $course), $count('SELECT COUNT(*) FROM courseassistant_memory WHERE course_id = ' . $course), $count('SELECT COUNT(*) FROM courseassistant_threads WHERE course_id = ' . $other), $count('SELECT COUNT(*) FROM courseassistant_memory WHERE course_id = ' . $other)];
+
+    return $one['json']['data']['deleted'] === 2 && $left === 2 && $all['json']['data']['deleted'] === 4 && $after === [0, 0, 1, 1] ? true : json_encode([$one['json'], $left, $all['json'], $after]);
+});
 check($A, 'status says whether the conversation is kept and where the privacy page is (only a real http or https address)', function () use ($learner, $course) {
     $r = api('status', ['course_id' => $course], $learner);
     $bad = api('status', ['course_id' => $course], $learner, ['privacy' => 'javascript:alert(1)']);
@@ -236,7 +307,7 @@ check($A, 'status says whether the conversation is kept and where the privacy pa
     return $r['json']['data']['memory'] === true && $r['json']['data']['memory_days'] === 30 && $r['json']['data']['privacy_url'] === 'https://example.com/privacy' && $bad['json']['data']['privacy_url'] === '' && $off['json']['data']['memory'] === false ? true : json_encode([$r['json']['data'], $bad['json']['data']['privacy_url'] ?? null]);
 });
 check($A, 'the conversation: a question and its answer are kept for the learner, with personal details taken out, and read back by history', function () use ($learner, $course) {
-    Seed::exec('DELETE FROM courseassistant_memory');
+    Seed::exec('DELETE FROM courseassistant_memory'); Seed::exec('DELETE FROM courseassistant_threads');
     $r = api('ask', ['course_id' => $course, 'question' => 'What do I do when the alarm sounds at the assembly point? Mail me at jo@example.com or ring 07700 900123'], $learner);
     $h = api('history', ['course_id' => $course], $learner);
     $rows = Seed::all('SELECT user_id, course_id, tenant_id, role, content FROM courseassistant_memory ORDER BY id');
@@ -297,7 +368,7 @@ check($A, 'with the memory switched off (0 days) nothing is kept and every quest
     return $before === 2 && $h['json']['data']['enabled'] === false && $h['json']['data']['messages'] === [] && $roles === ['system,user'] && $count('SELECT COUNT(*) FROM courseassistant_memory WHERE user_id = ' . $learner . ' AND course_id = ' . $course) <= 2 ? true : json_encode([$before, $h['json'], $roles, $last['json']]);
 });
 check($A, 'a conversation is kept only for the days set (older messages are not used or shown), and for one learner in one course no more than 40 messages are kept', function () use ($learner, $course, $count) {
-    Seed::exec('DELETE FROM courseassistant_memory');
+    Seed::exec('DELETE FROM courseassistant_memory'); Seed::exec('DELETE FROM courseassistant_threads');
     Seed::insert('courseassistant_memory', ['user_id' => $learner, 'course_id' => $course, 'tenant_id' => null, 'role' => 'user', 'content' => 'A month old question', 'created_at' => date('Y-m-d H:i:s', time() - 40 * 86400)]);
     Seed::insert('courseassistant_memory', ['user_id' => $learner, 'course_id' => $course, 'tenant_id' => null, 'role' => 'assistant', 'content' => 'A month old answer', 'created_at' => date('Y-m-d H:i:s', time() - 40 * 86400)]);
     $h = api('history', ['course_id' => $course], $learner);
@@ -308,7 +379,7 @@ check($A, 'a conversation is kept only for the days set (older messages are not 
     return $h['json']['data']['messages'] === [] && $stored <= 42 && $stored >= 40 && count($h2['json']['data']['messages']) === 40 && strpos($h2['body'], 'A month old') === false ? true : json_encode([$h['json'], $stored, count($h2['json']['data']['messages'] ?? [])]);
 });
 check($A, 'memory is kept apart per tenant: a tenant\'s rows are not read by the platform site', function () use ($learner, $course) {
-    Seed::exec('DELETE FROM courseassistant_memory');
+    Seed::exec('DELETE FROM courseassistant_memory'); Seed::exec('DELETE FROM courseassistant_threads');
     Seed::insert('courseassistant_memory', ['user_id' => $learner, 'course_id' => $course, 'tenant_id' => 1, 'role' => 'user', 'content' => 'A tenant message', 'created_at' => date('Y-m-d H:i:s')]);
     $h = api('history', ['course_id' => $course], $learner);
 

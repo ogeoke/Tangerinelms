@@ -40,6 +40,21 @@ $GLOBALS['sql_errors'] = [];
 if (!class_exists('Events')) {
     class Events
     {
+        /** listeners of a page event (the plugins' Event.php files), run by a test that builds a page with fire() */
+        public static $listeners = [];
+
+        public static function listen($name, $callback)
+        {
+            self::$listeners[$name][] = $callback;
+        }
+
+        public static function fire($name)
+        {
+            foreach (self::$listeners[$name] ?? [] as $callback) {
+                $callback();
+            }
+        }
+
         /** the drivers report a failed query here: keep the message and the SQL for the test report */
         public static function trigger($name, $data = [])
         {

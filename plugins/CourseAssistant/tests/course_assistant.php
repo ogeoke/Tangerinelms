@@ -451,6 +451,15 @@ check('conversations: history gives the list, the limit and the messages of the 
 check('conversations: one conversation can be deleted by number', $service->clearHistory(5, 7, 3) === 2 && $memory->cleared === [[5, 7, 3]]);
 $memory->threadList = [];
 check('conversations: with none yet, history is empty and the first question starts one', $service->history(5, 7)['messages'] === [] && $service->history(5, 7)['conversation_id'] === null && $service->ask(5, 7, 'Where is the assembly point?')['conversation_id'] === 9);
+// language: the answer follows the learner's question, the summary and the quiz follow the course material
+$memory = new FakeMemory();
+[$service, $provider] = remembering($memory);
+$service->ask(5, 7, 'Where is the assembly point?');
+$service->ask(5, 7, '', 'summary');
+$provider->reply = json_encode(['questions' => [['question' => 'Q?', 'options' => ['a', 'b', 'c', 'd'], 'answer' => 0, 'explanation' => 'e'], ['question' => 'Q2?', 'options' => ['a', 'b', 'c', 'd'], 'answer' => 1, 'explanation' => 'e'], ['question' => 'Q3?', 'options' => ['a', 'b', 'c', 'd'], 'answer' => 2, 'explanation' => 'e']]]);
+try { $service->ask(5, 7, '', 'quiz'); } catch (Throwable $e) { }
+$sys = array_map(function ($c) { return $c[0]['content']; }, $provider->calls);
+check('language: the answer is asked to follow the language of the learner\'s question, the summary and the quiz the language of the course material', strpos($sys[0], "Answer in the language of the learner's question") !== false && strpos($sys[1], 'Write in the language of the course material') !== false && strpos($sys[count($sys) - 1], 'in the language of the course material') !== false);
 $d30 = \Plugin\CourseAssistant\Memory\ConversationMemory::days();
 Get::$settings['courseassistant_memory_days'] = '0';
 $d0 = [\Plugin\CourseAssistant\Memory\ConversationMemory::days(), \Plugin\CourseAssistant\Memory\ConversationMemory::enabled()];

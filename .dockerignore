@@ -1,0 +1,6 @@
+.git
+.github
+tests/cloud-docker/out
+config.php
+.env
+*.log

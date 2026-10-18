@@ -33,6 +33,15 @@ final class CourseResolver
             }
         }
         $matches = $exact ?: $partial;
+        if (!$matches) {
+            // a typo in the name ("fire saftey"): the courses whose names are a couple of letters away are offered, never run on their own
+            $matches = self::near($wanted, $courses);
+            if ($matches) {
+                return ['status' => 'many', 'id' => 0, 'exact' => false, 'matches' => array_map(static function (array $c): array {
+                    return ['id' => (int)$c['id'], 'name' => (string)$c['name']];
+                }, array_slice($matches, 0, self::MOST_MATCHES))];
+            }
+        }
         if (count($matches) === 1) {
             return ['status' => 'one', 'id' => (int)$matches[0]['id'], 'exact' => (bool)$exact, 'matches' => []];
         }
@@ -43,6 +52,23 @@ final class CourseResolver
         return ['status' => 'many', 'id' => 0, 'exact' => (bool)$exact, 'matches' => array_map(static function (array $c): array {
             return ['id' => (int)$c['id'], 'name' => (string)$c['name']];
         }, array_slice($matches, 0, self::MOST_MATCHES))];
+    }
+
+    /** @return array[] the courses whose cleaned name is within a couple of letters of the words written (names of 5 letters or more only) */
+    private static function near(string $wanted, array $courses): array
+    {
+        if (strlen($wanted) < 5 || strlen($wanted) > 120) {
+            return [];
+        }
+        $found = [];
+        foreach ($courses as $course) {
+            $name = self::clean((string)$course['name']);
+            if (strlen($name) >= 5 && strlen($name) <= 120 && levenshtein($name, $wanted) <= max(1, min(3, (int)floor(strlen($name) / 5)))) {
+                $found[] = $course;
+            }
+        }
+
+        return $found;
     }
 
     private static function clean(string $text): string

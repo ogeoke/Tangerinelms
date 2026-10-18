@@ -162,6 +162,8 @@ check('course: part of the name, when only one course has it', CourseResolver::r
 check('course: part of a name that fits several courses asks which', (function () use ($list) { $r = CourseResolver::resolve('safety', $list); return $r['status'] === 'many' && array_column($r['matches'], 'id') === [7, 9] && $r['exact'] === false; })());
 check('course: a name written with extra words still finds the course', CourseResolver::resolve('the data privacy course', $list)['id'] === 8);
 check('course: no match, and empty text', CourseResolver::resolve('cooking', $list)['status'] === 'none' && CourseResolver::resolve('  ', $list)['status'] === 'none' && CourseResolver::resolve('???', $list)['status'] === 'none');
+check('course: a typo in the name offers the course to choose, it never runs on its own', CourseResolver::resolve('fire saftey', $list)['status'] === 'many' && array_column(CourseResolver::resolve('fire saftey', $list)['matches'], 'id') === [7] && CourseResolver::resolve('data privcy', $list)['status'] === 'many' && CourseResolver::resolve('safety at wrok', $list)['matches'][0]['id'] === 9);
+check('course: a name far from every course, or a very short word, is not guessed', CourseResolver::resolve('fire fighters', $list)['status'] === 'none' && CourseResolver::resolve('fyr', $list)['status'] === 'none' && CourseResolver::resolve('cookin', $list)['status'] === 'none');
 check('course: SQL in the text matches nothing', CourseResolver::resolve("7 OR 1=1; --", $list)['status'] === 'none');
 check('course: an exact name wins over longer names that contain it', CourseResolver::resolve('safety at work', array_merge($list, [['id' => 10, 'name' => 'Safety at Work Advanced', 'code' => '']]))['id'] === 9);
 $many = [];

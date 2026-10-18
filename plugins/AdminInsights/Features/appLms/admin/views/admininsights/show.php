@@ -39,7 +39,7 @@ $hidden = static function (string $token, array $fields) use ($e): string {
         <?php if (!$aiReady) { ?>
             <p class="alert alert-warning">The AI has not been configured yet, so questions cannot be asked. Ask an administrator to enter the key in AI Core. You can still use every report below.</p>
         <?php } ?>
-    </form>
+    <?= \Plugin\AiCore\Support\Signature::field() ?></form>
 
     <?php if ($status === 'declined') { ?>
         <p class="alert alert-info" role="status"><?= $e($outcome['message']) ?></p>
@@ -50,7 +50,7 @@ $hidden = static function (string $token, array $fields) use ($e): string {
                 <form method="post" action="index.php?r=alms/admininsights/run" style="display:inline">
                     <?= $hidden($token, ['report' => $outcome['report'], 'course' => $match['id'], 'days' => $outcome['days'], 'period' => $outcome['period']]) ?>
                     <button type="submit" class="btn btn-default btn-sm"><?= $e($match['name']) ?></button>
-                </form>
+                <?= \Plugin\AiCore\Support\Signature::field() ?></form>
             <?php } ?>
         </div>
     <?php } elseif ($status === 'result') { ?>
@@ -78,7 +78,7 @@ $hidden = static function (string $token, array $fields) use ($e): string {
                 <form method="post" action="index.php?r=alms/admininsights/download">
                     <?= $hidden($token, ['report' => $result['report'], 'course' => $outcome['params']['course'] ?: null, 'days' => $outcome['params']['days'], 'period' => $outcome['params']['period']]) ?>
                     <button type="submit" class="btn btn-default">Download as CSV</button>
-                </form>
+                <?= \Plugin\AiCore\Support\Signature::field() ?></form>
             <?php } ?>
             <p style="margin-top:12px"><small><strong>How this was worked out:</strong> <?= $e($result['how']) ?></small></p>
         </div>
@@ -118,6 +118,6 @@ $hidden = static function (string $token, array $fields) use ($e): string {
                 <?php } ?>
                 <button type="submit" class="btn btn-default">Show</button>
             </p>
-        </form>
+        <?= \Plugin\AiCore\Support\Signature::field() ?></form>
     <?php } ?>
 </div>

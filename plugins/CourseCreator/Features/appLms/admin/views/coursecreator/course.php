@@ -165,7 +165,7 @@ $counts = \Plugin\CourseCreator\Draft\CourseDraft::counts($c);
                 <small>Makes a SCORM package of the lessons that have text, with your edits, for download or to add to a course. Nothing is created in the LMS. The pictures are not in this package; they are added when you create the course.</small>
             </p>
         <?php } ?>
-    </form>
+    <?= \Plugin\AiCore\Support\Signature::field() ?></form>
 
     <p>
         <a href="index.php?r=alms/coursecreator/show">&laquo; Back</a>
@@ -175,7 +175,7 @@ $counts = \Plugin\CourseCreator\Draft\CourseDraft::counts($c);
         <input type="hidden" name="token" value="<?= $e($token) ?>">
         <input type="hidden" name="id" value="<?= (int)$draft['id'] ?>">
         <button type="submit" class="btn btn-link">Discard this draft</button>
-    </form>
+    <?= \Plugin\AiCore\Support\Signature::field() ?></form>
 </div>
 <script src="<?= $e(\FormaLms\lib\Get::rel_path('base')) ?>/plugins/CourseCreator/assets/coursecreator-pictures.js?v=<?= (int)@filemtime(__DIR__ . '/../../../../../assets/coursecreator-pictures.js') ?>" defer></script>
 <script src="<?= $e(\FormaLms\lib\Get::rel_path('base')) ?>/plugins/CourseCreator/assets/coursecreator-stream.js?v=<?= (int)@filemtime(__DIR__ . '/../../../../../assets/coursecreator-stream.js') ?>" defer></script>

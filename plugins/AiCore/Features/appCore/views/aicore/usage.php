@@ -105,7 +105,7 @@ $most = max(1, $busiest);
                                 <input type="hidden" name="token" value="<?= $e($token) ?>"><input type="hidden" name="tenant" value="<?= (int)$t['id'] ?>">
                                 <input type="text" inputmode="numeric" name="limit" value="<?= $t['source'] === 'tenant' ? (int)$t['limit'] : '' ?>" placeholder="<?= $t['source'] === 'default' ? $n($t['limit']) . ' (default)' : ($t['source'] === 'own' ? 'its own setting' : '') ?>" maxlength="13" style="width:150px" aria-label="Allowance of <?= $e($t['name']) ?>">
                                 <button type="submit" class="btn btn-default btn-sm">Save</button>
-                            </form>
+                            <?= \Plugin\AiCore\Support\Signature::field() ?></form>
                         </td>
                     </tr>
                 <?php } ?>
@@ -117,7 +117,7 @@ $most = max(1, $busiest);
             <input type="text" inputmode="numeric" name="limit" id="aiu-default" value="<?= $tenantDefault === null ? '' : (int)$tenantDefault ?>" maxlength="13" style="width:160px">
             <button type="submit" class="btn btn-primary">Save</button>
             <p class="aiu-muted" style="margin:8px 0 0">Once you set a default or an allowance for a tenant, what that tenant writes in its own AI Core settings stops counting. Every tenant is counted on its own: one tenant using its allowance does not stop another.</p>
-        </form>
+        <?= \Plugin\AiCore\Support\Signature::field() ?></form>
 
         <h2>Monthly allowance</h2>
         <form method="post" action="index.php?r=adm/aicore/savelimit" class="aiu-card">
@@ -126,7 +126,7 @@ $most = max(1, $busiest);
             <input type="text" inputmode="numeric" name="limit" id="aiu-limit" value="<?= (int)$platformLimit ?>" maxlength="10" style="width:160px">
             <button type="submit" class="btn btn-primary">Save</button>
             <p class="aiu-muted" style="margin:8px 0 0">When the platform has used its allowance, its AI features stop until the first of next month. Tenants have their own allowances, above. Streaming of answers is <?= $streaming ? 'on' : 'off' ?> (AI Core setting <code>aicore_streaming</code>).</p>
-        </form>
+        <?= \Plugin\AiCore\Support\Signature::field() ?></form>
 
         <h2>Prices and alerts</h2>
         <form method="post" action="index.php?r=adm/aicore/savecost" class="aiu-card">
@@ -140,7 +140,7 @@ $most = max(1, $busiest);
                 <input type="text" name="alert_email" id="aiu-alert" value="<?= $e($alertEmails) ?>" maxlength="250" style="width:100%;max-width:520px"></p>
             <button type="submit" class="btn btn-primary">Save</button>
             <p class="aiu-muted" style="margin:8px 0 0">Look the prices up on your AI provider's price list (for example, text is priced per million tokens, pictures differently). The estimate is only a guide: the provider's invoice decides. It is shown next to the tokens above.</p>
-        </form>
+        <?= \Plugin\AiCore\Support\Signature::field() ?></form>
 
         <h2>Unanswered learner questions</h2>
         <form method="post" action="index.php?r=adm/aicore/savekeep" class="aiu-card">
@@ -149,6 +149,6 @@ $most = max(1, $busiest);
             <input type="text" inputmode="numeric" name="days" id="aiu-keep" value="<?= (int)$keepDays ?>" maxlength="3" style="width:100px">
             <button type="submit" class="btn btn-primary">Save</button>
             <p class="aiu-muted" style="margin:8px 0 0">When a learner asks the Course Assistant something the course does not cover, the question can be kept so the course's author can write an FAQ answer from it. Only the question is kept, <strong>without the name of who asked</strong>, with e-mail addresses, telephone numbers, web addresses and long numbers taken out; it is deleted after this many days. Only administrators who can use that course can see it. At 0 nothing is kept, and what was kept is deleted when you save.</p>
-        </form>
+        <?= \Plugin\AiCore\Support\Signature::field() ?></form>
     <?php } ?>
 </div>

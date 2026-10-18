@@ -139,6 +139,37 @@ class CoursecreatorAlmsController extends AlmsController
         }
     }
 
+    /**
+     * Makes one picture of the draft and answers with JSON, for the page's script that makes the pictures of a lesson one after the other and shows each as it
+     * is ready (the edits on the page are saved first, as with the buttons). Without the script the buttons work as before.
+     */
+    public function makepicture()
+    {
+        $this->post();
+        $this->mustCreate();
+        $id = (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0);
+        try {
+            if (!preg_match('/^(\d+)-(\d+)-(\d+)$/', (string)($_POST['slot'] ?? ''), $m)) {
+                throw new \InvalidArgumentException('That picture is not in the draft.');
+            }
+            if (!isset($_POST['modules']) || !is_array($_POST['modules'])) {
+                // saving what the page sent replaces the draft's lessons: a request without them must not be taken for an empty course
+                throw new \InvalidArgumentException('The page did not send the course. Reload the page and try again.');
+            }
+            @set_time_limit(120);
+            $service = new CourseCreatorService();
+            $service->saveCourse($this->userId(), $id, $_POST);
+            $picture = $service->makeImage($this->userId(), $id, (int)$m[1], (int)$m[2], (int)$m[3]);
+            $this->respond(null, 'done', ['success' => true, 'picture' => ['key' => (string)$picture['key'], 'alt' => (string)$picture['alt'], 'subject' => (string)$picture['subject'], 'source' => (string)$picture['source']]]);
+        } catch (\Plugin\AiCore\Ai\AiException | \InvalidArgumentException | \RuntimeException $e) {
+            $this->problem($e, 'image', 0);
+            $this->respond(null, 'error', ['success' => false, 'message' => $e->getMessage()], 422);
+        } catch (\Throwable $e) {
+            $this->logFailure($e, 'image');
+            $this->respond(null, 'error', ['success' => false, 'message' => 'The picture could not be made right now. Your changes were saved. Please try again later.'], 503);
+        }
+    }
+
     /** Ends a streamed request with an event; a request that never started a stream gets an ordinary JSON answer with its status. */
     private function respond(?\Plugin\AiCore\Stream\SseEmitter $emitter, string $event, array $payload, int $status = 200): void
     {

@@ -66,7 +66,7 @@ $counts = \Plugin\CourseCreator\Draft\CourseDraft::counts($c);
                             <strong>Pictures for this lesson</strong> <small>(<?= count($pictures) ?> of up to <?= (int)$maxImages ?>)</small>
                             <?php if (!$pictures) { ?><p><small>No pictures yet. The lesson is made without any unless you add some.</small></p><?php } ?>
                             <?php foreach ($pictures as $pi => $picture) { $slot = $mi . '-' . $li . '-' . $pi; ?>
-                                <div style="border-top:1px solid #e3e3e3;padding-top:8px;margin-top:8px">
+                                <div class="cc-picture" data-slot="<?= $slot ?>" style="border-top:1px solid #e3e3e3;padding-top:8px;margin-top:8px">
                                     <input type="hidden" name="<?= $e($base) ?>[<?= $pi ?>][key]" value="<?= $e($picture['key']) ?>">
                                     <input type="hidden" name="<?= $e($base) ?>[<?= $pi ?>][source]" value="<?= $e($picture['source']) ?>">
                                     <strong>Picture <?= $pi + 1 ?></strong>
@@ -156,4 +156,5 @@ $counts = \Plugin\CourseCreator\Draft\CourseDraft::counts($c);
         <button type="submit" class="btn btn-link">Discard this draft</button>
     </form>
 </div>
+<script src="<?= $e(\FormaLms\lib\Get::rel_path('base')) ?>/plugins/CourseCreator/assets/coursecreator-pictures.js?v=<?= (int)@filemtime(__DIR__ . '/../../../../../assets/coursecreator-pictures.js') ?>" defer></script>
 <script src="<?= $e(\FormaLms\lib\Get::rel_path('base')) ?>/plugins/CourseCreator/assets/coursecreator-stream.js?v=<?= (int)@filemtime(__DIR__ . '/../../../../../assets/coursecreator-stream.js') ?>" defer></script>

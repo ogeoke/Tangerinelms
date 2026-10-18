@@ -1725,6 +1725,18 @@ section.content:has(#global_conf) :is(.content-header, .tab-content) {
   background: rgba(0, 0, 0, 0.04) !important;
 }
 
+/* The open sidebar keeps the hovered label visible. The template's mini-sidebar flyout rule hides it on hover. */
+body.sidebar-mini.sidebar-collapse.sidebar-open .main-sidebar .sidebar-menu > li:hover > a > span:not(.pull-right) {
+  display: flex !important;
+  position: static !important;
+  left: auto !important;
+  top: auto !important;
+  width: auto !important;
+  margin-left: 0 !important;
+  padding: 0 !important;
+  background-color: transparent !important;
+}
+
 /* --- Active: top-level item --- */
 .theme-primary.light-skin .sidebar-menu > li.active:not(.treeview) > a {
   background-color: rgba(0, 109, 67, 0.08) !important;
@@ -2023,8 +2035,17 @@ input:checked + .slider::before {
   /* color: var(--color-white) !important; */
 }
 
-.main-header .push-btn:hover:hover {
-  color: var(--color-primary-hover) !important;
+/* Sidebar toggle hover: a light grey rounded surface, as in the ECMS header. The icon keeps its colour. */
+.main-header .push-btn:hover,
+.onegov-sidebar-trigger:hover {
+  background-color: #f5f5f5 !important;
+  border-color: transparent !important;
+  border-radius: 6px;
+}
+
+body.dark-skin .main-header .push-btn:hover,
+html[data-theme="dark"] .main-header .push-btn:hover {
+  background-color: rgba(255, 255, 255, 0.1) !important;
 }
 
 .theme-primary .table-primary.bg-theme.odd{
@@ -2099,6 +2120,29 @@ input:checked + .slider::before {
 .modal.open,
 .modal.in {
   z-index: 999999999 !important;
+}
+
+/* SCORM player: keep the modal card and its title bar, and fill the card below the title bar with no extra space above the player and no scroller */
+.modal.scorm-modal .modal-container {
+  overflow: hidden !important;
+}
+.modal.scorm-modal.open .modal-container > .content-wrapper {
+  position: absolute !important;
+  top: 15px !important;
+  right: 15px !important;
+  bottom: 15px !important;
+  left: 15px !important;
+  width: auto !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+.modal.scorm-modal #overlay_iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
 }
 
 .badges-tab-section,
@@ -2962,7 +3006,7 @@ input:checked + .slider::before {
 
 /* Course Logo Image */
 img.section-coourse__img {
-  width: 320px !important;
+  width: clamp(180px, 34%, 320px) !important;
   height: 120px !important;
   border-radius: 10px !important;
   object-fit: cover !important;
@@ -2977,11 +3021,12 @@ img.section-coourse__img {
   flex-direction: column;
   justify-content: center;
   flex-grow: 1;
+  min-width: 0;
 }
 
 h1.section-coourse__title {
   font-family: 'Outfit', 'Inter', 'Segoe UI', sans-serif;
-  font-size: 28px !important;
+  font-size: clamp(22px, 2.5vw + 6px, 28px) !important;
   font-weight: 700 !important;
   color: var(--color-primary) !important;
   margin: 0 0 12px 0 !important;
@@ -3219,6 +3264,7 @@ h1.section-coourse__title {
     text-align: center;
   }
   img.section-coourse__img {
+    width: min(320px, 100%) !important;
     border-radius: 16px !important;
   }
 
@@ -3867,6 +3913,279 @@ h1.section-coourse__title {
   font-weight: 600 !important;
 }
 
+/* Welcome card: the admin dashboard greeting, also used on the learner dashboard. */
+.dashboard-welcome {
+  background: linear-gradient(110deg, color-mix(in srgb, var(--color-primary) 7%, white), color-mix(in srgb, var(--color-primary) 2%, white));
+  border: 1px solid color-mix(in srgb, var(--color-primary) 10%, #e5eaf1);
+  border-radius: 12px;
+  padding: 23px 24px;
+  margin-bottom: 18px;
+}
+
+.dashboard-welcome__eyebrow,
+.dashboard-welcome > p {
+  margin: 0;
+  color: #52627d;
+}
+
+.dashboard-welcome h2 {
+  color: var(--dash-heading, color-mix(in srgb, var(--color-primary) 85%, black 15%));
+  font-size: clamp(1.55rem, 2.3vw, 2.25rem);
+  line-height: 1.15;
+  margin: 5px 0 9px;
+  font-weight: 500;
+}
+
+@media (max-width: 767.98px) {
+  .dashboard-welcome {
+    padding: 16px;
+  }
+}
+
+/* Learner banners. Light mode: the My Courses filter bar uses the welcome card surface and the
+   catalogue strip is plain white. Dark mode (below) uses the dark surface and border tokens. */
+.lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) {
+  background: linear-gradient(110deg, color-mix(in srgb, var(--color-primary) 7%, white), color-mix(in srgb, var(--color-primary) 2%, white)) !important;
+  border: 1px solid color-mix(in srgb, var(--color-primary) 10%, #e5eaf1) !important;
+  border-radius: 12px !important;
+}
+
+body .tab_subnav {
+  background: var(--color-white, #ffffff) !important;
+  border: 1px solid color-mix(in srgb, var(--color-primary) 10%, #e5eaf1) !important;
+  border-radius: 12px !important;
+}
+
+body.dark-skin .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1),
+body.dark-skin .tab_subnav,
+html[data-theme="dark"] .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1),
+html[data-theme="dark"] .tab_subnav {
+  background: var(--dark-surface, #111827) !important;
+  border-color: var(--dark-border, #1f2937) !important;
+}
+
+/* Dark mode: the filter toggle label uses a lighter green so it reads on the dark surface. */
+body.dark-skin .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .filter-label,
+html[data-theme="dark"] .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .filter-label {
+  color: #34d399 !important;
+}
+
+/* My Courses status filters: a row of chips with even 8px gaps. On phones they form a two-column
+   grid. Colours come from theme tokens, with dark-mode overrides below, and the Lucide icons take
+   the chip's text colour. */
+.lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) {
+  --chip-bg: var(--color-white, #ffffff);
+  --chip-border: #e5eaf1;
+  --chip-text: var(--color-wrapper-text, #374151);
+  --chip-hover-bg: color-mix(in srgb, var(--color-primary) 8%, white);
+  --chip-active-bg: var(--color-primary);
+  display: flex !important;
+  flex-wrap: wrap;
+  justify-content: flex-start !important;
+  gap: 8px;
+  width: 100%;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+body.dark-skin .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1),
+html[data-theme="dark"] .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) {
+  --chip-bg: color-mix(in srgb, var(--dark-surface, #111827) 85%, white);
+  --chip-border: color-mix(in srgb, var(--dark-border, #1f2937) 60%, white);
+  --chip-text: #e5e7eb;
+  --chip-hover-bg: color-mix(in srgb, var(--dark-surface, #111827) 70%, var(--color-primary));
+}
+
+/* The theme's dark rule for unselected pills outranks the chip rule, so the pills get their own dark override. */
+body.dark-skin .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) ul.filterBar li.filterBar__button:not(.selected) > .filterBar__buttonLink,
+html[data-theme="dark"] .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) ul.filterBar li.filterBar__button:not(.selected) > .filterBar__buttonLink {
+  background: var(--chip-bg) !important;
+  border-color: var(--chip-border) !important;
+  color: var(--chip-text) !important;
+}
+
+.lms-layout ul.filterBar.nav-pills {
+  gap: 8px;
+}
+
+/* Left-aligned, not centred, from tablets up. The theme and Bootstrap (justify-content-center) centre these by default. */
+@media (min-width: 576px) {
+  .lms-layout ul.filterBar.nav-pills {
+    justify-content: flex-start !important;
+    padding-left: 15px !important;
+  }
+}
+
+.lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) #course_search_simple_filter_options {
+  justify-content: flex-start;
+}
+
+/* From tablets up the fields share one row: the three selects, Apply and Reset, then the search pushed right. */
+@media (min-width: 768px) {
+  .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .filterBar__mainsearch {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .filterBar__mainsearch fieldset {
+    display: flex;
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    margin: 0;
+  }
+
+  .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .filterBar__mainsearch .btn-group.bootstrap-select {
+    float: none;
+    flex: 0 1 165px;
+    width: 165px;
+    max-width: 100%;
+    min-width: 0 !important;
+    margin: 0 !important;
+  }
+
+  .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .filterBar__searchAndReset {
+    width: auto;
+    margin: 0;
+    gap: 8px;
+  }
+
+  .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .filterBar__searchInput {
+    flex: 1 1 130px;
+    width: auto;
+    max-width: 420px;
+    margin: 0 0 0 auto;
+  }
+}
+
+.lms-layout ul.filterBar.nav-pills > li.filterBar__button {
+  width: auto !important;
+  min-width: 0 !important;
+  height: auto !important;
+  margin: 0 !important;
+  line-height: normal !important;
+}
+
+.lms-layout ul.filterBar .filterBar__buttonLink {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px !important;
+  padding: 0 14px !important;
+  border: 1px solid var(--chip-border) !important;
+  border-radius: 10px !important;
+  background: var(--chip-bg) !important;
+  color: var(--chip-text) !important;
+  box-shadow: 0 1px 2px rgba(15, 35, 70, .05);
+  font-size: 13px !important;
+  font-weight: 500;
+  line-height: 1 !important;
+  white-space: nowrap;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+
+.lms-layout ul.filterBar .filterBar__buttonLink:hover,
+.lms-layout ul.filterBar .filterBar__buttonLink:focus-visible {
+  background: var(--chip-hover-bg) !important;
+  border-color: var(--color-primary) !important;
+  color: var(--chip-text) !important;
+}
+
+.lms-layout ul.filterBar > li.selected > .filterBar__buttonLink {
+  background: var(--chip-active-bg) !important;
+  border-color: var(--chip-active-bg) !important;
+  color: #ffffff !important;
+  box-shadow: none;
+}
+
+.lms-layout ul.filterBar .filterBar__buttonLink > i,
+.lms-layout ul.filterBar .filterBar__buttonLink > svg {
+  flex: 0 0 auto;
+  width: 14px !important;
+  height: 14px !important;
+  background: transparent !important;
+  color: inherit !important;
+}
+
+/* The theme draws a 30px icon badge behind each pill; the Lucide icon is inline now, so drop the badge. */
+.lms-layout ul.filterBar .filterBar__buttonLink::before {
+  content: none !important;
+  display: none !important;
+}
+
+@media (max-width: 575.98px) {
+  .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .filterBar__legacyContainer,
+  .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .filterBar__buttons {
+    flex: 1 1 100%;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .lms-layout ul.filterBar.nav-pills {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    justify-content: stretch;
+    justify-items: stretch;
+  }
+
+  .lms-layout ul.filterBar .filterBar__buttonLink {
+    width: 100%;
+  }
+}
+
+/* My Courses Apply and Reset buttons: the same chip surfaces, sized to sit with the status pills.
+   Both use the --chip-* tokens set on the filter bar, so light and dark mode both follow the page. */
+.lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) a.filterBar__search,
+.lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) a.filterBar__reset {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  height: 36px !important;
+  padding: 0 16px !important;
+  border: 1px solid var(--chip-border) !important;
+  border-radius: 10px !important;
+  font-size: 13px !important;
+  font-weight: 500;
+  line-height: 1 !important;
+  text-decoration: none !important;
+  box-shadow: 0 1px 2px rgba(15, 35, 70, .05);
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+
+.lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) a.filterBar__search {
+  background: var(--chip-active-bg) !important;
+  border-color: var(--chip-active-bg) !important;
+  color: #ffffff !important;
+  box-shadow: none;
+}
+
+.lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) a.filterBar__reset {
+  background: var(--chip-bg) !important;
+  color: var(--chip-text) !important;
+}
+
+.lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) a.filterBar__search:hover {
+  background: color-mix(in srgb, var(--chip-active-bg) 88%, black) !important;
+  border-color: color-mix(in srgb, var(--chip-active-bg) 88%, black) !important;
+}
+
+.lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) a.filterBar__reset:hover {
+  background: var(--chip-hover-bg) !important;
+  border-color: var(--color-primary) !important;
+  color: var(--chip-text) !important;
+}
+
+/* The field menus open flush under their field. Bootstrap-select's popper adds a second 42px offset on top of top: 100%. */
+.lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) .bootstrap-select .dropdown-menu.open {
+  top: 100% !important;
+  transform: none !important;
+}
+
 /* Subnav: Course Type & Search */
 .tab_subnav {
   /* background-color: transparent !important; */
@@ -4365,7 +4684,7 @@ body .course-box__last-visited .course-box__cover {
   background: 
     radial-gradient(circle closest-side, var(--color) 99%, transparent 100%) 
     center top / var(--stroke) var(--stroke) no-repeat,
-    conic-gradient(from 0deg, var(--color) 0%, transparent 100%);
+    conic-gradient(from 0deg, transparent 0%, var(--color) 100%);
   -webkit-mask: radial-gradient(
     farthest-side,
     transparent calc(100% - var(--stroke)),
@@ -4894,8 +5213,7 @@ body.dark-skin.theme-primary .main-header .custom-language-picker > a.dropdown-t
 }
 
 /* Lucide icons used by the header controls */
-.theme-primary .main-header .header-icon,
-.theme-primary .onegov-apps-toggle-box .header-icon {
+.theme-primary .main-header .header-icon {
   width: 20px !important;
   height: 20px !important;
   display: inline-block;
@@ -5627,6 +5945,29 @@ body .mycourses-list .forma-button--disabled .forma-button__label::before {
   .mycourses-list.e-learning_courselist,
   .course-box__last-visited-container {
     grid-template-columns: repeat(4, 1fr) !important;
+  }
+}
+
+/* Catalogue cards: minmax(0, 1fr) columns can shrink, so the grid stays inside the banner width. One column on phones, two up to 1200px. */
+.mycourses-list.catalog_courselist {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+
+@media (min-width: 576px) {
+  .mycourses-list.catalog_courselist {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (min-width: 1200px) {
+  .mycourses-list.catalog_courselist {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (min-width: 1600px) {
+  .mycourses-list.catalog_courselist {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
   }
 }
 
@@ -6919,30 +7260,30 @@ input[type="text"].test-search-input::placeholder {
 .form-section-title {
   font-size: 16px;
   font-weight: 600;
-  color: #111827;
+  color: var(--theme-heading);
 }
 .form-section-subtitle {
   font-size: 13.5px;
-  color: #6b7280;
+  color: var(--theme-text-muted);
 }
 .test-radio-card {
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--theme-border);
   border-radius: 10px;
   padding: 14px 16px;
   cursor: pointer;
-  background: #ffffff;
+  background: var(--theme-surface-raised);
   transition: all 0.15s ease;
 }
 .test-radio-card:hover {
-  border-color: #d1d5db;
-  background: #fafafa;
+  border-color: var(--theme-border);
+  background: var(--theme-surface-muted);
 }
 .test-radio-card.selected {
   border-color: var(--color-primary);
-  background: color-mix(in srgb, var(--color-primary) 4%, #ffffff);
+  background: color-mix(in srgb, var(--color-primary) 4%, var(--theme-surface-raised));
   box-shadow: 0 0 0 1px var(--color-primary);
 }
 .test-radio-input {
@@ -6953,23 +7294,23 @@ input[type="text"].test-search-input::placeholder {
   display: block;
   font-weight: 600;
   font-size: 14px;
-  color: #111827;
+  color: var(--theme-heading);
   margin-bottom: 2px;
 }
 .radio-card-desc {
   display: block;
   font-size: 13px;
-  color: #6b7280;
+  color: var(--theme-text-muted);
 }
 .score-input-control,
 .time-input-field {
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--theme-border);
   border-radius: 8px;
   padding: 8px 12px;
   font-size: 14px;
   outline: none;
-  background: #ffffff;
-  color: #111827;
+  background: var(--theme-surface-raised);
+  color: var(--theme-heading);
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 .score-input-control:focus,
@@ -6988,7 +7329,7 @@ input[type="text"].test-search-input::placeholder {
 .time-separator {
   font-size: 20px;
   font-weight: 700;
-  color: #6b7280;
+  color: var(--theme-text-muted);
 }
 .form-check-input {
   accent-color: var(--color-primary);
@@ -7003,7 +7344,7 @@ input[type="text"].test-search-input::placeholder {
 .test-back-nav {
   font-size: 13.5px;
   font-weight: 500;
-  color: #4b5563;
+  color: var(--theme-text);
   transition: color 0.15s ease;
 }
 .test-back-nav:hover {
@@ -7011,8 +7352,8 @@ input[type="text"].test-search-input::placeholder {
 }
 
 .test-import-header-card {
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
+  background: var(--theme-surface-raised);
+  border: 1px solid var(--theme-border);
   border-radius: 14px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
   position: relative;
@@ -7033,13 +7374,13 @@ input[type="text"].test-search-input::placeholder {
 .test-import-title {
   font-size: 20px;
   font-weight: 700;
-  color: #111827;
+  color: var(--theme-heading);
   letter-spacing: -0.01em;
 }
 
 .test-import-subtitle {
   font-size: 13.5px;
-  color: #6b7280;
+  color: var(--theme-text-muted);
 }
 
 .deco-badge {
@@ -7072,7 +7413,7 @@ input[type="text"].test-search-input::placeholder {
 .step-title {
   font-size: 15px;
   font-weight: 600;
-  color: #111827;
+  color: var(--theme-heading);
 }
 
 .file-dropzone {
@@ -7082,9 +7423,9 @@ input[type="text"].test-search-input::placeholder {
   justify-content: center !important;
   text-align: center !important;
   width: 100% !important;
-  border: 2px dashed #d1d5db;
+  border: 2px dashed var(--theme-border);
   border-radius: 12px;
-  background-color: #f9fafb;
+  background-color: var(--theme-surface-muted);
   padding: 36px 20px;
   cursor: pointer;
   transition: border-color 0.2s ease, background-color 0.2s ease;
@@ -7116,7 +7457,7 @@ input[type="text"].test-search-input::placeholder {
   width: 100% !important;
   text-align: center !important;
   margin: 0 auto 10px auto !important;
-  color: #6b7280;
+  color: var(--theme-text-muted);
   transition: color 0.2s ease;
 }
 .dropzone-icon svg,
@@ -7138,7 +7479,7 @@ input[type="text"].test-search-input::placeholder {
   margin: 0 auto 6px auto !important;
   font-size: 14px;
   font-weight: 500;
-  color: #374151;
+  color: var(--theme-text);
   float: none !important;
 }
 
@@ -7148,7 +7489,7 @@ input[type="text"].test-search-input::placeholder {
   text-align: center !important;
   margin: 0 auto !important;
   font-size: 12.5px;
-  color: #9ca3af;
+  color: var(--theme-text-muted);
   float: none !important;
 }
 
@@ -7157,31 +7498,31 @@ input[type="text"].test-search-input::placeholder {
   display: block !important;
   font-size: 13px;
   font-weight: 500;
-  color: #374151;
+  color: var(--theme-text);
   margin-bottom: 6px;
 }
 
 .file-selected-box {
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--theme-border);
   border-radius: 8px;
-  background: #ffffff;
+  background: var(--theme-surface-raised);
   min-height: 42px;
   transition: border-color 0.15s ease;
 }
 .file-selected-box.has-file {
-  border-color: color-mix(in srgb, var(--color-primary) 40%, #e5e7eb);
-  background-color: color-mix(in srgb, var(--color-primary) 2%, #ffffff);
+  border-color: color-mix(in srgb, var(--color-primary) 40%, var(--theme-border));
+  background-color: color-mix(in srgb, var(--color-primary) 2%, var(--theme-surface-raised));
 }
 
 .file-name-text {
   font-size: 13.5px;
-  color: #374151;
+  color: var(--theme-text);
 }
 
 .btn-clear-file {
   border: none;
   background: transparent;
-  color: #9ca3af;
+  color: var(--theme-text-muted);
   padding: 4px;
   border-radius: 4px;
   cursor: pointer;
@@ -7196,8 +7537,8 @@ input[type="text"].test-search-input::placeholder {
 
 
 .instructions-card {
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
+  background: var(--theme-surface-raised);
+  border: 1px solid var(--theme-border);
   border-radius: 12px;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
 }
@@ -7205,19 +7546,19 @@ input[type="text"].test-search-input::placeholder {
 .instructions-title {
   font-size: 15px;
   font-weight: 600;
-  color: #111827;
+  color: var(--theme-heading);
 }
 
 .instructions-body {
   font-size: 13px;
   line-height: 1.5;
-  color: #6b7280;
+  color: var(--theme-text-muted);
 }
 
 .file-type-toggle-bar {
-  background: #f3f4f6;
+  background: var(--theme-surface-muted);
   border-radius: 10px;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--theme-border);
   gap: 4px;
 }
 
@@ -7229,7 +7570,7 @@ input[type="text"].test-search-input::placeholder {
   border-radius: 8px;
   font-size: 13.5px;
   font-weight: 500;
-  color: #4b5563;
+  color: var(--theme-text);
   cursor: pointer;
   transition: all 0.18s ease;
   user-select: none;
@@ -7238,25 +7579,25 @@ input[type="text"].test-search-input::placeholder {
 }
 
 .file-type-toggle-option:hover {
-  color: #111827;
+  color: var(--theme-heading);
   background: rgba(255, 255, 255, 0.6);
 }
 
 .file-type-toggle-option.active {
-  background: #ffffff;
+  background: var(--theme-surface-raised);
   color: var(--color-primary);
   font-weight: 600;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-  border-color: color-mix(in srgb, var(--color-primary) 25%, #e5e7eb);
+  border-color: color-mix(in srgb, var(--color-primary) 25%, var(--theme-border));
 }
 
 .test-input-control {
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--theme-border);
   border-radius: 8px;
   padding: 6px 12px;
   font-size: 13.5px;
-  background: #ffffff;
-  color: #111827;
+  background: var(--theme-surface-raised);
+  color: var(--theme-heading);
   outline: none;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
@@ -7267,7 +7608,7 @@ input[type="text"].test-search-input::placeholder {
 }
 
 .import-options-row {
-  border-top: 1px solid #f3f4f6;
+  border-top: 1px solid var(--theme-border);
 }
 
 /* Test Title Edit Trigger & Modal */
@@ -7278,9 +7619,9 @@ input[type="text"].test-search-input::placeholder {
   width: 28px;
   height: 28px;
   border-radius: 6px;
-  border: 1px solid #e5e7eb;
-  background: #ffffff;
-  color: #6b7280;
+  border: 1px solid var(--theme-border);
+  background: var(--theme-surface-raised);
+  color: var(--theme-text-muted);
   cursor: pointer;
   transition: all 0.15s ease;
   padding: 0;
@@ -7313,21 +7654,21 @@ input[type="text"].test-search-input::placeholder {
   margin: 0 auto;
 }
 .test-modal-content {
-  background: #ffffff;
+  background: var(--theme-surface-raised);
   border-radius: 14px;
   box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--theme-border);
   overflow: hidden;
 }
 .test-modal-title {
   font-size: 16px;
   font-weight: 600;
-  color: #111827;
+  color: var(--theme-heading);
 }
 .btn-close-modal {
   border: none;
   background: transparent;
-  color: #9ca3af;
+  color: var(--theme-text-muted);
   padding: 4px;
   border-radius: 6px;
   cursor: pointer;
@@ -7337,7 +7678,7 @@ input[type="text"].test-search-input::placeholder {
   transition: color 0.15s ease;
 }
 .btn-close-modal:hover {
-  color: #111827;
+  color: var(--theme-heading);
 }
 
 
@@ -7470,6 +7811,12 @@ html[data-theme="dark"] .enjoyhint-active-element {
     width: 100% !important;
   }
 
+  /* The desktop mini-rail (sidebar-mini.sidebar-collapse) reserves 60px; this drawer takes no space. */
+  .sidebar-mini.sidebar-collapse .content-wrapper,
+  .sidebar-mini.sidebar-collapse .main-footer {
+    margin-left: 0 !important;
+  }
+
   /* Dimmed backdrop + scroll lock, matching the 1Gov drawer. */
   body.sidebar-open.theme-primary::before {
     content: "" !important;
@@ -7482,6 +7829,12 @@ html[data-theme="dark"] .enjoyhint-active-element {
 
   body.sidebar-open.theme-primary {
     overflow: hidden !important;
+  }
+
+  /* The mini-rail (sidebar-mini.sidebar-collapse) reserves 60px on desktop; on this breakpoint the drawer takes no space. */
+  .sidebar-mini.sidebar-collapse .content-wrapper,
+  .sidebar-mini.sidebar-collapse .main-footer {
+    margin-left: 0 !important;
   }
 }
 

@@ -55,6 +55,9 @@ elseif ($session->has('first_time_ldap_user') && $session->get('first_time_ldap_
     $GLOBALS['op'] = '';
     $GLOBALS['req'] = 'lms/ldapuser/setup';
 }
+elseif ($session->has('validateoperator')) {
+    Util::jump_to(FormaLms\lib\Get::rel_path('base') . '/index.php?r=adm/homepage/operatorcode');
+}
 elseif ($session->has('validateotp')) {
     Util::jump_to(FormaLms\lib\Get::rel_path('base') . '/index.php?r=' . _otp_url_);
 }

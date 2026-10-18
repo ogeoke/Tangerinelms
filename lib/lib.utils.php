@@ -1355,6 +1355,44 @@ function isSpecialUser($userid = null)
     return in_array($cur_userid, $special_users_array);
 }
 
+/**
+ * The control that switches between the two views of the same signed-in user (no new session, no identity change).
+ * Admin area -> Learner View; learner area -> Admin Area, offered only to administrators (the admin area itself still
+ * enforces its own permissions). Returns null when there is nothing to offer, e.g. an ordinary learner.
+ *
+ * @return array{label:string,menu:string,icon:string,menuIcon:string,url:string,target:string}|null
+ */
+function getViewSwitch(): ?array
+{
+    if (!isAdmin()) {
+        return null;
+    }
+
+    $multiTier = isMultiTier();
+    $userId = \FormaLms\lib\FormaUser::getCurrentUser()->getUserId();
+    if (defined('CORE')) {
+        $home = $GLOBALS['where_lms_relative'];
+        if ($multiTier) {
+            $sso = generateSSO(['username' => $userId, 'url' => getAppUrl()]);
+            $home = !empty($sso['sso_url']) ? $sso['sso_url'] : $home;
+        }
+
+        return ['label' => 'Learner View', 'menu' => 'Switch to Learner View', 'icon' => 'user', 'menuIcon' => 'house', 'url' => $home, 'target' => $multiTier ? '_blank' : ''];
+    }
+
+    if ($multiTier) {
+        $sso = generateSSO(['username' => $userId, 'url' => getAdminUrl()]);
+        $adminUrl = !empty($sso['sso_url']) ? $sso['sso_url'] : getAdminUrl();
+        if (empty($adminUrl)) {
+            return null;
+        }
+
+        return ['label' => 'Admin Area', 'menu' => 'Switch to Admin View', 'icon' => 'settings', 'menuIcon' => 'settings', 'url' => $adminUrl, 'target' => '_blank'];
+    }
+
+    return ['label' => 'Admin Area', 'menu' => 'Switch to Admin View', 'icon' => 'settings', 'menuIcon' => 'settings', 'url' => \FormaLms\lib\Get::rel_path('adm'), 'target' => ''];
+}
+
 function isSuperAdmin()
 {
     $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();

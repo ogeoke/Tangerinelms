@@ -51,11 +51,31 @@ class KnowledgeassistantAdmController extends AdmController
         $providerChanged = isset($_POST['provider']) && trim((string)$_POST['provider']) !== $currentProvider;
         $modelChanged = isset($_POST['model']) && trim((string)$_POST['model']) !== $currentModel;
         $allowed = ['enabled', 'provider', 'model', 'max_sources', 'max_tokens', 'history_limit', 'show_sources', 'grounded_mode', 'confidence_high', 'confidence_medium', 'confidence_related', 'related_limit', 'follow_ups_enabled', 'follow_up_limit'];
+        $auditOld = [];
+        $auditNew = [];
         foreach ($allowed as $key) {
+            if (isset($_POST[$key])) {
+                $auditOld[$key] = (string)\FormaLms\lib\Get::sett('knowledgeassistant_' . $key, '');
+                $auditNew[$key] = trim((string)$_POST[$key]);
+            }
             if (isset($_POST[$key])) $this->saveSetting('knowledgeassistant_' . $key, trim((string)$_POST[$key]));
         }
         if ($newKey !== '') $this->saveSetting('knowledgeassistant_api_key', $newKey);
         if ($providerChanged || $modelChanged || $newKey !== '') $this->storeProviderTest('not_tested', '', '');
+        // the API key itself is never logged: only the fact that it was replaced
+        $auditChanges = \FormaLms\lib\Audit\AuditLog::diff($auditOld, $auditNew);
+        if ($newKey !== '') {
+            $auditChanges['api_key'] = ['label' => 'API Key', 'old' => \FormaLms\lib\Audit\AuditLog::REDACTED, 'new' => \FormaLms\lib\Audit\AuditLog::REDACTED, 'redacted' => true];
+        }
+        if ($auditChanges) {
+            \FormaLms\lib\Audit\AuditLog::record('Knowledge Assistant Settings Update', [
+                'summary' => 'Knowledge Assistant settings updated',
+                'event_type' => 'settings.updated',
+                'category' => 'settings',
+                'resource' => \FormaLms\lib\Audit\AuditLog::resource('settings', 'knowledgeassistant', 'Knowledge Assistant settings', ['label' => 'Settings']),
+                'changes' => $auditChanges,
+            ]);
+        }
         Util::jump_to('index.php?r=adm/knowledgeassistant/settings&saved=1');
     }
 
@@ -102,6 +122,12 @@ class KnowledgeassistantAdmController extends AdmController
         $this->requirePermission('rebuild_index');
         try {
             $result = (new KnowledgeChatIndexer())->rebuildIndex();
+            \FormaLms\lib\Audit\AuditLog::record('Knowledge Assistant Index Rebuild', [
+                'summary' => 'Knowledge Assistant search index rebuilt',
+                'event_type' => 'knowledgeassistant.index_rebuilt',
+                'category' => 'settings',
+                'resource' => \FormaLms\lib\Audit\AuditLog::resource('knowledgeassistant_index', null, 'Knowledge Assistant index', ['label' => 'Index']),
+            ]);
             $this->json(['success' => true, 'data' => $result]);
         } catch (Throwable $e) {
             $this->json(['success' => false, 'message' => 'The index could not be rebuilt. Check the server log.'], 500);
@@ -114,6 +140,13 @@ class KnowledgeassistantAdmController extends AdmController
         $itemId = max(0, (int)($_POST['knowledge_item_id'] ?? 0));
         try {
             $ok = $itemId > 0 && (new KnowledgeChatIndexer())->reindexItem($itemId);
+            \FormaLms\lib\Audit\AuditLog::record('Knowledge Assistant Item Reindex', [
+                'summary' => $ok ? 'Knowledge item reindexed' : 'Knowledge item reindex rejected (not eligible)',
+                'event_type' => 'knowledgeassistant.item_reindexed',
+                'category' => 'settings',
+                'resource' => \FormaLms\lib\Audit\AuditLog::resource('knowledge_item', $itemId, null, ['label' => 'Knowledge Item']),
+                'result' => $ok ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+            ]);
             $this->json(['success' => $ok, 'message' => $ok ? 'Knowledge item reindexed.' : 'The item is not eligible for indexing.'], $ok ? 200 : 409);
         } catch (Throwable $e) {
             require_once _base_ . '/lib/logging/ApplicationLogger.php';
@@ -164,6 +197,13 @@ class KnowledgeassistantAdmController extends AdmController
     {
         $this->requirePermission('manage_conversations');
         $ok = (new KnowledgeChatConversationService())->archiveAsAdmin((int)($_POST['conversation_id'] ?? 0), $this->adminUserId());
+        \FormaLms\lib\Audit\AuditLog::record('Knowledge Chat Archive', [
+            'summary' => $ok ? 'Knowledge Assistant chat archived by an administrator' : 'Knowledge Assistant chat archived by an administrator (operation failed)',
+            'event_type' => 'knowledgeassistant.conversation_archived',
+            'category' => 'knowledge',
+            'resource' => \FormaLms\lib\Audit\AuditLog::resource('knowledge_conversation', (int)($_POST['conversation_id'] ?? 0), null, ['label' => 'Chat Conversation']),
+            'result' => $ok ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+        ]);
         $this->json(['success' => $ok, 'message' => $ok ? 'Chat archived.' : 'Conversation could not be archived.'], $ok ? 200 : 409);
     }
 
@@ -171,6 +211,13 @@ class KnowledgeassistantAdmController extends AdmController
     {
         $this->requirePermission('manage_conversations');
         $ok = (new KnowledgeChatConversationService())->restoreAsAdmin((int)($_POST['conversation_id'] ?? 0));
+        \FormaLms\lib\Audit\AuditLog::record('Knowledge Chat Restore', [
+            'summary' => $ok ? 'Knowledge Assistant chat restored by an administrator' : 'Knowledge Assistant chat restored by an administrator (operation failed)',
+            'event_type' => 'knowledgeassistant.conversation_restored',
+            'category' => 'knowledge',
+            'resource' => \FormaLms\lib\Audit\AuditLog::resource('knowledge_conversation', (int)($_POST['conversation_id'] ?? 0), null, ['label' => 'Chat Conversation']),
+            'result' => $ok ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+        ]);
         $this->json(['success' => $ok, 'message' => $ok ? 'Chat restored.' : 'Conversation could not be restored.'], $ok ? 200 : 409);
     }
 
@@ -178,6 +225,13 @@ class KnowledgeassistantAdmController extends AdmController
     {
         $this->requirePermission('delete_conversations');
         $ok = (new KnowledgeChatConversationService())->permanentlyDeleteAsAdmin((int)($_POST['conversation_id'] ?? 0));
+        \FormaLms\lib\Audit\AuditLog::record('Knowledge Chat Deletion', [
+            'summary' => $ok ? 'Knowledge Assistant chat permanently deleted by an administrator' : 'Knowledge Assistant chat permanently deleted by an administrator (operation failed)',
+            'event_type' => 'knowledgeassistant.conversation_deleted',
+            'category' => 'knowledge',
+            'resource' => \FormaLms\lib\Audit\AuditLog::resource('knowledge_conversation', (int)($_POST['conversation_id'] ?? 0), null, ['label' => 'Chat Conversation']),
+            'result' => $ok ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+        ]);
         $this->json(['success' => $ok, 'message' => $ok ? 'Chat permanently deleted.' : 'Conversation could not be deleted.'], $ok ? 200 : 409);
     }
 
@@ -243,6 +297,14 @@ class KnowledgeassistantAdmController extends AdmController
     {
         $this->requirePermission('view_analytics');
         $ok = (new KnowledgeUnansweredQuestionRepository())->updateStatus((int)($_POST['id'] ?? 0), (string)($_POST['status'] ?? ''));
+        \FormaLms\lib\Audit\AuditLog::record('Knowledge Gap Status Update', [
+            'summary' => $ok ? 'Knowledge gap status updated' : 'Knowledge gap status update rejected',
+            'event_type' => 'knowledgeassistant.gap_updated',
+            'category' => 'knowledge',
+            'resource' => \FormaLms\lib\Audit\AuditLog::resource('knowledge_gap', (int)($_POST['id'] ?? 0), null, ['label' => 'Knowledge Gap']),
+            'context' => ['New Status' => (string)($_POST['status'] ?? '')],
+            'result' => $ok ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+        ]);
         $this->json(['success' => $ok, 'message' => $ok ? 'Knowledge gap updated.' : 'Unable to update the knowledge gap.'], $ok ? 200 : 422);
     }
 

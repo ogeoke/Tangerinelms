@@ -179,6 +179,16 @@ function savefiles(&$url)
                                         (isset($_FILES['uploaded_file']) ? $_FILES['uploaded_file'] : ''),
                                         $_POST['file_policy']);
 
+    $auditFileId = (int) $id_file;
+    \FormaLms\lib\Audit\AuditLog::record($auditFileId > 0 ? 'My File Update' : 'My File Upload', [
+        'summary' => $result ? ($auditFileId > 0 ? 'Personal file updated' : 'Personal file uploaded') : 'Personal file could not be saved',
+        'event_type' => $auditFileId > 0 ? 'file.updated' : 'file.uploaded',
+        'category' => 'file',
+        'result' => $result ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+        'resource' => \FormaLms\lib\Audit\AuditLog::resource('my_file', $auditFileId ?: null, stripslashes((string) $_POST['title']), ['label' => 'File']),
+        'context' => ['Area' => $_POST['working_area'], 'File name' => isset($_FILES['uploaded_file']['name']) && is_string($_FILES['uploaded_file']['name']) ? $_FILES['uploaded_file']['name'] : '', 'Policy' => $_POST['file_policy'] ?? ''],
+    ]);
+
     Util::jump_to($url->getUrl('op=myfiles&working_area=' . $_POST['working_area'] . '&result=' . ($result ? 'insert_ok' : 'insert_fail')));
 }
 
@@ -193,7 +203,16 @@ function delfiles(&$url)
     $id_file = importVar('id_file', true, 0);
 
     if (isset($_GET['confirm'])) {
+        $auditFileInfo = $file_man->getFileInfo($id_file);
         $result = $file_man->deleteFile($id_file);
+        \FormaLms\lib\Audit\AuditLog::record('My File Deletion', [
+            'summary' => $result ? 'Personal file deleted' : 'Personal file could not be deleted',
+            'event_type' => 'file.deleted',
+            'category' => 'file',
+            'result' => $result ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+            'resource' => \FormaLms\lib\Audit\AuditLog::resource('my_file', $id_file, is_array($auditFileInfo) && isset($auditFileInfo[MYFILE_TITLE]) ? stripslashes((string) $auditFileInfo[MYFILE_TITLE]) : null, ['label' => 'File']),
+            'context' => ['Area' => $area],
+        ]);
         Util::jump_to($url->getUrl('op=myfiles&working_area=' . $area . '&result=' . ($result ? 'delete_ok' : 'delete_fail')));
     } else {
         $f_info = $file_man->getFileInfo($id_file);

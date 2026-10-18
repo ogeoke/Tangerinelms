@@ -195,6 +195,15 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                 }
                 // Save fields
                 $extra_field->storeFieldsForUser(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+                if (!empty($add_groups) || !empty($del_groups)) {
+                    \FormaLms\lib\Audit\AuditLog::record('User Group Membership Change', [
+                        'summary' => 'User changed their own group memberships',
+                        'event_type' => 'group.membership_changed',
+                        'category' => 'group',
+                        'resource' => \FormaLms\lib\Audit\AuditLog::user(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()),
+                        'context' => ['Groups joined / requested' => count($add_groups), 'Groups left' => count($del_groups)],
+                    ]);
+                }
                 Util::jump_to('index.php?modname=mygroup&amp;op=group');
             }
         }

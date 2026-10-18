@@ -1929,6 +1929,12 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             if (!sql_query($query_insert)) {
                 Util::jump_to('index.php?modname=classroom&op=classroom&result=err');
             }
+            \FormaLms\lib\Audit\AuditLog::record('Classroom Update', [
+                'summary' => 'Classroom updated',
+                'event_type' => 'classroom.updated',
+                'category' => 'reservation',
+                'resource' => \FormaLms\lib\Audit\AuditLog::resource('classroom', (int) $idClassroom, stripslashes((string) $_POST['name']), ['label' => 'Classroom']),
+            ]);
             Util::jump_to('index.php?modname=reservation&op=classroom&result=ok');
             echo $query_insert;
         } else {
@@ -1962,6 +1968,12 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             if (!sql_query($query_insert)) {
                 Util::jump_to('index.php?modname=classroom&op=classroom&result=err');
             }
+            \FormaLms\lib\Audit\AuditLog::record('Classroom Creation', [
+                'summary' => 'Classroom created',
+                'event_type' => 'classroom.created',
+                'category' => 'reservation',
+                'resource' => \FormaLms\lib\Audit\AuditLog::resource('classroom', sql_insert_id(), stripslashes((string) $_POST['name']), ['label' => 'Classroom']),
+            ]);
             Util::jump_to('index.php?modname=reservation&op=classroom&result=ok');
             echo $query_insert;
         }
@@ -1983,6 +1995,12 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             if (!sql_query($query_classroom)) {
                 Util::jump_to('index.php?modname=classroom&op=classroom&result=err_del');
             } else {
+                \FormaLms\lib\Audit\AuditLog::record('Classroom Deletion', [
+                    'summary' => 'Classroom deleted',
+                    'event_type' => 'classroom.deleted',
+                    'category' => 'reservation',
+                    'resource' => \FormaLms\lib\Audit\AuditLog::resource('classroom', (int) $idClassroom, null, ['label' => 'Classroom']),
+                ]);
                 Util::jump_to('index.php?modname=reservation&op=classroom&result=ok');
             }
         } else {

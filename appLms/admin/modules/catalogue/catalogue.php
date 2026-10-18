@@ -250,7 +250,16 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 		SET name = '" . $name . "',
 			description = '" . $desc . "'
 		WHERE idCatalogue = '" . $idCatalogue . "'";
+            $old_catalogue = ['name' => getCatalogueName($idCatalogue)];
             $re = sql_query($query_catalogue);
+            \FormaLms\lib\Audit\AuditLog::record('Catalogue Edit', [
+                'summary' => $re ? 'Catalogue updated' : 'Catalogue updated (operation failed)',
+                'event_type' => 'catalogue.updated',
+                'category' => 'course',
+                'result' => $re ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+                'resource' => \FormaLms\lib\Audit\AuditLog::resource('catalogue', $idCatalogue, stripslashes($name)),
+                'changes' => \FormaLms\lib\Audit\AuditLog::diff($old_catalogue, ['name' => stripslashes($name)]),
+            ]);
         } else {
             // Create a new entry
             $query_catalogue = '
@@ -258,6 +267,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 		( name, description ) VALUES
 		( '" . $name . "', '" . $desc . "' )";
             $re = sql_query($query_catalogue);
+            $new_id_cat = $re ? sql_insert_id() : null;
             if($re){
                 updateTenantIdAfterInsert($GLOBALS['prefix_lms'] . "_catalogue", null, 'idCatalogue');
             }
@@ -268,6 +278,13 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                 $adminManager->addAdminCatalogue($id_cat, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
                 assignCatalogueToTenant($id_cat);
             }
+            \FormaLms\lib\Audit\AuditLog::record('Catalogue Creation', [
+                'summary' => $re ? 'Catalogue created' : 'Catalogue created (operation failed)',
+                'event_type' => 'catalogue.created',
+                'category' => 'course',
+                'result' => $re ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+                'resource' => \FormaLms\lib\Audit\AuditLog::resource('catalogue', $new_id_cat, stripslashes($name)),
+            ]);
         }
         Util::jump_to('index.php?modname=catalogue&op=catlist&result=' . ($re ? 'ok' : 'err'));
     }
@@ -285,6 +302,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         if (FormaLms\lib\Get::req('confirm', DOTY_INT, 0) == 1) {
             $re = true;
             $re = true;
+            $deleted_catalogue_name = getCatalogueName($id_cat); // read before it is deleted
             if (!sql_query('
 		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_catalogue_member
 		WHERE idCatalogue = '" . $id_cat . "'")) {
@@ -303,6 +321,12 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                 Util::jump_to('index.php?modname=coursepath&op=pathlist&result=err');
             }
 
+            \FormaLms\lib\Audit\AuditLog::record('Catalogue Deletion', [
+                'summary' => 'Catalogue deleted',
+                'event_type' => 'catalogue.deleted',
+                'category' => 'course',
+                'resource' => \FormaLms\lib\Audit\AuditLog::resource('catalogue', $id_cat, $deleted_catalogue_name),
+            ]);
             Util::jump_to('index.php?modname=catalogue&op=catlist&result=' . ($re ? 'ok' : 'err'));
         }
     }
@@ -570,6 +594,19 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
             $coursepath = $sel->getCoursePathSelection($_POST);
             $re = $re && updateCatalogueEntry($coursepath, $coursepath_initial_sel, 'coursepath', $id_cat);
+            \FormaLms\lib\Audit\AuditLog::record('Catalogue Entries Edit', [
+                'summary' => $re ? 'Catalogue courses and learning plans updated' : 'Catalogue courses and learning plans updated (operation failed)',
+                'event_type' => 'catalogue.entries_updated',
+                'category' => 'course',
+                'result' => $re ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+                'resource' => \FormaLms\lib\Audit\AuditLog::resource('catalogue', $id_cat, getCatalogueName($id_cat)),
+                'context' => [
+                    'Courses added' => count(array_diff($course, $course_initial_sel)),
+                    'Courses removed' => count(array_diff($course_initial_sel, $course)),
+                    'Learning plans added' => count(array_diff($coursepath, $coursepath_initial_sel)),
+                    'Learning plans removed' => count(array_diff($coursepath_initial_sel, $coursepath)),
+                ],
+            ]);
 
             Util::jump_to('index.php?modname=catalogue&amp;op=entrylist&amp;id=' . $id_cat . '&amp;result=' . ($re ? 'ok' : 'err'));
         }
@@ -617,6 +654,13 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                 Util::jump_to('index.php?modname=coursepath&op=pathlist&result=err');
             }
 
+            \FormaLms\lib\Audit\AuditLog::record('Catalogue Entry Removal', [
+                'summary' => 'Entry removed from catalogue',
+                'event_type' => 'catalogue.entry_deleted',
+                'category' => 'course',
+                'resource' => \FormaLms\lib\Audit\AuditLog::resource('catalogue', $id_cat, getCatalogueName($id_cat)),
+                'context' => ['Entry Type' => $type_of_entry, 'Entry ID' => $id_entry],
+            ]);
             Util::jump_to('index.php?modname=catalogue&op=entrylist&id=' . $id_cat . '&result=' . ($re ? 'ok' : 'err'));
         }
     }
@@ -711,6 +755,14 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             $re = true;
             $re = $re && addToCatologue($to_add, $id_catalogue);
             $re = $re && removeFromCatologue($to_del, $id_catalogue);
+            \FormaLms\lib\Audit\AuditLog::record('Catalogue Members Edit', [
+                'summary' => $re ? 'Users and groups assigned to catalogue updated' : 'Users and groups assigned to catalogue updated (operation failed)',
+                'event_type' => 'catalogue.members_updated',
+                'category' => 'course',
+                'result' => $re ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+                'resource' => \FormaLms\lib\Audit\AuditLog::resource('catalogue', $id_catalogue, getCatalogueName($id_catalogue)),
+                'context' => ['Users and groups added' => count($to_add), 'Users and groups removed' => count($to_del)],
+            ]);
 
             Util::jump_to('index.php?modname=catalogue&op=catlist&result=' . ($re ? 'ok' : 'err'));
         }

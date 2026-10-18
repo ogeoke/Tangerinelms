@@ -253,6 +253,14 @@ class QuestBankMan
             return false;
         }
 
+        \FormaLms\lib\Audit\AuditLog::record('Question Bank Question Deletion', [
+            'summary' => 'Question removed from the question bank',
+            'event_type' => 'learning_object.question_deleted',
+            'category' => 'learning_object',
+            'resource' => \FormaLms\lib\Audit\AuditLog::resource('question_bank', null, 'Question Bank'),
+            'context' => ['Question ID' => (int) $id_quest],
+        ]);
+
         return true;
     }
 
@@ -286,6 +294,32 @@ class QuestBankMan
                 'error' => true,
                 'message' => 'Test question Import failed. Please check file format, encoding, or content.',
             ];
+        }
+
+        $imported = 0;
+        $notImported = 0;
+        foreach ($result as $typeResult) {
+            if (is_array($typeResult)) {
+                $imported += (int) ($typeResult['success'] ?? 0);
+                $notImported += (int) ($typeResult['fail'] ?? 0);
+            }
+        }
+        if (!empty($result['error']) || $imported > 0) {
+            $event = [
+                'result' => !empty($result['error']) ? 'failed' : ($notImported > 0 ? 'partial' : 'success'),
+                'context' => ['Format' => $file_format == 0 ? 'GIFT' : 'CSV', 'Imported Questions' => $imported, 'Questions Not Imported' => $notImported ?: null],
+            ];
+            if ((int) $id_test > 0) {
+                list($testTitle) = sql_fetch_row(sql_query('SELECT title FROM %lms_test WHERE idTest = ' . (int) $id_test));
+                \FormaLms\lib\Audit\AuditLog::recordLearningObject('Test Question Import', 'Questions imported into test', 'learning_object.question_created', 'test', (int) $id_test, $testTitle, $event);
+            } else {
+                \FormaLms\lib\Audit\AuditLog::record('Question Bank Question Import', $event + [
+                    'summary' => 'Questions imported into the question bank',
+                    'event_type' => 'learning_object.question_created',
+                    'category' => 'learning_object',
+                    'resource' => \FormaLms\lib\Audit\AuditLog::resource('question_bank', null, 'Question Bank'),
+                ]);
+            }
         }
 
         return $result;
@@ -322,17 +356,6 @@ class QuestBankMan
                         $result[$question->qtype]['fail'] = 1;
                     }
                 }
-            }
-            if ($result[$question->qtype]['success'] > 0){
-                Events::trigger('core.logger.activitylog', [
-                'action' => "Test Question Upload",
-                'details' => "Test Question Uploaded: <br>" .
-                    "Test Title :".
-                    "First Question:". $formatted[0]->quest_text." <br>",
-                'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
-                'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
-                'other_info' => ''
-            ]);
             }
         } catch (\Throwable $e) {
             error_log('GIFT Import Error: ' . $e->getMessage());

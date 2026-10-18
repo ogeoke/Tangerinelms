@@ -1808,6 +1808,15 @@ class InstallAdm extends Model
     {
         $qtxt = "UPDATE core_setting SET param_value='" . \FormaLms\lib\Version\VersionChecker::getFileVersion() . "' WHERE param_name='core_version'";
         $res = sql_query($qtxt);
+        if ($res) {
+            \FormaLms\lib\Audit\AuditLog::record('Platform Upgrade', [
+                'summary' => 'Platform upgraded to a new version',
+                'event_type' => 'system.upgraded',
+                'category' => 'system',
+                'resource' => \FormaLms\lib\Audit\AuditLog::resource('system', null, 'Platform version', ['label' => 'System']),
+                'context' => ['New Version' => (string) \FormaLms\lib\Version\VersionChecker::getFileVersion()],
+            ]);
+        }
         return $res ? true : false;
     }
 

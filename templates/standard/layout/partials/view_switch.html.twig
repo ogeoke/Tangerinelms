@@ -1,0 +1,29 @@
+{# Learner <-> Admin view switch for the toolbar (Util_viewSwitch returns null when nothing should be offered). The matching profile-menu item is a plain .dropdown-item. #}
+{% set viewSwitch = Util_viewSwitch() %}
+{% if viewSwitch %}
+<li class="nav-item view-switch-item">
+    <a href="{{ viewSwitch.url }}"{% if viewSwitch.target %} target="{{ viewSwitch.target }}" rel="noopener"{% endif %}
+       class="view-switch-btn" title="{{ viewSwitch.menu }}">
+        <i data-lucide="{{ viewSwitch.icon }}" aria-hidden="true"></i><span class="view-switch-label">{{ viewSwitch.label }}</span>
+    </a>
+    {# Inline on purpose: static CSS is cached under an unchanged ?v= URL. Look mirrors the neighbouring toolbar controls (white, #e6e9ef border, 32px tall, 8px radius, 16px icon, faint grey hover); only text and icon are green. #}
+    <style>
+        .main-header .navbar-nav > li.view-switch-item { align-items: center; }
+        .main-header .navbar-nav > li.view-switch-item > a.view-switch-btn {
+            display: inline-flex; align-items: center; gap: 6px; height: 32px !important; min-height: 0; margin: 0; padding: 0 12px !important;
+            border: 1px solid #e6e9ef; border-radius: 8px; background: #fff;
+            color: var(--color-primary, #41652f) !important; font-size: 13px; font-weight: 600; line-height: 1 !important;
+            text-decoration: none; white-space: nowrap; transition: 0.2s ease-in-out;
+        }
+        .main-header .navbar-nav > li.view-switch-item > a.view-switch-btn:hover { background: rgba(0, 0, 0, 0.02); border-color: var(--color-primary, #41652f); color: var(--color-primary, #41652f) !important; }
+        .main-header .navbar-nav > li.view-switch-item > a.view-switch-btn:focus-visible { outline: 2px solid var(--color-primary, #41652f); outline-offset: 2px; }
+        .main-header .navbar-nav > li.view-switch-item > a.view-switch-btn svg { width: 16px; height: 16px; flex: 0 0 auto; }
+        body.dark-skin .main-header .navbar-nav > li.view-switch-item > a.view-switch-btn { background: transparent; color: #cfe6c4 !important; border-color: rgba(255, 255, 255, .15); }
+        /* phones, in every look: icon-only, in the language picker's place (the label stays the link title) */
+        @media (max-width: 767.98px) {
+            html body .main-header .navbar-nav > li.view-switch-item > a.view-switch-btn { width: 32px !important; min-width: 0 !important; padding: 0 !important; justify-content: center; gap: 0; }
+            html body .main-header .navbar-nav > li.view-switch-item > a.view-switch-btn > .view-switch-label { display: none; }
+        }
+    </style>
+</li>
+{% endif %}

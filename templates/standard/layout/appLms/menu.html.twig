@@ -77,10 +77,10 @@
                                 <span>Certificates</span>
                             </a>
                         </li>
-                        <li class="{% if not currentPage.isMVC and currentPage.modname == 'mycompetences' and currentPage.op == 'mycompetences' %} active {% endif %}" title="Competences">
+                        <li class="{% if not currentPage.isMVC and currentPage.modname == 'mycompetences' and currentPage.op == 'mycompetences' %} active {% endif %}" title="{{ Util_is1Gov() ? 'My Skills' : 'Competences' }}">
                             <a href="index.php?modname=mycompetences&op=mycompetences&sop=unregistercourse">
                                 <i data-lucide="badge-check"></i>
-                                <span>Competences</span>
+                                <span>{{ Util_is1Gov() ? 'My Skills' : 'Competences' }}</span>
                             </a>
                         </li>
 

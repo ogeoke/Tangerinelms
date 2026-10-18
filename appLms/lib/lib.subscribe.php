@@ -1098,6 +1098,17 @@ class CourseSubscribe_Management
 				( '" . $id_user . "', '" . $id_course . "', '" . $lv . "', '0', '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "', '" . date('Y-m-d H:i:s') . "', " . ($id_log ? (int)$id_log : 'NULL') . ' )';
 
                 $re = $re && $this->_query($query);
+                // automatic enrollment of the logged user (assessment subscriptions / assessment rules)
+                \FormaLms\lib\Audit\AuditLog::record('Subscribe User to a course', [
+                    'summary' => $re ? 'User enrolled in course automatically (assessment)' : 'User could not be enrolled in course automatically (assessment)',
+                    'event_type' => 'enrollment.created',
+                    'category' => 'enrollment',
+                    'result' => $re ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+                    'resource' => \FormaLms\lib\Audit\AuditLog::course((int) $id_course),
+                    'related' => [\FormaLms\lib\Audit\AuditLog::user((int) $id_user)],
+                    'related_label' => 'User',
+                    'context' => ['Source' => 'Assessment rule / assessment subscription', 'Level' => $lv],
+                ]);
             } elseif ($user_level[$id_user] != $lv) {
                 $old_lv = $user_level[$id_user];
 
@@ -1537,6 +1548,23 @@ class CourseSubscribe_Management
         return $this->unsubscribeUsersEd([$id_user], $id_edition, $id_course);
     }
 
+    /**
+     * Audit event for a user enrolling themselves from the course catalogue.
+     */
+    protected function auditSelfSubscription($id_user, $id_course, $ok, $waiting, $id_date = 0)
+    {
+        \FormaLms\lib\Audit\AuditLog::record('Subscribe User to a course', [
+            'summary' => $ok ? ($waiting ? 'User requested enrollment in course (waiting approval)' : 'User enrolled themselves in course') : 'User could not enrol themselves in course',
+            'event_type' => 'enrollment.created',
+            'category' => 'enrollment',
+            'result' => $ok ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+            'resource' => \FormaLms\lib\Audit\AuditLog::course((int) $id_course),
+            'related' => [\FormaLms\lib\Audit\AuditLog::user((int) $id_user)],
+            'related_label' => 'User',
+            'context' => array_filter(['Source' => 'Course catalogue', 'Classroom Date ID' => $id_date, 'Waiting approval' => $waiting ? 'Yes' : '']),
+        ]);
+    }
+
     public function subscribeToCourse($id_user, $id_course, $id_date = 0)
     {
         //require_once (_lms_.'/admin/modules/subscribe/subscribe.php');
@@ -1586,6 +1614,7 @@ class CourseSubscribe_Management
 									(idUser, idCourse, edition_id, level, waiting, subscribed_by, date_inscr)
 									VALUES ('" . $id_user . "', '" . $id_course . "', '0', '3', '" . $waiting . "', '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "', '" . date('Y-m-d H:i:s') . "')");
 
+                $this->auditSelfSubscription($id_user, $id_course, (bool) $re, $waiting, $id_date);
                 if ($re) {
                     addUserToTimeTable($id_user, $id_course, 0);
 
@@ -1601,6 +1630,7 @@ class CourseSubscribe_Management
                 $re = sql_query('INSERT INTO ' . $GLOBALS['prefix_lms'] . "_courseuser
 									(iduser, idcourse, edition_id, level, waiting, subscribed_by, date_inscr)
 									VALUES ('" . $id_user . "', '" . $id_course . "', '0', '3', '" . $waiting . "', '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "', '" . date('Y-m-d H:i:s') . "')");
+                $this->auditSelfSubscription($id_user, $id_course, (bool) $re, $waiting);
                 if ($re) {
                     addUserToTimeTable($id_user, $id_course, 0);
                 } else {

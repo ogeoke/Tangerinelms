@@ -143,6 +143,7 @@ class KbAlmsController extends AlmsController
                 $type, $env, $env_parent_id, $param, $alt_desc, $lang, $force_visible,
                 $is_mobile, $folders, $json_tags
             );
+            $this->auditKb('Knowledge Base Resource Categorization', 'Resource added to the knowledge base', 'kb.resource_created', 'kb_resource', $res_id, $name, (bool) $res_id, [], ['Resource Type' => $type, 'Source' => $env, 'Source ID' => $r_item_id]);
 
             Util::jump_to('index.php?r=alms/kb/show');
         } elseif (isset($_POST['org_categorize_cancel'])) {
@@ -173,6 +174,7 @@ class KbAlmsController extends AlmsController
             $cat_sub_items = FormaLms\lib\Get::pReq('subcategorize_switch', DOTY_INT);
 
             $kbres->saveResourceSubCategorizePref($res_id, $cat_sub_items);
+            $this->auditKb('Knowledge Base Resource Edit', 'Resource sub-item categorization preference changed', 'kb.resource_updated', 'kb_resource', $res_id, null, true, [], ['Categorize sub items' => $cat_sub_items]);
 
             Util::jump_to('index.php?r=alms/kb/show&amp;success=1');
             //Util::jump_to('index.php?r=alms/kb/edit&amp;id='.$res_id);
@@ -196,10 +198,12 @@ class KbAlmsController extends AlmsController
             $folders = FormaLms\lib\Get::req('h_selected_folders', DOTY_STRING, '');
             $json_tags = Util::strip_slashes(FormaLms\lib\Get::req('tag_list', DOTY_STRING, '[]'));
 
+            $edited_res_id = $res_id;
             $res_id = $kbres->saveResource($res_id, $name, $original_name, $desc, $r_item_id,
                 $type, $env, $env_parent_id, $param, $alt_desc, $lang, $force_visible,
                 $is_mobile, $folders, $json_tags
             );
+            $this->auditKb('Knowledge Base Resource Edit', 'Knowledge base resource updated', 'kb.resource_updated', 'kb_resource', $edited_res_id, $name, (bool) $res_id, [], ['Resource Type' => $type, 'Source' => $env, 'Force visible' => $force_visible]);
 
             Util::jump_to('index.php?r=alms/kb/show&res=' . ($res_id ? 'ok' : 'err'));
         } elseif (isset($_POST['org_categorize_cancel'])) {
@@ -337,10 +341,31 @@ class KbAlmsController extends AlmsController
             return;
         }
 
+        $force_visible = FormaLms\lib\Get::req('is_active', DOTY_INT, 0) ? 0 : 1;
+        $res_id = FormaLms\lib\Get::req('id', DOTY_INT, 0);
         $this->model->update(
-            ['force_visible' => (FormaLms\lib\Get::req('is_active', DOTY_INT, 0) ? 0 : 1)],
-                ['res_id==' => FormaLms\lib\Get::req('id', DOTY_INT, 0)]
+            ['force_visible' => $force_visible],
+                ['res_id==' => $res_id]
         );
+        $this->auditKb('Knowledge Base Resource Visibility Change', $force_visible ? 'Resource forced visible' : 'Resource no longer forced visible', 'kb.resource_updated', 'kb_resource', $res_id, null, true, [], ['Force visible' => $force_visible ? 'Yes' : 'No']);
+    }
+
+    /**
+     * Audit event for a knowledge base change.
+     */
+    private function auditKb($action, $summary, $eventType, $type, $id, $name, $ok, array $changes = [], array $context = [])
+    {
+        \FormaLms\lib\Audit\AuditLog::record($action, [
+            'summary' => $ok ? $summary : $summary . ' (operation failed)',
+            'event_type' => $eventType,
+            'category' => 'course',
+            'result' => $ok ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+            'resource' => \FormaLms\lib\Audit\AuditLog::resource($type, $id, $name),
+            'changes' => $changes,
+            'context' => array_filter($context, static function ($value) {
+                return $value !== '' && $value !== null;
+            }),
+        ]);
     }
 
     protected function _getNodeActions($node)
@@ -666,6 +691,7 @@ class KbAlmsController extends AlmsController
                 $id_parent = 0;
             }
             $id = $this->model->addFolder($id_parent, $langs);
+            $this->auditKb('Knowledge Base Folder Creation', 'Knowledge base folder created', 'kb.folder_created', 'kb_folder', $id > 0 ? $id : null, is_array($langs) ? ($langs[Lang::get()] ?? reset($langs)) : null, $id > 0, [], ['Parent Folder ID' => $id_parent]);
             if ($id > 0) {
                 $output['success'] = true;
                 $nodedata = [
@@ -702,6 +728,7 @@ class KbAlmsController extends AlmsController
         $id = FormaLms\lib\Get::req('node_id', DOTY_INT, -1);
         $langs = FormaLms\lib\Get::req('modfolder', DOTY_MIXED, false);
         $res = $this->model->renameFolder($id, $langs);
+        $this->auditKb('Knowledge Base Folder Edit', 'Knowledge base folder renamed', 'kb.folder_updated', 'kb_folder', $id, is_array($langs) ? ($langs[Lang::get()] ?? reset($langs)) : null, (bool) $res);
         if ($res) {
             $output['success'] = true;
             $output['new_name'] = $langs [Lang::get()];
@@ -727,6 +754,7 @@ class KbAlmsController extends AlmsController
         $output = [];
         $root_name = FormaLms\lib\Get::req('modfolder_root', DOTY_STRING, '');
         $res = $this->model->renameRootFolder($root_name);
+        $this->auditKb('Knowledge Base Folder Edit', 'Knowledge base root folder renamed', 'kb.folder_updated', 'kb_folder', 0, $root_name, (bool) $res);
         if ($res) {
             $output['success'] = true;
             $output['new_name'] = $root_name;
@@ -752,7 +780,9 @@ class KbAlmsController extends AlmsController
         $output = ['success' => false];
         $id = FormaLms\lib\Get::req('node_id', DOTY_INT, -1);
         if ($id > 0) {
+            $folder_name = $this->model->getFolderTranslation($id, Lang::get()); // read before it is deleted
             $output['success'] = $this->model->deleteFolder($id, true);
+            $this->auditKb('Knowledge Base Folder Deletion', 'Knowledge base folder deleted', 'kb.folder_deleted', 'kb_folder', $id, $folder_name, (bool) $output['success']);
         }
         echo $this->json->encode($output);
     }

@@ -59,8 +59,25 @@ class LicmgrAlmsController extends AlmsController
             exit;
         }
 
-        if (\Plugin\LicenseManager\Licmgr::isLicenseValid($serialKey, $licenseKey)) {
+        $isValidLicense = \Plugin\LicenseManager\Licmgr::isLicenseValid($serialKey, $licenseKey);
+        if (!$isValidLicense) {
+            \FormaLms\lib\Audit\AuditLog::record('License Update', [
+                'summary' => 'Platform license update rejected: invalid license key or serial number (keys not logged)',
+                'event_type' => 'license.updated',
+                'category' => 'settings',
+                'resource' => \FormaLms\lib\Audit\AuditLog::resource('license', null, 'Platform license', ['label' => 'License']),
+                'result' => \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+            ]);
+        }
+        if ($isValidLicense) {
             $res = $this->model->saveLicense($serialKey, $licenseKey);
+            \FormaLms\lib\Audit\AuditLog::record('License Update', [
+                'summary' => $res ? 'Platform license updated (keys not logged)' : 'Platform license update failed (keys not logged)',
+                'event_type' => 'license.updated',
+                'category' => 'settings',
+                'resource' => \FormaLms\lib\Audit\AuditLog::resource('license', null, 'Platform license', ['label' => 'License']),
+                'result' => $res ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+            ]);
             if ($res) {
                 $output = [
                     'success' => true,

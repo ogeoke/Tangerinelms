@@ -1355,6 +1355,15 @@ class FunctionalrolesAdmController extends AdmController
             }
         }
 
+        \FormaLms\lib\Audit\AuditLog::record('Role Competence Properties Update', [
+            'summary' => 'Competence score/expiration properties of a functional role updated',
+            'event_type' => 'functional_role.updated',
+            'category' => 'competence',
+            'resource' => \FormaLms\lib\Audit\AuditLog::resource('functional_role', $id_fncrole, $this->model->getFunctionalRoleName($id_fncrole), ['label' => 'Functional Role']),
+            'context' => ['Competences Updated' => $count, 'Competences Submitted' => count($properties)],
+            'result' => $count > 0 ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+        ]);
+
         Util::jump_to($back_url . '&res=' . ($count > 0 ? 'ok_competences' : 'err_competences'));
     }
 

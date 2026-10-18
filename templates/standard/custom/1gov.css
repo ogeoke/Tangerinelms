@@ -30,9 +30,9 @@
 
   --onegov-sidebar-bg: #ededed;
   --onegov-sidebar-bg2: #f5f5f5;
-  --onegov-govapps-width: 70px;
+  --onegov-govapps-width: 67.2px;
   --onegov-lmsmenu-width: 270px;
-  --onegov-sidebar-width: calc(var(--onegov-govapps-width) + var(--onegov-lmsmenu-width)); /* 340px */
+  --onegov-sidebar-width: calc(var(--onegov-govapps-width) + var(--onegov-lmsmenu-width)); /* 337.2px */
 }
 
 @import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
@@ -446,20 +446,26 @@ body.dark-skin .tabs-wrapper > ul.nav-underline > li.active {
 }
 
 .onegov-app-switcher-menu {
-  width: 280px;
-  padding: 20px;
-  border-radius: 12px;
+  width: 288px !important; /* beats AdminLTE's .main-header .navbar-nav > li.dropdown > .dropdown-menu { width: auto } */
+  padding: 10px;
+  border: 0 !important;
+  border-radius: 8px;
   background: var(--color-white);
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.12) !important;
-  border: 1px solid var(--color-ui-grey) !important;
   transform-origin: top right;
   left: auto !important;
   right: 0 !important;
   margin-top: 8px !important;
 }
 
+/* Beats .theme-primary.light-skin .main-header .dropdown-menu (border + shadow) */
+.theme-primary.light-skin .main-header .dropdown-menu.onegov-app-switcher-menu {
+  border: 0 !important;
+  box-shadow: 0 0 0 1px rgba(50, 51, 56, 0.1), 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1) !important;
+}
+
 .dropdown-menu.onegov-app-switcher-menu {
-  padding: 1rem !important;
+  padding: 10px !important;
+  font-size: 14px !important;
 }
 
 .onegov-apps-grid {
@@ -472,59 +478,70 @@ body.dark-skin .tabs-wrapper > ul.nav-underline > li.active {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
+  gap: 8px;
   text-align: center;
   text-decoration: none !important;
   color: var(--color-dark) !important;
   transition: transform 0.2s ease, background-color 0.2s ease;
-  padding: 12px 8px;
+  padding: 0;
   border-radius: 8px;
 }
 
 .onegov-app-item:hover {
-  transform: translateY(-2px);
-  background-color: var(--color-ui-riverstone);
+  /* transform: translateY(-2px);
+  background-color: var(--color-ui-riverstone); */
+}
+
+.onegov-app-logo-box {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 109, 67, 0.1); /* var(--color-primary) at 10% */
 }
 
 .onegov-app-logo {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  margin-bottom: 8px;
+  width: 40px;
+  height: 40px;
   object-fit: contain;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-  background-color: var(--color-white);
-  padding: 4px;
-  border: 1px solid var(--color-ui-grey);
+  transform: scale(1.25);
 }
 
 .onegov-app-name {
   font-size: 12px;
-  font-weight: 600;
-  line-height: 1.4;
+  font-weight: 500;
+  line-height: 16px;
   color: var(--color-dark);
 }
 
 .onegov-app-switcher-divider {
   height: 1px;
   background-color: var(--color-ui-grey);
-  margin: 16px 0;
+  margin: 0;
 }
 
 .onegov-admin-btn-wrapper {
-  display: flex;
-  justify-content: center;
-  width: 100%;
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 16px;
 }
 
 .onegov-admin-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 6px;
   border: 1px solid var(--color-primary);
   color: var(--color-white) !important;
   background-color: var(--color-primary);
-  padding: 8px 16px;
+  height: 36px;
+  padding: 0 10px;
+  font-size: 14px;
+  font-weight: 500;
   border-radius: 8px;
   text-decoration: none !important;
   transition: all 0.2s ease;
@@ -649,21 +666,6 @@ body.theme-primary.light-skin.fixed .wrapper {
 
 .theme-primary.light-skin .main-header .push-btn span.icon-Align-left span::before {
   opacity: 1 !important;
-}
-
-.theme-primary.light-skin .main-header .push-btn:hover i,
-.theme-primary.light-skin .main-header .push-btn:hover i.text-white,
-.theme-primary.light-skin .main-header .push-btn:hover .header-icon,
-.theme-primary.light-skin .main-header .push-btn:hover span,
-.theme-primary.light-skin .main-header .push-btn:hover span.icon-Align-left,
-.theme-primary.light-skin .main-header .push-btn:hover span.icon-Align-left span,
-.theme-primary.light-skin .main-header .push-btn:focus i,
-.theme-primary.light-skin .main-header .push-btn:focus i.text-white,
-.theme-primary.light-skin .main-header .push-btn:focus .header-icon,
-.theme-primary.light-skin .main-header .push-btn:focus span,
-.theme-primary.light-skin .main-header .push-btn:focus span.icon-Align-left,
-.theme-primary.light-skin .main-header .push-btn:focus span.icon-Align-left span {
-  color: var(--color-white) !important;
 }
 
 .theme-primary.light-skin .main-header .bg-theme {
@@ -2086,14 +2088,20 @@ body.sidebar-collapse {
   border: none !important;
   font-size: 20px !important;
   cursor: pointer;
-  padding: 8px !important;
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+  min-height: 32px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border-radius: 8px !important;
   display: inline-flex !important;
   align-items: center;
   justify-content: center;
 }
 .onegov-apps-toggle-box .push-btn > svg {
-  width: 20px;
-  height: 20px;
+  width: 16px;
+  height: 16px;
   color: #333 !important;
   flex: 0 0 auto;
 }
@@ -2116,17 +2124,18 @@ body.sidebar-collapse {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 0 0 24px 0;
+  padding: 0;
   box-sizing: border-box;
   z-index: 10;
   border-right: 1px solid var(--onegov-border-color);
 }
 
 .onegov-apps-sidebar-grid {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  align-items: center;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  padding: 10px;
+  box-sizing: border-box;
   width: 100%;
 }
 
@@ -2136,6 +2145,8 @@ body.sidebar-collapse {
   align-items: center;
   text-align: center;
   width: 100%;
+  gap: 8px;
+  overflow: hidden;
   color: #555 !important;
   text-decoration: none !important;
   transition: color 0.2s ease;
@@ -2153,10 +2164,8 @@ body.sidebar-collapse {
   align-items: center;
   justify-content: center;
   border-radius: 12px;
-  margin-bottom: 4px;
-  background: transparent !important;
-  background-color: transparent !important;
-  box-shadow: none !important;
+  overflow: hidden;
+  background: rgba(0, 109, 67, 0.1); /* var(--color-primary) at 10% */
   transition: transform 0.2s ease;
 }
 
@@ -2165,7 +2174,6 @@ body.sidebar-collapse {
     width: 24px;
     height: 24px;
     border-radius: 6px;
-    margin-bottom: 6px;
     background-color: var(--color-primary) !important;
 }
 .onegov-apps-sidebar-icon-box.shield-box svg {
@@ -2186,33 +2194,24 @@ body.sidebar-collapse {
   transform: translateY(-2px);
 }
 
-.onegov-apps-sidebar-item:hover .onegov-apps-sidebar-icon-box:not(.shield-box) {
-  background: transparent !important;
-  background-color: transparent !important;
-  box-shadow: none !important;
-}
-
-.onegov-apps-sidebar-item.active .onegov-apps-sidebar-icon-box:not(.shield-box) {
-  background: transparent !important;
-  background-color: transparent !important;
-  box-shadow: none !important;
-}
-
 .onegov-apps-sidebar-logo {
-  max-width: 24px;
-  max-height: 24px;
+  width: 40px;
+  height: 40px;
   object-fit: contain;
+  transform: scale(1.5);
 }
 
 .onegov-apps-sidebar-name {
-  display: block;
-  font-size: 10px;
-  font-weight: 600;
-  margin-top: 2px;
-  max-width: 64px;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  max-width: 100%;
+  font-size: 12.8px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  overflow-wrap: break-word;
 }
 
 .onegov-apps-sidebar-top-group {
@@ -2220,7 +2219,7 @@ body.sidebar-collapse {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 16px;
 }
 
 .onegov-apps-sidebar-bottom-group {
@@ -2231,26 +2230,27 @@ body.sidebar-collapse {
 }
 
 .onegov-sidebar-divider {
-  width: 50px;
+  width: 100%;
   height: 1px;
   background-color: var(--onegov-border-color);
-  margin: 15px 0;
+  margin: 0;
 }
 
 .onegov-apps-sidebar-footer {
   display: flex;
-  justify-content: center;
+  justify-content: flex-start;
   width: 100%;
+  padding: 10px;
+  box-sizing: border-box;
 }
 
 .onegov-sidebar-footer-logo {
-  max-width: 32px;
-  max-height: 32px;
+  width: 44px;
+  height: 44px;
   object-fit: contain;
-  margin-top: 20px;
   opacity: 0.8;
   transition: opacity 0.2s ease;
-  border-radius: 100%;
+  border-radius: 12px;
 }
 
 .onegov-sidebar-footer-logo:hover {
@@ -2644,6 +2644,11 @@ html body .sidebar-menu > li.active:not(.treeview) {
     margin-left: 0 !important;
     padding-top: 0 !important;
 }
+/* The shell rule above sets height:auto on every content-wrapper, which collapses the SCORM iframe to its 150px default */
+.modal.scorm-modal .modal-container .content-wrapper {
+    height: 100% !important;
+    min-height: 0 !important;
+}
 
 html, body.fixed, body.fixed .wrapper, body.fixed .content-wrapper {
     height: auto !important;
@@ -2912,7 +2917,6 @@ html[data-theme="dark"] .onegov-apps-sidebar-item.active .onegov-apps-sidebar-na
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  margin-bottom: 6px !important;
   transition: opacity 0.2s ease, filter 0.2s ease !important;
 }
 
@@ -2935,7 +2939,7 @@ html[data-theme="dark"] .onegov-apps-sidebar-item.active .onegov-apps-sidebar-na
 }
 
 .onegov-admin-sidebar-item .onegov-apps-sidebar-name {
-  font-size: 0.7rem !important;
+  font-size: 11.2px !important;
   font-weight: 600 !important;
   line-height: 1.25 !important;
   min-width: 0 !important;
@@ -3246,15 +3250,13 @@ html[data-theme="light"] {
    1Gov App Switcher Dropdown Header & Dark Mode Support
    ========================================================================== */
 .onegov-app-switcher-header {
-  padding: 0 0 12px 0;
-  margin-bottom: 12px;
-  border-bottom: 1px solid var(--color-ui-grey, #e5e7eb);
+  margin-bottom: 18px; /* gap 10px + space-y-2 8px */
 }
 
 .onegov-app-switcher-title {
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
   color: var(--color-dark, #1f2937);
   display: block;
 }
@@ -3490,6 +3492,17 @@ body.sidebar-collapse .onegov-lms-menu-sidebar .sidebar-menu li.header {
   font-weight: 600 !important;
   color: #6b7280 !important;
   text-transform: uppercase !important;
+}
+
+/* AdminLTE's .sidebar-mini.sidebar-collapse rule (templates/modern style.css, min-width 768px) zeroes section
+   headers. The mobile/tablet toggle opens the drawer without clearing sidebar-collapse, so restore them while open. */
+@media (max-width: 991px) {
+  body.sidebar-open .sidebar-menu li.header {
+    height: auto !important;
+    width: auto !important;
+    visibility: visible !important;
+    overflow: visible !important;
+  }
 }
 
 .light-skin .onegov-lms-menu-sidebar .sidebar-menu > li > a,
@@ -3772,4 +3785,43 @@ body.dark-skin .onegov-lms-menu-sidebar .sidebar-menu .treeview-menu li.active >
 body.dark-skin .onegov-lms-menu-sidebar .sidebar-menu .treeview-menu li.active > a :is(span, i, svg) {
   color: #34d399 !important;
   stroke: #34d399 !important;
+}
+
+/* --- Small screens mirror the ECMS header: 48px tall, 32px icon buttons with 16px icons
+   (network 20px), 8px between icons. On phones the header logo steps aside, since the
+   toolbar (language, network, theme, alerts, apps, profile) needs the width. The sidebar
+   drawer already shows the same logo. --- */
+@media (max-width: 767.98px) {
+  /* html:root beats the inline :root rule in base.html.twig, which sets the same variable to 3.25rem */
+  html:root {
+    --onegov-header-height: 3.2rem;
+  }
+
+  /* the view switch takes the language picker's place on small screens */
+  html .onegov-main-header .navbar-custom-menu > .navbar-nav > li.custom-language-picker {
+    display: none !important;
+  }
+
+  /* icon buttons are 32px as in the ECMS header; the theme's 40px minimum is too wide. The profile button keeps its width. */
+  .theme-primary.light-skin .onegov-main-header .navbar-custom-menu > .navbar-nav > li:not(.user-menu) > a.waves-effect {
+    min-width: 32px !important;
+    width: 32px !important;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .theme-primary.light-skin .onegov-main-header {
+    padding: 0 0 0 8px !important;
+  }
+
+  .theme-primary.light-skin .onegov-main-header .onegov-header-logo-box {
+    display: none !important;
+  }
+}
+
+/* Very small phones (320px to 359px): the network status dot goes too. */
+@media (max-width: 359.98px) {
+  .theme-primary.light-skin .onegov-main-header .navbar-custom-menu > .navbar-nav > li.network-menu {
+    display: none !important;
+  }
 }

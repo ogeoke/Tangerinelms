@@ -945,6 +945,14 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         $excel = $excel_header . $excel_data;
 
+        \FormaLms\lib\Audit\AuditLog::record('Reservation Registrations Export', [
+            'summary' => 'Users registered to a reservation event exported to Excel',
+            'event_type' => 'reservation.registrations_exported',
+            'category' => 'report',
+            'resource' => \FormaLms\lib\Audit\AuditLog::resource('reservation_event', $id_event),
+            'context' => ['Users exported' => is_array($user_info) ? count($user_info) : 0, 'Format' => 'XLS'],
+        ]);
+
         header('Content-type: application/x-msdownload');
         header('Content-Disposition: attachment; filename=students.xls');
         header('Pragma: no-cache');
@@ -1134,6 +1142,13 @@ function setRoomViewPerm()
 
         $roomperm->addReservationPerm('view', $id_event, $arr_selection);
         $roomperm->removeReservationPerm('view', $id_event, $arr_unselected);
+        \FormaLms\lib\Audit\AuditLog::record('Reservation View Permission Edit', [
+            'summary' => 'Users allowed to view a reservation event updated',
+            'event_type' => 'reservation.permissions_updated',
+            'category' => 'course',
+            'resource' => \FormaLms\lib\Audit\AuditLog::resource('reservation_event', $id_event),
+            'context' => ['Users selected' => count((array) $arr_selection)],
+        ]);
 
         Util::jump_to(str_replace('&amp;', '&', $back_url));
     } elseif (isset($_POST['cancelselector'])) {

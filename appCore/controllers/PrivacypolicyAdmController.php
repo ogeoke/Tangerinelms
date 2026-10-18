@@ -142,7 +142,16 @@ class PrivacypolicyAdmController extends AdmController
         }
 
         $id_policy = FormaLms\lib\Get::req('id', DOTY_INT, -1);
+        $auditPolicyName = $id_policy > 0 ? $this->model->getPolicyName($id_policy) : null;
         $output['success'] = ($id_policy > 0 ? $this->model->deletePolicy($id_policy) : false);
+        if ($output['success']) {
+            \FormaLms\lib\Audit\AuditLog::record('Privacy Policy Deletion', [
+                'summary' => 'Privacy policy deleted',
+                'event_type' => 'privacy_policy.deleted',
+                'category' => 'settings',
+                'resource' => \FormaLms\lib\Audit\AuditLog::resource('privacy_policy', $id_policy, $auditPolicyName, ['label' => 'Privacy Policy']),
+            ]);
+        }
         echo $this->json->encode($output);
     }
 
@@ -189,6 +198,14 @@ class PrivacypolicyAdmController extends AdmController
 
         $res = $this->model->createPolicy($name, $translations);
         $output = ['success' => $res ? true : false];
+        if ($res) {
+            \FormaLms\lib\Audit\AuditLog::record('Privacy Policy Creation', [
+                'summary' => 'Privacy policy created',
+                'event_type' => 'privacy_policy.created',
+                'category' => 'settings',
+                'resource' => \FormaLms\lib\Audit\AuditLog::resource('privacy_policy', is_numeric($res) ? $res : null, $name, ['label' => 'Privacy Policy']),
+            ]);
+        }
 
         echo $this->json->encode($output);
 
@@ -263,8 +280,24 @@ class PrivacypolicyAdmController extends AdmController
         $translations = FormaLms\lib\Get::req('translation', DOTY_MIXED, false);
 
 
+        $auditOldName = $this->model->getPolicyName($id_policy);
+        $auditOldDefault = $this->model->getPolicyIsDefault($id_policy);
         $res = $this->model->updatePolicy($id_policy, $name, $is_default, $reset_policy, $translations);
         $output = ['success' => $res ? true : false];
+        if ($res) {
+            \FormaLms\lib\Audit\AuditLog::record('Privacy Policy Edit', [
+                'summary' => 'Privacy policy updated',
+                'event_type' => 'privacy_policy.updated',
+                'category' => 'settings',
+                'resource' => \FormaLms\lib\Audit\AuditLog::resource('privacy_policy', $id_policy, $name, ['label' => 'Privacy Policy']),
+                'changes' => \FormaLms\lib\Audit\AuditLog::diff(
+                    ['name' => $auditOldName, 'is_default' => $auditOldDefault],
+                    ['name' => $name, 'is_default' => $is_default],
+                    ['values' => ['is_default' => ['0' => 'No', '1' => 'Yes']]]
+                ),
+                'context' => ['Users Must Accept Again' => $reset_policy ? 'yes' : 'no', 'Translations Saved' => is_array($translations) ? count($translations) : 0],
+            ]);
+        }
 
         echo $this->json->encode($output);
 
@@ -318,12 +351,28 @@ class PrivacypolicyAdmController extends AdmController
             if (!empty($list)) {
                 $res = $this->model->setOrgchartAssignment($id_policy, $list);
                 $output['success'] = $res ? true : false;
+                if ($res) {
+                    \FormaLms\lib\Audit\AuditLog::record('Privacy Policy Assignment', [
+                        'summary' => 'Privacy policy assigned to organization chart nodes',
+                        'event_type' => 'privacy_policy.updated',
+                        'category' => 'settings',
+                        'resource' => \FormaLms\lib\Audit\AuditLog::resource('privacy_policy', $id_policy, $this->model->getPolicyName($id_policy), ['label' => 'Privacy Policy']),
+                        'context' => ['Org Chart Nodes' => implode(', ', $list)],
+                    ]);
+                }
             }
         } elseif (!empty($old_selection)) {
             // if we are unselecting an item we doesn't return the
             // error in case the (new) selection is empty:
             $res = $this->model->resetOrgchartAssignment($id_policy, $list);
             $output['success'] = true;
+            \FormaLms\lib\Audit\AuditLog::record('Privacy Policy Assignment', [
+                'summary' => 'Privacy policy unassigned from organization chart nodes',
+                'event_type' => 'privacy_policy.updated',
+                'category' => 'settings',
+                'resource' => \FormaLms\lib\Audit\AuditLog::resource('privacy_policy', $id_policy, $this->model->getPolicyName($id_policy), ['label' => 'Privacy Policy']),
+                'context' => ['Previous Org Chart Nodes' => $old_selection],
+            ]);
         }
         echo $this->json->encode($output);
     }

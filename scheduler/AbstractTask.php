@@ -70,10 +70,13 @@ abstract class AbstractTask implements TaskInterface {
     protected function logLastRunTimestamp(): void {
         $name = $this->getName();
         $now = date('Y-m-d H:i:s');
-        $sql = "INSERT INTO task_runs (task_name, last_run)
-                VALUES ('$name', '$now')
-                ON DUPLICATE KEY UPDATE last_run = '$now'";
-        sql_query( $sql);
+        // update or insert in two steps: "ON DUPLICATE KEY UPDATE" is MySQL only, and on SQL Server the run was never recorded, so every task ran at every tick
+        $res = sql_query("SELECT last_run FROM task_runs WHERE task_name = '$name'");
+        if ($res && sql_num_rows($res) > 0) {
+            sql_query("UPDATE task_runs SET last_run = '$now' WHERE task_name = '$name'");
+        } else {
+            sql_query("INSERT INTO task_runs (task_name, last_run) VALUES ('$name', '$now')");
+        }
     }
 
     public function isDue(DateTime $now): bool {

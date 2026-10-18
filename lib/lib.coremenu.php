@@ -546,6 +546,12 @@ SQL;
     public static function userHasMenuAccess(int $idMenu): bool
     {
         $menu = self::get($idMenu);
+
+        // the Service Account page is closed to operator sessions (the controller enforces it too): hide its entry
+        if (($menu->mvc_path ?? '') === 'adm/serviceaccount/show' && \FormaLms\lib\ServiceAccount\ServiceOperator::isOperatorSession()) {
+            return false;
+        }
+
         $aclManager = \FormaLms\lib\Forma::getAclManager();
 
         $roleIdst = $aclManager->getRole(false, $menu->role)[0];

@@ -392,10 +392,6 @@ if ($permissions["add"]) {
         "</span></a>";
 }
 
-// plugins may add actions next to "New" (each an html link)
-$listActions = Events::trigger('lms.course.list.actions', ['permissions' => $permissions, 'actions' => '']);
-$_table_params["rel_actions"] .= $listActions['actions'] ?? '';
-
 if ($permissions["subscribe"]) {
     $_table_params["rel_actions"] .=
         ' <a href="index.php?r=adm/userselector/show&instance=multiplecoursesubscription&clearSelection=true"><i data-lucide="users" class="me-5"></i><span>' .

@@ -80,7 +80,7 @@ if ($overview !== null) {
     <?php } elseif ($section === 'faqs') { ?>
         <p><?= $tr('The AI drafts answers for the questions learners asked that the course could not answer. They are drafts: you read them, tick the ones you want, and they are added to the FAQ you came from.') ?></p>
     <?php } else { ?>
-        <p><?= $tr('The AI helps with this course: test questions, a description with objectives and an outline, or answers for the questions learners asked that the course could not answer. Everything it writes is a draft. You read it, change it, and only then use it.') ?></p>
+        <p><?= $tr('The AI helps with this course: test questions or answers for the questions learners asked that the course could not answer. Everything it writes is a draft. You read it, change it, and only then use it.') ?></p>
     <?php } ?>
 
     <?php if ($section !== 'faqs') { ?>
@@ -121,13 +121,6 @@ if ($overview !== null) {
             <p class="cc-note"><?= $tr('Drafting can take up to a minute. The AI can make mistakes: check every question and every claim against your material. A test is made only when you choose to, and it is hidden until you open it.') ?></p>
         </section>
 
-        <?php if ($section === '') { ?>
-        <section class="cc-section" id="cc-outline">
-            <h2><?= $tr('3. Description and outline') ?></h2>
-            <p><?= $tr('A course description, learning objectives and an outline, from the material above.') ?></p>
-            <button type="submit" class="forma-button forma-button--border" formaction="index.php?r=alms/coursecreator/outline"><?= $tr('Draft description, objectives and outline') ?></button>
-        </section>
-        <?php } ?>
     <?= \Plugin\KnowledgeAssistant\Core\Support\Signature::field() ?></form>
     <?php } ?>
 

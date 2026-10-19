@@ -1386,6 +1386,8 @@
         form.querySelector('[name="sort_order"]').value = this.getAttribute('data-sort-order') || '0';
         var status = form.querySelector('[name="status"][value="' + (this.getAttribute('data-status') || 'active') + '"]');
         if (status) { status.checked = true; }
+        var globalBox = form.querySelector('[name="is_global"]');
+        if (globalBox) { globalBox.checked = this.getAttribute('data-global') === '1'; }
         Array.from(form.querySelector('[name="parent_id"]').options).forEach(function (option) {
             option.disabled = option.value === id;
         });
@@ -1416,7 +1418,7 @@
         }
         var saveButton = form.querySelector('.kr-category-save');
         saveButton.disabled = true;
-        post('savecategoryajax', {
+        var payload = {
             id: form.querySelector('[name="id"]').value,
             name: name,
             slug: form.querySelector('[name="slug"]').value,
@@ -1424,7 +1426,11 @@
             status: form.querySelector('[name="status"]:checked').value,
             sort_order: form.querySelector('[name="sort_order"]').value,
             description: form.querySelector('[name="description"]').value
-        }).then(function (json) {
+        };
+        // present only for the platform administrator of a cloud installation
+        var globalBox = form.querySelector('[name="is_global"]');
+        if (globalBox) { payload.is_global = globalBox.checked ? '1' : '0'; }
+        post('savecategoryajax', payload).then(function (json) {
             if (json.success) { window.location.reload(); return; }
             errors.textContent = json.errors && json.errors.length ? json.errors.join(' ') : 'The category could not be saved.';
             errors.classList.remove('d-none');

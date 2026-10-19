@@ -98,7 +98,13 @@ class KnowledgerepoAdmController extends AdmController
             'category_id' => (int)\FormaLms\lib\Get::req('filter_category', DOTY_INT, 0),
             'tag_id' => (int)\FormaLms\lib\Get::req('filter_tag', DOTY_INT, 0),
             'featured' => \FormaLms\lib\Get::req('filter_featured', DOTY_ALPHANUM, ''),
+            'scope' => '',
         ];
+        $scopeOptions = $this->scopeOptions();
+        if ($scopeOptions) {
+            $requestedScope = (string)\FormaLms\lib\Get::req('filter_scope', DOTY_ALPHANUM, (string)array_key_first($scopeOptions));
+            $filters['scope'] = array_key_exists($requestedScope, $scopeOptions) ? $requestedScope : (string)array_key_first($scopeOptions);
+        }
 
         $list = $this->model->listItems($filters, $startIndex, $results, $sort, $dir);
         $rows = $list['rows'];
@@ -131,6 +137,7 @@ class KnowledgerepoAdmController extends AdmController
             . '&filter_category=' . (int)$filters['category_id']
             . '&filter_tag=' . (int)$filters['tag_id']
             . '&filter_featured=' . urlencode((string)$filters['featured'])
+            . '&filter_scope=' . urlencode($filters['scope'])
             . '&sort=' . urlencode($sort) . '&dir=' . urlencode($dir)
             . '&per_page=' . $results;
 
@@ -139,13 +146,14 @@ class KnowledgerepoAdmController extends AdmController
             $tagsOptions[$tag['id']] = $tag['name'];
         }
 
-        $rawStats = $this->model->getStats();
+        $rawStats = $this->model->getStats($filters['scope']);
         $stats = [
             'total_items' => (int)$rawStats['total'],
             'published' => (int)($rawStats['by_status']['published'] ?? 0),
             'draft' => (int)($rawStats['by_status']['draft'] ?? 0),
             'expired' => (int)$rawStats['expired'],
             'views_30d' => (int)$rawStats['views_30d'],
+            'global_available' => (int)$rawStats['global_available'],
         ];
 
         $pagination = $this->buildPagination($page, $results, $total, $queryBase);
@@ -166,7 +174,8 @@ class KnowledgerepoAdmController extends AdmController
                 || $filters['status'] !== ''
                 || $filters['category_id'] > 0
                 || $filters['tag_id'] > 0
-                || $filters['featured'] !== '',
+                || $filters['featured'] !== ''
+                || ($scopeOptions && $filters['scope'] !== (string)array_key_first($scopeOptions)),
             'typeOptions' => $this->typeOptions(true),
             'statusOptions' => $this->statusOptions(true),
             'categoryOptions' => $this->categoryOptionsWithAll(),
@@ -176,6 +185,8 @@ class KnowledgerepoAdmController extends AdmController
                 '0' => Lang::t('_NO', 'standard'),
             ],
             'tagOptions' => $tagsOptions,
+            'scopeOptions' => $scopeOptions,
+            'isTenantViewer' => \Plugin\KnowledgeRepository\KnowledgeTenantScope::tenantId() !== null,
             'mostViewed' => $this->model->getMostViewed(5),
             'mostDownloaded' => $this->model->getMostDownloaded(5),
             'pagination' => $pagination,
@@ -229,6 +240,10 @@ class KnowledgerepoAdmController extends AdmController
             UIFeedback::error('Knowledge item not found');
             Util::jump_to('index.php?r=adm/knowledgerepo/show&error=1');
         }
+        if (empty($item['can_edit'])) {
+            // global knowledge seen by a tenant: read-only preview
+            Util::jump_to('index.php?r=adm/knowledgerepo/view&id=' . $id);
+        }
         if (is_array($prefill)) {
             $item = array_merge($item, $prefill, ['id' => $id]);
         }
@@ -248,6 +263,11 @@ class KnowledgerepoAdmController extends AdmController
             $blocks[] = $this->renderBlockPartial($block, $attachmentsGrouped['content'][$blockId] ?? []);
         }
 
+        $owner = $id > 0
+            ? \Plugin\KnowledgeRepository\KnowledgeTenantScope::ownerOf($item)
+            : \Plugin\KnowledgeRepository\KnowledgeTenantScope::newOwner(false);
+        $owner['is_global'] = false; // a global item may move back to any platform category; the save validates it
+
         $this->render($mode, [
             'permissions' => $this->permissions,
             'mode' => $mode,
@@ -255,7 +275,8 @@ class KnowledgerepoAdmController extends AdmController
             'errors' => $errors,
             'typeOptions' => $this->typeOptions(false),
             'statusOptions' => $this->statusOptions(false),
-            'categoryOptions' => $this->categoryOptionsWithNone(),
+            'categoryOptions' => ['' => 'No category'] + $this->model->getCategoryOptions($owner),
+            'canManageGlobal' => \Plugin\KnowledgeRepository\KnowledgeTenantScope::canManageGlobal() && $owner['tenant_id'] === null,
             'availableTags' => $this->model->listTags(),
             'relatedOptions' => $this->model->getRelatedItemsForSelect($id),
             'krRelatedItems' => $this->buildRelatedItemsJson($item['related'] ?? []),
@@ -330,6 +351,8 @@ class KnowledgerepoAdmController extends AdmController
             'featured' => (bool)\FormaLms\lib\Get::pReq('featured', DOTY_MIXED, false),
             'expiry_date' => (string)\FormaLms\lib\Get::pReq('expiry_date', DOTY_STRING, ''),
             'user_id' => (int)\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(),
+            // only sent by the base Super Admin's form; anyone else posting it is refused by the service
+            'is_global' => array_key_exists('is_global', $_POST) ? (int)$_POST['is_global'] === 1 : null,
         ];
 
         $origin = $mode === 'create' ? $this->knowledgeAssistantOriginContext() : null;
@@ -866,7 +889,9 @@ class KnowledgerepoAdmController extends AdmController
         foreach ($allCategories as $category) {
             $label = str_repeat('— ', (int)$category['depth']) . $category['name'];
             $parentFilterOptions[(string)$category['id']] = $label;
-            $modalParentOptions[(string)$category['id']] = $label;
+            if (!empty($category['can_edit'])) {
+                $modalParentOptions[(string)$category['id']] = $label . (!empty($category['is_global']) ? ' (Global)' : '');
+            }
         }
 
         $this->render('categories', [
@@ -876,6 +901,8 @@ class KnowledgerepoAdmController extends AdmController
             'hasFilters' => $filters['search'] !== '' || $filters['status'] !== '' || $filters['parent'] !== 'all',
             'parentFilterOptions' => $parentFilterOptions,
             'modalParentOptions' => $modalParentOptions,
+            'canManageGlobal' => \Plugin\KnowledgeRepository\KnowledgeTenantScope::canManageGlobal(),
+            'showGlobal' => \Plugin\KnowledgeRepository\KnowledgeTenantScope::isCloud(),
             'total' => $total,
             'startIndex' => $startIndex,
             'perPage' => $results,
@@ -902,6 +929,7 @@ class KnowledgerepoAdmController extends AdmController
             'description' => (string)\FormaLms\lib\Get::pReq('description', DOTY_STRING, ''),
             'status' => (string)\FormaLms\lib\Get::pReq('status', DOTY_ALPHANUM, 'active'),
             'sort_order' => (int)\FormaLms\lib\Get::pReq('sort_order', DOTY_INT, 0),
+            'is_global' => array_key_exists('is_global', $_POST) ? (int)$_POST['is_global'] === 1 : null,
         ]);
 
         if (!empty($result['ok'])) {
@@ -930,6 +958,7 @@ class KnowledgerepoAdmController extends AdmController
             'description' => (string)\FormaLms\lib\Get::req('description', DOTY_STRING, ''),
             'status' => (string)\FormaLms\lib\Get::req('status', DOTY_ALPHANUM, 'active'),
             'sort_order' => (int)\FormaLms\lib\Get::req('sort_order', DOTY_INT, 0),
+            'is_global' => array_key_exists('is_global', $_POST) ? (int)$_POST['is_global'] === 1 : null,
         ]);
 
         if (!empty($result['ok'])) {
@@ -1189,6 +1218,7 @@ class KnowledgerepoAdmController extends AdmController
             'ajaxUrl' => 'ajax.adm_server.php?r=adm/knowledgerepo',
             'authenticRequest' => Util::getSignature(),
             'permissions' => $this->permissions,
+            'canEdit' => !empty($item['can_edit']),
             'analytics' => $this->model->getItemAnalytics((int)$item['id']),
         ]);
     }
@@ -1281,9 +1311,23 @@ class KnowledgerepoAdmController extends AdmController
         return ['' => 'All categories'] + $this->model->getCategoryOptions();
     }
 
-    private function categoryOptionsWithNone(): array
+    /**
+     * Ownership filter of the listing on a cloud installation, first option = default. The base Super Admin sees
+     * the whole platform; a tenant starts on its own knowledge so totals are not inflated by global knowledge.
+     */
+    private function scopeOptions(): array
     {
-        return ['' => 'No category'] + $this->model->getCategoryOptions();
+        if (!\Plugin\KnowledgeRepository\KnowledgeTenantScope::isCloud() || !\Plugin\KnowledgeRepository\KnowledgeTenantScope::hasColumns()) {
+            return [];
+        }
+        if (\Plugin\KnowledgeRepository\KnowledgeTenantScope::tenantId() !== null) {
+            return ['tenant' => "My Organization's Knowledge", 'global' => 'Global Knowledge', 'all' => 'All Accessible Knowledge'];
+        }
+        if (\Plugin\KnowledgeRepository\KnowledgeTenantScope::isPlatformAdmin()) {
+            return ['all' => 'All Knowledge', 'global' => 'Global Knowledge', 'tenant' => 'Tenant Knowledge'];
+        }
+
+        return ['all' => 'All Knowledge', 'global' => 'Global Knowledge', 'tenant' => 'Platform Knowledge'];
     }
 
     private function emptyItem(): array
@@ -1298,6 +1342,8 @@ class KnowledgerepoAdmController extends AdmController
             'category_id' => null,
             'category_name' => '',
             'is_featured' => 0,
+            'is_global' => 0,
+            'can_edit' => 1,
             'expiry_date' => null,
             'published_at' => null,
             'created_at' => null,

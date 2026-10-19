@@ -237,7 +237,7 @@
                             </div>
                             <input type="number" min="0" step="1" required class="form-control inline-input number" name="competence_points"
                                 value="<?php echo isset($pointSettings['competence_points']) && $pointSettings['competence_points'] !== '' ? $pointSettings['competence_points'] : 0; ?>">
-                            <span class="inline-span">points for every competence attained</span>
+                            <span class="inline-span"><?php echo is1Gov() ? 'points for every skill gained' : 'points for every competence attained'; ?></span>
                         </div>
                         <div class="form-group" style="margin-top:50px;">
                             <?php

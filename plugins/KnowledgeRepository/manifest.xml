@@ -3,7 +3,7 @@
     <title>Knowledge Repository</title>
     <author>Zercom Systems</author>
     <name>KnowledgeRepository</name>
-    <version>1.1.0</version>
+    <version>1.2.0</version>
     <description>Self-contained Knowledge Repository for admin, LMS and mobile clients.</description>
     <category>knowledge</category>
     <icon>database</icon>

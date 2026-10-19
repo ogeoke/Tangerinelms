@@ -80,6 +80,7 @@ CREATE TABLE IF NOT EXISTS knowledge_chat_events (
 
 CREATE TABLE IF NOT EXISTS knowledge_chat_unanswered (
     id INT AUTO_INCREMENT PRIMARY KEY,
+    tenant_id INT NOT NULL DEFAULT 0,
     normalized_question VARCHAR(191) NOT NULL,
     sample_question VARCHAR(500) NOT NULL,
     occurrence_count INT NOT NULL DEFAULT 1,
@@ -94,7 +95,7 @@ CREATE TABLE IF NOT EXISTS knowledge_chat_unanswered (
     resolved_by INT NULL,
     created_at DATETIME NOT NULL,
     updated_at DATETIME NOT NULL,
-    UNIQUE KEY kchat_unanswered_question (normalized_question),
+    UNIQUE KEY kchat_unanswered_tenant_question (tenant_id, normalized_question),
     KEY kchat_unanswered_priority (status, occurrence_count, last_seen_at),
     KEY kchat_unanswered_resolution (resolved_knowledge_item_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

@@ -3,6 +3,7 @@
 namespace Plugin\KnowledgeAssistant\Indexing;
 
 use Plugin\KnowledgeRepository\KnowledgeService;
+use Plugin\KnowledgeRepository\KnowledgeTenantScope;
 use Plugin\KnowledgeAssistant\Repository\KnowledgeChatChunkRepository;
 
 final class KnowledgeChatIndexer
@@ -18,16 +19,23 @@ final class KnowledgeChatIndexer
         $this->extractor = $extractor ?: new KnowledgeFileTextExtractor();
     }
 
+    /**
+     * The index holds every published item of every tenant; it runs without tenant rules because it is
+     * maintenance done for the platform (often inside an admin's request). Retrieval applies the asking user's
+     * tenant rules (DatabaseKnowledgeRetriever).
+     */
     public function reindexItem(int $knowledgeItemId): bool
     {
         if ($knowledgeItemId <= 0) {
             return false;
         }
-        $item = $this->knowledge->getVisibleItem($knowledgeItemId, false);
-        if ($item === null) {
-            return $this->removeItem($knowledgeItemId);
-        }
-        return $this->chunks->replaceItem($knowledgeItemId, $this->buildChunks($item));
+        return KnowledgeTenantScope::system(function () use ($knowledgeItemId): bool {
+            $item = $this->knowledge->getVisibleItem($knowledgeItemId, false);
+            if ($item === null) {
+                return $this->removeItem($knowledgeItemId);
+            }
+            return $this->chunks->replaceItem($knowledgeItemId, $this->buildChunks($item));
+        });
     }
 
     public function removeItem(int $knowledgeItemId): bool
@@ -42,6 +50,13 @@ final class KnowledgeChatIndexer
     }
 
     public function indexAllEligibleItems(): array
+    {
+        return KnowledgeTenantScope::system(function (): array {
+            return $this->indexAllAsSystem();
+        });
+    }
+
+    private function indexAllAsSystem(): array
     {
         $indexed = 0;
         $failed = [];

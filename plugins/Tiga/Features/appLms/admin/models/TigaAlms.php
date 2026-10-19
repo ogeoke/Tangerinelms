@@ -133,7 +133,7 @@ class TigaAlms extends Model
             'certificate' => ['field' => 'certificate_points', 'label' => 'Each certificate'],
             'test_completion' => ['field' => 'test_points', 'label' => 'Each successful test completion'],
             'discussion' => ['field' => 'discussion_points', 'label' => 'Each discussion topic or comment'],
-            'competency' => ['field' => 'competence_points', 'label' => 'Each competency attained'],
+            'competency' => ['field' => 'competence_points', 'label' => is1Gov() ? 'Each skill gained' : 'Each competency attained'],
         ];
 
         $rules = [];

@@ -18,7 +18,7 @@ class UsageReport extends SqlRepository
     /** the plugin names the table holds, as people know them */
     private const FEATURES = [
         'knowledgeassistant' => 'Knowledge Assistant',
-        'courseassistant' => 'Course Assistant',
+        'courseassistant' => 'Course help',
         'coursecreator' => 'Course Creator',
         'admininsights' => 'Admin Insights',
         'coursereco' => 'Course recommendations',

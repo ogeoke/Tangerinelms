@@ -55,7 +55,7 @@ final class OpenAiImageGenerator implements ImageGeneratorInterface
             $url = $endpoint['base'];
             $options = ['resolve' => [$endpoint['host'] . ':' . $endpoint['port'] . ':' . $endpoint['ip']], 'allow_http' => !$endpoint['secure']];
         } elseif ($this->apiKey === '') {
-            throw new AiException('The AI picture service has not been configured yet. Ask an administrator to enter the key in AI Core.');
+            throw new AiException('The AI picture service has not been configured yet. Ask an administrator to enter the key in the Knowledge Assistant settings.');
         }
         $headers = $this->apiKey !== '' ? ['Authorization: Bearer ' . $this->apiKey] : [];
         $reply = Http::postJson($url . '/images/generations', $headers, $this->payload($prompt, $shape), 10, $this->timeout, $options);
@@ -117,7 +117,7 @@ final class OpenAiImageGenerator implements ImageGeneratorInterface
                 : 'The key was refused by the picture service.';
         }
         if ($status === 404 || strpos($message, 'model') !== false) {
-            return 'The picture model is not available to this account. Ask an administrator to check the picture model in AI Core.';
+            return 'The picture model is not available to this account. Ask an administrator to check the picture model in the Knowledge Assistant settings.';
         }
         if ($status === 429) {
             return strpos($code . $message, 'quota') !== false || strpos($message, 'billing') !== false ? 'The picture service refused because of quota or billing limits.' : 'The picture service is busy. Please try again in a minute.';

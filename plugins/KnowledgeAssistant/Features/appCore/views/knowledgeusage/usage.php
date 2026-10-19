@@ -16,30 +16,9 @@ $sourceText = ['platform' => '', 'tenant' => 'set for this tenant by the platfor
 $busiest = max(array_column($days, 'tokens') ?: [0]);
 $most = max(1, $busiest);
 ?>
+<?php echo getContentHeader('AI usage and limits' . ($tenant === null ? '' : ': ' . $e($site)), [['label' => 'Knowledge AI Assistant', 'url' => 'index.php?r=adm/knowledgeassistant/show'], ['label' => 'Usage and limits', 'url' => '#']], 'What the AI features used this month, and the limits that apply.'); ?>
 <?php $active = 'usage'; include __DIR__ . '/../knowledgeassistant/_tabs.php'; ?>
-<style>
-    .aiu { max-width: 960px; }
-    .aiu h2 { margin: 24px 0 8px; font-size: 18px; }
-    .aiu .aiu-card { border: 1px solid #d5dbe1; border-radius: 8px; padding: 14px 18px; margin: 12px 0; background: #fff; color: #1d2733; }
-    .aiu .aiu-big { font-size: 28px; font-weight: 700; }
-    .aiu .aiu-muted { color: #5b6773; font-size: 13px; }
-    .aiu .aiu-bar { height: 12px; border-radius: 6px; background: #e8ecf0; overflow: hidden; margin: 8px 0; }
-    .aiu .aiu-bar > span { display: block; height: 100%; background: #2f7d4f; }
-    .aiu .aiu-near .aiu-bar > span { background: #c27c0e; }
-    .aiu .aiu-over .aiu-bar > span { background: #b3261e; }
-    .aiu table { border-collapse: collapse; width: 100%; background: #fff; color: #1d2733; }
-    .aiu th, .aiu td { border-bottom: 1px solid #e3e8ed; padding: 7px 10px; text-align: left; }
-    .aiu td.num, .aiu th.num { text-align: right; font-variant-numeric: tabular-nums; }
-    .aiu .aiu-days { display: flex; align-items: flex-end; gap: 3px; height: 110px; padding: 6px 0; }
-    .aiu .aiu-days > div { flex: 1; background: #3b6ea5; min-height: 2px; border-radius: 2px 2px 0 0; }
-    .aiu .aiu-days > div.zero { background: #cfd6dd; }
-    .aiu .aiu-alert { border-radius: 8px; padding: 10px 14px; margin: 12px 0; }
-    .aiu .aiu-alert.over { background: #fbe9e7; border: 1px solid #e6b0aa; }
-    .aiu .aiu-alert.near { background: #fff4e0; border: 1px solid #f0cf90; }
-    .aiu .aiu-alert.ok { background: #e7f4ec; border: 1px solid #b6dcc3; }
-</style>
-<div class="aiu">
-    <h1>AI usage and limits<?= $tenant === null ? '' : ': ' . $e($site) ?></h1>
+<div class="aiu ka-usage">
     <p class="aiu-muted">Tokens only: what was asked and answered is never kept. Only the platform's super administrator can see this page. Figures are for <?= $e($month) ?>.</p>
     <?php if ($tenant !== null) { ?><p><a href="index.php?r=adm/knowledgeusage/usage">&laquo; Back to the platform</a></p><?php } ?>
     <?php if ($message !== '') { ?><div class="aiu-alert <?= $failed ? 'over' : 'ok' ?>" role="status"><?= $e($message) ?></div><?php } ?>
@@ -59,7 +38,7 @@ $most = max(1, $busiest);
         <?php } elseif ($tenant === null) { ?>
             <div class="aiu-muted">No monthly limit is set.</div>
         <?php } elseif ($summary['source'] === 'own') { ?>
-            <div class="aiu-muted">The platform has not set an allowance for this tenant, and no default for the tenants. What the tenant wrote in its own AI Core settings applies. Set one below to take that over.</div>
+            <div class="aiu-muted">The platform has not set an allowance for this tenant, and no default for the tenants. What the tenant wrote in its own Knowledge Assistant settings applies. Set one below to take that over.</div>
         <?php } else { ?>
             <div class="aiu-muted">No monthly limit (<?= $e($sourceText[$summary['source']]) ?>).</div>
         <?php } ?>
@@ -105,7 +84,7 @@ $most = max(1, $busiest);
                             <form method="post" action="index.php?r=adm/knowledgeusage/savetenantlimit" style="margin:0">
                                 <input type="hidden" name="token" value="<?= $e($token) ?>"><input type="hidden" name="tenant" value="<?= (int)$t['id'] ?>">
                                 <input type="text" inputmode="numeric" name="limit" value="<?= $t['source'] === 'tenant' ? (int)$t['limit'] : '' ?>" placeholder="<?= $t['source'] === 'default' ? $n($t['limit']) . ' (default)' : ($t['source'] === 'own' ? 'its own setting' : '') ?>" maxlength="13" style="width:150px" aria-label="Allowance of <?= $e($t['name']) ?>">
-                                <button type="submit" class="btn btn-default btn-sm">Save</button>
+                                <button type="submit" class="forma-button forma-button--border thin">Save</button>
                             <?= \Plugin\KnowledgeAssistant\Core\Support\Signature::field() ?></form>
                         </td>
                     </tr>
@@ -116,8 +95,8 @@ $most = max(1, $busiest);
             <input type="hidden" name="token" value="<?= $e($token) ?>">
             <label for="aiu-default"><strong>Default allowance of every tenant that has none of its own</strong> (tokens a month; 0 means no limit; empty means none is set, so each tenant's own setting applies)</label><br>
             <input type="text" inputmode="numeric" name="limit" id="aiu-default" value="<?= $tenantDefault === null ? '' : (int)$tenantDefault ?>" maxlength="13" style="width:160px">
-            <button type="submit" class="btn btn-primary">Save</button>
-            <p class="aiu-muted" style="margin:8px 0 0">Once you set a default or an allowance for a tenant, what that tenant writes in its own AI Core settings stops counting. Every tenant is counted on its own: one tenant using its allowance does not stop another.</p>
+            <button type="submit" class="forma-button">Save</button>
+            <p class="aiu-muted" style="margin:8px 0 0">Once you set a default or an allowance for a tenant, what that tenant writes in its own Knowledge Assistant settings stops counting. Every tenant is counted on its own: one tenant using its allowance does not stop another.</p>
         <?= \Plugin\KnowledgeAssistant\Core\Support\Signature::field() ?></form>
 
         <h2>Monthly allowance</h2>
@@ -125,7 +104,7 @@ $most = max(1, $busiest);
             <input type="hidden" name="token" value="<?= $e($token) ?>">
             <label for="aiu-limit"><strong>Tokens the platform may use each month</strong> (0 means no limit)</label><br>
             <input type="text" inputmode="numeric" name="limit" id="aiu-limit" value="<?= (int)$platformLimit ?>" maxlength="10" style="width:160px">
-            <button type="submit" class="btn btn-primary">Save</button>
+            <button type="submit" class="forma-button">Save</button>
             <p class="aiu-muted" style="margin:8px 0 0">When the platform has used its allowance, its AI features stop until the first of next month. Tenants have their own allowances, above. Streaming of answers is <?= $streaming ? 'on' : 'off' ?> (AI Core setting <code>knowledgeassistant_streaming</code>).</p>
         <?= \Plugin\KnowledgeAssistant\Core\Support\Signature::field() ?></form>
 
@@ -139,17 +118,17 @@ $most = max(1, $busiest);
             <label style="margin-left:12px">Symbol <input type="text" name="currency" value="<?= $e($currency) ?>" maxlength="4" style="width:50px"></label>
             <p style="margin-top:12px"><label for="aiu-alert"><strong>Tell these e-mail addresses when a site reaches 80% and 100% of its allowance</strong> (up to 5, separated by commas; empty means nobody is e-mailed, the audit log still has the event)</label><br>
                 <input type="text" name="alert_email" id="aiu-alert" value="<?= $e($alertEmails) ?>" maxlength="250" style="width:100%;max-width:520px"></p>
-            <button type="submit" class="btn btn-primary">Save</button>
+            <button type="submit" class="forma-button">Save</button>
             <p class="aiu-muted" style="margin:8px 0 0">Look the prices up on your AI provider's price list (for example, text is priced per million tokens, pictures differently). The estimate is only a guide: the provider's invoice decides. It is shown next to the tokens above.</p>
         <?= \Plugin\KnowledgeAssistant\Core\Support\Signature::field() ?></form>
 
         <h2>Unanswered learner questions</h2>
         <form method="post" action="index.php?r=adm/knowledgeusage/savekeep" class="aiu-card">
             <input type="hidden" name="token" value="<?= $e($token) ?>">
-            <label for="aiu-keep"><strong>Keep the questions the Course Assistant could not answer, for this many days</strong> (0 means they are not kept)</label><br>
+            <label for="aiu-keep"><strong>Keep the questions the course help could not answer, for this many days</strong> (0 means they are not kept)</label><br>
             <input type="text" inputmode="numeric" name="days" id="aiu-keep" value="<?= (int)$keepDays ?>" maxlength="3" style="width:100px">
-            <button type="submit" class="btn btn-primary">Save</button>
-            <p class="aiu-muted" style="margin:8px 0 0">When a learner asks the Course Assistant something the course does not cover, the question can be kept so the course's author can write an FAQ answer from it. Only the question is kept, <strong>without the name of who asked</strong>, with e-mail addresses, telephone numbers, web addresses and long numbers taken out; it is deleted after this many days. Only administrators who can use that course can see it. At 0 nothing is kept, and what was kept is deleted when you save.</p>
+            <button type="submit" class="forma-button">Save</button>
+            <p class="aiu-muted" style="margin:8px 0 0">When a learner asks the course help something the course does not cover, the question can be kept so the course's author can write an FAQ answer from it. Only the question is kept, <strong>without the name of who asked</strong>, with e-mail addresses, telephone numbers, web addresses and long numbers taken out; it is deleted after this many days. Only administrators who can use that course can see it. At 0 nothing is kept, and what was kept is deleted when you save.</p>
         <?= \Plugin\KnowledgeAssistant\Core\Support\Signature::field() ?></form>
     <?php } ?>
 </div>

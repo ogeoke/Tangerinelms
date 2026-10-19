@@ -15,11 +15,13 @@ $hidden = static function (string $token, array $fields) use ($e): string {
 
     return $html;
 };
+echo getContentHeader('Admin Insights', [
+    ['label' => Lang::t('_COURSE', 'course'), 'url' => 'index.php?r=alms/course/show'],
+    ['label' => 'Admin Insights', 'url' => '#'],
+], 'Ask about your learners and courses in plain words.');
 ?>
-<h1>Admin Insights</h1>
-<hr>
-
-<div class="std_block">
+<link rel="stylesheet" href="<?= $e(\FormaLms\lib\Get::rel_path('base')) ?>/plugins/AdminInsights/assets/admininsights.css?v=<?= (int)@filemtime(__DIR__ . '/../../../../../assets/admininsights.css') ?>">
+<div class="std_block ai-page">
     <p>Ask a question about your own learners and courses in plain words. The AI only picks which ready-made report answers it. The report is then run for the learners, courses and tenant <strong>you are allowed to see</strong>, and the AI never sees the results. Nothing is changed.</p>
 
     <?php if ($error !== '') { ?>
@@ -33,11 +35,11 @@ $hidden = static function (string $token, array $fields) use ($e): string {
             <input type="text" name="question" id="ai-question" class="form-control" maxlength="<?= (int)$maxQuestion ?>" value="<?= $e($question) ?>" placeholder="<?= $e($examples[0] ?? '') ?>" <?= $aiReady ? '' : 'disabled' ?>>
         </p>
         <p>
-            <button type="submit" class="btn btn-primary" <?= $aiReady ? '' : 'disabled' ?>>Ask</button>
+            <button type="submit" class="forma-button" <?= $aiReady ? '' : 'disabled' ?>>Ask</button>
             <small>For example: <?= implode(' &middot; ', array_map($e, $examples)) ?></small>
         </p>
         <?php if (!$aiReady) { ?>
-            <p class="alert alert-warning">The AI has not been configured yet, so questions cannot be asked. Ask an administrator to enter the key in AI Core. You can still use every report below.</p>
+            <p class="alert alert-warning">The AI has not been configured yet, so questions cannot be asked. Ask an administrator to enter the key in the Knowledge Assistant settings. You can still use every report below.</p>
         <?php } ?>
     <?= \Plugin\KnowledgeAssistant\Core\Support\Signature::field() ?></form>
 
@@ -47,22 +49,22 @@ $hidden = static function (string $token, array $fields) use ($e): string {
         <div class="alert alert-info" role="status">
             <p>Which course did you mean by &ldquo;<?= $e($outcome['course_text']) ?>&rdquo;?</p>
             <?php foreach ($outcome['matches'] as $match) { ?>
-                <form method="post" action="index.php?r=alms/admininsights/run" style="display:inline">
+                <form method="post" action="index.php?r=alms/admininsights/run" class="ai-inline">
                     <?= $hidden($token, ['report' => $outcome['report'], 'course' => $match['id'], 'days' => $outcome['days'], 'period' => $outcome['period']]) ?>
-                    <button type="submit" class="btn btn-default btn-sm"><?= $e($match['name']) ?></button>
+                    <button type="submit" class="forma-button forma-button--border thin"><?= $e($match['name']) ?></button>
                 <?= \Plugin\KnowledgeAssistant\Core\Support\Signature::field() ?></form>
             <?php } ?>
         </div>
     <?php } elseif ($status === 'result') { ?>
         <?php $result = $outcome['result']; ?>
-        <div id="ai-result" style="margin:20px 0">
+        <div id="ai-result" class="ai-result">
             <h3><?= $e($result['title']) ?></h3>
             <p><strong><?= $e($result['summary']) ?></strong></p>
             <?php foreach ($result['notes'] as $note) { ?>
                 <p class="alert alert-warning"><?= $e($note) ?></p>
             <?php } ?>
             <?php if ($result['rows']) { ?>
-                <div style="overflow-x:auto">
+                <div class="ai-scroll">
                     <table class="table table-striped table-condensed">
                         <thead><tr><?php foreach ($result['columns'] as $column) { ?><th><?= $e($column) ?></th><?php } ?></tr></thead>
                         <tbody>
@@ -77,7 +79,7 @@ $hidden = static function (string $token, array $fields) use ($e): string {
                 <?php } ?>
                 <form method="post" action="index.php?r=alms/admininsights/download">
                     <?= $hidden($token, ['report' => $result['report'], 'course' => $outcome['params']['course'] ?: null, 'days' => $outcome['params']['days'], 'period' => $outcome['params']['period']]) ?>
-                    <button type="submit" class="btn btn-default">Download as CSV</button>
+                    <button type="submit" class="forma-button forma-button--border">Download as CSV</button>
                 <?= \Plugin\KnowledgeAssistant\Core\Support\Signature::field() ?></form>
             <?php } ?>
             <p style="margin-top:12px"><small><strong>How this was worked out:</strong> <?= $e($result['how']) ?></small></p>
@@ -88,7 +90,7 @@ $hidden = static function (string $token, array $fields) use ($e): string {
     <h3>Reports</h3>
     <p>These work without the AI too. Pick one, set the options, and show it.</p>
     <?php foreach ($catalogue as $id => $def) { ?>
-        <form method="post" action="index.php?r=alms/admininsights/run" style="border-top:1px solid #eee;padding:10px 0">
+        <form method="post" action="index.php?r=alms/admininsights/run" class="ai-report">
             <?= $hidden($token, ['report' => $id]) ?>
             <p style="margin-bottom:6px"><strong><?= $e($def['title']) ?></strong><br><small><?= $e($def['about']) ?></small></p>
             <p>
@@ -116,7 +118,7 @@ $hidden = static function (string $token, array $fields) use ($e): string {
                         </select>
                     </label>
                 <?php } ?>
-                <button type="submit" class="btn btn-default">Show</button>
+                <button type="submit" class="forma-button forma-button--border">Show</button>
             </p>
         <?= \Plugin\KnowledgeAssistant\Core\Support\Signature::field() ?></form>
     <?php } ?>

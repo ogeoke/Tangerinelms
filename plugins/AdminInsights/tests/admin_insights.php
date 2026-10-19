@@ -9,7 +9,7 @@ if (!class_exists('Util')) { class Util { public static function getSignature() 
 
 $stub = sys_get_temp_dir() . '/ai_test_' . getmypid();
 @mkdir($stub . '/lib', 0777, true);
-file_put_contents($stub . '/get.php', '<?php namespace FormaLms\lib; class Get { public static $settings = []; public static function sett($k, $d = null) { return array_key_exists($k, self::$settings) ? self::$settings[$k] : $d; } }');
+file_put_contents($stub . '/get.php', '<?php namespace FormaLms\lib; class Get { public static $settings = []; public static function sett($k, $d = null) { return array_key_exists($k, self::$settings) ? self::$settings[$k] : $d; } public static function rel_path($x = "") { return ""; } }');
 require_once $stub . '/get.php';
 
 // the database: queries are recorded and answered with prepared rows (the first pattern that matches)
@@ -592,6 +592,8 @@ check('download: a course that is not allowed is refused here too', throws(funct
 check('download: the audit says it was downloaded, with no data', end($GLOBALS['audit'])[1]['event_type'] === 'admin_insights.report_downloaded' && strpos(json_encode(end($GLOBALS['audit'])), 'Ada') === false);
 
 // ---------------------------------------------------------------- the screen
+if (!function_exists('getContentHeader')) { function getContentHeader($title, $breadcrumbs = [], $subtitle = null) { return '<h3 class="page-title">' . $title . '</h3>'; } }
+if (!class_exists('Lang', false)) { class Lang { public static function t($key, $module = '') { return $key; } } }
 function renderView(array $vars): string
 {
     extract($vars);

@@ -60,7 +60,7 @@ class AllowanceNotifier extends SqlRepository
         $reached = $level >= 100;
         $resets = date('Y-m-d', strtotime('first day of next month 00:00:00', $now));
         AiAudit::record($reached ? 'AI Allowance Reached' : 'AI Allowance Warning', $reached ? 'The monthly AI allowance of ' . $siteName . ' was used up; its AI features are paused' : 'The AI use of ' . $siteName . ' passed ' . $level . '% of its monthly allowance',
-            $reached ? 'aicore.allowance_reached' : 'aicore.allowance_warning', 'ai', ['aicore', $tenant, $siteName, 'AI Core'],
+            $reached ? 'aicore.allowance_reached' : 'aicore.allowance_warning', 'ai', ['aicore', $tenant, $siteName, 'Knowledge AI Assistant'],
             ['Site' => $siteName, 'Level' => $level . '%', 'Used' => (string)$used, 'Allowance' => (string)$limit, 'Counts again from' => $resets]);
         $to = Settings::alertEmails();
         if (!$to) {

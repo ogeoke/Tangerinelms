@@ -82,7 +82,7 @@ class KnowledgeusageAdmController extends AdmController
         Util::jump_to('index.php?r=adm/knowledgeusage/usage&msg=saved');
     }
 
-    /** Sets how many days the platform keeps the questions the Course Assistant could not answer (0 = not kept, and what is kept is deleted). */
+    /** Sets how many days the platform keeps the questions the course help could not answer (0 = not kept, and what is kept is deleted). */
     public function savekeep()
     {
         $this->post();

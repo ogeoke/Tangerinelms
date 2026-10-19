@@ -646,6 +646,8 @@ check('service: the overview has the lessons and the drafts', count($overview['l
 check('service: the overview of a forbidden course is refused', throws(function () use ($service) { $service->overview(99); }, RuntimeException::class));
 
 // --- the screens escape everything the AI or the author wrote
+if (!function_exists('getContentHeader')) { function getContentHeader($title, $breadcrumbs = []) { return '<h1>' . $title . '</h1>'; } }
+if (!class_exists('Lang', false)) { class Lang { public static function t($key, $module = '') { return $key; } } }
 function renderView(string $view, array $vars): string
 {
     extract($vars);
@@ -672,7 +674,17 @@ check('view: an outline draft offers to use it, a discarded one does not', strpo
 $showView = renderView('show', ['token' => 'tok', 'courseId' => 7, 'levels' => ['easy', 'medium', 'hard'], 'courseLevels' => [], 'canCreate' => false, 'openCourses' => [], 'courses' => [['id' => 7, 'name' => $evil, 'code' => $evil]],
     'overview' => ['course' => ['name' => $evil], 'lessons' => [['id' => 11, 'title' => $evil, 'type' => 'htmlpage']], 'drafts' => [['id' => 1, 'kind' => 'questions', 'status' => $evil, 'created_at' => 'now']]]]);
 check('view: the course screen shows no raw markup from course data', strpos($showView, '<script>') === false);
+$plannerView = renderView('show', ['token' => 'tok', 'courseId' => 0, 'levels' => ['easy'], 'courseLevels' => ['beginner', 'intermediate'], 'canCreate' => true, 'openCourses' => [], 'overview' => null]);
+check('view: with no course the screen is the planner of a whole new course, with no course picker', strpos($plannerView, 'alms/coursecreator/newcourse') !== false && strpos($plannerView, 'name="course_id"') === false && strpos($plannerView, 'Choose a course') === false);
+check('view: the course screen has the anchors the Create new entries point to', strpos($showView, 'id="cc-questions"') !== false && strpos($showView, 'id="cc-outline"') !== false);
+check('view: the screens use the LMS buttons and content header, not their own colours', strpos($plannerView . $showView, 'forma-button') !== false && strpos($plannerView . $showView, '<h1>') !== false && !preg_match('/#[0-9a-f]{6}.*background|background:\s*#(?!fff)/i', preg_replace('/border: 1px solid #e4e4e4/', '', $plannerView . $showView)));
 check('view: the course screen posts with the token to both actions', substr_count($showView, 'value="tok"') === 1 && strpos($showView, 'alms/coursecreator/questions') !== false && strpos($showView, 'alms/coursecreator/outline') !== false);
+
+// --- where the AI help sits in the LMS (Event.php): in the course's content and on the course list, only for who may use it
+$eventSource = (string)file_get_contents(__DIR__ . '/../Event.php');
+check('event: the Course Creator has no menu entry shown (it is offered in the course and on the course list)', strpos((string)file_get_contents(__DIR__ . '/../Plugin.php'), "'isActive' => false") !== false && strpos($eventSource, "'lms.lomanager.create_menu'") !== false && strpos($eventSource, "'lms.course.list.actions'") !== false);
+check('event: nothing is offered unless the plugin, the AI and the permission are all there', strpos($eventSource, 'isAvailable()') !== false && strpos($eventSource, "checkPerm('view', true, 'coursecreator', 'lms')") !== false && strpos($eventSource, "checkPerm('add'") === false && strpos($eventSource, "['permissions']['add']") !== false);
+check('event: the entries of a course point at that course only', preg_match_all("/'url' => \\\$base \. '#cc-[a-z]+'/", $eventSource) === 3 && strpos($eventSource, "course_id=' . \$courseId") !== false);
 
 // the controller changes things only by POST with the token
 $controller = (string)file_get_contents(__DIR__ . '/../Features/appLms/admin/controllers/CoursecreatorAlmsController.php');

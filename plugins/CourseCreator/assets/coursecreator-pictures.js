@@ -34,7 +34,7 @@
 
     function setLine(node, text, bad) {
         node.textContent = text;
-        node.style.color = bad ? '#a94442' : '';
+        node.classList.toggle('cc-error', !!bad);
     }
 
     // the picture that was made takes the place of "Not made yet" (or of the picture that was there)
@@ -51,7 +51,7 @@
         var img = document.createElement('img');
         img.src = 'index.php?r=alms/coursecreator/image&id=' + encodeURIComponent(draftId) + '&k=' + encodeURIComponent(picture.key);
         img.alt = picture.alt || '';
-        img.style.cssText = 'max-width:320px;height:auto;border:1px solid #ccc;display:block;margin:6px 0';
+        img.className = 'cc-picture-img';
         var note = document.createElement('small');
         note.textContent = 'Made by AI and marked "AI Generated". AI pictures can be wrong or odd: look at it before you use it.';
         if (old) {
@@ -112,9 +112,9 @@
             if (stopAfter) break;
             var box = holder(slots[i]);
             setLine(report, 'Making picture ' + (i + 1) + ' of ' + slots.length + ' (this takes up to a minute)…');
-            if (box) box.style.outline = '2px solid #8ab4f8';
+            if (box) box.classList.add('is-working');
             var result = await makeOne(slots[i]);
-            if (box) box.style.outline = '';
+            if (box) box.classList.remove('is-working');
             if (!result.ok) { problem = result.message; break; }
             made++;
         }

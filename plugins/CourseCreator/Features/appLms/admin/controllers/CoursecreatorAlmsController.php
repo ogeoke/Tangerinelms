@@ -42,7 +42,7 @@ class CoursecreatorAlmsController extends AlmsController
         $courseId = (int)\FormaLms\lib\Get::req('course_id', DOTY_INT, 0);
         $service = new CourseCreatorService();
         $params = [
-            'courses' => (new \Plugin\CourseCreator\Content\CourseScope())->courses(), 'overview' => null, 'token' => $this->token(), 'courseId' => $courseId,
+            'overview' => null, 'token' => $this->token(), 'courseId' => $courseId,
             'levels' => array_keys(CourseCreatorService::LEVELS), 'courseLevels' => CourseCreatorService::COURSE_LEVELS,
             'unanswered' => null, 'canCreate' => $this->canCreate(), 'openCourses' => $this->canCreate() ? $service->openCourseDrafts($this->userId()) : [],
         ];

@@ -51,7 +51,8 @@ class Plugin extends \FormaPlugin
         }
         $acl = \FormaLms\lib\Forma::getAclManager();
         $admins = [$acl->getGroupST(ADMIN_GROUP_ADMIN), $acl->getGroupST(ADMIN_GROUP_GODADMIN)];
-        $menu = ['name' => '_COURSE_CREATOR', 'idParent' => '2', 'ofPlatform' => 'alms'];
+        // no menu entry is shown: the AI help is offered in the course's content and on the course list (Event.php). The entry stays (hidden) because it carries the permission.
+        $menu = ['name' => '_COURSE_CREATOR', 'idParent' => '2', 'ofPlatform' => 'alms', 'isActive' => false];
         $menuUnder = ['moduleName' => 'coursecreator', 'defaultName' => '_COURSE_CREATOR', 'associatedToken' => 'view', 'mvcPath' => 'alms/coursecreator/show', 'ofPlatform' => 'alms'];
         self::addMenu($menu, $menuUnder, $admins);
         self::registerRequests();
@@ -69,6 +70,8 @@ class Plugin extends \FormaPlugin
         foreach (self::settingDefinitions() as $name => $definition) {
             parent::addSetting($name, $definition[0], $definition[1], $definition[2], $definition[3]);
         }
+        // from version 2 the AI help is in the course itself: hide the old menu entry (its permission stays)
+        sql_query("UPDATE %adm_menu SET is_active = 'false' WHERE name = '_COURSE_CREATOR' AND of_platform = 'alms'");
         self::registerRequests();
 
         return true;

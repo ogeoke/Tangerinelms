@@ -4,7 +4,7 @@
 
 Turns the files an author already has into a **SCORM package** that tells the LMS when the learner has completed it.
 
-It uses no AI. Where: in a course's content (Learning object management), **Create new > SCORM from files**. The administrator chooses up to 20 files and gets one zip, which they can **add to the course straight away** (the course they came from is offered first) or download and upload by hand as a SCORM learning object. Screens use the LMS look and the Language management like the rest of the Course Creator; the permission is the Course Creator's.
+It uses no AI. Where: on the LMS's own SCORM upload screen of a course, the **Make from files** button. The administrator chooses up to 20 files and gets one zip, which they can **add to the course straight away** (the course they came from is offered first) or download and upload by hand as a SCORM learning object. Screens use the LMS look and the Language management like the rest of the Course Creator; the permission is the Course Creator's.
 
 | File | Becomes | Completed by |
 | --- | --- | --- |

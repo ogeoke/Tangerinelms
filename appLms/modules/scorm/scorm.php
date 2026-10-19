@@ -61,7 +61,7 @@ function additem($object_item)
         '<div class="si-head"><div>'
         . '<h2 class="si-sub">SCORM 1.2 and 2004 importer</h2>'
         . '<p class="si-desc">Upload a SCORM package (.zip or .pif) to import the learning object into the course. The package will be validated before import.</p>'
-        . '</div><a class="si-back" href="' . $backUrl . '">' . $ico['back'] . '<span>' . $lang->getLangText('_BACK_TOLIST') . '</span></a></div>'
+        . '</div><div>' . (Events::trigger('lms.scorm.create.actions', ['idCourse' => (int)($_SESSION['idCourse'] ?? 0), 'actions' => ''])['actions'] ?? '') . '<a class="si-back" href="' . $backUrl . '">' . $ico['back'] . '<span>' . $lang->getLangText('_BACK_TOLIST') . '</span></a></div></div>'
     );
 
     $GLOBALS['page']->add(

@@ -36,7 +36,7 @@ class ScormconverterAlmsController extends AlmsController
 
     public function show()
     {
-        // opened from a course's content ("Create new"): the package is offered to that course
+        // opened from a course's content (the SCORM upload screen): the package is offered to that course
         $courseId = (int)\FormaLms\lib\Get::req('course_id', DOTY_INT, 0);
         if ($courseId > 0 && (new CourseScope())->course($courseId) !== null) {
             $_SESSION['scormconverter_course'] = $courseId;

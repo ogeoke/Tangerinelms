@@ -14,12 +14,12 @@ It is its own plugin. It **requires the Knowledge AI Assistant** (its provider, 
 
 There is **no menu entry** (version 2.0; the old Administration > Course Creator entry is hidden, and its permission is kept, so the same administrators can use it). It is offered where the work is done:
 
-- **Inside a course**, in *Learning object management* (the course's content), at the end of the **Create new** list: **Test questions (AI)**, **Outline (AI)** (a description, objectives and an outline) and **FAQ (AI)** (answers to the questions learners asked that the course could not answer). Each opens the AI help page of that course (`alms/coursecreator/show&course_id=...`).
+- **Inside the screens the LMS already has** (no new list entries): the question list of a **test** has a **Draft with AI** button that adds questions to that test; the list of an **FAQ** has a **Draft with AI** link that drafts answers to the questions learners asked and adds them to that FAQ; the **SCORM** upload has a **Make from files** button. Each opens the AI help page of that course for that one job (`alms/coursecreator/show&course_id=...&section=questions|faqs`).
 - **On the course list**, next to **New**: an **AI** action that plans a **whole new course** (`alms/coursecreator/show`).
 
 An administrator sees only the courses they are allowed to administer (the same list as the course administration, inside their tenant). **Creating a new course also needs the permission to add courses** (the same as adding a course by hand).
 
-The two places are filled through two small events that the course pages trigger, `lms.lomanager.create_menu` and `lms.course.list.actions`; this plugin's `Event.php` answers them. Without the plugin the pages are as they always were.
+The places are filled through small events that the LMS screens trigger, `lms.test.questions.actions`, `lms.faq.list.actions`, `lms.scorm.create.actions` and `lms.course.list.actions`; this plugin's `Event.php` answers them. Without the plugin the pages are as they always were.
 
 ## Creating a whole course
 
@@ -35,7 +35,7 @@ If some lessons cannot be added, the course is still made and the page lists the
 
 ## SCORM packages (the converter is part of this plugin)
 
-The plugin includes a **SCORM converter** (see `SCORM.md`): in a course's content, **Create new > SCORM from files** turns video, audio, PDF, Word, PowerPoint, pictures and text files into a SCORM package for that course. It also lets a course draft show an **Export as a SCORM package** button, on the edit page (the edits are saved first) and on a draft that has already become a course. The converter makes one package of the course: an "About this course" lesson (the description and the objectives), then each module as a heading with its lessons, each lesson completed by reaching its end. Lessons with no text yet are left out and listed. You are taken to the converter's page, where the package can be downloaded or added to a course. Nothing is created in the LMS by the export, and the source material never goes into the package.
+The plugin includes a **SCORM converter** (see `SCORM.md`): on the SCORM upload screen of a course, **Make from files** turns video, audio, PDF, Word, PowerPoint, pictures and text files into a SCORM package for that course. It also lets a course draft show an **Export as a SCORM package** button, on the edit page (the edits are saved first) and on a draft that has already become a course. The converter makes one package of the course: an "About this course" lesson (the description and the objectives), then each module as a heading with its lessons, each lesson completed by reaching its end. Lessons with no text yet are left out and listed. You are taken to the converter's page, where the package can be downloaded or added to a course. Nothing is created in the LMS by the export, and the source material never goes into the package.
 
 It is switched on and off with the setting `coursecreator_scorm_enabled`; there is no separate plugin to install. The export goes through `src/Scorm/Api.php`, which takes only arrays and strings.
 

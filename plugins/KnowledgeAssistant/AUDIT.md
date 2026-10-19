@@ -27,8 +27,10 @@ The first column is checked by a test: an event type in the code that is not lis
 | `course_creator.description_applied` | course | success | an AI description replaced a course's description | course, old and new description |
 | `course_creator.course_created` | course | success | a course made from a draft | course, counts of modules, lessons, pictures, and those not added |
 | `course_creator.test_created` | course | success | a test made from the questions of a draft | course, draft, test title, counts |
+| `course_creator.test_extended` | course | success | questions of a draft added to a test that exists (the test's options and visibility are not changed) | course, draft, test title, counts |
 | `course_creator.faqs_drafted` | course | success | FAQ answers drafted from learner questions | course, draft, counts |
 | `course_creator.faq_created` | course | success | an FAQ made from a draft (hidden until published) | course, draft, FAQ title, count |
+| `course_creator.faq_extended` | course | success | answers of a draft added to an FAQ that exists | course, draft, FAQ title, count |
 | `course_creator.questions_dismissed` | course | success | learner questions set aside | course, how many |
 | `course_creator.image_made` | course | success | a picture made with AI for a lesson | draft, lesson number, whether it replaced one |
 | `course_creator.image_uploaded` | course | success | the author uploaded a picture for a lesson | draft, lesson number, whether it replaced one |

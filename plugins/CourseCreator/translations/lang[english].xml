@@ -39,13 +39,14 @@
                 <key id="coursecreator&amp;_CC_AND_THEN_IT_IS_CREATED_CLOSED_I_4D6CA5" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[, and then it is created closed, in preparation status, so learners cannot see it. You can go on editing it afterwards in the course administration.]]></key>
                 <key id="coursecreator&amp;_CC_1_PICTURE_WAS_MADE_3EBBAF" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[1 picture was made.]]></key>
                 <key id="coursecreator&amp;_CC_1_QUESTION_E3A52A" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[1 question]]></key>
+                <key id="coursecreator&amp;_CC_1_QUESTION_WAS_ADDED_TO_THE_FAQ_A0D4C0" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[1 question was added to the FAQ "{title}". Open the FAQ to read it.]]></key>
+                <key id="coursecreator&amp;_CC_1_QUESTION_WAS_ADDED_TO_THE_TEST_FDF2E8" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[1 question was added to the test "{title}". Open the test to check it.]]></key>
                 <key id="coursecreator&amp;_CC_1_QUESTION_WAS_SET_ASIDE_C72312" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[1 question was set aside.]]></key>
                 <key id="coursecreator&amp;_CC_1_TIME_5F766B" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[1 time]]></key>
                 <key id="coursecreator&amp;_CC_1_MATERIAL_459439" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[1. Material]]></key>
                 <key id="coursecreator&amp;_CC_2_TEST_QUESTIONS_5FE32A" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[2. Test questions]]></key>
                 <key id="coursecreator&amp;_CC_3_DESCRIPTION_AND_OUTLINE_C65A47" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[3. Description and outline]]></key>
                 <key id="coursecreator&amp;_CC_4_FAQ_FROM_LEARNERS_QUESTIONS_95D86A" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[4. FAQ from learners' questions]]></key>
-                <key id="coursecreator&amp;_CC_THE_AI_ENTRIES_ARE_AT_THE_END_O_A8D7ED" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[: the AI entries are at the end of the list.]]></key>
                 <key id="coursecreator&amp;_CC_A_COURSE_DESCRIPTION_LEARNING_OB_0264A2" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[A course description, learning objectives and an outline, from the material above.]]></key>
                 <key id="coursecreator&amp;_CC_A_COURSE_IS_BEING_MADE_FROM_THIS_66BB89" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[A course is being made from this draft right now.]]></key>
                 <key id="coursecreator&amp;_CC_A_FILE_OF_THE_CONVERTER_IS_MISSI_4ADB3E" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[A file of the converter is missing: {1}.]]></key>
@@ -66,6 +67,10 @@
                 <key id="coursecreator&amp;_CC_ADD_IT_TO_A_COURSE_2B9F25" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Add it to a course]]></key>
                 <key id="coursecreator&amp;_CC_ADD_LESSONS_TO_THIS_MODULE_36D8B7" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Add lessons to this module:]]></key>
                 <key id="coursecreator&amp;_CC_ADD_THE_LEARNING_OBJECTIVES_TO_T_1D0905" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Add the learning objectives to the description]]></key>
+                <key id="coursecreator&amp;_CC_ADD_THE_TICKED_ANSWERS_TO_THE_FA_FDD74B" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Add the ticked answers to the FAQ]]></key>
+                <key id="coursecreator&amp;_CC_ADD_THE_TICKED_ANSWERS_TO_THIS_F_9E3F7D" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Add the ticked answers to this FAQ]]></key>
+                <key id="coursecreator&amp;_CC_ADD_THE_TICKED_QUESTIONS_TO_THE_6CB813" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Add the ticked questions to the test]]></key>
+                <key id="coursecreator&amp;_CC_ADD_THE_TICKED_QUESTIONS_TO_THIS_585659" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Add the ticked questions to this test]]></key>
                 <key id="coursecreator&amp;_CC_ADD_THIS_PACKAGE_TO_THE_SELECTED_AC3338" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Add this package to the selected course now?]]></key>
                 <key id="coursecreator&amp;_CC_ADD_TO_THE_COURSE_B0D807" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Add to the course]]></key>
                 <key id="coursecreator&amp;_CC_ADDED_TO_13728C" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Added to]]></key>
@@ -94,7 +99,6 @@
                 <key id="coursecreator&amp;_CC_CONVERTING_LARGE_VIDEOS_CAN_TAKE_114D02" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Converting. Large videos can take several minutes: please keep this page open.]]></key>
                 <key id="coursecreator&amp;_CC_COURSE_MADE_FROM_A_DRAFT_73FEE6" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Course made from a draft]]></key>
                 <key id="coursecreator&amp;_CC_COURSE_A3BA97" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Course:]]></key>
-                <key id="coursecreator&amp;_CC_CREATE_NEW_F7F78B" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Create new]]></key>
                 <key id="coursecreator&amp;_CC_CREATE_THE_COURSE_9AF735" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Create the course]]></key>
                 <key id="coursecreator&amp;_CC_CREATE_THIS_COURSE_NOW_IT_IS_MAD_3B4DC8" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Create this course now? It is made closed, in preparation status, and you can keep editing it in the course administration.]]></key>
                 <key id="coursecreator&amp;_CC_CREATING_A6FFF5" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Creating]]></key>
@@ -237,6 +241,7 @@
                 <key id="coursecreator&amp;_CC_TEST_COURSE_1595C9" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Test: {course}]]></key>
                 <key id="coursecreator&amp;_CC_TEXT_TXT_C970EC" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Text (txt)]]></key>
                 <key id="coursecreator&amp;_CC_TEXT_OF_LESSON_P1_P2_992257" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Text of lesson {p1}.{p2}]]></key>
+                <key id="coursecreator&amp;_CC_THAT_FAQ_IS_NOT_IN_THIS_COURSE_D4606A" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[That FAQ is not in this course.]]></key>
                 <key id="coursecreator&amp;_CC_THAT_PDF_HOLDS_SCRIPTS_OR_EMBEDD_CA3826" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[That PDF holds scripts or embedded files, so it cannot be attached. Save it again as a plain PDF.]]></key>
                 <key id="coursecreator&amp;_CC_THAT_COULD_NOT_BE_DONE_RIGHT_NOW_C20115" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[That could not be done right now. Please try again later.]]></key>
                 <key id="coursecreator&amp;_CC_THAT_COULD_NOT_BE_DONE_RIGHT_NOW_39F9AC" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[That could not be done right now. Your changes were saved if you pressed Save. Please try again later.]]></key>
@@ -260,6 +265,7 @@
                 <key id="coursecreator&amp;_CC_THAT_PICTURE_IS_NOT_IN_THE_DRAFT_81FE50" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[That picture is not in the draft any more.]]></key>
                 <key id="coursecreator&amp;_CC_THAT_PICTURE_IS_NOT_IN_THE_DRAFT_07EDF8" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[That picture is not in the draft.]]></key>
                 <key id="coursecreator&amp;_CC_THAT_PICTURE_NAME_IS_NOT_VALID_77A785" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[That picture name is not valid.]]></key>
+                <key id="coursecreator&amp;_CC_THAT_TEST_IS_NOT_IN_THIS_COURSE_54C181" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[That test is not in this course.]]></key>
                 <key id="coursecreator&amp;_CC_THE_AI_ANSWERS_ONLY_FROM_THE_LES_AE92E9" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[The AI answers only from the lessons of this course. Where the lessons do not answer a question, it says so and leaves it for you. At most {max} questions are drafted at a time.]]></key>
                 <key id="coursecreator&amp;_CC_THE_AI_DID_NOT_ANSWER_PLEASE_TRY_3F1F37" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[The AI did not answer. Please try again.]]></key>
                 <key id="coursecreator&amp;_CC_THE_AI_DID_NOT_WRITE_A_USABLE_CO_F901CF" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[The AI did not write a usable course plan this time. Please try again.]]></key>
@@ -267,15 +273,19 @@
                 <key id="coursecreator&amp;_CC_THE_AI_DID_NOT_WRITE_A_USABLE_LE_6E471C" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[The AI did not write a usable lesson this time. Please try again.]]></key>
                 <key id="coursecreator&amp;_CC_THE_AI_DID_NOT_WRITE_USABLE_ANSW_546FBB" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[The AI did not write usable answers this time. Please try again.]]></key>
                 <key id="coursecreator&amp;_CC_THE_AI_DID_NOT_WRITE_USABLE_QUES_D6005D" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[The AI did not write usable questions this time. Please try again.]]></key>
+                <key id="coursecreator&amp;_CC_THE_AI_DRAFTS_ANSWERS_FOR_THE_QU_64360F" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[The AI drafts answers for the questions learners asked that the course could not answer. They are drafts: you read them, tick the ones you want, and they are added to the FAQ you came from.]]></key>
                 <key id="coursecreator&amp;_CC_THE_AI_HAS_NOT_BEEN_CONFIGURED_Y_570197" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[The AI has not been configured yet. Ask an administrator to enter the key in AI Core.]]></key>
                 <key id="coursecreator&amp;_CC_THE_AI_HELPS_WITH_THIS_COURSE_TE_2F662C" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[The AI helps with this course: test questions, a description with objectives and an outline, or answers for the questions learners asked that the course could not answer. Everything it writes is a draft. You read it, change it, and only then use it.]]></key>
-                <key id="coursecreator&amp;_CC_THE_AI_PLANS_A_WHOLE_NEW_COURSE_3E0B04" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[The AI plans a whole new course for you to edit: title, description, objectives, modules and lessons. Everything it writes is a draft. You read it, change it, and only then create the course. For a course you already have, open its content and use]]></key>
+                <key id="coursecreator&amp;_CC_THE_AI_PLANS_A_WHOLE_NEW_COURSE_896769" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[The AI plans a whole new course for you to edit: title, description, objectives, modules and lessons. Everything it writes is a draft. You read it, change it, and only then create the course. For a course you already have, open its test or FAQ: each has an AI button.]]></key>
+                <key id="coursecreator&amp;_CC_THE_AI_WRITES_TEST_QUESTIONS_FRO_A4DEE6" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[The AI writes test questions from the lessons you choose. They are drafts: you read them, tick the ones you want, and they are added to the test you came from.]]></key>
                 <key id="coursecreator&amp;_CC_THE_FAQ_TITLE_WAS_MADE_IN_THE_CO_E75F50" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[The FAQ "{title}" was made in the course with 1 question. It is hidden from learners. Open it in the course, read the answers and make it visible.]]></key>
                 <key id="coursecreator&amp;_CC_THE_FAQ_TITLE_WAS_MADE_IN_THE_CO_EEA465" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[The FAQ "{title}" was made in the course with {n} questions. It is hidden from learners. Open it in the course, read the answers and make it visible.]]></key>
                 <key id="coursecreator&amp;_CC_THE_FAQ_ANSWERS_ARE_READY_READ_T_4535D3" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[The FAQ answers are ready. Read them carefully before you use them.]]></key>
                 <key id="coursecreator&amp;_CC_THE_FAQ_ANSWERS_COULD_NOT_BE_DRA_C85C1A" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[The FAQ answers could not be drafted right now. Please try again later.]]></key>
                 <key id="coursecreator&amp;_CC_THE_FAQ_COULD_NOT_BE_MADE_RIGHT_302F2D" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[The FAQ could not be made right now. Nothing was added. Please try again later.]]></key>
                 <key id="coursecreator&amp;_CC_THE_FAQ_COULD_NOT_BE_MADE_E57380" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[The FAQ could not be made.]]></key>
+                <key id="coursecreator&amp;_CC_THE_LMS_COULD_NOT_ADD_THE_ANSWER_E79254" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[The LMS could not add the answers, and nothing was added. Please try again.]]></key>
+                <key id="coursecreator&amp;_CC_THE_LMS_COULD_NOT_ADD_THE_QUESTI_43316C" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[The LMS could not add the questions, and nothing was added. Please try again.]]></key>
                 <key id="coursecreator&amp;_CC_THE_LMS_COULD_NOT_CREATE_THE_COU_587913" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[The LMS could not create the course ({1}).]]></key>
                 <key id="coursecreator&amp;_CC_THE_LMS_COULD_NOT_MAKE_THE_FAQ_A_3D7881" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[The LMS could not make the FAQ, and nothing was added. Please try again.]]></key>
                 <key id="coursecreator&amp;_CC_THE_LMS_COULD_NOT_MAKE_THE_TEST_4FEFEA" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[The LMS could not make the test, and nothing was added. Please try again.]]></key>
@@ -376,6 +386,8 @@
                 <key id="coursecreator&amp;_CC_THESE_LESSONS_COULD_NOT_BE_ADDED_1C9DFF" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[These lessons could not be added: {lessons}.]]></key>
                 <key id="coursecreator&amp;_CC_THESE_QUESTIONS_ARE_BEING_PUT_IN_39CE83" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[These questions are being put in a test already. Please wait a moment.]]></key>
                 <key id="coursecreator&amp;_CC_THESE_QUESTIONS_WERE_ALREADY_PUT_CF99F0" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[These questions were already put in a test. Make another new test with them?]]></key>
+                <key id="coursecreator&amp;_CC_THEY_ARE_ADDED_AT_THE_END_OF_THE_086DB2" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[They are added at the end of the FAQ you came from. Nothing else of the FAQ is changed. Read the answers before you use them.]]></key>
+                <key id="coursecreator&amp;_CC_THEY_ARE_ADDED_AT_THE_END_OF_THE_B66DF1" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[They are added at the end of the test you came from. Nothing else of the test is changed: its options, its visibility and its other questions stay as they are. They are single answer questions, one correct answer each, and the explanation is the comment of the right answer.]]></key>
                 <key id="coursecreator&amp;_CC_THEY_ARE_NOT_PART_OF_A_SCORM_PAC_208F25" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[They are not part of a SCORM package.]]></key>
                 <key id="coursecreator&amp;_CC_THIS_LMS_HAS_NO_SINGLE_ANSWER_QU_A9F725" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[This LMS has no single answer question type.]]></key>
                 <key id="coursecreator&amp;_CC_THIS_LMS_HAS_NO_TEST_TYPE_THAT_C_5ECCD1" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[This LMS has no test type that can be made here.]]></key>
@@ -462,6 +474,8 @@
                 <key id="coursecreator&amp;_CC_N_PICTURE_S_COULD_NOT_BE_ADDED_96DAA8" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[{n} picture(s) could not be added; add them in the course administration.]]></key>
                 <key id="coursecreator&amp;_CC_N_PICTURES_WERE_MADE_BD7B3D" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[{n} pictures were made.]]></key>
                 <key id="coursecreator&amp;_CC_N_QUESTIONS_073457" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[{n} questions]]></key>
+                <key id="coursecreator&amp;_CC_N_QUESTIONS_WERE_ADDED_TO_THE_F_7262D4" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[{n} questions were added to the FAQ "{title}". Open the FAQ to read them.]]></key>
+                <key id="coursecreator&amp;_CC_N_QUESTIONS_WERE_ADDED_TO_THE_T_669709" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[{n} questions were added to the test "{title}". Open the test to check them.]]></key>
                 <key id="coursecreator&amp;_CC_N_QUESTIONS_WERE_SET_ASIDE_424AE6" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[{n} questions were set aside.]]></key>
                 <key id="coursecreator&amp;_CC_N_STILL_TO_MAKE_REASON_14CBD6" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[{n} still to make ({reason}).]]></key>
                 <key id="coursecreator&amp;_CC_N_STILL_TO_MAKE_PRESS_THE_BUTTO_7BD220" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[{n} still to make: press the button again for the next ones.]]></key>

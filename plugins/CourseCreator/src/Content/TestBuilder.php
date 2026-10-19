@@ -9,7 +9,7 @@ use Plugin\KnowledgeAssistant\Core\Support\SqlRepository;
  * the test row as the "new test" form saves it (title and description only), every question through the LMS's own question class
  * (single-answer questions, exactly as its question import makes them), and the test as a learning object of the course through OrgDirDb.
  *
- * What it does NOT do, on purpose: it never opens, changes or adds to a test that exists, and it sets none of the test's options (time, points,
+ * What it does NOT do, on purpose: it makes a new test only with create(); append() adds questions at the end of a test the administrator has open (nothing else of it is changed). It sets none of the test's options (time, points,
  * how questions are shown, feedback, pages, who may see the result): those stay as the LMS creates them and the administrator sets them.
  * The test is added to the course hidden, so no learner sees it until the administrator has checked it and made it visible.
  */
@@ -97,6 +97,62 @@ class TestBuilder extends SqlRepository
         }
 
         return ['test_id' => $testId, 'organization_id' => $orgId, 'questions' => count($ids)];
+    }
+
+    /** true when the course has a learning object of this type (test, faq) with this resource id */
+    public function objectInCourse(int $courseId, string $type, int $resourceId): bool
+    {
+        return $this->row('SELECT idOrg FROM %lms_organization WHERE idCourse = ' . $courseId . ' AND objectType = ' . $this->q($type) . ' AND idResource = ' . $resourceId) !== null;
+    }
+
+    /**
+     * Adds questions at the end of a test that exists in the course (the one the administrator has open). Nothing else of the test is touched:
+     * its options, its visibility and its other questions stay as they are. If a question cannot be added, the ones added so far are taken away again.
+     *
+     * @param array[] $questions each: question, options (4 texts), answer (index 0-3), explanation
+     *
+     * @return array test_id, title, questions (how many were added)
+     */
+    public function append(int $courseId, int $testId, array $questions): array
+    {
+        $this->load();
+        if (!$questions) {
+            throw new \InvalidArgumentException('There is no question to put in a test.');
+        }
+        $test = $this->row('SELECT t.idTest, t.title FROM %lms_test t JOIN %lms_organization o ON o.idResource = t.idTest AND o.objectType = \'test\' AND o.idCourse = ' . $courseId . ' WHERE t.idTest = ' . $testId);
+        if (!$test) {
+            throw new \InvalidArgumentException('That test is not in this course.');
+        }
+        $bank = new \QuestBankMan();
+        $question = $bank->instanceQuestType(0, self::QUESTION_TYPE);
+        if (!is_object($question)) {
+            throw new \RuntimeException('This LMS has no single answer question type.');
+        }
+        $last = $this->row('SELECT MAX(sequence) AS seq, MAX(page) AS pg FROM %lms_testquest WHERE idTest = ' . $testId);
+        $sequence = (int)($last['seq'] ?? 0);
+        $page = max(1, (int)($last['pg'] ?? 1));
+        $added = [];
+        try {
+            foreach ($questions as $one) {
+                $id = $question->importFromRaw(self::raw($one), $testId);
+                if (!$id) {
+                    throw new \RuntimeException('question');
+                }
+                $added[] = (int)$id;
+            }
+            foreach ($added as $id) {
+                sql_query('UPDATE %lms_testquest SET sequence = ' . (++$sequence) . ', page = ' . $page . ' WHERE idQuest = ' . $id . ' AND idTest = ' . $testId);
+            }
+        } catch (\Throwable $e) {
+            if ($added) {
+                sql_query('DELETE FROM %lms_testquestanswer WHERE idQuest IN (' . implode(',', $added) . ')');
+                sql_query('DELETE FROM %lms_testquest WHERE idTest = ' . $testId . ' AND idQuest IN (' . implode(',', $added) . ')');
+            }
+
+            throw new \RuntimeException('The LMS could not add the questions, and nothing was added. Please try again.', 0, $e);
+        }
+
+        return ['test_id' => $testId, 'title' => (string)$test['title'], 'questions' => count($added)];
     }
 
     /**

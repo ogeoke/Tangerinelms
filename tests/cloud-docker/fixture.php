@@ -23,7 +23,7 @@ function wipe(): void
         Seed::exec("DELETE FROM $t");
     }
     // a test that sets the monthly AI allowance must not leave it set for the next one
-    Seed::exec("UPDATE core_setting SET param_value = '0' WHERE param_name = 'aicore_monthly_token_limit'");
+    Seed::exec("UPDATE core_setting SET param_value = '0' WHERE param_name = 'knowledgeassistant_monthly_token_limit'");
 }
 
 function mkuser(string $userid, ?int $tenant, array $extra = []): int

@@ -3,12 +3,12 @@
 // site has already made many calls this month? INVENTED rows only. Usage (DB_* set): php load_ai_usage.php [maxRows]
 require __DIR__ . '/harness.php';
 
-use Plugin\AiCore\Usage\UsageMeter;
+use Plugin\KnowledgeAssistant\Core\Usage\UsageMeter;
 
 wipe();
 Seed::exec("DELETE FROM aicore_usage"); Seed::exec("DELETE FROM aicore_usage_month");
-Seed::exec("DELETE FROM core_setting WHERE param_name = 'aicore_monthly_token_limit'");
-Seed::insert('core_setting', ['param_name' => 'aicore_monthly_token_limit', 'param_value' => '999999999', 'value_type' => 'int', 'max_size' => 12, 'pack' => 'AiCore', 'regroup' => 99, 'sequence' => 110]);
+Seed::exec("DELETE FROM core_setting WHERE param_name = 'knowledgeassistant_monthly_token_limit'");
+Seed::insert('core_setting', ['param_name' => 'knowledgeassistant_monthly_token_limit', 'param_value' => '999999999', 'value_type' => 'int', 'max_size' => 12, 'pack' => 'KnowledgeAssistant', 'regroup' => 99, 'sequence' => 110]);
 $max = (int)($argv[1] ?? 3000000);
 $mssql = Seed::mssql();
 $meter = new UsageMeter();

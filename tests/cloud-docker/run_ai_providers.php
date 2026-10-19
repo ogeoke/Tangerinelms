@@ -4,10 +4,10 @@
 // Usage (DB_* set): php run_ai_providers.php
 require __DIR__ . '/harness.php';
 
-use Plugin\AiCore\Ai\EndpointGuard;
-use Plugin\AiCore\Ai\Http;
-use Plugin\AiCore\Ai\ProviderFactory;
-use Plugin\AiCore\Usage\UsageMeter;
+use Plugin\KnowledgeAssistant\Core\Ai\EndpointGuard;
+use Plugin\KnowledgeAssistant\Core\Ai\Http;
+use Plugin\KnowledgeAssistant\Core\Ai\ProviderFactory;
+use Plugin\KnowledgeAssistant\Core\Usage\UsageMeter;
 use Plugin\KnowledgeAssistant\Indexing\KnowledgeChatEmbeddingIndexer;
 use Plugin\KnowledgeAssistant\Repository\KnowledgeChatChunkRepository;
 use Plugin\KnowledgeAssistant\Retrieval\SemanticKnowledgeRetriever;
@@ -84,16 +84,16 @@ $seedKnowledge = function () use ($chunks) {
 };
 
 $scenarios = [
-    'Gemini (chat and embeddings, one key)' => ['settings' => ['aicore_provider' => 'gemini', 'aicore_api_key' => 'gem-key'], 'tokens' => 77, 'embeddings' => 'gemini-embedding-001', 'hosts' => ['generativelanguage.googleapis.com'], 'keys' => ['gem-key' => 'generativelanguage.googleapis.com']],
-    'Azure OpenAI (chat and embeddings)' => ['settings' => ['aicore_provider' => 'azure_openai', 'aicore_api_key' => 'az-key', 'aicore_model' => 'chat-dep', 'aicore_azure_endpoint' => 'https://res.openai.azure.com'], 'tokens' => 61, 'embeddings' => 'text-embedding-3-small', 'hosts' => ['res.openai.azure.com'], 'keys' => ['az-key' => 'res.openai.azure.com']],
-    'Claude chat + Gemini embeddings' => ['settings' => ['aicore_provider' => 'anthropic', 'aicore_api_key' => 'claude-key', 'aicore_embedding_provider' => 'gemini', 'aicore_embedding_api_key' => 'gem-key'], 'tokens' => 42, 'embeddings' => 'gemini-embedding-001', 'hosts' => ['api.anthropic.com', 'generativelanguage.googleapis.com'], 'keys' => ['claude-key' => 'api.anthropic.com', 'gem-key' => 'generativelanguage.googleapis.com']],
-    'Claude chat + Azure embeddings' => ['settings' => ['aicore_provider' => 'anthropic', 'aicore_api_key' => 'claude-key', 'aicore_embedding_provider' => 'azure_openai', 'aicore_embedding_api_key' => 'az-key', 'aicore_azure_endpoint' => 'https://res.openai.azure.com', 'aicore_embedding_model' => 'text-embedding-3-small'], 'tokens' => 42, 'embeddings' => 'text-embedding-3-small', 'hosts' => ['api.anthropic.com', 'res.openai.azure.com'], 'keys' => ['claude-key' => 'api.anthropic.com', 'az-key' => 'res.openai.azure.com']],
-    'Claude alone (no embeddings)' => ['settings' => ['aicore_provider' => 'anthropic', 'aicore_api_key' => 'claude-key'], 'tokens' => 42, 'embeddings' => null, 'hosts' => ['api.anthropic.com'], 'keys' => ['claude-key' => 'api.anthropic.com']],
-    'Mistral (hosted, OpenAI-compatible, chat and embeddings)' => ['settings' => ['aicore_provider' => 'mistral', 'aicore_api_key' => 'mis-key', 'aicore_model' => 'mistral-small-latest'], 'tokens' => 55, 'embeddings' => 'mistral-embed', 'hosts' => ['api.mistral.ai'], 'keys' => ['mis-key' => 'api.mistral.ai']],
-    'Ollama (local model, no key, private address allowed)' => ['settings' => ['aicore_provider' => 'ollama', 'aicore_model' => 'llama3.1', 'aicore_allow_private_endpoints' => 'on'], 'tokens' => 7, 'embeddings' => 'nomic-embed-text', 'hosts' => ['localhost'], 'keys' => []],
-    'Groq chat + local Ollama embeddings' => ['settings' => ['aicore_provider' => 'groq', 'aicore_api_key' => 'gsk-key', 'aicore_model' => 'llama-3.3-70b', 'aicore_embedding_provider' => 'ollama', 'aicore_allow_private_endpoints' => 'on'], 'tokens' => 15, 'embeddings' => 'nomic-embed-text', 'hosts' => ['api.groq.com', 'localhost'], 'keys' => ['gsk-key' => 'api.groq.com']],
-    'Groq alone (the service has no embeddings)' => ['settings' => ['aicore_provider' => 'groq', 'aicore_api_key' => 'gsk-key', 'aicore_model' => 'llama-3.3-70b'], 'tokens' => 15, 'embeddings' => null, 'hosts' => ['api.groq.com'], 'keys' => ['gsk-key' => 'api.groq.com']],
-    'Ollama with private addresses NOT allowed' => ['settings' => ['aicore_provider' => 'ollama', 'aicore_model' => 'llama3.1'], 'refused' => true, 'hosts' => [], 'keys' => []],
+    'Gemini (chat and embeddings, one key)' => ['settings' => ['knowledgeassistant_provider' => 'gemini', 'knowledgeassistant_api_key' => 'gem-key'], 'tokens' => 77, 'embeddings' => 'gemini-embedding-001', 'hosts' => ['generativelanguage.googleapis.com'], 'keys' => ['gem-key' => 'generativelanguage.googleapis.com']],
+    'Azure OpenAI (chat and embeddings)' => ['settings' => ['knowledgeassistant_provider' => 'azure_openai', 'knowledgeassistant_api_key' => 'az-key', 'knowledgeassistant_model' => 'chat-dep', 'knowledgeassistant_azure_endpoint' => 'https://res.openai.azure.com'], 'tokens' => 61, 'embeddings' => 'text-embedding-3-small', 'hosts' => ['res.openai.azure.com'], 'keys' => ['az-key' => 'res.openai.azure.com']],
+    'Claude chat + Gemini embeddings' => ['settings' => ['knowledgeassistant_provider' => 'anthropic', 'knowledgeassistant_api_key' => 'claude-key', 'knowledgeassistant_embedding_provider' => 'gemini', 'knowledgeassistant_embedding_api_key' => 'gem-key'], 'tokens' => 42, 'embeddings' => 'gemini-embedding-001', 'hosts' => ['api.anthropic.com', 'generativelanguage.googleapis.com'], 'keys' => ['claude-key' => 'api.anthropic.com', 'gem-key' => 'generativelanguage.googleapis.com']],
+    'Claude chat + Azure embeddings' => ['settings' => ['knowledgeassistant_provider' => 'anthropic', 'knowledgeassistant_api_key' => 'claude-key', 'knowledgeassistant_embedding_provider' => 'azure_openai', 'knowledgeassistant_embedding_api_key' => 'az-key', 'knowledgeassistant_azure_endpoint' => 'https://res.openai.azure.com', 'knowledgeassistant_embedding_model' => 'text-embedding-3-small'], 'tokens' => 42, 'embeddings' => 'text-embedding-3-small', 'hosts' => ['api.anthropic.com', 'res.openai.azure.com'], 'keys' => ['claude-key' => 'api.anthropic.com', 'az-key' => 'res.openai.azure.com']],
+    'Claude alone (no embeddings)' => ['settings' => ['knowledgeassistant_provider' => 'anthropic', 'knowledgeassistant_api_key' => 'claude-key'], 'tokens' => 42, 'embeddings' => null, 'hosts' => ['api.anthropic.com'], 'keys' => ['claude-key' => 'api.anthropic.com']],
+    'Mistral (hosted, OpenAI-compatible, chat and embeddings)' => ['settings' => ['knowledgeassistant_provider' => 'mistral', 'knowledgeassistant_api_key' => 'mis-key', 'knowledgeassistant_model' => 'mistral-small-latest'], 'tokens' => 55, 'embeddings' => 'mistral-embed', 'hosts' => ['api.mistral.ai'], 'keys' => ['mis-key' => 'api.mistral.ai']],
+    'Ollama (local model, no key, private address allowed)' => ['settings' => ['knowledgeassistant_provider' => 'ollama', 'knowledgeassistant_model' => 'llama3.1', 'knowledgeassistant_allow_private_endpoints' => 'on'], 'tokens' => 7, 'embeddings' => 'nomic-embed-text', 'hosts' => ['localhost'], 'keys' => []],
+    'Groq chat + local Ollama embeddings' => ['settings' => ['knowledgeassistant_provider' => 'groq', 'knowledgeassistant_api_key' => 'gsk-key', 'knowledgeassistant_model' => 'llama-3.3-70b', 'knowledgeassistant_embedding_provider' => 'ollama', 'knowledgeassistant_allow_private_endpoints' => 'on'], 'tokens' => 15, 'embeddings' => 'nomic-embed-text', 'hosts' => ['api.groq.com', 'localhost'], 'keys' => ['gsk-key' => 'api.groq.com']],
+    'Groq alone (the service has no embeddings)' => ['settings' => ['knowledgeassistant_provider' => 'groq', 'knowledgeassistant_api_key' => 'gsk-key', 'knowledgeassistant_model' => 'llama-3.3-70b'], 'tokens' => 15, 'embeddings' => null, 'hosts' => ['api.groq.com'], 'keys' => ['gsk-key' => 'api.groq.com']],
+    'Ollama with private addresses NOT allowed' => ['settings' => ['knowledgeassistant_provider' => 'ollama', 'knowledgeassistant_model' => 'llama3.1'], 'refused' => true, 'hosts' => [], 'keys' => []],
 ];
 $secrets = ['gem-key', 'claude-key', 'az-key'];
 
@@ -191,11 +191,11 @@ foreach (['main site' => null, 'tenant 1' => 1] as $siteLabel => $tenant) {
 // switching the embeddings model leaves the old vectors alone and builds new ones next to them (the index is rebuilt, nothing breaks)
 check('providers / switch', 'switching the embeddings provider rebuilds the vectors under the new model', function () use ($seedKnowledge) {
     set_tenant(null);
-    $GLOBALS['framework'] = ['visuItem' => 25, 'aicore_provider' => 'gemini', 'aicore_api_key' => 'gem-key'];
+    $GLOBALS['framework'] = ['visuItem' => 25, 'knowledgeassistant_provider' => 'gemini', 'knowledgeassistant_api_key' => 'gem-key'];
     $seedKnowledge();
     $indexer = new KnowledgeChatEmbeddingIndexer();
     $a = $indexer->embedMissing(10.0);
-    $GLOBALS['framework'] = ['visuItem' => 25, 'aicore_provider' => 'azure_openai', 'aicore_api_key' => 'az-key', 'aicore_model' => 'chat-dep', 'aicore_azure_endpoint' => 'https://res.openai.azure.com'];
+    $GLOBALS['framework'] = ['visuItem' => 25, 'knowledgeassistant_provider' => 'azure_openai', 'knowledgeassistant_api_key' => 'az-key', 'knowledgeassistant_model' => 'chat-dep', 'knowledgeassistant_azure_endpoint' => 'https://res.openai.azure.com'];
     $b = $indexer->embedMissing(10.0);
     $models = array_column(Seed::all('SELECT DISTINCT model FROM aicore_embeddings'), 'model');
     sort($models);

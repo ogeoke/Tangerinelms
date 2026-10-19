@@ -1,9 +1,9 @@
 <?php
 // Makes a course draft with one AI picture (through the stand-in picture service) for a screenshot of the edit page. Prints the draft id.
 require __DIR__ . '/harness.php';
-use Plugin\AiCore\Ai\EndpointGuard;
+use Plugin\KnowledgeAssistant\Core\Ai\EndpointGuard;
 EndpointGuard::$resolver = null;
-$GLOBALS['framework'] = ['aicore_image_base_url' => 'http://127.0.0.1:18083/v1', 'aicore_allow_private_endpoints' => 'on'];
+$GLOBALS['framework'] = ['knowledgeassistant_image_base_url' => 'http://127.0.0.1:18083/v1', 'knowledgeassistant_allow_private_endpoints' => 'on'];
 wipe();
 Seed::exec('DELETE FROM coursecreator_drafts');
 $W = world('m', null);

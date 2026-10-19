@@ -3,15 +3,15 @@
 // faked. Usage (DB_* set): php run_ai_streaming.php
 require __DIR__ . '/harness.php';
 
-use Plugin\AiCore\Ai\EndpointGuard;
-use Plugin\AiCore\Ai\Http;
-use Plugin\CourseAssistant\Service\CourseAssistantService;
+use Plugin\KnowledgeAssistant\Core\Ai\EndpointGuard;
+use Plugin\KnowledgeAssistant\Core\Ai\Http;
+use Plugin\KnowledgeAssistant\Course\Service\CourseAssistantService;
 use Plugin\KnowledgeAssistant\Conversation\KnowledgeChatService;
 use Plugin\KnowledgeAssistant\Repository\KnowledgeChatChunkRepository;
 
 wipe();
-foreach (['knowledge_chat_messages', 'knowledge_chat_conversations', 'knowledge_chat_chunks', 'knowledge_items', 'aicore_usage', 'aicore_rate_limits', 'knowledge_chat_rate_limits', 'knowledge_chat_events', 'courseassistant_chunks',
-    'courseassistant_index', 'courseassistant_events', 'learning_organization', 'learning_htmlpage'] as $t) {
+foreach (['knowledge_chat_messages', 'knowledge_chat_conversations', 'knowledge_chat_chunks', 'knowledge_items', 'aicore_usage', 'aicore_rate_limits', 'knowledge_chat_rate_limits', 'knowledge_chat_events', 'knowledge_course_chunks',
+    'knowledge_course_index', 'knowledge_course_events', 'learning_organization', 'learning_htmlpage'] as $t) {
     Seed::exec("DELETE FROM $t");
 }
 $WORLDS = ['main site' => world('m', null), 'tenant 1' => world('a', 1)];
@@ -63,11 +63,11 @@ $plainTransport = function (string $url, array $headers, string $body, int $c, i
 $GLOBALS['plainTransport'] = $plainTransport;
 Http::$transport = $plainTransport;
 EndpointGuard::$resolver = function (string $h): array { return $h === 'gpu-box' ? ['192.168.1.50'] : []; };
-$settingsFor = ['gemini' => ['aicore_provider' => 'gemini', 'aicore_api_key' => 'gem-key'], 'claude' => ['aicore_provider' => 'anthropic', 'aicore_api_key' => 'claude-key'],
-    'local' => ['aicore_provider' => 'ollama', 'aicore_model' => 'qwen3', 'aicore_compatible_base_url' => 'http://gpu-box:11434/v1', 'aicore_allow_private_endpoints' => 'on']];
+$settingsFor = ['gemini' => ['knowledgeassistant_provider' => 'gemini', 'knowledgeassistant_api_key' => 'gem-key'], 'claude' => ['knowledgeassistant_provider' => 'anthropic', 'knowledgeassistant_api_key' => 'claude-key'],
+    'local' => ['knowledgeassistant_provider' => 'ollama', 'knowledgeassistant_model' => 'qwen3', 'knowledgeassistant_compatible_base_url' => 'http://gpu-box:11434/v1', 'knowledgeassistant_allow_private_endpoints' => 'on']];
 $configure = function (string $kind, bool $fail = false) use (&$mode, $settingsFor) {
     $mode = ['kind' => $kind, 'fail' => $fail];
-    $GLOBALS['framework'] = ['visuItem' => 25, 'aicore_semantic_enabled' => 'off'] + $settingsFor[$kind];
+    $GLOBALS['framework'] = ['visuItem' => 25, 'knowledgeassistant_semantic_enabled' => 'off'] + $settingsFor[$kind];
 };
 $reset = function () { foreach (['knowledge_chat_messages', 'knowledge_chat_conversations', 'aicore_usage', 'knowledge_chat_rate_limits', 'aicore_rate_limits', 'knowledge_chat_events'] as $t) { Seed::exec("DELETE FROM $t"); } $GLOBALS['calls'] = ['stream' => 0, 'plain' => 0]; };
 $tokensOf = ['gemini' => 30, 'claude' => 32];

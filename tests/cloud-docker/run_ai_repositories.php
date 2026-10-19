@@ -2,12 +2,12 @@
 // Usage (DB_* set): php run_ai_repositories.php
 require __DIR__ . '/harness.php';
 
-use Plugin\AiCore\Embedding\EmbeddingStore;
-use Plugin\AiCore\Limit\RateLimiter;
-use Plugin\AiCore\Usage\UsageMeter;
-use Plugin\CourseAssistant\Assessment\AssessmentRepository;
-use Plugin\CourseAssistant\Content\CourseAccess;
-use Plugin\CourseAssistant\Index\CourseIndexRepository;
+use Plugin\KnowledgeAssistant\Core\Embedding\EmbeddingStore;
+use Plugin\KnowledgeAssistant\Core\Limit\RateLimiter;
+use Plugin\KnowledgeAssistant\Core\Usage\UsageMeter;
+use Plugin\KnowledgeAssistant\Course\Assessment\AssessmentRepository;
+use Plugin\KnowledgeAssistant\Course\Content\CourseAccess;
+use Plugin\KnowledgeAssistant\Course\Index\CourseIndexRepository;
 use Plugin\CourseCreator\Content\CourseScope;
 use Plugin\CourseCreator\Draft\DraftRepository;
 use Plugin\KnowledgeAssistant\Analytics\KnowledgeAssistantDashboardService;
@@ -21,7 +21,7 @@ use Plugin\KnowledgeAssistant\Repository\KnowledgeChatMessageRepository;
 use Plugin\KnowledgeAssistant\Repository\KnowledgeUnansweredQuestionRepository;
 
 wipe();
-foreach (['aicore_embeddings', 'aicore_rate_limits', 'aicore_usage', 'courseassistant_chunks', 'courseassistant_index', 'coursecreator_drafts', 'knowledge_chat_messages', 'knowledge_chat_conversations',
+foreach (['aicore_embeddings', 'aicore_rate_limits', 'aicore_usage', 'knowledge_course_chunks', 'knowledge_course_index', 'coursecreator_drafts', 'knowledge_chat_messages', 'knowledge_chat_conversations',
     'knowledge_chat_chunks', 'knowledge_chat_unanswered', 'knowledge_chat_events', 'knowledge_items'] as $t) {
     Seed::exec("DELETE FROM $t");
 }
@@ -31,14 +31,14 @@ $hash = fn(string $s) => hash('sha256', $s);
 
 // ================= AiCore =================
 set_tenant(null);
-check('AiCore', 'RateLimiter allows up to the maximum, then refuses, per user', function () {
+check('KnowledgeAssistant', 'RateLimiter allows up to the maximum, then refuses, per user', function () {
     $l = new RateLimiter('cloudtest');
     $a = [$l->consume(7001, 3, 60), $l->consume(7001, 3, 60), $l->consume(7001, 3, 60), $l->consume(7001, 3, 60)];
     $other = $l->consume(7002, 3, 60);
 
     return $a === [true, true, true, false] && $other === true ? true : json_encode([$a, $other]);
 });
-check('AiCore', 'UsageMeter records and sums the month, per tenant', function () {
+check('KnowledgeAssistant', 'UsageMeter records and sums the month, per tenant', function () {
     set_tenant(1);
     $m = new UsageMeter();
     $m->record('courseassistant', 'chat', 100);
@@ -51,13 +51,13 @@ check('AiCore', 'UsageMeter records and sums the month, per tenant', function ()
 
     return $t1 === 150 && $t2 === 0 && $main === 0 ? true : json_encode([$t1, $t2, $main]);
 });
-check('AiCore', 'UsageMeter assertWithinLimit runs', function () {
+check('KnowledgeAssistant', 'UsageMeter assertWithinLimit runs', function () {
     set_tenant(1);
     (new UsageMeter())->assertWithinLimit();
 
     return true;
 });
-check('AiCore', 'EmbeddingStore store / vectors / purge', function () use ($hash) {
+check('KnowledgeAssistant', 'EmbeddingStore store / vectors / purge', function () use ($hash) {
     $s = new EmbeddingStore();
     $h1 = $hash('one');
     $h2 = $hash('two');

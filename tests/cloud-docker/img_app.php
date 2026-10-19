@@ -2,12 +2,13 @@
 // The real Course Creator controller (course page, savecourse with the picture buttons, image) behind php -S, with the harness's database and a stand-in
 // picture service. Cookies: perm=no (may not add courses), user=N (another administrator).
 require __DIR__ . '/harness.php';
-use Plugin\AiCore\Ai\EndpointGuard;
+require_once __DIR__ . '/view_stubs.php';
+use Plugin\KnowledgeAssistant\Core\Ai\EndpointGuard;
 EndpointGuard::$resolver = null;
-$GLOBALS['framework'] = ['visuItem' => 25, 'pathlesson' => 'item/', 'aicore_image_base_url' => 'http://127.0.0.1:' . (getenv('UPSTREAM_PORT') ?: '18083') . '/v1', 'aicore_allow_private_endpoints' => 'on',
-    'aicore_semantic_enabled' => 'off', 'aicore_streaming' => 'off'];
+$GLOBALS['framework'] = ['visuItem' => 25, 'pathlesson' => 'item/', 'knowledgeassistant_image_base_url' => 'http://127.0.0.1:' . (getenv('UPSTREAM_PORT') ?: '18083') . '/v1', 'knowledgeassistant_allow_private_endpoints' => 'on',
+    'knowledgeassistant_semantic_enabled' => 'off', 'knowledgeassistant_streaming' => 'off'];
 if (($_COOKIE['images'] ?? '') === 'off') { $GLOBALS['framework']['coursecreator_images'] = 'off'; }
-if (($_COOKIE['noservice'] ?? '') === '1') { unset($GLOBALS['framework']['aicore_image_base_url']); }
+if (($_COOKIE['noservice'] ?? '') === '1') { unset($GLOBALS['framework']['knowledgeassistant_image_base_url']); }
 set_tenant(null);
 set_user((int)($_COOKIE['user'] ?? getenv('TEST_USER')), ADMIN_GROUP_GODADMIN);
 $_SESSION['coursecreator_token'] = 'tok';

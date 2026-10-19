@@ -2,6 +2,7 @@
 // The real Course Creator controller (addtotest, and the draft page) behind php -S, with the harness's database.
 // Cookies: perm=no (the administrator may not change courses).
 require __DIR__ . '/harness.php';
+require_once __DIR__ . '/view_stubs.php';
 $GLOBALS['framework'] = ['visuItem' => 25];
 set_tenant(null);
 set_user((int)getenv('TEST_USER'), ADMIN_GROUP_GODADMIN);

@@ -3,7 +3,7 @@
 // INVENTED rows only. Usage (DB_* set): php load_ai_concurrent.php [workers] [callsEach]
 require __DIR__ . '/harness.php';
 
-use Plugin\AiCore\Usage\UsageMeter;
+use Plugin\KnowledgeAssistant\Core\Usage\UsageMeter;
 
 if (($argv[1] ?? '') === 'worker') {
     $meter = new UsageMeter();

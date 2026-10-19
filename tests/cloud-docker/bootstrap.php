@@ -149,3 +149,4 @@ require_once _base_ . '/lib/lib.autoload.php';
 require_once _base_ . '/lib/lib.utils_ext.php';
 require_once _base_ . '/multitenancy/lib.tenant_utils.php';
 class_exists('Lang'); // loads i18n/lib.lang.php, which also holds FormaLangManager
+

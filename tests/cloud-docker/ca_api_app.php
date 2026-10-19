@@ -3,12 +3,12 @@
 // The LMS's token check (api/lib/lib.api.php) is not what is tested here: the signed-in learner is set from the cookie "user", as the token would set it.
 // Query: fn=status|ask   Cookies: user=N, model=fail|fast, days=N (days unanswered questions are kept)
 require __DIR__ . '/harness.php';
-use Plugin\AiCore\Ai\EndpointGuard;
+use Plugin\KnowledgeAssistant\Core\Ai\EndpointGuard;
 EndpointGuard::$resolver = null;
-$GLOBALS['framework'] = ['aicore_provider' => 'ollama', 'aicore_model' => (string)($_COOKIE['model'] ?? 'fast'), 'aicore_compatible_base_url' => 'http://127.0.0.1:' . (getenv('UPSTREAM_PORT') ?: '18084') . '/v1',
-    'aicore_allow_private_endpoints' => 'on', 'aicore_semantic_enabled' => 'off', 'aicore_streaming' => 'off', 'aicore_compatible_timeout' => '60', 'aicore_unanswered_days' => (string)($_COOKIE['days'] ?? '30'),
+$GLOBALS['framework'] = ['knowledgeassistant_provider' => 'ollama', 'knowledgeassistant_model' => (string)($_COOKIE['model'] ?? 'fast'), 'knowledgeassistant_compatible_base_url' => 'http://127.0.0.1:' . (getenv('UPSTREAM_PORT') ?: '18084') . '/v1',
+    'knowledgeassistant_allow_private_endpoints' => 'on', 'knowledgeassistant_semantic_enabled' => 'off', 'knowledgeassistant_streaming' => 'off', 'knowledgeassistant_compatible_timeout' => '60', 'knowledgeassistant_unanswered_days' => (string)($_COOKIE['days'] ?? '30'),
     // the learner limits are high unless a test asks for the real ones (cookies permin, perhour, perday)
-    'courseassistant_per_minute' => (string)($_COOKIE['permin'] ?? '60'), 'courseassistant_per_hour' => (string)($_COOKIE['perhour'] ?? '500'), 'courseassistant_per_day' => (string)($_COOKIE['perday'] ?? '2000'), 'courseassistant_daily_tokens' => (string)($_COOKIE['dailytok'] ?? '0'), 'courseassistant_memory_days' => (string)($_COOKIE['memdays'] ?? '30'), 'courseassistant_max_conversations' => (string)($_COOKIE['maxconv'] ?? '10'), 'aicore_privacy_url' => (string)($_COOKIE['privacy'] ?? 'https://example.com/privacy')];
+    'knowledgeassistant_course_per_minute' => (string)($_COOKIE['permin'] ?? '60'), 'knowledgeassistant_course_per_hour' => (string)($_COOKIE['perhour'] ?? '500'), 'knowledgeassistant_course_per_day' => (string)($_COOKIE['perday'] ?? '2000'), 'knowledgeassistant_course_daily_tokens' => (string)($_COOKIE['dailytok'] ?? '0'), 'knowledgeassistant_course_memory_days' => (string)($_COOKIE['memdays'] ?? '30'), 'knowledgeassistant_course_max_conversations' => (string)($_COOKIE['maxconv'] ?? '10'), 'knowledgeassistant_privacy_url' => (string)($_COOKIE['privacy'] ?? 'https://example.com/privacy')];
 set_tenant(null);
 set_user((int)($_COOKIE['user'] ?? 0), ADMIN_GROUP_GODADMIN);
 if (!defined('_deeppath_')) { define('_deeppath_', '/'); }

@@ -5,13 +5,13 @@
 require __DIR__ . '/harness.php';
 
 $plugins = function () {
-    Seed::exec("DELETE FROM core_plugin WHERE name IN ('AiCore', 'CourseCreator', 'AdminInsights')");
-    foreach (['AiCore', 'CourseCreator', 'AdminInsights'] as $name) {
+    Seed::exec("DELETE FROM core_plugin WHERE name IN ('KnowledgeAssistant', 'CourseCreator', 'AdminInsights')");
+    foreach (['KnowledgeAssistant', 'CourseCreator', 'AdminInsights'] as $name) {
         Seed::insert('core_plugin', ['name' => $name, 'title' => $name, 'category' => 'knowledge', 'version' => '1.0.0', 'author' => 'test', 'link' => '', 'priority' => 100, 'description' => '', 'regroup' => 0, 'active' => 1, 'core' => 0]);
     }
 };
 $plugins();
-register_shutdown_function(function () { Seed::exec("DELETE FROM core_plugin WHERE name IN ('AiCore', 'CourseCreator', 'AdminInsights')"); });
+register_shutdown_function(function () { Seed::exec("DELETE FROM core_plugin WHERE name IN ('KnowledgeAssistant', 'CourseCreator', 'AdminInsights')"); });
 wipe();
 foreach (['coursecreator_drafts', 'aicore_usage', 'aicore_rate_limits', 'aicore_unanswered'] as $t) { Seed::exec("DELETE FROM $t"); }
 $W = world('m', null);
@@ -134,8 +134,8 @@ check($A, 'the AI usage screen: a plain administrator is refused and it is recor
     return count($denied) === 1 && strpos($text, 'aicore.access_denied') !== false && strpos($text, 'not_super_admin') !== false && strpos($text, 'security') !== false && $fine === [] ? true : json_encode([$denied, $fine]);
 });
 check($A, 'stopping the keeping of unanswered questions records the change and the deletion with how many, and not the questions', function () {
-    Seed::exec("DELETE FROM core_setting WHERE param_name = 'aicore_unanswered_days'");
-    Seed::insert('core_setting', ['param_name' => 'aicore_unanswered_days', 'param_value' => '30', 'value_type' => 'int', 'max_size' => 3, 'pack' => 'AiCore', 'regroup' => 99, 'sequence' => 111]);
+    Seed::exec("DELETE FROM core_setting WHERE param_name = 'knowledgeassistant_unanswered_days'");
+    Seed::insert('core_setting', ['param_name' => 'knowledgeassistant_unanswered_days', 'param_value' => '30', 'value_type' => 'int', 'max_size' => 3, 'pack' => 'KnowledgeAssistant', 'regroup' => 99, 'sequence' => 111]);
     Seed::exec('DELETE FROM aicore_unanswered');
     foreach (['KEPTWORDS one about parking', 'KEPTWORDS two about badges', 'KEPTWORDS three about leave'] as $i => $q) {
         Seed::insert('aicore_unanswered', ['tenant_id' => null, 'plugin' => 'courseassistant', 'course_id' => 1, 'question_key' => sha1("k$i"), 'question' => $q, 'times' => 1, 'status' => 'open', 'first_seen' => date('Y-m-d H:i:s'), 'last_seen' => date('Y-m-d H:i:s')]);
@@ -168,6 +168,18 @@ check($A, 'Admin Insights: the hourly limit is a refusal for rate; a person with
     $denied = json_encode(events());
 
     return strpos($limited, 'rate_limited') !== false && strpos($limited, 'admin_insights.request_failed') !== false && strpos($denied, 'admin_insights.access_denied') !== false && strpos($denied, 'no_permission') !== false ? true : json_encode([$limited, $denied]);
+});
+check($A, 'the Knowledge AI Assistant settings: saving them records the changed values, a new key only as "replaced" (never the key), and Test connection is recorded with the provider and the result', function () {
+    events();
+    call('ka/savesettings', ['provider' => 'ollama', 'model' => 'audit-model-x', 'api_key' => 'sk-THIS-KEY-MUST-NOT-BE-LOGGED', 'streaming' => 'off']);
+    $saved = events();
+    $text = json_encode($saved);
+    $a = strpos($text, 'settings.updated') !== false && strpos($text, 'audit-model-x') !== false && strpos($text, 'THIS-KEY-MUST-NOT') === false && strpos($text, 'redacted') !== false;
+    call('ka/testconnection', []);
+    $tested = events();
+    $t = json_encode($tested);
+
+    return $a && strpos($t, 'settings.connection_tested') !== false && strpos($t, 'ollama') !== false && strpos($t, 'THIS-KEY-MUST-NOT') === false ? true : json_encode([$saved, $tested]);
 });
 check($A, 'across all of this, no word of the lessons, the descriptions, the questions or the keys ever reached the audit log', function () {
     $all = implode("\n", $GLOBALS['allEvents'] ?? []);

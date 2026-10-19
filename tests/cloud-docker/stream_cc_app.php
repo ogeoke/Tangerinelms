@@ -2,10 +2,11 @@
 // The real Course Creator controller (streamlesson, and the edit page) behind php -S, with the harness's database.
 // Query: ?model=fast|slow|breaks  &streaming=off   Path: /course?id=N renders the real edit page; anything else runs streamlesson.
 require __DIR__ . '/harness.php';
-use Plugin\AiCore\Ai\EndpointGuard;
+require_once __DIR__ . '/view_stubs.php';
+use Plugin\KnowledgeAssistant\Core\Ai\EndpointGuard;
 EndpointGuard::$resolver = null;
-$GLOBALS['framework'] = ['visuItem' => 25, 'aicore_provider' => 'ollama', 'aicore_model' => (string)($_GET['model'] ?? $_COOKIE['model'] ?? 'fast'), 'aicore_compatible_base_url' => 'http://127.0.0.1:' . (getenv('UPSTREAM_PORT') ?: '18081') . '/v1',
-    'aicore_allow_private_endpoints' => 'on', 'aicore_semantic_enabled' => 'off', 'aicore_streaming' => (string)($_GET['streaming'] ?? $_COOKIE['streaming'] ?? 'on'), 'aicore_compatible_timeout' => '60'];
+$GLOBALS['framework'] = ['visuItem' => 25, 'knowledgeassistant_provider' => 'ollama', 'knowledgeassistant_model' => (string)($_GET['model'] ?? $_COOKIE['model'] ?? 'fast'), 'knowledgeassistant_compatible_base_url' => 'http://127.0.0.1:' . (getenv('UPSTREAM_PORT') ?: '18081') . '/v1',
+    'knowledgeassistant_allow_private_endpoints' => 'on', 'knowledgeassistant_semantic_enabled' => 'off', 'knowledgeassistant_streaming' => (string)($_GET['streaming'] ?? $_COOKIE['streaming'] ?? 'on'), 'knowledgeassistant_compatible_timeout' => '60'];
 set_tenant(null);
 set_user((int)getenv('TEST_USER'), ADMIN_GROUP_GODADMIN);
 $_SESSION['coursecreator_token'] = 'tok';

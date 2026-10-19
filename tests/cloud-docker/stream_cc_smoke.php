@@ -50,11 +50,11 @@ function ask(string $query, array $post, ?callable $stopWhen = null, string $coo
     foreach ($headers as $h) { if (stripos($h, 'content-type:') === 0) { $type = strtolower(trim(substr($h, 13))); } }
     $events = [];
     if (strpos($type, 'text/event-stream') !== false) {
-        $parser = new Plugin\AiCore\Ai\SseParser();
+        $parser = new Plugin\KnowledgeAssistant\Core\Ai\SseParser();
         foreach (array_merge($parser->feed($body), $parser->finish()) as $e) { $e['at'] = null; $events[] = $e; }
         // the time of each event = the arrival of the piece that completed it (approximate, enough to show it is incremental)
         $seen = '';
-        $p2 = new Plugin\AiCore\Ai\SseParser();
+        $p2 = new Plugin\KnowledgeAssistant\Core\Ai\SseParser();
         $k = 0;
         foreach ($pieces as $piece) { foreach ($p2->feed($piece['data']) as $_) { $events[$k++]['at'] = $piece['t']; } }
     }

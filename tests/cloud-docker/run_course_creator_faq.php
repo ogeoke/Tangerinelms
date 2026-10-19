@@ -4,7 +4,7 @@
 // Course Creator controller over HTTP with a stand-in model server. INVENTED data only; no real AI. Usage (DB_* set): php run_course_creator_faq.php
 require __DIR__ . '/harness.php';
 
-use Plugin\AiCore\Unanswered\UnansweredStore;
+use Plugin\KnowledgeAssistant\Core\Unanswered\UnansweredStore;
 use Plugin\CourseCreator\Content\FaqBuilder;
 use Plugin\CourseCreator\Draft\DraftRepository;
 use Plugin\CourseCreator\Service\CourseCreatorService;
@@ -38,7 +38,7 @@ $course = $W['c1'];
 $other = $W['c2'];
 set_tenant(null);
 set_user($god, ADMIN_GROUP_GODADMIN);
-$days = function (int $n) { $GLOBALS['framework']['aicore_unanswered_days'] = (string)$n; };
+$days = function (int $n) { $GLOBALS['framework']['knowledgeassistant_unanswered_days'] = (string)$n; };
 $count = function (string $sql): int { return (int)array_values(Seed::all($sql)[0])[0]; };
 $store = new UnansweredStore();
 $A = 'unanswered questions';
@@ -50,7 +50,7 @@ check($A, 'with the setting at 0 (the default) nothing is kept, and the call say
 
     return $kept === false && $count('SELECT COUNT(*) FROM aicore_unanswered') === 0 ? true : 'kept ' . json_encode($kept);
 });
-unset($GLOBALS['framework']['aicore_unanswered_days']);
+unset($GLOBALS['framework']['knowledgeassistant_unanswered_days']);
 check($A, 'with no setting at all it is also off', function () use ($store, $course, $count) {
     return $store->record('courseassistant', $course, 'Where do we meet when the alarm sounds?') === false && $count('SELECT COUNT(*) FROM aicore_unanswered') === 0 ? true : 'kept';
 });
@@ -376,7 +376,7 @@ check($H, 'the audit has the counts and titles, never a question or an answer', 
 });
 check($H, 'throwing the draft away gives its questions back to the waiting list', function () use (&$draftId, $god, $count, $course) {
     set_user($god, ADMIN_GROUP_GODADMIN);
-    $GLOBALS['framework']['aicore_unanswered_days'] = '30';
+    $GLOBALS['framework']['knowledgeassistant_unanswered_days'] = '30';
     (new CourseCreatorService())->discard($god, $draftId);
     $open = $count("SELECT COUNT(*) FROM aicore_unanswered WHERE course_id = $course AND status = 'open'");
     $drafted = $count("SELECT COUNT(*) FROM aicore_unanswered WHERE draft_id IS NOT NULL");
@@ -394,7 +394,7 @@ check($H, 'setting questions aside takes them off the page for good, and only th
 check($H, 'with the setting off the course page says nothing is kept, and offers no questions', function () use ($course) {
     $r = hit('/show?course_id=' . $course, ['keep' => 'off']);
 
-    return $r['status'] === 200 && strpos($r['body'], 'is not keeping these questions') !== false && substr_count($r['body'], 'name="q[]"') === 0 && strpos($r['body'], 'Draft FAQ answers') === false ? true : $r['status'] . ' ' . substr(strip_tags($r['body']), 0, 300);
+    return $r['status'] === 200 && strpos($r['body'], 'is not keeping the questions it could not answer') !== false && substr_count($r['body'], 'name="q[]"') === 0 && strpos($r['body'], 'Draft FAQ answers') === false ? true : $r['status'] . ' ' . substr(strip_tags($r['body']), 0, 300);
 });
 foreach ($servers as $s) { proc_terminate($s); }
 finish(__DIR__ . '/out/cc_faq_' . getDatabaseDriver() . '.json');

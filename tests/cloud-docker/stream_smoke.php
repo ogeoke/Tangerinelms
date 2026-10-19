@@ -48,11 +48,11 @@ function ask(string $query, array $post, ?callable $stopWhen = null): array
     foreach ($headers as $h) { if (stripos($h, 'content-type:') === 0) { $type = strtolower(trim(substr($h, 13))); } }
     $events = [];
     if (strpos($type, 'text/event-stream') !== false) {
-        $parser = new Plugin\AiCore\Ai\SseParser();
+        $parser = new Plugin\KnowledgeAssistant\Core\Ai\SseParser();
         foreach (array_merge($parser->feed($body), $parser->finish()) as $e) { $e['at'] = null; $events[] = $e; }
         // the time of each event = the arrival of the piece that completed it (approximate, enough to show it is incremental)
         $seen = '';
-        $p2 = new Plugin\AiCore\Ai\SseParser();
+        $p2 = new Plugin\KnowledgeAssistant\Core\Ai\SseParser();
         $k = 0;
         foreach ($pieces as $piece) { foreach ($p2->feed($piece['data']) as $_) { $events[$k++]['at'] = $piece['t']; } }
     }
@@ -130,8 +130,7 @@ check('streaming over real http', 'tokens are counted once per answer', function
     return count($u) === 1 && $u[0]['kind'] === 'chat' && (int)$u[0]['n'] >= 3 ? true : json_encode($u);
 });
 check('streaming over real http', 'the browser reader (the real readAnswer from the page scripts) reads the real stream', function () use ($user) {
-    $src = file_get_contents(_plugins_ . '/CourseAssistant/assets/courseassistant.js');
-    foreach (['courseassistant.js' => _plugins_ . '/CourseAssistant/assets/courseassistant.js', 'knowledgeassistant.js' => _plugins_ . '/KnowledgeAssistant/assets/knowledgeassistant.js', 'knowledge-assistant-widget.js' => _plugins_ . '/KnowledgeAssistant/assets/knowledge-assistant-widget.js'] as $name => $file) {
+    foreach (['knowledgeassistant.js' => _plugins_ . '/KnowledgeAssistant/assets/knowledgeassistant.js', 'knowledge-assistant-widget.js' => _plugins_ . '/KnowledgeAssistant/assets/knowledge-assistant-widget.js'] as $name => $file) {
         $js = file_get_contents($file);
         $start = strpos($js, 'async function readAnswer(response, onDelta) {');
         if ($start === false) { return "readAnswer not found in $name"; }

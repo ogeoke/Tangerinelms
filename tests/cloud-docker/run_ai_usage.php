@@ -3,8 +3,8 @@
 // own code), who may open it, and the monthly allowance. INVENTED data only. Usage (DB_* set): php run_ai_usage.php
 require __DIR__ . '/harness.php';
 
-use Plugin\AiCore\Support\Settings;
-use Plugin\AiCore\Usage\UsageReport;
+use Plugin\KnowledgeAssistant\Core\Support\Settings;
+use Plugin\KnowledgeAssistant\Core\Usage\UsageReport;
 
 wipe();
 foreach (['aicore_usage'] as $t) { Seed::exec("DELETE FROM $t"); }
@@ -23,8 +23,8 @@ foreach ($rows as $i => [$ago, $plugin, $tokens, $tenant]) {
     Seed::insert('aicore_usage', ['tenant_id' => $tenant, 'plugin' => $plugin, 'kind' => 'chat', 'tokens' => $tokens, 'created_at' => $day($ago, sprintf('%02d:%02d:00', 8 + $i % 10, $i))]);
 }
 // the setting rows the plugin manager creates when the plugin is installed (the platform's, and one a tenant made for itself)
-Seed::exec("DELETE FROM core_setting WHERE param_name = 'aicore_monthly_token_limit'");
-$settingRow = ['param_name' => 'aicore_monthly_token_limit', 'param_value' => '0', 'value_type' => 'int', 'max_size' => 10, 'pack' => 'AiCore', 'regroup' => 99, 'sequence' => 110];
+Seed::exec("DELETE FROM core_setting WHERE param_name = 'knowledgeassistant_monthly_token_limit'");
+$settingRow = ['param_name' => 'knowledgeassistant_monthly_token_limit', 'param_value' => '0', 'value_type' => 'int', 'max_size' => 10, 'pack' => 'KnowledgeAssistant', 'regroup' => 99, 'sequence' => 110];
 Seed::insert('core_setting', $settingRow);
 Seed::insert('core_domain_configs', ['orgId' => 1, 'title' => 'Acme Ltd', 'domain' => 'acme.example']);
 // tenant 2 has no domain config: it is named by its number
@@ -105,7 +105,7 @@ function hit(string $path, array $cookies = [], ?array $post = null): array
 
     return ['status' => $status, 'body' => $body, 'location' => $loc];
 }
-$limit = function () { return (int)(Seed::all("SELECT param_value FROM core_setting WHERE param_name = 'aicore_monthly_token_limit'" . (Seed::has('core_setting', 'tenant_id') ? ' AND (tenant_id IS NULL OR tenant_id = 0)' : ''))[0]['param_value'] ?? -1); };
+$limit = function () { return (int)(Seed::all("SELECT param_value FROM core_setting WHERE param_name = 'knowledgeassistant_monthly_token_limit'" . (Seed::has('core_setting', 'tenant_id') ? ' AND (tenant_id IS NULL OR tenant_id = 0)' : ''))[0]['param_value'] ?? -1); };
 check($A, 'the super administrator of the platform sees the page with this month\'s figures', function () use ($report, $now, $expect, $inMonth) {
     $r = hit('/usage', ['level' => 'god']);
     $used = number_format($expect(function ($ago, $p, $t) use ($inMonth) { return $t === null && $inMonth($ago); }));
@@ -151,12 +151,12 @@ check($A, 'saving the allowance sets the platform setting, the page shows it, an
 });
 check($A, "saving leaves a tenant's own setting row alone", function () use ($limit) {
     if (!Seed::has('core_setting', 'tenant_id')) { return ['note' => 'this database has no tenant column on the settings: nothing to check']; }
-    $row = ['param_name' => 'aicore_monthly_token_limit', 'param_value' => '77', 'value_type' => 'int', 'max_size' => 10, 'pack' => 'AiCore', 'regroup' => 99, 'sequence' => 110, 'tenant_id' => 1];
+    $row = ['param_name' => 'knowledgeassistant_monthly_token_limit', 'param_value' => '77', 'value_type' => 'int', 'max_size' => 10, 'pack' => 'KnowledgeAssistant', 'regroup' => 99, 'sequence' => 110, 'tenant_id' => 1];
     Seed::insert('core_setting', $row);
     hit('/savelimit', ['level' => 'god'], ['token' => 'tok', 'limit' => '6000']);
-    $tenantRow = (int)Seed::all("SELECT param_value FROM core_setting WHERE param_name = 'aicore_monthly_token_limit' AND tenant_id = 1")[0]['param_value'];
-    $platformRows = Seed::all("SELECT param_value FROM core_setting WHERE param_name = 'aicore_monthly_token_limit' AND (tenant_id IS NULL OR tenant_id = 0)");
-    Seed::exec("DELETE FROM core_setting WHERE param_name = 'aicore_monthly_token_limit' AND tenant_id = 1");
+    $tenantRow = (int)Seed::all("SELECT param_value FROM core_setting WHERE param_name = 'knowledgeassistant_monthly_token_limit' AND tenant_id = 1")[0]['param_value'];
+    $platformRows = Seed::all("SELECT param_value FROM core_setting WHERE param_name = 'knowledgeassistant_monthly_token_limit' AND (tenant_id IS NULL OR tenant_id = 0)");
+    Seed::exec("DELETE FROM core_setting WHERE param_name = 'knowledgeassistant_monthly_token_limit' AND tenant_id = 1");
 
     return $tenantRow === 77 && count($platformRows) === 1 && (int)$platformRows[0]['param_value'] === 6000 ? true : json_encode([$tenantRow, $platformRows]);
 });
@@ -181,9 +181,9 @@ check($A, 'a limit below the use shows the pause on the page', function () use (
 });
 
 // ---- how long unanswered learner questions are kept
-$keep = function () { return (int)(Seed::all("SELECT param_value FROM core_setting WHERE param_name = 'aicore_unanswered_days'" . (Seed::has('core_setting', 'tenant_id') ? ' AND (tenant_id IS NULL OR tenant_id = 0)' : ''))[0]['param_value'] ?? -1); };
-Seed::exec("DELETE FROM core_setting WHERE param_name = 'aicore_unanswered_days'");
-Seed::insert('core_setting', ['param_name' => 'aicore_unanswered_days', 'param_value' => '0', 'value_type' => 'int', 'max_size' => 3, 'pack' => 'AiCore', 'regroup' => 99, 'sequence' => 111]);
+$keep = function () { return (int)(Seed::all("SELECT param_value FROM core_setting WHERE param_name = 'knowledgeassistant_unanswered_days'" . (Seed::has('core_setting', 'tenant_id') ? ' AND (tenant_id IS NULL OR tenant_id = 0)' : ''))[0]['param_value'] ?? -1); };
+Seed::exec("DELETE FROM core_setting WHERE param_name = 'knowledgeassistant_unanswered_days'");
+Seed::insert('core_setting', ['param_name' => 'knowledgeassistant_unanswered_days', 'param_value' => '0', 'value_type' => 'int', 'max_size' => 3, 'pack' => 'KnowledgeAssistant', 'regroup' => 99, 'sequence' => 111]);
 check($A, 'the days for unanswered questions start at 0 (nothing kept)', function () use ($keep) {
     return $keep() === 0 ? true : $keep();
 });
@@ -205,14 +205,14 @@ check($A, 'a wrong token and a bad number (letters, negative, over 365, decimal,
 check($A, 'the super administrator sets the days: the page shows them, the change is audited with the old and new number, and a tenant row is left alone', function () use ($keep) {
     @unlink(sys_get_temp_dir() . '/usage_audit.log');
     if (Seed::has('core_setting', 'tenant_id')) {
-        Seed::exec("DELETE FROM core_setting WHERE param_name = 'aicore_unanswered_days' AND tenant_id = 1");
-        Seed::insert('core_setting', ['param_name' => 'aicore_unanswered_days', 'param_value' => '7', 'value_type' => 'int', 'max_size' => 3, 'pack' => 'AiCore', 'regroup' => 99, 'sequence' => 111, 'tenant_id' => 1]);
+        Seed::exec("DELETE FROM core_setting WHERE param_name = 'knowledgeassistant_unanswered_days' AND tenant_id = 1");
+        Seed::insert('core_setting', ['param_name' => 'knowledgeassistant_unanswered_days', 'param_value' => '7', 'value_type' => 'int', 'max_size' => 3, 'pack' => 'KnowledgeAssistant', 'regroup' => 99, 'sequence' => 111, 'tenant_id' => 1]);
     }
     $r = hit('/savekeep', ['level' => 'god'], ['token' => 'tok', 'days' => '30']);
     $page = hit('/usage', ['level' => 'god']);
     $log = (string)@file_get_contents(sys_get_temp_dir() . '/usage_audit.log');
-    $tenantRow = Seed::has('core_setting', 'tenant_id') ? (int)Seed::all("SELECT param_value FROM core_setting WHERE param_name = 'aicore_unanswered_days' AND tenant_id = 1")[0]['param_value'] : 7;
-    if (Seed::has('core_setting', 'tenant_id')) { Seed::exec("DELETE FROM core_setting WHERE param_name = 'aicore_unanswered_days' AND tenant_id = 1"); }
+    $tenantRow = Seed::has('core_setting', 'tenant_id') ? (int)Seed::all("SELECT param_value FROM core_setting WHERE param_name = 'knowledgeassistant_unanswered_days' AND tenant_id = 1")[0]['param_value'] : 7;
+    if (Seed::has('core_setting', 'tenant_id')) { Seed::exec("DELETE FROM core_setting WHERE param_name = 'knowledgeassistant_unanswered_days' AND tenant_id = 1"); }
 
     return $keep() === 30 && strpos($r['location'], 'msg=keepsaved') !== false && strpos($page['body'], 'name="days"') !== false && strpos($page['body'], 'value="30"') !== false && $tenantRow === 7
         && strpos($log, 'aicore.unanswered_days_changed') !== false && strpos((string)(json_decode(trim((string)strtok($log, "\n")), true)['details'] ?? ''), '"0" → "30"') !== false ? true : json_encode([$keep(), $r['location'], $tenantRow, substr($log, 0, 400)]);
@@ -230,9 +230,9 @@ check($A, 'setting 0 deletes what the platform kept, and keeps what a tenant kep
 });
 
 // ---- the allowance of each tenant is the platform's to set; money; the notices at 80% and 100%
-use Plugin\AiCore\Limit\AllowanceNotifier;
-use Plugin\AiCore\Limit\AllowancePolicy;
-use Plugin\AiCore\Usage\UsageMeter;
+use Plugin\KnowledgeAssistant\Core\Limit\AllowanceNotifier;
+use Plugin\KnowledgeAssistant\Core\Limit\AllowancePolicy;
+use Plugin\KnowledgeAssistant\Core\Usage\UsageMeter;
 Seed::exec('DELETE FROM aicore_tenant_limits');
 Seed::exec('DELETE FROM aicore_limit_notices');
 Seed::insert('core_domain_configs', ['orgId' => 3, 'title' => 'Quiet Co', 'domain' => 'quiet.example']);
@@ -272,18 +272,18 @@ check($A, 'the meter stops a tenant at the allowance the platform set, a tenant 
     $meter = new UsageMeter();
     set_tenant(3);
     // the tenant writes a huge allowance in its own settings: it no longer counts
-    $GLOBALS['framework']['aicore_monthly_token_limit'] = '999999999';
+    $GLOBALS['framework']['knowledgeassistant_monthly_token_limit'] = '999999999';
     Seed::exec('DELETE FROM aicore_usage WHERE tenant_id = 3');
     $meter->record('courseassistant', 'chat', 299);
     $meter->assertWithinLimit();
     $meter->record('courseassistant', 'chat', 2);
     $blocked = false;
-    try { $meter->assertWithinLimit(); } catch (Plugin\AiCore\Ai\AiException $e) { $blocked = true; }
+    try { $meter->assertWithinLimit(); } catch (Plugin\KnowledgeAssistant\Core\Ai\AiException $e) { $blocked = true; }
     set_tenant(2);
     $other = true;
-    try { $meter->assertWithinLimit(); } catch (Plugin\AiCore\Ai\AiException $e) { $other = false; }
+    try { $meter->assertWithinLimit(); } catch (Plugin\KnowledgeAssistant\Core\Ai\AiException $e) { $other = false; }
     set_tenant(null);
-    unset($GLOBALS['framework']['aicore_monthly_token_limit']);
+    unset($GLOBALS['framework']['knowledgeassistant_monthly_token_limit']);
 
     return $blocked && $other ? true : json_encode([$blocked, $other]);
 });
@@ -293,8 +293,8 @@ check($A, 'the notices: passing 80% and then 100% tells once each (audit event, 
     $sent = [];
     $events = [];
     AllowanceNotifier::$mailer = function (array $to, string $subject, string $body) use (&$sent) { $sent[] = [$to, $subject, $body]; };
-    Plugin\AiCore\Audit\AiAudit::$sink = function (string $action, array $event) use (&$events) { $events[] = $event['event_type']; };
-    $GLOBALS['framework']['aicore_alert_email'] = 'boss@example.com';
+    Plugin\KnowledgeAssistant\Core\Audit\AiAudit::$sink = function (string $action, array $event) use (&$events) { $events[] = $event['event_type']; };
+    $GLOBALS['framework']['knowledgeassistant_alert_email'] = 'boss@example.com';
     $meter = new UsageMeter();
     set_tenant(3);
     $meter->record('courseassistant', 'chat', 200);
@@ -305,8 +305,8 @@ check($A, 'the notices: passing 80% and then 100% tells once each (audit event, 
     $meter->record('courseassistant', 'chat', 5);
     set_tenant(null);
     AllowanceNotifier::$mailer = null;
-    Plugin\AiCore\Audit\AiAudit::$sink = null;
-    unset($GLOBALS['framework']['aicore_alert_email']);
+    Plugin\KnowledgeAssistant\Core\Audit\AiAudit::$sink = null;
+    unset($GLOBALS['framework']['knowledgeassistant_alert_email']);
     $rows = Seed::all('SELECT level FROM aicore_limit_notices WHERE tenant_id = 3 ORDER BY level');
 
     return $none === 0 && $events === ['aicore.allowance_warning', 'aicore.allowance_reached'] && count($sent) === 2 && $sent[0][0] === ['boss@example.com'] && strpos($sent[0][1], 'Quiet Co') !== false && strpos($sent[1][1], 'AI paused') !== false && array_column($rows, 'level') == [80, 100] ? true : json_encode([$none, $events, count($sent), $rows]);
@@ -319,9 +319,9 @@ check($A, 'clearing an allowance (empty) takes the row away, and clearing the de
     return $limitOf(1) === null && $limitOf(0) === null && $got[1]['source'] === 'own' && $got[3]['source'] === 'own' ? true : json_encode($got);
 });
 check($A, 'prices: with none set the page shows no money; with prices it shows an estimate that is tokens times the price, per kind, and the change is audited with no address', function () use ($report, $now, $lastEvent) {
-    Seed::exec("DELETE FROM core_setting WHERE param_name IN ('aicore_price_chat', 'aicore_price_image', 'aicore_price_embedding', 'aicore_currency', 'aicore_alert_email')");
-    foreach (['aicore_price_chat' => '', 'aicore_price_image' => '', 'aicore_price_embedding' => '', 'aicore_currency' => '$', 'aicore_alert_email' => ''] as $name => $value) {
-        Seed::insert('core_setting', ['param_name' => $name, 'param_value' => $value, 'value_type' => 'string', 'max_size' => 255, 'pack' => 'AiCore', 'regroup' => 99, 'sequence' => 300]);
+    Seed::exec("DELETE FROM core_setting WHERE param_name IN ('knowledgeassistant_price_chat', 'knowledgeassistant_price_image', 'knowledgeassistant_price_embedding', 'knowledgeassistant_currency', 'knowledgeassistant_alert_email')");
+    foreach (['knowledgeassistant_price_chat' => '', 'knowledgeassistant_price_image' => '', 'knowledgeassistant_price_embedding' => '', 'knowledgeassistant_currency' => '$', 'knowledgeassistant_alert_email' => ''] as $name => $value) {
+        Seed::insert('core_setting', ['param_name' => $name, 'param_value' => $value, 'value_type' => 'string', 'max_size' => 255, 'pack' => 'KnowledgeAssistant', 'regroup' => 99, 'sequence' => 300]);
     }
     Seed::exec("DELETE FROM aicore_usage WHERE tenant_id IS NULL AND kind <> 'chat'");
     Seed::insert('aicore_usage', ['tenant_id' => null, 'plugin' => 'coursecreator', 'kind' => 'image', 'tokens' => 100000, 'created_at' => date('Y-m-d H:i:s')]);
@@ -343,7 +343,7 @@ check($A, 'prices: a negative or text price, a long symbol, a bad address, six a
     $out = [];
     foreach ($bads as $bad) { $out[] = hit('/savecost', ['level' => 'god'], $bad + $good); }
     $wrong = hit('/savecost', ['level' => 'god'], ['token' => 'wrong'] + $good);
-    $value = Seed::all("SELECT param_value FROM core_setting WHERE param_name = 'aicore_price_chat'")[0]['param_value'];
+    $value = Seed::all("SELECT param_value FROM core_setting WHERE param_name = 'knowledgeassistant_price_chat'")[0]['param_value'];
     $ok = true;
     foreach ($out as $r) { $ok = $ok && strpos($r['location'], 'costinvalid') !== false; }
 

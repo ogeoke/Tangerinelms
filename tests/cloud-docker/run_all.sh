@@ -18,7 +18,7 @@ FAILED=0
 SCRIPTS="run_admin_insights run_admin_insights_window run_recommendations run_ai_repositories run_ai_usage run_ai_providers run_ai_streaming run_ai_audit run_ai_cleanup run_scheduler_runs run_json_roundtrip run_group_by_fixes run_and0_fixes run_course_assistant_api run_ca_web run_course_creator_images run_course_creator_faq run_course_creator_test run_cc_files run_cc_pictures_browser"
 
 echo "==== unit tests of the plugins (no database)"
-for t in plugins/AiCore/tests/aicore.php plugins/CourseAssistant/tests/course_assistant.php plugins/CourseCreator/tests/course_creator.php plugins/AdminInsights/tests/admin_insights.php plugins/KnowledgeAssistant/tests/personal_assistant.php; do
+for t in plugins/KnowledgeAssistant/tests/core/aicore.php plugins/KnowledgeAssistant/tests/course/course_assistant.php plugins/CourseCreator/tests/course_creator.php plugins/AdminInsights/tests/admin_insights.php plugins/KnowledgeAssistant/tests/personal_assistant.php plugins/KnowledgeAssistant/tests/texts.php; do
   [ -f "$t" ] || { echo "  missing: $t"; continue; }
   out=$(php "$t" 2>&1); code=$?
   if [ $code -eq 0 ]; then echo "  ok    $t: $(echo "$out" | tail -1 | tr -d '\n')"; else echo "  FAIL  $t"; echo "$out" | grep -E "FAIL|Fatal|failure" | head -5; FAILED=1; fi
@@ -48,7 +48,7 @@ php tests/cloud-docker/gen_schema.php mssql > tests/cloud-docker/out/core_mssql.
 
 run() { # driver host user pass
   echo "==== database tests on $1"
-  DB_DRIVER=$1 DB_HOST=$2 DB_USER=$3 DB_PASS=$4 DB_NAME=lms php tests/cloud-docker/build_db.php tests/cloud-docker/out/core_${1/mysqli/mysql}.sql 2>&1 | grep -E "FAIL: .*(plugin|AiCore|CourseCreator|CourseAssistant|AdminInsights)" | head -5
+  DB_DRIVER=$1 DB_HOST=$2 DB_USER=$3 DB_PASS=$4 DB_NAME=lms php tests/cloud-docker/build_db.php tests/cloud-docker/out/core_${1/mysqli/mysql}.sql 2>&1 | grep -E "FAIL: .*(plugin|KnowledgeAssistant|CourseCreator|CourseAssistant|AdminInsights)" | head -5
   for script in $SCRIPTS; do
     [ -f tests/cloud-docker/$script.php ] || continue
     last=$(DB_DRIVER=$1 DB_HOST=$2 DB_USER=$3 DB_PASS=$4 DB_NAME=lms timeout 900 php tests/cloud-docker/$script.php 2>&1 | tail -1 | cut -c1-300)

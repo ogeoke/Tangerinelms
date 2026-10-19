@@ -21,17 +21,17 @@ if ($mssql) {
         }
     }
 }
-// the plugin manager's list of active plugins (the API answers 404 unless the Course Assistant and AiCore are in it)
-$plugins = function (bool $courseAssistant) {
-    Seed::exec("DELETE FROM core_plugin WHERE name IN ('AiCore', 'CourseAssistant')");
-    foreach (['AiCore' => 1, 'CourseAssistant' => $courseAssistant ? 1 : 0] as $name => $active) {
+// the plugin manager's list of active plugins (the API answers 404 unless the Knowledge AI Assistant is in it)
+$plugins = function (bool $knowledgeAssistant) {
+    Seed::exec("DELETE FROM core_plugin WHERE name = 'KnowledgeAssistant'");
+    foreach (['KnowledgeAssistant' => $knowledgeAssistant ? 1 : 0] as $name => $active) {
         Seed::insert('core_plugin', ['name' => $name, 'title' => $name, 'category' => 'knowledge', 'version' => '1.0.0', 'author' => 'test', 'link' => '', 'priority' => 100, 'description' => '', 'regroup' => 0, 'active' => $active, 'core' => 0]);
     }
 };
 $plugins(true);
-register_shutdown_function(function () { Seed::exec("DELETE FROM core_plugin WHERE name IN ('AiCore', 'CourseAssistant')"); });
+register_shutdown_function(function () { Seed::exec("DELETE FROM core_plugin WHERE name = 'KnowledgeAssistant'"); });
 wipe();
-foreach (['learning_htmlpage', 'aicore_usage', 'aicore_rate_limits', 'aicore_unanswered', 'courseassistant_chunks', 'courseassistant_index', 'courseassistant_events', 'courseassistant_memory', 'courseassistant_threads'] as $t) { Seed::exec("DELETE FROM $t"); }
+foreach (['learning_htmlpage', 'aicore_usage', 'aicore_rate_limits', 'aicore_unanswered', 'knowledge_course_chunks', 'knowledge_course_index', 'knowledge_course_events', 'knowledge_chat_feedback', 'knowledge_chat_messages', 'knowledge_chat_conversations'] as $t) { Seed::exec("DELETE FROM $t"); }
 $W = world('m', null);
 $learner = $W['l1'];          // enrolled in the course below
 $outsider = $W['l2'];         // not enrolled
@@ -72,7 +72,7 @@ $upstreamCalls = function (): int { return substr_count((string)@file_get_conten
 $count = function (string $sql): int { return (int)array_values(Seed::all($sql)[0])[0]; };
 $A = 'course assistant api';
 
-check($A, 'when the Course Assistant is not active the API answers 404 PLUGIN_UNAVAILABLE and reads nothing', function () use ($plugins, $learner, $course, $upstreamCalls) {
+check($A, 'when the Knowledge AI Assistant is not active the course API answers 404 PLUGIN_UNAVAILABLE and reads nothing', function () use ($plugins, $learner, $course, $upstreamCalls) {
     $plugins(false);
     $n = $upstreamCalls();
     $a = api('status', ['course_id' => $course], $learner);
@@ -175,21 +175,21 @@ check($A, 'ask: when the model server fails the learner gets 503 AI_PROVIDER_UNA
     return $r['status'] === 503 && $r['json']['error']['code'] === 'AI_PROVIDER_UNAVAILABLE' && strpos($r['body'], 'sk-LEAK') === false && strpos($r['body'], 'secret') === false && strpos($r['body'], '127.0.0.1') === false ? true : json_encode($r);
 });
 check($A, 'the monthly allowance used up is 503 with its plain message (and the model is not called)', function () use ($learner, $course, $upstreamCalls) {
-    Seed::exec("UPDATE core_setting SET param_value = '1' WHERE param_name = 'aicore_monthly_token_limit'");
+    Seed::exec("UPDATE core_setting SET param_value = '1' WHERE param_name = 'knowledgeassistant_monthly_token_limit'");
     Seed::insert('aicore_usage', ['tenant_id' => null, 'plugin' => 'x', 'kind' => 'chat', 'tokens' => 10, 'created_at' => date('Y-m-d H:i:s')]);
     $n = $upstreamCalls();
     $r = api('ask', ['course_id' => $course, 'question' => 'What do I do when the alarm sounds at the assembly point?'], $learner);
-    Seed::exec("UPDATE core_setting SET param_value = '0' WHERE param_name = 'aicore_monthly_token_limit'");
+    Seed::exec("UPDATE core_setting SET param_value = '0' WHERE param_name = 'knowledgeassistant_monthly_token_limit'");
     Seed::exec("DELETE FROM aicore_usage WHERE plugin = 'x'");
 
     return in_array($r['status'], [503, 429], true) && $r['json']['success'] === false && stripos($r['json']['message'], 'allowance') !== false && $upstreamCalls() === $n ? true : json_encode($r);
 });
 check($A, 'the tokens of an answer are counted for the Course Assistant, and no question text is kept in the events', function () use ($learner, $course, $count) {
     Seed::exec('DELETE FROM aicore_usage');
-    Seed::exec('DELETE FROM courseassistant_events');
+    Seed::exec('DELETE FROM knowledge_course_events');
     api('ask', ['course_id' => $course, 'question' => 'What do I do when the alarm sounds at the assembly point, my secret word is ZEBRA?'], $learner);
     $usage = Seed::all('SELECT plugin, kind, tokens FROM aicore_usage');
-    $events = json_encode(Seed::all('SELECT * FROM courseassistant_events'));
+    $events = json_encode(Seed::all('SELECT * FROM knowledge_course_events'));
 
     return count($usage) === 1 && $usage[0]['plugin'] === 'courseassistant' && (int)$usage[0]['tokens'] === 55 && strpos($events, 'ZEBRA') === false && strpos($events, 'course_help') !== false ? true : json_encode([$usage, $events]);
 });
@@ -230,7 +230,7 @@ check($A, 'a learner who has used the day\'s tokens gets 429 DAILY_LIMIT and the
 });
 $Q = 'What do I do when the alarm sounds at the assembly point? ';
 check($A, 'several conversations: each question goes to the conversation named (new starts one), history and the AI see only that conversation', function () use ($learner, $course, $Q) {
-    Seed::exec('DELETE FROM courseassistant_memory'); Seed::exec('DELETE FROM courseassistant_threads');
+    Seed::exec('DELETE FROM knowledge_chat_messages'); Seed::exec('DELETE FROM knowledge_chat_conversations');
     $a = api('ask', ['course_id' => $course, 'question' => $Q . 'one'], $learner);
     $b = api('ask', ['course_id' => $course, 'question' => $Q . 'two (a new subject)', 'conversation_id' => 'new'], $learner);
     $c = api('ask', ['course_id' => $course, 'question' => $Q . 'three'], $learner);          // no id: the one used last (two)
@@ -248,7 +248,7 @@ check($A, 'several conversations: each question goes to the conversation named (
         && $log['roles'] === 'system,user,assistant,user' && strpos($log['text'], 'one') !== false && strpos($log['text'], 'three') === false ? true : json_encode([$ida, $idb, $c['json']['data']['conversation_id'], $log, $hl['conversations']]);
 });
 check($A, 'several conversations: the list gives each a title from its first question (personal details out), newest first, with the number of messages; /conversations says the same', function () use ($learner, $course) {
-    Seed::exec('DELETE FROM courseassistant_memory'); Seed::exec('DELETE FROM courseassistant_threads');
+    Seed::exec('DELETE FROM knowledge_chat_messages'); Seed::exec('DELETE FROM knowledge_chat_conversations');
     $q1 = 'What do I do when the alarm sounds at the assembly point? mail jo@example.com';
     api('ask', ['course_id' => $course, 'question' => $q1], $learner);
     sleep(1);
@@ -259,7 +259,7 @@ check($A, 'several conversations: the list gives each a title from its first que
     return count($c) === 2 && strpos($c[1]['title'], 'What do I do when the alarm') === 0 && strpos($c[1]['title'], 'example.com') === false && strpos($c[0]['title'], 'Is the lift safe') === 0 && $c[0]['messages'] === 2 && mb_strlen($c[1]['title']) <= 60 && $l['max_conversations'] === 10 && $l['enabled'] === true ? true : json_encode($l);
 });
 check($A, 'several conversations: at the limit a new one is refused (409 CONVERSATION_LIMIT, model not called); the others still work; deleting one makes room', function () use ($learner, $course, $Q, $upstreamCalls) {
-    Seed::exec('DELETE FROM courseassistant_memory'); Seed::exec('DELETE FROM courseassistant_threads');
+    Seed::exec('DELETE FROM knowledge_chat_messages'); Seed::exec('DELETE FROM knowledge_chat_conversations');
     $ids = [];
     foreach (['a', 'b'] as $x) { $ids[] = api('ask', ['course_id' => $course, 'question' => $Q . $x, 'conversation_id' => 'new'], $learner, ['maxconv' => '2'])['json']['data']['conversation_id']; }
     $n = $upstreamCalls();
@@ -272,7 +272,7 @@ check($A, 'several conversations: at the limit a new one is refused (409 CONVERS
     return $refused['status'] === 409 && $refused['json']['error']['code'] === 'CONVERSATION_LIMIT' && strpos($refused['json']['message'], 'already have 2 conversations') !== false && $calls === 0 && $still['status'] === 200 && $del['json']['data']['deleted'] === 2 && $ok['status'] === 200 ? true : json_encode([$ids, $refused['json'], $calls, $still['status'], $del['json'], $ok['status']]);
 });
 check($A, 'several conversations: a conversation is its learner\'s own: another learner (and one not enrolled) is told 404 / 403, can neither read, add to nor delete it, and their own are not touched', function () use ($learner, $outsider, $course, $W, $Q, $count) {
-    Seed::exec('DELETE FROM courseassistant_memory'); Seed::exec('DELETE FROM courseassistant_threads'); Seed::exec('DELETE FROM aicore_rate_limits');
+    Seed::exec('DELETE FROM knowledge_chat_messages'); Seed::exec('DELETE FROM knowledge_chat_conversations'); Seed::exec('DELETE FROM aicore_rate_limits');
     $mine = api('ask', ['course_id' => $course, 'question' => $Q . 'mine', 'conversation_id' => 'new'], $learner)['json']['data']['conversation_id'];
     $other = $W['l5'];
     enrol($other, $course, null);
@@ -283,19 +283,19 @@ check($A, 'several conversations: a conversation is its learner\'s own: another 
     $theirs = api('ask', ['course_id' => $course, 'question' => $Q . 'theirs'], $other)['json']['data']['conversation_id'];
 
     return $read['status'] === 404 && $read['json']['error']['code'] === 'CONVERSATION_NOT_FOUND' && $add['status'] === 404 && $del['status'] === 404 && $out['status'] === 403 && strpos($read['body'] . $add['body'], 'mine') === false
-        && $theirs !== $mine && $count('SELECT COUNT(*) FROM courseassistant_memory WHERE thread_id = ' . $mine) === 2 && $count('SELECT COUNT(*) FROM courseassistant_memory WHERE user_id = ' . $other) === 2 ? true : json_encode([$read['json'], $add['json'], $del['json'], $out['status']]);
+        && $theirs !== $mine && $count('SELECT COUNT(*) FROM knowledge_chat_messages WHERE conversation_id = ' . $mine) === 2 && $count('SELECT COUNT(*) FROM knowledge_chat_messages WHERE conversation_id IN (SELECT id FROM knowledge_chat_conversations WHERE user_id = ' . $other . ')') === 2 ? true : json_encode([$read['json'], $add['json'], $del['json'], $out['status']]);
 });
 check($A, 'several conversations: clear with an id deletes that conversation only; clear with none deletes all of the learner\'s in this course (and none in another course)', function () use ($learner, $course, $other, $Q, $count) {
-    Seed::exec('DELETE FROM courseassistant_memory'); Seed::exec('DELETE FROM courseassistant_threads'); Seed::exec('DELETE FROM aicore_rate_limits');
+    Seed::exec('DELETE FROM knowledge_chat_messages'); Seed::exec('DELETE FROM knowledge_chat_conversations'); Seed::exec('DELETE FROM aicore_rate_limits');
     $ids = [];
     foreach (['a', 'b', 'c'] as $x) { $ids[] = api('ask', ['course_id' => $course, 'question' => $Q . $x, 'conversation_id' => 'new'], $learner)['json']['data']['conversation_id']; }
-    Seed::insert('courseassistant_threads', ['user_id' => $learner, 'course_id' => $other, 'tenant_id' => null, 'title' => 'Another course', 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s')]);
-    $oneThread = (int)array_values(Seed::all('SELECT MAX(id) FROM courseassistant_threads')[0])[0];
-    Seed::insert('courseassistant_memory', ['user_id' => $learner, 'course_id' => $other, 'tenant_id' => null, 'thread_id' => $oneThread, 'role' => 'user', 'content' => 'Another course', 'created_at' => date('Y-m-d H:i:s')]);
+    Seed::insert('knowledge_chat_conversations', ['user_id' => $learner, 'course_id' => $other, 'tenant_id' => null, 'title' => 'Another course', 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s')]);
+    $oneThread = (int)array_values(Seed::all('SELECT MAX(id) FROM knowledge_chat_conversations')[0])[0];
+    Seed::insert('knowledge_chat_messages', ['conversation_id' => $oneThread, 'role' => 'user', 'message' => 'Another course', 'status' => 'course', 'created_at' => date('Y-m-d H:i:s')]);
     $one = api('clear', ['course_id' => $course, 'conversation_id' => $ids[0]], $learner);
-    $left = $count('SELECT COUNT(*) FROM courseassistant_threads WHERE course_id = ' . $course);
+    $left = $count('SELECT COUNT(*) FROM knowledge_chat_conversations WHERE course_id = ' . $course);
     $all = api('clear', ['course_id' => $course], $learner);
-    $after = [$count('SELECT COUNT(*) FROM courseassistant_threads WHERE course_id = ' . $course), $count('SELECT COUNT(*) FROM courseassistant_memory WHERE course_id = ' . $course), $count('SELECT COUNT(*) FROM courseassistant_threads WHERE course_id = ' . $other), $count('SELECT COUNT(*) FROM courseassistant_memory WHERE course_id = ' . $other)];
+    $after = [$count('SELECT COUNT(*) FROM knowledge_chat_conversations WHERE course_id = ' . $course), $count('SELECT COUNT(*) FROM knowledge_chat_messages WHERE conversation_id IN (SELECT id FROM knowledge_chat_conversations WHERE course_id = ' . $course . ')'), $count('SELECT COUNT(*) FROM knowledge_chat_conversations WHERE course_id = ' . $other), $count('SELECT COUNT(*) FROM knowledge_chat_messages WHERE conversation_id IN (SELECT id FROM knowledge_chat_conversations WHERE course_id = ' . $other . ')')];
 
     return $one['json']['data']['deleted'] === 2 && $left === 2 && $all['json']['data']['deleted'] === 4 && $after === [0, 0, 1, 1] ? true : json_encode([$one['json'], $left, $all['json'], $after]);
 });
@@ -306,15 +306,15 @@ check($A, 'status says whether the conversation is kept and where the privacy pa
 
     return $r['json']['data']['memory'] === true && $r['json']['data']['memory_days'] === 30 && $r['json']['data']['privacy_url'] === 'https://example.com/privacy' && $bad['json']['data']['privacy_url'] === '' && $off['json']['data']['memory'] === false ? true : json_encode([$r['json']['data'], $bad['json']['data']['privacy_url'] ?? null]);
 });
-check($A, 'the conversation: a question and its answer are kept for the learner, with personal details taken out, and read back by history', function () use ($learner, $course) {
-    Seed::exec('DELETE FROM courseassistant_memory'); Seed::exec('DELETE FROM courseassistant_threads');
+check($A, 'the conversation: a question and its answer are kept for the learner as written (their own chat), the title has personal details taken out, and history reads it back', function () use ($learner, $course) {
+    Seed::exec('DELETE FROM knowledge_chat_messages'); Seed::exec('DELETE FROM knowledge_chat_conversations');
     $r = api('ask', ['course_id' => $course, 'question' => 'What do I do when the alarm sounds at the assembly point? Mail me at jo@example.com or ring 07700 900123'], $learner);
     $h = api('history', ['course_id' => $course], $learner);
-    $rows = Seed::all('SELECT user_id, course_id, tenant_id, role, content FROM courseassistant_memory ORDER BY id');
+    $rows = Seed::all('SELECT c.user_id, c.course_id, c.tenant_id, m.role, m.message AS content FROM knowledge_chat_messages m JOIN knowledge_chat_conversations c ON c.id = m.conversation_id ORDER BY m.id');
     $m = $h['json']['data']['messages'] ?? [];
 
-    return $r['status'] === 200 && $h['status'] === 200 && $h['json']['data']['enabled'] === true && $h['json']['data']['days'] === 30 && count($m) === 2 && $m[0]['role'] === 'user' && $m[1]['role'] === 'assistant' && strpos($m[0]['text'], '[email]') !== false && strpos($m[0]['text'], '[number]') !== false
-        && strpos(json_encode($rows), 'jo@example.com') === false && strpos(json_encode($rows), '900123') === false && count($rows) === 2 && (int)$rows[0]['user_id'] === $learner && (int)$rows[0]['course_id'] === $course && $rows[0]['tenant_id'] === null ? true : json_encode([$r['status'], $h['json'], $rows]);
+    return $r['status'] === 200 && $h['status'] === 200 && $h['json']['data']['enabled'] === true && $h['json']['data']['days'] === 30 && count($m) === 2 && $m[0]['role'] === 'user' && $m[1]['role'] === 'assistant' && strpos($m[0]['text'], 'jo@example.com') !== false
+        && strpos($h['json']['data']['conversations'][0]['title'], 'jo@example.com') === false && strpos($h['json']['data']['conversations'][0]['title'], '900123') === false && count($rows) === 2 && (int)$rows[0]['user_id'] === $learner && (int)$rows[0]['course_id'] === $course && $rows[0]['tenant_id'] === null ? true : json_encode([$r['status'], $h['json'], $rows]);
 });
 check($A, 'a follow-up goes to the model with the conversation so far, and the model is told what the earlier messages are for', function () use ($learner, $course) {
     @unlink(sys_get_temp_dir() . '/ca_upstream.log');
@@ -322,16 +322,16 @@ check($A, 'a follow-up goes to the model with the conversation so far, and the m
     $log = json_decode(trim((string)strtok((string)file_get_contents(sys_get_temp_dir() . '/ca_upstream.log'), "\n")), true);
     $h = api('history', ['course_id' => $course], $learner);
 
-    return $r['status'] === 200 && $log['roles'] === 'system,user,assistant,user' && strpos($log['text'], 'alarm sounds at the assembly point') !== false && strpos($log['system'], 'You are the course assistant') !== false && count($h['json']['data']['messages']) === 4 ? true : json_encode([$log, count($h['json']['data']['messages'] ?? [])]);
+    return $r['status'] === 200 && $log['roles'] === 'system,user,assistant,user' && strpos($log['text'], 'alarm sounds at the assembly point') !== false && strpos($log['text'], 'jo@example.com') === false && strpos($log['text'], '900123') === false && strpos($log['system'], 'You are the course assistant') !== false && count($h['json']['data']['messages']) === 4 ? true : json_encode([$log, count($h['json']['data']['messages'] ?? [])]);
 });
 check($A, 'a practice quiz neither uses nor adds to the conversation; a refused request for test answers is not kept', function () use ($learner, $course, $count) {
-    $before = $count('SELECT COUNT(*) FROM courseassistant_memory');
+    $before = $count('SELECT COUNT(*) FROM knowledge_chat_messages');
     @unlink(sys_get_temp_dir() . '/ca_upstream.log');
     api('ask', ['course_id' => $course, 'mode' => 'quiz'], $learner);
     $log = json_decode(trim((string)strtok((string)file_get_contents(sys_get_temp_dir() . '/ca_upstream.log'), "\n")), true);
     api('ask', ['course_id' => $course, 'question' => 'What is the answer to question 4 of the final test?'], $learner);
 
-    return $log['roles'] === 'system,user' && $count('SELECT COUNT(*) FROM courseassistant_memory') === $before ? true : json_encode([$log, $before]);
+    return $log['roles'] === 'system,user' && $count('SELECT COUNT(*) FROM knowledge_chat_messages') === $before ? true : json_encode([$log, $before]);
 });
 check($A, 'the conversation is the learner\'s own: another learner (in the course or not) sees none of it, and cannot clear it', function () use ($learner, $outsider, $course, $W, $count) {
     $other = $W['l5'];
@@ -341,23 +341,24 @@ check($A, 'the conversation is the learner\'s own: another learner (in the cours
     $c = api('clear', ['course_id' => $course], $other);
     $d = api('clear', ['course_id' => $course], $outsider);
 
-    return $a['json']['data']['messages'] === [] && $b['status'] === 403 && strpos($b['body'], 'alarm') === false && $c['json']['data']['deleted'] === 0 && $d['status'] === 403 && $count('SELECT COUNT(*) FROM courseassistant_memory WHERE user_id = ' . $learner) === 4 ? true : json_encode([$a['json'], $b['status'], $c['json'], $d['status']]);
+    return $a['json']['data']['messages'] === [] && $b['status'] === 403 && strpos($b['body'], 'alarm') === false && $c['json']['data']['deleted'] === 0 && $d['status'] === 403 && $count('SELECT COUNT(*) FROM knowledge_chat_messages WHERE conversation_id IN (SELECT id FROM knowledge_chat_conversations WHERE user_id = ' . $learner . ')') === 4 ? true : json_encode([$a['json'], $b['status'], $c['json'], $d['status']]);
 });
 check($A, 'clear needs a POST, deletes the learner\'s conversation in that course only, and the next question stands alone', function () use ($learner, $course, $other, $W, $count) {
     $get = api('clear', ['course_id' => $course], $learner, ['asget' => '1']);
-    $keptByGet = $count('SELECT COUNT(*) FROM courseassistant_memory WHERE user_id = ' . $learner);
-    Seed::insert('courseassistant_memory', ['user_id' => $learner, 'course_id' => $other, 'tenant_id' => null, 'role' => 'user', 'content' => 'Another course', 'created_at' => date('Y-m-d H:i:s')]);
+    $keptByGet = $count('SELECT COUNT(*) FROM knowledge_chat_messages WHERE conversation_id IN (SELECT id FROM knowledge_chat_conversations WHERE user_id = ' . $learner . ')');
+    Seed::insert('knowledge_chat_conversations', ['user_id' => $learner, 'course_id' => $other, 'tenant_id' => null, 'title' => 'Another course', 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s')]);
+    Seed::insert('knowledge_chat_messages', ['conversation_id' => (int)array_values(Seed::all('SELECT MAX(id) FROM knowledge_chat_conversations')[0])[0], 'role' => 'user', 'message' => 'Another course', 'status' => 'course', 'created_at' => date('Y-m-d H:i:s')]);
     $r = api('clear', ['course_id' => $course], $learner);
     @unlink(sys_get_temp_dir() . '/ca_upstream.log');
     api('ask', ['course_id' => $course, 'question' => 'What should I do with a small fire?'], $learner);
     $log = json_decode(trim((string)strtok((string)file_get_contents(sys_get_temp_dir() . '/ca_upstream.log'), "\n")), true);
 
-    return $get['status'] === 405 && $get['json']['error']['code'] === 'METHOD_NOT_ALLOWED' && $keptByGet === 4 && $r['status'] === 200 && $r['json']['data']['deleted'] === 4 && $count('SELECT COUNT(*) FROM courseassistant_memory WHERE course_id = ' . $other) === 1 && $log['roles'] === 'system,user' ? true : json_encode([$get['status'], $keptByGet, $r['json'], $log]);
+    return $get['status'] === 405 && $get['json']['error']['code'] === 'METHOD_NOT_ALLOWED' && $keptByGet === 4 && $r['status'] === 200 && $r['json']['data']['deleted'] === 4 && $count('SELECT COUNT(*) FROM knowledge_chat_messages WHERE conversation_id IN (SELECT id FROM knowledge_chat_conversations WHERE course_id = ' . $other . ')') === 1 && $log['roles'] === 'system,user' ? true : json_encode([$get['status'], $keptByGet, $r['json'], $log]);
 });
 check($A, 'with the memory switched off (0 days) nothing is kept and every question stands alone, and what was kept is deleted', function () use ($learner, $course, $count) {
     api('clear', ['course_id' => $course], $learner);
     api('ask', ['course_id' => $course, 'question' => 'What do I do when the alarm sounds at the assembly point?'], $learner);
-    $before = $count('SELECT COUNT(*) FROM courseassistant_memory WHERE user_id = ' . $learner . ' AND course_id = ' . $course);
+    $before = $count('SELECT COUNT(*) FROM knowledge_chat_messages WHERE conversation_id IN (SELECT id FROM knowledge_chat_conversations WHERE user_id = ' . $learner . ' AND course_id = ' . $course . ')');
     @unlink(sys_get_temp_dir() . '/ca_upstream.log');
     $last = null;
     for ($i = 0; $i < 8; $i++) { $last = api('ask', ['course_id' => $course, 'question' => 'What do I do when the alarm sounds at the assembly point? ' . $i], $learner, ['memdays' => '0']); }
@@ -365,28 +366,31 @@ check($A, 'with the memory switched off (0 days) nothing is kept and every quest
     $lines = array_filter(explode("\n", (string)file_get_contents(sys_get_temp_dir() . '/ca_upstream.log')));
     $roles = array_unique(array_map(function ($l) { return json_decode($l, true)['roles']; }, $lines));
 
-    return $before === 2 && $h['json']['data']['enabled'] === false && $h['json']['data']['messages'] === [] && $roles === ['system,user'] && $count('SELECT COUNT(*) FROM courseassistant_memory WHERE user_id = ' . $learner . ' AND course_id = ' . $course) <= 2 ? true : json_encode([$before, $h['json'], $roles, $last['json']]);
+    return $before === 2 && $h['json']['data']['enabled'] === false && $h['json']['data']['messages'] === [] && $roles === ['system,user'] && $count('SELECT COUNT(*) FROM knowledge_chat_messages WHERE conversation_id IN (SELECT id FROM knowledge_chat_conversations WHERE user_id = ' . $learner . ' AND course_id = ' . $course . ')') <= 2 ? true : json_encode([$before, $h['json'], $roles, $last['json']]);
 });
 check($A, 'a conversation is kept only for the days set (older messages are not used or shown), and for one learner in one course no more than 40 messages are kept', function () use ($learner, $course, $count) {
-    Seed::exec('DELETE FROM courseassistant_memory'); Seed::exec('DELETE FROM courseassistant_threads');
-    Seed::insert('courseassistant_memory', ['user_id' => $learner, 'course_id' => $course, 'tenant_id' => null, 'role' => 'user', 'content' => 'A month old question', 'created_at' => date('Y-m-d H:i:s', time() - 40 * 86400)]);
-    Seed::insert('courseassistant_memory', ['user_id' => $learner, 'course_id' => $course, 'tenant_id' => null, 'role' => 'assistant', 'content' => 'A month old answer', 'created_at' => date('Y-m-d H:i:s', time() - 40 * 86400)]);
+    Seed::exec('DELETE FROM knowledge_chat_messages'); Seed::exec('DELETE FROM knowledge_chat_conversations');
+    Seed::insert('knowledge_chat_conversations', ['user_id' => $learner, 'course_id' => $course, 'tenant_id' => null, 'title' => 'A month old question', 'created_at' => date('Y-m-d H:i:s', time() - 40 * 86400), 'updated_at' => date('Y-m-d H:i:s', time() - 40 * 86400)]);
+    $old = (int)array_values(Seed::all('SELECT MAX(id) FROM knowledge_chat_conversations')[0])[0];
+    Seed::insert('knowledge_chat_messages', ['conversation_id' => $old, 'role' => 'user', 'message' => 'A month old question', 'status' => 'course', 'created_at' => date('Y-m-d H:i:s', time() - 40 * 86400)]);
+    Seed::insert('knowledge_chat_messages', ['conversation_id' => $old, 'role' => 'assistant', 'message' => 'A month old answer', 'status' => 'course', 'created_at' => date('Y-m-d H:i:s', time() - 40 * 86400)]);
     $h = api('history', ['course_id' => $course], $learner);
     for ($i = 0; $i < 24; $i++) { api('ask', ['course_id' => $course, 'question' => 'What do I do when the alarm sounds at the assembly point? ' . $i], $learner); }
-    $stored = $count('SELECT COUNT(*) FROM courseassistant_memory WHERE user_id = ' . $learner . ' AND course_id = ' . $course);
+    $stored = $count('SELECT COUNT(*) FROM knowledge_chat_messages WHERE conversation_id IN (SELECT id FROM knowledge_chat_conversations WHERE user_id = ' . $learner . ' AND course_id = ' . $course . ')');
     $h2 = api('history', ['course_id' => $course], $learner);
 
     return $h['json']['data']['messages'] === [] && $stored <= 42 && $stored >= 40 && count($h2['json']['data']['messages']) === 40 && strpos($h2['body'], 'A month old') === false ? true : json_encode([$h['json'], $stored, count($h2['json']['data']['messages'] ?? [])]);
 });
 check($A, 'memory is kept apart per tenant: a tenant\'s rows are not read by the platform site', function () use ($learner, $course) {
-    Seed::exec('DELETE FROM courseassistant_memory'); Seed::exec('DELETE FROM courseassistant_threads');
-    Seed::insert('courseassistant_memory', ['user_id' => $learner, 'course_id' => $course, 'tenant_id' => 1, 'role' => 'user', 'content' => 'A tenant message', 'created_at' => date('Y-m-d H:i:s')]);
+    Seed::exec('DELETE FROM knowledge_chat_messages'); Seed::exec('DELETE FROM knowledge_chat_conversations');
+    Seed::insert('knowledge_chat_conversations', ['user_id' => $learner, 'course_id' => $course, 'tenant_id' => 1, 'title' => 'A tenant message', 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s')]);
+    Seed::insert('knowledge_chat_messages', ['conversation_id' => (int)array_values(Seed::all('SELECT MAX(id) FROM knowledge_chat_conversations')[0])[0], 'role' => 'user', 'message' => 'A tenant message', 'status' => 'course', 'created_at' => date('Y-m-d H:i:s')]);
     $h = api('history', ['course_id' => $course], $learner);
 
     return $h['json']['data']['messages'] === [] ? true : json_encode($h['json']);
 });
 check($A, 'the error codes the app is promised are all still messages the service really throws', function () {
-    $service = (string)file_get_contents(_plugins_ . '/CourseAssistant/src/Service/CourseAssistantService.php');
+    $service = (string)file_get_contents(_plugins_ . '/KnowledgeAssistant/src/Course/Service/CourseAssistantService.php');
     $source = (string)file_get_contents(_base_ . '/api/lib/api.course-assistant.php');
     preg_match_all("/^\s+'([^']+)' => \[\d{3}, '[A-Z_]+'\],$/m", $source, $m);
     if (count($m[1]) < 6) { return 'found ' . count($m[1]) . ' mapped messages'; }

@@ -1,62 +1,40 @@
-# Merging the AI work into lms-prod: the plan
+# Merging the AI work: the plan
 
-Nothing has been merged, and no pull request has been opened. Every step below is yours to start. Written for someone who does not read code.
+Nothing has been merged into the original LMS, and no pull request is open. Every step below is yours to start. Written for someone who does not read code.
 
-## What there is
+## What there is now
 
-- **One straight line of 16 branches.** Each one contains the one before it, so they can be merged one after the other without conflicts (checked: every branch is built on the previous, and the last one merges into the current lms-prod with no conflicts). **The last one, `feature/ai-load-and-limits`, contains all the others.**
-- **What it changes outside the AI plugins: 6 files, no more.** `scheduler/Kernel.php`, `scheduler/AbstractTask.php` and a new scheduler task `scheduler/Tasks/AiMaintenanceTask.php`; a new database migration `Migrations/Version20261018000001.php`; `api/lib/api.course-assistant.php` (new, the mobile API) and `api/lib/api.knowledge-ai.php` (small). Everything else is inside `plugins/` (AiCore, CourseAssistant, CourseCreator, AdminInsights, KnowledgeAssistant).
-- **Other branches that matter** (not AI branches, but the AI work needs them or works better with them):
+The AI work is **one branch**, `feature/ai-in-knowledge-assistant`, in your own copy of the LMS (`ogeoke/Tangerinelms`). It contains everything before it (the older chain of 16 branches, `fix/courseAlms-and-0-mssql`, `fix/scheduler-task-runs-mssql`, `fix/ai-forms-signature`), so **you merge this one branch**. The older `feature/ai-*` and `feature/course-*` branches stay in the copy as history; do not merge them one by one any more.
 
-| Branch | Whose | Why it matters | When |
-| --- | --- | --- | --- |
-| `fix/courseAlms-and-0-mssql` | yours (made earlier) | SQL Server refuses two kinds of SQL in the LMS code (`AND 0` conditions and some GROUP BY). Without it **Admin Insights reports, the Course Creator's course list and dashboard charts fail on SQL Server.** | **before** the AI work |
-| `fix/reports-and-compliance` | yours | **Not needed for the AI work** (checked: the AI checks pass with `fix/courseAlms-and-0-mssql` alone). It adds report exports and compliance dashboards and a scheduler task. Merged together with the AI work it combines cleanly (checked). | your call |
-| `fix/scheduler-task-runs-mssql` | mine, 1 file | On SQL Server the scheduler never recorded when a task last ran, so **every task ran at every tick** (database backup, e-mail queue...). My daily cleanup task needs this. It is already inside the last AI branch, so you only need it separately if you want it earlier. | any time |
-| `feature/scorm-converter` then `feature/scorm-converter-lesson-pictures` | yours, then mine | Pictures in an exported SCORM package (ScormConverter 1.2.0). Without them the export still works but has no pictures. | before step 14 |
-| `feature/better-recommendations` | someone else's | Not part of the AI work. Merges cleanly on top of it (checked); the recommendations test only runs once it is merged. | any time |
-| `fix/reports-tenants` | someone else's | **Not needed for AI, and it does not merge into lms-prod as it is** (4 conflicting files in the reports code, with or without the AI work). Its owner needs to bring it up to date. | not mine |
+Compared with the original LMS (`master`), it changes **231 files**, 22,100 lines added. **23 of them are outside `plugins/`:**
 
-## Two ways to do it
+- the SQL Server fixes of `fix/courseAlms-and-0-mssql` (about 14 small files in `lib/`, `appCore/`, `appLms/`);
+- the scheduler: `scheduler/Kernel.php`, `scheduler/AbstractTask.php`, new `scheduler/Tasks/AiMaintenanceTask.php`;
+- the mobile API: `api/lib/api.course-assistant.php` (new), `api/lib/api.knowledge-ai.php`;
+- **four small hooks that put the AI help where the work is done** (new in this version): `appLms/controllers/LomanagerLmsController.php`, `appLms/views/lomanager/container.html.twig`, `appLms/views/lomanager/create_new_item.html.twig` (the "Create new" list in a course's content can show entries added by a plugin) and `appLms/admin/views/course/show.php` (the course list can show actions added by a plugin). Without the plugin they change nothing on screen.
 
-**A. Slowly (recommended if you want to read every change).** Merge steps 1 to 16 in this order, one pull request each; after each, run the check in the last column. About 16 small reviews instead of one huge one.
-**B. In one go.** Merge `fix/courseAlms-and-0-mssql`, then `feature/ai-load-and-limits` once. The same result as A, one pull request of about 240 files (21,979 lines added).
+Everything else is inside `plugins/`:
 
-Either way the result is identical; the line of branches was built so that A is possible.
+| Plugin | What it is now |
+| --- | --- |
+| `KnowledgeAssistant` 2.0 | One plugin for: the AI settings (provider, key, model ...), the usage counters and limits, the knowledge chat, and **the learner's course help** (it used to be the plugins "AI Core" and "Course Assistant", which no longer exist) |
+| `CourseCreator` 2.0 | In the course content (Create new) and on the course list (an AI action); no menu entry of its own |
+| `AdminInsights` | Unchanged place (Administration), uses the Knowledge Assistant's AI settings |
 
-## The order
+## Order
 
-"Run" means a script of the test kit (`tests/cloud-docker/`, branch `test/cloud-docker-harness`); `run_all.sh` runs all of them at once and is the check for step 16.
+1. Merge `feature/ai-in-knowledge-assistant` into the branch you release from (one pull request of about 230 files, or review it in the plugin folders one at a time).
+2. In the Plugin Manager: install and activate Knowledge Repository (if you use the knowledge chat), Knowledge AI Assistant, then Course Creator and Admin Insights. Enter the AI key once on the Knowledge AI Assistant's Settings tab.
+3. Follow `plugins/KnowledgeAssistant/ROLLOUT.md` section 7 (the first week).
 
-| # | Branch | What it adds, in plain words | Run after merging |
-| --- | --- | --- | --- |
-| 0 | `fix/courseAlms-and-0-mssql` | Fixes the LMS's own SQL Server problems the AI tests found | `run_and0_fixes`, `run_group_by_fixes` |
-| 1 | `feature/ai-core` | The base of everything: AI Core (key, model, counting); Knowledge Assistant 1.6 (personal answers, search by meaning); Course Assistant 1.1 (help inside a course, never helps with tests); Course Creator 1.0 to 1.3 (drafts a whole course, test questions, SCORM export); Admin Insights 1.0 (ask about learners in plain words) | the four plugins' own tests; `run_ai_repositories`, `run_admin_insights`, `run_admin_insights_window` |
-| 2 | `feature/ai-providers` | Claude, Gemini and Azure OpenAI as AI providers | `run_ai_providers` |
-| 3 | `feature/ai-compatible-local` | Other OpenAI-style services and models you run yourself (with a guard against reaching private addresses) | `run_ai_providers` |
-| 4 | `feature/ai-streaming` | Answers appear as they are written | `run_ai_streaming` |
-| 5 | `feature/ai-streaming-course-creator` | Course Creator 1.4: a lesson shows as it is written, with a Stop button | `run_ai_streaming` |
-| 6 | `feature/admin-insights-speed` | Faster Overdue and Due soon reports | `run_admin_insights` |
-| 7 | `feature/ai-usage-screen` | AI Core 1.4: the screen AI usage and limits (platform super administrator only) | `run_ai_usage` |
-| 8 | `feature/course-creator-test` | Course Creator 1.5: put drafted questions into a new test of the course | `run_course_creator_test` |
-| 9 | `feature/course-creator-faq` | Draft FAQ answers from questions learners asked and the Course Assistant could not answer (off until a super admin sets days) | `run_course_creator_faq` |
-| 10 | `feature/course-creator-images` | AI pictures in new courses (OpenAI picture key) | `run_course_creator_images` |
-| 11 | `feature/course-assistant-api` | The Course Assistant for the mobile app (learners only) | `run_course_assistant_api` |
-| 12 | `feature/ai-audit-log` | Refusals, failures and deletions go to the audit log, with a list of events (AUDIT.md); versions and dependencies made consistent | `run_ai_audit` |
-| 13 | `feature/ai-spending-controls` | An allowance for each tenant set only by the platform, a default for tenants, money estimate, 80% and 100% alerts, learner limits | `run_ai_usage` |
-| 14 | `feature/course-creator-pictures-v2` | As many pictures as a lesson needs, each where the author wants it, marked "AI Generated"; pictures in SCORM export (needs ScormConverter 1.2.0, see above) | `run_course_creator_images` |
-| 15 | `feature/course-assistant-memory` | The Course Assistant remembers the conversation; a link to your privacy page; a privacy document | `run_course_assistant_api` |
-| 16 | `feature/ai-load-and-limits` | Counting that stays fast at any volume; a daily token limit per learner; several conversations per learner per course; a daily cleanup task; pictures made one after the other with progress; files learners can download; AI answers in the learner's language; the Admin Insights measurement; the administrator's guide | **`bash tests/cloud-docker/run_all.sh`** |
+## Checks (the test kit, branch `test/cloud-docker-harness`)
 
-## After the last merge
+`SKIP_DOCKER=1 bash tests/cloud-docker/run_all.sh` runs the unit tests of the plugins and every database script on MySQL 8 and SQL Server 2022 (it expects the two databases running, see `tests/cloud-docker/README.md`). `node demo/check_demo.js <address>` (branch `test/railway-demo`) tries the screens in a real browser on the demo site.
 
-1. **Database and plugins.** Run the LMS migrations (adds the scheduler task). In the Plugin Manager update the plugins **in this order: AI Core, Knowledge Assistant, Course Assistant, Course Creator, Admin Insights** (the Plugin Manager runs each plugin's own database updates). Details of what to set are in `plugins/AiCore/ROLLOUT.md`.
-2. **Automatic checks.** Copy `tests/cloud-docker/ci/ai-checks.yml` to `.github/workflows/ai-checks.yml` on lms-prod. From then on every pull request that touches the AI plugins runs every check on both databases and fails if one does. (It takes the test kit from the branch `test/cloud-docker-harness`, so the kit does not have to be merged into the product.) It could not be run here (no GitHub in this environment): the first run on GitHub may need small fixes.
-3. **The checks that need a person**: see the last section of `ROLLOUT.md` (a real key, the picture request, e-mail alerts, a lawyer, a security review).
+Last run (this version): all unit tests, and all database scripts on both databases, passed; the browser check on a freshly built demo site passed (17 checks).
 
-## What was checked for this plan (and what was not)
+## Other branches
 
-- Every branch is built on the one before it (checked one by one); the last merges into the current lms-prod (570a493b1) with no conflicts; with the SQL Server fix branch (and `fix/reports-and-compliance`), the SCORM Converter branches and `better-recommendations` added it also merges with no conflicts.
-- **On that combined result (last AI branch + `fix/courseAlms-and-0-mssql`, `fix/reports-and-compliance`, both SCORM Converter branches and `better-recommendations`), `run_all.sh` on MySQL 8 and SQL Server 2022: every database check passed (49 of 49 scripts runs, including the recommendations test, 48 checks on each database), and every unit and PHPUnit test passed except one that was then fixed (the audit-event list, missing two new events) and re-run green.** The last AI branch with only `fix/courseAlms-and-0-mssql` added also passes the four checks the fix concerns on both databases.
-- **Not checked:** each of steps 1 to 15 on its own was checked when it was made (and the earliest ones in earlier sessions); this week the full set was run on the last branch only. If you merge slowly, the "Run" column is what to run at each step; if one fails at step N it will show up there.
-- **Not checked, whatever the way:** any real AI company's service, OpenAI's acceptance of the picture request, e-mail delivery, the mobile app, legal text, an independent security review.
+- `test/railway-demo`: the demo site on Railway (the AI branch plus `Dockerfile` and `demo/`). Never merge it.
+- `test/cloud-docker-harness`: the test kit. Not meant to be merged into the product.
+- `fix/reports-and-compliance`, `fix/reports-tenants`, `feature/better-recommendations`: not AI work; see the notes of the earlier plan in the history of this file.

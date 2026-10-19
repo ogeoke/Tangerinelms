@@ -4,8 +4,8 @@
 // INVENTED data only. Usage (DB_* set): php run_json_roundtrip.php
 require __DIR__ . '/harness.php';
 
-use Plugin\AiCore\Support\JsonColumn;
-use Plugin\CourseAssistant\Index\CourseIndexRepository;
+use Plugin\KnowledgeAssistant\Core\Support\JsonColumn;
+use Plugin\KnowledgeAssistant\Course\Index\CourseIndexRepository;
 use Plugin\CourseCreator\Draft\DraftRepository;
 use Plugin\KnowledgeAssistant\Repository\KnowledgeChatChunkRepository;
 use Plugin\KnowledgeAssistant\Repository\KnowledgeChatConversationRepository;
@@ -13,7 +13,7 @@ use Plugin\KnowledgeAssistant\Repository\KnowledgeChatEventRepository;
 use Plugin\KnowledgeAssistant\Repository\KnowledgeChatMessageRepository;
 
 wipe();
-foreach (['knowledge_chat_messages', 'knowledge_chat_conversations', 'knowledge_chat_chunks', 'knowledge_items', 'knowledge_chat_events', 'coursecreator_drafts', 'courseassistant_chunks', 'courseassistant_index'] as $t) { Seed::exec("DELETE FROM $t"); }
+foreach (['knowledge_chat_messages', 'knowledge_chat_conversations', 'knowledge_chat_chunks', 'knowledge_items', 'knowledge_chat_events', 'coursecreator_drafts', 'knowledge_course_chunks', 'knowledge_course_index'] as $t) { Seed::exec("DELETE FROM $t"); }
 $W = world('m', null);
 set_tenant(null);
 set_user($W['god'], ADMIN_GROUP_GODADMIN);

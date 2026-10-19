@@ -85,6 +85,8 @@ class Plugin extends \FormaPlugin
     private static function registerRequests(): void
     {
         parent::addRequest('alms', 'coursecreator', 'CoursecreatorAlmsController', 'CoursecreatorAlms');
+        // the SCORM converter of the Course Creator (files -> a SCORM package, added to a course)
+        parent::addRequest('alms', 'scormconverter', 'ScormconverterAlmsController', 'ScormconverterAlms');
     }
 
     private static function settingDefinitions(): array
@@ -100,6 +102,17 @@ class Plugin extends \FormaPlugin
             'coursecreator_draft_days' => ['int', 3, '180', 80],
             'coursecreator_max_files' => ['int', 2, '5', 90],
             'coursecreator_max_file_mb' => ['int', 2, '10', 100],
+            // the SCORM converter
+            'coursecreator_scorm_enabled' => ['enum', 3, 'on', 200],
+            'coursecreator_scorm_max_upload_mb' => ['int', 5, '500', 210],
+            'coursecreator_scorm_version' => ['string', 8, '1.2', 220],
+            'coursecreator_scorm_media_percent' => ['int', 3, '90', 230],
+            'coursecreator_scorm_pdf_mode' => ['string', 8, 'auto', 240],
+            'coursecreator_scorm_pdf_confirm_seconds' => ['int', 3, '20', 250],
+            'coursecreator_scorm_max_pdf_pages' => ['int', 4, '200', 260],
+            'coursecreator_scorm_retention_hours' => ['int', 3, '24', 270],
+            'coursecreator_scorm_ffmpeg_path' => ['string', 255, 'ffmpeg', 280],
+            'coursecreator_scorm_pdftoppm_path' => ['string', 255, 'pdftoppm', 290],
         ];
     }
 }

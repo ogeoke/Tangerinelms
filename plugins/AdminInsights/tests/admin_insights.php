@@ -643,7 +643,7 @@ foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator((string)re
     // the AI engine and the plugin's availability check of the Knowledge AI Assistant are the one thing it may use; nothing else of it, and no other plugin
     $code = preg_replace('/Plugin\\\\+KnowledgeAssistant\\\\+(Core\\\\+|Plugin\b)/', 'Plugin\\\\Engine', $code);
     $code = str_ireplace(['_plugins_ . \'/KnowledgeAssistant/Plugin.php\''], '', $code);
-    foreach (['KnowledgeAssistant', 'CourseAssistant', 'CourseCreator', 'ScormConverter', 'Coursereco', 'KnowledgeRepository', 'report_aggregate', 'report_course', 'report_user'] as $other) {
+    foreach (['KnowledgeAssistant', 'CourseAssistant', 'CourseCreator', 'Coursereco', 'KnowledgeRepository', 'report_aggregate', 'report_course', 'report_user'] as $other) {
         if (stripos($code, $other) !== false) {
             $bad[] = basename($path) . ' mentions ' . $other;
         }

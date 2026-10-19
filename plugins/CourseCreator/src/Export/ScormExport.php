@@ -7,10 +7,8 @@ use Plugin\CourseCreator\Draft\LessonHtml;
 use Plugin\CourseCreator\Draft\OutlineParser;
 
 /**
- * An optional extra: if the SCORM Converter plugin is installed and switched on, a course draft can be exported as a SCORM
- * package. This plugin does not depend on it: nothing here runs unless the converter is there, the manifest does not name it,
- * and without it the export button is simply not shown. It is the only file of this plugin that knows the converter exists, and
- * the only thing it uses is the converter's public door, Plugin\ScormConverter\Api, which takes arrays and strings.
+ * A course draft can be exported as a SCORM package, made by the converter that is part of this plugin (src/Scorm). The export button is shown when the
+ * converter is switched on (setting coursecreator_scorm_enabled).
  */
 class ScormExport
 {
@@ -26,21 +24,13 @@ class ScormExport
     public function __construct(?callable $availability = null, ?callable $store = null, ?callable $takesPictures = null)
     {
         $this->takesPictures = $takesPictures ?: static function (): bool {
-            $api = 'Plugin\\ScormConverter\\Api';
-
-            return class_exists($api) && method_exists($api, 'takesPictures') && $api::takesPictures() === true;
+            return \Plugin\CourseCreator\Scorm\Api::takesPictures();
         };
         $this->availability = $availability ?: static function (): bool {
-            $api = 'Plugin\\ScormConverter\\Api';
-            $file = rtrim((string)_plugins_, '/\\') . '/ScormConverter/Plugin.php';
-            if (!class_exists($api, false) && is_file($file)) {
-                require_once $file;
-            }
-
-            return class_exists($api) && $api::available();
+            return \Plugin\CourseCreator\Scorm\Api::available();
         };
         $this->store = $store ?: static function (array $course, string $version, int $userId): array {
-            return \Plugin\ScormConverter\Api::storeCourse($course, $version, $userId);
+            return \Plugin\CourseCreator\Scorm\Api::storeCourse($course, $version, $userId);
         };
     }
 

@@ -40,6 +40,19 @@ final class Text
             '/^That is not a (.+) document\.$/' => 'That is not a {1} document.',
             '/^The course was created but could not be found again\. Look for the code (.+) in the course list\.$/' => 'The course was created but could not be found again. Look for the code {1} in the course list.',
             '/^The LMS could not create the course \((.*)\)\.$/' => 'The LMS could not create the course ({1}).',
+            // the SCORM converter
+            '/^Choose at most (\d+) files at a time\.$/' => 'Choose at most {1} files at a time.',
+            '/^The course has more than (\d+) lessons, which is more than one package should hold\.$/' => 'The course has more than {1} lessons, which is more than one package should hold.',
+            '/^"(.+)" has no file type after its name\.$/' => '"{1}" has no file type after its name.',
+            '/^"(.+)" is empty\.$/' => '"{1}" is empty.',
+            '/^"(.+)" is not really a (\w+) file\. Check that it is not damaged and that it was not renamed\.$/' => '"{1}" is not really a {2} file. Check that it is not damaged and that it was not renamed.',
+            '/^"(.+)": (.+)$/' => '"{1}": {2}',
+            '/^The LMS could not read the package \((.*)\)\.$/' => 'The LMS could not read the package ({1}).',
+            '/^A file of the converter is missing: (.+)\.$/' => 'A file of the converter is missing: {1}.',
+            '/^The package would contain a file the LMS does not accept \((.+): (.+)\)\.$/' => 'The package would contain a file the LMS does not accept ({1}: {2}).',
+            '/^The package would contain the same file twice \((.+)\)\.$/' => 'The package would contain the same file twice ({1}).',
+            '/^The file could not be converted because it took too long\.$/' => 'The file could not be converted because it took too long.',
+            '/^The file could not be converted\. It may be damaged or use a format ffmpeg cannot read\.$/' => 'The file could not be converted. It may be damaged or use a format ffmpeg cannot read.',
         ],
         'admininsights' => [],
     ];
@@ -81,7 +94,7 @@ final class Text
             if (preg_match($pattern, $english, $m)) {
                 $subs = [];
                 foreach (array_slice($m, 1) as $i => $value) {
-                    $subs['{' . ($i + 1) . '}'] = $value;
+                    $subs['{' . ($i + 1) . '}'] = strlen($value) > 20 ? self::lookup($value, $module) : $value;   // a long part (an advice, a reason) may be a text of its own
                 }
 
                 return strtr(self::lookup($template, $module), $subs);

@@ -66,9 +66,13 @@ const bodyText = async (page) => (await page.innerText('body').catch(() => '')).
         await admin.click('#dropdownMenuBtn_organization').catch(() => {});
         await admin.waitForTimeout(500);
         const menu = await bodyText(admin);
-        ok('Learning object management: "Create new" ends with the AI entries', /Test questions \(AI\)/.test(menu) && /Outline \(AI\)/.test(menu) && /FAQ \(AI\)/.test(menu), menu.slice(0, 200));
+        ok('Learning object management: "Create new" ends with the AI entries', /Test questions \(AI\)/.test(menu) && /Outline \(AI\)/.test(menu) && /FAQ \(AI\)/.test(menu) && /SCORM from files/.test(menu), menu.slice(0, 200));
         await shot(admin, 'admin-create-new');
 
+        await admin.goto(base + '/appLms/index.php?r=alms/scormconverter/show&course_id=1');
+        const sc = await bodyText(admin);
+        ok('the SCORM converter (part of the Course Creator) opens from the course and takes files', /SCORM packages from files/.test(sc) && (await admin.locator('input[type=file]').count()) > 0, sc.slice(0, 200));
+        await shot(admin, 'admin-scorm');
         await admin.goto(base + '/appLms/index.php?r=alms/coursecreator/show&course_id=1');
         const cc = await bodyText(admin);
         ok('the AI help of a course shows its lessons and the three things it can draft', /Fire Safety/.test(cc) && /Test questions/.test(cc) && /Description and outline/.test(cc), cc.slice(0, 200));

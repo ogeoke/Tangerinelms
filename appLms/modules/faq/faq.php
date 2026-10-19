@@ -77,7 +77,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             ++$i;
         }
         // plugins may add an action (html link) next to "Add FAQ"
-        $pluginActions = Events::trigger('lms.faq.list.actions', ['idFaq' => $idCategory, 'idCourse' => (int)($_SESSION['idCourse'] ?? 0), 'actions' => ''])['actions'] ?? '';
+        $pluginActions = Events::trigger('lms.faq.list.actions', ['idFaq' => $idCategory, 'idCourse' => (int) \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse'), 'actions' => ''])['actions'] ?? '';
         $tableCat->addActionAdd('<a href="index.php?modname=faq&amp;op=newfaq&amp;idCategory='
         . $object_faq->getId() . '&amp;back_url=' . $back_coded . '" title="' . $lang->def('_ADD') . '">'
         . '<img src="' . getPathImage() . 'standard/add.png" alt="' . $lang->def('_ADD') . '" /> ' . $lang->def('_ADDFAQ') . '</a>' . $pluginActions);

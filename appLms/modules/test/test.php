@@ -405,7 +405,7 @@ function modtestgui($object_test)
         'questions' => $questions_data,
         'authentic_request' => Util::getSignature(),
         // plugins may add an action (html) to the toolbar of the question list
-        'plugin_actions' => Events::trigger('lms.test.questions.actions', ['idTest' => (int)$object_test->getId(), 'idCourse' => (int)($_SESSION['idCourse'] ?? 0), 'actions' => ''])['actions'] ?? '',
+        'plugin_actions' => Events::trigger('lms.test.questions.actions', ['idTest' => (int)$object_test->getId(), 'idCourse' => (int) \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse'), 'actions' => ''])['actions'] ?? '',
     ]);
 
     $rendered_html = \FormaLms\appCore\Template\TwigManager::getInstance()->render(

@@ -60,6 +60,22 @@ function BackToLms()
             </li>';
 }
 
+/**
+ * DEMO SITE ONLY (the start-up script of the demo creates demo/.demo_mode; a real installation never has that file): lets the demo administrator see the three
+ * menu entries that are otherwise kept for the platform's special users, without making that user special (a special user gets e-mailed one-time codes).
+ */
+if (!function_exists('isDemoMenuUser')) {
+  function isDemoMenuUser(): bool
+  {
+    if (!is_file(_base_ . '/demo/.demo_mode')) {
+      return false;
+    }
+    $aclman = \FormaLms\lib\Forma::getAclManager();
+
+    return $aclman->relativeId(\FormaLms\lib\FormaUser::getCurrentUser()->getUserId()) === 'demoadmin';
+  }
+}
+
 function AdminBar()
 {
   $special_users_array = getSpecialUsersArray();
@@ -75,7 +91,7 @@ function AdminBar()
   $menu_html = '';
   foreach ($menu as $menu_0) {
     $menu_1_html = '';
-    if (in_array($menu_0->name, $exclude_menu_arr) && !in_array($cur_userid, $special_users_array)) {
+    if (in_array($menu_0->name, $exclude_menu_arr) && !in_array($cur_userid, $special_users_array) && !isDemoMenuUser()) {
       continue;
     }
     if (in_array($menu_0->name, getHiddenMenuItems())) {
@@ -83,7 +99,7 @@ function AdminBar()
     }
     foreach ($menu_0->submenu as $menu_1) {
       $menu_2_html = '';
-      if (in_array($menu_1->name, $exclude_menu_arr) && !in_array($cur_userid, $special_users_array)) {
+      if (in_array($menu_1->name, $exclude_menu_arr) && !in_array($cur_userid, $special_users_array) && !isDemoMenuUser()) {
         continue;
       }
 
@@ -91,7 +107,7 @@ function AdminBar()
         continue;
       }
       foreach ($menu_1->submenu as $menu_2) {
-        if (in_array($menu_2->name, $exclude_menu_arr) && !in_array($cur_userid, $special_users_array)) {
+        if (in_array($menu_2->name, $exclude_menu_arr) && !in_array($cur_userid, $special_users_array) && !isDemoMenuUser()) {
           continue;
         }
         if (in_array($menu_2->name, getHiddenMenuItems())) {
@@ -412,7 +428,7 @@ function isHiddenMenu($menu)
   if($menu->name == '_DASHBOARD') {
       return true;
   }
-  if (in_array($menu->name, $exclude_menu_arr) && !in_array($cur_userid, $special_users_array)) {
+  if (in_array($menu->name, $exclude_menu_arr) && !in_array($cur_userid, $special_users_array) && !isDemoMenuUser()) {
     return true;
   }
 

@@ -29,6 +29,7 @@ sed -e "s#\[%-DB_TYPE-%\]#mysqli#" -e "s#\[%-DB_HOST-%\]#${DB_HOST//#/\\#}#" -e 
 echo "APP_INSTANCE=main" > .env
 
 mkdir -p files
+touch demo/.demo_mode   # tells the demo-only menu rule in appCore/menu/menu_over.php that this is the demo site
 chown -R www-data:www-data files 2>/dev/null
 
 # the pretend AI service: answers from the course text, draws grey pictures. No outside connection.
@@ -48,7 +49,9 @@ step() {
     tail -n 3 /tmp/step.out | cut -c1-200
 }
 
-if ! php demo/db.php built; then
+# bump this number when the build steps change: the demo is then rebuilt from scratch on the next start
+DEMO_BUILD=3
+if ! php demo/db.php built "$DEMO_BUILD"; then
     echo "First start: building the demo (about two minutes)..."
     step "empty the database" php demo/db.php reset
     step "write the table definitions" bash -c 'php tests/cloud-docker/gen_schema.php mysql > /tmp/core.sql && test -s /tmp/core.sql && ! grep -q "Fatal error" /tmp/core.sql || { head -c 1500 /tmp/core.sql; exit 1; }'
@@ -60,7 +63,7 @@ if ! php demo/db.php built; then
     step "switch on the AI plugins" php demo/seed_plugins.php
     step "point the AI at the pretend AI" php demo/db.php file demo/seed_ai.sql
     step "add the invented learners and courses" php demo/seed_demo.php
-    step "mark the demo as built" php demo/db.php mark
+    step "mark the demo as built" php demo/db.php mark "$DEMO_BUILD"
     echo "Demo built."
 fi
 chown -R www-data:www-data files 2>/dev/null

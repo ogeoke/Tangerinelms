@@ -66,6 +66,13 @@ fi
 chown -R www-data:www-data files 2>/dev/null
 
 [ -n "${DEMO_SKIP_APACHE:-}" ] && { echo "(Apache skipped)"; exit 0; }
+# Apache refuses to start when two "MPM" (worker model) modules are enabled; keep only prefork, and say what was there
+echo "Apache worker modules before: $(ls /etc/apache2/mods-enabled 2>/dev/null | grep -i '^mpm_' | tr '\n' ' ')"
+rm -f /etc/apache2/mods-enabled/mpm_event.* /etc/apache2/mods-enabled/mpm_worker.*
+for f in load conf; do [ -e /etc/apache2/mods-available/mpm_prefork.$f ] && ln -sf /etc/apache2/mods-available/mpm_prefork.$f /etc/apache2/mods-enabled/mpm_prefork.$f; done
+grep -rIl "LoadModule mpm_" /etc/apache2/apache2.conf /etc/apache2/conf-enabled /etc/apache2/sites-enabled 2>/dev/null | sed 's/^/Apache: an MPM is also loaded from /'
+echo "Apache worker modules now: $(ls /etc/apache2/mods-enabled | grep -i '^mpm_' | tr '\n' ' ')"
+apache2ctl -t 2>&1 | tail -3
 sed -i "s/Listen 80/Listen ${PORT}/; s/<VirtualHost \*:80>/<VirtualHost *:${PORT}>/" /etc/apache2/ports.conf /etc/apache2/sites-available/000-default.conf
 echo "Open the address Railway shows for this service. Sign in as demoadmin or maria.santos (passwords in demo/README-RAILWAY.md)."
 exec apache2-foreground

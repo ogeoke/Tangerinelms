@@ -54,20 +54,11 @@ check('scorm: a draft that has already become a course can be exported too', cou
 $drafts->rows[$draftId]['course_id'] = 99;
 check('scorm: but not when the course is not one the administrator may use', throws(function () use ($service, $draftId) { $service->exportScorm(3, $draftId, '1.2'); }, RuntimeException::class, 'not found'));
 
-// --- the real link to the plugin, with a stand-in plugin folder
-$pluginsDir = sys_get_temp_dir() . '/cc_plugins_' . getmypid() . '_' . bin2hex(random_bytes(3));
-mkdir($pluginsDir, 0777, true);
-define('_plugins_', $pluginsDir);
-$export = new ScormExport();
-check('scorm: with no converter folder the default check says no', $export->available() === false && throws(function () use ($export, $exportDraft) { $export->export($exportDraft, 3, '1.2'); }, RuntimeException::class, 'not installed'));
-mkdir("$pluginsDir/ScormConverter", 0777, true);
-file_put_contents("$pluginsDir/ScormConverter/Plugin.php", '<?php namespace Plugin\ScormConverter; final class Api { public static $on = true; public static $calls = []; public static function available(): bool { return self::$on; } public static function storeCourse(array $course, string $version, int $userId): array { self::$calls[] = [$course, $version, $userId]; return ["token" => str_repeat("b", 32), "url" => "x", "lessons" => 1, "skipped" => [], "bytes" => 1]; } }');
-$export = new ScormExport();
-check('scorm: with the converter folder present the default check loads it and says yes', $export->available() === true);
-$result = $export->export($exportDraft, 3, '2004');
-check('scorm: the export goes through the converter\'s door with the course, the version and the administrator', $result['lessons'] === 1 && \Plugin\ScormConverter\Api::$calls[0][1] === '2004' && \Plugin\ScormConverter\Api::$calls[0][2] === 3 && \Plugin\ScormConverter\Api::$calls[0][0]['title'] === 'Safe handling');
-\Plugin\ScormConverter\Api::$on = false;
-check('scorm: when the converter says it is off, it is not available', (new ScormExport())->available() === false);
+// --- the converter is part of this plugin: the export is offered when its setting is on
+check('scorm: the default check follows the converter setting (on by default)', (new ScormExport())->available() === true);
+\FormaLms\lib\Get::$settings['coursecreator_scorm_enabled'] = 'off';
+check('scorm: and says no when the converter is switched off', (new ScormExport())->available() === false);
+\FormaLms\lib\Get::$settings = [];
 
 // --- the screens
 $scormCourseDraft = ['id' => 6, 'course_id' => 0, 'kind' => 'course', 'status' => 'draft', 'created_at' => 'now', 'course' => ['name' => 'C'], 'sources' => ['pasted' => false], 'content' => $exportDraft];
@@ -85,18 +76,16 @@ check('view: a questions draft never offers it', strpos(renderView('draft', ['to
 // --- the controller
 $ctl = (string)file_get_contents(__DIR__ . '/../Features/appLms/admin/controllers/CoursecreatorAlmsController.php');
 check('controller: exportscorm needs a posted token first', preg_match('/function exportscorm\(\)\s*\{\s*\$this->post\(\);/', $ctl) === 1);
-check('controller: the export is offered only when the converter is there and the administrator may open its pages', strpos($ctl, "checkPerm('view', true, 'scormconverter', 'lms')") !== false && strpos($ctl, 'scormAvailable()') !== false && preg_match('/function exportAndGo.*?scormOffered\(\).*?exportScorm/s', $ctl) === 1);
+check('controller: the export is offered only when the converter is on and the administrator has the Course Creator permission', strpos($ctl, "checkPerm('view', true, 'coursecreator', 'lms')") !== false && strpos($ctl, 'scormAvailable()') !== false && preg_match('/function exportAndGo.*?scormOffered\(\).*?exportScorm/s', $ctl) === 1);
 check('controller: the address from the other plugin is followed only if it is exactly the converter\'s result page', strpos($ctl, 'alms\\/scormconverter\\/result&token=[a-f0-9]{32}$') !== false);
 check('controller: saving with the export button saves the edits before exporting', preg_match('/function savecourse\(\)(?:(?!exportAndGo).)*?->saveCourse\(.*?isset\(\$_POST\[.export.\]\).*?exportAndGo/s', $ctl) === 1);
 
-// --- the plugins stay independent
-$mentions = [];
-foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator((string)realpath(__DIR__ . '/..'), FilesystemIterator::SKIP_DOTS)) as $file) {
-    $path = str_replace('\\', '/', $file->getPathname());
-    if ($file->isFile() && substr($path, -4) === '.php' && strpos($path, '/tests/') === false && stripos((string)file_get_contents($path), 'ScormConverter') !== false) {
-        $mentions[] = basename($path);
+// --- the converter stays apart from the rest of the plugin's code
+$scormUses = [];
+foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator((string)realpath(__DIR__ . '/../src/Scorm'), FilesystemIterator::SKIP_DOTS)) as $file) {
+    if ($file->isFile() && substr($file->getPathname(), -4) === '.php' && preg_match('/Plugin\\\\+(?:KnowledgeAssistant|KnowledgeRepository|AdminInsights)\\\\/', (string)file_get_contents($file->getPathname()))) {
+        $scormUses[] = basename($file->getPathname());
     }
 }
-sort($mentions);
-check('plugin: only the export file and the controller\'s address check know the converter exists', $mentions === ['CoursecreatorAlmsController.php', 'ScormExport.php'], implode(', ', $mentions));
-check('plugin: the manifest requires the Knowledge AI Assistant only, and lists the SCORM Converter as optional so the plugin manager shows the link without ever blocking on it', (function () { $deps = (array)simplexml_load_file(__DIR__ . '/../manifest.xml')->dependencies->dependency; $required = []; $optional = []; foreach (simplexml_load_file(__DIR__ . '/../manifest.xml')->dependencies->dependency as $d) { if ((string)$d->required === 'true') { $required[] = (string)$d->name; } else { $optional[] = (string)$d->name; } } return [$required, $optional]; })() === [['KnowledgeAssistant'], ['ScormConverter']]);
+check('scorm: the converter (src/Scorm) uses no code from the AI engine, the Knowledge Repository or Admin Insights', $scormUses === [], implode(', ', $scormUses));
+check('plugin: the manifest requires the Knowledge AI Assistant only', (function () { $m = simplexml_load_file(__DIR__ . '/../manifest.xml'); $names = []; foreach ($m->dependencies->dependency as $d) { $names[] = (string)$d->name; } return $names === ['KnowledgeAssistant']; })());

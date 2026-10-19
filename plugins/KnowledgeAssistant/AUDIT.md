@@ -57,6 +57,8 @@ The first column is checked by a test: an event type in the code that is not lis
 - **Switching a plugin on or off** is recorded by the Plugin Manager (`plugin` category).
 - **Knowledge Assistant** administrator actions (settings, index, chats, gaps) are recorded by that plugin.
 
+- **The SCORM converter** (part of the Course Creator) records `scorm_converter.package_created`, `scorm_converter.added_to_course` and `scorm_converter.error` (category course: the number and kinds of files, the size, the course; never a file name or content). They are listed in `plugins/CourseCreator/SCORM.md`.
+
 ## Not recorded, on purpose
 
 - **What learners ask the course help, and what it answers.** That is private, and an audit log is read by many. The course help keeps, apart from the learner's own chats, only counts of use (`knowledge_course_events`) and the tokens (Usage and limits tab). The one exception is the optional list of unanswered questions, kept cleaned and without who asked, only when the platform sets a number of days; it is changed and deleted through the events above.

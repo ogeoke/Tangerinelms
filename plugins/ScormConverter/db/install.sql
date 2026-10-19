@@ -1,1 +1,0 @@
--- This plugin keeps no data in the database. Converted packages are temporary files.

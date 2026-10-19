@@ -49,6 +49,10 @@ $settingLabels = [
     'knowledgeassistant_course_per_day' => 'Course help: questions a learner may ask a day', 'knowledgeassistant_course_memory_days' => 'Days a learner\'s course chats are kept', 'knowledgeassistant_course_max_conversations' => 'Course chats a learner may keep in one course',
     'knowledgeassistant_course_daily_tokens' => 'Course help: AI tokens a learner may use a day',
     // Course Creator
+    'coursecreator_scorm_enabled' => 'SCORM converter', 'coursecreator_scorm_max_upload_mb' => 'SCORM converter: most MB of files at a time', 'coursecreator_scorm_version' => 'SCORM converter: SCORM version',
+    'coursecreator_scorm_media_percent' => 'SCORM converter: share of a video or audio a learner must watch (percent)', 'coursecreator_scorm_pdf_mode' => 'SCORM converter: how a PDF is shown (auto, pages or embed)',
+    'coursecreator_scorm_pdf_confirm_seconds' => 'SCORM converter: seconds before "I have finished reading" appears', 'coursecreator_scorm_max_pdf_pages' => 'SCORM converter: most pages of a PDF',
+    'coursecreator_scorm_retention_hours' => 'SCORM converter: hours a package is kept', 'coursecreator_scorm_ffmpeg_path' => 'SCORM converter: path of the program ffmpeg', 'coursecreator_scorm_pdftoppm_path' => 'SCORM converter: path of the program pdftoppm',
     'coursecreator_enabled' => 'Course Creator', 'coursecreator_max_material_chars' => 'Most characters of material given to the AI', 'coursecreator_max_questions' => 'Most test questions drafted at a time', 'coursecreator_hourly_limit' => 'AI calls an administrator may make an hour',
     'coursecreator_images' => 'AI pictures', 'coursecreator_hourly_image_limit' => 'AI pictures an administrator may make an hour', 'coursecreator_max_images' => 'Most pictures in one lesson', 'coursecreator_draft_days' => 'Days a draft is kept',
     'coursecreator_max_files' => 'Most files attached to one lesson', 'coursecreator_max_file_mb' => 'Largest attached file (MB)',
@@ -122,6 +126,12 @@ foreach ($plugins as $module => $dir) {
                     foreach ($m[1] as $s) {
                         $add($module, $unquote($s), $rel);
                     }
+                }
+            }
+            // the advice the converter gives for a file type it does not take
+            if (substr($path, -20) === '/Scorm/Input/FileKind.php' && preg_match_all("/=> '((?:[^'\\\\]|\\\\.){12,})'/", $src, $m)) {
+                foreach ($m[1] as $s) {
+                    $add($module, $unquote($s), $rel);
                 }
             }
             // the names of the AI providers

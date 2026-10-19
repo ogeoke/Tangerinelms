@@ -464,7 +464,7 @@ class CoursecreatorAlmsController extends AlmsController
     private function exportAndGo(CourseCreatorService $service, int $id): void
     {
         if (!$this->scormOffered()) {
-            throw new \RuntimeException('The SCORM Converter is not available to you.');
+            throw new \RuntimeException('The SCORM converter is not available to you.');
         }
         $made = $service->exportScorm($this->userId(), $id, (string)($_POST['scorm_version'] ?? '1.2'));
         if (!preg_match('/^index\.php\?r=alms\/scormconverter\/result&token=[a-f0-9]{32}$/', (string)$made['url'])) {
@@ -476,7 +476,7 @@ class CoursecreatorAlmsController extends AlmsController
     /** The export is offered only when the SCORM Converter is installed and active, and the administrator may open its pages. */
     private function scormOffered(): bool
     {
-        return (new CourseCreatorService())->scormAvailable() && checkPerm('view', true, 'scormconverter', 'lms');
+        return (new CourseCreatorService())->scormAvailable() && checkPerm('view', true, 'coursecreator', 'lms');
     }
 
     public function download()

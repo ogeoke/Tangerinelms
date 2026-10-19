@@ -30,6 +30,9 @@ Events::listen('lms.lomanager.create_menu', static function ($event) use ($cours
     $items[] = ['title' => 'Test questions (AI)', 'hint' => 'Draft test questions from this course with AI', 'url' => $base . '#cc-questions', 'type' => 'test'];
     $items[] = ['title' => 'Outline (AI)', 'hint' => 'Draft a description, objectives and an outline for this course with AI', 'url' => $base . '#cc-outline', 'type' => 'htmlpage'];
     $items[] = ['title' => 'FAQ (AI)', 'hint' => 'Draft a FAQ from the questions learners asked that the course could not answer', 'url' => $base . '#cc-faqs', 'type' => 'faq'];
+    if (\Plugin\CourseCreator\Scorm\Support\Settings::enabled()) {
+        $items[] = ['title' => 'SCORM from files', 'hint' => 'Turn video, audio, PDF, Word, PowerPoint, pictures or text files into a SCORM package for this course', 'url' => 'index.php?r=alms/scormconverter/show&course_id=' . $courseId, 'type' => 'scormorg'];
+    }
     $event->setArgument('items', $items);
 });
 

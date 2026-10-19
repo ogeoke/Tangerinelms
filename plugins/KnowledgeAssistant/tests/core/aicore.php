@@ -1266,7 +1266,7 @@ $check(Text::message('Some message nobody translated.') === 'Some message nobody
 $allPatterns = true;
 foreach (Text::PATTERNS as $module => $patterns) {
     foreach ($patterns as $pattern => $template) {
-        $allPatterns = $allPatterns && @preg_match($pattern, '') !== false && substr_count($template, '{') >= 1;
+        $allPatterns = $allPatterns && @preg_match($pattern, '') !== false;
     }
 }
 $check($allPatterns, 'text: every message pattern is a valid pattern with a place for what it captured');

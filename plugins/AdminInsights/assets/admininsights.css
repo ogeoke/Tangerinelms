@@ -64,7 +64,8 @@
 .ai-page .ai-empty-icon { display: grid; place-items: center; width: 112px; height: 112px; margin-bottom: 14px; border-radius: 50%; background: var(--ai-soft); }
 .ai-page .ai-empty-title { margin: 0 0 4px; font-size: 19px; font-weight: 700; }
 .ai-page .ai-result { padding-top: 20px; }
-.ai-page .ai-result h3 { font-size: 20px; }
+.ai-page .ai-summary { margin: 0 0 8px; font-size: 17px; font-weight: 700; }
+.ai-page .ai-how { margin: 12px 0 0; color: var(--ai-muted); font-size: 13.5px; }
 .ai-page .ai-scroll { overflow-x: auto; margin: 12px 0; }
 .ai-page .ai-table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
 .ai-page .ai-table th { padding: 10px 12px; background: var(--ai-soft); text-align: left; font-weight: 600; }

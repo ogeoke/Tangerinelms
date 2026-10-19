@@ -40,16 +40,16 @@ Then, on the screen **AI usage and limits** (Administration, settings group; onl
 | Switch | Default | What it means | Suggested for the first week |
 | --- | --- | --- | --- |
 | All AI features (`knowledgeassistant_ai_enabled`) | on | One master switch for everything | on; this is also your "stop everything" button |
-| Course Assistant (`courseassistant_enabled`) | on | The Course help button appears for enrolled learners | on for a pilot course/tenant first |
+| Course Assistant (`knowledgeassistant_course_enabled`) | on | The Course help button appears for enrolled learners | on for a pilot course/tenant first |
 | Course Creator (`coursecreator_enabled`) | on | The administration menu entry | on |
 | AI pictures (`coursecreator_images`) | on (needs a picture key) | The "make with AI" buttons | on only if you set a picture key |
 | Admin Insights (`admininsights_enabled`) | on | The menu entry | on |
 | Answers appear as they are written (`knowledgeassistant_streaming`) | on | Text streams into the box | on |
 | Keep unanswered learner questions (`knowledgeassistant_unanswered_days`) | **0 = off** | Nothing is kept | off until privacy has agreed |
-| Learner conversation memory (`courseassistant_memory_days`) | 30 days | Conversations are kept for the learner so follow-up questions work; **0 keeps nothing** | 30, or 0 if your privacy people prefer |
-| Conversations per learner per course (`courseassistant_max_conversations`) | 10 | Learners can start, switch and delete up to 10 | 10 |
-| Learner limits per minute / hour / day (`courseassistant_per_minute`, `_per_hour`, `_per_day`) | 5 / 30 / 100 questions | Stops a button held down or a script | leave |
-| Learner tokens per day (`courseassistant_daily_tokens`) | 60000 (about 15 to 20 questions) | Stops a few very long questions costing as much as many | leave; look at the usage screen after a week |
+| Learner conversation memory (`knowledgeassistant_course_memory_days`) | 30 days | Conversations are kept for the learner so follow-up questions work; **0 keeps nothing** | 30, or 0 if your privacy people prefer |
+| Conversations per learner per course (`knowledgeassistant_course_max_conversations`) | 10 | Learners can start, switch and delete up to 10 | 10 |
+| Learner limits per minute / hour / day (`knowledgeassistant_course_per_minute`, `_per_hour`, `_per_day`) | 5 / 30 / 100 questions | Stops a button held down or a script | leave |
+| Learner tokens per day (`knowledgeassistant_course_daily_tokens`) | 60000 (about 15 to 20 questions) | Stops a few very long questions costing as much as many | leave; look at the usage screen after a week |
 | Draft questions/lessons per hour per administrator (`coursecreator_hourly_limit`) | 30 | | leave |
 | AI pictures per hour per administrator (`coursecreator_hourly_image_limit`) | 20 | | leave |
 | Pictures per lesson (`coursecreator_max_images`) | 10 (12 at most) | | leave |

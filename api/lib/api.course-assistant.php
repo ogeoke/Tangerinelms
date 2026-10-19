@@ -9,7 +9,7 @@
  */
 
 use FormaLms\lib\FormaUser;
-use Plugin\CourseAssistant\Service\CourseAssistantService;
+use Plugin\KnowledgeAssistant\Course\Service\CourseAssistantService;
 
 defined('IN_FORMA') or exit('Direct access is forbidden.');
 
@@ -43,7 +43,7 @@ class Course_assistant_API extends API
         $this->needAuthentication = true;
         // api/rest.php's bootstrap does not load the LMS permission helpers (see api.knowledge-ai.php)
         require_once _lms_ . '/lib/lib.permission.php';
-        $plugin = _plugins_ . '/CourseAssistant/Plugin.php';
+        $plugin = _plugins_ . '/KnowledgeAssistant/Plugin.php';
         if (is_file($plugin)) {
             require_once $plugin;
         }
@@ -70,7 +70,7 @@ class Course_assistant_API extends API
 
     private function pluginAvailable(): bool
     {
-        return class_exists('Plugin\\CourseAssistant\\Plugin', false) && \Plugin\CourseAssistant\Plugin::isAvailable();
+        return class_exists('Plugin\\KnowledgeAssistant\\Plugin', false) && \Plugin\KnowledgeAssistant\Plugin::aiAvailable() && \Plugin\KnowledgeAssistant\Course\Support\Settings::enabled();
     }
 
     private function unavailable(): array
@@ -103,9 +103,9 @@ class Course_assistant_API extends API
                 'modes' => self::MODES,
                 'max_question_length' => self::MAX_QUESTION_LENGTH,
                 'supports_streaming' => false,
-                'memory' => \Plugin\CourseAssistant\Memory\ConversationMemory::enabled(),
-                'memory_days' => \Plugin\CourseAssistant\Memory\ConversationMemory::days(),
-                'max_conversations' => \Plugin\CourseAssistant\Memory\ConversationMemory::maxConversations(),
+                'memory' => \Plugin\KnowledgeAssistant\Course\Memory\ConversationMemory::enabled(),
+                'memory_days' => \Plugin\KnowledgeAssistant\Course\Memory\ConversationMemory::days(),
+                'max_conversations' => \Plugin\KnowledgeAssistant\Course\Memory\ConversationMemory::maxConversations(),
                 'privacy_url' => \Plugin\KnowledgeAssistant\Core\Support\Settings::privacyUrl(),
             ]];
         } catch (\Throwable $e) {
@@ -265,7 +265,7 @@ class Course_assistant_API extends API
             'I could not write a quiz this time. Please try again.' => [503, 'QUIZ_UNAVAILABLE'],
             'I cannot read that lesson, only its title.' => [409, 'NOT_READABLE'],
             \Plugin\KnowledgeAssistant\Core\Limit\LearnerBudget::MESSAGE => [429, 'DAILY_LIMIT'],
-            \Plugin\CourseAssistant\Service\CourseAssistantService::NO_CONVERSATION => [404, 'CONVERSATION_NOT_FOUND'],
+            \Plugin\KnowledgeAssistant\Course\Service\CourseAssistantService::NO_CONVERSATION => [404, 'CONVERSATION_NOT_FOUND'],
         ];
         if (isset($exact[$message])) {
             return $exact[$message];

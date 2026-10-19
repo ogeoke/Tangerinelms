@@ -122,9 +122,7 @@ Events::listen('knowledge.repository.rebuild', static function (): void {
 });
 
 Events::listen('knowledge.repository.widget', static function (): void {
-    if (!defined('LMS') || LMS !== true
-        || !\Plugin\KnowledgeAssistant\Plugin::repositoryAvailable()
-        || !\Plugin\KnowledgeAssistant\Support\Settings::enabled()) {
+    if (!defined('LMS') || LMS !== true || !\Plugin\KnowledgeAssistant\Plugin::aiAvailable()) {
         return;
     }
 
@@ -134,7 +132,22 @@ Events::listen('knowledge.repository.widget', static function (): void {
     }
 
     $route = trim((string)($GLOBALS['req'] ?? ''), '/');
-    if (strpos($route, 'lms/knowledgeassistant') === 0 || !checkPerm('view', true, 'knowledgeassistant')) {
+    if (strpos($route, 'lms/knowledgeassistant') === 0) {
+        return;
+    }
+
+    // inside a course the same assistant helps with that course (its lessons, a summary, a practice quiz) and never with a test
+    $course = null;
+    try {
+        $course = \Plugin\KnowledgeAssistant\Course\Widget\CourseContext::forCurrentPage((int)$user->getIdSt(), $route);
+    } catch (\Throwable $e) {
+        // the course help must never break a page
+    }
+
+    $knowledge = \Plugin\KnowledgeAssistant\Plugin::repositoryAvailable()
+        && \Plugin\KnowledgeAssistant\Support\Settings::enabled()
+        && checkPerm('view', true, 'knowledgeassistant');
+    if (!$knowledge && $course === null) {
         return;
     }
 
@@ -151,7 +164,13 @@ Events::listen('knowledge.repository.widget', static function (): void {
         'feedbackUrl' => 'index.php?r=lms/knowledgeassistant/feedback',
         'fullUrl' => 'index.php?r=lms/knowledgeassistant/show',
         'basePath' => \FormaLms\lib\Get::rel_path('base'),
-        'suggestions' => (new \Plugin\KnowledgeAssistant\Suggestion\KnowledgeChatSuggestionService())->getSuggestions($user, 3),
+        'suggestions' => $knowledge ? (new \Plugin\KnowledgeAssistant\Suggestion\KnowledgeChatSuggestionService())->getSuggestions($user, 3) : [],
+        'knowledge' => $knowledge,
+        'course' => $course === null ? null : $course + [
+            'askUrl' => 'index.php?r=lms/knowledgecourse/ask',
+            'statusUrl' => 'index.php?r=lms/knowledgecourse/status',
+            'privacyUrl' => \Plugin\KnowledgeAssistant\Core\Support\Settings::privacyUrl(),
+        ],
     ];
 
     include __DIR__ . '/Features/appLms/views/knowledgeassistant/_widget.php';

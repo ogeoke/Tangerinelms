@@ -144,7 +144,7 @@ On the AI usage and limits screen (super administrator only):
 - **One allowance for the platform and one for each tenant.** The platform's is `knowledgeassistant_monthly_token_limit`. A tenant's is set in the table of tenants (an empty box means it follows the default), and a **default for every tenant** is set under it. They are kept in `aicore_tenant_limits`, not in the tenant's own settings, so **a tenant administrator cannot raise its own allowance**. Every site is counted on its own: a tenant that uses its allowance does not stop another. 0 means no limit. While the platform has set neither an allowance for a tenant nor a default, a tenant's own AI Core setting applies, as it did before; the screen says so ("not set by the platform").
 - **Alerts.** When a site's use passes **80%** and when it reaches **100%** (its AI features then pause until the 1st), the platform is told once for that month: an audit event (`aicore.allowance_warning`, `aicore.allowance_reached`) and, if you typed addresses (up to 5) under "Prices and alerts", an e-mail with the site, the figures and the day the count restarts. A notice that cannot be e-mailed never stops the AI call.
 - **Money.** Type what a million tokens cost you for text, pictures and embeddings (they are priced very differently) and the screen shows an estimate next to the tokens, for the platform, each feature and each tenant. It is an estimate: the invoice of your AI provider decides. With no price set, no money is shown.
-- **Learners.** The Course Assistant limits each learner (5 questions a minute, 30 an hour, 100 a day by default; `courseassistant_per_minute`, `_per_hour`, `_per_day`).
+- **Learners.** The Course Assistant limits each learner (5 questions a minute, 30 an hour, 100 a day by default; `knowledgeassistant_course_per_minute`, `_per_hour`, `_per_day`).
 
 ### The AI usage and limits screen (version 1.4)
 
@@ -215,7 +215,7 @@ Without a database or an AI provider:
 
 The LMS scheduler task **AI Maintenance Task** (added by the migration `Version20261018000001`; Administration > Scheduler, once a day by default, can be switched off or changed there) deletes what the AI plugins keep for a number of days, **even when nobody uses the assistant any more**:
 
-- learners' conversations with the Course Assistant past `courseassistant_memory_days` (and conversations left empty);
+- learners' conversations with the Course Assistant past `knowledgeassistant_course_memory_days` (and conversations left empty);
 - unanswered questions past `knowledgeassistant_unanswered_days`;
 - Course Creator drafts, with their pictures, not touched for `coursecreator_draft_days` (180 by default, 0 = keep) and picture folders whose draft is gone (a draft being made into a course is never touched);
 - the call-by-call usage rows older than `knowledgeassistant_usage_keep_months` (13 by default, 0 = keep; the monthly totals stay);
@@ -225,5 +225,5 @@ It deletes by age only and keeps nothing of what it deletes; the scheduler log g
 
 ## Learners' daily tokens and the speed of the counting (version 1.8)
 
-- **Per learner, per day.** The Course Assistant stops a learner who has used `courseassistant_daily_tokens` tokens (60000 by default, 0 = no limit) in a day; every AI call made while answering them counts (`Limit/LearnerBudget`, table `aicore_user_day`: a learner number, a day, a total; nothing about what was asked).
+- **Per learner, per day.** The Course Assistant stops a learner who has used `knowledgeassistant_course_daily_tokens` tokens (60000 by default, 0 = no limit) in a day; every AI call made while answering them counts (`Limit/LearnerBudget`, table `aicore_user_day`: a learner number, a day, a total; nothing about what was asked).
 - **Running totals.** What a site has used this month is one row (`aicore_usage_month`) that each call adds to, so checking the allowance reads one row. Measured on MySQL 8 and SQL Server 2022 with `tests/cloud-docker/load_ai_usage.php` (invented rows, one small test machine): with 3 million calls already made in a month, checking the allowance took about 0.6 s and recording a call about 0.6 s (the old way added the month up each time); now recording takes under 0.01 s whatever the volume, and the check is one row read; the first check after the upgrade (or of a new month) adds up what was recorded before, once (about 0.6 s at 3 million calls). 8 programs calling at the same moment keep the total exact (`load_ai_concurrent.php`). The call-by-call rows stay for the usage screen and are removed after `knowledgeassistant_usage_keep_months` months.

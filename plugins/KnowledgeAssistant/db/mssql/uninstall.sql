@@ -14,3 +14,6 @@ IF OBJECT_ID('aicore_rate_limits', 'U') IS NOT NULL DROP TABLE aicore_rate_limit
 IF OBJECT_ID('aicore_embeddings', 'U') IS NOT NULL DROP TABLE aicore_embeddings;
 IF OBJECT_ID('aicore_usage_month', 'U') IS NOT NULL DROP TABLE aicore_usage_month;
 IF OBJECT_ID('aicore_user_day', 'U') IS NOT NULL DROP TABLE aicore_user_day;
+IF OBJECT_ID('knowledge_course_events', 'U') IS NOT NULL DROP TABLE knowledge_course_events;
+IF OBJECT_ID('knowledge_course_chunks', 'U') IS NOT NULL DROP TABLE knowledge_course_chunks;
+IF OBJECT_ID('knowledge_course_index', 'U') IS NOT NULL DROP TABLE knowledge_course_index;

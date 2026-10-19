@@ -14,3 +14,6 @@ DROP TABLE IF EXISTS aicore_rate_limits;
 DROP TABLE IF EXISTS aicore_embeddings;
 DROP TABLE IF EXISTS aicore_usage_month;
 DROP TABLE IF EXISTS aicore_user_day;
+DROP TABLE IF EXISTS knowledge_course_events;
+DROP TABLE IF EXISTS knowledge_course_chunks;
+DROP TABLE IF EXISTS knowledge_course_index;

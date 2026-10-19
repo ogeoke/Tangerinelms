@@ -213,3 +213,55 @@ IF OBJECT_ID('aicore_user_day', 'U') IS NULL
         tokens BIGINT NOT NULL DEFAULT 0,
         CONSTRAINT aicore_user_day_pk PRIMARY KEY (user_id, day_key)
     );
+
+
+IF COL_LENGTH('knowledge_chat_conversations', 'course_id') IS NULL
+    ALTER TABLE knowledge_chat_conversations ADD course_id INT NULL, tenant_id INT NULL;
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'kchat_conv_course' AND object_id = OBJECT_ID('knowledge_chat_conversations'))
+    CREATE INDEX kchat_conv_course ON knowledge_chat_conversations (user_id, course_id, archived_at);
+
+-- ---- help inside a course: the course content index (formerly the Course Assistant plugin) ----
+IF OBJECT_ID('knowledge_course_index', 'U') IS NULL
+BEGIN
+    CREATE TABLE knowledge_course_index (
+        course_id INT NOT NULL PRIMARY KEY,
+        tenant_id INT NULL,
+        signature CHAR(40) NOT NULL,
+        summary_json NVARCHAR(MAX) NULL,
+        indexed_at DATETIME DEFAULT GETDATE()
+    )
+    CREATE INDEX cassist_index_tenant ON knowledge_course_index (tenant_id)
+END;
+
+IF OBJECT_ID('knowledge_course_chunks', 'U') IS NULL
+BEGIN
+    CREATE TABLE knowledge_course_chunks (
+        id INT IDENTITY(1,1) PRIMARY KEY,
+        course_id INT NOT NULL,
+        tenant_id INT NULL,
+        source_id INT NOT NULL,
+        source_title NVARCHAR(255) NOT NULL,
+        source_type NVARCHAR(32) NOT NULL,
+        title NVARCHAR(255) NOT NULL,
+        content NVARCHAR(MAX) NOT NULL,
+        content_hash CHAR(64) NOT NULL,
+        sort_order INT NOT NULL DEFAULT 0,
+        created_at DATETIME DEFAULT GETDATE()
+    )
+    CREATE UNIQUE INDEX cassist_chunk_once ON knowledge_course_chunks (course_id, source_id, sort_order)
+    CREATE INDEX cassist_chunk_hash ON knowledge_course_chunks (content_hash)
+    CREATE INDEX cassist_chunk_tenant ON knowledge_course_chunks (tenant_id)
+END;
+
+IF OBJECT_ID('knowledge_course_events', 'U') IS NULL
+BEGIN
+    CREATE TABLE knowledge_course_events (
+        id INT IDENTITY(1,1) PRIMARY KEY,
+        event_type NVARCHAR(32) NOT NULL,
+        user_id INT NOT NULL,
+        details_json NVARCHAR(MAX) NULL,
+        created_at DATETIME DEFAULT GETDATE()
+    )
+    CREATE INDEX cassist_event_type ON knowledge_course_events (event_type, created_at)
+END;

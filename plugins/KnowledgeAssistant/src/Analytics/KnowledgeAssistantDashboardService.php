@@ -23,8 +23,8 @@ final class KnowledgeAssistantDashboardService extends SqlRepository
         return [
             'summary' => [
                 'indexed' => $index['indexed_items'],
-                'questions' => $this->countWhere('knowledge_chat_messages', "role = 'user'"),
-                'conversations' => $this->countWhere('knowledge_chat_conversations'),
+                'questions' => $this->countWhere('knowledge_chat_messages', "role = 'user' AND conversation_id NOT IN (SELECT id FROM knowledge_chat_conversations WHERE course_id IS NOT NULL)"),
+                'conversations' => $this->countWhere('knowledge_chat_conversations', 'course_id IS NULL'),
                 'unanswered' => $this->countWhere('knowledge_chat_unanswered', "status IN ('open','reviewing')"),
                 'helpful' => $quality['helpful'],
                 'provider_errors' => $this->countWhere('knowledge_chat_events', "event_type = 'provider_error'"),

@@ -112,6 +112,8 @@ class Plugin extends \FormaPlugin
         // the usage and limits screen (a tab of the Knowledge AI Assistant's administration; the platform's super administrator only)
         parent::addRequest('adm', 'knowledgeusage', 'KnowledgeusageAdmController', 'KnowledgeusageAdm');
         parent::addRequest('lms', 'knowledgeassistant', 'KnowledgeassistantLmsController', 'KnowledgeassistantLms');
+        // the help inside a course (a learner's questions about the course they are in)
+        parent::addRequest('lms', 'knowledgecourse', 'KnowledgecourseLmsController', 'KnowledgecourseLms');
     }
 
     private static function registerMenusAndRoles(): void
@@ -199,6 +201,17 @@ class Plugin extends \FormaPlugin
             'knowledgeassistant_currency' => ['string', 4, '$', 354],
             'knowledgeassistant_privacy_url' => ['string', 255, '', 360],
             'knowledgeassistant_usage_keep_months' => ['int', 3, '13', 361],
+            // the help inside a course
+            'knowledgeassistant_course_enabled' => ['enum', 3, 'on', 400],
+            'knowledgeassistant_course_max_context_chars' => ['int', 5, '12000', 401],
+            'knowledgeassistant_course_quiz_questions' => ['int', 2, '5', 402],
+            'knowledgeassistant_course_test_pause_hours' => ['int', 2, '4', 403],
+            'knowledgeassistant_course_per_minute' => ['int', 2, '5', 404],
+            'knowledgeassistant_course_per_hour' => ['int', 3, '30', 405],
+            'knowledgeassistant_course_per_day' => ['int', 4, '100', 406],
+            'knowledgeassistant_course_memory_days' => ['int', 3, '30', 407],
+            'knowledgeassistant_course_max_conversations' => ['int', 2, '10', 408],
+            'knowledgeassistant_course_daily_tokens' => ['int', 7, '60000', 409],
         ];
     }
 }

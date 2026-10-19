@@ -54,7 +54,7 @@ The first column is checked by a test: an event type in the code that is not lis
 
 ## Not recorded, on purpose
 
-- **What learners ask the Course Assistant, and what it answers.** That is private, and an audit log is read by many. The Course Assistant keeps only counts of use (`courseassistant_events`) and the tokens (AI usage screen). The one exception is the optional list of unanswered questions, kept cleaned and without who asked, only when the platform sets a number of days; it is changed and deleted through the events above.
+- **What learners ask the Course Assistant, and what it answers.** That is private, and an audit log is read by many. The Course Assistant keeps only counts of use (`knowledge_course_events`) and the tokens (AI usage screen). The one exception is the optional list of unanswered questions, kept cleaned and without who asked, only when the platform sets a number of days; it is changed and deleted through the events above.
 - **A learner's conversation with the Course Assistant** (what they asked and were answered, kept so that a follow-up is understood) is theirs alone: no administrator and no report sees it, and the audit log does not record it. See `PRIVACY.md`.
 - **The mobile API** (`/api/course-assistant`) is the same service as the web panel and is recorded the same way: not at all, for the reasons above.
 - **A request refused for the author's own mistake** (an empty box, a file that is not a picture, a bad number) is not an event: it is not an incident.

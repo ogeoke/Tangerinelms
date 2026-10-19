@@ -131,6 +131,51 @@ final class KnowledgeChatService
     }
 
     /**
+     * An answer from the Knowledge Repository alone, for a question asked somewhere else: the help inside a course asks it when the course itself has
+     * nothing for the question. Nothing is kept here (the caller keeps the conversation). The learner sees only what they may see in the repository.
+     *
+     * @param array[] $history earlier exchanges, role and content, oldest first
+     *
+     * @return array|null answer, sources, confidence; null when the repository is not there or has nothing good enough for the question
+     */
+    public function answerFromRepository(int $userId, string $question, array $history = [], ?callable $onDelta = null): ?array
+    {
+        if (!Settings::enabled() || !\Plugin\KnowledgeAssistant\Plugin::repositoryAvailable()
+            || (function_exists('checkPerm') && !checkPerm('view', true, 'knowledgeassistant'))) {
+            return null;
+        }
+        $context = array_map(static function (array $m): array {
+            return ['role' => (string)($m['role'] ?? 'user'), 'message' => (string)($m['content'] ?? $m['message'] ?? '')];
+        }, array_slice($history, -6));
+        $rewrite = $this->queryRewriter->rewrite($question, $context);
+        $retrievalQuery = $rewrite['retrieval_query'];
+        $limit = Settings::int('max_sources', 8, 1, 12);
+        $ranked = $this->retriever->search($retrievalQuery, $userId, $limit * 2);
+        $confidence = $this->confidence->evaluate($retrievalQuery, $ranked);
+        if (in_array($confidence['level'], ['low', 'none'], true)) {
+            return null;
+        }
+        $built = $this->contextBuilder->build($ranked, $limit);
+        if ($built['context'] === '') {
+            return null;
+        }
+        $provider = $this->providers->create();
+        if (!$provider->isConfigured()) {
+            return null;
+        }
+        $system = "You are the organization's Knowledge Repository Assistant. Answer using only the supplied Knowledge Repository context. Do not invent organizational facts, policies, procedures, requirements, contacts, dates, limits, or instructions. If context is insufficient, say so clearly. Use source titles naturally when useful. Keep responses practical and easy to understand." . ($confidence['level'] === 'medium' ? " Begin with a cautious phrase such as 'Based on the available Knowledge Repository information'." : '') . "\n\nKNOWLEDGE REPOSITORY CONTEXT:\n" . $built['context'];
+        $aiMessages = [['role' => 'system', 'content' => $system]];
+        foreach ($context as $message) {
+            $aiMessages[] = ['role' => $message['role'], 'content' => $message['message']];
+        }
+        $aiMessages[] = ['role' => 'user', 'content' => $question];
+        $aiOptions = ['max_tokens' => Settings::int('max_tokens', 700, 100, 4000)];
+        $response = $onDelta !== null ? $provider->streamResponse($aiMessages, $aiOptions, $onDelta) : $provider->generateResponse($aiMessages, $aiOptions);
+
+        return ['answer' => $response->text, 'sources' => Settings::get('show_sources', 'on') === 'off' ? [] : $built['sources'], 'confidence' => $confidence['level']];
+    }
+
+    /**
      * Questions about the learner's own courses, deadlines, progress and certificates. The facts come from the learner's
      * own LMS data (never from the request); the AI, when configured, only words them. Without the AI, or if it fails,
      * the plain answer is given.

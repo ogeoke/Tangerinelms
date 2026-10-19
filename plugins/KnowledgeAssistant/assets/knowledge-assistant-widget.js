@@ -42,7 +42,10 @@
             if (window.lucide && window.lucide.createIcons) window.lucide.createIcons({root: target || root});
         }
 
-        var storageKey = 'knowledgeAssistantConversation_' + root.dataset.userId;
+        // inside a course the same assistant helps with that course: its own conversations, a summary, a practice quiz
+        var course = root.dataset.courseId ? {id: root.dataset.courseId, name: root.dataset.courseName || '', askUrl: root.dataset.courseAskUrl || '', statusUrl: root.dataset.courseStatusUrl || ''} : null;
+        var courseReadable = true;
+        var storageKey = 'knowledgeAssistantConversation_' + root.dataset.userId + (course ? '_course' + course.id : '');
 
         function readStoredConversation() {
             try {
@@ -81,7 +84,14 @@
             return element.innerHTML;
         }
 
+        function courseEmptyHtml() {
+            return '<div class="ka-widget__empty"><span class="ka-widget__avatar"><i data-lucide="graduation-cap"></i></span><strong>Help with this course</strong><p>' + (courseReadable
+                ? 'Ask a question, get a summary, or practise with a short quiz. Answers come from the material of ' + escapeHtml(course.name || 'this course') + '.'
+                : 'I can see the lesson titles of this course but not the lessons themselves, so my help is limited.') + '</p></div>';
+        }
+
         function emptyHtml() {
+            if (course) return courseEmptyHtml();
             var shortcuts = cachedSuggestions.length ? '<span class="ka-widget__try">Try asking:</span>' + cachedSuggestions.map(function (suggestion) {
                 return '<button type="button" class="ka-starter ka-widget__suggestion" data-question="' + escapeHtml(suggestion.question) + '">' + escapeHtml(suggestion.question) + '</button>';
             }).join('') : '';
@@ -101,10 +111,12 @@
 
         // links to the learner's own courses and certificates are not "sources" of knowledge
         function sourcesHeading(sources) {
+            if (sources.every(function (source) { return !source.url && !source.type; })) return 'From this course';
             return sources.every(function (source) { return source.type === 'course' || source.type === 'certificate'; }) ? 'Your learning' : 'Sources';
         }
 
         function sourceHtml(source) {
+            if (!source.url) return '<span class="ka-widget__source ka-widget__source--static"><i data-lucide="book-open" aria-hidden="true"></i><span><strong>' + escapeHtml(source.title) + '</strong><small>Lesson of this course</small></span></span>';
             return '<a class="ka-widget__source" href="' + escapeHtml(source.url) + '"><i data-lucide="file-text" aria-hidden="true"></i><span><strong>' + escapeHtml(source.title) + '</strong><small>' + escapeHtml(String(source.type || '').replace(/_/g, ' ') + (source.section ? ' • ' + source.section : '')) + '</small></span><i data-lucide="chevron-right" aria-hidden="true"></i></a>';
         }
 
@@ -224,6 +236,60 @@
             return article;
         }
 
+        // a practice quiz: questions to answer, each with its options; the learner sees at once which was right and why (nothing is kept)
+        function appendQuiz(quiz) {
+            (quiz || []).forEach(function (item, index) {
+                var card = document.createElement('div');
+                card.className = 'ka-widget__quiz';
+                var title = document.createElement('strong');
+                title.textContent = (index + 1) + '. ' + item.question;
+                card.appendChild(title);
+                var feedback = document.createElement('div');
+                feedback.className = 'ka-widget__quiz-feedback';
+                var buttons = [];
+                item.options.forEach(function (option, optionIndex) {
+                    var button = document.createElement('button');
+                    button.type = 'button';
+                    button.className = 'ka-widget__quiz-option';
+                    button.textContent = String.fromCharCode(65 + optionIndex) + '. ' + option;
+                    button.addEventListener('click', function () {
+                        buttons.forEach(function (other, i) {
+                            other.disabled = true;
+                            if (i === item.answer) other.classList.add('is-correct');
+                        });
+                        if (optionIndex !== item.answer) button.classList.add('is-wrong');
+                        feedback.textContent = (optionIndex === item.answer ? 'Correct. ' : 'Not quite. ') + (item.explanation || '');
+                    });
+                    buttons.push(button);
+                    card.appendChild(button);
+                });
+                card.appendChild(feedback);
+                messages.appendChild(card);
+            });
+            messages.scrollTop = messages.scrollHeight;
+        }
+
+        var courseStatusLoaded = false;
+        async function loadCourseStatus() {
+            if (!course || courseStatusLoaded || !course.statusUrl) return;
+            courseStatusLoaded = true;
+            try {
+                var separator = course.statusUrl.indexOf('?') === -1 ? '?' : '&';
+                var response = await fetch(course.statusUrl + separator + 'course_id=' + encodeURIComponent(course.id) + '&authentic_request=' + encodeURIComponent(root.dataset.authenticRequest), {credentials: 'same-origin'});
+                var json = await response.json();
+                if (!json.success) throw new Error(json.message || 'The course help is unavailable.');
+                courseReadable = !!json.data.readable;
+                if (json.data.course) course.name = json.data.course;
+                root.querySelectorAll('.ka-course-action').forEach(function (button) { button.disabled = !courseReadable; });
+                var subtitle = root.querySelector('.ka-widget__identity small');
+                if (subtitle) subtitle.textContent = course.name;
+                if (!messages.querySelector('.ka-widget__message')) { messages.innerHTML = emptyHtml(); renderLucide(messages); }
+            } catch (error) {
+                status.textContent = error.message || 'The course help is unavailable.';
+                root.querySelectorAll('.ka-course-action').forEach(function (button) { button.disabled = true; });
+            }
+        }
+
         function setConversation(id) {
             conversationId = parseInt(id || '0', 10) || 0;
             storeConversation(conversationId);
@@ -285,7 +351,7 @@
             if (!conversationsLoaded) conversationList.innerHTML = '<div class="ka-widget__conversation-empty">Loading conversations…</div>';
             try {
                 var separator = root.dataset.conversationsUrl.indexOf('?') === -1 ? '?' : '&';
-                var response = await fetch(root.dataset.conversationsUrl + separator + 'status=' + encodeURIComponent(conversationMode) + '&authentic_request=' + encodeURIComponent(root.dataset.authenticRequest), {credentials: 'same-origin'});
+                var response = await fetch(root.dataset.conversationsUrl + separator + 'status=' + encodeURIComponent(conversationMode) + (course ? '&course_id=' + encodeURIComponent(course.id) : '') + '&authentic_request=' + encodeURIComponent(root.dataset.authenticRequest), {credentials: 'same-origin'});
                 var json = await response.json();
                 if (!json.success) throw new Error(json.message || 'Conversations unavailable.');
                 var items = json.data.conversations || [];
@@ -367,6 +433,7 @@
             trigger.setAttribute('aria-expanded', 'true');
             trigger.setAttribute('aria-label', 'Close Knowledge Assistant');
             document.body.classList.add('ka-widget-open');
+            loadCourseStatus();
             loadConversation().then(function () {
                 input.focus();
             });
@@ -513,23 +580,27 @@
             return send.disabled || loadingConversation;
         });
 
-        form.addEventListener('submit', async function (event) {
-            event.preventDefault();
-            var question = input.value.trim();
-            if (!question || send.disabled) return;
-            var userArticle = appendMessage('user', question, [], null, localTimestamp());
+        // mode: auto (a question), summary or quiz: the last two are buttons of the course help and need no question
+        async function submitQuestion(question, mode) {
+            if ((!question && mode !== 'summary' && mode !== 'quiz') || send.disabled) return;
+            var shown = question || (mode === 'quiz' ? 'Give me a practice quiz.' : 'Summarise this course.');
+            var userArticle = appendMessage('user', shown, [], null, localTimestamp());
             input.value = '';
             send.disabled = true;
-            status.textContent = 'Searching Knowledge Repository…';
+            status.textContent = course ? 'Reading the course…' : 'Searching Knowledge Repository…';
             var data = new FormData();
             data.append('authentic_request', root.dataset.authenticRequest);
             data.append('question', question);
-            if (conversationId) data.append('conversation_id', String(conversationId));
-            data.append('stream', '1');
+            if (course) {
+                data.append('course_id', course.id);
+                data.append('mode', mode || 'auto');
+                data.append('conversation_id', conversationId ? String(conversationId) : 'new');
+            } else if (conversationId) data.append('conversation_id', String(conversationId));
+            if (mode !== 'quiz') data.append('stream', '1');
             var writing = null;
             var written = '';
             try {
-                var response = await fetch(root.dataset.askUrl, {
+                var response = await fetch(course ? course.askUrl : root.dataset.askUrl, {
                     method: 'POST',
                     body: data,
                     credentials: 'same-origin'
@@ -546,10 +617,11 @@
                 // the finished answer replaces the one being written: it has the sources, the rating buttons and the follow-up questions
                 if (writing) { writing.remove(); writing = null; }
                 if (!json.success) throw new Error(json.message || 'Unable to answer.');
-                updateMessageTimestamp(userArticle, json.data.user_message);
+                if (json.data.user_message) updateMessageTimestamp(userArticle, json.data.user_message);
                 setConversation(json.data.conversation_id);
                 renderedConversationId = conversationId;
                 appendMessage('assistant', json.data.answer, json.data.sources || [], json.data.message_id, json.data.assistant_message, json.data.related || [], json.data.follow_ups || []);
+                if (json.data.quiz && json.data.quiz.length) appendQuiz(json.data.quiz);
                 loadConversationList(true);
             } catch (error) {
                 if (writing) writing.remove();
@@ -559,6 +631,16 @@
                 send.disabled = false;
                 input.focus();
             }
+        }
+
+        form.addEventListener('submit', function (event) {
+            event.preventDefault();
+            submitQuestion(input.value.trim(), 'auto');
+        });
+
+        root.addEventListener('click', function (event) {
+            var action = event.target.closest('.ka-course-action');
+            if (action && !action.disabled && !send.disabled) submitQuestion('', action.dataset.mode);
         });
 
         input.addEventListener('keydown', function (event) {

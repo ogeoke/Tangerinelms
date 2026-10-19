@@ -177,7 +177,7 @@ class Knowledge_ai_API extends API
             http_response_code(422);
 
             return ['success' => false, 'message' => $e->getMessage(), 'error' => ['code' => 'INVALID_MESSAGE']];
-        } catch (\Plugin\AiCore\Ai\AiException $e) {
+        } catch (\Plugin\KnowledgeAssistant\Core\Ai\AiException $e) {
             // AiException extends RuntimeException, so this must be caught
             // ahead of the generic RuntimeException branch below. It always means
             // "the AI provider itself failed" (unreachable, bad response, rate

@@ -2,9 +2,9 @@
 
 namespace Plugin\CourseAssistant\Memory;
 
-use Plugin\AiCore\Support\SqlRepository;
-use Plugin\AiCore\Support\Tenant;
-use Plugin\AiCore\Unanswered\QuestionCleaner;
+use Plugin\KnowledgeAssistant\Core\Support\SqlRepository;
+use Plugin\KnowledgeAssistant\Core\Support\Tenant;
+use Plugin\KnowledgeAssistant\Core\Unanswered\QuestionCleaner;
 use Plugin\CourseAssistant\Support\Settings;
 
 /**

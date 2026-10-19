@@ -4,6 +4,7 @@
 // ranking, the quiz check, the indexer and the service (who may use a course, what is read, what the AI is given).
 
 define('IN_FORMA', 1);
+if (!class_exists('Util')) { class Util { public static function getSignature() { return 'test-signature'; } } }
 
 $stub = sys_get_temp_dir() . '/ca_test_' . getmypid();
 @mkdir($stub, 0777, true);
@@ -16,7 +17,7 @@ function sql_escape_string($s) { return addslashes((string)$s); }
 function sql_get_current_date() { return 'NOW()'; }
 function sql_get_limit($n, $o = 0, $p = false) { return 'LIMIT ' . (int)$n; }
 
-foreach (['Plugin\\CourseAssistant\\' => __DIR__ . '/../src/', 'Plugin\\AiCore\\' => __DIR__ . '/../../AiCore/src/'] as $prefix => $dir) {
+foreach (['Plugin\\CourseAssistant\\' => __DIR__ . '/../src/', 'Plugin\\KnowledgeAssistant\\Core\\' => __DIR__ . '/../../KnowledgeAssistant/src/Core/'] as $prefix => $dir) {
     spl_autoload_register(static function (string $class) use ($prefix, $dir): void {
         if (strpos($class, $prefix) === 0) {
             $file = $dir . str_replace('\\', '/', substr($class, strlen($prefix))) . '.php';
@@ -39,9 +40,9 @@ use Plugin\CourseAssistant\Intent\CourseIntent;
 use Plugin\CourseAssistant\Quiz\QuizParser;
 use Plugin\CourseAssistant\Service\CourseAssistantService;
 use Plugin\CourseAssistant\Text\CourseText;
-use Plugin\AiCore\Ai\ProviderFactory;
-use Plugin\AiCore\Ai\AiProviderInterface;
-use Plugin\AiCore\Ai\AiResponse;
+use Plugin\KnowledgeAssistant\Core\Ai\ProviderFactory;
+use Plugin\KnowledgeAssistant\Core\Ai\AiProviderInterface;
+use Plugin\KnowledgeAssistant\Core\Ai\AiResponse;
 
 $passed = 0;
 $failed = 0;
@@ -220,7 +221,7 @@ class FakeAssessments extends AssessmentRepository
     }
 }
 
-class FakeUnanswered extends \Plugin\AiCore\Unanswered\UnansweredStore
+class FakeUnanswered extends \Plugin\KnowledgeAssistant\Core\Unanswered\UnansweredStore
 {
     public $recorded = [];
     public $fail = false;
@@ -249,7 +250,7 @@ function build(array $sources, ?FakeProvider $provider = null, array $enrolled =
     return [new CourseAssistantService($access, new CourseIndexer($reader, $repository), $repository, $factory, null, $assessments ?: new FakeAssessments(), $GLOBALS['unanswered'] = new FakeUnanswered()), $factory->provider, $repository, $reader];
 }
 
-Get::$settings = ['courseassistant_enabled' => 'on', 'aicore_enabled' => 'on', 'aicore_semantic_enabled' => 'off'];
+Get::$settings = ['courseassistant_enabled' => 'on', 'knowledgeassistant_ai_enabled' => 'on', 'knowledgeassistant_semantic_enabled' => 'off'];
 $evac = lesson(11, 'Evacuation', "In an emergency go to the assembly point in the car park.\n\nThe fire warden counts everyone at the assembly point.");
 $pay = lesson(12, 'Payroll', 'Salaries are paid on the last working day of each month into your bank account.');
 
@@ -265,7 +266,7 @@ function throws2(callable $f, string $needle): bool
 }
 
 // --- how much one learner may ask
-class LimitFake extends \Plugin\AiCore\Limit\RateLimiter
+class LimitFake extends \Plugin\KnowledgeAssistant\Core\Limit\RateLimiter
 {
     public $allow = true;
     public $calls = [];
@@ -308,7 +309,7 @@ Get::$settings['courseassistant_per_hour'] = '0';
 [$m, $h, $d] = [new LimitFake(), new LimitFake(), new LimitFake()];
 limited($m, $h, $d)->ask(5, 7, 'Where is the assembly point?');
 check('limits: a silly value is brought back into range (at most 60 a minute, at least 1 an hour)', $m->calls[0][1] === 60 && $h->calls[0][1] === 1);
-Get::$settings = ['courseassistant_enabled' => 'on', 'aicore_enabled' => 'on', 'aicore_semantic_enabled' => 'off'];
+Get::$settings = ['courseassistant_enabled' => 'on', 'knowledgeassistant_ai_enabled' => 'on', 'knowledgeassistant_semantic_enabled' => 'off'];
 [$m, $h, $d] = [new LimitFake(), new LimitFake(), new LimitFake()];
 $m->allow = false;
 check('limits: too many in a minute is refused with the message the app knows, and the other limits are not used up', throws2(function () use ($m, $h, $d) { limited($m, $h, $d)->ask(5, 7, 'Where is the assembly point?'); }, 'Too many questions were sent') && $h->calls === [] && $d->calls === []);
@@ -670,7 +671,7 @@ check('guard: pages', AssessmentGuard::isAssessmentPage('test', '') && Assessmen
     && !AssessmentGuard::isAssessmentPage('course', '') && !AssessmentGuard::isAssessmentPage('', 'lms/courseassistant/ask') && !AssessmentGuard::isAssessmentPage('', 'lms/elearning/show'));
 
 // --- the service
-Get::$settings = ['courseassistant_enabled' => 'on', 'aicore_enabled' => 'on', 'aicore_semantic_enabled' => 'off'];
+Get::$settings = ['courseassistant_enabled' => 'on', 'knowledgeassistant_ai_enabled' => 'on', 'knowledgeassistant_semantic_enabled' => 'off'];
 $testText = 'Which type of fire extinguisher should be used on an electrical fire?';
 $assessments = new FakeAssessments();
 $assessments->questions = [$testText, 'Name the first step when you hear the alarm during an evacuation drill'];
@@ -739,7 +740,7 @@ check('service: an exam lesson is not given to the AI', strpos($sent, 'Final Exa
 check('service: a piece with an answer key is not given to the AI', strpos($sent, 'Answer key') === false && strpos($sent, 'revision warden') === false);
 check('service: the ordinary lesson still is', strpos($sent, 'fire warden counts everyone') !== false);
 
-// --- the plugin stands on AiCore only
+// --- the plugin stands on the Knowledge AI Assistant only
 $offenders = [];
 $scanned = 0;
 $all = new RecursiveIteratorIterator(new RecursiveDirectoryIterator((string)realpath(__DIR__ . '/..'), FilesystemIterator::SKIP_DOTS));
@@ -747,7 +748,7 @@ foreach ($all as $file) {
     $path = str_replace('\\', '/', $file->getPathname());
     if ($file->isFile() && substr($path, -4) === '.php' && strpos($path, '/tests/') === false) {
         ++$scanned;
-        if (preg_match('/Plugin\\\\+(KnowledgeAssistant|KnowledgeRepository|CourseCreator)\\\\/', (string)file_get_contents($path))) {
+        if (preg_match('/Plugin\\\\+(?:KnowledgeAssistant\\\\++(?!Core\\\\|Plugin\\b)|(?:KnowledgeRepository|CourseCreator)\\\\)/', (string)file_get_contents($path))) {
             $offenders[] = basename($path);
         }
     }
@@ -755,7 +756,7 @@ foreach ($all as $file) {
 check('plugin: uses no code from the Knowledge Assistant, Knowledge Repository or other AI plugins', $offenders === [], implode(', ', $offenders));
 check('plugin: the check above really looked at the files of the plugin', $scanned > 8, 'files looked at: ' . $scanned);
 $manifest = (string)file_get_contents(__DIR__ . '/../manifest.xml');
-check('plugin: the manifest requires AiCore and nothing else', strpos($manifest, '<name>AiCore</name>') !== false && substr_count($manifest, '<dependency>') === 1);
+check('plugin: the manifest requires the Knowledge AI Assistant and nothing else', strpos($manifest, '<name>KnowledgeAssistant</name>') !== false && substr_count($manifest, '<dependency>') === 1);
 
 echo "\n$passed passed, $failed failed\n";
 exit($failed === 0 ? 0 : 1);

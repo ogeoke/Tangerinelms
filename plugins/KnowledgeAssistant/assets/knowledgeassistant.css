@@ -411,6 +411,35 @@
     justify-self: start
 }
 
+.ka-settings-group {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    margin: .5rem 0 0;
+    padding: 1rem 1.25rem 1.25rem;
+    border: 1px solid #e3e7ec;
+    border-radius: 8px
+}
+
+.ka-settings-group legend {
+    padding: 0 .5rem;
+    font-weight: 700;
+    color: var(--color-primary)
+}
+
+.ka-settings-group__help {
+    grid-column: 1 / -1;
+    margin: 0;
+    color: #667085
+}
+
+@media (max-width: 720px) {
+    .ka-settings, .ka-settings-group {
+        grid-template-columns: 1fr
+    }
+}
+
 .ka-notice {
     padding: .75rem 1rem;
     margin-bottom: 1rem;

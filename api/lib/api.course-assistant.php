@@ -49,7 +49,7 @@ class Course_assistant_API extends API
         }
     }
 
-    /** 404 unless the plugin (and AiCore, which it needs) is active. */
+    /** 404 unless the plugin (and the Knowledge AI Assistant, which it needs) is active. */
     public function call($name, $params)
     {
         if (!$this->pluginAvailable()) {
@@ -106,7 +106,7 @@ class Course_assistant_API extends API
                 'memory' => \Plugin\CourseAssistant\Memory\ConversationMemory::enabled(),
                 'memory_days' => \Plugin\CourseAssistant\Memory\ConversationMemory::days(),
                 'max_conversations' => \Plugin\CourseAssistant\Memory\ConversationMemory::maxConversations(),
-                'privacy_url' => \Plugin\AiCore\Support\Settings::privacyUrl(),
+                'privacy_url' => \Plugin\KnowledgeAssistant\Core\Support\Settings::privacyUrl(),
             ]];
         } catch (\Throwable $e) {
             return $this->failure($e, 'status');
@@ -232,7 +232,7 @@ class Course_assistant_API extends API
         if ($e instanceof \InvalidArgumentException) {
             return $this->fail(422, $e->getMessage(), 'INVALID_REQUEST');
         }
-        if ($e instanceof \Plugin\AiCore\Ai\AiException) {
+        if ($e instanceof \Plugin\KnowledgeAssistant\Core\Ai\AiException) {
             // the AI provider itself failed (unreachable, over the site's allowance, rate limited by the provider)
             $limited = stripos($e->getMessage(), 'rate limit') !== false;
 
@@ -264,7 +264,7 @@ class Course_assistant_API extends API
             'The assistant could not answer right now.' => [503, 'AI_PROVIDER_UNAVAILABLE'],
             'I could not write a quiz this time. Please try again.' => [503, 'QUIZ_UNAVAILABLE'],
             'I cannot read that lesson, only its title.' => [409, 'NOT_READABLE'],
-            \Plugin\AiCore\Limit\LearnerBudget::MESSAGE => [429, 'DAILY_LIMIT'],
+            \Plugin\KnowledgeAssistant\Core\Limit\LearnerBudget::MESSAGE => [429, 'DAILY_LIMIT'],
             \Plugin\CourseAssistant\Service\CourseAssistantService::NO_CONVERSATION => [404, 'CONVERSATION_NOT_FOUND'],
         ];
         if (isset($exact[$message])) {

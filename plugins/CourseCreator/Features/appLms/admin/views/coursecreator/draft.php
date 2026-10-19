@@ -61,7 +61,7 @@ $back = 'index.php?r=alms/coursecreator/show&amp;course_id=' . (int)$draft['cour
                     <button type="submit" class="btn btn-default">Export as a SCORM package</button>
                     <small>For download, or to add to another course. Nothing is created in the LMS.</small>
                 </p>
-            <?= \Plugin\AiCore\Support\Signature::field() ?></form>
+            <?= \Plugin\KnowledgeAssistant\Core\Support\Signature::field() ?></form>
         <?php } ?>
     <?php } elseif ($isFaqs) { ?>
         <?php $addable = !empty($canAddToTest) && $draft['course_id'] > 0 && $draft['status'] === 'draft'; ?>
@@ -100,7 +100,7 @@ $back = 'index.php?r=alms/coursecreator/show&amp;course_id=' . (int)$draft['cour
             <?php } elseif ($any && $draft['course_id'] > 0 && $draft['status'] === 'draft') { ?>
                 <p><small>You do not have the permission to change courses, so the answers cannot be put in an FAQ. You can still download them.</small></p>
             <?php } ?>
-        <?= \Plugin\AiCore\Support\Signature::field() ?></form>
+        <?= \Plugin\KnowledgeAssistant\Core\Support\Signature::field() ?></form>
         <p><a class="btn btn-default" href="index.php?r=alms/coursecreator/download&amp;id=<?= (int)$draft['id'] ?>">Download text</a></p>
     <?php } elseif ($isQuestions) { ?>
         <p><strong>This is a draft written by an AI.</strong> It can be wrong. Check it against your material before you use it.</p>
@@ -135,7 +135,7 @@ $back = 'index.php?r=alms/coursecreator/show&amp;course_id=' . (int)$draft['cour
             <?php } elseif ($draft['course_id'] > 0 && $draft['status'] === 'draft') { ?>
                 <p><small>You do not have the permission to change courses, so the questions cannot be put in a test. You can still download them.</small></p>
             <?php } ?>
-        <?= \Plugin\AiCore\Support\Signature::field() ?></form>
+        <?= \Plugin\KnowledgeAssistant\Core\Support\Signature::field() ?></form>
         <p>
             <a class="btn btn-default" href="index.php?r=alms/coursecreator/download&amp;id=<?= (int)$draft['id'] ?>&amp;format=csv">Download CSV</a>
             <a class="btn btn-default" href="index.php?r=alms/coursecreator/download&amp;id=<?= (int)$draft['id'] ?>&amp;format=txt">Download text</a>
@@ -164,7 +164,7 @@ $back = 'index.php?r=alms/coursecreator/show&amp;course_id=' . (int)$draft['cour
                 <input type="hidden" name="id" value="<?= (int)$draft['id'] ?>">
                 <p><label><input type="checkbox" name="with_objectives" value="1" checked> Add the learning objectives to the description</label></p>
                 <button type="submit" class="btn btn-primary">Use as the course description</button>
-            <?= \Plugin\AiCore\Support\Signature::field() ?></form>
+            <?= \Plugin\KnowledgeAssistant\Core\Support\Signature::field() ?></form>
         <?php } ?>
     <?php } ?>
 
@@ -176,7 +176,7 @@ $back = 'index.php?r=alms/coursecreator/show&amp;course_id=' . (int)$draft['cour
                 <input type="hidden" name="token" value="<?= $e($token) ?>">
                 <input type="hidden" name="id" value="<?= (int)$draft['id'] ?>">
                 <button type="submit" class="btn btn-link">Discard this draft</button>
-            <?= \Plugin\AiCore\Support\Signature::field() ?></form>
+            <?= \Plugin\KnowledgeAssistant\Core\Support\Signature::field() ?></form>
         <?php } ?>
     </p>
 </div>

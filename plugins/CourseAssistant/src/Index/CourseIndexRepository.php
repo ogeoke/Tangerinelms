@@ -2,7 +2,7 @@
 
 namespace Plugin\CourseAssistant\Index;
 
-use Plugin\AiCore\Support\SqlRepository;
+use Plugin\KnowledgeAssistant\Core\Support\SqlRepository;
 
 /** The pieces of each course, kept in courseassistant_chunks, and the signature that tells when a course changed. */
 class CourseIndexRepository extends SqlRepository
@@ -13,7 +13,7 @@ class CourseIndexRepository extends SqlRepository
         if ($row === null) {
             return null;
         }
-        $row['summary'] = \Plugin\AiCore\Support\JsonColumn::decode($row['summary_json']);
+        $row['summary'] = \Plugin\KnowledgeAssistant\Core\Support\JsonColumn::decode($row['summary_json']);
 
         return $row;
     }

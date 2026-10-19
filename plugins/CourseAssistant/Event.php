@@ -9,7 +9,7 @@ require_once __DIR__ . '/Plugin.php';
 Events::listen('knowledge.repository.widget', static function (): void {
     try {
         if (!defined('LMS') || LMS !== true || !\Plugin\CourseAssistant\Plugin::isAvailable() || !\Plugin\CourseAssistant\Support\Settings::enabled()
-            || !\Plugin\AiCore\Support\Settings::enabled()) {
+            || !\Plugin\KnowledgeAssistant\Core\Support\Settings::enabled()) {
             return;
         }
         $user = \FormaLms\lib\FormaUser::getCurrentUser();
@@ -35,7 +35,7 @@ Events::listen('knowledge.repository.widget', static function (): void {
             'statusUrl' => 'index.php?r=lms/courseassistant/status',
             'historyUrl' => 'index.php?r=lms/courseassistant/history',
             'clearUrl' => 'index.php?r=lms/courseassistant/clear',
-            'privacyUrl' => \Plugin\AiCore\Support\Settings::privacyUrl(),
+            'privacyUrl' => \Plugin\KnowledgeAssistant\Core\Support\Settings::privacyUrl(),
             'basePath' => \FormaLms\lib\Get::rel_path('base'),
         ];
         $esc = static function ($value): string {

@@ -2,10 +2,10 @@
 
 namespace Plugin\KnowledgeAssistant\Indexing;
 
-use Plugin\AiCore\Text\FileTextExtractor;
+use Plugin\KnowledgeAssistant\Core\Text\FileTextExtractor;
 
 /**
- * Reads the text of a Knowledge Repository attachment. The reading itself (docx, pdf, txt, csv) is done by AiCore; this class
+ * Reads the text of a Knowledge Repository attachment. The reading itself (docx, pdf, txt, csv) is done by the Knowledge AI Assistant; this class
  * only finds the attachment inside the Knowledge Repository storage and refuses anything outside it.
  */
 final class KnowledgeFileTextExtractor implements KnowledgeFileTextExtractorInterface

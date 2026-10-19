@@ -2,7 +2,7 @@
 
 namespace Plugin\CourseCreator\Content;
 
-use Plugin\AiCore\Support\SqlRepository;
+use Plugin\KnowledgeAssistant\Core\Support\SqlRepository;
 use Plugin\CourseCreator\Draft\CourseDraft;
 use Plugin\CourseCreator\Draft\LessonHtml;
 use Plugin\CourseCreator\Image\ImageStore;

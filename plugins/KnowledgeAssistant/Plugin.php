@@ -19,9 +19,6 @@ class Plugin extends \FormaPlugin
             return;
         }
         $loaded = true;
-        // the AI provider, key, embeddings and usage count come from AiCore
-        $aiCore = _plugins_ . '/AiCore/Plugin.php';
-        if (is_file($aiCore)) require_once $aiCore;
         $repositoryPlugin = _plugins_ . '/KnowledgeRepository/Plugin.php';
         if (is_file($repositoryPlugin)) require_once $repositoryPlugin;
         $pluginAutoload = __DIR__ . '/vendor/autoload.php';
@@ -47,24 +44,28 @@ class Plugin extends \FormaPlugin
             && \Plugin\KnowledgeRepository\Plugin::isAvailable();
     }
 
-    public static function aiCoreAvailable(): bool
+    /**
+     * True when this plugin is installed and active: the AI engine (provider, key, usage count, limits) that the Course help, the
+     * Course Creator and Admin Insights share lives here. Those features check this before they do anything. The Knowledge
+     * Repository is not needed for it.
+     */
+    public static function aiAvailable(): bool
     {
         self::bootstrap();
-        return class_exists('Plugin\\AiCore\\Plugin', false)
-            && \Plugin\AiCore\Plugin::isAvailable();
+
+        return \PluginManager::is_plugin_active(self::getName());
     }
 
     /**
-     * True only when this plugin itself is active AND its required
-     * KnowledgeRepository and AiCore dependencies are active. Callers that gate access
-     * (web controllers, mobile API) should use this rather than
-     * repositoryAvailable() alone, which does not check this plugin's own
+     * True only when this plugin is active AND the Knowledge Repository it answers from is active. The chat over the repository
+     * (web controllers, mobile API) gates on this rather than on repositoryAvailable() alone, which does not check this plugin's own
      * activation state.
      */
     public static function isAvailable(): bool
     {
         self::bootstrap();
-        return \PluginManager::is_plugin_active(self::getName()) && self::repositoryAvailable() && self::aiCoreAvailable();
+
+        return self::aiAvailable() && self::repositoryAvailable();
     }
 
     public static function install()
@@ -108,6 +109,8 @@ class Plugin extends \FormaPlugin
     private static function registerRequests(): void
     {
         parent::addRequest('adm', 'knowledgeassistant', 'KnowledgeassistantAdmController', 'KnowledgeassistantAdm');
+        // the usage and limits screen (a tab of the Knowledge AI Assistant's administration; the platform's super administrator only)
+        parent::addRequest('adm', 'knowledgeusage', 'KnowledgeusageAdmController', 'KnowledgeusageAdm');
         parent::addRequest('lms', 'knowledgeassistant', 'KnowledgeassistantLmsController', 'KnowledgeassistantLms');
     }
 
@@ -165,6 +168,37 @@ class Plugin extends \FormaPlugin
             'knowledgeassistant_provider_test_message' => ['string', 255, '', 190],
             'knowledgeassistant_personal_enabled' => ['enum', 3, 'on', 200],
             'knowledgeassistant_personal_use_ai' => ['enum', 3, 'on', 210],
+            // the AI engine shared by the Course help, the Course Creator and Admin Insights (formerly the AI Core plugin)
+            'knowledgeassistant_ai_enabled' => ['enum', 3, 'on', 5],
+            'knowledgeassistant_key_provider' => ['string', 32, '', 35],
+            'knowledgeassistant_embedding_provider' => ['string', 32, '', 300],
+            'knowledgeassistant_embedding_api_key' => ['password', 255, '', 301],
+            'knowledgeassistant_embedding_model' => ['string', 80, '', 302],
+            'knowledgeassistant_embedding_dimensions' => ['int', 4, '', 303],
+            'knowledgeassistant_semantic_enabled' => ['enum', 3, 'on', 304],
+            'knowledgeassistant_semantic_floor' => ['int', 2, '', 305],
+            'knowledgeassistant_semantic_ceiling' => ['int', 3, '', 306],
+            'knowledgeassistant_semantic_max_chunks' => ['int', 6, '', 307],
+            'knowledgeassistant_monthly_token_limit' => ['int', 10, '0', 310],
+            'knowledgeassistant_azure_endpoint' => ['string', 255, '', 320],
+            'knowledgeassistant_azure_api_version' => ['string', 20, '', 321],
+            'knowledgeassistant_compatible_base_url' => ['string', 255, '', 322],
+            'knowledgeassistant_embedding_base_url' => ['string', 255, '', 323],
+            'knowledgeassistant_compatible_timeout' => ['int', 3, '120', 324],
+            'knowledgeassistant_allow_private_endpoints' => ['enum', 3, 'off', 325],
+            'knowledgeassistant_streaming' => ['enum', 3, 'on', 326],
+            'knowledgeassistant_unanswered_days' => ['int', 3, '0', 330],
+            'knowledgeassistant_image_model' => ['string', 80, '', 340],
+            'knowledgeassistant_image_quality' => ['string', 8, 'low', 341],
+            'knowledgeassistant_image_api_key' => ['password', 255, '', 342],
+            'knowledgeassistant_image_base_url' => ['string', 255, '', 343],
+            'knowledgeassistant_alert_email' => ['string', 255, '', 350],
+            'knowledgeassistant_price_chat' => ['string', 10, '', 351],
+            'knowledgeassistant_price_image' => ['string', 10, '', 352],
+            'knowledgeassistant_price_embedding' => ['string', 10, '', 353],
+            'knowledgeassistant_currency' => ['string', 4, '$', 354],
+            'knowledgeassistant_privacy_url' => ['string', 255, '', 360],
+            'knowledgeassistant_usage_keep_months' => ['int', 3, '13', 361],
         ];
     }
 }

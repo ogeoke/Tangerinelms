@@ -12,14 +12,14 @@ use Plugin\CourseAssistant\Intent\CourseIntent;
 use Plugin\CourseAssistant\Memory\ConversationMemory;
 use Plugin\CourseAssistant\Quiz\QuizParser;
 use Plugin\CourseAssistant\Support\Settings;
-use Plugin\AiCore\Ai\ProviderFactory;
-use Plugin\AiCore\Ai\EmbeddingProviderInterface;
-use Plugin\AiCore\Limit\LearnerBudget;
-use Plugin\AiCore\Limit\RateLimiter;
-use Plugin\AiCore\Embedding\EmbeddingStore;
-use Plugin\AiCore\Embedding\EmbeddingCodec;
-use Plugin\AiCore\Embedding\HybridRanker;
-use Plugin\AiCore\Support\Settings as AiSettings;
+use Plugin\KnowledgeAssistant\Core\Ai\ProviderFactory;
+use Plugin\KnowledgeAssistant\Core\Ai\EmbeddingProviderInterface;
+use Plugin\KnowledgeAssistant\Core\Limit\LearnerBudget;
+use Plugin\KnowledgeAssistant\Core\Limit\RateLimiter;
+use Plugin\KnowledgeAssistant\Core\Embedding\EmbeddingStore;
+use Plugin\KnowledgeAssistant\Core\Embedding\EmbeddingCodec;
+use Plugin\KnowledgeAssistant\Core\Embedding\HybridRanker;
+use Plugin\KnowledgeAssistant\Core\Support\Settings as AiSettings;
 
 /**
  * Help inside a course: answers about the course material, summaries and practice quizzes. The facts are the course's own
@@ -52,13 +52,13 @@ final class CourseAssistantService
     private $memory;
     private $dayLimiter;
 
-    public function __construct(?CourseAccess $access = null, ?CourseIndexer $indexer = null, ?CourseIndexRepository $repository = null, ?ProviderFactory $providers = null, ?RateLimiter $rateLimiter = null, ?AssessmentRepository $assessments = null, ?\Plugin\AiCore\Unanswered\UnansweredStore $unanswered = null, ?RateLimiter $hourLimiter = null, ?RateLimiter $dayLimiter = null, ?ConversationMemory $memory = null)
+    public function __construct(?CourseAccess $access = null, ?CourseIndexer $indexer = null, ?CourseIndexRepository $repository = null, ?ProviderFactory $providers = null, ?RateLimiter $rateLimiter = null, ?AssessmentRepository $assessments = null, ?\Plugin\KnowledgeAssistant\Core\Unanswered\UnansweredStore $unanswered = null, ?RateLimiter $hourLimiter = null, ?RateLimiter $dayLimiter = null, ?ConversationMemory $memory = null)
     {
         $this->memory = $memory ?: new ConversationMemory();
         $this->hourLimiter = $hourLimiter ?: new RateLimiter('courseassistant_hour');
         $this->dayLimiter = $dayLimiter ?: new RateLimiter('courseassistant_day');
         $this->assessments = $assessments ?: new AssessmentRepository();
-        $this->unanswered = $unanswered ?: new \Plugin\AiCore\Unanswered\UnansweredStore();
+        $this->unanswered = $unanswered ?: new \Plugin\KnowledgeAssistant\Core\Unanswered\UnansweredStore();
         $this->access = $access ?: new CourseAccess();
         $this->indexer = $indexer ?: new CourseIndexer();
         $this->repository = $repository ?: new CourseIndexRepository();

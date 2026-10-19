@@ -54,7 +54,7 @@ The assistant remembers what a learner said in a course, so that a follow-up ("a
 - **What is used.** The last six exchanges of the conversation being used go to the AI with a new question (this adds to its tokens). A short follow-up is looked up together with the question before it, so the right lesson is found.
 - **What is not kept.** A practice quiz, a refused request for test answers, and a failed answer. A question that is not answered because the course does not cover it is kept with the others (the learner will ask a follow-up), but it is **not** the same as the list of unanswered questions, which keeps no user.
 - Tables `courseassistant_threads` (the conversations: user, course, tenant, title, dates) and `courseassistant_memory` (user, course, tenant, conversation, role, text, date). Tenants are kept apart.
-- A link to the customer's privacy page (`aicore_privacy_url`) is shown in the panel. See `plugins/AiCore/PRIVACY.md`.
+- A link to the customer's privacy page (`knowledgeassistant_privacy_url`) is shown in the panel. See `plugins/AiCore/PRIVACY.md`.
 
 ## How much one learner may ask
 
@@ -93,7 +93,7 @@ quiz pages), where this plugin can recognise and protect them.
 ## Streaming
 
 A question and a summary appear as they are written (see the AiCore README, "Streaming"); a practice quiz is built whole and is never
-streamed. Answers that are refused (tests and assessments), or that need no AI, come whole. Switch it off with `aicore_streaming` = off.
+streamed. Answers that are refused (tests and assessments), or that need no AI, come whole. Switch it off with `knowledgeassistant_streaming` = off.
 
 ## Settings
 

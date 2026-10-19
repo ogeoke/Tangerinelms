@@ -3,7 +3,7 @@
 namespace Plugin\AdminInsights\Plan;
 
 use Plugin\AdminInsights\Report\Catalogue;
-use Plugin\AiCore\Ai\AiProviderInterface;
+use Plugin\KnowledgeAssistant\Core\Ai\AiProviderInterface;
 
 /**
  * Turns a question into the choice of one ready-made report and its options. The AI sees the question and the list of reports,

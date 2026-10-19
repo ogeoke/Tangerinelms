@@ -3,8 +3,8 @@
 namespace Plugin\CourseAssistant\Content;
 
 use Plugin\CourseAssistant\Text\CourseText;
-use Plugin\AiCore\Text\FileTextExtractor;
-use Plugin\AiCore\Support\SqlRepository;
+use Plugin\KnowledgeAssistant\Core\Text\FileTextExtractor;
+use Plugin\KnowledgeAssistant\Core\Support\SqlRepository;
 
 /**
  * Reads what a learner can see of a course: its visible, published, approved learning objects. HTML pages and lesson files

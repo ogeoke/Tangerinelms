@@ -1,0 +1,60 @@
+# Audit log of the AI plugins
+
+Everything an AI plugin does that an administrator may later ask "who did this, and when?" is written to the LMS audit log (`FormaLms\lib\Audit\AuditLog`, the Activity Logs screen). The events are made through one helper, `Plugin\KnowledgeAssistant\Core\Audit\AiAudit`, so they all have the same shape. The LMS adds who did it, when, from where and for which tenant.
+
+**What is recorded is what was done and to which thing.** Counts, titles of drafts and courses, a feature name and a reason code. **Never the words**: no question, answer, lesson text, description of a picture, alt text or learner message, no key and no address. A failed AI call is recorded with a short reason code (`allowance used`, `rate limited`, `not configured`, `key rejected`, `quota`, `model unavailable`, `refused by provider`, `unreachable`, `provider error`, `unexpected`), never the provider's own text. Recording is best effort: it can never stop the work being audited.
+
+## The events
+
+The first column is checked by a test: an event type in the code that is not listed here, or listed here and not in the code, fails `php plugins/KnowledgeAssistant/tests/core/aicore.php`.
+
+| Event type | Category | Result | When | Recorded |
+| --- | --- | --- | --- | --- |
+| `aicore.limit_changed` | settings | success | the super administrator changed the monthly allowance (AI usage screen) | old and new number |
+| `aicore.unanswered_days_changed` | settings | success | the days unanswered learner questions are kept were changed | old and new number |
+| `aicore.unanswered_deleted` | privacy | success | setting the days to 0 deleted kept learner questions | how many were deleted |
+| `aicore.tenant_limit_changed` | settings | success | the super administrator set or cleared the allowance of one tenant | tenant, old and new number |
+| `aicore.default_tenant_limit_changed` | settings | success | the default allowance of the tenants was changed | old and new number |
+| `aicore.cost_settings_changed` | settings | success | the prices behind the estimate in money, or the alert addresses, were changed | old and new prices; how many alert addresses (never the addresses) |
+| `aicore.allowance_warning` | ai | success | a site passed 80% of its monthly allowance (told once a month) | the site, the figures, the day the count restarts |
+| `aicore.allowance_reached` | ai | success | a site used all of its monthly allowance and its AI features paused (told once a month) | the site, the figures, the day the count restarts |
+| `aicore.access_denied` | security | denied | someone who is not the super administrator asked for the AI usage screen or tried to change its settings | the page asked for |
+| `course_creator.questions_drafted` | course | success | test questions drafted from a course | course, draft, counts |
+| `course_creator.outline_drafted` | course | success | a description and outline drafted for a course | course, draft |
+| `course_creator.course_planned` | course | success | a whole new course planned | draft, counts |
+| `course_creator.lesson_drafted` | course | success | the text of a lesson written | draft, lesson title and number |
+| `course_creator.lesson_stopped` | course | success | the author stopped a lesson that was being written | draft, lesson number |
+| `course_creator.description_applied` | course | success | an AI description replaced a course's description | course, old and new description |
+| `course_creator.course_created` | course | success | a course made from a draft | course, counts of modules, lessons, pictures, and those not added |
+| `course_creator.test_created` | course | success | a test made from the questions of a draft | course, draft, test title, counts |
+| `course_creator.faqs_drafted` | course | success | FAQ answers drafted from learner questions | course, draft, counts |
+| `course_creator.faq_created` | course | success | an FAQ made from a draft (hidden until published) | course, draft, FAQ title, count |
+| `course_creator.questions_dismissed` | course | success | learner questions set aside | course, how many |
+| `course_creator.image_made` | course | success | a picture made with AI for a lesson | draft, lesson number, whether it replaced one |
+| `course_creator.image_uploaded` | course | success | the author uploaded a picture for a lesson | draft, lesson number, whether it replaced one |
+| `course_creator.image_removed` | course | success | a picture removed from a lesson | draft, lesson number |
+| `course_creator.file_attached` | course | success | a file attached to a lesson for learners to download | draft, lesson number, kind of file (pdf, docx, ...), size in bytes; never the name or content |
+| `course_creator.file_removed` | course | success | a file taken off a lesson | draft, lesson number |
+| `course_creator.scorm_exported` | course | success | a course draft exported as a SCORM package | draft, counts |
+| `course_creator.draft_discarded` | course | success | a draft thrown away | course, draft, kind |
+| `course_creator.request_failed` | ai | failed or denied | an AI request of the Course Creator failed, or the AI or an hourly limit refused it | feature, reason code, course |
+| `course_creator.error` | course | failed | an unexpected error in a Course Creator request | the kind of error, the feature |
+| `course_creator.access_denied` | security | denied | someone without the permission asked for a Course Creator page or action | which feature |
+| `admin_insights.report_run` | report | success | a report was run (from a question or from the list) | report, options, number of rows |
+| `admin_insights.report_downloaded` | report | success | a report was downloaded as CSV | report, options, number of rows |
+| `admin_insights.declined` | report | success | a question no report could answer | the length of the question |
+| `admin_insights.request_failed` | ai | failed or denied | a question to Admin Insights failed, or the AI or the hourly limit refused it | feature, reason code |
+| `admin_insights.access_denied` | security | denied | someone without the permission asked for Admin Insights | which feature |
+
+## Covered by the LMS itself
+
+- **Settings of the AI plugins** (provider, model, key, allow private endpoints, picture model, streaming, the Course Creator limits ...) are saved by the LMS's own settings screen, which already records every changed value as a "Core App Setting Update" (`settings.updated`). A setting of type password (the keys) is recorded as `[redacted]`. Nothing extra is needed here.
+- **Switching a plugin on or off** is recorded by the Plugin Manager (`plugin` category).
+- **Knowledge Assistant** administrator actions (settings, index, chats, gaps) are recorded by that plugin.
+
+## Not recorded, on purpose
+
+- **What learners ask the Course Assistant, and what it answers.** That is private, and an audit log is read by many. The Course Assistant keeps only counts of use (`courseassistant_events`) and the tokens (AI usage screen). The one exception is the optional list of unanswered questions, kept cleaned and without who asked, only when the platform sets a number of days; it is changed and deleted through the events above.
+- **A learner's conversation with the Course Assistant** (what they asked and were answered, kept so that a follow-up is understood) is theirs alone: no administrator and no report sees it, and the audit log does not record it. See `PRIVACY.md`.
+- **The mobile API** (`/api/course-assistant`) is the same service as the web panel and is recorded the same way: not at all, for the reasons above.
+- **A request refused for the author's own mistake** (an empty box, a file that is not a picture, a bad number) is not an event: it is not an incident.

@@ -6,7 +6,7 @@
 require_once __DIR__ . '/bootstrap.php';
 
 
-foreach (['Plugin\\CourseAssistant\\' => __DIR__ . '/../../src/', 'Plugin\\AiCore\\' => __DIR__ . '/../../../AiCore/src/'] as $prefix => $dir) {
+foreach (['Plugin\\CourseAssistant\\' => __DIR__ . '/../../src/', 'Plugin\\KnowledgeAssistant\\Core\\' => __DIR__ . '/../../../KnowledgeAssistant/src/Core/'] as $prefix => $dir) {
     spl_autoload_register(static function (string $class) use ($prefix, $dir): void {
         if (strpos($class, $prefix) === 0) {
             $file = $dir . str_replace('\\', '/', substr($class, strlen($prefix))) . '.php';
@@ -22,9 +22,9 @@ use Plugin\CourseAssistant\Content\CourseContentReader;
 use Plugin\CourseAssistant\Index\CourseIndexer;
 use Plugin\CourseAssistant\Index\CourseIndexRepository;
 use Plugin\CourseAssistant\Service\CourseAssistantService;
-use Plugin\AiCore\Ai\ProviderFactory;
-use Plugin\AiCore\Ai\AiProviderInterface;
-use Plugin\AiCore\Ai\AiResponse;
+use Plugin\KnowledgeAssistant\Core\Ai\ProviderFactory;
+use Plugin\KnowledgeAssistant\Core\Ai\AiProviderInterface;
+use Plugin\KnowledgeAssistant\Core\Ai\AiResponse;
 
 $passed = 0;
 $failed = 0;
@@ -85,7 +85,7 @@ runFile($sqlDir . 'install.sql'); // running it twice must be harmless
 runFile($sqlDir . 'update.sql');
 check('schema: installs, twice, and updates without errors', $GLOBALS['sql_errors'] === [], implode(' | ', $GLOBALS['sql_errors']));
 check('schema: both tables exist', sql_column_exists('courseassistant_chunks', 'tenant_id') && sql_column_exists('courseassistant_index', 'signature'));
-runFile(__DIR__ . '/../../../AiCore/db/mysqli/update.sql'); // the embeddings, rate limit and usage tables the course help relies on
+runFile(__DIR__ . '/../../../KnowledgeAssistant/db/mysqli/update.sql'); // the embeddings, rate limit and usage tables the course help relies on
 $GLOBALS['sql_errors'] = [];
 
 // a learner enrolled in a course that has a visible HTML page

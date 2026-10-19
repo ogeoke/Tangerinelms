@@ -2,7 +2,7 @@
 
 namespace Plugin\KnowledgeAssistant\Conversation;
 
-use Plugin\AiCore\Ai\ProviderFactory;
+use Plugin\KnowledgeAssistant\Core\Ai\ProviderFactory;
 use Plugin\KnowledgeAssistant\Repository\KnowledgeChatConversationRepository;
 use Plugin\KnowledgeAssistant\Repository\KnowledgeChatMessageRepository;
 use Plugin\KnowledgeAssistant\Retrieval\HybridKnowledgeRetriever;

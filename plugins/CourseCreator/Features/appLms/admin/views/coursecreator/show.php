@@ -37,7 +37,7 @@ $kinds = ['questions' => 'Test questions', 'outline' => 'Description and outline
             <p><label for="cc-material"><strong>Your own material</strong> (optional, up to 20,000 characters). If you paste text here, the course follows it and does not add facts from outside. If you leave it empty the AI writes from general knowledge, so check the facts.</label></p>
             <textarea name="material" id="cc-material" rows="5" class="form-control" maxlength="20000"></textarea>
             <p style="margin-top:10px"><button type="submit" class="btn btn-primary">Plan the course</button> <small>First you get a plan (title, modules, lesson titles) that you can change. The lessons are written next, one at a time. The course is created only when you click Create.</small></p>
-        <?= \Plugin\AiCore\Support\Signature::field() ?></form>
+        <?= \Plugin\KnowledgeAssistant\Core\Support\Signature::field() ?></form>
 
         <?php if ($openCourses) { ?>
             <h3>Your course drafts in progress</h3>
@@ -61,7 +61,7 @@ $kinds = ['questions' => 'Test questions', 'outline' => 'Description and outline
             <?php } ?>
         </select>
         <noscript><button type="submit" class="btn btn-primary">Open</button></noscript>
-    <?= \Plugin\AiCore\Support\Signature::field() ?></form>
+    <?= \Plugin\KnowledgeAssistant\Core\Support\Signature::field() ?></form>
 
     <?php if ($overview !== null) { ?>
         <h3><?= $e($overview['course']['name']) ?></h3>
@@ -102,7 +102,7 @@ $kinds = ['questions' => 'Test questions', 'outline' => 'Description and outline
                 <button type="submit" class="btn btn-default" formaction="index.php?r=alms/coursecreator/outline">Draft description, objectives and outline</button>
             </p>
             <p><small>Drafting can take up to a minute. The AI can make mistakes: check every question and every claim against your material.</small></p>
-        <?= \Plugin\AiCore\Support\Signature::field() ?></form>
+        <?= \Plugin\KnowledgeAssistant\Core\Support\Signature::field() ?></form>
 
         <?php if ($unanswered !== null) { ?>
             <h4 style="margin-top:30px">Questions learners asked that the course could not answer</h4>
@@ -134,7 +134,7 @@ $kinds = ['questions' => 'Test questions', 'outline' => 'Description and outline
                         <button type="submit" class="btn btn-default" formaction="index.php?r=alms/coursecreator/dismissquestions" onclick="return confirm('Set the ticked questions aside? They will not be shown again.');">Set the ticked questions aside</button>
                     </p>
                     <p><small>The AI answers only from the lessons of this course. Where the lessons do not answer a question, it says so and leaves it for you. At most <?= (int)\Plugin\CourseCreator\Service\CourseCreatorService::MAX_FAQ_QUESTIONS ?> questions are drafted at a time.</small></p>
-                <?= \Plugin\AiCore\Support\Signature::field() ?></form>
+                <?= \Plugin\KnowledgeAssistant\Core\Support\Signature::field() ?></form>
             <?php } ?>
         <?php } ?>
 

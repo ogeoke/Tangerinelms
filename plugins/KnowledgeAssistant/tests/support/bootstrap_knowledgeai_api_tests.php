@@ -159,7 +159,7 @@ namespace Plugin\KnowledgeAssistant {
     }
 }
 
-namespace Plugin\AiCore\Ai {
+namespace Plugin\KnowledgeAssistant\Core\Ai {
     final class AiException extends \RuntimeException
     {
     }
@@ -182,9 +182,9 @@ namespace Plugin\KnowledgeAssistant\Conversation {
                 case 'not_configured':
                     throw new \RuntimeException('The Knowledge Assistant has not been configured yet.');
                 case 'provider_down':
-                    throw new \Plugin\AiCore\Ai\AiException('The AI provider could not be reached.');
+                    throw new \Plugin\KnowledgeAssistant\Core\Ai\AiException('The AI provider could not be reached.');
                 case 'provider_rate_limited':
-                    throw new \Plugin\AiCore\Ai\AiException('The AI provider rate limit was reached.');
+                    throw new \Plugin\KnowledgeAssistant\Core\Ai\AiException('The AI provider rate limit was reached.');
             }
 
             $resolvedConversationId = $conversationId ?? 555;

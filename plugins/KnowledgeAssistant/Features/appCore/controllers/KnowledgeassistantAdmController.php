@@ -9,7 +9,10 @@ use Plugin\KnowledgeAssistant\Repository\KnowledgeChatMessageRepository;
 use Plugin\KnowledgeAssistant\Conversation\KnowledgeChatConversationService;
 use Plugin\KnowledgeAssistant\Repository\KnowledgeUnansweredQuestionRepository;
 use Plugin\KnowledgeAssistant\Analytics\KnowledgeAssistantDashboardService;
-use Plugin\AiCore\Ai\ProviderFactory;
+use Plugin\KnowledgeAssistant\Core\Ai\ProviderFactory;
+use Plugin\KnowledgeAssistant\Core\Support\Settings as AiSettings;
+use Plugin\KnowledgeAssistant\Core\Support\SettingsSchema;
+use Plugin\KnowledgeAssistant\Core\Usage\UsageAccess;
 
 class KnowledgeassistantAdmController extends AdmController
 {
@@ -18,7 +21,9 @@ class KnowledgeassistantAdmController extends AdmController
     public function init()
     {
         \Plugin\KnowledgeAssistant\Plugin::bootstrap();
-        if (!\Plugin\KnowledgeAssistant\Plugin::repositoryAvailable()) {
+        // the settings (the AI provider, key and limits every AI feature uses) work without the Knowledge Repository; the pages about the repository do not
+        $needsRepository = !in_array(basename((string)($_GET['r'] ?? '')), ['settings', 'savesettings', 'testconnection'], true);
+        if ($needsRepository && !\Plugin\KnowledgeAssistant\Plugin::repositoryAvailable()) {
             http_response_code(404);
             exit('Knowledge Assistant is not available on this instance.');
         }
@@ -48,6 +53,10 @@ class KnowledgeassistantAdmController extends AdmController
         $currentProvider = (string)\FormaLms\lib\Get::sett('knowledgeassistant_provider', 'openai');
         $currentModel = (string)\FormaLms\lib\Get::sett('knowledgeassistant_model', 'gpt-4.1-mini');
         $newKey = trim((string)($_POST['api_key'] ?? ''));
+        $chosen = isset($_POST['provider']) ? AiSettings::canonical((string)$_POST['provider']) : '';
+        if ($chosen !== '' && !array_key_exists($chosen, ProviderFactory::providers())) {
+            unset($_POST['provider']);
+        }
         $providerChanged = isset($_POST['provider']) && trim((string)$_POST['provider']) !== $currentProvider;
         $modelChanged = isset($_POST['model']) && trim((string)$_POST['model']) !== $currentModel;
         $allowed = ['enabled', 'provider', 'model', 'max_sources', 'max_tokens', 'history_limit', 'show_sources', 'grounded_mode', 'confidence_high', 'confidence_medium', 'confidence_related', 'related_limit', 'follow_ups_enabled', 'follow_up_limit'];
@@ -60,7 +69,17 @@ class KnowledgeassistantAdmController extends AdmController
             }
             if (isset($_POST[$key])) $this->saveSetting('knowledgeassistant_' . $key, trim((string)$_POST[$key]));
         }
-        if ($newKey !== '') $this->saveSetting('knowledgeassistant_api_key', $newKey);
+        if ($newKey !== '') {
+            // the key is remembered together with the provider it was entered for: it is never used with another one
+            $this->saveSetting('knowledgeassistant_api_key', $newKey);
+            $this->saveSetting('knowledgeassistant_key_provider', AiSettings::canonical((string)($_POST['provider'] ?? $currentProvider)));
+        }
+        $this->saveAiSettings($auditOld, $auditNew);
+        // a model name left from the previous provider is not the new provider's: empty = the provider's usual model
+        if ($providerChanged && !$modelChanged) {
+            $this->saveSetting('knowledgeassistant_model', '');
+            $auditNew['model'] = '';
+        }
         if ($providerChanged || $modelChanged || $newKey !== '') $this->storeProviderTest('not_tested', '', '');
         // the API key itself is never logged: only the fact that it was replaced
         $auditChanges = \FormaLms\lib\Audit\AuditLog::diff($auditOld, $auditNew);
@@ -308,6 +327,39 @@ class KnowledgeassistantAdmController extends AdmController
         $this->json(['success' => $ok, 'message' => $ok ? 'Knowledge gap updated.' : 'Unable to update the knowledge gap.'], $ok ? 200 : 422);
     }
 
+    /**
+     * Saves the AI settings of the screen's other sections (see SettingsSchema), each only if its value is acceptable. An empty secret keeps
+     * the stored one; the platform-only settings are changed by the super administrator only. Secrets are never put in the audit record.
+     */
+    private function saveAiSettings(array &$auditOld, array &$auditNew): void
+    {
+        if (isset($_POST['ai_enabled']) && in_array($_POST['ai_enabled'], ['on', 'off'], true)) {
+            $auditOld['ai_enabled'] = AiSettings::enabled() ? 'on' : 'off';
+            $auditNew['ai_enabled'] = (string)$_POST['ai_enabled'];
+            $this->saveSetting(AiSettings::key('enabled'), (string)$_POST['ai_enabled']);
+        }
+        foreach (SettingsSchema::fields() as $name => $field) {
+            if (!isset($_POST[$name]) || (in_array($name, SettingsSchema::PLATFORM_ONLY, true) && !UsageAccess::currentUserAllowed())) {
+                continue;
+            }
+            $value = SettingsSchema::sanitize($name, $_POST[$name]);
+            if ($value === null) {
+                continue;
+            }
+            if (in_array($name, SettingsSchema::SECRET, true)) {
+                if ($value !== '') {
+                    $this->saveSetting(AiSettings::key($name), $value);
+                    $auditOld[$name] = \FormaLms\lib\Audit\AuditLog::REDACTED;
+                    $auditNew[$name] = \FormaLms\lib\Audit\AuditLog::REDACTED . ' (replaced)';
+                }
+                continue;
+            }
+            $auditOld[$name] = (string)\FormaLms\lib\Get::sett(AiSettings::key($name), '');
+            $auditNew[$name] = $value;
+            $this->saveSetting(AiSettings::key($name), $value);
+        }
+    }
+
     private function requirePermission(string $token): void
     {
         if (!checkPerm($token, true, 'knowledgeassistant', 'framework')) {
@@ -333,6 +385,10 @@ class KnowledgeassistantAdmController extends AdmController
         $keys = ['enabled', 'provider', 'model', 'max_sources', 'max_tokens', 'history_limit', 'show_sources', 'grounded_mode', 'confidence_high', 'confidence_medium', 'confidence_related', 'related_limit', 'follow_ups_enabled', 'follow_up_limit'];
         $data = [];
         foreach ($keys as $key) $data[$key] = \FormaLms\lib\Get::sett('knowledgeassistant_' . $key, '');
+        $data['ai_enabled'] = AiSettings::enabled() ? 'on' : 'off';
+        foreach (SettingsSchema::fields() as $name => $field) {
+            $data[$name] = in_array($name, SettingsSchema::SECRET, true) ? '' : (string)\FormaLms\lib\Get::sett('knowledgeassistant_' . $name, '');
+        }
         return $data;
     }
 
@@ -340,7 +396,7 @@ class KnowledgeassistantAdmController extends AdmController
     private static function providerLabel(string $provider): string
     {
         $labels = ProviderFactory::providers();
-        $key = \Plugin\AiCore\Support\Settings::canonical($provider);
+        $key = \Plugin\KnowledgeAssistant\Core\Support\Settings::canonical($provider);
 
         return $labels[$key] ?? ucfirst($provider);
     }
@@ -349,7 +405,7 @@ class KnowledgeassistantAdmController extends AdmController
     {
         $provider = (string)\FormaLms\lib\Get::sett('knowledgeassistant_provider', 'openai');
         $model = (string)\FormaLms\lib\Get::sett('knowledgeassistant_model', 'gpt-4.1-mini');
-        $hasKey = trim((string)\FormaLms\lib\Get::sett('knowledgeassistant_api_key', '')) !== '';
+        $hasKey = AiSettings::apiKey() !== '';
         $status = (string)\FormaLms\lib\Get::sett('knowledgeassistant_provider_test_status', 'not_tested');
         $message = (string)\FormaLms\lib\Get::sett('knowledgeassistant_provider_test_message', '');
         $testedAt = (string)\FormaLms\lib\Get::sett('knowledgeassistant_provider_tested_at', '');

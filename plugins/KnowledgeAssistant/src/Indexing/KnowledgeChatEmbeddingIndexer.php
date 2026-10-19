@@ -2,11 +2,11 @@
 
 namespace Plugin\KnowledgeAssistant\Indexing;
 
-use Plugin\AiCore\Ai\ProviderFactory;
-use Plugin\AiCore\Ai\EmbeddingProviderInterface;
+use Plugin\KnowledgeAssistant\Core\Ai\ProviderFactory;
+use Plugin\KnowledgeAssistant\Core\Ai\EmbeddingProviderInterface;
 use Plugin\KnowledgeAssistant\Repository\KnowledgeChatEmbeddingRepository;
-use Plugin\AiCore\Embedding\EmbeddingCodec;
-use Plugin\AiCore\Support\Settings as AiSettings;
+use Plugin\KnowledgeAssistant\Core\Embedding\EmbeddingCodec;
+use Plugin\KnowledgeAssistant\Core\Support\Settings as AiSettings;
 
 /**
  * Makes the embeddings of the indexed chunks that do not have one yet. Best effort: a failure never stops the indexing,

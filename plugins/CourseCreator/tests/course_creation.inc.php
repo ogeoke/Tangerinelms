@@ -323,9 +323,9 @@ check('view: the edit page carries the token and the draft id', strpos($courseVi
 check('view: the first button of the edit form is a plain Save, not a call to the AI', strpos($courseView, 'aria-hidden="true">Save</button>') !== false && strpos($courseView, 'aria-hidden="true">Save</button>') < strpos($courseView, 'name="write"'));
 check('view: every lesson has its own write button with its place', strpos($courseView, 'name="write" value="0-0"') !== false && strpos($courseView, 'name="write" value="0-1"') !== false);
 check('view: with streaming on, the form asks the script to stream and the script is loaded', strpos($courseView, 'id="cc-courseform" enctype="multipart/form-data" data-stream="1"') !== false && strpos($courseView, '/plugins/CourseCreator/assets/coursecreator-stream.js?v=') !== false);
-\FormaLms\lib\Get::$settings['aicore_streaming'] = 'off';
+\FormaLms\lib\Get::$settings['knowledgeassistant_streaming'] = 'off';
 $noStreamView = renderView('course', ['token' => 'tok', 'draft' => $courseDraftForView]);
-unset(\FormaLms\lib\Get::$settings['aicore_streaming']);
+unset(\FormaLms\lib\Get::$settings['knowledgeassistant_streaming']);
 check('view: with streaming off, the form does not ask for it and the Write button is the ordinary one', strpos($noStreamView, 'data-stream') === false && strpos($noStreamView, 'name="write" value="0-0"') !== false);
 check('view: the edit page says the course is made closed and that the AI can be wrong', stripos($courseView, 'in preparation') !== false && stripos($courseView, 'can be wrong') !== false);
 check('view: without source material the page warns to check the facts', stripos($courseView, 'No source material') !== false);

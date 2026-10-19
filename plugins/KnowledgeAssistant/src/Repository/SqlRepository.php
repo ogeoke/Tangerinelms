@@ -15,7 +15,7 @@ abstract class SqlRepository
      */
     protected function qJson($data, int $flags = JSON_UNESCAPED_UNICODE): string
     {
-        return \Plugin\AiCore\Support\JsonColumn::literal($data, $flags);
+        return \Plugin\KnowledgeAssistant\Core\Support\JsonColumn::literal($data, $flags);
     }
 
     protected function now(): string

@@ -9,8 +9,8 @@
     <icon>wand</icon>
     <dependencies>
         <dependency>
-            <name>AiCore</name>
-            <version>1.8.0</version>
+            <name>KnowledgeAssistant</name>
+            <version>2.0.0</version>
             <required>true</required>
         </dependency>
         <dependency>

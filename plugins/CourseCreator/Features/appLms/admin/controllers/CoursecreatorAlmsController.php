@@ -116,7 +116,7 @@ class CoursecreatorAlmsController extends AlmsController
         $this->post();
         $this->mustCreate();
         $id = (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0);
-        $emitter = \Plugin\AiCore\Support\Settings::streamingEnabled() ? new \Plugin\AiCore\Stream\SseEmitter() : null;
+        $emitter = \Plugin\KnowledgeAssistant\Core\Support\Settings::streamingEnabled() ? new \Plugin\KnowledgeAssistant\Core\Stream\SseEmitter() : null;
         try {
             if (!preg_match('/^(\d+)-(\d+)$/', (string)($_POST['write'] ?? ''), $m)) {
                 throw new \InvalidArgumentException('That lesson is not in the draft.');
@@ -130,7 +130,7 @@ class CoursecreatorAlmsController extends AlmsController
                 $this->respond($emitter, 'done', ['success' => true, 'stopped' => true]);
             }
             $this->respond($emitter, 'done', ['success' => true, 'stopped' => false, 'body' => (string)$draft['content']['modules'][(int)$m[1]]['lessons'][(int)$m[2]]['body']]);
-        } catch (\Plugin\AiCore\Ai\AiException | \InvalidArgumentException | \RuntimeException $e) {
+        } catch (\Plugin\KnowledgeAssistant\Core\Ai\AiException | \InvalidArgumentException | \RuntimeException $e) {
             $this->problem($e, 'lesson', 0);
             $this->respond($emitter, 'error', ['success' => false, 'message' => $e->getMessage()], 422);
         } catch (\Throwable $e) {
@@ -161,7 +161,7 @@ class CoursecreatorAlmsController extends AlmsController
             $service->saveCourse($this->userId(), $id, $_POST);
             $picture = $service->makeImage($this->userId(), $id, (int)$m[1], (int)$m[2], (int)$m[3]);
             $this->respond(null, 'done', ['success' => true, 'picture' => ['key' => (string)$picture['key'], 'alt' => (string)$picture['alt'], 'subject' => (string)$picture['subject'], 'source' => (string)$picture['source']]]);
-        } catch (\Plugin\AiCore\Ai\AiException | \InvalidArgumentException | \RuntimeException $e) {
+        } catch (\Plugin\KnowledgeAssistant\Core\Ai\AiException | \InvalidArgumentException | \RuntimeException $e) {
             $this->problem($e, 'image', 0);
             $this->respond(null, 'error', ['success' => false, 'message' => $e->getMessage()], 422);
         } catch (\Throwable $e) {
@@ -171,7 +171,7 @@ class CoursecreatorAlmsController extends AlmsController
     }
 
     /** Ends a streamed request with an event; a request that never started a stream gets an ordinary JSON answer with its status. */
-    private function respond(?\Plugin\AiCore\Stream\SseEmitter $emitter, string $event, array $payload, int $status = 200): void
+    private function respond(?\Plugin\KnowledgeAssistant\Core\Stream\SseEmitter $emitter, string $event, array $payload, int $status = 200): void
     {
         if ($emitter !== null && ($emitter->started() || $event === 'done')) {
             $emitter->send($event, $payload);
@@ -221,7 +221,7 @@ class CoursecreatorAlmsController extends AlmsController
                 $this->redirect('course', ['id' => $id, 'ok' => 'The lesson was written. Read it and change what you need.', 'anchor' => 'l' . $m[1] . '-' . $m[2]]);
             }
             $this->redirect('course', ['id' => $id, 'ok' => 'Your changes were saved.']);
-        } catch (\Plugin\AiCore\Ai\AiException | \InvalidArgumentException | \RuntimeException $e) {
+        } catch (\Plugin\KnowledgeAssistant\Core\Ai\AiException | \InvalidArgumentException | \RuntimeException $e) {
             $this->problem($e, $this->saveFeature(), 0);
             $this->redirect('course', ['id' => $id, 'error' => $e->getMessage()]);
         } catch (\Throwable $e) {
@@ -259,7 +259,7 @@ class CoursecreatorAlmsController extends AlmsController
             $built = (new CourseCreatorService())->addToTest($this->userId(), $id, (string)($_POST['title'] ?? ''), is_array($_POST['q'] ?? null) ? $_POST['q'] : []);
             $this->redirect('draft', ['id' => $id, 'ok' => 'The test "' . $built['title'] . '" was made in the course with ' . $built['questions'] . ' question' . ($built['questions'] === 1 ? '' : 's')
                 . '. It is hidden from learners. Open it in the course to set its options, check the questions and make it visible.']);
-        } catch (\Plugin\AiCore\Ai\AiException | \InvalidArgumentException | \RuntimeException $e) {
+        } catch (\Plugin\KnowledgeAssistant\Core\Ai\AiException | \InvalidArgumentException | \RuntimeException $e) {
             $this->problem($e, 'test', 0);
             $this->redirect('draft', ['id' => $id, 'error' => $e->getMessage()]);
         } catch (\Throwable $e) {
@@ -276,7 +276,7 @@ class CoursecreatorAlmsController extends AlmsController
         try {
             $id = (new CourseCreatorService())->draftFaqs($this->userId(), $courseId, is_array($_POST['q'] ?? null) ? $_POST['q'] : []);
             $this->redirect('draft', ['id' => $id, 'ok' => 'The FAQ answers are ready. Read them carefully before you use them.']);
-        } catch (\Plugin\AiCore\Ai\AiException | \InvalidArgumentException | \RuntimeException $e) {
+        } catch (\Plugin\KnowledgeAssistant\Core\Ai\AiException | \InvalidArgumentException | \RuntimeException $e) {
             $this->problem($e, 'faqs', $courseId);
             $this->redirect('show', ['course_id' => $courseId, 'error' => $e->getMessage()]);
         } catch (\Throwable $e) {
@@ -316,7 +316,7 @@ class CoursecreatorAlmsController extends AlmsController
             $built = (new CourseCreatorService())->addToFaq($this->userId(), $id, (string)($_POST['title'] ?? ''), is_array($_POST['f'] ?? null) ? $_POST['f'] : []);
             $this->redirect('draft', ['id' => $id, 'ok' => 'The FAQ "' . $built['title'] . '" was made in the course with ' . $built['items'] . ' question' . ($built['items'] === 1 ? '' : 's')
                 . '. It is hidden from learners. Open it in the course, read the answers and make it visible.']);
-        } catch (\Plugin\AiCore\Ai\AiException | \InvalidArgumentException | \RuntimeException $e) {
+        } catch (\Plugin\KnowledgeAssistant\Core\Ai\AiException | \InvalidArgumentException | \RuntimeException $e) {
             $this->problem($e, 'faq', 0);
             $this->redirect('draft', ['id' => $id, 'error' => $e->getMessage()]);
         } catch (\Throwable $e) {
@@ -533,7 +533,7 @@ class CoursecreatorAlmsController extends AlmsController
         try {
             $id = $draft(new CourseCreatorService(), $this->userId());
             $this->redirect($next, ['id' => $id, 'ok' => 'The draft is ready. Read it carefully before you use it.']);
-        } catch (\Plugin\AiCore\Ai\AiException | \InvalidArgumentException | \RuntimeException $e) {
+        } catch (\Plugin\KnowledgeAssistant\Core\Ai\AiException | \InvalidArgumentException | \RuntimeException $e) {
             $this->problem($e, $feature, $courseId);
             $this->redirect('show', ['course_id' => $courseId, 'error' => $e->getMessage()]);
         } catch (\Throwable $e) {
@@ -545,13 +545,13 @@ class CoursecreatorAlmsController extends AlmsController
     /** An unexpected failure: recorded with the kind of error and the feature, never its message. */
     private function logFailure(\Throwable $e, string $feature = ''): void
     {
-        \Plugin\AiCore\Audit\AiAudit::record('Course Creator Error', 'The AI draft failed', 'course_creator.error', 'course', ['course_creator', null, 'Course Creator', 'Course Creator'], ['Error' => get_class($e), 'Feature' => $feature], 'failed');
+        \Plugin\KnowledgeAssistant\Core\Audit\AiAudit::record('Course Creator Error', 'The AI draft failed', 'course_creator.error', 'course', ['course_creator', null, 'Course Creator', 'Course Creator'], ['Error' => get_class($e), 'Feature' => $feature], 'failed');
     }
 
     /** A request the AI or a limit refused or failed is recorded with the reason as a code; the author's own mistakes (an empty box, a bad file) are not. */
     private function problem(\Throwable $e, string $feature, int $courseId): void
     {
-        if ($e instanceof \Plugin\AiCore\Ai\AiException || stripos($e->getMessage(), 'Too many') === 0) {
+        if ($e instanceof \Plugin\KnowledgeAssistant\Core\Ai\AiException || stripos($e->getMessage(), 'Too many') === 0) {
             (new CourseCreatorService())->auditFailure($e, $feature, $courseId);
         }
     }
@@ -571,7 +571,7 @@ class CoursecreatorAlmsController extends AlmsController
     /** a request without the permission the screen needs is recorded, then refused */
     private function deny(string $feature): void
     {
-        \Plugin\AiCore\Audit\AiAudit::denied('Course Creator Denied', 'course_creator.access_denied', $feature, 'no_permission', ['course_creator', null, 'Course Creator', 'Course Creator']);
+        \Plugin\KnowledgeAssistant\Core\Audit\AiAudit::denied('Course Creator Denied', 'course_creator.access_denied', $feature, 'no_permission', ['course_creator', null, 'Course Creator', 'Course Creator']);
         http_response_code(403);
         exit('Access denied.');
     }

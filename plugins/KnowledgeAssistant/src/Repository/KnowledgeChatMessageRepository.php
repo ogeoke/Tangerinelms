@@ -17,7 +17,7 @@ final class KnowledgeChatMessageRepository extends SqlRepository
     {
         $rows = $this->rows('SELECT * FROM knowledge_chat_messages WHERE conversation_id = ' . $conversationId . ' ORDER BY id ASC');
         foreach ($rows as &$row) {
-            $row['sources'] = \Plugin\AiCore\Support\JsonColumn::decode($row['sources_json'] ?? '');
+            $row['sources'] = \Plugin\KnowledgeAssistant\Core\Support\JsonColumn::decode($row['sources_json'] ?? '');
         }
         unset($row);
         return $rows;
@@ -37,7 +37,7 @@ final class KnowledgeChatMessageRepository extends SqlRepository
 
         $confidenceQueue = [];
         foreach ($this->rows("SELECT event_type, details_json FROM knowledge_chat_events WHERE conversation_id = " . $conversationId . " AND event_type IN ('answered', 'unanswered') ORDER BY id ASC") as $event) {
-            $details = \Plugin\AiCore\Support\JsonColumn::decode($event['details_json'] ?? '');
+            $details = \Plugin\KnowledgeAssistant\Core\Support\JsonColumn::decode($event['details_json'] ?? '');
             $level = (string)($details['confidence']['level'] ?? '');
             $confidenceQueue[] = in_array($level, ['high', 'medium', 'low', 'none'], true) ? $level : null;
         }
@@ -105,7 +105,7 @@ final class KnowledgeChatMessageRepository extends SqlRepository
     {
         $row = $this->row('SELECT * FROM knowledge_chat_messages WHERE id = ' . $id);
         if ($row !== null) {
-            $row['sources'] = \Plugin\AiCore\Support\JsonColumn::decode($row['sources_json'] ?? '');
+            $row['sources'] = \Plugin\KnowledgeAssistant\Core\Support\JsonColumn::decode($row['sources_json'] ?? '');
         }
         return $row;
     }

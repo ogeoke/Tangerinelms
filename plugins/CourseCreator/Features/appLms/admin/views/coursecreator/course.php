@@ -25,7 +25,7 @@ $counts = \Plugin\CourseCreator\Draft\CourseDraft::counts($c);
         Lessons without text are created with a note that they are not written yet.<?php if (!empty($counts['images'])) { ?> <?= (int)$counts['images'] ?> with a picture.<?php } ?>
     </p>
 
-    <form method="post" action="index.php?r=alms/coursecreator/savecourse" id="cc-courseform" enctype="multipart/form-data"<?= \Plugin\AiCore\Support\Settings::streamingEnabled() ? ' data-stream="1"' : '' ?>>
+    <form method="post" action="index.php?r=alms/coursecreator/savecourse" id="cc-courseform" enctype="multipart/form-data"<?= \Plugin\KnowledgeAssistant\Core\Support\Settings::streamingEnabled() ? ' data-stream="1"' : '' ?>>
         <input type="hidden" name="token" value="<?= $e($token) ?>">
         <input type="hidden" name="id" value="<?= (int)$draft['id'] ?>">
         <?php /* the first submit button is what the Enter key presses: make it a plain Save, never a call to the AI */ ?>
@@ -165,7 +165,7 @@ $counts = \Plugin\CourseCreator\Draft\CourseDraft::counts($c);
                 <small>Makes a SCORM package of the lessons that have text, with your edits, for download or to add to a course. Nothing is created in the LMS. The pictures are not in this package; they are added when you create the course.</small>
             </p>
         <?php } ?>
-    <?= \Plugin\AiCore\Support\Signature::field() ?></form>
+    <?= \Plugin\KnowledgeAssistant\Core\Support\Signature::field() ?></form>
 
     <p>
         <a href="index.php?r=alms/coursecreator/show">&laquo; Back</a>
@@ -175,7 +175,7 @@ $counts = \Plugin\CourseCreator\Draft\CourseDraft::counts($c);
         <input type="hidden" name="token" value="<?= $e($token) ?>">
         <input type="hidden" name="id" value="<?= (int)$draft['id'] ?>">
         <button type="submit" class="btn btn-link">Discard this draft</button>
-    <?= \Plugin\AiCore\Support\Signature::field() ?></form>
+    <?= \Plugin\KnowledgeAssistant\Core\Support\Signature::field() ?></form>
 </div>
 <script src="<?= $e(\FormaLms\lib\Get::rel_path('base')) ?>/plugins/CourseCreator/assets/coursecreator-pictures.js?v=<?= (int)@filemtime(__DIR__ . '/../../../../../assets/coursecreator-pictures.js') ?>" defer></script>
 <script src="<?= $e(\FormaLms\lib\Get::rel_path('base')) ?>/plugins/CourseCreator/assets/coursecreator-stream.js?v=<?= (int)@filemtime(__DIR__ . '/../../../../../assets/coursecreator-stream.js') ?>" defer></script>

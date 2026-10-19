@@ -120,7 +120,7 @@ class KnowledgeassistantLmsController extends LmsController
     public function ask()
     {
         // stream=1: the answer arrives piece by piece as server-sent events, when the site allows it; otherwise the whole answer, as ever
-        $emitter = !empty($_POST['stream']) && \Plugin\AiCore\Support\Settings::streamingEnabled() ? new \Plugin\AiCore\Stream\SseEmitter() : null;
+        $emitter = !empty($_POST['stream']) && \Plugin\KnowledgeAssistant\Core\Support\Settings::streamingEnabled() ? new \Plugin\KnowledgeAssistant\Core\Stream\SseEmitter() : null;
         try {
             $data = (new KnowledgeChatService())->ask($this->userId(), (string)($_POST['question'] ?? ''), !empty($_POST['conversation_id']) ? (int)$_POST['conversation_id'] : null, $emitter === null ? null : static function (string $text) use ($emitter) {
                 return $emitter->send('delta', ['text' => $text]);
@@ -140,7 +140,7 @@ class KnowledgeassistantLmsController extends LmsController
      * Ends the request. A stream that has started ends with an event; before anything was sent, the answer is an ordinary one, with its
      * status code, so a failed request looks the same whether or not the browser asked for a stream.
      */
-    private function respond(?\Plugin\AiCore\Stream\SseEmitter $emitter, string $event, array $payload, int $status = 200): void
+    private function respond(?\Plugin\KnowledgeAssistant\Core\Stream\SseEmitter $emitter, string $event, array $payload, int $status = 200): void
     {
         if ($emitter !== null && ($emitter->started() || $event === 'done')) {
             $emitter->send($event, $payload);

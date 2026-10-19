@@ -16,10 +16,10 @@ class Plugin extends \FormaPlugin
             return;
         }
         $loaded = true;
-        // the drafting uses the AI provider, key, usage count and file reader of AiCore
-        $aiCore = _plugins_ . '/AiCore/Plugin.php';
-        if (is_file($aiCore)) {
-            require_once $aiCore;
+        // the drafting uses the AI provider, key, usage count and file reader of the Knowledge AI Assistant
+        $knowledge = _plugins_ . '/KnowledgeAssistant/Plugin.php';
+        if (is_file($knowledge)) {
+            require_once $knowledge;
         }
         spl_autoload_register(static function (string $class): void {
             $prefix = __NAMESPACE__ . '\\';
@@ -33,14 +33,14 @@ class Plugin extends \FormaPlugin
         });
     }
 
-    /** True only when this plugin and AiCore, which it depends on, are both active. */
+    /** True only when this plugin and the Knowledge AI Assistant, which it depends on, are both active. */
     public static function isAvailable(): bool
     {
         self::bootstrap();
 
         return \PluginManager::is_plugin_active(self::getName())
-            && class_exists('Plugin\\AiCore\\Plugin', false)
-            && \Plugin\AiCore\Plugin::isAvailable();
+            && class_exists('Plugin\\KnowledgeAssistant\\Plugin', false)
+            && \Plugin\KnowledgeAssistant\Plugin::aiAvailable();
     }
 
     public static function install()

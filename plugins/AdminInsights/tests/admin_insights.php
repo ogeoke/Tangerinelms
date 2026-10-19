@@ -5,6 +5,7 @@
 // the service, the audit, the CSV and the screen.
 
 define('IN_FORMA', 1);
+if (!class_exists('Util')) { class Util { public static function getSignature() { return 'test-signature'; } } }
 
 $stub = sys_get_temp_dir() . '/ai_test_' . getmypid();
 @mkdir($stub . '/lib', 0777, true);
@@ -71,7 +72,7 @@ class CourseAlms
     }
 }
 
-foreach (['Plugin\\AdminInsights\\' => __DIR__ . '/../src/', 'Plugin\\AiCore\\' => __DIR__ . '/../../AiCore/src/'] as $prefix => $dir) {
+foreach (['Plugin\\AdminInsights\\' => __DIR__ . '/../src/', 'Plugin\\KnowledgeAssistant\\Core\\' => __DIR__ . '/../../KnowledgeAssistant/src/Core/'] as $prefix => $dir) {
     spl_autoload_register(static function (string $class) use ($prefix, $dir): void {
         if (strpos($class, $prefix) === 0) {
             $file = $dir . str_replace('\\', '/', substr($class, strlen($prefix))) . '.php';
@@ -91,10 +92,10 @@ use Plugin\AdminInsights\Report\ResultCsv;
 use Plugin\AdminInsights\Scope\AdminScope;
 use Plugin\AdminInsights\Scope\Scope;
 use Plugin\AdminInsights\Service\InsightsService;
-use Plugin\AiCore\Ai\AiProviderInterface;
-use Plugin\AiCore\Ai\AiResponse;
-use Plugin\AiCore\Ai\ProviderFactory;
-use Plugin\AiCore\Limit\RateLimiter;
+use Plugin\KnowledgeAssistant\Core\Ai\AiProviderInterface;
+use Plugin\KnowledgeAssistant\Core\Ai\AiResponse;
+use Plugin\KnowledgeAssistant\Core\Ai\ProviderFactory;
+use Plugin\KnowledgeAssistant\Core\Limit\RateLimiter;
 
 $passed = 0;
 $failed = 0;
@@ -624,7 +625,7 @@ check('controller: the download is sent as an attachment of plain text type', st
 $plugin = (string)file_get_contents(__DIR__ . '/../Plugin.php');
 check('plugin: only administrators get the menu entry, and the route is registered', strpos($plugin, 'ADMIN_GROUP_ADMIN') !== false && strpos($plugin, 'ADMIN_GROUP_GODADMIN') !== false && strpos($plugin, "addRequest('alms', 'admininsights'") !== false);
 $manifest = simplexml_load_file(__DIR__ . '/../manifest.xml');
-check('plugin: the manifest requires AiCore and nothing else', count($manifest->dependencies->dependency) === 1 && (string)$manifest->dependencies->dependency[0]->name === 'AiCore' && (string)$manifest->dependencies->dependency[0]->required === 'true');
+check('plugin: the manifest requires the Knowledge AI Assistant and nothing else', count($manifest->dependencies->dependency) === 1 && (string)$manifest->dependencies->dependency[0]->name === 'KnowledgeAssistant' && (string)$manifest->dependencies->dependency[0]->required === 'true');
 check('plugin: the icon is one the plugin manager knows', in_array((string)$manifest->icon, ['plug', 'puzzle', 'bot', 'database', 'trophy', 'headphones', 'headset', 'book-open', 'video', 'mail', 'calendar-days', 'shield-check', 'key-round', 'lightbulb', 'users', 'file-text', 'store', 'wifi', 'clipboard-check', 'triangle-alert'], true));
 
 // ---------------------------------------------------------------- the plugins stay independent, and nothing is written
@@ -637,6 +638,9 @@ foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator((string)re
     }
     ++$scanned;
     $code = (string)file_get_contents($path);
+    // the AI engine and the plugin's availability check of the Knowledge AI Assistant are the one thing it may use; nothing else of it, and no other plugin
+    $code = preg_replace('/Plugin\\\\+KnowledgeAssistant\\\\+(Core\\\\+|Plugin\b)/', 'Plugin\\\\Engine', $code);
+    $code = str_ireplace(['_plugins_ . \'/KnowledgeAssistant/Plugin.php\''], '', $code);
     foreach (['KnowledgeAssistant', 'CourseAssistant', 'CourseCreator', 'ScormConverter', 'Coursereco', 'KnowledgeRepository', 'report_aggregate', 'report_course', 'report_user'] as $other) {
         if (stripos($code, $other) !== false) {
             $bad[] = basename($path) . ' mentions ' . $other;

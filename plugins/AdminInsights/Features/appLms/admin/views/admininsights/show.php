@@ -177,8 +177,7 @@ $icon = static function (string $name, string $class = 'ai-icon') use ($e): stri
                 <div class="ai-output">
                     <?php if ($result !== null) { ?>
                         <div id="ai-result" class="ai-result" data-report="<?= $e($result['report']) ?>">
-                            <h3><?= $e($tr($result['title'])) ?></h3>
-                            <p><strong><?= $e($result['summary']) ?></strong></p>
+                            <p class="ai-summary"><?= $e($result['summary']) ?></p>
                             <?php foreach ($result['notes'] as $note) { ?>
                                 <p class="ai-alert ai-alert--warn"><?= $e($trm($note)) ?></p>
                             <?php } ?>
@@ -201,7 +200,7 @@ $icon = static function (string $name, string $class = 'ai-icon') use ($e): stri
                                     <button type="submit" class="forma-button forma-button--border"><?= $icon('download', 'ai-icon ai-icon--sm') ?> <?= $tr('Download as CSV') ?></button>
                                 <?= \Plugin\KnowledgeAssistant\Core\Support\Signature::field() ?></form>
                             <?php } ?>
-                            <p class="ai-note"><strong><?= $tr('How this was worked out:') ?></strong> <?= $e($result['how']) ?></p>
+                            <p class="ai-how"><strong><?= $tr('How this was worked out:') ?></strong> <?= $e($result['how']) ?></p>
                         </div>
                     <?php } ?>
                     <div class="ai-empty"<?= $result !== null ? ' hidden' : '' ?>>

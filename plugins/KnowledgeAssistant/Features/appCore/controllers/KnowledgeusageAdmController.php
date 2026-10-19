@@ -39,11 +39,11 @@ class KnowledgeusageAdmController extends AdmController
         $report = new UsageReport();
         $tenant = isset($_GET['tenant']) && (int)$_GET['tenant'] > 0 ? (int)$_GET['tenant'] : null;
         $tenantName = $tenant === null ? null : ($report->tenantName($tenant) ?? 'Tenant ' . $tenant);
-        $messages = ['saved' => 'The monthly allowance was saved.', 'invalid' => 'Enter a whole number of tokens, 0 or more (0 means no limit).',
-            'keepsaved' => 'The setting for unanswered questions was saved.', 'keepinvalid' => 'Enter a whole number of days from 0 to 365 (0 means they are not kept).',
-            'tenantsaved' => 'The allowance of the tenant was saved.', 'tenantinvalid' => 'Enter a whole number of tokens, 0 or more (0 means no limit), or leave it empty to follow the default.',
-            'defaultsaved' => 'The default allowance of the tenants was saved.', 'costsaved' => 'The prices and the alert addresses were saved.',
-            'costinvalid' => 'A price must be a number from 0 to 100000 (or empty), the symbol at most 4 characters, and the alert addresses valid e-mail addresses (up to 5).'];
+        $messages = ['saved' => \Plugin\KnowledgeAssistant\Core\Support\Text::t('The monthly allowance was saved.'), 'invalid' => \Plugin\KnowledgeAssistant\Core\Support\Text::t('Enter a whole number of tokens, 0 or more (0 means no limit).'),
+            'keepsaved' => \Plugin\KnowledgeAssistant\Core\Support\Text::t('The setting for unanswered questions was saved.'), 'keepinvalid' => \Plugin\KnowledgeAssistant\Core\Support\Text::t('Enter a whole number of days from 0 to 365 (0 means they are not kept).'),
+            'tenantsaved' => \Plugin\KnowledgeAssistant\Core\Support\Text::t('The allowance of the tenant was saved.'), 'tenantinvalid' => \Plugin\KnowledgeAssistant\Core\Support\Text::t('Enter a whole number of tokens, 0 or more (0 means no limit), or leave it empty to follow the default.'),
+            'defaultsaved' => \Plugin\KnowledgeAssistant\Core\Support\Text::t('The default allowance of the tenants was saved.'), 'costsaved' => \Plugin\KnowledgeAssistant\Core\Support\Text::t('The prices and the alert addresses were saved.'),
+            'costinvalid' => \Plugin\KnowledgeAssistant\Core\Support\Text::t('A price must be a number from 0 to 100000 (or empty), the symbol at most 4 characters, and the alert addresses valid e-mail addresses (up to 5).')];
         $this->render('usage', [
             'summary' => $report->summary($tenant, $now),
             'features' => $report->byFeature($tenant, $now),

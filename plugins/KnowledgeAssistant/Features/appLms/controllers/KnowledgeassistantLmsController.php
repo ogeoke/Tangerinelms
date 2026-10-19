@@ -87,10 +87,10 @@ class KnowledgeassistantLmsController extends LmsController
         }
         $conversation = (new KnowledgeChatConversationRepository())->owned($conversationId, $userId);
         if ($conversation === null) {
-            $this->json(['success' => false, 'message' => 'Conversation not found.'], 404);
+            $this->json(['success' => false, 'message' => \Plugin\KnowledgeAssistant\Core\Support\Text::t('Conversation not found.')], 404);
         }
         if ($conversation['archived_at'] !== null) {
-            $this->json(['success' => false, 'message' => 'This conversation is archived. Restore it before continuing.'], 409);
+            $this->json(['success' => false, 'message' => \Plugin\KnowledgeAssistant\Core\Support\Text::t('This conversation is archived. Restore it before continuing.')], 409);
         }
         $messages = (new KnowledgeChatMessageRepository())->list($conversationId);
         $normalized = array_map(static function (array $message): array {
@@ -137,12 +137,12 @@ class KnowledgeassistantLmsController extends LmsController
             });
             $this->respond($emitter, 'done', ['success' => true, 'data' => $data]);
         } catch (InvalidArgumentException $e) {
-            $this->respond($emitter, 'error', ['success' => false, 'message' => $e->getMessage()], 422);
+            $this->respond($emitter, 'error', ['success' => false, 'message' => \Plugin\KnowledgeAssistant\Core\Support\Text::message($e->getMessage())], 422);
         } catch (RuntimeException $e) {
-            $this->respond($emitter, 'error', ['success' => false, 'message' => $e->getMessage()], 409);
+            $this->respond($emitter, 'error', ['success' => false, 'message' => \Plugin\KnowledgeAssistant\Core\Support\Text::message($e->getMessage())], 409);
         } catch (Throwable $e) {
             $this->logError($e);
-            $this->respond($emitter, 'error', ['success' => false, 'message' => 'The assistant could not answer right now. Please try again later.'], 503);
+            $this->respond($emitter, 'error', ['success' => false, 'message' => \Plugin\KnowledgeAssistant\Core\Support\Text::t('The assistant could not answer right now. Please try again later.')], 503);
         }
     }
 
@@ -162,16 +162,16 @@ class KnowledgeassistantLmsController extends LmsController
     public function delete()
     {
         http_response_code(403);
-        $this->json(['success' => false, 'message' => 'Permanent conversation deletion is restricted to authorized administrators.'], 403);
+        $this->json(['success' => false, 'message' => \Plugin\KnowledgeAssistant\Core\Support\Text::t('Permanent conversation deletion is restricted to authorized administrators.')], 403);
     }
 
     public function archive()
     {
         try {
             (new KnowledgeChatConversationService())->archiveOwned((int)($_POST['conversation_id'] ?? 0), $this->userId());
-            $this->json(['success' => true, 'message' => 'Conversation archived.']);
+            $this->json(['success' => true, 'message' => \Plugin\KnowledgeAssistant\Core\Support\Text::t('Conversation archived.')]);
         } catch (RuntimeException $e) {
-            $this->json(['success' => false, 'message' => $e->getMessage()], $e->getMessage() === 'Conversation not found.' ? 403 : 409);
+            $this->json(['success' => false, 'message' => \Plugin\KnowledgeAssistant\Core\Support\Text::message($e->getMessage())], $e->getMessage() === 'Conversation not found.' ? 403 : 409);
         }
     }
 
@@ -179,9 +179,9 @@ class KnowledgeassistantLmsController extends LmsController
     {
         try {
             (new KnowledgeChatConversationService())->restoreOwned((int)($_POST['conversation_id'] ?? 0), $this->userId());
-            $this->json(['success' => true, 'message' => 'Conversation restored.']);
+            $this->json(['success' => true, 'message' => \Plugin\KnowledgeAssistant\Core\Support\Text::t('Conversation restored.')]);
         } catch (RuntimeException $e) {
-            $this->json(['success' => false, 'message' => $e->getMessage()], $e->getMessage() === 'Conversation not found.' ? 403 : 409);
+            $this->json(['success' => false, 'message' => \Plugin\KnowledgeAssistant\Core\Support\Text::message($e->getMessage())], $e->getMessage() === 'Conversation not found.' ? 403 : 409);
         }
     }
 
@@ -189,11 +189,11 @@ class KnowledgeassistantLmsController extends LmsController
     {
         try {
             $data = (new KnowledgeChatConversationService())->renameOwned((int)($_POST['conversation_id'] ?? 0), $this->userId(), (string)($_POST['title'] ?? ''));
-            $this->json(['success' => true, 'message' => 'Chat renamed.', 'data' => $data]);
+            $this->json(['success' => true, 'message' => \Plugin\KnowledgeAssistant\Core\Support\Text::t('Chat renamed.'), 'data' => $data]);
         } catch (InvalidArgumentException $e) {
-            $this->json(['success' => false, 'message' => $e->getMessage()], 422);
+            $this->json(['success' => false, 'message' => \Plugin\KnowledgeAssistant\Core\Support\Text::message($e->getMessage())], 422);
         } catch (RuntimeException $e) {
-            $this->json(['success' => false, 'message' => $e->getMessage()], $e->getMessage() === 'Conversation not found.' ? 403 : 409);
+            $this->json(['success' => false, 'message' => \Plugin\KnowledgeAssistant\Core\Support\Text::message($e->getMessage())], $e->getMessage() === 'Conversation not found.' ? 403 : 409);
         }
     }
 
@@ -202,10 +202,10 @@ class KnowledgeassistantLmsController extends LmsController
         $messageId = (int)($_POST['message_id'] ?? 0);
         $rating = (int)($_POST['rating'] ?? 0);
         $userId = $this->userId();
-        if (!in_array($rating, [-1, 1], true)) $this->json(['success' => false, 'message' => 'Invalid rating.'], 422);
+        if (!in_array($rating, [-1, 1], true)) $this->json(['success' => false, 'message' => \Plugin\KnowledgeAssistant\Core\Support\Text::t('Invalid rating.')], 422);
         $sql = 'SELECT m.id FROM knowledge_chat_messages m JOIN knowledge_chat_conversations c ON c.id = m.conversation_id WHERE m.id = ' . $messageId . " AND m.role = 'assistant' AND c.user_id = " . $userId;
         $res = sql_query($sql);
-        if (!$res || !sql_fetch_assoc($res)) $this->json(['success' => false, 'message' => 'Message not found.'], 404);
+        if (!$res || !sql_fetch_assoc($res)) $this->json(['success' => false, 'message' => \Plugin\KnowledgeAssistant\Core\Support\Text::t('Message not found.')], 404);
         sql_query('DELETE FROM knowledge_chat_feedback WHERE message_id = ' . $messageId . ' AND user_id = ' . $userId);
         $ok = sql_query('INSERT INTO knowledge_chat_feedback (message_id, user_id, rating, created_at) VALUES (' . $messageId . ', ' . $userId . ', ' . $rating . ', ' . sql_get_current_date() . ')');
         $this->json(['success' => (bool)$ok]);
@@ -231,6 +231,6 @@ class KnowledgeassistantLmsController extends LmsController
 
     private function logError(Throwable $e): void
     {
-        sql_query("INSERT INTO knowledge_chat_events (event_type, user_id, details_json, created_at) VALUES ('provider_error', " . $this->userId() . ", '" . sql_escape_string(json_encode(['type' => get_class($e), 'message' => $e->getMessage()])) . "', " . sql_get_current_date() . ')');
+        sql_query("INSERT INTO knowledge_chat_events (event_type, user_id, details_json, created_at) VALUES ('provider_error', " . $this->userId() . ", '" . sql_escape_string(json_encode(['type' => get_class($e), 'message' => \Plugin\KnowledgeAssistant\Core\Support\Text::message($e->getMessage())])) . "', " . sql_get_current_date() . ')');
     }
 }

@@ -5,6 +5,10 @@
     var form = document.getElementById('cc-courseform');
     if (!form || form.dataset.stream !== '1' || !window.fetch || !window.FormData || !window.AbortController || !window.TextDecoder) return;
     var busy = false;
+    // the texts shown to a person, in the language of the LMS: the page gives them (English words -> translated); an unknown text is shown in English
+    var texts = {};
+    try { texts = JSON.parse(form.dataset.texts || '{}') || {}; } catch (e) { texts = {}; }
+    function tr(text) { return Object.prototype.hasOwnProperty.call(texts, text) && texts[text] ? texts[text] : text; }
 
     // Reads the reply: a stream of events (delta, done, error), or plain JSON (an error with a status code, or a site where streaming is off).
     async function readAnswer(response, onDelta) {
@@ -34,7 +38,7 @@
             blocks.forEach(handle);
         }
         if (buffer.trim()) handle(buffer);
-        if (!result) throw new Error('The lesson was interrupted. Please try again.');
+        if (!result) throw new Error(tr('The lesson was interrupted. Please try again.'));
         return result;
     }
 
@@ -62,10 +66,10 @@
         }
         Array.prototype.forEach.call(writeButtons(), function (b) { if (b !== button) b.disabled = true; });
         button.type = 'button';
-        button.textContent = 'Stop';
+        button.textContent = tr('Stop');
         // the click that stops must not also reach the form's own listener, which would start a new lesson as soon as the stop has finished
         button.onclick = function (event) { event.preventDefault(); event.stopPropagation(); stopper.abort(); };
-        status.textContent = 'Writing…';
+        status.textContent = tr('Writing…');
         var started = false;
         try {
             var response = await fetch('index.php?r=alms/coursecreator/streamlesson', {method: 'POST', body: data, credentials: 'same-origin', signal: stopper.signal});
@@ -74,16 +78,16 @@
                 box.value += text;
                 box.scrollTop = box.scrollHeight;
             });
-            if (!json.success) throw new Error(json.message || 'The lesson could not be written.');
+            if (!json.success) throw new Error(json.message || tr('The lesson could not be written.'));
             box.value = json.body || box.value;
-            status.textContent = 'The lesson was written. Read it and change what you need.';
-            oldLabel = 'Write it again with AI (replaces the text above)';
+            status.textContent = tr('The lesson was written. Read it and change what you need.');
+            oldLabel = tr('Write it again with AI (replaces the text above)');
         } catch (error) {
             if (error && error.name === 'AbortError') {
-                status.textContent = started ? 'Stopped. This text is not saved yet: press Save to keep it, or write it again.' : 'Stopped.';
+                status.textContent = started ? tr('Stopped. This text is not saved yet: press Save to keep it, or write it again.') : tr('Stopped.');
             } else {
                 if (started) box.value = oldText;
-                status.textContent = (error && error.message) || 'The lesson could not be written.';
+                status.textContent = (error && error.message) || tr('The lesson could not be written.');
             }
         } finally {
             button.type = 'submit';

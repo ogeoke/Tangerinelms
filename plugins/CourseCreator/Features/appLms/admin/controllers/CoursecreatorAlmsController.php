@@ -51,7 +51,7 @@ class CoursecreatorAlmsController extends AlmsController
                 $params['overview'] = $service->overview($courseId);
                 $params['unanswered'] = $service->unansweredQuestions($courseId);
             } catch (\RuntimeException $e) {
-                UIFeedback::error($this->e($e->getMessage()));
+                UIFeedback::error($this->e($this->t($e->getMessage())));
             }
         }
         $this->flash();
@@ -94,7 +94,7 @@ class CoursecreatorAlmsController extends AlmsController
         try {
             $draft = (new CourseCreatorService())->draft($id, $this->userId());
         } catch (\RuntimeException $e) {
-            $this->redirect('show', ['error' => $e->getMessage()]);
+            $this->redirect('show', ['error' => $this->t($e->getMessage())]);
         }
         if ($draft['kind'] !== DraftRepository::KIND_COURSE) {
             $this->redirect('draft', ['id' => $id]);
@@ -194,23 +194,23 @@ class CoursecreatorAlmsController extends AlmsController
             $service->saveCourse($this->userId(), $id, $_POST);
             if (isset($_POST['create'])) {
                 $built = $service->createCourse($this->userId(), $id);
-                $this->redirect('draft', ['id' => $id, 'ok' => 'The course was created in preparation status, closed to learners.'
-                    . ($built['failed'] ? ' These lessons could not be added: ' . implode(', ', $built['failed']) . '.' : '')
-                    . (!empty($built['images_failed']) ? ' ' . (int)$built['images_failed'] . ' picture(s) could not be added; add them in the course administration.' : '')
-                    . (!empty($built['files_failed']) ? ' ' . (int)$built['files_failed'] . ' file(s) could not be added; add them in the course administration.' : '')]);
+                $this->redirect('draft', ['id' => $id, 'ok' => $this->t('The course was created in preparation status, closed to learners.')
+                    . ($built['failed'] ? ' ' . $this->t('These lessons could not be added: {lessons}.', ['{lessons}' => implode(', ', $built['failed'])]) : '')
+                    . (!empty($built['images_failed']) ? ' ' . $this->t('{n} picture(s) could not be added; add them in the course administration.', ['{n}' => (int)$built['images_failed']]) : '')
+                    . (!empty($built['files_failed']) ? ' ' . $this->t('{n} file(s) could not be added; add them in the course administration.', ['{n}' => (int)$built['files_failed']]) : '')]);
             }
             if (isset($_POST['export'])) {
                 $this->exportAndGo($service, $id);
             }
-            foreach (['image_make' => 'The picture was made. Look at it, and change it if you want a different one.', 'image_upload' => 'The picture was uploaded.', 'image_remove' => 'The picture was removed.',
-                'image_add' => 'A place for a picture was added. Say what it should show, then make the picture or upload your own.', 'image_plan' => 'Places for pictures were added, one for each section. Check what each should show, then make the pictures.',
+            foreach (['image_make' => $this->t('The picture was made. Look at it, and change it if you want a different one.'), 'image_upload' => $this->t('The picture was uploaded.'), 'image_remove' => $this->t('The picture was removed.'),
+                'image_add' => $this->t('A place for a picture was added. Say what it should show, then make the picture or upload your own.'), 'image_plan' => $this->t('Places for pictures were added, one for each section. Check what each should show, then make the pictures.'),
                 'image_make_empty' => null] as $button => $done) {
                 if (isset($_POST[$button]) && preg_match('/^(\d+)-(\d+)(?:-(\d+))?$/', (string)$_POST[$button], $m)) {
                     $message = $this->lessonImage($service, $id, $button, (int)$m[1], (int)$m[2], isset($m[3]) ? (int)$m[3] : 0) ?? $done;
                     $this->redirect('course', ['id' => $id, 'ok' => $message, 'anchor' => 'l' . $m[1] . '-' . $m[2]]);
                 }
             }
-            foreach (['file_upload' => 'The file was attached. Learners will download it from the course.', 'file_remove' => 'The file was removed.'] as $button => $done) {
+            foreach (['file_upload' => $this->t('The file was attached. Learners will download it from the course.'), 'file_remove' => $this->t('The file was removed.')] as $button => $done) {
                 if (isset($_POST[$button]) && preg_match('/^(\d+)-(\d+)(?:-(\d+))?$/', (string)$_POST[$button], $m)) {
                     $this->lessonFile($service, $id, $button, (int)$m[1], (int)$m[2], isset($m[3]) ? (int)$m[3] : 0);
                     $this->redirect('course', ['id' => $id, 'ok' => $done, 'anchor' => 'l' . $m[1] . '-' . $m[2]]);
@@ -218,15 +218,15 @@ class CoursecreatorAlmsController extends AlmsController
             }
             if (isset($_POST['write']) && preg_match('/^(\d+)-(\d+)$/', (string)$_POST['write'], $m)) {
                 $service->writeLesson($this->userId(), $id, (int)$m[1], (int)$m[2]);
-                $this->redirect('course', ['id' => $id, 'ok' => 'The lesson was written. Read it and change what you need.', 'anchor' => 'l' . $m[1] . '-' . $m[2]]);
+                $this->redirect('course', ['id' => $id, 'ok' => $this->t('The lesson was written. Read it and change what you need.'), 'anchor' => 'l' . $m[1] . '-' . $m[2]]);
             }
-            $this->redirect('course', ['id' => $id, 'ok' => 'Your changes were saved.']);
+            $this->redirect('course', ['id' => $id, 'ok' => $this->t('Your changes were saved.')]);
         } catch (\Plugin\KnowledgeAssistant\Core\Ai\AiException | \InvalidArgumentException | \RuntimeException $e) {
             $this->problem($e, $this->saveFeature(), 0);
-            $this->redirect('course', ['id' => $id, 'error' => $e->getMessage()]);
+            $this->redirect('course', ['id' => $id, 'error' => $this->t($e->getMessage())]);
         } catch (\Throwable $e) {
             $this->logFailure($e, $this->saveFeature());
-            $this->redirect('course', ['id' => $id, 'error' => 'That could not be done right now. Your changes were saved if you pressed Save. Please try again later.']);
+            $this->redirect('course', ['id' => $id, 'error' => $this->t('That could not be done right now. Your changes were saved if you pressed Save. Please try again later.')]);
         }
     }
 
@@ -235,7 +235,7 @@ class CoursecreatorAlmsController extends AlmsController
         try {
             $draft = (new CourseCreatorService())->draft((int)\FormaLms\lib\Get::req('id', DOTY_INT, 0), $this->userId());
         } catch (\RuntimeException $e) {
-            $this->redirect('show', ['error' => $e->getMessage()]);
+            $this->redirect('show', ['error' => $this->t($e->getMessage())]);
         }
         if ($draft['kind'] === DraftRepository::KIND_COURSE && $draft['course_id'] === 0 && $draft['status'] === DraftRepository::STATUS_DRAFT) {
             $this->redirect('course', ['id' => $draft['id']]);
@@ -257,14 +257,15 @@ class CoursecreatorAlmsController extends AlmsController
         $id = (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0);
         try {
             $built = (new CourseCreatorService())->addToTest($this->userId(), $id, (string)($_POST['title'] ?? ''), is_array($_POST['q'] ?? null) ? $_POST['q'] : []);
-            $this->redirect('draft', ['id' => $id, 'ok' => 'The test "' . $built['title'] . '" was made in the course with ' . $built['questions'] . ' question' . ($built['questions'] === 1 ? '' : 's')
-                . '. It is hidden from learners. Open it in the course to set its options, check the questions and make it visible.']);
+            $this->redirect('draft', ['id' => $id, 'ok' => $built['questions'] === 1
+                ? $this->t('The test "{title}" was made in the course with 1 question. It is hidden from learners. Open it in the course to set its options, check the questions and make it visible.', ['{title}' => $built['title']])
+                : $this->t('The test "{title}" was made in the course with {n} questions. It is hidden from learners. Open it in the course to set its options, check the questions and make it visible.', ['{title}' => $built['title'], '{n}' => $built['questions']])]);
         } catch (\Plugin\KnowledgeAssistant\Core\Ai\AiException | \InvalidArgumentException | \RuntimeException $e) {
             $this->problem($e, 'test', 0);
-            $this->redirect('draft', ['id' => $id, 'error' => $e->getMessage()]);
+            $this->redirect('draft', ['id' => $id, 'error' => $this->t($e->getMessage())]);
         } catch (\Throwable $e) {
             $this->logFailure($e, 'test');
-            $this->redirect('draft', ['id' => $id, 'error' => 'The test could not be made right now. Nothing was added. Please try again later.']);
+            $this->redirect('draft', ['id' => $id, 'error' => $this->t('The test could not be made right now. Nothing was added. Please try again later.')]);
         }
     }
 
@@ -275,13 +276,13 @@ class CoursecreatorAlmsController extends AlmsController
         $courseId = (int)\FormaLms\lib\Get::req('course_id', DOTY_INT, 0);
         try {
             $id = (new CourseCreatorService())->draftFaqs($this->userId(), $courseId, is_array($_POST['q'] ?? null) ? $_POST['q'] : []);
-            $this->redirect('draft', ['id' => $id, 'ok' => 'The FAQ answers are ready. Read them carefully before you use them.']);
+            $this->redirect('draft', ['id' => $id, 'ok' => $this->t('The FAQ answers are ready. Read them carefully before you use them.')]);
         } catch (\Plugin\KnowledgeAssistant\Core\Ai\AiException | \InvalidArgumentException | \RuntimeException $e) {
             $this->problem($e, 'faqs', $courseId);
-            $this->redirect('show', ['course_id' => $courseId, 'error' => $e->getMessage()]);
+            $this->redirect('show', ['course_id' => $courseId, 'error' => $this->t($e->getMessage())]);
         } catch (\Throwable $e) {
             $this->logFailure($e, 'faqs');
-            $this->redirect('show', ['course_id' => $courseId, 'error' => 'The FAQ answers could not be drafted right now. Please try again later.']);
+            $this->redirect('show', ['course_id' => $courseId, 'error' => $this->t('The FAQ answers could not be drafted right now. Please try again later.')]);
         }
     }
 
@@ -292,12 +293,12 @@ class CoursecreatorAlmsController extends AlmsController
         $courseId = (int)\FormaLms\lib\Get::req('course_id', DOTY_INT, 0);
         try {
             $n = (new CourseCreatorService())->dismissQuestions($this->userId(), $courseId, is_array($_POST['q'] ?? null) ? $_POST['q'] : []);
-            $this->redirect('show', ['course_id' => $courseId, 'ok' => $n . ' question' . ($n === 1 ? ' was' : 's were') . ' set aside.']);
+            $this->redirect('show', ['course_id' => $courseId, 'ok' => $n === 1 ? $this->t('1 question was set aside.') : $this->t('{n} questions were set aside.', ['{n}' => $n])]);
         } catch (\InvalidArgumentException | \RuntimeException $e) {
-            $this->redirect('show', ['course_id' => $courseId, 'error' => $e->getMessage()]);
+            $this->redirect('show', ['course_id' => $courseId, 'error' => $this->t($e->getMessage())]);
         } catch (\Throwable $e) {
             $this->logFailure($e, 'dismiss');
-            $this->redirect('show', ['course_id' => $courseId, 'error' => 'That could not be done right now. Please try again later.']);
+            $this->redirect('show', ['course_id' => $courseId, 'error' => $this->t('That could not be done right now. Please try again later.')]);
         }
     }
 
@@ -314,14 +315,15 @@ class CoursecreatorAlmsController extends AlmsController
         $id = (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0);
         try {
             $built = (new CourseCreatorService())->addToFaq($this->userId(), $id, (string)($_POST['title'] ?? ''), is_array($_POST['f'] ?? null) ? $_POST['f'] : []);
-            $this->redirect('draft', ['id' => $id, 'ok' => 'The FAQ "' . $built['title'] . '" was made in the course with ' . $built['items'] . ' question' . ($built['items'] === 1 ? '' : 's')
-                . '. It is hidden from learners. Open it in the course, read the answers and make it visible.']);
+            $this->redirect('draft', ['id' => $id, 'ok' => $built['items'] === 1
+                ? $this->t('The FAQ "{title}" was made in the course with 1 question. It is hidden from learners. Open it in the course, read the answers and make it visible.', ['{title}' => $built['title']])
+                : $this->t('The FAQ "{title}" was made in the course with {n} questions. It is hidden from learners. Open it in the course, read the answers and make it visible.', ['{title}' => $built['title'], '{n}' => $built['items']])]);
         } catch (\Plugin\KnowledgeAssistant\Core\Ai\AiException | \InvalidArgumentException | \RuntimeException $e) {
             $this->problem($e, 'faq', 0);
-            $this->redirect('draft', ['id' => $id, 'error' => $e->getMessage()]);
+            $this->redirect('draft', ['id' => $id, 'error' => $this->t($e->getMessage())]);
         } catch (\Throwable $e) {
             $this->logFailure($e, 'faq');
-            $this->redirect('draft', ['id' => $id, 'error' => 'The FAQ could not be made right now. Nothing was added. Please try again later.']);
+            $this->redirect('draft', ['id' => $id, 'error' => $this->t('The FAQ could not be made right now. Nothing was added. Please try again later.')]);
         }
     }
 
@@ -333,7 +335,7 @@ class CoursecreatorAlmsController extends AlmsController
         try {
             $this->exportAndGo(new CourseCreatorService(), $id);
         } catch (\InvalidArgumentException | \RuntimeException $e) {
-            $this->redirect('draft', ['id' => $id, 'error' => $e->getMessage()]);
+            $this->redirect('draft', ['id' => $id, 'error' => $this->t($e->getMessage())]);
         }
     }
 
@@ -405,7 +407,14 @@ class CoursecreatorAlmsController extends AlmsController
                 @set_time_limit(300);
                 $made = $service->makeEmptyImages($userId, $id, $module, $lesson);
 
-                return $made['made'] . ' picture' . ($made['made'] === 1 ? ' was' : 's were') . ' made.' . ($made['left'] > 0 ? ' ' . $made['left'] . ' still to make' . ($made['error'] !== '' ? ' (' . $made['error'] . ')' : ': press the button again for the next ones.') : '');
+                $text = $made['made'] === 1 ? $this->t('1 picture was made.') : $this->t('{n} pictures were made.', ['{n}' => $made['made']]);
+                if ($made['left'] > 0) {
+                    $text .= ' ' . ($made['error'] !== ''
+                        ? $this->t('{n} still to make ({reason}).', ['{n}' => $made['left'], '{reason}' => $this->t($made['error'])])
+                        : $this->t('{n} still to make: press the button again for the next ones.', ['{n}' => $made['left']]));
+                }
+
+                return $text;
             case 'image_remove':
                 $service->removeImage($userId, $id, $module, $lesson, $index);
 
@@ -507,9 +516,9 @@ class CoursecreatorAlmsController extends AlmsController
         $id = (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0);
         try {
             (new CourseCreatorService())->useDescription($this->userId(), $id, !empty($_POST['with_objectives']));
-            $this->redirect('draft', ['id' => $id, 'ok' => 'The course description was replaced with this draft.']);
+            $this->redirect('draft', ['id' => $id, 'ok' => $this->t('The course description was replaced with this draft.')]);
         } catch (\InvalidArgumentException | \RuntimeException $e) {
-            $this->redirect('draft', ['id' => $id, 'error' => $e->getMessage()]);
+            $this->redirect('draft', ['id' => $id, 'error' => $this->t($e->getMessage())]);
         }
     }
 
@@ -521,9 +530,9 @@ class CoursecreatorAlmsController extends AlmsController
             $service = new CourseCreatorService();
             $courseId = $service->draft($id, $this->userId())['course_id'];
             $service->discard($this->userId(), $id);
-            $this->redirect('show', ['course_id' => $courseId, 'ok' => 'The draft was discarded.']);
+            $this->redirect('show', ['course_id' => $courseId, 'ok' => $this->t('The draft was discarded.')]);
         } catch (\InvalidArgumentException | \RuntimeException $e) {
-            $this->redirect('show', ['error' => $e->getMessage()]);
+            $this->redirect('show', ['error' => $this->t($e->getMessage())]);
         }
     }
 
@@ -532,13 +541,13 @@ class CoursecreatorAlmsController extends AlmsController
     {
         try {
             $id = $draft(new CourseCreatorService(), $this->userId());
-            $this->redirect($next, ['id' => $id, 'ok' => 'The draft is ready. Read it carefully before you use it.']);
+            $this->redirect($next, ['id' => $id, 'ok' => $this->t('The draft is ready. Read it carefully before you use it.')]);
         } catch (\Plugin\KnowledgeAssistant\Core\Ai\AiException | \InvalidArgumentException | \RuntimeException $e) {
             $this->problem($e, $feature, $courseId);
-            $this->redirect('show', ['course_id' => $courseId, 'error' => $e->getMessage()]);
+            $this->redirect('show', ['course_id' => $courseId, 'error' => $this->t($e->getMessage())]);
         } catch (\Throwable $e) {
             $this->logFailure($e, $feature);
-            $this->redirect('show', ['course_id' => $courseId, 'error' => 'The draft could not be made right now. Please try again later.']);
+            $this->redirect('show', ['course_id' => $courseId, 'error' => $this->t('The draft could not be made right now. Please try again later.')]);
         }
     }
 
@@ -642,6 +651,14 @@ class CoursecreatorAlmsController extends AlmsController
         if (!empty($flash['error'])) {
             UIFeedback::error($this->e($flash['error']));
         }
+    }
+
+    /** a text of this screen, in the language of the LMS; a message a service threw (English) is translated too */
+    private function t(string $text, array $subs = []): string
+    {
+        $out = \Plugin\KnowledgeAssistant\Core\Support\Text::message($text, 'coursecreator');
+
+        return $subs ? strtr($out, array_map('strval', $subs)) : $out;
     }
 
     private function e($value): string

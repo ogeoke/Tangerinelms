@@ -2,7 +2,7 @@
 
 Ask questions about your own learning data in plain words, such as **"who is overdue on compliance?"**, and get a table back. For administrators.
 
-It is its own plugin. It **requires AiCore** (the provider, key, model and usage count) and nothing else: it uses no code from any other plugin (a test checks this).
+It is its own plugin. It **requires the Knowledge AI Assistant** (its provider, key, model and usage count, entered once on that plugin's Settings tab) and nothing else: it uses only that plugin's AI engine and no other code from any plugin (a test checks this).
 
 ## How it works, and why it is safe
 
@@ -54,7 +54,7 @@ To add a report: add it to `Catalogue::REPORTS`, add its query to `Reports::run(
 | `admininsights_max_rows` | 200 | rows shown on the screen (a CSV has up to 5000) |
 | `admininsights_hourly_limit` | 30 | questions one administrator can ask the AI in an hour |
 
-Running a report (from the list or after a question) is limited to 300 an hour per administrator. Overdue and due soon let the database leave out the enrolments that cannot be in the answer (the part of the due date rule the database can decide: see `Reports::dueWindow()`), then apply the whole rule to every enrolment that is left; they look at up to 20,000 of those and say so when a site has more (choose a course to narrow it). Before this, the first 20,000 enrolments of any kind were looked at, in course order, so on a big site learners in later courses were missed: on a test site of 120,000 enrolments the answer was 10,026 overdue when the true number was 19,130. Every AI call is counted by AiCore under `admininsights` and respects the site's monthly allowance.
+Running a report (from the list or after a question) is limited to 300 an hour per administrator. Overdue and due soon let the database leave out the enrolments that cannot be in the answer (the part of the due date rule the database can decide: see `Reports::dueWindow()`), then apply the whole rule to every enrolment that is left; they look at up to 20,000 of those and say so when a site has more (choose a course to narrow it). Before this, the first 20,000 enrolments of any kind were looked at, in course order, so on a big site learners in later courses were missed: on a test site of 120,000 enrolments the answer was 10,026 overdue when the true number was 19,130. Every AI call is counted by the Knowledge AI Assistant under `admininsights` and respects the site's monthly allowance.
 
 ## Audit
 
@@ -62,7 +62,7 @@ Each run is recorded in the audit log as `admin_insights.report_run` (report, wh
 
 ## Install
 
-1. AiCore must be installed and active (the Plugin Manager enforces it).
+1. The Knowledge AI Assistant (2.0 or later) must be installed and active (the Plugin Manager enforces it).
 2. Install and activate **AdminInsights**. It makes no tables. It adds the menu entry **Admin Insights (AI)** under the administration menu, for administrators and god administrators.
 
 ## Not in this version
@@ -82,4 +82,4 @@ The tests use no database, no browser and no AI provider. The queries have been 
 
 They cover the options and periods, the due-date rule, the course matching, the AI's answer (including hostile ones: SQL in a course or in the days, a report that does not exist, instructions in the question), the scope (god administrator, administrator, nobody, no courses), every report's output and its SQL, the service (limits, audit without data, refusing a course that is not allowed), the CSV, the screen's escaping, the controller's checks and the independence of the plugin. They were also run against 74 deliberate breaks of the code; each break made them fail.
 
-**Audit log.** Every event this plugin writes, including refusals and failures (with a reason code, never the words), is listed in `plugins/AiCore/AUDIT.md`; a test keeps that list and the code the same.
+**Audit log.** Every event this plugin writes, including refusals and failures (with a reason code, never the words), is listed in `plugins/KnowledgeAssistant/AUDIT.md`; a test keeps that list and the code the same.

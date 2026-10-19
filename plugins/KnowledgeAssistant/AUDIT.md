@@ -48,13 +48,18 @@ The first column is checked by a test: an event type in the code that is not lis
 
 ## Covered by the LMS itself
 
-- **Settings of the AI plugins** (provider, model, key, allow private endpoints, picture model, streaming, the Course Creator limits ...) are saved by the LMS's own settings screen, which already records every changed value as a "Core App Setting Update" (`settings.updated`). A setting of type password (the keys) is recorded as `[redacted]`. Nothing extra is needed here.
+- **Settings of the AI plugins.** Every way to change one is recorded, as old and new value, and a key is shown as `[redacted]` (only the fact that it was replaced):
+  - the Knowledge AI Assistant's Settings tab (provider, model, key, where the AI runs, search by meaning, pictures, privacy link, the master switch): `settings.updated`, "Knowledge Assistant Settings Update";
+  - **Test connection** on that tab (it sends a request to the AI company with the stored key): `settings.connection_tested`, with the provider and whether it worked, never the key or the answer;
+  - the Usage and limits tab (allowance, tenant allowances, prices, alert addresses, days unanswered questions are kept): the `aicore.*` events above;
+  - the LMS's own configuration screen for the plugin settings (the course help limits, the Course Creator and Admin Insights limits ...): "Core App Setting Update" (`settings.updated`), a password-type setting as `[redacted]`.
+- **Language management.** The texts of the AI screens are keys of the LMS's Language management, so everything an administrator does to them is recorded by the LMS: Language Creation, Language Edit, Language Deletion, Language Export, Language Import, Language Label Edit (also in the side-by-side view and inline), Language Label Reset, Language Key Creation, Language Key Deletion. Importing a plugin's English texts when it is installed or updated is part of the plugin's install or update, which the Plugin Manager records.
 - **Switching a plugin on or off** is recorded by the Plugin Manager (`plugin` category).
 - **Knowledge Assistant** administrator actions (settings, index, chats, gaps) are recorded by that plugin.
 
 ## Not recorded, on purpose
 
-- **What learners ask the Course Assistant, and what it answers.** That is private, and an audit log is read by many. The Course Assistant keeps only counts of use (`knowledge_course_events`) and the tokens (AI usage screen). The one exception is the optional list of unanswered questions, kept cleaned and without who asked, only when the platform sets a number of days; it is changed and deleted through the events above.
-- **A learner's conversation with the Course Assistant** (what they asked and were answered, kept so that a follow-up is understood) is theirs alone: no administrator and no report sees it, and the audit log does not record it. See `PRIVACY.md`.
+- **What learners ask the course help, and what it answers.** That is private, and an audit log is read by many. The course help keeps, apart from the learner's own chats, only counts of use (`knowledge_course_events`) and the tokens (Usage and limits tab). The one exception is the optional list of unanswered questions, kept cleaned and without who asked, only when the platform sets a number of days; it is changed and deleted through the events above.
+- **A learner's chat in a course** (what they asked and were answered, kept so that a follow-up is understood) is theirs alone: no administrator and no report sees it, and the audit log does not record it. See `PRIVACY.md`.
 - **The mobile API** (`/api/course-assistant`) is the same service as the web panel and is recorded the same way: not at all, for the reasons above.
 - **A request refused for the author's own mistake** (an empty box, a file that is not a picture, a bad number) is not an event: it is not an incident.

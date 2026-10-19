@@ -647,7 +647,7 @@ check('service: the overview of a forbidden course is refused', throws(function 
 
 // --- the screens escape everything the AI or the author wrote
 if (!function_exists('getContentHeader')) { function getContentHeader($title, $breadcrumbs = []) { return '<h1>' . $title . '</h1>'; } }
-if (!class_exists('Lang', false)) { class Lang { public static function t($key, $module = '') { return $key; } } }
+if (!class_exists('Lang', false)) { class Lang { public static function t($key, $module = '', $subs = [], $lang = false, $default = false) { return $default !== false ? $default : $key; } } }
 function renderView(string $view, array $vars): string
 {
     extract($vars);

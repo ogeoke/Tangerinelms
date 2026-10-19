@@ -1,6 +1,8 @@
-# AI Core
+# The AI engine of the Knowledge AI Assistant
 
-The shared base of every AI plugin. It holds the things that must exist once, whatever AI features a site has:
+(Until version 2.0 this was a plugin of its own, **the Knowledge AI Assistant**. It is now part of the Knowledge AI Assistant: one plugin, one settings screen. The table names `aicore_*` and the audit event names `aicore.*` kept their names so that nothing stored had to move.)
+
+The AI engine every AI feature uses: the Knowledge chat, the course help, the Course Creator and Admin Insights. It holds the things that must exist once:
 
 | What | Where |
 | --- | --- |
@@ -11,17 +13,15 @@ The shared base of every AI plugin. It holds the things that must exist once, wh
 | A per-user rate limit for each AI feature | `Limit/RateLimiter` (table `aicore_rate_limits`) |
 | Reading the text of docx, pdf, txt and csv files | `Text/FileTextExtractor` |
 
-It has one screen, **AI usage and limits** (version 1.4), for the platform's super administrator only; see "Usage and the monthly allowance". It is installed and switched on from the Plugin Manager; its settings are in the Plugin Manager too.
+Its settings are on the Knowledge AI Assistant's **Settings** tab (provider, key, model, where the AI runs, search by meaning, pictures, privacy link). Its one other screen, **Usage and limits**, is a tab of the same administration, for the platform's super administrator only; see "Usage and the monthly allowance". The code is in `src/Core/`.
 
 ```
-KnowledgeAssistant   CourseAssistant   CourseCreator
-          \                 |                 /
-                        AiCore
+Knowledge AI Assistant  (engine in src/Core, course help in src/Course)
+        ^                ^
+  CourseCreator     AdminInsights
 ```
 
-The AI plugins depend on AiCore, **never on each other**. AiCore depends on none of them (a test checks that no AiCore file names
-another plugin). Activate AiCore first; the Plugin Manager enforces it, and will not deactivate or uninstall AiCore while an AI plugin
-that needs it is active.
+Course Creator and Admin Insights depend on the Knowledge AI Assistant (it must be active first; the Plugin Manager enforces it) and **never on each other**. The engine depends on none of them (a test checks that no file of `src/Core` names another plugin).
 
 ## Settings
 
@@ -48,8 +48,8 @@ that needs it is active.
 | `knowledgeassistant_azure_api_version` | 2024-10-21 | Azure OpenAI only: the API version |
 
 **Nothing to enter twice.** A setting left empty here falls back to the same setting of the Knowledge Assistant
-(`knowledgeassistant_provider`, `_api_key`, `_model`, ...), where the key was entered before AiCore existed. A site that already
-runs the Knowledge Assistant keeps working; to move to AiCore, enter the key here. A value set here always wins.
+(`knowledgeassistant_provider`, `_api_key`, `_model`, ...), where the key was entered before the Knowledge AI Assistant existed. A site that already
+runs the Knowledge Assistant keeps working; to move to the Knowledge AI Assistant, enter the key here. A value set here always wins.
 
 ## Providers
 
@@ -79,7 +79,7 @@ switch to a different embeddings model the index is built again, and search by w
 
 ## Streaming
 
-The Knowledge Assistant (the floating widget and the full page) and the Course Assistant (a question or a summary) show the answer
+The Knowledge Assistant (the floating widget and the full page) and the course help (a question or a summary) show the answer
 as it is written, instead of after a wait. A quiz is not streamed (it is data, not text), and neither are the one-shot structured
 answers of Admin Insights and the Course Creator. The mobile API (`api.knowledge-ai.php`) is unchanged.
 
@@ -141,17 +141,17 @@ Each site has its own allowance, **and only the platform's super administrator d
 
 On the AI usage and limits screen (super administrator only):
 
-- **One allowance for the platform and one for each tenant.** The platform's is `knowledgeassistant_monthly_token_limit`. A tenant's is set in the table of tenants (an empty box means it follows the default), and a **default for every tenant** is set under it. They are kept in `aicore_tenant_limits`, not in the tenant's own settings, so **a tenant administrator cannot raise its own allowance**. Every site is counted on its own: a tenant that uses its allowance does not stop another. 0 means no limit. While the platform has set neither an allowance for a tenant nor a default, a tenant's own AI Core setting applies, as it did before; the screen says so ("not set by the platform").
+- **One allowance for the platform and one for each tenant.** The platform's is `knowledgeassistant_monthly_token_limit`. A tenant's is set in the table of tenants (an empty box means it follows the default), and a **default for every tenant** is set under it. They are kept in `aicore_tenant_limits`, not in the tenant's own settings, so **a tenant administrator cannot raise its own allowance**. Every site is counted on its own: a tenant that uses its allowance does not stop another. 0 means no limit. While the platform has set neither an allowance for a tenant nor a default, a tenant's own the Knowledge AI Assistant setting applies, as it did before; the screen says so ("not set by the platform").
 - **Alerts.** When a site's use passes **80%** and when it reaches **100%** (its AI features then pause until the 1st), the platform is told once for that month: an audit event (`aicore.allowance_warning`, `aicore.allowance_reached`) and, if you typed addresses (up to 5) under "Prices and alerts", an e-mail with the site, the figures and the day the count restarts. A notice that cannot be e-mailed never stops the AI call.
 - **Money.** Type what a million tokens cost you for text, pictures and embeddings (they are priced very differently) and the screen shows an estimate next to the tokens, for the platform, each feature and each tenant. It is an estimate: the invoice of your AI provider decides. With no price set, no money is shown.
-- **Learners.** The Course Assistant limits each learner (5 questions a minute, 30 an hour, 100 a day by default; `knowledgeassistant_course_per_minute`, `_per_hour`, `_per_day`).
+- **Learners.** The course help limits each learner (5 questions a minute, 30 an hour, 100 a day by default; `knowledgeassistant_course_per_minute`, `_per_hour`, `_per_day`).
 
 ### The AI usage and limits screen (version 1.4)
 
 Menu: Admin area, under the settings group, "AI usage and limits" (`index.php?r=adm/knowledgeusage/usage`). **Only the platform's super administrator** (the god administrator, on the platform site) can open it or its menu entry: any other administrator, and the god administrator of a tenant, get "Access denied" (`Usage\UsageAccess`). It shows, in **tokens only**:
 
 - this month's use of the platform, against its monthly allowance (a bar, the percentage, last month, the day the count restarts, a warning from 80% and a notice when the AI is paused);
-- the use by feature (Knowledge Assistant, Course Assistant, Course Creator, Admin Insights, recommendations), with calls and share;
+- the use by feature (Knowledge Assistant, course help, Course Creator, Admin Insights, recommendations), with calls and share;
 - the use for each of the last 30 days;
 - the use of every tenant this month, each one a link to that tenant's own figures (the same page with `&tenant=N`);
 - a form for the platform's monthly allowance (0 = no limit). The change is a POST with a session token, checked as a whole number from 0 to 2,000,000,000, written to the platform's setting row only (a tenant's own row is never touched), and audited as `aicore.limit_changed` with the old and new number.
@@ -168,19 +168,19 @@ Not shown, on purpose: any question or answer (the usage table does not hold the
 
 ### Unanswered learner questions (version 1.5)
 
-When the Course Assistant finds nothing in a course to answer a learner's question from, it can hand the question to AiCore (`Unanswered\UnansweredStore::record()`), so the Course Creator can later draft FAQ answers. The two plugins do not know each other; both only use AiCore.
+When the course help finds nothing in a course to answer a learner's question from, it can hand the question to the Knowledge AI Assistant (`Unanswered\UnansweredStore::record()`), so the Course Creator can later draft FAQ answers. The two plugins do not know each other; both only use the Knowledge AI Assistant.
 
-- **Off by default.** The setting `knowledgeassistant_unanswered_days` (0 to 365) is how many days questions are kept; **0 keeps nothing** (nothing is written). The platform's value is set on the AI usage and limits screen, "Unanswered learner questions" (super admin only; audited as `aicore.unanswered_days_changed`; setting it to 0 deletes what the platform holds). A tenant has its own value in its AI Core settings.
+- **Off by default.** The setting `knowledgeassistant_unanswered_days` (0 to 365) is how many days questions are kept; **0 keeps nothing** (nothing is written). The platform's value is set on the AI usage and limits screen, "Unanswered learner questions" (super admin only; audited as `aicore.unanswered_days_changed`; setting it to 0 deletes what the platform holds). A tenant has its own value in its the Knowledge AI Assistant settings.
 - **What is kept**: the question cleaned (web addresses, e-mail addresses, telephone numbers and long digit strings replaced; control characters removed; at most 300 characters; too short or number-only questions dropped), the course, how many times it was asked, first and last time, and a status (open, drafted, dismissed). **Never who asked** (no user id, no name), and never the answer. The same question in other capitals or punctuation counts as one.
 - At most 300 questions are kept for a course (when a new one comes and there are 300, the one not asked for the longest time is deleted); anything older than the days set is deleted (this runs when a new question is recorded, so with no new questions old ones wait until the next one or until the setting is changed to 0). Tenants are separate: every read and write is limited to the current tenant.
 - A failure to record never changes what the learner sees.
 - Table `aicore_unanswered` (scripts for MySQL and MSSQL in `db/`; the 1.5 update script creates it).
 
-**Audit log.** Every event this plugin writes, including refusals and failures (with a reason code, never the words), is listed in `plugins/AiCore/AUDIT.md`; a test keeps that list and the code the same.
+**Audit log.** Every event this plugin writes, including refusals and failures (with a reason code, never the words), is listed in `plugins/KnowledgeAssistant/AUDIT.md`; a test keeps that list and the code the same.
 
 ## For a developer writing an AI plugin
 
-1. Declare AiCore in `manifest.xml` as a required dependency, and load it in your `Plugin::bootstrap()`:
+1. Declare the Knowledge AI Assistant in `manifest.xml` as a required dependency, and load it in your `Plugin::bootstrap()`:
    `require_once _plugins_ . '/KnowledgeAssistant/Plugin.php';`
 2. Get the provider with `new \Plugin\KnowledgeAssistant\Core\Ai\ProviderFactory('yourplugin')` and call `create()`. Never call OpenAI yourself: the
    factory is what counts the usage and enforces the allowance. It throws `AiException` when the AI is switched off, not configured
@@ -194,15 +194,15 @@ When the Course Assistant finds nothing in a course to answer a learner's questi
 
 ## Install
 
-The PDF reader needs Composer: run `composer install` in `plugins/AiCore` (`smalot/pdfparser`). A site that already installed it in
+The PDF reader needs Composer: run `composer install` in `plugins/the Knowledge AI Assistant` (`smalot/pdfparser`). A site that already installed it in
 `plugins/KnowledgeAssistant` keeps working from there.
 
 ## Upgrading a site that has the Knowledge Assistant 1.4
 
 1. Deploy the code of all three plugins.
-2. In the Plugin Manager: install and activate **AiCore** first (nothing to enter: the key and model already set in the Knowledge
-   Assistant are used until AiCore has its own).
-3. Then update the **Knowledge Assistant** (1.6.0). Then, if wanted, install and activate the **Course Assistant**.
+2. In the Plugin Manager: install and activate **the Knowledge AI Assistant** first (nothing to enter: the key and model already set in the Knowledge
+   Assistant are used until the Knowledge AI Assistant has its own).
+3. Then update the **Knowledge Assistant** (1.6.0). Then, if wanted, install and activate the **course help**.
 4. In Knowledge AI Assistant, run **Rebuild index** (it now also makes the meaning-search data).
 
 ## Tests
@@ -215,15 +215,15 @@ Without a database or an AI provider:
 
 The LMS scheduler task **AI Maintenance Task** (added by the migration `Version20261018000001`; Administration > Scheduler, once a day by default, can be switched off or changed there) deletes what the AI plugins keep for a number of days, **even when nobody uses the assistant any more**:
 
-- learners' conversations with the Course Assistant past `knowledgeassistant_course_memory_days` (and conversations left empty);
+- learners' conversations with the course help past `knowledgeassistant_course_memory_days` (and conversations left empty);
 - unanswered questions past `knowledgeassistant_unanswered_days`;
 - Course Creator drafts, with their pictures, not touched for `coursecreator_draft_days` (180 by default, 0 = keep) and picture folders whose draft is gone (a draft being made into a course is never touched);
 - the call-by-call usage rows older than `knowledgeassistant_usage_keep_months` (13 by default, 0 = keep; the monthly totals stay);
 - the learners' day totals and the finished rate-limit windows.
 
-It deletes by age only and keeps nothing of what it deletes; the scheduler log gets counts only. The platform's own data follows the platform's days; a tenant's data is never kept longer than a year (the most any site can choose), while a shorter period a tenant chose is still applied as it uses the assistant. An AI plugin that keeps data adds its own `Plugin\<Name>\Maintenance\Cleanup` implementing `AiCore\Maintenance\Cleanable`.
+It deletes by age only and keeps nothing of what it deletes; the scheduler log gets counts only. The platform's own data follows the platform's days; a tenant's data is never kept longer than a year (the most any site can choose), while a shorter period a tenant chose is still applied as it uses the assistant. An AI plugin that keeps data adds its own `Plugin\<Name>\Maintenance\Cleanup` implementing `the Knowledge AI Assistant\Maintenance\Cleanable`.
 
 ## Learners' daily tokens and the speed of the counting (version 1.8)
 
-- **Per learner, per day.** The Course Assistant stops a learner who has used `knowledgeassistant_course_daily_tokens` tokens (60000 by default, 0 = no limit) in a day; every AI call made while answering them counts (`Limit/LearnerBudget`, table `aicore_user_day`: a learner number, a day, a total; nothing about what was asked).
+- **Per learner, per day.** The course help stops a learner who has used `knowledgeassistant_course_daily_tokens` tokens (60000 by default, 0 = no limit) in a day; every AI call made while answering them counts (`Limit/LearnerBudget`, table `aicore_user_day`: a learner number, a day, a total; nothing about what was asked).
 - **Running totals.** What a site has used this month is one row (`aicore_usage_month`) that each call adds to, so checking the allowance reads one row. Measured on MySQL 8 and SQL Server 2022 with `tests/cloud-docker/load_ai_usage.php` (invented rows, one small test machine): with 3 million calls already made in a month, checking the allowance took about 0.6 s and recording a call about 0.6 s (the old way added the month up each time); now recording takes under 0.01 s whatever the volume, and the check is one row read; the first check after the upgrade (or of a new month) adds up what was recorded before, once (about 0.6 s at 3 million calls). 8 programs calling at the same moment keep the total exact (`load_ai_concurrent.php`). The call-by-call rows stay for the usage screen and are removed after `knowledgeassistant_usage_keep_months` months.

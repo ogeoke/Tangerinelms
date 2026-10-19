@@ -4,6 +4,14 @@
     'use strict';
     var form = document.getElementById('cc-courseform');
     if (!form || !window.fetch || !window.FormData) return;
+    // the texts shown to a person, in the language of the LMS: the page gives them (English words -> translated); an unknown text is shown in English
+    var texts = {};
+    try { texts = JSON.parse(form.dataset.texts || '{}') || {}; } catch (e) { texts = {}; }
+    function tr(text, vars) {
+        var out = Object.prototype.hasOwnProperty.call(texts, text) && texts[text] ? texts[text] : text;
+        if (vars) Object.keys(vars).forEach(function (name) { out = out.split('{' + name + '}').join(String(vars[name])); });
+        return out;
+    }
     var idField = form.querySelector('input[name="id"]');
     var draftId = idField ? idField.value : '';
     if (!draftId) return;
@@ -53,13 +61,13 @@
         img.alt = picture.alt || '';
         img.className = 'cc-picture-img';
         var note = document.createElement('small');
-        note.textContent = 'Made by AI and marked "AI Generated". AI pictures can be wrong or odd: look at it before you use it.';
+        note.textContent = tr('Made by AI and marked "AI Generated". AI pictures can be wrong or odd: look at it before you use it.');
         if (old) {
             old.parentNode.replaceChild(img, old);
             var oldNote = img.nextElementSibling;
             if (oldNote && oldNote.tagName === 'SMALL') oldNote.textContent = note.textContent;
         } else {
-            var notMade = Array.prototype.filter.call(box.querySelectorAll('p'), function (p) { return /Not made yet/.test(p.textContent); })[0];
+            var notMade = Array.prototype.filter.call(box.querySelectorAll('p'), function (p) { return p.classList.contains('cc-notmade'); })[0];
             if (notMade) {
                 notMade.parentNode.insertBefore(img, notMade);
                 notMade.parentNode.insertBefore(note, notMade);
@@ -67,7 +75,7 @@
             }
         }
         var make = box.querySelector('button[name="image_make"]');
-        if (make) make.textContent = 'Make another with AI (replaces this one)';
+        if (make) make.textContent = tr('Make another with AI (replaces this one)');
     }
 
     async function makeOne(slot) {
@@ -79,13 +87,13 @@
             var response = await fetch('index.php?r=alms/coursecreator/makepicture&id=' + encodeURIComponent(draftId), {method: 'POST', body: data, credentials: 'same-origin'});
             json = await response.json();
         } catch (error) {
-            json = {success: false, message: 'The picture service did not answer. Please try again.'};
+            json = {success: false, message: tr('The picture service did not answer. Please try again.')};
         }
         if (json && json.success) {
             show(slot, json.picture);
             return {ok: true};
         }
-        return {ok: false, message: (json && json.message) || 'The picture could not be made.'};
+        return {ok: false, message: (json && json.message) || tr('The picture could not be made.')};
     }
 
     function submitButtons() {
@@ -103,15 +111,15 @@
         var stopper = slots.length > 1;
         if (stopper) {
             button.type = 'button';
-            button.textContent = 'Stop after this picture';
-            button.onclick = function (event) { event.preventDefault(); event.stopPropagation(); stopAfter = true; button.disabled = true; setLine(report, 'Stopping after this picture…'); };
+            button.textContent = tr('Stop after this picture');
+            button.onclick = function (event) { event.preventDefault(); event.stopPropagation(); stopAfter = true; button.disabled = true; setLine(report, tr('Stopping after this picture…')); };
         } else {
             button.disabled = true;
         }
         for (var i = 0; i < slots.length; i++) {
             if (stopAfter) break;
             var box = holder(slots[i]);
-            setLine(report, 'Making picture ' + (i + 1) + ' of ' + slots.length + ' (this takes up to a minute)…');
+            setLine(report, tr('Making picture {n} of {total} (this takes up to a minute)…', {n: i + 1, total: slots.length}));
             if (box) box.classList.add('is-working');
             var result = await makeOne(slots[i]);
             if (box) box.classList.remove('is-working');
@@ -119,12 +127,12 @@
             made++;
         }
         var left = slots.length - made;
-        if (problem) setLine(report, made + ' made. ' + problem + (left > 1 ? ' ' + (left - 1) + ' more were not tried.' : ''), true);
-        else if (stopAfter && left > 0) setLine(report, made + ' made. Stopped: ' + left + ' left. The pictures made are kept in the draft.');
-        else setLine(report, made === 1 ? 'The picture was made. Look at it, and change it if you want a different one.' : made + ' pictures were made. Look at them, and change any you do not like.');
+        if (problem) setLine(report, tr('{made} made.', {made: made}) + ' ' + problem + (left > 1 ? ' ' + tr('{n} more were not tried.', {n: left - 1}) : ''), true);
+        else if (stopAfter && left > 0) setLine(report, tr('{made} made. Stopped: {left} left. The pictures made are kept in the draft.', {made: made, left: left}));
+        else setLine(report, made === 1 ? tr('The picture was made. Look at it, and change it if you want a different one.') : tr('{made} pictures were made. Look at them, and change any you do not like.', {made: made}));
         button.type = 'submit';
         button.onclick = null;
-        button.textContent = button.name === 'image_make' && made === 1 ? 'Make another with AI (replaces this one)' : label;
+        button.textContent = button.name === 'image_make' && made === 1 ? tr('Make another with AI (replaces this one)') : label;
         buttons.forEach(function (b) { b.disabled = false; });
         busy = false;
         // the lesson may have no empty places left: the button for them is no longer needed

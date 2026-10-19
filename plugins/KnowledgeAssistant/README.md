@@ -42,27 +42,26 @@ reads that learner's own enrolments, deadlines, progress and certificates and an
   the learner data inside the LMS and always gives the plain answer).
 
 **Search by meaning.** The assistant finds Knowledge Repository text by meaning as well as by words ("how do I get my money
-back" finds "Refund policy"). Each chunk gets an embedding from the AI provider, kept by the hash of the chunk text in AiCore's
-`aicore_embeddings` table, so an unchanged chunk is never embedded twice. The question is embedded at ask time and compared with the
+back" finds "Refund policy"). Each chunk gets an embedding from the AI provider, kept by the hash of the chunk text in the `aicore_embeddings` table, so an unchanged chunk is never embedded twice. The question is embedded at ask time and compared with the
 stored vectors; the result is joined with the keyword result and goes through the same confidence rules. If the provider fails, is
 not configured, or nothing is embedded yet, the keyword search works alone, exactly as before.
 
 - Run **Rebuild index** once after updating: it makes the embeddings in batches and stops after about 20 seconds; run it again
   until `pending` is 0. Editing a Knowledge item embeds its new chunks.
 - The settings for it (`semantic_enabled`, `embedding_model`, `embedding_dimensions`, `semantic_floor`, `semantic_ceiling`,
-  `semantic_max_chunks`) are AiCore's now. See the AiCore README.
+  `semantic_max_chunks`) are part of the engine now. See `AI.md`.
 - Each question compares against all stored vectors in PHP. That is fine for thousands of chunks; for a very large repository
   use a smaller `semantic_max_chunks` or an external vector store.
 
-## Version 1.6: built on AiCore
+## Version 2.0: one plugin for the chat, the course help and the AI settings
 
-The AI provider, API key and model, the embeddings, the usage count with its monthly allowance and the document reader moved to
-the **AiCore** plugin, which every AI plugin shares. This plugin now **requires AiCore** (activate it first; the Plugin Manager
-enforces the order). Nothing to enter twice: a key and model entered here keep working, because AiCore falls back to this
-plugin's settings when its own are empty. Enter them in AiCore to move over. The chat rate limit stays here (its table is older
-than AiCore). The mobile API catches `Plugin\KnowledgeAssistant\Core\Ai\AiException` for provider failures.
+The AI engine (provider, key, model, embeddings, usage count with its monthly allowance, document reader) used to be the plugin **AI Core**, and the learner's course help used to be the plugin **Course Assistant**. Both are now part of this plugin:
 
-Activate in this order: KnowledgeRepository, AiCore, KnowledgeAssistant. The Course Assistant no longer depends on this plugin.
+- **One settings screen.** Provider, key, model, where the AI runs (Azure OpenAI, OpenAI-compatible and local models), search by meaning and the privacy link are all on this plugin's **Settings** tab, and the **Usage and limits** tab (super administrator only) sits next to it. The Course Creator and Admin Insights read the same settings.
+- **One chat.** The floating Knowledge Assistant button is also the course help: inside a course it says "Help with this course", answers from the course's own lessons first and the Knowledge Repository second, and offers **Summarise** and **Practice quiz**. A learner's course chats are listed, renamed and archived in the same widget. They are private to the learner and are not in the administration's chat list. See `COURSE-HELP.md`.
+- **The Knowledge Repository is optional.** Without it the plugin still gives course help and serves the AI settings; the repository chat appears when the repository is installed.
+
+Activate: KnowledgeAssistant (and KnowledgeRepository, if you use it), then Course Creator and Admin Insights. See `ROLLOUT.md`.
 
 Tests that need no database or provider: `php plugins/KnowledgeAssistant/tests/personal_assistant.php`.
 
@@ -71,4 +70,4 @@ Tests that need no database or provider: `php plugins/KnowledgeAssistant/tests/p
 The widget and the full page show the AI's answer as it is written (server-sent events), then replace it with the finished answer, with
 its sources, follow-up questions and rating buttons. `KnowledgeChatService::ask()` takes an optional callback for the pieces; without it the
 answer is whole, as before, and the mobile API is unchanged. An answer the reader stops is saved with the status `stopped`. Switch it
-off with `knowledgeassistant_streaming` = off. See the AiCore README, "Streaming".
+off with `knowledgeassistant_streaming` = off. See `AI.md`, "Streaming".

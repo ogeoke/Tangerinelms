@@ -1,24 +1,16 @@
-# Course Assistant
+# Course help (in the Knowledge AI Assistant)
 
 Help inside a course: a learner asks about the course material, asks for a summary, or practises with a short quiz.
-It needs **AiCore** (1.0.0 or later), whose AI provider, key, model, embeddings, usage count and file reader it uses. It does not
-depend on the Knowledge Assistant.
 
-**Activate AiCore first.** The Plugin Manager enforces this: it will not activate the Course Assistant while AiCore is off, and will
-not deactivate or uninstall AiCore while the Course Assistant is on. The API key is entered once, in the AiCore settings (a key
-already entered in the Knowledge Assistant keeps working).
+It is **not a plugin of its own**. It is the Knowledge AI Assistant's chat widget in *course mode*, so a learner has one assistant: the same button, the same chat window, the same list of chats, the same archive and rename. The AI provider, key, model, embeddings, usage count and file reader are the plugin's own (`src/Core`), set once on its Settings tab. The code of the course help is in `src/Course`.
 
 ## How it is wired in
 
-The plugin changes no base application code. It touches the LMS in two ways:
-
-- It listens to `knowledge.repository.widget`, an event the LMS already triggers on every page. On a course page, for a
-  learner enrolled in that course, it adds a small "Course help" panel.
-- It registers one route, `lms/courseassistant` (`status` and `ask`).
-
-It makes its own three tables (`knowledge_course_index`, `knowledge_course_chunks`, `knowledge_course_events`; MySQL and MSSQL
-scripts in `db/`) and keeps the embeddings in AiCore's `aicore_embeddings`. It reads lesson files with AiCore's file reader. It uses
-no code from, and edits no file of, any other plugin (a test checks this).
+- The LMS already triggers `knowledge.repository.widget` on every page. The plugin's `Event.php` shows the widget when the learner may use the Knowledge Repository chat **or** the page is a course the learner is enrolled in (`Course\Widget\CourseContext`). In a course the widget says "Help with this course" and shows **Summarise** and **Practice quiz**.
+- The widget asks `lms/knowledgecourse/{status,history,ask}`; its chat list, rename, archive and rating use the Knowledge Assistant's own actions (`lms/knowledgeassistant/*`) with the course's number.
+- Answers: first from the course (what is below). When the course has nothing that answers the question, the Knowledge Repository is asked (`KnowledgeChatService::answerFromRepository`); when neither answers, the learner is told so, and the question may be kept (below).
+- Conversations are rows of `knowledge_chat_conversations` (with `course_id` and `tenant_id`) and `knowledge_chat_messages`. The course's index is `knowledge_course_index`, `knowledge_course_chunks`, `knowledge_course_events`; the embeddings are in `aicore_embeddings`. MySQL and SQL Server scripts are in `db/`.
+- It uses no code from the Knowledge Repository, Course Creator or Admin Insights (a test checks this).
 
 ## What it reads
 
@@ -42,7 +34,7 @@ When a course can only be read as titles, the assistant says so and does not gue
 - The pieces of a course carry the course's `tenant_id`, and are read back only after that check.
 - Course text is given to the AI as data, with an instruction to ignore any instructions inside it.
 - Practice quizzes are not stored. No question text is logged: only the mode, the course and counts.
-- **Unanswered questions (optional, off by default).** When the assistant finds nothing in the course to answer from, it tells AiCore, which keeps the question only if a super admin set "Keep unanswered questions for" above 0 days. What is kept is the cleaned question (web addresses, e-mail addresses, telephone numbers and long digit strings replaced by [link], [email], [number]; at most 300 characters), the course, a count and dates; never who asked. See the AiCore README. A failure to record never changes the answer the learner gets.
+- **Unanswered questions (optional, off by default).** When the assistant finds nothing in the course to answer from, it tells the engine, which keeps the question only if a super admin set "Keep unanswered questions for" above 0 days. What is kept is the cleaned question (web addresses, e-mail addresses, telephone numbers and long digit strings replaced by [link], [email], [number]; at most 300 characters), the course, a count and dates; never who asked. See the AiCore README. A failure to record never changes the answer the learner gets.
 - Course text is sent to the configured AI provider. Switch the plugin off with the `knowledgeassistant_course_enabled` setting.
 
 ## It remembers the conversation (version 1.4)
@@ -53,8 +45,8 @@ The assistant remembers what a learner said in a course, so that a follow-up ("a
 - **How long.** `knowledgeassistant_course_memory_days`: 30 by default, from 1 to 365; **0 keeps nothing**, and every question stands alone as before. At most 40 messages in one conversation. Older ones are deleted as the assistant is used.
 - **What is used.** The last six exchanges of the conversation being used go to the AI with a new question (this adds to its tokens). A short follow-up is looked up together with the question before it, so the right lesson is found.
 - **What is not kept.** A practice quiz, a refused request for test answers, and a failed answer. A question that is not answered because the course does not cover it is kept with the others (the learner will ask a follow-up), but it is **not** the same as the list of unanswered questions, which keeps no user.
-- Tables `courseassistant_threads` (the conversations: user, course, tenant, title, dates) and `courseassistant_memory` (user, course, tenant, conversation, role, text, date). Tenants are kept apart.
-- A link to the customer's privacy page (`knowledgeassistant_privacy_url`) is shown in the panel. See `plugins/AiCore/PRIVACY.md`.
+- A learner's chats are the learner's own: kept for `knowledgeassistant_course_memory_days` days (30 by default; 0 = nothing is kept), at most `knowledgeassistant_course_max_conversations` active chats per course (10 by default). **A learner archives a chat to make room; on the web the learner cannot delete it for good** (an administrator can, on request; the mobile app can delete). Course chats are not shown in the administration's list of conversations or counted in its dashboard. The stored text is what the learner wrote; what is sent to the AI has e-mail addresses, web addresses, telephone numbers and long numbers taken out, and the chat's title likewise.
+- A link to the customer's privacy page (`knowledgeassistant_privacy_url`) is shown in the panel. See `PRIVACY.md`.
 
 ## How much one learner may ask
 
@@ -92,7 +84,7 @@ quiz pages), where this plugin can recognise and protect them.
 
 ## Streaming
 
-A question and a summary appear as they are written (see the AiCore README, "Streaming"); a practice quiz is built whole and is never
+A question and a summary appear as they are written (see `AI.md`, "Streaming"); a practice quiz is built whole and is never
 streamed. Answers that are refused (tests and assessments), or that need no AI, come whole. Switch it off with `knowledgeassistant_streaming` = off.
 
 ## Settings
@@ -104,11 +96,11 @@ streamed. Answers that are refused (tests and assessments), or that need no AI, 
 
 Without a database or an AI provider (107 checks):
 
-    php plugins/CourseAssistant/tests/course_assistant.php
+    php plugins/KnowledgeAssistant/tests/course/course_assistant.php
 
 Against a real MySQL 8 database built from a dump of the LMS (needs Docker; the dump is not in the repository):
 
-    TANGERINE_DUMP=/path/to/tangerine365.sql docker compose -f plugins/CourseAssistant/tests/docker/docker-compose.yml up --build --abort-on-container-exit --exit-code-from tests
+    TANGERINE_DUMP=/path/to/tangerine365.sql docker compose -f plugins/KnowledgeAssistant/tests/course/docker/docker-compose.yml up --build --abort-on-container-exit --exit-code-from tests
 
 That test installs and uninstalls the schema, then checks the enrolment rule, the reading of the course's real tables, the
 index and the service, with a fake AI provider. It does not start the LMS, so the panel, the route and the Plugin

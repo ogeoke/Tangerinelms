@@ -25,7 +25,7 @@ echo getContentHeader($tr('SCORM packages from files'), [
 
 <link rel="stylesheet" href="<?= $e(\FormaLms\lib\Get::rel_path('base')) ?>/plugins/CourseCreator/assets/coursecreator.css?v=<?= (int)@filemtime(__DIR__ . '/../../../../../assets/coursecreator.css') ?>">
 <div class="std_block cc-page">
-    <p><?= $tr('Turn your videos, audio, PDFs, Word documents, PowerPoint presentations, pictures and text files into a SCORM package. Each file becomes one lesson that tells the LMS when the learner has completed it. Download the package, then upload it to a course as a SCORM learning object, like any other SCORM package.') ?></p>
+    <p><?= $tr('Turn your videos, audio, PDFs, Word documents, PowerPoint presentations, pictures and text files into a SCORM package. Each file becomes one lesson that tells the LMS when the learner has completed it. You can then add the package to a course straight away, or download it and upload it as a SCORM learning object, like any other SCORM package.') ?></p>
 
     <form method="post" action="index.php?r=alms/scormconverter/convert" enctype="multipart/form-data" id="sc-form">
         <input type="hidden" name="token" value="<?= $e($token) ?>">

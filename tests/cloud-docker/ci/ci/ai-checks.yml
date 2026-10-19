@@ -10,11 +10,10 @@ on:
   pull_request:
     paths:
       - 'plugins/KnowledgeAssistant/**'
-      - 'plugins/CourseAssistant/**'
       - 'plugins/CourseCreator/**'
       - 'plugins/AdminInsights/**'
+      - 'appLms/**'
       - 'plugins/KnowledgeAssistant/**'
-      - 'plugins/ScormConverter/**'
       - 'scheduler/**'
       - 'Migrations/**'
       - 'api/lib/api.course-assistant.php'

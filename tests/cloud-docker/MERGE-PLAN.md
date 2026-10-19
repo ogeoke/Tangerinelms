@@ -4,7 +4,7 @@ Nothing has been merged into the original LMS, and no pull request is open. Ever
 
 ## What there is now
 
-The AI work is **one branch**, `feature/ai-in-knowledge-assistant`, in your own copy of the LMS (`ogeoke/Tangerinelms`). It contains everything before it (the older chain of 16 branches, `fix/courseAlms-and-0-mssql`, `fix/scheduler-task-runs-mssql`, `fix/ai-forms-signature`), so **you merge this one branch**. The older `feature/ai-*` and `feature/course-*` branches stay in the copy as history; do not merge them one by one any more.
+The AI work is **one branch**, `feature/ai-in-knowledge-assistant`, in your own copy of the LMS (`ogeoke/Tangerinelms`). It contains everything before it (including the SCORM converter, now part of the Course Creator) (the older chain of 16 branches, `fix/courseAlms-and-0-mssql`, `fix/scheduler-task-runs-mssql`, `fix/ai-forms-signature`), so **you merge this one branch**. The older `feature/ai-*` and `feature/course-*` branches stay in the copy as history; do not merge them one by one any more.
 
 Compared with the original LMS (`master`), it changes **231 files**, 22,100 lines added. **23 of them are outside `plugins/`:**
 
@@ -18,7 +18,7 @@ Everything else is inside `plugins/`:
 | Plugin | What it is now |
 | --- | --- |
 | `KnowledgeAssistant` 2.0 | One plugin for: the AI settings (provider, key, model ...), the usage counters and limits, the knowledge chat, and **the learner's course help** (it used to be the plugins "AI Core" and "Course Assistant", which no longer exist) |
-| `CourseCreator` 2.0 | In the course content (Create new) and on the course list (an AI action); no menu entry of its own |
+| `CourseCreator` 2.1 | In the course content (Create new, including "SCORM from files": the former SCORM Converter plugin is now part of it) and on the course list (an AI action); no menu entry of its own |
 | `AdminInsights` | Unchanged place (Administration), uses the Knowledge Assistant's AI settings |
 
 ## Order

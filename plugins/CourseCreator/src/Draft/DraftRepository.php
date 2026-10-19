@@ -2,8 +2,8 @@
 
 namespace Plugin\CourseCreator\Draft;
 
-use Plugin\AiCore\Support\SqlRepository;
-use Plugin\AiCore\Support\Tenant;
+use Plugin\KnowledgeAssistant\Core\Support\SqlRepository;
+use Plugin\KnowledgeAssistant\Core\Support\Tenant;
 
 /**
  * The drafts the AI wrote, kept so the author can come back to them. Every read and write is limited to the current tenant
@@ -95,8 +95,8 @@ class DraftRepository extends SqlRepository
         return [
             'id' => (int)$row['id'], 'course_id' => (int)$row['course_id'], 'kind' => (string)$row['kind'], 'status' => (string)$row['status'],
             'created_by' => (int)$row['created_by'], 'created_at' => (string)$row['created_at'],
-            'content' => \Plugin\AiCore\Support\JsonColumn::decode($row['content_json']),
-            'sources' => \Plugin\AiCore\Support\JsonColumn::decode($row['sources_json'] ?? ''),
+            'content' => \Plugin\KnowledgeAssistant\Core\Support\JsonColumn::decode($row['content_json']),
+            'sources' => \Plugin\KnowledgeAssistant\Core\Support\JsonColumn::decode($row['sources_json'] ?? ''),
         ];
     }
 }

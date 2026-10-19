@@ -71,7 +71,7 @@ function import_sql_file(string $fn): array
     return $log;
 }
 $driver = getDatabaseDriver();
-foreach (['AiCore', 'Coursereco', 'KnowledgeRepository', 'KnowledgeAssistant', 'CourseAssistant', 'CourseCreator', 'AdminInsights'] as $plugin) {
+foreach (['Coursereco', 'KnowledgeRepository', 'KnowledgeAssistant', 'CourseCreator', 'AdminInsights'] as $plugin) {
     foreach (['install', 'activate', 'update'] as $method) {
         $file = _base_ . "/plugins/$plugin/db/$driver/$method.sql";
         $log = import_sql_file($file);

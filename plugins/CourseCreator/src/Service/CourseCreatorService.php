@@ -2,17 +2,17 @@
 
 namespace Plugin\CourseCreator\Service;
 
-use Plugin\AiCore\Ai\ProviderFactory;
-use Plugin\AiCore\Limit\RateLimiter;
+use Plugin\KnowledgeAssistant\Core\Ai\ProviderFactory;
+use Plugin\KnowledgeAssistant\Core\Limit\RateLimiter;
 use Plugin\CourseCreator\Attachment\AttachmentPolicy;
 use Plugin\CourseCreator\Content\CourseBuilder;
-use Plugin\AiCore\Unanswered\UnansweredStore;
+use Plugin\KnowledgeAssistant\Core\Unanswered\UnansweredStore;
 use Plugin\CourseCreator\Content\FaqBuilder;
 use Plugin\CourseCreator\Content\TestBuilder;
 use Plugin\CourseCreator\Content\CourseScope;
 use Plugin\CourseCreator\Content\MaterialReader;
 use Plugin\CourseCreator\Draft\CourseDraft;
-use Plugin\AiCore\Audit\AiAudit;
+use Plugin\KnowledgeAssistant\Core\Audit\AiAudit;
 use Plugin\CourseCreator\Draft\LessonHtml;
 use Plugin\CourseCreator\Image\ImagePrompt;
 use Plugin\CourseCreator\Image\ImageProcessor;
@@ -816,7 +816,7 @@ final class CourseCreatorService
     }
 
     /**
-     * The questions learners asked that the Course Assistant could not answer from the course (kept by AiCore only when the site has switched that on).
+     * The questions learners asked that the Course Assistant could not answer from the course (kept by the Knowledge AI Assistant only when the site has switched that on).
      *
      * @return array keeping (bool), days, questions (id, question, times, last_seen), total
      */

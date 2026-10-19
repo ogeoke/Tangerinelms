@@ -2,13 +2,13 @@
 
 namespace Plugin\KnowledgeAssistant\Retrieval;
 
-use Plugin\AiCore\Embedding\EmbeddingCodec;
-use Plugin\AiCore\Embedding\HybridRanker;
+use Plugin\KnowledgeAssistant\Core\Embedding\EmbeddingCodec;
+use Plugin\KnowledgeAssistant\Core\Embedding\HybridRanker;
 
-use Plugin\AiCore\Ai\ProviderFactory;
-use Plugin\AiCore\Ai\EmbeddingProviderInterface;
+use Plugin\KnowledgeAssistant\Core\Ai\ProviderFactory;
+use Plugin\KnowledgeAssistant\Core\Ai\EmbeddingProviderInterface;
 use Plugin\KnowledgeAssistant\Repository\KnowledgeChatEmbeddingRepository;
-use Plugin\AiCore\Support\Settings as AiSettings;
+use Plugin\KnowledgeAssistant\Core\Support\Settings as AiSettings;
 use Plugin\KnowledgeRepository\KnowledgeService;
 
 /**
@@ -80,7 +80,7 @@ final class SemanticKnowledgeRetriever implements KnowledgeRetrieverInterface
             if (!$visible[$itemId]) {
                 continue;
             }
-            $metadata = \Plugin\AiCore\Support\JsonColumn::decode($row['metadata_json']);
+            $metadata = \Plugin\KnowledgeAssistant\Core\Support\JsonColumn::decode($row['metadata_json']);
             $rows[] = [
                 'knowledge_item_id' => $itemId,
                 'content_id' => $row['content_id'] !== null ? (int)$row['content_id'] : null,

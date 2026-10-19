@@ -5,8 +5,6 @@ use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\Tools\SchemaTool;
 
 $loader = require getenv('DOCTRINE_AUTOLOAD'); $loader->addPsr4('FormaLms\\Entity\\', dirname(__DIR__, 2) . '/Entity');
-// the entities use this trait under a spelling the autoloader does not match (Formalms vs FormaLms); load it first, whatever order the files are read in
-require_once dirname(__DIR__, 2) . '/Entity/Timestamps.php';
 class OfflineConnection extends \Doctrine\DBAL\Connection
 {
     public function getDatabase()

@@ -20,24 +20,57 @@ include __DIR__ . '/_tabs.php'; ?>
 <form class="ka-card ka-settings" method="post" action="index.php?r=adm/knowledgeassistant/savesettings">
     <input type="hidden" name="authentic_request"
            value="<?= htmlspecialchars($authenticRequest, ENT_QUOTES, 'UTF-8') ?>">
-    <label>Enabled<select name="enabled">
+    <label>All AI features<select name="ai_enabled">
+            <option value="on" <?= ($settings['ai_enabled'] ?? 'on') === 'on' ? 'selected' : '' ?>>On</option>
+            <option value="off" <?= ($settings['ai_enabled'] ?? 'on') === 'off' ? 'selected' : '' ?>>Off</option>
+        </select><small>The one switch for the knowledge chat, the course help, the Course Creator and Admin Insights. Off stops all of them at once.</small></label>
+    <label>Knowledge chat<select name="enabled">
             <option value="on" <?= $settings['enabled'] === 'on' ? 'selected' : '' ?>>On</option>
             <option value="off" <?= $settings['enabled'] === 'off' ? 'selected' : '' ?>>Off</option>
-        </select></label>
-    <?php $currentProvider = \Plugin\AiCore\Support\Settings::canonical((string)$settings['provider']) ?: 'openai'; ?>
+        </select><small>The chat over the Knowledge Repository and the courses.</small></label>
+    <?php $currentProvider = \Plugin\KnowledgeAssistant\Core\Support\Settings::canonical((string)$settings['provider']) ?: 'openai'; ?>
     <label>Provider<select name="provider">
-            <?php foreach (\Plugin\AiCore\Ai\ProviderFactory::providers() as $providerKey => $providerName): ?>
+            <?php foreach (\Plugin\KnowledgeAssistant\Core\Ai\ProviderFactory::providers() as $providerKey => $providerName): ?>
                 <option value="<?= htmlspecialchars($providerKey, ENT_QUOTES, 'UTF-8') ?>" <?= $currentProvider === $providerKey ? 'selected' : '' ?>><?= htmlspecialchars($providerName, ENT_QUOTES, 'UTF-8') ?></option>
             <?php endforeach; ?>
-        </select><small>Anthropic (Claude) does not make embeddings: for search by meaning, set an embeddings provider and key in the AiCore
-            settings. Azure OpenAI, OpenAI-compatible services and local models (Ollama ...) also need their address and the model name
-            from the AiCore settings; a local model also needs the platform administrator to allow private endpoints there.</small></label>
+        </select><small>The same provider, key and model are used by the knowledge chat, the course help, the Course Creator and Admin Insights. Azure OpenAI, OpenAI-compatible services and local models (Ollama ...) also need their address, below. Changing the provider keeps no key from the old one: enter the key for the new provider.</small></label>
     <label>API Key<input type="password" name="api_key" value="" autocomplete="new-password"
                          placeholder="Leave blank to keep the current key"><small>The stored key is never returned to
             this page.</small><small class="ka-provider-unsaved" hidden>Save the settings before testing a newly entered
             API key.</small></label>
     <label>Model<input type="text" name="model" value="<?= htmlspecialchars($settings['model'], ENT_QUOTES, 'UTF-8') ?>"
                        maxlength="80"></label>
+    <?php foreach (\Plugin\KnowledgeAssistant\Core\Support\SettingsSchema::groups() as $groupTitle => $group): ?>
+        <fieldset class="ka-settings-group">
+            <legend><?= htmlspecialchars($groupTitle, ENT_QUOTES, 'UTF-8') ?></legend>
+            <p class="ka-settings-group__help"><?= htmlspecialchars($group['help'], ENT_QUOTES, 'UTF-8') ?></p>
+            <?php foreach ($group['fields'] as $fieldName => $field):
+                $locked = in_array($fieldName, \Plugin\KnowledgeAssistant\Core\Support\SettingsSchema::PLATFORM_ONLY, true) && !\Plugin\KnowledgeAssistant\Core\Usage\UsageAccess::currentUserAllowed();
+                $value = (string)($settings[$fieldName] ?? ''); ?>
+                <label><?= htmlspecialchars($field['label'], ENT_QUOTES, 'UTF-8') ?>
+                    <?php if ($field['type'] === 'onoff'): ?>
+                        <select name="<?= $fieldName ?>" <?= $locked ? 'disabled' : '' ?>>
+                            <option value="on" <?= $value === 'on' ? 'selected' : '' ?>>On</option>
+                            <option value="off" <?= $value !== 'on' ? 'selected' : '' ?>>Off</option>
+                        </select>
+                    <?php elseif ($field['type'] === 'select'): ?>
+                        <select name="<?= $fieldName ?>">
+                            <?php foreach ($field['options'] as $optionValue => $optionLabel): ?>
+                                <option value="<?= htmlspecialchars((string)$optionValue, ENT_QUOTES, 'UTF-8') ?>" <?= $value === (string)$optionValue ? 'selected' : '' ?>><?= htmlspecialchars($optionLabel, ENT_QUOTES, 'UTF-8') ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    <?php elseif ($field['type'] === 'password'): ?>
+                        <input type="password" name="<?= $fieldName ?>" value="" autocomplete="new-password" placeholder="Leave blank to keep the current key">
+                    <?php elseif ($field['type'] === 'int'): ?>
+                        <input type="number" name="<?= $fieldName ?>" min="<?= (int)$field['min'] ?>" max="<?= (int)$field['max'] ?>" value="<?= htmlspecialchars($value, ENT_QUOTES, 'UTF-8') ?>">
+                    <?php else: ?>
+                        <input type="<?= $field['type'] === 'url' ? 'url' : 'text' ?>" name="<?= $fieldName ?>" value="<?= htmlspecialchars($value, ENT_QUOTES, 'UTF-8') ?>" maxlength="<?= (int)($field['max_length'] ?? 255) ?>">
+                    <?php endif; ?>
+                    <?php if (!empty($field['help'])): ?><small><?= htmlspecialchars($field['help'], ENT_QUOTES, 'UTF-8') ?></small><?php endif; ?>
+                </label>
+            <?php endforeach; ?>
+        </fieldset>
+    <?php endforeach; ?>
     <label>Maximum Sources<input type="number" name="max_sources" min="1" max="12"
                                  value="<?= (int)$settings['max_sources'] ?>"></label>
     <label>Maximum Response Tokens<input type="number" name="max_tokens" min="100" max="4000"

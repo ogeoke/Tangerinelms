@@ -149,3 +149,7 @@ require_once _base_ . '/lib/lib.autoload.php';
 require_once _base_ . '/lib/lib.utils_ext.php';
 require_once _base_ . '/multitenancy/lib.tenant_utils.php';
 class_exists('Lang'); // loads i18n/lib.lang.php, which also holds FormaLangManager
+
+// the LMS's page header and translation helpers (lib.template.php, lib.lang.php), used by the Course Creator screens
+if (!function_exists('getContentHeader')) { function getContentHeader($title, $breadcrumbs = []) { return '<h3 class="page-title">' . $title . '</h3>'; } }
+if (!class_exists('Lang', false)) { class Lang { public static function t($key, $module = '') { return $key; } } }

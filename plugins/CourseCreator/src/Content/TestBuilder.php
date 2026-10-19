@@ -2,7 +2,7 @@
 
 namespace Plugin\CourseCreator\Content;
 
-use Plugin\AiCore\Support\SqlRepository;
+use Plugin\KnowledgeAssistant\Core\Support\SqlRepository;
 
 /**
  * Puts the questions of a draft into a NEW test of a course. It writes nothing but what the LMS's own test creation writes, in the same way:

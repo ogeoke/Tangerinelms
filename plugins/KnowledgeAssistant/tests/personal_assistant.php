@@ -12,7 +12,7 @@ $stub = sys_get_temp_dir() . '/ka_personal_' . getmypid();
 file_put_contents($stub . '/get.php', '<?php namespace FormaLms\lib; class Get { public static $settings = []; public static function sett($k, $d = null) { return array_key_exists($k, self::$settings) ? self::$settings[$k] : $d; } }');
 require_once $stub . '/get.php';
 
-foreach (['Plugin\\KnowledgeAssistant\\' => __DIR__ . '/../src/', 'Plugin\\AiCore\\' => __DIR__ . '/../../AiCore/src/'] as $prefix => $dir) {
+foreach (['Plugin\\KnowledgeAssistant\\' => __DIR__ . '/../src/', 'Plugin\\KnowledgeAssistant\\Core\\' => __DIR__ . '/../../KnowledgeAssistant/src/Core/'] as $prefix => $dir) {
     spl_autoload_register(static function (string $class) use ($prefix, $dir): void {
         if (strpos($class, $prefix) === 0) {
             $file = $dir . str_replace('\\', '/', substr($class, strlen($prefix))) . '.php';
@@ -24,9 +24,9 @@ foreach (['Plugin\\KnowledgeAssistant\\' => __DIR__ . '/../src/', 'Plugin\\AiCor
 }
 
 use FormaLms\lib\Get;
-use Plugin\AiCore\Ai\ProviderFactory;
-use Plugin\AiCore\Ai\AiResponse;
-use Plugin\AiCore\Ai\EmbeddingProviderInterface;
+use Plugin\KnowledgeAssistant\Core\Ai\ProviderFactory;
+use Plugin\KnowledgeAssistant\Core\Ai\AiResponse;
+use Plugin\KnowledgeAssistant\Core\Ai\EmbeddingProviderInterface;
 use Plugin\KnowledgeAssistant\Conversation\KnowledgeChatService;
 use Plugin\KnowledgeAssistant\Indexing\KnowledgeChatEmbeddingIndexer;
 use Plugin\KnowledgeAssistant\Intent\KnowledgeChatIntentRouter;
@@ -34,9 +34,9 @@ use Plugin\KnowledgeAssistant\Learner\LearnerAnswerComposer;
 use Plugin\KnowledgeAssistant\Learner\LearnerQuestionMatcher as Q;
 use Plugin\KnowledgeAssistant\Learner\LearnerSnapshot;
 use Plugin\KnowledgeAssistant\Repository\KnowledgeChatEmbeddingRepository;
-use Plugin\AiCore\Embedding\EmbeddingCodec;
+use Plugin\KnowledgeAssistant\Core\Embedding\EmbeddingCodec;
 use Plugin\KnowledgeAssistant\Retrieval\HybridKnowledgeRetriever;
-use Plugin\AiCore\Embedding\HybridRanker;
+use Plugin\KnowledgeAssistant\Core\Embedding\HybridRanker;
 use Plugin\KnowledgeAssistant\Retrieval\KnowledgeRetrieverInterface;
 
 $fail = 0;
@@ -236,7 +236,7 @@ function sql_get_limit($n, $o = 0, $p = false) { return 'LIMIT ' . (int)$n; }
 $count = function ($needle) { return count(array_filter($GLOBALS['queries'], function ($q) use ($needle) { return strpos($q, $needle) !== false; })); };
 
 // the indexer: batches, stored once, stops when nothing can be stored
-class FakeEmbedder implements EmbeddingProviderInterface, Plugin\AiCore\Ai\AiProviderInterface
+class FakeEmbedder implements EmbeddingProviderInterface, Plugin\KnowledgeAssistant\Core\Ai\AiProviderInterface
 {
     public $calls = [];
     public $fail = false;
@@ -246,7 +246,7 @@ class FakeEmbedder implements EmbeddingProviderInterface, Plugin\AiCore\Ai\AiPro
     public function embed(array $texts, int $dimensions): array
     {
         $this->calls[] = count($texts);
-        if ($this->fail) { throw new Plugin\AiCore\Ai\AiException('down'); }
+        if ($this->fail) { throw new Plugin\KnowledgeAssistant\Core\Ai\AiException('down'); }
         $vectors = array_map(function ($t) { return [0.1, 0.2, 0.3]; }, $texts);
         if ($this->emptyFrom !== null) { foreach (array_keys($vectors) as $i) { if ($i >= $this->emptyFrom) { $vectors[$i] = []; } } }
         return $vectors;
@@ -257,7 +257,7 @@ class FakeEmbedder implements EmbeddingProviderInterface, Plugin\AiCore\Ai\AiPro
 class FakeFactory extends ProviderFactory
 {
     public $provider;
-    public function create(): Plugin\AiCore\Ai\AiProviderInterface { return $this->provider; }
+    public function create(): Plugin\KnowledgeAssistant\Core\Ai\AiProviderInterface { return $this->provider; }
 }
 $embedder = new FakeEmbedder();
 $factory = new FakeFactory();
@@ -270,7 +270,7 @@ $GLOBALS['answers'] = [
     'COUNT(DISTINCT kc.content_hash)' => [['total' => 100]],
     'SELECT 1 AS found' => [],
 ];
-Get::$settings = ['aicore_semantic_enabled' => 'on'];
+Get::$settings = ['knowledgeassistant_semantic_enabled' => 'on'];
 $indexer = new KnowledgeChatEmbeddingIndexer(new KnowledgeChatEmbeddingRepository(), $factory);
 $r = $indexer->embedMissing(0.0);
 $check($r['status'] === 'ok' && $r['embedded'] === 48 && $embedder->calls === [48], 'embeddings are made 48 at a time and the run stops at its time budget (got ' . json_encode($r + ['calls' => $embedder->calls]) . ')');
@@ -289,7 +289,7 @@ $r = $indexer->embedMissing(5.0);
 $check($r['status'] === 'failed' && $r['embedded'] === 0, 'a provider failure is reported, not thrown (the chunks stay searchable by keywords)');
 $off = new FakeEmbedder(); $off->configured = false; $factory->provider = $off;
 $check($indexer->embedMissing(5.0)['status'] === 'not_configured' && $off->calls === [], 'no API key: nothing is sent');
-Get::$settings = ['aicore_semantic_enabled' => 'off'];
+Get::$settings = ['knowledgeassistant_semantic_enabled' => 'off'];
 $factory->provider = $embedder;
 $before = count($embedder->calls);
 $check($indexer->embedMissing(5.0)['status'] === 'off' && count($embedder->calls) === $before, 'switched off: nothing is sent');
@@ -344,7 +344,7 @@ $aiProvider->sent = null;
 $out = $answer->invoke($service, 7, 42, 1, 'What is due?', []);
 $check(strpos($out['answer'], 'not enrolled in any course') !== false && $aiProvider->sent === null, 'a learner with no courses gets the plain answer without calling the AI');
 
-// ---- the Knowledge Repository file reader (the reading itself is AiCore's; this finds the file in the repository storage) ----
+// ---- the Knowledge Repository file reader (the reading itself is the Knowledge AI Assistant's; this finds the file in the repository storage) ----
 $files = sys_get_temp_dir() . '/ka_files_' . getmypid();
 @mkdir($files . '/knowledge/docs', 0777, true);
 file_put_contents($files . '/knowledge/docs/policy.txt', "Leave policy\r\n\r\n\r\nTwenty days");

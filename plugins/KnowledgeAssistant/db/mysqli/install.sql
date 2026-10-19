@@ -99,3 +99,125 @@ CREATE TABLE IF NOT EXISTS knowledge_chat_unanswered (
     KEY kchat_unanswered_resolution (resolved_knowledge_item_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+
+-- ---- the AI engine (usage count, limits, embeddings, unanswered questions): formerly the AI Core plugin ----
+CREATE TABLE IF NOT EXISTS aicore_embeddings (
+    content_hash CHAR(64) NOT NULL,
+    model VARCHAR(64) NOT NULL,
+    dimensions INT NOT NULL,
+    vector_data LONGTEXT NOT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (content_hash, model, dimensions)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS aicore_rate_limits (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    scope VARCHAR(40) NOT NULL,
+    window_started_at DATETIME NOT NULL,
+    request_count INT NOT NULL DEFAULT 0,
+    UNIQUE KEY aicore_rate_user_scope (user_id, scope)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS aicore_usage (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    tenant_id INT NULL,
+    plugin VARCHAR(40) NOT NULL,
+    kind VARCHAR(16) NOT NULL,
+    tokens INT NOT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    KEY aicore_usage_month (tenant_id, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS aicore_unanswered (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    tenant_id INT NULL,
+    plugin VARCHAR(40) NOT NULL,
+    course_id INT NOT NULL,
+    question_key CHAR(40) NOT NULL,
+    question VARCHAR(300) NOT NULL,
+    times INT NOT NULL DEFAULT 1,
+    status VARCHAR(12) NOT NULL DEFAULT 'open',
+    draft_id INT NULL,
+    first_seen DATETIME NOT NULL,
+    last_seen DATETIME NOT NULL,
+    KEY aicore_unanswered_course (course_id, status, last_seen),
+    KEY aicore_unanswered_key (course_id, question_key)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS aicore_tenant_limits (
+    tenant_id INT NOT NULL PRIMARY KEY,
+    token_limit BIGINT NOT NULL,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS aicore_limit_notices (
+    tenant_id INT NOT NULL,
+    month_key CHAR(7) NOT NULL,
+    level INT NOT NULL,
+    notified_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (tenant_id, month_key, level)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS aicore_usage_month (
+    tenant_id INT NOT NULL,
+    month_key CHAR(7) NOT NULL,
+    tokens BIGINT NOT NULL DEFAULT 0,
+    PRIMARY KEY (tenant_id, month_key)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS aicore_user_day (
+    user_id INT NOT NULL,
+    day_key CHAR(10) NOT NULL,
+    tokens BIGINT NOT NULL DEFAULT 0,
+    PRIMARY KEY (user_id, day_key)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+SET @ka_sql = IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'knowledge_chat_conversations' AND COLUMN_NAME = 'course_id') = 0, 'ALTER TABLE knowledge_chat_conversations ADD course_id INT NULL AFTER user_id, ADD tenant_id INT NULL AFTER course_id', 'SELECT 1');
+PREPARE ka_stmt FROM @ka_sql;
+EXECUTE ka_stmt;
+DEALLOCATE PREPARE ka_stmt;
+
+SET @ka_sql = IF((SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'knowledge_chat_conversations' AND INDEX_NAME = 'kchat_conv_course') = 0, 'CREATE INDEX kchat_conv_course ON knowledge_chat_conversations (user_id, course_id, archived_at)', 'SELECT 1');
+PREPARE ka_stmt FROM @ka_sql;
+EXECUTE ka_stmt;
+DEALLOCATE PREPARE ka_stmt;
+
+-- ---- help inside a course: the course content index (formerly the Course Assistant plugin) ----
+CREATE TABLE IF NOT EXISTS knowledge_course_index (
+    course_id INT NOT NULL,
+    tenant_id INT UNSIGNED NULL,
+    signature CHAR(40) NOT NULL,
+    summary_json LONGTEXT NULL,
+    indexed_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (course_id),
+    KEY cassist_index_tenant (tenant_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS knowledge_course_chunks (
+    id INT NOT NULL AUTO_INCREMENT,
+    course_id INT NOT NULL,
+    tenant_id INT UNSIGNED NULL,
+    source_id INT NOT NULL,
+    source_title VARCHAR(255) NOT NULL,
+    source_type VARCHAR(32) NOT NULL,
+    title VARCHAR(255) NOT NULL,
+    content LONGTEXT NOT NULL,
+    content_hash CHAR(64) NOT NULL,
+    sort_order INT NOT NULL DEFAULT 0,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY cassist_chunk_once (course_id, source_id, sort_order),
+    KEY cassist_chunk_hash (content_hash),
+    KEY cassist_chunk_tenant (tenant_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS knowledge_course_events (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    event_type VARCHAR(32) NOT NULL,
+    user_id INT NOT NULL,
+    details_json LONGTEXT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    KEY cassist_event_type (event_type, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

@@ -10,8 +10,8 @@ use Plugin\AdminInsights\Report\ResultCsv;
 use Plugin\AdminInsights\Scope\AdminScope;
 use Plugin\AdminInsights\Scope\Scope;
 use Plugin\AdminInsights\Support\Settings;
-use Plugin\AiCore\Ai\ProviderFactory;
-use Plugin\AiCore\Limit\RateLimiter;
+use Plugin\KnowledgeAssistant\Core\Ai\ProviderFactory;
+use Plugin\KnowledgeAssistant\Core\Limit\RateLimiter;
 
 /**
  * Answers an administrator's question about their learning data. The AI only chooses a ready-made report and its options (and sees
@@ -171,7 +171,7 @@ final class InsightsService
     /** A question the AI or a limit refused or could not answer: the feature and the reason as a code, never the question or the provider's words. */
     public function auditFailure(\Throwable $e, string $feature): void
     {
-        \Plugin\AiCore\Audit\AiAudit::failed('Admin Insights Request Failed', 'admin_insights.request_failed', $feature, $e, [], ['admin_insights', null, 'Admin Insights', 'Admin Insights']);
+        \Plugin\KnowledgeAssistant\Core\Audit\AiAudit::failed('Admin Insights Request Failed', 'admin_insights.request_failed', $feature, $e, [], ['admin_insights', null, 'Admin Insights', 'Admin Insights']);
     }
 
     private function audit(string $action, string $summary, string $eventType, array $context): void

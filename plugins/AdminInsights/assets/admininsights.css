@@ -1,0 +1,13 @@
+/* Admin Insights: the LMS's own colours and buttons. */
+.ai-page { --ai-line: color-mix(in srgb, var(--color-primary) 16%, #ffffff); }
+.ai-page .ai-section { margin: 0 0 24px; padding: 16px 20px; border: 1px solid var(--ai-line); border-radius: 8px; background: #fff; }
+.ai-page h3 { color: var(--color-primary); font-size: 18px; margin: 0 0 8px; }
+.ai-page .ai-note { color: var(--bs-secondary-color, #6c757d); font-size: 13px; }
+.ai-page .ai-inline { display: inline; }
+.ai-page .ai-result { margin: 20px 0; }
+.ai-page .ai-scroll { overflow-x: auto; }
+.ai-page .ai-report { border-top: 1px solid var(--ai-line); padding: 12px 0; }
+.ai-page .ai-report:first-of-type { border-top: 0; }
+.ai-page .ai-controls { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: end; }
+.ai-page .ai-controls label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; }
+.ai-page .forma-button { margin-bottom: 0; }

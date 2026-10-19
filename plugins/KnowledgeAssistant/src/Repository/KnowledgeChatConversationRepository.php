@@ -4,9 +4,13 @@ namespace Plugin\KnowledgeAssistant\Repository;
 
 final class KnowledgeChatConversationRepository extends SqlRepository
 {
-    public function create(int $userId, string $title): int
+    /**
+     * @param int|null $courseId the course this conversation is the learner's help in; null = an ordinary conversation of the assistant. A course
+     *                           conversation shows only inside its course, and the administration never lists it (it is the learner's own).
+     */
+    public function create(int $userId, string $title, ?int $courseId = null, ?int $tenantId = null): int
     {
-        sql_query('INSERT INTO knowledge_chat_conversations (user_id, title, created_at, updated_at) VALUES (' . $userId . ', ' . $this->q($title) . ', ' . $this->now() . ', ' . $this->now() . ')');
+        sql_query('INSERT INTO knowledge_chat_conversations (user_id, course_id, tenant_id, title, created_at, updated_at) VALUES (' . $userId . ', ' . ($courseId === null ? 'NULL' : $courseId) . ', ' . ($tenantId === null ? 'NULL' : $tenantId) . ', ' . $this->q($title) . ', ' . $this->now() . ', ' . $this->now() . ')');
         return (int)sql_insert_id();
     }
 
@@ -17,7 +21,7 @@ final class KnowledgeChatConversationRepository extends SqlRepository
 
     public function find(int $id): ?array
     {
-        return $this->row('SELECT c.*, u.userid, u.firstname, u.lastname, (SELECT COUNT(*) FROM knowledge_chat_messages m WHERE m.conversation_id = c.id) AS message_count FROM knowledge_chat_conversations c LEFT JOIN core_user u ON u.idst = c.user_id WHERE c.id = ' . $id);
+        return $this->row('SELECT c.*, u.userid, u.firstname, u.lastname, (SELECT COUNT(*) FROM knowledge_chat_messages m WHERE m.conversation_id = c.id) AS message_count FROM knowledge_chat_conversations c LEFT JOIN core_user u ON u.idst = c.user_id WHERE c.id = ' . $id . ' AND c.course_id IS NULL');
     }
 
     public function ownedActive(int $id, int $userId): ?array
@@ -32,36 +36,42 @@ final class KnowledgeChatConversationRepository extends SqlRepository
 
     public function listActiveForUser(int $userId, int $limit = 50): array
     {
-        return $this->rows('SELECT * FROM knowledge_chat_conversations WHERE user_id = ' . $userId . ' AND archived_at IS NULL ORDER BY updated_at DESC, id DESC ' . sql_get_limit($limit, 0, true));
+        return $this->rows('SELECT * FROM knowledge_chat_conversations WHERE user_id = ' . $userId . ' AND course_id IS NULL AND archived_at IS NULL ORDER BY updated_at DESC, id DESC ' . sql_get_limit($limit, 0, true));
     }
 
     /** Offset-aware variant of listActiveForUser(), for paginated API listings. */
     public function listActiveForUserPaged(int $userId, int $limit, int $offset): array
     {
-        return $this->rows('SELECT * FROM knowledge_chat_conversations WHERE user_id = ' . $userId . ' AND archived_at IS NULL ORDER BY updated_at DESC, id DESC ' . sql_get_limit($limit, max(0, $offset), true));
+        return $this->rows('SELECT * FROM knowledge_chat_conversations WHERE user_id = ' . $userId . ' AND course_id IS NULL AND archived_at IS NULL ORDER BY updated_at DESC, id DESC ' . sql_get_limit($limit, max(0, $offset), true));
     }
 
     public function countActiveForUser(int $userId): int
     {
-        $row = $this->row('SELECT COUNT(*) AS total FROM knowledge_chat_conversations WHERE user_id = ' . $userId . ' AND archived_at IS NULL');
+        $row = $this->row('SELECT COUNT(*) AS total FROM knowledge_chat_conversations WHERE user_id = ' . $userId . ' AND course_id IS NULL AND archived_at IS NULL');
         return $row ? (int)$row['total'] : 0;
     }
 
     public function listArchivedForUser(int $userId, int $limit = 50): array
     {
-        return $this->rows('SELECT * FROM knowledge_chat_conversations WHERE user_id = ' . $userId . ' AND archived_at IS NOT NULL ORDER BY archived_at DESC, id DESC ' . sql_get_limit($limit, 0, true));
+        return $this->rows('SELECT * FROM knowledge_chat_conversations WHERE user_id = ' . $userId . ' AND course_id IS NULL AND archived_at IS NOT NULL ORDER BY archived_at DESC, id DESC ' . sql_get_limit($limit, 0, true));
     }
 
     /** Offset-aware variant of listArchivedForUser(), for paginated API listings. */
     public function listArchivedForUserPaged(int $userId, int $limit, int $offset): array
     {
-        return $this->rows('SELECT * FROM knowledge_chat_conversations WHERE user_id = ' . $userId . ' AND archived_at IS NOT NULL ORDER BY archived_at DESC, id DESC ' . sql_get_limit($limit, max(0, $offset), true));
+        return $this->rows('SELECT * FROM knowledge_chat_conversations WHERE user_id = ' . $userId . ' AND course_id IS NULL AND archived_at IS NOT NULL ORDER BY archived_at DESC, id DESC ' . sql_get_limit($limit, max(0, $offset), true));
     }
 
     public function countArchivedForUser(int $userId): int
     {
-        $row = $this->row('SELECT COUNT(*) AS total FROM knowledge_chat_conversations WHERE user_id = ' . $userId . ' AND archived_at IS NOT NULL');
+        $row = $this->row('SELECT COUNT(*) AS total FROM knowledge_chat_conversations WHERE user_id = ' . $userId . ' AND course_id IS NULL AND archived_at IS NOT NULL');
         return $row ? (int)$row['total'] : 0;
+    }
+
+    /** the learner's conversations in one course, the one used last first (archived ones only when asked for) */
+    public function listForCourse(int $userId, int $courseId, bool $archived = false, int $limit = 50): array
+    {
+        return $this->rows('SELECT * FROM knowledge_chat_conversations WHERE user_id = ' . $userId . ' AND course_id = ' . $courseId . ' AND archived_at IS ' . ($archived ? 'NOT ' : '') . 'NULL ORDER BY updated_at DESC, id DESC ' . sql_get_limit($limit, 0, true));
     }
 
     public function archiveOwned(int $id, int $userId): bool
@@ -86,7 +96,7 @@ final class KnowledgeChatConversationRepository extends SqlRepository
 
     public function listForAdministration(int $limit = 200): array
     {
-        return $this->rows('SELECT c.*, u.userid, u.firstname, u.lastname, (SELECT COUNT(*) FROM knowledge_chat_messages m WHERE m.conversation_id = c.id) AS message_count FROM knowledge_chat_conversations c LEFT JOIN core_user u ON u.idst = c.user_id ORDER BY c.updated_at DESC, c.id DESC ' . sql_get_limit($limit, 0, true));
+        return $this->rows('SELECT c.*, u.userid, u.firstname, u.lastname, (SELECT COUNT(*) FROM knowledge_chat_messages m WHERE m.conversation_id = c.id) AS message_count FROM knowledge_chat_conversations c LEFT JOIN core_user u ON u.idst = c.user_id WHERE c.course_id IS NULL ORDER BY c.updated_at DESC, c.id DESC ' . sql_get_limit($limit, 0, true));
     }
 
     public function touch(int $id): void

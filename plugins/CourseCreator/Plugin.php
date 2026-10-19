@@ -16,10 +16,10 @@ class Plugin extends \FormaPlugin
             return;
         }
         $loaded = true;
-        // the drafting uses the AI provider, key, usage count and file reader of AiCore
-        $aiCore = _plugins_ . '/AiCore/Plugin.php';
-        if (is_file($aiCore)) {
-            require_once $aiCore;
+        // the drafting uses the AI provider, key, usage count and file reader of the Knowledge AI Assistant
+        $knowledge = _plugins_ . '/KnowledgeAssistant/Plugin.php';
+        if (is_file($knowledge)) {
+            require_once $knowledge;
         }
         spl_autoload_register(static function (string $class): void {
             $prefix = __NAMESPACE__ . '\\';
@@ -33,14 +33,14 @@ class Plugin extends \FormaPlugin
         });
     }
 
-    /** True only when this plugin and AiCore, which it depends on, are both active. */
+    /** True only when this plugin and the Knowledge AI Assistant, which it depends on, are both active. */
     public static function isAvailable(): bool
     {
         self::bootstrap();
 
         return \PluginManager::is_plugin_active(self::getName())
-            && class_exists('Plugin\\AiCore\\Plugin', false)
-            && \Plugin\AiCore\Plugin::isAvailable();
+            && class_exists('Plugin\\KnowledgeAssistant\\Plugin', false)
+            && \Plugin\KnowledgeAssistant\Plugin::aiAvailable();
     }
 
     public static function install()
@@ -51,7 +51,8 @@ class Plugin extends \FormaPlugin
         }
         $acl = \FormaLms\lib\Forma::getAclManager();
         $admins = [$acl->getGroupST(ADMIN_GROUP_ADMIN), $acl->getGroupST(ADMIN_GROUP_GODADMIN)];
-        $menu = ['name' => '_COURSE_CREATOR', 'idParent' => '2', 'ofPlatform' => 'alms'];
+        // no menu entry is shown: the AI help is offered in the course's content and on the course list (Event.php). The entry stays (hidden) because it carries the permission.
+        $menu = ['name' => '_COURSE_CREATOR', 'idParent' => '2', 'ofPlatform' => 'alms', 'isActive' => false];
         $menuUnder = ['moduleName' => 'coursecreator', 'defaultName' => '_COURSE_CREATOR', 'associatedToken' => 'view', 'mvcPath' => 'alms/coursecreator/show', 'ofPlatform' => 'alms'];
         self::addMenu($menu, $menuUnder, $admins);
         self::registerRequests();
@@ -69,6 +70,8 @@ class Plugin extends \FormaPlugin
         foreach (self::settingDefinitions() as $name => $definition) {
             parent::addSetting($name, $definition[0], $definition[1], $definition[2], $definition[3]);
         }
+        // from version 2 the AI help is in the course itself: hide the old menu entry (its permission stays)
+        sql_query("UPDATE %adm_menu SET is_active = 'false' WHERE name = '_COURSE_CREATOR' AND of_platform = 'alms'");
         self::registerRequests();
 
         return true;

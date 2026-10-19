@@ -1,0 +1,245 @@
+<?php
+
+defined('IN_FORMA') or exit('Direct access is forbidden.');
+
+use Plugin\KnowledgeAssistant\Core\Audit\AiAudit;
+use Plugin\KnowledgeAssistant\Core\Limit\AllowancePolicy;
+use Plugin\KnowledgeAssistant\Core\Usage\UsageAccess;
+use Plugin\KnowledgeAssistant\Core\Usage\UsageReport;
+
+/**
+ * The AI usage and limits screen, for the platform's super administrator only: how many tokens the AI features used this month, which feature
+ * used them, each day, each tenant, and the monthly allowance of the platform. Tokens only; nothing that was asked or answered is kept or shown.
+ */
+class KnowledgeusageAdmController extends AdmController
+{
+    public $name = 'knowledgeusage';
+
+    public function init()
+    {
+        \Plugin\KnowledgeAssistant\Plugin::bootstrap();
+        if (!UsageAccess::currentUserAllowed()) {
+            // an administrator who is not the super administrator, or a tenant's, asked for the screen or tried to change its settings
+            \Plugin\KnowledgeAssistant\Core\Audit\AiAudit::denied('AI Usage Screen Denied', 'aicore.access_denied', 'usage_screen', 'not_super_admin', ['aicore', null, 'AI usage and limits', 'AI Core'], ['Page' => (string)($_GET['r'] ?? '')]);
+            http_response_code(403);
+            exit('Access denied.');
+        }
+        \Util::get_css(\FormaLms\lib\Get::rel_path('base') . '/plugins/KnowledgeAssistant/assets/knowledgeassistant.css', true, true);
+    }
+
+    public function viewPath()
+    {
+        return _plugins_ . '/KnowledgeAssistant/Features/appCore/views';
+    }
+
+    /** The screen: the platform's figures, or those of one tenant with ?tenant=N. */
+    public function usage()
+    {
+        $now = time();
+        $report = new UsageReport();
+        $tenant = isset($_GET['tenant']) && (int)$_GET['tenant'] > 0 ? (int)$_GET['tenant'] : null;
+        $tenantName = $tenant === null ? null : ($report->tenantName($tenant) ?? 'Tenant ' . $tenant);
+        $messages = ['saved' => 'The monthly allowance was saved.', 'invalid' => 'Enter a whole number of tokens, 0 or more (0 means no limit).',
+            'keepsaved' => 'The setting for unanswered questions was saved.', 'keepinvalid' => 'Enter a whole number of days from 0 to 365 (0 means they are not kept).',
+            'tenantsaved' => 'The allowance of the tenant was saved.', 'tenantinvalid' => 'Enter a whole number of tokens, 0 or more (0 means no limit), or leave it empty to follow the default.',
+            'defaultsaved' => 'The default allowance of the tenants was saved.', 'costsaved' => 'The prices and the alert addresses were saved.',
+            'costinvalid' => 'A price must be a number from 0 to 100000 (or empty), the symbol at most 4 characters, and the alert addresses valid e-mail addresses (up to 5).'];
+        $this->render('usage', [
+            'summary' => $report->summary($tenant, $now),
+            'features' => $report->byFeature($tenant, $now),
+            'days' => $report->byDay($tenant, $now),
+            'tenants' => $tenant === null ? $report->tenants($now) : [],
+            'tenant' => $tenant,
+            'tenantName' => $tenantName,
+            'month' => date('F Y', $now),
+            'token' => $this->token(),
+            'message' => $messages[(string)($_GET['msg'] ?? '')] ?? '',
+            'failed' => in_array((string)($_GET['msg'] ?? ''), ['invalid', 'keepinvalid', 'tenantinvalid', 'costinvalid'], true),
+            'tenantDefault' => ($rows = (new AllowancePolicy())->all()) && array_key_exists(AllowancePolicy::DEFAULT_ROW, $rows) ? $rows[AllowancePolicy::DEFAULT_ROW] : null,
+            'prices' => ['chat' => $this->rawSetting('knowledgeassistant_price_chat'), 'image' => $this->rawSetting('knowledgeassistant_price_image'), 'embedding' => $this->rawSetting('knowledgeassistant_price_embedding')],
+            'currency' => \Plugin\KnowledgeAssistant\Core\Support\Settings::currency(),
+            'alertEmails' => $this->rawSetting('knowledgeassistant_alert_email'),
+            'keepDays' => $this->platformSetting('knowledgeassistant_unanswered_days'),
+            'streaming' => \Plugin\KnowledgeAssistant\Core\Support\Settings::streamingEnabled(),
+            'platformLimit' => $this->platformLimit(),
+        ]);
+    }
+
+    /** Sets the platform's monthly allowance. */
+    public function savelimit()
+    {
+        $this->post();
+        $raw = trim((string)($_POST['limit'] ?? ''));
+        if (!preg_match('/^\d{1,10}$/', $raw) || (int)$raw > 2000000000) {
+            Util::jump_to('index.php?r=adm/knowledgeusage/usage&msg=invalid');
+        }
+        $new = (int)$raw;
+        $old = $this->platformLimit();
+        sql_query("UPDATE core_setting SET param_value = '" . $new . "' WHERE param_name = 'knowledgeassistant_monthly_token_limit'" . $this->platformRows());
+        if ($new !== $old) {
+            \Plugin\KnowledgeAssistant\Core\Audit\AiAudit::record('AI Monthly Allowance Update', 'The monthly AI allowance of the platform was changed', 'aicore.limit_changed', 'settings', ['settings', 'knowledgeassistant_monthly_token_limit', 'AI monthly allowance', 'Settings'], [], 'success', self::diff(['monthly_token_limit' => (string)$old], ['monthly_token_limit' => (string)$new]));
+        }
+        Util::jump_to('index.php?r=adm/knowledgeusage/usage&msg=saved');
+    }
+
+    /** Sets how many days the platform keeps the questions the course help could not answer (0 = not kept, and what is kept is deleted). */
+    public function savekeep()
+    {
+        $this->post();
+        $raw = trim((string)($_POST['days'] ?? ''));
+        if (!preg_match('/^\d{1,3}$/', $raw) || (int)$raw > 365) {
+            Util::jump_to('index.php?r=adm/knowledgeusage/usage&msg=keepinvalid');
+        }
+        $new = (int)$raw;
+        $old = $this->platformSetting('knowledgeassistant_unanswered_days');
+        sql_query("UPDATE core_setting SET param_value = '" . $new . "' WHERE param_name = 'knowledgeassistant_unanswered_days'" . $this->platformRows());
+        if ($new !== $old) {
+            \Plugin\KnowledgeAssistant\Core\Audit\AiAudit::record('AI Unanswered Questions Setting Update', 'The days the platform keeps unanswered learner questions were changed', 'aicore.unanswered_days_changed', 'settings', ['settings', 'knowledgeassistant_unanswered_days', 'Unanswered questions kept for (days)', 'Settings'], [], 'success', self::diff(['unanswered_days' => (string)$old], ['unanswered_days' => (string)$new]));
+        }
+        if ($new === 0) {
+            // not kept any more: what was kept is deleted now, not left until someone looks; a deletion of learners' questions is recorded with how many
+            sql_query('DELETE FROM aicore_unanswered WHERE tenant_id IS NULL');
+            $deleted = (int)sql_affected_rows();
+            if ($deleted > 0) {
+                \Plugin\KnowledgeAssistant\Core\Audit\AiAudit::record('AI Unanswered Questions Deleted', 'Kept learner questions were deleted because the platform stopped keeping them', 'aicore.unanswered_deleted', 'privacy', ['settings', 'knowledgeassistant_unanswered_days', 'Unanswered questions', 'Settings'], ['Questions deleted' => (string)$deleted]);
+            }
+        }
+        Util::jump_to('index.php?r=adm/knowledgeusage/usage&msg=keepsaved');
+    }
+
+    /**
+     * Sets the allowance of one tenant (empty = it follows the default again). Only the platform's super administrator can: a tenant's own settings no
+     * longer count once the platform has set an allowance for it or a default.
+     */
+    public function savetenantlimit()
+    {
+        $this->post();
+        $tenant = (int)($_POST['tenant'] ?? 0);
+        $raw = trim((string)($_POST['limit'] ?? ''));
+        $report = new UsageReport();
+        if ($tenant <= 0 || $report->tenantName($tenant) === null || ($raw !== '' && !preg_match('/^\d{1,13}$/', $raw)) || ($raw !== '' && (int)$raw > AllowancePolicy::MAX)) {
+            Util::jump_to('index.php?r=adm/knowledgeusage/usage&msg=tenantinvalid');
+        }
+        $policy = new AllowancePolicy();
+        $old = $policy->all()[$tenant] ?? null;
+        $new = $raw === '' ? null : (int)$raw;
+        if ($policy->set($tenant, $new)) {
+            AiAudit::record('AI Tenant Allowance Update', 'The monthly AI allowance of a tenant was changed', 'aicore.tenant_limit_changed', 'settings', ['tenant', $tenant, (string)$report->tenantName($tenant), 'Tenant'], [],
+                'success', self::diff(['monthly_token_limit' => $old === null ? 'default' : (string)$old], ['monthly_token_limit' => $new === null ? 'default' : (string)$new]));
+        }
+        Util::jump_to('index.php?r=adm/knowledgeusage/usage&msg=tenantsaved');
+    }
+
+    /** Sets the allowance every tenant has unless one was set for it (empty = none, so each tenant's own setting applies as before). */
+    public function savedefaulttenantlimit()
+    {
+        $this->post();
+        $raw = trim((string)($_POST['limit'] ?? ''));
+        if ($raw !== '' && (!preg_match('/^\d{1,13}$/', $raw) || (int)$raw > AllowancePolicy::MAX)) {
+            Util::jump_to('index.php?r=adm/knowledgeusage/usage&msg=tenantinvalid');
+        }
+        $policy = new AllowancePolicy();
+        $old = $policy->all()[AllowancePolicy::DEFAULT_ROW] ?? null;
+        $new = $raw === '' ? null : (int)$raw;
+        if ($policy->set(AllowancePolicy::DEFAULT_ROW, $new)) {
+            AiAudit::record('AI Default Tenant Allowance Update', 'The default monthly AI allowance of the tenants was changed', 'aicore.default_tenant_limit_changed', 'settings', ['settings', 'aicore_tenant_default', 'Default allowance of the tenants', 'Settings'], [],
+                'success', self::diff(['default_limit' => $old === null ? 'none' : (string)$old], ['default_limit' => $new === null ? 'none' : (string)$new]));
+        }
+        Util::jump_to('index.php?r=adm/knowledgeusage/usage&msg=defaultsaved');
+    }
+
+    /** Sets the prices (per million tokens) behind the estimate in money, the symbol, and the e-mail addresses told at 80% and 100% of an allowance. */
+    public function savecost()
+    {
+        $this->post();
+        $values = [];
+        foreach (['chat', 'image', 'embedding'] as $kind) {
+            $raw = str_replace(',', '.', trim((string)($_POST['price_' . $kind] ?? '')));
+            if ($raw !== '' && (!preg_match('/^\d{1,6}(\.\d{1,4})?$/', $raw) || (float)$raw > 100000)) {
+                Util::jump_to('index.php?r=adm/knowledgeusage/usage&msg=costinvalid');
+            }
+            $values['knowledgeassistant_price_' . $kind] = $raw;
+        }
+        $currency = trim(strip_tags((string)($_POST['currency'] ?? '$')));
+        $addresses = preg_split('/[\s,;]+/', (string)($_POST['alert_email'] ?? ''), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+        foreach ($addresses as $address) {
+            if (!filter_var($address, FILTER_VALIDATE_EMAIL)) {
+                Util::jump_to('index.php?r=adm/knowledgeusage/usage&msg=costinvalid');
+            }
+        }
+        if ($currency === '' || mb_strlen($currency) > 4 || count($addresses) > 5 || preg_match('/[\'"\\\\]/', $currency)) {
+            Util::jump_to('index.php?r=adm/knowledgeusage/usage&msg=costinvalid');
+        }
+        $values['knowledgeassistant_currency'] = $currency;
+        $old = [];
+        $new = [];
+        foreach ($values as $name => $value) {
+            $old[$name] = (string)$this->rawSetting($name);
+            $new[$name] = $value;
+            sql_query("UPDATE core_setting SET param_value = '" . sql_escape_string($value) . "' WHERE param_name = '" . $name . "'" . $this->platformRows());
+        }
+        $oldAddresses = array_filter(preg_split('/[\s,;]+/', (string)$this->rawSetting('knowledgeassistant_alert_email'), -1, PREG_SPLIT_NO_EMPTY) ?: []);
+        $addressText = implode(', ', array_unique($addresses));
+        sql_query("UPDATE core_setting SET param_value = '" . sql_escape_string($addressText) . "' WHERE param_name = 'knowledgeassistant_alert_email'" . $this->platformRows());
+        $changes = self::diff($old, $new);
+        if ($changes || count($oldAddresses) !== count(array_unique($addresses))) {
+            // the addresses are personal data: the log says how many there are, not what they are
+            AiAudit::record('AI Cost Settings Update', 'The prices behind the AI estimate in money, or the alert addresses, were changed', 'aicore.cost_settings_changed', 'settings', ['settings', 'aicore_prices', 'AI prices and alerts', 'Settings'],
+                ['Alert addresses' => (string)count(array_unique($addresses))], 'success', $changes);
+        }
+        Util::jump_to('index.php?r=adm/knowledgeusage/usage&msg=costsaved');
+    }
+
+    /** a platform setting as text ('' when there is none) */
+    private function rawSetting(string $name): string
+    {
+        $result = sql_query("SELECT param_value FROM core_setting WHERE param_name = '" . $name . "'" . $this->platformRows());
+        $row = $result ? sql_fetch_assoc($result) : null;
+
+        return $row ? (string)$row['param_value'] : '';
+    }
+
+    /** the changes of a setting, in the audit log's shape (empty when the audit log is not there) */
+    private static function diff(array $old, array $new): array
+    {
+        return class_exists('FormaLms\\lib\\Audit\\AuditLog') ? \FormaLms\lib\Audit\AuditLog::diff($old, $new) : [];
+    }
+
+    /** the platform's own setting, as the plugin manager keeps it: a tenant's own rows are not read or touched */
+    private function platformRows(): string
+    {
+        return function_exists('sql_column_exists') && sql_column_exists('core_setting', 'tenant_id') ? ' AND (tenant_id IS NULL OR tenant_id = 0)' : '';
+    }
+
+    private function platformLimit(): int
+    {
+        return $this->platformSetting('knowledgeassistant_monthly_token_limit');
+    }
+
+    private function platformSetting(string $name): int
+    {
+        $result = sql_query("SELECT param_value FROM core_setting WHERE param_name = '" . $name . "'" . $this->platformRows());
+        $row = $result ? sql_fetch_assoc($result) : null;
+
+        return $row ? max(0, (int)$row['param_value']) : 0;
+    }
+
+    /** A request that changes something must be a POST from the screen that holds the session token. */
+    private function post(): void
+    {
+        $token = (string)($_POST['token'] ?? '');
+        if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || $token === '' || !hash_equals($this->token(), $token)) {
+            http_response_code(400);
+            exit('Invalid request. Go back and try again.');
+        }
+    }
+
+    private function token(): string
+    {
+        if (empty($_SESSION['aicore_usage_token'])) {
+            $_SESSION['aicore_usage_token'] = bin2hex(random_bytes(16));
+        }
+
+        return (string)$_SESSION['aicore_usage_token'];
+    }
+}

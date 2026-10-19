@@ -18,16 +18,16 @@ class AiMaintenanceTask extends AbstractTask {
         ];
 
         $pg = new \PluginManager('ai');
-        if ($pg::is_plugin_active("AiCore")) {
-            $file = dirname(__DIR__, 2) . '/plugins/AiCore/Plugin.php';
+        if ($pg::is_plugin_active("KnowledgeAssistant")) {
+            $file = dirname(__DIR__, 2) . '/plugins/KnowledgeAssistant/Plugin.php';
             if (is_file($file)) {
                 require_once $file;
-                $result = (new \Plugin\AiCore\Maintenance\Cleanup())->run();
+                $result = (new \Plugin\KnowledgeAssistant\Core\Maintenance\Cleanup())->run();
                 $response['success'] = $result['problems'] === [];
-                $response['message'] = \Plugin\AiCore\Maintenance\Cleanup::summary($result);
+                $response['message'] = \Plugin\KnowledgeAssistant\Core\Maintenance\Cleanup::summary($result);
             } else {
                 $response['success'] = false;
-                $response['message'] = 'The AiCore plugin file was not found.';
+                $response['message'] = 'The Knowledge AI Assistant plugin file was not found.';
             }
         }
 

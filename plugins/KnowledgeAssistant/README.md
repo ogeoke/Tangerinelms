@@ -60,7 +60,7 @@ The AI provider, API key and model, the embeddings, the usage count with its mon
 the **AiCore** plugin, which every AI plugin shares. This plugin now **requires AiCore** (activate it first; the Plugin Manager
 enforces the order). Nothing to enter twice: a key and model entered here keep working, because AiCore falls back to this
 plugin's settings when its own are empty. Enter them in AiCore to move over. The chat rate limit stays here (its table is older
-than AiCore). The mobile API catches `Plugin\AiCore\Ai\AiException` for provider failures.
+than AiCore). The mobile API catches `Plugin\KnowledgeAssistant\Core\Ai\AiException` for provider failures.
 
 Activate in this order: KnowledgeRepository, AiCore, KnowledgeAssistant. The Course Assistant no longer depends on this plugin.
 
@@ -71,4 +71,4 @@ Tests that need no database or provider: `php plugins/KnowledgeAssistant/tests/p
 The widget and the full page show the AI's answer as it is written (server-sent events), then replace it with the finished answer, with
 its sources, follow-up questions and rating buttons. `KnowledgeChatService::ask()` takes an optional callback for the pieces; without it the
 answer is whole, as before, and the mobile API is unchanged. An answer the reader stops is saved with the status `stopped`. Switch it
-off with `aicore_streaming` = off. See the AiCore README, "Streaming".
+off with `knowledgeassistant_streaming` = off. See the AiCore README, "Streaming".

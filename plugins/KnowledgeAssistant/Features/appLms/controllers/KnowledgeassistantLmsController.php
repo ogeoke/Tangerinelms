@@ -13,17 +13,24 @@ class KnowledgeassistantLmsController extends LmsController
 {
     public $name = 'knowledgeassistant';
 
+    /** the actions the help panel inside a course uses too */
+    private const COURSE_ACTIONS = ['widgetstate', 'widgetconversations', 'archive', 'restore', 'rename', 'feedback'];
+
     public function init()
     {
         \Plugin\KnowledgeAssistant\Plugin::bootstrap();
-        if (!\Plugin\KnowledgeAssistant\Plugin::repositoryAvailable()) {
+        $user = \FormaLms\lib\FormaUser::getCurrentUser();
+        // the panel inside a course lists, opens, renames and archives the learner's help conversations of that course through these same actions, which need no Knowledge Repository
+        $courseHelp = in_array(basename((string)($_GET['r'] ?? '')), self::COURSE_ACTIONS, true)
+            && \Plugin\KnowledgeAssistant\Plugin::aiAvailable() && \Plugin\KnowledgeAssistant\Course\Support\Settings::enabled()
+            && $user->isLoggedIn() && !$user->isAnonymous();
+        if (!$courseHelp && !\Plugin\KnowledgeAssistant\Plugin::repositoryAvailable()) {
             http_response_code(404);
             exit('Knowledge Assistant is not available on this instance.');
         }
-        $user = \FormaLms\lib\FormaUser::getCurrentUser();
-        if (!$user->isLoggedIn() || $user->isAnonymous()
+        if (!$courseHelp && (!$user->isLoggedIn() || $user->isAnonymous()
             || !\Plugin\KnowledgeAssistant\Support\Settings::enabled()
-            || !checkPerm('view', true, 'knowledgeassistant')) {
+            || !checkPerm('view', true, 'knowledgeassistant'))) {
             http_response_code(403);
             exit('Access denied.');
         }
@@ -100,6 +107,7 @@ class KnowledgeassistantLmsController extends LmsController
     public function widgetconversations()
     {
         $archived = (string)\FormaLms\lib\Get::req('status', DOTY_STRING, 'active') === 'archived';
+        $courseId = max(0, (int)\FormaLms\lib\Get::req('course_id', DOTY_INT, 0));
         $service = new KnowledgeChatConversationService();
         $items = array_map(static function (array $conversation): array {
             $timestamp = KnowledgeChatTimestamp::format((string)(($conversation['archived_at'] ?? null) ?: ($conversation['updated_at'] ?? '')));
@@ -113,14 +121,16 @@ class KnowledgeassistantLmsController extends LmsController
                 'updated_at_title' => $timestamp['created_at_title'],
                 'archived' => $conversation['archived_at'] !== null,
             ];
-        }, $archived ? $service->archivedForUser($this->userId(), 50) : $service->activeForUser($this->userId(), 50));
+        }, $courseId > 0
+            ? (new KnowledgeChatConversationRepository())->listForCourse($this->userId(), $courseId, $archived, 50)
+            : ($archived ? $service->archivedForUser($this->userId(), 50) : $service->activeForUser($this->userId(), 50)));
         $this->json(['success' => true, 'data' => ['status' => $archived ? 'archived' : 'active', 'conversations' => $items]]);
     }
 
     public function ask()
     {
         // stream=1: the answer arrives piece by piece as server-sent events, when the site allows it; otherwise the whole answer, as ever
-        $emitter = !empty($_POST['stream']) && \Plugin\AiCore\Support\Settings::streamingEnabled() ? new \Plugin\AiCore\Stream\SseEmitter() : null;
+        $emitter = !empty($_POST['stream']) && \Plugin\KnowledgeAssistant\Core\Support\Settings::streamingEnabled() ? new \Plugin\KnowledgeAssistant\Core\Stream\SseEmitter() : null;
         try {
             $data = (new KnowledgeChatService())->ask($this->userId(), (string)($_POST['question'] ?? ''), !empty($_POST['conversation_id']) ? (int)$_POST['conversation_id'] : null, $emitter === null ? null : static function (string $text) use ($emitter) {
                 return $emitter->send('delta', ['text' => $text]);
@@ -140,7 +150,7 @@ class KnowledgeassistantLmsController extends LmsController
      * Ends the request. A stream that has started ends with an event; before anything was sent, the answer is an ordinary one, with its
      * status code, so a failed request looks the same whether or not the browser asked for a stream.
      */
-    private function respond(?\Plugin\AiCore\Stream\SseEmitter $emitter, string $event, array $payload, int $status = 200): void
+    private function respond(?\Plugin\KnowledgeAssistant\Core\Stream\SseEmitter $emitter, string $event, array $payload, int $status = 200): void
     {
         if ($emitter !== null && ($emitter->started() || $event === 'done')) {
             $emitter->send($event, $payload);

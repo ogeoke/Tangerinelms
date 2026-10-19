@@ -9,11 +9,13 @@ $maxImages = $maxImages ?? 10;
 $maxFiles = $maxFiles ?? 5;
 $maxFileMb = $maxFileMb ?? 10;
 $counts = \Plugin\CourseCreator\Draft\CourseDraft::counts($c);
+echo getContentHeader('Draft course: ' . $e($c['title']), [
+    ['label' => Lang::t('_COURSE', 'course'), 'url' => 'index.php?r=alms/course/show'],
+    ['label' => 'Plan a new course with AI', 'url' => 'index.php?r=alms/coursecreator/show'],
+]);
 ?>
-<h1>Draft course: <?= $e($c['title']) ?></h1>
-<hr>
-
-<div class="std_block">
+<link rel="stylesheet" href="<?= $e(\FormaLms\lib\Get::rel_path('base')) ?>/plugins/CourseCreator/assets/coursecreator.css?v=<?= (int)@filemtime(__DIR__ . '/../../../../../assets/coursecreator.css') ?>">
+<div class="std_block cc-page">
     <p><strong>This is a draft written by an AI. It can be wrong.</strong> Change anything you like: titles, descriptions, lesson text. Remove what you do not want, add what is missing. Nothing exists in the LMS until you click <em>Create the course</em>, and then it is created closed, in preparation status, so learners cannot see it. You can go on editing it afterwards in the course administration.</p>
     <p>
         <?= (int)$counts['modules'] ?> modules, <?= (int)$counts['lessons'] ?> lessons, <?= (int)$counts['written'] ?> with text.
@@ -25,7 +27,7 @@ $counts = \Plugin\CourseCreator\Draft\CourseDraft::counts($c);
         Lessons without text are created with a note that they are not written yet.<?php if (!empty($counts['images'])) { ?> <?= (int)$counts['images'] ?> with a picture.<?php } ?>
     </p>
 
-    <form method="post" action="index.php?r=alms/coursecreator/savecourse" id="cc-courseform" enctype="multipart/form-data"<?= \Plugin\AiCore\Support\Settings::streamingEnabled() ? ' data-stream="1"' : '' ?>>
+    <form method="post" action="index.php?r=alms/coursecreator/savecourse" id="cc-courseform" enctype="multipart/form-data"<?= \Plugin\KnowledgeAssistant\Core\Support\Settings::streamingEnabled() ? ' data-stream="1"' : '' ?>>
         <input type="hidden" name="token" value="<?= $e($token) ?>">
         <input type="hidden" name="id" value="<?= (int)$draft['id'] ?>">
         <?php /* the first submit button is what the Enter key presses: make it a plain Save, never a call to the AI */ ?>
@@ -43,14 +45,14 @@ $counts = \Plugin\CourseCreator\Draft\CourseDraft::counts($c);
         <p><small>In a lesson, a line that starts with <code>## </code> is a heading, a line that starts with <code>- </code> is a list item, and <code>**word**</code> is bold. Tick <em>Remove</em> and save to take a module or lesson out. To add a lesson, type its title in an empty box of the module and save.</small></p>
 
         <?php foreach ($c['modules'] as $mi => $module) { ?>
-            <fieldset style="border:1px solid #ccc;padding:12px 16px;margin-bottom:18px">
-                <legend style="width:auto;font-size:16px;padding:0 6px">Module <?= $mi + 1 ?></legend>
+            <fieldset class="cc-module">
+                <legend>Module <?= $mi + 1 ?></legend>
                 <p>
                     <input type="text" name="modules[<?= $mi ?>][title]" class="form-control" maxlength="120" value="<?= $e($module['title']) ?>" style="width:70%;display:inline-block" aria-label="Module <?= $mi + 1 ?> title">
                     <label style="margin-left:12px"><input type="checkbox" name="modules[<?= $mi ?>][remove]" value="1"> Remove this module</label>
                 </p>
                 <?php foreach ($module['lessons'] as $li => $lesson) { ?>
-                    <div id="l<?= $mi ?>-<?= $li ?>" style="border-top:1px solid #eee;padding-top:10px;margin-top:10px">
+                    <div id="l<?= $mi ?>-<?= $li ?>" class="cc-lesson">
                         <p>
                             <strong><?= $mi + 1 ?>.<?= $li + 1 ?></strong>
                             <input type="text" name="modules[<?= $mi ?>][lessons][<?= $li ?>][title]" class="form-control" maxlength="120" value="<?= $e($lesson['title']) ?>" style="width:65%;display:inline-block" aria-label="Lesson <?= $mi + 1 ?>.<?= $li + 1 ?> title">
@@ -64,11 +66,11 @@ $counts = \Plugin\CourseCreator\Draft\CourseDraft::counts($c);
                         $empties = count(array_filter($pictures, static function ($p) { return $p['key'] === ''; }));
                         $base = 'modules[' . $mi . '][lessons][' . $li . '][images]';
                         ?>
-                        <div style="background:#f7f7f7;border:1px solid #e3e3e3;padding:10px 12px;margin-bottom:10px">
+                        <div class="cc-box">
                             <strong>Pictures for this lesson</strong> <small>(<?= count($pictures) ?> of up to <?= (int)$maxImages ?>)</small>
                             <?php if (!$pictures) { ?><p><small>No pictures yet. The lesson is made without any unless you add some.</small></p><?php } ?>
                             <?php foreach ($pictures as $pi => $picture) { $slot = $mi . '-' . $li . '-' . $pi; ?>
-                                <div class="cc-picture" data-slot="<?= $slot ?>" style="border-top:1px solid #e3e3e3;padding-top:8px;margin-top:8px">
+                                <div class="cc-picture cc-sep" data-slot="<?= $slot ?>">
                                     <input type="hidden" name="<?= $e($base) ?>[<?= $pi ?>][key]" value="<?= $e($picture['key']) ?>">
                                     <input type="hidden" name="<?= $e($base) ?>[<?= $pi ?>][source]" value="<?= $e($picture['source']) ?>">
                                     <strong>Picture <?= $pi + 1 ?></strong>
@@ -95,45 +97,45 @@ $counts = \Plugin\CourseCreator\Draft\CourseDraft::counts($c);
                                     <p><label>What a person who cannot see it reads (alt text)<br>
                                         <input type="text" name="<?= $e($base) ?>[<?= $pi ?>][alt]" class="form-control" maxlength="300" value="<?= $e($picture['alt']) ?>"></label></p>
                                     <?php if (!empty($images)) { ?>
-                                        <button type="submit" name="image_make" value="<?= $slot ?>" class="btn btn-default btn-sm" onclick="this.textContent='Making the picture, this takes up to a minute...';"><?= $picture['key'] !== '' ? 'Make another with AI (replaces this one)' : 'Make this picture with AI' ?></button>
+                                        <button type="submit" name="image_make" value="<?= $slot ?>" class="forma-button forma-button--border thin" onclick="this.textContent='Making the picture, this takes up to a minute...';"><?= $picture['key'] !== '' ? 'Make another with AI (replaces this one)' : 'Make this picture with AI' ?></button>
                                     <?php } ?>
                                     <label style="margin-left:8px">Or use your own (PNG, JPEG or WebP) <input type="file" name="image_file[<?= $slot ?>]" accept="image/png,image/jpeg,image/webp"></label>
-                                    <button type="submit" name="image_upload" value="<?= $slot ?>" class="btn btn-default btn-sm">Use this file</button>
-                                    <button type="submit" name="image_remove" value="<?= $slot ?>" class="btn btn-link btn-sm">Remove this picture</button>
+                                    <button type="submit" name="image_upload" value="<?= $slot ?>" class="forma-button forma-button--border thin">Use this file</button>
+                                    <button type="submit" name="image_remove" value="<?= $slot ?>" class="forma-button forma-button--border thin">Remove this picture</button>
                                 </div>
                             <?php } ?>
                             <p style="margin-top:10px">
                                 <?php if (count($pictures) < $maxImages) { ?>
-                                    <button type="submit" name="image_add" value="<?= $mi ?>-<?= $li ?>" class="btn btn-default btn-sm">Add a picture</button>
-                                    <button type="submit" name="image_plan" value="<?= $mi ?>-<?= $li ?>" class="btn btn-default btn-sm">Add a picture for each section</button>
+                                    <button type="submit" name="image_add" value="<?= $mi ?>-<?= $li ?>" class="forma-button forma-button--border thin">Add a picture</button>
+                                    <button type="submit" name="image_plan" value="<?= $mi ?>-<?= $li ?>" class="forma-button forma-button--border thin">Add a picture for each section</button>
                                 <?php } ?>
                                 <?php if (!empty($images) && $empties > 0) { ?>
-                                    <button type="submit" name="image_make_empty" value="<?= $mi ?>-<?= $li ?>" class="btn btn-primary btn-sm" onclick="this.textContent='Making the pictures, this takes a minute or two...';">Make the empty pictures with AI (up to 4 at a time)</button>
+                                    <button type="submit" name="image_make_empty" value="<?= $mi ?>-<?= $li ?>" class="forma-button thin" onclick="this.textContent='Making the pictures, this takes a minute or two...';">Make the empty pictures with AI (up to 4 at a time)</button>
                                 <?php } ?>
                             </p>
                             <?php if (empty($images)) { ?><p><small>AI pictures are not available (no picture key is set in AI Core, or they are switched off). You can still upload your own.</small></p>
                             <?php } else { ?><p><small>Only what you write for a picture and the lesson title are sent to the picture service, not the lesson text. Pictures the AI makes carry the words "AI Generated" in the bottom right corner. Adding a place for a picture costs nothing; making one counts against the monthly allowance.</small></p><?php } ?>
                         </div>
                         <?php $attached = \Plugin\CourseCreator\Draft\CourseDraft::files($lesson); $filesBase = 'modules[' . $mi . '][lessons][' . $li . '][files]'; ?>
-                        <div class="cc-files" style="background:#f7f7f7;border:1px solid #e3e3e3;padding:10px 12px;margin-bottom:10px">
+                        <div class="cc-files cc-box">
                             <strong>Files for learners</strong> <small>(<?= count($attached) ?> of up to <?= (int)$maxFiles ?>)</small>
                             <?php if (!$attached) { ?><p><small>No files. Attach a handout, a worksheet or a template and learners can download it from the course, right after this lesson.</small></p><?php } ?>
                             <?php foreach ($attached as $fi => $file) { ?>
-                                <div style="border-top:1px solid #e3e3e3;padding-top:6px;margin-top:6px">
+                                <div class="cc-sep">
                                     <input type="hidden" name="<?= $e($filesBase) ?>[<?= $fi ?>][key]" value="<?= $e($file['key']) ?>">
                                     <label>Name learners see <input type="text" name="<?= $e($filesBase) ?>[<?= $fi ?>][name]" class="form-control" style="display:inline-block;max-width:340px" maxlength="80" value="<?= $e($file['name']) ?>"></label>
                                     <small><?= $e($file['file']) ?>, <?= $e(\Plugin\CourseCreator\Attachment\AttachmentPolicy::size($file['size'])) ?></small>
-                                    <a href="index.php?r=alms/coursecreator/file&amp;id=<?= (int)$draft['id'] ?>&amp;k=<?= $e($file['key']) ?>" class="btn btn-link btn-sm">Download</a>
-                                    <button type="submit" name="file_remove" value="<?= $mi ?>-<?= $li ?>-<?= $fi ?>" class="btn btn-link btn-sm">Remove this file</button>
+                                    <a href="index.php?r=alms/coursecreator/file&amp;id=<?= (int)$draft['id'] ?>&amp;k=<?= $e($file['key']) ?>" class="forma-button forma-button--border thin">Download</a>
+                                    <button type="submit" name="file_remove" value="<?= $mi ?>-<?= $li ?>-<?= $fi ?>" class="forma-button forma-button--border thin">Remove this file</button>
                                 </div>
                             <?php } ?>
                             <?php if (count($attached) < $maxFiles) { ?>
                                 <p style="margin-top:8px"><label>Attach a file <input type="file" name="lesson_file[<?= $mi ?>-<?= $li ?>]" accept=".pdf,.docx,.xlsx,.pptx,.odt,.ods,.odp,.txt,.csv,.rtf"></label>
-                                    <button type="submit" name="file_upload" value="<?= $mi ?>-<?= $li ?>" class="btn btn-default btn-sm">Attach this file</button></p>
+                                    <button type="submit" name="file_upload" value="<?= $mi ?>-<?= $li ?>" class="forma-button forma-button--border thin">Attach this file</button></p>
                             <?php } ?>
                             <p><small>Allowed: <?= $e(\Plugin\CourseCreator\Attachment\AttachmentPolicy::kinds()) ?>, up to <?= (int)$maxFileMb ?> MB each. Files with macros, scripts or embedded programs are refused. The AI never reads these files and they are never sent to it.<?= !empty($scorm) ? ' They are not part of a SCORM package.' : '' ?></small></p>
                         </div>
-                        <p><button type="submit" name="write" value="<?= $mi ?>-<?= $li ?>" class="btn btn-default btn-sm"><?= $lesson['body'] === '' ? 'Write this lesson with AI' : 'Write it again with AI (replaces the text above)' ?></button></p>
+                        <p><button type="submit" name="write" value="<?= $mi ?>-<?= $li ?>" class="forma-button forma-button--border thin"><?= $lesson['body'] === '' ? 'Write this lesson with AI' : 'Write it again with AI (replaces the text above)' ?></button></p>
                     </div>
                 <?php } ?>
                 <p style="margin-top:12px"><small>Add lessons to this module:</small><br>
@@ -149,8 +151,8 @@ $counts = \Plugin\CourseCreator\Draft\CourseDraft::counts($c);
 
         <hr>
         <p>
-            <button type="submit" class="btn btn-default">Save my changes</button>
-            <button type="submit" name="create" value="1" class="btn btn-primary" onclick="return confirm('Create this course now? It is made closed, in preparation status, and you can keep editing it in the course administration.');">Create the course</button>
+            <button type="submit" class="forma-button forma-button--border">Save my changes</button>
+            <button type="submit" name="create" value="1" class="forma-button" onclick="return confirm('Create this course now? It is made closed, in preparation status, and you can keep editing it in the course administration.');">Create the course</button>
         </p>
         <p><small>Saving keeps your edits in this draft. Writing a lesson with AI saves your other edits first.</small></p>
         <?php if (!empty($scorm)) { ?>
@@ -161,11 +163,11 @@ $counts = \Plugin\CourseCreator\Draft\CourseDraft::counts($c);
                         <option value="2004">SCORM 2004</option>
                     </select>
                 </label>
-                <button type="submit" name="export" value="1" class="btn btn-default">Export as a SCORM package</button>
+                <button type="submit" name="export" value="1" class="forma-button forma-button--border">Export as a SCORM package</button>
                 <small>Makes a SCORM package of the lessons that have text, with your edits, for download or to add to a course. Nothing is created in the LMS. The pictures are not in this package; they are added when you create the course.</small>
             </p>
         <?php } ?>
-    <?= \Plugin\AiCore\Support\Signature::field() ?></form>
+    <?= \Plugin\KnowledgeAssistant\Core\Support\Signature::field() ?></form>
 
     <p>
         <a href="index.php?r=alms/coursecreator/show">&laquo; Back</a>
@@ -174,8 +176,8 @@ $counts = \Plugin\CourseCreator\Draft\CourseDraft::counts($c);
     <form method="post" action="index.php?r=alms/coursecreator/discard" onsubmit="return confirm('Discard this draft? The text is deleted from the draft.');">
         <input type="hidden" name="token" value="<?= $e($token) ?>">
         <input type="hidden" name="id" value="<?= (int)$draft['id'] ?>">
-        <button type="submit" class="btn btn-link">Discard this draft</button>
-    <?= \Plugin\AiCore\Support\Signature::field() ?></form>
+        <button type="submit" class="forma-button forma-button--border">Discard this draft</button>
+    <?= \Plugin\KnowledgeAssistant\Core\Support\Signature::field() ?></form>
 </div>
 <script src="<?= $e(\FormaLms\lib\Get::rel_path('base')) ?>/plugins/CourseCreator/assets/coursecreator-pictures.js?v=<?= (int)@filemtime(__DIR__ . '/../../../../../assets/coursecreator-pictures.js') ?>" defer></script>
 <script src="<?= $e(\FormaLms\lib\Get::rel_path('base')) ?>/plugins/CourseCreator/assets/coursecreator-stream.js?v=<?= (int)@filemtime(__DIR__ . '/../../../../../assets/coursecreator-stream.js') ?>" defer></script>

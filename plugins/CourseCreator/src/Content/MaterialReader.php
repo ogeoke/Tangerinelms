@@ -2,8 +2,8 @@
 
 namespace Plugin\CourseCreator\Content;
 
-use Plugin\AiCore\Support\SqlRepository;
-use Plugin\AiCore\Text\FileTextExtractor;
+use Plugin\KnowledgeAssistant\Core\Support\SqlRepository;
+use Plugin\KnowledgeAssistant\Core\Text\FileTextExtractor;
 use Plugin\CourseCreator\Text\MaterialText;
 
 /**

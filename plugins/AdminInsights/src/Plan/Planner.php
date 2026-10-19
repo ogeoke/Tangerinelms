@@ -3,7 +3,7 @@
 namespace Plugin\AdminInsights\Plan;
 
 use Plugin\AdminInsights\Report\Catalogue;
-use Plugin\AiCore\Ai\AiProviderInterface;
+use Plugin\KnowledgeAssistant\Core\Ai\AiProviderInterface;
 
 /**
  * Turns a question into the choice of one ready-made report and its options. The AI sees the question and the list of reports,
@@ -76,7 +76,7 @@ final class Planner
     public function plan(AiProviderInterface $provider, string $question, string $today): array
     {
         if (!$provider->isConfigured()) {
-            throw new \RuntimeException('The AI has not been configured yet. Ask an administrator to enter the key in AI Core. You can still pick a report below.');
+            throw new \RuntimeException('The AI has not been configured yet. Ask an administrator to enter the key in the Knowledge Assistant settings. You can still pick a report below.');
         }
         $text = trim($provider->generateResponse([
             ['role' => 'system', 'content' => self::instructions($today)],

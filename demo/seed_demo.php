@@ -13,7 +13,6 @@ $sp->setAccessible(true);
 $sp->setValue($sm, new \Symfony\Component\HttpFoundation\Session\Session(new \Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage()));
 require_once _plugins_ . '/CourseCreator/Plugin.php';
 \Plugin\CourseCreator\Plugin::bootstrap();
-require_once _plugins_ . '/AiCore/Plugin.php';
 
 $acl = new FormaACLManager();
 $godId = (int)$acl->getUser(false, 'demoadmin')[0];
@@ -90,5 +89,12 @@ foreach ($made as $title => $courseId) {
             sql_query("INSERT INTO learning_courseuser (idUser, idCourse, edition_id, level, status, waiting, date_inscr) VALUES ($idst, $courseId, 0, 3, 0, 0, '" . date('Y-m-d H:i:s') . "')");
         }
     }
+}
+// the demo administrator is also each course's teacher (level 7), so the course's own content screens (Learning object management) open for them
+foreach ($made as $title => $courseId) {
+    if (!sql_fetch_assoc(sql_query("SELECT idUser FROM learning_courseuser WHERE idUser = $godId AND idCourse = $courseId"))) {
+        sql_query("INSERT INTO learning_courseuser (idUser, idCourse, edition_id, level, status, waiting, date_inscr) VALUES ($godId, $courseId, 0, 7, 0, 0, '" . date('Y-m-d H:i:s') . "')");
+    }
+    $acl->addToGroup($acl->getGroupST('/lms/course/' . $courseId . '/subscribed/7'), $godId);
 }
 echo "learners: " . json_encode($ids) . "\ncourses: " . json_encode($made) . "\n";

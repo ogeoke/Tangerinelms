@@ -4,6 +4,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const base = (process.argv[2] || 'http://127.0.0.1:8099').replace(/\/$/, '');
 const adminPw = process.env.DEMO_ADMIN_PASSWORD || 'DemoAdmin2026x';
 const learnerPw = process.env.DEMO_LEARNER_PASSWORD || 'DemoLearner2026x';
+const shots = process.env.DEMO_SHOTS || '';   // a folder: screenshots of each screen are saved there
 const failed = [];
 const ok = (name, cond, detail) => { console.log((cond ? 'ok   ' : 'FAIL ') + name + (cond ? '' : '  ' + (detail || ''))); if (!cond) failed.push(name); };
 
@@ -17,39 +18,92 @@ async function signIn(browser, user, pw) {
     return page;
 }
 const stillSignedIn = (page) => !/logged_out|homepage\/login|FormaAuth/.test(page.url());
+const skipTour = async (page) => { const skip = page.locator('.enjoyhint_skip_btn'); await skip.first().waitFor({ timeout: 4000 }).catch(() => {}); if (await skip.count()) { await skip.first().click().catch(() => {}); await page.waitForTimeout(500); } };   // the LMS's first-visit guided tour
+const shot = async (page, name) => { if (shots) await page.screenshot({ path: shots + '/' + name + '.png', fullPage: false }).catch(() => {}); };
+const bodyText = async (page) => (await page.innerText('body').catch(() => '')).replace(/\s+/g, ' ');
 
 (async () => {
     const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
     try {
+        // ---- the learner: course help is the Knowledge AI Assistant's own chat, in the course
         const learner = await signIn(browser, 'maria.santos', learnerPw);
         await learner.goto(base + '/appLms/index.php?modname=course&op=aula&idCourse=1');
         await learner.waitForTimeout(1500);
-        ok('learner opens a course and sees the Course help button', (await learner.locator('.ca-trigger').count()) > 0, learner.url());
-        await learner.evaluate(() => document.querySelector('.ca-trigger') && document.querySelector('.ca-trigger').click());
-        await learner.fill('.ca-input', 'How do I use a fire extinguisher?');
+        await skipTour(learner);
+        ok('learner opens a course and sees the Knowledge Assistant button', (await learner.locator('.ka-widget__trigger').count()) > 0, learner.url());
+        ok('there is no separate Course Assistant button', (await learner.locator('.ca-trigger').count()) === 0);
+        await learner.evaluate(() => document.querySelector('.ka-widget__trigger').click());
+        await learner.waitForSelector('.ka-widget__panel.is-open', { timeout: 5000 }).catch(() => {});
+        ok('the panel says it helps with this course and offers Summarise and Practice quiz', /Help with this course/.test(await learner.innerText('.ka-widget__panel')) && (await learner.locator('.ka-course-action').count()) === 2);
+        await learner.fill('#ka-widget-question', 'How do I use a fire extinguisher?');
         await learner.keyboard.press('Enter');
-        await learner.waitForTimeout(4000);
-        const chat = await learner.innerText('.ca-messages').catch(() => '');
-        ok('Course help answers from the course', /extinguisher/i.test(chat) && !/Failed to start|could not answer/i.test(chat), chat.slice(0, 200));
+        await learner.waitForFunction(() => document.querySelectorAll('.ka-widget__message--assistant').length > 0 && !document.querySelector('.ka-widget__status').textContent, null, { timeout: 20000 }).catch(() => {});
+        const chat = (await learner.innerText('.ka-widget__messages').catch(() => '')).replace(/\s+/g, ' ');
+        ok('it answers from the course and names the lesson', /extinguisher/i.test(chat) && /Fire extinguishers/.test(chat) && !/Failed to start|could not answer/i.test(chat), chat.slice(0, 300));
+        await shot(learner, 'learner-course-help');
+        await learner.click('.ka-course-action[data-mode=quiz]');
+        ok('Practice quiz shows questions with choices', await learner.waitForSelector('.ka-widget__quiz', { timeout: 20000 }).then(() => true).catch(() => false));
+        await learner.click('.ka-widget__sidebar-toggle');
+        await learner.waitForTimeout(1200);
+        ok('the chat is listed under Recent Chats', (await learner.locator('.ka-widget__conversation').count()) >= 1);
+        await shot(learner, 'learner-chats');
         ok('learner still signed in', stillSignedIn(learner), learner.url());
 
+        // ---- the administrator
         const admin = await signIn(browser, 'demoadmin', adminPw);
-        await admin.goto(base + '/appLms/index.php?r=alms/admininsights/show');
-        await admin.fill('#ai-question', 'Who has not started a course?');
-        await Promise.all([admin.waitForNavigation().catch(() => {}), admin.click('#ai-ask button[type=submit]')]);
-        await admin.waitForTimeout(1000);
-        ok('Admin Insights answers and the administrator stays signed in', stillSignedIn(admin) && /Enrolled but not started/.test(await admin.innerText('body')), admin.url());
+        await admin.goto(base + '/appLms/index.php?r=alms/course/show');
+        await admin.waitForTimeout(1500);
+        await skipTour(admin);
+        ok('the course list has an AI action next to New', (await admin.locator('a[href*="alms/coursecreator/show"]').count()) > 0, admin.url());
+        await shot(admin, 'admin-course-list');
+        ok('the administrator menu has no Course Creator entry', !/Course Creator/.test(await bodyText(admin)));
+
+        await admin.goto(base + '/appLms/index.php?modname=course&op=aula&idCourse=1');
+        await admin.waitForTimeout(800);
+        await admin.goto(base + '/appLms/index.php?r=lms/lomanager/show');
+        await admin.waitForTimeout(1500);
+        await skipTour(admin);
+        await admin.click('#dropdownMenuBtn_organization').catch(() => {});
+        await admin.waitForTimeout(500);
+        const menu = await bodyText(admin);
+        ok('Learning object management: "Create new" ends with the AI entries', /Test questions \(AI\)/.test(menu) && /Outline \(AI\)/.test(menu) && /FAQ \(AI\)/.test(menu), menu.slice(0, 200));
+        await shot(admin, 'admin-create-new');
+
+        await admin.goto(base + '/appLms/index.php?r=alms/coursecreator/show&course_id=1');
+        const cc = await bodyText(admin);
+        ok('the AI help of a course shows its lessons and the three things it can draft', /Fire Safety/.test(cc) && /Test questions/.test(cc) && /Description and outline/.test(cc), cc.slice(0, 200));
+        await shot(admin, 'admin-course-ai');
+        await admin.fill('#cc-pasted', 'Fire extinguishers: pull the pin, aim at the base of the fire, squeeze the handle and sweep from side to side. Never use water on an electrical fire. Carbon dioxide extinguishers are for electrical fires; water extinguishers are for paper, wood and cloth. Check the gauge each month and report any extinguisher that is missing its pin or its seal. Everyone should know where the nearest extinguisher is before there is a fire.');
+        await Promise.all([admin.waitForNavigation().catch(() => {}), admin.click('#cc-questions button[type=submit]')]);
+        await admin.waitForTimeout(1500);
+        ok('drafting test questions works and the administrator stays signed in', /draft/i.test(admin.url()) && stillSignedIn(admin), admin.url());
 
         await admin.goto(base + '/appLms/index.php?r=alms/coursecreator/show');
         await admin.fill('#cc-newcourse textarea >> nth=0', 'A short course on safe lifting for warehouse staff');
         await Promise.all([admin.waitForNavigation().catch(() => {}), admin.click('#cc-newcourse button[type=submit]')]);
         await admin.waitForTimeout(1000);
-        ok('Course Creator plans a course', /coursecreator\/course/.test(admin.url()) && stillSignedIn(admin), admin.url());
+        ok('the AI action on the course list plans a whole course', /coursecreator\/course/.test(admin.url()) && stillSignedIn(admin), admin.url());
+        await shot(admin, 'admin-plan');
 
-        await admin.goto(base + '/appLms/index.php?r=adm/aicore/usage');
-        ok('AI usage and limits opens', /AI usage and limits/.test(await admin.innerText('body')), admin.url());
+        await admin.goto(base + '/appLms/index.php?r=alms/admininsights/show');
+        await admin.fill('#ai-question', 'Who has not started a course?');
+        await Promise.all([admin.waitForNavigation().catch(() => {}), admin.click('#ai-ask button[type=submit]')]);
+        await admin.waitForTimeout(1000);
+        ok('Admin Insights answers and the administrator stays signed in', stillSignedIn(admin) && /Enrolled but not started/.test(await admin.innerText('body')), admin.url());
+        await shot(admin, 'admin-insights');
+
+        await admin.goto(base + '/appLms/index.php?r=adm/knowledgeassistant/settings');
+        const settings = await bodyText(admin);
+        ok('the AI settings (provider, key, model) are on the Knowledge Assistant settings page', /All AI features/.test(settings) && /Usage and limits/.test(settings), settings.slice(0, 200));
+        await shot(admin, 'admin-ka-settings');
+        await admin.goto(base + '/appLms/index.php?r=adm/knowledgeusage/usage');
+        const usage = await bodyText(admin);
+        ok('Usage and limits opens, and counted the course help', /AI usage and limits/.test(usage) && /Course help/.test(usage), usage.slice(0, 300));
+        await shot(admin, 'admin-usage');
+        const gone = await admin.goto(base + '/appLms/index.php?r=adm/aicore/usage').then((r) => !r || r.status() >= 400 || !/AI usage and limits/.test(''), () => true);
+        ok('there is no AI Core page any more', gone && !/AI usage and limits/.test(await bodyText(admin)));
     } catch (e) {
-        ok('no crash', false, String(e).slice(0, 300));
+        ok('no crash', false, String(e).replace(/\s+/g, ' ').slice(0, +(process.env.DEMO_ERR || 300)));
     }
     await browser.close();
     console.log(failed.length ? '\nFAILED: ' + failed.join('; ') : '\nPASS');

@@ -5,6 +5,7 @@
 // what is changed in a course).
 
 define('IN_FORMA', 1);
+if (!class_exists('Util')) { class Util { public static function getSignature() { return 'test-signature'; } } }
 
 $stub = sys_get_temp_dir() . '/cc_test_' . getmypid();
 @mkdir($stub, 0777, true);
@@ -33,7 +34,7 @@ $GLOBALS['audit'] = [];
 file_put_contents($stub . '/audit.php', '<?php namespace FormaLms\lib\Audit; class AuditLog { public static function record($a, $e = []) { $GLOBALS["audit"][] = [$a, $e]; return true; } public static function resource($t, $id, $n, $x = []) { return ["type" => $t, "id" => $id, "name" => $n]; } public static function diff($o, $n) { return ["old" => $o, "new" => $n]; } }');
 require_once $stub . '/audit.php';
 
-foreach (['Plugin\\CourseCreator\\' => __DIR__ . '/../src/', 'Plugin\\AiCore\\' => __DIR__ . '/../../AiCore/src/'] as $prefix => $dir) {
+foreach (['Plugin\\CourseCreator\\' => __DIR__ . '/../src/', 'Plugin\\KnowledgeAssistant\\Core\\' => __DIR__ . '/../../KnowledgeAssistant/src/Core/'] as $prefix => $dir) {
     spl_autoload_register(static function (string $class) use ($prefix, $dir): void {
         if (strpos($class, $prefix) === 0) {
             $file = $dir . str_replace('\\', '/', substr($class, strlen($prefix))) . '.php';
@@ -63,10 +64,10 @@ class AnswerRaw
 }
 
 use FormaLms\lib\Get;
-use Plugin\AiCore\Ai\AiProviderInterface;
-use Plugin\AiCore\Ai\AiResponse;
-use Plugin\AiCore\Ai\ProviderFactory;
-use Plugin\AiCore\Limit\RateLimiter;
+use Plugin\KnowledgeAssistant\Core\Ai\AiProviderInterface;
+use Plugin\KnowledgeAssistant\Core\Ai\AiResponse;
+use Plugin\KnowledgeAssistant\Core\Ai\ProviderFactory;
+use Plugin\KnowledgeAssistant\Core\Limit\RateLimiter;
 use Plugin\CourseCreator\Content\CourseScope;
 use Plugin\CourseCreator\Content\MaterialReader;
 use Plugin\CourseCreator\Draft\DraftExporter;
@@ -305,7 +306,7 @@ class FakeDrafts extends DraftRepository
     }
 }
 
-class FakeProvider implements AiProviderInterface, \Plugin\AiCore\Ai\StreamingProviderInterface
+class FakeProvider implements AiProviderInterface, \Plugin\KnowledgeAssistant\Core\Ai\StreamingProviderInterface
 {
     public $calls = [];
     public $reply = '';
@@ -352,7 +353,7 @@ class FakeProvider implements AiProviderInterface, \Plugin\AiCore\Ai\StreamingPr
     }
 }
 
-class FakeImages implements \Plugin\AiCore\Image\ImageGeneratorInterface
+class FakeImages implements \Plugin\KnowledgeAssistant\Core\Image\ImageGeneratorInterface
 {
     public $prompts = [];
     public $fail = null;
@@ -365,14 +366,14 @@ class FakeImages implements \Plugin\AiCore\Image\ImageGeneratorInterface
         return true;
     }
 
-    public function generate(string $prompt, string $shape = 'wide'): \Plugin\AiCore\Image\GeneratedImage
+    public function generate(string $prompt, string $shape = 'wide'): \Plugin\KnowledgeAssistant\Core\Image\GeneratedImage
     {
         $this->prompts[] = [$prompt, $shape];
         if ($this->fail !== null || ($this->failAt !== null && count($this->prompts) === $this->failAt)) {
-            throw $this->fail ?? new \Plugin\AiCore\Ai\AiException('The picture service is busy. Please try again in a minute.');
+            throw $this->fail ?? new \Plugin\KnowledgeAssistant\Core\Ai\AiException('The picture service is busy. Please try again in a minute.');
         }
 
-        return new \Plugin\AiCore\Image\GeneratedImage($this->bytes ?? makePicture('png', 400, 250), 'image/png', 900);
+        return new \Plugin\KnowledgeAssistant\Core\Image\GeneratedImage($this->bytes ?? makePicture('png', 400, 250), 'image/png', 900);
     }
 }
 
@@ -397,7 +398,7 @@ class FakeFactory extends ProviderFactory
     public $provider;
     public $images = null;
 
-    public function createImages(): ?\Plugin\AiCore\Image\ImageGeneratorInterface
+    public function createImages(): ?\Plugin\KnowledgeAssistant\Core\Image\ImageGeneratorInterface
     {
         return $this->images;
     }
@@ -459,7 +460,7 @@ class FakeTests extends \Plugin\CourseCreator\Content\TestBuilder
     }
 }
 
-class FakeUnanswered extends \Plugin\AiCore\Unanswered\UnansweredStore
+class FakeUnanswered extends \Plugin\KnowledgeAssistant\Core\Unanswered\UnansweredStore
 {
     public $rows = [];
     public $marks = [];
@@ -645,6 +646,8 @@ check('service: the overview has the lessons and the drafts', count($overview['l
 check('service: the overview of a forbidden course is refused', throws(function () use ($service) { $service->overview(99); }, RuntimeException::class));
 
 // --- the screens escape everything the AI or the author wrote
+if (!function_exists('getContentHeader')) { function getContentHeader($title, $breadcrumbs = []) { return '<h1>' . $title . '</h1>'; } }
+if (!class_exists('Lang', false)) { class Lang { public static function t($key, $module = '') { return $key; } } }
 function renderView(string $view, array $vars): string
 {
     extract($vars);
@@ -671,7 +674,17 @@ check('view: an outline draft offers to use it, a discarded one does not', strpo
 $showView = renderView('show', ['token' => 'tok', 'courseId' => 7, 'levels' => ['easy', 'medium', 'hard'], 'courseLevels' => [], 'canCreate' => false, 'openCourses' => [], 'courses' => [['id' => 7, 'name' => $evil, 'code' => $evil]],
     'overview' => ['course' => ['name' => $evil], 'lessons' => [['id' => 11, 'title' => $evil, 'type' => 'htmlpage']], 'drafts' => [['id' => 1, 'kind' => 'questions', 'status' => $evil, 'created_at' => 'now']]]]);
 check('view: the course screen shows no raw markup from course data', strpos($showView, '<script>') === false);
+$plannerView = renderView('show', ['token' => 'tok', 'courseId' => 0, 'levels' => ['easy'], 'courseLevels' => ['beginner', 'intermediate'], 'canCreate' => true, 'openCourses' => [], 'overview' => null]);
+check('view: with no course the screen is the planner of a whole new course, with no course picker', strpos($plannerView, 'alms/coursecreator/newcourse') !== false && strpos($plannerView, 'name="course_id"') === false && strpos($plannerView, 'Choose a course') === false);
+check('view: the course screen has the anchors the Create new entries point to', strpos($showView, 'id="cc-questions"') !== false && strpos($showView, 'id="cc-outline"') !== false);
+check('view: the screens use the LMS buttons and content header, not their own colours', strpos($plannerView . $showView, 'forma-button') !== false && strpos($plannerView . $showView, '<h1>') !== false && !preg_match('/#[0-9a-f]{6}.*background|background:\s*#(?!fff)/i', preg_replace('/border: 1px solid #e4e4e4/', '', $plannerView . $showView)));
 check('view: the course screen posts with the token to both actions', substr_count($showView, 'value="tok"') === 1 && strpos($showView, 'alms/coursecreator/questions') !== false && strpos($showView, 'alms/coursecreator/outline') !== false);
+
+// --- where the AI help sits in the LMS (Event.php): in the course's content and on the course list, only for who may use it
+$eventSource = (string)file_get_contents(__DIR__ . '/../Event.php');
+check('event: the Course Creator has no menu entry shown (it is offered in the course and on the course list)', strpos((string)file_get_contents(__DIR__ . '/../Plugin.php'), "'isActive' => false") !== false && strpos($eventSource, "'lms.lomanager.create_menu'") !== false && strpos($eventSource, "'lms.course.list.actions'") !== false);
+check('event: nothing is offered unless the plugin, the AI and the permission are all there', strpos($eventSource, 'isAvailable()') !== false && strpos($eventSource, "checkPerm('view', true, 'coursecreator', 'lms')") !== false && strpos($eventSource, "checkPerm('add'") === false && strpos($eventSource, "['permissions']['add']") !== false);
+check('event: the entries of a course point at that course only', preg_match_all("/'url' => \\\$base \. '#cc-[a-z]+'/", $eventSource) === 3 && strpos($eventSource, "course_id=' . \$courseId") !== false);
 
 // the controller changes things only by POST with the token
 $controller = (string)file_get_contents(__DIR__ . '/../Features/appLms/admin/controllers/CoursecreatorAlmsController.php');
@@ -683,7 +696,7 @@ check('controller: the token is compared in constant time', strpos($controller, 
 require __DIR__ . '/course_creation.inc.php';
 require __DIR__ . '/scorm_export.inc.php';
 
-// --- the plugin stands on AiCore only
+// --- the plugin stands on the Knowledge AI Assistant only
 $offenders = [];
 $scanned = 0;
 $all = new RecursiveIteratorIterator(new RecursiveDirectoryIterator((string)realpath(__DIR__ . '/..'), FilesystemIterator::SKIP_DOTS));
@@ -691,7 +704,7 @@ foreach ($all as $file) {
     $path = str_replace('\\', '/', $file->getPathname());
     if ($file->isFile() && substr($path, -4) === '.php' && strpos($path, '/tests/') === false) {
         ++$scanned;
-        if (preg_match('/Plugin\\\\+(KnowledgeAssistant|KnowledgeRepository|CourseAssistant)\\\\/', (string)file_get_contents($path))) {
+        if (preg_match('/Plugin\\\\+(?:KnowledgeAssistant\\\\++(?!Core\\\\|Plugin\\b)|(?:KnowledgeRepository|CourseAssistant)\\\\)/', (string)file_get_contents($path))) {
             $offenders[] = basename($path);
         }
     }
@@ -699,12 +712,12 @@ foreach ($all as $file) {
 check('plugin: uses no code from the Knowledge Assistant, Knowledge Repository or Course Assistant', $offenders === [], implode(', ', $offenders));
 check('plugin: the check above really looked at the files of the plugin', $scanned > 8, 'files looked at: ' . $scanned);
 $manifest = (string)file_get_contents(__DIR__ . '/../manifest.xml');
-check('plugin: the manifest requires AiCore and nothing else', (function () { $deps = (array)simplexml_load_file(__DIR__ . '/../manifest.xml')->dependencies->dependency; $required = []; $optional = []; foreach (simplexml_load_file(__DIR__ . '/../manifest.xml')->dependencies->dependency as $d) { if ((string)$d->required === 'true') { $required[] = (string)$d->name; } else { $optional[] = (string)$d->name; } } return [$required, $optional]; })()[0] === ['AiCore']);
+check('plugin: the manifest requires the Knowledge AI Assistant and nothing else', (function () { $deps = (array)simplexml_load_file(__DIR__ . '/../manifest.xml')->dependencies->dependency; $required = []; $optional = []; foreach (simplexml_load_file(__DIR__ . '/../manifest.xml')->dependencies->dependency as $d) { if ((string)$d->required === 'true') { $required[] = (string)$d->name; } else { $optional[] = (string)$d->name; } } return [$required, $optional]; })()[0] === ['KnowledgeAssistant']);
 $uses = '';
 foreach (['src/Service/CourseCreatorService.php'] as $f) {
     $uses .= (string)file_get_contents(__DIR__ . '/../' . $f);
 }
-check('plugin: the AI is reached only through the AiCore factory', strpos($uses, "new ProviderFactory('coursecreator')") !== false && stripos($uses, 'OpenAiProvider') === false && stripos($uses, 'curl') === false);
+check('plugin: the AI is reached only through the factory of the Knowledge AI Assistant', strpos($uses, "new ProviderFactory('coursecreator')") !== false && stripos($uses, 'OpenAiProvider') === false && stripos($uses, 'curl') === false);
 $sqlFiles = ['mysqli', 'mssql'];
 foreach ($sqlFiles as $driver) {
     $sql = (string)file_get_contents(__DIR__ . '/../db/' . $driver . '/install.sql');
@@ -733,7 +746,7 @@ $un = $GLOBALS['unanswered'];
 Get::$settings = [];
 $info = $service->unansweredQuestions(7);
 check('faq: with the setting off the screen says nothing is kept', $info['keeping'] === false && $info['days'] === 0);
-Get::$settings['aicore_unanswered_days'] = '30';
+Get::$settings['knowledgeassistant_unanswered_days'] = '30';
 $info = $service->unansweredQuestions(7);
 check('faq: with the setting on the open questions of the course are listed', $info['keeping'] === true && $info['days'] === 30 && count($info['questions']) === 2 && $info['total'] === 2);
 check('faq: a course the administrator may not use is refused', throws(function () use ($service) { $service->unansweredQuestions(99); }, RuntimeException::class, 'not found'));
@@ -1026,8 +1039,8 @@ check('picture service: it is audited without the words', $ev['event_type'] === 
 check('picture service: the rate limit is asked per hour with its own scope', $GLOBALS['imageLimiter']->asked[0][0] === 3 && $GLOBALS['imageLimiter']->asked[0][2] === 3600 && $limiter->asked === []);
 $again = $service->makeImage(3, $did, 0, 0, 1);
 check('picture service: making it again replaces the picture and its file is gone', !$store->has($did, $made['key']) && $store->has($did, $again['key']) && lessonPictures($did)[1]['key'] === $again['key']);
-$images->fail = new \Plugin\AiCore\Ai\AiException('The picture service would not make a picture from that description. Change the description and try again.');
-check('picture service: a refusal by the picture service is shown and the old picture stays', throws(function () use ($service, $did) { $service->makeImage(3, $did, 0, 0, 1); }, \Plugin\AiCore\Ai\AiException::class, 'Change the description') && $store->has($did, $again['key']) && lessonPictures($did)[1]['key'] === $again['key']);
+$images->fail = new \Plugin\KnowledgeAssistant\Core\Ai\AiException('The picture service would not make a picture from that description. Change the description and try again.');
+check('picture service: a refusal by the picture service is shown and the old picture stays', throws(function () use ($service, $did) { $service->makeImage(3, $did, 0, 0, 1); }, \Plugin\KnowledgeAssistant\Core\Ai\AiException::class, 'Change the description') && $store->has($did, $again['key']) && lessonPictures($did)[1]['key'] === $again['key']);
 $images->fail = null;
 $images->bytes = 'this is not a picture';
 check('picture service: bytes that are not a picture are refused and nothing is kept', throws(function () use ($service, $did) { $service->makeImage(3, $did, 0, 0, 0); }, InvalidArgumentException::class) && lessonPictures($did)[0]['key'] === '');
@@ -1076,7 +1089,7 @@ $r = $service->makeEmptyImages(3, $did, 0, 0, 4);
 $stillEmpty = count(array_filter(lessonPictures($did), function ($p) { return $p['key'] === ''; }));
 check('picture service: a failure after some pictures were made keeps them, and says what failed and how many are left', $r['made'] === 1 && $r['left'] === 3 && strpos($r['error'], 'busy') !== false && $stillEmpty === 3);
 $images->failAt = count($images->prompts) + 1;
-check('picture service: a failure at the first picture is thrown, and nothing is lost', throws(function () use ($service, $did) { $service->makeEmptyImages(3, $did, 0, 0, 4); }, \Plugin\AiCore\Ai\AiException::class, 'busy') && count(array_filter(lessonPictures($did), function ($p) { return $p['key'] === ''; })) === 3);
+check('picture service: a failure at the first picture is thrown, and nothing is lost', throws(function () use ($service, $did) { $service->makeEmptyImages(3, $did, 0, 0, 4); }, \Plugin\KnowledgeAssistant\Core\Ai\AiException::class, 'busy') && count(array_filter(lessonPictures($did), function ($p) { return $p['key'] === ''; })) === 3);
 $images->failAt = null;
 Get::$settings['coursecreator_max_images'] = '4';
 $cap = $service->maxImages();
@@ -1146,10 +1159,10 @@ check('scorm export: pictures go to a converter that takes them, and are left ou
 // ---- failures are recorded with a reason code
 [$service] = build();
 $GLOBALS['audit'] = [];
-$service->auditFailure(new \Plugin\AiCore\Ai\AiException('The monthly AI allowance of this site has been used. It starts again next month.'), 'lesson', 7);
+$service->auditFailure(new \Plugin\KnowledgeAssistant\Core\Ai\AiException('The monthly AI allowance of this site has been used. It starts again next month.'), 'lesson', 7);
 $ev = end($GLOBALS['audit'])[1];
 check('audit failure: an allowance used up is a refusal for the feature, with the course', $ev['event_type'] === 'course_creator.request_failed' && $ev['result'] === 'denied' && $ev['context']['Feature'] === 'lesson' && $ev['context']['Reason'] === 'allowance_used' && $ev['resource']['id'] === 7 && $ev['category'] === 'ai');
-$service->auditFailure(new \Plugin\AiCore\Ai\AiException('The AI provider returned an error. secret-detail sk-LEAK'), 'questions', 7);
+$service->auditFailure(new \Plugin\KnowledgeAssistant\Core\Ai\AiException('The AI provider returned an error. secret-detail sk-LEAK'), 'questions', 7);
 $ev = end($GLOBALS['audit'])[1];
 check('audit failure: a provider error is a failure with a code, and its words are not recorded', $ev['result'] === 'failed' && $ev['context']['Reason'] === 'provider_error' && strpos(json_encode($ev), 'sk-LEAK') === false && strpos(json_encode($ev), 'secret-detail') === false);
 $service->auditFailure(new RuntimeException('Too many pictures were requested. Please try again later.'), 'image', 0);

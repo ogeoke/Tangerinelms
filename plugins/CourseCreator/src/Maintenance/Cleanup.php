@@ -2,14 +2,14 @@
 
 namespace Plugin\CourseCreator\Maintenance;
 
-use Plugin\AiCore\Maintenance\Cleanable;
-use Plugin\AiCore\Support\SqlRepository;
+use Plugin\KnowledgeAssistant\Core\Maintenance\Cleanable;
+use Plugin\KnowledgeAssistant\Core\Support\SqlRepository;
 use Plugin\CourseCreator\Draft\DraftRepository;
 use Plugin\CourseCreator\Image\ImageStore;
 use Plugin\CourseCreator\Support\Settings;
 
 /**
- * The scheduled cleanup of the Course Creator (see AiCore's Maintenance\Cleanup): a draft is the author's working copy, with the text they gave the AI and
+ * The scheduled cleanup of the Course Creator (see the Knowledge AI Assistant's Maintenance\Cleanup): a draft is the author's working copy, with the text they gave the AI and
  * the pictures made for it. Once a course is made from it, or it is thrown away, or it has not been touched for coursecreator_draft_days (180 by default;
  * 0 = keep for ever) it is deleted with its pictures. A draft that is being turned into a course is never touched. The course itself and the pictures
  * published with it are not affected.

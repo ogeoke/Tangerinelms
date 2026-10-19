@@ -107,7 +107,7 @@ const bodyText = async (page) => (await page.innerText('body').catch(() => '')).
         await admin.fill('#cc-newcourse textarea >> nth=0', 'A short course on safe lifting for warehouse staff');
         await Promise.all([admin.waitForNavigation().catch(() => {}), admin.click('#cc-newcourse button[type=submit]')]);
         await admin.waitForTimeout(1000);
-        ok('the AI action on the course list plans a whole course', /coursecreator\/course/.test(admin.url()) && stillSignedIn(admin), admin.url());
+        ok('the course planner (opened from the AI symbol on the New course form) plans a whole course', /coursecreator\/course/.test(admin.url()) && stillSignedIn(admin), admin.url());
         await shot(admin, 'admin-plan');
 
         await admin.goto(base + '/appLms/index.php?r=alms/admininsights/show');

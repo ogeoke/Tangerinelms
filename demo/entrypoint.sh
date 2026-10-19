@@ -50,7 +50,7 @@ step() {
 }
 
 # bump this number when the build steps change: the demo is then rebuilt from scratch on the next start
-DEMO_BUILD=6
+DEMO_BUILD=7
 if ! php demo/db.php built "$DEMO_BUILD"; then
     echo "First start: building the demo (about two minutes)..."
     step "empty the database" php demo/db.php reset

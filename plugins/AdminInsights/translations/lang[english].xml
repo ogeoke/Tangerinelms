@@ -22,7 +22,6 @@
             </module>
             <!-- BEGIN GENERATED TEXTS: made by plugins/KnowledgeAssistant/tests/texts.php, do not edit by hand -->
             <module id="admininsights">
-                <key id="admininsights&amp;_AI_AND_THE_AI_NEVER_SEES_THE_RESUL_C8BAA3" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[, and the AI never sees the results. Nothing is changed.]]></key>
                 <key id="admininsights&amp;_AI_1_COMPLETION_045FBD" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[1 completion]]></key>
                 <key id="admininsights&amp;_AI_1_COMPLETION_EXPIRES_WITHIN_DAYS_1EF13E" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[1 completion expires within {days} days.]]></key>
                 <key id="admininsights&amp;_AI_1_COURSE_B346B9" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[1 course]]></key>
@@ -32,22 +31,28 @@
                 <key id="admininsights&amp;_AI_1_LEARNER_1DFB86" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[1 learner]]></key>
                 <key id="admininsights&amp;_AI_1_LEARNER_HAS_NEVER_LOGGED_IN_9528D2" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[1 learner has never logged in.]]></key>
                 <key id="admininsights&amp;_AI_1_LEARNER_HAS_NOT_LOGGED_IN_FOR_D6957A" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[1 learner has not logged in for {days} days or more.]]></key>
+                <key id="admininsights&amp;_AI_AI_SELECTS_A_READY_MADE_REPORT_R_3A549E" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[AI selects a ready-made report. Results stay within your permissions and are not shared with AI. Nothing is changed.]]></key>
                 <key id="admininsights&amp;_AI_ACROSS_COURSES_COMPLETED_OF_ENRO_BEBF3D" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Across {courses}, {completed} of {enrolled} enrolments are completed ({rate}%).]]></key>
                 <key id="admininsights&amp;_AI_ACTIVE_LEARNERS_WHOSE_LAST_LOGIN_062A81" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Active learners whose last login was at least {days} days ago. Learners who never logged in are in the "Never logged in" report.]]></key>
                 <key id="admininsights&amp;_AI_ACTIVE_LEARNERS_WITH_NO_LOGIN_ON_82BBDC" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Active learners with no login on record.]]></key>
+                <key id="admininsights&amp;_AI_ACTIVITY_ECFC2D" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Activity]]></key>
                 <key id="admininsights&amp;_AI_ADMIN_INSIGHTS_C1A264" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Admin Insights]]></key>
                 <key id="admininsights&amp;_AI_ALL_MY_COURSES_B71308" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[All my courses]]></key>
-                <key id="admininsights&amp;_AI_ASK_A0B271" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Ask]]></key>
-                <key id="admininsights&amp;_AI_ASK_A_QUESTION_ABOUT_YOUR_OWN_LE_A78BA1" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Ask a question about your own learners and courses in plain words. The AI only picks which ready-made report answers it. The report is then run for the learners, courses and tenant]]></key>
-                <key id="admininsights&amp;_AI_ASK_ABOUT_YOUR_LEARNERS_AND_COUR_B347EC" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Ask about your learners and courses in plain words.]]></key>
+                <key id="admininsights&amp;_AI_ASK_INSIGHTS_D3C7FD" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Ask insights]]></key>
                 <key id="admininsights&amp;_AI_COMPLETED_COURSES_WHOSE_EXPIRY_D_5A4C2D" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Completed courses whose expiry date is today or within the next {days} days.]]></key>
                 <key id="admininsights&amp;_AI_COMPLETION_RATE_56EB8A" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Completion rate]]></key>
                 <key id="admininsights&amp;_AI_COMPLETIONS_EAEA0A" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Completions]]></key>
                 <key id="admininsights&amp;_AI_COMPLETIONS_ABOUT_TO_EXPIRE_D38610" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Completions about to expire]]></key>
+                <key id="admininsights&amp;_AI_COMPLIANCE_9C0408" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Compliance]]></key>
                 <key id="admininsights&amp;_AI_COURSE_3730C9" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Course]]></key>
                 <key id="admininsights&amp;_AI_DOWNLOAD_AS_CSV_6166BA" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Download as CSV]]></key>
+                <key id="admininsights&amp;_AI_DUE_DATES_USE_THE_EARLIEST_OF_EN_2B4699" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Due dates use the earliest of enrolment expiry, course end, or first access plus days to complete.]]></key>
+                <key id="admininsights&amp;_AI_DUE_IN_THE_NEXT_14_DAYS_4F7619" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Due in the next 14 days]]></key>
                 <key id="admininsights&amp;_AI_DUE_SOON_2EC17D" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Due soon]]></key>
+                <key id="admininsights&amp;_AI_DUE_WITHIN_EFB9B2" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Due within]]></key>
                 <key id="admininsights&amp;_AI_DUE_WITHIN_THIS_MANY_DAYS_67D51C" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Due within this many days]]></key>
+                <key id="admininsights&amp;_AI_ENGAGEMENT_F034CC" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Engagement]]></key>
+                <key id="admininsights&amp;_AI_ENROLLED_AT_LEAST_44AE9F" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Enrolled at least]]></key>
                 <key id="admininsights&amp;_AI_ENROLLED_AT_LEAST_THIS_MANY_DAYS_5F2D68" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Enrolled at least this many days ago]]></key>
                 <key id="admininsights&amp;_AI_ENROLLED_BUT_NOT_STARTED_0AC7BC" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Enrolled but not started]]></key>
                 <key id="admininsights&amp;_AI_ENROLMENTS_COMPLETED_IN_PERIOD_A_616D94" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Enrolments completed in {period}, added up for each course.]]></key>
@@ -57,10 +62,18 @@
                 <key id="admininsights&amp;_AI_ENROLMENTS_WITH_NO_FIRST_ACCESS_15C00B" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Enrolments with no first access, enrolled at least {days} days ago.]]></key>
                 <key id="admininsights&amp;_AI_EVERYONE_HAS_LOGGED_IN_AT_LEAST_939342" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Everyone has logged in at least once.]]></key>
                 <key id="admininsights&amp;_AI_EVERYONE_HAS_LOGGED_IN_WITHIN_DA_67E1F1" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Everyone has logged in within {days} days.]]></key>
+                <key id="admininsights&amp;_AI_EXPIRES_WITHIN_1B8563" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Expires within]]></key>
                 <key id="admininsights&amp;_AI_EXPIRES_WITHIN_THIS_MANY_DAYS_C65431" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Expires within this many days]]></key>
+                <key id="admininsights&amp;_AI_FIND_A_REPORT_73706B" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Find a report]]></key>
+                <key id="admininsights&amp;_AI_FIND_ANSWERS_ABOUT_YOUR_LEARNERS_0BDA51" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Find answers about your learners and courses.]]></key>
+                <key id="admininsights&amp;_AI_FIND_LEARNERS_WHO_HAVE_NEVER_LOG_AAFEE7" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Find learners who have never logged in.]]></key>
+                <key id="admininsights&amp;_AI_FIND_LEARNERS_WHO_HAVE_NOT_COMPL_56A45D" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Find learners who have not completed a course by its due date.]]></key>
+                <key id="admininsights&amp;_AI_FIND_LEARNERS_WHO_HAVE_NOT_LOGGE_78E9E5" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Find learners who have not logged in for a while.]]></key>
+                <key id="admininsights&amp;_AI_FIND_LEARNERS_WHO_WERE_ENROLLED_D41759" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Find learners who were enrolled but have not started the course.]]></key>
+                <key id="admininsights&amp;_AI_FIND_LEARNERS_WHOSE_COMPLETION_I_C7AA78" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Find learners whose completion is about to expire.]]></key>
+                <key id="admininsights&amp;_AI_FIND_LEARNERS_WHOSE_COURSE_IS_DU_85A745" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Find learners whose course is due soon and not yet completed.]]></key>
                 <key id="admininsights&amp;_AI_FOR_EACH_COURSE_HOW_MANY_LEARNER_129203" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[For each course, how many learners are enrolled, how many completed it, and the percentage.]]></key>
                 <key id="admininsights&amp;_AI_FOR_EACH_COURSE_THE_LEARNERS_ENR_95894A" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[For each course: the learners enrolled, how many completed it, and the percentage. The courses with the lowest rate come first.]]></key>
-                <key id="admininsights&amp;_AI_FOR_EXAMPLE_506C2C" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[For example:]]></key>
                 <key id="admininsights&amp;_AI_HOW_MANY_COMPLETED_A_COURSE_LAST_6ECA3B" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[How many completed a course last month?]]></key>
                 <key id="admininsights&amp;_AI_HOW_MANY_LEARNERS_COMPLETED_EACH_3B43C0" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[How many learners completed each course in a period.]]></key>
                 <key id="admininsights&amp;_AI_HOW_MANY_LEARNERS_WERE_ENROLLED_72B5A9" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[How many learners were enrolled in each course in a period.]]></key>
@@ -83,19 +96,28 @@
                 <key id="admininsights&amp;_AI_NO_COMPLETION_EXPIRES_IN_THE_NEX_AC90EA" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[No completion expires in the next {days} days.]]></key>
                 <key id="admininsights&amp;_AI_NO_COMPLETIONS_IN_PERIOD_604437" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[No completions in {period}.]]></key>
                 <key id="admininsights&amp;_AI_NO_ENROLMENTS_IN_PERIOD_6FA208" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[No enrolments in {period}.]]></key>
+                <key id="admininsights&amp;_AI_NO_LOGIN_FOR_AT_LEAST_DA8ACB" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[No login for at least]]></key>
                 <key id="admininsights&amp;_AI_NO_LOGIN_FOR_AT_LEAST_THIS_MANY_57308F" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[No login for at least this many days]]></key>
+                <key id="admininsights&amp;_AI_NO_REPORT_MATCHES_B097AF" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[No report matches.]]></key>
                 <key id="admininsights&amp;_AI_NOBODY_IS_DUE_WITHIN_DAYS_DAYS_8B5DCC" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Nobody is due within {days} days.]]></key>
                 <key id="admininsights&amp;_AI_NOBODY_IS_OVERDUE_CAE1C6" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Nobody is overdue.]]></key>
                 <key id="admininsights&amp;_AI_NOBODY_IS_WAITING_TO_START_8CD4FB" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Nobody is waiting to start.]]></key>
                 <key id="admininsights&amp;_AI_NOT_A_COLUMN_NAME_40189F" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Not a column name.]]></key>
                 <key id="admininsights&amp;_AI_NOT_STARTED_ACE1D1" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Not started]]></key>
+                <key id="admininsights&amp;_AI_ONLY_LEARNERS_AND_COURSES_YOU_AR_D09BA0" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Only learners and courses you are allowed to see are included.]]></key>
                 <key id="admininsights&amp;_AI_ONLY_THE_FIRST_N_ENROLMENTS_WERE_F37D91" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Only the first {n} enrolments were checked. Choose a course to narrow it down.]]></key>
                 <key id="admininsights&amp;_AI_ONLY_THE_LEARNERS_COURSES_AND_TE_E7BCA1" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Only the learners, courses and tenant you are allowed to see are included.]]></key>
+                <key id="admininsights&amp;_AI_OVERDUE_BY_AT_LEAST_4BD6F0" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Overdue by at least]]></key>
                 <key id="admininsights&amp;_AI_OVERDUE_BY_AT_LEAST_THIS_MANY_DA_BDA085" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Overdue by at least this many days]]></key>
                 <key id="admininsights&amp;_AI_OVERDUE_LEARNERS_FDC9DE" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Overdue learners]]></key>
                 <key id="admininsights&amp;_AI_PERIOD_190160" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Period]]></key>
-                <key id="admininsights&amp;_AI_REPORTS_C91C7B" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Reports]]></key>
-                <key id="admininsights&amp;_AI_SHOW_498F79" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Show]]></key>
+                <key id="admininsights&amp;_AI_REPORT_LIBRARY_E3776A" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Report library]]></key>
+                <key id="admininsights&amp;_AI_RESET_FILTERS_268D1D" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Reset filters]]></key>
+                <key id="admininsights&amp;_AI_RUN_ANY_REPORT_DIRECTLY_WITHOUT_F79F53" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Run any report directly, without AI.]]></key>
+                <key id="admininsights&amp;_AI_SEE_HOW_MANY_LEARNERS_COMPLETED_4E584F" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[See how many learners completed each course in a period.]]></key>
+                <key id="admininsights&amp;_AI_SEE_HOW_MANY_LEARNERS_WERE_ENROL_AB16F2" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[See how many learners were enrolled in each course in a period.]]></key>
+                <key id="admininsights&amp;_AI_SEE_FOR_EACH_COURSE_THE_LEARNERS_7E0B8C" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[See, for each course, the learners enrolled, the completions and the percentage.]]></key>
+                <key id="admininsights&amp;_AI_SET_YOUR_FILTERS_THEN_SELECT_VIE_F2DC2A" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Set your filters, then select View report.]]></key>
                 <key id="admininsights&amp;_AI_SHOWING_THE_FIRST_SHOWN_OF_TOTAL_71E624" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Showing the first {shown} of {total}. Download the report to get more of them.]]></key>
                 <key id="admininsights&amp;_AI_THAT_COURSE_IS_NOT_ONE_YOU_CAN_S_BC850F" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[That course is not one you can see.]]></key>
                 <key id="admininsights&amp;_AI_THAT_REPORT_DOES_NOT_EXIST_E16DEC" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[That report does not exist.]]></key>
@@ -109,12 +131,14 @@
                 <key id="admininsights&amp;_AI_THE_QUESTION_COULD_NOT_BE_ANSWER_F178C7" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[The question could not be answered right now. Please try again later, or pick a report below.]]></key>
                 <key id="admininsights&amp;_AI_THE_REPORT_COULD_NOT_BE_DOWNLOAD_AC08F3" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[The report could not be downloaded right now. Please try again later.]]></key>
                 <key id="admininsights&amp;_AI_THERE_ARE_NO_ENROLMENTS_TO_REPOR_02980E" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[There are no enrolments to report on.]]></key>
-                <key id="admininsights&amp;_AI_THESE_WORK_WITHOUT_THE_AI_TOO_PI_CB9AC3" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[These work without the AI too. Pick one, set the options, and show it.]]></key>
                 <key id="admininsights&amp;_AI_THIS_MONTH_96165D" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[This month]]></key>
                 <key id="admininsights&amp;_AI_THIS_YEAR_C35890" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[This year]]></key>
                 <key id="admininsights&amp;_AI_TOO_MANY_QUESTIONS_WERE_ASKED_PL_525FCB" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Too many questions were asked. Please try again later, or pick a report below.]]></key>
                 <key id="admininsights&amp;_AI_TOO_MANY_REPORTS_WERE_RUN_PLEASE_45F4B3" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Too many reports were run. Please try again later.]]></key>
+                <key id="admininsights&amp;_AI_TRAINING_EXPIRING_SOON_CA13FD" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Training expiring soon]]></key>
                 <key id="admininsights&amp;_AI_TYPE_A_QUESTION_FIRST_A8945E" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Type a question first.]]></key>
+                <key id="admininsights&amp;_AI_VIEW_REPORT_1C1A1D" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[View report]]></key>
+                <key id="admininsights&amp;_AI_WHAT_WOULD_YOU_LIKE_TO_KNOW_9B67EE" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[What would you like to know?]]></key>
                 <key id="admininsights&amp;_AI_WHICH_COURSE_DID_YOU_MEAN_BY_LDQ_BB49AE" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Which course did you mean by &ldquo;{text}&rdquo;?]]></key>
                 <key id="admininsights&amp;_AI_WHICH_COURSES_HAVE_THE_LOWEST_CO_26AB69" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Which courses have the lowest completion rate?]]></key>
                 <key id="admininsights&amp;_AI_WHO_ENROLLED_BUT_NEVER_STARTED_T_6BBE78" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Who enrolled but never started the course?]]></key>
@@ -124,6 +148,9 @@
                 <key id="admininsights&amp;_AI_WHO_IS_OVERDUE_ON_COMPLIANCE_24C970" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Who is overdue on compliance?]]></key>
                 <key id="admininsights&amp;_AI_WHOSE_TRAINING_EXPIRES_NEXT_MONT_665A13" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Whose training expires next month?]]></key>
                 <key id="admininsights&amp;_AI_YOUR_QUESTION_352519" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Your question]]></key>
+                <key id="admininsights&amp;_AI_YOUR_REPORT_WILL_APPEAR_HERE_6522AF" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Your report will appear here]]></key>
+                <key id="admininsights&amp;_AI_DAYS_44FDEC" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[days]]></key>
+                <key id="admininsights&amp;_AI_DAYS_AGO_7A1AF3" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[days ago]]></key>
                 <key id="admininsights&amp;_AI_DUE_WITHIN_DAYS_DAYS_987F96" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[due within {days} days]]></key>
                 <key id="admininsights&amp;_AI_LAST_MONTH_3BDBD3" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[last month]]></key>
                 <key id="admininsights&amp;_AI_OVERDUE_8121A5" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[overdue]]></key>
@@ -132,7 +159,6 @@
                 <key id="admininsights&amp;_AI_THE_LAST_90_DAYS_037283" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[the last 90 days]]></key>
                 <key id="admininsights&amp;_AI_THIS_MONTH_42C96B" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[this month]]></key>
                 <key id="admininsights&amp;_AI_THIS_YEAR_66FECF" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[this year]]></key>
-                <key id="admininsights&amp;_AI_YOU_ARE_ALLOWED_TO_SEE_C963A3" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[you are allowed to see]]></key>
                 <key id="admininsights&amp;_AI_ENROLMENTS_STATE_LEARNERS_IN_CO_DCDE86" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[{enrolments} {state}: {learners} in {courses}.]]></key>
                 <key id="admininsights&amp;_AI_N_COMPLETIONS_957E0D" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[{n} completions]]></key>
                 <key id="admininsights&amp;_AI_N_COMPLETIONS_EXPIRE_WITHIN_DAY_BAEA5B" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[{n} completions expire within {days} days.]]></key>

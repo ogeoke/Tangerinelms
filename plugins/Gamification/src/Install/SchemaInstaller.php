@@ -145,6 +145,48 @@ final class SchemaInstaller
         SchemaGuard::reset();
     }
 
+    /**
+     * Whether installing now is a FIRST installation of Gamification on this
+     * database - call it before install(). True only when
+     *   - no learning_gamification_* table exists, or
+     *   - a previous first installation was interrupted: the schema was never
+     *     verified (no _schema_verified row) and the tables hold nothing beyond
+     *     schema.sql's own defaults (the six seeded Enterprise settings, never
+     *     saved, and the 5-level Enterprise ladder).
+     * A reinstallation over preserved data (the schema was verified once) or
+     * any table holding other rows is never a first installation.
+     */
+    public function isFirstInstallation(): bool
+    {
+        $tables = $this->existingTables();
+        if ($tables === []) {
+            return true;
+        }
+        $settings = CanonicalSchema::PREFIX . 'settings';
+        $levels = CanonicalSchema::PREFIX . 'levels';
+        foreach ($tables as $table) {
+            if (!preg_match('/^learning_gamification_[a-z_]+$/', $table)) {
+                return false;
+            }
+            if ($table === $settings) {
+                $seeded = "'" . implode("', '", CanonicalSchema::SEEDED_SETTINGS) . "'";
+                if ((int)$this->value("SELECT COUNT(*) AS n FROM $settings WHERE NOT (tenant_id IS NULL AND updated_at IS NULL AND setting_key IN ($seeded))") > 0) {
+                    return false; // the verified-schema marker, a saved value, a tenant's row, a seeder marker...
+                }
+            } elseif ($table === $levels) {
+                $names = "'" . implode("', '", array_column(DefaultCatalogue::BASE_LADDER, 'name')) . "'";
+                $all = (int)$this->value("SELECT COUNT(*) AS n FROM $levels");
+                $base = (int)$this->value("SELECT COUNT(*) AS n FROM $levels WHERE tenant_id IS NULL AND name IN ($names)");
+                if ($all !== $base || $all > count(DefaultCatalogue::BASE_LADDER)) {
+                    return false;
+                }
+            } elseif ((int)$this->value("SELECT COUNT(*) AS n FROM $table") > 0) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     /** Whether the recorded verified schema is this version's (one indexed query; see SchemaGuard). */
     public function markerMatches(): bool
     {

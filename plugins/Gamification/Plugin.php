@@ -28,9 +28,24 @@ class Plugin extends \FormaPlugin
      */
     public static function install()
     {
+        // Default configuration (DefaultDataSeeder): only a FIRST installation
+        // is entitled to it - decided before the schema runs, never from a
+        // missing marker or an empty table (a reinstallation over preserved
+        // data, or a populated schema, is not a first installation).
+        try {
+            $first = \Plugin\Gamification\Install\SchemaInstaller::forLms()->isFirstInstallation();
+        } catch (\Throwable $e) {
+            $first = false;
+            error_log('[Gamification] install: could not tell whether this is a first installation, so no default configuration is created: ' . $e->getMessage());
+        }
         if (!self::applySchema('install')) {
             return false;
         }
+        self::defaults(static function (\Plugin\Gamification\Infrastructure\Db $enterprise) use ($first): array {
+            return $first
+                ? \Plugin\Gamification\Install\DefaultsBootstrap::onFirstInstallation($enterprise)
+                : \Plugin\Gamification\Install\DefaultsBootstrap::completeEnterprise($enterprise); // an interrupted first install's pending marker
+        });
         // Settings live in the tenant-aware learning_gamification_settings
         // table (M3; defaults in Settings\SettingsSchema). The six
         // core_setting rows earlier versions registered here are no longer
@@ -76,6 +91,8 @@ class Plugin extends \FormaPlugin
             return false;
         }
         self::registerRequests();
+        // Completes a first installation's pending default configuration (never creates one).
+        self::defaults(static fn(\Plugin\Gamification\Infrastructure\Db $enterprise): array => \Plugin\Gamification\Install\DefaultsBootstrap::completeEnterprise($enterprise));
         return true;
     }
 
@@ -106,6 +123,24 @@ class Plugin extends \FormaPlugin
             error_log('[Gamification] ' . $step . ': ' . $message);
         }
         return false;
+    }
+
+    /**
+     * Runs a default-configuration step for the Enterprise scope. It never
+     * fails the installation: a verified schema is a successful install, and
+     * a pending marker is retried by activate() and the event worker.
+     */
+    private static function defaults(callable $step): void
+    {
+        try {
+            $result = $step(\Plugin\Gamification\Infrastructure\Db::system());
+        } catch (\Throwable $e) {
+            $result = ['state' => 'error', 'error' => get_class($e) . ': ' . $e->getMessage()];
+        }
+        if (in_array($result['state'], ['retry', 'failed_now', 'error'], true)) {
+            \FormaLms\lib\Forma::addError('Gamification is installed, but its default configuration could not be created yet: ' . ($result['error'] ?? 'see the server error log') . '. The event worker retries it automatically.');
+            error_log('[Gamification] default configuration: ' . json_encode($result));
+        }
     }
 
     private static function registerRequests(): void

@@ -61,7 +61,9 @@ final class LmsIntegrationArchitectureTest extends TestCase
     public function testEventPhpOnlyRegistersTheBridge(): void
     {
         $code = self::code('Event.php');
-        $this->assertSame(2, substr_count($code, 'Events::listen('), 'the bridge loop and the notification feed');
+        $this->assertSame(3, substr_count($code, 'Events::listen('), 'the bridge loop, the notification feed and the new-tenant defaults');
+        // Default configuration: Forma's core.tenant.created only marks the new tenant's defaults as owed (no seeding in core's transaction).
+        $this->assertMatchesRegularExpression('/Events::listen\\(\'core\.tenant\.created\', static function \(\$event\): void \{\s*\\\\Plugin\\\\Gamification\\\\Install\\\\TenantDefaultsListener::onTenantCreated\(\$event\);\s*\}\);/', $code);
         // Notifications: Forma's lms.layout.selecting only adds the toast feed; the listener never touches the layout.
         $this->assertSame('lms.layout.selecting', \Plugin\Gamification\Integration\NotificationFeed::EVENT);
         $this->assertMatchesRegularExpression('/Events::listen\(\\\\Plugin\\\\Gamification\\\\Integration\\\\NotificationFeed::EVENT, static function \(\$event\): void \{\s*\\\\Plugin\\\\Gamification\\\\Integration\\\\NotificationFeed::inject\(\);\s*\}\);/', $code);

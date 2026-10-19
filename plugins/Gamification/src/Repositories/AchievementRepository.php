@@ -52,6 +52,21 @@ final class AchievementRepository
         $this->db->update('achievements', $this->columns($v) + ['updated_at' => SqlValue::dateTime(new \DateTimeImmutable('now')), 'updated_by' => SqlValue::nullableInt($actorId)], 'id = :id', ['id' => $id]);
     }
 
+    /**
+     * Badges that active achievements award, for the badge's earning text:
+     * badge id => achievement names (oldest achievement first).
+     *
+     * @return array<int, list<string>>
+     */
+    public function badgeLinks(): array
+    {
+        $out = [];
+        foreach ($this->db->select('SELECT badge_id, name FROM {achievements} WHERE {tenant} AND archived_at IS NULL AND is_active = 1 AND badge_id IS NOT NULL ORDER BY id') as $r) {
+            $out[(int)$r['badge_id']][] = (string)$r['name'];
+        }
+        return $out;
+    }
+
     public function setActive(int $id, bool $active, ?int $actorId): void
     {
         $this->db->update('achievements', ['is_active' => SqlValue::bool($active), 'updated_at' => SqlValue::dateTime(new \DateTimeImmutable('now')), 'updated_by' => SqlValue::nullableInt($actorId)], 'id = :id', ['id' => $id]);

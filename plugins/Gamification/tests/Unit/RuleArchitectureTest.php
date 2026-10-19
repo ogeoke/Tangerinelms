@@ -117,6 +117,8 @@ final class RuleArchitectureTest extends TestCase
             'src/Integration/Forma/TestCompletionEventAdapter.php' => ['test.completed', 'test.passed'],
             'src/Integration/Forma/CertificateEarnedEventAdapter.php' => ['certificate.earned'],
             'src/Integration/Forma/CompetencyEarnedEventAdapter.php' => ['competency.earned'],
+            // The approved default configuration's rules and challenges (DefaultSeederTest validates every record through the catalog services).
+            'src/Install/DefaultCatalogue.php' => ['user.login', 'course.completed', 'lo.completed', 'test.passed', 'certificate.earned', 'competency.earned'],
             // The registry events a challenge can count (ChallengeTypesTest checks each is a registry trigger).
             'src/Challenges/ChallengeTypes.php' => ['course.completed', 'course.enrolled', 'lo.completed', 'test.completed', 'test.passed', 'certificate.earned', 'competency.earned', 'user.login', 'poll.completed', 'quiz.completed', 'quiz.passed'],
             // The approved streak-qualifying events (StreakCategoryTest checks each is a registry event, and that polls never qualify).

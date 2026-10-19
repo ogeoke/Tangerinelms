@@ -118,6 +118,23 @@ try {
         echo json_encode(['ok' => true, 'unlocked' => $unlocked]);
         exit;
     }
+    if ($op['type'] === 'defaults_process') {
+        // Default configuration: one worker pass over every pending scope (racing other workers).
+        echo json_encode(['ok' => true] + \Plugin\Gamification\Install\DefaultsBootstrap::processPending($db->withScope(TenantScope::forTenant(null))));
+        exit;
+    }
+    if ($op['type'] === 'defaults_crash') {
+        // Default configuration: a worker killed mid-transaction (after $op['after'] records): the server must roll it back.
+        $count = 0;
+        $seeder = new \Plugin\Gamification\Install\DefaultDataSeeder($db, static function () use (&$count, $op): void {
+            if (++$count >= (int)$op['after']) {
+                posix_kill(getmypid(), SIGKILL);
+            }
+        });
+        $seeder->run();
+        echo json_encode(['ok' => false, 'error' => 'not killed']);
+        exit;
+    }
     if ($op['type'] === 'notify_hold') {
         // Notifications: another session holds the learner's notification rows locked for hold_ms, then rolls back.
         $connection->driver->start_transaction();

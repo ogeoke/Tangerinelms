@@ -59,9 +59,18 @@ final class ChallengeRepository
         ));
     }
 
-    public function insert(array $v, int $actorId): int
+    /**
+     * New challenges are 'active' (ChallengeCatalogService::create). The
+     * default-configuration seeder inserts its templates 'disabled' with the
+     * system actor (null): a disabled challenge is never counted (openFor())
+     * and never shown to learners until an administrator enables it.
+     */
+    public function insert(array $v, ?int $actorId, string $status = 'active'): int
     {
-        return $this->db->insert('challenges', $this->columns($v) + ['status' => SqlValue::string('active'), 'created_by' => SqlValue::int($actorId)]);
+        if (!in_array($status, ['active', 'disabled'], true)) {
+            throw new \InvalidArgumentException('A new challenge is active or disabled.');
+        }
+        return $this->db->insert('challenges', $this->columns($v) + ['status' => SqlValue::string($status, 16), 'created_by' => SqlValue::nullableInt($actorId)]);
     }
 
     public function update(int $id, array $v, int $actorId): void

@@ -111,6 +111,8 @@ class GamificationAdmController extends AdmController
         $analytics['most_triggered_rules'] = (new \Plugin\Gamification\Repositories\RuleRepository(\Plugin\Gamification\Infrastructure\Db::current()))->mostTriggered(5);
         $this->render('overview', [
             'active' => 'overview',
+            // Default configuration still owed, or failed (DefaultsBootstrap): shown to administrators until done.
+            'defaultsStatus' => \Plugin\Gamification\Install\DefaultsBootstrap::status(\Plugin\Gamification\Infrastructure\Db::current()),
             'kpis' => $kpis,
             'periods' => GamificationMockData::overviewPeriods(),
             // The XP chart (M8a): gross awards per LMS-local bucket, the same figure as Total XP Awarded.
@@ -531,6 +533,7 @@ class GamificationAdmController extends AdmController
             'settingsLimits' => ['xp_singular' => SettingsSchema::maxLength('xp_singular'), 'xp_plural' => SettingsSchema::maxLength('xp_plural'), 'xp_symbol' => SettingsSchema::maxLength('xp_symbol')],
             'streakSummaries' => (new \Plugin\Gamification\Services\StreakSummaryStatus(\Plugin\Gamification\Infrastructure\Db::current(), SettingsService::current()))->state(),
             'csrfToken' => (string)Util::getSignature(),
+            'defaultsStatus' => \Plugin\Gamification\Install\DefaultsBootstrap::status(\Plugin\Gamification\Infrastructure\Db::current()),
         ]);
     }
 

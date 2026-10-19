@@ -5,6 +5,7 @@ namespace Plugin\Gamification\Services;
 use Plugin\Gamification\Catalog\BadgeOptions;
 use Plugin\Gamification\Catalog\CatalogException;
 use Plugin\Gamification\Infrastructure\Db;
+use Plugin\Gamification\Repositories\AchievementRepository;
 use Plugin\Gamification\Repositories\AuditLogRepository;
 use Plugin\Gamification\Repositories\BadgeRepository;
 use Plugin\Gamification\Repositories\RuleRepository;
@@ -30,6 +31,8 @@ final class BadgeCatalogService
     private RuleRepository $rules;
     private AuditLogRepository $audit;
     private BadgeArtworkStorage $artwork;
+    /** @var array<int, list<string>>|null */
+    private ?array $achievementLinks = null;
 
     public function __construct(Db $db, BadgeArtworkStorage $artwork)
     {
@@ -77,16 +80,30 @@ final class BadgeCatalogService
         return $options;
     }
 
+    /** @return array<int, list<string>> badge id => names of the active achievements that award it (read once per instance) */
+    private function achievementLinks(): array
+    {
+        return $this->achievementLinks ??= (new AchievementRepository($this->db))->badgeLinks();
+    }
+
     /** @return array<int, string> rule id => name */
     public function ruleNames(): array
     {
         return array_column($this->rules->options(), 'name', 'id');
     }
 
-    /** Human description of how a badge is earned (tiles, learner gallery). */
+    /**
+     * Human description of how a badge is earned (tiles, learner gallery):
+     * the rule that awards it; otherwise the active achievement(s) that award
+     * it ("Earned by unlocking ..."); otherwise an administrator's award.
+     */
     public function criteriaText(array $badge, ?array $ruleNames = null): string
     {
         if ($badge['criteria_rule_id'] === null) {
+            $names = $this->achievementLinks()[(int)$badge['id']] ?? [];
+            if ($names !== []) {
+                return 'Earned by unlocking "' . $names[0] . '"' . (count($names) > 1 ? ' (or ' . (count($names) - 1) . ' other achievement' . (count($names) > 2 ? 's' : '') . ')' : '');
+            }
             return 'Awarded manually by an administrator';
         }
         $ruleNames ??= $this->ruleNames();

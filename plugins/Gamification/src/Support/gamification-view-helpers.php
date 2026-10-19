@@ -351,3 +351,18 @@ if (!function_exists('gmf_query_url')) {
         return 'index.php?r=' . $route . ($query ? '&' . http_build_query($query, '', '&') : '');
     }
 }
+
+if (!function_exists('gmf_defaults_notice')) {
+    /**
+     * Administrators' notice while the default Gamification configuration is
+     * still owed (being prepared by the event worker) or could not be created
+     * (DefaultsBootstrap::status()).
+     */
+    function gmf_defaults_notice(array $status): void
+    {
+        $failed = $status['state'] === 'failed';
+        echo '<div class="gmf-callout ' . ($failed ? 'gmf-callout--warning' : 'gmf-callout--info') . ' gmf-defaults-status" role="status" data-gmf-defaults-state="' . gmf_e((string)$status['state']) . '">'
+            . '<span class="gmf-callout__icon" aria-hidden="true"><i data-lucide="' . ($failed ? 'triangle-alert' : 'loader') . '"></i></span>'
+            . '<div><strong>' . ($failed ? 'Default configuration not created' : 'Default configuration in progress') . '</strong><p>' . gmf_e((string)$status['message']) . '</p></div></div>';
+    }
+}

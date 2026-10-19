@@ -83,4 +83,20 @@ final class SettingsSchemaTest extends TestCase
         $this->expectException(\InvalidArgumentException::class);
         SettingsSchema::validate('bogus', 'x');
     }
+
+    public function testEveryBookkeepingRowIsInternalAndNeverASetting(): void
+    {
+        $internal = [SettingsSchema::LEGACY_MIGRATED, \Plugin\Gamification\Install\SchemaInstaller::MARKER,
+            \Plugin\Gamification\Repositories\StreakSummaryStateRepository::KEY, \Plugin\Gamification\Repositories\DefaultsMarkerRepository::KEY];
+        $this->assertContains('_defaults_seed', $internal);
+        foreach ($internal as $key) {
+            $this->assertTrue(SettingsSchema::isInternal($key), $key);
+            $this->assertFalse(SettingsSchema::has($key), "$key is not a public setting");
+            $this->assertNotContains($key, SettingsSchema::keys());
+        }
+        foreach (SettingsSchema::keys() as $key) {
+            $this->assertFalse(SettingsSchema::isInternal($key), "$key is a public setting");
+        }
+        $this->assertCount(26, SettingsSchema::keys());
+    }
 }

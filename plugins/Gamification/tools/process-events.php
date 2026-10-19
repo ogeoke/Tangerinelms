@@ -39,6 +39,10 @@
  *       older than --failed-days (0 keeps failed rows), in batches. Pending
  *       and processing rows are never deleted.
  *
+ * run also completes owed default configurations first (fresh installation,
+ * new Cloud tenant: src/Install/DefaultsBootstrap.php) - never one that is
+ * not explicitly pending.
+ *
  * Only events already validated and stored in the outbox can be processed:
  * no option injects an event, a learner, XP or a badge. --tenant only
  * narrows which stored rows are considered. Output: one JSON line.
@@ -100,9 +104,18 @@ try {
     };
     switch ($command) {
         case 'run':
+            // Default configuration first (fresh installs, new Cloud tenants): a new tenant's first events are then
+            // processed with its default rules in place. Each pending scope in its own transaction.
+            try {
+                $defaults = \Plugin\Gamification\Install\DefaultsBootstrap::processPending($db);
+            } catch (\Throwable $e) { // never blocks event processing
+                error_log('[Gamification] Default configuration pass failed: ' . get_class($e) . ': ' . mb_substr($e->getMessage(), 0, 300));
+                $defaults = ['error' => get_class($e)];
+            }
             $processor = new OutboxProcessor($db, static fn(Db $scoped): RuleEngine => new RuleEngine($scoped), $log, $now, [], null, [\Plugin\Gamification\Services\EventSubscribers::class, 'for']);
             $out = $processor->run(max(1, $opts['limit'] ?? 500), (float)max(1, $opts['max-runtime'] ?? 50), max(1, min(500, $opts['batch'] ?? OutboxProcessor::BATCH)), $only);
             $out['cleaned'] = $cleanup();
+            $out['defaults'] = $defaults;
             // Streak Tracking S5: rebuild cached streak summaries made stale by a qualifying-activity change (bounded);
             // S6: then reconcile streak achievements against the summaries that became current (same budget).
             $out['streak_summaries'] = \Plugin\Gamification\Services\StreakSummaryStatus::advanceAll($db,

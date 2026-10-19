@@ -103,7 +103,8 @@ final class SettingsSchema
     public static function isInternal(string $key): bool
     {
         return $key === self::LEGACY_MIGRATED || $key === \Plugin\Gamification\Install\SchemaInstaller::MARKER
-            || $key === \Plugin\Gamification\Repositories\StreakSummaryStateRepository::KEY;
+            || $key === \Plugin\Gamification\Repositories\StreakSummaryStateRepository::KEY
+            || $key === \Plugin\Gamification\Repositories\DefaultsMarkerRepository::KEY;
     }
 
     public static function type(string $key): string

@@ -26,6 +26,17 @@ foreach (array_keys(\Plugin\Gamification\Integration\Forma\FormaEventBridge::ADA
 unset($gamificationFormaEvent);
 
 /*
+ * Default configuration for a new Cloud tenant: Forma's core.tenant.created
+ * (TenantHelper::createTenant(), admin UI and REST API) fires inside core's
+ * tenant-creation transaction; the listener only writes the tenant's
+ * "pending" marker there (no transaction, no seeding), and the event worker
+ * creates the defaults afterwards (src/Install/TenantDefaultsListener.php).
+ */
+Events::listen('core.tenant.created', static function ($event): void {
+    \Plugin\Gamification\Install\TenantDefaultsListener::onTenantCreated($event);
+});
+
+/*
  * Reward notifications on every LMS learner page (Notifications): Forma's
  * existing lms.layout.selecting event, fired once per full learner page
  * before the layout is rendered. The listener never changes the layout; it

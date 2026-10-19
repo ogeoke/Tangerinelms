@@ -128,6 +128,9 @@ final class TenantJoinArchitectureTest extends TestCase
                     if ($table === 'settings' && $rel === 'src/Repositories/StreakSummaryStateRepository.php' && $alias === 'st') {
                         continue; // the worker's streak-summary maintenance reads every tenant's marker on purpose (asserted below)
                     }
+                    if ($table === 'settings' && $rel === 'src/Repositories/DefaultsMarkerRepository.php' && $alias === 'st') {
+                        continue; // the worker's default-configuration scan reads every scope's marker on purpose (asserted below)
+                    }
                     if (isset(self::SEPARATE_WHERE[$rel][$alias])) {
                         continue; // asserted below
                     }
@@ -149,6 +152,18 @@ final class TenantJoinArchitectureTest extends TestCase
         $this->assertSame(1, substr_count($markers, 'selectAcrossTenants('), 'one deliberate cross-tenant read');
         $this->assertSame(1, preg_match_all('/->allTenants\(\)/', (string)file_get_contents(self::root() . '/src/Services/StreakSummaryStatus.php')));
         $this->assertStringContainsString('->withScope(\\Plugin\\Gamification\\Infrastructure\\TenantScope::forTenant($row[\'tenant\']))', (string)file_get_contents(self::root() . '/src/Services/StreakSummaryStatus.php'));
+        // Default configuration: the only other cross-tenant settings read is the worker's pending-marker scan,
+        // used only by DefaultsBootstrap::processPending, which then seeds each scope under its own TenantScope.
+        $defaults = (string)file_get_contents(self::root() . '/src/Repositories/DefaultsMarkerRepository.php');
+        $this->assertSame(1, substr_count($defaults, 'selectAcrossTenants('), 'one deliberate cross-tenant read');
+        $users = [];
+        foreach (self::files() as $file) {
+            if (str_contains((string)file_get_contents($file), '->pendingScopes()')) {
+                $users[] = substr($file, strlen(self::root()) + 1);
+            }
+        }
+        $this->assertSame(['src/Install/DefaultsBootstrap.php'], $users);
+        $this->assertStringContainsString("->withScope(TenantScope::forTenant(\$row['tenant']))", (string)file_get_contents(self::root() . '/src/Install/DefaultsBootstrap.php'));
         foreach (self::SEPARATE_WHERE as $file => $aliases) {
             $code = (string)file_get_contents(self::root() . '/' . $file);
             foreach ($aliases as $alias => $predicate) {

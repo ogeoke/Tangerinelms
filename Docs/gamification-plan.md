@@ -6115,6 +6115,71 @@ Delivery is at most once: a toast claimed by a page that is closed within a seco
    - Deactivating the plugin keeps all data (§46 M0).
    - Schema rollback is forward-fix only (Tenant-Aware Grant Uniqueness).
 
+### Default Configuration Seeder (2026-10-19): IMPLEMENTED — AWAITING REVIEW; NOT COMMITTED
+
+Approved design: `Docs/gamification-default-seeder-proposal.md` (Revision 2). §19 there is the as-built reference: catalogue, marker states, CLI and verification.
+
+#### Architecture
+
+- **What.** A fresh installation, and every Cloud tenant created afterwards, gets a ready-to-use configuration:
+  - 7 XP rules (6 active), 8 levels, 13 badges, 11 achievements and 4 **disabled** challenge templates (`DefaultCatalogue`, version 1);
+  - each record validated by its catalog service, inserted through its repository with a system actor, and audited ("Default configuration");
+  - no learner data of any kind.
+- **When — only these three triggers write a `pending` marker** (`_defaults_seed`, one settings row per scope):
+  1. `Plugin::install()` when `SchemaInstaller::isFirstInstallation()`, evaluated **before** the schema runs, is true. Enterprise scope, `tenant_id NULL`.
+  2. `core.tenant.created`, through `TenantDefaultsListener`, inside core's tenant transaction. The new tenant's scope; marker only.
+  3. `tools/defaults.php seed --confirm`, explicitly, for a scope with no Gamification data.
+- **Never.**
+  - `Plugin::update()`, schema checks, reinstalling over preserved data, an empty catalogue, a missing marker, an existing tenant, or a page request.
+- **Who completes it.** `DefaultDataSeeder::run()`, one transaction per scope, from:
+  - `install()` (first installation);
+  - `activate()` (Enterprise, pending only);
+  - the event worker (`process-events.php run` → `DefaultsBootstrap::processPending()`, up to 50 scopes per run, each in its own tenant scope).
+
+#### Tenant behaviour
+
+- Enterprise rows always carry `tenant_id NULL`, never 0. Each Cloud tenant's rows carry its own id, and achievements link only that tenant's badges and levels.
+- The worker's discovery of pending scopes is the only cross-tenant read (`DefaultsMarkerRepository::pendingScopes()`, exempted and pinned in `TenantJoinArchitectureTest`).
+- The listener refuses a tenant that already has any Gamification row, and never throws into tenant creation. A rolled-back tenant takes its marker with it.
+
+#### Worker requirement
+
+New Cloud tenants receive their defaults on the event worker's next pass. **The cron entry for `process-events.php run` (S7 operations guide) is therefore required on Cloud.** Until it runs, the admin Overview and Settings pages say the configuration is being prepared.
+
+#### Recovery
+
+- **Rollback.** Any failure rolls the whole scope back; the marker records `pending:<n>` and the worker retries.
+- **Failure stop.** After 5 failures the marker becomes `failed:5:<utc>`, the admin pages show a warning with the retry command, and nothing retries automatically. To retry:
+  ```
+  php plugins/Gamification/tools/defaults.php retry --tenant=<id>|enterprise --confirm
+  ```
+- **Interrupted process.** A killed process leaves no partial rows: the transaction is rolled back, the marker stays pending, and the next pass completes it.
+- **Data found at seed time.** A pending scope that holds data by the time it is seeded is marked `skipped:populated`, and nothing is merged.
+- **Manual seeding.** `status` / `preview` (`--dry-run`) / `seed` / `retry`, with strict emptiness, explicit scope and confirmation. The tool never deletes, truncates, overwrites or resets data.
+
+#### Local acceptance procedure
+
+Use an isolated copy of the database only; see proposal §18. In outline:
+1. Back up the database and restore it as `<db>_seedtest`.
+2. Point a test instance at the copy.
+3. Rename that copy's `learning_gamification_*` tables aside.
+4. Uninstall, then install, through the Plugin Manager.
+5. Verify the counts in §19.6 and that every learner table is empty.
+6. Run the worker and `defaults.php status --tenant=enterprise`.
+7. Optionally reinstall and confirm nothing is seeded again.
+
+Never run it against the working database.
+
+#### Verification (this round)
+
+- `DefaultSeederIntegrationTestCase`: 17 tests on each of MySQL 8.0, MariaDB 10.11 and SQL Server 2022, including the settings verification (26 lazy defaults; not seeded).
+- Final full matrix: MySQL 1,475, MariaDB 534, SQL Server 534 tests; 0 failures, 0 errors; exit 0.
+- 17 mutants: 15 killed, 2 equivalent (proposal §19.8).
+- `DefaultsLifecycleArchitectureTest`: install order, `update()` free of defaults, entry points, listener behaviour, and the core admin and API tenant paths.
+- Full three-engine matrix.
+- Real-Forma clones: upgrade, reinstall and fresh install, the CLI, and the admin status UI.
+- `forma_real` is unchanged and the 11 local-only files are intact.
+
 ### Milestones (in order; each ends in a reviewable, tested state)
 
 | # | Milestone | Deliverable | Exit check |

@@ -22,3 +22,4 @@ echo getContentHeader($gmfTitle, $gmfBreadcrumbs, $gmfSubtitle, $gmfActions);
 <div id="gmf-app">
     <?php include __DIR__ . '/_nav.php'; ?>
     <div class="gmf-page-body">
+    <?php if (!empty($defaultsStatus['message'])) { gmf_defaults_notice($defaultsStatus); } ?>

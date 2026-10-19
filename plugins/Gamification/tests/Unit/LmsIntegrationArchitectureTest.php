@@ -61,7 +61,11 @@ final class LmsIntegrationArchitectureTest extends TestCase
     public function testEventPhpOnlyRegistersTheBridge(): void
     {
         $code = self::code('Event.php');
-        $this->assertSame(1, substr_count($code, 'Events::listen('), 'one registration loop');
+        $this->assertSame(2, substr_count($code, 'Events::listen('), 'the bridge loop and the notification feed');
+        // Notifications: Forma's lms.layout.selecting only adds the toast feed; the listener never touches the layout.
+        $this->assertSame('lms.layout.selecting', \Plugin\Gamification\Integration\NotificationFeed::EVENT);
+        $this->assertMatchesRegularExpression('/Events::listen\(\\\\Plugin\\\\Gamification\\\\Integration\\\\NotificationFeed::EVENT, static function \(\$event\): void \{\s*\\\\Plugin\\\\Gamification\\\\Integration\\\\NotificationFeed::inject\(\);\s*\}\);/', $code);
+        $this->assertDoesNotMatchRegularExpression('/\$event\[/', $code, 'no listener writes the event (e.g. the layout)');
         $this->assertStringContainsString('array_keys(\Plugin\Gamification\Integration\Forma\FormaEventBridge::ADAPTERS)', $code);
         $this->assertStringContainsString('FormaEventBridge::receive($gamificationFormaEvent, $event)', $code);
         $this->assertDoesNotMatchRegularExpression('/RuleEngine|RewardEngine|BadgeService|NormalizedEvent|Db::|register_shutdown_function|->(select|insert|update)\(/', $code);

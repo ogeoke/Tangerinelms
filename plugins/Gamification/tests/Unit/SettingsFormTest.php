@@ -15,7 +15,7 @@ final class SettingsFormTest extends TestCase
             'enable_gamification' => 'on', 'xp_singular' => 'Point', 'xp_plural' => 'Points', 'xp_symbol' => 'pt',
             'show_on_dashboard' => 'on',
             'modules' => ['leaderboards' => 'on', 'challenges' => 'on', 'achievements' => 'on', 'polls' => 'on', 'quizzes' => 'on', 'notifications' => 'on'],
-            'notifications' => ['position' => 'bottom-left', 'celebration' => 'subtle', 'xp' => 'on', 'badge' => 'on', 'level_up' => 'on'],
+            'notifications' => ['position' => 'bottom-left', 'celebration' => 'subtle', 'xp' => 'on', 'badge' => 'on', 'level_up' => 'on', 'expiry_hours' => '72'],
             'leaderboard' => ['default_period' => 'week', 'default_scope' => 'department', 'show_department' => 'on'],
             'streak' => ['qualifying_activity' => 'login'],
             'privacy' => ['leaderboard_visibility' => 'admins'],
@@ -29,7 +29,8 @@ final class SettingsFormTest extends TestCase
         $parsed = SettingsForm::fromRequest($this->body());
         $this->assertSame([], $parsed['errors']);
         $v = $parsed['values'];
-        $this->assertCount(25, $v);
+        $this->assertCount(26, $v);
+        $this->assertSame(72, $v['notification_expiry_hours'], 'a number field is typed');
         $this->assertTrue($v['enabled']);
         $this->assertSame('Points', $v['xp_plural']);
         $this->assertFalse($v['show_popups'], 'unchecked box = off');
@@ -57,6 +58,9 @@ final class SettingsFormTest extends TestCase
         $this->assertArrayHasKey('notifications[position]', $errors);
         $this->assertArrayHasKey('enable_gamification', $errors);
         $this->assertArrayHasKey('streak[qualifying_activity]', $errors);
+        foreach (['0', '721', '1.5', 'x', ''] as $bad) {
+            $this->assertArrayHasKey('notifications[expiry_hours]', SettingsForm::fromRequest($this->body(['notifications' => ['expiry_hours' => $bad]]))['errors'], 'expiry ' . $bad);
+        }
         $nested = SettingsForm::fromRequest($this->body(['xp_singular' => ['a' => 'b']]))['errors'];
         $this->assertArrayHasKey('xp_singular[a]', $nested, 'arrays where text is expected are rejected');
     }
@@ -68,7 +72,8 @@ final class SettingsFormTest extends TestCase
         $this->assertSame(true, $state['enable_gamification']);
         $this->assertSame('XP', $state['xp_plural']);
         $this->assertSame('all-time', $state['leaderboard[default_period]']);
-        $this->assertCount(25, $state);
+        $this->assertCount(26, $state);
+        $this->assertSame('48', $state['notifications[expiry_hours]']);
         $view = SettingsForm::viewModel($defaults);
         $this->assertSame(['singular' => 'XP', 'plural' => 'XP', 'symbol' => ''], $view['terminology']);
         $this->assertSame('top-right', $view['notifications']['position']);

@@ -17,8 +17,13 @@ use Plugin\Gamification\Repositories\TransactionRepository;
  * documents eligibility and status); a learner id from the request that is
  * not an eligible learner of this tenant reads as not found.
  *
- * Not tracked yet, so never shown as a number: streaks (Streak milestone),
- * "active learners" and the engagement rate (no agreed definition).
+ * Streaks (Streak Tracking S5): each learner's effective current streak,
+ * longest run, last qualifying day and at-risk flag, derived from the day
+ * records under the current qualifying-activity mode (StreakService::
+ * adminViews - one query per page, never the cached summary, so a mode
+ * change is reflected at once); null for every learner while the Streaks
+ * module is off. Not tracked yet: "active learners" and the engagement rate
+ * (no agreed definition).
  */
 final class LearnerDirectoryService
 {
@@ -31,9 +36,11 @@ final class LearnerDirectoryService
     private LearnerDirectoryRepository $repo;
     private BadgeCatalogService $badges;
     private ?array $ladder = null;
+    private ?\DateTimeImmutable $now;
 
-    public function __construct(Db $db, TerminologyService $terms, BadgeCatalogService $badges, ?LearnerDirectoryRepository $repo = null)
+    public function __construct(Db $db, TerminologyService $terms, BadgeCatalogService $badges, ?LearnerDirectoryRepository $repo = null, ?\DateTimeImmutable $now = null)
     {
+        $this->now = $now;
         $this->db = $db;
         $this->terms = $terms;
         $this->badges = $badges;
@@ -83,7 +90,7 @@ final class LearnerDirectoryService
         $pages = max(1, (int)ceil($total / self::PER_PAGE));
         $page = min($pages, $q['page']);
         $offset = ($page - 1) * self::PER_PAGE;
-        $rows = array_map(fn(array $r): array => $this->row($r), $this->repo->page($q['q'], $level, $base, self::PER_PAGE, $offset));
+        $rows = $this->withStreaks(array_map(fn(array $r): array => $this->row($r), $this->repo->page($q['q'], $level, $base, self::PER_PAGE, $offset)));
         return ['rows' => $rows, 'total' => $total, 'page' => $page, 'pages' => $pages, 'from' => $total ? $offset + 1 : 0, 'to' => $offset + count($rows), 'query' => ['page' => $page] + $q];
     }
 
@@ -122,7 +129,7 @@ final class LearnerDirectoryService
         if ($learner === null) {
             return null;
         }
-        $row = $this->row($learner);
+        [$row] = $this->withStreaks([$this->row($learner)]);
         $progress = (new LevelService($this->db))->progress($learner['xp']);
         $catalog = new LearnerCatalogService($this->db, $this->badges, '');
         $gallery = $catalog->badgeGallery($userId, $this->terms)['badges'];
@@ -156,6 +163,32 @@ final class LearnerDirectoryService
         ];
     }
 
+    /** Whether learner streaks are shown (the Streaks module). */
+    public function showStreaks(): bool
+    {
+        return (bool)(new SettingsService($this->db))->get('module_streaks');
+    }
+
+    /**
+     * Sets each row's streak (null while the Streaks module is off) from one
+     * day-records query for all of them; last_day as "M j, Y".
+     */
+    private function withStreaks(array $rows): array
+    {
+        if ($rows === [] || !$this->showStreaks()) {
+            return $rows;
+        }
+        $streaks = new StreakService($this->db);
+        $today = \Plugin\Gamification\Streaks\StreakCalculator::dayOf($this->now ?? new \DateTimeImmutable('now'), new \DateTimeZone(date_default_timezone_get()));
+        $views = $streaks->adminViews(array_column($rows, 'id'), $today, $streaks->mask());
+        foreach ($rows as &$row) {
+            $v = $views[$row['id']] ?? null;
+            $row['streak'] = $v === null ? null : $v + ['last_day_label' => $v['last_day'] === null ? null : (new \DateTimeImmutable($v['last_day']))->format('M j, Y')];
+        }
+        unset($row);
+        return $rows;
+    }
+
     /** A directory row / the profile's identity block. */
     private function row(array $r): array
     {
@@ -176,7 +209,7 @@ final class LearnerDirectoryService
             'id' => $r['id'], 'name' => $name, 'initials' => $initials, 'email' => $r['email'],
             'status' => $r['active'] ? 'Active' : 'Inactive', 'active' => $r['active'],
             'xp' => $r['xp'], 'xp_label' => $this->terms->formatXp($r['xp']), 'level_summary' => $level,
-            'streak' => null, // not tracked yet (Streak milestone): never a fabricated 0
+            'streak' => null, // set by withStreaks() (S5); null while the Streaks module is off
             'last_active' => $r['last_enter'] === null ? 'Never' : DatabaseClock::fromLocal($r['last_enter'])->format('M j, Y'),
         ];
     }

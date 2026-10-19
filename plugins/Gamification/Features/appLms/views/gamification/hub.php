@@ -8,7 +8,8 @@ use Plugin\Gamification\Support\GamificationMockData;
 // Recent Badges). Level, balance, level progress, badges and achievements
 // are the learner's stored data (M5), challenges (5A), rank and the mini
 // leaderboard (M7, LeaderboardService), recent activity (M8a,
-// ActivityService); the rest still comes from
+// ActivityService), the streak tile and Seven-Day Streak card (Streak
+// Tracking S4, StreakService + StreakPresenter); the rest still comes from
 // GamificationMockData::learnerHub() until its milestone;
 // a section whose module is switched off arrives as false / null / [] and is
 // left out, and empty data gets a short empty state instead.
@@ -29,7 +30,7 @@ if ($rank !== false) {
     $stats[] = ['Rank', $rank ? '#' . $rank : '—', $rank ? 'Out of ' . number_format($rankedTotal) . ' learners' : 'Not ranked yet', 'trophy', 'amber'];
 }
 if ($streak) {
-    $stats[] = ['Learning Streak', $streak['current'] . ($streak['current'] === 1 ? ' day' : ' days'), 'Preview data', 'flame', 'red']; // streaks are not tracked yet (Streak milestone): sample data, marked as such
+    $stats[] = ['Learning Streak', $streak['value'], $streak['note'], 'flame', 'red'];
 }
 $stats[] = ['Badges', (string)$badgeCount, $badgeCount ? $thisMonth($badgesThisMonth, 'None new this month') : 'Earn your first badge', 'star', 'blue'];
 if ($achievementCount !== null) {
@@ -113,12 +114,15 @@ if ($achievementCount !== null) {
         <?php if ($streak): ?>
             <section class="gmf-card gmf-hub-card" aria-labelledby="gmf-hub-streak-title">
                 <div class="gmf-hub-card__head">
-                    <h3 id="gmf-hub-streak-title">Seven-Day Streak <?= gmf_preview_marker() ?></h3>
+                    <h3 id="gmf-hub-streak-title">Seven-Day Streak</h3>
                     <span class="gmf-hub-streak__longest">Longest: <?= (int)$streak['longest'] ?> <?= $streak['longest'] === 1 ? 'day' : 'days' ?></span>
                 </div>
+                <?php if ($streak['at_risk'] || !$streak['tracked']): ?>
+                    <p class="gmf-hub-streak__note<?= $streak['at_risk'] ? ' is-at-risk' : '' ?>"><?php if ($streak['at_risk']): ?><i data-lucide="triangle-alert" aria-hidden="true"></i><?php endif; ?><?= gmf_e($streak['note']) ?></p>
+                <?php endif; ?>
                 <ol class="gmf-hub-week">
                     <?php foreach ($streak['days'] as $day):
-                        $status = $day['state'] === 'done' ? 'completed' : ($day['state'] === 'missed' ? 'no activity' : 'upcoming'); ?>
+                        $status = $day['state'] === 'done' ? 'qualifying activity' : ($day['state'] === 'pending' ? 'no activity yet' : 'no activity'); ?>
                         <li class="gmf-hub-week__day is-<?= gmf_e($day['state']) ?><?= $day['today'] ? ' is-today' : '' ?>">
                             <span class="gmf-hub-week__label" aria-hidden="true"><?= gmf_e($day['label']) ?></span>
                             <span class="gmf-hub-week__cell" aria-hidden="true">
@@ -127,10 +131,10 @@ if ($achievementCount !== null) {
                                 <?php elseif ($day['today']): ?>
                                     <span class="gmf-hub-week__mark">Today</span>
                                 <?php else: ?>
-                                    <span class="gmf-hub-week__mark"></span>
+                                    <span class="gmf-hub-week__mark"><i data-lucide="minus"></i></span>
                                 <?php endif; ?>
                             </span>
-                            <span class="gmf-sr-only"><?= gmf_e(($day['today'] ? 'Today, ' : '') . $day['name'] . ': ' . ($day['today'] && $day['state'] !== 'done' ? 'no activity yet' : $status)) ?></span>
+                            <span class="gmf-sr-only"><?= gmf_e(($day['today'] ? 'Today, ' : '') . $day['name'] . ': ' . $status) ?></span>
                         </li>
                     <?php endforeach; ?>
                 </ol>

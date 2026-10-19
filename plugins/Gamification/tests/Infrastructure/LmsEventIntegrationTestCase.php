@@ -68,7 +68,7 @@ abstract class LmsEventIntegrationTestCase extends CatalogIntegrationTestCase
 
     private function lms(?int $tenant, array $o = []): LmsBridge
     {
-        return new LmsBridge(self::db(null), $tenant, $o['scope'] ?? null, $o['engines'] ?? null, $o['clock'] ?? null, $o['delivery'] ?? null);
+        return new LmsBridge(self::db(null), $tenant, $o['scope'] ?? null, $o['engines'] ?? null, $o['clock'] ?? null, $o['delivery'] ?? null, $o['actor'] ?? null);
     }
 
     private function rule(?int $tenant, string $event, int $xp = 10, array $o = []): int
@@ -1192,5 +1192,68 @@ abstract class LmsEventIntegrationTestCase extends CatalogIntegrationTestCase
         $this->assertSame([$event . ':already-queued', $event . ':already-queued', $event . ':already-queued', $event . ':rewarded'], $outcomes, 'one outbox row, processed once');
         $this->assertSame(1, $this->outboxRows($t));
         $this->assertSame([1, 25], [$this->ledger($t, $u), $this->balance($t, $u)]);
+    }
+
+    // ------------------------------------------------------------------ Streak Tracking S2: actor attribution
+
+    /** [day => categories] the learner has in the tenant's streak day log. */
+    private function streakDays(?int $tenant, int $user): array
+    {
+        $out = [];
+        foreach (self::db($tenant)->select('SELECT activity_date AS d, categories AS c FROM {streak_log} WHERE {tenant} AND user_id = :u ORDER BY activity_date', ['u' => $user]) as $r) {
+            $out[substr((string)$r['d'], 0, 10)] = (int)$r['c'];
+        }
+        return $out;
+    }
+
+    /**
+     * Through the real Forma adapters, with the actor the bridge captures
+     * when Forma raises the event: the learner's own LO / course completion
+     * and sign-in are streak days; the same completions by an administrator
+     * (status change, bulk action) or by the system (import, scheduled
+     * task) are not - and their rules still pay exactly as before.
+     */
+    public function testOnlyLearnerInitiatedLmsActivityRecordsStreakDays(): void
+    {
+        $t = self::freshTenant();
+        [$u, $admin] = [self::learner($t), self::learner($t, 9)];
+        $this->rule($t, 'lo.completed', 20);
+        $c = $this->course();
+        $lo = [];
+        foreach (['learner', 'admin', 'system', 'unknown'] as $who) {
+            $lo[$who] = [self::id(), self::id()];
+            self::sql("INSERT INTO learning_organization (idOrg, idCourse, objectType) VALUES ({$lo[$who][0]}, $c, 'htmlpage')");
+            self::sql("INSERT INTO learning_commontrack (idReference, idUser, idTrack, objectType, dateAttempt, status, first_complete) VALUES ({$lo[$who][0]}, $u, {$lo[$who][1]}, 'htmlpage', '2026-10-14 09:00:00', 'completed', '2026-10-14 09:05:00')");
+        }
+        $at = static fn(string $when): callable => static fn(): \DateTimeImmutable => new \DateTimeImmutable($when, new \DateTimeZone('UTC'));
+        $completion = static fn(array $lo): array => ['id_reference' => $lo[0], 'id_user' => $u, 'object_type' => 'htmlpage', 'id_track' => $lo[1], 'environment' => 'course_lo',
+            'old_data' => ['dateAttempt' => '2026-10-14 09:00:00', 'status' => 'completed'], 'new_data' => ['dateAttempt' => '2026-10-14 09:00:00', 'status' => 'completed']];
+        $actors = ['learner' => \Plugin\Gamification\Events\Actor::user($u), 'admin' => \Plugin\Gamification\Events\Actor::user($admin), 'system' => \Plugin\Gamification\Events\Actor::system(), 'unknown' => \Plugin\Gamification\Events\Actor::unknown()];
+        $days = ['learner' => '2026-10-11 10:00:00', 'admin' => '2026-10-12 10:00:00', 'system' => '2026-10-13 10:00:00', 'unknown' => '2026-10-14 10:00:00'];
+        foreach ($actors as $who => $actor) {
+            $lms = $this->lms($t, ['actor' => static fn() => $actor, 'clock' => $at($days[$who])])->deliver('lms.lo_user.updated', $completion($lo[$who]));
+            $this->assertSame(['lo.completed:rewarded'], $lms->outcomes(), "$who: the rule pays exactly as before attribution");
+            $stored = self::db(null)->selectAcrossTenants('SELECT actor_kind AS k, actor_id AS i FROM {event_outbox} WHERE user_id = :u AND source_ref = :s', ['u' => $u, 's' => 'lo:' . $lo[$who][0]])[0];
+            $this->assertSame([$actor->kind() === 'unknown' ? null : $actor->kind(), $actor->userId()], [$stored['k'], $stored['i'] === null ? null : (int)$stored['i']], "$who: the captured actor is queued with the event");
+        }
+        $this->assertSame([4, 80], [$this->ledger($t, $u), $this->balance($t, $u)], 'four completions, four rewards: rewards ignore the actor');
+        $this->assertSame(['2026-10-11' => 1], $this->streakDays($t, $u), 'only the learner\'s own completion is a streak day');
+        $this->assertSame([], $this->streakDays($t, $admin), 'never a day for the acting administrator');
+        // Course completion: an administrator's bulk / manual completion is not a streak day; the learner's own is.
+        $c2 = $this->course();
+        $this->enrol($u, $c2, 2, '2026-10-14 12:00:00');
+        $this->lms($t, ['actor' => static fn() => $actors['admin'], 'clock' => $at('2026-10-12 12:00:00')])->deliver('lms.course_user.updated', ['id_user' => $u, 'id_course' => $c2, 'new_data' => ['status' => 2, 'prev_status' => 1]]);
+        $this->assertSame(['2026-10-11' => 1], $this->streakDays($t, $u), 'administrator course completion: no day');
+        $c3 = $this->course();
+        $this->enrol($u, $c3, 2, '2026-10-14 13:00:00');
+        $this->lms($t, ['actor' => static fn() => $actors['learner'], 'clock' => $at('2026-10-12 13:00:00')])->deliver('lms.course_user.updated', ['id_user' => $u, 'id_course' => $c3, 'new_data' => ['status' => 2, 'prev_status' => 1]]);
+        $this->assertSame(['2026-10-11' => 1, '2026-10-12' => 1], $this->streakDays($t, $u), 'the learner\'s own course completion');
+        // A completed, authenticated sign-in (second factor done) by the learner is a login day.
+        self::sql("UPDATE core_user SET lastenter = '2026-10-13 08:00:00' WHERE idst = $u");
+        $this->lms($t, ['actor' => static fn() => $actors['learner'], 'clock' => $at('2026-10-13 08:00:00')])->deliver('core.user.logged_in', ['user' => ['__user' => $u]]);
+        $this->assertSame(['2026-10-11' => 1, '2026-10-12' => 1, '2026-10-13' => 4], $this->streakDays($t, $u), 'login recorded (its own category)');
+        // The default mode (course progress) counts progress days only.
+        $s = (new \Plugin\Gamification\Services\StreakService(self::db($t)))->summary($u);
+        $this->assertSame(['2026-10-12', 2, 2], [$s->lastDay, $s->run, $s->longest]);
     }
 }

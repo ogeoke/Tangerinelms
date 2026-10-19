@@ -39,6 +39,7 @@ final class SettingsSaveHandler
                 throw new GuardException('Please check the highlighted fields.', GuardException::INVALID, $parsed['errors']);
             }
             try {
+                $before = $this->settings->get('streak_qualifying_activity');
                 $saved = $this->settings->save($parsed['values'], $this->guard->actorId());
             } catch (SettingsValidationException $e) {
                 $fields = [];
@@ -48,7 +49,12 @@ final class SettingsSaveHandler
                 throw new GuardException('Please check the highlighted fields.', GuardException::INVALID, $fields);
             }
             $terminology = TerminologyService::fromSettings($this->settings);
-            return [200, ['ok' => true, 'message' => 'Your settings have been saved.', 'state' => SettingsForm::state($saved), 'terminology' => $terminology->toArray()]];
+            $message = 'Your settings have been saved.';
+            if ($saved['streak_qualifying_activity'] !== $before) {
+                // Streak Tracking S5: the cached streak summaries are rebuilt in the background (event worker).
+                $message .= ' Streak values in reports are updating for the new qualifying activity; this finishes in the background.';
+            }
+            return [200, ['ok' => true, 'message' => $message, 'state' => SettingsForm::state($saved), 'terminology' => $terminology->toArray()]];
         } catch (GuardException $e) {
             return [$e->status(), $e->toArray()];
         }

@@ -2,7 +2,9 @@
 
 namespace Plugin\Gamification\Integration\Forma;
 
+use Plugin\Gamification\Events\Actor;
 use Plugin\Gamification\Infrastructure\Db;
+use Plugin\Gamification\Infrastructure\FormaActor;
 use Plugin\Gamification\Infrastructure\TenantScope;
 use Plugin\Gamification\Integration\LmsEventDispatcher;
 use Plugin\Gamification\Integration\OutboxProcessor;
@@ -53,15 +55,18 @@ final class FormaEventBridge
     private $log;
     /** @var callable(): \DateTimeImmutable the application clock */
     private $clock;
+    /** @var callable(): Actor who raised the event, from server state (FormaActor::current()) */
+    private $actor;
 
     /** @param array<string, FormaEventAdapter|list<FormaEventAdapter>> $adapters Forma event => adapter(s) */
-    public function __construct(array $adapters, LmsEventDispatcher $dispatcher, callable $scope, callable $log, ?callable $clock = null)
+    public function __construct(array $adapters, LmsEventDispatcher $dispatcher, callable $scope, callable $log, ?callable $clock = null, ?callable $actor = null)
     {
         $this->adapters = array_map(static fn($a) => is_array($a) ? array_values($a) : [$a], $adapters);
         $this->dispatcher = $dispatcher;
         $this->scope = $scope;
         $this->log = $log;
         $this->clock = $clock ?? static fn(): \DateTimeImmutable => new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
+        $this->actor = $actor ?? [FormaActor::class, 'current'];
     }
 
     /** The bridge of this LMS request. */
@@ -122,6 +127,7 @@ final class FormaEventBridge
         }
         $observedAt = ($this->clock)(); // when Forma raised the event: the occurrence time
         $scope = null;
+        $actor = null;
         foreach ($adapters as $adapter) {
             try {
                 $captures = $adapter->capture($formaEvent, $args);
@@ -139,9 +145,15 @@ final class FormaEventBridge
                     ($this->log)('LMS event ' . $formaEvent . ' ignored, no trusted tenant for this request: ' . $e->getMessage());
                     return;
                 }
+                // Who raised it, from the same request's server state (never the request input); unknown when unreadable.
+                try {
+                    $actor = ($this->actor)();
+                } catch (\Throwable $e) {
+                    $actor = Actor::unknown();
+                }
             }
             foreach ($captures as $capture) {
-                $this->dispatcher->submit(new PendingEvent($adapter, $formaEvent, $capture, $scope, $observedAt));
+                $this->dispatcher->submit(new PendingEvent($adapter, $formaEvent, $capture, $scope, $observedAt, $actor));
             }
         }
     }

@@ -2,6 +2,7 @@
 
 namespace Plugin\Gamification\Repositories;
 
+use Plugin\Gamification\Events\Actor;
 use Plugin\Gamification\Events\NormalizedEvent;
 use Plugin\Gamification\Infrastructure\Db;
 use Plugin\Gamification\Infrastructure\SqlValue;
@@ -32,6 +33,11 @@ use Plugin\Gamification\Infrastructure\TenantScope;
  *
  * All times are UTC. occurred_at is the instant the LMS raised the event
  * (NormalizedEvent::occurredAt), never the processing time.
+ *
+ * actor_kind / actor_id (Streak Tracking S2): who caused the event, as the
+ * trusted code that raised it attached it (NormalizedEvent::actor()). Not in
+ * the identity: a redelivery keeps the first row's actor. NULL is unknown -
+ * also every row queued before attribution existed.
  *
  * enqueue() is tenant-scoped (the Db's TenantScope, captured when the LMS
  * event fired) and runs on the LMS connection inside whatever transaction
@@ -92,6 +98,9 @@ final class OutboxRepository
             'attempts' => SqlValue::int(0),
             'available_at' => SqlValue::dateTime($utc),
             'created_at' => SqlValue::dateTime($utc),
+            // Who caused the event (Streak Tracking S2): metadata, not part of the identity; NULL = unknown.
+            'actor_kind' => SqlValue::nullableString($event->actor()->kind() === Actor::UNKNOWN ? null : $event->actor()->kind(), 16),
+            'actor_id' => SqlValue::nullableInt($event->actor()->userId()),
         ], 'dedupe_hash');
     }
 
@@ -144,7 +153,7 @@ final class OutboxRepository
                 ['processing' => self::PROCESSING, 'token' => SqlValue::string($token, 32), 'lease' => $utc->modify('+' . $leaseSeconds . ' seconds'), 'now' => $utc, 'ids' => SqlValue::intList($ids)]
             );
             return $db->selectAcrossTenants(
-                'SELECT o.id, o.tenant_id, o.dedupe_hash, o.event_name, o.user_id, o.source_ref, o.occurrence, o.raw_event, o.fields_json, o.occurred_at, o.attempts'
+                'SELECT o.id, o.tenant_id, o.dedupe_hash, o.event_name, o.user_id, o.source_ref, o.occurrence, o.raw_event, o.fields_json, o.occurred_at, o.attempts, o.actor_kind, o.actor_id'
                 . ' FROM {event_outbox} o WHERE o.id IN (:ids) AND o.lock_token = :token ORDER BY o.occurred_at, o.id',
                 ['ids' => SqlValue::intList($ids), 'token' => SqlValue::string($token, 32)]
             );
@@ -254,6 +263,45 @@ final class OutboxRepository
             'oldest_pending_at' => self::text($row['oldest'] ?? null),
             'oldest_due_at' => self::text($due['oldest'] ?? null),
         ];
+    }
+
+    /**
+     * $only's rows for $names, counted by actor relative to the event's
+     * learner (the streak backfill audit, read-only): learner / other
+     * (another user or the system) / unknown.
+     *
+     * @param list<string> $names
+     * @return array{learner: int, other: int, unknown: int}
+     */
+    public function actorCounts(array $names, TenantScope $only): array
+    {
+        $out = ['learner' => 0, 'other' => 0, 'unknown' => 0];
+        if ($names === []) {
+            return $out;
+        }
+        $relation = 'CASE WHEN actor_id IS NULL THEN 0 WHEN actor_id = user_id AND user_id > 0 THEN 1 WHEN actor_id > 0 THEN 2 ELSE 3 END';
+        $params = ['names' => SqlValue::stringList(array_values($names), 64)];
+        if (!$only->isEnterprise()) {
+            $params['tenant'] = $only->tenantId();
+        }
+        $rows = $this->db->selectAcrossTenants(
+            'SELECT actor_kind AS k, ' . $relation . ' AS rel, COUNT(*) AS n FROM {event_outbox} o WHERE ' . ($only->isEnterprise() ? 'o.tenant_id IS NULL' : 'o.tenant_id = :tenant')
+            . ' AND event_name IN (:names) GROUP BY actor_kind, ' . $relation . ' ORDER BY actor_kind',
+            $params
+        );
+        foreach ($rows as $row) {
+            $kind = $row['k'] === null ? null : (string)$row['k'];
+            $rel = (int)$row['rel'];
+            if ($kind === Actor::USER && $rel === 1) {
+                $type = 'learner';
+            } elseif (($kind === Actor::USER && $rel === 2) || ($kind === Actor::SYSTEM && $rel === 0)) {
+                $type = 'other';
+            } else {
+                $type = 'unknown';
+            }
+            $out[$type] += (int)$row['n'];
+        }
+        return $out;
     }
 
     /** One row by id (diagnostics and tests). */

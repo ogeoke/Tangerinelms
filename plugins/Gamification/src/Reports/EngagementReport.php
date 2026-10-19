@@ -25,7 +25,9 @@ use Plugin\Gamification\Repositories\ActivityRepository;
  *   Last activity  the learner's latest M8a Activity item in the range
  *                  (ActivityRepository::latestPerLearner - anonymous poll
  *                  responses excluded)
- *   Streak         not tracked yet
+ *   Current streak the effective current streak today (S5: the cached
+ *                  summaries, StreakSql - only while current for the
+ *                  qualifying mode; not limited by the date range)
  *
  * No figure is derived from another domain's rows. Every page / export is
  * a fixed number of grouped queries; nothing runs per learner.
@@ -53,21 +55,21 @@ final class EngagementReport implements ReportProvider
     public function page(array $p, int $limit, int $offset): array
     {
         [$sql, $params] = $this->full($p, null, false);
-        return array_map([$this, 'row'], $this->catalog->directory()->scopedSelect('SELECT ' . self::COLUMNS . $sql . ' ORDER BY ' . self::order($p), $params, $limit, $offset));
+        return array_map([$this, 'row'], $this->catalog->directory()->scopedSelect('SELECT ' . $this->columns() . $sql . ' ORDER BY ' . $this->order($p), $params + $this->streakParams(), $limit, $offset));
     }
 
     public function export(array $p): iterable
     {
         [$sql, $params] = $this->full($p, null, false);
         $snapshot = new KeySnapshot();
-        $this->catalog->directory()->scopedEach('SELECT u.idst AS id' . $sql . ' ORDER BY ' . self::order($p), $params, static function (array $r) use ($snapshot): void {
+        $this->catalog->directory()->scopedEach('SELECT u.idst AS id' . $sql . ' ORDER BY ' . $this->order($p), $params + ($this->sortsByStreak($p) ? $this->streakParams() : []), static function (array $r) use ($snapshot): void {
             $snapshot->add((int)$r['id']);
         });
         for ($offset = 0, $total = $snapshot->size(); $offset < $total; $offset += self::CHUNK) {
             $ids = array_column($snapshot->slice($offset, self::CHUNK), 1);
             [$chunkSql, $chunkParams] = $this->full($p, $ids, false);
             $rows = [];
-            foreach ($this->catalog->directory()->scopedSelect('SELECT ' . self::COLUMNS . $chunkSql, $chunkParams) as $r) {
+            foreach ($this->catalog->directory()->scopedSelect('SELECT ' . $this->columns() . $chunkSql, $chunkParams + $this->streakParams()) as $r) {
                 $rows[(int)$r['id']] = $r;
             }
             foreach ($ids as $id) {
@@ -80,6 +82,23 @@ final class EngagementReport implements ReportProvider
 
     private const COLUMNS = 'u.idst AS id, u.firstname AS firstname, u.lastname AS lastname, COALESCE(nx.n, 0) AS xp, COALESCE(co.n, 0) AS courses, COALESCE(bd.n, 0) AS badges,'
         . ' COALESCE(ac.n, 0) AS achievements, COALESCE(ch.n, 0) AS challenges, COALESCE(qz.n, 0) AS quizzes, COALESCE(po.n, 0) AS polls, la.at AS last_activity';
+
+    /** The columns, with the effective streak while shown and current (alias s: the directory's tenant-scoped user_state). */
+    private function columns(): string
+    {
+        $streak = $this->catalog->streakSql('s', 'egs');
+        return self::COLUMNS . ($streak === null ? '' : ', ' . $streak[0] . ' AS streak');
+    }
+
+    private function streakParams(): array
+    {
+        return $this->catalog->streakSql('s', 'egs')[2] ?? [];
+    }
+
+    private function sortsByStreak(array $p): bool
+    {
+        return $p['sort'] === 'streak' && $this->catalog->streakSql('s', 'egs') !== null;
+    }
 
     /**
      * The directory's FROM / WHERE plus the figures' joins. $ids (an export
@@ -124,10 +143,14 @@ final class EngagementReport implements ReportProvider
     }
 
     /** ORDER BY of a whitelisted column (blanks last), ties by name then id. */
-    private static function order(array $p): string
+    private function order(array $p): string
     {
         $dir = $p['dir'] === 'asc' ? 'ASC' : 'DESC';
         $byName = 'u.firstname, u.lastname, u.idst';
+        if ($this->sortsByStreak($p)) {
+            // Effective streak, sorted in the database before paging; expired = 0; ties by name then id.
+            return $this->catalog->streakSql('s', 'egs')[0] . ' ' . $dir . ', ' . $byName;
+        }
         $value = ['xp' => 'COALESCE(nx.n, 0)', 'courses' => 'COALESCE(co.n, 0)', 'badges' => 'COALESCE(bd.n, 0)', 'achievements' => 'COALESCE(ac.n, 0)',
             'challenges' => 'COALESCE(ch.n, 0)', 'quizzes' => 'COALESCE(qz.n, 0)', 'polls' => 'COALESCE(po.n, 0)'];
         switch ($p['sort']) {
@@ -145,7 +168,7 @@ final class EngagementReport implements ReportProvider
         return [
             'learner_id' => (int)$r['id'], 'learner' => $name, 'initials' => ReportCatalog::initials($name),
             'xp' => (int)$r['xp'], 'courses' => (int)$r['courses'], 'badges' => (int)$r['badges'], 'achievements' => (int)$r['achievements'],
-            'challenges' => (int)$r['challenges'], 'quizzes' => (int)$r['quizzes'], 'polls' => (int)$r['polls'], 'streak' => null,
+            'challenges' => (int)$r['challenges'], 'quizzes' => (int)$r['quizzes'], 'polls' => (int)$r['polls'], 'streak' => isset($r['streak']) ? (int)$r['streak'] : null,
             'last_activity' => $r['last_activity'] === null ? null : substr((string)$r['last_activity'], 0, 19),
         ];
     }

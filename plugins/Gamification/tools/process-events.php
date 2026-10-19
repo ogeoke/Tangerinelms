@@ -12,10 +12,18 @@
  * Commands (default: run):
  *
  *   run [--limit=500] [--max-runtime=50] [--batch=25] [--tenant=<id>|enterprise]
+ *       [--streak-learners=5000] [--streak-seconds=20]
  *       Claims due events (oldest first) in batches and hands each to
  *       RuleEngine under the event's own tenant, until --limit events were
  *       claimed, --max-runtime seconds passed or nothing is due. Then
- *       removes up to 1,000 rows past retention (see cleanup). Bounded:
+ *       removes up to 1,000 rows past retention (see cleanup), and advances
+ *       the rebuild of cached streak summaries that a qualifying-activity
+ *       change made stale, then reconciles the streak achievements of
+ *       tenants whose summaries became current (up to --streak-learners
+ *       learners / --streak-seconds seconds together, StreakSummaryStatus;
+ *       a larger budget finishes a big catch-up in fewer runs, and every run
+ *       resumes where the previous one stopped).
+ *       Bounded:
  *       safe to start every minute, and several workers may run at once
  *       (each row has one owner at a time).
  *
@@ -57,14 +65,14 @@ use Plugin\Gamification\Repositories\OutboxRepository;
 use Plugin\Gamification\Services\RuleEngine;
 
 $usage = static function (string $why): void {
-    fwrite(STDERR, $why . "\nUsage: php plugins/Gamification/tools/process-events.php [run|status|retry-failed|cleanup] [--limit=N] [--max-runtime=S] [--batch=N] [--tenant=ID|enterprise] [--id=N] [--processed-days=N] [--failed-days=N]\n");
+    fwrite(STDERR, $why . "\nUsage: php plugins/Gamification/tools/process-events.php [run|status|retry-failed|cleanup] [--limit=N] [--max-runtime=S] [--batch=N] [--tenant=ID|enterprise] [--id=N] [--processed-days=N] [--failed-days=N] [--streak-learners=N] [--streak-seconds=S]\n");
     exit(2);
 };
 
 $command = 'run';
 $opts = [];
 foreach (array_slice($argv, 1) as $arg) {
-    if (preg_match('/^--(limit|max-runtime|batch|id|processed-days|failed-days)=(\d{1,9})$/', $arg, $m)) {
+    if (preg_match('/^--(limit|max-runtime|batch|id|processed-days|failed-days|streak-learners|streak-seconds)=(\d{1,9})$/', $arg, $m)) {
         $opts[$m[1]] = (int)$m[2];
     } elseif (preg_match('/^--tenant=([1-9]\d{0,9}|enterprise)$/', $arg, $m)) {
         $opts['tenant'] = $m[1];
@@ -95,6 +103,10 @@ try {
             $processor = new OutboxProcessor($db, static fn(Db $scoped): RuleEngine => new RuleEngine($scoped), $log, $now, [], null, [\Plugin\Gamification\Services\EventSubscribers::class, 'for']);
             $out = $processor->run(max(1, $opts['limit'] ?? 500), (float)max(1, $opts['max-runtime'] ?? 50), max(1, min(500, $opts['batch'] ?? OutboxProcessor::BATCH)), $only);
             $out['cleaned'] = $cleanup();
+            // Streak Tracking S5: rebuild cached streak summaries made stale by a qualifying-activity change (bounded);
+            // S6: then reconcile streak achievements against the summaries that became current (same budget).
+            $out['streak_summaries'] = \Plugin\Gamification\Services\StreakSummaryStatus::advanceAll($db,
+                max(1, min(100000, $opts['streak-learners'] ?? 5000)), (float)max(1, min(3600, $opts['streak-seconds'] ?? 20)));
             break;
         case 'status':
             $out = $outbox->health($now(), $only);

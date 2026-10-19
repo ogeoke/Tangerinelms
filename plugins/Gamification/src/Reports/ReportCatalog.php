@@ -32,6 +32,7 @@ final class ReportCatalog
     private ?array $ladder = null;
     private ?array $items = null;
     private ?LearnerDirectoryRepository $directory = null;
+    private ?array $streaks = null;
 
     public function __construct(Db $db, TerminologyService $terms, ?\DateTimeImmutable $now = null)
     {
@@ -147,6 +148,44 @@ final class ReportCatalog
             $out[(int)$q['id']] = $q['question'] . ($q['archived_at'] === null ? '' : ' (archived)');
         }
         return $out;
+    }
+
+    /**
+     * Streak Tracking S5: whether the reports show streaks (the Streaks
+     * module) and may read them from the cached summaries (current for the
+     * qualifying-activity mode - StreakSummaryStatus), with today's LMS
+     * calendar day for the effective-streak expression. Read once.
+     *
+     * @return array{shown: bool, current: bool, today: string, done: int, total: int}
+     */
+    public function streaks(): array
+    {
+        if ($this->streaks === null) {
+            $settings = new \Plugin\Gamification\Services\SettingsService($this->db);
+            $state = (new \Plugin\Gamification\Services\StreakSummaryStatus($this->db, $settings))->state();
+            $this->streaks = [
+                'shown' => (bool)$settings->get('module_streaks'), 'current' => $state['current'], 'done' => $state['done'], 'total' => $state['total'],
+                'today' => \Plugin\Gamification\Streaks\StreakCalculator::dayOf($this->now ?? new \DateTimeImmutable('now'), new \DateTimeZone(date_default_timezone_get())),
+            ];
+        }
+        return $this->streaks;
+    }
+
+    /**
+     * The effective current streak and longest streak of user_state alias
+     * $alias as SQL for a report (StreakSql), or null when streaks are not
+     * shown or the cached summaries are not current.
+     *
+     * @return array{0: string, 1: string, 2: array}|null current expression, longest expression, parameters
+     */
+    public function streakSql(string $alias, string $prefix): ?array
+    {
+        $state = $this->streaks();
+        if (!$state['shown'] || !$state['current']) {
+            return null;
+        }
+        [$current, $params] = \Plugin\Gamification\Streaks\StreakSql::effective($alias, $prefix, $state['today']);
+        return [$current, \Plugin\Gamification\Streaks\StreakSql::longest($alias), $params];
     }
 
     /** "Now" as an LMS-local wall time (challenge state), from the trusted clock. */

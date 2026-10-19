@@ -1,6 +1,6 @@
 # LMS Gamification — New Gamification Plugin for Forma LMS (Tangerine365)
 
-Planning and status document. Branch: `feat/gamification-rebuild`. §1–§39 are the approved architecture; **§0 (Current Implementation Status)**, §40 (roadmap with status), §41 (risks), §45 (production-readiness gaps) and §46 (next phase) reflect an audit of the repository on **2026-09-29** (audited commit `3f1fc870`; last plugin-code change `c8778553`). When the two disagree, §0 describes what exists; §1–§39 describe what is intended.
+Planning and status document. Branch: `feat/gamification-rebuild`. §1–§39 are the approved architecture; **§0 (Current Implementation Status)**, §40 (roadmap with status), §41 (risks), §45 (production-readiness gaps) and §46 (next phase) §0 reflects the whole-plugin audit of **2026-10-19**; §40, §41 and §45 keep their 2026-09-29 text with later status notes. When the two disagree, §0 describes what exists; §1–§39 describe what is intended.
 
 > **Revision note**: this document originally proposed the plugin name "Elevate". Per explicit direction, the plugin identity has been changed throughout to **display name "LMS Gamification"**, **technical name "Gamification"**. Every identifier below (namespace, class prefix, table prefix, routes, menu key, settings key, CSS/JS prefixes, event names, file storage) has been updated accordingly, and the menu key has been changed from the collision-prone `_GAMIFICATION` to `_LMS_GAMIFICATION` since Tiga already owns `_GAMIFICATION` (§6). No other findings or recommendations changed.
 
@@ -12,131 +12,73 @@ Repositories inspected:
 
 ## 0. Current Implementation Status
 
-*Audit of `plugins/Gamification/` at commit **`3f1fc870`** (`feat/gamification-rebuild`, 2026-09-29). The last commit to change plugin code was `c8778553`; `3f1fc870` changed only this document. The previous audit (2026-09-28) was re-verified file by file. Screens were read in code, not judged on appearance: a feature counts as implemented only if the server-side behaviour, persistence and read path all exist.*
+*Whole-plugin audit of `plugins/Gamification/` on **2026-10-19** (`feat/gamification-rebuild`, committed HEAD `5a8e0ceb7` plus the uncommitted Streak Tracking S5–S7, Whole-Plugin Completion and Final Release Preparation changes). Every row was checked in code and tests, not judged on appearance: a feature counts as complete only if its server-side behaviour, persistence, read path and tests all exist. This replaces the 2026-09-29 audit, which predated M4–M9, the hardening milestones and Streak Tracking. The milestone sections (§46) hold the detail and evidence; the completion work is in **Whole-Plugin Completion**, the release status, limitations and deployment checklist in **Final Release Preparation** (end of §46).*
 
 ### 0.1 Summary
 
-**Phase 2 (Plugin Shell & Approved UI) is complete. Phase 3 has not started.**
-- **What exists:** the plugin installs and registers its routes, menus, ACL roles and six core settings. All **14 admin** and **8 learner** screens have been through the final approved UI pass.
-- **What doesn't exist:** nothing beneath the UI has been built. There is:
-  - no domain schema (every `db/{mysqli,mssql}/*.sql` is a placeholder comment);
-  - no repositories, services or listeners (`src/` holds only `Support/`);
-  - no Reward Engine and no Rule Engine;
-  - no server write endpoints;
-  - no tenant scoping;
-  - no CSRF handling;
-  - no automated tests.
+**The plugin is functionally complete.** Every admin screen (14) and learner screen (8) runs on real, tenant-scoped data. Writes are server-side, guarded and audited. Rewards are idempotent. Tests cover MySQL 8.0, MariaDB 10.11 and SQL Server 2022.
 
-All pages read `src/Support/GamificationMockData.php` (2,488 lines, about 98 static methods).
-- **Admin actions:** every create, edit, save, award, close and delete ends in `demoSave()` (the "Demo only — No changes were saved" toast).
-- **Learner actions:** vote, quiz attempt and challenge join change only the current page and are lost on reload.
-
-**One exception is real server-side code:** the Reports query engine and exporters (`GamificationReports`, `GamificationReportExporter`). Filter, search, sort, paging and CSV/XLSX/PDF generation all run on the server. Only the data source (`GamificationReports::dataset()` / `filterOptions()`) is mock.
+**Release-ready (Final Release Preparation).** What remains is optional (the LMS homepage widget, which needs a core placement point) or a product decision; none blocks release, and all are listed in §0.6. No core Forma file was modified.
 
 ### 0.2 Status legend
 
 | Status | Meaning |
 |---|---|
-| COMPLETE | Done and working as designed, **including** server behaviour, persistence and read path where the feature needs them |
-| UI COMPLETE / BACKEND PENDING | Screen and interactions approved. Data is mock, and saves are demo-only or in-page only |
-| PARTIAL | Some real server-side logic exists, but not the whole feature |
-| NOT STARTED | No code |
-| BLOCKED | Needs a decision or an approved core-file change first |
+| COMPLETE | Server behaviour, persistence, read path and automated tests on three engines |
+| COMPLETE (LIMIT) | Complete; a documented product limit applies (§0.6) |
+| BLOCKED (CORE) | Needs an approved change outside the plugin (core file or new core event) |
+| NOT IN SCOPE | Not part of v1 by decision |
 
 ### 0.3 Approved UI conventions
 
 | Convention | Learner area | Admin area |
 |---|---|---|
-| Section navigation | **Underline tabs** (`gmf_section_nav(..., 'tabs')` → `.gmf-section-nav--tabs` / `.gmf-tabnav`). The active item gets a primary-colour underline (`border-bottom-color: var(--gmf-primary)`). Lightweight on purpose, so the area feels like part of the normal LMS learner experience. **Do not convert to pills.** | **Pills** (`gmf_section_nav(..., 'pills')` → `.gmf-section-nav--pills` / `.gmf-pillnav`). The active section is a filled primary-colour pill. |
-| Items | Hub · Achievements · Badges · Challenges · Leaderboard · Polls · Quizzes · Activity. Achievements, Challenges, Leaderboard, Polls and Quizzes are hidden when their module is switched off; module toggles are currently read from mock `settingsDefaults()`. | Overview · Rules · Levels · Badges · Achievements · Challenges · Leaderboards · Polls · Quizzes · Learners · Activity / Transactions · Reports · Event Log · Settings |
-| Overflow | Same shared component as admin | One row. When the items don't fit, the row **scrolls horizontally** inside its own viewport, with chevron buttons and edge fades; the native scrollbar is hidden and the rail is touch-swipeable. The nav never widens the page. At ≤ 767px (and on landscape phones) the rail is replaced by a "Gamification section" selector. |
+| Section navigation | **Underline tabs** (`gmf_section_nav(..., 'tabs')`). **Do not convert to pills.** | **Pills** (`gmf_section_nav(..., 'pills')`) |
+| Items | Hub · Achievements · Badges · Challenges · Leaderboard · Polls · Quizzes · Activity. A module's tab is hidden while its module is off (the tenant's real settings). | Overview · Rules · Levels · Badges · Achievements · Challenges · Leaderboards · Polls · Quizzes · Learners · Activity / Transactions · Reports · Event Log · Settings |
+| Overflow | One row that scrolls horizontally (chevrons, edge fades); a section selector at ≤ 767px | Same |
 
-The two areas use **different styles on purpose**: learner = underline, admin = pill. They share one PHP helper, one JS initialiser (`initSectionNav` in `gamification-core.js`) and one CSS block, with a variant modifier. Do not force both into one style.
+Shared UI: `gamification-core.js` (modals, toasts, menus, section nav), `gmf_*` view helpers, the Lucide icon picker, `gmf-` CSS on theme variables, Chart.js on Overview only.
 
-Other shared UI, all **COMPLETE**:
-- `gamification-core.js`: modals, toasts, menus, section nav.
-- `gmf_*` view helpers.
-- The shared Lucide icon picker, whose registry matches the LMS's Lucide version.
-- `gmf-` CSS on theme variables, with no hardcoded brand colour.
-- Chart.js, loaded on Overview only.
+### 0.4 Feature status matrix
 
-### 0.4 Platform foundation
-
-| Area | Status | Evidence / notes |
+| Area | Status | What exists (evidence) |
 |---|---|---|
-| Manifest, loader, `Plugin.php` lifecycle | COMPLETE (shell; lifecycle SQL done in M1) | `install()` registers settings, requests, menus and roles. `activate()` re-registers requests. `deactivate()`/`uninstall()` deliberately preserve all data (M0 decision 4). There is no `update()` PHP hook yet; `update.sql` does the schema work. Manifest version **`0.3.0`** (M5, so existing installs are offered the update that adds the M5 columns and indexes; `0.2.0` in M1). |
-| Routes / controllers | COMPLETE (shell) | `adm/gamification` → `GamificationAdmController`: 14 screen actions, a `xppoints` legacy redirect and `reportexport`. `lms/gamification` → `GamificationLmsController`: 8 actions. All actions are GET/read-only. Models `GamificationAdm` and `GamificationLms` are empty classes. |
-| Menus + translations | COMPLETE (shell) | `_LMS_GAMIFICATION` in framework (idParent 3) and lms. Only the menu label is in `translations/lang[english].xml`; view strings are hardcoded English. |
-| Permissions / ACL | PARTIAL (in use from M3) | `/framework/admin/gamification/view` and `/manage` are registered. Admin `init()` checks `view`; learner `init()` checks login, `view` and the tenant's own "Enable Gamification" setting (M3; no longer the core `Enable_Gamification`). The Settings save is the first write endpoint and goes through `RequestGuard::adminWrite()` (POST, `manage`, CSRF). |
-| Settings | **COMPLETE (M3, `fcf5af426`)** | All 25 settings are tenant-aware in `learning_gamification_settings`. `SettingsSchema` holds the defaults, `SettingsRepository` / `SettingsService` store and read them, legacy `core_setting` values are migrated once, and `TerminologyService` formats points. The Settings page loads and saves real data. See §46 M3. |
-| Database schema | **COMPLETE (M1, `ce840eea6`)** | 26 `learning_gamification_*` tables in `db/mysqli` + `db/mssql`. `install.sql` = `update.sql`, both idempotent. Enterprise seeds. Uninstall/deactivate/activate execute nothing. Verified on MySQL 8.0, MariaDB 10.11 and SQL Server 2022 (§46 M1). No PHP reads or writes the tables yet. |
-| Infrastructure (`src/Infrastructure`) | **COMPLETE (M2, `19cd43a92`)** | Plugin autoloader (`src/bootstrap.php`); `Db` + `SqlValue` (typed placeholders over Forma's `DbConn`), `TenantScope`, `RequestGuard` + `GuardedInput`, and the Forma adapters. See §46 M2. |
-| Repositories / services | PARTIAL (M3 + M4 + M5) | Settings (M3). Reward Engine (M4): `RewardEngine`, `LevelService`, and the `XpLedger`, `UserState`, `ProcessedEvent`, `Level`, `Notification`, `Learner` and `AuditLog` repositories. Catalogs and grants (M5): `LevelCatalogService`, `BadgeCatalogService` + `BadgeArtworkStorage`, `BadgeService`, `AchievementCatalogService`, `AchievementService`, `LearnerCatalogService`, `OverviewMetrics`. Rules (M6): `EventRegistry`, `NormalizedEvent`, `RuleRepository`, `RuleCatalogService`, `ConditionEvaluator`, `RuleFrequency`, `RuleEngine`, `EventLogRepository`. |
-| Reward Engine / XP ledger | **COMPLETE as a domain service (M4, `ec19aa114`)** | The single XP mutation path: immutable ledger, non-negative balance, idempotent automatic rewards, reversals, manual adjustments, audit, celebration outbox, levels. Badge and achievement XP (M5) goes through it. Rules (M6) award through it, driven by real LMS events since Phase 4A; the Learners page is not connected yet (M7). See §46 M4 / M6. |
-| Event listeners | NOT STARTED | `Event.php` registers nothing on purpose (see §13 rationale). |
-| Tenant isolation | PARTIAL (schema + data layer) | M1 schema: nullable `tenant_id` everywhere, with per-tenant uniqueness. M2: `TenantScope` resolves the tenant from `TenantContext` and the user's own `core_user.tenant_id`; `Db` enforces the scope on select, insert, update and execute. The isolation matrix is tested on all three engines. No feature uses it yet (M3+). |
-| CSRF | PARTIAL (in use from M3) | `RequestGuard` checks Forma's session signature (`mdsign`, sent as the `authentic_request` field or the `X-Signature` header) with `hash_equals` and always rejects on mismatch. It protects the Settings save; later write endpoints use the same guard. |
-| Notifications (celebration queue) | NOT STARTED | The toast UI exists; there is no queue, table or polling endpoint. |
-| Scheduler (streak breaks) | BLOCKED | `scheduler/Kernel.php` hardcodes its task `require_once` list (§41 #8). |
-| Automated tests | PARTIAL (M1–M5) | Plugin-local PHPUnit 10.5 (`tests/composer.json`), three suites (unit, schema, infrastructure) and `tests/run-matrix.sh` for MySQL 8.0, MariaDB 10.11 and SQL Server 2022. Database tests run through Forma's real drivers. See §46 M2 and M3 for counts. |
+| **XP** | COMPLETE | `RewardEngine` is the single XP mutation path (M4): immutable `xp_ledger`, non-negative balance, idempotent automatic awards (`processed_events` unique key in the reward transaction), manual award / deduct with mandatory reason and audit, one-time reversals (`reversal_of_id` unique). Sources: rules (M6), challenges (5A), polls (5B), quizzes (5C), badges and achievements (M5 / M7), admin adjustments (M8b). Terminology per tenant (M3). |
+| **Levels** | COMPLETE | Persisted per-tenant ladder, threshold order, re-projection of learners on every change, level-up computed in the reward transaction (M4 / M5). Shown on Hub, Leaderboards, Learners, reports. |
+| **Badges** | COMPLETE | Catalog with artwork (validated, re-encoded), repeatable grants (`grant_seq`), revocation, tenant-aware unique keys (TU), XP via the engine (M5). Awarded by rules, achievements and admins. |
+| **Achievements** | COMPLETE | Catalog (M5); runtime evaluation from trusted sources only (M7): course / LO completion, quizzes passed, perfect quizzes, badges, level, lifetime XP, certificates, polls, learning streak (S6). Unlocks are permanent; only an admin revoke removes one and it is never re-earned. Chained unlocks (S7). **Course-Achievement Tenancy: COMPLETE (2026-10-19)** — LMS course, LO, course-test and certificate sources count only the tenant's own courses, tests and certificates (below). `learning_hours` has no trusted source and is never auto-unlocked (§0.6). |
+| **Challenges** | COMPLETE | 7-step builder, opt-in join (CSRF POST), progress only from outbox events, race-safe ranked completions and winners, `challenge.completed` → rules + intrinsic reward (5A). |
+| **Streaks** | COMPLETE | Streak Tracking S1–S7 (approved): authoritative tenant-aware day records with a category bitmask, actor attribution (learner-caused only; never polls), LMS-timezone day key, rebuildable cached summaries with a freshness marker, qualifying-activity modes, background rebuild after a mode change, learner Hub tile and Seven-Day card, admin directory / profile / leaderboard / reports with database-side effective-streak sorting, learning-streak achievements (longest run) with reconciliation. No scheduler needed: an expired streak is derived at read time (the §41 #8 blocker no longer applies). |
+| **Leaderboards** | COMPLETE | `LeaderboardService` (M7): ledger-based ranking per period (all / month / week), portable rank, anonymisation and department options, learner page with search / paging / "you" row, Hub mini board, admin standings. Admin configuration saved per tenant. **Admin export: COMPLETE (2026-10-19)** — the CSV / Excel / PDF menu was a demo toast; it now streams the Leaderboard report for the standings shown. |
+| **Events** | COMPLETE | Forma event adapters for the 8 domain events (4A / 4B), persistent outbox in the LMS transaction (4C), worker `tools/process-events.php` (run / status / retry-failed / cleanup) with retries and leases, `RuleEngine` with typed conditions, 5 frequencies, max / cooldown under a rule lock; Event Log screen on real data. |
+| **Quizzes** | COMPLETE | Server-scored attempts, no answer key in the browser, attempt limit under the quiz lock, pass reward and perfect bonus through the engine, `quiz.completed` / `quiz.passed` events (5C). |
+| **Polls** | COMPLETE | Single, multiple and rating types; one response per learner (database unique key), server validation, participation XP deduplicated, results only when shared (5B). Anonymous participation never exposed (reports apply a threshold of 5). |
+| **Notifications** | COMPLETE (2026-10-19) | Celebration outbox written in the reward transaction (M4 / M5). Delivery: `NotificationService` + POST endpoint `lms/gamification/notifications` (learner, CSRF), each row claimed once by a conditional UPDATE (safe across tabs, concurrent requests and lock conflicts), per-kind switches, celebration level, Notifications module and "Show achievement popups", configurable expiry (`notification_expiry_hours`, default 48 h), batches of 8. Toasts on **every LMS learner page** through Forma's existing `lms.layout.selecting` event (plugin listener, no core change), and on the Gamification pages (Final Release Preparation). |
+| **Reports** | COMPLETE | All 8 reports on real data (M9B1 + M9B2): SQL filter / sort / page, tenant-scoped, streamed CSV / Excel / PDF; totals reconcile with the ledger; streak columns (S5). |
+| **Admin settings** | COMPLETE | 26 typed, validated, audited per-tenant settings (M3) incl. modules, notifications (with expiry hours), leaderboard and streak options; legacy `core_setting` values migrated once; `manage` + CSRF on save. |
+| **Learner administration** | COMPLETE | Learners directory and profile on real data (M8a); award / deduct XP, award / revoke badge and achievement with reason, audit and ledger (M8b); Activity / Transactions on the real ledger with server CSV and reversal. |
+| **Tenant isolation** | COMPLETE | Every plugin query through `Db` + `TenantScope` (Cloud `tenant_id`, Enterprise `NULL`, never 0); Cross-Tenant Join Hardening (every joined tenant-owned object scoped); Tenant-Aware Grant Uniqueness; Course-Achievement Tenancy (2026-10-19); notifications only for the signed-in learner in their tenant. A/B/Enterprise tests on three engines. |
+| **Authorization / CSRF** | COMPLETE | `RequestGuard`: admin writes need `manage` + CSRF + POST; learner writes need sign-in + CSRF + POST and act only on the signed-in learner; no GET side effects. |
+| **Database migrations** | COMPLETE | 28 `learning_gamification_*` tables for both drivers from one generator (`tools/gen-schema.py`); `install.sql` = `update.sql`, idempotent and additive (no destructive step); installer verification against `CanonicalSchema`; upgrade paths tested from M4, M5, legacy, TU and XT fixtures, including interrupted upgrades; uninstall keeps data. Manifest `0.7.0`. The completion work adds no migration. |
+| **Overview dashboard** | COMPLETE (LIMIT) | KPIs, XP chart, most-triggered rules, most-earned badges, recent activity and top learners on real data. "Active learners" shows "Not tracked yet" (no agreed definition; §0.6). |
+| **LMS homepage widget** | BLOCKED (CORE) | No plugin hook on the LMS dashboard (§13). The widget helper is not rendered anywhere. |
+| **Forum activity rewards** | NOT IN SCOPE | Needs a new core event (§41 #3). |
 
-### 0.5 Admin screens
+### 0.5 Screens
 
-| Screen | Approved UI (what the screen does) | Data | Actions today | Status |
-|---|---|---|---|---|
-| Overview | 8 KPI cards: Active learners, Total XP awarded, Badges awarded, Achievements unlocked, Active challenges, Challenge completions, Poll participation, Quiz participation. Sections: XP awarded over time (Chart.js, period selector), Most triggered rules, Most earned badges, Recent gamification activity, Top learners. | **Real (M5):** Badges awarded, Achievements unlocked (per period, real trends) and Most earned badges. **Real (Phase 5A):** Active challenges (running now), Challenge completions (per period, real trends). **Real (Phase 5B):** Poll participation (responses per period). **Real (Phase 5C):** Quiz participation (scored attempts per period). **Real (M7):** Total XP awarded (award entries per period), Top learners. **Not tracked:** Active learners (no agreed definition). **Mock:** the chart, activity | Read-only | PARTIAL |
-| Rules | List + WHEN/IF/THEN builder with live summary, frequency policies | **Real** (tenant-aware) | Create / edit / duplicate / enable / disable / delete-if-never-rewarded; builder driven by `EventRegistry` | **COMPLETE (M6)**. Evaluated on real LMS events since Phase 4A |
-| Levels | CRUD modal, icon picker, paging, move up/down | **Real** (tenant-aware) | Create / edit / enable / disable / move / delete-if-safe, saved server-side (`manage` + CSRF, audited). Order = threshold; number = position; learner levels re-projected on every change | **COMPLETE (M5)** |
-| Badges | Catalog, editor, category/rarity, criteria, artwork | **Real** (tenant-aware) | Create / edit / enable / disable / delete-if-unused, artwork upload (PNG / JPEG / WebP, validated and re-encoded), summary cards from real grants | **COMPLETE (M5)**. Criteria lists the tenant's real rules (M6) |
-| Achievements | Catalog, progress types, scope, linked badge | **Real** (tenant-aware) | Create / edit / enable / disable / delete-if-unused; linked badge / level must be the tenant's own | **COMPLETE (M5)** as a catalog. Course-specific scopes and progress evaluation arrive with M6+ |
-| Challenges | List, 7-step builder, participants | **Real (Phase 5A)**: tenant catalog, summary cards, participants | Create, edit (locked fields once learners take part), duplicate, enable / disable, end early; no delete | **COMPLETE (Phase 5A)** |
-| Leaderboards | Config panel + standings preview + contextual export menu | Mock | Save and export are demo toasts; no file is produced | UI COMPLETE / BACKEND PENDING |
-| Polls | List with type chips, results drawer. Builder (see §23): type (Single choice / Multiple answers / Rating scale 1–5), question, optional description, dynamic options, drag or Alt+↑/↓ reordering, start/end date, XP reward, anonymous voting, show results to learners, live learner preview | **Real (Phase 5B)**: tenant polls, database-aggregated results | Create, edit (locked once answered), duplicate, close, delete (archives a poll with responses) | **COMPLETE (Phase 5B)** |
-| Quizzes | List, builder (questions, pass score, attempts, XP, perfect bonus), admin preview | **Real (Phase 5C)**: tenant quizzes with their answer key (admin only), participants and average score by database aggregation | Create, edit (scoring fields locked once taken), duplicate, close, activate, delete (archives a quiz with attempts) | **COMPLETE (Phase 5C)** |
-| Learners | Directory + per-learner profile. Award/deduct XP and award/revoke badge/achievement modals (reason required) | Mock; every profile is embedded in the page | Demo only; no ledger, no audit | UI COMPLETE / BACKEND PENDING |
-| Activity / Transactions | Admin XP/reward ledger, inspect drawer, contextual CSV | Mock | CSV is built **client-side** from mock rows. Reverse is not wired. | UI COMPLETE / BACKEND PENDING |
-| Reports | See §11.1. Report type, date range (presets + custom), contextual filters, search, record count, pagination, CSV/Excel/PDF | **Real:** all eight reports. M9B1: Learner Summary, XP / Transactions, Badges & Achievements, Leaderboard. M9B2: Challenge Participation, Quiz Performance, Poll Participation (anonymous threshold of 5), Gamification Engagement. Tenant-scoped, SQL paging, streamed exports; no preview data | Server-side engine, validated filters, learner lookup, CSV / Excel / PDF | COMPLETE (M9B1 + M9B2) |
-| Event Log | Raw event stream, inspect, contextual CSV | **Real** (Phase 4A) | The tenant's 500 most recent `event_log` rows (`EventLogPresenter`), learner names from `core_user`; search / type / result / date filters and CSV stay client-side over those rows; the inspect dialog shows only normalized data | COMPLETE (Phase 4A) |
-| Settings | General (enable, terminology with presets and live preview), Modules, Notifications, Privacy | **Real** (tenant-aware) | Save posts to the same route. Validated server-side, `manage` + CSRF, audited. "Reset to defaults" uses the schema defaults. | **COMPLETE (M3)** |
+All 14 admin screens (Overview, Rules, Levels, Badges, Achievements, Challenges, Leaderboards, Polls, Quizzes, Learners, Activity / Transactions, Reports, Event Log, Settings) and all 8 learner screens (Hub, Achievements, Badges, Challenges, Leaderboard, Polls, Quizzes, Activity) read real data. No admin action ends in a demo toast; the generic `demoSave` helper in `gamification-admin.js` is no longer reachable from any page. The remaining calls to `GamificationMockData` are pass-throughs to real settings and terminology, plus the Overview card layout and the Hub defaults that real values overwrite. That is naming debt, not mock data.
 
-### 0.6 Learner screens
+### 0.6 Open items (none blocks release)
 
-| Screen | Approved UI | Data | Actions today | Status |
-|---|---|---|---|---|
-| Hub | Hero: current level, XP total, progress to next level (%), "continue challenge" CTA. Stat tiles: Rank, Learning streak, Badges, Achievements. Featured challenge with progress. Seven-day streak. Mini leaderboard (up to 5 + you). Recent activity. Recent badges. Dashboard-widget **preview** block. | **Real (M5):** level, XP, level progress, badge count, recent badges, achievement count. **Real (Phase 5A):** featured / resume challenge. **Mock:** rank, streak, recent activity, mini leaderboard (its "you" row still shows mock XP) | None | PARTIAL. The real homepage widget is **BLOCKED** (§13). |
-| Achievements | Still-to-unlock / unlocked cards | **Real (M5)**: the learner's unlocks; progress only when recorded (none is computed yet), otherwise "Locked · Goal" | Read-only | **COMPLETE (M5)** for the catalog; progress arrives with evaluation (M6+) |
-| Badges | Grid/list gallery, All/Earned/Recently earned/Locked, detail | **Real (M5)**: the learner's grants (×N for repeatable badges), artwork, locked badges without invented progress | View mode kept in `localStorage` (a UI preference only) | **COMPLETE (M5)** |
-| Challenges | Active/Upcoming/Completed cards, progress, join | **Real (Phase 5A)**: server-built cards, progress from counted LMS events | Join (CSRF-checked POST); progress only from the event outbox | **COMPLETE (Phase 5A)** |
-| Leaderboard | Period × scope, search, paging, "you" row | Mock (server-side filter/paging over mock rows) | Filters work | UI COMPLETE / BACKEND PENDING |
-| Polls | Poll cards for all three types; results bars after voting, if results are shown | **Real (Phase 5B)**: server-built cards; results only when the poll shares them, after voting or once closed | Vote (CSRF-checked POST; one response per learner, enforced by the database) | **COMPLETE (Phase 5B)** |
-| Quizzes | **Engagement cards**, not LMS test objects: stats, attempts, best score, pass mark, XP + perfect bonus. Modal Quiz Runner and results. | **Real (Phase 5C)**: server-built cards; the runner fetches the questions without the answer key | Start and submit (CSRF-checked POSTs); scored **on the server**, one submission per attempt, attempt limit enforced by the database | **COMPLETE (Phase 5C).** The former security gap (answers in the page, browser scoring) is closed: see the Phase 5C section. |
-| Activity | Learner's own reward history. Filters: All · XP · Badges · Achievements · Levels · Challenges · Quizzes · Polls. Search. Each entry has an icon, title, description/context, reward/XP where applicable, and a timestamp. "Load more". | Mock `learnerActivity()` (server-side filter/search/limit over mock rows) | Load more | UI COMPLETE / BACKEND PENDING. Not the admin ledger (§12). |
-
-### 0.7 Capability check
-
-| Capability | Status |
-|---|---|
-| XP awarding (automatic, rule-driven) | COMPLETE: real LMS events (Phase 4A) → RuleEngine → RewardEngine / BadgeService |
-| XP deduction / admin adjustments | PARTIAL: RewardEngine supports manual award/deduction with audit (M4); the Learners modal is still demo until M7 |
-| Immutable ledger, reversals | COMPLETE in the domain layer (M4); no screen shows real ledger data yet (M8) |
-| Level calculation | COMPLETE (M4 domain, M5 persisted ladder + re-projection); Hub shows the real level; Learners / Leaderboard still mock |
-| Badge award / achievement unlock | COMPLETE as services (M5: `BadgeService`, `AchievementService`; DB-backed uniqueness, XP via RewardEngine). Rules can award a badge (M6); not yet from the Learners page (M7) |
-| Rule evaluation, frequency, idempotency | COMPLETE (M6): typed AND conditions, 5 frequencies, max / cooldown under a rule lock, RewardEngine receipts |
-| LMS event capture | COMPLETE (Phase 4A–4C: adapters, event outbox, worker) |
-| Challenge join / progress / winners | COMPLETE (Phase 5A): Join, progress from outbox events, ranked race-safe completions, `challenge.completed` → rules + intrinsic reward |
-| Streaks | NOT STARTED; break detection BLOCKED |
-| Leaderboard ranking | NOT STARTED (sorted mock arrays) |
-| Poll voting (all 3 types), double-vote protection | COMPLETE (Phase 5B): server-validated responses, unique per learner, `poll.completed` through the outbox |
-| Quiz attempts, attempt limits, scoring, perfect bonus | COMPLETE (Phase 5C): server-scored attempts, limit enforced under the quiz lock, `quiz.completed` / `quiz.passed` through the outbox, pass reward and perfect bonus through the Reward Engine |
-| Learner Activity / admin Transactions read path | NOT STARTED (mock) |
-| Celebration notifications | NOT STARTED (toast UI only) |
-| Report generation | COMPLETE: all 8 reports on real data (M9B1 + M9B2) |
-| CSV export | Reports: real server-side. Transactions and Event Log: client-side over mock. Leaderboards: demo only. |
-| Excel / PDF export | Reports only, real server-side |
-| Tenant isolation / Enterprise `NULL` | PARTIAL: schema (M1), data layer (M2), Settings (M3), catalogs, grants and artwork folders (M5) |
-| `manage` permission, CSRF | PARTIAL: `RequestGuard` (M2), used by the Settings save (M3) and every Levels / Badges / Achievements write (M5) |
-| Automated tests | PARTIAL: schema (M1), infrastructure (M2), settings and terminology (M3), reward engine (M4), catalogs, grants, artwork, learner views (M5) |
-| Settings & point terminology | **COMPLETE (M3)**: persisted per tenant, used by every screen (mock-backed screens included) |
+| Item | Kind | Needs |
+|---|---|---|
+| LMS homepage summary widget | Optional | A placement point in the core dashboard (a small approved core event); the plugin's page feed could inject it by script, but not robustly (§13, Final Release Preparation) |
+| Notification feed outside Gamification pages relies on Forma's `lms.layout.selecting` | Dependency | Nothing now; an approved one-line core event if a Forma upgrade stops firing it per page |
+| "Active learners" KPI | Product decision | A definition of "active" |
+| `learning_hours` achievement type | Product decision | A trusted source of learning time |
+| Forum-activity rewards | Out of scope | A new core event (§41 #3) |
+| Rule / challenge conditions on a specific course | Note | The course pickers list only the tenant's courses; an "any course" rule still rewards the learner's own completion of a course another tenant owns, if Forma ever enrols a learner across tenants |
+| Production deployment | Process | Explicit approval; the deployment checklist is in Final Release Preparation |
 
 ---
 
@@ -5030,7 +4972,7 @@ Deliberate cross-tenant reads (`*AcrossTenants`) touch only core / LMS tables or
 #### Remaining tenant-isolation concerns (not changed here; recorded)
 
 1. **Uniqueness keys are not tenant-aware** (schema): `user_achievements UNIQUE (achievement_id, user_id)` and `user_badges UNIQUE (badge_id, user_id, grant_seq)`. A corrupt foreign row with the same (object, learner) pair can make a legitimate insert of the owning tenant fail (availability, not disclosure). Reads now ignore such a row. Fixing the constraint is a schema change, out of scope here: a read-only audit reproduced the collision on all three engines, and it is fixed by the separate **Tenant-Aware Grant Uniqueness** milestone (below, COMPLETE).
-2. **Achievement course and LMS sources** (`AchievementSourceRepository`: course completion, LO tracking, course tests, certificates) count the learner's own Forma records by learner id, as designed in M7. They do not apply `learning_course.tenant_id` (Engagement and the course picker do). This is a learner's own LMS activity, not another tenant's Gamification data. Aligning it would change course-completion achievement semantics. **Course-Achievement Tenancy: DEFERRED — PRODUCT/DOMAIN DECISION**; the source semantics are not modified.
+2. **Achievement course and LMS sources** (`AchievementSourceRepository`: course completion, LO tracking, course tests, certificates) count the learner's own Forma records by learner id, as designed in M7. They do not apply `learning_course.tenant_id` (Engagement and the course picker do). This is a learner's own LMS activity, not another tenant's Gamification data. Aligning it would change course-completion achievement semantics. **Course-Achievement Tenancy: DEFERRED — PRODUCT/DOMAIN DECISION**; the source semantics are not modified. *(Resolved 2026-10-19: see Whole-Plugin Completion.)*
 3. **MariaDB Overview KPIs** cost about 25 ms more each at 40,000 rows per tenant per table (measured above); acceptable now, and to be watched at larger volumes.
 4. **Real-Forma verification hygiene:** snapshot full `core_user` rows (not only checksums) before any verification login, so that login bookkeeping can always be restored byte-for-byte.
 
@@ -5200,7 +5142,978 @@ Measured on the isolated test servers. Each case starts from the released schema
   - the plugin keeps no down-migration.
 - **Canonical comparison:** a fresh install and an upgraded install both pass `verify()` against the same `CanonicalSchema`. On MySQL / MariaDB, `tenant_uq` is in a different column position after an upgrade (appended); position is not part of the schema contract.
 
-**Course-Achievement Tenancy: DEFERRED — PRODUCT/DOMAIN DECISION.** It is not part of this milestone, and course-achievement source semantics are not modified.
+**Course-Achievement Tenancy: DEFERRED — PRODUCT/DOMAIN DECISION.** It is not part of this milestone, and course-achievement source semantics are not modified. *(Resolved 2026-10-19: see Whole-Plugin Completion.)*
+
+### Streak Tracking: S1–S7 APPROVED (S7 approved 2026-10-19); NOT COMMITTED
+
+Approved architecture: option C — authoritative day records, plus a cached learner summary that is always rebuildable. Phases S1–S7, each stops for review. Approved product decisions:
+- Course completions count only when learner-initiated (actor attribution, S2).
+- Polls never count.
+- Activity is recorded even while the module is off.
+- No automatic backfill.
+- At-risk indicator shown.
+- Streak achievements use the longest streak.
+- Lists can be sorted by the effective current streak.
+- Day history is kept.
+
+**S1 — domain, calculator and persistence (approved, not committed).**
+- **Day records** (`streak_log`):
+  - One row per tenant, learner and LMS-timezone calendar day.
+  - New `categories INT NOT NULL DEFAULT 0`, a bit set of the activity kinds seen that day (`Streaks\StreakCategory`):
+    - `PROGRESS = 1`: `lo.completed`, `course.completed`.
+    - `ASSESSMENT = 2`: `test.completed`, `quiz.completed`; passes are not listed, so an attempt never counts twice.
+    - `LOGIN = 4`: `user.login`.
+  - Qualifying-activity mode to mask: `course_progress` → 1, `quiz_attempt` → 2, `login` → 4, `any` → 7.
+  - `poll.completed` and every other event can never be recorded (the repository refuses them).
+- **Tenant-aware key:**
+  - `UNIQUE gmf_streak_tenant_day (user_id, activity_date, tenant)`: MySQL / MariaDB use the VIRTUAL `tenant_uq`, SQL Server uses `tenant_id` (NULLs compare equal).
+  - It replaces the tenant-blind `gmf_streak_day` by the Tenant-Aware Grant Uniqueness mechanism (`TENANT_KEYS`), with the same guarded order: add column, create key, verify the exact definition, then drop the old key.
+  - Released rows are kept unchanged with `categories = 0`: never counted, no activity kind invented. The table is not assumed empty.
+- **Summary** (`user_state`):
+  - `current_streak` is the run of consecutive days **ending on** `last_activity_date`, not the streak as of today. `longest_streak` is the longest run.
+  - The effective current streak is `StreakSummary::current($today)`: the run while the last day is today or yesterday (grace day), otherwise 0.
+  - `atRisk($today)` means the last qualifying day was yesterday.
+  - An untracked learner shows "No streak yet", never a verified 0.
+- **One algorithm:** `StreakCalculator`.
+  - A day is the event's `occurredAt` converted to the installation's LMS timezone.
+  - Calendar-date arithmetic, so daylight saving never merges or splits days.
+  - Order- and duplicate-independent.
+  - Streak challenges now use the same calculator.
+- **Writes:**
+  - `StreakRepository::record()` is idempotent and safe to race; a concurrent insert of the same day is turned into a category update.
+  - `StreakService::recalculate()` checks tenant membership via `RewardEngine::prepare()`, locks the learner's `user_state` row (the lock balance mutations take), and rebuilds and stores the summary only when it changed.
+  - The rebuild is deterministic, idempotent and awards nothing.
+  - `StreakRepository` is the only code allowed to set the three streak columns of `user_state`, enforced by `RewardInvariantTest`.
+- **Verification** (final run, `tests/run-matrix.sh`, exit 0):
+
+  | Engine | Tests | Assertions | Skipped | Failures / errors / warnings |
+  |---|---|---|---|---|
+  | MySQL 8.0 | 1,213 | 16,225 | 438 | 0 |
+  | MariaDB 10.11 | 420 | 7,381 | 8 | 0 |
+  | SQL Server 2022 | 420 | 5,875 | 10 | 0 |
+
+  - New tests:
+    - calculator (midnight, UTC versus Lagos, New York daylight saving, leap and year boundaries, grace and expiry, order independence);
+    - categories (registry events only, polls and passes never);
+    - schema (Enterprise / Cloud uniqueness);
+    - upgrade (from the previous release with populated rows; interruption after each of 9 / 6 tenant-key steps; reruns);
+    - repository and service, four isolation directions;
+    - concurrency (10 overlapping same-day records; 8 overlapping rebuilds).
+  - Mutants: 16 / 16 killed, including two that bypass the `{tenant}` guard. The generator and sources were restored byte-for-byte (SHA-256).
+- **Performance:**
+  - The calculator takes about 4 ms per learner-rebuild for three years of days (13 ms for ten).
+  - One learner's day query on a 3-million-row table: median 1.8 ms, 95th percentile 3.5 ms, using `gmf_streak_tenant_day`.
+  - Tenant-wide rebuild benchmarks belong to S3 / S7.
+
+**S2 — actor attribution and event recording (approved, not committed).**
+- **Actor** (`Events\Actor`): who caused an event, as opposed to its subject learner.
+  - Captured on the server when the event is raised (`Infrastructure\FormaActor::current()`), never from the request:
+    - a web request with an authenticated, non-anonymous `FormaUser` is that user;
+    - the command line (imports, scheduled tasks, the event worker) is `system`;
+    - anything else is `unknown`.
+  - Relative to the subject it is learner, administrator (another authenticated user: admin, instructor, manager), system or unknown.
+  - Only "learner" qualifies; everything else fails closed.
+  - Not part of the event identity, so deduplication, receipts, the XP ledger and rule rewards are unchanged.
+- **Where the actor is captured:**
+  - `FormaEventBridge::handle()` captures it with the tenant scope and time, `PendingEvent` carries it, and `LmsEventDispatcher` attaches it with `NormalizedEvent::withActor()`.
+  - The learner quiz controller passes it to `QuizAttemptService::submit()`. With no actor, the submission is unknown.
+  - Polls are unchanged and never qualify.
+- **Outbox:**
+  - New nullable `event_outbox.actor_kind` and `actor_id` columns (guarded upgrade). The claim and rebuild paths restore the actor.
+  - NULL means unknown: every row queued before attribution existed, never a guessed learner.
+  - A redelivery keeps the first row's actor.
+- **`StreakTracker`** (an `EventSubscriber`, after `ChallengeEngine`, before `AchievementEvaluator`):
+  - Records an approved event (`StreakCategory`) caused by its learner, on the event's own LMS-timezone day.
+  - All approved categories are recorded whatever the mode and while the Streaks module is off; the mode only selects what the summary counts.
+  - `StreakService::recordDay()` locks the learner's `user_state` row, writes the day and updates the summary in **one transaction**, after a tenant-membership check. It awards nothing.
+- **Verification** (`tests/run-matrix.sh`, exit 0; 0 failures, errors and warnings):
+
+  | Engine | Tests | Assertions | Skipped |
+  |---|---|---|---|
+  | MySQL 8.0 | 1,250 | 16,781 | 454 |
+  | MariaDB 10.11 | 436 | 7,759 | 8 |
+  | SQL Server 2022 | 436 | 6,133 | 10 |
+
+  - Pipeline tests (outbox → `RuleEngine` → subscribers, three engines) cover:
+    - every approved kind qualifies for the learner;
+    - administrator, other-user, system, unknown and legacy (no actor) events never qualify, while their rules still pay;
+    - Polls, passes, enrolments, certificates and competencies never qualify;
+    - complete category history in every mode;
+    - recording while the module is off;
+    - delayed and out-of-order events keep their original day;
+    - midnight in Lagos;
+    - duplicates and retries;
+    - 11 overlapping events from separate connections;
+    - Cloud and Enterprise isolation in four directions;
+    - the direct membership check;
+    - nothing awarded.
+  - End-to-end tests through the real Forma adapters: learner versus administrator, system and unknown for LO and course completions, plus login.
+  - Quiz attribution and the outbox actor columns on upgrade are also tested.
+  - Mutants: 14 / 14 killed, with sources restored byte-for-byte.
+- **Fixed during S2:** the outbox claim query listed its columns explicitly, so the actor would not have reached the subscribers. The pipeline tests caught it.
+- **Known limits:**
+  - An administrator's completion of an LO the learner later completes is the same occurrence (Forma keeps one tracking row), so the learner's own completion is deduplicated away.
+  - The actor of a real browser sign-in still has to be confirmed on real Forma (S7).
+  - REST calls without a user session are unknown and never qualify.
+
+**S3 — rebuild and controlled backfill (approved, not committed).**
+- **Command** (`tools/streaks.php`, command line only):
+
+  ```
+  php plugins/Gamification/tools/streaks.php rebuild --tenant=<id>|enterprise [--user=<id>]
+      [--after=<cursor>] [--batch=200] [--limit=0] [--max-runtime=0] [--scan-days]
+  php plugins/Gamification/tools/streaks.php backfill --tenant=<id>|enterprise
+  ```
+
+  - `rebuild --user=N` rebuilds one learner and prints the summary, with the effective current streak and at-risk flag as of today.
+  - `rebuild` with no `--user` rebuilds the whole tenant in batches (`--batch`, at most 1,000).
+  - `--limit` (learners) and `--max-runtime` (seconds) stop at a batch boundary and print the cursor `next`. `--after=<next>` resumes from it.
+  - `--scan-days` is the opt-in repair pass; see Rebuild semantics.
+  - Output is one JSON line per batch (`"progress"`) plus a final line with counts, `failed` learner ids, `complete`, `next`, seconds and peak memory.
+  - Exit codes: 0 done; 1 failure, including learners that could not be rebuilt (listed, so a rerun retries them); 2 usage error; 3 backfill unsupported (nothing written).
+  - Examples: `rebuild --tenant=enterprise`; `rebuild --tenant=42 --batch=500 --max-runtime=300`; `rebuild --tenant=42 --after=181200`; `rebuild --tenant=enterprise --user=11849`.
+- **Trusted tenant selection** (`TenantScope::forCommandLine`, `TenantRegistry`):
+  - `--tenant` is required; there is no default and no inference from a session or request.
+  - `enterprise` is always `tenant_id IS NULL`, never 0.
+  - A numeric id must be canonical: positive, at most INT max, no leading zero, no expression or list. Malformed input is refused before any database work.
+  - A numeric id is accepted only on a Cloud instance (`TenantContext::isCloudInstance()`, `APP_INSTANCE`). It must also name a tenant the LMS has provisioned, meaning `core_domain_configs.orgId`, the same record `TenantContext::getTenantByOrgId()` uses.
+  - `FormaTenantRegistry` reads that record through the plugin's read-only, allow-listed connection. The command-line boot does not load core's `sql_query()`; the first real run caught this.
+  - Every learner is then checked against `core_user` for that tenant before anything is written.
+- **Rebuild semantics** (`StreakRebuildService`, reusing `StreakService` / `StreakRepository`):
+  - The summary is recomputed from the stored day records only, under the tenant's current qualifying-activity setting, with the same `StreakCalculator` as live recording.
+  - It recomputes the stored run (ending on the last qualifying day), the longest run and the last qualifying day. The today / yesterday grace rule stays a read-time rule (`StreakSummary::current($today)`).
+  - An unreadable setting is refused rather than defaulted.
+  - Day rows and their categories are never changed: a mode change is just a rebuild from the same rows, and switching back restores the previous result.
+  - A summary with no days behind it is reset.
+  - A corrupt stored summary is detected by raw comparison and rewritten. Corruptions covered include a negative run, longest below the run, a wrong, future or missing day, an unreadable date and INT max.
+  - **Batch:** keyset over the tenant's `user_state` rows by row id, a pure range read of the `(tenant_id)` index on every engine. Then:
+    1. one `core_user` membership query (a deleted learner, or one now in another tenant, is skipped);
+    2. one short transaction that locks the batch's `user_state` rows (the lock every live streak and balance update takes), reads their days in one streamed statement, and writes only the changed summaries in one `UPDATE … CASE` statement.
+  - Live recording creates the state row before the first day and state rows are never deleted, so the batches reach every recorded day.
+  - `--scan-days` additionally finds day rows without a state row (written outside the plugin). It reads the tenant's whole day history, so it is opt-in.
+  - The learner-attribution and membership decisions of S2 are unchanged.
+- **Concurrency and recovery:**
+  - **Recording during a rebuild:** an event recorded concurrently waits for, or is waited on by, the batch's row locks. Either order ends with the summary matching the days.
+  - **Overlapping rebuilds:** the batches serialise on the same locks and compute the same result. The second one writes nothing.
+  - **Failed batch transaction** (deadlock, timeout, error): the whole batch rolls back, then is retried learner by learner (`StreakService::rebuild`, one short transaction each). A learner that still fails is reported and the run goes on; a rerun repairs it.
+  - **Interrupted run:** the transaction size is one batch, so nothing is half-written. A rerun from `--after=<next>`, or from 0, is idempotent.
+  - **Late days:** an older day arriving after newer activity merges runs, and live recording and a rebuild agree.
+  - No transaction spans more than one batch.
+- **No reward side effects.** A rebuild changes only the four streak summary columns of `user_state`, and creates a state row (XP 0, no level) for a learner with days and none. A test compares every other Gamification table, and the non-streak `user_state` columns, before and after a rebuild that crosses a streak-achievement threshold. Nothing else changes:
+  - no XP awarded or deducted;
+  - no ledger entry, receipt, badge, achievement or notification;
+  - no rule execution, event-log or outbox row.
+
+  S6 will unlock streak achievements; S3 does not.
+  - Reading a Cloud tenant's settings for the first time creates its default settings rows, as any first page view does (existing `SettingsService` behaviour).
+- **Backfill: not supported, explicit no-op** (`StreakBackfillService`, `backfill` exits 3).
+  - A historical day may only come from a record that proves all of: event type; trusted tenant; subject learner; occurrence time; learner actor; accepted processing; a deduplicated occurrence identity. The stored history cannot prove all of these.
+
+  | Source | Missing |
+  |---|---|
+  | `event_log` | No actor column, so no row can be shown learner-initiated, and pre-S2 events must not be assumed so. One row per processing attempt (`rewarded`, `duplicate`, `no_match`, `skipped`, `failed`, `rejected`) with no occurrence identity, so redeliveries cannot be deduplicated. Written best-effort, and only since installation. |
+  | `event_outbox` | Has the identity and, since S2, the actor. But every learner-attributed row was already delivered to `StreakTracker`, so it adds no day. Older rows are unknown, and processed rows are deleted after 14 days. |
+
+  - The command writes nothing. It reports what it examined, read-only: qualifying `event_log` rows by result and outbox rows by actor (learner, other or unknown). Polls are not even counted.
+  - On the real Forma data (clone) it found 130 qualifying `event_log` rows, 92 of them `duplicate`, and 106 outbox rows, all with an unknown actor.
+  - Streak history therefore starts with live recording (S2).
+- **Performance.** `GMF_PERF=1` uses `StreakRebuildPerformanceTestCase`.
+  - Fixture: two Cloud tenants with interleaved learner ids, each learner with 30 qualifying days in mixed categories and a stale summary. The SQL and write counts come from a counting proxy around Forma's driver.
+  - Results for 10,000 learners per tenant (600,000 day rows):
+
+    | Engine | First rebuild (batch 200) | Repeat (all current) | Mode change (batch 1000) | One learner |
+    |---|---|---|---|---|
+    | MySQL 8.0 | 3.2 s, 3,111/s | 2.5 s, 0 writes | 3.3 s | 9 ms |
+    | MariaDB 10.11 | 2.4 s, 4,145/s | 1.8 s, 0 writes | 3.0 s | 7 ms |
+    | SQL Server 2022 | 11.0 s, 912/s | 3.8 s, 0 writes | 11.7 s | 22 ms |
+
+  - Every engine: 8 statements and 1 `UPDATE` per batch (402 statements and 50 writes for 10,000 learners). About 201,000 day rows were read, only the batch's own. Peak memory was +0.6 MB at batch 200 and +2.5 MB at batch 1000.
+  - At 50,000 learners per tenant (3 million day rows, MySQL), throughput stays roughly linear:
+    - first rebuild 23.1 s (2,168/s); repeat 31.2 s;
+    - keyset page 2.2 ms; one batch about 50–240 ms;
+    - the `--scan-days` pass alone 28.5 s.
+  - Plans (MySQL): keyset on a range of `gmf_user_state_tenant` or `PRIMARY`; batch days on a range of `gmf_streak_tenant_day`.
+  - Changes made because of these measurements:
+    - The first keyset (`DISTINCT user_id` over `streak_log`) scanned the tenant's day rows on every batch: 33 s for a repeat rebuild at 10,000 learners.
+    - A `user_id` keyset over `user_state` still sorted per batch.
+    - One `UPDATE` per learner cost about 3.5 ms each on SQL Server.
+
+    The design moved to the state-row-id keyset and set-based writes. **No index was added.**
+- **Real Forma** (a throwaway clone of `forma_real`, upgraded with the Plugin Manager; `forma_real` itself was never written):
+  - Single-learner, batched (2 batches) and repeated (0 writes) rebuilds were correct.
+  - A mode change to `any` and back changed the summaries as expected, with the day rows unchanged.
+  - Backfill exited 3 with nothing written. Checksums of every Gamification table except `user_state`, and the non-streak `user_state` columns, were unchanged.
+  - In Cloud mode: an unknown tenant was refused (exit 2); a provisioned tenant was accepted and its non-member learner skipped; an Enterprise install refused a numeric tenant.
+  - `forma_real` itself (pre-S1 schema) fails closed with exit 1, and its checksums were unchanged.
+- **Verification** (`tests/run-matrix.sh`, exit 0; 0 failures, errors and warnings):
+
+  | Engine | Tests | Assertions | Skipped |
+  |---|---|---|---|
+  | MySQL 8.0 | 1,299 | 17,129 | 472 |
+  | MariaDB 10.11 | 453 | 7,992 | 9 |
+  | SQL Server 2022 | 453 | 6,366 | 11 |
+
+  - The one extra skip per engine is the S3 performance test (`GMF_PERF=1`).
+  - New tests: 16 integration tests per engine (`StreakRebuildIntegrationTestCase`) and 15 unit tests (`StreakRebuildCommandTest`). They cover:
+    - single-learner, Cloud-tenant and Enterprise rebuilds;
+    - cross-tenant isolation in three directions;
+    - every qualifying mode, from the same days;
+    - empty history;
+    - seven kinds of corrupted summary;
+    - an interrupted run resumed from its cursor;
+    - failed batch transactions, both before and after the write;
+    - deleted and moved learners;
+    - an older day arriving late;
+    - live recording concurrent with two overlapping rebuilds (separate connections);
+    - no reward or notification side effects;
+    - the backfill no-op, including duplicate event-log rows, unattributed outbox rows and Poll exclusion;
+    - the tenant registry against `core_domain_configs`;
+    - command-line tenant validation and the command's safety rules.
+  - Mutants (run after the matrix, never during it): **25 / 25 killed**, every source restored byte-for-byte (SHA-256). They cover:
+    - tenant option and registry bypasses;
+    - dropped tenant predicates in the keyset, batch days, `--scan-days` and membership;
+    - a skipped membership check;
+    - an ignored mode and an ignored limit;
+    - a non-idempotent write;
+    - hidden corruption;
+    - no retry;
+    - XP and notification side effects;
+    - the backfill claiming support, counting Polls, reading other tenants' outbox rows, or trusting unattributed rows;
+    - the command bypassing the registry. This last one is killed by a static check only, because the command needs a Forma boot.
+- **Known limits:**
+  - Backfill is unsupported (above).
+  - Actor attribution covers events raised since S2 only. An administrator's completion that precedes the learner's own is still deduplicated away (S2 limit).
+  - A rebuild reflects the current setting. After a mode change, run `rebuild` for the tenant; until then, live recording updates each learner's summary on their next activity. An admin trigger is S5's.
+  - `--scan-days` reads the whole day history. It is not needed in normal operation.
+
+**S4 — learner UI (APPROVED).**
+- **Source of truth.** Every streak a learner sees is derived from the authoritative day records (`streak_log`), never from the cached summary on `user_state`.
+  - The derivation uses the tenant's current qualifying-activity mode and the LMS-timezone "today" (`StreakCalculator::dayOf(now, date_default_timezone_get())`).
+  - The read is tenant-scoped and limited to the signed-in learner (`FormaUser`, server-side).
+  - The cached summary can be expired, because it holds the run ending on its last day, or stale after a mode change (S3). So the learner UI never shows it.
+  - Reads write nothing.
+- **Hub streak tile** (`StreakService::learnerView` + `Streaks\StreakPresenter`):
+  - Shows the effective current streak under the grace rule. An expired run shows 0 days, never the old run.
+  - The note is the at-risk warning ("At risk: learn today to keep it going") when the last qualifying day was yesterday and nothing has qualified today.
+  - Otherwise the note is "Longest: N days".
+  - A learner without any qualifying day gets a mode-specific way to start a streak (for example "Complete a lesson or course to start one").
+  - The "Preview data" marker is gone.
+- **Seven-Day Streak card:**
+  - It now shows the last seven LMS calendar days, oldest first, with today last. The old mock showed a Monday–Sunday week with "upcoming" days.
+  - Each day is **done** (a qualifying day under the current mode), **missed** (a muted dash) or **pending** (today, with nothing yet).
+  - Day names come from calendar dates, so midnight, month and year ends, and leap days are exact.
+  - The at-risk or start note sits under the heading. Screen-reader text names every day's state.
+  - Days after today (clock skew) are not counted.
+  - It uses one query: the learner's qualifying days, which also gives the longest streak.
+- **Learner leaderboard** (`LeaderboardService`):
+  - Each row, the pinned viewer and the Hub mini leaderboard carry the learner's effective current streak.
+  - The value comes from `StreakRepository::currentRuns`. It reads the page's learners' recent days only: one query over 32 days for the whole page and the pinned row together.
+  - A learner whose run reaches that window's edge is read further, one learner per query, taking only older days, in windows of 256 and 2,048 days, then unbounded.
+  - Why per learner: a wide multi-learner date range made SQL Server scan the whole table, because the unique key does not cover `categories`. It measured 92 ms at 1.8M rows; a per-learner equality seek costs about 1–2 ms on every engine. No index was added.
+  - Cost: one query per page, plus up to three per learner whose current run is longer than a month, bounded by the page size.
+  - Ranking stays XP-based. Competition ranks, ties in user-id order, paging, pinning and anonymisation are unchanged; a test compares rows with streaks on and off.
+  - Admin standings (an admin page, not redesigned) also get the effective value instead of the raw cache.
+- **Module visibility:** with `module_streaks` off:
+  - the Hub has no streak tile or card (as before);
+  - the leaderboard has no Streak column or "N-day streak" text, and rows carry `streak = null`;
+  - activity is still recorded and the history kept (S2, tested);
+  - nothing is awarded.
+- **Stale summaries after a mode change:**
+  - **Protection:** because the learner UI derives from the day records under the current mode, a mode change shows up immediately on the Hub and leaderboard, with no rebuild and no per-request tenant-wide work.
+  - **Dependency for S5:** the cached summary itself is still stale until `tools/streaks.php rebuild` runs. Anything that reads the cache (streak sorting, reports, achievements, S5 / S6) needs S5's settings-change workflow to trigger or require that rebuild.
+- **Not changed:** the LMS shell, header, sidebar and dashboard layout, and the card designs. The only additions are the missed-day dash and the note line, styled with existing tokens and theme-aware. The unused Phase 2 `gmf_dashboard_widget_html` mock helper is untouched.
+- **Real Forma** (a throwaway clone of `forma_real` upgraded with the Plugin Manager, a separate web container, Playwright at 1440 and 390 px; the clone was removed afterwards and `forma_real` was not written):
+  - At-risk learner: tile "5 days", at-risk note, longest 12 days, week pattern missed / five done / today pending.
+  - New learner: "0 days" plus the start hint, and a week with nothing invented.
+  - Leaderboard: an expired learner whose cache was set to 30 showed "0 days".
+  - Switching the mode to `any` immediately counted the learner's real sign-in that day, recorded live by S2 (6 days, today done).
+  - Module off removed the tile, the card and the Streak column.
+  - XP ranks with ties (7, 7, 9) were unchanged.
+  - No plugin resource failed to load.
+- **Performance** (`GMF_PERF=1`, `StreakLearnerViewPerformanceTestCase`):
+  - Fixture: two tenants of 5,000 learners each, every learner with XP and a run of 180 qualifying days ending today, plus one learner with 1,095 days. Figures are medians.
+  - Results:
+
+    | Engine | Leaderboard page, streaks off → on | Deep page + pinned, off → on | Hub mini leaderboard | Hub view (180 days) | Hub view (1,095 days) |
+    |---|---|---|---|---|---|
+    | MySQL 8.0 | 25 → 49 ms | 37 → 56 ms | 48 ms | 1.9 ms | 9.6 ms |
+    | MariaDB 10.11 | 34 → 56 ms | 53 → 72 ms | 44 ms | 3.2 ms | 9.0 ms |
+    | SQL Server 2022 | 16 → 59 ms | 32 → 90 ms | 39 ms | 2.9 ms | 17.3 ms |
+
+  - The fixture is the worst case: every row and the pinned viewer has a 180-day run. Streaks then add 12 statements (1 page query plus 11 long runs) and about 2,000 rows read. With runs under a month they add exactly one statement; this is tested.
+  - Before the per-learner change SQL Server took 145 ms per page, and before reading only older days on wider passes, 98 ms.
+  - The Hub view is always one query. Nothing writes.
+- **Verification** (`tests/run-matrix.sh` on the final code, exit 0; 0 failures, errors and warnings):
+
+  | Engine | Tests | Assertions | Skipped |
+  |---|---|---|---|
+  | MySQL 8.0 | 1,332 | 17,242 | 488 |
+  | MariaDB 10.11 | 468 | 8,075 | 10 |
+  | SQL Server 2022 | 468 | 6,449 | 12 |
+
+  - Two of the skips are performance tests, which run only with `GMF_PERF=1`.
+  - New tests: 14 integration tests per engine (`StreakLearnerViewIntegrationTestCase`) and 3 presenter unit tests. `M8aArchitectureTest` was updated because the Hub no longer has a preview marker. The integration tests cover:
+    - a new learner;
+    - a current streak including today;
+    - the grace day and at-risk flag;
+    - an expired run never shown as active, despite a cache saying 5;
+    - the longest run from older history;
+    - seven-day boundaries across a year end and a leap day, with a future day ignored;
+    - all four qualifying modes on the Hub and the leaderboard;
+    - stale and corrupt caches never shown;
+    - the XP ranking identical with streaks on and off (ranks 1, 2, 2, 4, …), with no double pin;
+    - a 45-learner board: one extra query per page, the pinned viewer's streak, stable tie order;
+    - the bounded read equal to the full calculator at every window edge (31, 32, 33, 256, 257 and 2,100 days, long history, future day);
+    - the module off: recording kept, history kept, nothing shown;
+    - isolation for Cloud A→B, Enterprise→Cloud and Cloud→Enterprise;
+    - reads writing nothing in any table.
+  - Mutants (run after the matrix): **20 / 20 killed**, every source restored byte-for-byte (SHA-256). They cover:
+    - the mode, the grace rule, today pending, at risk, the seven-day window and future days on the Hub;
+    - tenant predicates on the Hub and the leaderboard;
+    - the leaderboard's grace day, window widening, mode and future days;
+    - showing the cached streak;
+    - the module switch on the leaderboard and the Hub mini leaderboard;
+    - double pinning and order changes;
+    - three presenter mutants.
+- **Known limits:**
+  - Leaderboard cost grows with the length of the current runs shown (about 2,000 rows for eleven 180-day runs) and adds up to three queries per learner with a run longer than a month.
+  - The mini leaderboard shows no streak (unchanged design).
+  - Streak sorting and admin streak screens are S5's.
+
+**S5 — admin UI, reports and sorting (APPROVED).**
+- **Two sources, one rule.** Every admin streak figure is the *effective current streak*: the run ending on the last qualifying day under the tenant's current mode. It counts only while that day is today or yesterday (LMS timezone); otherwise it is 0. The longest streak and the last qualifying day are shown beside it.
+  - **Per-learner screens** (the directory rows, the learner profile) derive from the day records, like S4: `StreakService::adminViews` uses one tenant-scoped, batched query per page (`StreakRepository::summaries(ids, mask, today)`), counts no day after today, and writes nothing. So they follow a mode change at once.
+  - **Lists sorted or paged across the whole tenant** (the three reports) cannot derive per learner before paging. They read the cached summary on `user_state` through one SQL expression (`Streaks\StreakSql::effective`: `CASE WHEN last_activity_date BETWEEN yesterday AND today THEN current_streak ELSE 0 END`). They use it **only while the summaries are current** for the tenant's mode (below). Otherwise the cell says "Updating" and the column cannot be sorted. A stale or expired cached value is never shown or used to order.
+- **Admin learner directory** (`LearnerDirectoryService`): a Streak column with "N days", an "At risk" chip (last day yesterday, nothing today), and "Longest N · Last <date>" or "No streak yet". Same table design; theme tokens only (`.gmf-learners-risk`). Mobile cards get a labelled Streak row.
+- **Admin learner profile** (the JSON profile endpoint and its card): current streak, at risk, longest and last qualifying day, replacing "Not tracked yet". The learner is read under the trusted tenant scope (`Db::current()` from Forma's session, never a request parameter). A learner of another tenant returns no profile, and no other tenant's days are read (tested in both directions and for Enterprise).
+- **Admin leaderboard** (`LeaderboardService::adminStandings`): S4's effective current streak per row from the day records. Ranking stays XP-based, ties and paging are unchanged. The admin standings page has no sort controls, so streak sorting is offered where the interface already sorts: the reports.
+- **Reports** (no ninth report):
+  - **Learner Summary:** Current streak (days) and Longest streak (days), both sortable.
+  - **Leaderboard:** Current streak (days), sortable; ranks stay the XP board's.
+  - **Engagement:** Current streak (days), sortable.
+  - The notes say the streak is today's effective value under the current mode and is **not limited by the report's date range**. The date range keeps filtering the period figures (XP, challenges, quizzes, polls) and the learner set exactly as before.
+  - Poll privacy is unchanged: the streak columns read only day records and summaries. Polls never count toward a streak (S2), so a streak reveals nothing about anonymous poll participation.
+  - **Exports:** CSV, Excel and PDF use the same definitions, query, order and cell formatting as the page. Streak values are exported as numbers. While updating, every format says "Updating" (the CSV wrote a blank before the real-Forma check found it; fixed and tested).
+- **Effective-streak sorting:**
+  - Sorting is part of the provider's `ORDER BY`, before `LIMIT` / `OFFSET` (or the export's chunked snapshot), never PHP after paging.
+  - Expired streaks sort as 0. Ties are stable: by name, then id (Learner Summary, Engagement), or in board order (Leaderboard). Exports use the same order.
+  - Every join is tenant-scoped (`{tenant:s}` on `user_state`), and the expression's dates are bound parameters.
+  - A streak sort that is unavailable (module off, or summaries updating, e.g. an old bookmark) falls back to the report's default order and direction. Before the real-Forma check it kept the requested direction, i.e. rank reversed; fixed and tested.
+- **Mode-change workflow** (`Services\StreakSummaryStatus`, `Repositories\StreakSummaryStateRepository`):
+  - **Freshness marker:** an internal settings row `_streak_summaries` per tenant: mode, state (`current` | `rebuilding`), token, cursor, done / total, failed, retry count, since (UTC). It is never shown or posted as a setting (`SettingsSchema::isInternal`). Every change is a compare-and-set on the stored value, scoped to the tenant.
+  - **Saving a new qualifying mode** marks the summaries `rebuilding` for that mode **in the same transaction** as the setting: 8 statements, 3 writes, about 7–20 ms at 20,000 learners. No rebuild runs in the web request. The save message says reports are updating in the background.
+  - **The event worker** (`tools/process-events.php run`, the existing scheduled job) advances every rebuilding tenant in bounded slices: up to 5,000 learners or 20 s per run, each tenant in its own scope (`withScope(TenantScope::forTenant(...))`). It uses the S3 rebuild (`StreakRebuildService::rebuildTenant` with the S3 per-learner locking, its calculator and its "writes only what changed"), resuming from the stored cursor.
+  - **Completion:** only when a full pass finishes **with no failed learner** does the marker become `current`. A failed learner schedules another full pass (counted in `retried`) for the **next** worker run. A permanently failing learner therefore costs one pass per run, not a retry loop. This came from the mutation round: the first version looped until the run's budget was spent. A newer mode change replaces the token and restarts the rebuild for the newest mode; a run that finishes an old token cannot mark the new mode current.
+  - **`tools/streaks.php rebuild`** (S3 CLI): a complete, failure-free, tenant-wide run for the current mode marks the summaries current, by compare-and-set against the marker read before it started. A change made meanwhile is never overwritten.
+  - **Safe default:** a missing marker (a tenant upgraded from before S5) or an unreadable one means "not current". Reports show "Updating" until the worker's first pass. A tenant whose settings are created fresh starts `current`, since it has no cached summaries yet.
+  - **Feedback:** Settings shows "Streak values in reports are updating for this setting (done of total learners) … learner screens are already up to date", plus failures to retry. The report notes say "Updating: … (done of total learners)".
+  - **History:** day records are never touched. Only `user_state` summaries are rewritten, and only where they changed.
+  - **Guarantee for S6:** a reader of cached summaries must check `StreakSummaryStatus::isCurrent()` (current state *and* the tenant's current mode). The marker cannot read current while any learner's summary may still reflect another mode.
+- **Hub mini leaderboard audit:** the approved Hub redesign shows rank, avatar, name and XP only, with no streak. This is intentional and left unchanged. `LeaderboardService::hub()` still attaches the S4 effective streak (one bounded query) that the view does not display; it is kept so the S4 contract and tests stay unchanged.
+- **Module off** (`module_streaks`):
+  - the directory, profile and admin leaderboard show no streak element;
+  - the three reports have no streak column, note or sort;
+  - activity is still recorded (S2) and history is kept;
+  - the marker workflow keeps running so the summaries are current when the module returns;
+  - nothing is awarded.
+- **Security:**
+  - All reads and writes use the request's trusted tenant scope.
+  - The only cross-tenant read is the worker's tenant discovery: one `selectAcrossTenants` over two setting keys. It is an asserted exemption in `TenantJoinArchitectureTest`, and each tenant is then advanced in its own scope.
+  - Admin pages and exports keep the existing `view` / `manage` + CSRF guards.
+  - Nothing writes XP, badges, achievements or notifications (tested on all tables).
+  - Directory, profile and admin leaderboard streaks are batched per page (no N+1; statement counts asserted).
+- **Real Forma** (a throwaway clone of `forma_real`, upgraded with the Plugin Manager, on a separate web container; the clone, container and config override were removed afterwards, and `forma_real` was verified unchanged by table checksums):
+  - **Fixture:** day records seeded on the clone only, for four existing users:
+    - current 5 (today included);
+    - current 3 at risk, with a 7-day older run;
+    - expired, with an 8-day run that ended Oct 8;
+    - login-only for 6 days.
+  - **Upgraded tenant, no marker yet:**
+    - Settings showed "updating".
+    - All three reports showed "Updating" in the streak columns, offered no streak sort, and said so in CSV and PDF.
+    - The directory, profile and admin leaderboard already showed 5 / 3 (at risk) / 0 / 0 from the day records.
+  - **After one real worker run** (`process-events.php run`: 1,023 learners, 3 summaries updated):
+    - The reports sorted by streak gave 5, 3, then 0s. The expired learner, whose cache reads 8, sorted as 0.
+    - Longest-streak sorting gave 8, 7, 5. Ascending order and name ties were stable.
+    - CSV and PDF matched the page.
+  - **Mode change through the Settings UI** (`course_progress` → `any`):
+    - The save message reported updating; Settings showed "(0 of 1,023 learners)".
+    - Reports showed "Updating" at once, and an old "sort by streak" link fell back to rank ascending.
+    - The profile showed the login-only learner's 6 days immediately.
+    - After the next worker run, the reports put that learner first (6) and counted the admin's real sign-in that day (recorded live by S2) as 1.
+  - **Module off:** no streak column in the directory, leaderboard or any report; no profile stat; 30 day records kept.
+  - **Rewards:** the only rows written during the run came from the clone's existing daily login rule on the admin's real sign-in (+10 XP and its toast). No badge, achievement or streak-caused write.
+  - **Screens:** checked at 1440 and 390 px. No page errors.
+  - **Excel:** not checked on this container, which has no `ext-zip` (environment, as since M9B1; the controlled export-error notice was shown). Excel output is verified by the integration tests on all three engines.
+- **Performance** (`GMF_PERF=1`, `StreakAdminPerformanceTestCase`: a 20,000-learner Cloud tenant beside an equally large neighbour with interleaved ids; every learner with XP and a cached summary, one third current, one third expired, one third none; 10 day records each for two thirds; medians):
+
+  | | MySQL 8.0 | MariaDB 10.11 | SQL Server 2022 |
+  |---|---|---|---|
+  | Learner Summary by streak, page 1 / page 1,999 | 299 / 424 ms | 310 / 314 ms | 87 / 249 ms |
+  | Leaderboard by streak, page 1 / page 1,999 | 275 / 296 ms | 311 / 325 ms | 154 / 152 ms |
+  | Engagement by streak, page 1 / page 1,999 | 208 / 310 ms | 187 / 202 ms | 73 / 126 ms |
+  | Default order, page 1 (LS / LB / EN) | 294 / 267 / 195 ms | 290 / 205 / 180 ms | 253 / 117 / 122 ms |
+  | CSV export by streak (LS / LB / EN) | 1.10 / 0.59 / 1.83 s | 0.79 / 0.68 / 1.07 s | 2.34 / 1.38 / 1.54 s |
+  | Settings save with a mode change | 13 ms | 7 ms | 20 ms |
+  | Background rebuild, 20,000 learners (5 worker runs) | 1.7 s (11,540 / s) | 1.3 s (14,916 / s) | 9.2 s (2,184 / s) |
+
+  - Statements and rows read are the same on page 1 and page 1,999 (paging happens in the database), and streak sorting costs about the same as the report's default order.
+  - Exports stream in chunks (peak under 2 MB) and write nothing.
+  - The neighbour tenant was never written.
+- **Verification:**
+  - `tests/run-matrix.sh` on the final code: exit 0; 0 failures, errors and warnings.
+
+    | Engine | Tests | Assertions | Skipped |
+    |---|---|---|---|
+    | MySQL 8.0 | 1,363 | 18,281 | 503 |
+    | MariaDB 10.11 | 482 | 9,027 | 11 |
+    | SQL Server 2022 | 482 | 7,401 | 13 |
+
+    The skips are the other engines' suites in each run plus the `GMF_PERF` performance tests.
+  - **New tests:**
+    - 13 integration tests per engine (`StreakAdminIntegrationTestCase`);
+    - 3 unit tests (`StreakAdminReportTest`);
+    - a performance test (`StreakAdminPerformanceTestCase`).
+  - **They cover:**
+    - a new learner, active, grace / at risk, expired, and longest from older history;
+    - sign-in days not counted under `course_progress`, and a day after today ignored;
+    - mode changes, a superseding change, and a bounded, resumable rebuild;
+    - a missing marker (pre-S5), a marker for another mode, and corrupted caches;
+    - the CLI compare-and-set, including a change and change-back made while it ran;
+    - a failed learner keeping "Updating";
+    - sorting before paging, expired as 0, and ties;
+    - CSV, Excel and PDF equal to the screen ("Updating" included);
+    - report date filters vs the current streak;
+    - module off;
+    - Cloud A→B, Enterprise→Cloud and Cloud→Enterprise isolation, including marker writes;
+    - the worker scoping each tenant;
+    - no rewards or notifications (every table compared);
+    - one batched query per directory page (no N+1).
+  - **Updated tests:** the architecture tests (columns, sortability, the asserted cross-tenant exemption for tenant discovery), and the existing Report, ReadModel, Settings and M9B2 report tests (real streak values instead of "Not tracked yet").
+  - The shared test base now flushes the per-request settings cache between tests. Each class has its own database, so a reused tenant id could otherwise see another class's settings.
+  - **Mutants** (run after the matrix, never concurrently): **23 / 23 killed**, every source restored byte-for-byte (SHA-256 over the whole plugin). They cover:
+    - the expired-as-0 rule;
+    - trusting the summaries always, or for another mode;
+    - a save that does not invalidate;
+    - current despite a failed learner;
+    - the CLI without compare-and-set;
+    - the worker without per-tenant scope;
+    - an unscoped marker update;
+    - an unscoped `user_state` join in the reports;
+    - the module switch in report SQL, report columns, the directory and the admin leaderboard;
+    - streak sorting not applied in SQL (all three reports), and unstable ties;
+    - the CSV blank instead of "Updating";
+    - a reversed fallback direction;
+    - the mode, future days, the expired run and at risk in the directory / profile.
+    - The first round killed 17 / 23. The six survivors exposed test gaps (marker of another mode, CLI compare-and-set with the same mode, the failed-learner rule, the tenant-scoped marker write, mode and future days in the directory). Those tests were added, which also led to the one-failed-pass-per-run fix above, and the matrix and mutants were re-run.
+- **Known limits:**
+  - Report streak values between a mode change and the end of the background rebuild show "Updating". The worker is the existing scheduled job, so completion depends on its schedule; at 20,000 learners per run slice it takes seconds per run.
+  - The admin leaderboard page has no sort controls, so streak sorting there is not offered (the Leaderboard report sorts).
+  - Excel was not exercised on the real-Forma container (no `ext-zip`).
+
+**S6 — streak achievements (APPROVED).**
+- **One system.** The existing "Learning streak" achievement type is now evaluated by the established engine: `AchievementEvaluator` → `AchievementService::unlockAutomatic`. That engine already guarantees one unlock row per (achievement, learner), takes the per-achievement lock, pays XP under the idempotency key `achievement.unlocked / achievement:<id>`, grants the badge once and queues one notification. There is no new grant path, no new table and no daily streak XP.
+- **The condition** (`AchievementSourceRepository::count`, type `learning_streak`):
+  - It is the learner's **longest** run of consecutive qualifying days, derived from the authoritative day records (`streak_log`) under the tenant's qualifying-activity mode.
+  - It is never the current streak, so an expired current streak keeps what was earned.
+  - It is never the cached `user_state` summary, so a stale, corrupt, other-mode or "updating" cache can never award anything.
+  - The mode and the `module_streaks` switch are read from storage at decision time (`SettingsService::fresh`), not from the request cache. A worker run that outlives a settings save decides on the setting as it is now.
+  - Days after today (clock skew) are ignored.
+  - Day records exist only for learner-caused, allowlisted events (S2). A Poll, an administrator's or the system's event, or an unknown actor never makes a learner qualify.
+  - The type is no longer listed as "not tracked yet" (`UNTRACKED`): the admin list shows "N days" and learners see their progress.
+- **Thresholds** are the achievement's existing `target`, validated by the catalog as a whole number from 1 to 1,000,000. 3, 7, 14 and 30 are accepted; 0, negatives, decimals, text and empty values are refused (422). The editor's condition text now reads "Learner must reach a N-day learning streak (consecutive qualifying days; kept once earned)".
+- **Permanent and revocable — the existing policy, unchanged.** The achievement model has **no** permanent / revocable setting. Its approved semantics (M7, M8b "permanent-revocation") are:
+  - **Every automatic unlock is permanent history.** It stays when its source later drops. For streaks, that covers a current streak expiring, a qualifying-mode change that shortens the longest run, the Streaks module being switched off, and an admin deleting or editing the achievement afterwards (the unlock row stays).
+  - **The only revocation is an administrator's audited manual revoke** (Learners → Revoke achievement). It keeps the XP and badge already granted, and the unlock is **never re-earned automatically**: no live event, reconciliation, mode change or module toggle earns it again (`openFor` skips any unlocked row, revoked or not). A manual re-award is refused (409).
+  - **Mode changes therefore** can create new unlocks for learners who now qualify (live, or by reconciliation), and can lower the *recorded progress* of open achievements. They never revoke an unlock, whether earned before or after the change.
+  - No new revocation policy was introduced.
+- **Live evaluation.**
+  - The event worker delivers each event to `StreakTracker` (which records the day atomically with the summary, S2) **before** `AchievementEvaluator` (last subscriber, unchanged order). The day of the event is therefore stored when the condition is evaluated.
+  - **Reaching a threshold today:** the delivery that completes the run unlocks it, timed at that event.
+  - **Several events a day:** one day.
+  - **Late or out-of-order events** join historical runs: the longest run is recomputed from all days, and the unlock is timed at the joining event.
+  - **Duplicates:** an identity already queued is not queued again.
+  - **Retries:** the unlock row and the idempotent XP key are already there, so nothing more is paid.
+  - **Concurrent workers:** the learner's state-row lock and the per-achievement lock serialise them; exactly one unlock.
+  - **Mode changes:** decided under the mode stored at that moment.
+  - **Cost:** one tenant-scoped read of the learner's qualifying days per evaluation pass, shared by all of the learner's streak achievements.
+- **Freshness.** Decisions never use cached values, so live evaluation needs no freshness gate and works during a pending rebuild. A learner's activity during a rebuild is recorded (S2) and decided from the day records at once; nothing is lost or deferred. S5's `StreakSummaryStatus` freshness is enforced where cached values *are* used: the reconciliation's candidate selection (below). It runs only while the marker is `current` for the tenant's current mode; a missing, corrupt, rebuilding or other-mode marker means "wait". This replaces the S5 note "S6 must gate on `isCurrent()`": S6 gates the one place that reads the cache, and decides everything else from the authoritative records.
+- **Reconciliation** (`StreakSummaryStatus::reconcile`, run by the event worker after `advance()` in `advanceAll`, within the same 5,000-learner / 20 s budget). It catches up learners who qualify without a new event of their own.
+  - **When it is owed** (two marker fields, `reconcile` = a pending job with token / keyset cursor / done / unlocked, and `reconciled`):
+    - **a rebuild completed:** S5's `advance()` or a full, successful `tools/streaks.php rebuild` marks the summaries current *and* owes a reconciliation;
+    - **the Streaks module was switched back on** (settings save);
+    - **a learning-streak achievement was created, edited or enabled** (catalog save);
+    - **a tenant from before S6** owes one once (no `reconciled` flag).
+    The request handlers only set the flag inside their existing transaction. There is no tenant-wide evaluation in a web request.
+  - **Candidates:** a keyset page of the tenant's `user_state` rows by user id (one tenant-scoped query with `EXISTS`, every join tenant-scoped). A learner is a candidate when the cached longest streak reaches an active, open learning-streak achievement, or differs from recorded progress on one. Learners who already unlocked everything are not selected again, so a rerun is a constant-cost no-op.
+  - **Decision:** each candidate is re-evaluated by the established evaluator, restricted to `learning_streak` (`evaluate($u, $at, ['learning_streak'])`). It decides from the day records under the mode stored now, unlocks through `AchievementService`, and records progress. An unlock this causes that completes another type (a badge achievement, for example) is picked up at the learner's next event, like any other source.
+  - **Unlock time:** the reconciliation's time.
+  - **Bounded and resumable:** batches of 100 learners, the cursor saved by compare-and-set after each batch.
+  - **Idempotent:** the engine's unique unlock and idempotent XP; reruns find no candidate.
+  - **Safe alongside live events:** the same per-learner lock and unique keys.
+  - **Mode changes:** a newer mode change replaces the marker, so the running reconciliation's next compare-and-set fails and it stops; the rebuild's completion starts a new one from the start. Unlocks already made are never wrong, because each was decided from the day records under the mode stored at that moment.
+  - **Failed or interrupted rebuild:** the marker stays `rebuilding`, the reconciliation waits, and nothing is decided from partial results.
+  - **The S3 CLI grants nothing itself:** a full successful CLI rebuild only marks current and owes a reconciliation that the worker performs through the engine. A single-learner CLI rebuild does neither.
+  - **No automatic backfill** of historical events (S3 rule unchanged).
+- **Module off:**
+  - activity is still recorded (S2) and history is kept;
+  - the condition is not evaluated: no new streak unlock, reward or progress change;
+  - existing unlocks are kept (permanent policy);
+  - reconciliation reports `module_off` and leaves its job pending.
+  **Switched back on:** the save requests a reconciliation, which grants each eligible learner exactly once.
+- **Security:**
+  - Every read and write uses the event's or request's trusted tenant scope; the worker scopes each tenant (`withScope`).
+  - Learner membership is checked by the evaluator (`belongsToScope`) and by recording (S2).
+  - Actor attribution comes from S2, so administrator and system events cannot fabricate a streak. Tested: an admin's, the system's and an unknown actor's completions plus Polls record no day and unlock nothing.
+  - There are no cross-tenant candidates, grants or revocations (tested A→B, Cloud→Enterprise, Enterprise→Cloud; Enterprise stays NULL).
+  - Concurrent workers produce one grant.
+  - Achievement configuration still goes through the existing admin guard (manage permission + CSRF).
+- **Real Forma** (a throwaway clone of `forma_real`, upgraded with the Plugin Manager, on a separate web container; the clone, container and config override were removed afterwards, and `forma_real` was verified unchanged by table checksums):
+  1. **First worker run on the upgraded clone** (no marker): rebuilt 1,023 learners, marked current, completed the one-time reconciliation (no candidate). A second run did nothing.
+  2. **Creating an achievement:** the admin created "S6 Three-day streak" (3 days, 15 XP) through the real controller. A target of 0 was refused (422). The list shows "3 days" (no "not tracked yet"). The request only set the reconciliation flag.
+  3. **Mode change** to "login" in the Settings UI: rebuild and reconciliation on the next worker run. The admin's own real sign-in that day was recorded live.
+  4. **A learner earning it:** with two earlier sign-in days seeded on the clone, `gmf_learner`'s **real browser sign-in** unlocked it in that request:
+     - 1 unlock, 1 XP entry, 1 notification;
+     - "M7 Steady" (7 days) at 3/7;
+     - learner Achievements page: "Unlocked · Earned Oct 17, 2026 · +15 XP" at 1440 and 390 px.
+  5. **Duplicates:** three more real sign-ins and two worker reruns changed nothing.
+  6. **Mode change back** to course progress, with seeded course days for two learners:
+     - nothing was unlocked before the worker ran;
+     - one worker run rebuilt and reconciled 4 learners: 3 unlocks, including the pre-existing 7-day "M7 Steady", and out-of-date progress rewritten to 0;
+     - `gmf_learner` kept the login-based unlock (permanent).
+  7. **Revocation:** the admin revoked one learner's unlock (real endpoint, audited). It was never re-earned.
+  8. **Module off and on** (Settings UI): nothing unlocked while off.
+  9. **The S3 CLI:** a single-learner rebuild granted nothing. A full rebuild marked current and requested reconciliation; the next worker run unlocked that learner exactly once, and a further run did nothing.
+  10. **Totals:** 4 unlocks, 4 XP entries (60 XP), 4 notifications. The audit log recorded the create, 4 settings saves and 1 revoke. No PHP errors.
+  The days before "today" were seeded fixtures on the clone. The live days came from real Forma sign-ins (actor = the learner); CLI-driven LMS completions are system events and correctly never count.
+- **Performance** (`GMF_PERF=1`, `StreakAchievementPerformanceTestCase`):
+  - **Fixture:** a 5,000-learner Cloud tenant beside an equally large neighbour; a third with a 10-day run, a third with 4 days, a third none, plus one learner with 365 days; achievements at 3, 7 and 14 days with XP; worker runs bounded like the real worker (5,000 learners / 20 s).
+
+  | | MySQL 8.0 | MariaDB 10.11 | SQL Server 2022 |
+  |---|---|---|---|
+  | Reconciliation: 3,335 qualifying learners, 5,004 unlocks with XP | 95 s, 5 runs (35 / s) | 69 s, 4 runs (49 / s) | 322 s, 14 runs (10 / s) |
+  | Statements per reconciled learner | 41.6 | 41.6 | 41.6 |
+  | Peak memory during reconciliation | +0.54 MB | +0.54 MB | +0.55 MB |
+  | Idle worker run once reconciled | 7 statements, 85 ms | 7, 78 ms | 7, 86 ms |
+  | Live evaluation, 365-day learner (all unlocked) | 3 statements, 2.7 ms | 3, 2.1 ms | 3, 3.7 ms |
+  | Live evaluation, open achievements (progress) | 11 statements, 8.4 ms | 11, 4.7 ms | 11, 20 ms |
+
+  - The cost is the established unlock path (XP ledger, state, notification, each in its own short transaction), constant per learner. There is no N+1 across learners, and memory does not grow with the tenant.
+  - Reruns select nobody, and the neighbour tenant was never written.
+- **Verification:**
+  - `tests/run-matrix.sh` on the final code: exit 0; 0 failures, errors and warnings.
+
+    | Engine | Tests | Assertions | Skipped |
+    |---|---|---|---|
+    | MySQL 8.0 | 1,401 | 18,461 | 523 |
+    | MariaDB 10.11 | 501 | 9,197 | 12 |
+    | SQL Server 2022 | 501 | 7,570 | 14 |
+
+    The skips are the other engines' suites in each run plus the `GMF_PERF` performance tests.
+  - **New tests:** 18 integration tests per engine (`StreakAchievementIntegrationTestCase`) and a performance test. They cover:
+    - thresholds (3/7/14/30; invalid ones refused);
+    - longest vs current, an expired current streak, a corrupt cache never trusted, days after today, Polls;
+    - the stored (not request-cached) mode and module switch;
+    - a live threshold unlock with XP, badge and notification exactly once;
+    - several events a day, duplicates and retries (a failure after the unlock);
+    - late and out-of-order joins;
+    - admin, system and unknown-actor events;
+    - permanence across expiry, mode change and module off; revoked never re-earned;
+    - a mode change reconciled only after the rebuild, with a live event during the rebuild;
+    - a bounded, resumable, idempotent reconciliation;
+    - failed and interrupted rebuilds; a mode change during reconciliation;
+    - missing, corrupt and other-mode markers;
+    - module off and on;
+    - achievements created or enabled later;
+    - progress following the mode;
+    - reconciliation restricted to streak achievements;
+    - concurrent live events and reconcilers (separate processes);
+    - isolation A→B, Cloud→Enterprise, Enterprise→Cloud.
+  - **Updated tests:**
+    - M7 `AchievementRuntimeIntegrationTestCase`: a learning streak is now a tracked source;
+    - S5 worker test: a current tenant gains only its one-time reconciliation flag.
+  - **Mutants** (run after the matrix, never concurrently): **21 / 21 killed**, every source restored byte-for-byte (SHA-256 over the whole plugin). They cover:
+    - the source: run or current instead of longest, the cached summary trusted, module ignored, request-cached module or mode, mode ignored, future days, still "untracked";
+    - the evaluator's type restriction;
+    - reconciliation: never owed, from non-current summaries, while the module is off;
+    - candidates: progress clause dropped, unlocked learners re-selected, not tenant-scoped;
+    - a cursor that does not advance;
+    - a wrong unlock time;
+    - the worker never reconciling;
+    - re-enabling the module or saving an achievement not requesting reconciliation.
+    The first round killed 20 / 21: the "future days" test could not tell the difference (a 3-day run under an old 5). The test was strengthened, and the matrix and every mutant re-run.
+- **Known limits:**
+  - **Reconciliation cost:** on SQL Server, a reconciliation that unlocks thousands of learners at once (e.g. a new 3-day achievement in a large tenant) takes several worker runs (about 10 learners/s here). Learners' own next events unlock them sooner.
+  - **Candidate selection** uses the cached summary while current. Day records written outside the trusted recorders (direct database edits) need a `tools/streaks.php rebuild` before a reconciliation sees them.
+  - **Unlock time:** the reconciliation's time, not the day the run was reached.
+  - **Chained unlocks:** an unlock by reconciliation that completes another achievement type waits for the learner's next event.
+
+**S7 — final verification, security and release readiness (implemented, awaiting approval, not committed).**
+
+*Changes made in S7* (every change is inside the plugin; no Forma core, Tiga or other plugin file was touched):
+- **Chained achievements.** The reconciliation's evaluation is limited to `learning_streak`. Once it unlocks something in a run, it now also evaluates `AchievementEvaluator::CHAINED_TYPES` (`badge_earned`, `xp_earned`, `level_reached`): the types whose source an unlock itself changes. An achievement completed by a streak unlock's badge or XP is therefore unlocked in the same run instead of waiting for unrelated learner activity.
+  - **Bounded:** an achievement unlocks at most once per run, so the existing pass loop ends.
+  - **Idempotent:** the unlock goes through the same engine and keys as any unlock.
+  - **Live delivery:** already evaluated every type, and still does.
+  - **Admin manual actions:** already re-evaluated every type, and still do.
+  Verified live on real Forma ("S7 Badge holder" unlocked in the same request as the streak that granted its badge) and by reconciliation tests.
+- **Reconciliation failure isolation.** A learner whose evaluation throws no longer aborts the batch. The exception is caught, the learner is recorded in the job, and the others continue. Once everyone has been looked at, a new pass is scheduled for the **next** worker run (`retried` + 1, never a loop within one run). Learners already unlocked are no longer candidates, so a retry pass costs only what is still owed. The log line names the learner id and exception class only, never the message.
+- **Admin progress indicator.** While a reconciliation is owed, Settings shows "Learning-streak achievements are being checked in the background (N learners checked so far[; some will be retried])". `StreakSummaryStatus::state()` exposes `reconciling`, `reconciled_learners` and `reconcile_failed`.
+- **SQL Server reconciliation cost** (profiled per statement shape on SQL Server 2022):
+  - **Profile:** 1,001 learners and 1,503 unlocks took 94 s, of which 73.5 s was database time. The bottleneck is per-statement latency (~1.8 ms average; inserts and updates 2.6–5 ms) of the Forma SQL Server driver, which sends literal SQL so most statements compile ad hoc. It is multiplied by the established engine's per-learner, per-unlock transactional path: XP ledger insert, `processed_events` idempotency row, `user_state` update, two notifications (XP toast + achievement toast), unlock and progress rows, membership checks and commits.
+  - **Safe improvement made:** the learner's streak source (one read of the qualifying days, plus the two fresh settings reads) is now read once per evaluation run (`AchievementSourceRepository::startRun`) instead of on each pass. An unlock never changes recorded days, and a new run reads afresh, so the "decide on the data as stored now" guarantee holds. Result: 41.6 → 38.6 statements per learner and 94 s → 82 s (about 13%) on the same fixture.
+  - **Not done (deliberately):** batching grants across learners would bypass per-learner transactions, idempotency keys and locks.
+  - **Operational knob:** `tools/process-events.php run --streak-learners=N --streak-seconds=S` (defaults 5,000 / 20, capped at 100,000 / 3,600) lets an operator finish a large catch-up in fewer runs. Every run resumes from the stored cursor.
+  - **Lock contention measured:** live unlocks of learners that a background reconciliation of the same achievement was also processing took a median 14 ms (max 24 ms) on MySQL, with no duplicate unlock or XP.
+
+*Verification summary*
+- **Scope audit:**
+  - all uncommitted changes (61 modified, 55+ new files) are under `plugins/Gamification/` plus this document;
+  - no Tiga, Forma core or other plugin file changed;
+  - no merge or stash in progress;
+  - no credentials, tokens or keys in the diff or the new files;
+  - the 11 local-only files are unchanged (SHA-256);
+  - HEAD `5a8e0ceb7` equals the remote.
+- **End-to-end lifecycle** (`StreakReleaseIntegrationTestCase`, three engines, and real Forma):
+  - **Sources:** genuine learner activity of every approved kind (course object completion, course test, gamification quiz, sign-in).
+  - **Pipeline:** actor attribution → outbox → RuleEngine → StreakTracker (the calendar day in the LMS timezone) → the summary → the learner Hub, Seven-Day card and leaderboard → the admin directory, profile and reports → achievement thresholds → exactly-once XP, badge and notification.
+  - **Never counted:** Polls, administrators' and system events.
+  - **Corruption-proof:** duplicate, retried and delayed deliveries leave the result unchanged.
+  - **Real Forma confirmed** with real browser sessions:
+    - a course link object completion (`lo.completed` + `course.completed`, actor = the learner);
+    - a gamification quiz (`quiz.completed`, actor = the learner);
+    - a sign-in (`user.login`, actor = the learner).
+    Each completed a 3-day run under its own mode and unlocked once.
+- **Security audit:**
+  - **Tenant scope:** every new query is tenant-scoped (`{tenant}` / `{tenant:alias}`) and the architecture test enforces it. Cross-tenant reads are limited to membership checks by learner id, the outbox worker and the worker's tenant discovery (an asserted exemption); each tenant is then processed under its own scope.
+  - **Request inputs:** all are typed `Get::req` values, validated by allow-lists. No request supplies a tenant, actor or learner to streak code.
+  - **Admin writes:** go through `RequestGuard` (manage + CSRF + POST).
+  - **Forged requests:** adversarial tests show refused or forged settings requests (no manage 403, forged or missing CSRF 419, signed out 401, GET 405, a posted internal marker 422, a posted tenant id 422) change neither the mode, the module nor the marker.
+  - **Real Forma, learner probing admin endpoints:** a learner's GETs to admin settings, reports, export and profile are refused (403); their forged POSTs are redirected away by Forma before the controller and change nothing.
+  - **Logs and exports:** new log lines carry no data; exports carry only figures.
+- **UI and reports** (real Forma, 1440 and 390 px):
+  - **Screens checked:** learner Hub, Seven-Day card, leaderboard, achievements and activity; admin directory, profile, leaderboard, settings and the three reports.
+  - **States checked:** sorting by streak; the stale-summary "Updating" state; module off; expired and empty states.
+  - **Exports:** CSV, **Excel** and PDF agree with the screen. Excel used an isolated web image with `ext-zip` copied from a same-API PHP 8.1 build; the image was removed afterwards. Excel streak values match the screen and CSV (3, 1, 1, 1, 0) for all three reports.
+- **Installation and upgrade:**
+  - **Fresh install** through the Plugin Manager on a clone with the plugin removed: 28 tables, `tools/schema.php check` clean, tenant-aware unique keys present, re-run idempotent.
+  - **Upgrade** of a populated clone: identical row counts in every table, an identical XP ledger checksum, and identical data over every original `user_achievements` column; only the approved `tenant_uq` column was added.
+  - **Three engines:** fresh installs, legacy and TU upgrades, and interrupted / re-run migrations are covered by the schema suites in the matrix.
+- **Performance and load** (full `GMF_PERF=1` suite on the final code, all 12 performance tests passing on every engine; medians):
+
+  | | MySQL 8.0 | MariaDB 10.11 | SQL Server 2022 |
+  |---|---|---|---|
+  | Learner Hub streak view (180 / 1,095 days of history) | 2.0 / 11.0 ms, 1 statement | 3.5 / 11.6 ms | 3.7 / 20.4 ms |
+  | Learner leaderboard page with streaks (5,000-learner tenant) | 59 ms | 63 ms | 65 ms |
+  | Report sorted by streak, page 1 (20,000-learner tenant) | 327–395 ms | 207–326 ms | 81–162 ms |
+  | Report deep page (page 1,999) | same statements and rows as page 1 | same | same |
+  | CSV export by streak (20,000 rows) | 0.8–2.0 s, under 2 MB | 0.8–1.1 s | 1.6–3.3 s, under 2 MB |
+  | Settings save with a mode change | 11 ms, 8 statements | 7 ms | 19 ms |
+  | Summary rebuild, 20,000 learners (worker runs of 5,000) | 1.9 s (10,404 / s) | 1.6 s (12,869 / s) | ~9.6 s (2,093 / s) |
+  | CLI first rebuild, 10,000 learners × 30 days | 3.4 s (2,910 / s) | 2.5 s (3,938 / s) | 11.3 s (882 / s) |
+  | Achievement reconciliation, 3,335 qualifying learners / 5,004 unlocks with XP | 86 s, 5 runs (39 / s) | 62 s, 4 runs (54 / s) | 290 s, 12 runs (12 / s) |
+  | Statements per reconciled learner; peak memory | 38.6; +0.1 MB | 38.6; +0.15 MB | 38.6; +0.1 MB |
+  | Idle worker run once reconciled | 7 statements, 92 ms | 7, 72 ms | 7, 95 ms |
+  | Live evaluation per event | 3–11 statements, 2.5–7.4 ms | 1.9–5.2 ms | 2.6–18.5 ms |
+  | Live unlocks while a background reconciliation unlocks the same achievement (lock contention) | median 17 ms, max 23 ms | median 14 ms, max 17 ms | median 65 ms, max 134 ms |
+
+  - **Concurrency:** concurrent learner events (separate processes) are covered by the S2, S6 and S7 integration tests: one unlock, one XP entry, one notification.
+  - **Worker recovery:**
+    - a crashed run leaves the cursor where it was, so the next run re-evaluates that batch harmlessly (tested);
+    - a failing learner is retried on the next pass (tested);
+    - rebuilds resume from their cursor (S3 / S5).
+  - **Practical limits:**
+    - one worker run (default 5,000 learners / 20 s) completes a summary rebuild for about 5,000 learners on every engine.
+    - Achievement reconciliation is bound by the unlock path: roughly 2,000–5,000 unlocks per minute on MySQL / MariaDB and ~700 on SQL Server, on these test containers.
+    - A one-off catch-up of tens of thousands of unlocks on SQL Server takes several minutes of worker time; use a larger `--streak-seconds` or more frequent runs.
+    - Everything learner- or request-facing is constant-cost per page.
+  - **Memory:** the existing PDF report export benchmark (TCPDF, 1,000 rows) needs more than PHP's 128 MB CLI default; the suite ran with `memory_limit=512M`, which is what the Forma web configuration in this environment uses. That export is not part of streak tracking.
+- **Final verification** (on the final source tree):
+  - `tests/run-matrix.sh`: exit 0; 0 failures, errors, warnings and deprecations.
+
+    | Engine | Tests | Assertions | Skipped |
+    |---|---|---|---|
+    | MySQL 8.0 | 1,413 | 18,522 | 529 |
+    | MariaDB 10.11 | 507 | 9,259 | 12 |
+    | SQL Server 2022 | 507 | 7,632 | 14 |
+
+    The skips are the other engines' suites in each run plus the `GMF_PERF` performance tests, which ran separately and passed (12 / 12 per engine).
+  - **New S7 tests:** `StreakReleaseIntegrationTestCase`, 6 per engine:
+    - the end-to-end lifecycle;
+    - LMS calendar days in a non-UTC timezone;
+    - chained unlocks through reconciliation;
+    - a failing learner retried and a crashed run resumed;
+    - refused and forged settings requests;
+    - a brand-new tenant starting current.
+  - **Updated:** the S6 performance test (profiling + lock contention) and the concurrency worker (reconciliation time budget).
+  - **Fixed during S7 verification:** the performance suite found that S6's fresh-mode read had stopped a brand-new tenant's settings from initialising its "current" marker. It failed safe ("Updating" until the first worker run) but regressed S5's guarantee; fixed and covered by a test and a mutant.
+  - **Mutation tests** (run after the matrix, never concurrently): 25 behavioural security / correctness mutants across S1–S7. Every source was restored byte-for-byte (SHA-256 over the whole plugin).
+    - **Strict accounting:**
+      - a clean baseline run must pass first (364 unit + 126 MySQL integration tests);
+      - a mutant counts as killed only if the run completed the same number of tests and a named test failed;
+      - an invalid file (`php -l`), a crash or skipped tests never counts as killed.
+    - **Result: 23 / 25 killed.** They cover:
+      - actor attribution, Poll exclusion, the LMS calendar day, tenant-scoped day records, the grace day, expired as current;
+      - the rebuild marked current despite failures, stale summaries trusted, a mode change not invalidating;
+      - unscoped report and candidate queries, expired-not-0 in reports, the worker without tenant scope;
+      - current-instead-of-longest, the cached summary trusted, rewards while disabled, mode ignored, future days, reconciliation from stale summaries;
+      - no chaining, one failing learner aborting the batch, failed learners never retried, a brand-new tenant never current.
+    - **2 equivalent mutants**, each guarding a property enforced by a second, independent layer:
+      - "unlocked / revoked achievements re-evaluated": `AchievementService::unlock()` still refuses an already-unlocked row;
+      - "per-run cache shared between learners": `startRun()` clears the cache on every one-learner run.
+      Companion mutants removing **both** layers were each killed (2 / 2):
+      - by the revocation tests (S6 and M7);
+      - by the bounded reconciliation test.
+
+*Operations guide (Streak Tracking)*
+- **Install / upgrade:** use the Forma Plugin Manager (install or update), as for any release. The installer creates or upgrades every table in place, verifies the canonical schema, keeps existing data and never deletes history. After upgrading:
+  - run the event worker once: it rebuilds each tenant's cached summaries (tenants from before S5 have no marker) and performs the one-time S6 achievement reconciliation;
+  - check `tools/schema.php check`.
+- **Worker scheduling:** `php plugins/Gamification/tools/process-events.php run` must run regularly, for example every minute via cron or the Forma scheduler task. It:
+  - delivers queued events;
+  - cleans old outbox rows;
+  - advances summary rebuilds after a qualifying-mode change;
+  - reconciles streak achievements.
+  It is bounded and safe to run concurrently. Without it, events stay queued, reports keep showing "Updating" after a mode change, and reconciliations wait. A large catch-up can use `--streak-learners` / `--streak-seconds`.
+- **CLI:**
+  - **Rebuild a tenant or a learner:** `php plugins/Gamification/tools/streaks.php rebuild --tenant=<id>|enterprise [--user=<id>] [--batch=200] [--max-runtime=0]`.
+    - It recomputes cached summaries from the day records under the current mode.
+    - It never grants anything. A full, failure-free run marks the summaries current and owes a reconciliation that the worker performs through the achievement engine.
+    - Use it after direct database edits to day records.
+  - **Backfill:** `streaks.php backfill` is a no-op by design. There is no reliable actor evidence for historical activity.
+- **Tenant-specific settings:** each tenant (Cloud tenant id, Enterprise NULL) has its own qualifying mode, `module_streaks` and freshness marker.
+  - **Changing the mode:** learner screens and the admin directory / profile update at once. Reports show "Updating" until the worker's rebuild completes, then the worker reconciles achievements.
+  - **Switching the module off:** hides streak UI and stops new streak unlocks. Recording continues and history is kept.
+  - **Switching it on:** requests a reconciliation.
+- **Achievement and revocation policy:**
+  - "Learning streak" achievements use the **longest** run of consecutive qualifying days under the current mode, with the threshold as the target (1–1,000,000).
+  - Unlocks are permanent. Expiry, mode changes and module off never revoke.
+  - Only an administrator's audited manual revoke does; it keeps paid rewards and is never re-earned automatically.
+- **Monitoring and troubleshooting:**
+  - **Health:** `process-events.php status` gives queue health. The worker's `streak_summaries` output reports `tenants`, `learners`, `updated`, `failed`, `pending`, `reconciled`, `unlocked` and `reconcile_failed`.
+  - **Settings indicators:** "updating" (with done / total) and "being checked".
+  - **Reports stuck on "Updating":** check the worker runs. Persistent `failed` or `reconcile_failed` means a learner keeps failing; see the PHP error log line "[Gamification] Streak achievement reconciliation: learner N failed (Class)", then fix the cause. The next run retries automatically.
+  - **A learner believed to qualify but not unlocked:**
+    - check the module is on and the mode is right;
+    - check the learner's day records;
+    - check the unlock was not revoked;
+    - the learner's next event re-evaluates them, as does a reconciliation (re-save the achievement or re-enable the module).
+- **Rollback:**
+  - **Recommended:** take a database backup before upgrading production. To roll back, restore that backup **together with** the previous plugin code.
+  - **Why:** the schema changes are additive (new columns such as the outbox actor columns and `streak_log` categories, tenant-aware keys, an internal settings row). The plugin keeps no down-migration, by design (S1 / TU).
+  - **Code-only rollback is untested:** leaving the upgraded database in place keeps earned achievements, XP and day history. The previous runtime does not use the new columns. However, the previous version's installer verification may report the newer schema as unexpected, so do not run the previous version's Plugin Manager update against an upgraded database without testing it first.
+  - **Never** drop tables to roll back: that deletes learner history.
+- **Capacity guidance** (from the benchmarks above): a single worker handles, per run, ~5,000 learners of summary rebuild in seconds on every engine. A reconciliation that unlocks with XP at about 35–49 learners per second on MySQL / MariaDB and about 10–11 per second on SQL Server (the established unlock path). Plan a one-off large catch-up on SQL Server (for example a new low-threshold achievement in a tenant of tens of thousands of learners) as several worker runs, or one run with a larger `--streak-seconds`. Learner reads and report pages stay constant-cost per page; exports stream.
+
+
+### Whole-Plugin Completion (2026-10-19): ACCEPTED FOR RELEASE PREPARATION; NOT COMMITTED
+
+Started after the S7 approval, with the instruction to complete the plugin within the accelerated sprint. The audit of this document against the code and tests is in §0; it found three release-relevant gaps, all inside the plugin, and fixed them. No migration, no core or Tiga file, no change to XP ledger semantics or to badge / achievement revocation.
+
+#### 1. Course-Achievement Tenancy (was DEFERRED)
+
+- **Gap:** `AchievementSourceRepository` counted a learner's Forma course completions, LO completions, course tests and certificates by learner id only. Where Forma multitenancy has added `tenant_id` to `learning_course` / `learning_test` / `learning_certificate`, another tenant's (or the main instance's) course could unlock a tenant's achievement. The Engagement report and the course pickers already applied the tenant.
+- **Decision (inferred, reversible):** the plugin follows Forma's own rule, core `getTenantQuery()`: `= tenant` on a Cloud tenant, `IS NULL` on the main instance, and no filter where the column does not exist (an install without multitenancy behaves exactly as before). This matches the Engagement report, so a report's "courses completed" and the achievement count agree.
+- **Change:** `lmsTenant()` / `hasTenantColumn()` (column read once per repository instance):
+  - course completions: `lms_course` is scoped;
+  - LO completions: the LO's course is scoped;
+  - course tests: `lms_test.tenant_id` is scoped;
+  - course certificates: the certificate's course is scoped;
+  - aggregated certificates: `lms_certificate.tenant_id` is scoped (`lms_certificate` added to the read-only LMS allow-list).
+- **Existing unlocks:** stay unlocked, because unlocks are permanent. No data is rewritten.
+- **Tests:** `CourseAchievementTenancyIntegrationTestCase` (2 tests, three engines):
+  - A, B and main-instance rows for every source;
+  - an unlock that needed foreign courses no longer happens;
+  - the existing `AchievementRuntimeIntegrationTestCase` proves the no-column case is unchanged.
+
+#### 2. Notifications delivery (was NOT STARTED)
+
+- **Gap:** rewards queued `learning_gamification_notifications` rows (M4 / M5), but nothing ever delivered them. The toast UI was used only by the Settings preview.
+- **Change:**
+  - `NotificationService::deliver()` plus `NotificationRepository::pending()`, `claim()` and `expire()`.
+  - POST endpoint `lms/gamification/notifications`, guarded by `RequestGuard::learnerWrite()` (sign-in, CSRF, POST). It returns only the signed-in learner's rows in their tenant.
+  - Each row is claimed by a conditional `UPDATE … WHERE shown_at IS NULL` before it is returned, so it is delivered at most once, also across tabs. A claim that fails on a lock conflict leaves the row for the next poll.
+  - Rows that must not be displayed are claimed with `dismissed_at` set: their kind is switched off, Achievements is off, or the celebration level is "none".
+  - Nothing is claimed while the Notifications module or Gamification is off.
+  - Rows older than 48 hours expire unseen, so a long backlog never floods a learner (the real clone held 4,123 such rows).
+  - At most 8 toasts per call.
+  - Toast text comes from the stored payload and the tenant's terminology. It is escaped by the renderer, and icons are validated as Lucide names.
+  - `gamification-learner.js` polls on page load, every 30 s while the page is visible, on refocus, and after a vote or quiz submission.
+  - Rows are never deleted: the learner Activity feed reads `level_up` rows.
+- **Limit:** toasts appear on the Gamification learner pages only. Elsewhere in the LMS they need a core page hook (§0.6).
+- **Tests:** `NotificationIntegrationTestCase` (6 tests, three engines):
+  - delivery once to the own learner;
+  - A / B / Enterprise isolation;
+  - every setting;
+  - backlog expiry and batch bound;
+  - a deterministic double-claim race;
+  - 4 concurrent requests (each row delivered exactly once).
+
+#### 3. Admin Leaderboards export (was a demo toast)
+
+- **Change:** the CSV / Excel / PDF menu still showed "Demo only — no file was generated". It now downloads the Leaderboard report (M9B1) for the standings shown: the default period and the search. It uses the existing server-side export, so the file's content is unchanged.
+
+#### Verification
+
+- **Matrix:**
+  - Completion tree (before the final hardening): MySQL 1,427 tests / 18,590 assertions; MariaDB 514 / 9,310; SQL Server 514 / 7,684. Exit 0.
+  - **Final tree:** MySQL 1,429 tests / 18,595 assertions / 537 skipped; MariaDB 515 / 9,315 / 12; SQL Server 515 / 7,689 / 14. Exit 0. The skips are the GMF_PERF benchmarks and the other driver's classes.
+- **Performance:** `GMF_PERF=1` MySQL, 12 / 12.
+- **Mutants:** 21, all restored by SHA-256:
+  - 19 killed, 2 equivalent (#9 and #10, below);
+  - Course-Achievement Tenancy: 7 of 7 killed;
+  - Notifications: 12 of 15 killed on the first run, plus 2 of 2 on the rerun.
+
+  Details:
+  - #8 (claim not conditional) **survived** the first run: on MySQL a same-second double update changes no row, so the parallel test could not tell the difference. The deterministic double-claim test was added; the rerun **killed** it, along with a companion (claim not limited to the learner).
+  - #9 (pending rows of all learners) is **equivalent**: the claim re-checks the learner.
+  - #10 (pending rows of all tenants) is **equivalent**: `Db::update` always applies the tenant scope.
+- **Real Forma:** an isolated `forma_rc` clone of `forma_real`.
+  - The plugin update succeeded, with no schema change.
+  - An admin awarded +120 XP. On the next Hub visit the learner saw "+10 XP", "Level Up! … Level 2 — Explorer" and "+120 XP" exactly once. The 24 older backlog rows expired unseen, and navigating to another page showed nothing.
+  - The endpoint: a valid POST returns JSON; a GET returns 405; a forged CSRF POST is refused by Forma core, which ends the session.
+  - With XP toasts switched off, two new XP rows were claimed as not displayed.
+  - A 390 px toast fits with no page overflow.
+  - The Leaderboards export downloaded real CSV and PDF files. The streak column showed "Updating" until one worker run made the summaries current, which is S5 behaviour.
+  - All 14 admin and 8 learner pages returned 200, with no browser errors.
+  - The clone and its config were removed; `forma_real` is checksum-identical to its baseline.
+
+#### GO / NO-GO (whole plugin)
+
+**GO for release readiness** of the Gamification plugin on this source tree, subject to:
+1. review and approval of the uncommitted changes (S5–S7 and this completion);
+2. an explicit commit and deployment decision.
+
+This is **not** authorization to deploy to production.
+
+Evidence:
+- every §0.4 area is COMPLETE or COMPLETE (LIMIT);
+- three-engine matrix green on the final tree;
+- mutants killed or proven equivalent;
+- real-Forma acceptance of the new behaviour on an isolated clone;
+- no destructive migration;
+- tenant isolation, authorization, CSRF and reward idempotency unchanged or strengthened.
+
+Not blocking, carried as known limits (§0.6):
+- toasts and the homepage widget outside the Gamification area need an approved core hook;
+- "Active learners" and `learning_hours` need product definitions;
+- forum rewards are out of scope.
+
+**Before production:**
+- a staging run of `tools/process-events.php` from cron, as in the S7 operations guide;
+- the plugin update in a maintenance window, as in Tenant-Aware Grant Uniqueness;
+- a backup.
+
+### Final Release Preparation (2026-10-19): RELEASE-READY — AWAITING COMMIT / DEPLOYMENT APPROVAL; NOT COMMITTED
+
+The Whole-Plugin Completion report was accepted for release preparation, subject to the adjustments below. Course-Achievement Tenancy is kept exactly as implemented, following Forma's own tenant ownership (core `getTenantQuery()`).
+
+#### 1. Configurable notification expiry
+
+- **New setting:** `notification_expiry_hours` (integer, default **48**, valid 1–720), per tenant.
+  - On the Settings page under Notifications, as "Show rewards earned in the last (hours)".
+  - Audited and validated like every other setting.
+  - "Reset to defaults" returns it to 48.
+- **No migration:** the row is added on first use like every other setting.
+- `NotificationService` expires a learner's undelivered rows older than the tenant's own value; another tenant's setting never applies. Tenant isolation and once-only delivery are unchanged.
+- **Defect fixed:** the existing "Show achievement popups" switch (`show_popups`, "Show celebration toasts when learners earn rewards") was ignored by delivery. Delivery now runs only while Gamification, the Notifications module and that switch are all on. While any is off, nothing is claimed and rows wait; on re-enable only rows inside the expiry window are shown.
+
+#### 2. Notifications on the whole LMS learner experience: no core change needed
+
+- **Investigation:**
+  - The only per-page hooks in `appLms/index.php` named for features are other plugins' events (`core.tiga.*`, `core.ai.widget`, `knowledge.repository.widget`), which were ruled out earlier (§13) to avoid coupling.
+  - Forma core also fires a generic event, **`lms.layout.selecting`**, from `LMSTemplateModel::selectLayout()`. It runs in `LMSTemplateController`'s constructor, i.e. at `LMSTemplateController::getInstance()->show()` (`appLms/index.php`, the only caller), **once per full learner page**:
+    - after the plugins' `Event.php` listeners are registered and the request's controller has run;
+    - before `Layout::render()` writes the page head;
+    - AJAX / JSON actions exit earlier and never reach it.
+
+  Core already listens to it (`ProfileLmsController`). Both LMS layouts (`lms_user`, `lms`) render the `page_head` and `scripts` zones and load Lucide.
+- **Implementation** (plugin only): `Event.php` registers one listener that calls `Integration\NotificationFeed::inject()`. It never changes the layout. On a learner page it adds:
+  - the toast stylesheet (`gamification-toast.css`, 6 KB, split out of `gamification.css`, every selector `gmf-` prefixed);
+  - `gamification-core.js` and `gamification-notify.js` (the poller, split out of `gamification-learner.js`);
+  - the toast container, through Forma's own `Util::get_css` / `get_js` / `cout()`.
+
+  The reward and notification logic stays in the plugin. The container points at `lms/gamification/notifications` (own learner, own tenant, CSRF, once-only).
+- **No feed when:**
+  - the user is a guest or lacks the Gamification `view` role;
+  - the schema is not ready or the tenant context does not match;
+  - celebrations are off;
+  - the page is a Gamification page (which renders its own container).
+- **Never breaks a page:** any failure is logged and the page renders as if the plugin were absent.
+- **Permission fix found by the real-Forma check:** inside a course, Forma's LMS `checkPerm()` asks for the course-private role (`/lms/course/private/<id>/gamification/view`), which learners do not hold. So the feed, and the Gamification learner controller with its notifications endpoint, refused inside courses. Both now check the public role (`checkPerm(..., 'gamification', true)`, `/lms/course/public/gamification/view`), the same role the learner already holds outside a course.
+- **Core change considered and not needed:** a dedicated `Events::trigger('lms.page.widgets')` in `appLms/index.php` would be the cleaner long-term hook. If Forma ever stops firing `lms.layout.selecting` per page, the feed silently disappears (delivery on Gamification pages is unaffected); that one-line core event would then be the fallback. **No core Forma file was modified.**
+
+#### 3. Delivery safety
+
+| Case | How it is safe | Evidence |
+|---|---|---|
+| Multiple tabs | Each row is claimed by `UPDATE … WHERE id AND user AND shown_at IS NULL` before it is returned | Deterministic double-claim test; 4 concurrent requests deliver each row exactly once; real Forma: two tabs of one session loading after an award showed the toast in exactly one |
+| Expired messages | Rows older than the tenant's expiry are claimed with `dismissed_at` before any delivery; a failed expiry delivers nothing in that call | Default 48 h and per-tenant setting tests (A uses 2 h, B keeps 48 h); real Forma: with 1 h, a 2-hour-old row was dropped and newer rows shown |
+| Disabled types | Per-kind switches, Achievements off, celebration level "none": claimed as not displayed | Settings test for every switch; real Forma: XP toasts off |
+| Module / popups / Gamification off | Nothing claimed, no feed on the page; rows wait inside the expiry window | Tests and real Forma (no assets, no container, row pending; delivered later once re-enabled) |
+| Concurrent requests | Conditional claim; `Db::update` always tenant-scoped | Concurrency test (4 processes), three engines |
+| Database deadlocks / lock timeouts | A failed expiry returns no toasts; a failed claim leaves the row for the next poll; the endpoint never errors | MySQL / MariaDB: another session holds the learner's rows, 1 s lock wait timeout. The call returns nothing without error, nothing is claimed or lost, and the row is delivered once after release. SQL Server (lock waits are unbounded by default): another process holds the rows for 2 s while a delivery runs. The delivery waits, then delivers once, and the expired row is dropped unseen. |
+| Forged requests | POST + Forma CSRF signature + sign-in; GET is 405 | Real Forma: valid POST JSON, GET 405, forged POST ends the session (Forma core) |
+
+Delivery is at most once: a toast claimed by a page that is closed within a second may not be seen. This is the trade-off for never showing one twice.
+
+#### 4. Verification
+
+- **Matrix finding (test harness, not product code):** the first SQL Server run showed the lock-conflict test had not held a lock: SQL Server refuses a bare `BEGIN TRANSACTION` in a prepared statement, and the test's raw helper reports errors as a return value, which was ignored. The test now asserts every setup statement and uses the driver's own transaction API. SQL Server also does not keep a `SET LOCK_TIMEOUT` sent this way, so there it uses a holding process instead.
+- **Focused tests:** unit 368 (incl. `NotificationFeedTest` and the updated `Event.php` architecture test); `NotificationIntegrationTestCase` 8 on three engines; settings and streak-release fixtures updated for the new field.
+- **Final three-engine matrix** (final source tree): MySQL 1,437 tests / 18,652 assertions / 539 skipped; MariaDB 517 / 9,330 / 12; SQL Server 517 / 7,701 / 14. Exit 0. The skips are the GMF_PERF benchmarks and the other driver's classes.
+- **Mutants for the new code:** 7 / 7 killed, all restored by SHA-256:
+  - popups switch ignored;
+  - expiry setting ignored;
+  - expiry range not validated;
+  - a second container on Gamification pages;
+  - feed without the view permission;
+  - feed for guests;
+  - feed while celebrations are off.
+
+  The controller and feed permission check (`checkPerm`'s public flag) has no PHPUnit seam; it was verified on real Forma inside a course.
+- **Real Forma** (isolated `forma_rel` clone of `forma_real`):
+  - **Feed placement:** the plugin update succeeded. The feed appeared once on My Courses (the landing page), Catalogue, Certificates, a course page as the admin and as a learner, and the Gamification Hub (its own container, no duplicate). It loads only the 6 KB toast stylesheet, not `gamification.css`.
+  - **Pages without the feed:** admin pages, and every learner page while popups are off.
+  - **Delivery:** rewards were shown on non-Gamification pages; the two-tab, expiry-setting and popups checks are in the table above.
+  - **Settings page:** shows the expiry field (48, 1–720); the toast preview renders with the split stylesheet.
+  - **Screens:** all 14 admin and 8 learner screens return 200, with no browser errors and no mobile overflow.
+  - **Clean-up:** the clone was removed; `forma_real` is unchanged and the 11 local-only files are intact.
+
+#### Release status
+
+**RELEASE-READY.** Every §0.4 area is COMPLETE, and the remaining items are product decisions or optional (below). This is not authorization to commit, merge or deploy; each needs your explicit approval.
+
+#### Remaining limitations
+
+| Item | Kind | Notes |
+|---|---|---|
+| LMS homepage summary widget | Optional / core hook | The dashboard content has no plugin placement point. The `lms.layout.selecting` feed could add it by script, but positioning it inside core dashboard markup is fragile. A small core event in the dashboard template is the clean route. |
+| Feed depends on `lms.layout.selecting` | Dependency | A Forma upgrade that stops firing it per page would remove toasts outside the Gamification area only. Fallback: an approved one-line core event. |
+| At-most-once toasts | Design | See §3 above. |
+| "Active learners" KPI, `learning_hours` type | Product decisions | Need definitions. |
+| Forum-activity rewards | Out of scope | Needs a core event. |
+
+#### Deployment checklist
+
+1. **Approve and commit** the uncommitted work (S5–S7, Whole-Plugin Completion, Final Release Preparation) on `feat/gamification-rebuild`, then review / merge per the team's process. The 11 local-only files are not part of it.
+2. **Back up** the production database (all `learning_gamification_*` tables at least) and the plugin folder.
+3. **Maintenance window:** run the plugin update (Plugin Manager or `files/tmp/gmf-plugin.php update` equivalent).
+   - It is additive and idempotent, with no destructive step; the manifest is unchanged at `0.7.0`.
+   - On SQL Server Standard / Express the Tenant-Aware Grant Uniqueness index build pauses grant writes for its duration (see that section).
+   - Confirm the installer's schema verification passes.
+4. **Event worker:** schedule `php plugins/Gamification/tools/process-events.php run` every minute from cron (S7 operations guide). Run it once by hand and check `status`.
+5. **Settings per tenant:** review Notifications (expiry hours, per-kind switches, celebration level, position) and "Show achievement popups". Also review streak mode, leaderboard defaults and modules.
+6. **Smoke test as a learner:** earn a reward (or award XP as an admin) and see the toast once on My Courses and inside a course. Then open each Gamification learner page.
+7. **Smoke test as an admin:** open all 14 admin pages, a report export (CSV / Excel / PDF), and the Leaderboards export.
+8. **Monitor:**
+   - the PHP error log for `[Gamification]` lines (feed, delivery, worker);
+   - `process-events.php status` for failed events;
+   - the Settings page streak status.
+9. **Rollback:**
+   - Turning off "Show achievement popups" or the Notifications module stops all toasts at once, with no data change.
+   - Deactivating the plugin keeps all data (§46 M0).
+   - Schema rollback is forward-fix only (Tenant-Aware Grant Uniqueness).
 
 ### Milestones (in order; each ends in a reviewable, tested state)
 
@@ -5218,8 +6131,11 @@ Measured on the isolated test servers. Each case starts from the released schema
 | M9 | Reports on real data — **COMPLETE** (M9B1 + M9B2) | M9B1: Learner Summary, XP / Transactions, Badges & Achievements, Leaderboard via providers with SQL-level filter, sort and page. M9B2: Challenge, Quiz, Poll (privacy threshold), Engagement | Report totals match the ledger; exports match the page (met, see M9B1 and M9B2) |
 | — | Cross-Tenant Join Hardening Audit — **COMPLETE** | Every tenant-owned referenced object in all read-model joins and cross-definition aggregates scoped by its own predicate; the five deferred M9B2 findings, 4 companions and a 14-query aggregate class fixed | Met: leaks reproduced then fixed; Cloud A/B and Enterprise tests; 51 / 51 behavioural security mutants killed; plugin-wide scan |
 | — | Tenant-Aware Grant Uniqueness — **COMPLETE — APPROVED** | Tenant-aware unique keys on `user_badges` / `user_achievements` (design and implementation above) | Met: collision fixed on three engines (behavioral, four directions); Enterprise uniqueness kept; new key verified before the old one is dropped; interrupted / rerun upgrades tested; 12 / 12 mutants killed |
+| — | Streak Tracking — **S1–S7 APPROVED** | Authoritative day records + cached summary (design above), actor attribution, rebuild, learner / admin UI, reports, streak achievements | S1: tenant-aware day key, calculator, repository, 16 / 16 mutants. S2: actor attribution, StreakTracker, three-engine tests, 14 / 14 mutants. S3: rebuild CLI, backfill no-op, benchmarks, three-engine tests, 25 / 25 mutants. S4: learner Hub, Seven-Day card and leaderboard from the day records, 20 / 20 mutants. S5: admin directory / profile / leaderboard, three reports with database-side effective-streak sorting, summary freshness marker and background rebuild after a mode change, 23 / 23 mutants. S6: learning-streak achievements through the established engine (longest run from the day records), live and reconciled after rebuilds / re-enabling / catalog changes, 21 / 21 mutants. S7: final verification, chained unlocks, failure isolation, SQL Server profiling, operations guide; 23 / 25 mutants + 2 equivalent (companions 2 / 2) (above) |
+| — | Whole-Plugin Completion — **IMPLEMENTED — AWAITING APPROVAL** | Course-Achievement Tenancy, Notifications delivery, admin Leaderboards export, §0 re-audit | Met: three-engine matrix on the final tree; 19 / 21 mutants killed + 2 equivalent; real Forma clone acceptance; GO for release readiness (above) |
+| — | Final Release Preparation — **RELEASE-READY — AWAITING COMMIT / DEPLOYMENT APPROVAL** | Configurable notification expiry, "Show achievement popups" honoured, LMS-wide toasts through Forma's existing `lms.layout.selecting` event (no core change), delivery-safety tests, deployment checklist | Met: final three-engine matrix green; 7 / 7 mutants; real Forma clone acceptance (above) |
 | M10 | Verification | Tenant isolation pass, both-driver regression, responsive UI regression, §0 updated | All acceptance criteria met |
 
 ---
 
-**STATUS (2026-09-29): PHASE 2 (UI) COMPLETE — PHASE 3 (BACKEND FOUNDATION) IN PROGRESS: M0 + M1 (`ce840eea6`), M2 (`19cd43a92`), M3 (`fcf5af426`) COMPLETE; M4 (`ec19aa114`) COMPLETE; M5 (`123d5110e`) COMPLETE; M6 (`b38ebfba5`) COMPLETE; installer fix (`84f422442`) COMPLETE, real Plugin Manager install succeeded; Phase 4A COMPLETE; Phase 4B (event coverage & reliability hardening) COMPLETE; Phase 4C (persistent event outbox) COMPLETE (`7d36ba511`); Phase 5A (Challenge runtime) COMPLETE (`240688273`); Phase 5B (Poll runtime) COMPLETE (`dc4231f27`); Phase 5C (Quiz runtime) COMPLETE (`993254265`); M7 (Achievements & Leaderboards runtime) COMPLETE (`47371c28f`); M8a (Gamification read models) COMPLETE (`6c103953a`); M8b (Administrative gamification operations) COMPLETE (`dbe1ec939`); M9A (Reports audit) approved; M9B1 (first four reports on real data) COMPLETE (`90d599a21`); M9B2 (Challenge, Quiz, Poll, Engagement reports + referenced-object tenant hardening) COMPLETE, awaiting review — M9 Reports COMPLETE; Cross-Tenant Join Hardening Audit COMPLETE; Tenant-Aware Grant Uniqueness COMPLETE — APPROVED; Course-Achievement Tenancy DEFERRED; Streak NOT STARTED; Notifications NOT STARTED**
+**STATUS (2026-10-19): ALL PHASES M0–M9, 4A–4C, 5A–5C, XT, TU AND STREAK TRACKING S1–S7 COMPLETE AND APPROVED; WHOLE-PLUGIN COMPLETION ACCEPTED; FINAL RELEASE PREPARATION DONE — RELEASE-READY. S5–S7, COMPLETION AND RELEASE PREPARATION NOT COMMITTED; NOT DEPLOYED. Commit, merge and deployment each await explicit approval (see Final Release Preparation: deployment checklist).**

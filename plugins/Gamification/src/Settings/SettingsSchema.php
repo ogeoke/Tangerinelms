@@ -54,6 +54,8 @@ final class SettingsSchema
         'notify_badge' => [self::BOOL, true],
         'notify_achievement' => [self::BOOL, true],
         'notify_level_up' => [self::BOOL, true],
+        // Undelivered celebrations older than this are dropped unseen (NotificationService), 1 hour .. 30 days.
+        'notification_expiry_hours' => [self::INT, 48, ['min' => 1, 'max' => 720]],
         // Leaderboard, streak, privacy
         'leaderboard_default_period' => [self::ENUM, 'all-time', ['options' => ['all-time', 'month', 'week']]],
         'leaderboard_default_scope' => [self::ENUM, 'global', ['options' => ['global', 'department', 'course']]],
@@ -100,7 +102,8 @@ final class SettingsSchema
     /** Internal bookkeeping keys stored alongside the settings (never shown or posted). */
     public static function isInternal(string $key): bool
     {
-        return $key === self::LEGACY_MIGRATED || $key === \Plugin\Gamification\Install\SchemaInstaller::MARKER;
+        return $key === self::LEGACY_MIGRATED || $key === \Plugin\Gamification\Install\SchemaInstaller::MARKER
+            || $key === \Plugin\Gamification\Repositories\StreakSummaryStateRepository::KEY;
     }
 
     public static function type(string $key): string

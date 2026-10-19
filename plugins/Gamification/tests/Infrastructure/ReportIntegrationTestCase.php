@@ -131,7 +131,7 @@ abstract class ReportIntegrationTestCase extends M7IntegrationTestCase
         $this->assertSame('Unnamed learner', $by[self::learner($t, 5)]['learner']);
         $this->assertSame([1, 1], [$by[$ada]['badges'], $by[$ben]['badges']], 'Badges earned: historical grants, the revoked one included');
         $this->assertSame([1, 1], [$by[$ada]['achievements'], $by[$ben]['achievements']], 'Achievements earned: historical unlocks, the revoked one included');
-        $this->assertNull($by[$ada]['streak'], 'Streak is not tracked: no value, never 0');
+        $this->assertSame([0, 0], [$by[$ada]['streak'], $by[$ada]['longest_streak']], 'no qualifying activity: 0 (Streak Tracking S5)');
         $this->assertSame('Ada Alpha', $by[$ada]['learner']);
         // Sort, status, level and learner filters, search.
         $this->assertSame([$ada, $di, $ben], array_slice(self::col($this->report($t, ['report' => 'learner_summary', 'sort' => 'xp', 'dir' => 'desc'])['rows'], 'learner_id'), 0, 3));
@@ -154,7 +154,7 @@ abstract class ReportIntegrationTestCase extends M7IntegrationTestCase
         $this->assertSame([1, 2], self::col($r['rows'], 'rank'));
         $this->assertSame([640, 300], self::col($r['rows'], 'xp'));
         $this->assertSame([0, 1], self::col($r['rows'], 'badges'), 'Badges held: the revoked badge is not held');
-        $this->assertNull($r['rows'][0]['streak']);
+        $this->assertSame(0, $r['rows'][0]['streak'], 'no qualifying activity (Streak Tracking S5)');
         // The same learner on Learner Summary keeps the historical count.
         $summary = array_column($this->report($t, ['report' => 'learner_summary'])['rows'], null, 'learner_id');
         $this->assertSame(1, $summary[$ada]['badges']);
@@ -429,10 +429,10 @@ abstract class ReportIntegrationTestCase extends M7IntegrationTestCase
         rewind($out);
         $this->assertSame("\xEF\xBB\xBF", fread($out, 3));
         $header = fgetcsv($out, null, ',', '"', '');
-        $this->assertSame(['Rank', 'Learner', 'Level', 'Current XP', 'Badges earned', 'Achievements earned', 'Challenges', 'Quizzes', 'Polls', 'Streak'], $header);
+        $this->assertSame(['Rank', 'Learner', 'Level', 'Current XP', 'Badges earned', 'Achievements earned', 'Challenges', 'Quizzes', 'Polls', 'Current streak (days)', 'Longest streak (days)'], $header);
         $first = fgetcsv($out, null, ',', '"', '');
         $this->assertSame("'=HYPERLINK(\"http://x\") Comma, \"Quote\"\nLine", $first[1], 'formula neutralised; comma, quote and newline survive quoting');
-        $this->assertSame(['1', '640', 'Not tracked yet'], [$first[0], $first[3], $first[9]]);
+        $this->assertSame(['1', '640', '0', '0'], [$first[0], $first[3], $first[9], $first[10]], 'streaks export as plain numbers (S5)');
         $unranked = null;
         while (($line = fgetcsv($out, null, ',', '"', '')) !== false) {
             $unranked = $line;
@@ -450,7 +450,7 @@ abstract class ReportIntegrationTestCase extends M7IntegrationTestCase
         @unlink($xlsx);
         $this->assertStringContainsString('t="inlineStr"><is><t xml:space="preserve">=HYPERLINK(&quot;http://x&quot;)', $sheet);
         $this->assertStringNotContainsString("'=HYPERLINK", $sheet);
-        $this->assertStringContainsString('— Not tracked yet', $sheet);
+        $this->assertStringNotContainsString('Not tracked yet', $sheet, 'streaks are real (S5)');
         $this->assertSame(1, substr_count($sheet, '<autoFilter '));
     }
 

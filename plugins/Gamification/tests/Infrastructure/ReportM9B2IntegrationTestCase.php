@@ -531,7 +531,7 @@ abstract class ReportM9B2IntegrationTestCase extends M7IntegrationTestCase
         $this->assertSame([0, 0, 0, 30], [$get(5, 'challenges'), $get(5, 'quizzes'), $get(5, 'courses'), $get(5, 'xp')], 'reward rows alone are XP, not domain activity');
         $this->assertSame([1, 1], [$get(6, 'badges'), $get(6, 'achievements')], 'revoked awards stay historical activity');
         $this->assertSame([1, 1], [$get(7, 'courses'), $get(8, 'courses')], 'Forma completions in range, this tenant\'s courses, counted once, reward or not');
-        $this->assertNull($get(1, 'streak'));
+        $this->assertSame(0, $get(1, 'streak'), 'no qualifying activity (Streak Tracking S5)');
         $this->assertSame('2026-03-07 10:00:00', $get(4, 'last_activity'), 'the later anonymous answer (Mar 20) is never a learner\'s last activity');
         // Filters and sort.
         $this->assertSame(['L4 Engaged'], self::col($this->exported($t, ['report' => 'engagement', 'activity_type' => 'quizzes'] + self::MARCH), 'learner'));

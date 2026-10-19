@@ -43,9 +43,9 @@ final class GamificationReports
      * and export formatting (text, number, xp, date, datetime, learner,
      * rank, percent, status). `sort` marks the sortable columns.
      */
-    public static function definitions(): array
+    public static function definitions(?array $streaks = null): array
     {
-        $definitions = self::baseDefinitions();
+        $definitions = self::streakColumns(self::baseDefinitions(), $streaks);
         foreach ($definitions as &$definition) {
             foreach (['label', 'help', 'description'] as $field) {
                 if (isset($definition[$field])) {
@@ -77,6 +77,49 @@ final class GamificationReports
         return preg_replace('/\bXP\b/', \Plugin\Gamification\Services\TerminologyService::current()->xpPlural(), $text);
     }
 
+    public const STREAK_NOTES = [
+        'Current streak' => 'Consecutive LMS calendar days with qualifying activity (the current Streak qualifying activity setting), as of today - not limited by the date range. A streak not continued today or yesterday counts as 0.',
+        'Longest streak' => 'The longest such run the learner ever had (all time, not limited by the date range).',
+    ];
+
+    /**
+     * Streak Tracking S5: the streak columns for the tenant's state ($streaks
+     * from ReportCatalog::streaks(); null = shown and current). Module off:
+     * no streak columns. Cached summaries being rebuilt after a
+     * qualifying-activity change: the columns show "Updating" and cannot be
+     * sorted - a stale value is never shown or used to order.
+     */
+    private static function streakColumns(array $definitions, ?array $streaks): array
+    {
+        $shown = $streaks['shown'] ?? true;
+        $current = $streaks['current'] ?? true;
+        foreach ($definitions as &$definition) {
+            $columns = [];
+            foreach ($definition['columns'] as $column) {
+                if ($column[2] !== 'streak') {
+                    $columns[] = $column;
+                } elseif ($shown) {
+                    $columns[] = $current ? $column : [$column[0], $column[1], 'streak_pending', false];
+                }
+            }
+            $definition['columns'] = $columns;
+            foreach (self::STREAK_NOTES as $term => $note) {
+                if (!isset($definition['notes'][$term])) {
+                    continue;
+                }
+                if (!$shown) {
+                    unset($definition['notes'][$term]);
+                } elseif (!$current) {
+                    $definition['notes'][$term] = 'Updating: the Streak qualifying activity changed and the streak summaries are being rebuilt'
+                        . (($streaks['total'] ?? 0) > 0 ? ' (' . number_format((int)$streaks['done']) . ' of ' . number_format((int)$streaks['total']) . ' learners)' : '')
+                        . '. Values and sorting return when the update finishes. ' . $note;
+                }
+            }
+        }
+        unset($definition);
+        return $definitions;
+    }
+
     private static function baseDefinitions(): array
     {
         return [
@@ -91,14 +134,16 @@ final class GamificationReports
                     ['rank', 'Rank', 'rank', true], ['learner', 'Learner', 'learner', true],
                     ['level', 'Level', 'number', true], ['xp', 'Current XP', 'xp', true], ['badges', 'Badges earned', 'number', true],
                     ['achievements', 'Achievements earned', 'number', true], ['challenges', 'Challenges', 'number', true],
-                    ['quizzes', 'Quizzes', 'number', true], ['polls', 'Polls', 'number', true], ['streak', 'Streak', 'untracked', false],
+                    ['quizzes', 'Quizzes', 'number', true], ['polls', 'Polls', 'number', true],
+                    ['streak', 'Current streak (days)', 'streak', true], ['longest_streak', 'Longest streak (days)', 'streak', true],
                 ],
                 'notes' => [
                     'Rank' => 'Leaderboard rank by current XP (ties share a rank: 1, 2, 2, 4). Learners with no XP or a suspended account are not ranked (—).',
                     'Level / Current XP' => 'The learner\'s current level and current XP balance (awards minus deductions and reversals).',
                     'Badges / Achievements earned' => 'Every badge grant and achievement unlock ever recorded, including ones revoked later. Not limited by the date range.',
                     'Challenges / Quizzes / Polls' => 'Challenges completed, gamification quizzes passed and named polls answered in the date range. Anonymous polls are never attributed to a learner.',
-                    'Streak' => 'Not tracked yet.',
+                    'Current streak' => self::STREAK_NOTES['Current streak'],
+                    'Longest streak' => self::STREAK_NOTES['Longest streak'],
                 ],
             ],
             'xp_transactions' => [
@@ -163,13 +208,13 @@ final class GamificationReports
                 'sort' => ['rank', 'asc'],
                 'columns' => [
                     ['rank', 'Rank', 'rank', true], ['learner', 'Learner', 'learner', true],
-                    ['level', 'Level', 'number', true], ['xp', 'XP', 'xp', true], ['badges', 'Badges held', 'number', true], ['streak', 'Streak', 'untracked', false],
+                    ['level', 'Level', 'number', true], ['xp', 'XP', 'xp', true], ['badges', 'Badges held', 'number', true], ['streak', 'Current streak (days)', 'streak', true],
                 ],
                 'notes' => [
                     'Ranking' => 'Same standings and ranks as the Leaderboards page: all time ranks by current XP; this month / this week by the net XP of that period. Ties share a rank (1, 2, 2, 4). Search narrows the list without renumbering.',
                     'Badges held' => 'Badges the learner currently holds (revoked badges are not counted).',
                     'History' => 'Only the current standings are available: past rankings are not recorded.',
-                    'Streak' => 'Not tracked yet.',
+                    'Current streak' => self::STREAK_NOTES['Current streak'] . ' Sorting by it reorders the list; the rank stays the XP rank.',
                 ],
             ],
             'quiz_performance' => [
@@ -217,7 +262,7 @@ final class GamificationReports
                     ['learner', 'Learner', 'learner', true], ['xp', 'Net XP', 'xp', true],
                     ['courses', 'Courses', 'number', true], ['badges', 'Badges', 'number', true], ['achievements', 'Achievements', 'number', true],
                     ['challenges', 'Challenges', 'number', true], ['quizzes', 'Quizzes', 'number', true], ['polls', 'Polls', 'number', true],
-                    ['streak', 'Streak', 'untracked', false], ['last_activity', 'Last activity', 'date', true],
+                    ['streak', 'Current streak (days)', 'streak', true], ['last_activity', 'Last activity', 'date', true],
                 ],
                 'notes' => [
                     'Net XP' => 'XP gained minus XP deducted or reversed in the date range (can be negative).',
@@ -225,7 +270,7 @@ final class GamificationReports
                     'Badges / Achievements' => 'Badges awarded and achievements unlocked in the date range, including any later revoked.',
                     'Challenges / Quizzes / Polls' => 'Challenges completed, quizzes passed and named polls answered in the date range (anonymous poll answers are never counted per learner).',
                     'Last activity' => 'The learner\'s latest gamification activity in the date range.',
-                    'Streak' => 'Not tracked yet.',
+                    'Current streak' => self::STREAK_NOTES['Current streak'],
                 ],
             ],
         ];
@@ -310,7 +355,7 @@ final class GamificationReports
     {
         $today ??= date('Y-m-d');
         $errors = [];
-        $defs = self::definitions();
+        $defs = self::definitions($catalog->streaks());
         $report = (string)($in['report'] ?? '');
         if (!isset($defs[$report])) {
             if ($report !== '') {
@@ -361,8 +406,11 @@ final class GamificationReports
             $filters[$key] = $value;
         }
         $sortable = array_column(array_filter($def['columns'], static fn($c) => $c[3]), 0);
-        $sort = in_array($in['sort'] ?? '', $sortable, true) ? $in['sort'] : $def['sort'][0];
-        $dir = in_array($in['dir'] ?? '', ['asc', 'desc'], true) ? $in['dir'] : ($sort === $def['sort'][0] ? $def['sort'][1] : 'asc');
+        $accepted = in_array($in['sort'] ?? '', $sortable, true);
+        $sort = $accepted ? $in['sort'] : $def['sort'][0];
+        // A sort that is not (or no longer) available - e.g. streaks while their summaries update - falls back to the
+        // report's default order, direction included: never the default column reversed.
+        $dir = $accepted && in_array($in['dir'] ?? '', ['asc', 'desc'], true) ? $in['dir'] : ($sort === $def['sort'][0] ? $def['sort'][1] : 'asc');
         return [
             'report' => $report, 'range' => $preset, 'from' => $from, 'to' => $to, 'filters' => $filters,
             'q' => trim(mb_substr(is_string($in['q'] ?? null) ? $in['q'] : '', 0, 100)), 'sort' => $sort, 'dir' => $dir,
@@ -394,7 +442,7 @@ final class GamificationReports
         if (!empty($p['errors'])) {
             throw new \InvalidArgumentException('A report with invalid parameters is not run.');
         }
-        $def = self::definitions()[$p['report']];
+        $def = self::definitions($catalog->streaks())[$p['report']];
         $provider = $catalog->provider($p['report']);
         $total = $provider->count($p);
         $pages = max(1, (int)ceil($total / self::PAGE_SIZE));
@@ -412,7 +460,7 @@ final class GamificationReports
     /** Human-readable applied filters (report headers, export metadata). */
     public static function describe(array $p, ReportCatalog $catalog): array
     {
-        $def = self::definitions()[$p['report']];
+        $def = self::definitions($catalog->streaks())[$p['report']];
         $fields = self::filterFields();
         $options = self::filterOptions($catalog, $def['filters']);
         $out = [];
@@ -442,6 +490,9 @@ final class GamificationReports
         if ($type === 'untracked') {
             return '— Not tracked yet';
         }
+        if ($type === 'streak_pending') {
+            return 'Updating';
+        }
         $v = $row[$key] ?? null;
         if ($v === null || $v === '') {
             return '—';
@@ -451,6 +502,7 @@ final class GamificationReports
                 return ($v < 0 ? '−' : '') . \Plugin\Gamification\Services\TerminologyService::current()->formatXp((int)abs($v));
             case 'number':
             case 'rank':
+            case 'streak':
                 return number_format((int)$v);
             case 'percent':
                 return (int)$v . '%';

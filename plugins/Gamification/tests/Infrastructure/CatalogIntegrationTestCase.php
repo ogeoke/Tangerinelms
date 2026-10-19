@@ -9,6 +9,7 @@ use Plugin\Gamification\Infrastructure\TenantScope;
 use Plugin\Gamification\Rewards\IdempotencyKey;
 use Plugin\Gamification\Rewards\RewardRequest;
 use Plugin\Gamification\Services\RewardEngine;
+use Plugin\Gamification\Services\SettingsService;
 use Plugin\Gamification\Tests\Support\FormaDriverDatabase;
 use Plugin\Gamification\Tests\Support\SchemaSetup;
 use Plugin\Gamification\Tests\Support\SqlFile;
@@ -75,6 +76,9 @@ abstract class CatalogIntegrationTestCase extends TestCase
         if (!self::$connection) {
             $this->markTestSkipped(static::label() . ' is not configured (see tests/README.md).');
         }
+        // Settings are cached per tenant id for a request; every class has its own database, so a tenant id
+        // reused from an earlier class must not see that class's settings (or skip their first-read initialisation).
+        SettingsService::flushCache();
     }
 
     protected static function db(?int $tenant): Db

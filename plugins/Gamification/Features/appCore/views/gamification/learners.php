@@ -50,7 +50,7 @@ $selectedId = $profile['id'] ?? 0;
         <div class="gmf-table-wrap" data-gmf-learners-wrap<?= $rows ? '' : ' hidden' ?>>
             <table class="gmf-table gmf-learners-table" data-gmf-learners-table>
                 <thead>
-                <tr><th scope="col">Learner</th><th scope="col">Level</th><th scope="col"><?= gmf_e($gmfPoints) ?></th><th scope="col">Streak</th><th scope="col">Last active</th><th scope="col" class="gmf-table__actions-col"><span class="gmf-sr-only">Action</span></th></tr>
+                <tr><th scope="col">Learner</th><th scope="col">Level</th><th scope="col"><?= gmf_e($gmfPoints) ?></th><?php if ($showStreaks): ?><th scope="col">Streak</th><?php endif; ?><th scope="col">Last active</th><th scope="col" class="gmf-table__actions-col"><span class="gmf-sr-only">Action</span></th></tr>
                 </thead>
                 <tbody>
                 <?php foreach ($rows as $row): $isSelected = $row['id'] === $selectedId; ?>
@@ -63,7 +63,15 @@ $selectedId = $profile['id'] ?? 0;
                         </td>
                         <td data-label="Level" class="gmf-muted-ink"><?= $row['level_summary'] ? 'Lvl ' . (int)$row['level_summary']['number'] : '&mdash;' ?></td>
                         <td data-label="<?= gmf_e($gmfPoints) ?>" class="gmf-muted-ink gmf-learners-table__nowrap"><?= gmf_e($row['xp_label']) ?></td>
-                        <td data-label="Streak" class="gmf-muted-ink"><span title="Not tracked yet">&mdash;</span><span class="gmf-sr-only">Not tracked yet</span></td>
+                        <?php if ($showStreaks): $st = $row['streak']; ?>
+                            <td data-label="Streak" class="gmf-muted-ink gmf-learners-table__nowrap">
+                                <?php if ($st === null || !$st['tracked']): ?>
+                                    <span class="gmf-cell-stack"><span>No streak yet</span></span>
+                                <?php else: ?>
+                                    <span class="gmf-cell-stack"><strong><?= (int)$st['current'] ?> <?= $st['current'] === 1 ? 'day' : 'days' ?><?php if ($st['at_risk']): ?> <span class="gmf-chip gmf-learners-risk">At risk</span><?php endif; ?></strong><span>Longest <?= (int)$st['longest'] ?> &middot; Last <?= gmf_e($st['last_day_label']) ?></span></span>
+                                <?php endif; ?>
+                            </td>
+                        <?php endif; ?>
                         <td data-label="Last active" class="gmf-muted-ink gmf-learners-table__nowrap"><?= gmf_e($row['last_active']) ?></td>
                         <td data-label="Action" class="gmf-table__actions-col"><a class="gmf-btn gmf-btn--ghost gmf-btn--sm" href="<?= gmf_e($pageUrl(['id' => $row['id']])) ?>" data-gmf-learner-view="<?= (int)$row['id'] ?>" aria-label="View <?= gmf_e($row['name']) ?>">View</a></td>
                     </tr>
@@ -129,10 +137,12 @@ $selectedId = $profile['id'] ?? 0;
                             <small data-lp="level-xp"></small>
                         </div>
                     </div>
+                    <?php if ($showStreaks): ?>
                     <div class="gmf-lp-stat">
                         <span class="gmf-lp-stat__icon gmf-pastel-orange" aria-hidden="true"><i data-lucide="flame"></i></span>
-                        <div><strong data-lp="streak">&mdash;</strong><span>Current streak</span><small data-lp="longest">Not tracked yet</small></div>
+                        <div><strong data-lp="streak">&mdash;</strong><span>Current streak</span><small data-lp="longest"></small></div>
                     </div>
+                    <?php endif; ?>
                     <div class="gmf-lp-stat">
                         <span class="gmf-lp-stat__icon gmf-pastel-green" aria-hidden="true"><i data-lucide="chart-no-axes-column-increasing"></i></span>
                         <div><strong data-lp="badges-earned"></strong><span>Badges earned</span><small data-lp="badges-progress"></small></div>

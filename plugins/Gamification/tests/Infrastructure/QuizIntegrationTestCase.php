@@ -1176,4 +1176,32 @@ abstract class QuizIntegrationTestCase extends CatalogIntegrationTestCase
         $this->assertSame($accepted, $this->attempts($t, $quiz));
         $this->assertSame($accepted, count(array_filter($this->outbox($t), static fn($r) => $r['source_ref'] === 'quiz:' . $quiz)));
     }
+
+    /**
+     * Streak Tracking S2: a learner's own quiz submission (the learner
+     * controller passes the session actor) is an assessment streak day; the
+     * same submission without a trusted actor is not - and both pay the quiz
+     * rewards exactly alike (rewards ignore the actor).
+     */
+    public function testALearnersOwnQuizSubmissionIsAStreakDayAndAnUnattributedOneIsNot(): void
+    {
+        $t = self::freshTenant();
+        [$u, $v] = [self::learner($t), self::learner($t, 2)];
+        $quiz = $this->quiz($t);
+        $production = $this->inline([\Plugin\Gamification\Services\EventSubscribers::class, 'for']); // the production subscribers (StreakTracker included)
+        $view = $this->learnerView($t, self::NOW, 'UTC', $production);
+        $run = $view->start($quiz, $u);
+        $this->assertSame('recorded', $view->submit($quiz, $u, $run['run'], $this->answers($t, $quiz, 3), \Plugin\Gamification\Events\Actor::user($u))['status']);
+        $other = $this->learnerView($t, self::NOW, 'UTC', $production);
+        $runV = $other->start($quiz, $v);
+        $this->assertSame('recorded', $other->submit($quiz, $v, $runV['run'], $this->answers($t, $quiz, 3))['status'], 'no actor supplied: unknown');
+        $day = substr(self::NOW, 0, 10);
+        $days = static fn(int $user): array => array_map(static fn($r) => [substr((string)$r['d'], 0, 10), (int)$r['c']],
+            self::db($t)->select('SELECT activity_date AS d, categories AS c FROM {streak_log} WHERE {tenant} AND user_id = :u', ['u' => $user]));
+        $this->assertSame([[$day, \Plugin\Gamification\Streaks\StreakCategory::ASSESSMENT]], $days($u), 'quiz.completed (+ quiz.passed): one assessment day');
+        $this->assertSame([], $days($v), 'unattributed submission: fail closed');
+        $this->assertSame($this->xp($t, $u), $this->xp($t, $v), 'identical rewards either way');
+        $stored = self::db(null)->selectAcrossTenants('SELECT user_id AS u, actor_kind AS k, actor_id AS i FROM {event_outbox} WHERE source_ref = :s ORDER BY id', ['s' => 'quiz:' . $quiz]);
+        $this->assertSame([[$u, 'user', $u], [$u, 'user', $u], [$v, null, null], [$v, null, null]], array_map(static fn($r) => [(int)$r['u'], $r['k'], $r['i'] === null ? null : (int)$r['i']], $stored), 'quiz.completed and quiz.passed carry the actor');
+    }
 }

@@ -145,7 +145,7 @@ class GamificationMockData
     /**
      * Everything the learner Hub shows, in one shape (the backend will later
      * supply the same): level progress, the summary cards, the featured and
-     * challenge switch, this week's streak, recent activity, the mini
+     * challenge switch, recent activity, the mini
      * leaderboard and recently earned badges. Sections whose module is off
      * in the tenant's Settings -> Modules come back empty (null / []). Other
      * values derive from the mock sources - nothing here is display-only.
@@ -164,22 +164,6 @@ class GamificationMockData
         $progress = $next ? (int)min(100, round(($learner['xp'] - $level['min_xp']) * 100 / max(1, $next['min_xp'] - $level['min_xp']))) : 100;
         $month = date('Y-m');
 
-        // This Monday-Sunday week, filled from streakWeek() (last 7 days, today last).
-        $streak = null;
-        if (!empty($modules['streaks'])) {
-            $history = self::streakWeek();
-            $today = new \DateTimeImmutable('today');
-            $monday = $today->modify('-' . ((int)$today->format('N') - 1) . ' days');
-            $days = [];
-            for ($i = 0; $i < 7; $i++) {
-                $date = $monday->modify('+' . $i . ' days');
-                $ago = (int)$date->diff($today)->format('%r%a');
-                $state = $ago < 0 ? 'upcoming' : (!empty($history[count($history) - 1 - $ago]) ? 'done' : 'missed');
-                $days[] = ['label' => $date->format('D'), 'name' => $date->format('l'), 'state' => $state, 'today' => $ago === 0];
-            }
-            $streak = ['current' => $learner['streak'], 'longest' => $learner['longest_streak'], 'days' => $days];
-        }
-
         $earned = array_values(array_filter(self::learnerBadges(), static fn($b) => $b['earned']));
         usort($earned, static fn($a, $b) => strcmp($b['earned_at'], $a['earned_at']));
 
@@ -191,7 +175,8 @@ class GamificationMockData
             // Rank and the mini leaderboard come from LeaderboardService (M7).
             'rank' => false,
             'rankedTotal' => 0,
-            'streak' => $streak,
+            // The streak tile and Seven-Day Streak card come from StreakService (Streak Tracking S4).
+            'streak' => null,
             'badgeCount' => count($earned),
             'badgesThisMonth' => count(array_filter($earned, static fn($b) => strpos($b['earned_at'], $month) === 0)),
             'achievementCount' => !empty($modules['achievements']) ? $learner['achievements'] : null,
@@ -227,12 +212,6 @@ class GamificationMockData
             'assessment' => [['value' => 'any', 'label' => 'Any quiz or assessment'], ['value' => 'gamification', 'label' => 'Gamification quizzes only'], ['value' => 'course_tests', 'label' => 'Course tests only']],
             'badge' => [['value' => 'any', 'label' => 'Any badge'], ['value' => 'specific', 'label' => 'A specific badge'], ['value' => 'category', 'label' => 'Badge category']],
         ];
-    }
-
-    public static function streakWeek(): array
-    {
-        // true = qualifying activity logged that day, most recent day last.
-        return [true, true, true, true, true, true, true];
     }
 
     public static function celebrationDemoQueue(): array

@@ -1,8 +1,8 @@
 /**
- * LMS Gamification — learner screen interactions (Phase 2, UI only).
- * The badge gallery's filter / sort / view switch, the challenges page, poll voting and the Quiz Runner are fully client-side demonstrations:
- * answers are scored in the browser against data already embedded in
- * the page and nothing is ever sent to the server.
+ * LMS Gamification — learner screen interactions: the badge gallery's
+ * filter / sort / view switch, challenges, poll voting, the Quiz Runner
+ * (scored on the server since Phase 5C). Celebration notifications are polled
+ * by gamification-notify.js.
  */
 (function () {
     'use strict';
@@ -157,6 +157,7 @@
                     window.Gamification.toast({ type: 'error', title: 'Vote not submitted', message: (result && result.error) || 'Please try again.' });
                     return;
                 }
+                if (window.Gamification.checkNotifications) window.Gamification.checkNotifications();
                 var holder = document.createElement('ul');
                 holder.innerHTML = result.html.trim();
                 var fresh = holder.firstElementChild;
@@ -510,6 +511,7 @@
                 stopTimer();
                 renderResults(response.result, response.status === 'recorded');
                 server.done(response);
+                if (window.Gamification.checkNotifications) window.Gamification.checkNotifications();
             });
         }
 

@@ -198,6 +198,7 @@ final class AchievementCatalogService
         return $this->db->transaction(function () use ($values, $actorId): int {
             $id = $this->achievements->insert($values, $actorId);
             $this->audit->record('achievement.created', 'achievement', (string)$id, $actorId, null, $values);
+            $this->streakChanged($values['type'], $values['active']);
             return $id;
         });
     }
@@ -210,6 +211,7 @@ final class AchievementCatalogService
             $this->achievements->update($id, $values, $actorId);
             unset($before['unlocked_count']);
             $this->audit->record('achievement.updated', 'achievement', (string)$id, $actorId, $before, $values);
+            $this->streakChanged($values['type'], $values['active']);
         });
     }
 
@@ -219,7 +221,20 @@ final class AchievementCatalogService
             $before = $this->achievements->lock($id) ?? throw CatalogException::notFound('achievement');
             $this->achievements->setActive($id, $active, $actorId);
             $this->audit->record($active ? 'achievement.enabled' : 'achievement.disabled', 'achievement', (string)$id, $actorId, ['active' => $before['active']], ['active' => $active]);
+            $this->streakChanged($before['type'], $active);
         });
+    }
+
+    /**
+     * Streak Tracking S6: an active learning-streak achievement created,
+     * edited or enabled may already be met by learners' recorded days - the
+     * event worker reconciles it (a flag here; no evaluation in the request).
+     */
+    private function streakChanged(string $type, bool $active): void
+    {
+        if ($type === 'learning_streak' && $active) {
+            (new StreakSummaryStatus($this->db))->requestReconcile();
+        }
     }
 
     public function delete(int $id, int $actorId): void

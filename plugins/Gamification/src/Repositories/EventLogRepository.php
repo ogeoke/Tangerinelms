@@ -60,6 +60,25 @@ final class EventLogRepository
         );
     }
 
+    /**
+     * The tenant's entries for $names, counted by result (the streak
+     * backfill audit, read-only).
+     *
+     * @param list<string> $names
+     * @return array<string, int> result => entries
+     */
+    public function countsByResult(array $names): array
+    {
+        if ($names === []) {
+            return [];
+        }
+        $out = [];
+        foreach ($this->db->select('SELECT result AS r, COUNT(*) AS n FROM {event_log} WHERE {tenant} AND event_name IN (:names) GROUP BY result ORDER BY result', ['names' => SqlValue::stringList(array_values($names), 64)]) as $row) {
+            $out[(string)$row['r']] = (int)$row['n'];
+        }
+        return $out;
+    }
+
     public function find(int $id): ?array
     {
         return $this->db->selectOne('SELECT * FROM {event_log} WHERE {tenant} AND id = :id', ['id' => $id]);

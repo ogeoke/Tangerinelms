@@ -50,7 +50,7 @@ final class Db
      * The name is Forma's framework prefix (prefix_fw, "core" by default)
      * plus the suffix, like core's own %adm_ token.
      */
-    public const CORE_TABLES = ['core_setting' => 'setting', 'core_user' => 'user'];
+    public const CORE_TABLES = ['core_setting' => 'setting', 'core_user' => 'user', 'core_domain_configs' => 'domain_configs'];
 
     /**
      * LMS tables the plugin may READ (never write), as {lms_<name>}: the LMS
@@ -61,7 +61,7 @@ final class Db
     public const LMS_TABLES = [
         'lms_course' => 'course', 'lms_courseuser' => 'courseuser', 'lms_organization' => 'organization',
         'lms_commontrack' => 'commontrack', 'lms_testtrack' => 'testtrack', 'lms_test' => 'test',
-        'lms_certificate_assign' => 'certificate_assign', 'lms_aggregated_cert_assign' => 'aggregated_cert_assign',
+        'lms_certificate_assign' => 'certificate_assign', 'lms_aggregated_cert_assign' => 'aggregated_cert_assign', 'lms_certificate' => 'certificate',
         'lms_competence_user' => 'competence_user',
     ];
 

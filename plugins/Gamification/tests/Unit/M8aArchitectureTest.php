@@ -144,9 +144,11 @@ final class M8aArchitectureTest extends TestCase
         foreach (['Features/appCore/views/gamification/learners.php', 'Features/appCore/views/gamification/activity.php', 'Features/appLms/views/gamification/activity.php'] as $view) {
             $this->assertStringNotContainsString('GamificationMockData', self::code($view), $view);
         }
-        // The Hub's activity is the real service's; the remaining Hub mock (streak) is marked as preview data.
+        // The Hub's activity is the real service's; since Streak Tracking S4 so is the streak (no preview data left on the Hub).
         $this->assertMatchesRegularExpression("/'activity' => \[\]/", self::method(self::code('src/Support/GamificationMockData.php'), 'learnerHub'));
-        $this->assertStringContainsString('gmf_preview_marker()', self::code('Features/appLms/views/gamification/hub.php'));
+        $this->assertMatchesRegularExpression("/'streak' => null/", self::method(self::code('src/Support/GamificationMockData.php'), 'learnerHub'));
+        $this->assertStringNotContainsString('gmf_preview_marker()', self::code('Features/appLms/views/gamification/hub.php'));
+        $this->assertStringContainsString('StreakPresenter::hub($streaks->learnerView($userId', self::method(self::code('Features/appLms/controllers/GamificationLmsController.php'), 'hub'));
     }
 
     public function testDepartmentTenantFilterAndClientScalingAreGone(): void

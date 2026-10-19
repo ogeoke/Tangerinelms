@@ -21,6 +21,7 @@
 -- sqlsrv / ODBC default).
 -- Grant history (user_badges, user_achievements): the unique key starts with
 -- the foreign-key column and ends with tenant_id (one Enterprise row per key).
+-- The streak day log (streak_log): UNIQUE (user_id, activity_date, tenant_id).
 -- Statement rules (SchemaInstaller splits exactly like PluginmanagerAdm::
 -- importSqlFile): statements are split on a semicolon at end of line and
 -- comment lines are stripped, so no statement
@@ -227,7 +228,7 @@ BEGIN
     CREATE INDEX gmf_event_log_tenant ON learning_gamification_event_log (tenant_id)
 END;
 
--- learning_gamification_event_outbox: Durable delivery queue of normalised LMS events (Phase 4C): written in the LMS transaction that raised the event, processed by RuleEngine inline or by tools/process-events.php. Unique dedupe_hash = sha256(tenant + event identity). Times are UTC. status: pending | processing (leased until available_at) | processed | failed.
+-- learning_gamification_event_outbox: Durable delivery queue of normalised LMS events (Phase 4C): written in the LMS transaction that raised the event, processed by RuleEngine inline or by tools/process-events.php. Unique dedupe_hash = sha256(tenant + event identity). Times are UTC. status: pending | processing (leased until available_at) | processed | failed. actor_kind / actor_id: who caused the event (user + id, system, NULL = unknown), captured server-side; not part of the identity (Streak Tracking S2).
 IF OBJECT_ID('learning_gamification_event_outbox', 'U') IS NULL
 BEGIN
     CREATE TABLE learning_gamification_event_outbox (
@@ -248,7 +249,9 @@ BEGIN
         last_attempt_at DATETIME NULL,
         processed_at DATETIME NULL,
         last_error NVARCHAR(500) NULL,
-        created_at DATETIME NOT NULL
+        created_at DATETIME NOT NULL,
+        actor_kind NVARCHAR(16) NULL,
+        actor_id INT NULL
     )
     CREATE UNIQUE INDEX gmf_outbox_hash ON learning_gamification_event_outbox (dedupe_hash)
     CREATE INDEX gmf_outbox_queue ON learning_gamification_event_outbox (status, occurred_at)
@@ -462,7 +465,7 @@ BEGIN
     CREATE INDEX gmf_challenge_progress_tenant ON learning_gamification_challenge_progress (tenant_id)
 END;
 
--- learning_gamification_streak_log: One row per learner per qualifying day.
+-- learning_gamification_streak_log: Authoritative qualifying learning days (Streak Tracking): one row per tenant, learner and LMS-timezone calendar day. categories is a bit set of the qualifying activity kinds seen that day (Streaks\StreakCategory); streak summaries on user_state are rebuilt from these rows. Rows are kept (never purged).
 IF OBJECT_ID('learning_gamification_streak_log', 'U') IS NULL
 BEGIN
     CREATE TABLE learning_gamification_streak_log (
@@ -471,9 +474,9 @@ BEGIN
         user_id INT NOT NULL,
         activity_date DATE NOT NULL,
         qualifying_event NVARCHAR(64) NULL,
+        categories INT NOT NULL DEFAULT 0,
         created_at DATETIME NOT NULL DEFAULT GETDATE()
     )
-    CREATE UNIQUE INDEX gmf_streak_day ON learning_gamification_streak_log (user_id, activity_date)
     CREATE INDEX gmf_streak_tenant ON learning_gamification_streak_log (tenant_id, activity_date)
     CREATE INDEX gmf_streak_log_tenant ON learning_gamification_streak_log (tenant_id)
 END;
@@ -702,17 +705,22 @@ IF COL_LENGTH('learning_gamification_polls', 'rating_low_label') IS NULL ALTER T
 IF COL_LENGTH('learning_gamification_polls', 'rating_high_label') IS NULL ALTER TABLE learning_gamification_polls ADD rating_high_label NVARCHAR(64) NULL;
 IF COL_LENGTH('learning_gamification_quiz_attempts', 'score') IS NULL ALTER TABLE learning_gamification_quiz_attempts ADD score INT NULL;
 IF COL_LENGTH('learning_gamification_quiz_attempts', 'max_score') IS NULL ALTER TABLE learning_gamification_quiz_attempts ADD max_score INT NULL;
+IF COL_LENGTH('learning_gamification_streak_log', 'categories') IS NULL ALTER TABLE learning_gamification_streak_log ADD categories INT NOT NULL DEFAULT 0;
+IF COL_LENGTH('learning_gamification_event_outbox', 'actor_kind') IS NULL ALTER TABLE learning_gamification_event_outbox ADD actor_kind NVARCHAR(16) NULL;
+IF COL_LENGTH('learning_gamification_event_outbox', 'actor_id') IS NULL ALTER TABLE learning_gamification_event_outbox ADD actor_id INT NULL;
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'gmf_levels_threshold' AND object_id = OBJECT_ID('learning_gamification_levels')) CREATE UNIQUE INDEX gmf_levels_threshold ON learning_gamification_levels (tenant_id, min_xp);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'gmf_user_badges_key' AND object_id = OBJECT_ID('learning_gamification_user_badges')) CREATE UNIQUE INDEX gmf_user_badges_key ON learning_gamification_user_badges (grant_key) WHERE grant_key IS NOT NULL;
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'gmf_processed_rule_time' AND object_id = OBJECT_ID('learning_gamification_processed_events')) CREATE INDEX gmf_processed_rule_time ON learning_gamification_processed_events (rule_id, user_id, occurred_at);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'gmf_poll_responses_rating' AND object_id = OBJECT_ID('learning_gamification_poll_responses')) CREATE INDEX gmf_poll_responses_rating ON learning_gamification_poll_responses (poll_id, rating);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'gmf_quiz_attempts_score' AND object_id = OBJECT_ID('learning_gamification_quiz_attempts')) CREATE INDEX gmf_quiz_attempts_score ON learning_gamification_quiz_attempts (quiz_id, status, score_pct);
--- Tenant-aware grant uniqueness (TENANT_KEYS in tools/gen-schema.py): add the tenant key,
+-- Tenant-aware uniqueness (TENANT_KEYS in tools/gen-schema.py): add the tenant key,
 -- create the new unique index, and only then drop the released tenant-blind one.
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'gmf_user_badges_tenant_seq' AND object_id = OBJECT_ID('learning_gamification_user_badges')) CREATE UNIQUE INDEX gmf_user_badges_tenant_seq ON learning_gamification_user_badges (badge_id, user_id, grant_seq, tenant_id);
 IF EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'gmf_user_badges_seq' AND object_id = OBJECT_ID('learning_gamification_user_badges')) AND (SELECT COUNT(*) FROM sys.indexes i JOIN sys.index_columns ic ON ic.object_id = i.object_id AND ic.index_id = i.index_id JOIN sys.columns c ON c.object_id = ic.object_id AND c.column_id = ic.column_id WHERE i.object_id = OBJECT_ID('learning_gamification_user_badges') AND i.name = 'gmf_user_badges_tenant_seq' AND i.is_unique = 1 AND i.has_filter = 0 AND ((ic.key_ordinal = 1 AND c.name = 'badge_id') OR (ic.key_ordinal = 2 AND c.name = 'user_id') OR (ic.key_ordinal = 3 AND c.name = 'grant_seq') OR (ic.key_ordinal = 4 AND c.name = 'tenant_id'))) = 4 AND (SELECT COUNT(*) FROM sys.indexes i JOIN sys.index_columns ic ON ic.object_id = i.object_id AND ic.index_id = i.index_id JOIN sys.columns c ON c.object_id = ic.object_id AND c.column_id = ic.column_id WHERE i.object_id = OBJECT_ID('learning_gamification_user_badges') AND i.name = 'gmf_user_badges_tenant_seq' AND ic.key_ordinal > 0) = 4 DROP INDEX gmf_user_badges_seq ON learning_gamification_user_badges;
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'gmf_user_ach_tenant_unique' AND object_id = OBJECT_ID('learning_gamification_user_achievements')) CREATE UNIQUE INDEX gmf_user_ach_tenant_unique ON learning_gamification_user_achievements (achievement_id, user_id, tenant_id);
 IF EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'gmf_user_ach_unique' AND object_id = OBJECT_ID('learning_gamification_user_achievements')) AND (SELECT COUNT(*) FROM sys.indexes i JOIN sys.index_columns ic ON ic.object_id = i.object_id AND ic.index_id = i.index_id JOIN sys.columns c ON c.object_id = ic.object_id AND c.column_id = ic.column_id WHERE i.object_id = OBJECT_ID('learning_gamification_user_achievements') AND i.name = 'gmf_user_ach_tenant_unique' AND i.is_unique = 1 AND i.has_filter = 0 AND ((ic.key_ordinal = 1 AND c.name = 'achievement_id') OR (ic.key_ordinal = 2 AND c.name = 'user_id') OR (ic.key_ordinal = 3 AND c.name = 'tenant_id'))) = 3 AND (SELECT COUNT(*) FROM sys.indexes i JOIN sys.index_columns ic ON ic.object_id = i.object_id AND ic.index_id = i.index_id JOIN sys.columns c ON c.object_id = ic.object_id AND c.column_id = ic.column_id WHERE i.object_id = OBJECT_ID('learning_gamification_user_achievements') AND i.name = 'gmf_user_ach_tenant_unique' AND ic.key_ordinal > 0) = 3 DROP INDEX gmf_user_ach_unique ON learning_gamification_user_achievements;
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'gmf_streak_tenant_day' AND object_id = OBJECT_ID('learning_gamification_streak_log')) CREATE UNIQUE INDEX gmf_streak_tenant_day ON learning_gamification_streak_log (user_id, activity_date, tenant_id);
+IF EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'gmf_streak_day' AND object_id = OBJECT_ID('learning_gamification_streak_log')) AND (SELECT COUNT(*) FROM sys.indexes i JOIN sys.index_columns ic ON ic.object_id = i.object_id AND ic.index_id = i.index_id JOIN sys.columns c ON c.object_id = ic.object_id AND c.column_id = ic.column_id WHERE i.object_id = OBJECT_ID('learning_gamification_streak_log') AND i.name = 'gmf_streak_tenant_day' AND i.is_unique = 1 AND i.has_filter = 0 AND ((ic.key_ordinal = 1 AND c.name = 'user_id') OR (ic.key_ordinal = 2 AND c.name = 'activity_date') OR (ic.key_ordinal = 3 AND c.name = 'tenant_id'))) = 3 AND (SELECT COUNT(*) FROM sys.indexes i JOIN sys.index_columns ic ON ic.object_id = i.object_id AND ic.index_id = i.index_id JOIN sys.columns c ON c.object_id = ic.object_id AND c.column_id = ic.column_id WHERE i.object_id = OBJECT_ID('learning_gamification_streak_log') AND i.name = 'gmf_streak_tenant_day' AND ic.key_ordinal > 0) = 3 DROP INDEX gmf_streak_day ON learning_gamification_streak_log;
 IF COL_LENGTH('learning_gamification_quizzes', 'title') < 510 ALTER TABLE learning_gamification_quizzes ALTER COLUMN title NVARCHAR(255) NOT NULL;
 -- Hash keys released as CHAR(64): NVARCHAR(64) on SQL Server (see RETYPED in tools/gen-schema.py).
 -- The unique index is rebuilt around the type change; the data is kept.

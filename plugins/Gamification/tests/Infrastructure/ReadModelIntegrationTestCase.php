@@ -112,7 +112,7 @@ abstract class ReadModelIntegrationTestCase extends M7IntegrationTestCase
         $this->assertSame(8, $page['total'], 'zero-XP learners are listed; /Anonymous is not');
         $this->assertSame(array_map(fn($i) => self::learner($t, $i), range(1, 8)), self::ids($page['rows']));
         $this->assertSame([120, 0], [$page['rows'][0]['xp'], $page['rows'][1]['xp']]);
-        $this->assertNull($page['rows'][0]['streak'], 'streak is not tracked: never a fabricated 0');
+        $this->assertSame([false, 0, 0, null], [$page['rows'][0]['streak']['tracked'], $page['rows'][0]['streak']['current'], $page['rows'][0]['streak']['longest'], $page['rows'][0]['streak']['last_day']], 'no qualifying activity: no streak yet (Streak Tracking S5)');
         $this->assertSame('Never', $page['rows'][0]['last_active']);
         $this->assertNull($s->profile(self::learner($t, 9)), 'the system user has no profile');
     }
@@ -230,7 +230,7 @@ abstract class ReadModelIntegrationTestCase extends M7IntegrationTestCase
         $this->assertSame([['title' => 'Profile Challenge', 'progress' => '2 / 3', 'status' => 'Joined', 'at' => '2026-09-01 10:00']], $p['challenges']);
         $this->assertSame(['Profile Quiz', 2, '100%', 'Passed'], [$p['quizzes'][0]['title'], $p['quizzes'][0]['attempts'], $p['quizzes'][0]['best'], $p['quizzes'][0]['status']]);
         $this->assertSame(4, $p['transactions_total'], 'two ledger rows + the badge grant + the unlock');
-        $this->assertNull($p['streak']);
+        $this->assertSame([false, 0], [$p['streak']['tracked'], $p['streak']['current']], 'no qualifying activity (Streak Tracking S5)');
     }
 
     // ================================================================ Transactions

@@ -119,6 +119,8 @@ final class RuleArchitectureTest extends TestCase
             'src/Integration/Forma/CompetencyEarnedEventAdapter.php' => ['competency.earned'],
             // The registry events a challenge can count (ChallengeTypesTest checks each is a registry trigger).
             'src/Challenges/ChallengeTypes.php' => ['course.completed', 'course.enrolled', 'lo.completed', 'test.completed', 'test.passed', 'certificate.earned', 'competency.earned', 'user.login', 'poll.completed', 'quiz.completed', 'quiz.passed'],
+            // The approved streak-qualifying events (StreakCategoryTest checks each is a registry event, and that polls never qualify).
+            'src/Streaks/StreakCategory.php' => ['lo.completed', 'course.completed', 'test.completed', 'quiz.completed', 'user.login'],
         ];
         $found = [];
         foreach (self::files(['src', 'Features'], ['php']) + self::files(['assets/js'], ['js']) as $path => $code) {

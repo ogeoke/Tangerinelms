@@ -65,7 +65,8 @@ final class LmsEventDispatcher
     {
         try {
             $db = ($this->connect)()->withScope($pending->scope);
-            $events = $pending->adapter->normalize($pending->capture, new LmsSourceRepository($db), $pending->observedAt);
+            // Who raised the event (captured with it): metadata for the plugin domains, never part of the identity.
+            $events = array_map(static fn($e) => $e->withActor($pending->actor), $pending->adapter->normalize($pending->capture, new LmsSourceRepository($db), $pending->observedAt));
         } catch (\Plugin\Gamification\Install\SchemaNotReadyException $e) {
             ($this->log)('Skipped, ' . $e->getMessage() . ' ' . $pending->describe());
             return;

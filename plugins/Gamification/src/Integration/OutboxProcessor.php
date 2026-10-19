@@ -2,6 +2,7 @@
 
 namespace Plugin\Gamification\Integration;
 
+use Plugin\Gamification\Events\Actor;
 use Plugin\Gamification\Events\NormalizedEvent;
 use Plugin\Gamification\Infrastructure\Db;
 use Plugin\Gamification\Infrastructure\TenantScope;
@@ -232,7 +233,8 @@ final class OutboxProcessor
         if ($event->sourceRef() !== (string)$row['source_ref'] || !hash_equals((string)$row['dedupe_hash'], OutboxRepository::hash($scope, $event))) {
             throw new \InvalidArgumentException('the row does not match its identity');
         }
-        return [$scope, $event];
+        // The actor the row was queued with (unknown for rows queued before attribution existed).
+        return [$scope, $event->withActor(Actor::fromStored($row['actor_kind'] ?? null, $row['actor_id'] ?? null))];
     }
 
     private static function stats(): array

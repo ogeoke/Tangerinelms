@@ -38,7 +38,7 @@ final class SettingsSchemaTest extends TestCase
 
     public function testDefaultsCoverEverySettingOnThePage(): void
     {
-        $this->assertCount(25, SettingsSchema::keys());
+        $this->assertCount(26, SettingsSchema::keys());
         $this->assertSame(SettingsSchema::keys(), array_keys(SettingsSchema::defaults()));
     }
 

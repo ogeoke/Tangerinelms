@@ -19,7 +19,9 @@ class GamificationLmsController extends LmsController
     public function init()
     {
         $user = \FormaLms\lib\FormaUser::getCurrentUser();
-        if (!$user->isLoggedIn() || $user->isAnonymous() || !checkPerm('view', true, 'gamification')) {
+        // The public Gamification role, also while a course is open (checkPerm would otherwise ask for the course's private role),
+        // so the notifications endpoint answers on course pages too.
+        if (!$user->isLoggedIn() || $user->isAnonymous() || !checkPerm('view', true, 'gamification', true)) {
             http_response_code(403);
             exit('Access denied.');
         }
@@ -41,8 +43,10 @@ class GamificationLmsController extends LmsController
         $base = \FormaLms\lib\Get::rel_path('base') . '/plugins/Gamification/assets/';
         $dir = _plugins_ . '/Gamification/assets/';
         Util::get_css($base . 'css/gamification.css?v=' . (int)@filemtime($dir . 'css/gamification.css'), true, true);
+        Util::get_css($base . 'css/gamification-toast.css?v=' . (int)@filemtime($dir . 'css/gamification-toast.css'), true, true);
         Util::get_js($base . 'js/gamification-core.js?v=' . (int)@filemtime($dir . 'js/gamification-core.js'), true, true, 'text/javascript', 'defer');
         Util::get_js($base . 'js/gamification-learner.js?v=' . (int)@filemtime($dir . 'js/gamification-learner.js'), true, true, 'text/javascript', 'defer');
+        Util::get_js($base . 'js/gamification-notify.js?v=' . (int)@filemtime($dir . 'js/gamification-notify.js'), true, true, 'text/javascript', 'defer');
     }
 
     public function viewPath()
@@ -53,8 +57,10 @@ class GamificationLmsController extends LmsController
     /**
      * Hub. Level, balance, level progress, badges and achievements are the
      * learner's stored data (M5); challenges (Phase 5A); rank and the mini
-     * leaderboard (M7); recent activity (M8a). The streak is still the Phase 2
-     * preview until its milestone.
+     * leaderboard (M7); recent activity (M8a); the streak tile and Seven-Day
+     * Streak card (Streak Tracking S4: StreakService, the signed-in
+     * learner's own day records in this tenant, LMS time zone, current
+     * qualifying-activity mode; absent while the Streaks module is off).
      */
     public function hub()
     {
@@ -83,6 +89,13 @@ class GamificationLmsController extends LmsController
         $hub['you'] = $board['you'];
         // Recent activity is real (M8a): the same service as the Activity page.
         $hub['activity'] = (new \Plugin\Gamification\Services\ActivityService(Db::current(), TerminologyService::current()))->forLearner($userId, 5);
+        // The streak is real (S4): derived from the learner's qualifying days, read-only.
+        $settings = SettingsService::current();
+        if ($settings->get('module_streaks')) {
+            $streaks = new \Plugin\Gamification\Services\StreakService(Db::current());
+            $today = \Plugin\Gamification\Streaks\StreakCalculator::dayOf(new \DateTimeImmutable('now'), new \DateTimeZone(date_default_timezone_get()));
+            $hub['streak'] = \Plugin\Gamification\Streaks\StreakPresenter::hub($streaks->learnerView($userId, $today, $streaks->mask()), (string)$settings->get('streak_qualifying_activity'));
+        }
         // Challenges are real (Phase 5A): the same service as the Challenges page.
         if ($hub['featuredChallenge'] !== false) {
             $cards = $this->challengeService()->hub($userId);
@@ -252,7 +265,7 @@ class GamificationLmsController extends LmsController
                     $this->json(200, ['ok' => true, 'quiz' => $started['quiz']]);
                 }
                 try {
-                    $result = $service->submit($quizId, $this->userId(), \Plugin\Gamification\Quizzes\QuizRun::fromArray($this->quizRun($quizId)), $input->raw()['answers'] ?? null);
+                    $result = $service->submit($quizId, $this->userId(), \Plugin\Gamification\Quizzes\QuizRun::fromArray($this->quizRun($quizId)), $input->raw()['answers'] ?? null, \Plugin\Gamification\Infrastructure\FormaActor::current());
                 } catch (\Plugin\Gamification\Catalog\CatalogException $e) {
                     if ($e->getMessage() !== \Plugin\Gamification\Services\QuizAttemptService::EXPIRED) {
                         throw $e;
@@ -326,6 +339,26 @@ class GamificationLmsController extends LmsController
             'limit' => \FormaLms\lib\Get::req('limit', DOTY_INT, \Plugin\Gamification\Services\ActivityService::PAGE_SIZE),
         ];
         $this->render('activity', $this->learnerContext('activity') + (new \Plugin\Gamification\Services\ActivityService(Db::current(), TerminologyService::current()))->page($this->userId(), $query));
+    }
+
+    /**
+     * Notifications (plan §14): POST only, CSRF-checked, for the signed-in
+     * learner's own queued celebrations in this tenant (NotificationService).
+     * Each call claims what it returns, so a toast is delivered once even
+     * with several tabs open. Polled by gamification-learner.js.
+     */
+    public function notifications()
+    {
+        try {
+            \Plugin\Gamification\Infrastructure\RequestGuard::current()->learnerWrite();
+            $toasts = (new \Plugin\Gamification\Services\NotificationService(Db::current(), SettingsService::current(), TerminologyService::current()))->deliver($this->userId());
+            $this->json(200, ['ok' => true, 'toasts' => $toasts]);
+        } catch (\Plugin\Gamification\Infrastructure\GuardException $e) {
+            $this->json($e->status(), $e->toArray());
+        } catch (\Throwable $e) {
+            error_log('[Gamification] Notification delivery failed: ' . get_class($e) . ': ' . $e->getMessage());
+            $this->json(500, ['ok' => false, 'toasts' => []]);
+        }
     }
 
     private function learnerContext(string $active): array

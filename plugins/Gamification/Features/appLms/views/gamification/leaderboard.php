@@ -5,6 +5,9 @@ defined('IN_FORMA') or exit('Direct access is forbidden.');
 // the page slice all happen in the database (LeaderboardService, M7);
 // every control is a plain link or GET form, so each view is a URL
 // (r=lms/gamification/leaderboard&period=&q=&page=).
+// Streaks (S4): the learner's effective current streak today, display only
+// (ranking stays XP-based); no streak column or text while the Streaks
+// module is off.
 $gmfTitle = 'Leaderboard';
 $gmfSubtitle = 'See how you rank against other learners.';
 include __DIR__ . '/partials/_page-open.php';
@@ -15,9 +18,9 @@ $url = static function (array $change = []) use ($params, $defaults): string {
     $query = array_filter(array_merge($params, $change), static fn($v, $k) => $v !== $defaults[$k], ARRAY_FILTER_USE_BOTH);
     return gmf_query_url('lms/gamification/leaderboard', $query);
 };
-$columns = $showDepartment ? 7 : 6;
+$columns = ($showDepartment ? 7 : 6) - ($showStreaks ? 0 : 1);
 
-$row = static function (array $r) use ($showDepartment): void { ?>
+$row = static function (array $r) use ($showDepartment, $showStreaks): void { ?>
     <tr class="<?= $r['is_you'] ? 'is-you' : '' ?>"<?= $r['is_you'] ? ' aria-current="true"' : '' ?>>
         <td class="gmf-lbl-table__rank"><span class="gmf-rank gmf-rank--<?= $r['rank'] <= 3 ? (int)$r['rank'] : 'plain' ?>"><?= (int)$r['rank'] ?></span></td>
         <td>
@@ -31,7 +34,7 @@ $row = static function (array $r) use ($showDepartment): void { ?>
                     <span class="gmf-lbl-learner__name"><strong><?= gmf_e($r['name']) ?></strong><?php if ($r['is_you']): ?> <span class="gmf-lbl-you">&middot; You</span><?php endif; ?></span>
                     <span class="gmf-lbl-learner__meta">
                         <?php if ($showDepartment && $r['department'] !== ''): ?><span class="gmf-lbl-learner__dept"><?= gmf_e($r['department']) ?></span><?php endif; ?>
-                        <span class="gmf-lbl-learner__stats">Level <?= (int)$r['level'] ?> &middot; <?= (int)$r['badges'] ?> <?= $r['badges'] === 1 ? 'badge' : 'badges' ?> &middot; <?= $r['streak'] ? (int)$r['streak'] . '-day streak' : 'No streak' ?></span>
+                        <span class="gmf-lbl-learner__stats">Level <?= (int)$r['level'] ?> &middot; <?= (int)$r['badges'] ?> <?= $r['badges'] === 1 ? 'badge' : 'badges' ?><?php if ($showStreaks): ?> &middot; <?= $r['streak'] ? (int)$r['streak'] . '-day streak' : 'No streak' ?><?php endif; ?></span>
                     </span>
                 </div>
             </div>
@@ -40,7 +43,7 @@ $row = static function (array $r) use ($showDepartment): void { ?>
         <td class="gmf-lbl-col-level">Level <?= (int)$r['level'] ?></td>
         <td class="gmf-lbl-table__xp"><span class="gmf-xp-pill"><?= gmf_e($r['xp_label']) ?></span></td>
         <td class="gmf-lbl-col-badges"><span class="gmf-lbl-stat"><i data-lucide="award" aria-hidden="true"></i><?= (int)$r['badges'] ?><span class="gmf-sr-only"> badges</span></span></td>
-        <td class="gmf-lbl-col-streak"><span class="gmf-lbl-stat gmf-lbl-stat--streak<?= $r['streak'] ? '' : ' is-zero' ?>"><i data-lucide="flame" aria-hidden="true"></i><?= gmf_e($r['streak_label']) ?></span></td>
+        <?php if ($showStreaks): ?><td class="gmf-lbl-col-streak"><span class="gmf-lbl-stat gmf-lbl-stat--streak<?= $r['streak'] ? '' : ' is-zero' ?>"><i data-lucide="flame" aria-hidden="true"></i><?= gmf_e($r['streak_label']) ?><span class="gmf-sr-only"> current streak</span></span></td><?php endif; ?>
     </tr>
 <?php };
 ?>
@@ -79,7 +82,7 @@ $row = static function (array $r) use ($showDepartment): void { ?>
                     <th scope="col" class="gmf-lbl-col-level">Level</th>
                     <th scope="col" class="gmf-lbl-table__xp"><?= gmf_e(\Plugin\Gamification\Support\GamificationMockData::terminology()['plural']) ?></th>
                     <th scope="col" class="gmf-lbl-col-badges">Badges</th>
-                    <th scope="col" class="gmf-lbl-col-streak">Streak</th>
+                    <?php if ($showStreaks): ?><th scope="col" class="gmf-lbl-col-streak">Streak</th><?php endif; ?>
                 </tr>
                 </thead>
                 <tbody>

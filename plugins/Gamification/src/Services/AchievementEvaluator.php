@@ -46,9 +46,24 @@ use Plugin\Gamification\Rewards\GrantResult;
  * Revocation is historical: an unlocked achievement stays unlocked when its
  * source later goes down (a badge revoked, XP reversed); an achievement
  * whose unlock an admin revoked is not re-earned automatically.
+ *
+ * Learning streaks (Streak Tracking S6) follow the same rules: the source is
+ * the learner's longest qualifying run from the day records (StreakTracker,
+ * which runs earlier in the same delivery, has recorded the event's day), so
+ * an expired current streak, a later mode change or the module being
+ * switched off never takes an unlock back. While the module is off the type
+ * is not evaluated; StreakSummaryStatus::reconcile() catches up afterwards.
  */
 final class AchievementEvaluator implements EventSubscriber
 {
+    /**
+     * Types whose source an unlock itself changes (its badge, its XP and so
+     * the level): a run limited to some types widens to these once it has
+     * unlocked something, so a dependent achievement is never left waiting
+     * for unrelated learner activity (Streak Tracking S7).
+     */
+    public const CHAINED_TYPES = ['badge_earned', 'xp_earned', 'level_reached'];
+
     private Db $db;
     private AchievementRepository $achievements;
     private AchievementSourceRepository $sources;
@@ -56,11 +71,12 @@ final class AchievementEvaluator implements EventSubscriber
     private AchievementService $service;
     private RewardEngine $rewards;
 
-    public function __construct(Db $db, ?RewardEngine $rewards = null)
+    /** $now: the sources' clock (streak days after today are ignored); default the real time. */
+    public function __construct(Db $db, ?RewardEngine $rewards = null, ?\DateTimeImmutable $now = null)
     {
         $this->db = $db;
         $this->achievements = new AchievementRepository($db);
-        $this->sources = new AchievementSourceRepository($db);
+        $this->sources = new AchievementSourceRepository($db, $now);
         $this->learners = new LearnerRepository($db);
         $this->rewards = $rewards ?? new RewardEngine($db);
         $this->service = new AchievementService($db, $this->rewards);
@@ -75,22 +91,30 @@ final class AchievementEvaluator implements EventSubscriber
     /**
      * Re-evaluates a learner of this tenant; returns the achievement ids
      * unlocked by this run. $at is the trusted time of what prompted it.
+     * $types limits the run to those achievement types (the streak
+     * reconciliation after a rebuild - Streak Tracking S6 - looks at
+     * learning_streak only). Once such a run has unlocked something it also
+     * evaluates CHAINED_TYPES (S7): an unlock's badge / XP / level may complete
+     * another achievement, which is then unlocked in the same run. Bounded:
+     * an achievement unlocks at most once per run.
      *
+     * @param list<string>|null $types
      * @return list<int>
      */
-    public function evaluate(int $userId, \DateTimeImmutable $at): array
+    public function evaluate(int $userId, \DateTimeImmutable $at, ?array $types = null): array
     {
         if ($userId <= 0 || !$this->learners->belongsToScope($userId)) {
             return [];
         }
-        if ($this->achievements->openFor($userId) === []) {
+        if ($this->open($userId, $types) === []) {
             return []; // nothing to evaluate (no state row is created for it)
         }
         $this->rewards->prepare($userId); // the learner's state row exists: it is the per-learner lock
+        $this->sources->startRun();
         $unlocked = [];
         while (true) {
             // An achievement unlocks at most once per run, so the loop ends even if storage disagrees.
-            $reached = array_diff($this->db->transaction(fn(): array => $this->progressPass($userId)), $unlocked);
+            $reached = array_diff($this->db->transaction(fn(): array => $this->progressPass($userId, $types)), $unlocked);
             $new = 0;
             foreach ($reached as $id) {
                 if ($this->service->unlockAutomatic($userId, $id, $at)->status === GrantResult::GRANTED) {
@@ -101,16 +125,29 @@ final class AchievementEvaluator implements EventSubscriber
             if ($new === 0) {
                 return $unlocked;
             }
+            if ($types !== null) {
+                $types = array_values(array_unique(array_merge($types, self::CHAINED_TYPES)));
+            }
         }
     }
 
-    /** @return list<int> open achievements at or above their target */
-    private function progressPass(int $userId): array
+    /** @param list<string>|null $types */
+    private function open(int $userId, ?array $types): array
+    {
+        $open = $this->achievements->openFor($userId);
+        return $types === null ? $open : array_values(array_filter($open, static fn(array $a): bool => in_array($a['type'], $types, true)));
+    }
+
+    /**
+     * @param list<string>|null $types
+     * @return list<int> open achievements at or above their target
+     */
+    private function progressPass(int $userId, ?array $types): array
     {
         $this->achievements->lockLearner($userId);
         $reached = [];
         $counts = [];
-        foreach ($this->achievements->openFor($userId) as $a) {
+        foreach ($this->open($userId, $types) as $a) {
             $key = $a['type'] . '|' . $a['scope_ref'] . '|' . json_encode($a['config']);
             $count = array_key_exists($key, $counts) ? $counts[$key] : ($counts[$key] = $this->sources->count($userId, $a));
             if ($count === null) {

@@ -25,7 +25,10 @@ use Plugin\Gamification\Repositories\LeaderboardRepository;
  *   Polls         named (non-anonymous) polls answered in the range -
  *                 anonymous-poll participation is never attributed to a
  *                 learner
- *   Streak        not tracked yet (Streak milestone): no value
+ *   Current / Longest streak   the effective current streak today and the
+ *                 longest run (S5: the cached summaries, StreakSql - only
+ *                 while current for the qualifying mode; otherwise the
+ *                 columns read "Updating" and cannot be sorted)
  *
  * Every figure is computed set-based in the database (grouped derived
  * tables joined to the directory; the board joined for eligibility, the
@@ -57,7 +60,7 @@ final class LearnerSummaryReport implements ReportProvider
     {
         $this->ranks = $this->board->rankMap(null);
         [$sql, $params] = $this->full($p, null);
-        return array_map([$this, 'row'], $this->catalog->directory()->scopedSelect('SELECT ' . self::COLUMNS . $sql . ' ORDER BY ' . $this->order($p), $params, $limit, $offset));
+        return array_map([$this, 'row'], $this->catalog->directory()->scopedSelect('SELECT ' . $this->columns() . $sql . ' ORDER BY ' . $this->order($p), $params + $this->streakParams(), $limit, $offset));
     }
 
     public function export(array $p): iterable
@@ -65,14 +68,14 @@ final class LearnerSummaryReport implements ReportProvider
         $this->ranks = $this->board->rankMap(null);
         [$sql, $params] = $this->full($p, null);
         $snapshot = new KeySnapshot();
-        $this->catalog->directory()->scopedEach('SELECT u.idst AS id' . $sql . ' ORDER BY ' . $this->order($p), $params, static function (array $r) use ($snapshot): void {
+        $this->catalog->directory()->scopedEach('SELECT u.idst AS id' . $sql . ' ORDER BY ' . $this->order($p), $params + ($this->sortsByStreak($p) ? $this->streakParams() : []), static function (array $r) use ($snapshot): void {
             $snapshot->add((int)$r['id']);
         });
         for ($offset = 0, $total = $snapshot->size(); $offset < $total; $offset += self::CHUNK) {
             $ids = array_column($snapshot->slice($offset, self::CHUNK), 1);
             [$chunkSql, $chunkParams] = $this->full($p, $ids);
             $rows = [];
-            foreach ($this->catalog->directory()->scopedSelect('SELECT ' . self::COLUMNS . $chunkSql, $chunkParams) as $r) {
+            foreach ($this->catalog->directory()->scopedSelect('SELECT ' . $this->columns() . $chunkSql, $chunkParams + $this->streakParams()) as $r) {
                 $rows[(int)$r['id']] = $r;
             }
             foreach ($ids as $id) {
@@ -86,6 +89,23 @@ final class LearnerSummaryReport implements ReportProvider
     private const COLUMNS = 'u.idst AS id, u.firstname AS firstname, u.lastname AS lastname, COALESCE(s.xp_total, 0) AS xp, rk.user_id AS ranked, rk.xp AS board_xp,'
         . ' COALESCE(lv.level_number, bl.level_number) AS level_number, COALESCE(bd.n, 0) AS badges, COALESCE(ac.n, 0) AS achievements,'
         . ' COALESCE(ch.n, 0) AS challenges, COALESCE(qz.n, 0) AS quizzes, COALESCE(po.n, 0) AS polls';
+
+    /** The columns, with the streak figures while they are shown and current (alias s: the directory's tenant-scoped user_state). */
+    private function columns(): string
+    {
+        $streak = $this->catalog->streakSql('s', 'lss');
+        return self::COLUMNS . ($streak === null ? '' : ', ' . $streak[0] . ' AS streak, ' . $streak[1] . ' AS longest_streak');
+    }
+
+    private function streakParams(): array
+    {
+        return $this->catalog->streakSql('s', 'lss')[2] ?? [];
+    }
+
+    private function sortsByStreak(array $p): bool
+    {
+        return in_array($p['sort'], ['streak', 'longest_streak'], true) && $this->catalog->streakSql('s', 'lss') !== null;
+    }
 
     /** The directory's FROM / WHERE with the report's filters. */
     private function base(array $p): array
@@ -135,9 +155,17 @@ final class LearnerSummaryReport implements ReportProvider
             'level' => 'COALESCE(lv.level_number, bl.level_number)', 'xp' => 'COALESCE(s.xp_total, 0)', 'badges' => 'COALESCE(bd.n, 0)',
             'achievements' => 'COALESCE(ac.n, 0)', 'challenges' => 'COALESCE(ch.n, 0)', 'quizzes' => 'COALESCE(qz.n, 0)', 'polls' => 'COALESCE(po.n, 0)',
         ];
+        $streak = $this->catalog->streakSql('s', 'lss');
         switch ($p['sort']) {
             case 'learner':
                 return $name;
+            case 'streak':
+            case 'longest_streak':
+                // Effective streak, sorted in the database before paging; expired = 0; ties by name then id.
+                if ($streak !== null) {
+                    return ($p['sort'] === 'streak' ? $streak[0] : $streak[1]) . ' ' . $dir . ', ' . $byName;
+                }
+                break;
             case 'level':
                 return 'CASE WHEN COALESCE(lv.level_number, bl.level_number) IS NULL THEN 1 ELSE 0 END, ' . $value['level'] . ' ' . $dir . ', ' . $byName;
             case 'rank':
@@ -154,7 +182,8 @@ final class LearnerSummaryReport implements ReportProvider
             'learner_id' => (int)$r['id'], 'learner' => $name, 'initials' => ReportCatalog::initials($name),
             'rank' => $r['ranked'] === null ? null : ($this->ranks[(int)$r['board_xp']] ?? null), 'level' => $r['level_number'] === null ? null : (int)$r['level_number'],
             'xp' => (int)$r['xp'], 'badges' => (int)$r['badges'], 'achievements' => (int)$r['achievements'],
-            'challenges' => (int)$r['challenges'], 'quizzes' => (int)$r['quizzes'], 'polls' => (int)$r['polls'], 'streak' => null,
+            'challenges' => (int)$r['challenges'], 'quizzes' => (int)$r['quizzes'], 'polls' => (int)$r['polls'],
+            'streak' => isset($r['streak']) ? (int)$r['streak'] : null, 'longest_streak' => isset($r['longest_streak']) ? (int)$r['longest_streak'] : null,
         ];
     }
 }

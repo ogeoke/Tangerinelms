@@ -31,7 +31,7 @@ final class GamificationReportExporter
     const FORMATS = ['csv' => 'CSV', 'xlsx' => 'Excel', 'pdf' => 'PDF'];
 
     /** Numeric column types - written as numbers in Excel. */
-    private const NUMERIC = ['number', 'rank', 'xp', 'percent'];
+    private const NUMERIC = ['number', 'rank', 'xp', 'percent', 'streak'];
 
     public static function filename(array $result, string $format): string
     {
@@ -111,6 +111,9 @@ final class GamificationReportExporter
     {
         if ($column[2] === 'untracked') {
             return 'Not tracked yet';
+        }
+        if ($column[2] === 'streak_pending') {
+            return 'Updating';
         }
         $value = $row[$column[0]] ?? null;
         if ($value === null || $value === '') {

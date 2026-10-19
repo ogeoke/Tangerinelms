@@ -65,7 +65,7 @@ $pageUrl = static fn(array $change): string => gmf_query_url('adm/gamification/l
                     </label>
                 </form>
                 <div class="gmf-row-menu-wrap">
-                    <button type="button" class="gmf-btn gmf-btn--outline" data-gmf-lb-export aria-haspopup="true" aria-expanded="false"><i data-lucide="download" aria-hidden="true"></i> Export <i data-lucide="chevron-down" class="gmf-lb-export__caret" aria-hidden="true"></i></button>
+                    <button type="button" class="gmf-btn gmf-btn--outline" data-gmf-lb-export data-gmf-lb-export-url="<?= gmf_e($exportUrl) ?>" aria-haspopup="true" aria-expanded="false"><i data-lucide="download" aria-hidden="true"></i> Export <i data-lucide="chevron-down" class="gmf-lb-export__caret" aria-hidden="true"></i></button>
                     <ul class="dropdown-menu gmf-row-menu" role="menu" aria-label="Export standings">
                         <li role="none"><button type="button" class="dropdown-item w-p100" role="menuitem" data-gmf-lb-export-format="CSV"><i data-lucide="file-text" aria-hidden="true"></i> <span>Export as CSV</span></button></li>
                         <li role="none"><button type="button" class="dropdown-item w-p100" role="menuitem" data-gmf-lb-export-format="Excel"><i data-lucide="file-spreadsheet" aria-hidden="true"></i> <span>Export as Excel</span></button></li>
@@ -89,7 +89,7 @@ $pageUrl = static fn(array $change): string => gmf_query_url('adm/gamification/l
                     <th scope="col">Level</th>
                     <th scope="col"><?= gmf_e($pointLabel) ?></th>
                     <th scope="col">Badges</th>
-                    <th scope="col">Streak</th>
+                    <?php if ($showStreaks): ?><th scope="col">Streak</th><?php endif; ?>
                 </tr>
                 </thead>
                 <tbody>
@@ -107,7 +107,7 @@ $pageUrl = static fn(array $change): string => gmf_query_url('adm/gamification/l
                         <td data-label="Level" class="gmf-muted-ink"><?= (int)$row['level'] ?></td>
                         <td data-label="<?= gmf_e($pointLabel) ?>" class="gmf-lb-table__xp"><?= number_format($row['xp']) ?></td>
                         <td data-label="Badges" class="gmf-muted-ink"><?= (int)$row['badges'] ?></td>
-                        <td data-label="Streak" class="gmf-muted-ink"><?= (int)$row['streak'] ?> <?= $row['streak'] === 1 ? 'day' : 'days' ?></td>
+                        <?php if ($showStreaks): ?><td data-label="Streak" class="gmf-muted-ink"><?= (int)$row['streak'] ?> <?= $row['streak'] === 1 ? 'day' : 'days' ?><span class="gmf-sr-only"> current streak</span></td><?php endif; ?>
                     </tr>
                 <?php endforeach; ?>
                 </tbody>

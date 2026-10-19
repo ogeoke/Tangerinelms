@@ -125,6 +125,9 @@ final class TenantJoinArchitectureTest extends TestCase
                     if ($table === 'event_outbox') {
                         continue; // the outbox worker reads ACROSS tenants on purpose (asserted below)
                     }
+                    if ($table === 'settings' && $rel === 'src/Repositories/StreakSummaryStateRepository.php' && $alias === 'st') {
+                        continue; // the worker's streak-summary maintenance reads every tenant's marker on purpose (asserted below)
+                    }
                     if (isset(self::SEPARATE_WHERE[$rel][$alias])) {
                         continue; // asserted below
                     }
@@ -140,6 +143,12 @@ final class TenantJoinArchitectureTest extends TestCase
 
     public function testTheListedExceptionsAreScopedOrDeliberatelyCrossTenant(): void
     {
+        // Streak Tracking S5: the only cross-tenant settings read is the worker's marker scan (allTenants),
+        // used only by StreakSummaryStatus::advanceAll, which then works under each tenant's own TenantScope.
+        $markers = (string)file_get_contents(self::root() . '/src/Repositories/StreakSummaryStateRepository.php');
+        $this->assertSame(1, substr_count($markers, 'selectAcrossTenants('), 'one deliberate cross-tenant read');
+        $this->assertSame(1, preg_match_all('/->allTenants\(\)/', (string)file_get_contents(self::root() . '/src/Services/StreakSummaryStatus.php')));
+        $this->assertStringContainsString('->withScope(\\Plugin\\Gamification\\Infrastructure\\TenantScope::forTenant($row[\'tenant\']))', (string)file_get_contents(self::root() . '/src/Services/StreakSummaryStatus.php'));
         foreach (self::SEPARATE_WHERE as $file => $aliases) {
             $code = (string)file_get_contents(self::root() . '/' . $file);
             foreach ($aliases as $alias => $predicate) {

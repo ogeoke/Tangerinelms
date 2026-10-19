@@ -184,7 +184,7 @@ final class SchemaFilesTest extends TestCase
     public function testUpgradeStatementsAreGuarded(): void
     {
         $mysql = self::upgradeStatements('mysqli');
-        $this->assertCount(76, $mysql, '19 guarded upgrades (M5: 4, M6: 2, Phase 5B: 3, Phase 5C: 3 + 1 widened column, tenant-aware grant keys: 2 tables x 3 steps) x SET/PREPARE/EXECUTE/DEALLOCATE');
+        $this->assertCount(100, $mysql, '25 guarded upgrades (M5: 4, M6: 2, Phase 5B: 3, Phase 5C: 3 + 1 widened column, Streak S1: 1 column, Streak S2: 2 outbox actor columns, tenant-aware keys: 3 tables x 3 steps) x SET/PREPARE/EXECUTE/DEALLOCATE');
         $drops = 0;
         foreach (array_chunk($mysql, 4) as [$set, $prepare, $execute, $deallocate]) {
             if (str_contains($set, ' DROP INDEX ')) {
@@ -197,9 +197,9 @@ final class SchemaFilesTest extends TestCase
             $this->assertMatchesRegularExpression("/^SET @gmf_sql = \\(SELECT IF\\(COUNT\\(\\*\\) = (0, 'ALTER TABLE learning_gamification_\\w+ ADD [^']+'|1, 'ALTER TABLE learning_gamification_\\w+ MODIFY COLUMN [^']+'), 'DO 0'\\) FROM information_schema\\.(columns|statistics) WHERE table_schema = DATABASE\\(\\) AND table_name = 'learning_gamification_\\w+' AND (column|index)_name = '\\w+'( AND character_maximum_length < \\d+)?\\)$/", $set);
             $this->assertSame(['PREPARE gmf_stmt FROM @gmf_sql', 'EXECUTE gmf_stmt', 'DEALLOCATE PREPARE gmf_stmt'], [$prepare, $execute, $deallocate]);
         }
-        $this->assertSame(2, $drops, 'one guarded drop per tenant-blind grant key');
+        $this->assertSame(3, $drops, 'one guarded drop per tenant-blind key (two grant tables, the streak day log)');
         $mssql = self::upgradeStatements('mssql');
-        $this->assertCount(19, $mssql, '12 added columns / indexes + 1 widened column + 2 CHAR(64) -> NVARCHAR(64) conversions + 2 tenant-aware grant keys x (create, guarded drop)');
+        $this->assertCount(24, $mssql, '15 added columns / indexes + 1 widened column + 2 CHAR(64) -> NVARCHAR(64) conversions + 3 tenant-aware keys x (create, guarded drop)');
         foreach ($mssql as $sql) {
             if (str_starts_with($sql, 'IF EXISTS (SELECT 1 FROM sys.indexes')) {
                 $this->assertMatchesRegularExpression("/^IF EXISTS \\(SELECT 1 FROM sys\\.indexes WHERE name = 'gmf_\\w+' AND object_id = OBJECT_ID\\('learning_gamification_\\w+'\\)\\) AND \\(SELECT COUNT\\(\\*\\) FROM .* i\\.is_unique = 1 AND i\\.has_filter = 0 AND .*\\) = \\d AND \\(SELECT COUNT\\(\\*\\) FROM .* ic\\.key_ordinal > 0\\) = \\d DROP INDEX gmf_\\w+ ON learning_gamification_\\w+$/s", $sql);
@@ -215,6 +215,12 @@ final class SchemaFilesTest extends TestCase
         $this->assertContains('rating_high_label', SqlFile::tables('mssql')['learning_gamification_polls']);
         $this->assertContains('score', SqlFile::tables('mysqli')['learning_gamification_quiz_attempts']);
         $this->assertContains('max_score', SqlFile::tables('mssql')['learning_gamification_quiz_attempts']);
+        $this->assertContains('categories', SqlFile::tables('mysqli')['learning_gamification_streak_log']);
+        $this->assertContains('categories', SqlFile::tables('mssql')['learning_gamification_streak_log']);
+        foreach (['mysqli', 'mssql'] as $driver) {
+            $this->assertContains('actor_kind', SqlFile::tables($driver)['learning_gamification_event_outbox'], $driver);
+            $this->assertContains('actor_id', SqlFile::tables($driver)['learning_gamification_event_outbox'], $driver);
+        }
     }
 
     /** @return string[] */
@@ -264,7 +270,7 @@ final class SchemaFilesTest extends TestCase
     public function testGrantHistoryKeysAreTenantAwareAndBackTheForeignKeys(): void
     {
         $mysql = implode("\n", SqlFile::statements('mysqli', 'schema'));
-        $this->assertSame(2, substr_count($mysql, 'tenant_uq INT AS (COALESCE(tenant_id, -1)) VIRTUAL,'), 'fresh CREATE TABLE of both grant tables');
+        $this->assertSame(3, substr_count($mysql, 'tenant_uq INT AS (COALESCE(tenant_id, -1)) VIRTUAL,'), 'fresh CREATE TABLE of both grant tables and the streak day log');
         $this->assertStringContainsString('UNIQUE KEY gmf_user_badges_tenant_seq (badge_id, user_id, grant_seq, tenant_uq)', $mysql);
         $this->assertStringContainsString('UNIQUE KEY gmf_user_ach_tenant_unique (achievement_id, user_id, tenant_uq)', $mysql);
         $this->assertStringContainsString('UNIQUE KEY gmf_user_badges_key (grant_key)', $mysql);
@@ -287,5 +293,31 @@ final class SchemaFilesTest extends TestCase
             $this->assertSame(['badge_id', 'achievement_id'][$short === 'user_badges' ? 0 : 1], $table['unique_keys'][$index][0][0], "$short: the key starts with the FK column");
             $this->assertSame(['tenant_uq', 'tenant_id'], [end($table['unique_keys'][$index][0]), end($table['unique_keys'][$index][1])], "$short: the key ends with the tenant");
         }
+    }
+
+    /**
+     * Streak Tracking S1: one authoritative day row per (learner, day,
+     * tenant) - MySQL / MariaDB through the VIRTUAL tenant_uq, SQL Server
+     * through tenant_id (NULLs equal). The released tenant-blind
+     * gmf_streak_day is never created again, only dropped behind the new key.
+     */
+    public function testStreakDaysAreUniquePerLearnerDayAndTenant(): void
+    {
+        $mysql = implode("\n", SqlFile::statements('mysqli', 'schema'));
+        $mssql = implode("\n", SqlFile::statements('mssql', 'schema'));
+        $this->assertStringContainsString('UNIQUE KEY gmf_streak_tenant_day (user_id, activity_date, tenant_uq)', $mysql);
+        $this->assertStringContainsString('CREATE UNIQUE INDEX gmf_streak_tenant_day ON learning_gamification_streak_log (user_id, activity_date, tenant_id)', $mssql);
+        $this->assertMatchesRegularExpression('/categories INT NOT NULL DEFAULT 0/', $mysql);
+        $this->assertMatchesRegularExpression('/categories INT NOT NULL DEFAULT 0/', $mssql);
+        foreach (['mysqli' => $mysql, 'mssql' => $mssql] as $driver => $sql) {
+            $this->assertDoesNotMatchRegularExpression('/(UNIQUE KEY|CREATE UNIQUE INDEX) gmf_streak_day\\b/', $sql, "$driver: the tenant-blind key is never created again");
+            $this->assertMatchesRegularExpression('/DROP INDEX gmf_streak_day\\b/', $sql, "$driver: it is dropped by the update");
+            $this->assertLessThan(strpos($sql, 'DROP INDEX gmf_streak_day'), strpos($sql, 'gmf_streak_tenant_day ('), "$driver: created before the old key is dropped");
+        }
+        $table = CanonicalSchema::TABLES['streak_log'];
+        $this->assertTrue($table['tenant_uq'] && $table['tenant_uq_added']);
+        $this->assertSame(['categories'], $table['added']);
+        $this->assertSame([['user_id', 'activity_date', 'tenant_uq'], ['user_id', 'activity_date', 'tenant_id']], $table['unique_keys']['gmf_streak_tenant_day']);
+        $this->assertSame(['gmf_streak_day'], $table['retired_indexes']);
     }
 }

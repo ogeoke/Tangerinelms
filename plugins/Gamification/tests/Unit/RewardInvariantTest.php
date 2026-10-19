@@ -15,8 +15,12 @@ final class RewardInvariantTest extends TestCase
     /** Re-projects learner levels after a ladder change; checked by testLevelProjectionOnlyWritesTheLevel. */
     private const PROJECTION = 'src/Repositories/LevelProjectionRepository.php';
 
+    /** Writes the cached streak summary (Streak Tracking); checked by testStreakSummaryOnlyWritesTheStreakColumns. */
+    private const STREAK = 'src/Repositories/StreakRepository.php';
+
     private const ALLOWED = [
         self::PROJECTION,
+        self::STREAK,
         'src/Services/RewardEngine.php',
         'src/Repositories/XpLedgerRepository.php',
         'src/Repositories/UserStateRepository.php',
@@ -71,5 +75,30 @@ final class RewardInvariantTest extends TestCase
             }
         }
         $this->assertSame(substr_count($code, '->execute('), count($m[1]), 'every statement is a user_state level update');
+    }
+
+    /**
+     * The streak day log may update user_state's cached streak summary and
+     * nothing else: never a balance, lifetime total, level, row insert or
+     * delete, and never the ledger. Its only other writes are its own
+     * streak_log day rows.
+     */
+    public function testStreakSummaryOnlyWritesTheStreakColumns(): void
+    {
+        $code = (string)file_get_contents(dirname(__DIR__, 2) . '/' . self::STREAK);
+        $this->assertDoesNotMatchRegularExpression('/xp_ledger|XpLedgerRepository|UserStateRepository|DELETE\s+FROM|INSERT\s+INTO|->update\(|learning_gamification_user_state/i', $code);
+        preg_match_all('/->insert\(\s*[\'"](\w+)[\'"]/', $code, $inserts);
+        $this->assertSame(['streak_log'], array_values(array_unique($inserts[1])), 'the only rows it inserts are streak days');
+        preg_match_all('/UPDATE \{(\w+)\} SET (.*?) WHERE/', $code, $m, PREG_SET_ORDER);
+        $this->assertSame(substr_count($code, '->execute('), count($m), 'every statement is an UPDATE this test checks');
+        $tables = [];
+        foreach ($m as [, $table, $assignments]) {
+            $tables[] = $table;
+            foreach (array_map('trim', explode(',', $assignments)) as $assignment) {
+                $allowed = $table === 'user_state' ? '/^(current_streak|longest_streak|last_activity_date|updated_at) = /' : '/^categories = categories \| :c$/';
+                $this->assertMatchesRegularExpression($allowed, $assignment, "$table: $assignment");
+            }
+        }
+        $this->assertSame(['streak_log', 'user_state'], array_values(array_unique($tables)));
     }
 }

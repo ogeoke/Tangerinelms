@@ -676,6 +676,31 @@
     color: var(--gmf-primary-ink);
 }
 
+/* Missed day (S4): a muted dash, distinct from a qualifying day's check. */
+.gmf-hub-week__day.is-missed .gmf-hub-week__mark {
+    color: var(--gmf-ink-soft);
+}
+
+.gmf-hub-streak__note {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: -4px 0 12px;
+    font-size: 13px;
+    color: var(--gmf-ink-soft);
+}
+
+.gmf-hub-streak__note svg {
+    width: 16px;
+    height: 16px;
+    flex: none;
+}
+
+.gmf-hub-streak__note.is-at-risk {
+    font-weight: 600;
+    color: color-mix(in srgb, var(--gmf-warning) 70%, var(--gmf-ink));
+}
+
 /* Recent Activity */
 .gmf-hub-activity {
     margin: 0;
@@ -10728,242 +10753,7 @@
     }
 }
 
-/* -------------------------------------------------------------------- Toasts */
-/* One reusable toast (Gamification.toast() in gamification-core.js) for
-   every admin and learner notification, in two presentations chosen by
-   Settings -> Notifications -> Celebration level:
-     .gmf-toast--standard  card, left accent strip, tinted icon circle,
-                           title above message;
-     .gmf-toast--subtle    compact row, small bare icon, title + message
-                           inline, no accent strip or icon circle.
-   Tone modifiers (success, info, warning, error, neutral) only colour the
-   accent and icon; the card itself stays white. The container sits outside
-   #gmf-app, so it carries its own tokens. Top positions clear the fixed LMS
-   header (.main-header: 80px, or --onegov-header-height on 1gov). */
-
-.gmf-toast-container {
-    --gmf-toast-ink: #13203f;
-    --gmf-toast-muted: #5b6472;
-    --gmf-toast-border: #e4e7ec;
-    --gmf-toast-shift: 16px;
-    --gmf-toast-edge: 24px;
-    --gmf-toast-top: calc(var(--onegov-header-height, 80px) + 16px);
-    position: fixed;
-    z-index: 6000;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    width: 440px;
-    max-width: calc(100vw - (2 * var(--gmf-toast-edge)));
-    pointer-events: none;
-    font-family: inherit;
-    -webkit-font-smoothing: antialiased;
-}
-
-.gmf-toast-container--top-right { top: var(--gmf-toast-top); right: var(--gmf-toast-edge); }
-.gmf-toast-container--top-left { top: var(--gmf-toast-top); left: var(--gmf-toast-edge); --gmf-toast-shift: -16px; }
-.gmf-toast-container--bottom-right { bottom: var(--gmf-toast-edge); right: var(--gmf-toast-edge); }
-.gmf-toast-container--bottom-left { bottom: var(--gmf-toast-edge); left: var(--gmf-toast-edge); --gmf-toast-shift: -16px; }
-
-/* Shared by both presentations */
-.gmf-toast {
-    --gmf-toast-tone: #16a34a;
-    --gmf-toast-icon: #15803d;
-    --gmf-toast-soft: #e7f6ec;
-    position: relative;
-    box-sizing: border-box;
-    overflow: hidden;
-    pointer-events: auto;
-    background: #ffffff;
-    border: 1px solid var(--gmf-toast-border);
-    color: var(--gmf-toast-ink);
-    text-align: left;
-    overflow-wrap: anywhere;
-    animation: gmf-toast-in .22s ease-out;
-}
-
-.gmf-toast.is-leaving {
-    animation: gmf-toast-out .2s ease-in forwards;
-}
-
-@keyframes gmf-toast-in {
-    from { opacity: 0; transform: translateX(var(--gmf-toast-shift)); }
-    to { opacity: 1; transform: none; }
-}
-
-@keyframes gmf-toast-out {
-    to { opacity: 0; transform: translateX(var(--gmf-toast-shift)); }
-}
-
-.gmf-toast--info { --gmf-toast-tone: #2563eb; --gmf-toast-icon: #1d4ed8; --gmf-toast-soft: #e8f0fe; }
-.gmf-toast--warning { --gmf-toast-tone: #f59e0b; --gmf-toast-icon: #b45309; --gmf-toast-soft: #fef3e2; }
-.gmf-toast--error { --gmf-toast-tone: #dc2626; --gmf-toast-icon: #dc2626; --gmf-toast-soft: #fdecec; }
-.gmf-toast--neutral { --gmf-toast-tone: #475569; --gmf-toast-icon: #334155; --gmf-toast-soft: #eef1f5; }
-
-.gmf-toast__icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    color: var(--gmf-toast-icon);
-}
-
-.gmf-toast__content {
-    min-width: 0;
-    margin: 0;
-}
-
-.gmf-toast__title {
-    margin: 0;
-    font-weight: 700;
-    color: var(--gmf-toast-ink);
-}
-
-.gmf-toast__message {
-    font-weight: 400;
-    color: var(--gmf-toast-muted);
-}
-
-.gmf-toast__close {
-    width: 32px;
-    height: 32px;
-    padding: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    border: none;
-    border-radius: 8px;
-    background: transparent;
-    color: #64748b;
-    cursor: pointer;
-}
-
-.gmf-toast__close svg {
-    width: 18px;
-    height: 18px;
-}
-
-.gmf-toast__close:hover {
-    background: #f1f5f9;
-    color: var(--gmf-toast-ink);
-}
-
-.gmf-toast__close:focus-visible {
-    outline: 2px solid #2563eb;
-    outline-offset: 2px;
-}
-
-/* Standard: prominent two-line card */
-.gmf-toast--standard {
-    display: grid;
-    grid-template-columns: 48px minmax(0, 1fr) 32px;
-    align-items: center;
-    column-gap: 16px;
-    min-height: 88px;
-    padding: 18px 14px 18px 24px;
-    border-radius: 14px;
-    box-shadow: 0 12px 32px rgba(15, 23, 42, .10), 0 2px 6px rgba(15, 23, 42, .05);
-}
-
-.gmf-toast__accent {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 0;
-    width: 5px;
-    background: var(--gmf-toast-tone);
-}
-
-.gmf-toast--standard .gmf-toast__icon {
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-    background: var(--gmf-toast-soft);
-}
-
-.gmf-toast--standard .gmf-toast__icon svg {
-    width: 24px;
-    height: 24px;
-}
-
-.gmf-toast--standard .gmf-toast__title {
-    font-size: 16px;
-    line-height: 1.3;
-}
-
-.gmf-toast--standard .gmf-toast__message {
-    margin: 4px 0 0;
-    font-size: 14px;
-    line-height: 1.45;
-}
-
-.gmf-toast--standard .gmf-toast__close {
-    align-self: start;
-    margin-top: -6px;
-}
-
-/* Subtle: compact, low-disruption single row */
-.gmf-toast--subtle {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-height: 52px;
-    padding: 8px 6px 8px 14px;
-    border-radius: 10px;
-    box-shadow: 0 4px 14px rgba(15, 23, 42, .07);
-}
-
-.gmf-toast--subtle .gmf-toast__icon svg {
-    width: 20px;
-    height: 20px;
-}
-
-.gmf-toast--subtle .gmf-toast__content {
-    flex: 1;
-    padding: 6px 0;
-    font-size: 13px;
-    line-height: 1.45;
-}
-
-.gmf-toast--subtle .gmf-toast__title {
-    margin-right: 4px;
-    font-size: 13.5px;
-}
-
-.gmf-toast--subtle .gmf-toast__close {
-    width: 30px;
-    height: 30px;
-}
-
-@media (max-width: 640px) {
-    .gmf-toast-container {
-        --gmf-toast-edge: 16px;
-        left: 16px;
-        right: 16px;
-        width: auto;
-        max-width: none;
-    }
-
-    .gmf-toast--standard {
-        column-gap: 12px;
-        grid-template-columns: 44px minmax(0, 1fr) 32px;
-        min-height: 80px;
-        padding: 16px 10px 16px 20px;
-    }
-
-    .gmf-toast--standard .gmf-toast__icon {
-        width: 44px;
-        height: 44px;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .gmf-toast,
-    .gmf-toast.is-leaving {
-        animation: none;
-    }
-}
+/* Toasts: assets/css/gamification-toast.css (loaded with this file on Gamification pages, alone elsewhere in the LMS). */
 
 /* -------------------------------------------------------------------- Streak / leaderboard / activity */
 
@@ -12464,4 +12254,28 @@
     line-height: 18px;
     vertical-align: middle;
     white-space: nowrap;
+}
+
+/* Streak Tracking S5: at-risk marker in the admin learner directory. */
+.gmf-chip.gmf-learners-risk {
+    margin-left: 4px;
+    padding: 1px 6px;
+    font-size: 11px;
+    background: var(--gmf-warning-soft);
+    color: color-mix(in srgb, var(--gmf-warning) 70%, var(--gmf-ink));
+    border-color: transparent;
+}
+
+.gmf-streak-summary-status {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    margin-top: 6px;
+}
+
+.gmf-streak-summary-status svg {
+    width: 14px;
+    height: 14px;
+    flex: none;
+    margin-top: 2px;
 }

@@ -113,7 +113,7 @@ abstract class SettingsIntegrationTestCase extends TestCase
         $this->assertSame(6, $this->rowCount(null), 'M1 seed');
         $settings = $this->service(null)->all();
         $this->assertSame(SettingsSchema::defaults(), $settings);
-        $this->assertSame(26, $this->rowCount(null), '25 settings + migration marker');
+        $this->assertSame(28, $this->rowCount(null), '26 settings + migration marker + streak summary marker (S5)');
         $this->assertSame(0, (int)$this->db(null)->scalar('SELECT COUNT(*) FROM {settings} WHERE {tenant} AND setting_key = :k AND tenant_id = 0', ['k' => 'enabled']));
     }
 
@@ -122,10 +122,10 @@ abstract class SettingsIntegrationTestCase extends TestCase
         foreach ([1101, 1102] as $tenant) {
             $this->assertSame(0, $this->rowCount($tenant));
             $this->assertSame(SettingsSchema::defaults(), $this->service($tenant)->all());
-            $this->assertSame(26, $this->rowCount($tenant));
+            $this->assertSame(28, $this->rowCount($tenant));
             $this->service($tenant)->initialise();
             $this->service($tenant)->initialise();
-            $this->assertSame(26, $this->rowCount($tenant), 'running the seeding again adds nothing');
+            $this->assertSame(28, $this->rowCount($tenant), 'running the seeding again adds nothing');
         }
     }
 
@@ -134,7 +134,7 @@ abstract class SettingsIntegrationTestCase extends TestCase
         $repo = new SettingsRepository($this->db(1103));
         $repo->insertIfMissing('xp_plural', 'Coins');
         $this->assertSame('Coins', $this->service(1103)->get('xp_plural'), 'existing row kept');
-        $this->assertSame(26, $this->rowCount(1103));
+        $this->assertSame(28, $this->rowCount(1103));
         $this->assertFalse($repo->insertIfMissing('xp_plural', 'Stars'), 'insertIfMissing never replaces');
     }
 
@@ -239,7 +239,7 @@ abstract class SettingsIntegrationTestCase extends TestCase
         $this->exec("UPDATE core_setting SET param_value = 'Stars' WHERE param_name = 'gamification_xp_plural'");
         $this->service(null)->initialise();
         $this->assertSame('Points', $this->service(null)->get('xp_plural'));
-        $this->assertSame(26, $this->rowCount(null));
+        $this->assertSame(28, $this->rowCount(null));
     }
 
     public function testAnAdminSavedValueIsNeverOverwrittenByMigration(): void
@@ -316,7 +316,7 @@ abstract class SettingsIntegrationTestCase extends TestCase
             'enable_gamification' => 'on', 'xp_singular' => 'Coin', 'xp_plural' => 'Coins', 'xp_symbol' => '',
             'show_on_dashboard' => 'on', 'show_popups' => 'on',
             'modules' => array_fill_keys(['leaderboards', 'challenges', 'achievements', 'streaks', 'polls', 'quizzes', 'notifications'], 'on'),
-            'notifications' => ['position' => 'top-right', 'celebration' => 'standard', 'xp' => 'on', 'badge' => 'on', 'achievement' => 'on', 'level_up' => 'on'],
+            'notifications' => ['position' => 'top-right', 'celebration' => 'standard', 'xp' => 'on', 'badge' => 'on', 'achievement' => 'on', 'level_up' => 'on', 'expiry_hours' => '48'],
             'leaderboard' => ['default_period' => 'all-time', 'default_scope' => 'global', 'show_department' => 'on'],
             'streak' => ['qualifying_activity' => 'course_progress'],
             'privacy' => ['leaderboard_visibility' => 'everyone'],

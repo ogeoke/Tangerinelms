@@ -259,12 +259,24 @@ if (!function_exists('gmf_toast_container')) {
      * celebration level and the point terminology, so Gamification.toast()
      * and Gamification.formatPoints() / pointLabel() use them.
      */
-    function gmf_toast_container(): void
+    function gmf_toast_container(bool $learnerFeed = false): void
+    {
+        echo gmf_toast_container_html($learnerFeed);
+    }
+}
+
+if (!function_exists('gmf_toast_container_html')) {
+    /** gmf_toast_container()'s markup (also placed on other LMS pages by NotificationFeed). */
+    function gmf_toast_container_html(bool $learnerFeed = false): string
     {
         $settings = \Plugin\Gamification\Services\SettingsService::current();
         $terminology = \Plugin\Gamification\Services\TerminologyService::current();
         $position = (string)$settings->get('notification_position');
-        echo '<div id="gmf-toast-stack" class="gmf-toast-container gmf-toast-container--' . gmf_e($position) . '"'
+        // Learner pages poll the learner's own celebrations (Notifications) while they are delivered at all.
+        $feed = $learnerFeed && \Plugin\Gamification\Services\NotificationService::active($settings->all())
+            ? ' data-gmf-notify-endpoint="index.php?r=lms/gamification/notifications" data-gmf-csrf="' . gmf_e((string)\Util::getSignature()) . '"'
+            : '';
+        return '<div id="gmf-toast-stack" class="gmf-toast-container gmf-toast-container--' . gmf_e($position) . '"' . $feed
             . ' data-position="' . gmf_e($position) . '"'
             . ' data-celebration="' . gmf_e((string)$settings->get('celebration_level')) . '"'
             . ' data-point-singular="' . gmf_e($terminology->xp()) . '"'

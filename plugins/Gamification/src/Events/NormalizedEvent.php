@@ -22,6 +22,11 @@ namespace Plugin\Gamification\Events;
  * There is no tenant here: the tenant always comes from the TenantScope of
  * the Db the RuleEngine runs with.
  *
+ * actor (Streak Tracking S2) says who caused the event - the subject
+ * learner, another user, the system or unknown (Actor). It is metadata set
+ * by trusted server code with withActor(), defaults to unknown and is NOT
+ * part of the identity: deduplication, receipts and rewards ignore it.
+ *
  * Occurrence identity = name | userId | sourceRef | occurrence, where
  * sourceRef is "<source type>:<id>" (e.g. "test:44"). Delivering the same
  * occurrence twice yields the same identity, so rewards stay idempotent.
@@ -39,6 +44,7 @@ final class NormalizedEvent
     private string $occurrence;
     /** @var array<string, int|float|bool|string> */
     private array $fields;
+    private ?Actor $actor = null;
 
     private function __construct()
     {
@@ -95,6 +101,20 @@ final class NormalizedEvent
         $e->occurrence = $occurrence;
         $e->fields = $clean;
         return $e;
+    }
+
+    /** Who caused the event (unknown unless trusted code attached one). */
+    public function actor(): Actor
+    {
+        return $this->actor ?? Actor::unknown();
+    }
+
+    /** The same event caused by $actor (a copy; the identity is unchanged). */
+    public function withActor(Actor $actor): self
+    {
+        $copy = clone $this;
+        $copy->actor = $actor;
+        return $copy;
     }
 
     public function name(): string

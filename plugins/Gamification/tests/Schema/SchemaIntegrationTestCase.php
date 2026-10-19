@@ -287,6 +287,29 @@ abstract class SchemaIntegrationTestCase extends TestCase
         $this->assertRejected("INSERT INTO $ub (tenant_id, user_id, badge_id, grant_seq) VALUES (31, 77, 999999, 1)", 'the foreign key is still enforced');
     }
 
+    /**
+     * Streak Tracking S1: one authoritative day row per (learner, day,
+     * tenant). Enterprise (tenant_id IS NULL) is one tenant: a day of one
+     * tenant never blocks another's, a duplicate day within a tenant
+     * (Enterprise included) is refused; categories defaults to 0.
+     */
+    #[Depends('testFreshInstallCreatesEveryTableAndSeedsEnterpriseDefaults')]
+    public function testStreakDaysAreUniquePerTenantIncludingEnterpriseNull(): void
+    {
+        $sl = self::P . 'streak_log';
+        $row = static fn(string $tenant, string $day, int $categories = 1): string => "INSERT INTO $sl (tenant_id, user_id, activity_date, categories) VALUES ($tenant, 88, '$day', $categories)";
+        $this->assertAccepted($row('31', '2026-10-14'));
+        $this->assertAccepted($row('32', '2026-10-14'), 'Cloud tenant 32 independent of tenant 31');
+        $this->assertAccepted($row('NULL', '2026-10-14'), 'Enterprise independent of the Cloud tenants');
+        $this->assertRejected($row('NULL', '2026-10-14', 2), 'duplicate Enterprise day');
+        $this->assertRejected($row('31', '2026-10-14', 4), 'duplicate day in Cloud tenant 31');
+        $this->assertRejected($row('32', '2026-10-14', 2), 'duplicate day in Cloud tenant 32');
+        $this->assertAccepted($row('31', '2026-10-15'), 'the next day');
+        $this->assertSame(4, $this->rows('streak_log', 'user_id = 88'));
+        $this->assertAccepted("INSERT INTO $sl (tenant_id, user_id, activity_date) VALUES (31, 89, '2026-10-14')");
+        $this->assertSame(0, (int)$this->db()->scalar("SELECT categories FROM $sl WHERE user_id = 89"), 'no category unless one is recorded');
+    }
+
     #[Depends('testFreshInstallCreatesEveryTableAndSeedsEnterpriseDefaults')]
     public function testAchievementUnlocksAreUniquePerLearner(): void
     {

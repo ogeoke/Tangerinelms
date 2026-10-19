@@ -58,6 +58,7 @@ class GamificationAdmController extends AdmController
         $base = \FormaLms\lib\Get::rel_path('base') . '/plugins/Gamification/assets/';
         $dir = _plugins_ . '/Gamification/assets/';
         Util::get_css($base . 'css/gamification.css?v=' . (int)@filemtime($dir . 'css/gamification.css'), true, true);
+        Util::get_css($base . 'css/gamification-toast.css?v=' . (int)@filemtime($dir . 'css/gamification-toast.css'), true, true);
         Util::get_js($base . 'js/gamification-core.js?v=' . (int)@filemtime($dir . 'js/gamification-core.js'), true, true, 'text/javascript', 'defer');
         Util::get_js($base . 'js/gamification-admin.js?v=' . (int)@filemtime($dir . 'js/gamification-admin.js'), true, true, 'text/javascript', 'defer');
     }
@@ -279,8 +280,10 @@ class GamificationAdmController extends AdmController
         $service = new \Plugin\Gamification\Services\LeaderboardService(\Plugin\Gamification\Infrastructure\Db::current(), $settings, TerminologyService::current());
         $query = ['q' => \FormaLms\lib\Get::req('q', DOTY_STRING, ''), 'page' => \FormaLms\lib\Get::req('page', DOTY_INT, 1)];
         $this->render('leaderboards', ['gmfTitle' => 'Leaderboards', 'gmfSubtitle' => 'Configure ranking behaviour and preview current standings.', 'active' => 'leaderboards',
-            'board' => $service->adminStandings($query, 10), 'periodLabel' => \Plugin\Gamification\Services\LeaderboardService::PERIODS[$service->defaultPeriod()][0],
-            'config' => \Plugin\Gamification\Admin\LeaderboardConfigHandler::config($settings->all()), 'csrfToken' => (string)Util::getSignature()]);
+            'board' => $service->adminStandings($query, 10), 'showStreaks' => $service->showStreaks(), 'periodLabel' => \Plugin\Gamification\Services\LeaderboardService::PERIODS[$service->defaultPeriod()][0],
+            'config' => \Plugin\Gamification\Admin\LeaderboardConfigHandler::config($settings->all()), 'csrfToken' => (string)Util::getSignature(),
+            // Export: the Leaderboard report (M9B1) for the standings shown - the default period and the search.
+            'exportUrl' => gmf_query_url('adm/gamification/reportexport', array_filter(['report' => 'leaderboard', 'period' => $service->defaultPeriod(), 'q' => $query['q']], static fn($v) => $v !== ''))]);
     }
 
     /**
@@ -362,7 +365,7 @@ class GamificationAdmController extends AdmController
             'gmfTitle' => 'Learners', 'gmfSubtitle' => 'Inspect and manually adjust an individual learner\'s gamification profile.', 'active' => 'learners',
             'directory' => $directory, 'profile' => $profile, 'learnerNotFound' => $query['id'] && ($profile === null || $profile['id'] !== $query['id']),
             'learnerSummary' => $service->summary(),
-            'levels' => $service->levels(),
+            'levels' => $service->levels(), 'showStreaks' => $service->showStreaks(),
             'csrfToken' => (string)Util::getSignature(),
         ] + $service->adjustmentOptions());
     }
@@ -442,7 +445,7 @@ class GamificationAdmController extends AdmController
         $learner = $params['filters']['learner'] ?? '';
         $this->render('reports', [
             'gmfTitle' => 'Reports', 'gmfSubtitle' => 'Generate and export gamification reports.', 'active' => 'reports',
-            'definitions' => GamificationReports::definitions(), 'fields' => GamificationReports::filterFields(),
+            'definitions' => GamificationReports::definitions($catalog->streaks()), 'fields' => GamificationReports::filterFields(),
             'options' => GamificationReports::filterOptions($catalog), 'params' => $params, 'result' => $result, 'error' => $error,
             'learnerName' => $learner === '' ? '' : (string)$catalog->learnerName((int)$learner),
             'today' => date('Y-m-d'),
@@ -526,6 +529,7 @@ class GamificationAdmController extends AdmController
             'settings' => SettingsForm::viewModel($values),
             'settingsDefaultsState' => SettingsForm::state(SettingsSchema::defaults()),
             'settingsLimits' => ['xp_singular' => SettingsSchema::maxLength('xp_singular'), 'xp_plural' => SettingsSchema::maxLength('xp_plural'), 'xp_symbol' => SettingsSchema::maxLength('xp_symbol')],
+            'streakSummaries' => (new \Plugin\Gamification\Services\StreakSummaryStatus(\Plugin\Gamification\Infrastructure\Db::current(), SettingsService::current()))->state(),
             'csrfToken' => (string)Util::getSignature(),
         ]);
     }

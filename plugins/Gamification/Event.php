@@ -26,6 +26,16 @@ foreach (array_keys(\Plugin\Gamification\Integration\Forma\FormaEventBridge::ADA
 unset($gamificationFormaEvent);
 
 /*
+ * Reward notifications on every LMS learner page (Notifications): Forma's
+ * existing lms.layout.selecting event, fired once per full learner page
+ * before the layout is rendered. The listener never changes the layout; it
+ * only adds the toast assets and container (src/Integration/NotificationFeed.php).
+ */
+Events::listen(\Plugin\Gamification\Integration\NotificationFeed::EVENT, static function ($event): void {
+    \Plugin\Gamification\Integration\NotificationFeed::inject();
+});
+
+/*
  * Dashboard integration (Phase 2, §13 of the planning document) — revised.
  *
  * No dashboard listener is registered (the LMS event listeners above are

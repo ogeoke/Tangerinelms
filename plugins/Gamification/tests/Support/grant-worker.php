@@ -1,7 +1,7 @@
 <?php
 
 /*
- * Concurrency worker for the M5 grant, M6 rule, Phase 4A LMS event, Phase 5A challenge, Phase 5B poll, Phase 5C quiz and M7 achievement / leaderboard tests: runs ONE
+ * Concurrency worker for the M5 grant, M6 rule, Phase 4A LMS event, Phase 5A challenge, Phase 5B poll, Phase 5C quiz, M7 achievement / leaderboard and Streak tests: runs ONE
  * BadgeService / AchievementService / RuleEngine call (or one Forma event through the bridge, or one event worker run) on its own Forma driver connection, in its own
  * process, and prints the result as JSON. Arguments: <kind> <database>
  * <tenant|enterprise> <start unix time (float)> <operation JSON>. All
@@ -118,6 +118,22 @@ try {
         echo json_encode(['ok' => true, 'unlocked' => $unlocked]);
         exit;
     }
+    if ($op['type'] === 'notify_hold') {
+        // Notifications: another session holds the learner's notification rows locked for hold_ms, then rolls back.
+        $connection->driver->start_transaction();
+        $db->execute('UPDATE {notifications} SET kind = kind WHERE {tenant} AND user_id = :u', ['u' => $op['user']]);
+        usleep((int)$op['hold_ms'] * 1000);
+        $connection->driver->rollback();
+        echo json_encode(['ok' => true]);
+        exit;
+    }
+    if ($op['type'] === 'notify_deliver') {
+        // Notifications: one delivery call of a learner, racing other tabs / requests.
+        usleep((int)($op['delay_ms'] ?? 0) * 1000);
+        $toasts = (new \Plugin\Gamification\Services\NotificationService($db, null, new \Plugin\Gamification\Services\TerminologyService('XP', 'XP')))->deliver($op['user']);
+        echo json_encode(['ok' => true, 'ids' => array_column($toasts, 'id')]);
+        exit;
+    }
     if ($op['type'] === 'award') {
         // M7: one reward write (automatic award or manual deduction) racing the leaderboard reads.
         $engine = new \Plugin\Gamification\Services\RewardEngine($db);
@@ -136,6 +152,40 @@ try {
             usleep(20000);
         }
         echo json_encode(['ok' => true, 'reads' => $reads]);
+        exit;
+    }
+    if ($op['type'] === 'streak_record') {
+        // Streak Tracking S1: one day record (StreakRepository) racing others for the same learner and day.
+        $changed = (new \Plugin\Gamification\Repositories\StreakRepository($db))->record($op['user'], $op['day'], $op['event']);
+        echo json_encode(['ok' => true, 'changed' => $changed]);
+        exit;
+    }
+    if ($op['type'] === 'streak_event') {
+        // Streak Tracking S2: one qualifying event through the trusted pipeline (outbox -> RuleEngine -> subscribers, StreakTracker) racing others.
+        $event = NormalizedEvent::create($op['event'], $op['user'], new \DateTimeImmutable($op['at'], new \DateTimeZone('UTC')), $op['fields'], $op['occurrence'] ?? '')
+            ->withActor(\Plugin\Gamification\Events\Actor::fromStored($op['actor_kind'] ?? null, $op['actor_id'] ?? null));
+        $id = (new \Plugin\Gamification\Repositories\OutboxRepository($db))->enqueue($event, 'test.event', new \DateTimeImmutable('now', new \DateTimeZone('UTC')));
+        $processor = new \Plugin\Gamification\Integration\OutboxProcessor($db->withScope(TenantScope::forTenant(null)), static fn(Db $s): RuleEngine => new RuleEngine($s, null, new \DateTimeZone('UTC')), static function (): void {
+        }, null, [], null, [\Plugin\Gamification\Services\EventSubscribers::class, 'for']);
+        echo json_encode(['ok' => true, 'stats' => $id === null ? null : $processor->processIds([$id])]);
+        exit;
+    }
+    if ($op['type'] === 'streak_recalculate') {
+        // Streak Tracking S1: summary rebuilds racing each other (the learner's state row lock serialises them).
+        $s = (new \Plugin\Gamification\Services\StreakService($db))->recalculate($op['user'], $op['mask']);
+        echo json_encode(['ok' => true, 'summary' => $s === null ? null : [$s->lastDay, $s->run, $s->longest]]);
+        exit;
+    }
+    if ($op['type'] === 'streak_rebuild') {
+        // Streak Tracking S3: a tenant-wide rebuild (bounded batches) racing live recording and other rebuilds.
+        $total = (new \Plugin\Gamification\Services\StreakRebuildService($db))->rebuildTenant($op['mask'], $op['after'] ?? 0, $op['batch'] ?? 200);
+        echo json_encode(['ok' => true, 'total' => $total]);
+        exit;
+    }
+    if ($op['type'] === 'streak_reconcile') {
+        // Streak Tracking S6: a streak-achievement reconciliation racing live events and other workers.
+        $r = (new \Plugin\Gamification\Services\StreakSummaryStatus($db))->reconcile($op['max'] ?? 1000, (float)($op['seconds'] ?? 0), isset($op['now']) ? new \DateTimeImmutable($op['now'], new \DateTimeZone('UTC')) : null);
+        echo json_encode(['ok' => true, 'result' => $r]);
         exit;
     }
     if ($op['type'] === 'badge') {

@@ -1597,7 +1597,10 @@
             if (!item) return;
             rowMenu.close();
             exportBtn.focus();
-            window.Gamification.toast({ type: 'demo', icon: 'download', title: 'Standings export (' + item.getAttribute('data-gmf-lb-export-format') + ')', message: 'Demo only — no file was generated. This is a Phase 2 UI preview.' });
+            // The Leaderboard report's server-side export (same standings: default period and search).
+            var format = { CSV: 'csv', Excel: 'xlsx', PDF: 'pdf' }[item.getAttribute('data-gmf-lb-export-format')];
+            var url = exportBtn.getAttribute('data-gmf-lb-export-url');
+            if (format && url) window.location.href = url + '&format=' + format;
         });
 
         applyConfig();
@@ -3483,9 +3486,17 @@
             setText('level-label', level ? 'Level ' + level.number + ' — ' + level.name : 'No level yet');
             setText('level-next', next ? window.Gamification.formatPoints(p.remaining) + ' to Level ' + next.number : (level ? 'Highest level reached' : ''));
             [].forEach.call(profileCard.querySelectorAll('[data-lp-bar]'), function (bar) { bar.style.width = p.percent + '%'; });
-            // Streaks are not tracked yet: never a fabricated number.
-            setText('streak', '—');
-            setText('longest', 'Not tracked yet');
+            // Streaks (S5): derived server-side from the day records; absent while the Streaks module is off.
+            if (profileCard.querySelector('[data-lp="streak"]')) {
+                var st = p.streak;
+                if (!st || !st.tracked) {
+                    setText('streak', '0 days');
+                    setText('longest', 'No qualifying activity yet');
+                } else {
+                    setText('streak', st.current + (st.current === 1 ? ' day' : ' days'));
+                    setText('longest', (st.at_risk ? 'At risk · ' : '') + 'Longest ' + st.longest + (st.longest === 1 ? ' day' : ' days') + ' · Last ' + st.last_day_label);
+                }
+            }
             setText('badges-earned', String(p.badges_earned));
             setText('badges-progress', 'of ' + p.badges_available + ' available');
             setText('achievements-earned', String(p.achievements_earned));
@@ -4279,7 +4290,7 @@
                     html = 'Learner must reach <span class="gmf-ach-condition__chip">' + esc(level ? level.name + ' — Level ' + level.number : 'a level') + '</span>.';
                     break;
                 case 'learning_streak':
-                    html = 'Learner must maintain a ' + (hasN ? '<span class="gmf-ach-condition__chip">' + number(n) + '-day</span>' : qty) + ' learning streak.';
+                    html = 'Learner must reach a ' + (hasN ? '<span class="gmf-ach-condition__chip">' + number(n) + '-day</span>' : qty) + ' learning streak (consecutive qualifying days; kept once earned).';
                     break;
                 case 'learning_hours':
                     html = 'Learner must accumulate ' + (hasN ? '<span class="gmf-ach-condition__chip">' + number(n) + ' learning ' + (n === 1 ? 'hour' : 'hours') + '</span>' : qty) + '.';

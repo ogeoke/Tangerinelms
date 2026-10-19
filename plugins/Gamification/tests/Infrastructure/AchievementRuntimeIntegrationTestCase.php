@@ -123,8 +123,9 @@ abstract class AchievementRuntimeIntegrationTestCase extends M7IntegrationTestCa
         $this->pollResponse($t, $u);
         $this->pollResponse($t, $u);
         $this->assertSame(2, $this->source($t, $u, 'poll_answered'));
+        // learning_streak (Streak Tracking S6): the longest run of recorded qualifying days - none here.
+        $this->assertSame(0, $this->source($t, $u, 'learning_streak'));
         // No trusted source: never evaluated.
-        $this->assertNull($this->source($t, $u, 'learning_streak'));
         $this->assertNull($this->source($t, $u, 'learning_hours'));
         // Another learner's data never counts.
         $other = self::learner($t, 2);
@@ -205,7 +206,8 @@ abstract class AchievementRuntimeIntegrationTestCase extends M7IntegrationTestCa
         $this->assertNull($this->row($t, $hours, $u));
         $this->assertNull($this->row($t, $disabled, $u));
         $cards = $this->cards($t, $u);
-        $this->assertSame(['locked', false], [$cards[$streak]['state'], $cards[$streak]['tracked']]);
+        $this->assertSame(['locked', true], [$cards[$streak]['state'], $cards[$streak]['tracked']], 'a streak achievement is tracked (S6) but no day was recorded: locked');
+        $this->assertSame(['locked', false], [$cards[$hours]['state'], $cards[$hours]['tracked']]);
         $this->assertArrayNotHasKey($disabled, $cards, 'a disabled achievement nobody earned is hidden');
         // A learner of another tenant / an unknown learner: nothing is written.
         $foreign = self::learner(self::freshTenant());

@@ -3,6 +3,7 @@
 namespace Plugin\Gamification\Services;
 
 use Plugin\Gamification\Catalog\CatalogException;
+use Plugin\Gamification\Events\Actor;
 use Plugin\Gamification\Events\EventRegistry;
 use Plugin\Gamification\Events\NormalizedEvent;
 use Plugin\Gamification\Infrastructure\Db;
@@ -134,10 +135,11 @@ final class QuizAttemptService
      *
      * @param QuizRun|null $run the run start() returned, kept server-side by the caller (null: none or no longer available)
      * @param mixed $answers question id => option id; nothing else in the request is read
+     * @param Actor|null $actor who submits, from server state (the learner controller passes FormaActor::current()); null = unknown
      * @return array{status: string, result: array, card: array} status "recorded" or "already" (the stored attempt stands)
      * @throws CatalogException 404 / 409 (EXPIRED when the run's time is up) / 422
      */
-    public function submit(int $quizId, int $userId, ?QuizRun $run, $answers): array
+    public function submit(int $quizId, int $userId, ?QuizRun $run, $answers, ?Actor $actor = null): array
     {
         // The run must be this learner's run of this quiz in this tenant.
         if ($run === null || $run->quizId !== $quizId || $run->userId !== $userId || $run->tenantId !== $this->db->scope()->tenantId() || $run->attempt < 1) {
@@ -147,7 +149,7 @@ final class QuizAttemptService
             throw CatalogException::conflict(self::RUN_INVALID);
         }
         try {
-            [$status, $attemptId, $queued, $local] = $this->db->transaction(fn(): array => $this->record($quizId, $userId, $run, $answers));
+            [$status, $attemptId, $queued, $local] = $this->db->transaction(fn(): array => $this->record($quizId, $userId, $run, $answers, $actor ?? Actor::unknown()));
         } catch (DbException $e) {
             // A concurrent submission of the same attempt won the unique (quiz, learner, number) race: its result stands.
             $stored = $this->quizzes->attemptNumbered($quizId, $userId, $run->attempt);
@@ -184,7 +186,7 @@ final class QuizAttemptService
      *
      * @return array{0: string, 1: int, 2: list<int>, 3: string} status, the attempt id, the queued outbox rows, the LMS-local submission time
      */
-    private function record(int $quizId, int $userId, QuizRun $run, $answers): array
+    private function record(int $quizId, int $userId, QuizRun $run, $answers, Actor $actor): array
     {
         $quiz = $this->quizzes->lock($quizId);
         if ($quiz === null || $quiz['archived_at'] !== null || $quiz['status'] === 'draft') {
@@ -218,9 +220,9 @@ final class QuizAttemptService
         $outbox = new OutboxRepository($this->db);
         $fields = ['quiz_id' => $quizId, 'score' => $result['pct'], 'attempt' => $number, 'perfect' => $result['perfect']];
         $occurrence = 'attempt:' . $attemptId;
-        $queued = [$outbox->enqueue(NormalizedEvent::create(EventRegistry::QUIZ_COMPLETED, $userId, $at, $fields + ['passed' => $result['passed']], $occurrence), 'gamification.quiz', $at)];
+        $queued = [$outbox->enqueue(NormalizedEvent::create(EventRegistry::QUIZ_COMPLETED, $userId, $at, $fields + ['passed' => $result['passed']], $occurrence)->withActor($actor), 'gamification.quiz', $at)];
         if ($result['passed']) {
-            $queued[] = $outbox->enqueue(NormalizedEvent::create(EventRegistry::QUIZ_PASSED, $userId, $at, $fields, $occurrence), 'gamification.quiz', $at);
+            $queued[] = $outbox->enqueue(NormalizedEvent::create(EventRegistry::QUIZ_PASSED, $userId, $at, $fields, $occurrence)->withActor($actor), 'gamification.quiz', $at);
         }
         return ['recorded', $attemptId, $queued, $local];
     }

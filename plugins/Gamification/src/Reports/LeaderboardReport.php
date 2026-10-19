@@ -18,7 +18,10 @@ use Plugin\Gamification\Repositories\LeaderboardRepository;
  *   Badges   badges currently held (distinct, not revoked) - as on the
  *            Leaderboards page
  *   Learner  the learner's real name (admin report)
- *   Streak   not tracked yet
+ *   Current streak   the effective current streak today (S5: the cached
+ *            summaries, StreakSql - only while current for the qualifying
+ *            mode). Sorting by it reorders the rows; the rank stays the
+ *            XP rank.
  */
 final class LeaderboardReport implements ReportProvider
 {
@@ -45,7 +48,7 @@ final class LeaderboardReport implements ReportProvider
     {
         $this->ranks = $this->board->rankMap($this->window($p));
         [$sql, $params] = $this->query($p, null);
-        return array_map([$this, 'row'], $this->catalog->db()->select('SELECT ' . self::COLUMNS . $sql . ' ORDER BY ' . self::order($p), $params, $limit, $offset));
+        return array_map([$this, 'row'], $this->catalog->db()->select('SELECT ' . $this->columns() . $sql . ' ORDER BY ' . $this->order($p), $params + $this->streakParams(), $limit, $offset));
     }
 
     public function export(array $p): iterable
@@ -53,14 +56,14 @@ final class LeaderboardReport implements ReportProvider
         $this->ranks = $this->board->rankMap($this->window($p));
         [$sql, $params] = $this->query($p, null);
         $snapshot = new KeySnapshot();
-        $this->catalog->db()->selectEach('SELECT r.user_id AS id' . $sql . ' ORDER BY ' . self::order($p), $params, static function (array $row) use ($snapshot): void {
+        $this->catalog->db()->selectEach('SELECT r.user_id AS id' . $sql . ' ORDER BY ' . $this->order($p), $params + ($this->sortsByStreak($p) ? $this->streakParams() : []), static function (array $row) use ($snapshot): void {
             $snapshot->add((int)$row['id']);
         });
         for ($offset = 0, $total = $snapshot->size(); $offset < $total; $offset += self::CHUNK) {
             $ids = array_column($snapshot->slice($offset, self::CHUNK), 1);
             [$chunkSql, $chunkParams] = $this->query($p, $ids);
             $rows = [];
-            foreach ($this->catalog->db()->select('SELECT ' . self::COLUMNS . $chunkSql, $chunkParams) as $r) {
+            foreach ($this->catalog->db()->select('SELECT ' . $this->columns() . $chunkSql, $chunkParams + $this->streakParams()) as $r) {
                 $rows[(int)$r['user_id']] = $r;
             }
             foreach ($ids as $id) {
@@ -72,6 +75,23 @@ final class LeaderboardReport implements ReportProvider
     }
 
     private const COLUMNS = 'r.user_id AS user_id, r.xp AS xp, u.firstname AS firstname, u.lastname AS lastname, lv.level_number AS level_number, COALESCE(hb.n, 0) AS badges';
+
+    /** The columns, with the effective streak while shown and current (alias s: tenant-scoped user_state). */
+    private function columns(): string
+    {
+        $streak = $this->catalog->streakSql('s', 'lbs');
+        return self::COLUMNS . ($streak === null ? '' : ', ' . $streak[0] . ' AS streak');
+    }
+
+    private function streakParams(): array
+    {
+        return $this->catalog->streakSql('s', 'lbs')[2] ?? [];
+    }
+
+    private function sortsByStreak(array $p): bool
+    {
+        return $p['sort'] === 'streak' && $this->catalog->streakSql('s', 'lbs') !== null;
+    }
 
     private function window(array $p): ?array
     {
@@ -100,11 +120,17 @@ final class LeaderboardReport implements ReportProvider
     }
 
     /** ORDER BY of a whitelisted column; ties in board order (metric descending, then user id - as M7). */
-    private static function order(array $p): string
+    private function order(array $p): string
     {
         $dir = $p['dir'] === 'desc' ? 'DESC' : 'ASC';
         $board = 'r.xp DESC, r.user_id';
         switch ($p['sort']) {
+            case 'streak':
+                // Effective streak, sorted in the database before paging; ties in board order. Ranks are unchanged.
+                if ($this->sortsByStreak($p)) {
+                    return $this->catalog->streakSql('s', 'lbs')[0] . ' ' . $dir . ', ' . $board;
+                }
+                break;
             case 'learner':
                 return 'u.firstname ' . $dir . ', u.lastname ' . $dir . ', ' . $board;
             case 'level':
@@ -123,7 +149,7 @@ final class LeaderboardReport implements ReportProvider
         return [
             'learner_id' => (int)$r['user_id'], 'learner' => $name, 'initials' => ReportCatalog::initials($name),
             'rank' => $this->ranks[(int)$r['xp']] ?? null, 'level' => $r['level_number'] === null ? null : (int)$r['level_number'],
-            'xp' => (int)$r['xp'], 'badges' => (int)$r['badges'], 'streak' => null,
+            'xp' => (int)$r['xp'], 'badges' => (int)$r['badges'], 'streak' => isset($r['streak']) ? (int)$r['streak'] : null,
         ];
     }
 }

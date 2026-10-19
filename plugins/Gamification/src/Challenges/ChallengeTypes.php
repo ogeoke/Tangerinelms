@@ -4,6 +4,7 @@ namespace Plugin\Gamification\Challenges;
 
 use Plugin\Gamification\Events\EventRegistry;
 use Plugin\Gamification\Events\NormalizedEvent;
+use Plugin\Gamification\Streaks\StreakCalculator;
 
 /**
  * The challenge vocabulary (Phase 5A): the four types of the approved
@@ -114,43 +115,29 @@ final class ChallengeTypes
         return $label . ' × ' . $target . ' ' . self::unitNoun($type, $trigger, $target);
     }
 
-    /** Longest run of consecutive days in a sorted list of distinct 'Y-m-d' dates. */
+    /** Longest run of consecutive days in a list of 'Y-m-d' dates (StreakCalculator, the one run algorithm). */
     public static function longestRun(array $dates): int
     {
-        return max([0, ...array_values(self::runs($dates))]);
+        return StreakCalculator::summarize(self::validDates($dates))->longest;
     }
 
     /** The run of consecutive days that ends on the latest date. */
     public static function currentRun(array $dates): int
     {
-        $runs = self::runs($dates);
-        return $runs === [] ? 0 : (int)end($runs);
+        return StreakCalculator::summarize(self::validDates($dates))->run;
     }
 
-    /** @return array<string, int> last date of each run => its length, in date order */
-    private static function runs(array $dates): array
+    /** Stored dates that parse (unparseable values are skipped, as before). */
+    private static function validDates(array $dates): array
     {
-        $dates = array_values(array_unique(array_map('strval', $dates)));
-        sort($dates);
-        $runs = [];
-        $prev = null;
-        $length = 0;
-        $start = null;
+        $out = [];
         foreach ($dates as $date) {
-            $day = \DateTimeImmutable::createFromFormat('!Y-m-d', substr($date, 0, 10));
-            if ($day === false) {
+            try {
+                $out[] = StreakCalculator::date((string)$date);
+            } catch (\InvalidArgumentException $e) {
                 continue;
             }
-            if ($prev !== null && $prev->modify('+1 day')->format('Y-m-d') === $day->format('Y-m-d')) {
-                $length++;
-                unset($runs[$start]);
-            } else {
-                $length = 1;
-            }
-            $start = $day->format('Y-m-d');
-            $runs[$start] = $length;
-            $prev = $day;
         }
-        return $runs;
+        return $out;
     }
 }

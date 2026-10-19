@@ -74,7 +74,7 @@ final class M9B1ArchitectureTest extends TestCase
         (new \ReflectionProperty(\Plugin\Gamification\Services\TerminologyService::class, 'current'))->setValue(null, new \Plugin\Gamification\Services\TerminologyService('XP', 'XP'));
         $defs = \Plugin\Gamification\Support\GamificationReports::definitions();
         $columns = static fn(string $r): array => array_column($defs[$r]['columns'], 0);
-        $this->assertSame(['rank', 'learner', 'level', 'xp', 'badges', 'achievements', 'challenges', 'quizzes', 'polls', 'streak'], $columns('learner_summary'));
+        $this->assertSame(['rank', 'learner', 'level', 'xp', 'badges', 'achievements', 'challenges', 'quizzes', 'polls', 'streak', 'longest_streak'], $columns('learner_summary'));
         $this->assertSame(['at', 'learner', 'source', 'rule', 'reward', 'amount', 'reward_type', 'tx_status', 'reference'], $columns('xp_transactions'));
         $this->assertSame(['learner', 'item_type', 'item', 'rarity', 'xp', 'earned_at', 'status'], $columns('badges_achievements'));
         $this->assertSame(['rank', 'learner', 'level', 'xp', 'badges', 'streak'], $columns('leaderboard'));
@@ -85,7 +85,8 @@ final class M9B1ArchitectureTest extends TestCase
             $this->assertArrayNotHasKey('preview', $defs[$r], $r . ' is real');
             foreach ($defs[$r]['columns'] as $c) {
                 if ($c[0] === 'streak') {
-                    $this->assertSame(['untracked', false], [$c[2], $c[3]], $r . ': Streak is not tracked - no value, not sortable');
+                    // Streak Tracking S5: real and sortable (while the cached summaries are current).
+                    $this->assertSame(['streak', true], [$c[2], $c[3]], $r . ': current streak');
                 }
             }
         }

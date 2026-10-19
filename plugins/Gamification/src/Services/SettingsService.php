@@ -67,6 +67,22 @@ final class SettingsService
         return $this->all()[$key];
     }
 
+    /**
+     * One setting read from storage now, bypassing the request cache (the
+     * default when not stored yet). For long-running workers that must act on
+     * the setting as it is at this moment - e.g. the streak qualifying mode
+     * and module switch when deciding a streak achievement (Streak Tracking S6).
+     *
+     * @return bool|string|int
+     */
+    public function fresh(string $key)
+    {
+        if (!SettingsSchema::has($key)) {
+            throw new \InvalidArgumentException('Unknown Gamification setting "' . $key . '".');
+        }
+        return SettingsSchema::fromStored($key, $this->repository->get($key));
+    }
+
     public function isEnabled(): bool
     {
         return (bool)$this->get('enabled');
@@ -108,6 +124,14 @@ final class SettingsService
             }
             $this->db->transaction(function () use ($stored, $changed, $before, $actorId): void {
                 $this->repository->setMany($stored, $actorId);
+                if (isset($changed['streak_qualifying_activity'])) {
+                    // Streak Tracking S5: the cached summaries are stale for the new mode until rebuilt (StreakSummaryStatus).
+                    // Its completion also reconciles the streak achievements (S6).
+                    (new StreakSummaryStatus($this->db))->request((string)$changed['streak_qualifying_activity']);
+                } elseif (($changed['module_streaks'] ?? null) === true) {
+                    // S6: Streaks switched back on - achievements earned while it was off are reconciled by the worker.
+                    (new StreakSummaryStatus($this->db))->requestReconcile();
+                }
                 (new AuditLogRepository($this->db))->record(
                     'settings.update', 'settings', null, $actorId,
                     array_intersect_key($before, $changed), $changed
@@ -148,8 +172,15 @@ final class SettingsService
                 }
                 $this->repository->insertIfMissing(SettingsSchema::LEGACY_MIGRATED, gmdate('Y-m-d H:i:s'));
             }
+            $fresh = !isset($rows['streak_qualifying_activity']);
             foreach (SettingsSchema::storedDefaults() as $key => $default) {
                 $this->repository->insertIfMissing($key, $default);
+            }
+            if ($fresh) {
+                // Streak Tracking S5: a tenant's first settings - no streak history to rebuild yet, so its
+                // summaries are current for the initial mode (a migrated legacy mode differs and is rebuilt).
+                $mode = (string)($this->repository->get('streak_qualifying_activity') ?? 'course_progress');
+                (new \Plugin\Gamification\Repositories\StreakSummaryStateRepository($this->db))->compareAndSet(null, StreakSummaryStatus::marker($mode, 'current'));
             }
         });
         return $this->repository->getAll();

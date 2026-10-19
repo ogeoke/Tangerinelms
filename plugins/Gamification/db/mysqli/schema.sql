@@ -22,6 +22,8 @@
 -- Grant history (user_badges, user_achievements): the unique key starts with
 -- the foreign-key column (it also backs the FK) and ends with tenant_uq, a
 -- VIRTUAL generated COALESCE(tenant_id, -1) (added instantly on upgrade).
+-- The streak day log (streak_log) uses the same VIRTUAL tenant_uq: one row
+-- per (learner, day, tenant).
 -- Statement rules (SchemaInstaller splits exactly like PluginmanagerAdm::
 -- importSqlFile): statements are split on a semicolon at end of line and
 -- comment lines are stripped, so no statement
@@ -208,7 +210,7 @@ CREATE TABLE IF NOT EXISTS learning_gamification_event_log (
     KEY gmf_event_log_tenant (tenant_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- learning_gamification_event_outbox: Durable delivery queue of normalised LMS events (Phase 4C): written in the LMS transaction that raised the event, processed by RuleEngine inline or by tools/process-events.php. Unique dedupe_hash = sha256(tenant + event identity). Times are UTC. status: pending | processing (leased until available_at) | processed | failed.
+-- learning_gamification_event_outbox: Durable delivery queue of normalised LMS events (Phase 4C): written in the LMS transaction that raised the event, processed by RuleEngine inline or by tools/process-events.php. Unique dedupe_hash = sha256(tenant + event identity). Times are UTC. status: pending | processing (leased until available_at) | processed | failed. actor_kind / actor_id: who caused the event (user + id, system, NULL = unknown), captured server-side; not part of the identity (Streak Tracking S2).
 CREATE TABLE IF NOT EXISTS learning_gamification_event_outbox (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     tenant_id INT NULL,
@@ -228,6 +230,8 @@ CREATE TABLE IF NOT EXISTS learning_gamification_event_outbox (
     processed_at DATETIME NULL,
     last_error VARCHAR(500) NULL,
     created_at DATETIME NOT NULL,
+    actor_kind VARCHAR(16) NULL,
+    actor_id INT NULL,
     UNIQUE KEY gmf_outbox_hash (dedupe_hash),
     KEY gmf_outbox_queue (status, occurred_at),
     KEY gmf_outbox_done (status, processed_at),
@@ -421,15 +425,17 @@ CREATE TABLE IF NOT EXISTS learning_gamification_challenge_progress (
     CONSTRAINT gmf_fk_challenge_progress_challenge FOREIGN KEY (challenge_id) REFERENCES learning_gamification_challenges (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- learning_gamification_streak_log: One row per learner per qualifying day.
+-- learning_gamification_streak_log: Authoritative qualifying learning days (Streak Tracking): one row per tenant, learner and LMS-timezone calendar day. categories is a bit set of the qualifying activity kinds seen that day (Streaks\StreakCategory); streak summaries on user_state are rebuilt from these rows. Rows are kept (never purged).
 CREATE TABLE IF NOT EXISTS learning_gamification_streak_log (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     tenant_id INT NULL,
     user_id INT NOT NULL,
     activity_date DATE NOT NULL,
     qualifying_event VARCHAR(64) NULL,
+    categories INT NOT NULL DEFAULT 0,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    UNIQUE KEY gmf_streak_day (user_id, activity_date),
+    tenant_uq INT AS (COALESCE(tenant_id, -1)) VIRTUAL,
+    UNIQUE KEY gmf_streak_tenant_day (user_id, activity_date, tenant_uq),
     KEY gmf_streak_tenant (tenant_id, activity_date),
     KEY gmf_streak_log_tenant (tenant_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -651,6 +657,18 @@ SET @gmf_sql = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE learning_gamification_quiz_
 PREPARE gmf_stmt FROM @gmf_sql;
 EXECUTE gmf_stmt;
 DEALLOCATE PREPARE gmf_stmt;
+SET @gmf_sql = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE learning_gamification_streak_log ADD COLUMN categories INT NOT NULL DEFAULT 0', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'learning_gamification_streak_log' AND column_name = 'categories');
+PREPARE gmf_stmt FROM @gmf_sql;
+EXECUTE gmf_stmt;
+DEALLOCATE PREPARE gmf_stmt;
+SET @gmf_sql = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE learning_gamification_event_outbox ADD COLUMN actor_kind VARCHAR(16) NULL', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'learning_gamification_event_outbox' AND column_name = 'actor_kind');
+PREPARE gmf_stmt FROM @gmf_sql;
+EXECUTE gmf_stmt;
+DEALLOCATE PREPARE gmf_stmt;
+SET @gmf_sql = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE learning_gamification_event_outbox ADD COLUMN actor_id INT NULL', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'learning_gamification_event_outbox' AND column_name = 'actor_id');
+PREPARE gmf_stmt FROM @gmf_sql;
+EXECUTE gmf_stmt;
+DEALLOCATE PREPARE gmf_stmt;
 SET @gmf_sql = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE learning_gamification_levels ADD UNIQUE KEY gmf_levels_threshold (tenant_uq, min_xp)', 'DO 0') FROM information_schema.statistics WHERE table_schema = DATABASE() AND table_name = 'learning_gamification_levels' AND index_name = 'gmf_levels_threshold');
 PREPARE gmf_stmt FROM @gmf_sql;
 EXECUTE gmf_stmt;
@@ -671,7 +689,7 @@ SET @gmf_sql = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE learning_gamification_quiz_
 PREPARE gmf_stmt FROM @gmf_sql;
 EXECUTE gmf_stmt;
 DEALLOCATE PREPARE gmf_stmt;
--- Tenant-aware grant uniqueness (TENANT_KEYS in tools/gen-schema.py): add the tenant key,
+-- Tenant-aware uniqueness (TENANT_KEYS in tools/gen-schema.py): add the tenant key,
 -- create the new unique index, and only then drop the released tenant-blind one.
 SET @gmf_sql = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE learning_gamification_user_badges ADD COLUMN tenant_uq INT AS (COALESCE(tenant_id, -1)) VIRTUAL', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'learning_gamification_user_badges' AND column_name = 'tenant_uq');
 PREPARE gmf_stmt FROM @gmf_sql;
@@ -694,6 +712,18 @@ PREPARE gmf_stmt FROM @gmf_sql;
 EXECUTE gmf_stmt;
 DEALLOCATE PREPARE gmf_stmt;
 SET @gmf_sql = (SELECT IF(COUNT(*) = 3 AND MAX(non_unique) = 0 AND (SELECT COUNT(*) FROM information_schema.statistics WHERE table_schema = DATABASE() AND table_name = 'learning_gamification_user_achievements' AND index_name = 'gmf_user_ach_tenant_unique') = 3 AND (SELECT COUNT(*) FROM information_schema.statistics WHERE table_schema = DATABASE() AND table_name = 'learning_gamification_user_achievements' AND index_name = 'gmf_user_ach_unique') > 0, 'ALTER TABLE learning_gamification_user_achievements DROP INDEX gmf_user_ach_unique', 'DO 0') FROM information_schema.statistics WHERE table_schema = DATABASE() AND table_name = 'learning_gamification_user_achievements' AND index_name = 'gmf_user_ach_tenant_unique' AND ((seq_in_index = 1 AND column_name = 'achievement_id') OR (seq_in_index = 2 AND column_name = 'user_id') OR (seq_in_index = 3 AND column_name = 'tenant_uq')));
+PREPARE gmf_stmt FROM @gmf_sql;
+EXECUTE gmf_stmt;
+DEALLOCATE PREPARE gmf_stmt;
+SET @gmf_sql = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE learning_gamification_streak_log ADD COLUMN tenant_uq INT AS (COALESCE(tenant_id, -1)) VIRTUAL', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'learning_gamification_streak_log' AND column_name = 'tenant_uq');
+PREPARE gmf_stmt FROM @gmf_sql;
+EXECUTE gmf_stmt;
+DEALLOCATE PREPARE gmf_stmt;
+SET @gmf_sql = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE learning_gamification_streak_log ADD UNIQUE KEY gmf_streak_tenant_day (user_id, activity_date, tenant_uq)', 'DO 0') FROM information_schema.statistics WHERE table_schema = DATABASE() AND table_name = 'learning_gamification_streak_log' AND index_name = 'gmf_streak_tenant_day');
+PREPARE gmf_stmt FROM @gmf_sql;
+EXECUTE gmf_stmt;
+DEALLOCATE PREPARE gmf_stmt;
+SET @gmf_sql = (SELECT IF(COUNT(*) = 3 AND MAX(non_unique) = 0 AND (SELECT COUNT(*) FROM information_schema.statistics WHERE table_schema = DATABASE() AND table_name = 'learning_gamification_streak_log' AND index_name = 'gmf_streak_tenant_day') = 3 AND (SELECT COUNT(*) FROM information_schema.statistics WHERE table_schema = DATABASE() AND table_name = 'learning_gamification_streak_log' AND index_name = 'gmf_streak_day') > 0, 'ALTER TABLE learning_gamification_streak_log DROP INDEX gmf_streak_day', 'DO 0') FROM information_schema.statistics WHERE table_schema = DATABASE() AND table_name = 'learning_gamification_streak_log' AND index_name = 'gmf_streak_tenant_day' AND ((seq_in_index = 1 AND column_name = 'user_id') OR (seq_in_index = 2 AND column_name = 'activity_date') OR (seq_in_index = 3 AND column_name = 'tenant_uq')));
 PREPARE gmf_stmt FROM @gmf_sql;
 EXECUTE gmf_stmt;
 DEALLOCATE PREPARE gmf_stmt;

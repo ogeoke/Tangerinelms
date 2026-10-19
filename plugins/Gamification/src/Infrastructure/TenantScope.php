@@ -78,6 +78,33 @@ final class TenantScope
         return new self($tenantId);
     }
 
+    /**
+     * The scope an operator names on the command line (maintenance tools:
+     * "enterprise" or a Cloud tenant id). Command-line only - the operator
+     * already has the server - and still checked against the LMS: a tenant
+     * id is accepted only on a Cloud instance and only for a tenant the LMS
+     * has provisioned (TenantRegistry); Enterprise / main instance is always
+     * "enterprise" (NULL), never 0. Never pass request input.
+     *
+     * @throws TenantScopeException when the option names no tenant of this LMS
+     */
+    public static function forCommandLine(string $option, TenantRegistry $registry): self
+    {
+        if ($option === 'enterprise') {
+            return new self(null);
+        }
+        if (!preg_match('/^[1-9][0-9]{0,9}$/', $option) || (int)$option > 2147483647) {
+            throw new TenantScopeException('A tenant is "enterprise" or a positive tenant id.');
+        }
+        if (!$registry->isCloudInstance()) {
+            throw new TenantScopeException('This LMS is not a Cloud instance: only --tenant=enterprise exists.');
+        }
+        if (!$registry->exists((int)$option)) {
+            throw new TenantScopeException('No Cloud tenant ' . $option . ' exists in this LMS.');
+        }
+        return new self((int)$option);
+    }
+
     /** The tenant id, or null for Enterprise / main instance. */
     public function tenantId(): ?int
     {

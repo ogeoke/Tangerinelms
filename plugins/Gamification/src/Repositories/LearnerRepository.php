@@ -39,6 +39,32 @@ final class LearnerRepository
     }
 
     /**
+     * The users of $userIds that belong to this scope (belongsToScope() for
+     * a batch, one query), ascending.
+     *
+     * @param list<int> $userIds
+     * @return list<int>
+     */
+    public function inScope(array $userIds): array
+    {
+        $ids = array_values(array_unique(array_filter(array_map('intval', $userIds), static fn($id) => $id > 0)));
+        if ($ids === []) {
+            return [];
+        }
+        $this->hasTenantColumn ??= $this->db->columnExists('core_user', 'tenant_id');
+        if ($this->hasTenantColumn) {
+            $rows = $this->db->select('SELECT u.idst AS id FROM {core_user} u WHERE {tenant:u} AND u.idst IN (:ids)', ['ids' => SqlValue::intList($ids)]);
+        } elseif ($this->db->scope()->isEnterprise()) {
+            $rows = $this->db->selectAcrossTenants('SELECT u.idst AS id FROM {core_user} u WHERE u.idst IN (:ids)', ['ids' => SqlValue::intList($ids)]);
+        } else {
+            return []; // a tenant scope on a table without tenants cannot be verified
+        }
+        $found = array_map(static fn(array $r): int => (int)$r['id'], $rows);
+        sort($found);
+        return array_values(array_unique($found));
+    }
+
+    /**
      * Display names of LMS users of this scope, from core_user (Forma's user
      * table: firstname, lastname, userid stored as "/username"). Users
      * outside the scope or unknown are absent.

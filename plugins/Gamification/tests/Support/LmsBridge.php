@@ -36,8 +36,9 @@ final class LmsBridge
      * @param callable|null $engines       Db -> RuleEngine (default: the real one, PHP default timezone)
      * @param callable|null $clock         the application clock: when Forma raised the event (default: now)
      * @param callable|null $deliveryClock the outbox clock: queueing, leases, retries (default: now, UTC)
+     * @param callable|null $actor         who raised the event, from server state (default: the production resolver - the system under the CLI)
      */
-    public function __construct(Db $base, ?int $tenant, ?callable $scope = null, ?callable $engines = null, ?callable $clock = null, ?callable $deliveryClock = null)
+    public function __construct(Db $base, ?int $tenant, ?callable $scope = null, ?callable $engines = null, ?callable $clock = null, ?callable $deliveryClock = null, ?callable $actor = null)
     {
         $this->base = $base;
         $this->engines = $engines ?? static fn(Db $db): RuleEngine => new RuleEngine($db, null, new \DateTimeZone(date_default_timezone_get()));
@@ -58,7 +59,7 @@ final class LmsBridge
         }
         // The Tiga twin of the certificate event is mapped by the adapter but not registered in Event.php.
         $adapters['core.tiga.certificate_issued'] = $adapters['lms.certificate_user.assigned'];
-        $this->bridge = new FormaEventBridge($adapters, $this->dispatcher, $scope ?? static fn(): TenantScope => TenantScope::forTenant($tenant), $this->logger(), $clock);
+        $this->bridge = new FormaEventBridge($adapters, $this->dispatcher, $scope ?? static fn(): TenantScope => TenantScope::forTenant($tenant), $this->logger(), $clock, $actor);
     }
 
     private function logger(): callable

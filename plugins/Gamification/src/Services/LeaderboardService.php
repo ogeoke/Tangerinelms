@@ -4,6 +4,7 @@ namespace Plugin\Gamification\Services;
 
 use Plugin\Gamification\Infrastructure\Db;
 use Plugin\Gamification\Repositories\LeaderboardRepository;
+use Plugin\Gamification\Streaks\StreakCalculator;
 
 /**
  * Leaderboards (M7): the learner Leaderboard page, the Hub's rank and mini
@@ -23,6 +24,14 @@ use Plugin\Gamification\Repositories\LeaderboardRepository;
  *
  * The current learner is matched by id server-side and flagged (is_you);
  * no row carries a user id, username or e-mail.
+ *
+ * Streaks (Streak Tracking S4): each row's streak is the learner's
+ * EFFECTIVE current streak today (grace rule, LMS time zone) under the
+ * tenant's current qualifying-activity mode, from the day records of the
+ * page's learners in one query (StreakService::currentStreaks) - never the
+ * cached summary, which can be expired or (after a mode change) stale. It is
+ * display only: ranking stays XP-based. With module_streaks off rows carry
+ * streak null and showStreaks is false.
  */
 final class LeaderboardService
 {
@@ -32,6 +41,7 @@ final class LeaderboardService
     public const MINI = 5;
 
     private LeaderboardRepository $board;
+    private StreakService $streaks;
     private SettingsService $settings;
     private TerminologyService $terms;
     private \DateTimeImmutable $now;
@@ -39,6 +49,7 @@ final class LeaderboardService
     public function __construct(Db $db, SettingsService $settings, TerminologyService $terms, ?\DateTimeImmutable $now = null)
     {
         $this->board = new LeaderboardRepository($db);
+        $this->streaks = new StreakService($db);
         $this->settings = $settings;
         $this->terms = $terms;
         // Ledger created_at is server local time, like every plugin timestamp.
@@ -96,7 +107,7 @@ final class LeaderboardService
         $base = [
             'period' => $period, 'defaultPeriod' => $this->defaultPeriod(), 'periods' => array_map(static fn($p) => $p[0], self::PERIODS),
             'scope' => 'global', 'scopes' => ['global' => 'Global'], 'search' => $search,
-            'showDepartment' => false, 'departmentName' => null, 'visibility' => $visibility,
+            'showDepartment' => false, 'departmentName' => null, 'visibility' => $visibility, 'showStreaks' => $this->showStreaks(),
         ];
         if ($visibility === 'none') {
             return $base + ['rows' => [], 'pinned' => null, 'total' => 0, 'page' => 1, 'pages' => 1, 'from' => 0, 'to' => 0];
@@ -108,15 +119,17 @@ final class LeaderboardService
         $page = min($pages, max(1, (int)($query['page'] ?? 1)));
         $offset = ($page - 1) * self::PER_PAGE;
         $raw = $this->board->page($window, $search, self::PER_PAGE, $offset, $only);
+        $mine = [];
+        if ($search === '' && $only === null && !in_array($viewerId, array_column($raw, 'user_id'), true)) {
+            $mine = $this->board->page($window, null, 1, 0, $viewerId);
+        }
+        [$raw, $mine] = $this->withStreaks($this->showStreaks(), $raw, $mine);
         $rows = $this->rank($window, $raw, $offset, $search === '' && $only === null);
         $rows = array_map(fn(array $r): array => $this->row($r, $viewerId, $anonymize), $rows);
 
         $pinned = null;
-        if ($search === '' && $only === null && !in_array(true, array_column($rows, 'is_you'), true)) {
-            $mine = $this->board->page($window, null, 1, 0, $viewerId);
-            if ($mine !== []) {
-                $pinned = $this->row($this->rank($window, $mine, 0, false)[0], $viewerId, $anonymize);
-            }
+        if ($mine !== []) {
+            $pinned = $this->row($this->rank($window, $mine, 0, false)[0], $viewerId, $anonymize);
         }
         return $base + [
             'rows' => $rows, 'pinned' => $pinned, 'total' => $total, 'page' => $page, 'pages' => $pages,
@@ -141,11 +154,13 @@ final class LeaderboardService
         }
         $anonymize = (bool)$this->settings->get('leaderboard_anonymize');
         $mine = $this->board->page(null, null, 1, 0, $viewerId);
+        $topRaw = $visibility === 'own' ? [] : $this->board->page(null, null, self::MINI, 0);
+        [$mine, $topRaw] = $this->withStreaks($this->showStreaks(), $mine, $topRaw);
         $you = $mine === [] ? null : $this->row($this->rank(null, $mine, 0, false)[0], $viewerId, $anonymize);
         if ($visibility === 'own') {
             return ['rank' => $you['rank'] ?? null, 'rankedTotal' => $this->board->count(null), 'leaders' => $you ? [$you] : [], 'you' => $you];
         }
-        $top = array_map(fn(array $r): array => $this->row($r, $viewerId, $anonymize), $this->rank(null, $this->board->page(null, null, self::MINI, 0), 0, true));
+        $top = array_map(fn(array $r): array => $this->row($r, $viewerId, $anonymize), $this->rank(null, $topRaw, 0, true));
         if ($you !== null && !in_array(true, array_column($top, 'is_you'), true)) {
             $top = array_slice($top, 0, self::MINI - 1);
             $you['pinned'] = true;
@@ -166,7 +181,9 @@ final class LeaderboardService
         $pages = max(1, (int)ceil($total / $perPage));
         $page = min($pages, max(1, (int)($query['page'] ?? 1)));
         $offset = ($page - 1) * $perPage;
-        $rows = $this->rank($window, $this->board->page($window, $search, $perPage, $offset), $offset, $search === '');
+        // The effective streak; none while the Streaks module is off (the admin view hides the column, S5).
+        [$paged] = $this->withStreaks($this->showStreaks(), $this->board->page($window, $search, $perPage, $offset));
+        $rows = $this->rank($window, $paged, $offset, $search === '');
         return [
             'standings' => array_map(function (array $r): array {
                 [$name, $initials, $anonymous] = self::names($r['firstname'], $r['lastname']);
@@ -184,6 +201,41 @@ final class LeaderboardService
             [$name, $initials] = self::names($r['firstname'], $r['lastname']);
             return ['rank' => $r['rank'], 'name' => $name, 'initials' => $initials, 'level' => ['number' => $r['level_number'] ?? 0, 'name' => $r['level_name']], 'xp' => $r['xp']];
         }, $this->rank(null, $this->board->page(null, null, $n, 0), 0, true));
+    }
+
+    /** Streaks are shown to learners only while the Streaks module is on. */
+    public function showStreaks(): bool
+    {
+        return (bool)$this->settings->get('module_streaks');
+    }
+
+    /**
+     * Replaces the cached streak of every row of the given lists with the
+     * learner's effective current streak today (one query for all of them),
+     * or null when $show is false (learners, Streaks module off). Order and every other field,
+     * the XP and therefore the ranking, are untouched.
+     *
+     * @param list<array> ...$lists
+     * @return list<list<array>>
+     */
+    private function withStreaks(bool $show, array ...$lists): array
+    {
+        $current = [];
+        if ($show) {
+            $ids = [];
+            foreach ($lists as $list) {
+                $ids = array_merge($ids, array_column($list, 'user_id'));
+            }
+            $current = $ids === [] ? [] : $this->streaks->currentStreaks($ids, StreakCalculator::dayOf($this->now, $this->now->getTimezone()), $this->streaks->mask($this->settings));
+        }
+        foreach ($lists as &$list) {
+            foreach ($list as &$r) {
+                $r['streak'] = $show ? ($current[$r['user_id']] ?? 0) : null;
+            }
+            unset($r);
+        }
+        unset($list);
+        return $lists;
     }
 
     /**
@@ -216,7 +268,8 @@ final class LeaderboardService
         return [
             'rank' => $r['rank'], 'name' => $anonymize && !$isYou ? $anonymous : $name, 'initials' => $initials, 'avatar' => null,
             'department' => '', 'level' => $r['level_number'] ?? 0, 'xp' => $r['xp'], 'xp_label' => $this->terms->formatXp($r['xp']),
-            'badges' => $r['badges'], 'streak' => $r['streak'], 'streak_label' => $r['streak'] . ($r['streak'] === 1 ? ' day' : ' days'),
+            'badges' => $r['badges'], 'streak' => $r['streak'],
+            'streak_label' => $r['streak'] === null ? null : $r['streak'] . ($r['streak'] === 1 ? ' day' : ' days'),
             'is_you' => $isYou, 'pinned' => false,
         ];
     }

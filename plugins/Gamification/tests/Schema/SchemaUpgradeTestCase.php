@@ -421,6 +421,35 @@ abstract class SchemaUpgradeTestCase extends TestCase
         $this->assertNull($this->indexDefinition($db, 'user_badges', 'gmf_user_badges_seq'), "$what: the tenant-blind badge key is gone");
         $this->assertNull($this->indexDefinition($db, 'user_achievements', 'gmf_user_ach_unique'), "$what: the tenant-blind achievement key is gone");
         $this->assertSame(['unique' => true, 'columns' => ['grant_key']], $this->indexDefinition($db, 'user_badges', 'gmf_user_badges_key'), "$what: grant_key stays globally unique");
+        $this->assertSame(['unique' => true, 'columns' => ['user_id', 'activity_date', $t]], $this->indexDefinition($db, 'streak_log', 'gmf_streak_tenant_day'), "$what: streak days");
+        $this->assertNull($this->indexDefinition($db, 'streak_log', 'gmf_streak_day'), "$what: the tenant-blind streak key is gone");
+    }
+
+    /** Streak day rows as stored (every column except the generated tenant_uq; categories once it exists). */
+    private function streakHistory(Database $db): array
+    {
+        $categories = $this->hasColumn($db, self::P . 'streak_log', 'categories') ? ', categories' : '';
+        $rows = $db->rows('SELECT id, tenant_id, user_id, activity_date, qualifying_event' . $categories . ' FROM ' . self::P . 'streak_log ORDER BY id');
+        return array_map(static function ($r) {
+            $r = array_change_key_case($r);
+            $r['activity_date'] = substr((string)$r['activity_date'], 0, 10);
+            unset($r['categories']);
+            return $r;
+        }, $rows);
+    }
+
+    /**
+     * Released streak day rows (written by nothing in this plugin before
+     * Streak Tracking, but never assumed empty): Enterprise and two Cloud
+     * tenants, consecutive and separate days, one learner id in several
+     * tenants on different days (the tenant-blind key forbade the same day).
+     */
+    private function seedReleasedStreakDays(Database $db): void
+    {
+        foreach (["(NULL, 42, '2026-10-01', 'lo.completed')", "(NULL, 42, '2026-10-02', NULL)", "(31, 43, '2026-10-01', 'user.login')",
+            "(31, 42, '2026-10-03', 'quiz.completed')", "(32, 44, '2026-09-30', 'poll.completed')", "(32, 44, '2026-10-02', 'lo.completed')"] as $values) {
+            $this->assertNull($db->exec('INSERT INTO ' . self::P . "streak_log (tenant_id, user_id, activity_date, qualifying_event) VALUES $values"));
+        }
     }
 
     public function testUpgradeFromTheCrossTenantReleaseMakesGrantKeysTenantAwareAndKeepsData(): void
@@ -473,16 +502,18 @@ abstract class SchemaUpgradeTestCase extends TestCase
         $statements = $this->installer($probe)->statements();
         $cuts = [];
         foreach ($statements as $i => $sql) {
-            if (preg_match('/ADD COLUMN tenant_uq|CREATE UNIQUE INDEX gmf_user_(badges_tenant_seq|ach_tenant_unique)|ADD UNIQUE KEY gmf_user_(badges_tenant_seq|ach_tenant_unique)|DROP INDEX gmf_user_(badges_seq|ach_unique)/', $sql)) {
+            if (preg_match('/ADD COLUMN tenant_uq|(CREATE UNIQUE INDEX|ADD UNIQUE KEY) gmf_(user_badges_tenant_seq|user_ach_tenant_unique|streak_tenant_day)\b|DROP INDEX gmf_(user_badges_seq|user_ach_unique|streak_day)\b/', $sql)) {
                 $cuts[] = $probe->driver() === 'mssql' ? $i : $i + 3; // MySQL: after SET / PREPARE / EXECUTE / DEALLOCATE
             }
         }
-        $this->assertCount($probe->driver() === 'mssql' ? 4 : 6, $cuts, 'every tenant-key step');
+        $this->assertCount($probe->driver() === 'mssql' ? 6 : 9, $cuts, 'every tenant-key step (grant keys, streak days)');
         foreach ($cuts as $n => $cut) {
             $db = $this->fresh();
             $this->runAll($db, $this->fixture($db, 'xt'), 'Cross-Tenant release install');
             $this->seedReleasedGrants($db);
+            $this->seedReleasedStreakDays($db);
             $before = $this->grantHistory($db);
+            $streak = $this->streakHistory($db);
             $this->runAll($db, array_slice($statements, 0, $cut + 1), "update stopped after tenant-key step $n");
             $this->assertSame([], $this->installer($db)->check(), "step $n: the partly updated schema is accepted");
             if ($n < count($cuts) - 1) {
@@ -492,10 +523,79 @@ abstract class SchemaUpgradeTestCase extends TestCase
             $goalKeys = (int)($this->indexDefinition($db, 'user_achievements', 'gmf_user_ach_unique') !== null) + (int)($this->indexDefinition($db, 'user_achievements', 'gmf_user_ach_tenant_unique') !== null);
             $this->assertGreaterThanOrEqual(1, $badgeKeys, "step $n: user_badges is never left without a unique key");
             $this->assertGreaterThanOrEqual(1, $goalKeys, "step $n: user_achievements is never left without a unique key");
+            $dayKeys = (int)($this->indexDefinition($db, 'streak_log', 'gmf_streak_day') !== null) + (int)($this->indexDefinition($db, 'streak_log', 'gmf_streak_tenant_day') !== null);
+            $this->assertGreaterThanOrEqual(1, $dayKeys, "step $n: streak_log is never left without a unique key");
             $this->installed($db, "update after the interruption at step $n");
             $this->assertTenantAwareKeys($db, "completed after step $n");
             $this->assertSame($before, $this->grantHistory($db), "step $n: data kept");
+            $this->assertSame($streak, $this->streakHistory($db), "step $n: streak days kept");
         }
+    }
+
+    /**
+     * Streak Tracking S1: the update from the previous release (Tenant-Aware
+     * Grant Uniqueness, fixture "tu") keeps every released streak day row
+     * unchanged, adds categories as 0 (no activity kind is invented for an
+     * unverified row), makes the day key tenant-aware and stays a no-op when
+     * rerun. Afterwards a day of another tenant never blocks a learner's
+     * day, and duplicates within a tenant (Enterprise NULL included) are
+     * refused.
+     */
+    public function testUpgradeFromThePreviousReleaseMakesStreakDaysTenantAwareAndKeepsHistory(): void
+    {
+        $db = $this->fresh();
+        $this->runAll($db, $this->fixture($db, 'tu'), 'Tenant-Aware Grant Uniqueness release install');
+        $this->assertSame(['unique' => true, 'columns' => ['user_id', 'activity_date']], $this->indexDefinition($db, 'streak_log', 'gmf_streak_day'), 'fixture: the released tenant-blind key');
+        $this->assertFalse($this->hasColumn($db, self::P . 'streak_log', 'categories'), 'fixture: no categories yet');
+        $this->seedReleasedStreakDays($db);
+        $before = $this->streakHistory($db);
+        $sl = self::P . 'streak_log';
+        $this->assertNotNull($db->exec("INSERT INTO $sl (tenant_id, user_id, activity_date) VALUES (32, 42, '2026-10-03')"), 'fixture: tenant-blind before the update (tenant 31 owns that learner day)');
+        $this->assertSame([], $this->installer($db)->check(), 'the released schema is accepted');
+
+        $this->installed($db, 'update from the previous release');
+        $this->assertTenantAwareKeys($db, 'after the update');
+        $this->assertSame($before, $this->streakHistory($db), 'every released day row kept, unchanged');
+        $this->assertSame(0, (int)$db->scalar("SELECT COUNT(*) FROM $sl WHERE categories <> 0"), 'released rows get no category: never counted as verified activity');
+        $this->assertSame([], $this->installer($db)->verify());
+        // Behaviour after the update.
+        $this->assertNull($db->exec("INSERT INTO $sl (tenant_id, user_id, activity_date, categories) VALUES (32, 42, '2026-10-03', 1)"), 'another tenant\'s day no longer blocks');
+        $this->assertNull($db->exec("INSERT INTO $sl (tenant_id, user_id, activity_date, categories) VALUES (31, 42, '2026-10-01', 1)"), 'Cloud: a new day');
+        $this->assertNotNull($db->exec("INSERT INTO $sl (tenant_id, user_id, activity_date, categories) VALUES (31, 42, '2026-10-03', 2)"), 'Cloud: same-tenant duplicate day refused');
+        $this->assertNotNull($db->exec("INSERT INTO $sl (tenant_id, user_id, activity_date, categories) VALUES (NULL, 42, '2026-10-01', 2)"), 'Enterprise: duplicate day refused');
+        $this->assertNull($db->exec("INSERT INTO $sl (tenant_id, user_id, activity_date, categories) VALUES (NULL, 43, '2026-10-01', 4)"), 'Enterprise: the same day of a Cloud learner id is not a duplicate');
+        // Reruns are no-ops.
+        $history = $this->streakHistory($db);
+        $this->installed($db, 'second update');
+        $this->installed($db, 'third update');
+        $this->assertTenantAwareKeys($db, 'after re-running the update');
+        $this->assertSame($history, $this->streakHistory($db));
+    }
+
+    /**
+     * Streak Tracking S2: the update adds the outbox actor columns to an
+     * existing outbox; rows queued before it keep every value and get NULL
+     * (unknown) - never a guessed actor. Reruns are no-ops.
+     */
+    public function testUpgradeAddsTheOutboxActorColumnsAndQueuedRowsStayUnknown(): void
+    {
+        $db = $this->fresh();
+        $this->runAll($db, $this->fixture($db, 'tu'), 'previous release install');
+        $this->assertFalse($this->hasColumn($db, self::P . 'event_outbox', 'actor_kind'), 'fixture: no actor columns yet');
+        $ob = self::P . 'event_outbox';
+        $this->assertNull($db->exec("INSERT INTO $ob (tenant_id, dedupe_hash, event_name, user_id, source_ref, occurrence, occurred_at, status, attempts, available_at, created_at)"
+            . " VALUES (31, '" . str_repeat('d', 64) . "', 'lo.completed', 43, 'lo:9', 'track:7', '2026-10-14 09:00:00', 'pending', 0, '2026-10-14 09:00:00', '2026-10-14 09:00:00')"));
+        $before = array_change_key_case($db->rows("SELECT id, tenant_id, dedupe_hash, event_name, user_id, source_ref, occurrence, occurred_at, status FROM $ob")[0]);
+        $this->installed($db, 'update from the previous release');
+        foreach (['actor_kind', 'actor_id'] as $column) {
+            $this->assertTrue($this->hasColumn($db, $ob, $column), $column);
+        }
+        $after = array_change_key_case($db->rows("SELECT id, tenant_id, dedupe_hash, event_name, user_id, source_ref, occurrence, occurred_at, status, actor_kind, actor_id FROM $ob")[0]);
+        $this->assertSame([null, null], [$after['actor_kind'], $after['actor_id']], 'a queued row gets no guessed actor');
+        unset($after['actor_kind'], $after['actor_id']);
+        $this->assertSame($before, $after, 'the queued row is otherwise unchanged');
+        $this->installed($db, 'rerun');
+        $this->assertSame([], $this->installer($db)->verify());
     }
 
     /**

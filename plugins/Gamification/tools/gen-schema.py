@@ -93,12 +93,13 @@ table('event_log', 'Normalised LMS events observed by the plugin, with outcome (
          ('gmf_event_log_name', ['tenant_id', 'event_name', 'created_at'], False, None),
          ('gmf_event_log_user', ['user_id', 'created_at'], False, None)])
 
-table('event_outbox', 'Durable delivery queue of normalised LMS events (Phase 4C): written in the LMS transaction that raised the event, processed by RuleEngine inline or by tools/process-events.php. Unique dedupe_hash = sha256(tenant + event identity). Times are UTC. status: pending | processing (leased until available_at) | processed | failed.', [
+table('event_outbox', 'Durable delivery queue of normalised LMS events (Phase 4C): written in the LMS transaction that raised the event, processed by RuleEngine inline or by tools/process-events.php. Unique dedupe_hash = sha256(tenant + event identity). Times are UTC. status: pending | processing (leased until available_at) | processed | failed. actor_kind / actor_id: who caused the event (user + id, system, NULL = unknown), captured server-side; not part of the identity (Streak Tracking S2).', [
     col('id', 'bigpk'), T(), col('dedupe_hash', 'str64', False), col('event_name', 'str64', False), col('user_id', 'int', False),
     col('source_ref', 'str191', False), col('occurrence', 'str128'), col('raw_event', 'str128'), col('fields_json', 'str2000'),
     col('occurred_at', 'datetime', False), col('status', 'str16', False, "'pending'"), col('attempts', 'int', False, 0),
     col('available_at', 'datetime', False), col('lock_token', 'str32'), col('last_attempt_at', 'datetime'),
-    col('processed_at', 'datetime'), col('last_error', 'str500'), col('created_at', 'datetime', False)],
+    col('processed_at', 'datetime'), col('last_error', 'str500'), col('created_at', 'datetime', False),
+    col('actor_kind', 'str16'), col('actor_id', 'int')],
     idx=[('gmf_outbox_hash', ['dedupe_hash'], True, None),
          ('gmf_outbox_queue', ['status', 'occurred_at'], False, None),
          ('gmf_outbox_done', ['status', 'processed_at'], False, None)])
@@ -178,11 +179,10 @@ table('challenge_progress', 'Qualifying events counted towards a learner\'s chal
          ('gmf_challenge_progress_learner', ['challenge_id', 'user_id', 'activity_date'], False, None)],
     fks=[('gmf_fk_challenge_progress_challenge', 'challenge_id', 'challenges')])
 
-table('streak_log', 'One row per learner per qualifying day.', [
+table('streak_log', 'Authoritative qualifying learning days (Streak Tracking): one row per tenant, learner and LMS-timezone calendar day. categories is a bit set of the qualifying activity kinds seen that day (Streaks\\StreakCategory); streak summaries on user_state are rebuilt from these rows. Rows are kept (never purged).', [
     col('id', 'bigpk'), T(), col('user_id', 'int', False), col('activity_date', 'date', False),
-    col('qualifying_event', 'str64'), created()],
-    idx=[('gmf_streak_day', ['user_id', 'activity_date'], True, None),
-         ('gmf_streak_tenant', ['tenant_id', 'activity_date'], False, None)])
+    col('qualifying_event', 'str64'), col('categories', 'int', False, 0), created()],
+    idx=[('gmf_streak_tenant', ['tenant_id', 'activity_date'], False, None)])
 
 table('leaderboard_cache', 'Optional materialised standings. scope_id = 0 for the global scope.', [
     col('id', 'bigpk'), T(), col('period_type', 'str16', False), col('period_key', 'str16', False),
@@ -325,7 +325,9 @@ MYSQL_NOTE = """--
 -- (reversal_of_id, winner_rank) rely on NULLs being distinct.
 -- Grant history (user_badges, user_achievements): the unique key starts with
 -- the foreign-key column (it also backs the FK) and ends with tenant_uq, a
--- VIRTUAL generated COALESCE(tenant_id, -1) (added instantly on upgrade)."""
+-- VIRTUAL generated COALESCE(tenant_id, -1) (added instantly on upgrade).
+-- The streak day log (streak_log) uses the same VIRTUAL tenant_uq: one row
+-- per (learner, day, tenant)."""
 MSSQL_NOTE = """--
 -- Uniqueness per tenant: SQL Server treats NULLs as equal in a UNIQUE index,
 -- so UNIQUE (tenant_id, key) already allows one Enterprise (NULL) row per key.
@@ -334,7 +336,8 @@ MSSQL_NOTE = """--
 -- NULL). Filtered indexes need QUOTED_IDENTIFIER/ANSI_NULLS ON (the PDO
 -- sqlsrv / ODBC default).
 -- Grant history (user_badges, user_achievements): the unique key starts with
--- the foreign-key column and ends with tenant_id (one Enterprise row per key)."""
+-- the foreign-key column and ends with tenant_id (one Enterprise row per key).
+-- The streak day log (streak_log): UNIQUE (user_id, activity_date, tenant_id)."""
 
 # Columns / indexes added after a table's first release (M5). CREATE TABLE
 # above already has them on a fresh install; these guarded statements add them
@@ -342,17 +345,21 @@ MSSQL_NOTE = """--
 ADDED_COLUMNS = [('user_badges', [('grant_seq', 'int', False, 1), ('grant_key', 'hash64', True, None)]),
                  ('processed_events', [('occurred_at', 'datetime', True, None)]),
                  ('polls', [('rating_low_label', 'str64', True, None), ('rating_high_label', 'str64', True, None)]),
-                 ('quiz_attempts', [('score', 'int', True, None), ('max_score', 'int', True, None)])]
+                 ('quiz_attempts', [('score', 'int', True, None), ('max_score', 'int', True, None)]),
+                 ('streak_log', [('categories', 'int', False, 0)]),
+                 ('event_outbox', [('actor_kind', 'str16', True, None), ('actor_id', 'int', True, None)])]
 ADDED_INDEXES = [('levels', 'gmf_levels_threshold'), ('user_badges', 'gmf_user_badges_key'),
                  ('processed_events', 'gmf_processed_rule_time'), ('poll_responses', 'gmf_poll_responses_rating'),
                  ('quiz_attempts', 'gmf_quiz_attempts_score')]
 
-# Tenant-aware grant uniqueness (approved design C): unique keys of grant
-# history tables that were released WITHOUT the tenant, replaced in place:
+# Tenant-aware uniqueness (approved design C): unique keys of grant history
+# tables (and of the streak day log, Streak Tracking S1) that were released
+# WITHOUT the tenant, replaced in place:
 # (table, new unique index, key columns before the tenant, released index).
-# The key starts with the foreign-key column, so on MySQL / MariaDB it also
-# backs the foreign key (InnoDB needs an index leading with badge_id /
-# achievement_id - the released key was that index). The tenant comes last:
+# The grant keys start with the foreign-key column, so on MySQL / MariaDB they
+# also back the foreign key (InnoDB needs an index leading with badge_id /
+# achievement_id - the released key was that index); streak_log has no
+# foreign key and keeps its released column order. The tenant comes last:
 #   MySQL / MariaDB  tenant_uq, a VIRTUAL generated COALESCE(tenant_id, -1)
 #                    (NULLs are distinct in a MySQL unique index; VIRTUAL so
 #                    an existing table gets it instantly, without a rebuild)
@@ -361,7 +368,8 @@ ADDED_INDEXES = [('levels', 'gmf_levels_threshold'), ('user_badges', 'gmf_user_b
 # new key; drop the released key ONLY when the new key exists with exactly
 # this definition (unique, these columns in this order, not filtered).
 TENANT_KEYS = [('user_badges', 'gmf_user_badges_tenant_seq', ['badge_id', 'user_id', 'grant_seq'], 'gmf_user_badges_seq'),
-               ('user_achievements', 'gmf_user_ach_tenant_unique', ['achievement_id', 'user_id'], 'gmf_user_ach_unique')]
+               ('user_achievements', 'gmf_user_ach_tenant_unique', ['achievement_id', 'user_id'], 'gmf_user_ach_unique'),
+               ('streak_log', 'gmf_streak_tenant_day', ['user_id', 'activity_date'], 'gmf_streak_day')]
 TENANT_KEY_TABLES = {t for t, _n, _c, _o in TENANT_KEYS}
 TENANT_UQ_VIRTUAL = 'tenant_uq INT AS (COALESCE(tenant_id, -1)) VIRTUAL'
 
@@ -422,7 +430,7 @@ def migrations(drv):
             out.append('DEALLOCATE PREPARE gmf_stmt;')
         else:
             out.append("IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = '%s' AND object_id = OBJECT_ID('%s')) %s;" % (iname, name, stmt))
-    out.append('-- Tenant-aware grant uniqueness (TENANT_KEYS in tools/gen-schema.py): add the tenant key,')
+    out.append('-- Tenant-aware uniqueness (TENANT_KEYS in tools/gen-schema.py): add the tenant key,')
     out.append('-- create the new unique index, and only then drop the released tenant-blind one.')
     for short, new, cols, old in TENANT_KEYS:
         name = P + short

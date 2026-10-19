@@ -6,7 +6,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends git unzip curl 
         libzip-dev libpng-dev libjpeg-dev libfreetype6-dev libicu-dev \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
     && docker-php-ext-install -j2 mysqli zip gd intl opcache \
-    && a2enmod rewrite headers \
+    && (a2dismod -f mpm_event mpm_worker || true) && a2enmod mpm_prefork rewrite headers \
     && rm -rf /var/lib/apt/lists/*
 
 # Doctrine is only used once, to write the table definitions at first start (the LMS has no installer in this repository)
@@ -21,6 +21,7 @@ WORKDIR /var/www/html
 RUN printf 'memory_limit=512M\nupload_max_filesize=64M\npost_max_size=64M\nmax_execution_time=120\nexpose_php=Off\n' > /usr/local/etc/php/conf.d/demo.ini \
     && printf '<Directory /var/www/html>\n    AllowOverride All\n    Require all granted\n</Directory>\n' > /etc/apache2/conf-available/demo.conf \
     && a2enconf demo \
+    && apache2ctl -t \
     && sed -i 's/\r$//' demo/entrypoint.sh && chmod +x demo/entrypoint.sh
 
 EXPOSE 8080

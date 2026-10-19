@@ -2,10 +2,10 @@
 
 /*
  * Course Creator: where the AI help sits in the LMS. It has no menu and no entry of its own; it is a button inside the screens the LMS already has.
- *  - the question list of a test: "Draft with AI" adds questions to that test;
- *  - the list of an FAQ: "Draft with AI" adds answers (from questions learners asked) to that FAQ;
- *  - the SCORM upload: "Make from files" builds a package from video, documents and pictures;
- *  - on the course list, next to "New": an "AI" action that plans a whole new course.
+ *  - the question list of a test: the AI symbol creates questions and adds them to that test;
+ *  - the list of an FAQ: the AI symbol creates answers (from questions learners asked) and adds them to that FAQ;
+ *  - the SCORM upload: the AI symbol builds a package from video, documents and pictures;
+ *  - the New course form: the AI symbol opens the planner of a whole new course.
  */
 
 require_once __DIR__ . '/Plugin.php';
@@ -34,7 +34,7 @@ Events::listen('lms.test.questions.actions', static function ($event) use ($cour
     if ($courseId <= 0 || $testId <= 0 || !$courseCreatorAllowed()) {
         return;
     }
-    $event->setArgument('actions', (string)($event['actions'] ?? '') . '<a class="forma-button forma-button-v1 btn-sm test-btn-outline" href="index.php?r=alms/coursecreator/show&amp;course_id=' . $courseId . '&amp;section=questions&amp;test_id=' . $testId . '" title="' . $courseCreatorText('Draft test questions from this course with AI') . '"><i data-lucide="sparkles" class="icon-sm"></i> <span>' . $courseCreatorText('Draft with AI') . '</span></a>');
+    $event->setArgument('actions', (string)($event['actions'] ?? '') . '<a class="forma-button forma-button-v1 btn-sm test-btn-outline" href="index.php?r=alms/coursecreator/show&amp;course_id=' . $courseId . '&amp;section=questions&amp;test_id=' . $testId .  '" title="' . $courseCreatorText('Create test questions with AI') . '" aria-label="' . $courseCreatorText('Create test questions with AI') . '"><i data-lucide="sparkles" class="icon-sm"></i></a>');
 });
 
 Events::listen('lms.faq.list.actions', static function ($event) use ($courseCreatorAllowed, $courseCreatorText): void {
@@ -43,7 +43,7 @@ Events::listen('lms.faq.list.actions', static function ($event) use ($courseCrea
     if ($courseId <= 0 || $faqId <= 0 || !$courseCreatorAllowed()) {
         return;
     }
-    $event->setArgument('actions', (string)($event['actions'] ?? '') . ' &nbsp; <a href="index.php?r=alms/coursecreator/show&amp;course_id=' . $courseId . '&amp;section=faqs&amp;faq_id=' . $faqId . '" title="' . $courseCreatorText('Draft answers from the questions learners asked, with AI') . '">' . $courseCreatorText('Draft with AI') . '</a>');
+    $event->setArgument('actions', (string)($event['actions'] ?? '') . ' &nbsp; <a href="index.php?r=alms/coursecreator/show&amp;course_id=' . $courseId . '&amp;section=faqs&amp;faq_id=' . $faqId .  '" title="' . $courseCreatorText('Create FAQ answers with AI') . '" aria-label="' . $courseCreatorText('Create FAQ answers with AI') . '"><i data-lucide="sparkles" class="icon-sm"></i></a>');
 });
 
 Events::listen('lms.scorm.create.actions', static function ($event) use ($courseCreatorText): void {
@@ -56,12 +56,12 @@ Events::listen('lms.scorm.create.actions', static function ($event) use ($course
     if (!$on) {
         return;
     }
-    $event->setArgument('actions', (string)($event['actions'] ?? '') . '<a class="si-back" style="margin-right:8px" href="index.php?r=alms/scormconverter/show&amp;course_id=' . $courseId . '" title="' . $courseCreatorText('Turn video, audio, PDF, Word, PowerPoint, pictures or text files into a SCORM package for this course') . '">' . $courseCreatorText('Make from files') . '</a>');
+    $event->setArgument('actions', (string)($event['actions'] ?? '') . '<a class="si-back" style="margin-right:8px" href="index.php?r=alms/scormconverter/show&amp;course_id=' . $courseId . '" title="' . $courseCreatorText('Make a SCORM package from files') . '" aria-label="' . $courseCreatorText('Make a SCORM package from files') . '"><i data-lucide="sparkles" class="icon-sm"></i></a>');
 });
 
-Events::listen('lms.course.list.actions', static function ($event) use ($courseCreatorAllowed): void {
-    if (empty($event['permissions']['add']) || !$courseCreatorAllowed()) {
+Events::listen('lms.course.new.actions', static function ($event) use ($courseCreatorAllowed, $courseCreatorText): void {
+    if (!$courseCreatorAllowed() || !checkPerm('add', true, 'course', 'lms')) {
         return;
     }
-    $event->setArgument('actions', (string)($event['actions'] ?? '') . ' <a href="index.php?r=alms/coursecreator/show" title="Plan a whole new course with AI"><i data-lucide="sparkles" class="me-5"></i><span>AI</span></a>');
+    $event->setArgument('actions', (string)($event['actions'] ?? '') . '<a class="forma-button t365-cf-btn t365-cf-btn--secondary" href="index.php?r=alms/coursecreator/show" title="' . $courseCreatorText('Create the course with AI') . '" aria-label="' . $courseCreatorText('Create the course with AI') . '"><i data-lucide="sparkles" class="icon-sm"></i></a>');
 });

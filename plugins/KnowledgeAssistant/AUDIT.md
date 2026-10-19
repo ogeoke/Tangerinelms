@@ -20,7 +20,6 @@ The first column is checked by a test: an event type in the code that is not lis
 | `aicore.allowance_reached` | ai | success | a site used all of its monthly allowance and its AI features paused (told once a month) | the site, the figures, the day the count restarts |
 | `aicore.access_denied` | security | denied | someone who is not the super administrator asked for the AI usage screen or tried to change its settings | the page asked for |
 | `course_creator.questions_drafted` | course | success | test questions drafted from a course | course, draft, counts |
-| `course_creator.outline_drafted` | course | success | a description and outline drafted for a course | course, draft |
 | `course_creator.course_planned` | course | success | a whole new course planned | draft, counts |
 | `course_creator.lesson_drafted` | course | success | the text of a lesson written | draft, lesson title and number |
 | `course_creator.lesson_stopped` | course | success | the author stopped a lesson that was being written | draft, lesson number |

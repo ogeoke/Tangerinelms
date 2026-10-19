@@ -71,15 +71,6 @@ class CoursecreatorAlmsController extends AlmsController
         }, 'questions');
     }
 
-    public function outline()
-    {
-        $this->post();
-        $courseId = (int)\FormaLms\lib\Get::req('course_id', DOTY_INT, 0);
-        $this->run($courseId, 'draft', function (CourseCreatorService $service, int $userId) use ($courseId) {
-            return $service->draftOutline($userId, $courseId, $this->lessonIds(), (string)($_POST['pasted'] ?? ''));
-        }, 'outline');
-    }
-
     /** Asks the AI to plan a whole new course. */
     public function newcourse()
     {

@@ -249,6 +249,8 @@ $htmlData = '';
         . '<div class="t365-cf-actions__opts">'
         . ((($_REQUEST['r'] == 'alms/course/newcourse') || ($_REQUEST['r'] == 'alms/course/modcourse' && !$subscribed)) ? Form::getCheckbox(Lang::t('_AUTO_SUBSCRIPTION'), 'auto_subscription', 'auto_subscription', '1', true) : '')
         . '</div><div class="t365-cf-actions__btns">'
+        // plugins may add an action (html) to a NEW course form
+        . (($_REQUEST['r'] ?? '') == 'alms/course/newcourse' ? (Events::trigger('lms.course.new.actions', ['actions' => ''])['actions'] ?? '') : '')
         . Form::getButton('save', 'save', Lang::t('_SAVE'), 'forma-button t365-cf-btn t365-cf-btn--primary')
         . Form::getButton('undo', 'undo', Lang::t('_UNDO'), 'forma-button t365-cf-btn t365-cf-btn--secondary', 'formnovalidate')
         . '</div>'

@@ -4,7 +4,6 @@ An AI helper for **course authors**. It can:
 
 - **Create a whole new course.** The author describes the course; the AI plans it (title, description, learning objectives, modules and lessons); the author edits the plan; the AI writes the lessons one at a time; the author edits every text; then the author creates the course in the LMS. (Version 1.1.)
 - **Draft test questions** for an existing course: multiple choice, four options, one correct, with a one-line explanation. 3 to 15 at a time, at an easy, medium or hard level.
-- **Draft a course description, learning objectives and an outline** for an existing course.
 
 Everything the AI writes is a **draft**. The author reads it and changes it. The plugin never puts a question into a test. The only things it puts into the LMS are a **new course** and the **description of an existing course**, and only when the author clicks the button for that on a draft they have open.
 
@@ -14,8 +13,8 @@ It is its own plugin. It **requires the Knowledge AI Assistant** (its provider, 
 
 There is **no menu entry** (version 2.0; the old Administration > Course Creator entry is hidden, and its permission is kept, so the same administrators can use it). It is offered where the work is done:
 
-- **Inside the screens the LMS already has** (no new list entries): the question list of a **test** has a **Draft with AI** button that adds questions to that test; the list of an **FAQ** has a **Draft with AI** link that drafts answers to the questions learners asked and adds them to that FAQ; the **SCORM** upload has a **Make from files** button. Each opens the AI help page of that course for that one job (`alms/coursecreator/show&course_id=...&section=questions|faqs`).
-- **On the course list**, next to **New**: an **AI** action that plans a **whole new course** (`alms/coursecreator/show`).
+- **Inside the screens the LMS already has** (no new list entries): the question list of a **test** has a AI symbol that creates questions and adds them to that test; the list of an **FAQ** has a AI symbol that creates answers to the questions learners asked and adds them to that FAQ; the **SCORM** upload has an AI symbol that builds a package from files. Each opens the AI help page of that course for that one job (`alms/coursecreator/show&course_id=...&section=questions|faqs`).
+- **On the New course form**: an AI symbol that opens the planner of a **whole new course** (`alms/coursecreator/show`).
 
 An administrator sees only the courses they are allowed to administer (the same list as the course administration, inside their tenant). **Creating a new course also needs the permission to add courses** (the same as adding a course by hand).
 
@@ -35,7 +34,7 @@ If some lessons cannot be added, the course is still made and the page lists the
 
 ## SCORM packages (the converter is part of this plugin)
 
-The plugin includes a **SCORM converter** (see `SCORM.md`): on the SCORM upload screen of a course, **Make from files** turns video, audio, PDF, Word, PowerPoint, pictures and text files into a SCORM package for that course. It also lets a course draft show an **Export as a SCORM package** button, on the edit page (the edits are saved first) and on a draft that has already become a course. The converter makes one package of the course: an "About this course" lesson (the description and the objectives), then each module as a heading with its lessons, each lesson completed by reaching its end. Lessons with no text yet are left out and listed. You are taken to the converter's page, where the package can be downloaded or added to a course. Nothing is created in the LMS by the export, and the source material never goes into the package.
+The plugin includes a **SCORM converter** (see `SCORM.md`): on the SCORM upload screen of a course, the AI symbol turns video, audio, PDF, Word, PowerPoint, pictures and text files into a SCORM package for that course. It also lets a course draft show an **Export as a SCORM package** button, on the edit page (the edits are saved first) and on a draft that has already become a course. The converter makes one package of the course: an "About this course" lesson (the description and the objectives), then each module as a heading with its lessons, each lesson completed by reaching its end. Lessons with no text yet are left out and listed. You are taken to the converter's page, where the package can be downloaded or added to a course. Nothing is created in the LMS by the export, and the source material never goes into the package.
 
 It is switched on and off with the setting `coursecreator_scorm_enabled`; there is no separate plugin to install. The export goes through `src/Scorm/Api.php`, which takes only arrays and strings.
 

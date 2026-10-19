@@ -103,6 +103,13 @@ $statusText = ['draft' => $tr('Draft'), 'used' => $tr('Used'), 'discarded' => $t
             <?php } ?>
             <?php if ($none) { ?><p><em><?= $tr('None.') ?></em></p><?php } ?>
             <?php if ($addable && $any) { ?>
+                <?php if (!empty($content['target'])) { ?>
+                <div class="cc-box">
+                    <p><strong><?= $tr('Add the ticked answers to this FAQ') ?></strong></p>
+                    <p><small><?= $tr('They are added at the end of the FAQ you came from. Nothing else of the FAQ is changed. Read the answers before you use them.') ?></small></p>
+                    <button type="submit" class="forma-button"><?= $tr('Add the ticked answers to the FAQ') ?></button>
+                </div>
+                <?php } else { ?>
                 <div class="cc-box">
                     <p><strong><?= $tr('Put the ticked answers in an FAQ') ?></strong></p>
                     <p><label for="cc-faqtitle"><?= $tr('Title of the new FAQ') ?></label>
@@ -110,6 +117,7 @@ $statusText = ['draft' => $tr('Draft'), 'used' => $tr('Used'), 'discarded' => $t
                     <p><small>A <em><?= $tr('new') ?></em> <?= $tr('FAQ is made in this course; an FAQ that exists is never changed. It is hidden from learners until you have opened it in the course, read the answers and made it visible.') ?></small></p>
                     <button type="submit" class="forma-button"><?= $tr('Make a new FAQ with the ticked answers') ?></button>
                 </div>
+                <?php } ?>
             <?php } elseif ($any && $draft['course_id'] > 0 && $draft['status'] === 'draft') { ?>
                 <p><small><?= $tr('You do not have the permission to change courses, so the answers cannot be put in an FAQ. You can still download them.') ?></small></p>
             <?php } ?>
@@ -138,6 +146,13 @@ $statusText = ['draft' => $tr('Draft'), 'used' => $tr('Used'), 'discarded' => $t
                 </div>
             <?php } ?>
             <?php if ($addable) { ?>
+                <?php if (!empty($content['target'])) { ?>
+                <div class="cc-box">
+                    <p><strong><?= $tr('Add the ticked questions to this test') ?></strong></p>
+                    <p><small><?= $tr('They are added at the end of the test you came from. Nothing else of the test is changed: its options, its visibility and its other questions stay as they are. They are single answer questions, one correct answer each, and the explanation is the comment of the right answer.') ?></small></p>
+                    <button type="submit" class="forma-button"><?= $tr('Add the ticked questions to the test') ?></button>
+                </div>
+                <?php } else { ?>
                 <div class="cc-box">
                     <p><strong><?= $tr('Put the ticked questions in a test') ?></strong></p>
                     <p><label for="cc-testtitle"><?= $tr('Title of the new test') ?></label>
@@ -145,6 +160,7 @@ $statusText = ['draft' => $tr('Draft'), 'used' => $tr('Used'), 'discarded' => $t
                     <p><small>A <em><?= $tr('new') ?></em> <?= $tr('test is made in this course; a test that exists is never changed. The AI only wrote the questions: they are single answer questions, one correct answer each, and the explanation is the comment of the right answer. Every option of the test (time, points, how questions are shown, feedback, pages) is left as the LMS makes a new test, for you to set. The test is hidden from learners until you make it visible in the course.') ?></small></p>
                     <button type="submit" class="forma-button"><?= $tr('Make a new test with the ticked questions') ?></button>
                 </div>
+                <?php } ?>
             <?php } elseif ($draft['course_id'] > 0 && $draft['status'] === 'draft') { ?>
                 <p><small><?= $tr('You do not have the permission to change courses, so the questions cannot be put in a test. You can still download them.') ?></small></p>
             <?php } ?>

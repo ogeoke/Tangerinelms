@@ -73,6 +73,43 @@ class FaqBuilder extends SqlRepository
         return ['faq_id' => $faqId, 'organization_id' => $orgId, 'items' => count($items)];
     }
 
+    /**
+     * Adds questions with answers at the end of an FAQ that exists in the course (the one the administrator has open). Nothing else of it is touched.
+     *
+     * @param array[] $items each: question, answer (plain text)
+     *
+     * @return array faq_id, title, items (how many were added)
+     */
+    public function append(int $courseId, int $faqId, array $items): array
+    {
+        $this->load();
+        if (!$items) {
+            throw new \InvalidArgumentException('There is no answer to put in an FAQ.');
+        }
+        $faq = $this->row('SELECT c.idCategory, c.title FROM %lms_faq_cat c JOIN %lms_organization o ON o.idResource = c.idCategory AND o.objectType = \'faq\' AND o.idCourse = ' . $courseId . ' WHERE c.idCategory = ' . $faqId);
+        if (!$faq) {
+            throw new \InvalidArgumentException('That FAQ is not in this course.');
+        }
+        $last = $this->row('SELECT MAX(sequence) AS seq FROM %lms_faq WHERE idCategory = ' . $faqId);
+        $sequence = (int)($last['seq'] ?? 0);
+        $first = $sequence;
+        try {
+            foreach (array_values($items) as $item) {
+                $question = mb_substr(trim((string)$item['question']), 0, self::QUESTION_MAX);
+                if (!sql_query('INSERT INTO %lms_faq (idCategory, question, title, keyword, answer, sequence) VALUES (' . $faqId . ', ' . $this->text(self::html($question)) . ', ' . $this->text(self::html($question)) . ", '', "
+                    . $this->text(LessonHtml::fromText((string)$item['answer'])) . ', ' . (++$sequence) . ')')) {
+                    throw new \RuntimeException('item');
+                }
+            }
+        } catch (\Throwable $e) {
+            sql_query('DELETE FROM %lms_faq WHERE idCategory = ' . $faqId . ' AND sequence > ' . $first);
+
+            throw new \RuntimeException('The LMS could not add the answers, and nothing was added. Please try again.', 0, $e);
+        }
+
+        return ['faq_id' => $faqId, 'title' => (string)$faq['title'], 'items' => count($items)];
+    }
+
     public static function html($text): string
     {
         return htmlspecialchars(trim((string)$text), ENT_NOQUOTES, 'UTF-8');

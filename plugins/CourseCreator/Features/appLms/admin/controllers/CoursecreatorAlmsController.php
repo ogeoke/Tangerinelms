@@ -41,7 +41,11 @@ class CoursecreatorAlmsController extends AlmsController
     {
         $courseId = (int)\FormaLms\lib\Get::req('course_id', DOTY_INT, 0);
         $service = new CourseCreatorService();
+        $section = (string)\FormaLms\lib\Get::req('section', DOTY_ALPHANUM, '');
         $params = [
+            'section' => in_array($section, ['questions', 'faqs'], true) ? $section : '',
+            'testId' => (int)\FormaLms\lib\Get::req('test_id', DOTY_INT, 0),
+            'faqId' => (int)\FormaLms\lib\Get::req('faq_id', DOTY_INT, 0),
             'overview' => null, 'token' => $this->token(), 'courseId' => $courseId,
             'levels' => array_keys(CourseCreatorService::LEVELS), 'courseLevels' => CourseCreatorService::COURSE_LEVELS,
             'unanswered' => null, 'canCreate' => $this->canCreate(), 'openCourses' => $this->canCreate() ? $service->openCourseDrafts($this->userId()) : [],
@@ -63,7 +67,7 @@ class CoursecreatorAlmsController extends AlmsController
         $this->post();
         $courseId = (int)\FormaLms\lib\Get::req('course_id', DOTY_INT, 0);
         $this->run($courseId, 'draft', function (CourseCreatorService $service, int $userId) use ($courseId) {
-            return $service->draftQuestions($userId, $courseId, $this->lessonIds(), (string)($_POST['pasted'] ?? ''), (int)($_POST['count'] ?? 5), (string)($_POST['level'] ?? 'medium'));
+            return $service->draftQuestions($userId, $courseId, $this->lessonIds(), (string)($_POST['pasted'] ?? ''), (int)($_POST['count'] ?? 5), (string)($_POST['level'] ?? 'medium'), (int)($_POST['test_id'] ?? 0));
         }, 'questions');
     }
 
@@ -257,6 +261,11 @@ class CoursecreatorAlmsController extends AlmsController
         $id = (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0);
         try {
             $built = (new CourseCreatorService())->addToTest($this->userId(), $id, (string)($_POST['title'] ?? ''), is_array($_POST['q'] ?? null) ? $_POST['q'] : []);
+            if (!empty($built['appended'])) {
+                $this->redirect('draft', ['id' => $id, 'ok' => $built['questions'] === 1
+                    ? $this->t('1 question was added to the test "{title}". Open the test to check it.', ['{title}' => $built['title']])
+                    : $this->t('{n} questions were added to the test "{title}". Open the test to check them.', ['{title}' => $built['title'], '{n}' => $built['questions']])]);
+            }
             $this->redirect('draft', ['id' => $id, 'ok' => $built['questions'] === 1
                 ? $this->t('The test "{title}" was made in the course with 1 question. It is hidden from learners. Open it in the course to set its options, check the questions and make it visible.', ['{title}' => $built['title']])
                 : $this->t('The test "{title}" was made in the course with {n} questions. It is hidden from learners. Open it in the course to set its options, check the questions and make it visible.', ['{title}' => $built['title'], '{n}' => $built['questions']])]);
@@ -275,7 +284,7 @@ class CoursecreatorAlmsController extends AlmsController
         $this->post();
         $courseId = (int)\FormaLms\lib\Get::req('course_id', DOTY_INT, 0);
         try {
-            $id = (new CourseCreatorService())->draftFaqs($this->userId(), $courseId, is_array($_POST['q'] ?? null) ? $_POST['q'] : []);
+            $id = (new CourseCreatorService())->draftFaqs($this->userId(), $courseId, is_array($_POST['q'] ?? null) ? $_POST['q'] : [], (int)($_POST['faq_id'] ?? 0));
             $this->redirect('draft', ['id' => $id, 'ok' => $this->t('The FAQ answers are ready. Read them carefully before you use them.')]);
         } catch (\Plugin\KnowledgeAssistant\Core\Ai\AiException | \InvalidArgumentException | \RuntimeException $e) {
             $this->problem($e, 'faqs', $courseId);
@@ -315,6 +324,11 @@ class CoursecreatorAlmsController extends AlmsController
         $id = (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0);
         try {
             $built = (new CourseCreatorService())->addToFaq($this->userId(), $id, (string)($_POST['title'] ?? ''), is_array($_POST['f'] ?? null) ? $_POST['f'] : []);
+            if (!empty($built['appended'])) {
+                $this->redirect('draft', ['id' => $id, 'ok' => $built['items'] === 1
+                    ? $this->t('1 question was added to the FAQ "{title}". Open the FAQ to read it.', ['{title}' => $built['title']])
+                    : $this->t('{n} questions were added to the FAQ "{title}". Open the FAQ to read them.', ['{title}' => $built['title'], '{n}' => $built['items']])]);
+            }
             $this->redirect('draft', ['id' => $id, 'ok' => $built['items'] === 1
                 ? $this->t('The FAQ "{title}" was made in the course with 1 question. It is hidden from learners. Open it in the course, read the answers and make it visible.', ['{title}' => $built['title']])
                 : $this->t('The FAQ "{title}" was made in the course with {n} questions. It is hidden from learners. Open it in the course, read the answers and make it visible.', ['{title}' => $built['title'], '{n}' => $built['items']])]);

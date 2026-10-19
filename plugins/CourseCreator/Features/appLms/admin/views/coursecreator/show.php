@@ -13,6 +13,9 @@ $e = static function ($v): string {
     return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8');
 };
 $unanswered = $unanswered ?? null;
+$section = $section ?? '';        // questions or faqs: opened from a test or an FAQ of the course; the page then shows only that part
+$testId = (int)($testId ?? 0);
+$faqId = (int)($faqId ?? 0);
 $kinds = ['questions' => $tr('Test questions'), 'outline' => $tr('Description and outline'), 'course' => $tr('Whole course'), 'faqs' => $tr('FAQ answers')];
 $statusText = ['draft' => $tr('Draft'), 'used' => $tr('Used'), 'discarded' => $tr('Discarded'), 'creating' => $tr('Creating')];
 $courseName = $overview !== null ? (string)$overview['course']['name'] : '';
@@ -31,7 +34,7 @@ if ($overview !== null) {
 <div class="std_block cc-page">
 
 <?php if ($overview === null) { ?>
-    <p><?= $tr('The AI plans a whole new course for you to edit: title, description, objectives, modules and lessons. Everything it writes is a draft. You read it, change it, and only then create the course. For a course you already have, open its content and use') ?> <strong><?= $tr('Create new') ?></strong><?= $tr(': the AI entries are at the end of the list.') ?></p>
+    <p><?= $tr('The AI plans a whole new course for you to edit: title, description, objectives, modules and lessons. Everything it writes is a draft. You read it, change it, and only then create the course. For a course you already have, open its test or FAQ: each has an AI button.') ?></p>
     <?php if ($canCreate) { ?>
         <section class="cc-section">
             <h2><?= $tr('Describe the course') ?></h2>
@@ -72,10 +75,18 @@ if ($overview !== null) {
         <p><em><?= $tr('You are not allowed to add courses, so you cannot plan a new one here.') ?></em></p>
     <?php } ?>
 <?php } else { ?>
-    <p><?= $tr('The AI helps with this course: test questions, a description with objectives and an outline, or answers for the questions learners asked that the course could not answer. Everything it writes is a draft. You read it, change it, and only then use it.') ?></p>
+    <?php if ($section === 'questions') { ?>
+        <p><?= $tr('The AI writes test questions from the lessons you choose. They are drafts: you read them, tick the ones you want, and they are added to the test you came from.') ?></p>
+    <?php } elseif ($section === 'faqs') { ?>
+        <p><?= $tr('The AI drafts answers for the questions learners asked that the course could not answer. They are drafts: you read them, tick the ones you want, and they are added to the FAQ you came from.') ?></p>
+    <?php } else { ?>
+        <p><?= $tr('The AI helps with this course: test questions, a description with objectives and an outline, or answers for the questions learners asked that the course could not answer. Everything it writes is a draft. You read it, change it, and only then use it.') ?></p>
+    <?php } ?>
 
+    <?php if ($section !== 'faqs') { ?>
     <form method="post" action="index.php?r=alms/coursecreator/questions" id="cc-form">
         <input type="hidden" name="token" value="<?= $e($token) ?>">
+        <input type="hidden" name="test_id" value="<?= $testId ?>">
         <input type="hidden" name="course_id" value="<?= (int)$courseId ?>">
 
         <section class="cc-section" id="cc-material-section">
@@ -110,14 +121,17 @@ if ($overview !== null) {
             <p class="cc-note"><?= $tr('Drafting can take up to a minute. The AI can make mistakes: check every question and every claim against your material. A test is made only when you choose to, and it is hidden until you open it.') ?></p>
         </section>
 
+        <?php if ($section === '') { ?>
         <section class="cc-section" id="cc-outline">
             <h2><?= $tr('3. Description and outline') ?></h2>
             <p><?= $tr('A course description, learning objectives and an outline, from the material above.') ?></p>
             <button type="submit" class="forma-button forma-button--border" formaction="index.php?r=alms/coursecreator/outline"><?= $tr('Draft description, objectives and outline') ?></button>
         </section>
+        <?php } ?>
     <?= \Plugin\KnowledgeAssistant\Core\Support\Signature::field() ?></form>
+    <?php } ?>
 
-    <?php if ($unanswered !== null) { ?>
+    <?php if ($unanswered !== null && $section !== 'questions') { ?>
         <section class="cc-section" id="cc-faqs">
             <h2><?= $tr('4. FAQ from learners\' questions') ?></h2>
             <?php if (!$unanswered['keeping']) { ?>
@@ -128,6 +142,7 @@ if ($overview !== null) {
                 <form method="post" action="index.php?r=alms/coursecreator/faqs" id="cc-faqs-form">
                     <input type="hidden" name="token" value="<?= $e($token) ?>">
                     <input type="hidden" name="course_id" value="<?= (int)$courseId ?>">
+                    <input type="hidden" name="faq_id" value="<?= $faqId ?>">
                     <p class="cc-note"><?= $tr('These are kept without the name of who asked, with e-mail addresses, telephone numbers, web addresses and long numbers taken out, and are deleted after {days} days. The most asked come first.', ['{days}' => (int)$unanswered['days']]) ?></p>
                     <table class="table table-striped">
                         <thead><tr><th></th><th><?= $tr('Question') ?></th><th><?= $tr('Asked') ?></th><th><?= $tr('Last asked') ?></th></tr></thead>
@@ -153,6 +168,7 @@ if ($overview !== null) {
         </section>
     <?php } ?>
 
+    <?php if ($section === '') { ?>
     <section class="cc-section">
         <h2><?= $tr('Earlier drafts') ?></h2>
         <?php if (!$overview['drafts']) { ?>
@@ -174,5 +190,6 @@ if ($overview !== null) {
             </table>
         <?php } ?>
     </section>
+    <?php } ?>
 <?php } ?>
 </div>

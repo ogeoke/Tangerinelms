@@ -91,7 +91,7 @@ final class CourseCreatorService
      *
      * @return int the id of the new draft
      */
-    public function draftQuestions(int $userId, int $courseId, array $lessonIds, string $pasted, int $count, string $level): int
+    public function draftQuestions(int $userId, int $courseId, array $lessonIds, string $pasted, int $count, string $level, int $testId = 0): int
     {
         if (!isset(self::LEVELS[$level])) {
             throw new \InvalidArgumentException('Unknown difficulty.');
@@ -99,6 +99,7 @@ final class CourseCreatorService
         $max = Settings::int('max_questions', 15, 3, 30);
         $count = max(3, min($max, $count));
         $course = $this->usableCourse($courseId);
+        $this->objectInCourse($courseId, 'test', $testId);
         [$material, $sources] = $this->material($courseId, $lessonIds, $pasted);
         $this->consume($userId);
 
@@ -116,7 +117,7 @@ final class CourseCreatorService
         }
         $sources['asked'] = $count;
         $sources['level'] = $level;
-        $id = $this->drafts->save($courseId, DraftRepository::KIND_QUESTIONS, $userId, ['questions' => $questions], $sources);
+        $id = $this->drafts->save($courseId, DraftRepository::KIND_QUESTIONS, $userId, ['questions' => $questions] + ($testId > 0 ? ['target' => $testId] : []), $sources);
         $this->audit('Course Creator Questions Drafted', 'Test questions drafted with AI', 'course_creator.questions_drafted', $courseId, $course['name'], ['Draft' => (string)$id, 'Questions' => (string)count($questions), 'Level' => $level]);
 
         return $id;
@@ -791,6 +792,7 @@ final class CourseCreatorService
             throw new \InvalidArgumentException('Tick at least one question.');
         }
         ksort($chosen);
+        $target = (int)($draft['content']['target'] ?? 0);
         $title = CourseDraft::title($title);
         $title = $title !== '' ? mb_substr($title, 0, 120) : CourseDraft::title(mb_substr('Test: ' . $draft['course']['name'], 0, 120));
         // claim the draft first, so a second click or a second tab cannot make a second test at the same time
@@ -798,7 +800,12 @@ final class CourseCreatorService
             throw new \RuntimeException('These questions are being put in a test already. Please wait a moment.');
         }
         try {
-            $built = $this->tests->create($draft['course_id'], $title, array_values($chosen), $userId);
+            $built = $target > 0
+                ? $this->tests->append($draft['course_id'], $target, array_values($chosen)) + ['appended' => true]
+                : $this->tests->create($draft['course_id'], $title, array_values($chosen), $userId);
+            if ($target > 0) {
+                $title = $built['title'];
+            }
         } catch (\Throwable $e) {
             $this->drafts->setStatus($draftId, DraftRepository::STATUS_DRAFT);
 
@@ -808,8 +815,8 @@ final class CourseCreatorService
         $content['tests'][] = ['id' => $built['test_id'], 'title' => $title, 'questions' => $built['questions'], 'at' => date('Y-m-d H:i:s')];
         $this->drafts->updateContent($draftId, $content);
         $this->drafts->setStatus($draftId, DraftRepository::STATUS_DRAFT);
-        $this->audit('Course Creator Test Created', 'A test was made from the questions of an AI draft', 'course_creator.test_created', $draft['course_id'], (string)$draft['course']['name'], [
-            'Draft' => (string)$draftId, 'Test' => $title, 'Test ID' => (string)$built['test_id'], 'Questions' => (string)$built['questions'], 'Shown to learners' => 'no, until the administrator makes it visible',
+        $this->audit($target > 0 ? 'Course Creator Test Extended' : 'Course Creator Test Created', $target > 0 ? 'Questions of an AI draft were added to a test' : 'A test was made from the questions of an AI draft', $target > 0 ? 'course_creator.test_extended' : 'course_creator.test_created', $draft['course_id'], (string)$draft['course']['name'], [
+            'Draft' => (string)$draftId, 'Test' => $title, 'Test ID' => (string)$built['test_id'], 'Questions' => (string)$built['questions'], 'Shown to learners' => $target > 0 ? 'as the test was before' : 'no, until the administrator makes it visible',
         ]);
 
         return $built + ['title' => $title];
@@ -849,9 +856,10 @@ final class CourseCreatorService
      *
      * @return int the draft
      */
-    public function draftFaqs(int $userId, int $courseId, array $ids): int
+    public function draftFaqs(int $userId, int $courseId, array $ids, int $faqId = 0): int
     {
         $course = $this->usableCourse($courseId);
+        $this->objectInCourse($courseId, 'faq', $faqId);
         $asked = array_slice($this->unanswered->open($courseId, $ids), 0, self::MAX_FAQ_QUESTIONS);
         if (!$asked) {
             throw new \InvalidArgumentException('Tick at least one question.');
@@ -882,7 +890,7 @@ final class CourseCreatorService
             throw new \RuntimeException('The AI did not write usable answers this time. Please try again.');
         }
         $sources['asked'] = count($asked);
-        $draftId = $this->drafts->save($courseId, DraftRepository::KIND_FAQS, $userId, ['faqs' => $faqs], $sources);
+        $draftId = $this->drafts->save($courseId, DraftRepository::KIND_FAQS, $userId, ['faqs' => $faqs] + ($faqId > 0 ? ['target' => $faqId] : []), $sources);
         $this->unanswered->mark($courseId, array_column($asked, 'id'), UnansweredStore::DRAFTED, $draftId);
         $covered = count(array_filter($faqs, static function (array $f): bool {
             return $f['covered'];
@@ -920,13 +928,19 @@ final class CourseCreatorService
             throw new \InvalidArgumentException('Tick at least one answer.');
         }
         ksort($chosen);
+        $target = (int)($draft['content']['target'] ?? 0);
         $title = CourseDraft::title($title);
         $title = $title !== '' ? mb_substr($title, 0, 120) : CourseDraft::title(mb_substr('FAQ: ' . $draft['course']['name'], 0, 120));
         if (!$this->drafts->claim($draftId, DraftRepository::STATUS_DRAFT, DraftRepository::STATUS_CREATING)) {
             throw new \RuntimeException('These answers are being put in an FAQ already. Please wait a moment.');
         }
         try {
-            $built = $this->faqs->create($draft['course_id'], $title, array_values($chosen), $userId);
+            $built = $target > 0
+                ? $this->faqs->append($draft['course_id'], $target, array_values($chosen)) + ['appended' => true]
+                : $this->faqs->create($draft['course_id'], $title, array_values($chosen), $userId);
+            if ($target > 0) {
+                $title = $built['title'];
+            }
         } catch (\Throwable $e) {
             $this->drafts->setStatus($draftId, DraftRepository::STATUS_DRAFT);
 
@@ -936,8 +950,8 @@ final class CourseCreatorService
         $content['faq_made'][] = ['id' => $built['faq_id'], 'title' => $title, 'items' => $built['items'], 'at' => date('Y-m-d H:i:s')];
         $this->drafts->updateContent($draftId, $content);
         $this->drafts->setStatus($draftId, DraftRepository::STATUS_DRAFT);
-        $this->audit('Course Creator FAQ Created', 'An FAQ was made from an AI draft', 'course_creator.faq_created', $draft['course_id'], (string)$draft['course']['name'], [
-            'Draft' => (string)$draftId, 'FAQ' => $title, 'FAQ ID' => (string)$built['faq_id'], 'Items' => (string)$built['items'], 'Shown to learners' => 'no, until the administrator makes it visible',
+        $this->audit($target > 0 ? 'Course Creator FAQ Extended' : 'Course Creator FAQ Created', $target > 0 ? 'Answers of an AI draft were added to an FAQ' : 'An FAQ was made from an AI draft', $target > 0 ? 'course_creator.faq_extended' : 'course_creator.faq_created', $draft['course_id'], (string)$draft['course']['name'], [
+            'Draft' => (string)$draftId, 'FAQ' => $title, 'FAQ ID' => (string)$built['faq_id'], 'Items' => (string)$built['items'], 'Shown to learners' => $target > 0 ? 'as the FAQ was before' : 'no, until the administrator makes it visible',
         ]);
 
         return $built + ['title' => $title];
@@ -1012,6 +1026,14 @@ final class CourseCreatorService
 
         // the pasted text itself is never kept, only that some was used
         return [$text, ['lessons' => $read['used'], 'skipped' => $read['skipped'], 'pasted' => $pasted !== '']];
+    }
+
+    /** a test or FAQ the AI help was opened from must be an object of this course (0 = none, a new one is made) */
+    private function objectInCourse(int $courseId, string $type, int $id): void
+    {
+        if ($id > 0 && !$this->tests->objectInCourse($courseId, $type, $id)) {
+            throw new \InvalidArgumentException($type === 'test' ? 'That test is not in this course.' : 'That FAQ is not in this course.');
+        }
     }
 
     private function usableCourse(int $courseId): array

@@ -6481,3 +6481,45 @@ mark.kr-highlight {
         justify-content: center;
     }
 }
+
+/* Global Knowledge (cloud installations): subtle badge that fits table cells, and the read-only notice */
+.kr-global-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    margin-left: 6px;
+    padding: 1px 7px;
+    border-radius: 7px;
+    background: #e7efff;
+    color: #254b87;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 18px;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+.kr-global-badge svg {
+    width: 12px;
+    height: 12px;
+}
+
+.kr-stat-note {
+    display: block;
+    margin-top: 2px;
+    color: #667085;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.kr-managed-notice {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 16px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: #e7efff;
+    color: #254b87;
+    font-size: 14px;
+}

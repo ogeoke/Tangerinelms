@@ -314,6 +314,12 @@ class KnowledgeassistantAdmController extends AdmController
             http_response_code(403);
             exit('Access denied.');
         }
+        // the search index, and its diagnostics listing every tenant's knowledge, belong to the platform
+        if ($token === 'rebuild_index' && \Plugin\KnowledgeRepository\KnowledgeTenantScope::active()
+            && !\Plugin\KnowledgeRepository\KnowledgeTenantScope::isPlatformAdmin()) {
+            http_response_code(403);
+            exit('Access denied.');
+        }
     }
 
     private function adminUserId(): int

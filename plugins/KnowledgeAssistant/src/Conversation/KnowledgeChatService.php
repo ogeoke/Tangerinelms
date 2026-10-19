@@ -81,7 +81,7 @@ final class KnowledgeChatService
                 ? "I couldn't find a strong enough match to answer confidently, but these Knowledge Repository items may help."
                 : "I couldn't find enough information in the Knowledge Repository to answer that question.";
             $messageId = $this->messages->add($conversationId, 'assistant', $answer, [], null, 'unanswered');
-            $this->unanswered->record($question, $confidence, $ranked);
+            $this->unanswered->record($userId, $question, $confidence, $ranked);
             $this->event('unanswered', $userId, $conversationId, ['question' => $question, 'retrieval_query' => $retrievalQuery, 'rewritten' => $rewrite['was_rewritten'], 'confidence' => $confidence]);
             $this->conversations->touch($conversationId);
             return $this->responsePayload('knowledge', $conversationId, $userId, $userMessageId, $messageId, $answer, [], $confidence['level'], $related, []);
@@ -91,7 +91,7 @@ final class KnowledgeChatService
             $answer = "I couldn't find enough information in the Knowledge Repository to answer that question. Try rephrasing your question or search the Knowledge Repository.";
             $messageId = $this->messages->add($conversationId, 'assistant', $answer, [], null, 'unanswered');
             $noneConfidence = array_merge($confidence, ['level' => 'none']);
-            $this->unanswered->record($question, $noneConfidence, $ranked);
+            $this->unanswered->record($userId, $question, $noneConfidence, $ranked);
             $this->event('unanswered', $userId, $conversationId, ['question' => $question, 'retrieval_query' => $retrievalQuery, 'rewritten' => $rewrite['was_rewritten'], 'confidence' => $noneConfidence]);
             $this->conversations->touch($conversationId);
             return $this->responsePayload('knowledge', $conversationId, $userId, $userMessageId, $messageId, $answer, [], 'none', [], []);

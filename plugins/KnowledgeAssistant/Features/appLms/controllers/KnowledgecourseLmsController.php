@@ -30,10 +30,10 @@ class KnowledgecourseLmsController extends LmsController
             $data = (new CourseAssistantService())->status($this->userId(), $this->courseId());
             $this->json(['success' => true, 'data' => $data]);
         } catch (RuntimeException $e) {
-            $this->json(['success' => false, 'message' => $e->getMessage()], 409);
+            $this->json(['success' => false, 'message' => \Plugin\KnowledgeAssistant\Core\Support\Text::message($e->getMessage())], 409);
         } catch (Throwable $e) {
             $this->logError($e);
-            $this->json(['success' => false, 'message' => 'The course help could not load right now.'], 503);
+            $this->json(['success' => false, 'message' => \Plugin\KnowledgeAssistant\Core\Support\Text::t('The course help could not load right now.')], 503);
         }
     }
 
@@ -43,10 +43,10 @@ class KnowledgecourseLmsController extends LmsController
         try {
             $this->json(['success' => true, 'data' => (new CourseAssistantService())->history($this->userId(), $this->courseId(), $this->conversation($_GET))]);
         } catch (RuntimeException $e) {
-            $this->json(['success' => false, 'message' => $e->getMessage()], 409);
+            $this->json(['success' => false, 'message' => \Plugin\KnowledgeAssistant\Core\Support\Text::message($e->getMessage())], 409);
         } catch (Throwable $e) {
             $this->logError($e);
-            $this->json(['success' => false, 'message' => 'The conversation could not load right now.'], 503);
+            $this->json(['success' => false, 'message' => \Plugin\KnowledgeAssistant\Core\Support\Text::t('The conversation could not load right now.')], 503);
         }
     }
 
@@ -62,12 +62,12 @@ class KnowledgecourseLmsController extends LmsController
             }, $this->conversation($_POST));
             $this->respond($emitter, 'done', ['success' => true, 'data' => $data]);
         } catch (InvalidArgumentException $e) {
-            $this->respond($emitter, 'error', ['success' => false, 'message' => $e->getMessage()], 422);
+            $this->respond($emitter, 'error', ['success' => false, 'message' => \Plugin\KnowledgeAssistant\Core\Support\Text::message($e->getMessage())], 422);
         } catch (RuntimeException $e) {
-            $this->respond($emitter, 'error', ['success' => false, 'message' => $e->getMessage()], 409);
+            $this->respond($emitter, 'error', ['success' => false, 'message' => \Plugin\KnowledgeAssistant\Core\Support\Text::message($e->getMessage())], 409);
         } catch (Throwable $e) {
             $this->logError($e);
-            $this->respond($emitter, 'error', ['success' => false, 'message' => 'The course help could not answer right now. Please try again later.'], 503);
+            $this->respond($emitter, 'error', ['success' => false, 'message' => \Plugin\KnowledgeAssistant\Core\Support\Text::t('The course help could not answer right now. Please try again later.')], 503);
         }
     }
 
@@ -122,6 +122,6 @@ class KnowledgecourseLmsController extends LmsController
 
     private function logError(Throwable $e): void
     {
-        sql_query("INSERT INTO knowledge_chat_events (event_type, user_id, details_json, created_at) VALUES ('course_help_error', " . $this->userId() . ", '" . sql_escape_string(json_encode(['type' => get_class($e), 'message' => $e->getMessage()])) . "', " . sql_get_current_date() . ')');
+        sql_query("INSERT INTO knowledge_chat_events (event_type, user_id, details_json, created_at) VALUES ('course_help_error', " . $this->userId() . ", '" . sql_escape_string(json_encode(['type' => get_class($e), 'message' => \Plugin\KnowledgeAssistant\Core\Support\Text::message($e->getMessage())])) . "', " . sql_get_current_date() . ')');
     }
 }

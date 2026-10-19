@@ -122,7 +122,17 @@ class KnowledgeassistantAdmController extends AdmController
             ], (array)($result['diagnostic'] ?? [])));
         }
         unset($result['diagnostic']);
-        $labels = ['connected' => 'Connected', 'failed' => 'Connection Failed', 'configuration_missing' => 'Configuration Missing', 'not_tested' => 'Not Tested'];
+        // a test sends a request to the AI company with the stored key: who asked, which provider, and whether it worked (never the key or the answer)
+        \FormaLms\lib\Audit\AuditLog::record('Knowledge Assistant Connection Test', [
+            'summary' => 'The connection to the AI provider was tested',
+            'event_type' => 'settings.connection_tested',
+            'category' => 'settings',
+            'resource' => \FormaLms\lib\Audit\AuditLog::resource('settings', 'knowledgeassistant', 'Knowledge Assistant settings', ['label' => 'Settings']),
+            'context' => ['Provider' => $providerName, 'Status' => (string)$result['status']],
+            'result' => $result['status'] === 'connected' ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+        ]);
+        $labels = ['connected' => \Plugin\KnowledgeAssistant\Core\Support\Text::t('Connected'), 'failed' => \Plugin\KnowledgeAssistant\Core\Support\Text::t('Connection Failed'), 'configuration_missing' => \Plugin\KnowledgeAssistant\Core\Support\Text::t('Configuration Missing'), 'not_tested' => \Plugin\KnowledgeAssistant\Core\Support\Text::t('Not Tested')];
+        $result['message'] = \Plugin\KnowledgeAssistant\Core\Support\Text::message((string)$result['message']);
         $result['status_label'] = $labels[$result['status']] ?? 'Connection Failed';
         $result['tested_at'] = date(DATE_ATOM, strtotime($testedAt));
         $result['tested_at_display'] = date('M j, Y g:i A', strtotime($testedAt));

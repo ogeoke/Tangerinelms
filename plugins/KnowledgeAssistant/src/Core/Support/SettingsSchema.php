@@ -23,44 +23,44 @@ final class SettingsSchema
     public static function groups(): array
     {
         return [
-            'Where the AI runs' => [
-                'help' => 'Only needed for some providers. Leave empty to use the usual address of the provider chosen above.',
+            Text::t('Where the AI runs') => [
+                'help' => Text::t('Only needed for some providers. Leave empty to use the usual address of the provider chosen above.'),
                 'fields' => [
-                    'compatible_base_url' => ['type' => 'url', 'label' => 'Address of the service', 'help' => 'For OpenAI-compatible services and models you run yourself, for example http://localhost:11434/v1'],
-                    'azure_endpoint' => ['type' => 'url', 'label' => 'Azure OpenAI address', 'help' => 'The address of your Azure OpenAI resource. The model above is then the name of your deployment.'],
-                    'azure_api_version' => ['type' => 'text', 'label' => 'Azure OpenAI version', 'max_length' => 20],
-                    'compatible_timeout' => ['type' => 'int', 'label' => 'Seconds to wait for an answer', 'min' => 5, 'max' => 600],
-                    'allow_private_endpoints' => ['type' => 'onoff', 'label' => 'Allow a model on a private address', 'help' => 'Lets the server call an address inside your own network (a local model). Only the platform\'s super administrator can change this.'],
-                    'streaming' => ['type' => 'onoff', 'label' => 'Show answers as they are written'],
+                    'compatible_base_url' => ['type' => 'url', 'label' => Text::t('Address of the service'), 'help' => Text::t('For OpenAI-compatible services and models you run yourself, for example http://localhost:11434/v1')],
+                    'azure_endpoint' => ['type' => 'url', 'label' => Text::t('Azure OpenAI address'), 'help' => Text::t('The address of your Azure OpenAI resource. The model above is then the name of your deployment.')],
+                    'azure_api_version' => ['type' => 'text', 'label' => Text::t('Azure OpenAI version'), 'max_length' => 20],
+                    'compatible_timeout' => ['type' => 'int', 'label' => Text::t('Seconds to wait for an answer'), 'min' => 5, 'max' => 600],
+                    'allow_private_endpoints' => ['type' => 'onoff', 'label' => Text::t('Allow a model on a private address'), 'help' => Text::t('Lets the server call an address inside your own network (a local model). Only the platform\'s super administrator can change this.')],
+                    'streaming' => ['type' => 'onoff', 'label' => Text::t('Show answers as they are written')],
                 ],
             ],
-            'Search by meaning' => [
-                'help' => 'Finds text that means the same even when the words differ. Claude makes no embeddings, so with Claude choose another company here.',
+            Text::t('Search by meaning') => [
+                'help' => Text::t('Finds text that means the same even when the words differ. Claude makes no embeddings, so with Claude choose another company here.'),
                 'fields' => [
-                    'semantic_enabled' => ['type' => 'onoff', 'label' => 'Search by meaning'],
-                    'embedding_provider' => ['type' => 'select', 'label' => 'Company that makes the embeddings', 'help' => 'Empty = the provider above, when it can.', 'options' => ['' => 'The provider above', 'openai' => 'OpenAI', 'gemini' => 'Google Gemini', 'azure_openai' => 'Azure OpenAI', 'ollama' => 'A local model (Ollama)']],
-                    'embedding_api_key' => ['type' => 'password', 'label' => 'Embeddings key', 'help' => 'Empty = the key above, when it is for the same company.'],
-                    'embedding_model' => ['type' => 'text', 'label' => 'Embeddings model', 'max_length' => 80],
-                    'embedding_base_url' => ['type' => 'url', 'label' => 'Embeddings address'],
-                    'embedding_dimensions' => ['type' => 'int', 'label' => 'Size of the vectors', 'min' => 64, 'max' => 1536],
-                    'semantic_floor' => ['type' => 'int', 'label' => 'Lowest match kept (0-100)', 'min' => 0, 'max' => 90],
-                    'semantic_ceiling' => ['type' => 'int', 'label' => 'Match that counts as certain (0-100)', 'min' => 0, 'max' => 100],
-                    'semantic_max_chunks' => ['type' => 'int', 'label' => 'Most passages compared', 'min' => 50, 'max' => 200000],
+                    'semantic_enabled' => ['type' => 'onoff', 'label' => Text::t('Search by meaning')],
+                    'embedding_provider' => ['type' => 'select', 'label' => Text::t('Company that makes the embeddings'), 'help' => Text::t('Empty = the provider above, when it can.'), 'options' => ['' => Text::t('The provider above'), 'openai' => 'OpenAI', 'gemini' => 'Google Gemini', 'azure_openai' => 'Azure OpenAI', 'ollama' => 'A local model (Ollama)']],
+                    'embedding_api_key' => ['type' => 'password', 'label' => Text::t('Embeddings key'), 'help' => Text::t('Empty = the key above, when it is for the same company.')],
+                    'embedding_model' => ['type' => 'text', 'label' => Text::t('Embeddings model'), 'max_length' => 80],
+                    'embedding_base_url' => ['type' => 'url', 'label' => Text::t('Embeddings address')],
+                    'embedding_dimensions' => ['type' => 'int', 'label' => Text::t('Size of the vectors'), 'min' => 64, 'max' => 1536],
+                    'semantic_floor' => ['type' => 'int', 'label' => Text::t('Lowest match kept (0-100)'), 'min' => 0, 'max' => 90],
+                    'semantic_ceiling' => ['type' => 'int', 'label' => Text::t('Match that counts as certain (0-100)'), 'min' => 0, 'max' => 100],
+                    'semantic_max_chunks' => ['type' => 'int', 'label' => Text::t('Most passages compared'), 'min' => 50, 'max' => 200000],
                 ],
             ],
-            'Pictures' => [
-                'help' => 'AI pictures in new course lessons are made by OpenAI only. A Claude or Gemini key is never sent to OpenAI.',
+            Text::t('Pictures') => [
+                'help' => Text::t('AI pictures in new course lessons are made by OpenAI only. A Claude or Gemini key is never sent to OpenAI.'),
                 'fields' => [
-                    'image_api_key' => ['type' => 'password', 'label' => 'Picture key (OpenAI)'],
-                    'image_model' => ['type' => 'text', 'label' => 'Picture model', 'max_length' => 80],
-                    'image_quality' => ['type' => 'select', 'label' => 'Picture quality', 'options' => ['low' => 'Low (cheapest)', 'medium' => 'Medium', 'high' => 'High']],
-                    'image_base_url' => ['type' => 'url', 'label' => 'Picture service address'],
+                    'image_api_key' => ['type' => 'password', 'label' => Text::t('Picture key (OpenAI)')],
+                    'image_model' => ['type' => 'text', 'label' => Text::t('Picture model'), 'max_length' => 80],
+                    'image_quality' => ['type' => 'select', 'label' => Text::t('Picture quality'), 'options' => ['low' => Text::t('Low (cheapest)'), 'medium' => Text::t('Medium'), 'high' => Text::t('High')]],
+                    'image_base_url' => ['type' => 'url', 'label' => Text::t('Picture service address')],
                 ],
             ],
-            'Privacy' => [
-                'help' => 'Shown to learners next to the course help.',
+            Text::t('Privacy') => [
+                'help' => Text::t('Shown to learners next to the course help.'),
                 'fields' => [
-                    'privacy_url' => ['type' => 'url', 'label' => 'Link to your privacy page'],
+                    'privacy_url' => ['type' => 'url', 'label' => Text::t('Link to your privacy page')],
                 ],
             ],
         ];

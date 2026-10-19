@@ -8,11 +8,18 @@ An AI helper for **course authors**. It can:
 
 Everything the AI writes is a **draft**. The author reads it and changes it. The plugin never puts a question into a test. The only things it puts into the LMS are a **new course** and the **description of an existing course**, and only when the author clicks the button for that on a draft they have open.
 
-It is its own plugin. It **requires AiCore** (the provider, key, model, usage count and file reader) and nothing else: it does not need the Knowledge Assistant or the Course Assistant, and uses no code from them (a test checks this).
+It is its own plugin. It **requires the Knowledge AI Assistant** (its provider, key, model, usage count and file reader: the AI settings are entered once, on that plugin's Settings tab) and nothing else: it uses only the AI engine of that plugin (`Plugin\KnowledgeAssistant\Core`), never its chat or its course help, and nothing from the Knowledge Repository or Admin Insights (a test checks this).
 
 ## Where it is
 
-Administration, in the same menu as Course Recommender: **Course Creator (AI)**. Administrators and god administrators see it. An administrator sees only the courses they are allowed to administer (the same list as the course administration, inside their tenant). **Creating a new course also needs the permission to add courses** (the same as adding a course by hand).
+There is **no menu entry** (version 2.0; the old Administration > Course Creator entry is hidden, and its permission is kept, so the same administrators can use it). It is offered where the work is done:
+
+- **Inside a course**, in *Learning object management* (the course's content), at the end of the **Create new** list: **Test questions (AI)**, **Outline (AI)** (a description, objectives and an outline) and **FAQ (AI)** (answers to the questions learners asked that the course could not answer). Each opens the AI help page of that course (`alms/coursecreator/show&course_id=...`).
+- **On the course list**, next to **New**: an **AI** action that plans a **whole new course** (`alms/coursecreator/show`).
+
+An administrator sees only the courses they are allowed to administer (the same list as the course administration, inside their tenant). **Creating a new course also needs the permission to add courses** (the same as adding a course by hand).
+
+The two places are filled through two small events that the course pages trigger, `lms.lomanager.create_menu` and `lms.course.list.actions`; this plugin's `Event.php` answers them. Without the plugin the pages are as they always were.
 
 ## Creating a whole course
 
@@ -21,7 +28,7 @@ Administration, in the same menu as Course Recommender: **Course Creator (AI)**.
 3. **Edit.** Every title, the description, the objectives, each lesson's summary and text are text boxes. Tick *Remove* on a module or lesson, type a title in an empty box to add a lesson, or type a name to add a module. *Save my changes* keeps the edits in the draft.
 4. **Write the lessons.** Each lesson has a *Write this lesson with AI* button (250 to 450 words, in plain text with `## heading`, `- item` and `**bold**`). Your other edits are saved first. You can write it again, or write it yourself. A lesson can also be left empty.
 
-   **Streaming (version 1.4).** When the site has streaming on (AI Core setting `knowledgeassistant_streaming`), the button shows the lesson in its box as it is written, and turns into **Stop** while it works. Stopping keeps the draft as it was: a lesson that was not finished is not saved, and the text on screen stays in the box so the author can press *Save* if they want to keep it. If the author closes the page, the writing stops and nothing half-written is saved. The tokens used are counted either way, once, against the site's monthly allowance, and a stopped lesson is audited as `course_creator.lesson_stopped` (the title only). With streaming off, or without the script, the button submits the form and the page reloads with the finished lesson, as before. Only lesson writing is streamed: the plan, the outline and the test questions are data that is checked as a whole before the author sees it, so they still arrive whole.
+   **Streaming (version 1.4).** When the site has streaming on (Knowledge AI Assistant setting `knowledgeassistant_streaming`), the button shows the lesson in its box as it is written, and turns into **Stop** while it works. Stopping keeps the draft as it was: a lesson that was not finished is not saved, and the text on screen stays in the box so the author can press *Save* if they want to keep it. If the author closes the page, the writing stops and nothing half-written is saved. The tokens used are counted either way, once, against the site's monthly allowance, and a stopped lesson is audited as `course_creator.lesson_stopped` (the title only). With streaming off, or without the script, the button submits the form and the page reloads with the finished lesson, as before. Only lesson writing is streamed: the plan, the outline and the test questions are data that is checked as a whole before the author sees it, so they still arrive whole.
 5. **Create the course.** The LMS's own course code makes the course: **closed to enrolment and in preparation status**, so no learner sees it; the tenant, your course list, the course menu, roles, the "course created" event and the audit entry all happen as for a course made by hand. Each module becomes a folder and each lesson an HTML page object in it (an empty lesson gets the note "This lesson has not been written yet"). The draft then links to the course, and the author goes on in the normal course administration: add tests, set dates, open it.
 
 If some lessons cannot be added, the course is still made and the page lists them. If the LMS refuses to make the course, nothing is left half done in the draft and it can be tried again. A second click or a second tab cannot make a second course.
@@ -30,7 +37,7 @@ If some lessons cannot be added, the course is still made and the page lists the
 
 If the **SCORM Converter** plugin is installed and switched on, a course draft shows an **Export as a SCORM package** button, on the edit page (the edits are saved first) and on a draft that has already become a course. The converter makes one package of the course: an "About this course" lesson (the description and the objectives), then each module as a heading with its lessons, each lesson completed by reaching its end. Lessons with no text yet are left out and listed. You are taken to the converter's page, where the package can be downloaded or added to a course. Nothing is created in the LMS by the export, and the source material never goes into the package.
 
-This is a soft link, not a requirement: the manifest lists the converter as an **optional** dependency, so the plugin manager shows it on the card ("Optional") but never blocks installing, activating or removing anything because of it; only AiCore is required. The plugin works the same without the converter (the button is simply not shown), and the one file that knows about it is `src/Export/ScormExport.php`, which uses only the converter's public door (`Plugin\ScormConverter\Api`, arrays and strings). The administrator also needs the converter's own menu permission.
+This is a soft link, not a requirement: the manifest lists the converter as an **optional** dependency, so the plugin manager shows it on the card ("Optional") but never blocks installing, activating or removing anything because of it; only the Knowledge AI Assistant is required. The plugin works the same without the converter (the button is simply not shown), and the one file that knows about it is `src/Export/ScormExport.php`, which uses only the converter's public door (`Plugin\ScormConverter\Api`, arrays and strings). The administrator also needs the converter's own menu permission.
 
 ## Drafts for an existing course
 
@@ -56,9 +63,9 @@ A draft of test questions has a **Make a new test with the ticked questions** bu
 
 **What was checked and what was not.** The unit tests, and `tests/cloud-docker/run_course_creator_test.php` (kept on the `test/cloud-docker-harness` branch) on MySQL 8 and SQL Server 2022: what is written, that an existing test is unchanged, that a failure leaves nothing, and the real controller over HTTP. It has **not** been run on a real LMS or with the LMS's own test screens: open the new test in the course and check how it reads and plays before relying on it. On MySQL columns that hold only 3-byte characters (the `utf8` character set), an emoji in a question cannot be stored: that is a limit of the LMS's tables, not of this plugin.
 
-## FAQs from questions the Course Assistant could not answer (version 1.6)
+## FAQs from questions the course help could not answer (version 1.6)
 
-When the Course Assistant cannot answer a learner from the course, AiCore can keep that question (see the AiCore README, "Unanswered learner questions"). **This is off until a super admin switches it on**; with it off the course page says so and nothing is kept. The two plugins never call each other: the assistant writes to AiCore, this plugin reads from AiCore.
+When the course help cannot answer a learner from the course, the AI engine can keep that question (see `AI.md` of the Knowledge AI Assistant, "Unanswered learner questions"). **This is off until a super admin switches it on**; with it off the course page says so and nothing is kept. The two never call each other: the course help writes to the engine's list, this plugin reads from it.
 
 On the course page, **Questions learners asked that the course could not answer** lists the waiting questions (cleaned, with how many times each was asked; never who asked). Tick up to 12 and press **Draft FAQ answers**, or **Set aside** the ones that are not useful.
 
@@ -78,8 +85,8 @@ A lesson can have **as many pictures as it needs** (up to `coursecreator_max_ima
 - **Change it.** Making another replaces the picture only when the new one is ready, so a refusal or an error keeps the old one. The author can **upload their own** PNG, JPEG or WebP into a place, **move** a picture (the place list), edit its **alt text** (what a person who cannot see it reads), or **remove** the picture and its place.
 - **What is kept.** Every picture is read as a picture and drawn again as a JPEG at most 1280 pixels wide (anything else a file can carry is dropped; a file that only has a picture's name, a GIF, an SVG or a PHP file is refused). It is kept for the draft in `files/appLms/coursecreator/<draft>/` under a random name, and shown to the author through the plugin, which checks the draft is theirs (not at a public address). When the course is created, each is copied to `files/common/users/ai-<course>-<name>.jpg`, where the LMS's own editor keeps page pictures, and the lesson page gets `<img src="/files/common/users/..." alt="...">` at its place. The draft's own copies are deleted when the course is created or the draft is thrown away; a picture of a lesson that was removed is deleted when the draft is saved. A place that was never filled makes no hole in the page.
 - **SCORM export of a draft** (needs ScormConverter 1.2): the pictures are in the package, at their places, as files of each lesson. With an older converter the export has no pictures (it never shows a place as text).
-- **Cost.** A picture is counted in the AiCore monthly allowance, in tokens, as "Course Creator" (what the picture service reports; 4000 when it does not say). Each administrator is limited to `coursecreator_hourly_image_limit` pictures an hour (default 20). No picture is made unless the author presses a button.
-- **Switching off.** `coursecreator_images` = off hides the AI picture buttons (places and uploads still work). Without a picture key in AI Core the box says AI pictures are not available.
+- **Cost.** A picture is counted in the the Knowledge AI Assistant monthly allowance, in tokens, as "Course Creator" (what the picture service reports; 4000 when it does not say). Each administrator is limited to `coursecreator_hourly_image_limit` pictures an hour (default 20). No picture is made unless the author presses a button.
+- **Switching off.** `coursecreator_images` = off hides the AI picture buttons (places and uploads still work). Without a picture key in the Knowledge AI Assistant the box says AI pictures are not available.
 - Audit: `course_creator.image_made`, `image_uploaded`, `image_removed` (draft, lesson and picture number only, never the words) and the course audit counts the pictures.
 - Drafts made when a lesson could have only one picture read the same way: the one picture is the first, at the top.
 
@@ -93,10 +100,10 @@ AI pictures can show odd or wrong things: the author must look at each one. The 
 - **What reaches the LMS**: titles have quotes, backslashes and tags removed (the LMS course code puts some fields into SQL without escaping them), and lesson text is escaped before it becomes a page; only headings, lists and bold are made.
 - **Source material** of a new course is kept in the draft only until the course is created or the draft is discarded. Text pasted for an existing course is never kept.
 - **Output**: everything the AI wrote is shown escaped. In the CSV export a cell that starts with `=`, `+`, `-` or `@` is prefixed so a spreadsheet shows it as text.
-- **Cost**: every call is counted by AiCore under `coursecreator` and respects the site's monthly allowance. Each administrator is limited to `coursecreator_hourly_limit` AI calls an hour (a plan, a lesson, a set of questions each count as one). A whole course of 3 modules of 3 lessons is 1 plan plus up to 9 lessons.
+- **Cost**: every call is counted by the Knowledge AI Assistant under `coursecreator` and respects the site's monthly allowance. Each administrator is limited to `coursecreator_hourly_limit` AI calls an hour (a plan, a lesson, a set of questions each count as one). A whole course of 3 modules of 3 lessons is 1 plan plus up to 9 lessons.
 - Questions, answers and lesson text are never written to a log.
 
-**Audit log.** Every event this plugin writes, including refusals and failures (with a reason code, never the words), is listed in `plugins/AiCore/AUDIT.md`; a test keeps that list and the code the same.
+**Audit log.** Every event this plugin writes, including refusals and failures (with a reason code, never the words), is listed in `plugins/KnowledgeAssistant/AUDIT.md`; a test keeps that list and the code the same.
 
 ## Settings
 
@@ -110,11 +117,11 @@ AI pictures can show odd or wrong things: the author must look at each one. The 
 | `coursecreator_hourly_image_limit` | 20 | AI pictures one administrator can make in an hour |
 | `coursecreator_max_images` | 10 | most pictures in one lesson (never over 12) |
 
-The provider, key and model are AiCore's.
+The provider, key and model are the Knowledge AI Assistant's.
 
 ## Install
 
-1. AiCore 1.7 or later must be installed and active (the Plugin Manager enforces it).
+1. The Knowledge AI Assistant 2.0 or later must be installed and active (the Plugin Manager enforces it).
 2. Install and activate **CourseCreator** in the Plugin Manager. It makes one table, `coursecreator_drafts` (scripts for MySQL and MSSQL in `db/`). Updating from 1.0.0 needs no change to the table.
 
 ## Not in this version
@@ -138,7 +145,7 @@ The checks cover the text helpers, the checks on what the AI writes, the exports
 
 ## Old drafts (version 1.9)
 
-A draft is a working copy: it holds the text the author gave the AI and the pictures made for it. The scheduled cleanup (AiCore, "AI Maintenance Task") deletes a draft, with its pictures, that has not been touched for `coursecreator_draft_days` (180 by default; 0 keeps them), except one that is being turned into a course. The course itself and the pictures published with it are not affected.
+A draft is a working copy: it holds the text the author gave the AI and the pictures made for it. The scheduled cleanup (the Knowledge AI Assistant's "AI Maintenance Task") deletes a draft, with its pictures, that has not been touched for `coursecreator_draft_days` (180 by default; 0 keeps them), except one that is being turned into a course. The course itself and the pictures published with it are not affected.
 
 ## Files for learners (version 1.9)
 

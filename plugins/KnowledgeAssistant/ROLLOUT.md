@@ -6,17 +6,15 @@ For the person who runs the platform. No programming needed. Everything here is 
 
 | Feature | Who uses it | What it does | Where |
 | --- | --- | --- | --- |
-| **AI Core** | nobody directly | The shared base: your AI company's key, the model, the spending counters and limits, the privacy link. Everything else needs it. | Plugin Manager; the screen **AI usage and limits** (super administrator only) |
-| **Knowledge Assistant** | learners, administrators | Answers questions from your knowledge base (already in use). It now takes its key from AI Core. | as before |
-| **Course Assistant** | learners (web and the mobile app) | A help panel inside a course: answers questions from that course, summarises it, writes a practice quiz, remembers the conversation. Never helps with tests. | a "Course help" button on course pages |
-| **Course Creator** | administrators who may add courses | Drafts a whole course (plan, lessons, pictures, files, test questions, FAQ answers, SCORM export). Nothing goes live: the new course is closed and in preparation. | Administration > Course Creator (AI) |
+| **Knowledge AI Assistant** | learners, administrators | One plugin for all the AI: your AI company's key, model and settings (one **Settings** tab), the spending counters and limits (the **Usage and limits** tab, super administrator only), the knowledge-base chat (needs the Knowledge Repository) and **the learner's course help**: the same chat button, inside a course it says "Help with this course", answers from the course's lessons first and the Knowledge Repository second, summarises, writes a practice quiz, remembers the learner's chats. Never helps with tests. | Administration > Knowledge AI Assistant; a chat button on LMS pages |
+| **Course Creator** | administrators who may add courses | Drafts a whole course (plan, lessons, pictures, files, test questions, FAQ answers, SCORM export). Nothing goes live: the new course is closed and in preparation. | On the course list, next to **New**: an **AI** action (plan a whole new course). Inside a course, in Learning object management, the end of the **Create new** list: Test questions (AI), Outline (AI), FAQ (AI) |
 | **Admin Insights** | administrators | Ask a question about your learners in plain words; the AI only chooses one of nine ready-made reports. | Administration > Admin Insights (AI) |
 
-Order to install and activate in the Plugin Manager: **AI Core first**, then the others (it will not let you do it the other way round). Versions this guide is for: AI Core 1.8, Course Assistant 1.5, Course Creator 1.9, Admin Insights 1.1, Knowledge Assistant 1.6, SCORM Converter 1.2 (optional).
+Order to install and activate in the Plugin Manager: **Knowledge AI Assistant first** (and the Knowledge Repository before it, if you use the knowledge-base chat), then Course Creator and Admin Insights (they will not activate without it). Versions this guide is for: Knowledge AI Assistant 2.0, Course Creator 2.0, Admin Insights 1.1, SCORM Converter 1.2 (optional). **the Knowledge AI Assistant and course help no longer exist as plugins**: updating the Knowledge AI Assistant to 2.0 moves their settings and tables into it (see "Updating from the Knowledge AI Assistant and course help" below).
 
 ## 2. The keys and the settings to set before anyone uses it
 
-All of these are in the Plugin Manager under **AI Core** unless it says otherwise.
+All of these are on the **Settings** tab of the Knowledge AI Assistant (Administration > Knowledge AI Assistant) unless it says otherwise. The Course Creator's own settings are on its Plugin Manager card.
 
 | Setting | What to put | Notes |
 | --- | --- | --- |
@@ -40,7 +38,7 @@ Then, on the screen **AI usage and limits** (Administration, settings group; onl
 | Switch | Default | What it means | Suggested for the first week |
 | --- | --- | --- | --- |
 | All AI features (`knowledgeassistant_ai_enabled`) | on | One master switch for everything | on; this is also your "stop everything" button |
-| Course Assistant (`knowledgeassistant_course_enabled`) | on | The Course help button appears for enrolled learners | on for a pilot course/tenant first |
+| Course help (`knowledgeassistant_course_enabled`) | on | The Course help button appears for enrolled learners | on for a pilot course/tenant first |
 | Course Creator (`coursecreator_enabled`) | on | The administration menu entry | on |
 | AI pictures (`coursecreator_images`) | on (needs a picture key) | The "make with AI" buttons | on only if you set a picture key |
 | Admin Insights (`admininsights_enabled`) | on | The menu entry | on |
@@ -69,11 +67,11 @@ A scheduled task, **AI Maintenance Task** (Administration > Scheduler), deletes 
 | **Tenant administrator / tenant god administrator** | The same inside their own tenant. They **cannot** change allowances or open AI usage and limits. |
 | **Platform super administrator (god administrator on the platform site)** | Everything above, plus the usage screen: allowances, caps, prices, alert addresses, the unanswered-questions setting. |
 
-Course Creator is **not** in the mobile app (administrators work in the LMS); the mobile app has the Course Assistant API only.
+Course Creator is **not** in the mobile app (administrators work in the LMS); the mobile app has the course help API only.
 
 ## 5. A short note per feature, with its limits
 
-**Course Assistant.** Answers only from the course's own lessons; says so when the course does not cover a question. A question is at most 1000 characters. Answers in the language of the question; summaries and quizzes in the language of the course. Never answers, solves or hints at tests, quizzes or exams (and it is paused while the learner has a test in progress, started in the last 4 hours). The last 6 exchanges of the conversation being used go with each new question. Up to 10 conversations per course, 40 messages in each, kept 30 days. A learner can delete any conversation. Messages shown by the app use the same limits and error codes (see `plugins/CourseAssistant/API.md`).
+**Course help.** Answers only from the course's own lessons; says so when the course does not cover a question. A question is at most 1000 characters. Answers in the language of the question; summaries and quizzes in the language of the course. Never answers, solves or hints at tests, quizzes or exams (and it is paused while the learner has a test in progress, started in the last 4 hours). The last 6 exchanges of the conversation being used go with each new question. Up to 10 conversations per course, 40 messages in each, kept 30 days. A learner can delete any conversation. Messages shown by the app use the same limits and error codes (see `plugins/CourseAssistant/API.md`).
 
 **Course Creator.** The administrator describes a course; the AI plans it (up to 10 modules, up to 8 lessons each), the administrator edits everything, the AI writes lessons one at a time (about 250 to 450 words each), and the administrator creates the course: **closed to enrolment, in preparation**. Also drafts test questions (3 to 15 at a time, never put into a test by itself), FAQ answers from the questions learners could not get answered, a course description and outline, and exports a SCORM package (needs the SCORM Converter). Pictures: up to 10 per lesson, made one after the other with a progress count and a Stop button, every AI picture carries the words "AI Generated" in its corner, uploads are allowed. Files for learners: PDF, Word, Excel, PowerPoint, OpenDocument, text, CSV, RTF (no macros, no programs), up to 5 per lesson, 10 MB each; they become file lessons in the course. **The AI never reads attached files.** Everything the AI writes is a draft the administrator must read; AI text and pictures can be wrong.
 
@@ -92,8 +90,8 @@ Course Creator is **not** in the mobile app (administrators work in the LMS); th
 
 **Before day 1**
 1. Test site (not production), a real key with a spending limit at the AI company, a picture key if you want pictures.
-2. Install and activate AI Core, then Course Assistant, Course Creator, Admin Insights. Open the Plugin Manager card of AI Core and enter the key.
-3. On **AI usage and limits** set the platform allowance, a default for tenants, alert e-mails, prices, and the privacy link. Run the tests (see section 8) if a developer is available.
+2. Install and activate the Knowledge AI Assistant, then Course Creator and Admin Insights. Open Administration > Knowledge AI Assistant > Settings and enter the key.
+3. On the **Usage and limits** tab set the platform allowance, a default for tenants, alert e-mails, prices, and the privacy link. Run the tests (see section 8) if a developer is available.
 4. Check the **AI Maintenance Task** is enabled in the Scheduler.
 
 **Day 1: you.** Create a test course with Course Creator: plan it, write one lesson, add pictures and a file, create it. Open Admin Insights and ask five questions, one in another language. Open the course as a test learner: ask a question, ask a follow-up, start a second conversation, delete one, ask for a summary and a quiz, ask for a test answer (it must refuse). Look at the usage screen: the numbers and the money estimate should move. Open the audit log: you should see the events and never the words.
@@ -109,3 +107,22 @@ Course Creator is **not** in the mobile app (administrators work in the LMS); th
 Checked, on MySQL 8 and SQL Server 2022 with made-up data and a pretend AI: the plugins' own tests, the database tests (reports, usage and limits, audit events, cleanup, conversations, pictures, files, SCORM export), the real web screens in a browser (Course help panel, picture making), and a load test (3 million calls in a month; 8 programs at once). `tests/cloud-docker/run_all.sh` runs all of it and says ALL CHECKS PASSED or lists what failed.
 
 **Not checked (needs you or a real site):** a run with a real AI company's key; whether OpenAI accepts the picture request in the form we send it; whether alert e-mails arrive; the mobile app's screens (only the API exists); a lawyer's reading of the privacy text and the agreement; an independent security review. Do these before a customer relies on it.
+
+
+## Updating from AI Core and Course Assistant
+
+Only a test site can have the old plugins (nothing of this work has been released). To move one over: deploy the new code, update the **Knowledge AI Assistant** to 2.0 in the Plugin Manager, then deactivate and uninstall **AI Core** and **Course Assistant**.
+
+- **Kept as they are:** the usage counters, the monthly totals, the tenant allowances, the unanswered-question list and the stored meaning-search data (tables `aicore_*`), and the course index (`knowledge_course_*`). The update only creates what is missing.
+- **Not copied: the settings.** The old plugins' settings (`aicore_*`, `courseassistant_*`) are not carried over. Enter the key, model and the rest once on the Knowledge AI Assistant's Settings tab (a key is never moved from one setting to another without someone entering it).
+- **Dropped: the old course conversations** (they were a separate store, `courseassistant_memory` and `courseassistant_threads`). Learners start new chats.
+- Course Creator 2.0 hides its old menu entry and keeps its permission, so the same administrators can use it.
+
+## Languages
+
+Every text the AI screens show is in the LMS's own **Language management** (Administration > Languages), so it can be translated like the rest of the LMS. The English texts are loaded when each plugin is installed or updated; in the Language management, search for the plugin (Knowledge AI Assistant, Course Creator, Admin Insights) or for a text. A text with a changing part has it in braces, for example `Showing the first {shown} of {total}.`: keep the braces and move them where the sentence needs them. A text that has no translation is shown in English, so a partly translated language still works. The settings labels of the three plugins are in the module "configuration".
+
+What stays in English, and why: the words the AI itself writes (answers, summaries, quizzes, lessons, pictures' captions: the AI answers in the language of the question, and writes lessons in the language the author used), the names of courses and learners, the names of the AI companies, and the dates in the usage report. The screens of the Knowledge Assistant that existed before this work (the dashboard, index, conversations and unanswered-questions tabs) are not translated yet. A developer who adds a text uses `$tr('...')` in a screen (or `Text::t('...')`) and then runs `php plugins/KnowledgeAssistant/tests/texts.php --write`; a test fails if a text is missing from the files.
+
+Changes made in the Language management and in the AI settings are in the audit log: see `AUDIT.md`.
+

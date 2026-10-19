@@ -1,4 +1,4 @@
-# Course Assistant API (for the mobile app)
+# Course help API (for the mobile app)
 
 For **learners** only. The Course Creator, the unanswered-questions list, the usage screen and the AI settings are administrator work and stay in the LMS; there is no mobile API for them.
 
@@ -83,7 +83,7 @@ Practice quizzes, refused requests for test answers and failed answers are never
 | 503 | `ASSISTANT_UNAVAILABLE` | the course help is switched off on this site |
 | 503 | `AI_PROVIDER_UNAVAILABLE` | the AI is not configured, cannot be reached, or the site's monthly allowance is used |
 | 503 | `QUIZ_UNAVAILABLE` | a quiz could not be written this time; try again |
-| 404 | `PLUGIN_UNAVAILABLE` | the Course Assistant (or AiCore) is not active on this site |
+| 404 | `PLUGIN_UNAVAILABLE` | the Knowledge AI Assistant is not active on this site, or its course help is switched off |
 | 404 | `CONVERSATION_NOT_FOUND` | `conversation_id` is not one of this learner's conversations in this course |
 | 409 | `CONVERSATION_LIMIT` | the learner already has the most conversations allowed; delete one to start another |
 | 405 | `METHOD_NOT_ALLOWED` | `clear` was not sent as a POST |
@@ -93,7 +93,7 @@ Practice quizzes, refused requests for test answers and failed answers are never
 
 ## What the server keeps
 
-The count of tokens used (AiCore usage screen) and an event with the course and the mode, never the question or the answer. If the platform administrator has set a number of days for unanswered questions (off by default), a question the course could not answer is kept cleaned (links, e-mail addresses and numbers replaced), without who asked, so the course author can write an answer.
+The count of tokens used (Usage and limits tab) and an event with the course and the mode, never the question or the answer. If the platform administrator has set a number of days for unanswered questions (off by default), a question the course could not answer is kept cleaned (links, e-mail addresses and numbers replaced), without who asked, so the course author can write an answer.
 
 ## Tests
 

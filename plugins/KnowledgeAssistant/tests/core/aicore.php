@@ -1017,7 +1017,7 @@ foreach ([['https://example.com/privacy', 'https://example.com/privacy'], ['http
     $check(Settings::privacyUrl() === $out, 'privacy: the address "' . substr($in, 0, 40) . '" gives "' . substr($out, 0, 40) . '"');
 }
 Get::$settings = [];
-$check(strpos((string)file_get_contents(__DIR__ . '/../../PRIVACY.md'), 'courseassistant_memory') !== false && strpos((string)file_get_contents(__DIR__ . '/../../PRIVACY.md'), 'knowledgeassistant_privacy_url') !== false, 'privacy: the privacy page names the tables and the setting');
+$check(strpos((string)file_get_contents(__DIR__ . '/../../PRIVACY.md'), 'knowledge_chat_messages') !== false && strpos((string)file_get_contents(__DIR__ . '/../../PRIVACY.md'), 'knowledgeassistant_privacy_url') !== false, 'privacy: the privacy page names the tables and the setting');
 
 // ---- JSON in a text column: line breaks and quotes must survive
 $jsonData = ['t' => "line one\nline two\ttab", 'q' => 'a "quote"', 'b' => 'back\\slash', 'u' => 'Café 中文', 'n' => 1];
@@ -1250,6 +1250,30 @@ $inCode = array_unique($inCode);
 sort($documented);
 sort($inCode);
 $check($documented === $inCode, 'audit: AUDIT.md lists exactly the event types in the code (' . json_encode(array_merge(array_diff($inCode, $documented), array_diff($documented, $inCode))) . ')');
+
+// ---- the texts (Language management)
+use Plugin\KnowledgeAssistant\Core\Support\Text;
+Text::$translator = null;
+$check(Text::t('Summarise this course.') === 'Summarise this course.', 'text: without a translation the English text is shown');
+$check(Text::t('Showing {a} of {b}.', ['{a}' => 3, '{b}' => 9]) === 'Showing 3 of 9.', 'text: the changing parts are put in');
+$check(Text::key('Summarise this course.') === Text::key('Summarise this course.') && Text::key('Summarise') !== Text::key('Summarise.') && strpos(Text::key('Summarise this course.'), '_KA_SUMMARISE_THIS_COURSE_') === 0 && strpos(Text::key('x', 'coursecreator'), '_CC_') === 0 && strpos(Text::key('x', 'admininsights'), '_AI_') === 0, 'text: a key is stable, belongs to its plugin and differs for different texts');
+Text::$translator = static function (string $key, string $module, string $english): ?string { return $english === 'Close' ? 'Chiudi' : ($english === 'Showing {a} of {b}.' ? 'Mostro {a} di {b}.' : null); };
+$check(Text::t('Close') === 'Chiudi' && Text::t('Open') === 'Open', 'text: a translated text is shown, an untranslated one stays English');
+$check(Text::t('Showing {a} of {b}.', ['{a}' => 3, '{b}' => 9]) === 'Mostro 3 di 9.', 'text: a translation keeps the changing parts');
+Text::$translator = static function (string $key, string $module, string $english): ?string { return $english === 'You already have {1} conversations in this course. Archive one to start a new one.' ? 'Hai già {1} conversazioni in questo corso. Archiviane una.' : null; };
+$check(Text::message('You already have 10 conversations in this course. Archive one to start a new one.') === 'Hai già 10 conversazioni in questo corso. Archiviane una.', 'text: a message with a number is translated through its pattern');
+$check(Text::message('Some message nobody translated.') === 'Some message nobody translated.', 'text: a message with no translation is shown as it is');
+$allPatterns = true;
+foreach (Text::PATTERNS as $module => $patterns) {
+    foreach ($patterns as $pattern => $template) {
+        $allPatterns = $allPatterns && @preg_match($pattern, '') !== false && substr_count($template, '{') >= 1;
+    }
+}
+$check($allPatterns, 'text: every message pattern is a valid pattern with a place for what it captured');
+Text::$translator = null;
+$check(count(Text::scriptTexts(__DIR__ . '/../../assets/knowledge-assistant-widget.js')) > 30, 'text: the texts of the widget script are found');
+$files = shell_exec('php ' . escapeshellarg(__DIR__ . '/../texts.php') . ' 2>&1');
+$check(strpos((string)$files, 'all texts of the AI features are in the Language management files') !== false, 'text: the language files hold every text and every setting label (' . trim(substr((string)$files, -300)) . ')');
 
 echo $fail ? "$fail failure(s)\n" : "all AI engine checks passed\n";
 exit($fail ? 1 : 0);

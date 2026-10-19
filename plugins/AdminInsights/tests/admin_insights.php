@@ -593,7 +593,7 @@ check('download: the audit says it was downloaded, with no data', end($GLOBALS['
 
 // ---------------------------------------------------------------- the screen
 if (!function_exists('getContentHeader')) { function getContentHeader($title, $breadcrumbs = [], $subtitle = null) { return '<h3 class="page-title">' . $title . '</h3>'; } }
-if (!class_exists('Lang', false)) { class Lang { public static function t($key, $module = '') { return $key; } } }
+if (!class_exists('Lang', false)) { class Lang { public static function t($key, $module = '', $subs = [], $lang = false, $default = false) { return $default !== false ? $default : $key; } } }
 function renderView(array $vars): string
 {
     extract($vars);

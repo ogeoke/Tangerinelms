@@ -3,6 +3,7 @@
 namespace Plugin\AdminInsights\Report;
 
 use Plugin\AdminInsights\Scope\Scope;
+use Plugin\KnowledgeAssistant\Core\Support\Text;
 
 /**
  * The ready-made reports. Each one is a fixed, read-only query written here, never made up from a question; the question only
@@ -68,7 +69,7 @@ class Reports
         $notes = [];
         if (count($scan) > self::SCAN_CAP) {
             array_pop($scan);
-            $notes[] = 'Only the first ' . self::SCAN_CAP . ' enrolments were checked. Choose a course to narrow it down.';
+            $notes[] = $this->say('Only the first {n} enrolments were checked. Choose a course to narrow it down.', ['{n}' => self::SCAN_CAP]);
         }
         $found = [];
         $learnersSeen = [];
@@ -94,19 +95,24 @@ class Reports
         // only the rows that are shown are written out; the summary counts all of them
         $rows = [];
         foreach (array_slice($found, 0, $maxRows) as $one) {
-            $rows[] = [$one['name'], $this->course($one['row']), $one['due'], (string)($overdue ? -$one['left'] : $one['left']), (int)$one['row']['status'] === 1 ? 'In progress' : 'Not started'];
+            $rows[] = [$one['name'], $this->course($one['row']), $one['due'], (string)($overdue ? -$one['left'] : $one['left']), (int)$one['row']['status'] === 1 ? $this->say('In progress') : $this->say('Not started')];
         }
         $learners = count($learnersSeen);
         $courses = count($coursesSeen);
-        $what = $overdue ? 'overdue' : 'due within ' . (int)$params['days'] . ' days';
+        $days = (int)$params['days'];
         $summary = $found
-            ? count($found) . ' enrolment' . (count($found) === 1 ? ' is ' : 's are ') . $what . ': ' . $learners . ' learner' . ($learners === 1 ? '' : 's') . ' in ' . $courses . ' course' . ($courses === 1 ? '' : 's') . '.'
-            : 'Nobody is ' . $what . '.';
+            ? $this->say('{enrolments} {state}: {learners} in {courses}.', [
+                '{enrolments}' => count($found) === 1 ? $this->say('1 enrolment is') : $this->say('{n} enrolments are', ['{n}' => count($found)]),
+                '{state}' => $overdue ? $this->say('overdue') : $this->say('due within {days} days', ['{days}' => $days]),
+                '{learners}' => $learners === 1 ? $this->say('1 learner') : $this->say('{n} learners', ['{n}' => $learners]),
+                '{courses}' => $courses === 1 ? $this->say('1 course') : $this->say('{n} courses', ['{n}' => $courses]),
+            ])
+            : ($overdue ? $this->say('Nobody is overdue.') : $this->say('Nobody is due within {days} days.', ['{days}' => $days]));
 
         return $this->result($report, $overdue ? 'Overdue learners' : 'Due soon', $summary,
-            ($overdue ? 'Enrolments that are not completed and whose due date has passed' . ((int)$params['days'] > 0 ? ' by at least ' . (int)$params['days'] . ' days' : '') : 'Enrolments that are not completed and are due within ' . (int)$params['days'] . ' days')
-            . '. The due date is the earliest of the enrolment expiry date, the course end date, and the first access plus the course\'s days to complete; a course with none of these has no due date.' . $this->courseSentence($params),
-            $overdue ? ['Learner', 'Course', 'Due date', 'Days overdue', 'Progress'] : ['Learner', 'Course', 'Due date', 'Days left', 'Progress'],
+            ($overdue ? ($days > 0 ? $this->say('Enrolments that are not completed and whose due date has passed by at least {days} days.', ['{days}' => $days]) : $this->say('Enrolments that are not completed and whose due date has passed.')) : $this->say('Enrolments that are not completed and are due within {days} days.', ['{days}' => $days]))
+            . ' ' . $this->say('The due date is the earliest of the enrolment expiry date, the course end date, and the first access plus the course\'s days to complete; a course with none of these has no due date.') . $this->courseSentence($params),
+            array_map([$this, 'say'], $overdue ? ['Learner', 'Course', 'Due date', 'Days overdue', 'Progress'] : ['Learner', 'Course', 'Due date', 'Days left', 'Progress']),
             $rows, count($found), $maxRows, $notes);
     }
 
@@ -176,9 +182,9 @@ class Reports
             $rows[] = [$this->learner($row), $this->course($row), $on ?? '', $on === null ? '' : (string)Compliance::daysBetween($on, $today)];
         }
 
-        return $this->result('not_started', 'Enrolled but not started', $total === 0 ? 'Nobody is waiting to start.' : $total . ' enrolment' . ($total === 1 ? ' has' : 's have') . ' not been started after ' . (int)$params['days'] . ' days or more.',
-            'Enrolments with no first access, enrolled at least ' . (int)$params['days'] . ' days ago.' . $this->courseSentence($params),
-            ['Learner', 'Course', 'Enrolled on', 'Days since'], $rows, $total, $maxRows, []);
+        return $this->result('not_started', 'Enrolled but not started', $total === 0 ? $this->say('Nobody is waiting to start.') : ($total === 1 ? $this->say('1 enrolment has not been started after {days} days or more.', ['{days}' => (int)$params['days']]) : $this->say('{n} enrolments have not been started after {days} days or more.', ['{n}' => $total, '{days}' => (int)$params['days']])),
+            $this->say('Enrolments with no first access, enrolled at least {days} days ago.', ['{days}' => (int)$params['days']]) . $this->courseSentence($params),
+            array_map([$this, 'say'], ['Learner', 'Course', 'Enrolled on', 'Days since']), $rows, $total, $maxRows, []);
     }
 
     private function expiring(array $params, string $today, int $maxRows): array
@@ -193,9 +199,9 @@ class Reports
             $rows[] = [$this->learner($row), $this->course($row), $on ?? '', $on === null ? '' : (string)Compliance::daysBetween($today, $on)];
         }
 
-        return $this->result('expiring', 'Completions about to expire', $total === 0 ? 'No completion expires in the next ' . (int)$params['days'] . ' days.' : $total . ' completion' . ($total === 1 ? ' expires' : 's expire') . ' within ' . (int)$params['days'] . ' days.',
-            'Completed courses whose expiry date is today or within the next ' . (int)$params['days'] . ' days.' . $this->courseSentence($params),
-            ['Learner', 'Course', 'Expires on', 'Days left'], $rows, $total, $maxRows, []);
+        return $this->result('expiring', 'Completions about to expire', $total === 0 ? $this->say('No completion expires in the next {days} days.', ['{days}' => (int)$params['days']]) : ($total === 1 ? $this->say('1 completion expires within {days} days.', ['{days}' => (int)$params['days']]) : $this->say('{n} completions expire within {days} days.', ['{n}' => $total, '{days}' => (int)$params['days']])),
+            $this->say('Completed courses whose expiry date is today or within the next {days} days.', ['{days}' => (int)$params['days']]) . $this->courseSentence($params),
+            array_map([$this, 'say'], ['Learner', 'Course', 'Expires on', 'Days left']), $rows, $total, $maxRows, []);
     }
 
     // ---------------------------------------------------------------- logins
@@ -211,9 +217,9 @@ class Reports
             $rows[] = [$this->learner($row), $last ?? '', $last === null ? '' : (string)Compliance::daysBetween($last, $today)];
         }
 
-        return $this->result('inactive', 'Learners who have not logged in', $total === 0 ? 'Everyone has logged in within ' . (int)$params['days'] . ' days.' : $total . ' learner' . ($total === 1 ? ' has' : 's have') . ' not logged in for ' . (int)$params['days'] . ' days or more.',
-            'Active learners whose last login was at least ' . (int)$params['days'] . ' days ago. Learners who never logged in are in the "Never logged in" report.',
-            ['Learner', 'Last login', 'Days ago'], $rows, $total, $maxRows, []);
+        return $this->result('inactive', 'Learners who have not logged in', $total === 0 ? $this->say('Everyone has logged in within {days} days.', ['{days}' => (int)$params['days']]) : ($total === 1 ? $this->say('1 learner has not logged in for {days} days or more.', ['{days}' => (int)$params['days']]) : $this->say('{n} learners have not logged in for {days} days or more.', ['{n}' => $total, '{days}' => (int)$params['days']])),
+            $this->say('Active learners whose last login was at least {days} days ago. Learners who never logged in are in the "Never logged in" report.', ['{days}' => (int)$params['days']]),
+            array_map([$this, 'say'], ['Learner', 'Last login', 'Days ago']), $rows, $total, $maxRows, []);
     }
 
     private function neverLoggedIn(int $maxRows): array
@@ -225,8 +231,8 @@ class Reports
             $rows[] = [$this->learner($row)];
         }
 
-        return $this->result('never_logged_in', 'Never logged in', $total === 0 ? 'Everyone has logged in at least once.' : $total . ' learner' . ($total === 1 ? ' has' : 's have') . ' never logged in.',
-            'Active learners with no login on record.', ['Learner'], $rows, $total, $maxRows, []);
+        return $this->result('never_logged_in', 'Never logged in', $total === 0 ? $this->say('Everyone has logged in at least once.') : ($total === 1 ? $this->say('1 learner has never logged in.') : $this->say('{n} learners have never logged in.', ['{n}' => $total])),
+            $this->say('Active learners with no login on record.'), [$this->say('Learner')], $rows, $total, $maxRows, []);
     }
 
     // ---------------------------------------------------------------- per course
@@ -244,10 +250,19 @@ class Reports
             $all += (int)$row['total'];
         }
         $title = $report === 'completions' ? 'Completions' : 'New enrolments';
+        $completed = $label === 'Completed';
+        $courseCount = count($rows);
+        $period = $this->say($period);
 
-        return $this->result($report, $title, $all === 0 ? 'No ' . strtolower($label === 'Completed' ? 'completions' : 'enrolments') . ' in ' . $period . '.' : $all . ' ' . ($label === 'Completed' ? 'completion' : 'enrolment') . ($all === 1 ? '' : 's') . ' in ' . $period . ', in ' . count($rows) . ' course' . (count($rows) === 1 ? '' : 's') . '.',
-            ($label === 'Completed' ? 'Enrolments completed' : 'Learners enrolled') . ' in ' . $period . ', added up for each course.' . $this->courseSentence($params),
-            ['Course', $label], $rows, count($rows), $maxRows, []);
+        return $this->result($report, $title, $all === 0
+                ? ($completed ? $this->say('No completions in {period}.', ['{period}' => $period]) : $this->say('No enrolments in {period}.', ['{period}' => $period]))
+                : $this->say('{what} in {period}, in {courses}.', [
+                    '{what}' => $completed ? ($all === 1 ? $this->say('1 completion') : $this->say('{n} completions', ['{n}' => $all])) : ($all === 1 ? $this->say('1 enrolment') : $this->say('{n} enrolments', ['{n}' => $all])),
+                    '{period}' => $period,
+                    '{courses}' => $courseCount === 1 ? $this->say('1 course') : $this->say('{n} courses', ['{n}' => $courseCount]),
+                ]),
+            ($completed ? $this->say('Enrolments completed in {period}, added up for each course.', ['{period}' => $period]) : $this->say('Learners enrolled in {period}, added up for each course.', ['{period}' => $period])) . $this->courseSentence($params),
+            [$this->say('Course'), $this->say($label)], $rows, count($rows), $maxRows, []);
     }
 
     private function completionRate(array $params, int $maxRows): array
@@ -269,9 +284,9 @@ class Reports
             return [(int)$a[3], -(int)$a[1], $a[0]] <=> [(int)$b[3], -(int)$b[1], $b[0]];
         });
 
-        return $this->result('completion_rate', 'Completion rate', $rows ? 'Across ' . count($rows) . ' course' . (count($rows) === 1 ? '' : 's') . ', ' . $completed . ' of ' . $enrolled . ' enrolments are completed (' . round($completed * 100 / max(1, $enrolled)) . '%).' : 'There are no enrolments to report on.',
-            'For each course: the learners enrolled, how many completed it, and the percentage. The courses with the lowest rate come first.' . $this->courseSentence($params),
-            ['Course', 'Enrolled', 'Completed', 'Rate'], $rows, count($rows), $maxRows, []);
+        return $this->result('completion_rate', 'Completion rate', $rows ? $this->say('Across {courses}, {completed} of {enrolled} enrolments are completed ({rate}%).', ['{courses}' => count($rows) === 1 ? $this->say('1 course') : $this->say('{n} courses', ['{n}' => count($rows)]), '{completed}' => $completed, '{enrolled}' => $enrolled, '{rate}' => round($completed * 100 / max(1, $enrolled))]) : $this->say('There are no enrolments to report on.'),
+            $this->say('For each course: the learners enrolled, how many completed it, and the percentage. The courses with the lowest rate come first.') . $this->courseSentence($params),
+            array_map([$this, 'say'], ['Course', 'Enrolled', 'Completed', 'Rate']), $rows, count($rows), $maxRows, []);
     }
 
     // ---------------------------------------------------------------- shared
@@ -303,9 +318,15 @@ class Reports
     private function result(string $report, string $title, string $summary, string $how, array $columns, array $rows, int $total, int $maxRows, array $notes): array
     {
         return [
-            'report' => $report, 'title' => $title, 'summary' => $summary, 'how' => $how . ' Only the learners, courses and tenant you are allowed to see are included.',
+            'report' => $report, 'title' => $title, 'summary' => $summary, 'how' => $how . ' ' . $this->say('Only the learners, courses and tenant you are allowed to see are included.'),
             'columns' => $columns, 'rows' => array_slice($rows, 0, $maxRows), 'total' => $total, 'truncated' => $total > $maxRows, 'notes' => $notes,
         ];
+    }
+
+    /** a text of a report, in the language of the person (the English text is the key of the translation) */
+    private function say(string $english, array $subs = []): string
+    {
+        return Text::t($english, $subs, 'admininsights');
     }
 
     private function courseSentence(array $params): string
@@ -315,7 +336,7 @@ class Reports
         }
         foreach ($this->scope->courseList() as $course) {
             if ((int)$course['id'] === (int)$params['course']) {
-                return ' Limited to the course "' . $course['name'] . '".';
+                return ' ' . $this->say('Limited to the course "{name}".', ['{name}' => $course['name']]);
             }
         }
 

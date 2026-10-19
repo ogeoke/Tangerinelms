@@ -640,17 +640,22 @@
     white-space: nowrap
 }
 
-.ka-admin-actions button, .ka-admin-actions a {
-    padding: .35rem .5rem;
-    border: 1px solid #d0d5dd;
-    border-radius: 6px;
-    background: #fff;
-    color: #344054;
-    text-decoration: none;
-    cursor: pointer
+.ka-admin-actions .forma-button {
+    margin: 0;
+    padding: .35rem .8rem;
+    min-height: 0;
+    font-size: .85rem;
+    line-height: 1.4;
+    text-decoration: none
 }
 
-.ka-admin-actions .is-destructive, .ka-admin-confirm .is-destructive {
+.ka-admin-actions .forma-button.is-destructive {
+    border-color: #d92d20;
+    color: #d92d20;
+    background: #fff
+}
+
+.ka-admin-confirm .forma-button.is-destructive {
     border-color: #d92d20;
     background: #d92d20;
     color: #fff
@@ -689,12 +694,8 @@
     gap: .5rem
 }
 
-.ka-admin-confirm button {
-    padding: .55rem .75rem;
-    border: 1px solid #d0d5dd;
-    border-radius: 6px;
-    background: #fff;
-    cursor: pointer
+.ka-admin-confirm .forma-button {
+    margin: 0
 }
 
 .ka-admin-message-list article {

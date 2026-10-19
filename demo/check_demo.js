@@ -66,8 +66,24 @@ const bodyText = async (page) => (await page.innerText('body').catch(() => '')).
         await admin.click('#dropdownMenuBtn_organization').catch(() => {});
         await admin.waitForTimeout(500);
         const menu = await bodyText(admin);
-        ok('Learning object management: "Create new" ends with the AI entries', /Test questions \(AI\)/.test(menu) && /Outline \(AI\)/.test(menu) && /FAQ \(AI\)/.test(menu) && /SCORM from files/.test(menu), menu.slice(0, 200));
+        ok('Learning object management: "Create new" has no AI entries (no clutter)', !/\(AI\)/.test(menu) && !/SCORM from files/.test(menu), menu.slice(0, 200));
         await shot(admin, 'admin-create-new');
+
+        const testId = 1, faqId = 1;   // the first test and the first FAQ of a fresh demo (seed_demo.php)
+        await admin.goto(base + '/appLms/index.php?modname=test&op=modtestgui&idTest=' + testId + '&back_url=' + encodeURIComponent('index.php?r=lms/lomanager/show'));
+        await admin.waitForTimeout(1200);
+        const testPage = await bodyText(admin);
+        ok('the existing test screen has a "Draft with AI" button', /Draft with AI/.test(testPage) && /Safety check/.test(testPage), testPage.slice(0, 200));
+        await shot(admin, 'admin-test-ai');
+        await Promise.all([admin.waitForNavigation().catch(() => {}), admin.click('a:has-text("Draft with AI")')]);
+        const aiTest = await bodyText(admin);
+        ok('the button opens only the test-questions part, for that test', /test questions/i.test(aiTest) && !/Description and outline/.test(aiTest) && (await admin.locator('input[name=test_id]').first().getAttribute('value')) == String(testId), aiTest.slice(0, 200));
+
+        await admin.goto(base + '/appLms/index.php?modname=faq&op=modfaqgui&idCategory=' + faqId + '&back_url=' + encodeURIComponent('index.php?r=lms/lomanager/show'));
+        await admin.waitForTimeout(1000);
+        const faqPage = await bodyText(admin);
+        ok('the existing FAQ screen has a "Draft with AI" link', /Draft with AI/.test(faqPage) && /Common questions/.test(faqPage), faqPage.slice(0, 200));
+        await shot(admin, 'admin-faq-ai');
 
         await admin.goto(base + '/appLms/index.php?r=alms/scormconverter/show&course_id=1');
         const sc = await bodyText(admin);

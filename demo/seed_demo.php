@@ -97,4 +97,16 @@ foreach ($made as $title => $courseId) {
     }
     $acl->addToGroup($acl->getGroupST('/lms/course/' . $courseId . '/subscribed/7'), $godId);
 }
+// a test and an FAQ in the first course, made visible, so the AI buttons inside those screens can be tried
+$first = (int)reset($made);
+if ($first > 0 && !sql_fetch_assoc(sql_query("SELECT idOrg FROM learning_organization WHERE idCourse = $first AND objectType = 'test'"))) {
+    $t = (new \Plugin\CourseCreator\Content\TestBuilder())->create($first, 'Safety check', [
+        ['question' => 'Where should you look first when a fire starts?', 'options' => ['At the nearest exit', 'At your phone', 'At the clock', 'At the ceiling'], 'answer' => 0, 'explanation' => 'Know your exit.'],
+        ['question' => 'What do you do after you hear the alarm?', 'options' => ['Carry on working', 'Leave by the nearest exit', 'Wait for an e-mail', 'Hide'], 'answer' => 1, 'explanation' => 'Leave at once.'],
+    ], $godId);
+    sql_query('UPDATE learning_organization SET visible = 1 WHERE idOrg = ' . (int)$t['organization_id']);
+    $f = (new \Plugin\CourseCreator\Content\FaqBuilder())->create($first, 'Common questions', [['question' => 'Who is the fire warden?', 'answer' => 'Ask your manager.']], $godId);
+    sql_query('UPDATE learning_organization SET visible = 1 WHERE idOrg = ' . (int)$f['organization_id']);
+    echo 'test ' . $t['test_id'] . ', faq ' . $f['faq_id'] . "\n";
+}
 echo "learners: " . json_encode($ids) . "\ncourses: " . json_encode($made) . "\n";

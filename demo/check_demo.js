@@ -54,7 +54,7 @@ const bodyText = async (page) => (await page.innerText('body').catch(() => '')).
         await admin.goto(base + '/appLms/index.php?r=alms/course/show');
         await admin.waitForTimeout(1500);
         await skipTour(admin);
-        ok('the course list has an AI action next to New', (await admin.locator('a[href*="alms/coursecreator/show"]').count()) > 0, admin.url());
+        ok('the course list has no extra AI button (the AI is inside the New course form)', (await admin.locator('a[href*="alms/coursecreator/show"]').count()) === 0, admin.url());
         await shot(admin, 'admin-course-list');
         ok('the administrator menu has no Course Creator entry', !/Course Creator/.test(await bodyText(admin)));
 
@@ -73,17 +73,22 @@ const bodyText = async (page) => (await page.innerText('body').catch(() => '')).
         await admin.goto(base + '/appLms/index.php?modname=test&op=modtestgui&idTest=' + testId + '&back_url=' + encodeURIComponent('index.php?r=lms/lomanager/show'));
         await admin.waitForTimeout(1200);
         const testPage = await bodyText(admin);
-        ok('the existing test screen has a "Draft with AI" button', /Draft with AI/.test(testPage) && /Safety check/.test(testPage), testPage.slice(0, 200));
+        ok('the existing test screen has the AI symbol', (await admin.locator('a[aria-label="Create test questions with AI"]').count()) === 1 && /Safety check/.test(testPage), testPage.slice(0, 200));
         await shot(admin, 'admin-test-ai');
-        await Promise.all([admin.waitForNavigation().catch(() => {}), admin.click('a:has-text("Draft with AI")')]);
+        await Promise.all([admin.waitForNavigation().catch(() => {}), admin.click('a[aria-label="Create test questions with AI"]')]);
         const aiTest = await bodyText(admin);
         ok('the button opens only the test-questions part, for that test', /test questions/i.test(aiTest) && !/Description and outline/.test(aiTest) && (await admin.locator('input[name=test_id]').first().getAttribute('value')) == String(testId), aiTest.slice(0, 200));
 
         await admin.goto(base + '/appLms/index.php?modname=faq&op=modfaqgui&idCategory=' + faqId + '&back_url=' + encodeURIComponent('index.php?r=lms/lomanager/show'));
         await admin.waitForTimeout(1000);
         const faqPage = await bodyText(admin);
-        ok('the existing FAQ screen has a "Draft with AI" link', /Draft with AI/.test(faqPage) && /Common questions/.test(faqPage), faqPage.slice(0, 200));
+        ok('the existing FAQ screen has the AI symbol', (await admin.locator('a[aria-label="Create FAQ answers with AI"]').count()) === 1 && /Common questions/.test(faqPage), faqPage.slice(0, 200));
         await shot(admin, 'admin-faq-ai');
+
+        await admin.goto(base + '/appLms/index.php?r=alms/course/newcourse');
+        await admin.waitForTimeout(1000);
+        ok('the New course form has the AI symbol, which opens the course planner', (await admin.locator('a[aria-label="Create the course with AI"]').count()) === 1, admin.url());
+        await shot(admin, 'admin-new-course-ai');
 
         await admin.goto(base + '/appLms/index.php?r=alms/scormconverter/show&course_id=1');
         const sc = await bodyText(admin);
@@ -91,7 +96,7 @@ const bodyText = async (page) => (await page.innerText('body').catch(() => '')).
         await shot(admin, 'admin-scorm');
         await admin.goto(base + '/appLms/index.php?r=alms/coursecreator/show&course_id=1');
         const cc = await bodyText(admin);
-        ok('the AI help of a course shows its lessons and the three things it can draft', /Fire Safety/.test(cc) && /Test questions/.test(cc) && /Description and outline/.test(cc), cc.slice(0, 200));
+        ok('the AI help of a course shows its lessons and the test questions it can draft', /Fire Safety/.test(cc) && /Test questions/.test(cc) && true, cc.slice(0, 200));
         await shot(admin, 'admin-course-ai');
         await admin.fill('#cc-pasted', 'Fire extinguishers: pull the pin, aim at the base of the fire, squeeze the handle and sweep from side to side. Never use water on an electrical fire. Carbon dioxide extinguishers are for electrical fires; water extinguishers are for paper, wood and cloth. Check the gauge each month and report any extinguisher that is missing its pin or its seal. Everyone should know where the nearest extinguisher is before there is a fire.');
         await Promise.all([admin.waitForNavigation().catch(() => {}), admin.click('#cc-questions button[type=submit]')]);

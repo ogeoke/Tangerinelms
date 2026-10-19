@@ -34,21 +34,33 @@ chown -R www-data:www-data files 2>/dev/null
 # the pretend AI service: answers from the course text, draws grey pictures. No outside connection.
 PHP_CLI_SERVER_WORKERS=4 nohup php -S 127.0.0.1:18090 demo/ai_server.php > /tmp/ai_server.log 2>&1 &
 
+step() {
+    # runs one build step; on failure shows what it said and stops
+    local name="$1"; shift
+    echo "-> $name"
+    "$@" > /tmp/step.out 2>&1
+    local code=$?
+    if [ $code -ne 0 ]; then
+        echo "FAILED at: $name (exit $code). Its output:"
+        tail -n 40 /tmp/step.out | cut -c1-300
+        exit 1
+    fi
+    tail -n 3 /tmp/step.out | cut -c1-200
+}
+
 if ! php demo/db.php built; then
     echo "First start: building the demo (about two minutes)..."
-    set -e
-    php demo/db.php reset
-    php tests/cloud-docker/gen_schema.php mysql > /tmp/core.sql
-    php tests/cloud-docker/build_db.php /tmp/core.sql > /tmp/build.log 2>&1 || { tail -20 /tmp/build.log; exit 1; }
-    php demo/run_migrations.php
-    php demo/relax_schema.php
-    php demo/seed_core.php
-    php demo/seed_language.php
-    php demo/seed_plugins.php
-    php demo/db.php file demo/seed_ai.sql
-    php demo/seed_demo.php
-    php demo/db.php mark
-    set +e
+    step "empty the database" php demo/db.php reset
+    step "write the table definitions" bash -c 'php tests/cloud-docker/gen_schema.php mysql > /tmp/core.sql && test -s /tmp/core.sql && ! grep -q "Fatal error" /tmp/core.sql || { head -c 1500 /tmp/core.sql; exit 1; }'
+    step "create the tables" php tests/cloud-docker/build_db.php /tmp/core.sql
+    step "run the LMS migrations" php demo/run_migrations.php
+    step "relax required columns" php demo/relax_schema.php
+    step "create the administrator" php demo/seed_core.php
+    step "load the English texts" php demo/seed_language.php
+    step "switch on the AI plugins" php demo/seed_plugins.php
+    step "point the AI at the pretend AI" php demo/db.php file demo/seed_ai.sql
+    step "add the invented learners and courses" php demo/seed_demo.php
+    step "mark the demo as built" php demo/db.php mark
     echo "Demo built."
 fi
 chown -R www-data:www-data files 2>/dev/null

@@ -34,7 +34,7 @@ echo getContentHeader('Admin Insights', [
             <label for="ai-question"><strong>Your question</strong></label>
             <input type="text" name="question" id="ai-question" class="form-control" maxlength="<?= (int)$maxQuestion ?>" value="<?= $e($question) ?>" placeholder="<?= $e($examples[0] ?? '') ?>" <?= $aiReady ? '' : 'disabled' ?>>
         </p>
-        <p>
+        <p class="ai-controls">
             <button type="submit" class="forma-button" <?= $aiReady ? '' : 'disabled' ?>>Ask</button>
             <small>For example: <?= implode(' &middot; ', array_map($e, $examples)) ?></small>
         </p>

@@ -11,3 +11,5 @@
 .ai-page .ai-controls { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: end; }
 .ai-page .ai-controls label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; }
 .ai-page .forma-button { margin-bottom: 0; }
+.ai-page .ai-controls { align-items: center; }
+.ai-page .ai-controls small { flex: 1 1 320px; color: var(--bs-secondary-color, #6c757d); }

@@ -27,9 +27,9 @@ Events::listen('lms.lomanager.create_menu', static function ($event) use ($cours
     }
     $base = 'index.php?r=alms/coursecreator/show&course_id=' . $courseId;
     $items = (array)($event['items'] ?? []);
-    $items[] = ['title' => 'Test questions (AI)', 'url' => $base . '#cc-questions', 'type' => 'test'];
-    $items[] = ['title' => 'Description and outline (AI)', 'url' => $base . '#cc-outline', 'type' => 'htmlpage'];
-    $items[] = ['title' => 'FAQ from learners\' questions (AI)', 'url' => $base . '#cc-faqs', 'type' => 'faq'];
+    $items[] = ['title' => 'Test questions (AI)', 'hint' => 'Draft test questions from this course with AI', 'url' => $base . '#cc-questions', 'type' => 'test'];
+    $items[] = ['title' => 'Outline (AI)', 'hint' => 'Draft a description, objectives and an outline for this course with AI', 'url' => $base . '#cc-outline', 'type' => 'htmlpage'];
+    $items[] = ['title' => 'FAQ (AI)', 'hint' => 'Draft a FAQ from the questions learners asked that the course could not answer', 'url' => $base . '#cc-faqs', 'type' => 'faq'];
     $event->setArgument('items', $items);
 });
 

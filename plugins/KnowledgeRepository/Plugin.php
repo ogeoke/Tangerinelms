@@ -53,6 +53,7 @@ class Plugin extends \FormaPlugin
         self::registerRequests();
         self::registerRolesAndMenus();
         parent::addSetting('knrepo_enforce_expiry', 'enum', 3, 'on', 30);
+        KnowledgeAttachmentManager::protectStorage();
         return true;
     }
 
@@ -67,7 +68,36 @@ class Plugin extends \FormaPlugin
 
     public static function update($pluginName = null, $pluginVersion = null)
     {
-        return self::install();
+        $installed = self::install();
+        self::assignTenantOwnership();
+
+        return $installed;
+    }
+
+    /**
+     * Give pre-1.2.0 knowledge an owner where the data proves it (see KnowledgeTenantMigration). Never blocks the
+     * update: the outcome, including ambiguous items left with the platform, is written to the PHP error log
+     * and can be reviewed and completed with tools/tenant_ownership.php.
+     */
+    private static function assignTenantOwnership(): void
+    {
+        try {
+            $report = KnowledgeTenantMigration::run(true);
+            $summary = [
+                'skipped' => $report['skipped'],
+                'items_assigned' => count($report['items_assigned']),
+                'items_ambiguous' => array_column($report['items_ambiguous'], 'id'),
+                'items_left_with_platform' => count($report['items_platform']),
+                'categories_assigned' => count($report['categories_assigned']),
+                'categories_made_global' => array_column($report['categories_global'], 'id'),
+                'tags_assigned' => count($report['tags_assigned']),
+                'views_assigned' => $report['views_assigned'],
+                'cross_owner_links_hidden' => $report['cross_owner_links'],
+            ];
+            error_log('Knowledge Repository tenant ownership migration: ' . json_encode($summary));
+        } catch (\Throwable $e) {
+            error_log('Knowledge Repository tenant ownership migration failed: ' . $e->getMessage());
+        }
     }
 
     public static function deactivate()

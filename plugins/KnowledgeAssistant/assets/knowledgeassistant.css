@@ -383,9 +383,10 @@
 
 .ka-settings {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1rem;
-    max-width: 900px
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+    gap: 1rem 1.5rem;
+    max-width: none;
+    width: 100%
 }
 
 .ka-settings label {
@@ -414,8 +415,9 @@
 .ka-settings-group {
     grid-column: 1 / -1;
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+    gap: 1rem 1.5rem;
+    min-width: 0;
     margin: .5rem 0 0;
     padding: 1rem 1.25rem 1.25rem;
     border: 1px solid #e3e7ec;
@@ -423,6 +425,11 @@
 }
 
 .ka-settings-group legend {
+    float: none;
+    width: auto;
+    margin: 0;
+    border: 0;
+    grid-column: 1 / -1;
     padding: 0 .5rem;
     font-weight: 700;
     color: var(--color-primary)

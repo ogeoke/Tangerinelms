@@ -12,7 +12,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends git unzip curl 
 # Doctrine is only used once, to write the table definitions at first start (the LMS has no installer in this repository)
 RUN curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer \
     && mkdir -p /opt/doctrine && cd /opt/doctrine \
-    && composer require --no-interaction --no-progress doctrine/orm:2.17.1 doctrine/dbal:3.7.2 \
+    && composer require --no-interaction --no-progress doctrine/orm:2.17.1 doctrine/dbal:3.7.2 "doctrine/annotations:^2.0" "symfony/cache:^7.4" \
     && composer clear-cache
 ENV DOCTRINE_AUTOLOAD=/opt/doctrine/vendor/autoload.php
 

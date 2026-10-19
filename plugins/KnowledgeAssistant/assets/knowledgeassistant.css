@@ -410,8 +410,11 @@
     color: #667085
 }
 
-.ka-settings button {
-    justify-self: start
+.ka-settings > button[type="submit"] {
+    grid-column: 1 / -1;
+    justify-self: start;
+    align-self: start;
+    margin: .5rem 0 0
 }
 
 .ka-settings-group {

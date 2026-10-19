@@ -77,7 +77,8 @@ echo getContentHeader('Category Management', [['label' => 'Knowledge Repository'
                                     class="kr-category-caret-placeholder" aria-hidden="true"></span>
                             <?php endif; ?><i
                                 data-lucide="<?= !empty($category['has_children']) ? 'folder-open' : 'folder' ?>" class="kr-category-folder<?= $category['status'] === 'inactive' ? ' is-inactive' : '' ?>"></i><span
-                                    class="<?= (int)$category['depth'] === 0 ? 'kr-category-parent-name' : '' ?>"><?= $krEscape($category['name']) ?></span>
+                                    class="<?= (int)$category['depth'] === 0 ? 'kr-category-parent-name' : '' ?>"><?= $krEscape($category['name']) ?></span><?php if (!empty($showGlobal) && !empty($category['is_global'])) : ?>
+                            <span class="kr-global-badge" title="Global category: available to all tenants, managed by the platform administrator"><i data-lucide="globe"></i> Global</span><?php endif; ?>
                         </div>
                     </td>
                     <td><?= (int)$category['item_count'] ?></td>
@@ -85,7 +86,7 @@ echo getContentHeader('Category Management', [['label' => 'Knowledge Repository'
                         <span class="kr-category-status kr-category-status--<?= $krEscape($category['status']) ?>"><?= $category['status'] === 'active' ? 'Active' : 'Inactive' ?></span>
                     </td>
                     <td><?= (int)$category['sort_order'] ?></td><?php if (!empty($permissions['manage_categories'])) : ?>
-                        <td class="kr-category-actions">
+                        <td class="kr-category-actions"><?php if (!empty($category['can_edit'])) : ?>
                             <button type="button" class="kr-category-action kr-cat-edit" data-bs-toggle="modal"
                                     data-bs-target="#krCategoryModal" data-id="<?= (int)$category['id'] ?>"
                                     data-name="<?= $krEscape($category['name']) ?>"
@@ -93,7 +94,8 @@ echo getContentHeader('Category Management', [['label' => 'Knowledge Repository'
                                     data-parent="<?= (int)($category['parent_id'] ?? 0) ?>"
                                     data-description="<?= $krEscape($category['description'] ?? '') ?>"
                                     data-status="<?= $krEscape($category['status']) ?>"
-                                    data-sort-order="<?= (int)$category['sort_order'] ?>" title="Edit Category"
+                                    data-sort-order="<?= (int)$category['sort_order'] ?>"
+                                    data-global="<?= !empty($category['is_global']) ? '1' : '0' ?>" title="Edit Category"
                                     aria-label="Edit <?= $krEscape($category['name']) ?>"><i
                                         data-lucide="pencil"></i>
                             </button>
@@ -110,7 +112,7 @@ echo getContentHeader('Category Management', [['label' => 'Knowledge Repository'
                                     data-id="<?= (int)$category['id'] ?>"
                                     data-name="<?= $krEscape($category['name']) ?>"
                                     title="Delete Category" aria-label="Delete <?= $krEscape($category['name']) ?>"><i
-                                        data-lucide="trash-2"></i></button>
+                                        data-lucide="trash-2"></i></button><?php endif; ?>
                         </td>
                     <?php endif; ?></tr><?php
                 endforeach; ?>
@@ -179,7 +181,11 @@ echo getContentHeader('Category Management', [['label' => 'Knowledge Repository'
                             <div><label for="kr_category_description" class="form-label">Description</label><textarea
                                         id="kr_category_description" name="description" class="form-control" rows="4"
                                         maxlength="500"
-                                        placeholder="Enter a brief description of this category..."></textarea></div>
+                                        placeholder="Enter a brief description of this category..."></textarea></div><?php if (!empty($canManageGlobal)) : ?>
+                            <div class="mt-3"><div class="form-check"><input class="form-check-input" type="checkbox"
+                                                                             id="kr_category_global" name="is_global" value="1"/><label
+                                            class="form-check-label" for="kr_category_global">Make this category available to all tenants</label></div>
+                                <small>Global categories organize Global Knowledge. Only platform administrators can modify them.</small></div><?php endif; ?>
                         </div>
                         <div class="modal-footer">
                             <button type="button" class="forma-button forma-button-v1" data-bs-dismiss="modal">Cancel

@@ -59,3 +59,17 @@ SET @ka_sql = IF((SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE
 PREPARE ka_stmt FROM @ka_sql;
 EXECUTE ka_stmt;
 DEALLOCATE PREPARE ka_stmt;
+
+-- 1.5.0: knowledge gaps are grouped per tenant (0 = the main site, and every gap recorded before 1.5.0).
+SET @ka_sql = IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'knowledge_chat_unanswered' AND COLUMN_NAME = 'tenant_id') = 0, 'ALTER TABLE knowledge_chat_unanswered ADD tenant_id INT NOT NULL DEFAULT 0 AFTER id', 'SELECT 1');
+PREPARE ka_stmt FROM @ka_sql;
+EXECUTE ka_stmt;
+DEALLOCATE PREPARE ka_stmt;
+SET @ka_sql = IF((SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'knowledge_chat_unanswered' AND INDEX_NAME = 'kchat_unanswered_tenant_question') = 0, 'CREATE UNIQUE INDEX kchat_unanswered_tenant_question ON knowledge_chat_unanswered (tenant_id, normalized_question)', 'SELECT 1');
+PREPARE ka_stmt FROM @ka_sql;
+EXECUTE ka_stmt;
+DEALLOCATE PREPARE ka_stmt;
+SET @ka_sql = IF((SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'knowledge_chat_unanswered' AND INDEX_NAME = 'kchat_unanswered_question') > 0, 'DROP INDEX kchat_unanswered_question ON knowledge_chat_unanswered', 'SELECT 1');
+PREPARE ka_stmt FROM @ka_sql;
+EXECUTE ka_stmt;
+DEALLOCATE PREPARE ka_stmt;

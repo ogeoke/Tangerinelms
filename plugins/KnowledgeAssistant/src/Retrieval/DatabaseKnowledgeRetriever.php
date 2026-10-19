@@ -3,6 +3,7 @@
 namespace Plugin\KnowledgeAssistant\Retrieval;
 
 use Plugin\KnowledgeRepository\KnowledgeService;
+use Plugin\KnowledgeRepository\KnowledgeTenantScope;
 
 final class DatabaseKnowledgeRetriever implements KnowledgeRetrieverInterface
 {
@@ -13,7 +14,19 @@ final class DatabaseKnowledgeRetriever implements KnowledgeRetrieverInterface
         $this->knowledge = $knowledge ?: KnowledgeService::getInstance();
     }
 
+    /**
+     * Chunks the asking user may read: published knowledge of their tenant and published global knowledge,
+     * filtered in SQL before anything reaches the model.
+     */
     public function search(string $query, int $userId, int $limit = 8): array
+    {
+        if ($userId <= 0) return [];
+        return KnowledgeTenantScope::asUser($userId, function () use ($query, $userId, $limit): array {
+            return $this->searchAsUser($query, $userId, $limit);
+        });
+    }
+
+    private function searchAsUser(string $query, int $userId, int $limit): array
     {
         $query = trim((string)preg_replace('/\s+/u', ' ', $query));
         if ($query === '' || $userId <= 0) return [];

@@ -9,12 +9,11 @@ name: AI checks
 on:
   pull_request:
     paths:
-      - 'plugins/AiCore/**'
-      - 'plugins/CourseAssistant/**'
+      - 'plugins/KnowledgeAssistant/**'
       - 'plugins/CourseCreator/**'
       - 'plugins/AdminInsights/**'
+      - 'appLms/**'
       - 'plugins/KnowledgeAssistant/**'
-      - 'plugins/ScormConverter/**'
       - 'scheduler/**'
       - 'Migrations/**'
       - 'api/lib/api.course-assistant.php'

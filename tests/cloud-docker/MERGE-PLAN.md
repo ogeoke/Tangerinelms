@@ -4,21 +4,21 @@ Nothing has been merged into the original LMS, and no pull request is open. Ever
 
 ## What there is now
 
-The AI work is **one branch**, `feature/ai-in-knowledge-assistant`, in your own copy of the LMS (`ogeoke/Tangerinelms`). It contains everything before it (including the SCORM converter, now part of the Course Creator) (the older chain of 16 branches, `fix/courseAlms-and-0-mssql`, `fix/scheduler-task-runs-mssql`, `fix/ai-forms-signature`), so **you merge this one branch**. The older `feature/ai-*` and `feature/course-*` branches stay in the copy as history; do not merge them one by one any more.
+The AI work is **one branch**, `feature/ai-in-knowledge-assistant`, in your own copy of the LMS (`ogeoke/Tangerinelms`). It contains everything before it (the older chain of 16 branches, `fix/courseAlms-and-0-mssql`, `fix/scheduler-task-runs-mssql`, `fix/ai-forms-signature`), so **you merge this one branch**. The older `feature/ai-*` and `feature/course-*` branches stay in the copy as history; do not merge them one by one any more.
 
 Compared with the original LMS (`master`), it changes **231 files**, 22,100 lines added. **23 of them are outside `plugins/`:**
 
 - the SQL Server fixes of `fix/courseAlms-and-0-mssql` (about 14 small files in `lib/`, `appCore/`, `appLms/`);
 - the scheduler: `scheduler/Kernel.php`, `scheduler/AbstractTask.php`, new `scheduler/Tasks/AiMaintenanceTask.php`;
 - the mobile API: `api/lib/api.course-assistant.php` (new), `api/lib/api.knowledge-ai.php`;
-- **four small hooks that put the AI help where the work is done** (new in this version): `appLms/controllers/LomanagerLmsController.php`, `appLms/views/lomanager/container.html.twig`, `appLms/views/lomanager/create_new_item.html.twig` (the "Create new" list in a course's content can show entries added by a plugin) and `appLms/admin/views/course/show.php` (the course list can show actions added by a plugin). Without the plugin they change nothing on screen.
+- **small hooks that put the AI help inside screens the LMS already has**: `appLms/modules/test/test.php` + `templates/standard/layout/appLms/test/test_questions_list.html.twig` (button in the question list of a test), `appLms/modules/faq/faq.php` (link in the FAQ list), `appLms/modules/scorm/scorm.php` (button on the SCORM upload) and `appLms/admin/views/course/maskcourse.php` (the New course form). Without the plugin they change nothing on screen.
 
 Everything else is inside `plugins/`:
 
 | Plugin | What it is now |
 | --- | --- |
 | `KnowledgeAssistant` 2.0 | One plugin for: the AI settings (provider, key, model ...), the usage counters and limits, the knowledge chat, and **the learner's course help** (it used to be the plugins "AI Core" and "Course Assistant", which no longer exist) |
-| `CourseCreator` 2.1 | In the course content (Create new, including "SCORM from files": the former SCORM Converter plugin is now part of it) and on the course list (an AI action); no menu entry of its own |
+| `CourseCreator` 2.0 | Buttons inside the existing test, FAQ and SCORM screens, and on the New course form (an AI symbol); no menu entry of its own |
 | `AdminInsights` | Unchanged place (Administration), uses the Knowledge Assistant's AI settings |
 
 ## Order

@@ -286,5 +286,32 @@ check($A, 'over HTTP: a draft that is not of test questions is refused with a me
 
     return $r['status'] === 302 && $totals() === $t0 ? true : $r['status'];
 });
+// ---- questions added to a test that already exists (the "Draft with AI" button inside the test's own question list)
+$testFp = function () use ($existing) { return md5(json_encode([Seed::all("SELECT * FROM learning_test WHERE idTest = $existing"), Seed::all("SELECT * FROM learning_organization WHERE objectType = 'test' AND idResource = $existing")])); };
+$oldFp = $testFp();
+$oldQuestions = Seed::all("SELECT * FROM learning_testquest WHERE idTest = $existing ORDER BY idQuest");
+$appendDraft = $repo->save($course, 'questions', $god, ['questions' => $questions, 'level' => 'medium', 'target' => $existing], ['pasted' => false, 'lessons' => []]);
+check($A, 'questions drafted from an open test are added at the end of that test: no new test, the old questions, the test row and its visibility untouched', function () use ($service, $appendDraft, $god, $totals, $existing, $oldFp, $testFp, $oldQuestions) {
+    $t0 = $totals();
+    $made = $service->addToTest($god, $appendDraft, '', [0, 2]);
+    $t1 = $totals();
+    $rows = Seed::all("SELECT sequence, page FROM learning_testquest WHERE idTest = $existing ORDER BY sequence");
+    $oldNow = Seed::all("SELECT * FROM learning_testquest WHERE idTest = $existing AND idQuest IN (" . implode(',', array_column($oldQuestions, 'idQuest')) . ') ORDER BY idQuest');
+    $seq = array_map(function ($r) { return (int)$r['sequence']; }, $rows);
+    $okTotals = $t1 === [$t0[0], $t0[1] + 2, $t0[2] + 8, $t0[3]];
+
+    return !empty($made['appended']) && $made['questions'] === 2 && $made['test_id'] === $existing && $okTotals && $seq === [1, 2, 3, 4] && $oldNow === $oldQuestions && $oldFp === $testFp() ? true : json_encode([$made, $t0, $t1, $seq]);
+});
+check($A, 'a draft aimed at a test of another course is refused and adds nothing', function () use ($repo, $course, $other, $god, $service, $questions, $totals) {
+    $foreign = Seed::insert('learning_test', ['author' => $god, 'title' => 'Other course test', 'description' => '', 'obj_type' => 'test']);
+    Seed::insert('learning_organization', ['idParent' => 0, 'path' => '/root/00000002', 'lev' => 1, 'title' => 'Other course test', 'objectType' => 'test', 'idResource' => $foreign, 'idCourse' => $other, 'visible' => 1, 'publish_for' => 0, 'ignoreScore' => 1]);
+    $draft = $repo->save($course, 'questions', $god, ['questions' => $questions, 'level' => 'medium', 'target' => $foreign], ['pasted' => false, 'lessons' => []]);
+    $t0 = $totals();
+    $message = '';
+    try { $service->addToTest($god, $draft, '', [0]); } catch (InvalidArgumentException $e) { $message = $e->getMessage(); }
+    $draftAfter = Seed::all('SELECT status FROM coursecreator_drafts WHERE id = ' . $draft)[0]['status'];
+
+    return strpos($message, 'not in this course') !== false && $totals() === $t0 && $draftAfter === 'draft' ? true : json_encode([$message, $draftAfter]);
+});
 proc_terminate($server);
 finish(__DIR__ . '/out/cc_test_' . getDatabaseDriver() . '.json');

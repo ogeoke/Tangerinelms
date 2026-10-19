@@ -51,7 +51,8 @@ run() { # driver host user pass
   DB_DRIVER=$1 DB_HOST=$2 DB_USER=$3 DB_PASS=$4 DB_NAME=lms php tests/cloud-docker/build_db.php tests/cloud-docker/out/core_${1/mysqli/mysql}.sql 2>&1 | grep -E "FAIL: .*(plugin|KnowledgeAssistant|CourseCreator|CourseAssistant|AdminInsights)" | head -5
   for script in $SCRIPTS; do
     [ -f tests/cloud-docker/$script.php ] || continue
-    last=$(DB_DRIVER=$1 DB_HOST=$2 DB_USER=$3 DB_PASS=$4 DB_NAME=lms timeout 900 php tests/cloud-docker/$script.php 2>&1 | tail -1 | cut -c1-300)
+    DB_DRIVER=$1 DB_HOST=$2 DB_USER=$3 DB_PASS=$4 DB_NAME=lms timeout 900 php tests/cloud-docker/$script.php > tests/cloud-docker/out/$script.$1.log 2>&1   # the whole output is kept for a failure to be read
+    last=$(tail -1 tests/cloud-docker/out/$script.$1.log | cut -c1-300)
     bad=$(echo "$last" | php -r '$j = json_decode(preg_replace("/^[a-z]+: /", "", trim(fgets(STDIN))), true); if (!is_array($j)) { echo "unreadable"; exit; } unset($j["ok"], $j["NOTE"]); echo $j ? json_encode($j) : "";')
     if [ -z "$bad" ]; then echo "  ok    $script: $last"; continue; fi
     if grep -qs "^$1 $script $bad" "$KNOWN"; then echo "  KNOWN $script: $last   ($(grep "^$1 $script $bad" "$KNOWN" | head -1 | sed 's/^[^#]*# *//'))"; continue; fi

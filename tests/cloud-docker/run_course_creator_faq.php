@@ -396,5 +396,29 @@ check($H, 'with the setting off the course page says nothing is kept, and offers
 
     return $r['status'] === 200 && strpos($r['body'], 'is not keeping the questions it could not answer') !== false && substr_count($r['body'], 'name="q[]"') === 0 && strpos($r['body'], 'Draft FAQ answers') === false ? true : $r['status'] . ' ' . substr(strip_tags($r['body']), 0, 300);
 });
+// ---- answers added to an FAQ that already exists (the "Draft with AI" link inside the FAQ's own list)
+$appendTotals = $totals();
+check($B, 'answers drafted from an open FAQ are added at the end of that FAQ: no new FAQ, the old entry untouched, the new ones numbered after it', function () use ($builder, $course, $existingCat, $items, $totals, $appendTotals) {
+    $oldEntry = Seed::all("SELECT * FROM learning_faq WHERE idCategory = $existingCat ORDER BY idFaq");
+    $catBefore = Seed::all("SELECT * FROM learning_faq_cat WHERE idCategory = $existingCat");
+    $orgBefore = Seed::all("SELECT * FROM learning_organization WHERE objectType = 'faq' AND idResource = $existingCat");
+    $made = $builder->append($course, $existingCat, $items);
+    $t = $totals();
+    $rows = Seed::all("SELECT sequence FROM learning_faq WHERE idCategory = $existingCat ORDER BY sequence");
+    $first = Seed::all("SELECT * FROM learning_faq WHERE idCategory = $existingCat ORDER BY idFaq")[0];
+
+    return $made['items'] === 3 && $made['faq_id'] === $existingCat && $t === [$appendTotals[0], $appendTotals[1] + 3, $appendTotals[2]]
+        && array_map(function ($r) { return (int)$r['sequence']; }, $rows) === [1, 2, 3, 4] && $first === $oldEntry[0]
+        && $catBefore === Seed::all("SELECT * FROM learning_faq_cat WHERE idCategory = $existingCat") && $orgBefore === Seed::all("SELECT * FROM learning_organization WHERE objectType = 'faq' AND idResource = $existingCat") ? true : json_encode([$made, $t, $appendTotals]);
+});
+check($B, 'an FAQ of another course cannot be added to', function () use ($builder, $course, $other, $items, $totals, $god) {
+    $cat = Seed::insert('learning_faq_cat', ['title' => 'Other FAQ', 'description' => '', 'author' => $god]);
+    Seed::insert('learning_organization', ['idParent' => 0, 'path' => '/root/00000009', 'lev' => 1, 'title' => 'Other FAQ', 'objectType' => 'faq', 'idResource' => $cat, 'idCourse' => $other, 'visible' => 1, 'publish_for' => 0, 'ignoreScore' => 1]);
+    $t0 = $totals();
+    $message = '';
+    try { $builder->append($course, $cat, $items); } catch (InvalidArgumentException $e) { $message = $e->getMessage(); }
+
+    return strpos($message, 'not in this course') !== false && $totals() === $t0 ? true : $message;
+});
 foreach ($servers as $s) { proc_terminate($s); }
 finish(__DIR__ . '/out/cc_faq_' . getDatabaseDriver() . '.json');

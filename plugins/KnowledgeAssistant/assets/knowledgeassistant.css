@@ -649,6 +649,17 @@
     text-decoration: none
 }
 
+.ka-admin-actions a.forma-button--border {
+    background-color: transparent;
+    border: 2px solid var(--color-primary);
+    color: var(--color-primary)
+}
+
+.ka-admin-actions a.forma-button--border:hover, .ka-admin-actions a.forma-button--border:focus-visible {
+    background-color: var(--color-primary);
+    color: var(--color-white, #fff)
+}
+
 .ka-admin-actions .forma-button.is-destructive {
     border-color: #d92d20;
     color: #d92d20;

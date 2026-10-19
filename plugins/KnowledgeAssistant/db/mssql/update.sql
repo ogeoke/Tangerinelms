@@ -46,3 +46,11 @@ IF COL_LENGTH('knowledge_chat_conversations', 'archived_by') IS NULL
 
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'kchat_conv_user_archive' AND object_id = OBJECT_ID('knowledge_chat_conversations'))
     CREATE INDEX kchat_conv_user_archive ON knowledge_chat_conversations (user_id, archived_at);
+
+-- 1.5.0: knowledge gaps are grouped per tenant (0 = the main site, and every gap recorded before 1.5.0).
+IF COL_LENGTH('knowledge_chat_unanswered', 'tenant_id') IS NULL
+    ALTER TABLE knowledge_chat_unanswered ADD tenant_id INT NOT NULL CONSTRAINT DF_kchat_unanswered_tenant DEFAULT 0;
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'kchat_unanswered_tenant_question' AND object_id = OBJECT_ID('knowledge_chat_unanswered'))
+    CREATE UNIQUE INDEX kchat_unanswered_tenant_question ON knowledge_chat_unanswered (tenant_id, normalized_question);
+IF EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'kchat_unanswered_question' AND object_id = OBJECT_ID('knowledge_chat_unanswered'))
+    DROP INDEX kchat_unanswered_question ON knowledge_chat_unanswered;

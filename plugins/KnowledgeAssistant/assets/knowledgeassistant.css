@@ -397,6 +397,8 @@
 }
 
 .ka-settings input, .ka-settings select {
+    min-width: 0;
+    width: 100%;
     min-height: 42px;
     border: 1px solid #cfd4dc;
     border-radius: 6px;
@@ -443,7 +445,7 @@
 
 @media (max-width: 720px) {
     .ka-settings, .ka-settings-group {
-        grid-template-columns: 1fr
+        grid-template-columns: minmax(0, 1fr)
     }
 }
 
@@ -1919,7 +1921,7 @@ a.ka-admin-source-card:hover, a.ka-admin-source-card:focus-visible {
 
 @media (max-width: 768px) {
     .ka-settings {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 
     .ka-app {
@@ -2006,7 +2008,7 @@ a.ka-admin-source-card:hover, a.ka-admin-source-card:focus-visible {
 }
 
 /* AI usage and limits: the template's own colours */
-.ka-usage { max-width: 960px; }
+.ka-usage { max-width: none; }
 .ka-usage h2 { margin: 24px 0 8px; font-size: 18px; color: var(--color-primary); }
 .ka-usage .aiu-card { border: 1px solid #e4e7ec; border-radius: 10px; padding: 1.15rem; margin: 12px 0; background: #fff; box-shadow: 0 2px 8px rgba(16, 24, 40, .04); }
 .ka-usage .aiu-big { font-size: 28px; font-weight: 700; color: var(--color-heading, #101828); }

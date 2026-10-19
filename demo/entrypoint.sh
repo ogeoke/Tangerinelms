@@ -50,7 +50,7 @@ step() {
 }
 
 # bump this number when the build steps change: the demo is then rebuilt from scratch on the next start
-DEMO_BUILD=3
+DEMO_BUILD=4
 if ! php demo/db.php built "$DEMO_BUILD"; then
     echo "First start: building the demo (about two minutes)..."
     step "empty the database" php demo/db.php reset
@@ -66,7 +66,7 @@ if ! php demo/db.php built "$DEMO_BUILD"; then
     step "mark the demo as built" php demo/db.php mark "$DEMO_BUILD"
     echo "Demo built."
 fi
-chown -R www-data:www-data files 2>/dev/null
+chown -R www-data:www-data files templates/standard/script 2>/dev/null   # the LMS rewrites script/clientconfig.js with this site's own address
 
 [ -n "${DEMO_SKIP_APACHE:-}" ] && { echo "(Apache skipped)"; exit 0; }
 # Apache refuses to start when two "MPM" (worker model) modules are enabled; keep only prefork, and say what was there

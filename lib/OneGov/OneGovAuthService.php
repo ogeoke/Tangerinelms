@@ -1069,7 +1069,14 @@ class OneGovAuthService
         // Validate token with 1Gov API
         $userData = $this->validateToken();
         if ($userData === null) {
-            return false;
+            self::logSsoError('Authentication failed: 1Gov token validation returned no user', [
+                'host' => $_SERVER['HTTP_HOST'] ?? '',
+                'token_source' => self::hasToken() ? 'cookie' : 'session',
+                'token_length' => strlen((string) self::getToken()),
+            ]);
+            $this->auditSso(false, 'Token validation failed');
+
+return false;
         }
 
         // Find or create the user
@@ -1097,6 +1104,7 @@ class OneGovAuthService
                 self::logSsoError('Failed to import 1Gov user', [
                     'email' => $userData['email'] ?? '',
                 ]);
+                $this->auditSso(false, $this->lastAuthenticationError ?? 'User import failed', $userData);
 
                 return false;
             }
@@ -1127,6 +1135,7 @@ class OneGovAuthService
             self::logSsoError('1Gov SSO: user account is suspended', [
                 'idst' => $userInfo[ACL_INFO_IDST] ?? 0,
             ]);
+            $this->auditSso(false, 'Account suspended', $userData, $userInfo);
 
             return false;
         }
@@ -1137,6 +1146,7 @@ class OneGovAuthService
         if ($result === USER_SAVED) {
             $this->persistTokenToSession($userData);
             $this->logSsoSuccess($userInfo);
+            $this->auditSso(true, '', $userData, $userInfo);
 
             return true;
         }
@@ -1146,6 +1156,7 @@ class OneGovAuthService
         if (in_array($result, [PWD_ELAPSED, MANDATORY_FIELDS], true)) {
             $this->persistTokenToSession($userData);
             $this->logSsoSuccess($userInfo);
+            $this->auditSso(true, '', $userData, $userInfo);
 
             return true;
         }
@@ -1153,6 +1164,7 @@ class OneGovAuthService
         self::logSsoError('AuthenticationManager::saveUser() returned unexpected code', [
             'result_code' => $result,
         ]);
+        $this->auditSso(false, 'Unexpected login result code ' . $result, $userData, $userInfo);
 
         return false;
     }
@@ -1325,6 +1337,41 @@ class OneGovAuthService
 
         if (class_exists('ApplicationLogger')) {
             \ApplicationLogger::logError('[1GOV SSO] ' . $message, $context);
+        }
+    }
+
+    /**
+     * Record a 1Gov sign-in in the audit log. 1Gov logs in through saveUser() directly, bypassing
+     * AuthenticationManager::login() where the regular "User Logged in" entry is written.
+     */
+    private function auditSso(bool $ok, string $reason, array $userData = [], ?array $userInfo = null): void
+    {
+        try {
+            $userid = $userInfo
+                ? $this->getAclManager()->relativeId($userInfo[ACL_INFO_USERID] ?? '')
+                : (string) ($userData['email'] ?? 'unknown');
+            $context = [
+                'Authentication Method' => '1Gov SSO',
+                'Email' => $userData['email'] ?? '',
+                'Permissions' => $userData['permissions'] ?? '',
+                'Tenant' => $userData['tenantId'] ?? '',
+            ];
+            if (!$ok) {
+                $context['Reason'] = $reason;
+            }
+
+            \FormaLms\lib\Audit\AuditLog::record($ok ? 'User Logged in' : 'User Login Failed', array_filter([
+                'summary' => $ok ? 'User signed in via 1Gov SSO' : '1Gov SSO sign-in failed: ' . $reason,
+                'event_type' => $ok ? 'auth.login' : 'auth.login_failed',
+                'category' => 'security',
+                'result' => $ok ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+                'severity' => $ok ? null : 'warning',
+                'resource' => $userInfo ? \FormaLms\lib\Audit\AuditLog::resource('user', $userInfo[ACL_INFO_IDST] ?? null, $userid) : null,
+                'context' => $context,
+                'userid' => $userid !== '' ? $userid : 'unknown',
+            ], static fn ($v) => $v !== null));
+        } catch (\Throwable $e) {
+            self::logSsoError('Failed to write 1Gov SSO audit entry', ['error' => $e->getMessage()]);
         }
     }
 

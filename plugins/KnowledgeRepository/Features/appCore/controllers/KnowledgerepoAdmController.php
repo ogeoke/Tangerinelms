@@ -503,7 +503,7 @@ class KnowledgerepoAdmController extends AdmController
     public function addblock()
     {
         if (!$this->canModify()) {
-            return $this->jsonOut(['success' => false]);
+            return; // canModify() has already sent the JSON failure response
         }
 
         $itemId = (int)\FormaLms\lib\Get::req('knowledge_item_id', DOTY_INT, 0);
@@ -536,7 +536,7 @@ class KnowledgerepoAdmController extends AdmController
     public function saveblock()
     {
         if (!$this->canModify()) {
-            return $this->jsonOut(['success' => false]);
+            return; // canModify() has already sent the JSON failure response
         }
 
         try {
@@ -574,29 +574,38 @@ class KnowledgerepoAdmController extends AdmController
                     'success' => false,
                     'message' => 'Please correct the highlighted fields.',
                     'errors' => ['video_file' => implode(' ', $upload['errors'])],
-                ]);
+                ], 422);
             }
             $newVideoAttachment = $upload['attachment'];
             $videoAvailable = true;
         }
 
-        $result = $this->model->saveContent([
-            'id' => $contentId,
-            'knowledge_item_id' => $itemId,
-            'content_type' => $contentType,
-            'title' => (string)\FormaLms\lib\Get::req('title', DOTY_STRING, ''),
-            'description' => (string)\FormaLms\lib\Get::req('description', DOTY_STRING, ''),
-            'source_type' => $sourceType,
-            'content' => (string)$this->rawPost('content'),
-            'faq_items' => $faqItems,
-            'file_available' => $fileAvailable,
-            'video_available' => $videoAvailable,
-        ]);
+        try {
+            $result = $this->model->saveContent([
+                'id' => $contentId,
+                'knowledge_item_id' => $itemId,
+                'content_type' => $contentType,
+                'title' => (string)\FormaLms\lib\Get::req('title', DOTY_STRING, ''),
+                'description' => (string)\FormaLms\lib\Get::req('description', DOTY_STRING, ''),
+                'source_type' => $sourceType,
+                'content' => (string)$this->rawPost('content'),
+                'faq_items' => $faqItems,
+                'file_available' => $fileAvailable,
+                'video_available' => $videoAvailable,
+            ]);
+        } catch (\Throwable $e) {
+            // never leave the just-uploaded video behind when its block could not be saved
+            if ($newVideoAttachment !== null) {
+                $this->attachmentManager->delete((int)$newVideoAttachment['id']);
+            }
+            throw $e;
+        }
 
         if (!$result['ok'] && $newVideoAttachment !== null) {
             $this->attachmentManager->delete((int)$newVideoAttachment['id']);
         }
 
+        $newFileAttachment = null;
         if ($result['ok'] && $contentType === 'file' && !empty($hasNewFile)) {
             $upload = $this->attachmentManager->upload($_FILES['file'], $itemId, $contentId);
             if (!$upload['ok']) {
@@ -604,33 +613,45 @@ class KnowledgerepoAdmController extends AdmController
                     'success' => false,
                     'message' => 'Please correct the highlighted fields.',
                     'errors' => ['file' => implode(' ', $upload['errors'])],
-                ]);
+                ], 422);
             }
-            // The replacement is safely stored and registered before old files are removed.
-            foreach ($existingAttachments as $oldAttachment) {
-                $this->attachmentManager->delete((int)$oldAttachment['id']);
-            }
+            $newFileAttachment = $upload['attachment'];
         }
 
-        if ($result['ok'] && $contentType === 'video') {
-            if ($sourceType === 'external' || $newVideoAttachment !== null) {
-                foreach ($existingAttachments as $oldAttachment) {
-                    $this->attachmentManager->delete((int)$oldAttachment['id']);
-                }
-            }
-        }
-
+        // From here the block is saved. Everything below is clean-up, the response and side effects: a failure
+        // in any of them is logged but must never turn a persisted save into a reported failure.
         $attachments = [];
-        if ($result['ok'] && ($contentType === 'file' || $contentType === 'video')) {
-            $grouped = $this->model->getAttachmentsGroupedByContent($itemId);
-            foreach ($grouped['content'][$contentId] ?? [] as $attachment) {
-                $attachments[] = $this->decorateAttachment($attachment);
-            }
-        }
-
+        $block = null;
         if ($result['ok']) {
-            Events::trigger('knowledge.repository.changed', ['action' => 'update', 'knowledge_item_id' => $itemId]);
-            $this->auditKnowledge('Knowledge Content Block Edit', 'Content block of a knowledge item saved', 'knowledge_item.updated', 'knowledge_item', 'Knowledge Item', $itemId, null, ['Block Type' => $contentType, 'Block Id' => (string)$contentId]);
+            try {
+                $replacement = $newVideoAttachment ?? $newFileAttachment;
+                if ($replacement !== null || ($contentType === 'video' && $sourceType === 'external')) {
+                    // The replacement is stored and registered first; every other attachment of this block
+                    // (re-read now, so a concurrent duplicate save cannot leave extras behind) is then removed.
+                    $current = $this->model->getAttachmentsGroupedByContent($itemId);
+                    foreach ($current['content'][$contentId] ?? [] as $oldAttachment) {
+                        if ($replacement === null || (int)$oldAttachment['id'] !== (int)$replacement['id']) {
+                            $this->attachmentManager->delete((int)$oldAttachment['id']);
+                        }
+                    }
+                }
+                if ($contentType === 'file' || $contentType === 'video') {
+                    $grouped = $this->model->getAttachmentsGroupedByContent($itemId);
+                    foreach ($grouped['content'][$contentId] ?? [] as $attachment) {
+                        $attachments[] = $this->decorateAttachment($attachment);
+                    }
+                }
+                $block = $this->model->getContent((int)$result['id']);
+            } catch (\Throwable $e) {
+                $this->logSaveFailure('Knowledge content block saved but its response could not be built.', $e, $itemId, $contentId, $contentType);
+            }
+
+            try {
+                Events::trigger('knowledge.repository.changed', ['action' => 'update', 'knowledge_item_id' => $itemId]);
+                $this->auditKnowledge('Knowledge Content Block Edit', 'Content block of a knowledge item saved', 'knowledge_item.updated', 'knowledge_item', 'Knowledge Item', $itemId, null, ['Block Type' => $contentType, 'Block Id' => (string)$contentId]);
+            } catch (\Throwable $e) {
+                $this->logSaveFailure('Knowledge content block saved but a follow-up step failed.', $e, $itemId, $contentId, $contentType);
+            }
         }
 
         $this->jsonOut([
@@ -639,24 +660,49 @@ class KnowledgerepoAdmController extends AdmController
                 ? ($contentType === 'file' ? 'File content saved successfully.' : '')
                 : 'Please correct the highlighted fields.',
             'errors' => $result['ok'] ? [] : $result['errors'],
-            'block' => $result['ok'] ? $this->model->getContent((int)$result['id']) : null,
+            'block' => $result['ok'] ? $block : null,
             'attachments' => $attachments,
             'data' => in_array($contentType, ['file', 'video'], true) ? ['attachment' => $attachments[0] ?? null] : null,
-        ]);
+        ], $result['ok'] ? 200 : 422);
         } catch (\Throwable $e) {
-            error_log('Knowledge Repository content save failed: ' . $e->getMessage());
+            $this->logSaveFailure(
+                'Knowledge content block save failed.',
+                $e,
+                (int)\FormaLms\lib\Get::req('knowledge_item_id', DOTY_INT, 0),
+                (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0),
+                (string)\FormaLms\lib\Get::req('content_type', DOTY_ALPHANUM, '')
+            );
             $this->jsonOut([
                 'success' => false,
-                'message' => 'Unable to save this content block.',
+                'message' => 'Unable to save this content block. Please try again.',
                 'errors' => [],
+            ], 500);
+        }
+    }
+
+    /** Technical detail goes to the application log only; users see a generic message. */
+    private function logSaveFailure(string $message, \Throwable $e, int $itemId, int $contentId, string $contentType): void
+    {
+        error_log('Knowledge Repository: ' . $message . ' ' . $e->getMessage());
+        try {
+            require_once _base_ . '/lib/logging/ApplicationLogger.php';
+            \ApplicationLogger::logError($message, [
+                'component' => 'knowledgerepository',
+                'operation' => 'save_content_block',
+                'knowledge_item_id' => $itemId,
+                'content_id' => $contentId,
+                'content_type' => $contentType,
+                'exception' => $e,
             ]);
+        } catch (\Throwable $loggingError) {
+            // logging must never break the response
         }
     }
 
     public function moveblock()
     {
         if (!$this->canModify()) {
-            return $this->jsonOut(['success' => false]);
+            return; // canModify() has already sent the JSON failure response
         }
 
         $ok = $this->model->moveContent(
@@ -674,7 +720,7 @@ class KnowledgerepoAdmController extends AdmController
     public function delblock()
     {
         if (!$this->canModify()) {
-            return $this->jsonOut(['success' => false]);
+            return; // canModify() has already sent the JSON failure response
         }
 
         $id = (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0);
@@ -748,7 +794,7 @@ class KnowledgerepoAdmController extends AdmController
     public function uploadattachment()
     {
         if (!$this->canModify()) {
-            return $this->jsonOut(['success' => false]);
+            return; // canModify() has already sent the JSON failure response
         }
 
         $file = isset($_FILES['file']) && is_array($_FILES['file']) ? $_FILES['file'] : [];
@@ -779,7 +825,7 @@ class KnowledgerepoAdmController extends AdmController
     public function delattachment()
     {
         if (!$this->canModify()) {
-            return $this->jsonOut(['success' => false]);
+            return; // canModify() has already sent the JSON failure response
         }
 
         $attachmentId = (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0);
@@ -1163,7 +1209,7 @@ class KnowledgerepoAdmController extends AdmController
     public function reorderblocks()
     {
         if (!$this->canModify()) {
-            return $this->jsonOut(['success' => false]);
+            return; // canModify() has already sent the JSON failure response
         }
 
         $ids = (array)\FormaLms\lib\Get::req('ids', DOTY_MIXED, []);
@@ -1265,7 +1311,7 @@ class KnowledgerepoAdmController extends AdmController
     private function canModify(): bool
     {
         if (!$this->permissions['mod']) {
-            $this->jsonOut(['success' => false, 'message' => Lang::t('_OPERATION_FAILURE', 'standard')]);
+            $this->jsonOut(['success' => false, 'message' => 'You do not have permission to change this knowledge item.'], 403);
 
             return false;
         }
@@ -1383,10 +1429,13 @@ class KnowledgerepoAdmController extends AdmController
         ]);
     }
 
-    private function jsonOut(array $output): void
+    private function jsonOut(array $output, int $status = 200): void
     {
         if (!headers_sent()) {
             header('Content-Type: application/json; charset=UTF-8');
+            if ($status !== 200) {
+                http_response_code($status);
+            }
         }
         echo $this->json->encode($output);
     }

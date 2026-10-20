@@ -51,6 +51,51 @@
         });
     }
 
+    // ------------------------------------------------------------ notifications
+    // All user feedback goes through SweetAlert2 (loaded globally for the admin theme) so it matches the LMS;
+    // the plugin never uses the browser's native alert()/confirm()/prompt().
+    var krConfirmClasses = { confirmButton: 'btn btn-danger btn-sm me-2', cancelButton: 'btn btn-outline-secondary btn-sm' };
+
+    function krNotify(type, message, title) {
+        if (!message) { return; }
+        if (typeof Swal === 'undefined') {
+            // no dialog library on this page: report inline, never natively
+            var live = document.querySelector('.kr-block-save-status');
+            if (live) { live.textContent = message; }
+            if (window.console) { console.warn('Knowledge Repository [' + type + ']: ' + message); }
+            return;
+        }
+        if (type === 'success' || type === 'info') {
+            Swal.fire({ toast: true, position: 'top-end', icon: type, title: message, showConfirmButton: false, timer: 3500, timerProgressBar: true });
+            return;
+        }
+        Swal.fire({
+            icon: type === 'warning' ? 'warning' : 'error',
+            title: title || (type === 'warning' ? 'Please check' : 'Something went wrong'),
+            text: message,
+            buttonsStyling: false,
+            customClass: { confirmButton: 'btn btn-primary btn-sm' }
+        });
+    }
+
+    /** Resolves true when the user confirms. options: {title, text, confirmButtonText, icon} */
+    function krConfirm(options) {
+        if (typeof Swal === 'undefined') {
+            krNotify('warning', 'The confirmation dialog could not be loaded. Please refresh the page and try again.');
+            return Promise.resolve(false);
+        }
+        return Swal.fire({
+            title: options.title || 'Are you sure?',
+            text: options.text || '',
+            icon: options.icon || 'warning',
+            showCancelButton: true,
+            confirmButtonText: options.confirmButtonText || krConfig.lang.deleteAction,
+            cancelButtonText: krConfig.lang.cancelAction,
+            buttonsStyling: false,
+            customClass: krConfirmClasses
+        }).then(function (result) { return !!result.isConfirmed; });
+    }
+
     function escHtml(s) {
         var d = document.createElement('div');
         d.textContent = s;
@@ -163,23 +208,12 @@
 
     $(document).on('click', '.kr-delete', function () {
         var id = this.getAttribute('data-id');
-        if (typeof Swal !== 'undefined') {
-            Swal.fire({
-                title: krConfig.lang.confirmDeleteItem,
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonText: krConfig.lang.deleteAction,
-                cancelButtonText: krConfig.lang.cancelAction,
-                buttonsStyling: false,
-                customClass: { confirmButton: 'btn btn-danger btn-sm me-2', cancelButton: 'btn btn-outline-secondary btn-sm' }
-            }).then(function (result) {
-                if (result.isConfirmed) {
-                    post('delete', { id: id }).then(function () { window.location.reload(); });
-                }
+        krConfirm({ title: krConfig.lang.confirmDeleteItem }).then(function (confirmed) {
+            if (!confirmed) { return; }
+            post('delete', { id: id }).then(function () { window.location.reload(); }).catch(function (error) {
+                krNotify('error', error.message || 'The knowledge item could not be deleted.');
             });
-        } else if (window.confirm(krConfig.lang.confirmDeleteItem)) {
-            post('delete', { id: id }).then(function () { window.location.reload(); });
-        }
+        });
     });
 
     $(document).on('click', '.kr-publish, .kr-archive', function () {
@@ -374,7 +408,11 @@
         }
 
         return post('saveblock', payload).then(function (json) {
-            if (!json.success) { throw new Error(showBlockErrors(block, json.errors || {})); }
+            if (!json.success) {
+                var blockMessage = showBlockErrors(block, json.errors || {});
+                var hasFieldErrors = json.errors && Object.keys(json.errors).length > 0;
+                throw new Error(hasFieldErrors || !json.message ? blockMessage : json.message);
+            }
             showBlockErrors(block, {});
             if (status) {
                 status.textContent = 'Saved';
@@ -440,19 +478,84 @@
         });
     }
 
+    var savingAll = false;
+
+    function setSavingState(saving) {
+        savingAll = saving;
+        document.querySelectorAll('.kr-save-btn').forEach(function (button) {
+            button.disabled = saving;
+            button.classList.toggle('is-saving', saving);
+            button.setAttribute('aria-busy', saving ? 'true' : 'false');
+            if (saving) {
+                button.setAttribute('data-label', button.innerHTML);
+                button.textContent = 'Saving…';
+            } else if (button.hasAttribute('data-label')) {
+                button.innerHTML = button.getAttribute('data-label');
+                button.removeAttribute('data-label');
+                if (window.lucide && window.lucide.createIcons) { window.lucide.createIcons({ root: button }); }
+            }
+        });
+    }
+
+    function blockLabel(block) {
+        var title = block.querySelector('.kr-block-summary strong');
+        var type = block.getAttribute('data-type') || 'content';
+        var name = title && title.textContent.trim();
+        return name ? '"' + name + '"' : 'the ' + type + ' block';
+    }
+
     $(document).on('click', '.kr-save-btn', function () {
+        if (savingAll) { return; }
         var status = this.getAttribute('data-status');
         var hidden = document.getElementById('kr_status_hidden');
         if (hidden) { hidden.value = status; }
         var form = document.getElementById('kr_edit_form');
         if (!form) { return; }
         var blocks = Array.from(document.querySelectorAll('.kr-block'));
-        Promise.all(blocks.map(saveBlock)).then(function () {
-            form.submit();
-        }).catch(function () {
-            window.alert(krConfig.lang.saveError);
+        var failures = [];
+        setSavingState(true);
+
+        // Blocks are saved one after another: each request re-indexes the item and reorders its attachments, so
+        // running them in parallel made them compete, and a single failure used to hide behind one generic alert.
+        blocks.reduce(function (chain, block) {
+            return chain.then(function () {
+                return saveBlock(block).catch(function (error) {
+                    failures.push({ block: block, message: error && error.message ? error.message : '' });
+                });
+            });
+        }, Promise.resolve()).then(function () {
+            if (!failures.length) {
+                form.submit();
+                return;
+            }
+            setSavingState(false);
+            var first = failures[0];
+            first.block.classList.remove('collapsed-block');
+            first.block.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            var saved = blocks.length - failures.length;
+            krNotify('error',
+                'Unable to save ' + blockLabel(first.block) + ': ' + (first.message || krConfig.lang.saveError) +
+                (failures.length > 1 ? ' (' + failures.length + ' blocks could not be saved.)' : '') +
+                (saved > 0 ? ' The other blocks were saved.' : ''),
+                'Content not saved');
+        }).catch(function (error) {
+            setSavingState(false);
+            krNotify('error', (error && error.message) || krConfig.lang.saveError, 'Content not saved');
         });
     });
+
+    // The edit page reloads after a successful save with success=1 in the address.
+    (function () {
+        try {
+            var params = new URLSearchParams(window.location.search);
+            if (params.get('success') && document.getElementById('kr_edit_form')) {
+                krNotify('success', 'Knowledge content saved successfully.');
+                params.delete('success');
+                var query = params.toString();
+                window.history.replaceState(null, '', window.location.pathname + (query ? '?' + query : '') + window.location.hash);
+            }
+        } catch (e) { /* the notice is optional */ }
+    }());
 
     // ============================================================= EDIT – BLOCKS
 
@@ -460,7 +563,7 @@
         var type = this.getAttribute('data-type');
         post('addblock', { knowledge_item_id: krConfig.itemId, content_type: type })
             .then(function (json) {
-                if (!json.success) { window.alert(krConfig.lang.saveError); return; }
+                if (!json.success) { krNotify('error', json.message || 'Unable to add the content block. Please try again.'); return; }
                 var wrap = document.getElementById('kr_blocks');
                 var empty = document.getElementById('kr_blocks_empty');
                 if (empty) { empty.hidden = true; }
@@ -475,6 +578,8 @@
                 var fileUploader = node.querySelector('.knr-file-upload');
                 if (fileUploader) { initFileContentUploader(fileUploader); }
                 node.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }).catch(function (error) {
+                krNotify('error', error.message || 'Unable to add the content block. Please try again.');
             });
     });
 
@@ -823,25 +928,14 @@
         showFaqImportStep('result');
     }
 
-    // Confirmation dialog: SweetAlert (loaded globally for the admin theme),
-    // falling back to a native confirm() if it is ever unavailable.
+    // Confirmation dialog used by the FAQ actions (same SweetAlert2 dialog as every other confirmation).
     function krConfirmDialog(options, onConfirm) {
-        if (typeof window.swal === 'function') {
-            window.swal({
-                title: options.title || 'Are you sure?',
-                text: options.text || '',
-                type: options.type || 'warning',
-                showCancelButton: true,
-                confirmButtonColor: '#d33',
-                confirmButtonText: options.confirmButtonText || 'Yes, delete it',
-                cancelButtonText: 'Cancel',
-                closeOnConfirm: true
-            }, function (isConfirm) {
-                if (isConfirm) { onConfirm(); }
-            });
-        } else if (window.confirm(options.text ? options.title + '\n\n' + options.text : options.title)) {
-            onConfirm();
-        }
+        krConfirm({
+            title: options.title || 'Are you sure?',
+            text: options.text || '',
+            confirmButtonText: options.confirmButtonText || 'Yes, delete it',
+            icon: options.type || 'warning'
+        }).then(function (confirmed) { if (confirmed) { onConfirm(); } });
     }
 
     function destroyFaqEditor(item) {
@@ -955,23 +1049,13 @@
                         }
                     }, 200);
                 } else {
-                    window.alert(krConfig.lang.saveError);
+                    krNotify('error', json.message || 'Unable to delete the content block. Please try again.');
                 }
+            }).catch(function (error) {
+                krNotify('error', error.message || 'Unable to delete the content block. Please try again.');
             });
         };
-        if (typeof Swal !== 'undefined') {
-            Swal.fire({
-                title: krConfig.lang.confirmDeleteBlock,
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonText: krConfig.lang.deleteAction,
-                cancelButtonText: krConfig.lang.cancelAction,
-                buttonsStyling: false,
-                customClass: { confirmButton: 'btn btn-danger btn-sm me-2', cancelButton: 'btn btn-outline-secondary btn-sm' }
-            }).then(function (r) { if (r.isConfirmed) { doDelete(); } });
-        } else if (window.confirm(krConfig.lang.confirmDeleteBlock)) {
-            doDelete();
-        }
+        krConfirm({ title: krConfig.lang.confirmDeleteBlock }).then(function (confirmed) { if (confirmed) { doDelete(); } });
     });
 
     // ============================================================= EDIT – DRAG AND DROP SORT
@@ -1185,7 +1269,7 @@
         post('uploadattachment', fd).then(function (json) {
             input.value = '';
             if (!json.success) {
-                window.alert(json.message || krConfig.lang.saveError);
+                krNotify('error', json.message || krConfig.lang.uploadError);
                 return;
             }
             var contentId = json.attachment.content_id;
@@ -1484,25 +1568,15 @@
     $(document).on('click', '.kr-cat-delete', function () {
         var btn = this;
         var message = 'Are you sure you want to delete "' + btn.getAttribute('data-name') + '"? This action cannot be undone.';
-        var doDelete = function () {
+        krConfirm({ title: 'Delete Category', text: message, confirmButtonText: 'Delete' }).then(function (confirmed) {
+            if (!confirmed) { return; }
             post('delcategory', { id: btn.getAttribute('data-id') }).then(function (json) {
                 if (json.success) { window.location.reload(); return; }
-                if (typeof Swal !== 'undefined') { Swal.fire({ icon: 'error', text: json.message || 'The category could not be deleted.' }); }
+                krNotify('error', json.message || 'The category could not be deleted.');
+            }).catch(function (error) {
+                krNotify('error', error.message || 'The category could not be deleted.');
             });
-        };
-        if (typeof Swal !== 'undefined') {
-            Swal.fire({
-                title: 'Delete Category',
-                text: message,
-                icon: 'warning', showCancelButton: true,
-                confirmButtonText: 'Delete',
-                cancelButtonText: 'Cancel',
-                buttonsStyling: false,
-                customClass: { confirmButton: 'btn btn-danger btn-sm me-2', cancelButton: 'btn btn-outline-secondary btn-sm' }
-            }).then(function (r) { if (r.isConfirmed) { doDelete(); } });
-        } else if (window.confirm(message)) {
-            doDelete();
-        }
+        });
     });
 
     // ================================================================ TAGS PAGE
@@ -1569,26 +1643,18 @@
 
     $(document).on('click', '.knr-tag-delete', function () {
         var btn = this;
-        var doDelete = function () {
-            post('deltag', { id: btn.getAttribute('data-id') }).then(function (json) {
-                if (json.success) { window.location.reload(); return; }
-                if (typeof Swal !== 'undefined') { Swal.fire({ icon: 'error', text: json.message || 'The tag could not be deleted.' }); }
-            });
-        };
         var count = parseInt(btn.getAttribute('data-count'), 10) || 0;
         var assignmentText = count === 1 ? '1 knowledge item' : count + ' knowledge items';
         var message = 'Are you sure you want to delete "' + btn.getAttribute('data-name') + '"? This tag is currently assigned to ' + assignmentText + '. Deleting it will remove the tag association from those items.';
-        if (typeof Swal !== 'undefined') {
-            Swal.fire({
-                title: 'Delete Tag', text: message,
-                icon: 'warning', showCancelButton: true,
-                confirmButtonText: 'Delete', cancelButtonText: 'Cancel',
-                buttonsStyling: false,
-                customClass: { confirmButton: 'btn btn-danger btn-sm me-2', cancelButton: 'btn btn-outline-secondary btn-sm' }
-            }).then(function (r) { if (r.isConfirmed) { doDelete(); } });
-        } else if (window.confirm(message)) {
-            doDelete();
-        }
+        krConfirm({ title: 'Delete Tag', text: message, confirmButtonText: 'Delete' }).then(function (confirmed) {
+            if (!confirmed) { return; }
+            post('deltag', { id: btn.getAttribute('data-id') }).then(function (json) {
+                if (json.success) { window.location.reload(); return; }
+                krNotify('error', json.message || 'The tag could not be deleted.');
+            }).catch(function (error) {
+                krNotify('error', error.message || 'The tag could not be deleted.');
+            });
+        });
     });
 
 })(jQuery);

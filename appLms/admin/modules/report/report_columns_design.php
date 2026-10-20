@@ -85,7 +85,6 @@ function report_columns_design($lang, string $backUrl): string
 .rc #columns_sel_box .nofloat, .rc #columns_sel_box br { display: none; }
 .rc #columns_sel_box input[type=checkbox] { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--color-primary); }
 .rc #columns_sel_box label { margin: 0; font-size: 15px; font-weight: 400; cursor: pointer; }
-.rc-nomatch { margin: 12px 0 0; color: var(--rc-muted); }
 /* what is chosen */
 .rc-side { position: sticky; top: 12px; display: grid; gap: 16px; }
 .rc-side h3 { margin: 0; font-size: 22px; font-weight: 700; }
@@ -144,7 +143,6 @@ function report_columns_design($lang, string $backUrl): string
         var search = el('label', 'rc-search', searchIcon + '<input type="search" autocomplete="off" aria-label="' + esc(T.find).replace(/"/g, '&quot;') + '" placeholder="' + esc(T.find).replace(/"/g, '&quot;') + '">');
         head.appendChild(headLeft); head.appendChild(search);
         colCard.appendChild(head); colCard.appendChild(colBox);
-        var nomatch = el('p', 'rc-nomatch', esc(T.none)); nomatch.hidden = true; nomatch.textContent = ''; colCard.appendChild(nomatch);
         left.appendChild(colCard);
 
         // what is chosen, on the right
@@ -164,6 +162,8 @@ function report_columns_design($lang, string $backUrl): string
         var count = el('span', 'rc-count'); footer.appendChild(count);
         root.appendChild(footer);
         form.appendChild(root);
+        var oldTitle = document.querySelector('h1:not(.rc-title)');
+        if (oldTitle && !root.contains(oldTitle) && /filter/i.test(oldTitle.textContent) === true) { oldTitle.style.display = 'none'; }
 
         function plural(n, one, many) { return (n === 1 ? one : many).replace('{n}', n); }
         function refresh() {

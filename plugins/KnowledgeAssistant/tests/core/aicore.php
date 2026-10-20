@@ -880,7 +880,7 @@ $NOW = strtotime('2026-10-16 15:30:00');
 $report = new UsageReport();
 $reset();
 Get::$settings = ['knowledgeassistant_monthly_token_limit' => '1000'];
-$GLOBALS['answers'] = ['SUM(tokens) AS total' => function ($sql) { return [['total' => strpos($sql, 'created_at < ') !== false ? '400' : '850']]; }];
+$GLOBALS['answers'] = ['SUM(tokens) AS total' => function ($sql) { return [['total' => strpos($sql, "created_at < '2026-10-01") !== false ? '400' : '850']]; }];
 $sum = $report->summary(null, $NOW);
 $check($sum['used'] === 850 && $sum['previous'] === 400 && $sum['limit'] === 1000 && $sum['percent'] === 85 && !$sum['blocked'] && $sum['resetsOn'] === '2026-11-01' && $sum['daysLeft'] === 16, 'usage screen: this month, last month, the limit, the percentage and the day the count restarts');
 $check(strpos($GLOBALS['queries'][0], "created_at >= '2026-10-01 00:00:00'") !== false && strpos($GLOBALS['queries'][0], 'tenant_id IS NULL') !== false && strpos($GLOBALS['queries'][1], "created_at >= '2026-09-01 00:00:00' AND created_at < '2026-10-01 00:00:00'") !== false, 'usage screen: the month starts on the 1st; the platform means no tenant; last month ends where this one starts');

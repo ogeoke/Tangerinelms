@@ -16,6 +16,9 @@ div[id$="_tabview"] .quick_search_form .reset_b { height: 42px; }
 div[id$="_tabview"] .advanced_search_box, div[id$="_tabview"] .overlay_menu { border: 1px solid var(--mus-line); border-radius: 10px; background: var(--mus-soft); }
 div[id$="_tabview"] table { width: 100%; border-collapse: collapse; }
 div[id$="_tabview"] .yui-dt-hd th, div[id$="_tabview"] .yui-dt-hd th a, div[id$="_tabview"] thead th { background: var(--mus-soft) !important; color: #1f2a24 !important; font-weight: 600; }
+div[id$="_tabview"] .yui-dt-hd th *, div[id$="_tabview"] .yui-dt-hd th.yui-dt-asc *, div[id$="_tabview"] .yui-dt-hd th.yui-dt-desc * { color: #1f2a24 !important; }
+div[id$="_tabview"] .yui-dt-hd th.yui-dt-asc, div[id$="_tabview"] .yui-dt-hd th.yui-dt-desc, div[id$="_tabview"] .yui-dt-hd th.yui-dt-sortable { background: var(--mus-soft) !important; }
+div[id$="_tabview"] .yui-dt-data td.yui-dt-asc, div[id$="_tabview"] .yui-dt-data td.yui-dt-desc { background: #fff !important; }
 div[id$="_tabview"] .yui-dt-hd th { padding: 6px 10px; border: 0; border-bottom: 1px solid var(--mus-line); }
 div[id$="_tabview"] .yui-dt-data td { border: 0; border-bottom: 1px solid var(--mus-line); background: #fff !important; font-weight: 400; }
 div[id$="_tabview"] .yui-dt-data td .yui-dt-liner { padding: 9px 10px; font-weight: 400; }

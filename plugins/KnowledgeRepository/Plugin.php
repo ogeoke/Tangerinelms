@@ -127,6 +127,7 @@ class Plugin extends \FormaPlugin
         $users = array_filter([$acl->getGroupST('/framework/level/godadmin'), $acl->getGroupST('/framework/level/admin'), $acl->getGroupST('/framework/level/user')]);
         $lmsRole = self::ensureRole($acl, '/lms/course/public/knowledgerepo/view');
         foreach ($users as $group) $acl->addToRole($lmsRole, $group);
+        self::grantOrgChartAudience($acl, $lmsRole);
 
         $adminMenu = \CoreMenu::getByMVC('adm/knowledgerepo/show');
         if (empty($adminMenu->idMenu)) {
@@ -139,6 +140,21 @@ class Plugin extends \FormaPlugin
         self::adoptLegacyMenus();
         // Admin access is granted per Administrator Profile, after the menu exists.
         parent::registerAdminPermissions('/framework/admin/knowledgerepo/', self::ADMIN_PERMISSIONS);
+    }
+
+    /**
+     * Users placed in an organization node (every tenant and 1Gov user) are matched against the menu role by
+     * org chart group, not by level group (CoreMenu::userHasMenuAccess), so the role must also include the root
+     * org chart, which covers every node. Without it the user menu entry is hidden for them.
+     */
+    public static function grantOrgChartAudience($acl, int $roleId): void
+    {
+        foreach (['/oc_0', '/ocd_0'] as $path) {
+            $group = $acl->getGroupST($path);
+            if ($group) {
+                $acl->addToRole($roleId, $group);
+            }
+        }
     }
 
     private static function adoptLegacyMenus(): void

@@ -586,7 +586,7 @@ if (!function_exists('getTenantDisabledPlugins')) {
         }
 
         $appInstance = strtolower(\EnvUtil::getEnv('APP_INSTANCE') ?: '');
-        $instancesWithoutTenantDisabledPlugins = ['humanmanager'];
+        $instancesWithoutTenantDisabledPlugins = ['humanmanager', '1gov'];
 
         if (in_array($appInstance, $instancesWithoutTenantDisabledPlugins, true)) {
             return [];

@@ -2022,25 +2022,4 @@ a.ka-admin-source-card:hover, a.ka-admin-source-card:focus-visible {
     }
 }
 
-/* AI usage and limits: the template's own colours */
-.ka-usage { max-width: none; }
-.ka-usage h2 { margin: 24px 0 8px; font-size: 18px; color: var(--color-primary); }
-.ka-usage .aiu-card { border: 1px solid #e4e7ec; border-radius: 10px; padding: 1.15rem; margin: 12px 0; background: #fff; box-shadow: 0 2px 8px rgba(16, 24, 40, .04); }
-.ka-usage .aiu-big { font-size: 28px; font-weight: 700; color: var(--color-heading, #101828); }
-.ka-usage .aiu-muted { color: #667085; font-size: 13px; }
-.ka-usage .aiu-bar { height: 12px; border-radius: 6px; background: var(--color-primary-lighter, #e8ecf0); overflow: hidden; margin: 8px 0; }
-.ka-usage .aiu-bar > span { display: block; height: 100%; background: var(--color-success, #2f7d4f); }
-.ka-usage .aiu-near .aiu-bar > span { background: var(--color-warning, #c27c0e); }
-.ka-usage .aiu-over .aiu-bar > span { background: var(--color-error, #b3261e); }
-.ka-usage table { border-collapse: collapse; width: 100%; background: #fff; }
-.ka-usage th, .ka-usage td { border-bottom: 1px solid #e4e7ec; padding: 7px 10px; text-align: left; }
-.ka-usage th { color: var(--color-primary); }
-.ka-usage td.num, .ka-usage th.num { text-align: right; font-variant-numeric: tabular-nums; }
-.ka-usage .aiu-days { display: flex; align-items: flex-end; gap: 3px; height: 110px; padding: 6px 0; }
-.ka-usage .aiu-days > div { flex: 1; background: var(--color-primary); min-height: 2px; border-radius: 2px 2px 0 0; }
-.ka-usage .aiu-days > div.zero { background: #d0d5dd; }
-.ka-usage .aiu-alert { border-radius: 8px; padding: 10px 14px; margin: 12px 0; border: 1px solid transparent; }
-.ka-usage .aiu-alert.over { background: var(--color-error-light, #fbe9e7); border-color: var(--color-error, #b3261e); color: var(--color-error-text, inherit); }
-.ka-usage .aiu-alert.near { background: var(--color-warning-light, #fff4e0); border-color: var(--color-warning, #c27c0e); }
-.ka-usage .aiu-alert.ok { background: var(--color-success-light, #e7f4ec); border-color: var(--color-success, #2f7d4f); }
-.ka-usage .forma-button { margin-bottom: 0; }
+

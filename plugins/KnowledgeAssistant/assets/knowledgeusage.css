@@ -117,3 +117,8 @@
     .aiu-page .aiu-strip { flex-direction: column; align-items: flex-start; }
     .aiu-page .aiu-strip > div { border-right: 0; padding-right: 0; }
 }
+
+/* the LMS paints links styled as buttons solid; the outlined ones stay outlined */
+.aiu-page a.forma-button--border { background-color: transparent; border: 2px solid var(--color-primary); color: var(--color-primary); }
+.aiu-page a.forma-button--border:hover, .aiu-page a.forma-button--border:focus-visible { background-color: var(--color-primary); color: var(--color-white, #fff); }
+.aiu-page .aiu-form { margin-top: 18px; }

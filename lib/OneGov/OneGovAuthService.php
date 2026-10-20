@@ -1060,7 +1060,6 @@ return false;
                 'email' => $userData['email'] ?? '',
                 'permissions' => $userData['permissions'] ?? '',
                 'tenantId' => $userData['tenantId'] ?? '',
-                'platformAdmin' => $this->isPlatformAdmin($userData),
                 'host' => $_SERVER['HTTP_HOST'] ?? '',
                 'existingUser' => $userInfo ? [
                     'idst' => $userInfo[ACL_INFO_IDST] ?? null,

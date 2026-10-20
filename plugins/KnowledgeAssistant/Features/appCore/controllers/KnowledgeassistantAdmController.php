@@ -114,7 +114,9 @@ class KnowledgeassistantAdmController extends AdmController
     {
         $this->requirePermission('rebuild_index');
         $repo = new KnowledgeChatChunkRepository();
-        $this->render('index', ['stats' => $repo->stats(), 'diagnostics' => $repo->diagnostics(), 'repositoryItems' => $this->count('knowledge_items'), 'authenticRequest' => \Util::getSignature()]);
+        // a tenant's Super Admin sees and rebuilds only the knowledge that tenant owns
+        $own = KnowledgeChatIndexer::ownItemsCondition();
+        $this->render('index', ['stats' => $repo->stats($own), 'diagnostics' => $repo->diagnostics(100, $own), 'repositoryItems' => $this->count('knowledge_items ki', $own !== '' ? $own : '1=1'), 'authenticRequest' => \Util::getSignature()]);
     }
 
     public function rebuild()
@@ -139,6 +141,10 @@ class KnowledgeassistantAdmController extends AdmController
         $this->requirePermission('rebuild_index');
         $itemId = max(0, (int)($_POST['knowledge_item_id'] ?? 0));
         try {
+            $own = KnowledgeChatIndexer::ownItemsCondition();
+            if ($itemId > 0 && $own !== '' && $this->count('knowledge_items ki', 'ki.id = ' . $itemId . ' AND ' . $own) === 0) {
+                $itemId = 0; // not this tenant's knowledge
+            }
             $ok = $itemId > 0 && (new KnowledgeChatIndexer())->reindexItem($itemId);
             \FormaLms\lib\Audit\AuditLog::record('Knowledge Assistant Item Reindex', [
                 'summary' => $ok ? 'Knowledge item reindexed' : 'Knowledge item reindex rejected (not eligible)',
@@ -311,12 +317,6 @@ class KnowledgeassistantAdmController extends AdmController
     private function requirePermission(string $token): void
     {
         if (!checkPerm($token, true, 'knowledgeassistant', 'framework')) {
-            http_response_code(403);
-            exit('Access denied.');
-        }
-        // the search index, and its diagnostics listing every tenant's knowledge, belong to the platform
-        if ($token === 'rebuild_index' && \Plugin\KnowledgeRepository\KnowledgeTenantScope::active()
-            && !\Plugin\KnowledgeRepository\KnowledgeTenantScope::isPlatformAdmin()) {
             http_response_code(403);
             exit('Access denied.');
         }

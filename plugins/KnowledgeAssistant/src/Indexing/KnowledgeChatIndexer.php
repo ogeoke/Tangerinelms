@@ -43,10 +43,50 @@ final class KnowledgeChatIndexer
         return $knowledgeItemId > 0 && $this->chunks->removeItem($knowledgeItemId);
     }
 
+    /**
+     * The index is shared by every tenant. The base Super Admin (or a single-tenant install) rebuilds all of it;
+     * a tenant's Super Admin rebuilds only the knowledge that tenant owns, never the shared index or another
+     * tenant's chunks.
+     */
     public function rebuildIndex(): array
     {
+        if (self::isTenantScoped()) {
+            return $this->indexOwnItems();
+        }
         $this->chunks->clear();
         return $this->indexAllEligibleItems();
+    }
+
+    /** Whether the current viewer is limited to their own tenant's knowledge. */
+    public static function isTenantScoped(): bool
+    {
+        return KnowledgeTenantScope::active() && !KnowledgeTenantScope::isPlatformAdmin();
+    }
+
+    /** Condition (alias ki, no leading AND) for the items the tenant viewer owns, '' when not tenant scoped. */
+    public static function ownItemsCondition(string $alias = 'ki'): string
+    {
+        return self::isTenantScoped() ? KnowledgeTenantScope::writeSql($alias) : '';
+    }
+
+    private function indexOwnItems(): array
+    {
+        $condition = self::ownItemsCondition();
+        $ids = [];
+        $res = sql_query('SELECT ki.id FROM knowledge_items ki WHERE ' . $condition);
+        while ($res && ($row = sql_fetch_assoc($res))) {
+            $ids[] = (int)$row['id'];
+        }
+        $indexed = 0;
+        $failed = [];
+        foreach ($ids as $id) {
+            try {
+                $this->reindexItem($id) ? ++$indexed : $failed[] = $id;
+            } catch (\Throwable $e) {
+                $failed[] = $id;
+            }
+        }
+        return ['indexed' => $indexed, 'failed' => $failed, 'stats' => $this->chunks->stats($condition)];
     }
 
     public function indexAllEligibleItems(): array

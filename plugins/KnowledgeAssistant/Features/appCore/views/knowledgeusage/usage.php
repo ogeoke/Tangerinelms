@@ -89,7 +89,7 @@ $monthSelect = static function () use ($months, $monthKey, $e, $tenant, $icon): 
         <div class="aiu-stat">
             <div class="aiu-label"><?= $tr('Used this month') ?></div>
             <div class="aiu-big"><?= $n($summary['used']) ?> <span class="aiu-unit"><?= $tr('tokens') ?></span></div>
-            <?php if ($summary['cost'] !== null) { ?><div class="aiu-sub" title="<?= $ta('An estimate from the prices you set; the invoice of the AI company decides.') ?>"><?= $tr('About') ?> <?= $e($money($summary['cost'])) ?></div><?php } ?>
+            <?php if ($summary['cost'] !== null) { ?><div class="aiu-sub" title="<?= $ta('An estimate from the prices you set; the invoice of the AI company decides.') ?>"><?= $e($money($summary['cost'])) ?></div><?php } ?>
             <?php if ($pct !== null) { ?><div class="aiu-bar" role="img" aria-label="<?= $e($tr('{p1} percent of the monthly allowance used', ['{p1}' => (int)$pct])) ?>"><span style="width:<?= min(100, (int)$pct) ?>%"></span></div><?php } ?>
         </div>
         <div class="aiu-stat">

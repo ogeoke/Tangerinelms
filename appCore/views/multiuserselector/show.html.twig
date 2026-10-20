@@ -175,8 +175,10 @@
         never: {{ m.t('_MUS_NEVER', 'Never')|json_encode|raw }},
         search: {{ m.t('_MUS_SEARCH_USERS', 'Search name, username, or email')|json_encode|raw }},
         rows: {{ m.t('_MUS_ROWS_PER_PAGE', 'Rows per page')|json_encode|raw }},
-        everyoneInfo: {{ m.t('_MUS_INFO_EVERYONE', '<strong>Everyone is included.</strong> Switch to <strong>Only selected users</strong> to choose a specific audience.')|json_encode|raw }},
-        onlyInfo: {{ m.t('_MUS_INFO_ONLY', '<strong>Only selected users</strong> are included. Choose them in the tabs below.')|json_encode|raw }},
+        everyoneLead: {{ m.t('_MUS_INFO_EVERYONE_LEAD', 'Everyone is included.')|json_encode|raw }},
+        everyoneInfo: {{ m.t('_MUS_INFO_EVERYONE', 'Switch to "Only selected users" to choose a specific audience.')|json_encode|raw }},
+        onlyLead: {{ m.t('_MUS_INFO_ONLY_LEAD', 'Only selected users are included.')|json_encode|raw }},
+        onlyInfo: {{ m.t('_MUS_INFO_ONLY', 'Choose them in the tabs below.')|json_encode|raw }},
         audienceEveryone: {{ m.t('_MUS_AUDIENCE_EVERYONE', 'Audience: Everyone')|json_encode|raw }},
         audienceSelected: {{ m.t('_MUS_AUDIENCE_SELECTED', 'Audience: {n} selected')|json_encode|raw }},
         selected: {{ m.t('_MUS_N_SELECTED', '{n} selected')|json_encode|raw }},
@@ -489,7 +491,7 @@
         var n = musTotal();
         $('#mus').toggleClass('is-everyone', everyone);
         $('.mus-radio').each(function () { $(this).toggleClass('is-on', $(this).find('input').is(':checked')); });
-        $('#mus-info-text').html(everyone ? musText.everyoneInfo : musText.onlyInfo);
+        $('#mus-info-text').empty().append($('<strong></strong>').text(everyone ? musText.everyoneLead : musText.onlyLead)).append(document.createTextNode(' ' + (everyone ? musText.everyoneInfo : musText.onlyInfo)));
         $('#mus-status').text(musText.hasEveryone ? (everyone ? musText.audienceEveryone : musText.audienceSelected.replace('{n}', n)) : musText.selected.replace('{n}', n));
         $('.mus .bottom').each(function () {
             var cell = $(this).find('.mus-bottom-status');

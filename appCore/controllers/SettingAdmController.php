@@ -262,6 +262,28 @@ class SettingAdmController extends AdmController
         recursiveRmdir($dir);
     }
 
+    public function applicationLogs()
+    {
+        if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() !== ADMIN_GROUP_GODADMIN) {
+            Util::jump_to('index.php?r=adm/setting/show');
+        }
+
+        require_once _base_ . '/lib/logging/ApplicationLogger.php';
+
+        $type = FormaLms\lib\Get::req('type', DOTY_ALPHANUM, 'errors') === 'requests' ? 'requests' : 'errors';
+        $date = FormaLms\lib\Get::req('date', DOTY_MIXED, date('Y-m-d'));
+        $filter = trim((string) FormaLms\lib\Get::req('q', DOTY_MIXED, ''));
+        $limit = min(1000, max(1, (int) FormaLms\lib\Get::req('limit', DOTY_INT, 200)));
+
+        $this->render('applicationlogs', [
+            'type' => $type,
+            'date' => $date,
+            'filter' => $filter,
+            'limit' => $limit,
+            'entries' => ApplicationLogger::readLogs($type, (string) $date, $filter, $limit),
+        ]);
+    }
+
     public function clearApplicationLogs()
     {
         $success = true;

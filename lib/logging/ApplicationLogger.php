@@ -287,6 +287,60 @@ class ApplicationLogger
     }
 
     /**
+     * Diagnostic (non-error) entry, stored next to errors so one viewer shows the whole story.
+     */
+    public static function logInfo(string $message, array $context = []): bool
+    {
+        return self::write('errors', [
+            'timestamp' => date('c'),
+            'type' => 'info',
+            'message' => $message,
+            'context' => $context,
+        ]);
+    }
+
+    /**
+     * Newest-first entries of one daily log, for the log viewer.
+     * Reads only the last MAX_READ_BYTES of the file; $filter is a case-insensitive substring of the raw entry.
+     */
+    public static function readLogs(string $subdir, string $date, string $filter = '', int $limit = 200): array
+    {
+        if (!in_array($subdir, ['errors', 'requests'], true) || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
+            return [];
+        }
+
+        $file = self::BASE_DIR . '/' . $subdir . '/' . $date . '.log';
+        if (!is_file($file)) {
+            return [];
+        }
+
+        $max = 4 * 1024 * 1024;
+        $size = (int) filesize($file);
+        $fh = @fopen($file, 'rb');
+        if ($fh === false) {
+            return [];
+        }
+        if ($size > $max) {
+            fseek($fh, $size - $max);
+        }
+        $raw = (string) stream_get_contents($fh);
+        fclose($fh);
+
+        $entries = [];
+        foreach (array_reverse(preg_split('/\n\n+/', trim($raw))) as $chunk) {
+            if ($chunk === '' || ($filter !== '' && stripos($chunk, $filter) === false)) {
+                continue;
+            }
+            $entries[] = json_decode($chunk, true) ?: ['raw' => $chunk];
+            if (count($entries) >= $limit) {
+                break;
+            }
+        }
+
+        return $entries;
+    }
+
+    /**
      * Clear filesystem logs.
      * $type: 'errors', 'requests' or 'all'
      */

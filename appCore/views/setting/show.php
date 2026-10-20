@@ -60,6 +60,15 @@ $labelFallback = static function (string $canonicalName): string {
                     </div>
                 </div>';
 
+              $viewLogsCard = '
+                <div class="col-md-6">
+                    <div class="border rounded p-3 h-p100">
+                        <h5 class="mb-2">View Application Logs</h5>
+                        <p class="text-muted mb-3">Browse and search request and error logs (4xx/5xx responses, SSO diagnostics) by day.</p>
+                        <a class="forma-button btn-sm" role="button" href="index.php?r=adm/setting/applicationLogs">View Application Logs</a>
+                    </div>
+                </div>';
+
               $correctTenantMenusCard = '
                 <div class="col-12">
                     <div class="border rounded p-3 h-p100">
@@ -100,6 +109,10 @@ $labelFallback = static function (string $canonicalName): string {
                 </div>';
 
               $cards = $clearTwigCacheCard . $clearLogsCard;
+
+              if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() === ADMIN_GROUP_GODADMIN) {
+                  $cards .= $viewLogsCard;
+              }
 
               if (isCloudInstance()) {
                   $cards .= $correctTenantMenusCard;

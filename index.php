@@ -52,6 +52,36 @@ Boot::init(CHECK_SYSTEM_STATUS);
 $db = \FormaLms\db\DbConn::getInstance();
 
 
+// Log every 4xx/5xx response with who asked, so production errors (e.g. a 404 for one user) can be traced
+register_shutdown_function(function () {
+    $status = http_response_code();
+    if (!$status || $status < 400) {
+        return;
+    }
+    try {
+        require_once _base_ . '/lib/logging/ApplicationLogger.php';
+        $user = \FormaLms\lib\FormaUser::getCurrentUser();
+        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        ApplicationLogger::logError('HTTP ' . $status . ' response', [
+            'stage' => 'response',
+            'status' => $status,
+            'method' => $_SERVER['REQUEST_METHOD'] ?? '',
+            'uri' => $_SERVER['REQUEST_URI'] ?? '',
+            'host' => $_SERVER['HTTP_HOST'] ?? '',
+            'referer' => $_SERVER['HTTP_REFERER'] ?? '',
+            'user' => $user->isLoggedIn() ? [
+                'idst' => $user->getIdSt(),
+                'userid' => $user->getUserId(),
+                'email' => $user->getEmail(),
+                'tenant_id' => $user->getTenantId(),
+                'level' => $user->getUserLevelId(),
+            ] : null,
+            'session_tenant' => $session ? $session->get('tenant') : null,
+        ]);
+    } catch (\Throwable $_) {
+    }
+});
+
 //handle subdomain
 subdomainMiddleware();
 

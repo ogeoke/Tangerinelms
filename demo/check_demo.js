@@ -123,8 +123,16 @@ const bodyText = async (page) => (await page.innerText('body').catch(() => '')).
         await shot(admin, 'admin-ka-settings');
         await admin.goto(base + '/appLms/index.php?r=adm/knowledgeusage/usage');
         const usage = await bodyText(admin);
-        ok('Usage and limits opens, and counted the course help', /AI usage and limits/.test(usage) && /Course help/.test(usage), usage.slice(0, 300));
+        ok('Usage and limits opens, and counted the course help', /AI usage and limits/.test(usage) && /Course help/.test(usage) && /Used this month/.test(usage), usage.slice(0, 300));
         await shot(admin, 'admin-usage');
+        await admin.goto(base + '/appLms/index.php?r=adm/knowledgeusage/usage&tab=settings');
+        const usageSettings = await bodyText(admin);
+        ok('the Settings tab of AI usage and limits has the allowances, the prices and one Save changes button', /Token allowances/.test(usageSettings) && /Prices and alerts/.test(usageSettings) && (await admin.locator('button:has-text("Save changes")').count()) === 1, usageSettings.slice(0, 200));
+        await shot(admin, 'admin-usage-settings');
+        await admin.goto(base + '/appLms/index.php?r=adm/userselector/show&instance=multiplecoursesubscription&clearSelection=true&showSelectAll=1');
+        await admin.waitForTimeout(2000);
+        ok('the user selector has the new look: the audience choice, the tabs, the search and the footer with what is chosen', (await admin.locator('#mus .mus-radio').count()) === 2 && (await admin.locator('.mus-search input').count()) >= 1 && (await admin.locator('#mus-status').count()) === 1, admin.url());
+        await shot(admin, 'admin-user-selector');
         const gone = await admin.goto(base + '/appLms/index.php?r=adm/aicore/usage').then((r) => !r || r.status() >= 400 || !/AI usage and limits/.test(''), () => true);
         ok('there is no AI Core page any more', gone && !/AI usage and limits/.test(await bodyText(admin)));
     } catch (e) {

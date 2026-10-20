@@ -906,6 +906,8 @@ function report_columns_filter()
         . Form::closeForm()
     );
     cout('</div>'); //close std_block div
+    require_once __DIR__ . '/report_columns_design.php';
+    cout(report_columns_design($lang, 'index.php?modname=report&op=report_rows_filter'));
   }
 }
 

@@ -88,7 +88,45 @@ check($A, 'by tenant: named from the domain configuration, else by number; the p
 $appPort = 18085;
 $env = array_merge(getenv(), ['TEST_USER' => (string)$god, 'EVENT_LOG' => sys_get_temp_dir() . '/usage_audit.log']);
 $server = proc_open(['php', '-S', "127.0.0.1:$appPort", __DIR__ . '/usage_app.php'], [0 => ['file', '/dev/null', 'r'], 1 => ['file', sys_get_temp_dir() . "/usage_$appPort.log", 'w'], 2 => ['file', sys_get_temp_dir() . "/usage_$appPort.log", 'a']], $pipes, __DIR__, $env);
-register_shutdown_function(function () use ($server) { proc_terminate($server); });
+register_shutdown_function(function () use ($server) { check($A, 'the Settings tab saves everything with one button: allowance, default, tenant, prices, alerts and days, each change audited, nothing else touched', function () use ($limit, $keep, $limitOf) {
+    @unlink(sys_get_temp_dir() . '/usage_audit.log');
+    $post = ['token' => 'tok', 'limit' => '7000', 'default_limit' => '', 'tenant_limit' => ['1' => '800'], 'days' => '15', 'price_chat' => '3', 'price_image' => '', 'price_embedding' => '', 'currency' => '€', 'alert_email' => 'x@example.com'];
+    $r = hit('/savesettings', ['level' => 'god'], $post);
+    $page = hit('/usage?tab=settings', ['level' => 'god']);
+    $log = (string)@file_get_contents(sys_get_temp_dir() . '/usage_audit.log');
+    $events = [];
+    foreach (array_filter(explode("\n", $log)) as $line) { $e = json_decode($line, true); if ($e) { $events[] = $e['event_type']; } }
+    sort($events);
+    $want = ['aicore.cost_settings_changed', 'aicore.limit_changed', 'aicore.tenant_limit_changed', 'aicore.unanswered_days_changed'];
+
+    return $limit() === 7000 && $keep() === 15 && $limitOf(1) === 800 && strpos($r['location'], 'tab=settings&msg=allsaved') !== false && strpos($page['body'], 'value="7000"') !== false && strpos($page['body'], 'name="tenant_limit[1]"') !== false
+        && count(array_intersect($want, $events)) === 4 && strpos($log, 'x@example.com') === false ? true : json_encode([$limit(), $keep(), $limitOf(1), $r['location'], $events]);
+});
+check($A, 'the Settings tab: one wrong value saves nothing at all, and a wrong token or a refused user change nothing', function () use ($limit, $keep, $limitOf) {
+    $good = ['token' => 'tok', 'limit' => '1234', 'default_limit' => '', 'tenant_limit' => ['1' => '900'], 'days' => '20', 'price_chat' => '4', 'price_image' => '', 'price_embedding' => '', 'currency' => '$', 'alert_email' => ''];
+    $bads = ['limit' => 'abc', 'days' => '400', 'default_limit' => '1.5', 'price_chat' => 'free', 'currency' => 'EURO!', 'alert_email' => 'nobody'];
+    $out = [];
+    foreach ($bads as $field => $value) { $out[] = hit('/savesettings', ['level' => 'god'], [$field => $value] + $good); }
+    $out[] = hit('/savesettings', ['level' => 'god'], ['tenant_limit' => ['4242' => '10']] + $good);
+    $wrong = hit('/savesettings', ['level' => 'god'], ['token' => 'wrong'] + $good);
+    $refused = hit('/savesettings', ['level' => 'admin'], $good);
+    $ok = true;
+    foreach ($out as $r) { $ok = $ok && strpos($r['location'], 'invalid') !== false && strpos($r['location'], 'tab=settings') !== false; }
+
+    return $ok && $wrong['status'] === 400 && $refused['status'] === 403 && $limit() === 7000 && $keep() === 15 && $limitOf(1) === 800 ? true : json_encode([array_column($out, 'location'), $wrong['status'], $refused['status'], $limit(), $keep(), $limitOf(1)]);
+});
+check($A, 'a month in the past counts only its own days, and the page names it', function () {
+    Seed::exec("DELETE FROM aicore_usage WHERE plugin = 'pastmonthcheck'");
+    $past = date('Y-m-15 12:00:00', strtotime('first day of last month'));
+    Seed::insert('aicore_usage', ['tenant_id' => null, 'plugin' => 'pastmonthcheck', 'kind' => 'chat', 'tokens' => 4321, 'created_at' => $past]);
+    $key = date('Y-m', strtotime('first day of last month'));
+    $last = hit('/usage?month=' . $key, ['level' => 'god']);
+    $now = hit('/usage', ['level' => 'god']);
+    Seed::exec("DELETE FROM aicore_usage WHERE plugin = 'pastmonthcheck'");
+
+    return strpos($last['body'], '4,321') !== false && strpos($last['body'], date('F Y', strtotime('first day of last month'))) !== false && strpos($now['body'], 'pastmonthcheck') === false ? true : substr(strip_tags($last['body']), 0, 300);
+});
+proc_terminate($server); });
 for ($i = 0; $i < 50; $i++) { if (@fsockopen('127.0.0.1', $appPort)) { break; } usleep(100000); }
 @unlink(sys_get_temp_dir() . '/usage_audit.log');
 function hit(string $path, array $cookies = [], ?array $post = null): array
@@ -110,7 +148,7 @@ check($A, 'the super administrator of the platform sees the page with this month
     $r = hit('/usage', ['level' => 'god']);
     $used = number_format($expect(function ($ago, $p, $t) use ($inMonth) { return $t === null && $inMonth($ago); }));
 
-    return $r['status'] === 200 && strpos($r['body'], 'AI usage and limits') !== false && strpos($r['body'], $used) !== false && strpos($r['body'], 'Acme Ltd') !== false && strpos($r['body'], 'By feature') !== false ? true : $r['status'] . ' ' . substr(strip_tags($r['body']), 0, 300);
+    return $r['status'] === 200 && strpos($r['body'], 'AI usage and limits') !== false && strpos($r['body'], $used) !== false && strpos($r['body'], 'Acme Ltd') !== false && strpos($r['body'], 'Usage by feature') !== false ? true : $r['status'] . ' ' . substr(strip_tags($r['body']), 0, 300);
 });
 check($A, 'the page shows tokens and counts only (no question or answer text can be there: the table has none)', function () {
     $cols = array_keys(Seed::columns('aicore_usage'));
@@ -141,7 +179,7 @@ check($A, 'saving the allowance: a wrong token, a bad number and a refused user 
 check($A, 'saving the allowance sets the platform setting, the page shows it, and the change is audited with the old and the new number only', function () use ($limit) {
     @unlink(sys_get_temp_dir() . '/usage_audit.log');
     $r = hit('/savelimit', ['level' => 'god'], ['token' => 'tok', 'limit' => '5000']);
-    $page = hit('/usage', ['level' => 'god']);
+    $page = hit('/usage?tab=settings', ['level' => 'god']);
     $log = (string)@file_get_contents(sys_get_temp_dir() . '/usage_audit.log');
 
     $event = json_decode(trim((string)strtok($log, "\n")), true);
@@ -171,7 +209,7 @@ check($A, 'zero means no limit: the page says so and the AI is not paused', func
     hit('/savelimit', ['level' => 'god'], ['token' => 'tok', 'limit' => '0']);
     $page = hit('/usage', ['level' => 'god']);
 
-    return $limit() === 0 && strpos($page['body'], 'No monthly limit is set') !== false && strpos($page['body'], 'AI features are paused') === false ? true : $limit();
+    return $limit() === 0 && strpos($page['body'], 'No monthly limit set') !== false && strpos($page['body'], 'AI features are paused') === false ? true : $limit();
 });
 check($A, 'a limit below the use shows the pause on the page', function () use ($limit) {
     hit('/savelimit', ['level' => 'god'], ['token' => 'tok', 'limit' => '1']);
@@ -209,7 +247,7 @@ check($A, 'the super administrator sets the days: the page shows them, the chang
         Seed::insert('core_setting', ['param_name' => 'knowledgeassistant_unanswered_days', 'param_value' => '7', 'value_type' => 'int', 'max_size' => 3, 'pack' => 'KnowledgeAssistant', 'regroup' => 99, 'sequence' => 111, 'tenant_id' => 1]);
     }
     $r = hit('/savekeep', ['level' => 'god'], ['token' => 'tok', 'days' => '30']);
-    $page = hit('/usage', ['level' => 'god']);
+    $page = hit('/usage?tab=settings', ['level' => 'god']);
     $log = (string)@file_get_contents(sys_get_temp_dir() . '/usage_audit.log');
     $tenantRow = Seed::has('core_setting', 'tenant_id') ? (int)Seed::all("SELECT param_value FROM core_setting WHERE param_name = 'knowledgeassistant_unanswered_days' AND tenant_id = 1")[0]['param_value'] : 7;
     if (Seed::has('core_setting', 'tenant_id')) { Seed::exec("DELETE FROM core_setting WHERE param_name = 'knowledgeassistant_unanswered_days' AND tenant_id = 1"); }
@@ -246,7 +284,7 @@ check($A, 'every tenant is listed, also one that used nothing, so that each can 
 check($A, 'the super administrator sets the allowance of one tenant: the row is made, the page shows it, the tenant\'s percentage follows, and the change is audited', function () use ($limitOf, $report, $now, $lastEvent) {
     @unlink(sys_get_temp_dir() . '/usage_audit.log');
     $r = hit('/savetenantlimit', ['level' => 'god'], ['token' => 'tok', 'tenant' => '1', 'limit' => '500']);
-    $page = hit('/usage', ['level' => 'god']);
+    $page = hit('/usage?tab=settings', ['level' => 'god']);
     $one = array_column($report->tenants($now), null, 'id')[1];
     $ev = $lastEvent();
 
@@ -329,12 +367,13 @@ check($A, 'prices: with none set the page shows no money; with prices it shows a
     @unlink(sys_get_temp_dir() . '/usage_audit.log');
     $r = hit('/savecost', ['level' => 'god'], ['token' => 'tok', 'price_chat' => '2', 'price_image' => '40,5', 'price_embedding' => '', 'currency' => '€', 'alert_email' => 'a@example.com, b@example.com']);
     $page = hit('/usage', ['level' => 'god']);
+    $settingsPage = hit('/usage?tab=settings', ['level' => 'god']);
     $summary = $report->summary(null, $now);
     $chat = (int)Seed::all("SELECT SUM(tokens) AS t FROM aicore_usage WHERE tenant_id IS NULL AND kind = 'chat' AND created_at >= '" . date('Y-m-01 00:00:00', $now) . "'")[0]['t'];
     $want = round($chat * 2 / 1000000 + 100000 * 40.5 / 1000000, 4);
     $ev = $lastEvent();
 
-    return strpos($before['body'], '≈') === false && strpos($r['location'], 'costsaved') !== false && abs($summary['cost'] - $want) < 0.0001 && strpos($page['body'], '≈ €') !== false && strpos($page['body'], 'value="a@example.com, b@example.com"') !== false
+    return strpos($before['body'], '≈') === false && strpos($r['location'], 'costsaved') !== false && abs($summary['cost'] - $want) < 0.0001 && strpos($page['body'], '≈ €') !== false && strpos($settingsPage['body'], 'value="a@example.com, b@example.com"') !== false
         && ($ev['event_type'] ?? '') === 'aicore.cost_settings_changed' && strpos((string)($ev['details'] ?? ''), 'example.com') === false && strpos((string)($ev['details'] ?? ''), 'Alert addresses: 2') !== false ? true : json_encode([$summary['cost'], $want, $ev]);
 });
 check($A, 'prices: a negative or text price, a long symbol, a bad address, six addresses and a wrong token are refused and change nothing', function () {

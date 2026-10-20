@@ -12,6 +12,7 @@ Compared with the original LMS (`master`), it changes **231 files**, 22,100 line
 - the scheduler: `scheduler/Kernel.php`, `scheduler/AbstractTask.php`, new `scheduler/Tasks/AiMaintenanceTask.php`;
 - the mobile API: `api/lib/api.course-assistant.php` (new), `api/lib/api.knowledge-ai.php`;
 - **small hooks that put the AI help inside screens the LMS already has**: `appLms/modules/test/test.php` + `templates/standard/layout/appLms/test/test_questions_list.html.twig` (button in the question list of a test), `appLms/modules/faq/faq.php` (link in the FAQ list), `appLms/modules/scorm/scorm.php` (button on the SCORM upload) and `appLms/admin/views/course/maskcourse.php` (the New course form). Without the plugin they change nothing on screen.
+- **new designs of three existing screens (presentation only; no field, route or saved value changed)**: the user selector (`appCore/views/multiuserselector/show.html.twig`, `widget/userselector/views/userselector.php` for the older selector, and a one-word safety default in `appCore/controllers/UserselectorAdmController.php` for a new selection with the Everyone choice) and the columns step of the report builder (`appLms/admin/modules/report/report.php`, new `report_columns_design.php`).
 
 Everything else is inside `plugins/`:
 

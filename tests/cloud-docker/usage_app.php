@@ -26,5 +26,5 @@ $c = (new ReflectionClass('TestAicoreAdm'))->newInstanceWithoutConstructor();
 $c->init();
 if ($path === '/savelimit') { $c->savelimit(); return; }
 if ($path === '/savekeep') { $c->savekeep(); return; }
-foreach (['savetenantlimit', 'savedefaulttenantlimit', 'savecost'] as $action) { if ($path === '/' . $action) { $c->$action(); return; } }
+foreach (['savetenantlimit', 'savedefaulttenantlimit', 'savecost', 'savesettings'] as $action) { if ($path === '/' . $action) { $c->$action(); return; } }
 $c->usage();

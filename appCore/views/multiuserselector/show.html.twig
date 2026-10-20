@@ -56,6 +56,13 @@
 .mus table.multiuserselector input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--color-primary); }
 .mus table.multiuserselector thead input.searchbar { margin-top: 6px; width: 100%; height: 34px; padding: 0 10px; border: 1px solid var(--mus-line); border-radius: 6px; font-weight: 400; }
 .mus-pick .dataTables_scrollBody { border: 0 !important; }
+.mus .dataTables_scrollBody thead th, .mus .dataTables_scrollBody thead td { height: 0 !important; padding-top: 0 !important; padding-bottom: 0 !important; border: 0 !important; line-height: 0 !important; overflow: hidden; }
+.mus .dataTables_scrollBody thead .searchbar, .mus .dataTables_scrollBody thead input { display: none !important; }
+.mus table.multiuserselector tbody tr:nth-child(odd) td, .mus table.multiuserselector tbody tr:nth-child(even) td { background: #fff; }
+.mus table.multiuserselector tbody tr:hover td { background: color-mix(in srgb, var(--color-primary) 4%, #ffffff); }
+.mus table.multiuserselector tbody tr.selected td { background: var(--mus-soft); }
+.mus table.multiuserselector thead th.select-checkbox, .mus table.multiuserselector tbody td.select-checkbox { width: 44px; text-align: center; }
+.mus table.multiuserselector thead input[type=checkbox], .mus table.multiuserselector tbody input[type=checkbox] { appearance: auto; opacity: 1; position: static; margin: 0; }
 .mus .dataTables_wrapper .paginate_button { border-radius: 6px; }
 
 .mus-footer { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 20px; border: 1px solid var(--mus-line); border-radius: 12px; background: #fff; }

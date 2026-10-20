@@ -8,6 +8,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
+require_once _plugins_ . '/Emaillogger/lib/EmailLogRedactor.php';
 
 Events::listen('core.emaillogger.log', function ($event) {
     $recipient = $event['recipient'];
@@ -28,6 +29,13 @@ Events::listen('core.emaillogger.log', function ($event) {
 
     // Logging must never interrupt delivery to the remaining recipients.
     try {
+        // Redact OTPs, reset links and tokens before they reach the database.
+        $isHtml = array_key_exists('is_html', $extra['params'] ?? []) ? (bool)$extra['params']['is_html'] : $body !== strip_tags($body);
+        $body = \Plugin\Emaillogger\EmailLogRedactor::redact($body, $isHtml);
+        $subject = \Plugin\Emaillogger\EmailLogRedactor::redact($subject);
+        $errorMessage = \Plugin\Emaillogger\EmailLogRedactor::redact((string)$errorMessage);
+        $extra = \Plugin\Emaillogger\EmailLogRedactor::redactValue($extra);
+
         $emailLogModel = new EmailloggerAlms();
         $emailLogModel->logEmail($recipient, $sender, $subject, $body, $status, $extra, $errorMessage);
     } catch (\Throwable $e) {

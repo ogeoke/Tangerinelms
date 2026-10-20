@@ -16,6 +16,7 @@ use FormaLms\lib\Helpers\HelperTool;
 use FormaLms\lib\Mailer\Handlers\MailTemplateHandler;
 use \PHPMailer\PHPMailer\PHPMailer;
 use FormaLms\lib\Mailer\Handlers\SmtpHandler;
+use FormaLms\lib\Mailer\Handlers\ApiHandler;
 use FormaLms\lib\Get;
 
 require_once _base_ . '/lib/lib.aclmanager.php';
@@ -620,46 +621,19 @@ class FormaMailer extends PHPMailer
 
     private function getMailDriver()
     {
-        return \FormaLms\lib\Get::cfg("mail_driver",'smtp') ?? 'smtp';
+        return ApiHandler::resolveDriver(function_exists('is1Gov') && is1Gov(), \FormaLms\lib\Get::cfg('mail_driver', 'smtp'));
     }
 
     private function sendViaApi($recipient, $subject, $body, $sender = null, $attachments = [])
     {
-        global $cfg;
+        $api = new ApiHandler(
+            \FormaLms\lib\Get::cfg('mail_api_url', ''),
+            \FormaLms\lib\Get::cfg('mail_api_sender', $sender)
+        );
+        // send the rendered message (template + footer), same content SMTP delivers
+        $error = $api->send($recipient, $subject, $this->Body ?: $body, $attachments);
+        $this->ErrorInfo = (string) $error;
 
-        $url = \FormaLms\lib\Get::cfg("mail_api_url",'');
-        $sender = \FormaLms\lib\Get::cfg("mail_api_sender",$sender);
-
-        $postFields = [
-            "sender" => $sender,
-            "recipient" => $recipient,
-            "subject" => $subject,
-            "body" => $body
-        ];
-
-        foreach ($attachments as $i => $file) {
-            if (file_exists($file)) {
-                $postFields["attachment[$i]"] = new \CURLFile($file);
-            }
-        }
-
-        $ch = curl_init($url);
-        curl_setopt_array($ch, [
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_POST => true,
-            CURLOPT_POSTFIELDS => $postFields,
-            CURLOPT_TIMEOUT => 30
-        ]);
-
-        $response = curl_exec($ch);
-        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
-
-        if ($httpCode == 200) {
-            return true;
-        }
-
-        return false;
+        return $error === null;
     }
 }
-

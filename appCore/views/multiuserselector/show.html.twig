@@ -1,4 +1,5 @@
-{% macro t(key, fallback, module) %}{% set v = Lang_translate(key, module|default('standard')) %}{% if v == key or v is empty %}{{ fallback }}{% else %}{{ v }}{% endif %}{% endmacro %}
+{# a text with a key; the English given here is used when the language has no text for the key (the LMS then answers with the key made readable, or with the key) #}
+{% macro t(key, fallback, module) %}{% set v = Lang_translate(key, module|default('standard')) %}{% set readable = key|trim('_')|lower|replace({'_': ' '}) %}{% if v == key or v is empty or v|lower == readable %}{{ fallback }}{% else %}{{ v }}{% endif %}{% endmacro %}
 {% import _self as m %}
 <style>
 /* The user selector: one look for every place that picks users, groups, org chart branches or roles. Inline on purpose: style_override.css is cached under an unchanged ?v= URL. */
@@ -25,7 +26,8 @@
 .mus .nav-pills > li { margin: 0; float: none; }
 .mus .nav-pills > li > a { display: block; padding: 14px 16px; margin-bottom: -1px; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: transparent; color: var(--mus-muted); font-size: 17px; text-decoration: none; }
 .mus .nav-pills > li > a em { font-style: normal; }
-.mus .nav-pills > li.active > a, .mus .nav-pills > li > a.active { border-bottom-color: var(--color-primary); background: transparent; color: var(--color-primary); font-weight: 600; }
+.mus .nav-pills > li.active > a, .mus .nav-pills > li > a.active, .mus .nav-pills > li.active > a:focus, .mus .nav-pills > li > a.nav-link.active { border-bottom-color: var(--color-primary) !important; background: transparent !important; color: var(--color-primary) !important; font-weight: 600; }
+.mus .nav-pills > li > a:hover { background: var(--mus-soft); color: #1f2a24; }
 .mus .tab-content { padding: 16px 20px 6px; box-shadow: none; background: transparent; }
 .mus .tab-content.app-card_shadow { box-shadow: none; }
 .mus-bar { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; }

@@ -133,4 +133,4 @@ echo getContentHeader('Tags Management', [['label' => 'Knowledge Repository', 'u
         </div>
     <?php endif; ?></div>
 <script>var krConfig = <?= $krJson(['ajaxUrl' => $ajaxUrl, 'authenticRequest' => $authenticRequest, 'lang' => new stdClass()]) ?>;</script>
-<script src="<?= $krEscape(\FormaLms\lib\Get::rel_path('base')) ?>/plugins/KnowledgeRepository/assets/knowledgerepo.admin.js"></script>
+<script src="<?= $krEscape(\FormaLms\lib\Get::rel_path('base')) ?>/plugins/KnowledgeRepository/assets/knowledgerepo.admin.js?v=<?= (int)@filemtime(dirname(__DIR__, 4) . '/assets/knowledgerepo.admin.js') ?>"></script>

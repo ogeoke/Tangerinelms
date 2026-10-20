@@ -57,6 +57,23 @@
         return d.innerHTML;
     }
 
+    // Icons are Lucide: <i data-lucide> placeholders become <svg> only when createIcons() runs, so markup added
+    // or changed after page load must be refreshed, and an icon is changed by swapping its placeholder.
+    function refreshIcons(root) {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+            try { window.lucide.createIcons({ root: root || document }); } catch (e) { /* icons are decorative */ }
+        }
+    }
+
+    function setIcon(host, name) {
+        if (!host) { return; }
+        var placeholder = document.createElement('i');
+        placeholder.setAttribute('data-lucide', name);
+        var current = host.querySelector('svg, i');
+        if (current) { current.replaceWith(placeholder); } else { host.appendChild(placeholder); }
+        refreshIcons(host);
+    }
+
     function debounce(fn, ms) {
         var t;
         return function () {
@@ -452,8 +469,8 @@
                 var node = tmp.firstElementChild;
                 wrap.appendChild(node);
                 node.classList.remove('collapsed-block');
-                var editIcon = node.querySelector('[data-action="toggle-block"] i');
-                if (editIcon) { editIcon.className = 'fas fa-times'; }
+                setIcon(node.querySelector('[data-action="toggle-block"]'), 'x');
+                refreshIcons(node);
                 if (typeof initTinyMCEAll === 'function') { initTinyMCEAll(); }
                 var fileUploader = node.querySelector('.knr-file-upload');
                 if (fileUploader) { initFileContentUploader(fileUploader); }
@@ -463,18 +480,15 @@
 
     $(document).on('click', '[data-action="toggle-block"]', function () {
         var block = this.closest('.kr-block');
-        var icon = this.querySelector('i');
         block.classList.toggle('collapsed-block');
-        icon.className = block.classList.contains('collapsed-block')
-            ? 'fas fa-pencil-alt' : 'fas fa-times';
+        setIcon(this, block.classList.contains('collapsed-block') ? 'pencil' : 'x');
     });
 
     $(document).on('click', '.kr-save-block', function () {
         var block = this.closest('.kr-block');
         saveBlock(block).then(function () {
             block.classList.add('collapsed-block');
-            var icon = block.querySelector('[data-action="toggle-block"] i');
-            if (icon) { icon.className = 'fas fa-pencil-alt'; }
+            setIcon(block.querySelector('[data-action="toggle-block"]'), 'pencil');
         }).catch(function () {});
     });
 
@@ -581,16 +595,17 @@
         item.innerHTML = '<input type="hidden" class="kr-faq-id" value="" />' +
             '<input type="hidden" class="kr-faq-sort-order" value="" />' +
             '<div class="kr-faq-item-header">' +
-            '<span class="kr-faq-item-drag" title="Drag to reorder"><i class="fas fa-grip-vertical"></i></span>' +
+            '<span class="kr-faq-item-drag" title="Drag to reorder"><i data-lucide="grip-vertical"></i></span>' +
             '<span class="kr-faq-item-number"></span><strong class="kr-faq-item-summary">' + escHtml(question || 'New FAQ item') + '</strong>' +
-            '<button type="button" class="kr-btn-icon" data-faq-action="up" title="Move up"><i class="fas fa-arrow-up"></i></button>' +
-            '<button type="button" class="kr-btn-icon" data-faq-action="down" title="Move down"><i class="fas fa-arrow-down"></i></button>' +
-            '<button type="button" class="kr-btn-icon" data-faq-action="toggle" title="Expand or collapse"><i class="fas fa-chevron-up"></i></button>' +
-            '<button type="button" class="kr-btn-icon" data-faq-action="duplicate" title="Duplicate"><i class="fas fa-copy"></i></button>' +
-            '<button type="button" class="kr-btn-icon kr-del" data-faq-action="delete" title="Delete"><i class="fas fa-trash"></i></button></div>' +
+            '<button type="button" class="kr-btn-icon" data-faq-action="up" title="Move up"><i data-lucide="arrow-up"></i></button>' +
+            '<button type="button" class="kr-btn-icon" data-faq-action="down" title="Move down"><i data-lucide="arrow-down"></i></button>' +
+            '<button type="button" class="kr-btn-icon" data-faq-action="toggle" title="Expand or collapse"><i data-lucide="chevron-up"></i></button>' +
+            '<button type="button" class="kr-btn-icon" data-faq-action="duplicate" title="Duplicate"><i data-lucide="copy"></i></button>' +
+            '<button type="button" class="kr-btn-icon kr-del" data-faq-action="delete" title="Delete"><i data-lucide="trash-2"></i></button></div>' +
             '<div class="kr-faq-item-body"><label class="form-label fw-bold">Question *</label>' +
             '<input type="text" class="form-control kr-faq-question" maxlength="1000" value="' + escHtml(question || '') + '" />' +
             '<label class="form-label fw-bold mt-3">Answer *</label><textarea id="' + uid + '" class="tinymce_simple kr-faq-answer" rows="7" style="width:100%">' + escHtml(answer || '') + '</textarea></div>';
+        refreshIcons(item);
         return item;
     }
 
@@ -841,7 +856,7 @@
         var block = this.closest('.kr-block');
         if (action === 'toggle') {
             item.classList.toggle('is-open');
-            this.querySelector('i').className = item.classList.contains('is-open') ? 'fas fa-chevron-up' : 'fas fa-chevron-down';
+            setIcon(this, item.classList.contains('is-open') ? 'chevron-up' : 'chevron-down');
         } else if (action === 'up' && item.previousElementSibling) {
             item.parentNode.insertBefore(item, item.previousElementSibling);
         } else if (action === 'down' && item.nextElementSibling) {
@@ -1025,15 +1040,15 @@
     }
 
     function fileIcon(extension) {
-        if (extension === 'pdf') { return 'fa-file-pdf'; }
-        if (['doc', 'docx'].indexOf(extension) !== -1) { return 'fa-file-word'; }
-        if (['xls', 'xlsx', 'csv'].indexOf(extension) !== -1) { return 'fa-file-excel'; }
-        if (['ppt', 'pptx'].indexOf(extension) !== -1) { return 'fa-file-powerpoint'; }
-        if (extension === 'zip') { return 'fa-file-archive'; }
-        if (['jpg', 'jpeg', 'png', 'gif'].indexOf(extension) !== -1) { return 'fa-file-image'; }
-        if (extension === 'txt') { return 'fa-file-alt'; }
-        if (['mp4', 'webm', 'mov'].indexOf(extension) !== -1) { return 'fa-file-video'; }
-        return 'fa-file';
+        if (extension === 'pdf') { return 'file-text'; }
+        if (['doc', 'docx'].indexOf(extension) !== -1) { return 'file-text'; }
+        if (['xls', 'xlsx', 'csv'].indexOf(extension) !== -1) { return 'file-spreadsheet'; }
+        if (['ppt', 'pptx'].indexOf(extension) !== -1) { return 'presentation'; }
+        if (extension === 'zip') { return 'file-archive'; }
+        if (['jpg', 'jpeg', 'png', 'gif'].indexOf(extension) !== -1) { return 'file-image'; }
+        if (extension === 'txt') { return 'file-text'; }
+        if (['mp4', 'webm', 'mov'].indexOf(extension) !== -1) { return 'file-video'; }
+        return 'file';
     }
 
     function validatePendingFile(file, uploader) {
@@ -1058,7 +1073,7 @@
         var size = pending ? formatFileSize(fileData.size) : fileData.formatted_size;
         empty.classList.add('d-none');
         selected.classList.remove('d-none');
-        selected.querySelector('.knr-selected-file-icon i').className = 'fas ' + fileIcon(extension);
+        setIcon(selected.querySelector('.knr-selected-file-icon'), fileIcon(extension));
         selected.querySelector('.knr-selected-file-name').textContent = name;
         selected.querySelector('.knr-selected-file-meta').textContent = extension.toUpperCase() + ' • ' + size;
         download.classList.toggle('d-none', pending || !fileData.download_url);
@@ -1187,16 +1202,17 @@
             row.className = 'kr-file-item';
             row.setAttribute('data-id', json.attachment.id);
             row.innerHTML =
-                '<div class="kr-file-icon"><i class="fas fa-file"></i></div>' +
+                '<div class="kr-file-icon"><i data-lucide="file"></i></div>' +
                 '<div class="kr-file-info">' +
                     '<div class="kr-file-name">' + escHtml(json.attachment.original_filename) + '</div>' +
                     '<div class="kr-file-meta">' + (json.attachment.file_size || '') + '</div>' +
                 '</div>' +
                 '<div class="kr-file-actions">' +
-                    '<a href="' + json.attachment.download_url + '" class="btn btn-sm btn-outline-secondary" title="Download"><i class="fas fa-download"></i></a>' +
-                    '<button type="button" class="btn btn-sm btn-outline-danger kr-del-attachment" data-id="' + json.attachment.id + '" title="Delete"><i class="fas fa-times"></i></button>' +
+                    '<a href="' + json.attachment.download_url + '" class="btn btn-sm btn-outline-secondary" title="Download"><i data-lucide="download"></i></a>' +
+                    '<button type="button" class="btn btn-sm btn-outline-danger kr-del-attachment" data-id="' + json.attachment.id + '" title="Delete"><i data-lucide="x"></i></button>' +
                 '</div>';
             list.appendChild(row);
+            refreshIcons(row);
         });
     });
 
@@ -1278,13 +1294,14 @@
                 var row = document.createElement('div');
                 row.className = 'knr-related-item';
                 row.innerHTML =
-                    '<span class="knr-related-item__icon" aria-hidden="true"><i class="fas fa-file-alt"></i></span>' +
+                    '<span class="knr-related-item__icon" aria-hidden="true"><i data-lucide="file-text"></i></span>' +
                     '<span class="knr-related-item__content">' +
                         '<span class="knr-related-item__title">' + escHtml(title) + '</span>' +
                         '<span class="knr-related-item__meta">' + escHtml([typeLabel, statusLabel].filter(Boolean).join(' • ')) + '</span>' +
                     '</span>' +
-                    '<button type="button" class="knr-related-item__remove" data-id="' + id + '" aria-label="Remove ' + escHtml(title) + '" title="Remove"><i class="fas fa-times" aria-hidden="true"></i></button>';
+                    '<button type="button" class="knr-related-item__remove" data-id="' + id + '" aria-label="Remove ' + escHtml(title) + '" title="Remove"><i data-lucide="x" aria-hidden="true"></i></button>';
                 selected.appendChild(row);
+                refreshIcons(row);
             });
         }
 
@@ -1454,7 +1471,7 @@
         });
         this.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
         this.setAttribute('aria-label', (collapsed ? 'Expand ' : 'Collapse ') + this.closest('tr').querySelector('.kr-category-name span:last-child').textContent);
-        this.querySelector('i').className = collapsed ? 'fas fa-chevron-right' : 'fas fa-chevron-down';
+        setIcon(this, collapsed ? 'chevron-right' : 'chevron-down');
     });
 
     $(document).on('click', '.kr-cat-move-up, .kr-cat-move-down', function () {

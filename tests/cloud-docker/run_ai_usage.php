@@ -88,45 +88,7 @@ check($A, 'by tenant: named from the domain configuration, else by number; the p
 $appPort = 18085;
 $env = array_merge(getenv(), ['TEST_USER' => (string)$god, 'EVENT_LOG' => sys_get_temp_dir() . '/usage_audit.log']);
 $server = proc_open(['php', '-S', "127.0.0.1:$appPort", __DIR__ . '/usage_app.php'], [0 => ['file', '/dev/null', 'r'], 1 => ['file', sys_get_temp_dir() . "/usage_$appPort.log", 'w'], 2 => ['file', sys_get_temp_dir() . "/usage_$appPort.log", 'a']], $pipes, __DIR__, $env);
-register_shutdown_function(function () use ($server) { check($A, 'the Settings tab saves everything with one button: allowance, default, tenant, prices, alerts and days, each change audited, nothing else touched', function () use ($limit, $keep, $limitOf) {
-    @unlink(sys_get_temp_dir() . '/usage_audit.log');
-    $post = ['token' => 'tok', 'limit' => '7000', 'default_limit' => '', 'tenant_limit' => ['1' => '800'], 'days' => '15', 'price_chat' => '3', 'price_image' => '', 'price_embedding' => '', 'currency' => '€', 'alert_email' => 'x@example.com'];
-    $r = hit('/savesettings', ['level' => 'god'], $post);
-    $page = hit('/usage?tab=settings', ['level' => 'god']);
-    $log = (string)@file_get_contents(sys_get_temp_dir() . '/usage_audit.log');
-    $events = [];
-    foreach (array_filter(explode("\n", $log)) as $line) { $e = json_decode($line, true); if ($e) { $events[] = $e['event_type']; } }
-    sort($events);
-    $want = ['aicore.cost_settings_changed', 'aicore.limit_changed', 'aicore.tenant_limit_changed', 'aicore.unanswered_days_changed'];
-
-    return $limit() === 7000 && $keep() === 15 && $limitOf(1) === 800 && strpos($r['location'], 'tab=settings&msg=allsaved') !== false && strpos($page['body'], 'value="7000"') !== false && strpos($page['body'], 'name="tenant_limit[1]"') !== false
-        && count(array_intersect($want, $events)) === 4 && strpos($log, 'x@example.com') === false ? true : json_encode([$limit(), $keep(), $limitOf(1), $r['location'], $events]);
-});
-check($A, 'the Settings tab: one wrong value saves nothing at all, and a wrong token or a refused user change nothing', function () use ($limit, $keep, $limitOf) {
-    $good = ['token' => 'tok', 'limit' => '1234', 'default_limit' => '', 'tenant_limit' => ['1' => '900'], 'days' => '20', 'price_chat' => '4', 'price_image' => '', 'price_embedding' => '', 'currency' => '$', 'alert_email' => ''];
-    $bads = ['limit' => 'abc', 'days' => '400', 'default_limit' => '1.5', 'price_chat' => 'free', 'currency' => 'EURO!', 'alert_email' => 'nobody'];
-    $out = [];
-    foreach ($bads as $field => $value) { $out[] = hit('/savesettings', ['level' => 'god'], [$field => $value] + $good); }
-    $out[] = hit('/savesettings', ['level' => 'god'], ['tenant_limit' => ['4242' => '10']] + $good);
-    $wrong = hit('/savesettings', ['level' => 'god'], ['token' => 'wrong'] + $good);
-    $refused = hit('/savesettings', ['level' => 'admin'], $good);
-    $ok = true;
-    foreach ($out as $r) { $ok = $ok && strpos($r['location'], 'invalid') !== false && strpos($r['location'], 'tab=settings') !== false; }
-
-    return $ok && $wrong['status'] === 400 && $refused['status'] === 403 && $limit() === 7000 && $keep() === 15 && $limitOf(1) === 800 ? true : json_encode([array_column($out, 'location'), $wrong['status'], $refused['status'], $limit(), $keep(), $limitOf(1)]);
-});
-check($A, 'a month in the past counts only its own days, and the page names it', function () {
-    Seed::exec("DELETE FROM aicore_usage WHERE plugin = 'pastmonthcheck'");
-    $past = date('Y-m-15 12:00:00', strtotime('first day of last month'));
-    Seed::insert('aicore_usage', ['tenant_id' => null, 'plugin' => 'pastmonthcheck', 'kind' => 'chat', 'tokens' => 4321, 'created_at' => $past]);
-    $key = date('Y-m', strtotime('first day of last month'));
-    $last = hit('/usage?month=' . $key, ['level' => 'god']);
-    $now = hit('/usage', ['level' => 'god']);
-    Seed::exec("DELETE FROM aicore_usage WHERE plugin = 'pastmonthcheck'");
-
-    return strpos($last['body'], '4,321') !== false && strpos($last['body'], date('F Y', strtotime('first day of last month'))) !== false && strpos($now['body'], 'pastmonthcheck') === false ? true : substr(strip_tags($last['body']), 0, 300);
-});
-proc_terminate($server); });
+register_shutdown_function(function () use ($server) { proc_terminate($server); });
 for ($i = 0; $i < 50; $i++) { if (@fsockopen('127.0.0.1', $appPort)) { break; } usleep(100000); }
 @unlink(sys_get_temp_dir() . '/usage_audit.log');
 function hit(string $path, array $cookies = [], ?array $post = null): array
@@ -387,6 +349,44 @@ check($A, 'prices: a negative or text price, a long symbol, a bad address, six a
     foreach ($out as $r) { $ok = $ok && strpos($r['location'], 'costinvalid') !== false; }
 
     return $ok && $wrong['status'] === 400 && $value === '2' ? true : json_encode([array_column($out, 'location'), $wrong['status'], $value]);
+});
+check($A, 'the Settings tab saves everything with one button: allowance, default, tenant, prices, alerts and days, each change audited, nothing else touched', function () use ($limit, $keep, $limitOf) {
+    @unlink(sys_get_temp_dir() . '/usage_audit.log');
+    $post = ['token' => 'tok', 'limit' => '7000', 'default_limit' => '', 'tenant_limit' => ['1' => '800'], 'days' => '15', 'price_chat' => '3', 'price_image' => '', 'price_embedding' => '', 'currency' => '€', 'alert_email' => 'x@example.com'];
+    $r = hit('/savesettings', ['level' => 'god'], $post);
+    $page = hit('/usage?tab=settings', ['level' => 'god']);
+    $log = (string)@file_get_contents(sys_get_temp_dir() . '/usage_audit.log');
+    $events = [];
+    foreach (array_filter(explode("\n", $log)) as $line) { $e = json_decode($line, true); if ($e) { $events[] = $e['event_type']; } }
+    sort($events);
+    $want = ['aicore.cost_settings_changed', 'aicore.limit_changed', 'aicore.tenant_limit_changed', 'aicore.unanswered_days_changed'];
+
+    return $limit() === 7000 && $keep() === 15 && $limitOf(1) === 800 && strpos($r['location'], 'tab=settings&msg=allsaved') !== false && strpos($page['body'], 'value="7000"') !== false && strpos($page['body'], 'name="tenant_limit[1]"') !== false
+        && count(array_intersect($want, $events)) === 4 && strpos($log, 'x@example.com') === false ? true : json_encode([$limit(), $keep(), $limitOf(1), $r['location'], $events]);
+});
+check($A, 'the Settings tab: one wrong value saves nothing at all, and a wrong token or a refused user change nothing', function () use ($limit, $keep, $limitOf) {
+    $good = ['token' => 'tok', 'limit' => '1234', 'default_limit' => '', 'tenant_limit' => ['1' => '900'], 'days' => '20', 'price_chat' => '4', 'price_image' => '', 'price_embedding' => '', 'currency' => '$', 'alert_email' => ''];
+    $bads = ['limit' => 'abc', 'days' => '400', 'default_limit' => '1.5', 'price_chat' => 'free', 'currency' => 'EURO!', 'alert_email' => 'nobody'];
+    $out = [];
+    foreach ($bads as $field => $value) { $out[] = hit('/savesettings', ['level' => 'god'], [$field => $value] + $good); }
+    $out[] = hit('/savesettings', ['level' => 'god'], ['tenant_limit' => ['4242' => '10']] + $good);
+    $wrong = hit('/savesettings', ['level' => 'god'], ['token' => 'wrong'] + $good);
+    $refused = hit('/savesettings', ['level' => 'admin'], $good);
+    $ok = true;
+    foreach ($out as $r) { $ok = $ok && strpos($r['location'], 'invalid') !== false && strpos($r['location'], 'tab=settings') !== false; }
+
+    return $ok && $wrong['status'] === 400 && $refused['status'] === 403 && $limit() === 7000 && $keep() === 15 && $limitOf(1) === 800 ? true : json_encode([array_column($out, 'location'), $wrong['status'], $refused['status'], $limit(), $keep(), $limitOf(1)]);
+});
+check($A, 'a month in the past counts only its own days, and the page names it', function () {
+    Seed::exec("DELETE FROM aicore_usage WHERE plugin = 'pastmonthcheck'");
+    $past = date('Y-m-15 12:00:00', strtotime('first day of last month'));
+    Seed::insert('aicore_usage', ['tenant_id' => null, 'plugin' => 'pastmonthcheck', 'kind' => 'chat', 'tokens' => 4321, 'created_at' => $past]);
+    $key = date('Y-m', strtotime('first day of last month'));
+    $last = hit('/usage?month=' . $key, ['level' => 'god']);
+    $now = hit('/usage', ['level' => 'god']);
+    Seed::exec("DELETE FROM aicore_usage WHERE plugin = 'pastmonthcheck'");
+
+    return strpos($last['body'], '4,321') !== false && strpos($last['body'], date('F Y', strtotime('first day of last month'))) !== false && strpos($now['body'], 'pastmonthcheck') === false ? true : substr(strip_tags($last['body']), 0, 300);
 });
 proc_terminate($server);
 finish(__DIR__ . '/out/ai_usage_' . getDatabaseDriver() . '.json');

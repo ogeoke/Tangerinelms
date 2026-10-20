@@ -599,7 +599,7 @@ class OneGovAuthService
 
         // 2. Fallback: lookup by email restricted to tenant
         if (!empty($email)) {
-            $orgId = !empty($tenantId) ? $this->getOrgIdByTenantId($tenantId) : null;
+            $orgId = !empty($tenantId) && !$this->isPlatformAdmin($userData) ? $this->getOrgIdByTenantId($tenantId) : null;
             $userInfo = $aclManager->getUserByEmail(strtolower(trim($email)), $orgId);
             if ($userInfo !== false) {
                 // Associate onegov_id with this existing account
@@ -610,6 +610,18 @@ class OneGovAuthService
         }
 
         return null;
+    }
+
+    /**
+     * Whether 1Gov is sending this user as a Super Administrator.
+     *
+     * Every 1Gov Super Administrator is profiled as a base (platform-level) Super Administrator: never tied to
+     * an organization, never given a tenant_id, and kept on the base domain, so a single 1Gov login covers
+     * all user levels. The trust anchor is the validated 1Gov token (validateToken()).
+     */
+    private function isPlatformAdmin(array $userData): bool
+    {
+        return $this->mapPermissionLevel($userData['permissions'] ?? '') === 'godadmin';
     }
 
     /**
@@ -634,6 +646,15 @@ class OneGovAuthService
      * @param int $idst  The user's idst
      * @param int $orgId The orgId from core_domain_configs
      */
+    private function releaseFromTenant(int $idst): void
+    {
+        if ($idst <= 0 || !sql_column_exists('core_user', 'tenant_id')) {
+            return;
+        }
+
+        sql_query('UPDATE core_user SET tenant_id = NULL WHERE idst = ' . $idst . ' AND tenant_id IS NOT NULL');
+    }
+
     private function setTenantId(int $idst, int $orgId): void
     {
         if (!sql_column_exists('core_user', 'tenant_id')) {
@@ -661,11 +682,13 @@ class OneGovAuthService
         $lastName = $userData['lastname'] ?? '';
         $tenantId = $userData['tenantId'] ?? '';
 
-        // A 1Gov user must belong to an organization already configured in LMS.
+        // A 1Gov user must belong to an organization already configured in LMS, except a trusted platform
+        // Super Administrator (see isPlatformAdmin()), who stays outside every organization.
         // Validate this before registering anything so an invalid tenant cannot
         // leave behind an unassigned user account.
-        $orgId = !empty($tenantId) ? $this->getOrgIdByTenantId($tenantId) : false;
-        if ($orgId === false) {
+        $platformAdmin = $this->isPlatformAdmin($userData);
+        $orgId = !empty($tenantId) && !$platformAdmin ? $this->getOrgIdByTenantId($tenantId) : false;
+        if ($orgId === false && !$platformAdmin) {
             $this->lastAuthenticationError = 'Your organization is not configured in the LMS. Please contact your administrator.';
             self::logSsoError('Cannot import 1Gov user: organization not found', [
                 'tenantId' => $tenantId,
@@ -675,7 +698,7 @@ class OneGovAuthService
             return false;
         }
 
-        $username = $this->generateUsername($email, $firstName, $lastName, $tenantId);
+        $username = $this->generateUsername($email, $firstName, $lastName, $platformAdmin ? '' : $tenantId);
 
         // Determine the internal permission level from the 1Gov permissions string
         $level = $this->mapPermissionLevel($userData['permissions'] ?? '');
@@ -719,8 +742,10 @@ class OneGovAuthService
         // Store onegov_id (token from 1Gov API)
         $this->associateOneGovId($idst, $onegovId);
 
-        // Set tenant_id to the orgId from core_domain_configs
-        $this->setTenantId($idst, $orgId);
+        // Set tenant_id to the orgId from core_domain_configs (platform administrators have none)
+        if ($orgId !== false) {
+            $this->setTenantId($idst, $orgId);
+        }
 
         // Set lastenter (following registerLdapUser pattern)
         $aclManager->updateUser(
@@ -859,7 +884,7 @@ class OneGovAuthService
         $aclManager->addToGroup($group, $idst);
 
         // Resolve tenant and add to the correct org chart node
-        $tenantId = $userData['tenantId'] ?? '';
+        $tenantId = $this->isPlatformAdmin($userData) ? '' : ($userData['tenantId'] ?? '');
         $entities = [];
 
         if (!empty($tenantId)) {
@@ -1005,11 +1030,13 @@ class OneGovAuthService
        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
        $session->set(self::SESSION_KEY_ONEGOV_TOKEN, $token);
        $session->set(self::SESSION_KEY_ONEGOV_LOGIN, true);
-       $session->set(self::SESSION_KEY_ONEGOV_TENANT_ID, $userData['tenantId'] ?? '');
+       // a platform administrator has no tenant: keep the session on the base domain
+       $sessionTenantId = $this->isPlatformAdmin($userData) ? '' : ($userData['tenantId'] ?? '');
+       $session->set(self::SESSION_KEY_ONEGOV_TENANT_ID, $sessionTenantId);
        $session->save();
 
        // Set tenant context for multi-tenant functionality
-       $tenantId = $userData['tenantId'] ?? '';
+       $tenantId = $sessionTenantId;
 
        if (!empty($tenantId)) {
            $orgId = $this->getOrgIdByTenantId($tenantId);
@@ -1071,8 +1098,13 @@ class OneGovAuthService
             // User exists — update permission level if it changed
             $this->syncPermissionLevel($userInfo, $userData);
 
-            // Ensure user is in the correct tenant org chart
-            $this->syncTenantOrgGroup($userInfo, $userData);
+            if ($this->isPlatformAdmin($userData)) {
+                // trusted platform administrator: release the account from any organization binding
+                $this->releaseFromTenant((int) ($userInfo[ACL_INFO_IDST] ?? 0));
+            } else {
+                // Ensure user is in the correct tenant org chart
+                $this->syncTenantOrgGroup($userInfo, $userData);
+            }
         }
 
         // Check user is not suspended

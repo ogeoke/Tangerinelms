@@ -1075,6 +1075,21 @@ class OneGovAuthService
         // Find or create the user
         $userInfo = $this->findUser($userData);
 
+        if (class_exists('ApplicationLogger')) {
+            \ApplicationLogger::logInfo('[1GOV SSO] login attempt', [
+                'email' => $userData['email'] ?? '',
+                'permissions' => $userData['permissions'] ?? '',
+                'tenantId' => $userData['tenantId'] ?? '',
+                'platformAdmin' => $this->isPlatformAdmin($userData),
+                'host' => $_SERVER['HTTP_HOST'] ?? '',
+                'existingUser' => $userInfo ? [
+                    'idst' => $userInfo[ACL_INFO_IDST] ?? null,
+                    'userid' => $userInfo[ACL_INFO_USERID] ?? null,
+                    'tenant_id' => $userInfo['tenant_id'] ?? null,
+                ] : null,
+            ]);
+        }
+
         if ($userInfo === null) {
             // User does not exist — import
             $idst = $this->importUser($userData);

@@ -74,6 +74,7 @@ class Plugin extends \FormaPlugin
         self::registerRequests();
         parent::registerAdminPermissions('/framework/admin/knowledgeassistant/', self::ADMIN_PERMISSIONS);
         self::ensureLmsMenuIcon();
+        self::ensureLmsMenuAudience();
     }
 
     public static function update($pluginName = null, $pluginVersion = null)
@@ -85,6 +86,7 @@ class Plugin extends \FormaPlugin
         self::registerRequests();
         parent::registerAdminPermissions('/framework/admin/knowledgeassistant/', self::ADMIN_PERMISSIONS);
         self::ensureLmsMenuIcon();
+        self::ensureLmsMenuAudience();
         return true;
     }
 
@@ -119,6 +121,17 @@ class Plugin extends \FormaPlugin
             ['moduleName' => 'knowledgeassistant', 'defaultName' => '_KNOWLEDGE_ASSISTANT', 'associatedToken' => 'view', 'mvcPath' => 'lms/knowledgeassistant/show', 'ofPlatform' => 'lms'],
             array_filter([$acl->getGroupST('/framework/level/godadmin'), $acl->getGroupST('/framework/level/admin'), $acl->getGroupST('/framework/level/user')])
         );
+        self::ensureLmsMenuAudience();
+    }
+
+    /** See Knowledge Repository's grantOrgChartAudience(): tenant and 1Gov users sit in an org chart node. */
+    private static function ensureLmsMenuAudience(): void
+    {
+        $acl = \FormaLms\lib\Forma::getAclManager();
+        $role = $acl->getRole(false, '/lms/course/public/knowledgeassistant/view');
+        if ($role !== false && !empty($role[ACL_INFO_IDST]) && class_exists('\\Plugin\\KnowledgeRepository\\Plugin')) {
+            \Plugin\KnowledgeRepository\Plugin::grantOrgChartAudience($acl, (int)$role[ACL_INFO_IDST]);
+        }
     }
 
     private static function ensureLmsMenuIcon(): void

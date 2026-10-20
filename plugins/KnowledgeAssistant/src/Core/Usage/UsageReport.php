@@ -31,7 +31,7 @@ class UsageReport extends SqlRepository
      */
     public function summary(?int $tenant, int $now): array
     {
-        $used = $this->sum($tenant, date('Y-m-01 00:00:00', $now), null);
+        $used = $this->sum($tenant, date('Y-m-01 00:00:00', $now), $this->until($now));
         $previous = $this->sum($tenant, date('Y-m-01 00:00:00', strtotime('first day of last month', $now)), date('Y-m-01 00:00:00', $now));
         $policy = (new AllowancePolicy())->limitFor($tenant);
         $limit = $policy['limit'];
@@ -40,18 +40,18 @@ class UsageReport extends SqlRepository
         return [
             'used' => $used, 'limit' => $limit, 'percent' => $limit > 0 ? (int)floor($used * 100 / $limit) : null, 'previous' => $previous,
             'daysLeft' => (int)ceil(($next - $now) / 86400), 'resetsOn' => date('Y-m-d', $next), 'blocked' => $limit > 0 && $used >= $limit,
-            'source' => $policy['source'], 'cost' => $this->cost($tenant, date('Y-m-01 00:00:00', $now)),
+            'source' => $policy['source'], 'cost' => $this->cost($tenant, date('Y-m-01 00:00:00', $now), $this->until($now)),
         ];
     }
 
     /** @return array[] feature (name), plugin, tokens, calls, share (percent of the month), most tokens first */
     public function byFeature(?int $tenant, int $now): array
     {
-        $rows = $this->rows('SELECT plugin, COUNT(*) AS calls, SUM(tokens) AS tokens FROM aicore_usage WHERE created_at >= ' . $this->q(date('Y-m-01 00:00:00', $now))
+        $rows = $this->rows('SELECT plugin, COUNT(*) AS calls, SUM(tokens) AS tokens FROM aicore_usage WHERE created_at >= ' . $this->q(date('Y-m-01 00:00:00', $now)) . ' AND created_at < ' . $this->q($this->until($now))
             . ' AND ' . $this->site($tenant) . ' GROUP BY plugin');
         $prices = CostEstimator::prices();
         $kinds = [];
-        foreach ($this->rows('SELECT plugin, kind, SUM(tokens) AS tokens FROM aicore_usage WHERE created_at >= ' . $this->q(date('Y-m-01 00:00:00', $now)) . ' AND ' . $this->site($tenant) . ' GROUP BY plugin, kind') as $row) {
+        foreach ($this->rows('SELECT plugin, kind, SUM(tokens) AS tokens FROM aicore_usage WHERE created_at >= ' . $this->q(date('Y-m-01 00:00:00', $now)) . ' AND created_at < ' . $this->q($this->until($now)) . ' AND ' . $this->site($tenant) . ' GROUP BY plugin, kind') as $row) {
             $kinds[(string)$row['plugin']][(string)$row['kind']] = (int)$row['tokens'];
         }
         $total = array_sum(array_map('intval', array_column($rows, 'tokens')));
@@ -72,7 +72,7 @@ class UsageReport extends SqlRepository
     public function byDay(?int $tenant, int $now): array
     {
         $from = strtotime('-' . (self::DAYS - 1) . ' days', strtotime(date('Y-m-d', $now)));
-        $rows = $this->rows('SELECT ' . sql_get_date_format('created_at', 'yyyy-MM-dd') . ' AS usage_day, SUM(tokens) AS tokens FROM aicore_usage WHERE created_at >= ' . $this->q(date('Y-m-d 00:00:00', $from))
+        $rows = $this->rows('SELECT ' . sql_get_date_format('created_at', 'yyyy-MM-dd') . ' AS usage_day, SUM(tokens) AS tokens FROM aicore_usage WHERE created_at >= ' . $this->q(date('Y-m-d 00:00:00', $from)) . ' AND created_at < ' . $this->q(date('Y-m-d 00:00:00', strtotime('+1 day', strtotime(date('Y-m-d', $now)))))
             . ' AND ' . $this->site($tenant) . ' GROUP BY ' . sql_get_date_format('created_at', 'yyyy-MM-dd'));
         $by = [];
         foreach ($rows as $row) {
@@ -93,7 +93,7 @@ class UsageReport extends SqlRepository
      */
     public function tenants(int $now): array
     {
-        $month = $this->q(date('Y-m-01 00:00:00', $now));
+        $month = $this->q(date('Y-m-01 00:00:00', $now)) . ' AND created_at < ' . $this->q($this->until($now));
         $used = [];
         foreach ($this->rows('SELECT tenant_id, COUNT(*) AS calls, SUM(tokens) AS tokens FROM aicore_usage WHERE tenant_id IS NOT NULL AND created_at >= ' . $month . ' GROUP BY tenant_id') as $row) {
             $used[(int)$row['tenant_id']] = ['tokens' => (int)$row['tokens'], 'calls' => (int)$row['calls']];
@@ -123,10 +123,10 @@ class UsageReport extends SqlRepository
     }
 
     /** the estimate in money of a site's month so far, or null when no price is set */
-    private function cost(?int $tenant, string $from): ?float
+    private function cost(?int $tenant, string $from, string $until): ?float
     {
         $kinds = [];
-        foreach ($this->rows('SELECT kind, SUM(tokens) AS tokens FROM aicore_usage WHERE created_at >= ' . $this->q($from) . ' AND ' . $this->site($tenant) . ' GROUP BY kind') as $row) {
+        foreach ($this->rows('SELECT kind, SUM(tokens) AS tokens FROM aicore_usage WHERE created_at >= ' . $this->q($from) . ' AND created_at < ' . $this->q($until) . ' AND ' . $this->site($tenant) . ' GROUP BY kind') as $row) {
             $kinds[(string)$row['kind']] = (int)$row['tokens'];
         }
 
@@ -137,6 +137,12 @@ class UsageReport extends SqlRepository
     public function tenantName(int $id): ?string
     {
         return $this->names([$id])[$id] ?? null;
+    }
+
+    /** the start of the month after the one $now is in: what is counted for a month stops there (so a month in the past counts only its own days) */
+    private function until(int $now): string
+    {
+        return date('Y-m-01 00:00:00', strtotime('first day of next month', strtotime(date('Y-m-01', $now))));
     }
 
     private function sum(?int $tenant, string $from, ?string $before): int

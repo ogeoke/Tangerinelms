@@ -1,0 +1,119 @@
+/* AI usage and limits: the LMS's own colours (--color-primary) and buttons. */
+.aiu-page {
+    --aiu-line: color-mix(in srgb, var(--color-primary) 14%, #ffffff);
+    --aiu-soft: color-mix(in srgb, var(--color-primary) 8%, #ffffff);
+    --aiu-muted: var(--bs-secondary-color, #5f6b66);
+    color: #1f2a24;
+}
+.aiu-page * { box-sizing: border-box; }
+.aiu-page h2 { margin: 0; font-size: 20px; font-weight: 700; color: #1f2a24; }
+.aiu-page .aiu-icon { width: 20px; height: 20px; flex: none; stroke-width: 1.75; }
+.aiu-page .aiu-icon--sm { width: 16px; height: 16px; }
+.aiu-page .aiu-icon--lg { width: 30px; height: 30px; color: var(--color-primary); }
+.aiu-page .aiu-sub, .aiu-page small { color: var(--aiu-muted); font-size: 13.5px; font-weight: 400; }
+.aiu-page .aiu-label { display: block; margin: 0 0 4px; color: var(--aiu-muted); font-size: 14.5px; }
+.aiu-page .aiu-label-strong { display: block; margin: 0 0 6px; font-size: 16px; font-weight: 700; color: #1f2a24; }
+
+.aiu-page .aiu-top { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; margin: 0 0 4px; border-bottom: 1px solid var(--aiu-line); }
+.aiu-page .aiu-tabs { display: flex; gap: 6px; }
+.aiu-page .aiu-tabs a { padding: 10px 16px; border-bottom: 3px solid transparent; color: var(--aiu-muted); font-size: 16px; text-decoration: none; margin-bottom: -1px; }
+.aiu-page .aiu-tabs a.is-active { border-bottom-color: var(--color-primary); color: var(--color-primary); font-weight: 600; }
+.aiu-page .aiu-back { display: inline-flex; align-items: center; gap: 8px; padding: 10px 0; color: var(--color-primary); text-decoration: none; }
+.aiu-page .aiu-top-right { display: flex; align-items: center; gap: 12px; padding-bottom: 8px; flex-wrap: wrap; }
+.aiu-page .aiu-month { display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 0 12px; height: 42px; border: 1px solid var(--aiu-line); border-radius: 8px; background: #fff; }
+.aiu-page .aiu-month select { border: 0; background: transparent; font-size: 15px; height: 40px; padding-right: 8px; }
+.aiu-page .aiu-badge { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 16px; border-radius: 8px; background: var(--aiu-soft); color: #1f2a24; font-size: 15px; }
+.aiu-page .aiu-note { display: flex; align-items: center; gap: 8px; margin: 10px 0 14px; color: var(--aiu-muted); font-size: 13.5px; }
+.aiu-page .aiu-note--right { justify-content: flex-end; }
+
+.aiu-page .aiu-card { margin: 0 0 20px; padding: 20px 22px; border: 1px solid var(--aiu-line); border-radius: 12px; background: #fff; }
+.aiu-page .aiu-card-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 0 0 12px; }
+.aiu-page .aiu-row { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.aiu-page .aiu-form .aiu-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.aiu-page .aiu-row > .aiu-card { margin-bottom: 20px; }
+
+.aiu-page .aiu-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0; margin-top: 14px; }
+.aiu-page .aiu-stat { padding: 20px 24px; }
+.aiu-page .aiu-stat + .aiu-stat { border-left: 1px solid var(--aiu-line); }
+.aiu-page .aiu-big { font-size: 30px; font-weight: 700; line-height: 1.2; color: #1f2a24; }
+.aiu-page .aiu-unit { font-size: 16px; font-weight: 400; color: var(--aiu-muted); }
+.aiu-page .aiu-bar { height: 10px; margin: 10px 0 0; border-radius: 6px; background: var(--aiu-soft); overflow: hidden; }
+.aiu-page .aiu-bar > span { display: block; height: 100%; background: var(--color-primary); }
+.aiu-page .aiu-near .aiu-bar > span { background: #c27c0e; }
+.aiu-page .aiu-over .aiu-bar > span { background: #b3261e; }
+
+.aiu-page .aiu-alert { margin: 14px 0; padding: 10px 14px; border-radius: 8px; border: 1px solid var(--aiu-line); background: #fff; font-size: 14.5px; }
+.aiu-page .aiu-alert.over { background: #fdf3f3; border-color: #e4b4b4; color: #8a2d2d; }
+.aiu-page .aiu-alert.near { background: #fffaeb; border-color: #e7d29a; color: #6b5313; }
+.aiu-page .aiu-alert.ok { background: var(--aiu-soft); }
+
+.aiu-page .aiu-chart { display: flex; gap: 12px; margin-bottom: 8px; }
+.aiu-page .aiu-axis { display: flex; flex-direction: column; justify-content: space-between; height: 190px; text-align: right; color: var(--aiu-muted); font-size: 12.5px; min-width: 34px; }
+.aiu-page .aiu-plot { position: relative; flex: 1 1 auto; min-width: 0; }
+.aiu-page .aiu-grid { position: absolute; inset: 0 0 auto 0; height: 190px; display: flex; flex-direction: column; justify-content: space-between; }
+.aiu-page .aiu-grid i { display: block; border-top: 1px solid var(--aiu-line); height: 0; }
+.aiu-page .aiu-bars { position: relative; display: flex; align-items: flex-end; gap: 3px; height: 190px; }
+.aiu-page .aiu-bars > div { flex: 1 1 0; min-height: 0; background: var(--color-primary); border-radius: 3px 3px 0 0; }
+.aiu-page .aiu-bars > div.zero { background: transparent; }
+.aiu-page .aiu-dates { display: flex; justify-content: space-between; margin-top: 8px; color: var(--aiu-muted); font-size: 12.5px; }
+.aiu-page .aiu-empty { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 22px 10px; text-align: center; }
+.aiu-page .aiu-empty strong { font-size: 16px; }
+.aiu-page .aiu-empty--chart { position: absolute; inset: 0 0 auto 0; height: 190px; justify-content: center; padding: 0; }
+.aiu-page .aiu-empty-icon { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--aiu-soft); }
+
+.aiu-page .aiu-table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+.aiu-page .aiu-table th { padding: 10px 12px; background: var(--aiu-soft); text-align: left; font-weight: 600; }
+.aiu-page .aiu-table td { padding: 10px 12px; border-top: 1px solid var(--aiu-line); }
+.aiu-page .aiu-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+.aiu-page .aiu-strip { display: flex; align-items: center; gap: 24px; margin-top: 14px; padding: 12px 16px; border-radius: 8px; background: var(--aiu-soft); }
+.aiu-page .aiu-strip > div { padding-right: 24px; border-right: 1px solid var(--aiu-line); }
+.aiu-page .aiu-strip .aiu-label { margin: 0; color: #1f2a24; font-weight: 600; }
+.aiu-page .aiu-strip-value { display: block; font-size: 22px; font-weight: 700; }
+.aiu-page .aiu-links { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.aiu-page .aiu-links a { display: flex; align-items: center; gap: 12px; padding: 8px 18px; color: #1f2a24; text-decoration: none; }
+.aiu-page .aiu-links a + a { border-left: 1px solid var(--aiu-line); }
+.aiu-page .aiu-links a:hover { background: var(--aiu-soft); }
+.aiu-page .aiu-links span { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; gap: 2px; }
+.aiu-page .aiu-links strong { font-size: 15px; }
+.aiu-page .aiu-links small { line-height: 1.3; }
+.aiu-page .aiu-chevron { margin-left: auto; color: var(--aiu-muted); }
+.aiu-page .aiu-pill { display: inline-block; align-self: flex-start; margin-top: 4px; padding: 2px 10px; border-radius: 6px; background: var(--aiu-soft); color: var(--color-primary); font-style: normal; font-size: 12.5px; }
+
+/* settings */
+.aiu-page .aiu-field { display: block; margin: 0 0 18px; font-weight: 400; }
+.aiu-page .aiu-field--short input { max-width: 160px; }
+.aiu-page .aiu-field input, .aiu-page .aiu-three input, .aiu-page .aiu-addon input { width: 100%; height: 42px; padding: 0 12px; border: 1px solid var(--aiu-line); border-radius: 8px; background: #fff; font-size: 15px; color: #1f2a24; }
+.aiu-page .aiu-field input:focus, .aiu-page .aiu-three input:focus { outline: 2px solid color-mix(in srgb, var(--color-primary) 35%, transparent); outline-offset: 1px; border-color: var(--color-primary); }
+.aiu-page .aiu-field small { display: block; margin-top: 6px; }
+.aiu-page .aiu-addon { display: flex; }
+.aiu-page .aiu-addon input { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.aiu-page .aiu-addon-text { display: inline-flex; align-items: center; padding: 0 16px; border: 1px solid var(--aiu-line); border-left: 0; border-radius: 0 8px 8px 0; background: var(--aiu-soft); color: var(--aiu-muted); font-size: 15px; white-space: nowrap; }
+.aiu-page .aiu-info { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 14px; padding: 12px 14px; border-radius: 8px; background: var(--aiu-soft); color: var(--aiu-muted); font-size: 13.5px; }
+.aiu-page .aiu-info .aiu-icon { margin-top: 2px; }
+.aiu-page .aiu-fieldset { margin: 0 0 18px; padding: 0; border: 0; }
+.aiu-page .aiu-fieldset legend { float: none; width: auto; padding: 0; border: 0; }
+.aiu-page .aiu-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.aiu-page .aiu-three label { display: block; margin: 0; }
+.aiu-page hr { margin: 6px 0 18px; border: 0; border-top: 1px solid var(--aiu-line); }
+.aiu-page .aiu-retention { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 0; padding: 0; }
+.aiu-page .aiu-retention-main { padding: 20px 22px; border-right: 1px solid var(--aiu-line); }
+.aiu-page .aiu-retention-side { padding: 20px 22px; color: var(--aiu-muted); font-size: 14.5px; align-self: center; }
+.aiu-page .aiu-retention-side p { margin: 0 0 12px; }
+.aiu-page .aiu-keep-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.aiu-page .aiu-keep-row .aiu-addon { flex: 0 1 280px; }
+.aiu-page .aiu-pill.is-on { background: color-mix(in srgb, var(--color-primary) 18%, #ffffff); }
+.aiu-page .aiu-footer { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 14px 22px; border: 1px solid var(--aiu-line); border-radius: 12px; background: #fff; }
+.aiu-page .aiu-footer .forma-button { margin: 0; height: 42px; }
+
+@media (max-width: 1100px) {
+    .aiu-page .aiu-row, .aiu-page .aiu-form .aiu-row { grid-template-columns: minmax(0, 1fr); }
+    .aiu-page .aiu-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .aiu-page .aiu-links a:nth-child(3) { border-left: 0; }
+}
+@media (max-width: 720px) {
+    .aiu-page .aiu-stats, .aiu-page .aiu-retention, .aiu-page .aiu-links, .aiu-page .aiu-three { grid-template-columns: minmax(0, 1fr); }
+    .aiu-page .aiu-stat + .aiu-stat, .aiu-page .aiu-links a + a { border-left: 0; border-top: 1px solid var(--aiu-line); }
+    .aiu-page .aiu-retention-main { border-right: 0; border-bottom: 1px solid var(--aiu-line); }
+    .aiu-page .aiu-strip { flex-direction: column; align-items: flex-start; }
+    .aiu-page .aiu-strip > div { border-right: 0; padding-right: 0; }
+}

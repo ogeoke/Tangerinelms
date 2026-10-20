@@ -62,29 +62,29 @@
             </module>
             <!-- BEGIN GENERATED TEXTS: made by plugins/KnowledgeAssistant/tests/texts.php, do not edit by hand -->
             <module id="knowledgeassistant">
-                <key id="knowledgeassistant&amp;_KA_LAQUO_BACK_TO_THE_PLATFORM_401F2B" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[&laquo; Back to the platform]]></key>
-                <key id="knowledgeassistant&amp;_KA_0_MEANS_NO_LIMIT_B064E6" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[(0 means no limit)]]></key>
-                <key id="knowledgeassistant&amp;_KA_0_MEANS_THEY_ARE_NOT_KEPT_F7370A" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[(0 means they are not kept)]]></key>
-                <key id="knowledgeassistant&amp;_KA_TO_SHOW_AN_ESTIMATE_IN_MONEY_LE_2DCCD1" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[(to show an estimate in money; leave a price empty to show none)]]></key>
-                <key id="knowledgeassistant&amp;_KA_TOKENS_A_MONTH_0_MEANS_NO_LIMIT_BD3F13" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[(tokens a month; 0 means no limit; empty means none is set, so each tenant's own setting applies)]]></key>
-                <key id="knowledgeassistant&amp;_KA_UP_TO_5_SEPARATED_BY_COMMAS_EMP_57891F" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[(up to 5, separated by commas; empty means nobody is e-mailed, the audit log still has the event)]]></key>
                 <key id="knowledgeassistant&amp;_KA_PCT_USED_AI_FEATURES_PAUSE_WHEN_3C1F14" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[({pct}% used). AI features pause when it is used up, until {date}.]]></key>
-                <key id="knowledgeassistant&amp;_KA_WITH_E_MAIL_ADDRESSES_TELEPHONE_9D7720" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[, with e-mail addresses, telephone numbers, web addresses and long numbers taken out; it is deleted after this many days. Only administrators who can use that course can see it. At 0 nothing is kept, and what was kept is deleted when you save.]]></key>
-                <key id="knowledgeassistant&amp;_KA_1_DAY_E3B481" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[1 day]]></key>
+                <key id="knowledgeassistant&amp;_KA_0_MEANS_DO_NOT_KEEP_QUESTIONS_SA_430977" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[0 means do not keep questions. Saving 0 also deletes previously retained questions.]]></key>
+                <key id="knowledgeassistant&amp;_KA_0_MEANS_UNLIMITED_AI_PAUSES_WHEN_6EF1B8" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[0 means unlimited. AI pauses when the monthly limit is reached and resumes next month.]]></key>
+                <key id="knowledgeassistant&amp;_KA_A_BREAKDOWN_APPEARS_AFTER_YOUR_F_377EAF" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[A breakdown appears after your first AI request.]]></key>
                 <key id="knowledgeassistant&amp;_KA_A_PRICE_MUST_BE_A_NUMBER_FROM_0_9BBA49" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[A price must be a number from 0 to 100000 (or empty), the symbol at most 4 characters, and the alert addresses valid e-mail addresses (up to 5).]]></key>
                 <key id="knowledgeassistant&amp;_KA_AI_PROVIDER_C41059" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[AI Provider]]></key>
                 <key id="knowledgeassistant&amp;_KA_AI_FEATURES_ARE_PAUSED_FOR_THIS_357D4E" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[AI features are paused for this site until {date}.]]></key>
                 <key id="knowledgeassistant&amp;_KA_AI_PICTURES_IN_NEW_COURSE_LESSON_993B68" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[AI pictures in new course lessons are made by OpenAI only. A Claude or Gemini key is never sent to OpenAI.]]></key>
+                <key id="knowledgeassistant&amp;_KA_AI_USAGE_AND_LIMITS_25A61D" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[AI usage and limits]]></key>
                 <key id="knowledgeassistant&amp;_KA_API_KEY_D876FF" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[API Key]]></key>
                 <key id="knowledgeassistant&amp;_KA_API_KEY_CONFIGURED_36C5B9" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[API Key: Configured]]></key>
                 <key id="knowledgeassistant&amp;_KA_API_KEY_NOT_CONFIGURED_7F5920" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[API Key: Not configured]]></key>
+                <key id="knowledgeassistant&amp;_KA_ABOUT_8F7F4C" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[About]]></key>
                 <key id="knowledgeassistant&amp;_KA_ADDRESS_OF_THE_SERVICE_B94578" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Address of the service]]></key>
+                <key id="knowledgeassistant&amp;_KA_ALERT_EMAIL_ADDRESSES_A7D2B4" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Alert email addresses]]></key>
+                <key id="knowledgeassistant&amp;_KA_ALERTS_DF583A" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Alerts]]></key>
                 <key id="knowledgeassistant&amp;_KA_ALL_AI_FEATURES_151DD6" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[All AI features]]></key>
                 <key id="knowledgeassistant&amp;_KA_ALLOW_A_MODEL_ON_A_PRIVATE_ADDRE_1AA77D" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Allow a model on a private address]]></key>
-                <key id="knowledgeassistant&amp;_KA_ALLOWANCE_TOKENS_0_NO_LIMIT_76912D" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Allowance (tokens, 0 = no limit)]]></key>
-                <key id="knowledgeassistant&amp;_KA_ALLOWANCE_OF_NAME_2E2610" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Allowance of {name}]]></key>
-                <key id="knowledgeassistant&amp;_KA_ALLOWANCE_SOURCE_245060" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Allowance {source}.]]></key>
-                <key id="knowledgeassistant&amp;_KA_AN_ESTIMATE_FROM_THE_PRICES_YOU_82E207" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[An estimate from the prices you set; the invoice of the AI company decides]]></key>
+                <key id="knowledgeassistant&amp;_KA_ALLOWANCE_D80970" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Allowance]]></key>
+                <key id="knowledgeassistant&amp;_KA_ALLOWANCES_078F57" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Allowances]]></key>
+                <key id="knowledgeassistant&amp;_KA_AN_ESTIMATE_FROM_THE_PRICES_YOU_150DE7" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[An estimate from the prices you set; the invoice of the AI company decides.]]></key>
+                <key id="knowledgeassistant&amp;_KA_ANSWERS_ARE_SHOWN_AS_THEY_ARE_WR_1EE636" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Answers are shown as they are written.]]></key>
+                <key id="knowledgeassistant&amp;_KA_ANSWERS_ARE_SHOWN_WHEN_THEY_ARE_4B6CB8" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Answers are shown when they are complete.]]></key>
                 <key id="knowledgeassistant&amp;_KA_ANSWERS_FROM_THE_KNOWLEDGE_REPOS_DC8A8E" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Answers from the Knowledge Repository]]></key>
                 <key id="knowledgeassistant&amp;_KA_ARCHIVE_E727B0" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Archive]]></key>
                 <key id="knowledgeassistant&amp;_KA_ARCHIVE_THIS_CHAT_8F277E" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Archive this chat?]]></key>
@@ -95,9 +95,12 @@
                 <key id="knowledgeassistant&amp;_KA_ASK_ABOUT_INFORMATION_IN_THE_KNO_C8FD53" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Ask about information in the Knowledge Repository.]]></key>
                 <key id="knowledgeassistant&amp;_KA_AZURE_OPENAI_ADDRESS_CC0C84" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Azure OpenAI address]]></key>
                 <key id="knowledgeassistant&amp;_KA_AZURE_OPENAI_VERSION_FCC597" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Azure OpenAI version]]></key>
-                <key id="knowledgeassistant&amp;_KA_BY_FEATURE_CF24B5" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[By feature]]></key>
+                <key id="knowledgeassistant&amp;_KA_BACK_TO_THE_PLATFORM_FD9B70" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Back to the platform]]></key>
+                <key id="knowledgeassistant&amp;_KA_BLANK_USE_EACH_TENANT_S_OWN_SETT_3F59F3" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Blank: use each tenant's own setting. 0: unlimited.]]></key>
+                <key id="knowledgeassistant&amp;_KA_BUSIEST_DAY_TOKENS_TOKENS_1613B9" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Busiest day: {tokens} tokens]]></key>
                 <key id="knowledgeassistant&amp;_KA_CALLS_B21C39" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Calls]]></key>
                 <key id="knowledgeassistant&amp;_KA_CANCEL_EA4788" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Cancel]]></key>
+                <key id="knowledgeassistant&amp;_KA_CHANGES_APPLY_WHEN_YOU_SAVE_FA7387" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Changes apply when you save.]]></key>
                 <key id="knowledgeassistant&amp;_KA_CHAT_RENAMED_C00A10" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Chat renamed.]]></key>
                 <key id="knowledgeassistant&amp;_KA_CHAT_TITLE_A4DC7D" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Chat title]]></key>
                 <key id="knowledgeassistant&amp;_KA_CHAT_TITLE_IS_REQUIRED_218EDF" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Chat title is required.]]></key>
@@ -121,20 +124,28 @@
                 <key id="knowledgeassistant&amp;_KA_CONVERSATION_NOT_FOUND_FB2894" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Conversation not found.]]></key>
                 <key id="knowledgeassistant&amp;_KA_CONVERSATION_RESTORED_508DB4" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Conversation restored.]]></key>
                 <key id="knowledgeassistant&amp;_KA_CONVERSATIONS_F004C5" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Conversations]]></key>
+                <key id="knowledgeassistant&amp;_KA_CURRENCY_SYMBOL_62F9DA" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Currency symbol]]></key>
+                <key id="knowledgeassistant&amp;_KA_CURRENTLY_OFF_0_DAYS_85B00D" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Currently off (0 days)]]></key>
+                <key id="knowledgeassistant&amp;_KA_CURRENTLY_ON_N_DAYS_D4F986" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Currently on ({n} days)]]></key>
                 <key id="knowledgeassistant&amp;_KA_DASHBOARD_2938C7" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Dashboard]]></key>
-                <key id="knowledgeassistant&amp;_KA_DEFAULT_ALLOWANCE_OF_EVERY_TENAN_9C597A" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Default allowance of every tenant that has none of its own]]></key>
+                <key id="knowledgeassistant&amp;_KA_DEFAULT_TENANT_ALLOWANCE_B39E8C" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Default tenant allowance]]></key>
+                <key id="knowledgeassistant&amp;_KA_DEFAULT_TENANT_MONTHLY_LIMIT_645EAA" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Default tenant monthly limit]]></key>
                 <key id="knowledgeassistant&amp;_KA_DESCRIBE_THE_PICTURE_FIRST_193F9C" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Describe the picture first.]]></key>
-                <key id="knowledgeassistant&amp;_KA_EACH_TENANT_HAS_ITS_OWN_COUNT_AN_5680F4" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Each tenant has its own count and its own allowance. Only you set it: a tenant cannot raise its own. An empty box means the tenant follows the default below.]]></key>
+                <key id="knowledgeassistant&amp;_KA_EACH_TENANT_HAS_A_SEPARATE_ALLOW_01D08E" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Each tenant has a separate allowance. One tenant reaching its limit does not stop another. A platform-set tenant limit overrides what that tenant wrote in its own Knowledge Assistant settings.]]></key>
+                <key id="knowledgeassistant&amp;_KA_EACH_TENANT_HAS_ITS_OWN_USAGE_CO_D6D02D" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Each tenant has its own usage count and allowance.]]></key>
+                <key id="knowledgeassistant&amp;_KA_EMAIL_NOTIFICATIONS_AT_80_AND_10_C9D3DF" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Email notifications at 80% and 100%]]></key>
                 <key id="knowledgeassistant&amp;_KA_EMBEDDINGS_ED9220" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Embeddings]]></key>
                 <key id="knowledgeassistant&amp;_KA_EMBEDDINGS_ADDRESS_897F70" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Embeddings address]]></key>
                 <key id="knowledgeassistant&amp;_KA_EMBEDDINGS_KEY_F34D98" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Embeddings key]]></key>
                 <key id="knowledgeassistant&amp;_KA_EMBEDDINGS_MODEL_6621C9" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Embeddings model]]></key>
                 <key id="knowledgeassistant&amp;_KA_EMPTY_THE_KEY_ABOVE_WHEN_IT_IS_F_C8BB6E" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Empty = the key above, when it is for the same company.]]></key>
                 <key id="knowledgeassistant&amp;_KA_EMPTY_THE_PROVIDER_ABOVE_WHEN_IT_57702A" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Empty = the provider above, when it can.]]></key>
+                <key id="knowledgeassistant&amp;_KA_EMPTY_THIS_TENANT_FOLLOWS_THE_DE_B5A842" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Empty: this tenant follows the default.]]></key>
                 <key id="knowledgeassistant&amp;_KA_ENTER_A_WHOLE_NUMBER_OF_DAYS_FRO_034DA4" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Enter a whole number of days from 0 to 365 (0 means they are not kept).]]></key>
                 <key id="knowledgeassistant&amp;_KA_ENTER_A_WHOLE_NUMBER_OF_TOKENS_0_348614" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Enter a whole number of tokens, 0 or more (0 means no limit), or leave it empty to follow the default.]]></key>
                 <key id="knowledgeassistant&amp;_KA_ENTER_A_WHOLE_NUMBER_OF_TOKENS_0_A8D506" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Enter a whole number of tokens, 0 or more (0 means no limit).]]></key>
                 <key id="knowledgeassistant&amp;_KA_ESTIMATE_2CE37C" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Estimate]]></key>
+                <key id="knowledgeassistant&amp;_KA_ESTIMATED_PRICE_PER_MILLION_TOKE_F2F202" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Estimated price per million tokens]]></key>
                 <key id="knowledgeassistant&amp;_KA_EXACT_FAQ_MATCHES_SCORE_AT_LEAST_A37A3C" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Exact FAQ matches score at least 40.]]></key>
                 <key id="knowledgeassistant&amp;_KA_FEATURE_21021E" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Feature]]></key>
                 <key id="knowledgeassistant&amp;_KA_FINDS_TEXT_THAT_MEANS_THE_SAME_E_3A42FD" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Finds text that means the same even when the words differ. Claude makes no embeddings, so with Claude choose another company here.]]></key>
@@ -144,28 +155,34 @@
                 <key id="knowledgeassistant&amp;_KA_HIGH_655D20" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[High]]></key>
                 <key id="knowledgeassistant&amp;_KA_HIGH_CONFIDENCE_SCORE_3689C8" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[High Confidence Score]]></key>
                 <key id="knowledgeassistant&amp;_KA_HOW_CAN_I_HELP_YOU_TODAY_609D00" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[How can I help you today?]]></key>
+                <key id="knowledgeassistant&amp;_KA_HOW_LONG_UNANSWERED_QUESTIONS_AR_B1C531" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[How long unanswered questions are kept]]></key>
                 <key id="knowledgeassistant&amp;_KA_HOW_YOUR_QUESTIONS_ARE_USED_13D445" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[How your questions are used]]></key>
                 <key id="knowledgeassistant&amp;_KA_I_CAN_ONLY_SEE_THE_LESSON_TITLES_E1FA9C" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[I can only see the lesson titles of this course, not the lessons themselves, so I cannot {1}.]]></key>
                 <key id="knowledgeassistant&amp;_KA_I_CANNOT_READ_THAT_LESSON_ONLY_I_567585" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[I cannot read that lesson, only its title.]]></key>
                 <key id="knowledgeassistant&amp;_KA_I_COULD_NOT_WRITE_A_QUIZ_THIS_TI_B0292B" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[I could not write a quiz this time. Please try again.]]></key>
+                <key id="knowledgeassistant&amp;_KA_INDIVIDUAL_TENANT_ALLOWANCES_WIL_17C5D3" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Individual tenant allowances will appear here.]]></key>
                 <key id="knowledgeassistant&amp;_KA_INVALID_RATING_BE4E14" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Invalid rating.]]></key>
-                <key id="knowledgeassistant&amp;_KA_KEEP_THE_QUESTIONS_THE_COURSE_HE_1C58FE" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Keep the questions the course help could not answer, for this many days]]></key>
+                <key id="knowledgeassistant&amp;_KA_KEEP_QUESTIONS_FOR_D433AB" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Keep questions for]]></key>
+                <key id="knowledgeassistant&amp;_KA_KEEP_UNANSWERED_COURSE_ASSISTANT_3ACF33" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Keep unanswered Course Assistant questions so course authors can improve their content.]]></key>
                 <key id="knowledgeassistant&amp;_KA_KNOWLEDGE_AI_ASSISTANT_725327" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Knowledge AI Assistant]]></key>
                 <key id="knowledgeassistant&amp;_KA_KNOWLEDGE_ASSISTANT_EF14AE" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Knowledge Assistant]]></key>
                 <key id="knowledgeassistant&amp;_KA_KNOWLEDGE_ASSISTANT_SETTINGS_CCF362" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Knowledge Assistant Settings]]></key>
                 <key id="knowledgeassistant&amp;_KA_KNOWLEDGE_ASSISTANT_ADMINISTRATI_0473C5" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Knowledge Assistant administration]]></key>
                 <key id="knowledgeassistant&amp;_KA_KNOWLEDGE_INDEX_A3DDAC" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Knowledge Index]]></key>
                 <key id="knowledgeassistant&amp;_KA_KNOWLEDGE_CHAT_F06B7C" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Knowledge chat]]></key>
-                <key id="knowledgeassistant&amp;_KA_LAST_MONTH_PREVIOUS_TOKENS_MIDDO_2264A0" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Last month: {previous} tokens &middot; the count starts again on {date} ({days} left).]]></key>
+                <key id="knowledgeassistant&amp;_KA_LAST_MONTH_PREVIOUS_TOKENS_C31AAB" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Last month: {previous} tokens.]]></key>
                 <key id="knowledgeassistant&amp;_KA_LAST_TESTED_40FADA" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Last tested:]]></key>
                 <key id="knowledgeassistant&amp;_KA_LAST_N_DAYS_B7F8F6" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Last {n} days]]></key>
+                <key id="knowledgeassistant&amp;_KA_LEAVE_A_PRICE_BLANK_TO_HIDE_ITS_BBB23A" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Leave a price blank to hide its estimate. Estimates are a guide; your provider's invoice is final.]]></key>
+                <key id="knowledgeassistant&amp;_KA_LEAVE_BLANK_TO_DISABLE_EMAILS_EV_7F33DA" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Leave blank to disable emails. Events are still recorded in the audit log.]]></key>
                 <key id="knowledgeassistant&amp;_KA_LEAVE_BLANK_TO_KEEP_THE_CURRENT_DAF126" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Leave blank to keep the current key]]></key>
                 <key id="knowledgeassistant&amp;_KA_LETS_THE_SERVER_CALL_AN_ADDRESS_7204E8" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Lets the server call an address inside your own network (a local model). Only the platform's super administrator can change this.]]></key>
                 <key id="knowledgeassistant&amp;_KA_LINK_TO_YOUR_PRIVACY_PAGE_76678F" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Link to your privacy page]]></key>
                 <key id="knowledgeassistant&amp;_KA_LOADING_CONVERSATIONS_A39DCF" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Loading conversations…]]></key>
-                <key id="knowledgeassistant&amp;_KA_LOOK_THE_PRICES_UP_ON_YOUR_AI_PR_B73D49" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Look the prices up on your AI provider's price list (for example, text is priced per million tokens, pictures differently). The estimate is only a guide: the provider's invoice decides. It is shown next to the tokens above.]]></key>
                 <key id="knowledgeassistant&amp;_KA_LOW_CHEAPEST_0EC0AE" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Low (cheapest)]]></key>
                 <key id="knowledgeassistant&amp;_KA_LOWEST_MATCH_KEPT_0_100_BAC0E9" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Lowest match kept (0-100)]]></key>
+                <key id="knowledgeassistant&amp;_KA_MANAGE_AI_SETTINGS_DB0E1D" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Manage AI settings]]></key>
+                <key id="knowledgeassistant&amp;_KA_MANAGE_ALLOWANCES_A18180" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Manage allowances]]></key>
                 <key id="knowledgeassistant&amp;_KA_MATCH_THAT_COUNTS_AS_CERTAIN_0_1_A61ACD" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Match that counts as certain (0-100)]]></key>
                 <key id="knowledgeassistant&amp;_KA_MAXIMUM_FOLLOW_UPS_42A85E" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Maximum Follow-ups]]></key>
                 <key id="knowledgeassistant&amp;_KA_MAXIMUM_RELATED_ITEMS_A70E70" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Maximum Related Items]]></key>
@@ -175,17 +192,24 @@
                 <key id="knowledgeassistant&amp;_KA_MEDIUM_CONFIDENCE_SCORE_157FDB" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Medium Confidence Score]]></key>
                 <key id="knowledgeassistant&amp;_KA_MESSAGE_NOT_FOUND_CB53B7" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Message not found.]]></key>
                 <key id="knowledgeassistant&amp;_KA_MODEL_A559B8" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Model]]></key>
-                <key id="knowledgeassistant&amp;_KA_MONTHLY_ALLOWANCE_4305F0" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Monthly allowance]]></key>
+                <key id="knowledgeassistant&amp;_KA_MONITOR_AI_ACTIVITY_AND_MANAGE_Y_53BA0A" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Monitor AI activity and manage your allowances.]]></key>
+                <key id="knowledgeassistant&amp;_KA_MONTH_7CBB88" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Month]]></key>
                 <key id="knowledgeassistant&amp;_KA_MOST_PASSAGES_COMPARED_299DBA" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Most passages compared]]></key>
                 <key id="knowledgeassistant&amp;_KA_NEARLY_AT_THE_MONTHLY_ALLOWANCE_31DA77" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Nearly at the monthly allowance]]></key>
                 <key id="knowledgeassistant&amp;_KA_NEW_CHAT_8FDF2F" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[New Chat]]></key>
+                <key id="knowledgeassistant&amp;_KA_NEXT_RESET_AB163C" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Next reset]]></key>
+                <key id="knowledgeassistant&amp;_KA_NO_AI_ACTIVITY_YET_9DE5F6" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[No AI activity yet]]></key>
+                <key id="knowledgeassistant&amp;_KA_NO_FEATURE_USAGE_THIS_MONTH_BB19CB" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[No feature usage this month]]></key>
                 <key id="knowledgeassistant&amp;_KA_NO_MONTHLY_LIMIT_SOURCE_003444" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[No monthly limit ({source}).]]></key>
-                <key id="knowledgeassistant&amp;_KA_NO_MONTHLY_LIMIT_IS_SET_2864E9" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[No monthly limit is set.]]></key>
+                <key id="knowledgeassistant&amp;_KA_NO_MONTHLY_LIMIT_SET_AEA963" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[No monthly limit set.]]></key>
+                <key id="knowledgeassistant&amp;_KA_NO_TENANTS_YET_BD3005" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[No tenants yet]]></key>
                 <key id="knowledgeassistant&amp;_KA_NOT_TESTED_6A8695" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Not Tested]]></key>
+                <key id="knowledgeassistant&amp;_KA_NOT_SET_9BA66A" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Not set]]></key>
+                <key id="knowledgeassistant&amp;_KA_NOT_SET_BY_THE_PLATFORM_WHAT_THE_515A7F" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Not set by the platform: what the tenant wrote in its own Knowledge Assistant settings applies.]]></key>
                 <key id="knowledgeassistant&amp;_KA_OFF_D15305" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Off]]></key>
                 <key id="knowledgeassistant&amp;_KA_ON_521C36" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[On]]></key>
-                <key id="knowledgeassistant&amp;_KA_ONCE_YOU_SET_A_DEFAULT_OR_AN_ALL_B0A5A3" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Once you set a default or an allowance for a tenant, what that tenant writes in its own Knowledge Assistant settings stops counting. Every tenant is counted on its own: one tenant using its allowance does not stop another.]]></key>
                 <key id="knowledgeassistant&amp;_KA_ONLY_NEEDED_FOR_SOME_PROVIDERS_L_0942F5" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Only needed for some providers. Leave empty to use the usual address of the provider chosen above.]]></key>
+                <key id="knowledgeassistant&amp;_KA_ONLY_THE_QUESTION_IS_RETAINED_WI_34CCA6" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Only the question is retained, with identifying details removed. Access is limited to administrators of that course.]]></key>
                 <key id="knowledgeassistant&amp;_KA_OPEN_KNOWLEDGE_ASSISTANT_805D02" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Open Knowledge Assistant]]></key>
                 <key id="knowledgeassistant&amp;_KA_OPEN_FULL_CHAT_6E809A" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Open full chat]]></key>
                 <key id="knowledgeassistant&amp;_KA_PERMANENT_CONVERSATION_DELETION_1E0CF2" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Permanent conversation deletion is restricted to authorized administrators.]]></key>
@@ -194,18 +218,26 @@
                 <key id="knowledgeassistant&amp;_KA_PICTURE_QUALITY_E042C6" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Picture quality]]></key>
                 <key id="knowledgeassistant&amp;_KA_PICTURE_SERVICE_ADDRESS_50D31D" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Picture service address]]></key>
                 <key id="knowledgeassistant&amp;_KA_PICTURES_B11DDC" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Pictures]]></key>
+                <key id="knowledgeassistant&amp;_KA_PLATFORM_ALLOWANCE_FF2B4A" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Platform allowance]]></key>
+                <key id="knowledgeassistant&amp;_KA_PLATFORM_AND_TENANT_TOKEN_LIMITS_7366A5" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Platform and tenant token limits]]></key>
+                <key id="knowledgeassistant&amp;_KA_PLATFORM_MONTHLY_LIMIT_664D01" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Platform monthly limit]]></key>
                 <key id="knowledgeassistant&amp;_KA_PLEASE_ENTER_A_QUESTION_30CE62" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Please enter a question.]]></key>
                 <key id="knowledgeassistant&amp;_KA_PLEASE_KEEP_THE_QUESTION_UNDER_1_A29A2B" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Please keep the question under {1} characters.]]></key>
                 <key id="knowledgeassistant&amp;_KA_PRACTICE_QUIZ_7F2156" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Practice quiz]]></key>
+                <key id="knowledgeassistant&amp;_KA_PRICES_E16DD6" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Prices]]></key>
                 <key id="knowledgeassistant&amp;_KA_PRICES_AND_ALERTS_BE3052" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Prices and alerts]]></key>
                 <key id="knowledgeassistant&amp;_KA_PRIVACY_C5F29B" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Privacy]]></key>
                 <key id="knowledgeassistant&amp;_KA_PROVIDER_27703C" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Provider]]></key>
+                <key id="knowledgeassistant&amp;_KA_QUESTION_RETENTION_1EDA2A" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Question retention]]></key>
                 <key id="knowledgeassistant&amp;_KA_RECENT_CHATS_D92130" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Recent Chats]]></key>
                 <key id="knowledgeassistant&amp;_KA_RELATED_FALLBACK_SCORE_9EE181" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Related Fallback Score]]></key>
                 <key id="knowledgeassistant&amp;_KA_REMOTE_FILE_EXTRACTION_IS_NOT_AV_70CF29" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Remote file extraction is not available for this storage driver.]]></key>
                 <key id="knowledgeassistant&amp;_KA_RENAME_CHAT_0FEBA2" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Rename chat]]></key>
+                <key id="knowledgeassistant&amp;_KA_RETENTION_OFF_6025E9" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Retention off]]></key>
+                <key id="knowledgeassistant&amp;_KA_RETENTION_ON_B6E221" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Retention on]]></key>
                 <key id="knowledgeassistant&amp;_KA_SAVE_C9CC8C" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Save]]></key>
                 <key id="knowledgeassistant&amp;_KA_SAVE_SETTINGS_9DAF1F" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Save Settings]]></key>
+                <key id="knowledgeassistant&amp;_KA_SAVE_CHANGES_DAA6B4" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Save changes]]></key>
                 <key id="knowledgeassistant&amp;_KA_SAVE_THE_SETTINGS_BEFORE_TESTING_6E3CAF" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Save the settings before testing a newly entered API key.]]></key>
                 <key id="knowledgeassistant&amp;_KA_SEARCH_BY_MEANING_1C8AEE" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Search by meaning]]></key>
                 <key id="knowledgeassistant&amp;_KA_SECONDS_TO_WAIT_FOR_AN_ANSWER_107E63" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Seconds to wait for an answer]]></key>
@@ -213,6 +245,7 @@
                 <key id="knowledgeassistant&amp;_KA_SETTINGS_F4F707" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Settings]]></key>
                 <key id="knowledgeassistant&amp;_KA_SETTINGS_SAVED_9A7E58" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Settings saved.]]></key>
                 <key id="knowledgeassistant&amp;_KA_SHARE_5A95A4" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Share]]></key>
+                <key id="knowledgeassistant&amp;_KA_SHOW_498F79" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Show]]></key>
                 <key id="knowledgeassistant&amp;_KA_SHOW_SOURCES_2F3FC8" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Show Sources]]></key>
                 <key id="knowledgeassistant&amp;_KA_SHOW_ANSWERS_AS_THEY_ARE_WRITTEN_62EC4A" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Show answers as they are written]]></key>
                 <key id="knowledgeassistant&amp;_KA_SHOW_CONVERSATIONS_866339" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Show conversations]]></key>
@@ -223,17 +256,18 @@
                 <key id="knowledgeassistant&amp;_KA_STRICT_GROUNDED_MODE_2A323E" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Strict Grounded Mode]]></key>
                 <key id="knowledgeassistant&amp;_KA_SUMMARISE_8605C2" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Summarise]]></key>
                 <key id="knowledgeassistant&amp;_KA_SUMMARISE_THIS_COURSE_4BA9AF" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Summarise this course.]]></key>
-                <key id="knowledgeassistant&amp;_KA_SYMBOL_02C86E" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Symbol]]></key>
-                <key id="knowledgeassistant&amp;_KA_TELL_THESE_E_MAIL_ADDRESSES_WHEN_BCFCEB" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Tell these e-mail addresses when a site reaches 80% and 100% of its allowance]]></key>
+                <key id="knowledgeassistant&amp;_KA_SUPER_ADMINISTRATOR_06C5C0" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Super administrator]]></key>
                 <key id="knowledgeassistant&amp;_KA_TENANT_6252D0" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Tenant]]></key>
-                <key id="knowledgeassistant&amp;_KA_TENANTS_AND_THEIR_ALLOWANCE_9F4855" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Tenants and their allowance]]></key>
+                <key id="knowledgeassistant&amp;_KA_TENANT_ALLOWANCES_F71173" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Tenant allowances]]></key>
+                <key id="knowledgeassistant&amp;_KA_TENANTS_USE_THEIR_OWN_SETTINGS_U_B892AE" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Tenants use their own settings until a default is set.]]></key>
+                <key id="knowledgeassistant&amp;_KA_TENANTS_WITHOUT_AN_ALLOWANCE_OF_14E699" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Tenants without an allowance of their own get this one.]]></key>
                 <key id="knowledgeassistant&amp;_KA_TEST_AGAIN_C126E3" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Test Again]]></key>
                 <key id="knowledgeassistant&amp;_KA_TEST_CONNECTION_49AB5A" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Test Connection]]></key>
                 <key id="knowledgeassistant&amp;_KA_TESTING_1E9731" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Testing…]]></key>
                 <key id="knowledgeassistant&amp;_KA_TEXT_9DFFBF" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Text]]></key>
+                <key id="knowledgeassistant&amp;_KA_TEXT_PICTURES_EMBEDDINGS_AND_CUR_440AE6" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Text, pictures, embeddings and currency]]></key>
                 <key id="knowledgeassistant&amp;_KA_THAT_ALLOWANCE_IS_NOT_VALID_98093C" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[That allowance is not valid.]]></key>
                 <key id="knowledgeassistant&amp;_KA_THE_AI_FEATURES_ARE_SWITCHED_OFF_8364A4" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[The AI features are switched off.]]></key>
-                <key id="knowledgeassistant&amp;_KA_THE_AI_FEATURES_HAVE_NOT_USED_AN_6011F0" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[The AI features have not used any tokens this month.]]></key>
                 <key id="knowledgeassistant&amp;_KA_THE_AI_PICTURE_SERVICE_HAS_NOT_B_EE6030" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[The AI picture service has not been configured yet. Ask an administrator to enter the key in the Knowledge Assistant settings.]]></key>
                 <key id="knowledgeassistant&amp;_KA_THE_AI_PROVIDER_CONNECTION_TEST_21CC68" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[The AI provider connection test could not be completed.]]></key>
                 <key id="knowledgeassistant&amp;_KA_THE_AI_PROVIDER_COULD_NOT_BE_REA_52EDA7" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[The AI provider could not be reached.]]></key>
@@ -270,19 +304,18 @@
                 <key id="knowledgeassistant&amp;_KA_THE_PICTURE_SERVICE_SENT_NO_PICT_E88C9F" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[The picture service sent no picture.]]></key>
                 <key id="knowledgeassistant&amp;_KA_THE_PICTURE_SERVICE_SENT_SOMETHI_40A855" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[The picture service sent something that is not a picture.]]></key>
                 <key id="knowledgeassistant&amp;_KA_THE_PICTURE_THE_SERVICE_SENT_IS_BE6A05" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[The picture the service sent is too big.]]></key>
-                <key id="knowledgeassistant&amp;_KA_THE_PLATFORM_HAS_NOT_SET_AN_ALLO_6312ED" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[The platform has not set an allowance for this tenant, and no default for the tenants. What the tenant wrote in its own Knowledge Assistant settings applies. Set one below to take that over.]]></key>
                 <key id="knowledgeassistant&amp;_KA_THE_PRICES_AND_THE_ALERT_ADDRESS_D263EB" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[The prices and the alert addresses were saved.]]></key>
                 <key id="knowledgeassistant&amp;_KA_THE_PROVIDER_ABOVE_E94DC3" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[The provider above]]></key>
                 <key id="knowledgeassistant&amp;_KA_THE_SAME_PROVIDER_KEY_AND_MODEL_9BA9A6" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[The same provider, key and model are used by the knowledge chat, the course help, the Course Creator and Admin Insights. Azure OpenAI, OpenAI-compatible services and local models (Ollama ...) also need their address, below. Changing the provider keeps no key from the old one: enter the key for the new provider.]]></key>
                 <key id="knowledgeassistant&amp;_KA_THE_SERVER_HTTP_CLIENT_IS_UNAVAI_151375" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[The server HTTP client is unavailable.]]></key>
                 <key id="knowledgeassistant&amp;_KA_THE_SETTING_FOR_UNANSWERED_QUEST_3F712B" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[The setting for unanswered questions was saved.]]></key>
+                <key id="knowledgeassistant&amp;_KA_THE_SETTINGS_WERE_SAVED_54D217" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[The settings were saved.]]></key>
                 <key id="knowledgeassistant&amp;_KA_THE_STORED_KEY_IS_NEVER_RETURNED_D76180" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[The stored key is never returned to this page.]]></key>
-                <key id="knowledgeassistant&amp;_KA_THERE_ARE_NO_TENANTS_C4EC82" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[There are no tenants.]]></key>
                 <key id="knowledgeassistant&amp;_KA_THIS_AI_PROVIDER_CANNOT_MAKE_EMB_4A5926" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[This AI provider cannot make embeddings.]]></key>
                 <key id="knowledgeassistant&amp;_KA_THIS_CONVERSATION_IS_ARCHIVED_RE_0A14C7" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[This conversation is archived. Restore it before continuing.]]></key>
+                <key id="knowledgeassistant&amp;_KA_TOKEN_ALLOWANCES_3E22D9" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Token allowances]]></key>
+                <key id="knowledgeassistant&amp;_KA_TOKEN_USAGE_WILL_APPEAR_HERE_WHE_C1C52F" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Token usage will appear here when AI features are used.]]></key>
                 <key id="knowledgeassistant&amp;_KA_TOKENS_F68617" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Tokens]]></key>
-                <key id="knowledgeassistant&amp;_KA_TOKENS_ONLY_WHAT_WAS_ASKED_AND_A_2E05F8" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Tokens only: what was asked and answered is never kept. Only the platform's super administrator can see this page. Figures are for]]></key>
-                <key id="knowledgeassistant&amp;_KA_TOKENS_THE_PLATFORM_MAY_USE_EACH_728204" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Tokens the platform may use each month]]></key>
                 <key id="knowledgeassistant&amp;_KA_TOKENS_THIS_MONTH_990A38" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Tokens this month]]></key>
                 <key id="knowledgeassistant&amp;_KA_TOKENS_USED_EACH_DAY_THE_LAST_P1_0F3EBC" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Tokens used each day, the last {p1} days]]></key>
                 <key id="knowledgeassistant&amp;_KA_TOO_MANY_QUESTIONS_WERE_SENT_PLE_5AAD98" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Too many questions were sent. Please wait a moment and try again.]]></key>
@@ -293,14 +326,16 @@
                 <key id="knowledgeassistant&amp;_KA_UNANSWERED_QUESTIONS_C42A62" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Unanswered Questions]]></key>
                 <key id="knowledgeassistant&amp;_KA_UNANSWERED_LEARNER_QUESTIONS_2F6FB4" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Unanswered learner questions]]></key>
                 <key id="knowledgeassistant&amp;_KA_UNKNOWN_REQUEST_97EB31" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Unknown request.]]></key>
+                <key id="knowledgeassistant&amp;_KA_UNLIMITED_545F6C" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Unlimited]]></key>
                 <key id="knowledgeassistant&amp;_KA_UNSUPPORTED_AI_PROVIDER_17B30E" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Unsupported AI provider.]]></key>
+                <key id="knowledgeassistant&amp;_KA_UP_TO_5_ADDRESSES_SEPARATED_BY_C_7DFB88" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Up to 5 addresses, separated by commas. Alerts are sent at 80% and 100% of an allowance.]]></key>
+                <key id="knowledgeassistant&amp;_KA_USAGE_C64518" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Usage]]></key>
                 <key id="knowledgeassistant&amp;_KA_USAGE_AND_LIMITS_514518" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Usage and limits]]></key>
+                <key id="knowledgeassistant&amp;_KA_USAGE_BY_FEATURE_B51351" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Usage by feature]]></key>
+                <key id="knowledgeassistant&amp;_KA_USAGE_COUNTS_TOKENS_ONLY_PROMPTS_E1B54A" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Usage counts tokens only. Prompts and answers are not stored here.]]></key>
                 <key id="knowledgeassistant&amp;_KA_USED_019D1C" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Used]]></key>
                 <key id="knowledgeassistant&amp;_KA_USED_THIS_MONTH_08013A" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Used this month]]></key>
                 <key id="knowledgeassistant&amp;_KA_VERSION_1_INTENTIONALLY_SUPPORTS_FEFFDE" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Version 1 intentionally supports repository-only grounding.]]></key>
-                <key id="knowledgeassistant&amp;_KA_WHAT_A_MILLION_TOKENS_COST_YOU_BC4A83" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[What a million tokens cost you]]></key>
-                <key id="knowledgeassistant&amp;_KA_WHEN_A_LEARNER_ASKS_THE_COURSE_H_828CBE" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[When a learner asks the course help something the course does not cover, the question can be kept so the course's author can write an FAQ answer from it. Only the question is kept,]]></key>
-                <key id="knowledgeassistant&amp;_KA_WHEN_THE_PLATFORM_HAS_USED_ITS_A_436D40" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[When the platform has used its allowance, its AI features stop until the first of next month. Tenants have their own allowances, above. Streaming of answers is {state} (setting {setting}).]]></key>
                 <key id="knowledgeassistant&amp;_KA_WHERE_THE_AI_RUNS_0ACA20" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Where the AI runs]]></key>
                 <key id="knowledgeassistant&amp;_KA_YOU_ALREADY_HAVE_1_CONVERSATIONS_53F36D" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[You already have {1} conversations in this course. Archive one to start a new one.]]></key>
                 <key id="knowledgeassistant&amp;_KA_YOU_ARE_NOT_ENROLLED_IN_THIS_COU_29A77E" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[You are not enrolled in this course.]]></key>
@@ -309,12 +344,14 @@
                 <key id="knowledgeassistant&amp;_KA_YOU_HAVE_REACHED_THE_LIMIT_OF_1_E6FD95" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[You have reached the limit of {1} questions an hour. Please try again later.]]></key>
                 <key id="knowledgeassistant&amp;_KA_YOUR_QUESTION_IS_TOO_LONG_8BA8FF" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Your question is too long.]]></key>
                 <key id="knowledgeassistant&amp;_KA_YOUR_QUESTIONS_ARE_SENT_TO_AN_AI_AD8925" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Your questions are sent to an AI service to be answered.]]></key>
-                <key id="knowledgeassistant&amp;_KA_OFF_3262D4" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[off]]></key>
-                <key id="knowledgeassistant&amp;_KA_ON_ED2B5C" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[on]]></key>
+                <key id="knowledgeassistant&amp;_KA_DAYS_44FDEC" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[days]]></key>
+                <key id="knowledgeassistant&amp;_KA_DEFAULT_C21F96" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[default]]></key>
+                <key id="knowledgeassistant&amp;_KA_ITS_OWN_SETTING_E7666E" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[its own setting]]></key>
+                <key id="knowledgeassistant&amp;_KA_NAME_COMPANY_COM_8C0CB4" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[name@company.com]]></key>
+                <key id="knowledgeassistant&amp;_KA_NOT_SET_BY_THE_PLATFORM_427A28" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[not set by the platform]]></key>
+                <key id="knowledgeassistant&amp;_KA_SET_FOR_THIS_TENANT_BY_THE_PLATF_9F2BD7" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[set for this tenant by the platform]]></key>
+                <key id="knowledgeassistant&amp;_KA_THE_DEFAULT_THE_PLATFORM_SET_FOR_339725" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[the default the platform set for every tenant]]></key>
                 <key id="knowledgeassistant&amp;_KA_TOKENS_25D718" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[tokens]]></key>
-                <key id="knowledgeassistant&amp;_KA_WITHOUT_THE_NAME_OF_WHO_ASKED_9DFE5B" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[without the name of who asked]]></key>
-                <key id="knowledgeassistant&amp;_KA_FROM_TO_TO_MIDDOT_BUSIEST_DAY_T_0BD0C1" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[{from} to {to} &middot; busiest day: {tokens} tokens]]></key>
-                <key id="knowledgeassistant&amp;_KA_N_DAYS_D7DD33" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[{n} days]]></key>
                 <key id="knowledgeassistant&amp;_KA_P1_PERCENT_OF_THE_MONTHLY_ALLOW_9FEE12" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[{p1} percent of the monthly allowance used]]></key>
                 <key id="knowledgeassistant&amp;_KA_PCT_OF_LIMIT_TOKENS_6A979F" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[{pct}% of {limit} tokens]]></key>
             </module>

@@ -32,10 +32,22 @@ class KnowledgeusageAdmController extends AdmController
         return _plugins_ . '/KnowledgeAssistant/Features/appCore/views';
     }
 
-    /** The screen: the platform's figures, or those of one tenant with ?tenant=N. */
+    /** The screen: the platform's figures, or those of one tenant with ?tenant=N. ?tab=settings is the settings tab, ?month=YYYY-MM another month. */
     public function usage()
     {
-        $now = time();
+        $real = time();
+        $month = (string)($_GET['month'] ?? '');
+        $now = $real;
+        $months = [];
+        for ($i = 0; $i < 12; ++$i) {
+            $first = strtotime('first day of -' . $i . ' months 00:00:00', $real);
+            $months[date('Y-m', $first)] = date('F Y', $first);
+        }
+        if ($month !== '' && isset($months[$month]) && $month !== date('Y-m', $real)) {
+            $now = strtotime('last day of ' . $month . '-01 23:59:59');   // the selected month (a past one)
+        } else {
+            $month = date('Y-m', $real);
+        }
         $report = new UsageReport();
         $tenant = isset($_GET['tenant']) && (int)$_GET['tenant'] > 0 ? (int)$_GET['tenant'] : null;
         $tenantName = $tenant === null ? null : ($report->tenantName($tenant) ?? 'Tenant ' . $tenant);
@@ -43,15 +55,27 @@ class KnowledgeusageAdmController extends AdmController
             'keepsaved' => \Plugin\KnowledgeAssistant\Core\Support\Text::t('The setting for unanswered questions was saved.'), 'keepinvalid' => \Plugin\KnowledgeAssistant\Core\Support\Text::t('Enter a whole number of days from 0 to 365 (0 means they are not kept).'),
             'tenantsaved' => \Plugin\KnowledgeAssistant\Core\Support\Text::t('The allowance of the tenant was saved.'), 'tenantinvalid' => \Plugin\KnowledgeAssistant\Core\Support\Text::t('Enter a whole number of tokens, 0 or more (0 means no limit), or leave it empty to follow the default.'),
             'defaultsaved' => \Plugin\KnowledgeAssistant\Core\Support\Text::t('The default allowance of the tenants was saved.'), 'costsaved' => \Plugin\KnowledgeAssistant\Core\Support\Text::t('The prices and the alert addresses were saved.'),
-            'costinvalid' => \Plugin\KnowledgeAssistant\Core\Support\Text::t('A price must be a number from 0 to 100000 (or empty), the symbol at most 4 characters, and the alert addresses valid e-mail addresses (up to 5).')];
+            'costinvalid' => \Plugin\KnowledgeAssistant\Core\Support\Text::t('A price must be a number from 0 to 100000 (or empty), the symbol at most 4 characters, and the alert addresses valid e-mail addresses (up to 5).'),
+            'allsaved' => \Plugin\KnowledgeAssistant\Core\Support\Text::t('The settings were saved.')];
+        $summary = $report->summary($tenant, $now);
+        if ($now !== $real) {
+            // a past month: what used to be true then is shown, but when the count starts again, and whether the AI is paused now, are today's
+            $today = $report->summary($tenant, $real);
+            $summary['resetsOn'] = $today['resetsOn'];
+            $summary['daysLeft'] = $today['daysLeft'];
+            $summary['blocked'] = $today['blocked'];
+        }
         $this->render('usage', [
-            'summary' => $report->summary($tenant, $now),
+            'summary' => $summary,
             'features' => $report->byFeature($tenant, $now),
             'days' => $report->byDay($tenant, $now),
             'tenants' => $tenant === null ? $report->tenants($now) : [],
             'tenant' => $tenant,
             'tenantName' => $tenantName,
             'month' => date('F Y', $now),
+            'monthKey' => $month,
+            'months' => $months,
+            'tab' => $tenant === null && (string)($_GET['tab'] ?? '') === 'settings' ? 'settings' : 'usage',
             'token' => $this->token(),
             'message' => $messages[(string)($_GET['msg'] ?? '')] ?? '',
             'failed' => in_array((string)($_GET['msg'] ?? ''), ['invalid', 'keepinvalid', 'tenantinvalid', 'costinvalid'], true),
@@ -65,6 +89,46 @@ class KnowledgeusageAdmController extends AdmController
         ]);
     }
 
+    /** Every setting of the Settings tab in one go: all of it is checked first, and nothing is saved unless all of it is right. */
+    public function savesettings()
+    {
+        $back = 'index.php?r=adm/knowledgeusage/usage&tab=settings&msg=';
+        $this->post();
+        $limit = trim((string)($_POST['limit'] ?? ''));
+        if (!preg_match('/^\d{1,10}$/', $limit) || (int)$limit > 2000000000) {
+            Util::jump_to($back . 'invalid');
+        }
+        $default = trim((string)($_POST['default_limit'] ?? ''));
+        if ($default !== '' && (!preg_match('/^\d{1,13}$/', $default) || (int)$default > AllowancePolicy::MAX)) {
+            Util::jump_to($back . 'tenantinvalid');
+        }
+        $report = new UsageReport();
+        $tenantLimits = [];
+        foreach ((is_array($_POST['tenant_limit'] ?? null) ? $_POST['tenant_limit'] : []) as $id => $raw) {
+            $raw = trim((string)$raw);
+            if ((int)$id <= 0 || $report->tenantName((int)$id) === null || ($raw !== '' && (!preg_match('/^\d{1,13}$/', $raw) || (int)$raw > AllowancePolicy::MAX))) {
+                Util::jump_to($back . 'tenantinvalid');
+            }
+            $tenantLimits[(int)$id] = $raw === '' ? null : (int)$raw;
+        }
+        $days = trim((string)($_POST['days'] ?? ''));
+        if (!preg_match('/^\d{1,3}$/', $days) || (int)$days > 365) {
+            Util::jump_to($back . 'keepinvalid');
+        }
+        $cost = $this->checkedCost();
+        if ($cost === null) {
+            Util::jump_to($back . 'costinvalid');
+        }
+        $this->applyLimit((int)$limit);
+        $this->applyDefaultTenantLimit($default === '' ? null : (int)$default);
+        foreach ($tenantLimits as $id => $value) {
+            $this->applyTenantLimit($id, $value);
+        }
+        $this->applyKeep((int)$days);
+        $this->applyCost($cost[0], $cost[1], $cost[2]);
+        Util::jump_to($back . 'allsaved');
+    }
+
     /** Sets the platform's monthly allowance. */
     public function savelimit()
     {
@@ -73,13 +137,17 @@ class KnowledgeusageAdmController extends AdmController
         if (!preg_match('/^\d{1,10}$/', $raw) || (int)$raw > 2000000000) {
             Util::jump_to('index.php?r=adm/knowledgeusage/usage&msg=invalid');
         }
-        $new = (int)$raw;
+        $this->applyLimit((int)$raw);
+        Util::jump_to('index.php?r=adm/knowledgeusage/usage&msg=saved');
+    }
+
+    private function applyLimit(int $new): void
+    {
         $old = $this->platformLimit();
         sql_query("UPDATE core_setting SET param_value = '" . $new . "' WHERE param_name = 'knowledgeassistant_monthly_token_limit'" . $this->platformRows());
         if ($new !== $old) {
             \Plugin\KnowledgeAssistant\Core\Audit\AiAudit::record('AI Monthly Allowance Update', 'The monthly AI allowance of the platform was changed', 'aicore.limit_changed', 'settings', ['settings', 'knowledgeassistant_monthly_token_limit', 'AI monthly allowance', 'Settings'], [], 'success', self::diff(['monthly_token_limit' => (string)$old], ['monthly_token_limit' => (string)$new]));
         }
-        Util::jump_to('index.php?r=adm/knowledgeusage/usage&msg=saved');
     }
 
     /** Sets how many days the platform keeps the questions the course help could not answer (0 = not kept, and what is kept is deleted). */
@@ -90,7 +158,12 @@ class KnowledgeusageAdmController extends AdmController
         if (!preg_match('/^\d{1,3}$/', $raw) || (int)$raw > 365) {
             Util::jump_to('index.php?r=adm/knowledgeusage/usage&msg=keepinvalid');
         }
-        $new = (int)$raw;
+        $this->applyKeep((int)$raw);
+        Util::jump_to('index.php?r=adm/knowledgeusage/usage&msg=keepsaved');
+    }
+
+    private function applyKeep(int $new): void
+    {
         $old = $this->platformSetting('knowledgeassistant_unanswered_days');
         sql_query("UPDATE core_setting SET param_value = '" . $new . "' WHERE param_name = 'knowledgeassistant_unanswered_days'" . $this->platformRows());
         if ($new !== $old) {
@@ -104,7 +177,6 @@ class KnowledgeusageAdmController extends AdmController
                 \Plugin\KnowledgeAssistant\Core\Audit\AiAudit::record('AI Unanswered Questions Deleted', 'Kept learner questions were deleted because the platform stopped keeping them', 'aicore.unanswered_deleted', 'privacy', ['settings', 'knowledgeassistant_unanswered_days', 'Unanswered questions', 'Settings'], ['Questions deleted' => (string)$deleted]);
             }
         }
-        Util::jump_to('index.php?r=adm/knowledgeusage/usage&msg=keepsaved');
     }
 
     /**
@@ -120,14 +192,19 @@ class KnowledgeusageAdmController extends AdmController
         if ($tenant <= 0 || $report->tenantName($tenant) === null || ($raw !== '' && !preg_match('/^\d{1,13}$/', $raw)) || ($raw !== '' && (int)$raw > AllowancePolicy::MAX)) {
             Util::jump_to('index.php?r=adm/knowledgeusage/usage&msg=tenantinvalid');
         }
+        $this->applyTenantLimit($tenant, $raw === '' ? null : (int)$raw);
+        Util::jump_to('index.php?r=adm/knowledgeusage/usage&msg=tenantsaved');
+    }
+
+    private function applyTenantLimit(int $tenant, ?int $new): void
+    {
+        $report = new UsageReport();
         $policy = new AllowancePolicy();
         $old = $policy->all()[$tenant] ?? null;
-        $new = $raw === '' ? null : (int)$raw;
         if ($policy->set($tenant, $new)) {
             AiAudit::record('AI Tenant Allowance Update', 'The monthly AI allowance of a tenant was changed', 'aicore.tenant_limit_changed', 'settings', ['tenant', $tenant, (string)$report->tenantName($tenant), 'Tenant'], [],
                 'success', self::diff(['monthly_token_limit' => $old === null ? 'default' : (string)$old], ['monthly_token_limit' => $new === null ? 'default' : (string)$new]));
         }
-        Util::jump_to('index.php?r=adm/knowledgeusage/usage&msg=tenantsaved');
     }
 
     /** Sets the allowance every tenant has unless one was set for it (empty = none, so each tenant's own setting applies as before). */
@@ -138,25 +215,40 @@ class KnowledgeusageAdmController extends AdmController
         if ($raw !== '' && (!preg_match('/^\d{1,13}$/', $raw) || (int)$raw > AllowancePolicy::MAX)) {
             Util::jump_to('index.php?r=adm/knowledgeusage/usage&msg=tenantinvalid');
         }
+        $this->applyDefaultTenantLimit($raw === '' ? null : (int)$raw);
+        Util::jump_to('index.php?r=adm/knowledgeusage/usage&msg=defaultsaved');
+    }
+
+    private function applyDefaultTenantLimit(?int $new): void
+    {
         $policy = new AllowancePolicy();
         $old = $policy->all()[AllowancePolicy::DEFAULT_ROW] ?? null;
-        $new = $raw === '' ? null : (int)$raw;
         if ($policy->set(AllowancePolicy::DEFAULT_ROW, $new)) {
             AiAudit::record('AI Default Tenant Allowance Update', 'The default monthly AI allowance of the tenants was changed', 'aicore.default_tenant_limit_changed', 'settings', ['settings', 'aicore_tenant_default', 'Default allowance of the tenants', 'Settings'], [],
                 'success', self::diff(['default_limit' => $old === null ? 'none' : (string)$old], ['default_limit' => $new === null ? 'none' : (string)$new]));
         }
-        Util::jump_to('index.php?r=adm/knowledgeusage/usage&msg=defaultsaved');
     }
 
     /** Sets the prices (per million tokens) behind the estimate in money, the symbol, and the e-mail addresses told at 80% and 100% of an allowance. */
     public function savecost()
     {
         $this->post();
+        $cost = $this->checkedCost();
+        if ($cost === null) {
+            Util::jump_to('index.php?r=adm/knowledgeusage/usage&msg=costinvalid');
+        }
+        $this->applyCost($cost[0], $cost[1], $cost[2]);
+        Util::jump_to('index.php?r=adm/knowledgeusage/usage&msg=costsaved');
+    }
+
+    /** the prices, the symbol and the addresses of the request, checked: [prices by setting name, symbol, addresses], or null when something is wrong */
+    private function checkedCost(): ?array
+    {
         $values = [];
         foreach (['chat', 'image', 'embedding'] as $kind) {
             $raw = str_replace(',', '.', trim((string)($_POST['price_' . $kind] ?? '')));
             if ($raw !== '' && (!preg_match('/^\d{1,6}(\.\d{1,4})?$/', $raw) || (float)$raw > 100000)) {
-                Util::jump_to('index.php?r=adm/knowledgeusage/usage&msg=costinvalid');
+                return null;
             }
             $values['knowledgeassistant_price_' . $kind] = $raw;
         }
@@ -164,12 +256,18 @@ class KnowledgeusageAdmController extends AdmController
         $addresses = preg_split('/[\s,;]+/', (string)($_POST['alert_email'] ?? ''), -1, PREG_SPLIT_NO_EMPTY) ?: [];
         foreach ($addresses as $address) {
             if (!filter_var($address, FILTER_VALIDATE_EMAIL)) {
-                Util::jump_to('index.php?r=adm/knowledgeusage/usage&msg=costinvalid');
+                return null;
             }
         }
         if ($currency === '' || mb_strlen($currency) > 4 || count($addresses) > 5 || preg_match('/[\'"\\\\]/', $currency)) {
-            Util::jump_to('index.php?r=adm/knowledgeusage/usage&msg=costinvalid');
+            return null;
         }
+
+        return [$values, $currency, $addresses];
+    }
+
+    private function applyCost(array $values, string $currency, array $addresses): void
+    {
         $values['knowledgeassistant_currency'] = $currency;
         $old = [];
         $new = [];
@@ -187,7 +285,6 @@ class KnowledgeusageAdmController extends AdmController
             AiAudit::record('AI Cost Settings Update', 'The prices behind the AI estimate in money, or the alert addresses, were changed', 'aicore.cost_settings_changed', 'settings', ['settings', 'aicore_prices', 'AI prices and alerts', 'Settings'],
                 ['Alert addresses' => (string)count(array_unique($addresses))], 'success', $changes);
         }
-        Util::jump_to('index.php?r=adm/knowledgeusage/usage&msg=costsaved');
     }
 
     /** a platform setting as text ('' when there is none) */

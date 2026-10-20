@@ -111,27 +111,21 @@ class Plugin extends \FormaPlugin
             ['moduleName' => 'knowledgeassistant', 'defaultName' => '_KNOWLEDGE_ASSISTANT', 'associatedToken' => 'view', 'mvcPath' => 'adm/knowledgeassistant/show', 'ofPlatform' => 'framework'],
             array_filter([$acl->getGroupST(ADMIN_GROUP_GODADMIN)])
         );
-        self::addMenu(
+        self::addGlobalMenu(
             [
                 'name' => '_KNOWLEDGE_ASSISTANT',
                 'idParent' => null,
                 'ofPlatform' => 'lms',
                 'image' => '<i data-lucide="bot-message-square"></i>',
             ],
-            ['moduleName' => 'knowledgeassistant', 'defaultName' => '_KNOWLEDGE_ASSISTANT', 'associatedToken' => 'view', 'mvcPath' => 'lms/knowledgeassistant/show', 'ofPlatform' => 'lms'],
-            array_filter([$acl->getGroupST('/framework/level/godadmin'), $acl->getGroupST('/framework/level/admin'), $acl->getGroupST('/framework/level/user')])
+            ['moduleName' => 'knowledgeassistant', 'defaultName' => '_KNOWLEDGE_ASSISTANT', 'associatedToken' => 'view', 'mvcPath' => 'lms/knowledgeassistant/show', 'ofPlatform' => 'lms']
         );
         self::ensureLmsMenuAudience();
     }
 
-    /** See Knowledge Repository's grantOrgChartAudience(): tenant and 1Gov users sit in an org chart node. */
     private static function ensureLmsMenuAudience(): void
     {
-        $acl = \FormaLms\lib\Forma::getAclManager();
-        $role = $acl->getRole(false, '/lms/course/public/knowledgeassistant/view');
-        if ($role !== false && !empty($role[ACL_INFO_IDST]) && class_exists('\\Plugin\\KnowledgeRepository\\Plugin')) {
-            \Plugin\KnowledgeRepository\Plugin::grantOrgChartAudience($acl, (int)$role[ACL_INFO_IDST]);
-        }
+        \CoreMenu::grantMenuToEveryone('lms', 'knowledgeassistant', 'view', self::getID());
     }
 
     private static function ensureLmsMenuIcon(): void

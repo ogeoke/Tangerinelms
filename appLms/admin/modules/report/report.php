@@ -906,9 +906,11 @@ function report_columns_filter()
         . Form::closeForm()
     );
     cout('</div>'); //close std_block div
-    require_once __DIR__ . '/report_columns_design.php';
-    cout(report_columns_design($lang, 'index.php?modname=report&op=report_rows_filter'));
   }
+
+  // the new look of the columns step (it reshapes the form of the report class; nothing happens on a step that has no columns to tick)
+  require_once __DIR__ . '/report_columns_design.php';
+  cout(report_columns_design($lang, 'index.php?modname=report&op=report_rows_filter'));
 }
 
 function report_save_filter()

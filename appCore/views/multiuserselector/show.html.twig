@@ -28,7 +28,7 @@
 .mus .nav-pills > li > a em { font-style: normal; }
 .mus .nav-pills > li.active > a, .mus .nav-pills > li > a.active, .mus .nav-pills > li.active > a:focus, .mus .nav-pills > li > a.nav-link.active { border-bottom-color: var(--color-primary) !important; background: transparent !important; color: var(--color-primary) !important; font-weight: 600; }
 .mus .nav-pills > li > a:hover { background: var(--mus-soft); color: #1f2a24; }
-.mus .tab-content { padding: 16px 20px 6px; box-shadow: none; background: transparent; }
+.mus .tab-content { padding: 4px 20px 6px; box-shadow: none; background: transparent; }
 .mus .tab-content.app-card_shadow { box-shadow: none; }
 .mus-bar { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; }
 .mus-bar-end { flex-wrap: wrap; justify-content: space-between; margin: 0 0 8px; }
@@ -175,7 +175,11 @@
     var musText = {
         user: {{ m.t('_USER', 'User')|json_encode|raw }},
         never: {{ m.t('_MUS_NEVER', 'Never')|json_encode|raw }},
-        search: {{ m.t('_MUS_SEARCH_USERS', 'Search name, username, or email')|json_encode|raw }},
+        search: {
+            user: {{ m.t('_MUS_SEARCH_USERS', 'Search name, username, or email')|json_encode|raw }},
+            group: {{ m.t('_MUS_SEARCH_GROUPS', 'Search groups')|json_encode|raw }},
+            role: {{ m.t('_MUS_SEARCH_ROLES', 'Search roles')|json_encode|raw }}
+        },
         rows: {{ m.t('_MUS_ROWS_PER_PAGE', 'Rows per page')|json_encode|raw }},
         everyoneLead: {{ m.t('_MUS_INFO_EVERYONE_LEAD', 'Everyone is included.')|json_encode|raw }},
         everyoneInfo: {{ m.t('_MUS_INFO_EVERYONE', 'Switch to "Only selected users" to choose a specific audience.')|json_encode|raw }},
@@ -410,7 +414,7 @@
             // the toolbar of the new look: search and the two table buttons on one line, select all / unselect all and the rows per page on the next
             var wrapper = $(this).closest('.dataTables_wrapper');
             var topDiv = wrapper.find('div.top');
-            var search = $('<label class="mus-search"><span class="mus-sr" style="position:absolute;left:-9999px">' + musText.search + '</span>' + musSearchIcon + '<input type="search" autocomplete="off" placeholder="' + $('<span>').text(musText.search).html() + '"></label>');
+            var search = $('<label class="mus-search"><span class="mus-sr" style="position:absolute;left:-9999px">' + $('<span>').text(musText.search[rel] || musText.search.user).html() + '</span>' + musSearchIcon + '<input type="search" autocomplete="off" placeholder="' + $('<span>').text(musText.search[rel] || musText.search.user).html().replace(/"/g, '&quot;') + '"></label>');
             var bar = $('<div class="mus-bar"></div>').append(search);
             var bar2 = $('<div class="mus-bar mus-bar-end"></div>');
             var buttonsDiv = topDiv.find('.dt-buttons');

@@ -41,7 +41,7 @@ class AggregatedcertificateAlms extends Model
 
     if (isset($_POST['filter'])) {
       if ($_POST['filter_text'] !== '') {
-        $query_certificate .= " AND ( name LIKE '%" . $_POST['filter_text'] . "%'"
+        $query_certificate .= " AND ( name LIKE '%" . sanitizeData($_POST['filter_text']) . "%'"
           . " OR code LIKE '%" . $_POST['filter_text'] . "%' )";
       }
     }

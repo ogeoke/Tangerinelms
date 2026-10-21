@@ -100,7 +100,7 @@
                                         </div>
                                     </div>
                                     <button type="button" class="forma-button mt-2" id="manage-user-pricing" data-bs-toggle="modal" data-bs-target="#userPricingModal">
-                                        <i class="fa fa-users"></i> Manage User Pricing
+                                        <i data-lucide="users"></i> Manage User Pricing
                                     </button>
                                 </div>
                             </div>
@@ -228,7 +228,7 @@
                     </div>
                     <div class="form-actions mt-10">
                     <button type="submit" class="forma-button"><i data-lucide="check"></i> <?php echo isset($package['id']) ? 'Update' : 'Save'; ?></button>
-                        <a href="index.php?r=adm/multitenancy/packages" class="btn btn-danger">Cancel</a>
+                        <a href="index.php?r=adm/multitenancy/packages" class="forma-button__action forma-delete">Cancel</a>
                     </div>
                     <div class="modal fade" id="userPricingModal" tabindex="-1" aria-labelledby="userPricingModalLabel" aria-hidden="true">
                         <div class="modal-dialog modal-lg modal-dialog-centered">
@@ -271,17 +271,17 @@
                                                     <div class="form-group">
                                                         <label class="fw-700 fs-16 form-label invisible">Delete</label>
                                                         <button type="button" class="btn btn-sm btn-danger remove-user-range w-70" data-has-active-subscription="<?= !empty($range['has_active_subscription']) ? '1' : '0' ?>">
-                                                            <i class="fa fa-trash"></i>
+                                                            <i data-lucide="trash-2"></i>
                                                         </button>
                                                     </div>
                                                 </div>
                                             </div>
                                         <?php endforeach; ?>
                                     </div>
-                                    <button type="button" class="forma-button mt-3" id="add-user-range"> <i class="fa fa-plus"></i> Add User Range</button>
+                                    <button type="button" class="forma-button mt-3" id="add-user-range"> <i data-lucide="plus"></i> Add User Range</button>
                                 </div>
                                 <div class="modal-footer">
-                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"> Cancel </button>
+                                    <button type="button" class="forma-button__action forma-delete" data-bs-dismiss="modal"> Cancel </button>
                                     <button type="button" class="forma-button" id="save-user-ranges"> Save Ranges </button>
                                 </div>
                             </div>
@@ -387,13 +387,14 @@
                         <div class="col-12 col-md-3 col-lg-2">
                             <div class="form-group">
                                 <button type="button" class="btn btn-sm btn-danger remove-user-range w-70">
-                                    <i class="fa fa-trash"></i>
+                                    <i data-lucide="trash-2"></i>
                                 </button>
                             </div>
                         </div>
                     </div>
                 `);
 
+                if (window.lucide) lucide.createIcons({ root: container });
                 index++;
             });
 

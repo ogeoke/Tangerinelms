@@ -396,7 +396,7 @@ if (!function_exists('setScormLastInteractionAt')) {
 }
 
 if (!function_exists('getTotalTimeToday')) {
-    function getTotalTimeToday(int $useridst = null): int
+    function getTotalTimeToday(?int $useridst = null): int
     {
         $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
 
@@ -537,7 +537,7 @@ if (!function_exists("sessionFingerprint")) {
 }
 
 if (!function_exists("updateUserSessionToken")) {
-    function updateUserSessionToken(int $userIdst = null)
+    function updateUserSessionToken(?int $userIdst = null)
     {
         if (!sql_column_exists('core_user', 'session_token')) {
             return true;
@@ -907,7 +907,7 @@ if(!function_exists('addRole')) {
 }
 
 if (!function_exists('decodeSSOToken')) {
-    function decodeSSOToken(string $token = null): ?array
+    function decodeSSOToken(?string $token = null): ?array
     {
         if (empty($token)) {
             return null;

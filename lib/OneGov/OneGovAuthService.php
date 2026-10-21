@@ -745,7 +745,7 @@ class OneGovAuthService
                 'language' => self::DEFAULT_LANGUAGE,
             ]);
             $assign = !empty($setup['success'])
-                ? \TenantHelper::assignAdminProfile($username, $email, $orgId)
+                ? \TenantHelper::assignAdminProfile($username, $email, $orgId, $idst)
                 : $setup;
             if (empty($assign['success'])) {
                 self::logSsoError('Failed to assign tenant admin profile to 1Gov user', [

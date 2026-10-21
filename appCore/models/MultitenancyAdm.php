@@ -1352,7 +1352,7 @@ class MultitenancyAdm extends Model
 
         $currentDate = date('Y-m-d H:i:s');
         $query = "SELECT d.orgId, d.title, d.domain, d.orgCode, d.created_at,
-                  COUNT(DISTINCT u.idst) as user_count,
+                  COUNT(u.idst) as user_count,
                   MAX(u.lastenter) as last_activity,
                   p.name as package_name,
                   CASE WHEN EXISTS (
@@ -1363,11 +1363,6 @@ class MultitenancyAdm extends Model
                   ) THEN 1 ELSE 0 END as is_unmanaged
                   FROM core_domain_configs d
                   LEFT JOIN core_user u ON u.tenant_id = d.orgId
-                      OR u.idst IN (
-                          SELECT gm.idstMember FROM core_group_members gm
-                          INNER JOIN core_org_chart_tree t ON t.idst_oc = gm.idst
-                          WHERE t.idOrg = d.orgId
-                      )
                   LEFT JOIN (
                       SELECT s1.tenant_id, s1.package_id
                       FROM core_tenant_subscriptions s1
@@ -1475,15 +1470,9 @@ class MultitenancyAdm extends Model
             $tenantData['catalogue'] = sql_fetch_assoc($res);
         }
 
-        // users owned by the tenant plus members of its org chart node (the set its admins manage)
-        $query = "SELECT COUNT(DISTINCT idst) as user_count
+        $query = "SELECT COUNT(idst) as user_count
              FROM core_user
-             WHERE tenant_id = " . (int)$orgId . "
-                OR idst IN (
-                    SELECT gm.idstMember FROM core_group_members gm
-                    INNER JOIN core_org_chart_tree t ON t.idst_oc = gm.idst
-                    WHERE t.idOrg = " . (int)$orgId . "
-                )";
+             WHERE tenant_id = " . (int)$orgId;
         $res = sql_query($query);
 
         if ($res && sql_num_rows($res) > 0) {

@@ -23,102 +23,88 @@ $labelFallback = static function (string $canonicalName): string {
 		</ul>
 		<div class="tab-content app-card_shadow"><?php
       foreach ($regroup as $id => $canonical_name) {
-          $tabLabel = $labelFallback($canonical_name);
-
           echo '<div class="tab-pane' . ($id == $active_tab ? ' active' : '') . '" id="tab_g_' . $id . '">'
-                    . '<div class="box-body d-flex flex-column">'
-                    . '<div class="d-flex justify-content-between align-items-center mb-2">'
-                    . '<h4 class="card-title mb-0">' . htmlspecialchars($tabLabel, ENT_QUOTES) . '</h4>'
-                    . '</div>';
+                    . '<div class="d-flex flex-column">';
 
           if ((int) $id === MANUAL_UTILS_GROUP) {
               $twigCacheUrl = htmlspecialchars('index.php?r=adm/setting/clearTwigCache&active_tab=' . $id, ENT_QUOTES);
               $logsUrl = htmlspecialchars('index.php?r=adm/setting/clearApplicationLogs&active_tab=' . $id, ENT_QUOTES);
-              $tenantMenuFixUrl = htmlspecialchars('index.php?r=adm/setting/correctTenantCourseMenus&active_tab=' . $id, ENT_QUOTES);
               $allTenantMenuFixUrl = htmlspecialchars('index.php?r=adm/setting/correctAllTenantCourseMenus&active_tab=' . $id, ENT_QUOTES);
               $allTenantMenuFixDryRunUrl = htmlspecialchars('index.php?r=adm/setting/correctAllTenantCourseMenus&dry_run=1&active_tab=' . $id, ENT_QUOTES);
+              $canViewLogs = \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() === ADMIN_GROUP_GODADMIN;
+              ?>
+              <div class="ut-main">
+                  <section class="ut-group maintenance">
+                      <h4 class="ut-group-title"><i data-lucide="settings"></i> System Maintenance</h4>
+                      <div class="ut-card">
+                          <div class="ut-info">
+                              <div class="ut-icon"><i data-lucide="database"></i></div>
+                              <div>
+                                  <h5>Twig Template Cache</h5>
+                                  <p>Remove compiled Twig templates so they are rebuilt on the next request.</p>
+                              </div>
+                          </div>
+                          <div class="ut-actions">
+                              <a class="ut-btn clear-action-btn" role="button" href="<?php echo $twigCacheUrl; ?>" data-confirm-message="Are you sure you want to clear the Twig cache?">
+                                  <i data-lucide="refresh-cw"></i> Clear Twig Cache
+                              </a>
+                          </div>
+                      </div>
+                  </section>
 
-              $clearTwigCacheCard = '
-                <div class="col-md-6">
-                    <div class="border rounded p-3 h-p100">
-                        <h5 class="mb-2">Clear Twig Cache</h5>
-                        <p class="text-muted mb-3">Remove compiled Twig templates so they are rebuilt on the next request.</p>
-                        <a class="forma-button btn-sm clear-action-btn" role="button" href="' . $twigCacheUrl . '" data-confirm-message="Are you sure you want to clear the Twig cache?">
-                            Clear Twig Cache
-                        </a>
-                    </div>
-                </div>';
+                  <section class="ut-group logs">
+                      <h4 class="ut-group-title"><i data-lucide="file-text"></i> Logs &amp; Diagnostics</h4>
+                      <div class="ut-card">
+                          <div class="ut-info">
+                              <div class="ut-icon"><i data-lucide="file-text"></i></div>
+                              <div>
+                                  <h5>Application Logs</h5>
+                                  <p>View and search structured request and error logs (4xx/5xx responses, SSO diagnostics) by day.</p>
+                              </div>
+                          </div>
+                          <div class="ut-actions">
+                              <?php if ($canViewLogs) { ?>
+                                  <a class="ut-btn primary" role="button" href="index.php?r=adm/setting/applicationLogs">
+                                      <i data-lucide="eye"></i> View Application Logs
+                                  </a>
+                              <?php } ?>
+                              <a class="ut-btn danger clear-action-btn" role="button" href="<?php echo $logsUrl; ?>" data-confirm-message="Are you sure you want to clear the application logs?">
+                                  <i data-lucide="trash-2"></i> Clear Application Logs
+                              </a>
+                          </div>
+                      </div>
+                  </section>
 
-              $clearLogsCard = '
-                <div class="col-md-6">
-                    <div class="border rounded p-3 h-p100">
-                        <h5 class="mb-2">Clear Application Logs</h5>
-                        <p class="text-muted mb-3">Clear structured request and error logs, plus the legacy SQL error log.</p>
-                        <a class="forma-button btn-sm clear-action-btn" role="button" href="' . $logsUrl . '" data-confirm-message="Are you sure you want to clear the application logs?">
-                            Clear Application Logs
-                        </a>
-                    </div>
-                </div>';
+                  <?php if (isCloudInstance()) { ?>
+                  <section class="ut-group tenant">
+                      <h4 class="ut-group-title"><i data-lucide="building-2"></i> Tenant Maintenance</h4>
+                      <div class="ut-card stack">
+                          <h5>Correct Tenant Course Menus</h5>
+                          <p class="mb-3">Fix tenant courses that currently use a base/admin menu by assigning the tenant menu template.</p>
 
-              $viewLogsCard = '
-                <div class="col-md-6">
-                    <div class="border rounded p-3 h-p100">
-                        <h5 class="mb-2">View Application Logs</h5>
-                        <p class="text-muted mb-3">Browse and search request and error logs (4xx/5xx responses, SSO diagnostics) by day.</p>
-                        <a class="forma-button btn-sm" role="button" href="index.php?r=adm/setting/applicationLogs">View Application Logs</a>
-                    </div>
-                </div>';
-
-              $correctTenantMenusCard = '
-                <div class="col-12">
-                    <div class="border rounded p-3 h-p100">
-                        <h5 class="mb-2">Correct Tenant Course Menus</h5>
-                        <p class="text-muted mb-3">Fix tenant courses that currently use a base/admin menu by assigning the tenant menu template.</p>
-                
-                        <form method="get" action="index.php" class="row g-2 align-items-end mb-3">
-                            <input type="hidden" name="r" value="adm/setting/correctTenantCourseMenus">
-                            <input type="hidden" name="active_tab" value="' . (int) $id . '">
-                
-                            <div class="col-md-3">
-                                <label class="form-label mb-1" for="tenant_menu_fix_id">Tenant ID</label>
-                                <input id="tenant_menu_fix_id" class="form-control" type="number" name="tenant_id" min="1" required>
-                            </div>
-                
-                            <div class="col-md-3">
-                                <div class="form-check mt-4">
-                                    <input class="form-check-input" id="tenant_menu_fix_dry_run" type="checkbox" name="dry_run" value="1">
-                                    <label class="form-check-label" for="tenant_menu_fix_dry_run">Dry run only</label>
-                                </div>
-                            </div>
-                
-                            <div class="col-md-6">
-                                <button class="forma-button btn-sm" type="submit">Run for Tenant</button>
-                            </div>
-                        </form>
-                
-                        <div class="d-flex flex-wrap gap-2">
-                            <a class="forma-button forma-button-v1 btn-sm clear-action-btn" role="button" href="' . $allTenantMenuFixDryRunUrl . '" data-confirm-message="Run a dry run for all tenants?">
-                                Dry Run All Tenants
-                            </a>
-                
-                            <a class="forma-button btn-sm clear-action-btn" role="button" href="' . $allTenantMenuFixUrl . '" data-confirm-message="Run menu correction for all tenants?">
-                                Run for All Tenants
-                            </a>
-                        </div>
-                    </div>
-                </div>';
-
-              $cards = $clearTwigCacheCard . $clearLogsCard;
-
-              if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() === ADMIN_GROUP_GODADMIN) {
-                  $cards .= $viewLogsCard;
-              }
-
-              if (isCloudInstance()) {
-                  $cards .= $correctTenantMenusCard;
-              }
-
-              echo '<div class="row g-3">' . $cards . '</div><br><br><br>';
+                          <form method="get" action="index.php">
+                              <input type="hidden" name="r" value="adm/setting/correctTenantCourseMenus">
+                              <input type="hidden" name="active_tab" value="<?php echo (int) $id; ?>">
+                              <label class="fw-semibold mb-1" for="tenant_menu_fix_id">Tenant ID</label>
+                              <div class="ut-tenant-row">
+                                  <input id="tenant_menu_fix_id" class="form-control" type="number" name="tenant_id" min="1" placeholder="Enter tenant ID" required>
+                                  <label class="ut-check" for="tenant_menu_fix_dry_run">
+                                      <input id="tenant_menu_fix_dry_run" type="checkbox" name="dry_run" value="1"> Dry run only
+                                  </label>
+                                  <span class="ut-hint" title="Preview what would change without applying any correction."><i data-lucide="info"></i></span>
+                              </div>
+                              <div class="ut-actions">
+                                  <button class="ut-btn primary" type="submit">Run for Tenant</button>
+                                  <a class="ut-btn clear-action-btn" role="button" href="<?php echo $allTenantMenuFixDryRunUrl; ?>" data-confirm-message="Run a dry run for all tenants?">Dry Run All Tenants</a>
+                                  <a class="ut-btn clear-action-btn" role="button" href="<?php echo $allTenantMenuFixUrl; ?>" data-confirm-message="Run menu correction for all tenants?">Run for All Tenants</a>
+                              </div>
+                          </form>
+                      </div>
+                  </section>
+                  <?php } ?>
+              </div>
+              <script>if (window.lucide && window.lucide.createIcons) { window.lucide.createIcons(); }</script>
+              <?php
 
           } else {
               echo Form::openForm('conf_option_' . $id, 'index.php?r=adm/setting/save', false, false, 'multipart/form-data')
@@ -130,7 +116,8 @@ $labelFallback = static function (string $canonicalName): string {
                         $this->render('sms_group', []);
 
                     // no break
-                    default: echo '<br />';
+                    default:
+                        break;
                 }
 
               $model->printPageWithElement($id);

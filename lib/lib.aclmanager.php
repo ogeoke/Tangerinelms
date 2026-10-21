@@ -1300,7 +1300,9 @@ class FormaACLManager
         $userCourse = $this->getUserCourses($idst_user);
         $extraInfo = serialize(['course' => $userCourse, 'groups' => $arrUserGroups, 'role' => $allUserRoles]);
 
+        $tenantColumn = sql_column_exists('core_user', 'tenant_id') && sql_column_exists($this->_getTableUserDeleted(), 'tenant_id');
         $query = 'SELECT idst, userid, firstname, lastname, pass, email, avatar, signature, level, lastenter, valid, pwd_expire_at, register_date' .
+            ($tenantColumn ? ', tenant_id' : '') .
             ' FROM ' . $this->_getTableUser() . '' .
             " WHERE idst = '" . $idst_user . "'";
 
@@ -1316,7 +1318,7 @@ class FormaACLManager
             : 'NULL';
 
         $insert_query = "INSERT INTO " . $this->_getTableUserDeleted() . " " .
-            " (idst, userid, firstname, lastname, pass, email, avatar, signature, level, lastenter, valid, pwd_expire_at, register_date, deletion_date, deleted_by, extra_info)" .
+            " (idst, userid, firstname, lastname, pass, email, avatar, signature, level, lastenter, valid, pwd_expire_at, register_date, deletion_date, deleted_by, extra_info" . ($tenantColumn ? ', tenant_id' : '') . ")" .
             " VALUES (" .
             "'" . (int)$row['idst'] . "', " .
             "'" . sanitizeData($row['userid']) . "', " .
@@ -1334,6 +1336,7 @@ class FormaACLManager
             "'" . date('Y-m-d H:i:s') . "', " .
             "'" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "', " .
             "'" . $extraInfo . "'" .
+            ($tenantColumn ? ', ' . (empty($row['tenant_id']) ? 'NULL' : (int)$row['tenant_id']) : '') .
             ")";
 
         $insert_result = sql_query($insert_query);
@@ -1367,7 +1370,8 @@ class FormaACLManager
             return false;
         }
 
-        $query = "INSERT INTO learning_courseuser_deleted (idUser, idCourse, edition_id, level, date_inscr, date_first_access, date_complete, status, waiting, subscribed_by, rule_log, score_given, imported_from_connection, absent, cancelled_by, new_forum_post, date_begin_validity, date_expire_validity, requesting_unsubscribe, requesting_unsubscribe_date, created_at, updated_at, deleted_at, deleted_by) SELECT idUser, idCourse, edition_id, level, date_inscr, date_first_access, date_complete, status, waiting, subscribed_by, rule_log, score_given, imported_from_connection, absent, cancelled_by, new_forum_post, date_begin_validity, date_expire_validity, requesting_unsubscribe, requesting_unsubscribe_date, created_at, updated_at, '$currentDate', $currentUser FROM learning_courseuser WHERE idUser = '$idst_user'";
+        $tenantColumn = sql_column_exists('core_user', 'tenant_id') && sql_column_exists('learning_courseuser_deleted', 'tenant_id');
+        $query = "INSERT INTO learning_courseuser_deleted (idUser, idCourse, edition_id, level, date_inscr, date_first_access, date_complete, status, waiting, subscribed_by, rule_log, score_given, imported_from_connection, absent, cancelled_by, new_forum_post, date_begin_validity, date_expire_validity, requesting_unsubscribe, requesting_unsubscribe_date, created_at, updated_at, deleted_at, deleted_by" . ($tenantColumn ? ', tenant_id' : '') . ") SELECT idUser, idCourse, edition_id, level, date_inscr, date_first_access, date_complete, status, waiting, subscribed_by, rule_log, score_given, imported_from_connection, absent, cancelled_by, new_forum_post, date_begin_validity, date_expire_validity, requesting_unsubscribe, requesting_unsubscribe_date, created_at, updated_at, '$currentDate', $currentUser" . ($tenantColumn ? ', (SELECT tenant_id FROM core_user WHERE idst = ' . (int)$idst_user . ')' : '') . " FROM learning_courseuser WHERE idUser = '$idst_user'";
 
         $insert_result = sql_query($query);
 

@@ -732,8 +732,42 @@ class OneGovAuthService
         // Subscribe to groups based on permission level and tenant org chart
         $this->addToGroups($idst, $level, $userData);
 
+        // Tenant admins get the admin profile and are bound to their tenant's
+        // org chart node and courses, exactly as in TenantHelper::createTenant()
+        if ($level === 'admin') {
+            $assign = \TenantHelper::assignAdminProfile($username, $email, $orgId);
+            if (empty($assign['success'])) {
+                self::logSsoError('Failed to assign tenant admin profile to 1Gov user', [
+                    'username' => $username,
+                    'orgId' => $orgId,
+                    'message' => $assign['message'] ?? '',
+                ]);
+            }
+        }
+
         // Accept privacy policy if configured
         $this->acceptPrivacyPolicy($idst);
+
+        try {
+            \FormaLms\lib\Audit\AuditLog::record('User Created', [
+                'summary' => 'User imported via 1Gov SSO',
+                'event_type' => 'user.created',
+                'category' => 'user',
+                'result' => \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS,
+                'resource' => \FormaLms\lib\Audit\AuditLog::resource('user', $idst, $username),
+                'context' => [
+                    'Authentication Method' => '1Gov SSO',
+                    'Email' => $email,
+                    'Permissions' => $userData['permissions'] ?? '',
+                    'Level' => $level,
+                    'Tenant' => $tenantId,
+                    'Org ID' => $orgId,
+                ],
+                'userid' => $username,
+            ]);
+        } catch (\Throwable $e) {
+            self::logSsoError('Failed to write 1Gov user import audit entry', ['error' => $e->getMessage()]);
+        }
 
         return $idst;
     }

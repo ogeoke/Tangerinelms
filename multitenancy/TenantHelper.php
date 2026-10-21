@@ -562,7 +562,7 @@ class TenantHelper
         ];
     }
 
-    private static function assignAdminProfile($userid, $email, $orgId)
+    public static function assignAdminProfile($userid, $email, $orgId)
     {
         $user = self::userExist($userid, $email);
         if (!$user || !isset($user['idst'])) {

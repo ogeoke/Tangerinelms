@@ -87,12 +87,13 @@ final class TestCompletionEventAdapter implements FormaEventAdapter
             $fields['score'] = $score;
         }
         $occurrence = 'track:' . $a['track_id'] . ':attempt:' . $a['attempt'];
+        $ended = Payload::instant($a['ended_at']); // the attempt's own end (learning_testtrack.date_end_attempt), also for a later correction
         $events = [];
         if (!$correction) {
-            $events[] = NormalizedEvent::create('test.completed', $userId, $observedAt, $fields, $occurrence);
+            $events[] = NormalizedEvent::create('test.completed', $userId, $observedAt, $fields, $occurrence)->withCompletedAt($ended);
         }
         if (self::passed($a)) {
-            $events[] = NormalizedEvent::create('test.passed', $userId, $observedAt, $fields, $occurrence);
+            $events[] = NormalizedEvent::create('test.passed', $userId, $observedAt, $fields, $occurrence)->withCompletedAt($ended);
         }
         return $events;
     }

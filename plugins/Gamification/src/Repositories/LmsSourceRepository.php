@@ -64,13 +64,13 @@ final class LmsSourceRepository
      * A course learning-object tracking row (learning_commontrack) with its
      * organization entry.
      *
-     * @return array{track_id: int, user_id: int, lo_id: int, course_id: int, status: string, object_type: string, completed_at: ?string, attempted_at: ?string}|null
+     * @return array{track_id: int, user_id: int, lo_id: int, course_id: int, status: string, object_type: string, completed_at: ?string, last_completed_at: ?string, attempted_at: ?string}|null
      */
     public function learningObjectTrack(int $trackId, string $objectType): ?array
     {
         $row = $this->one(
             'SELECT t.idTrack AS track_id, t.idUser AS user_id, t.idReference AS lo_id, o.idCourse AS course_id, t.status AS status,'
-            . ' o.objectType AS object_type, t.first_complete AS completed_at, t.dateAttempt AS attempted_at'
+            . ' o.objectType AS object_type, t.first_complete AS completed_at, t.last_complete AS last_completed_at, t.dateAttempt AS attempted_at'
             . ' FROM {lms_commontrack} t JOIN {lms_organization} o ON o.idOrg = t.idReference'
             . ' WHERE t.idTrack = :t AND t.objectType = :o',
             ['t' => $trackId, 'o' => $objectType]
@@ -86,6 +86,7 @@ final class LmsSourceRepository
             'status' => (string)$row['status'],
             'object_type' => (string)$row['object_type'],
             'completed_at' => self::date($row['completed_at']),
+            'last_completed_at' => self::date($row['last_completed_at'] ?? null),
             'attempted_at' => self::date($row['attempted_at']),
         ];
     }

@@ -61,6 +61,28 @@ final class DefaultsMarkerRepository
         }
     }
 
+    /**
+     * Creates the marker with $value if the scope has none (the explicit
+     * --allow-activity initialisation claims it this way, inside its own
+     * transaction, so the row never exists outside it as "pending"). Returns
+     * false if a marker exists, including one created concurrently.
+     */
+    public function insertIfAbsent(string $value): bool
+    {
+        if ($this->get() !== null) {
+            return false;
+        }
+        try {
+            $this->db->insert('settings', ['setting_key' => SqlValue::string(self::KEY, 64), 'setting_value' => SqlValue::string($value, 64)]);
+            return true;
+        } catch (DbException $e) {
+            if ($this->get() !== null) {
+                return false; // created concurrently (unique tenant + key)
+            }
+            throw $e;
+        }
+    }
+
     /** Replaces the value only if it is still $expected. Returns whether this call won. */
     public function compareAndSet(string $expected, string $new): bool
     {

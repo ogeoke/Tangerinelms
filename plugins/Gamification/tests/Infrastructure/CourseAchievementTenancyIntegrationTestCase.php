@@ -53,17 +53,18 @@ abstract class CourseAchievementTenancyIntegrationTestCase extends M7Integration
     {
         $course = self::id();
         self::sql("INSERT INTO learning_course (idCourse, name, tenant_id) VALUES ($course, 'C$course', " . self::owner($tenant) . ')');
-        self::sql("INSERT INTO learning_courseuser (idUser, idCourse, level, status, waiting) VALUES ($user, $course, 3, 2, 0)");
+        // Completion times as Forma persists them (historical completion protection reads them).
+        self::sql("INSERT INTO learning_courseuser (idUser, idCourse, level, status, waiting, date_complete) VALUES ($user, $course, 3, 2, 0, '2026-02-01 09:00:00')");
         $org = self::id();
         self::sql("INSERT INTO learning_organization (idOrg, idCourse, objectType) VALUES ($org, $course, 'scormorg')");
-        self::sql("INSERT INTO learning_commontrack (idReference, idUser, idTrack, objectType, status) VALUES ($org, $user, " . self::id() . ", 'scormorg', 'completed')");
+        self::sql("INSERT INTO learning_commontrack (idReference, idUser, idTrack, objectType, status, first_complete) VALUES ($org, $user, " . self::id() . ", 'scormorg', 'completed', '2026-02-01 09:00:00')");
         $test = self::id();
         self::sql("INSERT INTO learning_test (idTest, point_type, point_required, tenant_id) VALUES ($test, 1, 50, " . self::owner($tenant) . ')');
-        self::sql("INSERT INTO learning_testtrack (idTrack, idUser, idReference, idTest, number_of_attempt, score, bonus_score, score_status) VALUES (" . self::id() . ", $user, $org, $test, 1, 80, 0, 'passed')");
+        self::sql("INSERT INTO learning_testtrack (idTrack, idUser, idReference, idTest, number_of_attempt, score, bonus_score, score_status, date_end_attempt) VALUES (" . self::id() . ", $user, $org, $test, 1, 80, 0, 'passed', '2026-02-01 09:00:00')");
         $certificate = self::id();
         self::sql("INSERT INTO learning_certificate (id_certificate, name, tenant_id) VALUES ($certificate, 'Cert', " . self::owner($tenant) . ')');
-        self::sql("INSERT INTO learning_certificate_assign (id_certificate, id_course, id_user) VALUES ($certificate, $course, $user)");
-        self::sql("INSERT INTO learning_aggregated_cert_assign (idUser, idCertificate, idAssociation) VALUES ($user, $certificate, " . self::id() . ')');
+        self::sql("INSERT INTO learning_certificate_assign (id_certificate, id_course, id_user, on_date) VALUES ($certificate, $course, $user, '2026-02-01 09:00:00')");
+        self::sql("INSERT INTO learning_aggregated_cert_assign (idUser, idCertificate, idAssociation, on_date) VALUES ($user, $certificate, " . self::id() . ", '2026-02-01 09:00:00')");
         return $course;
     }
 

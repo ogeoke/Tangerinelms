@@ -599,6 +599,45 @@ abstract class SchemaUpgradeTestCase extends TestCase
     }
 
     /**
+     * Historical completion protection: the update from the seeder release
+     * adds rules.active_since, achievements.active_since and
+     * event_outbox.completed_at. Existing rules, achievements and queued
+     * events keep every value and get NULL - legacy behaviour (no cutoff) and
+     * "original time unknown" - never a guessed time. Reruns are no-ops, and
+     * the previous release's code needs none of the new columns (rollback:
+     * they are nullable and verify only reports missing objects).
+     */
+    public function testUpgradeAddsTheActivationAndCompletionColumnsAndKeepsEveryRowLegacy(): void
+    {
+        $db = $this->fresh();
+        $this->runAll($db, $this->fixture($db, 'sd'), 'seeder release install');
+        $rules = self::P . 'rules';
+        $achievements = self::P . 'achievements';
+        $ob = self::P . 'event_outbox';
+        foreach ([[$rules, 'active_since'], [$achievements, 'active_since'], [$ob, 'completed_at']] as [$table, $column]) {
+            $this->assertFalse($this->hasColumn($db, $table, $column), "fixture: no $table.$column yet");
+        }
+        $this->assertNull($db->exec("INSERT INTO $rules (tenant_id, name, trigger_event, status, created_at) VALUES (NULL, 'Existing rule', 'lo.completed', 'active', '2026-09-01 08:00:00')"));
+        $this->assertNull($db->exec("INSERT INTO $achievements (tenant_id, name, progress_type, target, is_active, created_at) VALUES (32, 'Existing achievement', 'course_completion', 3, 1, '2026-09-01 08:00:00')"));
+        $this->assertNull($db->exec("INSERT INTO $ob (tenant_id, dedupe_hash, event_name, user_id, source_ref, occurrence, occurred_at, status, attempts, available_at, created_at)"
+            . " VALUES (31, '" . str_repeat('e', 64) . "', 'lo.completed', 43, 'lo:9', 'track:7', '2026-10-14 09:00:00', 'pending', 0, '2026-10-14 09:00:00', '2026-10-14 09:00:00')"));
+        $snapshot = fn(): array => [
+            array_change_key_case($db->rows("SELECT id, tenant_id, name, trigger_event, status, created_at FROM $rules")[0]),
+            array_change_key_case($db->rows("SELECT id, tenant_id, name, progress_type, target, is_active, created_at FROM $achievements")[0]),
+            array_change_key_case($db->rows("SELECT id, tenant_id, dedupe_hash, event_name, user_id, source_ref, occurrence, occurred_at, status FROM $ob")[0]),
+        ];
+        $before = $snapshot();
+        $this->installed($db, 'update from the seeder release');
+        foreach ([[$rules, 'active_since'], [$achievements, 'active_since'], [$ob, 'completed_at']] as [$table, $column]) {
+            $this->assertTrue($this->hasColumn($db, $table, $column), "$table.$column");
+            $this->assertNull($db->rows("SELECT $column FROM $table")[0][$column] ?? $db->rows("SELECT $column FROM $table")[0][strtoupper($column)] ?? null, "$table.$column stays NULL (legacy / unknown)");
+        }
+        $this->assertSame($before, $snapshot(), 'existing rows are otherwise unchanged');
+        $this->installed($db, 'rerun');
+        $this->assertSame([], $this->installer($db)->verify());
+    }
+
+    /**
      * The released key is dropped only behind a replacement with exactly the
      * canonical definition: an index of the new name that is not unique, or
      * misses the tenant, leaves the released key in place, and the

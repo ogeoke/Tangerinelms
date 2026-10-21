@@ -534,7 +534,38 @@ class GamificationAdmController extends AdmController
             'streakSummaries' => (new \Plugin\Gamification\Services\StreakSummaryStatus(\Plugin\Gamification\Infrastructure\Db::current(), SettingsService::current()))->state(),
             'csrfToken' => (string)Util::getSignature(),
             'defaultsStatus' => \Plugin\Gamification\Install\DefaultsBootstrap::status(\Plugin\Gamification\Infrastructure\Db::current()),
+            'historicalProtection' => [
+                'legacy' => (new \Plugin\Gamification\Services\HistoricalProtectionService(\Plugin\Gamification\Infrastructure\Db::current()))->legacy(),
+                'outcome' => \FormaLms\lib\Get::req('hp', DOTY_ALPHANUM, ''),
+                'rules' => (int)\FormaLms\lib\Get::req('hp_rules', DOTY_INT, 0),
+                'achievements' => (int)\FormaLms\lib\Get::req('hp_achievements', DOTY_INT, 0),
+            ],
         ]);
+    }
+
+    /**
+     * Settings page: turns historical completion protection on for the
+     * scope's active rules and achievements that predate it
+     * (HistoricalProtectionHandler: POST + manage + CSRF + explicit
+     * confirmation; audited per item), then returns to Settings with the
+     * outcome. The scope is the request's own, never a submitted one.
+     */
+    public function historicalprotection()
+    {
+        $query = ['hp' => 'error'];
+        if ($this->isPost()) {
+            try {
+                [$status, $payload] = (new \Plugin\Gamification\Admin\HistoricalProtectionHandler(RequestGuard::current(),
+                    new \Plugin\Gamification\Services\HistoricalProtectionService(\Plugin\Gamification\Infrastructure\Db::current())))->handle();
+                $query = $status === 200
+                    ? ['hp' => 'done', 'hp_rules' => $payload['result']['rules'], 'hp_achievements' => $payload['result']['achievements']]
+                    : ['hp' => $status === 422 ? 'confirm' : 'denied'];
+            } catch (\Throwable $e) {
+                error_log('[Gamification] Historical completion protection could not be enabled: ' . get_class($e) . ': ' . mb_substr($e->getMessage(), 0, 300));
+            }
+        }
+        header('Location: ' . gmf_query_url('adm/gamification/settings', $query) . '#gmf-set-historical');
+        exit;
     }
 
     private function saveSettings(): void

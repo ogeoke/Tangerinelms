@@ -54,6 +54,6 @@ final class LoginEventAdapter implements FormaEventAdapter
         if ($signedIn === null) {
             return [];
         }
-        return [NormalizedEvent::create('user.login', $userId, $observedAt, [], 'login:' . Payload::stamp($signedIn))];
+        return [NormalizedEvent::create('user.login', $userId, $observedAt, [], 'login:' . Payload::stamp($signedIn))->withCompletedAt(Payload::instant($signedIn))]; // core_user.lastenter
     }
 }

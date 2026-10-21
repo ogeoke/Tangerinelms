@@ -68,8 +68,16 @@ final class ChallengeEngine implements EventSubscriber
         if ($open === [] || !$this->learners->belongsToScope($event->userId())) {
             return [];
         }
+        // Historical completion protection: the activity itself must have been completed inside the challenge's window
+        // (its original completion time, not when Forma reported it - an old completion reported again during an active
+        // challenge does not count). Unknown original time: not counted. For events whose original time is their own
+        // time (sign-ins, quizzes, polls) this is the window check above.
+        $completed = $event->completedAt() === null ? null : ChallengeState::local($event->completedAt(), $this->timezone);
         $queued = [];
         foreach ($open as $challenge) {
+            if ($completed === null || $completed < (string)$challenge['start_at'] || $completed > (string)$challenge['end_at']) {
+                continue;
+            }
             try {
                 $conditions = ConditionEvaluator::fromStored($challenge['trigger'], $challenge['conditions']);
             } catch (\InvalidArgumentException $e) {

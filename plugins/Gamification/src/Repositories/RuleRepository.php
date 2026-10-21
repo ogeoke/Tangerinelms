@@ -4,6 +4,7 @@ namespace Plugin\Gamification\Repositories;
 
 use Plugin\Gamification\Infrastructure\Db;
 use Plugin\Gamification\Infrastructure\SqlValue;
+use Plugin\Gamification\Rules\ActivationCutoff;
 use Plugin\Gamification\Rules\Condition;
 use Plugin\Gamification\Rules\Rule;
 
@@ -15,7 +16,7 @@ use Plugin\Gamification\Rules\Rule;
  */
 final class RuleRepository
 {
-    private const COLUMNS = 'id, name, description, trigger_event, conditions_json, actions_json, frequency, max_per_learner, cooldown_hours, priority, status, times_triggered, last_triggered_at';
+    private const COLUMNS = 'id, name, description, trigger_event, conditions_json, actions_json, frequency, max_per_learner, cooldown_hours, priority, status, times_triggered, last_triggered_at, active_since';
 
     private Db $db;
 
@@ -62,9 +63,11 @@ final class RuleRepository
         return $row === null ? null : ['id' => (int)$row['id'], 'name' => (string)$row['name']];
     }
 
+    /** A rule created active becomes active now (historical completion protection); a disabled one when enabled. */
     public function insert(array $v, ?int $actorId): int
     {
-        return $this->db->insert('rules', $this->columns($v) + ['created_by' => SqlValue::nullableInt($actorId)]);
+        return $this->db->insert('rules', $this->columns($v) + ['created_by' => SqlValue::nullableInt($actorId),
+            'active_since' => SqlValue::nullableDateTime($v['active'] ? ActivationCutoff::now() : null)]);
     }
 
     public function update(int $id, array $v, ?int $actorId): void
@@ -72,9 +75,23 @@ final class RuleRepository
         $this->db->update('rules', $this->columns($v) + ['updated_at' => SqlValue::dateTime(new \DateTimeImmutable('now')), 'updated_by' => SqlValue::nullableInt($actorId)], 'id = :id', ['id' => $id]);
     }
 
+    /**
+     * Enabling a rule that is not active makes it active NOW (active_since
+     * resets: completions made while it was off are never rewarded later);
+     * enabling an active one, or disabling, keeps active_since.
+     */
     public function setActive(int $id, bool $active, ?int $actorId): void
     {
-        $this->db->update('rules', ['status' => SqlValue::string($active ? 'active' : 'disabled', 16), 'updated_at' => SqlValue::dateTime(new \DateTimeImmutable('now')), 'updated_by' => SqlValue::nullableInt($actorId)], 'id = :id', ['id' => $id]);
+        $params = ['status' => SqlValue::string($active ? 'active' : 'disabled', 16), 'at' => SqlValue::dateTime(new \DateTimeImmutable('now')), 'by' => SqlValue::nullableInt($actorId), 'id' => $id];
+        if (!$active) {
+            // Disabling keeps the last activation; it is ignored while the rule is off.
+            $this->db->execute('UPDATE {rules} SET status = :status, updated_at = :at, updated_by = :by WHERE {tenant} AND id = :id', $params);
+            return;
+        }
+        $this->db->execute(
+            'UPDATE {rules} SET active_since = CASE WHEN status = :was THEN active_since ELSE :since END, status = :status, updated_at = :at, updated_by = :by WHERE {tenant} AND id = :id',
+            $params + ['was' => 'active', 'since' => SqlValue::dateTime(ActivationCutoff::now())]
+        );
     }
 
     public function delete(int $id): void

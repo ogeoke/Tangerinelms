@@ -203,13 +203,14 @@ final class StreakRepository
 
     /**
      * days() for a batch, in one streamed statement: each learner's
-     * qualifying days for $mask (up to $to when given) summarised. Learners
-     * without a qualifying day are absent.
+     * qualifying days for $mask (up to $to when given; from $from when given -
+     * an achievement's activation day, historical completion protection)
+     * summarised. Learners without a qualifying day are absent.
      *
      * @param list<int> $userIds
      * @return array<int, StreakSummary>
      */
-    public function summaries(array $userIds, int $mask, ?string $to = null): array
+    public function summaries(array $userIds, int $mask, ?string $to = null, ?string $from = null): array
     {
         $mask = StreakCategory::clean($mask);
         if ($userIds === [] || $mask === 0) {
@@ -220,8 +221,9 @@ final class StreakRepository
         $days = [];
         $this->db->selectEach(
             'SELECT user_id AS u, activity_date AS d FROM {streak_log} WHERE {tenant} AND user_id IN (:ids) AND (categories & :m) <> 0'
-            . ($to === null ? '' : ' AND activity_date <= :to') . ' ORDER BY user_id, activity_date',
-            ['ids' => SqlValue::intList(array_values($userIds)), 'm' => SqlValue::int($mask)] + ($to === null ? [] : ['to' => SqlValue::date(StreakCalculator::date($to))]),
+            . ($to === null ? '' : ' AND activity_date <= :to') . ($from === null ? '' : ' AND activity_date >= :from') . ' ORDER BY user_id, activity_date',
+            ['ids' => SqlValue::intList(array_values($userIds)), 'm' => SqlValue::int($mask)] + ($to === null ? [] : ['to' => SqlValue::date(StreakCalculator::date($to))])
+                + ($from === null ? [] : ['from' => SqlValue::date(StreakCalculator::date($from))]),
             static function (array $row) use (&$out, &$user, &$days): void {
                 $u = (int)$row['u'];
                 if ($u !== $user) {

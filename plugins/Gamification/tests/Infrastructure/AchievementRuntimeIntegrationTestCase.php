@@ -329,7 +329,7 @@ abstract class AchievementRuntimeIntegrationTestCase extends M7IntegrationTestCa
         $u = self::learner($t);
         $a = $this->ach($t, 'course_completion', 1, ['xp_reward' => '30']);
         $course = self::id();
-        self::sql("INSERT INTO learning_courseuser (idUser, idCourse, level, status, waiting) VALUES ($u, $course, 3, 2, 0)");
+        self::sql("INSERT INTO learning_courseuser (idUser, idCourse, level, status, waiting, date_complete) VALUES ($u, $course, 3, 2, 0, '2026-02-10 08:30:00')");
         self::sql("INSERT INTO learning_course (idCourse, name) VALUES ($course, 'Done')");
         $event = NormalizedEvent::create('course.completed', $u, self::at('2026-02-10 08:30:00'), ['course_id' => $course]);
         $outbox = new OutboxRepository(self::db($t));

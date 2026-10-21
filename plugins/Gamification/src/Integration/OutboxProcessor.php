@@ -233,8 +233,17 @@ final class OutboxProcessor
         if ($event->sourceRef() !== (string)$row['source_ref'] || !hash_equals((string)$row['dedupe_hash'], OutboxRepository::hash($scope, $event))) {
             throw new \InvalidArgumentException('the row does not match its identity');
         }
+        // The original completion time it was queued with: unknown (null) for rows queued before it was recorded, and
+        // whenever it could not be established - never the observation time in its place.
+        $completed = null;
+        if (isset($row['completed_at']) && $row['completed_at'] !== '') {
+            $completed = \DateTimeImmutable::createFromFormat('!Y-m-d H:i:s', substr((string)$row['completed_at'], 0, 19), new \DateTimeZone('UTC'));
+            if ($completed === false) {
+                throw new \InvalidArgumentException('invalid completion time');
+            }
+        }
         // The actor the row was queued with (unknown for rows queued before attribution existed).
-        return [$scope, $event->withActor(Actor::fromStored($row['actor_kind'] ?? null, $row['actor_id'] ?? null))];
+        return [$scope, $event->withActor(Actor::fromStored($row['actor_kind'] ?? null, $row['actor_id'] ?? null))->withCompletedAt($completed)];
     }
 
     private static function stats(): array

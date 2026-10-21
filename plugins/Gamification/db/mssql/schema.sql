@@ -71,7 +71,7 @@ BEGIN
     CREATE INDEX gmf_levels_tenant ON learning_gamification_levels (tenant_id)
 END;
 
--- learning_gamification_rules: Rule engine definitions (WHEN normalised event / IF conditions / THEN actions).
+-- learning_gamification_rules: Rule engine definitions (WHEN normalised event / IF conditions / THEN actions). active_since: when the rule last became active (UTC); a completion whose original time is earlier (or unknown) is not rewarded. NULL = legacy rule without that cutoff.
 IF OBJECT_ID('learning_gamification_rules', 'U') IS NULL
 BEGIN
     CREATE TABLE learning_gamification_rules (
@@ -94,7 +94,8 @@ BEGIN
         updated_at DATETIME NULL,
         updated_by INT NULL,
         archived_at DATETIME NULL,
-        archived_by INT NULL
+        archived_by INT NULL,
+        active_since DATETIME NULL
     )
     CREATE INDEX gmf_rules_trigger ON learning_gamification_rules (tenant_id, trigger_event, status)
     CREATE INDEX gmf_rules_tenant ON learning_gamification_rules (tenant_id)
@@ -132,7 +133,7 @@ BEGIN
     CREATE INDEX gmf_badges_tenant ON learning_gamification_badges (tenant_id)
 END;
 
--- learning_gamification_achievements: Progress-based achievement catalog, owned by the tenant.
+-- learning_gamification_achievements: Progress-based achievement catalog, owned by the tenant. active_since: when the achievement last became active (UTC); only activity completed on or after it counts. NULL = legacy achievement counting all history.
 IF OBJECT_ID('learning_gamification_achievements', 'U') IS NULL
 BEGIN
     CREATE TABLE learning_gamification_achievements (
@@ -155,7 +156,8 @@ BEGIN
         updated_at DATETIME NULL,
         updated_by INT NULL,
         archived_at DATETIME NULL,
-        archived_by INT NULL
+        archived_by INT NULL,
+        active_since DATETIME NULL
     )
     CREATE INDEX gmf_achievements_type ON learning_gamification_achievements (tenant_id, progress_type, is_active)
     CREATE INDEX gmf_achievements_tenant ON learning_gamification_achievements (tenant_id)
@@ -228,7 +230,7 @@ BEGIN
     CREATE INDEX gmf_event_log_tenant ON learning_gamification_event_log (tenant_id)
 END;
 
--- learning_gamification_event_outbox: Durable delivery queue of normalised LMS events (Phase 4C): written in the LMS transaction that raised the event, processed by RuleEngine inline or by tools/process-events.php. Unique dedupe_hash = sha256(tenant + event identity). Times are UTC. status: pending | processing (leased until available_at) | processed | failed. actor_kind / actor_id: who caused the event (user + id, system, NULL = unknown), captured server-side; not part of the identity (Streak Tracking S2).
+-- learning_gamification_event_outbox: Durable delivery queue of normalised LMS events (Phase 4C): written in the LMS transaction that raised the event, processed by RuleEngine inline or by tools/process-events.php. Unique dedupe_hash = sha256(tenant + event identity). Times are UTC. status: pending | processing (leased until available_at) | processed | failed. actor_kind / actor_id: who caused the event (user + id, system, NULL = unknown), captured server-side; not part of the identity (Streak Tracking S2). completed_at: the trusted ORIGINAL time of the reported activity from the persisted LMS record (UTC; NULL = unknown), as opposed to occurred_at, when it was observed.
 IF OBJECT_ID('learning_gamification_event_outbox', 'U') IS NULL
 BEGIN
     CREATE TABLE learning_gamification_event_outbox (
@@ -251,7 +253,8 @@ BEGIN
         last_error NVARCHAR(500) NULL,
         created_at DATETIME NOT NULL,
         actor_kind NVARCHAR(16) NULL,
-        actor_id INT NULL
+        actor_id INT NULL,
+        completed_at DATETIME NULL
     )
     CREATE UNIQUE INDEX gmf_outbox_hash ON learning_gamification_event_outbox (dedupe_hash)
     CREATE INDEX gmf_outbox_queue ON learning_gamification_event_outbox (status, occurred_at)
@@ -708,6 +711,9 @@ IF COL_LENGTH('learning_gamification_quiz_attempts', 'max_score') IS NULL ALTER 
 IF COL_LENGTH('learning_gamification_streak_log', 'categories') IS NULL ALTER TABLE learning_gamification_streak_log ADD categories INT NOT NULL DEFAULT 0;
 IF COL_LENGTH('learning_gamification_event_outbox', 'actor_kind') IS NULL ALTER TABLE learning_gamification_event_outbox ADD actor_kind NVARCHAR(16) NULL;
 IF COL_LENGTH('learning_gamification_event_outbox', 'actor_id') IS NULL ALTER TABLE learning_gamification_event_outbox ADD actor_id INT NULL;
+IF COL_LENGTH('learning_gamification_event_outbox', 'completed_at') IS NULL ALTER TABLE learning_gamification_event_outbox ADD completed_at DATETIME NULL;
+IF COL_LENGTH('learning_gamification_rules', 'active_since') IS NULL ALTER TABLE learning_gamification_rules ADD active_since DATETIME NULL;
+IF COL_LENGTH('learning_gamification_achievements', 'active_since') IS NULL ALTER TABLE learning_gamification_achievements ADD active_since DATETIME NULL;
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'gmf_levels_threshold' AND object_id = OBJECT_ID('learning_gamification_levels')) CREATE UNIQUE INDEX gmf_levels_threshold ON learning_gamification_levels (tenant_id, min_xp);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'gmf_user_badges_key' AND object_id = OBJECT_ID('learning_gamification_user_badges')) CREATE UNIQUE INDEX gmf_user_badges_key ON learning_gamification_user_badges (grant_key) WHERE grant_key IS NOT NULL;
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'gmf_processed_rule_time' AND object_id = OBJECT_ID('learning_gamification_processed_events')) CREATE INDEX gmf_processed_rule_time ON learning_gamification_processed_events (rule_id, user_id, occurred_at);

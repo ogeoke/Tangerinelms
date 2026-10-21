@@ -24,3 +24,8 @@ spl_autoload_register(static function (string $class): void {
         }
     }
 });
+
+// Historical completion protection: the behaviour suites replay fixed historical dates, so the rules and achievements
+// their fixtures create count as active since 2000. The protection's own tests pin their activation times explicitly
+// (ActivationCutoff::useClock) and restore this default afterwards.
+\Plugin\Gamification\Rules\ActivationCutoff::useClock(static fn(): \DateTimeImmutable => new \DateTimeImmutable('2000-01-01 00:00:00', new \DateTimeZone('UTC')));

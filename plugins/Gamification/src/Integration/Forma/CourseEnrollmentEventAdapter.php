@@ -59,6 +59,7 @@ final class CourseEnrollmentEventAdapter implements FormaEventAdapter
         if ($row === null || $row['level'] !== self::STUDENT_LEVEL || $row['waiting'] || $row['enrolled_at'] === null) {
             return [];
         }
-        return [NormalizedEvent::create('course.enrolled', $userId, $observedAt, ['course_id' => $courseId], 'enrolled:' . Payload::stamp($row['enrolled_at']))];
+        return [NormalizedEvent::create('course.enrolled', $userId, $observedAt, ['course_id' => $courseId], 'enrolled:' . Payload::stamp($row['enrolled_at']))
+            ->withCompletedAt(Payload::instant($row['enrolled_at']))]; // learning_courseuser.date_inscr
     }
 }

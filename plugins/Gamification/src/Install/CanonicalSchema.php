@@ -53,8 +53,8 @@ final class CanonicalSchema
             'retired_indexes' => [],
         ],
         'rules' => [
-            'columns' => ['id' => ['int', 'int'], 'tenant_id' => ['int', 'int'], 'name' => ['varchar', 'nvarchar'], 'description' => ['varchar', 'nvarchar'], 'trigger_event' => ['varchar', 'nvarchar'], 'conditions_json' => ['text', 'nvarchar'], 'actions_json' => ['text', 'nvarchar'], 'frequency' => ['varchar', 'nvarchar'], 'max_per_learner' => ['int', 'int'], 'cooldown_hours' => ['int', 'int'], 'priority' => ['int', 'int'], 'status' => ['varchar', 'nvarchar'], 'times_triggered' => ['int', 'int'], 'last_triggered_at' => ['datetime', 'datetime'], 'created_at' => ['datetime', 'datetime'], 'created_by' => ['int', 'int'], 'updated_at' => ['datetime', 'datetime'], 'updated_by' => ['int', 'int'], 'archived_at' => ['datetime', 'datetime'], 'archived_by' => ['int', 'int']],
-            'added' => [],
+            'columns' => ['id' => ['int', 'int'], 'tenant_id' => ['int', 'int'], 'name' => ['varchar', 'nvarchar'], 'description' => ['varchar', 'nvarchar'], 'trigger_event' => ['varchar', 'nvarchar'], 'conditions_json' => ['text', 'nvarchar'], 'actions_json' => ['text', 'nvarchar'], 'frequency' => ['varchar', 'nvarchar'], 'max_per_learner' => ['int', 'int'], 'cooldown_hours' => ['int', 'int'], 'priority' => ['int', 'int'], 'status' => ['varchar', 'nvarchar'], 'times_triggered' => ['int', 'int'], 'last_triggered_at' => ['datetime', 'datetime'], 'created_at' => ['datetime', 'datetime'], 'created_by' => ['int', 'int'], 'updated_at' => ['datetime', 'datetime'], 'updated_by' => ['int', 'int'], 'archived_at' => ['datetime', 'datetime'], 'archived_by' => ['int', 'int'], 'active_since' => ['datetime', 'datetime']],
+            'added' => ['active_since'],
             'retyped' => [],
             'tenant_uq' => false,
             'tenant_uq_added' => false,
@@ -75,8 +75,8 @@ final class CanonicalSchema
             'retired_indexes' => [],
         ],
         'achievements' => [
-            'columns' => ['id' => ['int', 'int'], 'tenant_id' => ['int', 'int'], 'name' => ['varchar', 'nvarchar'], 'description' => ['varchar', 'nvarchar'], 'icon' => ['varchar', 'nvarchar'], 'category' => ['varchar', 'nvarchar'], 'progress_type' => ['varchar', 'nvarchar'], 'target' => ['int', 'int'], 'scope_type' => ['varchar', 'nvarchar'], 'scope_ref' => ['varchar', 'nvarchar'], 'config_json' => ['text', 'nvarchar'], 'xp_reward' => ['int', 'int'], 'badge_id' => ['int', 'int'], 'is_active' => ['smallint', 'smallint'], 'created_at' => ['datetime', 'datetime'], 'created_by' => ['int', 'int'], 'updated_at' => ['datetime', 'datetime'], 'updated_by' => ['int', 'int'], 'archived_at' => ['datetime', 'datetime'], 'archived_by' => ['int', 'int']],
-            'added' => [],
+            'columns' => ['id' => ['int', 'int'], 'tenant_id' => ['int', 'int'], 'name' => ['varchar', 'nvarchar'], 'description' => ['varchar', 'nvarchar'], 'icon' => ['varchar', 'nvarchar'], 'category' => ['varchar', 'nvarchar'], 'progress_type' => ['varchar', 'nvarchar'], 'target' => ['int', 'int'], 'scope_type' => ['varchar', 'nvarchar'], 'scope_ref' => ['varchar', 'nvarchar'], 'config_json' => ['text', 'nvarchar'], 'xp_reward' => ['int', 'int'], 'badge_id' => ['int', 'int'], 'is_active' => ['smallint', 'smallint'], 'created_at' => ['datetime', 'datetime'], 'created_by' => ['int', 'int'], 'updated_at' => ['datetime', 'datetime'], 'updated_by' => ['int', 'int'], 'archived_at' => ['datetime', 'datetime'], 'archived_by' => ['int', 'int'], 'active_since' => ['datetime', 'datetime']],
+            'added' => ['active_since'],
             'retyped' => [],
             'tenant_uq' => false,
             'tenant_uq_added' => false,
@@ -119,8 +119,8 @@ final class CanonicalSchema
             'retired_indexes' => [],
         ],
         'event_outbox' => [
-            'columns' => ['id' => ['bigint', 'bigint'], 'tenant_id' => ['int', 'int'], 'dedupe_hash' => ['varchar', 'nvarchar'], 'event_name' => ['varchar', 'nvarchar'], 'user_id' => ['int', 'int'], 'source_ref' => ['varchar', 'nvarchar'], 'occurrence' => ['varchar', 'nvarchar'], 'raw_event' => ['varchar', 'nvarchar'], 'fields_json' => ['varchar', 'nvarchar'], 'occurred_at' => ['datetime', 'datetime'], 'status' => ['varchar', 'nvarchar'], 'attempts' => ['int', 'int'], 'available_at' => ['datetime', 'datetime'], 'lock_token' => ['varchar', 'nvarchar'], 'last_attempt_at' => ['datetime', 'datetime'], 'processed_at' => ['datetime', 'datetime'], 'last_error' => ['varchar', 'nvarchar'], 'created_at' => ['datetime', 'datetime'], 'actor_kind' => ['varchar', 'nvarchar'], 'actor_id' => ['int', 'int']],
-            'added' => ['actor_kind', 'actor_id'],
+            'columns' => ['id' => ['bigint', 'bigint'], 'tenant_id' => ['int', 'int'], 'dedupe_hash' => ['varchar', 'nvarchar'], 'event_name' => ['varchar', 'nvarchar'], 'user_id' => ['int', 'int'], 'source_ref' => ['varchar', 'nvarchar'], 'occurrence' => ['varchar', 'nvarchar'], 'raw_event' => ['varchar', 'nvarchar'], 'fields_json' => ['varchar', 'nvarchar'], 'occurred_at' => ['datetime', 'datetime'], 'status' => ['varchar', 'nvarchar'], 'attempts' => ['int', 'int'], 'available_at' => ['datetime', 'datetime'], 'lock_token' => ['varchar', 'nvarchar'], 'last_attempt_at' => ['datetime', 'datetime'], 'processed_at' => ['datetime', 'datetime'], 'last_error' => ['varchar', 'nvarchar'], 'created_at' => ['datetime', 'datetime'], 'actor_kind' => ['varchar', 'nvarchar'], 'actor_id' => ['int', 'int'], 'completed_at' => ['datetime', 'datetime']],
+            'added' => ['actor_kind', 'actor_id', 'completed_at'],
             'retyped' => [],
             'tenant_uq' => false,
             'tenant_uq_added' => false,

@@ -12279,3 +12279,11 @@
     flex: none;
     margin-top: 2px;
 }
+
+/* Historical completion protection (Settings): opt-in card for rules and achievements that predate it. */
+.gmf-settings__card--historical { margin-top: 20px; }
+.gmf-settings__card--historical p { margin: 0 0 12px; }
+.gmf-settings__historical-form { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.gmf-check { display: flex; align-items: flex-start; gap: 8px; font-weight: 500; cursor: pointer; }
+.gmf-check input { margin-top: 3px; }
+.gmf-settings__hint { color: var(--gmf-ink-soft); }

@@ -94,6 +94,14 @@ final class DefaultsLifecycleArchitectureTest extends TestCase
         $this->assertSame(['tools/process-events.php'], self::filesUsing('DefaultsBootstrap::processPending('), 'the event worker');
         $this->assertSame(['Plugin.php'], self::filesUsing('DefaultsBootstrap::completeEnterprise('));
         $this->assertSame(['tools/defaults.php'], self::filesUsing('new DefaultsCommand('));
+        // Explicit initialisation of an existing installation (--allow-activity): the CLI only, never implicitly.
+        $this->assertSame(['src/Install/DefaultsCommand.php'], self::filesUsing('->runExplicit('));
+        $this->assertSame(['src/Install/DefaultDataSeeder.php', 'src/Install/DefaultsCommand.php'], self::filesUsing('->activityBlockers('));
+        $this->assertSame(['tools/defaults.php'], self::filesUsing("'--allow-activity'"));
+        foreach (['Plugin.php', 'Event.php', 'tools/process-events.php', 'src/Install/DefaultsBootstrap.php', 'src/Install/TenantDefaultsListener.php'] as $file) {
+            $this->assertDoesNotMatchRegularExpression('/runExplicit|activityBlockers|allow.?activity/i', self::code('plugins/Gamification/' . $file), "$file never initialises an existing installation");
+        }
+        $this->assertSame(1, preg_match("/->run\\(\\\$command, !empty\\(\\\$opts\\['confirm'\\]\\), !empty\\(\\\$opts\\['allow_activity'\\]\\)\\)/", self::code('plugins/Gamification/tools/defaults.php')), 'only an explicit command-line flag enables it');
         foreach (self::filesUsing('DefaultsBootstrap::') as $file) {
             if (str_starts_with($file, 'Features/')) {
                 $this->assertDoesNotMatchRegularExpression('/DefaultsBootstrap::(?!status\()/', self::code('plugins/Gamification/' . $file), "$file only reads the status");

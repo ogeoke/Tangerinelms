@@ -4,6 +4,7 @@ namespace Plugin\Gamification\Repositories;
 
 use Plugin\Gamification\Infrastructure\Db;
 use Plugin\Gamification\Infrastructure\SqlValue;
+use Plugin\Gamification\Rules\ActivationCutoff;
 
 /**
  * The tenant's achievement catalog (learning_gamification_achievements) and
@@ -13,7 +14,7 @@ use Plugin\Gamification\Infrastructure\SqlValue;
  */
 final class AchievementRepository
 {
-    private const COLUMNS = 'a.id, a.name, a.description, a.icon, a.progress_type, a.target, a.scope_type, a.scope_ref, a.config_json, a.xp_reward, a.badge_id, a.is_active, a.created_at';
+    private const COLUMNS = 'a.id, a.name, a.description, a.icon, a.progress_type, a.target, a.scope_type, a.scope_ref, a.config_json, a.xp_reward, a.badge_id, a.is_active, a.created_at, a.active_since';
 
     private Db $db;
 
@@ -42,13 +43,19 @@ final class AchievementRepository
         return isset($rows[0]) ? self::normalise($rows[0]) : null;
     }
 
+    /** An achievement created active becomes active now (historical completion protection); an inactive one when enabled. */
     public function insert(array $v, ?int $actorId): int
     {
-        return $this->db->insert('achievements', $this->columns($v) + ['created_by' => SqlValue::nullableInt($actorId)]);
+        return $this->db->insert('achievements', $this->columns($v) + ['created_by' => SqlValue::nullableInt($actorId),
+            'active_since' => SqlValue::nullableDateTime($v['active'] ? ActivationCutoff::now() : null)]);
     }
 
+    /** An edit that switches the achievement on activates it now; any other edit keeps active_since. */
     public function update(int $id, array $v, ?int $actorId): void
     {
+        if ($v['active']) {
+            $this->activateIfInactive($id);
+        }
         $this->db->update('achievements', $this->columns($v) + ['updated_at' => SqlValue::dateTime(new \DateTimeImmutable('now')), 'updated_by' => SqlValue::nullableInt($actorId)], 'id = :id', ['id' => $id]);
     }
 
@@ -67,8 +74,12 @@ final class AchievementRepository
         return $out;
     }
 
+    /** Enabling an inactive achievement activates it now (only activity from then on counts); disabling keeps active_since. */
     public function setActive(int $id, bool $active, ?int $actorId): void
     {
+        if ($active) {
+            $this->activateIfInactive($id);
+        }
         $this->db->update('achievements', ['is_active' => SqlValue::bool($active), 'updated_at' => SqlValue::dateTime(new \DateTimeImmutable('now')), 'updated_by' => SqlValue::nullableInt($actorId)], 'id = :id', ['id' => $id]);
     }
 
@@ -221,6 +232,13 @@ final class AchievementRepository
         ];
     }
 
+    /** Run BEFORE the row's is_active changes: active_since moves only on an inactive -> active transition. */
+    private function activateIfInactive(int $id): void
+    {
+        $this->db->execute('UPDATE {achievements} SET active_since = :since WHERE {tenant} AND id = :id AND is_active = 0',
+            ['since' => SqlValue::dateTime(ActivationCutoff::now()), 'id' => $id]);
+    }
+
     private static function normalise(array $r): array
     {
         $config = $r['config_json'] === null ? [] : (json_decode((string)$r['config_json'], true) ?: []);
@@ -237,6 +255,8 @@ final class AchievementRepository
             'xp_reward' => (int)$r['xp_reward'],
             'badge_id' => $r['badge_id'] === null ? null : (int)$r['badge_id'],
             'active' => (int)$r['is_active'] === 1,
+            // Historical completion protection: only activity completed on or after it counts; null = legacy (all history).
+            'active_since' => ActivationCutoff::fromStored($r['active_since'] ?? null),
             'unlocked_count' => (int)($r['unlocked_count'] ?? 0),
         ];
     }

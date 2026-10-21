@@ -170,6 +170,36 @@ $row = static function (string $id, string $name, bool $checked, string $title, 
     </div>
 </form>
 
+<?php
+// Historical completion protection: rules and achievements that predate it keep counting every completion until opted in.
+$hp = $historicalProtection;
+$hpRules = count($hp['legacy']['rules']);
+$hpAchievements = count($hp['legacy']['achievements']);
+?>
+<section class="gmf-card gmf-settings__card gmf-settings__card--historical" aria-labelledby="gmf-set-historical">
+    <div class="gmf-card__header"><div><h3 id="gmf-set-historical">Historical completion protection</h3>
+        <p>Rules and achievements reward only learning completed after they became active. Forma reporting an old completion again (a re-opened learning object, a re-saved course) earns nothing.</p></div></div>
+    <?php if ($hp['outcome'] === 'done'): ?>
+        <p class="gmf-callout gmf-callout--success" role="status">Protection is now on for <?= (int)$hp['rules'] ?> rule<?= $hp['rules'] === 1 ? '' : 's' ?> and <?= (int)$hp['achievements'] ?> achievement<?= $hp['achievements'] === 1 ? '' : 's' ?>. The change is recorded in the audit log.</p>
+    <?php elseif ($hp['outcome'] === 'confirm'): ?>
+        <p class="gmf-callout gmf-callout--warning" role="alert">Nothing was changed: tick the confirmation first.</p>
+    <?php elseif ($hp['outcome'] === 'denied' || $hp['outcome'] === 'error'): ?>
+        <p class="gmf-callout gmf-callout--warning" role="alert">Nothing was changed: the request could not be completed. Reload the page and try again.</p>
+    <?php endif; ?>
+    <?php if ($hpRules + $hpAchievements === 0): ?>
+        <p class="gmf-settings__hint">Every active rule and achievement is protected.</p>
+    <?php else: ?>
+        <p><strong><?= $hpRules ?> active rule<?= $hpRules === 1 ? '' : 's' ?> and <?= $hpAchievements ?> active achievement<?= $hpAchievements === 1 ? '' : 's' ?></strong> were created before this protection existed and still count every completion, however old.
+            Turning it on makes them count only activity completed from now on. Nothing already earned changes.</p>
+        <form method="post" action="index.php?r=adm/gamification/historicalprotection" class="gmf-settings__historical-form">
+            <input type="hidden" name="authentic_request" value="<?= gmf_e($csrfToken) ?>">
+            <input type="hidden" name="kind" value="all">
+            <label class="gmf-check"><input type="checkbox" name="confirm" value="1" required> Only completions from now on should earn or count for these rules and achievements.</label>
+            <button type="submit" class="gmf-btn gmf-btn--outline"><i data-lucide="shield-check" aria-hidden="true"></i> Turn on protection</button>
+        </form>
+    <?php endif; ?>
+</section>
+
 <?php gmf_modal_open('gmf-modal-settings-reset', 'Reset settings to defaults?', '', '', 'gmf-modal--confirm'); ?>
 <p class="gmf-confirm__text">Every setting on this page will return to its default value. Any changes you haven&rsquo;t saved will be lost.</p>
 <?php gmf_modal_close(

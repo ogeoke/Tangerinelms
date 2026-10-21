@@ -121,6 +121,8 @@ final class RuleArchitectureTest extends TestCase
             'src/Install/DefaultCatalogue.php' => ['user.login', 'course.completed', 'lo.completed', 'test.passed', 'certificate.earned', 'competency.earned'],
             // The registry events a challenge can count (ChallengeTypesTest checks each is a registry trigger).
             'src/Challenges/ChallengeTypes.php' => ['course.completed', 'course.enrolled', 'lo.completed', 'test.completed', 'test.passed', 'certificate.earned', 'competency.earned', 'user.login', 'poll.completed', 'quiz.completed', 'quiz.passed'],
+            // Historical completion protection: an lo.completed event's own LO counts while Forma has not written its first_complete.
+            'src/Services/AchievementEvaluator.php' => ['lo.completed'],
             // The approved streak-qualifying events (StreakCategoryTest checks each is a registry event, and that polls never qualify).
             'src/Streaks/StreakCategory.php' => ['lo.completed', 'course.completed', 'test.completed', 'quiz.completed', 'user.login'],
         ];

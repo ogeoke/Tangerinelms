@@ -26,6 +26,18 @@
  *       the recorded state, re-checks that the scope holds no data, resets
  *       the attempt count and seeds again. The same protections apply.
  *
+ *   seed|retry|preview ... --allow-activity
+ *       An EXISTING installation (installed, updated or reinstalled over
+ *       preserved tables, so never seeded automatically) whose catalogue was
+ *       never configured but that already holds reward-free activity - e.g.
+ *       an administrator's sign-in. Every Gamification table is checked
+ *       (DefaultDataSeeder::activityBlockers): no rule, badge, achievement,
+ *       challenge, quiz, poll, ledger entry, grant, unlock, participation or
+ *       notification; no learner with XP; the untouched 5-level ladder or
+ *       none; no event still to be processed or retried. The activity is
+ *       kept exactly as it is; nothing is awarded for it. Run preview first.
+ *       Never used by the installer or the event worker.
+ *
  * "--dry-run" is accepted for "preview" and "--retry" for "retry".
  *
  * --tenant is required and names the scope explicitly: "enterprise" (the
@@ -60,7 +72,7 @@ use Plugin\Gamification\Infrastructure\TenantScopeException;
 use Plugin\Gamification\Install\DefaultsCommand;
 
 $usage = static function (string $why): void {
-    fwrite(STDERR, $why . "\nUsage: php plugins/Gamification/tools/defaults.php status|preview|seed|retry --tenant=ID|enterprise [--confirm]  (--dry-run = preview, --retry = retry)\n");
+    fwrite(STDERR, $why . "\nUsage: php plugins/Gamification/tools/defaults.php status|preview|seed|retry --tenant=ID|enterprise [--confirm] [--allow-activity]  (--dry-run = preview, --retry = retry)\n");
     exit(2);
 };
 
@@ -73,6 +85,8 @@ foreach (array_slice($argv, 1) as $arg) {
         $opts['tenant'] = $m[1];
     } elseif ($arg === '--confirm') {
         $opts['confirm'] = true;
+    } elseif ($arg === '--allow-activity') {
+        $opts['allow_activity'] = true;
     } elseif (in_array($arg, ['--retry', '--dry-run'], true) && $command === null) {
         $command = $arg === '--retry' ? 'retry' : 'preview';
     } else {
@@ -93,7 +107,7 @@ try {
     } catch (TenantScopeException $e) {
         $usage($e->getMessage());
     }
-    $result = (new DefaultsCommand($system->withScope($scope)))->run($command, !empty($opts['confirm']));
+    $result = (new DefaultsCommand($system->withScope($scope)))->run($command, !empty($opts['confirm']), !empty($opts['allow_activity']));
     foreach ($result['lines'] as $line) {
         echo json_encode($line, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE), "\n";
     }

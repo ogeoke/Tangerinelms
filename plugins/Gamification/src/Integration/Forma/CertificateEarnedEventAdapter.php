@@ -70,10 +70,12 @@ final class CertificateEarnedEventAdapter implements FormaEventAdapter
             $aggregated = $source->aggregatedCertificate($userId, $certificateId);
         }
         if ($course !== null && $course['course_id'] > 0) {
-            return [NormalizedEvent::create('certificate.earned', $userId, $observedAt, ['certificate_id' => $certificateId, 'course_id' => $course['course_id']], 'course:' . $course['course_id'])];
+            return [NormalizedEvent::create('certificate.earned', $userId, $observedAt, ['certificate_id' => $certificateId, 'course_id' => $course['course_id']], 'course:' . $course['course_id'])
+                ->withCompletedAt(Payload::instant($course['issued_at']))]; // learning_certificate_assign.on_date
         }
         if ($aggregated !== null && $aggregated['association_id'] > 0) {
-            return [NormalizedEvent::create('certificate.earned', $userId, $observedAt, ['certificate_id' => $certificateId], 'association:' . $aggregated['association_id'])];
+            return [NormalizedEvent::create('certificate.earned', $userId, $observedAt, ['certificate_id' => $certificateId], 'association:' . $aggregated['association_id'])
+                ->withCompletedAt(Payload::instant($aggregated['issued_at']))]; // learning_aggregated_cert_assign.on_date
         }
         return [];
     }

@@ -72,6 +72,6 @@ final class CourseCompletionEventAdapter implements FormaEventAdapter
             $observedAt,
             ['course_id' => $courseId],
             $completedAt !== null ? 'completed:' . Payload::stamp($completedAt) : ''
-        )];
+        )->withCompletedAt(Payload::instant($completedAt))]; // learning_courseuser.date_complete; NULL = unknown
     }
 }

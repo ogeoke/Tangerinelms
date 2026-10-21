@@ -27,6 +27,15 @@ namespace Plugin\Gamification\Events;
  * by trusted server code with withActor(), defaults to unknown and is NOT
  * part of the identity: deduplication, receipts and rewards ignore it.
  *
+ * completedAt (historical completion protection) is the trusted ORIGINAL
+ * time of the reported activity - when the learner actually completed it,
+ * from the persisted LMS record - as opposed to occurredAt, when it was
+ * observed. Forma adapters set it with withCompletedAt(): the persisted
+ * source time, or null when it cannot be established (unknown - never
+ * fabricated). Events Gamification creates itself (quiz, poll, challenge)
+ * happen when they are recorded, so it defaults to occurredAt. Like actor,
+ * it is metadata, NOT part of the identity.
+ *
  * Occurrence identity = name | userId | sourceRef | occurrence, where
  * sourceRef is "<source type>:<id>" (e.g. "test:44"). Delivering the same
  * occurrence twice yields the same identity, so rewards stay idempotent.
@@ -45,6 +54,9 @@ final class NormalizedEvent
     /** @var array<string, int|float|bool|string> */
     private array $fields;
     private ?Actor $actor = null;
+    /** false: the event's own time is the completion time; true: $completedAt was set explicitly (null = unknown). */
+    private bool $completionSet = false;
+    private ?\DateTimeImmutable $completedAt = null;
 
     private function __construct()
     {
@@ -117,6 +129,25 @@ final class NormalizedEvent
         return $copy;
     }
 
+    /**
+     * When the reported activity was originally completed: the time trusted
+     * code set with withCompletedAt() (null = could not be established), else
+     * the event's own occurrence time.
+     */
+    public function completedAt(): ?\DateTimeImmutable
+    {
+        return $this->completionSet ? $this->completedAt : $this->occurredAt;
+    }
+
+    /** The same event with its original completion time (a copy; the identity is unchanged). null = unknown. */
+    public function withCompletedAt(?\DateTimeImmutable $completedAt): self
+    {
+        $copy = clone $this;
+        $copy->completionSet = true;
+        $copy->completedAt = $completedAt;
+        return $copy;
+    }
+
     public function name(): string
     {
         return $this->name;
@@ -179,7 +210,9 @@ final class NormalizedEvent
     /** Bounded, JSON-safe summary for the event log (typed fields + identity parts). */
     public function logPayload(): array
     {
-        return ['source' => $this->sourceRef, 'occurrence' => $this->occurrence, 'fields' => $this->fields, 'occurred_at' => $this->occurredAt->format(DATE_ATOM)];
+        $completed = $this->completedAt();
+        return ['source' => $this->sourceRef, 'occurrence' => $this->occurrence, 'fields' => $this->fields, 'occurred_at' => $this->occurredAt->format(DATE_ATOM),
+            'completed_at' => $completed === null ? null : $completed->format(DATE_ATOM)];
     }
 
     /** @return int|float|bool|string */

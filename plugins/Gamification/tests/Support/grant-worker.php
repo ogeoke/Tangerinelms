@@ -123,6 +123,30 @@ try {
         echo json_encode(['ok' => true] + \Plugin\Gamification\Install\DefaultsBootstrap::processPending($db->withScope(TenantScope::forTenant(null))));
         exit;
     }
+    if ($op['type'] === 'historical_optin') {
+        // Historical completion protection: an administrator turning it on, racing another one.
+        $done = (new \Plugin\Gamification\Services\HistoricalProtectionService($db))->optIn((int)$op['actor']);
+        echo json_encode(['ok' => true] + $done);
+        exit;
+    }
+    if ($op['type'] === 'defaults_explicit') {
+        // Explicit initialisation of an existing installation (seed --allow-activity --confirm), racing other administrators.
+        $result = (new \Plugin\Gamification\Install\DefaultsCommand($db))->run('seed', true, true);
+        echo json_encode(['ok' => true, 'exit' => $result['exit'], 'result' => $result['lines'][0]['result'] ?? null]);
+        exit;
+    }
+    if ($op['type'] === 'defaults_explicit_crash') {
+        // Explicit initialisation killed mid-transaction (after $op['after'] records).
+        $count = 0;
+        $seeder = new \Plugin\Gamification\Install\DefaultDataSeeder($db, static function () use (&$count, $op): void {
+            if (++$count >= (int)$op['after']) {
+                posix_kill(getmypid(), SIGKILL);
+            }
+        });
+        $seeder->runExplicit();
+        echo json_encode(['ok' => false, 'error' => 'not killed']);
+        exit;
+    }
     if ($op['type'] === 'defaults_crash') {
         // Default configuration: a worker killed mid-transaction (after $op['after'] records): the server must roll it back.
         $count = 0;

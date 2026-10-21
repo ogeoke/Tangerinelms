@@ -11,6 +11,10 @@ use Plugin\Gamification\Install\DefaultDataSeeder;
 use Plugin\Gamification\Install\DefaultsBootstrap;
 use Plugin\Gamification\Install\DefaultsCommand;
 use Plugin\Gamification\Install\TenantDefaultsListener;
+use Plugin\Gamification\Integration\OutboxProcessor;
+use Plugin\Gamification\Repositories\LevelRepository;
+use Plugin\Gamification\Repositories\OutboxRepository;
+use Plugin\Gamification\Services\LevelCatalogService;
 use Plugin\Gamification\Repositories\DefaultsMarkerRepository;
 use Plugin\Gamification\Services\AchievementEvaluator;
 use Plugin\Gamification\Services\BadgeArtworkStorage;
@@ -450,7 +454,7 @@ abstract class DefaultSeederIntegrationTestCase extends M7IntegrationTestCase
         $u = self::learner($t);
         $course = 880000 + $t;
         self::sql("INSERT INTO learning_course (idCourse, name) VALUES ($course, 'Seed course')");
-        self::sql("INSERT INTO learning_courseuser (idUser, idCourse, level, status, waiting) VALUES ($u, $course, 3, 2, 0)");
+        self::sql("INSERT INTO learning_courseuser (idUser, idCourse, level, status, waiting, date_complete) VALUES ($u, $course, 3, 2, 0, '2026-10-19 10:00:00')");
         $at = new \DateTimeImmutable('2026-10-19 10:00:00', new \DateTimeZone('UTC'));
         $event = NormalizedEvent::create('course.completed', $u, $at, ['course_id' => $course], 'completed:20261019100000');
         (new RuleEngine($db))->handle($event);
@@ -480,5 +484,316 @@ abstract class DefaultSeederIntegrationTestCase extends M7IntegrationTestCase
         $this->assertSame(['rules' => 0, 'levels' => 0, 'badges' => 0, 'achievements' => 0, 'challenges' => 0], $this->counts($b));
         $this->assertSame($enterpriseBefore, $this->counts(null), 'Enterprise is untouched by a tenant\'s defaults');
         $this->assertSame(0, (new BadgeCatalogService(self::db($b), new BadgeArtworkStorage(sys_get_temp_dir(), $b)))->catalog() === [] ? 0 : 1, 'B sees none of A\'s badges');
+    }
+
+    // ------------------------------------------------------------ existing installations: explicit --allow-activity
+
+    /** The event worker's processor, with the production subscribers. */
+    private function processor(): OutboxProcessor
+    {
+        return new OutboxProcessor(self::db(null), static fn(Db $db): RuleEngine => new RuleEngine($db), static function (string $m): void {
+        }, null, [], null, [\Plugin\Gamification\Services\EventSubscribers::class, 'for']);
+    }
+
+    /** A sign-in through the real pipeline: queued in the tenant's outbox and (unless $process is false) delivered inline. */
+    private function login(int $t, int $user, string $at, bool $process = true): ?int
+    {
+        $when = new \DateTimeImmutable($at, new \DateTimeZone('UTC'));
+        $id = (new OutboxRepository(self::db($t)))->enqueue(NormalizedEvent::create('user.login', $user, $when, [], 'login:' . $when->format('YmdHis')), 'core.user.logged_in', new \DateTimeImmutable('now', new \DateTimeZone('UTC')));
+        if ($process && $id !== null) {
+            $this->processor()->processIds([$id]);
+        }
+        return $id;
+    }
+
+    /** An installation that predates the seeder (or was reinstalled over its tables): the untouched 5-level ladder, no marker. */
+    private function existingInstallation(int $t): void
+    {
+        $levels = new LevelRepository(self::db($t));
+        foreach (LevelCatalogService::DEFAULT_LADDER as $i => $l) {
+            $levels->insert(['name' => $l['name'], 'description' => $l['description'], 'min_xp' => $l['min_xp'], 'icon' => $l['icon'], 'tone' => $l['tone'], 'active' => true], $i + 1, null);
+        }
+    }
+
+    /** Every row (all columns) of the reward-free history an initialisation must keep exactly as it is. */
+    private function history(int $t): array
+    {
+        $out = [];
+        foreach (['event_log', 'event_outbox', 'processed_events', 'streak_log', 'user_state', 'leaderboard_cache'] as $table) {
+            $out[$table] = self::db($t)->select('SELECT * FROM {' . $table . '} WHERE {tenant} ORDER BY id');
+        }
+        $out['audit_log'] = self::db($t)->select('SELECT id, action, reason FROM {audit_log} WHERE {tenant} AND (reason IS NULL OR reason <> :r) ORDER BY id', ['r' => 'Default configuration']);
+        return $out;
+    }
+
+    private function command(int $t, string $command, bool $confirm, bool $allowActivity, ?DefaultDataSeeder $seeder = null): array
+    {
+        $r = (new DefaultsCommand(self::db($t), $seeder))->run($command, $confirm, $allowActivity);
+        return ['exit' => $r['exit']] + $r['lines'][0];
+    }
+
+    private function rewardRows(int $t): int
+    {
+        $n = 0;
+        foreach (['xp_ledger', 'user_badges', 'user_achievements', 'notifications', 'challenge_participants', 'challenge_progress'] as $table) {
+            $n += $this->rows($table, self::where($t));
+        }
+        return $n;
+    }
+
+    private const SEEDED = ['rules' => 7, 'levels' => 8, 'badges' => 13, 'achievements' => 11, 'challenges' => 4];
+
+    public function testAnExistingInstallationWithOnlyAnAdminLoginIsInitialisedExplicitlyAndItsHistoryIsKept(): void
+    {
+        $t = self::freshTenant();
+        $this->existingInstallation($t);
+        $admin = self::learner($t);
+        $this->login($t, $admin, '2026-10-18 09:00:00');
+        $this->assertSame(1, $this->rows('event_log', self::where($t)), 'the sign-in is in the event log');
+        $this->assertSame('no_rules', (string)self::db($t)->scalar('SELECT result FROM {event_log} WHERE {tenant}'));
+        $history = $this->history($t);
+        $before = $this->counts($t);
+
+        // Never implicitly: no marker, so the worker does nothing; the plain command refuses and points to the explicit path.
+        $this->assertSame(0, DefaultsBootstrap::processPending(self::db(null))['created']);
+        $plain = $this->command($t, 'seed', true, false);
+        $this->assertSame(3, $plain['exit']);
+        $this->assertStringContainsString('--allow-activity', $plain['reason']);
+
+        $preview = $this->command($t, 'preview', false, true);
+        $this->assertSame(0, $preview['exit']);
+        $this->assertTrue($preview['eligible'], json_encode($preview));
+        $this->assertSame([], $preview['blockers']);
+        $this->assertSame(1, $preview['preserved_activity']['event_log']);
+        $this->assertSame(3, $this->command($t, 'seed', false, true)['exit'], 'no --confirm, no change');
+        $this->assertSame($before, $this->counts($t));
+        $this->assertNull($this->marker($t));
+
+        $done = $this->command($t, 'seed', true, true);
+        $this->assertSame(0, $done['exit'], json_encode($done));
+        $this->assertSame('created', $done['result']);
+        $this->assertSame(['levels' => 3, 'rules' => 7, 'badges' => 13, 'achievements' => 11, 'challenges' => 4], $done['created'], 'levels 6-8 on top of the untouched ladder');
+        $this->assertSame(self::SEEDED, $this->counts($t));
+        $this->assertStringStartsWith('done:1:', (string)$this->marker($t));
+        $this->assertSame($history, $this->history($t), 'the history is exactly as it was');
+        $this->assertSame(0, $this->rewardRows($t), 'nothing awarded');
+
+        // A worker pass afterwards replays nothing.
+        DefaultsBootstrap::processPending(self::db(null));
+        $this->processor()->run(500, 10.0, 100, TenantScope::forTenant($t));
+        $this->assertSame($history, $this->history($t));
+        $this->assertSame(0, $this->rewardRows($t));
+
+        // Idempotent.
+        $again = $this->command($t, 'seed', true, true);
+        $this->assertSame([0, 'already_done'], [$again['exit'], $again['result']]);
+        $this->assertSame(self::SEEDED, $this->counts($t));
+
+        // Only NEW activity is rewarded under the new rules.
+        $this->login($t, $admin, '2026-10-20 09:00:00');
+        $this->assertSame(5, (int)self::db($t)->scalar('SELECT SUM(applied_amount) AS n FROM {xp_ledger} WHERE {tenant} AND user_id = :u', ['u' => $admin]), 'Daily Sign-In for the new sign-in only');
+        $this->assertSame(1, $this->rows('xp_ledger', self::where($t)));
+    }
+
+    public function testHarmlessZeroXpActivityIsKeptButAnythingThatIsOrCouldBeARewardRefuses(): void
+    {
+        // Harmless: zero-XP learner state at the 0-XP level with a streak, streak days, a processed-event record of a
+        // since-deleted rule, a 0-XP leaderboard row - all kept as they are.
+        $t = self::freshTenant();
+        $this->existingInstallation($t);
+        $u = self::learner($t);
+        $this->login($t, $u, '2026-10-17 09:00:00');
+        $this->login($t, $u, '2026-10-18 09:00:00');
+        $beginner = (int)self::db($t)->scalar('SELECT id FROM {levels} WHERE {tenant} AND min_xp = 0');
+        self::db($t)->execute('UPDATE {user_state} SET level_id = :l, current_streak = 2, longest_streak = 2 WHERE {tenant} AND user_id = :u', ['l' => $beginner, 'u' => $u]);
+        self::db($t)->insert('processed_events', ['dedupe_hash' => SqlValue::string(str_repeat('a', 64), 64), 'event_name' => SqlValue::string('user.login'), 'user_id' => SqlValue::int($u), 'rule_id' => SqlValue::int(999)]);
+        self::db($t)->insert('leaderboard_cache', ['period_type' => SqlValue::string('all'), 'period_key' => SqlValue::string('all'), 'user_id' => SqlValue::int($u), 'xp' => SqlValue::int(0)]);
+        self::db($t)->insert('streak_log', ['user_id' => SqlValue::int($u), 'activity_date' => SqlValue::date('2026-10-17'), 'qualifying_event' => SqlValue::string('lo.completed'), 'categories' => SqlValue::int(1)]);
+        $history = $this->history($t);
+        $this->assertNotEmpty($history['streak_log']);
+        $this->assertSame([], $this->command($t, 'preview', false, true)['blockers']);
+        $this->assertSame(0, $this->command($t, 'seed', true, true)['exit']);
+        $this->assertSame(self::SEEDED, $this->counts($t));
+        $this->assertSame($history, $this->history($t), 'learner state, streaks and records unchanged');
+        $this->assertSame(0, $this->rewardRows($t));
+
+        $at = SqlValue::dateTime(new \DateTimeImmutable('2026-10-01 00:00:00'));
+        $cases = [
+            'user_state' => fn(int $t) => self::db($t)->insert('user_state', ['user_id' => SqlValue::int(self::learner($t, 2)), 'xp_total' => SqlValue::int(10), 'xp_earned_total' => SqlValue::int(10)]),
+            'xp_ledger' => fn(int $t) => $this->award($t, self::learner($t, 2), 20),
+            'badges' => fn(int $t) => $this->newBadge($t, 'Custom badge'),
+            'rules' => fn(int $t) => self::db($t)->insert('rules', ['name' => SqlValue::string('Custom'), 'trigger_event' => SqlValue::string('user.login')]),
+            'quizzes' => fn(int $t) => $this->quiz($t),
+            'poll_responses' => fn(int $t) => $this->pollResponse($t, self::learner($t, 2)),
+            'notifications' => fn(int $t) => self::db($t)->insert('notifications', ['user_id' => SqlValue::int(self::learner($t, 2)), 'kind' => SqlValue::string('xp'), 'payload_json' => SqlValue::string('{}')]),
+            'event_log' => fn(int $t) => self::db($t)->insert('event_log', ['event_name' => SqlValue::string('user.login'), 'rules_matched' => SqlValue::int(1), 'result' => SqlValue::string('rewarded')]),
+            'leaderboard_cache' => fn(int $t) => self::db($t)->insert('leaderboard_cache', ['period_type' => SqlValue::string('all'), 'period_key' => SqlValue::string('all'), 'user_id' => SqlValue::int(self::learner($t, 2)), 'xp' => SqlValue::int(5)]),
+            'levels' => fn(int $t) => self::db($t)->execute('UPDATE {levels} SET name = :n, updated_at = :at WHERE {tenant} AND level_number = 5', ['n' => 'Legend', 'at' => $at]),
+            'levels (edited, same name)' => fn(int $t) => self::db($t)->execute('UPDATE {levels} SET updated_at = :at WHERE {tenant} AND level_number = 2', ['at' => $at]),
+            'levels (extra level)' => fn(int $t) => (new LevelRepository(self::db($t)))->insert(['name' => 'Sage', 'description' => null, 'min_xp' => 9000, 'icon' => 'star', 'tone' => 'blue', 'active' => true], 6, 1),
+        ];
+        foreach ($cases as $label => $fixture) {
+            $t = self::freshTenant();
+            $this->existingInstallation($t);
+            $this->login($t, self::learner($t), '2026-10-18 09:00:00');
+            $fixture($t);
+            $before = $this->counts($t);
+            $history = $this->history($t);
+            $preview = $this->command($t, 'preview', false, true);
+            $this->assertFalse($preview['eligible'], $label);
+            $r = $this->command($t, 'seed', true, true);
+            $this->assertSame([3, 'refused'], [$r['exit'], $r['result']], $label . ': ' . json_encode($r));
+            $this->assertStringContainsString(explode(' ', $label)[0], implode(' | ', $r['blockers']), $label);
+            $this->assertSame($before, $this->counts($t), $label . ': nothing created');
+            $this->assertSame($history, $this->history($t), $label . ': nothing changed');
+            $this->assertNull($this->marker($t), $label . ': no marker');
+        }
+    }
+
+    public function testHistoricalEventsStillToBeProcessedOrRetriedBlockUntilProcessedAndAreNeverRewarded(): void
+    {
+        $t = self::freshTenant();
+        $this->existingInstallation($t);
+        $u = self::learner($t);
+        $this->login($t, $u, '2026-10-18 09:00:00', false); // queued, not processed yet
+        $r = $this->command($t, 'seed', true, true);
+        $this->assertSame(3, $r['exit']);
+        $this->assertStringContainsString('event_outbox', implode(' | ', $r['blockers']));
+        $this->processor()->run(500, 10.0, 100, TenantScope::forTenant($t)); // processed against the empty catalogue
+        $this->assertSame('no_rules', (string)self::db($t)->scalar('SELECT result FROM {event_log} WHERE {tenant}'));
+
+        // A failed historical event could be retried later (retry-failed): it blocks too until resolved.
+        $failed = $this->login($t, $u, '2026-10-19 09:00:00', false);
+        self::db($t)->execute('UPDATE {event_outbox} SET status = :f WHERE {tenant} AND id = :id', ['f' => 'failed', 'id' => $failed]);
+        $this->assertStringContainsString('event_outbox', implode(' | ', $this->command($t, 'seed', true, true)['blockers']));
+        $this->assertSame(0, $this->counts($t)['rules']);
+        (new OutboxRepository(self::db(null)))->retryFailed(new \DateTimeImmutable('now'), null, TenantScope::forTenant($t));
+        $this->processor()->run(500, 10.0, 100, TenantScope::forTenant($t));
+        $this->assertSame(0, $this->rows('event_outbox', self::where($t) . ' AND status <> :s', ['s' => 'processed']));
+
+        $history = $this->history($t);
+        $this->assertSame(0, $this->command($t, 'seed', true, true)['exit']);
+        $this->processor()->run(500, 10.0, 100, TenantScope::forTenant($t));
+        (new OutboxRepository(self::db(null)))->retryFailed(new \DateTimeImmutable('now'), null, TenantScope::forTenant($t));
+        $this->processor()->run(500, 10.0, 100, TenantScope::forTenant($t));
+        $this->assertSame($history, $this->history($t), 'no historical event replayed');
+        $this->assertSame(0, $this->rewardRows($t), 'no retroactive XP or badge');
+    }
+
+    public function testACompletedOrRunningOrUnclearMarkerRefusesAndRetryCompletesAFailedOne(): void
+    {
+        $cases = [
+            'done:1:2026-10-01T00:00:00Z' => [0, 'already_done'], 'seeding:abc123' => [3, 'refused'], 'skipped:populated:2026-10-01T00:00:00Z' => [3, 'refused'],
+            'failed:5:2026-10-01T00:00:00Z' => [3, 'refused'], 'pending:2' => [3, 'refused'], 'something-else' => [3, 'refused'],
+        ];
+        foreach ($cases as $value => [$exit, $result]) {
+            $t = self::freshTenant();
+            $this->existingInstallation($t);
+            $this->login($t, self::learner($t), '2026-10-18 09:00:00');
+            (new DefaultsMarkerRepository(self::db($t)))->insertIfAbsent($value);
+            $r = $this->command($t, 'seed', true, true);
+            $this->assertSame([$exit, $result], [$r['exit'], $r['result']], $value);
+            $this->assertSame(0, $this->counts($t)['rules'], $value);
+            $this->assertSame($value, $this->marker($t), $value . ': marker unchanged');
+        }
+        // The seeder itself also refuses (not only the command): e.g. an administrator deleted the whole catalogue after a
+        // completed initialisation - the scope is empty again, but it was initialised and must never be seeded twice.
+        foreach (['done:1:2026-10-01T00:00:00Z', 'seeding:abc123', 'skipped:populated:2026-10-01T00:00:00Z', 'something-else'] as $value) {
+            $t = self::freshTenant();
+            $this->existingInstallation($t);
+            (new DefaultsMarkerRepository(self::db($t)))->insertIfAbsent($value);
+            $r = (new DefaultDataSeeder(self::db($t)))->runExplicit();
+            $this->assertSame('refused', $r['state'], $value);
+            $this->assertSame(0, $this->counts($t)['rules'], $value);
+            $this->assertSame($value, $this->marker($t), $value);
+        }
+        foreach (['failed:5:2026-10-01T00:00:00Z' => 'retry', 'pending:2' => 'retry', 'pending' => 'seed'] as $value => $command) {
+            $t = self::freshTenant();
+            $this->existingInstallation($t);
+            $this->login($t, self::learner($t), '2026-10-18 09:00:00');
+            (new DefaultsMarkerRepository(self::db($t)))->insertIfAbsent($value);
+            $this->assertSame(3, $this->command($t, $command, false, true)['exit'], $value . ': needs --confirm');
+            $r = $this->command($t, $command, true, true);
+            $this->assertSame([0, 'created'], [$r['exit'], $r['result']], $value . ': ' . json_encode($r));
+            $this->assertSame(self::SEEDED, $this->counts($t));
+        }
+    }
+
+    public function testConcurrentExplicitInitialisationsCreateTheCatalogueOnce(): void
+    {
+        $t = self::freshTenant();
+        $this->existingInstallation($t);
+        $this->login($t, self::learner($t), '2026-10-18 09:00:00');
+        $history = $this->history($t);
+        $results = $this->runConcurrently($t, array_fill(0, 4, ['type' => 'defaults_explicit']));
+        $created = 0;
+        foreach ($results as $r) {
+            $this->assertTrue($r['ok'] ?? false, json_encode($r));
+            $created += ($r['result'] ?? null) === 'created' ? 1 : 0;
+            $this->assertContains($r['result'] ?? null, ['created', 'busy', 'refused', 'already_done'], json_encode($r));
+        }
+        $this->assertSame(1, $created, json_encode($results));
+        $this->assertSame(self::SEEDED, $this->counts($t));
+        $this->assertSame($history, $this->history($t));
+    }
+
+    public function testAFailedOrKilledExplicitInitialisationLeavesNothingIsNeverResumedByTheWorkerAndCanBeRetried(): void
+    {
+        $t = self::freshTenant();
+        $this->existingInstallation($t);
+        $this->login($t, self::learner($t), '2026-10-18 09:00:00');
+        $history = $this->history($t);
+        $failing = new DefaultDataSeeder(self::db($t), static function (string $key): void {
+            if ($key === 'B5') {
+                throw new \RuntimeException('injected failure');
+            }
+        });
+        $r = $this->command($t, 'seed', true, true, $failing);
+        $this->assertSame([1, 'failed_now'], [$r['exit'], $r['result']], json_encode($r));
+        $this->assertStringStartsWith('failed:1:', (string)$this->marker($t));
+        $this->assertSame(['rules' => 0, 'levels' => 5, 'badges' => 0, 'achievements' => 0, 'challenges' => 0], $this->counts($t), 'rolled back');
+        $this->assertSame($history, $this->history($t));
+        $marker = $this->marker($t);
+        DefaultsBootstrap::processPending(self::db(null));
+        $this->assertSame($marker, $this->marker($t), 'the worker never resumes an explicit initialisation');
+        $this->assertSame(0, $this->counts($t)['rules']);
+        $this->assertSame(3, $this->command($t, 'seed', true, true)['exit'], 'a failed one needs retry');
+        $this->assertSame(3, $this->command($t, 'retry', true, false)['exit'], 'retry without --allow-activity keeps the strict check');
+        $retry = $this->command($t, 'retry', true, true);
+        $this->assertSame([0, 'created'], [$retry['exit'], $retry['result']]);
+        $this->assertSame(self::SEEDED, $this->counts($t));
+        $this->assertSame($history, $this->history($t));
+
+        // Killed mid-transaction: the server rolls everything back, the marker claim included.
+        $k = self::freshTenant();
+        $this->existingInstallation($k);
+        $this->login($k, self::learner($k), '2026-10-18 09:00:00');
+        $killed = $this->runConcurrently($k, [['type' => 'defaults_explicit_crash', 'after' => 20]]);
+        $this->assertFalse($killed[0]['ok'] ?? false, 'the process died');
+        $this->assertSame(['rules' => 0, 'levels' => 5, 'badges' => 0, 'achievements' => 0, 'challenges' => 0], $this->counts($k));
+        $this->assertNull($this->marker($k), 'no marker survives - nothing for the worker to pick up');
+        $this->assertSame(0, $this->command($k, 'seed', true, true)['exit']);
+        $this->assertSame(self::SEEDED, $this->counts($k));
+    }
+
+    public function testExplicitInitialisationIsIsolatedPerScope(): void
+    {
+        $a = self::freshTenant();
+        $b = self::freshTenant();
+        foreach ([$a, $b] as $t) {
+            $this->existingInstallation($t);
+            $this->login($t, self::learner($t), '2026-10-18 09:00:00');
+        }
+        $this->newBadge($b, 'B custom');
+        $enterprise = $this->counts(null);
+        $historyB = $this->history($b);
+        $this->assertSame(0, $this->command($a, 'seed', true, true)['exit']);
+        $this->assertSame(3, $this->command($b, 'seed', true, true)['exit'], 'B holds a badge');
+        $this->assertSame(self::SEEDED, $this->counts($a));
+        $this->assertSame(['rules' => 0, 'levels' => 5, 'badges' => 1, 'achievements' => 0, 'challenges' => 0], $this->counts($b));
+        $this->assertSame($historyB, $this->history($b));
+        $this->assertNull($this->marker($b));
+        $this->assertSame($enterprise, $this->counts(null), 'Enterprise untouched');
+        $this->assertSame(0, $this->rows('rules', 'tenant_id = 0'));
     }
 }

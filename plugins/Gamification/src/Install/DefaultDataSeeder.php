@@ -134,6 +134,131 @@ final class DefaultDataSeeder
         return $out;
     }
 
+    /**
+     * EXPLICIT initialisation of an existing installation
+     * (tools/defaults.php seed|retry --allow-activity --confirm; never the
+     * installer or the worker). Like run(), one transaction: the marker is
+     * claimed there (inserted as seeding:<token>, or compare-and-set from
+     * none / pending / failed), activityBlockers() is re-checked, the same
+     * catalogue is inserted and the marker becomes done. Differences:
+     *   - the marker is never "pending" outside the transaction, so the
+     *     worker cannot complete this initialisation on its own;
+     *   - a scope that turns out not to be eligible rolls back completely
+     *     (state "refused": nothing changed, marker as before);
+     *   - a failure rolls back and is recorded as failed:<n>:<utc> - never
+     *     retried automatically, only by "retry --allow-activity".
+     * Historical activity (event log, streak days, zero-XP learner state,
+     * processed events) is only read, never changed.
+     *
+     * @return array{state: string, marker: ?string, counts?: array<string, int>, blockers?: string[], error?: string}
+     *   state: created, refused, busy, deferred, failed_now
+     */
+    public function runExplicit(): array
+    {
+        $before = $this->markers->get();
+        if (!in_array(DefaultsMarkerRepository::state($before), ['none', 'pending', 'failed'], true)) {
+            return ['state' => 'refused', 'marker' => $before, 'blockers' => ['the default-configuration marker is ' . $before]];
+        }
+        if ($this->db->connectionInTransaction()) {
+            return ['state' => 'deferred', 'marker' => $before];
+        }
+        $token = 'seeding:' . bin2hex(random_bytes(6));
+        try {
+            $result = $this->db->transaction(function () use ($before, $token): array {
+                $claimed = $before === null ? $this->markers->insertIfAbsent($token) : $this->markers->compareAndSet($before, $token);
+                if (!$claimed) {
+                    return ['state' => 'busy'];
+                }
+                $blockers = $this->activityBlockers();
+                if ($blockers !== []) {
+                    throw new DefaultsRefusedException($blockers);
+                }
+                $counts = $this->insertCatalogue();
+                $this->claimed($token, 'done:' . DefaultCatalogue::VERSION . ':' . $this->utc());
+                error_log('[Gamification] Default configuration created for ' . $this->scopeLabel() . ' by explicit initialisation (--allow-activity).');
+                return ['state' => 'created', 'counts' => $counts];
+            });
+        } catch (DefaultsRefusedException $e) {
+            return ['state' => 'refused', 'marker' => $this->markers->get(), 'blockers' => $e->blockers];
+        } catch (\Throwable $e) {
+            if ($this->markers->get() !== $before) {
+                return ['state' => 'busy', 'marker' => $this->markers->get()]; // a concurrent initialisation moved the marker on
+            }
+            return $this->recordExplicitFailure($before, $e);
+        }
+        return $result + ['marker' => $this->markers->get()];
+    }
+
+    /**
+     * Why this scope may NOT be initialised explicitly despite holding
+     * activity (empty = eligible). Every Gamification table is classified:
+     *   - settings and the audit log: configuration / administration history;
+     *   - levels: none, or exactly the untouched 5-level default ladder;
+     *   - activity that is kept, each proven reward-free: learner state with
+     *     no XP and no level above 0 XP; streak days; event-log entries that
+     *     rewarded nothing; processed-event records (rule executions - with
+     *     an empty ledger and no grant none of them paid anything);
+     *     outbox events only once processed (a pending, processing or failed
+     *     one could still be processed - or retried - under the new rules);
+     *     leaderboard rows with 0 XP;
+     *   - everything else (catalogue, ledger, grants, unlocks, challenges,
+     *     quizzes, polls, their participation, notifications, and any table
+     *     not listed here) must be empty.
+     *
+     * @return string[]
+     */
+    public function activityBlockers(): array
+    {
+        $out = [];
+        $count = fn(string $sql, array $params = []): int => (int)$this->db->scalar($sql, $params);
+        foreach (array_keys(CanonicalSchema::TABLES) as $table) {
+            switch ($table) {
+                case 'settings':
+                case 'audit_log':
+                case 'streak_log':
+                case 'processed_events':
+                    break;
+                case 'levels':
+                    $ladder = $this->ladder();
+                    if ($ladder !== [] && (!self::isBaseLadder($ladder) || $count('SELECT COUNT(*) AS n FROM {levels} WHERE {tenant} AND (updated_at IS NOT NULL OR updated_by IS NOT NULL OR image_path IS NOT NULL)') > 0)) {
+                        $out[] = 'levels: the ladder is not the untouched 5-level default';
+                    }
+                    break;
+                case 'user_state':
+                    $n = $count('SELECT COUNT(*) AS n FROM {user_state} us WHERE {tenant:us} AND (us.xp_total <> 0 OR us.xp_earned_total <> 0'
+                        . ' OR (us.level_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM {levels} l WHERE {tenant:l} AND l.id = us.level_id AND l.min_xp = 0)))');
+                    if ($n > 0) {
+                        $out[] = 'user_state: ' . $n . ' learner(s) with XP or a level above 0 XP';
+                    }
+                    break;
+                case 'event_log':
+                    $n = $count('SELECT COUNT(*) AS n FROM {event_log} WHERE {tenant} AND result = :r', ['r' => 'rewarded']);
+                    if ($n > 0) {
+                        $out[] = 'event_log: ' . $n . ' event(s) that rewarded a learner';
+                    }
+                    break;
+                case 'event_outbox':
+                    $n = $count('SELECT COUNT(*) AS n FROM {event_outbox} WHERE {tenant} AND status <> :s', ['s' => 'processed']);
+                    if ($n > 0) {
+                        $out[] = 'event_outbox: ' . $n . ' historical event(s) not processed yet (pending, processing or failed); they would be processed under the new rules - run "php plugins/Gamification/tools/process-events.php run" first, and resolve failed ones (retry-failed, then run)';
+                    }
+                    break;
+                case 'leaderboard_cache':
+                    $n = $count('SELECT COUNT(*) AS n FROM {leaderboard_cache} WHERE {tenant} AND xp <> 0');
+                    if ($n > 0) {
+                        $out[] = 'leaderboard_cache: ' . $n . ' row(s) with XP';
+                    }
+                    break;
+                default:
+                    $n = $count('SELECT COUNT(*) AS n FROM {' . $table . '} WHERE {tenant}');
+                    if ($n > 0) {
+                        $out[] = $table . ': ' . $n . ' row(s)';
+                    }
+            }
+        }
+        return $out;
+    }
+
     /** @return list<array{name: string, min_xp: int, level_number: int, active: bool, archived: bool}> every level row of the scope, by threshold */
     private function ladder(): array
     {
@@ -256,6 +381,21 @@ final class DefaultDataSeeder
             error_log('[Gamification] The default-configuration attempt could not be recorded: ' . get_class($markerError));
         }
         return ['state' => $attempts >= self::MAX_ATTEMPTS ? 'failed_now' : 'retry', 'marker' => $this->markers->get(), 'error' => get_class($e) . ': ' . mb_substr($e->getMessage(), 0, 300)];
+    }
+
+    /** After a rolled-back explicit attempt: failed:<n> (never pending - the worker must not resume it). */
+    private function recordExplicitFailure(?string $before, \Throwable $e): array
+    {
+        $attempts = DefaultsMarkerRepository::attempts($before) + 1;
+        $next = 'failed:' . $attempts . ':' . $this->utc();
+        error_log('[Gamification] Explicit default configuration for ' . $this->scopeLabel() . ' failed (attempt ' . $attempts . '): '
+            . get_class($e) . ': ' . mb_substr($e->getMessage(), 0, 300) . ' - nothing was changed; see tools/defaults.php retry --allow-activity.');
+        try {
+            $before === null ? $this->markers->insertIfAbsent($next) : $this->markers->compareAndSet($before, $next);
+        } catch (\Throwable $markerError) {
+            error_log('[Gamification] The default-configuration attempt could not be recorded: ' . get_class($markerError));
+        }
+        return ['state' => 'failed_now', 'marker' => $this->markers->get(), 'error' => get_class($e) . ': ' . mb_substr($e->getMessage(), 0, 300)];
     }
 
     private function scopeLabel(): string

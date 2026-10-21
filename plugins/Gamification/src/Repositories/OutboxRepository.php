@@ -101,6 +101,8 @@ final class OutboxRepository
             // Who caused the event (Streak Tracking S2): metadata, not part of the identity; NULL = unknown.
             'actor_kind' => SqlValue::nullableString($event->actor()->kind() === Actor::UNKNOWN ? null : $event->actor()->kind(), 16),
             'actor_id' => SqlValue::nullableInt($event->actor()->userId()),
+            // The trusted original completion time (historical completion protection); NULL = unknown.
+            'completed_at' => SqlValue::nullableDateTime($event->completedAt() === null ? null : self::utc($event->completedAt())),
         ], 'dedupe_hash');
     }
 
@@ -153,7 +155,7 @@ final class OutboxRepository
                 ['processing' => self::PROCESSING, 'token' => SqlValue::string($token, 32), 'lease' => $utc->modify('+' . $leaseSeconds . ' seconds'), 'now' => $utc, 'ids' => SqlValue::intList($ids)]
             );
             return $db->selectAcrossTenants(
-                'SELECT o.id, o.tenant_id, o.dedupe_hash, o.event_name, o.user_id, o.source_ref, o.occurrence, o.raw_event, o.fields_json, o.occurred_at, o.attempts, o.actor_kind, o.actor_id'
+                'SELECT o.id, o.tenant_id, o.dedupe_hash, o.event_name, o.user_id, o.source_ref, o.occurrence, o.raw_event, o.fields_json, o.occurred_at, o.attempts, o.actor_kind, o.actor_id, o.completed_at'
                 . ' FROM {event_outbox} o WHERE o.id IN (:ids) AND o.lock_token = :token ORDER BY o.occurred_at, o.id',
                 ['ids' => SqlValue::intList($ids), 'token' => SqlValue::string($token, 32)]
             );

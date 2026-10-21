@@ -11,6 +11,14 @@ use Plugin\Gamification\Repositories\DefaultsMarkerRepository;
  * stricter emptiness check: the scope must hold no Gamification catalogue,
  * reward or learner-activity row (settings and the untouched 5-level default
  * ladder excepted). It never deletes, resets or overwrites data.
+ *
+ * --allow-activity (seed, retry, preview): an EXISTING installation whose
+ * catalogue was never configured but that already holds reward-free
+ * activity (e.g. an administrator's sign-in). Eligibility is then
+ * DefaultDataSeeder::activityBlockers() - every table classified, nothing
+ * that could represent an earned reward - and the run is
+ * DefaultDataSeeder::runExplicit(): the activity is kept untouched, and the
+ * marker is never left pending for the worker.
  */
 final class DefaultsCommand
 {
@@ -30,12 +38,15 @@ final class DefaultsCommand
     }
 
     /** @return array{exit: int, lines: list<array<string, mixed>>} */
-    public function run(string $command, bool $confirm): array
+    public function run(string $command, bool $confirm, bool $allowActivity = false): array
     {
         $marker = $this->markers->get();
         $state = DefaultsMarkerRepository::state($marker);
         $held = $this->seeder->populated(array_merge(DefaultDataSeeder::POPULATED_TABLES, DefaultDataSeeder::STRICT_TABLES));
         $base = ['command' => $command, 'scope' => $this->scope(), 'marker' => $marker, 'state' => $state, 'attempts' => DefaultsMarkerRepository::attempts($marker), 'holds_data' => $held];
+        if ($allowActivity && $command !== 'status') {
+            return $this->runAllowingActivity($command, $confirm, $state, $marker, $base + ['mode' => 'allow-activity']);
+        }
         switch ($command) {
             case 'status':
                 return $this->out(self::EXIT_OK, $base);
@@ -67,12 +78,59 @@ final class DefaultsCommand
         throw new \InvalidArgumentException('Unknown command.');
     }
 
+    /** seed / retry / preview --allow-activity. */
+    private function runAllowingActivity(string $command, bool $confirm, string $state, ?string $marker, array $base): array
+    {
+        $blockers = $this->seeder->activityBlockers();
+        [$eligible, $reason] = $this->stateEligibility($command === 'retry' ? 'retry' : 'seed', $state, $marker);
+        if ($blockers !== []) {
+            [$eligible, $reason] = [false, 'This scope holds data that is configuration, a reward or could become one: ' . implode('; ', $blockers) . '. Nothing was changed.'];
+        }
+        if ($eligible) {
+            $reason = ($command === 'retry' ? 'Previous state ' . $marker . ': it is created again' : 'No catalogue, reward or learner XP: it would be created now')
+                . '; the activity counted in preserved_activity is kept unchanged.';
+        }
+        $base += ['blockers' => $blockers, 'preserved_activity' => $this->activityCounts()];
+        if ($command === 'preview') {
+            return ['exit' => self::EXIT_OK, 'lines' => [$base + ['eligible' => $eligible, 'reason' => $reason, 'would_create' => self::preview()]]];
+        }
+        if (!$eligible) {
+            return $this->out($state === 'done' && $command === 'seed' ? self::EXIT_OK : self::EXIT_REFUSED, $base + ['result' => $state === 'done' ? 'already_done' : 'refused', 'reason' => $reason]);
+        }
+        if (!$confirm) {
+            return $this->out(self::EXIT_REFUSED, $base + ['result' => 'refused', 'reason' => 'Nothing was changed. Review "preview --allow-activity", then re-run with --confirm.', 'would_create' => DefaultCatalogue::counts()]);
+        }
+        $result = $this->seeder->runExplicit();
+        $exit = $result['state'] === 'created' ? self::EXIT_OK : (in_array($result['state'], ['refused', 'busy'], true) ? self::EXIT_REFUSED : self::EXIT_FAILED);
+        return $this->out($exit, ['command' => $command, 'scope' => $this->scope(), 'mode' => 'allow-activity', 'result' => $result['state'], 'marker' => $result['marker'] ?? $this->markers->get()]
+            + (isset($result['counts']) ? ['created' => $result['counts'], 'preserved_activity' => $this->activityCounts()] : [])
+            + (isset($result['blockers']) ? ['blockers' => $result['blockers']] : []) + (isset($result['error']) ? ['error' => $result['error']] : []));
+    }
+
+    /** Rows of reward-free history an --allow-activity run keeps exactly as they are (reported, never changed). */
+    private function activityCounts(): array
+    {
+        $out = [];
+        foreach (['event_log', 'event_outbox', 'processed_events', 'streak_log', 'user_state', 'audit_log'] as $table) {
+            $out[$table] = (int)$this->db->scalar('SELECT COUNT(*) AS n FROM {' . $table . '} WHERE {tenant}');
+        }
+        return $out;
+    }
+
     /** @return array{0: bool, 1: string} */
     private function eligibility(string $command, string $state, ?string $marker, array $held): array
     {
         if ($held !== []) {
-            return [false, 'This scope already holds Gamification data (' . implode(', ', $held) . '): the default configuration is only created for a scope without any. Nothing was changed.'];
+            $activityOnly = array_diff($held, DefaultDataSeeder::STRICT_TABLES) === [];
+            return [false, 'This scope already holds Gamification data (' . implode(', ', $held) . '): the default configuration is only created for a scope without any. Nothing was changed.'
+                . ($activityOnly ? ' It is only activity: an existing installation can be initialised explicitly - see "preview --allow-activity".' : '')];
         }
+        return $this->stateEligibility($command, $state, $marker);
+    }
+
+    /** @return array{0: bool, 1: string} whether the marker state allows the command */
+    private function stateEligibility(string $command, string $state, ?string $marker): array
+    {
         if ($command === 'seed') {
             switch ($state) {
                 case 'done':

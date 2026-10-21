@@ -43,7 +43,7 @@ abstract class LmsEventPerformanceTestCase extends CatalogIntegrationTestCase
             'CREATE TABLE learning_course (idCourse INT NOT NULL PRIMARY KEY, name VARCHAR(255) NULL)',
             'CREATE TABLE learning_courseuser (idUser INT NOT NULL, idCourse INT NOT NULL, level INT NOT NULL, date_inscr DATETIME NULL, date_complete DATETIME NULL, status INT NOT NULL, waiting INT NOT NULL, PRIMARY KEY (idUser, idCourse))',
             'CREATE TABLE learning_organization (idOrg INT NOT NULL PRIMARY KEY, idCourse INT NOT NULL, objectType VARCHAR(20) NOT NULL)',
-            'CREATE TABLE learning_commontrack (idReference INT NOT NULL, idUser INT NOT NULL, idTrack INT NOT NULL, objectType VARCHAR(20) NOT NULL, dateAttempt DATETIME NULL, status VARCHAR(20) NOT NULL, first_complete DATETIME NULL, PRIMARY KEY (idTrack, objectType))',
+            'CREATE TABLE learning_commontrack (idReference INT NOT NULL, idUser INT NOT NULL, idTrack INT NOT NULL, objectType VARCHAR(20) NOT NULL, dateAttempt DATETIME NULL, status VARCHAR(20) NOT NULL, first_complete DATETIME NULL, last_complete DATETIME NULL, PRIMARY KEY (idTrack, objectType))',
             'CREATE TABLE learning_test (idTest INT NOT NULL PRIMARY KEY, point_type INT NOT NULL, point_required ' . $double . ' NULL)',
             'CREATE TABLE learning_testtrack (idTrack INT NOT NULL PRIMARY KEY, idUser INT NOT NULL, idReference INT NOT NULL, idTest INT NOT NULL, date_attempt DATETIME NULL, date_end_attempt DATETIME NULL, number_of_attempt INT NOT NULL, score ' . $double . ' NULL, bonus_score ' . $double . ' NOT NULL DEFAULT 0, score_status VARCHAR(20) NOT NULL)',
         ] as $sql) {

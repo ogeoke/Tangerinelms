@@ -81,7 +81,11 @@ final class M7ArchitectureTest extends TestCase
     public function testProgressComesFromTrustedSourcesAndEarnedTimeFromTheEvent(): void
     {
         $evaluator = self::code('src/Services/AchievementEvaluator.php');
-        $this->assertStringContainsString('$this->evaluate($event->userId(), $event->occurredAt())', $evaluator, 'only the learner and the time come from the event');
+        $this->assertStringContainsString('$this->evaluate($event->userId(), $event->occurredAt(), null, $live)', $evaluator, 'only the learner, the time and the live completion come from the event');
+        // The live completion (historical completion protection): the LO id and the trusted completion time of an
+        // lo.completed event - which row of the trusted source to count while Forma has not written its first_complete.
+        $this->assertSame(1, substr_count($evaluator, '$event->fields()'), 'one event field is read');
+        $this->assertStringContainsString("\$event->fields()['lo_id']", $evaluator, 'only the LO id');
         $this->assertStringNotContainsString('->field(', $evaluator, 'event payload fields are never counted');
         $this->assertStringContainsString('$this->achievements->lockLearner($userId)', $evaluator, 'runs for one learner are serialised');
         $this->assertStringContainsString('unlockAutomatic($userId, $id, $at)', $evaluator);

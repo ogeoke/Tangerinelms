@@ -50,6 +50,7 @@ final class CompetencyEarnedEventAdapter implements FormaEventAdapter
         if ($row === null || $row['score'] <= 0) {
             return [];
         }
-        return [NormalizedEvent::create('competency.earned', $userId, $observedAt, ['competency_id' => $competencyId])];
+        // learning_competence_user.last_assign_date: the assignment Forma reports (a re-assignment moves it, and is new).
+        return [NormalizedEvent::create('competency.earned', $userId, $observedAt, ['competency_id' => $competencyId])->withCompletedAt(Payload::instant($row['assigned_at']))];
     }
 }

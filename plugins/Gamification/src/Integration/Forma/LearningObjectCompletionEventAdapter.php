@@ -21,8 +21,36 @@ use Plugin\Gamification\Repositories\LmsSourceRepository;
  *       CoursestatsLms::changeLOUserStatus() end here.
  * Both carry id_reference (idOrg), id_user, object_type, id_track, environment.
  *
- * Other lms.lo_user.updated variants (first / last completion dates, games
- * scores, first / last access) carry no status and are ignored. old_data is
+ * Historical completion protection - the original completion time is
+ * learning_commontrack.first_complete, which Forma writes at the FIRST
+ * completion (Track_Object::_setCourseCompleted, the SCORM runtime), right
+ * AFTER raising the status event above. The adapter reads the tracking row
+ * while Forma raises that event, so:
+ *   - neither first_complete nor last_complete: Forma has never recorded a
+ *     completion of this track and is recording the first one now - emitted,
+ *     completed now (the moment Forma raised it, which is what it then
+ *     writes as first_complete);
+ *   - first_complete set: a re-completion or a re-opened completed object,
+ *     emitted completed at its ORIGINAL first_complete (so it is historical
+ *     for anything activated later);
+ *   - first_complete empty but last_complete set (older Forma data, or
+ *     dates Forma copied in from another track - below): unknown - emitted
+ *     without a completion time (fail closed).
+ * Forma's own first-completion record (a status-less lms.lo_user.updated
+ * carrying first_complete / last_complete) is NOT used: _setCourseCompleted
+ * reads and writes the dates by idTrack ALONE, and track ids are only
+ * unique per object type (links, tests, SCORM... each have their own
+ * sequence), so when two learners' tracks of different types share an
+ * idTrack the record carries the other track's dates and leaves
+ * first_complete empty - a genuine first completion would be lost.
+ * Limitations (see the documentation): a track Forma marked completed
+ * WITHOUT ever storing a completion date (very old Forma data) is, when
+ * re-opened, indistinguishable from a first completion and treated as one;
+ * dates Forma copied onto a not-yet-completed track through such an idTrack
+ * collision make its genuine completion look historical or unknown, so it
+ * earns nothing (it fails closed - never over-awards).
+ * Other variants (last completion only, games scores, first / last access)
+ * carry no status and are ignored. old_data is
  * NOT a reliable previous status: update() builds it from the object itself
  * (get_class() is a string, so its "instanceof" re-read never happens), so
  * old and new status are always equal - it is not used.
@@ -73,6 +101,12 @@ final class LearningObjectCompletionEventAdapter implements FormaEventAdapter
         if (isset(EventRegistry::fields('lo.completed')['lo_type']['options'][$row['object_type']])) {
             $fields['lo_type'] = $row['object_type'];
         }
-        return [NormalizedEvent::create('lo.completed', $row['user_id'], $observedAt, $fields, 'track:' . $row['track_id'])];
+        $event = NormalizedEvent::create('lo.completed', $row['user_id'], $observedAt, $fields, 'track:' . $row['track_id']);
+        if ($row['completed_at'] === null && $row['last_completed_at'] === null) {
+            return [$event]; // never completed before: Forma is recording the first completion now (completed = observed)
+        }
+        // Original completion: learning_commontrack.first_complete, written once by Forma at the FIRST completion (later
+        // ones only move last_complete, which is never used here). NULL with a last_complete = unknown.
+        return [$event->withCompletedAt(Payload::instant($row['completed_at']))];
     }
 }

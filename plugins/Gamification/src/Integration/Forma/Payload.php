@@ -46,4 +46,19 @@ final class Payload
     {
         return preg_replace('/\D/', '', substr($formaDateTime, 0, 19));
     }
+
+    /**
+     * A persisted Forma date ('Y-m-d H:i:s', LMS local time) as an instant -
+     * the ORIGINAL time of an activity (NormalizedEvent::withCompletedAt).
+     * null when Forma stored none (or an unusable value): never guessed.
+     */
+    public static function instant(?string $formaDateTime): ?\DateTimeImmutable
+    {
+        $value = $formaDateTime === null ? null : self::dateTime(substr(trim($formaDateTime), 0, 19));
+        if ($value === null) {
+            return null;
+        }
+        $at = \DateTimeImmutable::createFromFormat('!Y-m-d H:i:s', $value, new \DateTimeZone(date_default_timezone_get()));
+        return $at === false ? null : $at;
+    }
 }

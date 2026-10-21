@@ -184,7 +184,7 @@ final class SchemaFilesTest extends TestCase
     public function testUpgradeStatementsAreGuarded(): void
     {
         $mysql = self::upgradeStatements('mysqli');
-        $this->assertCount(100, $mysql, '25 guarded upgrades (M5: 4, M6: 2, Phase 5B: 3, Phase 5C: 3 + 1 widened column, Streak S1: 1 column, Streak S2: 2 outbox actor columns, tenant-aware keys: 3 tables x 3 steps) x SET/PREPARE/EXECUTE/DEALLOCATE');
+        $this->assertCount(112, $mysql, '28 guarded upgrades (M5: 4, M6: 2, Phase 5B: 3, Phase 5C: 3 + 1 widened column, Streak S1: 1 column, Streak S2: 2 outbox actor columns, tenant-aware keys: 3 tables x 3 steps, historical completion protection: 3 columns) x SET/PREPARE/EXECUTE/DEALLOCATE');
         $drops = 0;
         foreach (array_chunk($mysql, 4) as [$set, $prepare, $execute, $deallocate]) {
             if (str_contains($set, ' DROP INDEX ')) {
@@ -199,7 +199,7 @@ final class SchemaFilesTest extends TestCase
         }
         $this->assertSame(3, $drops, 'one guarded drop per tenant-blind key (two grant tables, the streak day log)');
         $mssql = self::upgradeStatements('mssql');
-        $this->assertCount(24, $mssql, '15 added columns / indexes + 1 widened column + 2 CHAR(64) -> NVARCHAR(64) conversions + 3 tenant-aware keys x (create, guarded drop)');
+        $this->assertCount(27, $mssql, '18 added columns / indexes (3 for historical completion protection) + 1 widened column + 2 CHAR(64) -> NVARCHAR(64) conversions + 3 tenant-aware keys x (create, guarded drop)');
         foreach ($mssql as $sql) {
             if (str_starts_with($sql, 'IF EXISTS (SELECT 1 FROM sys.indexes')) {
                 $this->assertMatchesRegularExpression("/^IF EXISTS \\(SELECT 1 FROM sys\\.indexes WHERE name = 'gmf_\\w+' AND object_id = OBJECT_ID\\('learning_gamification_\\w+'\\)\\) AND \\(SELECT COUNT\\(\\*\\) FROM .* i\\.is_unique = 1 AND i\\.has_filter = 0 AND .*\\) = \\d AND \\(SELECT COUNT\\(\\*\\) FROM .* ic\\.key_ordinal > 0\\) = \\d DROP INDEX gmf_\\w+ ON learning_gamification_\\w+$/s", $sql);
@@ -220,6 +220,10 @@ final class SchemaFilesTest extends TestCase
         foreach (['mysqli', 'mssql'] as $driver) {
             $this->assertContains('actor_kind', SqlFile::tables($driver)['learning_gamification_event_outbox'], $driver);
             $this->assertContains('actor_id', SqlFile::tables($driver)['learning_gamification_event_outbox'], $driver);
+            // Historical completion protection: nullable, so an upgrade keeps every existing row as it was (NULL = legacy / unknown).
+            $this->assertContains('completed_at', SqlFile::tables($driver)['learning_gamification_event_outbox'], $driver);
+            $this->assertContains('active_since', SqlFile::tables($driver)['learning_gamification_rules'], $driver);
+            $this->assertContains('active_since', SqlFile::tables($driver)['learning_gamification_achievements'], $driver);
         }
     }
 

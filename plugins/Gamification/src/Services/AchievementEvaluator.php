@@ -84,7 +84,10 @@ final class AchievementEvaluator implements EventSubscriber
 
     public function onEvent(NormalizedEvent $event): array
     {
-        $this->evaluate($event->userId(), $event->occurredAt());
+        // A learning-object completion with a trusted time: Forma may not have written its first_complete yet.
+        $lo = (int)($event->fields()['lo_id'] ?? 0);
+        $live = $event->name() === 'lo.completed' && $lo > 0 && $event->completedAt() !== null ? ['lo_id' => $lo, 'at' => $event->completedAt()] : null;
+        $this->evaluate($event->userId(), $event->occurredAt(), null, $live);
         return [];
     }
 
@@ -98,10 +101,14 @@ final class AchievementEvaluator implements EventSubscriber
      * another achievement, which is then unlocked in the same run. Bounded:
      * an achievement unlocks at most once per run.
      *
+     * $live: the learning-object completion that prompted it, if any
+     * (AchievementSourceRepository::startRun()).
+     *
      * @param list<string>|null $types
+     * @param array{lo_id: int, at: \DateTimeImmutable}|null $live
      * @return list<int>
      */
-    public function evaluate(int $userId, \DateTimeImmutable $at, ?array $types = null): array
+    public function evaluate(int $userId, \DateTimeImmutable $at, ?array $types = null, ?array $live = null): array
     {
         if ($userId <= 0 || !$this->learners->belongsToScope($userId)) {
             return [];
@@ -110,7 +117,7 @@ final class AchievementEvaluator implements EventSubscriber
             return []; // nothing to evaluate (no state row is created for it)
         }
         $this->rewards->prepare($userId); // the learner's state row exists: it is the per-learner lock
-        $this->sources->startRun();
+        $this->sources->startRun($live);
         $unlocked = [];
         while (true) {
             // An achievement unlocks at most once per run, so the loop ends even if storage disagrees.
@@ -148,7 +155,7 @@ final class AchievementEvaluator implements EventSubscriber
         $reached = [];
         $counts = [];
         foreach ($this->open($userId, $types) as $a) {
-            $key = $a['type'] . '|' . $a['scope_ref'] . '|' . json_encode($a['config']);
+            $key = $a['type'] . '|' . $a['scope_ref'] . '|' . json_encode($a['config']) . '|' . ($a['active_since'] === null ? '' : $a['active_since']->format('U'));
             $count = array_key_exists($key, $counts) ? $counts[$key] : ($counts[$key] = $this->sources->count($userId, $a));
             if ($count === null) {
                 continue; // no trusted source for this type

@@ -32,6 +32,8 @@ final class Rule
     public bool $active;
     public int $timesTriggered;
     public ?string $lastTriggeredAt;
+    /** When the rule last became active (UTC); null = legacy rule without the historical cutoff (ActivationCutoff). */
+    public ?\DateTimeImmutable $activeSince = null;
     /** Why a stored rule cannot run (e.g. its event left the registry); null when valid. */
     public ?string $invalid = null;
 
@@ -56,6 +58,7 @@ final class Rule
         $rule->active = (string)$r['status'] === 'active';
         $rule->timesTriggered = (int)($r['times_triggered'] ?? 0);
         $rule->lastTriggeredAt = $r['last_triggered_at'] === null ? null : substr((string)$r['last_triggered_at'], 0, 19);
+        $rule->activeSince = ActivationCutoff::fromStored($r['active_since'] ?? null);
         $rule->conditions = [];
         if (!EventRegistry::isTrigger($rule->event)) {
             $rule->invalid = 'unknown event';

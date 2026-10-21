@@ -45,7 +45,7 @@ abstract class LmsEventIntegrationTestCase extends CatalogIntegrationTestCase
             'CREATE TABLE learning_course (idCourse INT NOT NULL PRIMARY KEY, name VARCHAR(255) NULL)',
             'CREATE TABLE learning_courseuser (idUser INT NOT NULL, idCourse INT NOT NULL, level INT NOT NULL, date_inscr DATETIME NULL, date_complete DATETIME NULL, status INT NOT NULL, waiting INT NOT NULL, PRIMARY KEY (idUser, idCourse))',
             'CREATE TABLE learning_organization (idOrg INT NOT NULL PRIMARY KEY, idCourse INT NOT NULL, objectType VARCHAR(20) NOT NULL)',
-            'CREATE TABLE learning_commontrack (idReference INT NOT NULL, idUser INT NOT NULL, idTrack INT NOT NULL, objectType VARCHAR(20) NOT NULL, dateAttempt DATETIME NULL, status VARCHAR(20) NOT NULL, first_complete DATETIME NULL, PRIMARY KEY (idTrack, objectType))',
+            'CREATE TABLE learning_commontrack (idReference INT NOT NULL, idUser INT NOT NULL, idTrack INT NOT NULL, objectType VARCHAR(20) NOT NULL, dateAttempt DATETIME NULL, status VARCHAR(20) NOT NULL, first_complete DATETIME NULL, last_complete DATETIME NULL, PRIMARY KEY (idTrack, objectType))',
             'CREATE TABLE learning_test (idTest INT NOT NULL PRIMARY KEY, point_type INT NOT NULL, point_required ' . $double . ' NULL)',
             'CREATE TABLE learning_testtrack (idTrack INT NOT NULL PRIMARY KEY, idUser INT NOT NULL, idReference INT NOT NULL, idTest INT NOT NULL, date_attempt DATETIME NULL, date_end_attempt DATETIME NULL, number_of_attempt INT NOT NULL, score ' . $double . ' NULL, bonus_score ' . $double . ' NOT NULL DEFAULT 0, score_status VARCHAR(20) NOT NULL)',
             'CREATE TABLE learning_certificate_assign (id_certificate INT NOT NULL, id_course INT NOT NULL, id_user INT NOT NULL, on_date DATETIME NULL)',
@@ -254,12 +254,20 @@ abstract class LmsEventIntegrationTestCase extends CatalogIntegrationTestCase
         $this->assertSame([], $this->lms($t)->deliver('lms.lo_user.updated', $event('scormorg', 'completed', 'course_lo', $v))->outcomes(), 'the tracking row belongs to another learner');
         $this->assertSame([], $this->lms($t)->deliver('lms.lo_user.updated', ['id_reference' => $lo, 'id_user' => $u, 'new_data' => ['last_complete' => '2026-09-30 13:05:00']])->outcomes(), 'status-less variant');
         $this->assertSame(['lo.completed:already-queued'], $this->lms($t)->deliver('lms.lo_user.updated', $event('scormorg', 'completed'))->outcomes(), 'every later update of a completed LO is the same occurrence');
-        // A first visit that completes at once creates the tracking row as completed (lms.lo_user.created).
+        // A first visit that completes at once creates the tracking row as completed (lms.lo_user.created), before Forma
+        // records the first completion (Track_Object::_setCourseCompleted writes first_complete right after, then raises a
+        // status-less lms.lo_user.updated with it): the completion is emitted from the status event, completed now.
         [$link, $linkTrack] = [self::id(), self::id()];
         self::sql("INSERT INTO learning_organization (idOrg, idCourse, objectType) VALUES ($link, $c, 'link')");
         self::sql("INSERT INTO learning_commontrack (idReference, idUser, idTrack, objectType, dateAttempt, status, first_complete) VALUES ($link, $u, $linkTrack, 'link', '2026-09-30 14:00:00', 'completed', NULL)");
         $created = ['id_reference' => $link, 'id_user' => $u, 'object_type' => 'link', 'id_track' => $linkTrack, 'environment' => 'course_lo', 'data' => ['firstAttempt' => '2026-09-30 14:00:00', 'dateAttempt' => '2026-09-30 14:00:00', 'status' => 'completed']];
-        $this->assertSame(['lo.completed:rewarded'], $this->lms($t)->deliver('lms.lo_user.created', $created)->outcomes());
+        $first = $this->lms($t)->deliver('lms.lo_user.created', $created);
+        $this->assertSame(['lo.completed:rewarded'], $first->outcomes(), 'never completed before: the first completion, now');
+        $this->assertSame(["lo.completed|$u|lo:$link|track:$linkTrack"], $this->identities($first), 'the same occurrence identity as before');
+        self::sql("UPDATE learning_commontrack SET first_complete = '2026-09-30 14:00:00', last_complete = '2026-09-30 14:00:00' WHERE idTrack = $linkTrack");
+        $recorded = ['id_reference' => $link, 'id_user' => $u, 'object_type' => 'link', 'id_track' => $linkTrack, 'environment' => 'course_lo',
+            'old_data' => ['last_complete' => null, 'first_complete' => null], 'new_data' => ['last_complete' => '2026-09-30 14:00:00', 'first_complete' => '2026-09-30 14:00:00']];
+        $this->assertSame([], $this->lms($t)->deliver('lms.lo_user.updated', $recorded)->outcomes(), "Forma's status-less first-completion record is not used");
         $this->assertSame([], $this->lms($t)->deliver('lms.lo_user.created', ['data' => ['status' => 'in-progress']] + $created)->outcomes(), 'created in progress');
         $this->assertSame(['lo.completed:already-queued'], $this->lms($t)->deliver('lms.lo_user.updated', ['new_data' => ['status' => 'completed']] + $created)->outcomes(), 'created, then updated: one occurrence');
         $this->assertSame(5, $this->ledger($t, $u));

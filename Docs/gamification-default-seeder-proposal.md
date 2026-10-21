@@ -612,6 +612,7 @@ Your local uninstall keeps the data, and the quarantine helper only renames **in
    2. Run `php plugins/Gamification/tools/process-events.php run`.
    3. Check: R3 / R2 XP, A1 + B1 First Steps, toasts on My Courses.
    4. Run `php plugins/Gamification/tools/defaults.php status --tenant=enterprise` to see the `done:1:<utc>` marker.
+   5. **Existing installation instead of a fresh one?** If the database already had Gamification tables (an earlier installation, or a reinstall over preserved data), the install creates nothing by design. Use the explicit initialisation in §19.9 (`preview --allow-activity`, then `seed --allow-activity --confirm`) instead of renaming tables.
 9. **Reinstall check (optional).** Uninstall, then install again in the test instance: the preserved data is kept, **nothing is seeded again**, and the counts stay as in step 6.
 10. **Return to normal.** Point `config.php` back at your original database (if you changed it). The copy can be kept or dropped; your original database was never touched. To undo step 4 inside the copy, rename the `seedtest_old_*` tables back.
 
@@ -766,3 +767,217 @@ retry   --tenant=<id>|enterprise --confirm    # after failed:<n> / pending:<n>: 
   - An upgrade from the earlier installed version (including its schema upgrade), deactivate / activate, worker passes, and uninstall + install over preserved data created **no** marker and changed no catalogue row. The CLI refused to seed (exit 3).
   - On a clone with the Gamification tables removed, Plugin Manager **install** seeded Enterprise exactly (7 / 8 / 13 / 11 / 4, 38 audit rows, no learner rows, no tenant or 0 rows). The admin pages showed the achievement-linked badge texts and, for simulated `failed` / `pending` markers, the status callouts.
   - `forma_real` is unchanged.
+
+### 19.9 Existing installations: explicit initialisation (`--allow-activity`, 2026-10-19)
+
+**Why it exists.** Only a first installation seeds automatically. An installation that predates the seeder, was updated, or was reinstalled over its preserved tables keeps its marker-less state: the schema was already verified, so it is not a first installation. Such a scope often has no catalogue at all, but already records harmless activity, for example the administrator's sign-in (event log, zero-XP learner state, streak days). The plain `seed` command refuses any activity, so it can never initialise that scope. A local reinstall over an earlier, pre-seeder installation reproduces this exactly: 0 rules, the 5 `schema.sql` levels, 0 badges / achievements / challenges, and one login event with "No active rule".
+
+**Fresh installation versus existing installation.**
+
+| | Fresh installation | Existing installation |
+|---|---|---|
+| Detected by | `SchemaInstaller::isFirstInstallation()` | Everything else (verified schema, preserved data, an update) |
+| Defaults | Seeded automatically at install | **Never automatically.** Only by an administrator: `seed --allow-activity --confirm` |
+| Worker | Completes a pending marker | Never involved: the explicit run never leaves a `pending` marker |
+
+**Commands** (from the LMS root; `--tenant` is mandatory):
+```
+php plugins/Gamification/tools/defaults.php status  --tenant=enterprise
+php plugins/Gamification/tools/defaults.php preview --tenant=enterprise --allow-activity
+php plugins/Gamification/tools/defaults.php seed    --tenant=enterprise --allow-activity --confirm
+php plugins/Gamification/tools/defaults.php retry   --tenant=enterprise --allow-activity --confirm   # after a failed:<n>
+```
+- `preview` changes nothing. It reports:
+  - `eligible` and `reason`;
+  - every blocker;
+  - `preserved_activity`, the rows kept unchanged;
+  - `would_create`, every record.
+- Without `--confirm`, nothing changes (exit 3).
+- Exit codes: 0 created or already done, 1 failed, 2 usage, 3 refused.
+- A Cloud tenant uses `--tenant=<id>`.
+
+**Eligibility.** `DefaultDataSeeder::activityBlockers()` classifies every table in `CanonicalSchema`. It is checked by the command, then again inside the seeding transaction.
+
+| Table(s) | Allowed |
+|---|---|
+| rules, badges, achievements, challenges, challenge_participants, challenge_progress, quizzes, quiz_questions/options/attempts/answers, polls, poll_options/responses/response_options, xp_ledger, user_badges, user_achievements, notifications, and any table not listed here | **No row at all** |
+| levels | None, or exactly the 5 default levels: names, thresholds and order unchanged, active, not archived, never edited (`updated_at`/`updated_by` NULL), no image |
+| user_state | Only learners with 0 XP total and 0 XP earned, and no level or the 0-XP level. Streak counters are kept. |
+| event_log | Rows whose result is not `rewarded` |
+| event_outbox | Only `processed` rows. A `pending`, `processing` or `failed` event could still be processed, or retried with `retry-failed`, under the new rules, so it **blocks** until handled (see "Before you run it"). |
+| leaderboard_cache | Rows with 0 XP |
+| processed_events, streak_log, audit_log, settings | Kept. A processed-event record is reward-free when the ledger and every grant table are empty, which is required above. |
+
+The marker must be absent, `pending` (0 attempts) for `seed`, or `failed:<n>` / `pending:<n>` for `retry`. `done`, `seeding`, `skipped` and unknown values are refused, by the command and by the seeder itself. For example, a scope whose catalogue an administrator deleted after initialisation is never seeded again.
+
+**Historical activity protection.**
+- The run only inserts the catalogue (levels 6–8 on top of the untouched ladder, or all 8 levels when there are none) and its audit rows.
+- Nothing in the history tables is read for rewards, updated or deleted. Tests compare every column of every history row before and after.
+- No ledger entry, grant, unlock, participation or notification is created. Balances are unchanged.
+- Processed events are not replayed. Events not yet processed must be handled first, against the empty catalogue, so they can never be rewarded retroactively.
+- The reward engine is unchanged.
+
+**Transactions and recovery.**
+- One transaction: the marker is claimed (inserted as `seeding:<token>`, or compare-and-set), the eligibility is re-checked, the catalogue is inserted, and the marker becomes `done:1:<utc>`.
+- Concurrent administrators: exactly one creates the catalogue; the others get `busy`, `refused` or `already_done`.
+- A failure rolls everything back and records `failed:<n>:<utc>`, which the worker never touches; recover with `retry --allow-activity --confirm`. A killed process leaves no marker at all.
+- The installer, `update()`, the tenant listener and the worker never use this path (`DefaultsLifecycleArchitectureTest`).
+
+**Before you run it.**
+1. Back up the database.
+2. Run `status` and `preview --allow-activity`.
+3. If `event_outbox` blocks, run the worker first (`php plugins/Gamification/tools/process-events.php run`). Failed events: `process-events.php retry-failed` then `run`. All of them are processed against the empty catalogue and earn nothing.
+4. If anything else blocks, the scope is not an uninitialised installation. Nothing is done; the administrator configures it manually.
+5. Run `seed --tenant=... --allow-activity --confirm`.
+6. Verify: 7 rules (6 active), 8 levels, 13 badges, 11 achievements, 4 disabled challenges, and the 26 settings. The ledger, grants and notifications are unchanged.
+
+**After initialisation.**
+- Rules apply to new events only.
+- Achievements count **trusted history** by design (M7: Forma's persisted completions, streak day records). When a learner next produces an event, achievements whose target their real past accomplishments already meet unlock, with their approved XP and badges. The same applies to a fresh installation on an LMS that already has learner history. This is not fabricated data, but on a database with real learning history the first events after initialisation can pay achievement rewards for past accomplishments. On a database with only an administrator sign-in, nothing qualifies.
+
+**Verification.**
+- Seven integration tests on MySQL 8.0, MariaDB 10.11 and SQL Server 2022 (24 tests per engine in the seeder suite), covering:
+  - admin login only;
+  - harmless zero-XP activity (kept, every column identical);
+  - pending and failed historical events (blocked, then processed with no reward, never replayed);
+  - refusal for each catalogue, reward, XP, notification or rewarded-event row, and for a renamed, edited or extended ladder;
+  - completed, running, skipped and unknown markers, both at the command and at the seeder;
+  - retry of `failed` / `pending:n`;
+  - 4 concurrent administrators;
+  - injected failure (rolled back, `failed:1`, never resumed by the worker, retried);
+  - a process killed mid-run;
+  - per-scope isolation;
+  - a new sign-in after initialisation earning only the new Daily Sign-In.
+- Architecture: the explicit path is reachable only from `tools/defaults.php`.
+- Mutation tests: 12 mutants, 11 killed. The survivor (an ignored lost claim) is equivalent: the final compare-and-set to `done` fails and rolls back.
+
+---
+
+## 20. Historical completion protection (2026-10-19, implemented; not committed)
+
+**Problem.** Every Forma completion event was time-stamped with when the plugin observed it. When Forma reported an old completion again, a rule, achievement or challenge that did not exist when it originally happened paid as if it were new:
+- a learner re-opening a completed learning object;
+- a re-saved enrolment;
+- a re-issued certificate.
+
+This applied to existing installations initialised with `--allow-activity`, to fresh installations on an LMS that already holds history, and to new Cloud tenants.
+
+### 20.1 Eligibility
+
+| A rule or achievement… | …with an activity whose original completion time is | Result |
+|---|---|---|
+| `active_since` **NULL** (legacy: existed before this protection) | anything, including unknown | Eligible: unchanged legacy behaviour |
+| `active_since` set | ≥ `active_since` | Eligible |
+| `active_since` set | < `active_since` | **Not eligible**: logged "completed …, before this rule became active" |
+| `active_since` set | unknown | **Not eligible (fail closed)**: logged "the original completion time is unknown" |
+
+- **Rules.** `RuleEngine` checks this after the conditions match and **before** frequency, limits, cooldown and idempotency, which are unchanged. A rejected activity is recorded as `skipped` with the reason in the event log, writes no processed-event record, and is rejected again on every replay.
+- **Achievements.** Only activity completed on or after the achievement's `active_since` counts (§20.3).
+- **Challenges.** The original completion time must lie inside the challenge window (start to end), in addition to the existing checks on observation time and status. An unknown original time is not counted. For sign-ins, quizzes and polls the original time is the event's own time, so their semantics are unchanged.
+- **No learner data in the reasons.** They contain times only. The event log row is the administrator's explanation.
+
+### 20.2 Activation semantics (`rules.active_since`, `achievements.active_since`, UTC)
+
+| Action | Effect |
+|---|---|
+| Created enabled | `active_since` = now |
+| Created disabled | NULL until enabled |
+| Enabled (from disabled) | `active_since` = now (**reset**: completions made while it was off are never rewarded later) |
+| Enabled while already enabled | Unchanged |
+| Edited without a status change | Unchanged |
+| Achievement edited and switched on in the same save | `active_since` = now |
+| Disabled | Unchanged (ignored while disabled) |
+| Default seeding (fresh install, new Cloud tenant, `--allow-activity`) | Every enabled seeded rule and achievement gets the seeding time, per scope. The disabled Competency rule (R7) waits for its enabling. |
+| Upgrade from an earlier version | Every existing rule and achievement stays **NULL** (legacy) |
+
+There is no global timestamp: each rule and achievement has its own. Nothing is inferred from `created_at`, `updated_at` or the audit log.
+
+### 20.3 Original completion time by event type (`event_outbox.completed_at`)
+
+| Event | Source (LMS local time → UTC) | Notes |
+|---|---|---|
+| `lo.completed` | `learning_commontrack.first_complete` | Written once by Forma at the **first** completion (`Track_Object::_setCourseCompleted`, the SCORM runtime), *after* the status event. The adapter reads the track while Forma raises the status event: **neither** `first_complete` nor `last_complete` means Forma is recording the first completion now, so it is emitted completed now. A track with `first_complete` (a re-open or re-save) carries that original time. `first_complete` empty while `last_complete` is set (older Forma data) means unknown. `last_complete` is **never** used as the time. Forma's status-less first-completion record is not used (see §20.7, idTrack mix-up). |
+| `course.completed` | `learning_courseuser.date_complete` | Every Forma completion path ends with an event raised after `date_complete` is written. A first event without a date counts as unknown. |
+| `test.completed` / `test.passed` | `learning_testtrack.date_end_attempt` of that attempt | A later correction keeps the attempt's own time. |
+| `certificate.earned` | `on_date` of the course or aggregated assignment | A re-issue with a new date is a new issuance. |
+| `competency.earned` | `learning_competence_user.last_assign_date` | Only the latest assignment is stored, so a genuine re-assignment counts as new. |
+| `course.enrolled` | `learning_courseuser.date_inscr` | |
+| `user.login` | `core_user.lastenter` (the sign-in) | |
+| Quiz, poll and challenge events | The event's own time | Gamification records them when they happen. |
+
+Forma's database drivers set the connection timezone to PHP's, so `NOW()` and `date()` values agree and are read in the LMS timezone. `occurred_at` (observation) and `completed_at` (original) stay separate. Streak days, "earned at" and frequency periods keep using the observation time.
+
+**Achievement sources counted from `active_since`:**
+
+| Source | Column |
+|---|---|
+| Courses | `date_complete` |
+| Learning objects | `first_complete`, plus the completion that prompted the evaluation while Forma has not written its `first_complete` yet |
+| Course tests | the attempt's `date_end_attempt` |
+| Gamification quizzes and polls | `submitted_at` |
+| Certificates | `on_date` |
+| Badges | `awarded_at` |
+| Streak days | from the activation day |
+
+A source without a time is not counted. `level_reached` and `xp_earned` are states derived from rewards, which the rules' own cutoff protects; they are read as before.
+
+### 20.4 Tenant behaviour
+
+- Each scope's rules and achievements carry their own activation.
+- A new Cloud tenant's defaults are activated when the worker seeds them. Enterprise and other tenants are untouched. The Enterprise scope keeps `tenant_id NULL`.
+- The opt-in, the CLI and the admin action act on the request's or command's own scope only.
+
+### 20.5 Existing rules and achievements (compatibility)
+
+- After the upgrade they stay legacy (NULL) and **behave exactly as before** until an administrator opts them in.
+- **Settings page:** the "Historical completion protection" card lists the active legacy items. "Turn on protection" requires an explicit confirmation and passes the guard: POST, manage permission, CSRF. It sets `active_since` to now for each, audited per item (`rule.historical_protection` / `achievement.historical_protection`).
+- **CLI:**
+  ```
+  php plugins/Gamification/tools/historical-protection.php preview --tenant=<id>|enterprise
+  php plugins/Gamification/tools/historical-protection.php apply --tenant=<id>|enterprise [--rules|--achievements] --confirm
+  ```
+  Without `--confirm` it refuses (exit 3).
+- **What the opt-in leaves alone.** Disabled legacy items are left as they are; enabling one activates it anyway. Nothing earned (ledger, balances, badges, unlocks) is changed, revoked or recalculated, and running it twice changes nothing.
+
+### 20.6 Database migration
+
+- **New columns:** `rules.active_since DATETIME NULL`, `achievements.active_since DATETIME NULL` and `event_outbox.completed_at DATETIME NULL` (MySQL / MariaDB `DATETIME`, SQL Server `datetime`).
+- **How they're added.** Additive and guarded, through the existing installer (`ADDED_COLUMNS` in `tools/gen-schema.py`). An upgrade adds them only if missing, keeps every row (legacy rules and achievements NULL, queued events "unknown"), and is a no-op when re-run.
+- **Rollback.** The previous release's code ignores the columns, and the installer's verify only reports missing objects. Rolling back the code needs no schema change.
+- **Tested:** upgrade from the seeder release fixture (`tests/Schema/fixtures/sd`) on MySQL, MariaDB and SQL Server.
+
+### 20.7 Limitations and administrator guidance
+
+- **Unknown is never guessed.** A completion whose time Forma did not store earns nothing from a protected rule. The event log says so ("the original completion time is unknown").
+- **Learning-object tracks with no completion dates.** Some tracks were completed under very old Forma versions that never stored `first_complete` / `last_complete`. Nothing persisted tells their re-opening apart from a genuine first completion (the earlier status is overwritten before any event, and Forma's `old_data` status is not reliable). The plugin treats it as a first completion, now, as Forma itself does. Tracks with a `last_complete` but no `first_complete` are not affected: they count as unknown and earn nothing.
+- **Forma idTrack mix-up (Forma core defect, not patched).** `Track_Object::_setCourseCompleted` reads and writes the completion dates `WHERE idTrack = …` without the object type. Track ids are only unique per object type (links, tests, SCORM… each have their own sequence), so tracks of different types, usually different learners', share ids. When one of them completes, Forma reads the other track's dates and moves `last_complete` on every track with that id. Found on a real Forma clone: a learner's first link completion shared idTrack 3 with another learner's passed test.
+  - **Handled:** a genuine first completion is emitted from the status event, never from Forma's dates record, so it is rewarded once. An activated achievement counts it in that same evaluation, even though Forma never writes its `first_complete`.
+  - **Remaining:** that track still has no `first_complete`, so a later re-count of an activated learning-object achievement (prompted by another event) leaves it out. Progress toward a larger threshold can be one lower; it never over-counts.
+  - **Remaining:** dates Forma copied onto another learner's **not-yet-completed** track that shares the id make that learner's later genuine completion look historical (copied `first_complete`) or unknown (copied `last_complete` only). It earns nothing from protected rules: the protection fails closed rather than guessing.
+  - **Fix belongs in Forma core:** add `AND objectType = …` to the SELECT and UPDATE in `_setCourseCompleted`. It was not changed here, because Forma core is out of scope.
+- **Course tests.** `learning_testtrack` keeps one row per learner and test, so an achievement counts a passed test by its latest attempt's end.
+- **Competencies.** A re-assignment updates `last_assign_date` and counts as new.
+- **Existing installations with active rules** keep paying for history until opted in. Review the Settings card or `preview`, then opt in.
+- **Tests only.** The behaviour suites pin new activations to 2000-01-01 (`ActivationCutoff::useClock`, the test bootstrap) because they replay fixed historical dates. Production never calls it (architecture test).
+
+### 20.8 Verification
+
+- `HistoricalProtectionIntegrationTestCase`, 19 tests per engine on MySQL, MariaDB and SQL Server, through the production pipeline. It covers:
+  - historical learning objects re-opened;
+  - genuine first completions (from the status event, completed now), including Forma's idTrack mix-up as seen on a real Forma clone;
+  - legacy tracks without `first_complete` (re-opened: unknown, nothing; with neither date: the documented limitation);
+  - concurrent opt-ins by two administrators (compare-and-set: one activation and one audit row per item);
+  - historical and new course completions and certificates;
+  - rule and achievement creation, disabling, re-enabling and editing;
+  - achievements counting only post-activation activity (courses, learning objects, certificates, tests, streaks);
+  - legacy items and the audited opt-in (nothing earned changes);
+  - the admin action's guard (manage permission, CSRF, POST, confirmation);
+  - missing or unreliable timestamps (fail closed, explained, no learner data in the reason);
+  - challenge windows;
+  - delayed processing;
+  - concurrent and replayed deliveries;
+  - fresh Enterprise installation;
+  - new Cloud tenant with other tenants and Enterprise untouched;
+  - `--allow-activity` initialisation.
+- `HistoricalProtectionArchitectureTest`: every adapter states the original time; the cutoff runs before frequency; activation and opt-in entry points; the test clock is test-only.
+- The schema upgrade test, plus updated fixtures in existing suites, so their Forma rows carry the completion dates Forma persists.

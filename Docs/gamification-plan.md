@@ -6157,6 +6157,37 @@ New Cloud tenants receive their defaults on the event worker's next pass. **The 
 - **Data found at seed time.** A pending scope that holds data by the time it is seeded is marked `skipped:populated`, and nothing is merged.
 - **Manual seeding.** `status` / `preview` (`--dry-run`) / `seed` / `retry`, with strict emptiness, explicit scope and confirmation. The tool never deletes, truncates, overwrites or resets data.
 
+#### Existing installations (explicit initialisation, `--allow-activity`)
+
+An installation that predates the seeder, or was updated or reinstalled over preserved tables, is **never** seeded automatically. If its catalogue was never configured and it holds only reward-free activity (e.g. an administrator's sign-in), an administrator initialises it explicitly:
+```
+php plugins/Gamification/tools/defaults.php preview --tenant=enterprise --allow-activity
+php plugins/Gamification/tools/defaults.php seed    --tenant=enterprise --allow-activity --confirm
+```
+- **Eligibility.** `DefaultDataSeeder::activityBlockers()` classifies every table.
+  - Refused: any catalogue, ledger, grant, unlock, challenge, quiz, poll, participation or notification row; any learner with XP; any rewarded event; a customised or edited level ladder; any event still to be processed or retried.
+  - Kept: zero-XP learner state, streak days, processed-event records and event-log entries.
+- **Running it.** The command checks eligibility, and the seeding transaction checks it again. The history is never changed and no reward is granted.
+- **Failures.** A failure records `failed:<n>` (never `pending`), so the worker never resumes it.
+- **Scope.** The installer, the tenant listener and the worker never use this path.
+- **After initialisation.** Rules apply to new events only. Achievements count trusted history (M7), so a learner's next event can unlock achievements their past accomplishments already meet.
+
+Full rules: proposal §19.9.
+
+#### Historical completion protection (approved 2026-10-19; implemented, not committed)
+
+- **Rule.** Rules and achievements reward and count only activity whose **original** completion time (`event_outbox.completed_at`, from the persisted Forma record) is on or after their own activation (`rules.active_since`, `achievements.active_since`). An unknown original time fails closed. Challenges require the original time inside their window.
+- **Activation:**
+  - set on creation when enabled;
+  - set (reset) on enabling;
+  - unchanged by edits and by disabling;
+  - set at seeding time for the defaults: fresh install, new Cloud tenant, and `--allow-activity`.
+- **Upgrades.** Every existing rule and achievement stays NULL (legacy, unchanged behaviour) until opted in, through the audited Settings action or `tools/historical-protection.php apply --confirm`.
+- **Sources:** learning objects `first_complete` (never `last_complete`), courses `date_complete`, tests `date_end_attempt`, certificates `on_date`, competencies `last_assign_date`, enrolments `date_inscr`, sign-ins `lastenter`.
+- **Learning objects.** The first completion is emitted from Forma's status event: a track with neither completion date is being completed now. Forma's status-less first-completion record is not used, because Forma's `_setCourseCompleted` mixes up tracks of different types that share an idTrack (a Forma core defect found on a real clone; not patched). Remaining effects are listed in the proposal §20.7.
+- **Migration.** Three nullable columns, added by the existing guarded installer on MySQL, MariaDB and SQL Server. Rollback-safe.
+- Full design, limitations and administrator guidance: `Docs/gamification-default-seeder-proposal.md` §20.
+
 #### Local acceptance procedure
 
 Use an isolated copy of the database only; see proposal §18. In outline:

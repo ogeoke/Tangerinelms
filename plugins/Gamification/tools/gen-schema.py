@@ -42,12 +42,13 @@ table('levels', 'Level ladder, owned by the tenant.', [
     idx=[('gmf_levels_min_xp', ['tenant_id', 'is_active', 'min_xp'], False, None)],
     tenant_unique=[('gmf_levels_number', ['level_number']), ('gmf_levels_threshold', ['min_xp'])])
 
-table('rules', 'Rule engine definitions (WHEN normalised event / IF conditions / THEN actions).', [
+table('rules', 'Rule engine definitions (WHEN normalised event / IF conditions / THEN actions). active_since: when the rule last became active (UTC); a completion whose original time is earlier (or unknown) is not rewarded. NULL = legacy rule without that cutoff.', [
     col('id', 'pk'), T(), col('name', 'str150', False), col('description', 'str255'),
     col('trigger_event', 'str64', False), col('conditions_json', 'text'), col('actions_json', 'text'),
     col('frequency', 'str32', False, "'repeatable'"), col('max_per_learner', 'int'), col('cooldown_hours', 'int'),
     col('priority', 'int', False, 0), col('status', 'str16', False, "'draft'"),
-    col('times_triggered', 'int', False, 0), col('last_triggered_at', 'datetime')] + audit_cols(),
+    col('times_triggered', 'int', False, 0), col('last_triggered_at', 'datetime')] + audit_cols()
+    + [col('active_since', 'datetime')],
     idx=[('gmf_rules_trigger', ['tenant_id', 'trigger_event', 'status'], False, None)])
 
 table('badges', 'Badge catalog, owned by the tenant.', [
@@ -59,11 +60,12 @@ table('badges', 'Badge catalog, owned by the tenant.', [
     idx=[('gmf_badges_active', ['tenant_id', 'is_active'], False, None),
          ('gmf_badges_category', ['tenant_id', 'category'], False, None)])
 
-table('achievements', 'Progress-based achievement catalog, owned by the tenant.', [
+table('achievements', 'Progress-based achievement catalog, owned by the tenant. active_since: when the achievement last became active (UTC); only activity completed on or after it counts. NULL = legacy achievement counting all history.', [
     col('id', 'pk'), T(), col('name', 'str150', False), col('description', 'str255'), col('icon', 'str64'),
     col('category', 'str64'), col('progress_type', 'str32', False), col('target', 'int', False, 1),
     col('scope_type', 'str16'), col('scope_ref', 'str191'), col('config_json', 'text'),
-    col('xp_reward', 'int', False, 0), col('badge_id', 'int'), col('is_active', 'smallint', False, 1)] + audit_cols(),
+    col('xp_reward', 'int', False, 0), col('badge_id', 'int'), col('is_active', 'smallint', False, 1)] + audit_cols()
+    + [col('active_since', 'datetime')],
     idx=[('gmf_achievements_type', ['tenant_id', 'progress_type', 'is_active'], False, None)])
 
 # ---------------------------------------------------------------- learner state + ledger
@@ -93,13 +95,13 @@ table('event_log', 'Normalised LMS events observed by the plugin, with outcome (
          ('gmf_event_log_name', ['tenant_id', 'event_name', 'created_at'], False, None),
          ('gmf_event_log_user', ['user_id', 'created_at'], False, None)])
 
-table('event_outbox', 'Durable delivery queue of normalised LMS events (Phase 4C): written in the LMS transaction that raised the event, processed by RuleEngine inline or by tools/process-events.php. Unique dedupe_hash = sha256(tenant + event identity). Times are UTC. status: pending | processing (leased until available_at) | processed | failed. actor_kind / actor_id: who caused the event (user + id, system, NULL = unknown), captured server-side; not part of the identity (Streak Tracking S2).', [
+table('event_outbox', 'Durable delivery queue of normalised LMS events (Phase 4C): written in the LMS transaction that raised the event, processed by RuleEngine inline or by tools/process-events.php. Unique dedupe_hash = sha256(tenant + event identity). Times are UTC. status: pending | processing (leased until available_at) | processed | failed. actor_kind / actor_id: who caused the event (user + id, system, NULL = unknown), captured server-side; not part of the identity (Streak Tracking S2). completed_at: the trusted ORIGINAL time of the reported activity from the persisted LMS record (UTC; NULL = unknown), as opposed to occurred_at, when it was observed.', [
     col('id', 'bigpk'), T(), col('dedupe_hash', 'str64', False), col('event_name', 'str64', False), col('user_id', 'int', False),
     col('source_ref', 'str191', False), col('occurrence', 'str128'), col('raw_event', 'str128'), col('fields_json', 'str2000'),
     col('occurred_at', 'datetime', False), col('status', 'str16', False, "'pending'"), col('attempts', 'int', False, 0),
     col('available_at', 'datetime', False), col('lock_token', 'str32'), col('last_attempt_at', 'datetime'),
     col('processed_at', 'datetime'), col('last_error', 'str500'), col('created_at', 'datetime', False),
-    col('actor_kind', 'str16'), col('actor_id', 'int')],
+    col('actor_kind', 'str16'), col('actor_id', 'int'), col('completed_at', 'datetime')],
     idx=[('gmf_outbox_hash', ['dedupe_hash'], True, None),
          ('gmf_outbox_queue', ['status', 'occurred_at'], False, None),
          ('gmf_outbox_done', ['status', 'processed_at'], False, None)])
@@ -347,7 +349,9 @@ ADDED_COLUMNS = [('user_badges', [('grant_seq', 'int', False, 1), ('grant_key', 
                  ('polls', [('rating_low_label', 'str64', True, None), ('rating_high_label', 'str64', True, None)]),
                  ('quiz_attempts', [('score', 'int', True, None), ('max_score', 'int', True, None)]),
                  ('streak_log', [('categories', 'int', False, 0)]),
-                 ('event_outbox', [('actor_kind', 'str16', True, None), ('actor_id', 'int', True, None)])]
+                 ('event_outbox', [('actor_kind', 'str16', True, None), ('actor_id', 'int', True, None), ('completed_at', 'datetime', True, None)]),
+                 ('rules', [('active_since', 'datetime', True, None)]),
+                 ('achievements', [('active_since', 'datetime', True, None)])]
 ADDED_INDEXES = [('levels', 'gmf_levels_threshold'), ('user_badges', 'gmf_user_badges_key'),
                  ('processed_events', 'gmf_processed_rule_time'), ('poll_responses', 'gmf_poll_responses_rating'),
                  ('quiz_attempts', 'gmf_quiz_attempts_score')]

@@ -70,7 +70,7 @@ CREATE TABLE IF NOT EXISTS learning_gamification_levels (
     KEY gmf_levels_tenant (tenant_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- learning_gamification_rules: Rule engine definitions (WHEN normalised event / IF conditions / THEN actions).
+-- learning_gamification_rules: Rule engine definitions (WHEN normalised event / IF conditions / THEN actions). active_since: when the rule last became active (UTC); a completion whose original time is earlier (or unknown) is not rewarded. NULL = legacy rule without that cutoff.
 CREATE TABLE IF NOT EXISTS learning_gamification_rules (
     id INT AUTO_INCREMENT PRIMARY KEY,
     tenant_id INT NULL,
@@ -92,6 +92,7 @@ CREATE TABLE IF NOT EXISTS learning_gamification_rules (
     updated_by INT NULL,
     archived_at DATETIME NULL,
     archived_by INT NULL,
+    active_since DATETIME NULL,
     KEY gmf_rules_trigger (tenant_id, trigger_event, status),
     KEY gmf_rules_tenant (tenant_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -125,7 +126,7 @@ CREATE TABLE IF NOT EXISTS learning_gamification_badges (
     KEY gmf_badges_tenant (tenant_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- learning_gamification_achievements: Progress-based achievement catalog, owned by the tenant.
+-- learning_gamification_achievements: Progress-based achievement catalog, owned by the tenant. active_since: when the achievement last became active (UTC); only activity completed on or after it counts. NULL = legacy achievement counting all history.
 CREATE TABLE IF NOT EXISTS learning_gamification_achievements (
     id INT AUTO_INCREMENT PRIMARY KEY,
     tenant_id INT NULL,
@@ -147,6 +148,7 @@ CREATE TABLE IF NOT EXISTS learning_gamification_achievements (
     updated_by INT NULL,
     archived_at DATETIME NULL,
     archived_by INT NULL,
+    active_since DATETIME NULL,
     KEY gmf_achievements_type (tenant_id, progress_type, is_active),
     KEY gmf_achievements_tenant (tenant_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -210,7 +212,7 @@ CREATE TABLE IF NOT EXISTS learning_gamification_event_log (
     KEY gmf_event_log_tenant (tenant_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- learning_gamification_event_outbox: Durable delivery queue of normalised LMS events (Phase 4C): written in the LMS transaction that raised the event, processed by RuleEngine inline or by tools/process-events.php. Unique dedupe_hash = sha256(tenant + event identity). Times are UTC. status: pending | processing (leased until available_at) | processed | failed. actor_kind / actor_id: who caused the event (user + id, system, NULL = unknown), captured server-side; not part of the identity (Streak Tracking S2).
+-- learning_gamification_event_outbox: Durable delivery queue of normalised LMS events (Phase 4C): written in the LMS transaction that raised the event, processed by RuleEngine inline or by tools/process-events.php. Unique dedupe_hash = sha256(tenant + event identity). Times are UTC. status: pending | processing (leased until available_at) | processed | failed. actor_kind / actor_id: who caused the event (user + id, system, NULL = unknown), captured server-side; not part of the identity (Streak Tracking S2). completed_at: the trusted ORIGINAL time of the reported activity from the persisted LMS record (UTC; NULL = unknown), as opposed to occurred_at, when it was observed.
 CREATE TABLE IF NOT EXISTS learning_gamification_event_outbox (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     tenant_id INT NULL,
@@ -232,6 +234,7 @@ CREATE TABLE IF NOT EXISTS learning_gamification_event_outbox (
     created_at DATETIME NOT NULL,
     actor_kind VARCHAR(16) NULL,
     actor_id INT NULL,
+    completed_at DATETIME NULL,
     UNIQUE KEY gmf_outbox_hash (dedupe_hash),
     KEY gmf_outbox_queue (status, occurred_at),
     KEY gmf_outbox_done (status, processed_at),
@@ -666,6 +669,18 @@ PREPARE gmf_stmt FROM @gmf_sql;
 EXECUTE gmf_stmt;
 DEALLOCATE PREPARE gmf_stmt;
 SET @gmf_sql = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE learning_gamification_event_outbox ADD COLUMN actor_id INT NULL', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'learning_gamification_event_outbox' AND column_name = 'actor_id');
+PREPARE gmf_stmt FROM @gmf_sql;
+EXECUTE gmf_stmt;
+DEALLOCATE PREPARE gmf_stmt;
+SET @gmf_sql = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE learning_gamification_event_outbox ADD COLUMN completed_at DATETIME NULL', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'learning_gamification_event_outbox' AND column_name = 'completed_at');
+PREPARE gmf_stmt FROM @gmf_sql;
+EXECUTE gmf_stmt;
+DEALLOCATE PREPARE gmf_stmt;
+SET @gmf_sql = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE learning_gamification_rules ADD COLUMN active_since DATETIME NULL', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'learning_gamification_rules' AND column_name = 'active_since');
+PREPARE gmf_stmt FROM @gmf_sql;
+EXECUTE gmf_stmt;
+DEALLOCATE PREPARE gmf_stmt;
+SET @gmf_sql = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE learning_gamification_achievements ADD COLUMN active_since DATETIME NULL', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'learning_gamification_achievements' AND column_name = 'active_since');
 PREPARE gmf_stmt FROM @gmf_sql;
 EXECUTE gmf_stmt;
 DEALLOCATE PREPARE gmf_stmt;

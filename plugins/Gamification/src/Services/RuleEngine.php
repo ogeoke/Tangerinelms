@@ -12,6 +12,7 @@ use Plugin\Gamification\Repositories\RuleRepository;
 use Plugin\Gamification\Rewards\GrantResult;
 use Plugin\Gamification\Rewards\IdempotencyKey;
 use Plugin\Gamification\Rewards\RewardRequest;
+use Plugin\Gamification\Rules\ActivationCutoff;
 use Plugin\Gamification\Rules\ConditionEvaluator;
 use Plugin\Gamification\Rules\Rule;
 use Plugin\Gamification\Rules\RuleExecutionResult;
@@ -128,6 +129,14 @@ final class RuleEngine
         [$matched, $why] = ConditionEvaluator::evaluate($rule->conditions, $event);
         if (!$matched) {
             $result->add($rule, RuleExecutionResult::NO_MATCH, $why);
+            return;
+        }
+        // Historical completion protection: an activity completed before the rule became active (or whose original
+        // completion time is unknown) earns nothing from it - before any frequency, limit or idempotency step, which
+        // stay as they are. Legacy rules (active_since NULL) are unaffected.
+        $historical = ActivationCutoff::reason($rule->activeSince, $event->completedAt());
+        if ($historical !== null) {
+            $result->add($rule, RuleExecutionResult::SKIPPED, $historical);
             return;
         }
         [$identity, $why] = RuleFrequency::identity($rule->frequency, $rule->id, $event, $this->timezone);

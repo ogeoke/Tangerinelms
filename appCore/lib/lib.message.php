@@ -871,7 +871,7 @@ class MessageModule implements Accessible
 			m.sender = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "' AND
             (muser.deleted = '" . _MESSAGE_VALID . "' OR muser.deleted IS NULL) ";
         /*if(isset($_POST['msg_course_filter']) && ($_POST['msg_course_filter'] != false)) {
-            $query .= " AND m.idCourse = '".$_POST['msg_course_filter']."'";
+            $query .= " AND m.idCourse = '".sanitizeData($_POST['msg_course_filter'])."'";
         }*/
         $_filter = FormaLms\lib\Get::req('msg_course_filter_outbox', DOTY_INT, 0);
         $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');

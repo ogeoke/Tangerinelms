@@ -458,7 +458,7 @@ class Field_Textlabel extends Field
             }
             if (!sql_query('
                     UPDATE ' . $this->_getUserEntryTable() . "
-                    SET user_entry = '" . $_POST['field_' . self::getFieldType()][$this->id_common] . "'
+                    SET user_entry = '" . sanitizeData($_POST['field_' . self::getFieldType()][$this->id_common]) . "'
                     WHERE id_user = '" . $id_user . "' AND
                     id_common = '" . (int) $this->id_common . "' AND
                     id_common_son = '0'")) {
@@ -471,7 +471,7 @@ class Field_Textlabel extends Field
                     (	'" . $id_user . "',
                             '" . (int) $this->id_common . "',
                             '0',
-                            '" . $_POST['field_' . self::getFieldType()][$this->id_common] . "')")) {
+                            '" . sanitizeData($_POST['field_' . self::getFieldType()][$this->id_common]) . "')")) {
                 return false;
             }
         }
@@ -547,7 +547,7 @@ class Field_Textlabel extends Field
             foreach ($larr as $lang) {
                 if (isset($_POST['field_' . self::getFieldType()][$id_common][$lang])) {
                     $ins_line = "(	'" . $id_user . "', '" . $id_common . "', '0', '" . $lang . "', ";
-                    $ins_line .= "'" . $_POST['field_' . self::getFieldType()][$id_common][$lang] . "')";
+                    $ins_line .= "'" . sanitizeData($_POST['field_' . self::getFieldType()][$id_common][$lang]) . "')";
                     $ins_arr[] = $ins_line;
                 }
             }

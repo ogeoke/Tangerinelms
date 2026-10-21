@@ -55,7 +55,7 @@ function certificate()
     FROM %lms_certificate'
         . ' WHERE meta = 0' . $tenant_query;
     if (isset($_POST['filter_text'])) {
-        $query_certificate .= " AND (name LIKE '%" . $_POST['filter_text'] . "%'" .
+        $query_certificate .= " AND (name LIKE '%" . sanitizeData($_POST['filter_text']) . "%'" .
             " OR code LIKE '%" . $_POST['filter_text'] . "%')";
     }
     $query_certificate .= " ORDER BY id_certificate

@@ -227,14 +227,24 @@
     cursor: not-allowed;
 }
 
-/* Hour : quarter pickers (the " : " text node becomes its own grid cell) */
-.t365-cf .form_line_l:has(select.dropdown_nw) {
-    grid-template-columns: var(--cf-label-w) minmax(0, 1fr) auto minmax(0, 1fr);
+/* Hour : quarter pickers share the control column */
+.t365-cf-time {
+    display: flex;
+    align-items: center;
     gap: 8px;
+    min-width: 0;
 }
 
-.t365-cf .form_line_l:has(select.dropdown_nw) > p:first-child {
-    margin-right: 8px;
+.t365-cf-time select {
+    flex: 1 1 0;
+    min-width: 0;
+    width: auto;
+}
+
+.t365-cf-time__sep {
+    flex: 0 0 auto;
+    line-height: 1;
+    color: var(--cf-muted);
 }
 
 /* Checkbox and radio lines */
@@ -298,15 +308,23 @@
     color: var(--cf-muted);
 }
 
-/* in label/input grid rows, sit the helper under the input */
+/* label/input grid rows: helper sits under the input, no extra row gap */
+.t365-cf .form_line_l:has(> p:first-child):has(> .t365-cf-help) {
+    row-gap: 0;
+}
+
 .t365-cf .form_line_l:has(> p:first-child) > .t365-cf-help {
     grid-column: 2;
-    margin-top: -6px;
 }
 
 @media (max-width: 900px) {
+    .t365-cf .form_line_l:has(> p:first-child):has(> .t365-cf-help) {
+        row-gap: 6px;
+    }
+
     .t365-cf .form_line_l:has(> p:first-child) > .t365-cf-help {
         grid-column: 1;
+        margin-top: 0;
     }
 }
 
@@ -655,14 +673,6 @@
     .t365-cf .form_line_l:has(> p:first-child) {
         grid-template-columns: minmax(0, 1fr);
         gap: 6px;
-    }
-
-    .t365-cf .form_line_l:has(select.dropdown_nw) {
-        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-    }
-
-    .t365-cf .form_line_l:has(select.dropdown_nw) > p:first-child {
-        grid-column: 1 / -1;
     }
 
     .t365-cf-sub {

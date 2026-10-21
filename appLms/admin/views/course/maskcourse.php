@@ -237,15 +237,19 @@ $htmlData = '';
         . Form::getLineDateLocalField(Lang::t('_DATE_END', 'course'), 'course_date_end', 'course_date_end', Format::dbToPicker($course['date_end'],'date'))
         . Form::getLineBox(
             '<label for="hour_begin_hour">' . Lang::t('_HOUR_BEGIN', 'course') . '</label>',
-            Form::getInputDropdown('dropdown_nw', 'hour_begin_hour', 'hour_begin[hour]', $hours, $hb_sel, '')
-            . ' : '
+            '<div class="t365-cf-time">'
+            . Form::getInputDropdown('dropdown_nw', 'hour_begin_hour', 'hour_begin[hour]', $hours, $hb_sel, '')
+            . '<span class="t365-cf-time__sep" aria-hidden="true">:</span>'
             . Form::getInputDropdown('dropdown_nw', 'hour_begin_quarter', 'hour_begin[quarter]', $quarter, $qe_sel, '')
+            . '</div>'
         )
         . Form::getLineBox(
             '<label for="hour_end_hour">' . Lang::t('_HOUR_END', 'course') . '</label>',
-            Form::getInputDropdown('dropdown_nw', 'hour_end_hour', 'hour_end[hour]', $hours, $he_sel, '')
-            . ' : '
+            '<div class="t365-cf-time">'
+            . Form::getInputDropdown('dropdown_nw', 'hour_end_hour', 'hour_end[hour]', $hours, $he_sel, '')
+            . '<span class="t365-cf-time__sep" aria-hidden="true">:</span>'
             . Form::getInputDropdown('dropdown_nw', 'hour_end_quarter', 'hour_end[quarter]', $quarter, $qe_sel, '')
+            . '</div>'
         )
         . Form::getTextfield(Lang::t('_DAY_OF_VALIDITY', 'course'), 'course_day_of', 'course_day_of', '10', $course['valid_time'])
         . Form::getTextfield(Lang::t('_MEDIUM_TIME', 'course'), 'course_medium_time', 'course_medium_time', '10', $course['mediumTime'])

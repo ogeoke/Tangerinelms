@@ -703,7 +703,7 @@ class OneGovAuthService
             false, // twitter_id
             false, // linkedin_id
             false, // google_id
-            null,  // tenant_id
+            $orgId, // tenant_id: the duplicate-email check must look in the tenant, not in the main site
             1      // email_verified
         );
 

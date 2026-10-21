@@ -1267,6 +1267,20 @@ td.course_type {
     width: unset !important;
 }
 
+/* Driver.js tour popover: white card, black text (Driver appends the popover to body) */
+body .driver-popover {
+    background-color: #fff;
+    color: #000;
+}
+
+body .driver-popover .driver-popover-title,
+body .driver-popover .driver-popover-description,
+body .driver-popover .driver-popover-progress-text,
+body .driver-popover .driver-popover-close-btn,
+body .driver-popover .driver-popover-footer-btn {
+    color: #000;
+}
+
 /* Tour Guide Container & Stacking (Ensure tour appears above sidebar and headers) */
 .enjoyhint {
     z-index: 99999 !important;

@@ -250,25 +250,14 @@
                        document.body.classList.contains('dark') ||
                        document.documentElement.classList.contains('dark');
 
-        const enjoyhint_instance = new EnjoyHint({
-            backgroundColor: isDark ? 'rgba(0,0,0,0.82)' : 'rgba(0,0,0,0.6)',
-            onEnd: function () {
-                $('.enjoyhint-active-element').removeClass('enjoyhint-active-element');
-                closeMobileSidebar();
-            },
-            onSkip: function () {
-                $('.enjoyhint-active-element').removeClass('enjoyhint-active-element');
-                closeMobileSidebar();
-            }
-        });
-
         const isMobile = window.innerWidth < 992;
         const candidateSteps = [];
 
         candidateSteps.push(
             {
-                'next .navbar-custom-menu': 'This is your navigation menu!<br>Click "Next" to continue.',
-                'onBeforeStart': closeMobileSidebar
+                element: '.navbar-custom-menu',
+                popover: { description: 'This is your navigation menu!<br>Click "Next" to continue.' },
+                onHighlightStarted: closeMobileSidebar
             }
         );
 
@@ -289,7 +278,7 @@
             return true;
         };
 
-        // Marks the first visible candidate so EnjoyHint can target it with a unique selector
+        // Marks the first visible candidate so the tour can target it with a unique selector
         const tagTarget = function (name, candidates) {
             document.querySelectorAll('[data-tour-target="' + name + '"]').forEach(function (el) {
                 el.removeAttribute('data-tour-target');
@@ -304,7 +293,7 @@
             return null;
         };
 
-        // EnjoyHint only scrolls the page body, so a target inside the sidebar can be highlighted while clipped.
+        // Driver scrolls the target into view when it highlights it, which can run before the sidebar has slid in.
         // Scroll every clipping ancestor so the target sits inside it, once the sidebar has finished sliding in.
         const revealInScrollBoxes = function (selector) {
             setTimeout(function () {
@@ -320,20 +309,27 @@
             }, 350);
         };
 
-        // Explicit selector/event: EnjoyHint takes a key's selector from its second space-separated token,
-        // which cut 'next .sidebar-menu li:first-child a' down to '.sidebar-menu'.
+        // Explicit selectors are passed as the step's element, so each target is the one written here.
         // The sidebar slides in over 300ms and AdminLTE's push-menu click handler runs after a step's click
-        // handler, so the open is deferred past that handler and the target is measured after the slide.
+        // handler, so the open is deferred past that handler. The popover goes to the right of the sidebar so it
+        // does not cover menu items. Driver can place the popover before the slide ends, so the popover is
+        // repositioned once the target is highlighted.
         const sidebarStep = function (event, selector, text) {
+            const advanceOnClick = event === 'click';
             return {
-                selector: selector,
-                event: event,
-                event_type: event === 'next' ? 'next' : undefined,
-                description: text,
-                timeout: 350,
-                onBeforeStart: function () {
+                element: selector,
+                advanceOnClick: advanceOnClick,
+                popover: {
+                    description: text,
+                    side: 'right',
+                    showButtons: advanceOnClick ? ['previous', 'close'] : ['next', 'previous', 'close']
+                },
+                onHighlightStarted: function () {
                     setTimeout(openMobileSidebar, 0);
                     revealInScrollBoxes(selector);
+                },
+                onHighlighted: function (element, step, opts) {
+                    opts.driver.refresh();
                 }
             };
         };
@@ -342,26 +338,27 @@
         const fsBtn = document.querySelector('.full-screen');
         if (fsBtn && isElementVisible(fsBtn)) {
             candidateSteps.push({
-                'next .full-screen': 'Click here to toggle fullscreen mode for a distraction-free experience.<br>Click "Next" to continue.',
-                'shape': 'circle',
-                'onBeforeStart': closeMobileSidebar
+                element: '.full-screen',
+                popover: { description: 'Click here to toggle fullscreen mode for a distraction-free experience.<br>Click "Next" to continue.' },
+                onHighlightStarted: closeMobileSidebar
             });
         }
 
         candidateSteps.push(
             {
-                'next .notifications-menu': 'Click here to view your notification alerts.<br>Click "Next" to continue.',
-                'shape': 'circle',
-                'onBeforeStart': closeMobileSidebar
+                element: '.notifications-menu',
+                popover: { description: 'Click here to view your notification alerts.<br>Click "Next" to continue.' },
+                onHighlightStarted: closeMobileSidebar
             },
             {
-                'next .user-menu': 'Access your profile, log out and other options from this user menu.<br>Click "Next" to continue.',
-                'shape': 'circle',
-                'onBeforeStart': closeMobileSidebar
+                element: '.user-menu',
+                popover: { description: 'Access your profile, log out and other options from this user menu.<br>Click "Next" to continue.' },
+                onHighlightStarted: closeMobileSidebar
             },
             {
-                'next .content': 'This is<br>your Dashboard<br>area.<br>Click "Next"<br>to continue.',
-                'onBeforeStart': closeMobileSidebar
+                element: '.content',
+                popover: { description: 'This is<br>your Dashboard<br>area.<br>Click "Next"<br>to continue.' },
+                onHighlightStarted: closeMobileSidebar
             }
         );
 
@@ -373,11 +370,10 @@
         ]);
         if (sidebarToggle && (isMobile || document.body.classList.contains('sidebar-collapse'))) {
             candidateSteps.push({
-                selector: sidebarToggle,
-                event: 'click',
-                description: 'Tap this button to open the sidebar.',
-                shape: 'circle',
-                onBeforeStart: closeMobileSidebar
+                element: sidebarToggle,
+                advanceOnClick: true,
+                popover: { description: 'Tap this button to open the sidebar.', showButtons: ['previous', 'close'] },
+                onHighlightStarted: closeMobileSidebar
             });
         }
 
@@ -394,8 +390,7 @@
         );
 
         const sidebarHintSteps = candidateSteps.filter(step => {
-            const key = Object.keys(step).find(k => k.startsWith('next ') || k.startsWith('click '));
-            const sel = step.selector || (key && key.replace(/^(next|click)\s+/, ''));
+            const sel = step.element;
             if (!sel) return true;
             const el = document.querySelector(sel);
             if (!el) return false;
@@ -411,8 +406,11 @@
         });
 
         if (sidebarHintSteps.length > 0) {
-            enjoyhint_instance.set(sidebarHintSteps);
-            enjoyhint_instance.run();
+            window.driver.js.driver({
+                overlayOpacity: isDark ? 0.82 : 0.6,
+                steps: sidebarHintSteps,
+                onDestroyed: closeMobileSidebar
+            }).drive();
         }
     };
 

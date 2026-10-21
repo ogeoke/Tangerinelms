@@ -2204,7 +2204,7 @@ body.sidebar-collapse {
 }
 
 .onegov-apps-sidebar-item:hover .onegov-apps-sidebar-icon-box {
-  transform: translateY(-2px);
+  /* transform: translateY(-2px); */
 }
 
 .onegov-apps-sidebar-logo {

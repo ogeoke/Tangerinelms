@@ -788,7 +788,7 @@ class sys_forum
         require_once _base_ . '/lib/lib.upload.php';
 
         if ($file['name'] != '') {
-            $savefile = rand(0, 100) . '_' . time() . '_' . $file['name'];
+            $savefile = rand(0, 100) . '_' . time() . '_' . sanitize_filename($file['name']);
             if (!file_exists($path . $savefile)) {
                 sl_open_fileoperations();
                 if (!sl_upload($file['tmp_name'], $path . $savefile)) {

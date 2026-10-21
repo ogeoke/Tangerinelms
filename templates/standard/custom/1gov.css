@@ -310,7 +310,7 @@ body.dark-skin .tabs-wrapper > ul.nav-underline > li.active {
   width: 80px;
   height: 80px;
   margin: 0 auto 24px;
-  background: rgba(0, 109, 67, 0.08); /* var(--color-primary) with opacity */
+  /*background: rgba(0, 109, 67, 0.08); !* var(--color-primary) with opacity *!*/
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -2165,23 +2165,22 @@ body.sidebar-collapse {
   justify-content: center;
   border-radius: 12px;
   overflow: hidden;
-  background: rgba(0, 109, 67, 0.1); /* var(--color-primary) at 10% */
+  /*background: rgba(0, 109, 67, 0.1); !* var(--color-primary) at 10% *!*/
   transition: transform 0.2s ease;
 }
 
-/* Green background specifically for the shield */
-.onegov-apps-sidebar-icon-box.shield-box {
-    width: 24px;
-    height: 24px;
-    border-radius: 6px;
-    background-color: var(--color-primary) !important;
-}
-.onegov-apps-sidebar-icon-box.shield-box svg {
-    width: 15px;
-    height: 15px;
-    flex: 0 0 auto;
-    color: #ffffff;
-}
+/*!* Green background specifically for the shield *!*/
+/*.onegov-apps-sidebar-icon-box.shield-box {*/
+/*    width: 24px;*/
+/*    height: 24px;*/
+/*    border-radius: 6px;*/
+/*}*/
+/*.onegov-apps-sidebar-icon-box.shield-box svg {*/
+/*    width: 15px;*/
+/*    height: 15px;*/
+/*    flex: 0 0 auto;*/
+/*    color: #ffffff;*/
+/*}*/
 
 .onegov-admin-sidebar-item .onegov-apps-sidebar-name {
   max-width: 48px;
@@ -2195,8 +2194,8 @@ body.sidebar-collapse {
 }
 
 .onegov-apps-sidebar-logo {
-  width: 40px;
-  height: 40px;
+  width: 48px;
+  height: 48px;
   object-fit: contain;
   transform: scale(1.5);
 }
@@ -2207,7 +2206,7 @@ body.sidebar-collapse {
   -webkit-line-clamp: 2;
   overflow: hidden;
   max-width: 100%;
-  font-size: 12.8px;
+  font-size: 0.7rem;
   font-weight: 600;
   line-height: 1.25;
   text-align: center;
@@ -2912,7 +2911,6 @@ html[data-theme="dark"] .onegov-apps-sidebar-item.active .onegov-apps-sidebar-na
   min-width: 28px !important;
   min-height: 28px !important;
   border-radius: 6px !important;
-  background-color: var(--color-primary) !important;
   color: #ffffff !important;
   display: inline-flex !important;
   align-items: center !important;

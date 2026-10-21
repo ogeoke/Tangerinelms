@@ -48,10 +48,10 @@ if (isset($_POST['date_selected']) && !empty($_POST['date_selected'])) {
         for ($i = 0; $i < count($array_day); ++$i) {
             if ($first) {
                 $first = false;
-                $start_mounth = (int) substr($array_day[$i], 5, 2) . '/' . substr($array_day[$i], 0, 4);
-                $date_string .= (int) substr($array_day[$i], 5, 2) . '/' . (int) substr($array_day[$i], 8, 2) . '/' . substr($array_day[$i], 0, 4);
+                $start_mounth = (int) substr($array_day[$i], 5, 2) . '/' . (int) substr($array_day[$i], 0, 4);
+                $date_string .= (int) substr($array_day[$i], 5, 2) . '/' . (int) substr($array_day[$i], 8, 2) . '/' . (int) substr($array_day[$i], 0, 4);
             } else {
-                $date_string .= ',' . (int) substr($array_day[$i], 5, 2) . '/' . (int) substr($array_day[$i], 8, 2) . '/' . substr($array_day[$i], 0, 4);
+                $date_string .= ',' . (int) substr($array_day[$i], 5, 2) . '/' . (int) substr($array_day[$i], 8, 2) . '/' . (int) substr($array_day[$i], 0, 4);
             }
         }
     }

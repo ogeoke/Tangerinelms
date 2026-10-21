@@ -1238,7 +1238,7 @@ function edit_files($mode = 'edit')
                 if ((!isset($_FILES['attach'])) || ($_FILES['attach']['name'] == '')) {
                     $savefile = '';
                 } else {
-                    $savefile = $idCourse . '_' . mt_rand(0, 100) . '_' . time() . '_' . $_FILES['attach']['name'];
+                    $savefile = $idCourse . '_' . mt_rand(0, 100) . '_' . time() . '_' . sanitize_filename($_FILES['attach']['name']);
                     if (!file_exists(_FPATH_INTERNAL . $savefile)) {
                         if (!sl_upload($_FILES['attach']['tmp_name'], _FPATH_INTERNAL . $savefile)) {
                             $savefile = '';

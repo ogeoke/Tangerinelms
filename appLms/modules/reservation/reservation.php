@@ -1936,7 +1936,6 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                 'resource' => \FormaLms\lib\Audit\AuditLog::resource('classroom', (int) $idClassroom, stripslashes((string) $_POST['name']), ['label' => 'Classroom']),
             ]);
             Util::jump_to('index.php?modname=reservation&op=classroom&result=ok');
-            echo $query_insert;
         } else {
             $query_insert = sprintf(
                 "
@@ -1975,7 +1974,6 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                 'resource' => \FormaLms\lib\Audit\AuditLog::resource('classroom', sql_insert_id(), stripslashes((string) $_POST['name']), ['label' => 'Classroom']),
             ]);
             Util::jump_to('index.php?modname=reservation&op=classroom&result=ok');
-            echo $query_insert;
         }
     }
 

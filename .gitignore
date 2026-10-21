@@ -45,3 +45,4 @@ Docs/gamification-platform-plan-phases-1-4.md
 .claude
 .codegpt
 dev/*
+tests/*

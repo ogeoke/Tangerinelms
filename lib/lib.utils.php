@@ -1334,7 +1334,7 @@ function getProfileModifyUrl()
 
 function getSpecialUsersMenu()
 {
-    return ["_PLUGIN_MANAGER", "_DOMAIN_CONFIG", "_LICENSE_MANAGER"];
+    return ["_DOMAIN_CONFIG", "_LICENSE_MANAGER"];
 }
 
 function getHiddenMenuItems()

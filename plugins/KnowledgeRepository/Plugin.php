@@ -124,18 +124,12 @@ class Plugin extends \FormaPlugin
         self::adoptLegacyMenus();
         $acl = \FormaLms\lib\Forma::getAclManager();
         $godAdmin = $acl->getGroupST(ADMIN_GROUP_GODADMIN);
-        $users = array_filter([$acl->getGroupST('/framework/level/godadmin'), $acl->getGroupST('/framework/level/admin'), $acl->getGroupST('/framework/level/user')]);
-        $lmsRole = self::ensureRole($acl, '/lms/course/public/knowledgerepo/view');
-        foreach ($users as $group) $acl->addToRole($lmsRole, $group);
 
         $adminMenu = \CoreMenu::getByMVC('adm/knowledgerepo/show');
         if (empty($adminMenu->idMenu)) {
             self::addMenu(['name' => '_KNOWLEDGE_REPO', 'image' => '<i data-lucide="database"></i>', 'sequence' => 6, 'idParent' => 3, 'ofPlatform' => 'framework'], ['moduleName' => 'knowledgerepo', 'defaultName' => '_KNOWLEDGE_REPO', 'associatedToken' => 'view', 'mvcPath' => 'adm/knowledgerepo/show', 'ofPlatform' => 'framework', 'sequence' => 6], array_filter([$godAdmin]));
         }
-        $lmsMenu = \CoreMenu::getByMVC('lms/knowledgerepo/show');
-        if (empty($lmsMenu->idMenu)) {
-            self::addMenu(['name' => '_KNOWLEDGE_REPO', 'image' => '<i data-lucide="database"></i>', 'sequence' => 4, 'idParent' => null, 'ofPlatform' => 'lms'], ['moduleName' => 'knowledgerepo', 'defaultName' => '_KNOWLEDGE_REPO', 'associatedToken' => 'view', 'mvcPath' => 'lms/knowledgerepo/show', 'ofPlatform' => 'lms', 'sequence' => 4], $users);
-        }
+        self::addGlobalMenu(['name' => '_KNOWLEDGE_REPO', 'image' => '<i data-lucide="database"></i>', 'sequence' => 4, 'idParent' => null, 'ofPlatform' => 'lms'], ['moduleName' => 'knowledgerepo', 'defaultName' => '_KNOWLEDGE_REPO', 'associatedToken' => 'view', 'mvcPath' => 'lms/knowledgerepo/show', 'ofPlatform' => 'lms', 'sequence' => 4]);
         self::adoptLegacyMenus();
         // Admin access is granted per Administrator Profile, after the menu exists.
         parent::registerAdminPermissions('/framework/admin/knowledgerepo/', self::ADMIN_PERMISSIONS);
@@ -145,12 +139,6 @@ class Plugin extends \FormaPlugin
     {
         $id = self::getID();
         sql_query("UPDATE %adm_menu SET idPlugin = " . $id . " WHERE idMenu IN (SELECT idMenu FROM %adm_menu_under WHERE mvc_path IN ('adm/knowledgerepo/show','lms/knowledgerepo/show'))");
-    }
-
-    private static function ensureRole($acl, string $path): int
-    {
-        $role = $acl->getRole(false, $path);
-        return $role === false ? (int)$acl->registerRole($path, '', self::getID()) : (int)$role[ACL_INFO_IDST];
     }
 }
 

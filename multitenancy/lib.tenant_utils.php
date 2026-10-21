@@ -54,6 +54,15 @@ function subdomainMiddleware(): void
     $domainData = TenantContext::data();
 
     if (!$domainData) {
+        if (class_exists('ApplicationLogger') || file_exists(_base_ . '/lib/logging/ApplicationLogger.php')) {
+            require_once _base_ . '/lib/logging/ApplicationLogger.php';
+            \ApplicationLogger::logError('Tenant 404: no tenant configured for subdomain', [
+                'stage' => 'subdomain_middleware',
+                'subdomain' => $subdomain,
+                'host' => $_SERVER['HTTP_HOST'] ?? '',
+                'uri' => $_SERVER['REQUEST_URI'] ?? '',
+            ]);
+        }
         include __DIR__ . '/../404.php';
         exit();
     }
@@ -586,7 +595,7 @@ if (!function_exists('getTenantDisabledPlugins')) {
         }
 
         $appInstance = strtolower(\EnvUtil::getEnv('APP_INSTANCE') ?: '');
-        $instancesWithoutTenantDisabledPlugins = ['humanmanager'];
+        $instancesWithoutTenantDisabledPlugins = ['humanmanager', '1gov'];
 
         if (in_array($appInstance, $instancesWithoutTenantDisabledPlugins, true)) {
             return [];

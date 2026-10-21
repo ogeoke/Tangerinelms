@@ -51,10 +51,72 @@
         });
     }
 
+    // ------------------------------------------------------------ notifications
+    // All user feedback goes through SweetAlert2 (loaded globally for the admin theme) so it matches the LMS;
+    // the plugin never uses the browser's native alert()/confirm()/prompt().
+    var krConfirmClasses = { confirmButton: 'btn btn-danger btn-sm me-2', cancelButton: 'btn btn-outline-secondary btn-sm' };
+
+    function krNotify(type, message, title) {
+        if (!message) { return; }
+        if (typeof Swal === 'undefined') {
+            // no dialog library on this page: report inline, never natively
+            var live = document.querySelector('.kr-block-save-status');
+            if (live) { live.textContent = message; }
+            if (window.console) { console.warn('Knowledge Repository [' + type + ']: ' + message); }
+            return;
+        }
+        if (type === 'success' || type === 'info') {
+            Swal.fire({ toast: true, position: 'top-end', icon: type, title: message, showConfirmButton: false, timer: 3500, timerProgressBar: true });
+            return;
+        }
+        Swal.fire({
+            icon: type === 'warning' ? 'warning' : 'error',
+            title: title || (type === 'warning' ? 'Please check' : 'Something went wrong'),
+            text: message,
+            buttonsStyling: false,
+            customClass: { confirmButton: 'btn btn-primary btn-sm' }
+        });
+    }
+
+    /** Resolves true when the user confirms. options: {title, text, confirmButtonText, icon} */
+    function krConfirm(options) {
+        if (typeof Swal === 'undefined') {
+            krNotify('warning', 'The confirmation dialog could not be loaded. Please refresh the page and try again.');
+            return Promise.resolve(false);
+        }
+        return Swal.fire({
+            title: options.title || 'Are you sure?',
+            text: options.text || '',
+            icon: options.icon || 'warning',
+            showCancelButton: true,
+            confirmButtonText: options.confirmButtonText || krConfig.lang.deleteAction,
+            cancelButtonText: krConfig.lang.cancelAction,
+            buttonsStyling: false,
+            customClass: krConfirmClasses
+        }).then(function (result) { return !!result.isConfirmed; });
+    }
+
     function escHtml(s) {
         var d = document.createElement('div');
         d.textContent = s;
         return d.innerHTML;
+    }
+
+    // Icons are Lucide: <i data-lucide> placeholders become <svg> only when createIcons() runs, so markup added
+    // or changed after page load must be refreshed, and an icon is changed by swapping its placeholder.
+    function refreshIcons(root) {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+            try { window.lucide.createIcons({ root: root || document }); } catch (e) { /* icons are decorative */ }
+        }
+    }
+
+    function setIcon(host, name) {
+        if (!host) { return; }
+        var placeholder = document.createElement('i');
+        placeholder.setAttribute('data-lucide', name);
+        var current = host.querySelector('svg, i');
+        if (current) { current.replaceWith(placeholder); } else { host.appendChild(placeholder); }
+        refreshIcons(host);
     }
 
     function debounce(fn, ms) {
@@ -146,23 +208,12 @@
 
     $(document).on('click', '.kr-delete', function () {
         var id = this.getAttribute('data-id');
-        if (typeof Swal !== 'undefined') {
-            Swal.fire({
-                title: krConfig.lang.confirmDeleteItem,
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonText: krConfig.lang.deleteAction,
-                cancelButtonText: krConfig.lang.cancelAction,
-                buttonsStyling: false,
-                customClass: { confirmButton: 'btn btn-danger btn-sm me-2', cancelButton: 'btn btn-outline-secondary btn-sm' }
-            }).then(function (result) {
-                if (result.isConfirmed) {
-                    post('delete', { id: id }).then(function () { window.location.reload(); });
-                }
+        krConfirm({ title: krConfig.lang.confirmDeleteItem }).then(function (confirmed) {
+            if (!confirmed) { return; }
+            post('delete', { id: id }).then(function () { window.location.reload(); }).catch(function (error) {
+                krNotify('error', error.message || 'The knowledge item could not be deleted.');
             });
-        } else if (window.confirm(krConfig.lang.confirmDeleteItem)) {
-            post('delete', { id: id }).then(function () { window.location.reload(); });
-        }
+        });
     });
 
     $(document).on('click', '.kr-publish, .kr-archive', function () {
@@ -357,7 +408,11 @@
         }
 
         return post('saveblock', payload).then(function (json) {
-            if (!json.success) { throw new Error(showBlockErrors(block, json.errors || {})); }
+            if (!json.success) {
+                var blockMessage = showBlockErrors(block, json.errors || {});
+                var hasFieldErrors = json.errors && Object.keys(json.errors).length > 0;
+                throw new Error(hasFieldErrors || !json.message ? blockMessage : json.message);
+            }
             showBlockErrors(block, {});
             if (status) {
                 status.textContent = 'Saved';
@@ -423,19 +478,84 @@
         });
     }
 
+    var savingAll = false;
+
+    function setSavingState(saving) {
+        savingAll = saving;
+        document.querySelectorAll('.kr-save-btn').forEach(function (button) {
+            button.disabled = saving;
+            button.classList.toggle('is-saving', saving);
+            button.setAttribute('aria-busy', saving ? 'true' : 'false');
+            if (saving) {
+                button.setAttribute('data-label', button.innerHTML);
+                button.textContent = 'Saving…';
+            } else if (button.hasAttribute('data-label')) {
+                button.innerHTML = button.getAttribute('data-label');
+                button.removeAttribute('data-label');
+                if (window.lucide && window.lucide.createIcons) { window.lucide.createIcons({ root: button }); }
+            }
+        });
+    }
+
+    function blockLabel(block) {
+        var title = block.querySelector('.kr-block-summary strong');
+        var type = block.getAttribute('data-type') || 'content';
+        var name = title && title.textContent.trim();
+        return name ? '"' + name + '"' : 'the ' + type + ' block';
+    }
+
     $(document).on('click', '.kr-save-btn', function () {
+        if (savingAll) { return; }
         var status = this.getAttribute('data-status');
         var hidden = document.getElementById('kr_status_hidden');
         if (hidden) { hidden.value = status; }
         var form = document.getElementById('kr_edit_form');
         if (!form) { return; }
         var blocks = Array.from(document.querySelectorAll('.kr-block'));
-        Promise.all(blocks.map(saveBlock)).then(function () {
-            form.submit();
-        }).catch(function () {
-            window.alert(krConfig.lang.saveError);
+        var failures = [];
+        setSavingState(true);
+
+        // Blocks are saved one after another: each request re-indexes the item and reorders its attachments, so
+        // running them in parallel made them compete, and a single failure used to hide behind one generic alert.
+        blocks.reduce(function (chain, block) {
+            return chain.then(function () {
+                return saveBlock(block).catch(function (error) {
+                    failures.push({ block: block, message: error && error.message ? error.message : '' });
+                });
+            });
+        }, Promise.resolve()).then(function () {
+            if (!failures.length) {
+                form.submit();
+                return;
+            }
+            setSavingState(false);
+            var first = failures[0];
+            first.block.classList.remove('collapsed-block');
+            first.block.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            var saved = blocks.length - failures.length;
+            krNotify('error',
+                'Unable to save ' + blockLabel(first.block) + ': ' + (first.message || krConfig.lang.saveError) +
+                (failures.length > 1 ? ' (' + failures.length + ' blocks could not be saved.)' : '') +
+                (saved > 0 ? ' The other blocks were saved.' : ''),
+                'Content not saved');
+        }).catch(function (error) {
+            setSavingState(false);
+            krNotify('error', (error && error.message) || krConfig.lang.saveError, 'Content not saved');
         });
     });
+
+    // The edit page reloads after a successful save with success=1 in the address.
+    (function () {
+        try {
+            var params = new URLSearchParams(window.location.search);
+            if (params.get('success') && document.getElementById('kr_edit_form')) {
+                krNotify('success', 'Knowledge content saved successfully.');
+                params.delete('success');
+                var query = params.toString();
+                window.history.replaceState(null, '', window.location.pathname + (query ? '?' + query : '') + window.location.hash);
+            }
+        } catch (e) { /* the notice is optional */ }
+    }());
 
     // ============================================================= EDIT – BLOCKS
 
@@ -443,7 +563,7 @@
         var type = this.getAttribute('data-type');
         post('addblock', { knowledge_item_id: krConfig.itemId, content_type: type })
             .then(function (json) {
-                if (!json.success) { window.alert(krConfig.lang.saveError); return; }
+                if (!json.success) { krNotify('error', json.message || 'Unable to add the content block. Please try again.'); return; }
                 var wrap = document.getElementById('kr_blocks');
                 var empty = document.getElementById('kr_blocks_empty');
                 if (empty) { empty.hidden = true; }
@@ -452,29 +572,28 @@
                 var node = tmp.firstElementChild;
                 wrap.appendChild(node);
                 node.classList.remove('collapsed-block');
-                var editIcon = node.querySelector('[data-action="toggle-block"] i');
-                if (editIcon) { editIcon.className = 'fas fa-times'; }
+                setIcon(node.querySelector('[data-action="toggle-block"]'), 'x');
+                refreshIcons(node);
                 if (typeof initTinyMCEAll === 'function') { initTinyMCEAll(); }
                 var fileUploader = node.querySelector('.knr-file-upload');
                 if (fileUploader) { initFileContentUploader(fileUploader); }
                 node.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }).catch(function (error) {
+                krNotify('error', error.message || 'Unable to add the content block. Please try again.');
             });
     });
 
     $(document).on('click', '[data-action="toggle-block"]', function () {
         var block = this.closest('.kr-block');
-        var icon = this.querySelector('i');
         block.classList.toggle('collapsed-block');
-        icon.className = block.classList.contains('collapsed-block')
-            ? 'fas fa-pencil-alt' : 'fas fa-times';
+        setIcon(this, block.classList.contains('collapsed-block') ? 'pencil' : 'x');
     });
 
     $(document).on('click', '.kr-save-block', function () {
         var block = this.closest('.kr-block');
         saveBlock(block).then(function () {
             block.classList.add('collapsed-block');
-            var icon = block.querySelector('[data-action="toggle-block"] i');
-            if (icon) { icon.className = 'fas fa-pencil-alt'; }
+            setIcon(block.querySelector('[data-action="toggle-block"]'), 'pencil');
         }).catch(function () {});
     });
 
@@ -581,16 +700,17 @@
         item.innerHTML = '<input type="hidden" class="kr-faq-id" value="" />' +
             '<input type="hidden" class="kr-faq-sort-order" value="" />' +
             '<div class="kr-faq-item-header">' +
-            '<span class="kr-faq-item-drag" title="Drag to reorder"><i class="fas fa-grip-vertical"></i></span>' +
+            '<span class="kr-faq-item-drag" title="Drag to reorder"><i data-lucide="grip-vertical"></i></span>' +
             '<span class="kr-faq-item-number"></span><strong class="kr-faq-item-summary">' + escHtml(question || 'New FAQ item') + '</strong>' +
-            '<button type="button" class="kr-btn-icon" data-faq-action="up" title="Move up"><i class="fas fa-arrow-up"></i></button>' +
-            '<button type="button" class="kr-btn-icon" data-faq-action="down" title="Move down"><i class="fas fa-arrow-down"></i></button>' +
-            '<button type="button" class="kr-btn-icon" data-faq-action="toggle" title="Expand or collapse"><i class="fas fa-chevron-up"></i></button>' +
-            '<button type="button" class="kr-btn-icon" data-faq-action="duplicate" title="Duplicate"><i class="fas fa-copy"></i></button>' +
-            '<button type="button" class="kr-btn-icon kr-del" data-faq-action="delete" title="Delete"><i class="fas fa-trash"></i></button></div>' +
+            '<button type="button" class="kr-btn-icon" data-faq-action="up" title="Move up"><i data-lucide="arrow-up"></i></button>' +
+            '<button type="button" class="kr-btn-icon" data-faq-action="down" title="Move down"><i data-lucide="arrow-down"></i></button>' +
+            '<button type="button" class="kr-btn-icon" data-faq-action="toggle" title="Expand or collapse"><i data-lucide="chevron-up"></i></button>' +
+            '<button type="button" class="kr-btn-icon" data-faq-action="duplicate" title="Duplicate"><i data-lucide="copy"></i></button>' +
+            '<button type="button" class="kr-btn-icon kr-del" data-faq-action="delete" title="Delete"><i data-lucide="trash-2"></i></button></div>' +
             '<div class="kr-faq-item-body"><label class="form-label fw-bold">Question *</label>' +
             '<input type="text" class="form-control kr-faq-question" maxlength="1000" value="' + escHtml(question || '') + '" />' +
             '<label class="form-label fw-bold mt-3">Answer *</label><textarea id="' + uid + '" class="tinymce_simple kr-faq-answer" rows="7" style="width:100%">' + escHtml(answer || '') + '</textarea></div>';
+        refreshIcons(item);
         return item;
     }
 
@@ -808,25 +928,14 @@
         showFaqImportStep('result');
     }
 
-    // Confirmation dialog: SweetAlert (loaded globally for the admin theme),
-    // falling back to a native confirm() if it is ever unavailable.
+    // Confirmation dialog used by the FAQ actions (same SweetAlert2 dialog as every other confirmation).
     function krConfirmDialog(options, onConfirm) {
-        if (typeof window.swal === 'function') {
-            window.swal({
-                title: options.title || 'Are you sure?',
-                text: options.text || '',
-                type: options.type || 'warning',
-                showCancelButton: true,
-                confirmButtonColor: '#d33',
-                confirmButtonText: options.confirmButtonText || 'Yes, delete it',
-                cancelButtonText: 'Cancel',
-                closeOnConfirm: true
-            }, function (isConfirm) {
-                if (isConfirm) { onConfirm(); }
-            });
-        } else if (window.confirm(options.text ? options.title + '\n\n' + options.text : options.title)) {
-            onConfirm();
-        }
+        krConfirm({
+            title: options.title || 'Are you sure?',
+            text: options.text || '',
+            confirmButtonText: options.confirmButtonText || 'Yes, delete it',
+            icon: options.type || 'warning'
+        }).then(function (confirmed) { if (confirmed) { onConfirm(); } });
     }
 
     function destroyFaqEditor(item) {
@@ -841,7 +950,7 @@
         var block = this.closest('.kr-block');
         if (action === 'toggle') {
             item.classList.toggle('is-open');
-            this.querySelector('i').className = item.classList.contains('is-open') ? 'fas fa-chevron-up' : 'fas fa-chevron-down';
+            setIcon(this, item.classList.contains('is-open') ? 'chevron-up' : 'chevron-down');
         } else if (action === 'up' && item.previousElementSibling) {
             item.parentNode.insertBefore(item, item.previousElementSibling);
         } else if (action === 'down' && item.nextElementSibling) {
@@ -940,23 +1049,13 @@
                         }
                     }, 200);
                 } else {
-                    window.alert(krConfig.lang.saveError);
+                    krNotify('error', json.message || 'Unable to delete the content block. Please try again.');
                 }
+            }).catch(function (error) {
+                krNotify('error', error.message || 'Unable to delete the content block. Please try again.');
             });
         };
-        if (typeof Swal !== 'undefined') {
-            Swal.fire({
-                title: krConfig.lang.confirmDeleteBlock,
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonText: krConfig.lang.deleteAction,
-                cancelButtonText: krConfig.lang.cancelAction,
-                buttonsStyling: false,
-                customClass: { confirmButton: 'btn btn-danger btn-sm me-2', cancelButton: 'btn btn-outline-secondary btn-sm' }
-            }).then(function (r) { if (r.isConfirmed) { doDelete(); } });
-        } else if (window.confirm(krConfig.lang.confirmDeleteBlock)) {
-            doDelete();
-        }
+        krConfirm({ title: krConfig.lang.confirmDeleteBlock }).then(function (confirmed) { if (confirmed) { doDelete(); } });
     });
 
     // ============================================================= EDIT – DRAG AND DROP SORT
@@ -1025,15 +1124,15 @@
     }
 
     function fileIcon(extension) {
-        if (extension === 'pdf') { return 'fa-file-pdf'; }
-        if (['doc', 'docx'].indexOf(extension) !== -1) { return 'fa-file-word'; }
-        if (['xls', 'xlsx', 'csv'].indexOf(extension) !== -1) { return 'fa-file-excel'; }
-        if (['ppt', 'pptx'].indexOf(extension) !== -1) { return 'fa-file-powerpoint'; }
-        if (extension === 'zip') { return 'fa-file-archive'; }
-        if (['jpg', 'jpeg', 'png', 'gif'].indexOf(extension) !== -1) { return 'fa-file-image'; }
-        if (extension === 'txt') { return 'fa-file-alt'; }
-        if (['mp4', 'webm', 'mov'].indexOf(extension) !== -1) { return 'fa-file-video'; }
-        return 'fa-file';
+        if (extension === 'pdf') { return 'file-text'; }
+        if (['doc', 'docx'].indexOf(extension) !== -1) { return 'file-text'; }
+        if (['xls', 'xlsx', 'csv'].indexOf(extension) !== -1) { return 'file-spreadsheet'; }
+        if (['ppt', 'pptx'].indexOf(extension) !== -1) { return 'presentation'; }
+        if (extension === 'zip') { return 'file-archive'; }
+        if (['jpg', 'jpeg', 'png', 'gif'].indexOf(extension) !== -1) { return 'file-image'; }
+        if (extension === 'txt') { return 'file-text'; }
+        if (['mp4', 'webm', 'mov'].indexOf(extension) !== -1) { return 'file-video'; }
+        return 'file';
     }
 
     function validatePendingFile(file, uploader) {
@@ -1058,7 +1157,7 @@
         var size = pending ? formatFileSize(fileData.size) : fileData.formatted_size;
         empty.classList.add('d-none');
         selected.classList.remove('d-none');
-        selected.querySelector('.knr-selected-file-icon i').className = 'fas ' + fileIcon(extension);
+        setIcon(selected.querySelector('.knr-selected-file-icon'), fileIcon(extension));
         selected.querySelector('.knr-selected-file-name').textContent = name;
         selected.querySelector('.knr-selected-file-meta').textContent = extension.toUpperCase() + ' • ' + size;
         download.classList.toggle('d-none', pending || !fileData.download_url);
@@ -1170,7 +1269,7 @@
         post('uploadattachment', fd).then(function (json) {
             input.value = '';
             if (!json.success) {
-                window.alert(json.message || krConfig.lang.saveError);
+                krNotify('error', json.message || krConfig.lang.uploadError);
                 return;
             }
             var contentId = json.attachment.content_id;
@@ -1187,16 +1286,17 @@
             row.className = 'kr-file-item';
             row.setAttribute('data-id', json.attachment.id);
             row.innerHTML =
-                '<div class="kr-file-icon"><i class="fas fa-file"></i></div>' +
+                '<div class="kr-file-icon"><i data-lucide="file"></i></div>' +
                 '<div class="kr-file-info">' +
                     '<div class="kr-file-name">' + escHtml(json.attachment.original_filename) + '</div>' +
                     '<div class="kr-file-meta">' + (json.attachment.file_size || '') + '</div>' +
                 '</div>' +
                 '<div class="kr-file-actions">' +
-                    '<a href="' + json.attachment.download_url + '" class="btn btn-sm btn-outline-secondary" title="Download"><i class="fas fa-download"></i></a>' +
-                    '<button type="button" class="btn btn-sm btn-outline-danger kr-del-attachment" data-id="' + json.attachment.id + '" title="Delete"><i class="fas fa-times"></i></button>' +
+                    '<a href="' + json.attachment.download_url + '" class="btn btn-sm btn-outline-secondary" title="Download"><i data-lucide="download"></i></a>' +
+                    '<button type="button" class="btn btn-sm btn-outline-danger kr-del-attachment" data-id="' + json.attachment.id + '" title="Delete"><i data-lucide="x"></i></button>' +
                 '</div>';
             list.appendChild(row);
+            refreshIcons(row);
         });
     });
 
@@ -1278,13 +1378,14 @@
                 var row = document.createElement('div');
                 row.className = 'knr-related-item';
                 row.innerHTML =
-                    '<span class="knr-related-item__icon" aria-hidden="true"><i class="fas fa-file-alt"></i></span>' +
+                    '<span class="knr-related-item__icon" aria-hidden="true"><i data-lucide="file-text"></i></span>' +
                     '<span class="knr-related-item__content">' +
                         '<span class="knr-related-item__title">' + escHtml(title) + '</span>' +
                         '<span class="knr-related-item__meta">' + escHtml([typeLabel, statusLabel].filter(Boolean).join(' • ')) + '</span>' +
                     '</span>' +
-                    '<button type="button" class="knr-related-item__remove" data-id="' + id + '" aria-label="Remove ' + escHtml(title) + '" title="Remove"><i class="fas fa-times" aria-hidden="true"></i></button>';
+                    '<button type="button" class="knr-related-item__remove" data-id="' + id + '" aria-label="Remove ' + escHtml(title) + '" title="Remove"><i data-lucide="x" aria-hidden="true"></i></button>';
                 selected.appendChild(row);
+                refreshIcons(row);
             });
         }
 
@@ -1454,7 +1555,7 @@
         });
         this.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
         this.setAttribute('aria-label', (collapsed ? 'Expand ' : 'Collapse ') + this.closest('tr').querySelector('.kr-category-name span:last-child').textContent);
-        this.querySelector('i').className = collapsed ? 'fas fa-chevron-right' : 'fas fa-chevron-down';
+        setIcon(this, collapsed ? 'chevron-right' : 'chevron-down');
     });
 
     $(document).on('click', '.kr-cat-move-up, .kr-cat-move-down', function () {
@@ -1467,25 +1568,15 @@
     $(document).on('click', '.kr-cat-delete', function () {
         var btn = this;
         var message = 'Are you sure you want to delete "' + btn.getAttribute('data-name') + '"? This action cannot be undone.';
-        var doDelete = function () {
+        krConfirm({ title: 'Delete Category', text: message, confirmButtonText: 'Delete' }).then(function (confirmed) {
+            if (!confirmed) { return; }
             post('delcategory', { id: btn.getAttribute('data-id') }).then(function (json) {
                 if (json.success) { window.location.reload(); return; }
-                if (typeof Swal !== 'undefined') { Swal.fire({ icon: 'error', text: json.message || 'The category could not be deleted.' }); }
+                krNotify('error', json.message || 'The category could not be deleted.');
+            }).catch(function (error) {
+                krNotify('error', error.message || 'The category could not be deleted.');
             });
-        };
-        if (typeof Swal !== 'undefined') {
-            Swal.fire({
-                title: 'Delete Category',
-                text: message,
-                icon: 'warning', showCancelButton: true,
-                confirmButtonText: 'Delete',
-                cancelButtonText: 'Cancel',
-                buttonsStyling: false,
-                customClass: { confirmButton: 'btn btn-danger btn-sm me-2', cancelButton: 'btn btn-outline-secondary btn-sm' }
-            }).then(function (r) { if (r.isConfirmed) { doDelete(); } });
-        } else if (window.confirm(message)) {
-            doDelete();
-        }
+        });
     });
 
     // ================================================================ TAGS PAGE
@@ -1552,26 +1643,18 @@
 
     $(document).on('click', '.knr-tag-delete', function () {
         var btn = this;
-        var doDelete = function () {
-            post('deltag', { id: btn.getAttribute('data-id') }).then(function (json) {
-                if (json.success) { window.location.reload(); return; }
-                if (typeof Swal !== 'undefined') { Swal.fire({ icon: 'error', text: json.message || 'The tag could not be deleted.' }); }
-            });
-        };
         var count = parseInt(btn.getAttribute('data-count'), 10) || 0;
         var assignmentText = count === 1 ? '1 knowledge item' : count + ' knowledge items';
         var message = 'Are you sure you want to delete "' + btn.getAttribute('data-name') + '"? This tag is currently assigned to ' + assignmentText + '. Deleting it will remove the tag association from those items.';
-        if (typeof Swal !== 'undefined') {
-            Swal.fire({
-                title: 'Delete Tag', text: message,
-                icon: 'warning', showCancelButton: true,
-                confirmButtonText: 'Delete', cancelButtonText: 'Cancel',
-                buttonsStyling: false,
-                customClass: { confirmButton: 'btn btn-danger btn-sm me-2', cancelButton: 'btn btn-outline-secondary btn-sm' }
-            }).then(function (r) { if (r.isConfirmed) { doDelete(); } });
-        } else if (window.confirm(message)) {
-            doDelete();
-        }
+        krConfirm({ title: 'Delete Tag', text: message, confirmButtonText: 'Delete' }).then(function (confirmed) {
+            if (!confirmed) { return; }
+            post('deltag', { id: btn.getAttribute('data-id') }).then(function (json) {
+                if (json.success) { window.location.reload(); return; }
+                krNotify('error', json.message || 'The tag could not be deleted.');
+            }).catch(function (error) {
+                krNotify('error', error.message || 'The tag could not be deleted.');
+            });
+        });
     });
 
 })(jQuery);

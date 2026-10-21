@@ -74,6 +74,7 @@ class Plugin extends \FormaPlugin
         self::registerRequests();
         parent::registerAdminPermissions('/framework/admin/knowledgeassistant/', self::ADMIN_PERMISSIONS);
         self::ensureLmsMenuIcon();
+        self::ensureLmsMenuAudience();
     }
 
     public static function update($pluginName = null, $pluginVersion = null)
@@ -85,6 +86,7 @@ class Plugin extends \FormaPlugin
         self::registerRequests();
         parent::registerAdminPermissions('/framework/admin/knowledgeassistant/', self::ADMIN_PERMISSIONS);
         self::ensureLmsMenuIcon();
+        self::ensureLmsMenuAudience();
         return true;
     }
 
@@ -109,16 +111,21 @@ class Plugin extends \FormaPlugin
             ['moduleName' => 'knowledgeassistant', 'defaultName' => '_KNOWLEDGE_ASSISTANT', 'associatedToken' => 'view', 'mvcPath' => 'adm/knowledgeassistant/show', 'ofPlatform' => 'framework'],
             array_filter([$acl->getGroupST(ADMIN_GROUP_GODADMIN)])
         );
-        self::addMenu(
+        self::addGlobalMenu(
             [
                 'name' => '_KNOWLEDGE_ASSISTANT',
                 'idParent' => null,
                 'ofPlatform' => 'lms',
                 'image' => '<i data-lucide="bot-message-square"></i>',
             ],
-            ['moduleName' => 'knowledgeassistant', 'defaultName' => '_KNOWLEDGE_ASSISTANT', 'associatedToken' => 'view', 'mvcPath' => 'lms/knowledgeassistant/show', 'ofPlatform' => 'lms'],
-            array_filter([$acl->getGroupST('/framework/level/godadmin'), $acl->getGroupST('/framework/level/admin'), $acl->getGroupST('/framework/level/user')])
+            ['moduleName' => 'knowledgeassistant', 'defaultName' => '_KNOWLEDGE_ASSISTANT', 'associatedToken' => 'view', 'mvcPath' => 'lms/knowledgeassistant/show', 'ofPlatform' => 'lms']
         );
+        self::ensureLmsMenuAudience();
+    }
+
+    private static function ensureLmsMenuAudience(): void
+    {
+        \CoreMenu::grantMenuToEveryone('lms', 'knowledgeassistant', 'view', self::getID());
     }
 
     private static function ensureLmsMenuIcon(): void

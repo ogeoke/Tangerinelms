@@ -1,11 +1,11 @@
 <div class="modal fade kr-video-modal" id="krVideoModal" tabindex="-1" role="dialog" aria-labelledby="krVideoModalTitle"
      aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+    <div class="modal-dialog modal-xl modal-dialog-centered" role="document">
         <div class="modal-content">
             <div class="modal-header"><h5 class="modal-title" id="krVideoModalTitle">Video</h5>
-                <button type="button" class="close btn-close" data-dismiss="modal" data-bs-dismiss="modal"
-                        aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
+                <button type="button" class="kr-video-modal-close" data-dismiss="modal" data-bs-dismiss="modal"
+                        aria-label="Close" title="Close">
+                    <i data-lucide="x" aria-hidden="true"></i>
                 </button>
             </div>
             <div class="modal-body">
@@ -17,11 +17,6 @@
                 <video class="kr-video-modal-upload" controls preload="metadata" hidden>
                     <source src="" type=""/>
                 </video>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="forma-button forma-button-v1" data-dismiss="modal" data-bs-dismiss="modal">
-                    Close
-                </button>
             </div>
         </div>
     </div>
@@ -99,13 +94,24 @@
             }
         });
         if (modalElement) {
-            modalElement.addEventListener('hidden.bs.modal', function () {
+            if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                window.lucide.createIcons({root: modalElement});
+            }
+            var onHidden = function () {
                 resetVideoModal();
                 if (videoTrigger) {
                     videoTrigger.focus();
                     videoTrigger = null;
                 }
-            });
+            };
+            // stop playback as soon as the modal starts closing (close icon, Escape or backdrop), not after the fade
+            var onHide = function () { resetVideoModal(); };
+            modalElement.addEventListener('hide.bs.modal', onHide);
+            modalElement.addEventListener('hidden.bs.modal', onHidden);
+            if (window.jQuery) {
+                // Bootstrap 4 triggers these through jQuery only
+                window.jQuery(modalElement).on('hide.bs.modal', onHide).on('hidden.bs.modal', onHidden);
+            }
         }
     }());
 </script>

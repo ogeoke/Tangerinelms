@@ -219,6 +219,11 @@ class DashboardAdm extends Model
      */
     private function applyTenantScope(PeopleDataRetriever $data)
     {
+        // A restricted admin is already bounded to the users of their org chart node (the same list as the
+        // Users page), which can include members whose own tenant_id differs, so the node decides, not tenant_id.
+        if ($this->users_filter !== false) {
+            return;
+        }
         $tenantWhere = trim(preg_replace('/^\s*AND\s+/i', '', getTenantQuery('%adm_user')));
         if ($tenantWhere !== '') {
             $data->addCustomFilter('', $tenantWhere);

@@ -5,8 +5,9 @@ $escape = static function ($value) {
 $hour = (int)date('G');
 $greeting = $hour < 12 ? 'Good morning' : ($hour < 18 ? 'Good afternoon' : 'Good evening');
 $displayName = \FormaLms\lib\FormaUser::getCurrentUser()->getUserName();
-$totalUsers = max(0, (int)$user_stats['all'] - 1);
+// the status total already leaves out the Anonymous account; 'all' is raw and a tenant has no Anonymous to subtract
 $statusTotal = max(0, (int)($user_status_stats['total'] ?? 0));
+$totalUsers = $statusTotal;
 $statusPercentage = static function ($count) use ($statusTotal) {
     $percentage = $statusTotal > 0 ? ((int)$count / $statusTotal) * 100 : 0;
     return $percentage == 0 ? '0%' : number_format($percentage, 1) . '%';

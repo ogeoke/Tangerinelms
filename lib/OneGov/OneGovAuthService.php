@@ -1397,8 +1397,8 @@ return false;
         $email = $userInfo[ACL_INFO_EMAIL] ?? '';
         $relativeUserId = $this->getAclManager()->relativeId($userId);
 
-        if (function_exists('logError')) {
-            logError('[1GOV SSO] Authentication successful for user: ' . $relativeUserId . ' (ID: ' . $userIdst . ')');
+        if (class_exists('ApplicationLogger')) {
+            \ApplicationLogger::logInfo('[1GOV SSO] Authentication successful for user: ' . $relativeUserId . ' (ID: ' . $userIdst . ')');
         }
     }
 }

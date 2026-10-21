@@ -729,13 +729,24 @@ class OneGovAuthService
             date('Y-m-d H:i:s')
         );
 
-        // Subscribe to groups based on permission level and tenant org chart
-        $this->addToGroups($idst, $level, $userData);
-
-        // Tenant admins get the admin profile and are bound to their tenant's
-        // org chart node and courses, exactly as in TenantHelper::createTenant()
+        // Tenant admins are set up exactly like TenantHelper::createTenant() does: admin and org chart
+        // groups, registration code, then the admin profile bound to the tenant's node and courses.
+        // Everyone else is subscribed to the groups for their level and tenant org chart.
+        $org = sql_fetch_assoc(sql_query('SELECT path, code FROM core_org_chart_tree WHERE idOrg = ' . (int) $orgId)) ?: [];
+        if ($level !== 'admin' || empty($org['code'])) {
+            // no org code to resolve the node from (or not an admin): subscribe by level and org chart ids
+            $this->addToGroups($idst, $level, $userData);
+        }
         if ($level === 'admin') {
-            $assign = \TenantHelper::assignAdminProfile($username, $email, $orgId);
+            $setup = \TenantHelper::setupAdminProfile($aclManager, $idst, [
+                'orgchart' => $org['path'] ?? '',
+                'reg_code' => $org['code'] ?? '',
+                'reg_code_type' => 'tree_man',
+                'language' => self::DEFAULT_LANGUAGE,
+            ]);
+            $assign = !empty($setup['success'])
+                ? \TenantHelper::assignAdminProfile($username, $email, $orgId)
+                : $setup;
             if (empty($assign['success'])) {
                 self::logSsoError('Failed to assign tenant admin profile to 1Gov user', [
                     'username' => $username,

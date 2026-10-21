@@ -472,6 +472,20 @@ class TenantHelper
         // Extract the idst (user id)
         $id_user = $registerResponse['idst'];
 
+        $result = self::setupAdminProfile($aclManager, $id_user, $userdata);
+        if ($result['success']) {
+            $result['userdata'] = $registerResponse['userdata'] ?? null;
+        }
+
+        return $result;
+    }
+
+    /**
+     * Everything that makes an already registered user a tenant admin: admin level group, org chart
+     * groups and registration code (tree_man) handling. Shared by createAdminProfile() and the 1Gov import.
+     */
+    public static function setupAdminProfile($aclManager, $id_user, array $userdata)
+    {
         // registration code handling
         if (!empty($userdata['reg_code']) && !empty($userdata['reg_code_type'])) {
             require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.usermanager.php');
@@ -558,7 +572,6 @@ class TenantHelper
         return [
             'success' => true,
             'id_user' => $id_user,
-            'userdata' => $registerResponse['userdata'] ?? null
         ];
     }
 

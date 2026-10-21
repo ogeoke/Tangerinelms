@@ -171,7 +171,7 @@ class HomepageAdm extends Model
             return USER_NOT_FOUND;
         }
 
-        $code = md5(mt_rand() . mt_rand());
+        $code = bin2hex(random_bytes(16));
 
         $exist_code = $this->user_manager->getPwdRandomCode($user_info[ACL_INFO_IDST]);
 

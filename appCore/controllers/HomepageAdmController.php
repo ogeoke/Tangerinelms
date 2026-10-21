@@ -1609,7 +1609,7 @@ class HomepageAdmController extends AdmController
             $cookieValue = '';
             $expiryDate = time() - 3600;
         }
-        setcookie($cookieName, $cookieValue, $expiryDate, $path, $domain);
+        setcookie($cookieName, $cookieValue, ['expires' => $expiryDate, 'path' => $path, 'domain' => $domain ?? '', 'secure' => true, 'httponly' => true, 'samesite' => 'Lax']);
         self::redirect();
     }
 

@@ -193,44 +193,49 @@
 		//console.log("Current user ID:", window.userId);
 		{# console.log("Current user ID:", userId); #}
 		window.runCourseMenuHint = function () {
-			const enjoyhint_instance = new EnjoyHint({});
+			const courseMenuTour = window.driver.js.driver({
+				steps: [
+					{
+						element: '.section-coourse__header',
+						popover: { description: 'This shows the details of the Course.<br>Click "Next" to continue.' }
+					},
+					{
+						element: '.section-coourse__progress-container',
+						popover: { description: 'This progress bar shows how much of the course you have completed.' }
+					},
+					{
+						element: '.lucide-signal',
+						popover: { description: ' Click this icon to view detailed statistics and insights for this course.' }
+					},
+					{
+						element: '#corse_menu_button',
+						popover: { description: 'This dropdown lets you switch between different course menu options.' }
+					},
+					{
+						element: '.slider-menu',
+						popover: { description: 'This is the course navigational menu.' }
+					},
+					{
+						element: '.folderViewContent.folderViewContent--two-third',
+						popover: { description: 'This area shows the learning objects for the course.' }
+					},
+					{
+						element: '.folderView__action.fv-is-play',
+						popover: { description: 'Click here to start or play the selected learning object.' }
+					},
+					{
+						element: '.folderView__action.fv-is-tracking',
+						popover: { description: 'This opens the tracking details for your progress.' }
+					},
+					{
+						element: '.folderView__status',
+						popover: { description: 'This icon shows the status of the learning object — like Passed, Attempted, or Not Attempted.' }
+					}
+				],
+				skipMissingElement: true
+			});
 
-			const courseMenuHintSteps = [
-				{
-					'next .section-coourse__header': 'This shows the details of the Course.<br>Click "Next" to continue.',
-				},
-				{
-					'next .section-coourse__progress-container': 'This progress bar shows how much of the course you have completed.',
-				},
-				{
-					'next .lucide-signal': ' Click this icon to view detailed statistics and insights for this course.',
-					'shape': 'circle',
-				},
-				{
-					'next #corse_menu_button .forma-dropdown__selected': 'This dropdown lets you switch between different course menu options.',
-				},
-				{
-					'next .slider-menu': 'This is the course navigational menu.',
-				},
-        {
-            'next .folderViewContent.folderViewContent--two-third': 'This area shows the learning objects for the course.',
-        },
-        {
-					'next .folderView__action.fv-is-play': 'Click here to start or play the selected learning object.',
-					'shape': 'circle',
-				},
-				{
-					'next .folderView__action.fv-is-tracking': 'This opens the tracking details for your progress.',
-					'shape': 'circle',
-				},
-				{
-					' .folderView__status': 'This icon shows the status of the learning object — like Passed, Attempted, or Not Attempted.',
-					'shape': 'circle',
-				}
-			];
-
-			enjoyhint_instance.set(courseMenuHintSteps);
-			enjoyhint_instance.run();
+			courseMenuTour.drive();
 		};
 
     // ===== Run Tour Once Per User =====

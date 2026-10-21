@@ -31,6 +31,52 @@ $htmlData = '';
     };
     $closeCard = '</div></section>';
 
+    // Documents upload: one file control (same field/checkbox/hidden names Form::getExtendedFileField used)
+    $docPath = '/appLms/' . trim(FormaLms\lib\Get::sett('pathcourse'), '/\\') . '/';
+    $docMaxMb = min(iniSizeToMb(ini_get('post_max_size')), iniSizeToMb(ini_get('upload_max_filesize')));
+    $docField = function ($label, $id, $stored, $exts) use ($docPath, $docMaxMb) {
+        $esc = fn($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
+        $name = $meta = '';
+        $thumb = '<span class="t365-doc__ph" data-doc-ph><i data-lucide="image-off" aria-hidden="true"></i></span>';
+        $empty = $stored === false || $stored === null || $stored === '';
+        if (!$empty) {
+            $name = preg_replace('/^(?:(?:\d+_)?' . preg_quote($id, '/') . '_\d+_\d+_)+/', '', basename($stored));
+            $abs = _files_ . $docPath . basename($stored);
+            if (is_file($abs)) {
+                $ext = strtolower(pathinfo($abs, PATHINFO_EXTENSION));
+                $meta = strtoupper($ext) . ' &bull; ' . round(filesize($abs) / 1024, 1) . ' KB';
+                if (in_array($ext, ['jpg', 'jpeg', 'png', 'gif', 'webp'], true)) {
+                    $dim = @getimagesize($abs);
+                    if ($dim) {
+                        $meta .= ' &bull; ' . (int) $dim[0] . ' &times; ' . (int) $dim[1];
+                    }
+                    $thumb = '<img src="' . $esc($GLOBALS['where_files_relative'] . $docPath . rawurlencode(basename($stored))) . '" alt="">';
+                } else {
+                    $thumb = '<span class="t365-doc__ph"><i data-lucide="file-text" aria-hidden="true"></i></span>';
+                }
+            } else {
+                $meta = 'File not found on server';
+            }
+        }
+        $btn = $empty ? 'Upload file' : 'Replace file';
+        $out = '<div class="t365-doc" data-doc data-empty="' . ($empty ? '1' : '0') . '">'
+            . '<h3 class="t365-doc__label">' . $label . '</h3>'
+            . '<p class="t365-doc__hint">Accepted formats: ' . $esc($exts) . ' (Max. ' . (int) $docMaxMb . ' MB)</p>'
+            . '<div class="t365-doc__box"><div class="t365-doc__thumb" data-doc-thumb>' . $thumb . '</div>'
+            . '<div class="t365-doc__info">'
+            . '<div class="t365-doc__name" data-doc-name title="' . $esc($name) . '">' . ($empty ? 'No file uploaded' : $esc($name)) . '</div>'
+            . '<div class="t365-doc__meta" data-doc-meta>' . ($empty ? 'Nothing uploaded yet' : $meta) . '</div>'
+            . '<input type="file" class="t365-doc__input" id="' . $id . '" name="' . $id . '"'
+            . ($exts !== 'Any file type' ? ' accept=".jpg,.jpeg,.png"' : '') . '>'
+            . '<label for="' . $id . '" class="t365-doc__btn"><i data-lucide="upload" aria-hidden="true"></i> <span data-doc-btn>' . $btn . '</span></label>'
+            . '</div></div>';
+        if (!$empty) {
+            $out .= '<div class="t365-doc__del"><input type="checkbox" id="file_to_del_' . $id . '" name="file_to_del[' . $id . ']" value="' . $esc($stored) . '">'
+                . '<label for="file_to_del_' . $id . '">' . Lang::t('_DELETE_FILE', 'standard', 'framework') . '</label></div>';
+        }
+        return $out . Form::getHidden('old_' . $id, 'old_' . $id, $stored) . '</div>';
+    };
+
     // Category picker data. Create starts from the category selected in the course list tree,
     // edit from the course's own category; both post the chosen id as idCategory.
     $categories = $model->getCategoryForDropdown();
@@ -206,7 +252,7 @@ $htmlData = '';
         . $closeCard
 
         . $openCard('sliders-horizontal', Lang::t('_COURSE_SPECIAL_OPTION', 'course'), 'Additional limits and booking options.')
-        . Form::getTextfield(Lang::t('_MIN_NUM_SUBSCRIBE', 'course'), 'min_num_subscribe', 'min_num_subscribe', '11', $course['min_num_subscribe'])
+        . Form::getTextfield('Minimum subscriptions', 'min_num_subscribe', 'min_num_subscribe', '11', $course['min_num_subscribe'], '', '<small class="t365-cf-help">Enter 0 for unlimited</small>')
         . Form::getTextfield(Lang::t('_MAX_NUM_SUBSCRIBE', 'course'), 'max_num_subscribe', 'max_num_subscribe', '11', $course['max_num_subscribe'])
         . Form::getCheckbox(Lang::t('_ALLOW_OVERBOOKING', 'course'), 'allow_overbooking', 'allow_overbooking', '1', $course['allow_overbooking'] == 1)
         . Form::getTextfield(Lang::t('_COURSE_QUOTA', 'course'), 'course_quota', 'course_quota', '11', ($course['course_quota'] != COURSE_QUOTA_INHERIT ? $course['course_quota'] : 0))
@@ -215,15 +261,15 @@ $htmlData = '';
         . '</div>'
 
         . $openCard('paperclip', Lang::t('_DOCUMENT_UPLOAD', 'course'), 'Upload course logo and demo material.')
-        . '<div class="t365-cf-cols"><div class="t365-cf-col">'
+        . '<div class="t365-cf-cols t365-cf-cols--docs"><div class="t365-cf-col">'
         //. Form::getExtendedFilefield(Lang::t('_USER_MATERIAL', 'course'), 'course_user_material', 'course_user_material', $course["img_material"])
         //. Form::getExtendedFilefield(Lang::t('_OTHER_USER_MATERIAL', 'course'), 'course_otheruser_material', 'course_otheruser_material', $course["img_othermaterial"])
         // . Form::getTextfield(Lang::t('_SPONSOR_LINK', 'course'), 'course_sponsor_link', 'course_sponsor_link', '255', $course['linkSponsor'])
         // . Form::getExtendedFilefield(Lang::t('_PATHSPONSOR', 'configuration'), 'course_sponsor_logo', 'course_sponsor_logo', $course['imgSponsor'])
-        . Form::getExtendedFilefield(Lang::t('_COURSE_LOGO', 'course'), 'course_logo', 'course_logo', $course['img_course'],false,true,true,true,false,false,'','<br><p style="color:red;">The allowed file extensions is: (<strong>.jpeg, .jpg, .png)</strong></p>')
-        . Form::getCheckbox(Lang::t('_USE_LOGO_IN_COURSELIST', 'course'), 'use_logo_in_courselist', 'use_logo_in_courselist', 1, $course['use_logo_in_courselist'])
+        . $docField(Lang::t('_COURSE_LOGO', 'course'), 'course_logo', $course['img_course'], 'JPG, JPEG, PNG')
+        . '<div class="t365-doc__extra">' . Form::getCheckbox(Lang::t('_USE_LOGO_IN_COURSELIST', 'course'), 'use_logo_in_courselist', 'use_logo_in_courselist', 1, $course['use_logo_in_courselist']) . '</div>'
         . '</div><div class="t365-cf-col">'
-        . Form::getExtendedFilefield(Lang::t('_COURSE_DEMO', 'course'), 'course_demo', 'course_demo', $course['course_demo'])
+        . $docField(Lang::t('_COURSE_DEMO', 'course'), 'course_demo', $course['course_demo'], 'Any file type')
         . '</div></div>'
         . $closeCard);
 
@@ -421,6 +467,41 @@ $htmlData = '';
             });
         }
     });
+
+    // Documents upload: preview a newly picked file before saving
+    (function () {
+        document.querySelectorAll('[data-doc]').forEach(function (doc) {
+            var input = doc.querySelector('input[type="file"]'),
+                thumb = doc.querySelector('[data-doc-thumb]'),
+                nameEl = doc.querySelector('[data-doc-name]'),
+                metaEl = doc.querySelector('[data-doc-meta]'),
+                btn = doc.querySelector('[data-doc-btn]'),
+                del = doc.querySelector('.t365-doc__del input'),
+                orig = { t: thumb.innerHTML, n: nameEl.textContent, nt: nameEl.title, m: metaEl.innerHTML, b: btn.textContent },
+                url = null;
+            function fmt(f) { return f.name.split('.').pop().toUpperCase() + ' \u2022 ' + (f.size / 1024).toFixed(1) + ' KB'; }
+            input.addEventListener('change', function () {
+                if (url) { URL.revokeObjectURL(url); url = null; }
+                var f = input.files && input.files[0];
+                doc.classList.toggle('is-new', !!f);
+                if (!f) { thumb.innerHTML = orig.t; nameEl.textContent = orig.n; nameEl.title = orig.nt; metaEl.innerHTML = orig.m; btn.textContent = orig.b; return; }
+                nameEl.textContent = nameEl.title = f.name;
+                metaEl.textContent = fmt(f) + ' \u2022 selected, not saved yet';
+                btn.textContent = 'Replace file';
+                if (/^image\/(jpeg|png|gif|webp)$/.test(f.type)) {
+                    url = URL.createObjectURL(f);
+                    var img = new Image();
+                    img.onload = function () { metaEl.textContent = fmt(f) + ' \u2022 ' + img.naturalWidth + ' \u00d7 ' + img.naturalHeight + ' \u2022 not saved yet'; };
+                    img.src = url; img.alt = '';
+                    thumb.innerHTML = ''; thumb.appendChild(img);
+                } else {
+                    thumb.innerHTML = '<span class="t365-doc__ph"><i data-lucide="file-text" aria-hidden="true"></i></span>';
+                    if (window.lucide) { lucide.createIcons(); }
+                }
+            });
+            if (del) { del.addEventListener('change', function () { doc.classList.toggle('is-deleting', del.checked); }); }
+        });
+    })();
 </script>
 <style>
     /* Course create/edit form (maskcourse). Everything is scoped to .t365-cf. */
@@ -594,6 +675,9 @@ $htmlData = '';
     /* Basic Information */
     .t365-cf-cols--basic { gap: 0 40px; }
     .t365-cf .t365-cf-help { display: block; margin-top: 5px; font-size: 12px; line-height: 1.4; color: var(--cf-muted); }
+    /* in label/input grid rows, sit the helper under the input */
+    .t365-cf .form_line_l:has(> p:first-child) > .t365-cf-help { grid-column: 2; margin-top: -6px; }
+    @media (max-width: 900px) { .t365-cf .form_line_l:has(> p:first-child) > .t365-cf-help { grid-column: 1; } }
     .t365-cf-category__row { display: flex; gap: 10px; }
     .t365-cf-category__row input[readonly] { flex: 1; min-width: 0; cursor: default; background-color: var(--cf-muted-bg); }
     :is(.t365-cf, .t365-cf-catdlg) .t365-cf-btn--outline {
@@ -749,5 +833,37 @@ $htmlData = '';
         .t365-cf-card__body { padding: 12px 16px 8px; }
         .t365-cf-actions__btns { width: 100%; }
         .t365-cf-actions .t365-cf-btn { flex: 1; min-width: 0; }
+    }
+
+    /* Documents upload */
+    .t365-cf-cols--docs { gap: 0 40px; position: relative; }
+    .t365-cf-cols--docs > .t365-cf-col + .t365-cf-col { border-left: 1px solid var(--cf-border); padding-left: 40px; margin-left: -20px; }
+    .t365-doc__label { margin: 0; font-size: 15px; font-weight: 600; color: var(--cf-heading); }
+    .t365-doc__hint { margin: 2px 0 12px; font-size: 12.5px; color: var(--cf-muted); }
+    .t365-doc__box { display: flex; align-items: center; gap: 16px; padding: 14px; border: 1px solid var(--cf-border); border-radius: 12px; background: var(--cf-surface); }
+    .t365-doc__thumb { flex: 0 0 120px; width: 120px; height: 96px; border: 1px solid var(--cf-border); border-radius: 8px; background: var(--cf-muted-bg); overflow: hidden; display: flex; align-items: center; justify-content: center; }
+    .t365-doc__thumb img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .t365-doc__ph { color: var(--cf-muted); display: flex; }
+    .t365-doc__ph svg { width: 32px; height: 32px; }
+    .t365-doc__info { flex: 1 1 auto; min-width: 0; }
+    .t365-doc__name { font-size: 14px; font-weight: 500; color: var(--cf-heading); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .t365-doc__meta { margin: 2px 0 10px; font-size: 12.5px; color: var(--cf-muted); }
+    .t365-doc__input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+    .t365-doc__btn { display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 7px 14px; font-size: 13.5px; font-weight: 500; color: var(--cf-primary); background: var(--cf-surface); border: 1px solid var(--cf-primary); border-radius: 8px; cursor: pointer; }
+    .t365-doc__btn:hover { background: color-mix(in srgb, var(--cf-primary) 8%, transparent); }
+    .t365-doc__input:focus-visible + .t365-doc__btn { box-shadow: 0 0 0 3px var(--cf-focus); }
+    .t365-doc__btn svg { width: 16px; height: 16px; }
+    .t365-doc__del { display: flex; align-items: center; gap: 8px; margin: 12px 0 4px; }
+    .t365-doc__del input { margin: 0; flex: 0 0 auto; }
+    .t365-doc__del label { margin: 0; font-size: 14px; cursor: pointer; color: var(--cf-heading); }
+    .t365-doc.is-deleting .t365-doc__box { opacity: .55; }
+    .t365-doc.is-new .t365-doc__meta { color: var(--cf-primary); }
+    .t365-doc__extra { margin-top: 8px; }
+    @media (max-width: 900px) {
+        .t365-cf-cols--docs > .t365-cf-col + .t365-cf-col { border-left: 0; padding-left: 0; margin-left: 0; margin-top: 24px; }
+    }
+    @media (max-width: 480px) {
+        .t365-doc__box { flex-direction: column; align-items: stretch; }
+        .t365-doc__thumb { flex-basis: auto; width: 100%; }
     }
 </style>

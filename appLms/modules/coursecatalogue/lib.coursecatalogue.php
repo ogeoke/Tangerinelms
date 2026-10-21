@@ -282,9 +282,11 @@ function displayCourseList(&$url, $order_type)
         if (must_search_filter()) {
             $s_searched = get_searched('simple_search', '');
             if ($s_searched != '') {
-                $cinfo['code'] = preg_replace('/' . $s_searched . '/i', '<b class="filter_evidence">' . $s_searched . '</b>', $cinfo['code']);
-                $cinfo['name'] = preg_replace('/' . $s_searched . '/i', '<b class="filter_evidence">' . $s_searched . '</b>', $cinfo['name']);
-                $cinfo['description'] = preg_replace('/' . $s_searched . '/i', '<b class="filter_evidence">' . $s_searched . '</b>', $cinfo['description']);
+                $pattern = '/' . preg_quote($s_searched, '/') . '/i';
+                $replacement = '<b class="filter_evidence">' . htmlspecialchars($s_searched, ENT_QUOTES, 'UTF-8') . '</b>';
+                foreach (['code', 'name', 'description'] as $field) {
+                    $cinfo[$field] = preg_replace_callback($pattern, fn () => $replacement, $cinfo[$field]);
+                }
             }
         }
         $cinfo['theacher_list'] = getSubscribed($cinfo['idCourse'], false, 6, true);

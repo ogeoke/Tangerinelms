@@ -582,7 +582,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
                 return;
             }
-            $savefile = $session->get('idCourse') . '_' . mt_rand(0, 100) . '_' . time() . '_' . $_FILES['attach']['name'];
+            $savefile = $session->get('idCourse') . '_' . mt_rand(0, 100) . '_' . time() . '_' . sanitize_filename($_FILES['attach']['name']);
             if (!file_exists(_files_ . _PATH_COURSE . $savefile)) {
                 sl_open_fileoperations();
                 if (!sl_upload($_FILES['attach']['tmp_name'], _PATH_COURSE . $savefile)) {
@@ -697,7 +697,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
                 return;
             }
-            $savefile = $session->get('idCourse') . '_' . mt_rand(0, 100) . '_' . time() . '_' . $_FILES['attach']['name'];
+            $savefile = $session->get('idCourse') . '_' . mt_rand(0, 100) . '_' . time() . '_' . sanitize_filename($_FILES['attach']['name']);
             if (!file_exists(_files_ . _PATH_COURSE . $savefile)) {
                 sl_open_fileoperations();
                 if (!sl_upload($_FILES['attach']['tmp_name'], _PATH_COURSE . $savefile)) {

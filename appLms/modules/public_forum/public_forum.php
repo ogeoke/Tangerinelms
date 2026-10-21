@@ -1813,7 +1813,7 @@ function save_file($file)
     $path = '/appLms/' . FormaLms\lib\Get::sett('pathforum');
 
     if ($file['name'] != '') {
-        $savefile = PUBLIC_FORUM_COURSE_ID . '_' . rand(0, 100) . '_' . time() . '_' . $file['name'];
+        $savefile = PUBLIC_FORUM_COURSE_ID . '_' . rand(0, 100) . '_' . time() . '_' . sanitize_filename($file['name']);
         if (!file_exists(_files_ . $path . $savefile)) {
             sl_open_fileoperations();
             if (!sl_upload($file['tmp_name'], $path . $savefile)) {

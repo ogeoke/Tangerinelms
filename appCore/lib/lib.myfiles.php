@@ -253,7 +253,7 @@ class MyFile
         // if the area need custom management the file can be manipulated here
         switch ($area) {
             default:
-                $savefile = $this->id_user . '_' . mt_rand(0, 100) . '_' . time() . '_' . $file_descriptor['name'];
+                $savefile = $this->id_user . '_' . mt_rand(0, 100) . '_' . time() . '_' . sanitize_filename($file_descriptor['name']);
                 if (!file_exists(_files_ . $this->getFilePath() . $savefile)) {
                     sl_open_fileoperations();
                     if (sl_upload($file_descriptor['tmp_name'], $this->getFilePath() . $savefile)) {

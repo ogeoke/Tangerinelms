@@ -38,7 +38,7 @@ function _encode($data)
 } //{ return urlencode(Util::serialize($data)); }
 function _decode($data)
 {
-  return unserialize($data);
+  return unserialize($data, ['allowed_classes' => false]);
 } //{ return Util::unserialize(urldecode($data)); }
 
 function unload_filter($temp = false)
@@ -68,7 +68,7 @@ function load_filter($id, $tempdata = false, $update = false)
   $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
 
   $row = sql_fetch_assoc(sql_query("SELECT * FROM %lms_report_filter WHERE id_filter=$id"));
-  $temp = unserialize($row['filter_data']);
+  $temp = unserialize($row['filter_data'], ['allowed_classes' => false]);
   if ($tempdata) {
     $session->set(_REPORT_SESSION, $temp);
   }
@@ -385,7 +385,7 @@ function get_report_table($url = '')
       $download_url = 'index.php?modname=report&amp;op=download_report&amp;idrep='.  (int)$id;
       $report_status = $row['report_status'];
       $file_path = $row['file_path'];
-      $file_paths = !empty($file_path) ? unserialize($file_path) : false;
+      $file_paths = !empty($file_path) ? unserialize($file_path, ['allowed_classes' => false]) : false;
 
       $downloadbutton ='';
       switch($report_status){
@@ -1603,7 +1603,7 @@ function download_report(){
     $file_path = $report['file_path'];
 
     if($reportStatus == 'completed' && !empty($file_path)){
-      $filePaths = unserialize($file_path);
+      $filePaths = unserialize($file_path, ['allowed_classes' => false]);
       $fileName = $filePaths[$downloadType];
       $filePath = $report_store_folder . '/' . $fileName;
 

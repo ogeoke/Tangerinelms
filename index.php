@@ -20,6 +20,7 @@ if (
 }
 ini_set('session.cookie_secure', '1');
 ini_set('session.cookie_httponly', '1');
+header('Cache-Control: no-store, no-cache, must-revalidate');
 
 date_default_timezone_set('Africa/Lagos');
 

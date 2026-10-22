@@ -1339,7 +1339,11 @@ function getSpecialUsersMenu()
 
 function getHiddenMenuItems()
 {
-    return ["_TRANSACTION"];
+    $hidden = ["_TRANSACTION"];
+    if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
+        $hidden[] = '_MOBILE_APP_SETTINGS';
+    }
+    return $hidden;
 }
 
 function isSpecialUser($userid = null)

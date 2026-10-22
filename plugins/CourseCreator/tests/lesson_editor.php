@@ -225,6 +225,11 @@ check('media: a video is served from its file, with its type', $v1['ext'] === 'w
 $m = $editor->media($ME, $id, 'file', $f1['key']);
 check('media: a file is served with its own name', $m['bytes'] === $pdf && $m['name'] === 'd.pdf');
 check('media: a key the draft does not list, a key of another kind, a bad key and another administrator get nothing', $editor->media($ME, $id, 'image', 'ffffffffffffffff') === null && $editor->media($ME, $id, 'video', $i1['key']) === null && $editor->media($ME, $id, 'image', '../../etc/passwd') === null && $editor->media($ME, $id, 'script', $i1['key']) === null && raises(function () use ($editor, $id, $i1) { $editor->media(99, $id, 'image', $i1['key']); }, \RuntimeException::class));
+$stray = ImageStore::newKey();
+$images->put($id, $stray, 'STRAY-PICTURE');
+$images->putFile($id, $stray, 'STRAY-FILE');
+$images->putVideo($id, $stray, 'mp4', $tmp . '/up_' . bin2hex(random_bytes(1)) === '' ? '' : $upload('s.mp4', $mp4)['tmp_name']);
+check('media: a file that is in the draft\'s folder but not listed in any lesson is not served (nothing is served by guessing a key)', $editor->media($ME, $id, 'image', $stray) === null && $editor->media($ME, $id, 'file', $stray) === null && $editor->media($ME, $id, 'video', $stray) === null);
 $other = $fresh();
 check('media: a key of another draft is not served', $editor->media($ME, $other, 'image', $i1['key']) === null);
 

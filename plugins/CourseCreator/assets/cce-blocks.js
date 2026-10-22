@@ -79,6 +79,14 @@
             last = now;
             onChange(now);
         }
+        var attached = false;
+        // Enter and Backspace work the same before TinyMCE has started on the field (it starts a moment after the field is made)
+        function keys(e, html) {
+            if (e.key === 'Enter' && !e.shiftKey && opts.onEnter) { e.preventDefault(); opts.onEnter(f); }
+            else if (e.key === 'Backspace' && opts.onBackspaceEmpty && !html().replace(/<br>/g, '')) { e.preventDefault(); opts.onBackspaceEmpty(f); }
+        }
+        f.addEventListener('keydown', function (e) { if (!attached) keys(e, function () { return clean(f.innerHTML); }); });
+        f.addEventListener('input', function () { if (!attached) { var now = clean(f.innerHTML); if (now !== last) { last = now; onChange(now); } } });
         function start() {
             if (!w.tinymce || !w.document.body.contains(f)) return;
             var hadFocus = w.document.activeElement === f;
@@ -101,11 +109,9 @@
                 link_context_toolbar: false,
                 setup: function (ed) {
                     richEditors.push(ed);
+                    attached = true;
                     ed.on('input change keyup undo redo', function () { changed(ed); });
-                    ed.on('keydown', function (e) {
-                        if (e.key === 'Enter' && !e.shiftKey && opts.onEnter) { e.preventDefault(); opts.onEnter(f); }
-                        else if (e.key === 'Backspace' && opts.onBackspaceEmpty && !clean(ed.getContent()).replace(/<br>/g, '')) { e.preventDefault(); opts.onBackspaceEmpty(f); }
-                    });
+                    ed.on('keydown', function (e) { keys(e, function () { return clean(ed.getContent()); }); });
                 },
                 init_instance_callback: function (ed) { if (hadFocus) ed.focus(); }
             });

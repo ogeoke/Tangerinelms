@@ -62,12 +62,12 @@ check('scorm: and says no when the converter is switched off', (new ScormExport(
 
 // --- the screens
 $scormCourseDraft = ['id' => 6, 'course_id' => 0, 'kind' => 'course', 'status' => 'draft', 'created_at' => 'now', 'course' => ['name' => 'C'], 'sources' => ['pasted' => false], 'content' => $exportDraft];
-$withScorm = renderView('course', ['token' => 'tok', 'draft' => $scormCourseDraft, 'scorm' => true]);
-$withoutScorm = renderView('course', ['token' => 'tok', 'draft' => $scormCourseDraft, 'scorm' => false]);
-check('view: the edit page offers the export when the converter is there', strpos($withScorm, 'name="export"') !== false && strpos($withScorm, 'name="scorm_version"') !== false);
-check('view: and does not when it is not', strpos($withoutScorm, 'export') === false && strpos($withoutScorm, 'SCORM') === false);
-check('view: the export button sits in the same form as the edits, so the edits are saved first', strpos($withScorm, 'name="export"') > strpos($withScorm, 'id="cc-courseform"') && strpos($withScorm, 'name="export"') < strpos($withScorm, '</form>'));
-check('view: the first button of the form is still the plain Save, so Enter never calls the AI or exports', strpos($withScorm, 'aria-hidden="true">Save</button>') < strpos($withScorm, 'name="export"') && strpos($withScorm, 'aria-hidden="true">Save</button>') < strpos($withScorm, 'name="write"'));
+$scormStart = ['id' => 6, 'rev' => 0, 'outline' => ['title' => 'C', 'description' => '', 'objectives' => [], 'modules' => []], 'limits' => [], 'sources' => false];
+$withScorm = renderView('editor', ['token' => 'tok', 'draft' => $scormCourseDraft, 'start' => $scormStart, 'scorm' => true, 'aiWrite' => true]);
+$withoutScorm = renderView('editor', ['token' => 'tok', 'draft' => $scormCourseDraft, 'start' => $scormStart, 'scorm' => false, 'aiWrite' => true]);
+check('view: the editor offers the export when the converter is there (its script shows the button, and the form it posts is on the page)', strpos($withScorm, '&quot;scorm&quot;:true') !== false && strpos($withScorm, 'id="ccx-export-form"') !== false && strpos($withScorm, 'name="scorm_version"') !== false && strpos($withScorm, 'alms/coursecreator/editorexport') !== false);
+check('view: and does not when it is not (the script is told so)', strpos($withoutScorm, '&quot;scorm&quot;:false') !== false);
+check('view: the export form carries the token and the draft id, and posts only when the editor has saved (the script saves first)', strpos($withScorm, 'name="token" value="tok"') !== false && strpos($withScorm, 'name="id" value="6"') !== false && strpos((string)file_get_contents(__DIR__ . '/../assets/cce-app.js'), "CCE.flush().then(function () { submitForm('ccx-export-form'") !== false);
 $made = renderView('draft', ['token' => 'tok', 'scorm' => true, 'draft' => ['course_id' => 88, 'status' => 'used'] + $scormCourseDraft]);
 check('view: a made course offers the export as its own small form with the token', strpos($made, 'alms/coursecreator/exportscorm') !== false && strpos($made, 'value="tok"') !== false && strpos($made, 'name="id" value="6"') !== false);
 check('view: a made course without the converter does not', strpos(renderView('draft', ['token' => 'tok', 'scorm' => false, 'draft' => ['course_id' => 88, 'status' => 'used'] + $scormCourseDraft]), 'exportscorm') === false);

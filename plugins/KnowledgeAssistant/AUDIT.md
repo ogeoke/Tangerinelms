@@ -32,9 +32,10 @@ The first column is checked by a test: an event type in the code that is not lis
 | `course_creator.faq_extended` | course | success | answers of a draft added to an FAQ that exists | course, draft, FAQ title, count |
 | `course_creator.questions_dismissed` | course | success | learner questions set aside | course, how many |
 | `course_creator.image_made` | course | success | a picture made with AI for a lesson | draft, lesson number, whether it replaced one |
-| `course_creator.image_uploaded` | course | success | the author uploaded a picture for a lesson | draft, lesson number, whether it replaced one |
+| `course_creator.image_uploaded` | course | success | the author uploaded a picture into a lesson in the lesson editor | draft, kind (jpg), size in bytes; never the name |
+| `course_creator.video_uploaded` | course | success | the author uploaded a video into a lesson in the lesson editor | draft, kind (mp4 or webm), size in bytes; never the name or the link |
 | `course_creator.image_removed` | course | success | a picture removed from a lesson | draft, lesson number |
-| `course_creator.file_attached` | course | success | a file attached to a lesson for learners to download | draft, lesson number, kind of file (pdf, docx, ...), size in bytes; never the name or content |
+| `course_creator.file_attached` | course | success | a file added to a lesson for learners to download (in the lesson editor) | draft, kind of file (pdf, docx, ...), size in bytes; never the name or content |
 | `course_creator.file_removed` | course | success | a file taken off a lesson | draft, lesson number |
 | `course_creator.scorm_exported` | course | success | a course draft exported as a SCORM package | draft, counts |
 | `course_creator.draft_discarded` | course | success | a draft thrown away | course, draft, kind |

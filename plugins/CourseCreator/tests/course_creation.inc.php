@@ -317,19 +317,16 @@ $courseDraftForView = ['id' => 6, 'course_id' => 0, 'kind' => 'course', 'status'
     'title' => $evil, 'description' => $evil . "\n\nMore", 'objectives' => [$evil, 'b', 'c'], 'brief' => 'x', 'audience' => '', 'level' => 'beginner', 'material' => '',
     'modules' => [['title' => $evil, 'lessons' => [['title' => $evil, 'summary' => $evil, 'body' => $evil . ' written text of the lesson'], ['title' => 'Second', 'summary' => '', 'body' => '']]]],
 ]];
-$courseView = renderView('course', ['token' => 'tok', 'draft' => $courseDraftForView]);
-check('view: the edit page shows no raw markup from the AI', strpos($courseView, '<script>') === false && strpos($courseView, '&lt;script&gt;') !== false);
-check('view: the edit page carries the token and the draft id', strpos($courseView, 'value="tok"') !== false && strpos($courseView, 'name="id" value="6"') !== false);
-check('view: the first button of the edit form is a plain Save, not a call to the AI', strpos($courseView, 'aria-hidden="true">Save</button>') !== false && strpos($courseView, 'aria-hidden="true">Save</button>') < strpos($courseView, 'name="write"'));
-check('view: every lesson has its own write button with its place', strpos($courseView, 'name="write" value="0-0"') !== false && strpos($courseView, 'name="write" value="0-1"') !== false);
-check('view: with streaming on, the form asks the script to stream and the script is loaded', strpos($courseView, 'id="cc-courseform" enctype="multipart/form-data" data-stream="1"') !== false && strpos($courseView, '/plugins/CourseCreator/assets/coursecreator-stream.js?v=') !== false);
-\FormaLms\lib\Get::$settings['knowledgeassistant_streaming'] = 'off';
-$noStreamView = renderView('course', ['token' => 'tok', 'draft' => $courseDraftForView]);
-unset(\FormaLms\lib\Get::$settings['knowledgeassistant_streaming']);
-check('view: with streaming off, the form does not ask for it and the Write button is the ordinary one', strpos($noStreamView, 'data-stream') === false && strpos($noStreamView, 'name="write" value="0-0"') !== false);
-check('view: the edit page says the course is made closed and that the AI can be wrong', stripos($courseView, 'in preparation') !== false && stripos($courseView, 'can be wrong') !== false);
+$editorStart = ['id' => 6, 'rev' => 3, 'outline' => ['title' => $evil, 'description' => $evil, 'objectives' => [$evil], 'modules' => [['title' => $evil, 'lessons' => [['lid' => 'a0000001', 'title' => $evil, 'summary' => $evil, 'written' => true]]]]],
+    'limits' => ['image_bytes' => 8000000, 'video_bytes' => 104857600, 'video_server_limit' => 0, 'file_bytes' => 10485760, 'files' => 5, 'images' => 30, 'videos' => 6, 'file_kinds' => 'PDF'], 'sources' => false];
+$courseView = renderView('editor', ['token' => 'tok', 'draft' => $courseDraftForView, 'start' => $editorStart, 'scorm' => true, 'aiWrite' => true]);
+check('view: the editor page shows no raw markup from the AI (not in the page, not in the data it hands to its script)', strpos($courseView, '<script>') === false && strpos($courseView, '&lt;script&gt;') !== false && substr_count($courseView, '<script') === 3);
+check('view: the editor hands its script the token, the draft, the rev and the limits', strpos($courseView, '&quot;token&quot;:&quot;tok&quot;') !== false && strpos($courseView, '&quot;id&quot;:6') !== false && strpos($courseView, '&quot;rev&quot;:3') !== false && strpos($courseView, '&quot;video_bytes&quot;:104857600') !== false && strpos($courseView, '&quot;scorm&quot;:true') !== false);
+check('view: the three scripts of the editor are loaded, in order, with a version', preg_match('#cce-core\.js\?v=\d+.*cce-blocks\.js\?v=\d+.*cce-app\.js\?v=\d+#s', $courseView) === 1);
+check('view: the forms that make the course and the SCORM package carry the token and the draft id', strpos($courseView, 'id="ccx-create-form"') !== false && strpos($courseView, 'id="ccx-export-form"') !== false && substr_count($courseView, 'name="token" value="tok"') >= 3 && substr_count($courseView, 'name="id" value="6"') >= 3);
+check('view: the editor says the course is made closed and that the AI can be wrong, and needs JavaScript', stripos($courseView, 'in preparation') !== false && stripos($courseView, 'can be wrong') !== false && stripos($courseView, 'needs JavaScript') !== false);
 check('view: without source material the page warns to check the facts', stripos($courseView, 'No source material') !== false);
-check('view: there is a create button that asks first', strpos($courseView, 'name="create"') !== false && strpos($courseView, 'confirm(') !== false);
+check('view: the texts of the scripts are given to them, in the language of the LMS', strpos($courseView, 'data-texts=') !== false && strpos($courseView, 'Start building the lesson') !== false);
 $madeView = renderView('draft', ['token' => 'tok', 'draft' => ['course_id' => 88, 'status' => 'used'] + $courseDraftForView]);
 check('view: a made course links to the course administration', strpos($madeView, 'alms/course/modcourse&amp;id_course=88') !== false && strpos($madeView, '<script>') === false);
 $showNoCreate = renderView('show', ['token' => 'tok', 'courseId' => 0, 'levels' => ['easy'], 'courseLevels' => ['beginner'], 'courses' => [], 'overview' => null, 'canCreate' => false, 'openCourses' => []]);

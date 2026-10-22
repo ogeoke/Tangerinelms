@@ -258,6 +258,23 @@ foreach ($plugins as $module => $dir) {
 if (Text::key('Summarise') !== Text::key('Summarise') || Text::key('Summarise', 'coursecreator') === Text::key('Summarise')) {
     $problems[] = 'Text::key() is not stable or does not separate the plugins';
 }
+// the texts of the screens this work restyled outside the plugins (the user selector, the report builder's columns step) are English keys added by a
+// migration: every key those screens use must be in it, or it cannot be translated in the Language management
+$coreRoot = dirname($root, 1);
+$migration = (string)@file_get_contents($coreRoot . '/Migrations/Version20261022000001.php');
+$coreScreens = ['standard' => $coreRoot . '/appCore/views/multiuserselector/show.html.twig', 'report' => $coreRoot . '/appLms/admin/modules/report/report_columns_design.php'];
+foreach ($coreScreens as $module => $file) {
+    $source = (string)@file_get_contents($file);
+    if ($source === '') {
+        continue;   // a copy of the plugins without the rest of the LMS
+    }
+    preg_match_all($module === 'report' ? "/report_design_text\\(\\\$lang,\\s*'(_[A-Z0-9_]+)'/" : "/\\bm\\.t\\('(_[A-Z0-9_]+)'/", $source, $used);
+    foreach (array_unique($used[1]) as $key) {
+        if ($key !== '_USER' && strpos($migration, "['$module', '$key', ") === false) {
+            $problems[] = "the text $key of $file is not in Migrations/Version20261022000001.php, so the Language management cannot translate it";
+        }
+    }
+}
 foreach ($problems as $p) {
     echo "FAIL: $p\n";
 }

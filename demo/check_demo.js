@@ -109,6 +109,23 @@ const bodyText = async (page) => (await page.innerText('body').catch(() => '')).
         await admin.waitForTimeout(1000);
         ok('the course planner (opened from the AI symbol on the New course form) plans a whole course', /coursecreator\/course/.test(admin.url()) && stillSignedIn(admin), admin.url());
         await shot(admin, 'admin-plan');
+        // the lesson editor: blocks, a picture, a preview, and a course made from them with its lessons in the course tree
+        await admin.waitForSelector('.ccx-top', { timeout: 8000 }).catch(() => {});
+        ok('the plan opens in the lesson editor (outline on the left, the lesson in the middle)', (await admin.locator('.ccx-side .ccx-lesson').count()) >= 3 && (await admin.locator('.ccx-lessontitleinput').count()) === 1, admin.url());
+        await admin.locator('.ccx-addbar .ccx-btn.is-primary').click();
+        await admin.locator('.ccx-picker .ccx-pick', { hasText: /^Text$/ }).click();
+        await admin.locator('.ccx-block[data-type=text] .ccx-rich').click();
+        await admin.keyboard.type('Lift with your legs, not your back.');
+        await admin.waitForFunction(() => /All changes saved/.test((document.querySelector('.ccx-status') || {}).textContent || ''), null, { timeout: 15000 }).catch(() => {});
+        ok('a text block is added and saved by itself', /All changes saved/.test(await admin.locator('.ccx-status').innerText()));
+        await admin.locator('.ccx-top .ccx-btn', { hasText: 'Preview' }).click();
+        const previewText = await admin.frameLocator('.ccx-frame').locator('body').innerText({ timeout: 10000 }).catch(() => '');
+        ok('the preview shows the lesson as a learner will see it', /Lift with your legs/.test(previewText), previewText.slice(0, 120));
+        await shot(admin, 'admin-editor-preview');
+        await admin.keyboard.press('Escape');
+        admin.once('dialog', d => d.accept());
+        await Promise.all([admin.waitForNavigation({ timeout: 60000 }).catch(() => {}), admin.locator('.ccx-top .ccx-btn.is-primary').click()]);
+        ok('the course is made from the blocks (closed, in preparation)', /The course was created/.test(await bodyText(admin)), (await bodyText(admin)).slice(0, 200));
 
         await admin.goto(base + '/appLms/index.php?r=alms/admininsights/show');
         await admin.fill('#ai-question', 'Who has not started a course?');

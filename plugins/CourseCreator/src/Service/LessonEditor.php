@@ -26,6 +26,8 @@ class LessonEditor
     /** most pictures, videos in one lesson (the files follow the platform's setting) */
     public const MAX_IMAGES = 30;
     public const MAX_VIDEOS = 6;
+    /** most bytes of uploaded pictures, videos and files one draft may hold (the disk is not for storing a library) */
+    public const MAX_DRAFT_BYTES = 3221225472;
 
     private $drafts;
     private $images;
@@ -150,6 +152,9 @@ class LessonEditor
         $tmp = (string)($upload['tmp_name'] ?? '');
         $name = (string)($upload['name'] ?? '');
         $lesson = $draft['content']['modules'][$m]['lessons'][$l];
+        if (self::draftBytes($draft['content']) + max(0, (int)($upload['size'] ?? 0)) > self::MAX_DRAFT_BYTES) {
+            throw new \InvalidArgumentException('This course already holds as many uploaded pictures, videos and files as one draft may. Remove some before adding more.');
+        }
         $key = ImageStore::newKey();
         $stored = [];
         if ($kind === 'image') {
@@ -314,6 +319,21 @@ class LessonEditor
         $events = ['image' => ['Course Creator Image Uploaded', 'Picture uploaded for a lesson', 'course_creator.image_uploaded'], 'video' => ['Course Creator Video Uploaded', 'Video uploaded for a lesson', 'course_creator.video_uploaded'], 'file' => ['Course Creator File Attached', 'File attached to a lesson', 'course_creator.file_attached']];
         [$action, $summary, $type] = $events[$kind];
         AiAudit::record($action, $summary, $type, 'course', ['course', null, $courseName, 'Course'], ['Draft' => (string)$draftId, 'Kind' => (string)($row['ext'] ?? $kind), 'Size' => (int)($row['size'] ?? 0) . ' bytes'], AiAudit::SUCCESS, []);
+    }
+
+    /** the bytes of every picture, video and file the lessons of the draft list (pictures count what they were drawn to, not what was sent) */
+    private static function draftBytes(array $content): int
+    {
+        $total = 0;
+        foreach (Editor::videoRows($content) as $video) {
+            $total += (int)$video['size'];
+        }
+        foreach (CourseDraft::fileRows($content) as $file) {
+            $total += (int)$file['size'];
+        }
+        $total += count(Editor::allMediaKeys($content)['image']) * 400000;
+
+        return $total;
     }
 
     private static function title(string $name, string $fallback): string

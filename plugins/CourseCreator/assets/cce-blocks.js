@@ -49,69 +49,70 @@
         return /^(https?:\/\/[^\s\/?#]+|mailto:|tel:)/i.test(url) ? url : '';
     };
 
-    var toolbar = null;
-    var activeRich = null;
-    function ensureToolbar() {
-        if (toolbar) return toolbar;
-        var linkInput = el('input', {type: 'url', class: 'ccx-linkinput', placeholder: 'https://', 'aria-label': tr('Address of the link')});
-        var linkRow = el('div', {class: 'ccx-linkrow', hidden: true}, [linkInput,
-            el('button', {type: 'button', class: 'ccx-mini', text: tr('Add link'), onclick: function () {
-                var url = CCE.safeUrl(linkInput.value);
-                if (!url) { linkInput.classList.add('is-bad'); return; }
-                linkInput.classList.remove('is-bad');
-                if (activeRich) { activeRich.focus(); restoreSelection(); document.execCommand('createLink', false, url); activeRich.dispatchEvent(new Event('input', {bubbles: true})); }
-                linkRow.hidden = true; linkInput.value = '';
-            }})]);
-        var saved = null;
-        function save() { var s = w.getSelection(); saved = s && s.rangeCount ? s.getRangeAt(0).cloneRange() : null; }
-        function restoreSelection() { if (saved) { var s = w.getSelection(); s.removeAllRanges(); s.addRange(saved); } }
-        function cmd(name) {
-            return function () { if (!activeRich) return; activeRich.focus(); document.execCommand(name, false, null); activeRich.dispatchEvent(new Event('input', {bubbles: true})); };
-        }
-        var bar = el('div', {class: 'ccx-ftoolbar', role: 'toolbar', 'aria-label': tr('Text formatting'), hidden: true}, [
-            el('div', {class: 'ccx-ftools'}, [
-                CCE.iconButton('bold', tr('Bold'), cmd('bold')), CCE.iconButton('italic', tr('Italic'), cmd('italic')), CCE.iconButton('underline', tr('Underline'), cmd('underline')),
-                CCE.iconButton('link', tr('Link'), function () { save(); linkRow.hidden = !linkRow.hidden; if (!linkRow.hidden) linkInput.focus(); }),
-                CCE.iconButton('eraser', tr('Remove formatting'), function () { if (!activeRich) return; activeRich.focus(); document.execCommand('removeFormat'); document.execCommand('unlink'); activeRich.dispatchEvent(new Event('input', {bubbles: true})); })
-            ]), linkRow
-        ]);
-        bar.addEventListener('mousedown', function (e) { if (e.target.tagName !== 'INPUT') e.preventDefault(); });
-        CCE.root.appendChild(bar);
-        toolbar = bar;
-        return bar;
+    // rich(html, onChange, {label, placeholder, onEnter, onBackspaceEmpty, small}) -> the field.
+    // The text editor is the LMS's own TinyMCE (the one the LMS page already loads, with its skin),
+    // used inline so a lesson can hold many fields without an iframe each. It is set up like the
+    // LMS's forma.js (silver theme, no branding, the same URL settings); only what the server keeps
+    // is allowed, so what the author sees is what is stored.
+    var richEditors = [];
+    function disposeDetached() {
+        richEditors = richEditors.filter(function (ed) {
+            var node = ed.getElement && ed.getElement();
+            if (node && w.document.body.contains(node)) return true;
+            try { ed.remove(); } catch (e) { /* already gone */ }
+            return false;
+        });
     }
-    function placeToolbar(field) {
-        var bar = ensureToolbar();
-        var host = CCE.root.getBoundingClientRect();
-        var r = field.getBoundingClientRect();
-        bar.hidden = false;
-        var top = r.top - host.top - bar.offsetHeight - 6;
-        bar.style.top = Math.max(4, top) + 'px';
-        bar.style.left = Math.max(4, Math.min(r.left - host.left, host.width - bar.offsetWidth - 4)) + 'px';
+    if (w.MutationObserver) {
+        var disposeTimer = null;
+        new w.MutationObserver(function () { clearTimeout(disposeTimer); disposeTimer = setTimeout(disposeDetached, 200); })
+            .observe(w.document.body, {childList: true, subtree: true});
     }
-    document.addEventListener('focusin', function (e) {
-        if (e.target && e.target.classList && e.target.classList.contains('ccx-rich')) { activeRich = e.target; placeToolbar(e.target); }
-        else if (toolbar && !toolbar.contains(e.target)) { toolbar.hidden = true; activeRich = null; }
-    });
-    document.addEventListener('scroll', function () { if (activeRich && toolbar && !toolbar.hidden) placeToolbar(activeRich); }, true);
-
-    // rich(html, onChange, {label, placeholder, onEnter, small}) -> the field
     CCE.rich = function (html, onChange, opts) {
         opts = opts || {};
-        var f = el('div', {class: 'ccx-rich' + (opts.small ? ' is-small' : ''), contenteditable: 'true', role: 'textbox', 'aria-multiline': 'true', 'aria-label': opts.label || tr('Text'), 'data-placeholder': opts.placeholder || tr('Write here…'), spellcheck: 'true'});
+        var f = el('div', {class: 'ccx-rich' + (opts.small ? ' is-small' : ''), role: 'textbox', 'aria-multiline': 'true', 'aria-label': opts.label || tr('Text'), 'data-placeholder': opts.placeholder || tr('Write here…')});
         f.innerHTML = clean(html);
-        f.addEventListener('input', function () { onChange(f.innerHTML); });
-        f.addEventListener('paste', function (e) {
-            e.preventDefault();
-            var text = (e.clipboardData || w.clipboardData).getData('text/plain');
-            document.execCommand('insertText', false, text);
-        });
-        f.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter') {
-                e.preventDefault();
-                if (opts.onEnter && !e.shiftKey) opts.onEnter(f); else document.execCommand('insertLineBreak');
-            } else if (e.key === 'Backspace' && opts.onBackspaceEmpty && f.textContent === '') { e.preventDefault(); opts.onBackspaceEmpty(f); }
-        });
+        var last = f.innerHTML;
+        function changed(ed) {
+            var now = clean(ed.getContent());
+            if (now === last) return;
+            last = now;
+            onChange(now);
+        }
+        function start() {
+            if (!w.tinymce || !w.document.body.contains(f)) return;
+            var hadFocus = w.document.activeElement === f;
+            w.tinymce.init({
+                target: f,
+                inline: true,
+                theme: 'silver',
+                branding: false,
+                menubar: false,
+                relative_urls: true,
+                remove_script_host: false,
+                forced_root_block: false,
+                // only what a text field may hold; the server checks it again
+                valid_elements: 'b/strong,i/em,u,a[href|target=_blank|rel=noopener],br',
+                paste_as_text: true,
+                plugins: 'link',
+                toolbar: 'bold italic underline | link | removeformat',
+                link_title: false,
+                target_list: false,
+                link_context_toolbar: false,
+                setup: function (ed) {
+                    richEditors.push(ed);
+                    ed.on('input change keyup undo redo', function () { changed(ed); });
+                    ed.on('keydown', function (e) {
+                        if (e.key === 'Enter' && !e.shiftKey && opts.onEnter) { e.preventDefault(); opts.onEnter(f); }
+                        else if (e.key === 'Backspace' && opts.onBackspaceEmpty && !clean(ed.getContent()).replace(/<br>/g, '')) { e.preventDefault(); opts.onBackspaceEmpty(f); }
+                    });
+                },
+                init_instance_callback: function (ed) { if (hadFocus) ed.focus(); }
+            });
+        }
+        // a field is made before it is on the page; start the editor once it is
+        f.setAttribute('contenteditable', 'true');
+        setTimeout(start, 0);
         return f;
     };
 

@@ -33,7 +33,7 @@
 .ccx-iconbtn { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: var(--ccx-muted); cursor: pointer; }
 .ccx-iconbtn:hover { background: var(--ccx-soft); color: var(--ccx-ink); }
 .ccx-icon { display: inline-flex; flex: none; }
-.ccx .ccx-input, .ccx .ccx-select, .ccx .ccx-textarea, .ccx .ccx-linkinput { width: 100%; min-height: 38px; padding: 6px 10px; border: 1px solid var(--ccx-line); border-radius: 8px; background: #fff; font: inherit; color: var(--ccx-ink); }
+.ccx .ccx-input, .ccx .ccx-select, .ccx .ccx-textarea { width: 100%; min-height: 38px; padding: 6px 10px; border: 1px solid var(--ccx-line); border-radius: 8px; background: #fff; font: inherit; color: var(--ccx-ink); }
 .ccx .ccx-input.is-big { font-size: 20px; font-weight: 600; min-height: 46px; }
 .ccx .ccx-input:focus, .ccx .ccx-select:focus, .ccx .ccx-textarea:focus { border-color: var(--ccx-accent); outline: 2px solid color-mix(in srgb, var(--ccx-accent) 30%, transparent); }
 .ccx .ccx-select { width: auto; min-width: 160px; }
@@ -106,15 +106,6 @@
 .ccx-rich:focus { outline: 2px solid color-mix(in srgb, var(--ccx-accent) 35%, transparent); border-color: var(--ccx-accent); }
 .ccx-rich:empty::before { content: attr(data-placeholder); color: #8b958f; pointer-events: none; }
 .ccx-rich a { color: var(--ccx-accent); text-decoration: underline; }
-.ccx-ftoolbar { position: absolute; z-index: 40; background: #1f2a24; color: #fff; border-radius: 8px; padding: 4px; box-shadow: 0 6px 20px rgba(0, 0, 0, .25); }
-.ccx-ftoolbar[hidden] { display: none; }
-.ccx-ftools { display: flex; gap: 2px; }
-.ccx-ftoolbar .ccx-iconbtn { color: #fff; opacity: 1; }
-.ccx-ftoolbar .ccx-iconbtn:hover { background: rgba(255, 255, 255, .15); color: #fff; }
-.ccx-linkrow { display: flex; gap: 6px; padding: 6px 2px 2px; }
-.ccx-linkrow[hidden] { display: none; }
-.ccx-linkrow .ccx-linkinput { min-width: 220px; min-height: 30px; }
-.ccx-linkrow .is-bad { border-color: #ff8a8a; }
 .ccx-mini { border: 0; border-radius: 6px; background: var(--ccx-accent); color: #fff; padding: 4px 10px; cursor: pointer; font: inherit; }
 
 /* the kinds of block */

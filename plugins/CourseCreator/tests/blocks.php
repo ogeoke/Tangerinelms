@@ -77,7 +77,7 @@ foreach ($links as $url => [$provider, $id]) {
     $r = Blocks::videoLink($url);
     check("video link: $url", $r === ['provider' => $provider, 'vid' => $id], json_encode($r));
 }
-foreach (['https://evil.com/?v=dQw4w9WgXcQ', 'https://youtube.com.evil.com/watch?v=dQw4w9WgXcQ', 'https://evil.com/youtube.com/watch?v=dQw4w9WgXcQ', 'javascript:alert(1)', 'https://www.youtube.com/watch?v=short', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ"onload="x', 'https://vimeo.com/abc', '', 'https://www.youtube.com/', 'ftp://youtube.com/watch?v=dQw4w9WgXcQ'] as $bad) {
+foreach (['https://evilyoutube.com/watch?v=dQw4w9WgXcQ', 'https://notvimeo.com/123456789', 'https://evil.youtube.com/watch?v=dQw4w9WgXcQ', 'https://evil.com/?v=dQw4w9WgXcQ', 'https://youtube.com.evil.com/watch?v=dQw4w9WgXcQ', 'https://evil.com/youtube.com/watch?v=dQw4w9WgXcQ', 'javascript:alert(1)', 'https://www.youtube.com/watch?v=short', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ"onload="x', 'https://vimeo.com/abc', '', 'https://www.youtube.com/', 'ftp://youtube.com/watch?v=dQw4w9WgXcQ'] as $bad) {
     check("video link refused: $bad", Blocks::videoLink($bad) === null, json_encode(Blocks::videoLink($bad)));
 }
 

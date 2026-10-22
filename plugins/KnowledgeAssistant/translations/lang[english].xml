@@ -17,6 +17,9 @@
                 <key id="knowledgeassistant&amp;_KNOWLEDGE_ASSISTANT" attributes="" save_date="2026-08-28 00:00:00">
                     <![CDATA[Knowledge AI Assistant]]>
                 </key>
+                <key id="knowledgeassistant&amp;_AI_USAGE_LIMITS" attributes="" save_date="2026-10-22 00:00:00">
+                    <![CDATA[AI Usage And Limits]]>
+                </key>
             </module>
 
             <module id="standard">

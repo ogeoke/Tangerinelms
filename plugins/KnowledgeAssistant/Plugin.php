@@ -85,6 +85,7 @@ class Plugin extends \FormaPlugin
         self::registerRequests();
         parent::registerAdminPermissions('/framework/admin/knowledgeassistant/', self::ADMIN_PERMISSIONS);
         self::ensureLmsMenuIcon();
+        self::ensureUsageMenu();
     }
 
     public static function update($pluginName = null, $pluginVersion = null)
@@ -96,6 +97,7 @@ class Plugin extends \FormaPlugin
         self::registerRequests();
         parent::registerAdminPermissions('/framework/admin/knowledgeassistant/', self::ADMIN_PERMISSIONS);
         self::ensureLmsMenuIcon();
+        self::ensureUsageMenu();
         return true;
     }
 
@@ -133,6 +135,30 @@ class Plugin extends \FormaPlugin
             ],
             ['moduleName' => 'knowledgeassistant', 'defaultName' => '_KNOWLEDGE_ASSISTANT', 'associatedToken' => 'view', 'mvcPath' => 'lms/knowledgeassistant/show', 'ofPlatform' => 'lms'],
             array_filter([$acl->getGroupST('/framework/level/godadmin'), $acl->getGroupST('/framework/level/admin'), $acl->getGroupST('/framework/level/user')])
+        );
+        self::ensureUsageMenu();
+    }
+
+    /**
+     * The "AI Usage And Limits" entry under Contents, next to the Knowledge AI Assistant's. Only the super administrator may open the
+     * screen (the controller checks that too), so only that level gets the menu role. Safe to run again: an entry that exists is left as it is,
+     * which is how a site that installed an earlier version gets it with the Plugin Manager's Update.
+     */
+    private static function ensureUsageMenu(): void
+    {
+        if (!empty(\CoreMenu::getByMVC('adm/knowledgeusage/usage')->idMenu)) {
+            return;
+        }
+        $acl = \FormaLms\lib\Forma::getAclManager();
+        $assistant = \CoreMenu::getByMVC('adm/knowledgeassistant/show');
+        $menu = ['name' => '_AI_USAGE_LIMITS', 'idParent' => 3, 'ofPlatform' => 'framework'];
+        if (!empty($assistant->idMenu)) {
+            $menu['sequence'] = (int)$assistant->sequence + 1;
+        }
+        self::addMenu(
+            $menu,
+            ['moduleName' => 'knowledgeusage', 'defaultName' => '_AI_USAGE_LIMITS', 'associatedToken' => 'view', 'mvcPath' => 'adm/knowledgeusage/usage', 'ofPlatform' => 'framework'],
+            array_filter([$acl->getGroupST(ADMIN_GROUP_GODADMIN)])
         );
     }
 

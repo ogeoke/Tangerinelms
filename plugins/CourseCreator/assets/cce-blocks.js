@@ -258,7 +258,7 @@
                         b.items.splice(i + 1, 0, ''); ctx.changed(); draw(i + 1);
                     }, onBackspaceEmpty: function () { if (b.items.length > 1) { b.items.splice(i, 1); ctx.changed(); draw(Math.max(0, i - 1)); } }});
                     holder.appendChild(el('div', {class: 'ccx-listrow'}, [el('span', {class: 'ccx-bullet', text: b.style === 'number' ? (i + 1) + '.' : '•'}), r, CCE.iconButton('x', tr('Remove this item'), function () { if (b.items.length > 1) { b.items.splice(i, 1); } else { b.items[0] = ''; } ctx.changed(); draw(); })]));
-                    if (focus === i) setTimeout(function () { r.focus(); }, 0);
+                    if (focus === i) r.focus();
                 });
             }
             draw();
@@ -395,7 +395,7 @@
                         CCE.rich(item.html, function (v) { item.html = v; ctx.changed(); }, {label: tr('Text of item {n}', {'{n}': i + 1}), placeholder: tr('Write here…')})
                     ]);
                     holder.appendChild(card);
-                    if (focus === i) setTimeout(function () { var t = card.querySelector('input'); if (t) t.focus(); }, 0);
+                    if (focus === i) { var t = card.querySelector('input'); if (t) t.focus(); }
                 });
             }
             draw();
@@ -431,7 +431,7 @@
                     box.addEventListener('change', function () { o.correct = box.checked; ctx.changed(); });
                     var t = textInput(o.text, function (v) { o.text = v; ctx.changed(); }, {max: 200, placeholder: tr('Answer {n}', {'{n}': i + 1}), label: tr('Answer {n}', {'{n}': i + 1})});
                     holder.appendChild(el('div', {class: 'ccx-optrow'}, [el('label', {class: 'ccx-correctlabel', title: tr('This answer is correct')}, [box, el('span', {text: tr('Correct')})]), t, CCE.iconButton('x', tr('Remove this answer'), function () { b.options.splice(i, 1); ctx.changed(); draw(); })]));
-                    if (focus === i) setTimeout(function () { t.focus(); }, 0);
+                    if (focus === i) t.focus();
                 });
             }
             draw();

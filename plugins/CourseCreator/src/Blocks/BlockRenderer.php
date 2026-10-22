@@ -20,6 +20,7 @@ final class BlockRenderer
         'download' => 'Download',
         'step' => 'Step',
         'video_unsupported' => 'Your browser cannot play this video.',
+        'file_next' => '(download it from the next item of the course)',
     ];
 
     /**
@@ -92,6 +93,10 @@ final class BlockRenderer
                 $src = $url('file', $b['key']);
                 if ($src === null) {
                     return '';
+                }
+                if ($src === '') {
+                    // the file is a lesson of its own in the course (the LMS's own file object): say where it is
+                    return '<p class="cc-actions cc-file-note">' . $e($b['name'] !== '' ? $b['name'] : 'file') . ' ' . $e($labels['file_next']) . '</p>';
                 }
 
                 return '<p class="cc-actions"><a class="cc-file" href="' . $e($src) . '" download>' . $e($labels['download']) . ': ' . $e($b['name'] !== '' ? $b['name'] : 'file') . '</a></p>';

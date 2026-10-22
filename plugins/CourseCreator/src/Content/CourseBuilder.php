@@ -4,6 +4,10 @@ namespace Plugin\CourseCreator\Content;
 
 use Plugin\KnowledgeAssistant\Core\Support\SqlRepository;
 use Plugin\CourseCreator\Draft\CourseDraft;
+use Plugin\CourseCreator\Blocks\BlockRenderer;
+use Plugin\CourseCreator\Blocks\Blocks;
+use Plugin\CourseCreator\Blocks\Words;
+use Plugin\CourseCreator\Draft\Editor;
 use Plugin\CourseCreator\Draft\LessonHtml;
 use Plugin\CourseCreator\Image\ImageStore;
 
@@ -149,8 +153,15 @@ class CourseBuilder extends SqlRepository
             }
             foreach ($module['lessons'] as $lesson) {
                 try {
-                    $html = LessonHtml::withPictures((string)$lesson['body'], $this->pictures($draft, $lesson, $courseId));
-                    $html = trim(strip_tags($html)) !== '' ? $html : $html . '<p>' . CourseDraft::PLACEHOLDER . '</p>';
+                    if (is_array($lesson['blocks'] ?? null)) {
+                        // a lesson made of blocks: the page the blocks make, with its pictures and videos copied into the LMS's folder for page media
+                        $lesson['blocks'] = Editor::lessonBlocks($lesson);
+                        $html = BlockRenderer::render($lesson['blocks'], $this->mediaAddress($draft, $lesson, $courseId), Words::translated());
+                        $html = $html !== '' ? $html : '<p>' . CourseDraft::PLACEHOLDER . '</p>';
+                    } else {
+                        $html = LessonHtml::withPictures((string)$lesson['body'], $this->pictures($draft, $lesson, $courseId));
+                        $html = trim(strip_tags($html)) !== '' ? $html : $html . '<p>' . CourseDraft::PLACEHOLDER . '</p>';
+                    }
                     if (!sql_query('INSERT INTO %lms_htmlpage (title, textof, author) VALUES (' . $this->q($lesson['title']) . ', ' . $this->q($html) . ', ' . $userId . ')')) {
                         throw new \RuntimeException('page');
                     }
@@ -172,7 +183,13 @@ class CourseBuilder extends SqlRepository
      */
     private function files(\OrgDirDb $organisation, int $folderId, int $courseId, array $draft, array $lesson, int $userId): void
     {
-        foreach (CourseDraft::files($lesson) as $file) {
+        $listed = CourseDraft::files($lesson);
+        if (is_array($lesson['blocks'] ?? null)) {
+            // a lesson made of blocks: the files its file blocks use (a file the author added and then took out of the lesson is not made a lesson)
+            $used = Blocks::usedMedia(Editor::lessonBlocks($lesson))['file'];
+            $listed = array_values(array_filter($listed, static function ($f) use ($used) { return in_array($f['key'], $used, true); }));
+        }
+        foreach ($listed as $file) {
             try {
                 $bytes = empty($draft['draft_id']) ? null : $this->images->readFile((int)$draft['draft_id'], $file['key']);
                 if ($bytes === null) {
@@ -256,6 +273,37 @@ class CourseBuilder extends SqlRepository
         }
 
         return $out;
+    }
+
+    /**
+     * The address of each picture and video of a lesson made of blocks, for the renderer: the file is copied into the LMS's folder for page media (a
+     * file that cannot be copied is counted and the block is left out; the lesson is still made). A file block gets an empty address: it is made a
+     * lesson of its own right after this one (see files()), and the page says so.
+     */
+    private function mediaAddress(array $draft, array $lesson, int $courseId): callable
+    {
+        $videos = array_column(Editor::videos($lesson), 'ext', 'key');
+
+        return function (string $kind, string $key) use ($draft, $courseId, $videos): ?string {
+            if (empty($draft['draft_id'])) {
+                return null;
+            }
+            try {
+                if ($kind === 'image') {
+                    return $this->images->publish((int)$draft['draft_id'], $key, $courseId);
+                }
+                if ($kind === 'video' && isset($videos[$key])) {
+                    return $this->images->publishVideo((int)$draft['draft_id'], $key, $videos[$key], $courseId);
+                }
+                if ($kind === 'file') {
+                    return '';
+                }
+            } catch (\Throwable $e) {
+                ++$this->imagesFailed;
+            }
+
+            return null;
+        };
     }
 
     private function load(): void

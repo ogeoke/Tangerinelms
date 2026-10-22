@@ -178,7 +178,17 @@ final class CourseCreatorService
         }
         $made = $this->scorm->export($draft['content'], $userId, $version, function (string $key) use ($draftId): ?string {
             return $this->images->read($draftId, $key);
-        });
+        }, [
+            'image' => function (string $key) use ($draftId): ?string {
+                return $this->images->read($draftId, $key);
+            },
+            'video' => function (string $key, string $ext) use ($draftId): ?string {
+                return $this->images->videoPath($draftId, $key, $ext);
+            },
+            'file' => function (string $key) use ($draftId): ?string {
+                return $this->images->readFile($draftId, $key);
+            },
+        ]);
         $this->audit('Course Creator SCORM Export', 'Course draft exported as a SCORM package', 'course_creator.scorm_exported', $draft['course_id'], (string)$draft['content']['title'], ['Draft' => (string)$draftId, 'Lessons' => (string)$made['lessons'], 'Left out' => (string)count($made['skipped'])]);
 
         return $made;

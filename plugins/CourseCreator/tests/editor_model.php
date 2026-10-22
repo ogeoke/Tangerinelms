@@ -149,6 +149,16 @@ check('restructure: at most 10 modules and 8 lessons in each', count($big['modul
 check('restructure: junk entries are skipped; empty titles become placeholders', count($junk['modules']) === 1 && $junk['modules'][0]['title'] === 'Untitled module' && $junk['modules'][0]['lessons'][0]['title'] === 'Untitled lesson');
 check('restructure: a lesson title is made safe', Editor::restructure($d, ['modules' => [['title' => 'M', 'lessons' => [['lid' => '', 'title' => "<i>It's</i>"]]]]])[0]['modules'][0]['lessons'][0]['title'] === 'It’s');
 
+// --- a text the AI wrote
+$aiLesson = Editor::addMedia(Editor::addMedia($lesson, 'video', ['key' => $V1, 'name' => 'v', 'ext' => 'mp4', 'size' => 9]), 'image', ['key' => $I2]);
+$aiLesson['blocks'] = [['id' => 'd0000001', 'type' => 'text', 'html' => 'old text'], ['id' => 'd0000002', 'type' => 'video', 'source' => 'upload', 'key' => $V1], ['id' => 'd0000003', 'type' => 'image', 'key' => $I2], ['id' => 'd0000004', 'type' => 'tabs', 'items' => [['title' => 'T', 'html' => 'h']]], ['id' => 'd0000005', 'type' => 'divider']];
+$aiText = "## New heading\n\nA new **paragraph**.\n\n- one\n- two";
+$written = Editor::withAiText($aiLesson, $aiText);
+check('ai text: the text blocks are the new text; the video, picture and tabs the author made stay after it', array_column($written['blocks'], 'type') === ['heading', 'text', 'list', 'video', 'image', 'tabs'], json_encode(array_column($written['blocks'], 'type')));
+check('ai text: the old text and the divider are gone, the media blocks keep their keys', strpos(json_encode($written['blocks']), 'old text') === false && Blocks::usedMedia($written['blocks'])['video'] === [$V1] && Blocks::usedMedia($written['blocks'])['image'] === [$I2]);
+check('ai text: the lesson\'s plain text is the text the AI wrote', $written['body'] === $aiText);
+check('ai text: a text lesson with no blocks yet gets its blocks from the AI text (its picture stays)', array_column(Editor::withAiText($lesson, $aiText)['blocks'], 'type') === ['heading', 'text', 'list', 'image', 'file']);
+
 // the whole round: a draft written by the AI as text, opened, edited, saved, and read again
 $opened = Editor::ensureIds($draft);
 $ls = $opened['modules'][0]['lessons'][0];

@@ -1252,5 +1252,14 @@ check('files form: a removed lesson takes its files with it', $store->readFile($
 $service->discard(3, $did);
 check('files: a draft that is thrown away deletes its files', !is_dir($GLOBALS['imageDir'] . '/drafts/' . $did) || (glob($GLOBALS['imageDir'] . '/drafts/' . $did . '/*') ?: []) === []);
 
+// a page left open from before the lesson editor must not replace the blocks of a lesson with its plain text
+[$serviceB, $providerB, $drafts] = build();
+$draftsB = $drafts;
+[$didB, $contentB] = imageDraft();
+$withBlocks = $draftsB->find($didB)['content'];
+$withBlocks['modules'][0]['lessons'][0]['blocks'] = [['id' => 'aaaaaaa1', 'type' => 'text', 'html' => 'Written in the editor']];
+$draftsB->updateContent($didB, $withBlocks);
+check('save course: the old form is refused for a course whose lessons have blocks, and changes nothing', throws(function () use ($serviceB, $didB) { $serviceB->saveCourse(3, $didB, ['title' => 'Overwritten', 'modules' => [['title' => 'M', 'lessons' => [['title' => 'L', 'body' => 'plain']]]]]); }, \RuntimeException::class, 'lesson editor') && $draftsB->find($didB)['content']['modules'][0]['lessons'][0]['blocks'][0]['html'] === 'Written in the editor' && $draftsB->find($didB)['content']['title'] !== 'Overwritten');
+
 echo "\n$passed passed, $failed failed\n";
 exit($failed === 0 ? 0 : 1);

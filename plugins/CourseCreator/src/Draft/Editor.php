@@ -245,6 +245,21 @@ final class Editor
         return [$lesson, $removed];
     }
 
+    /**
+     * The lesson with a text the AI wrote: the text becomes headings, text and lists at the top; what the author had put in the lesson that is not text
+     * (pictures, videos, files, columns, tabs, checks and so on) is kept, after it. The lesson's plain text is the text the AI wrote.
+     */
+    public static function withAiText(array $lesson, string $body): array
+    {
+        $keep = array_values(array_filter(self::lessonBlocks($lesson), static function ($b) {
+            return !in_array($b['type'], ['heading', 'text', 'list', 'quote', 'callout', 'divider'], true);
+        }));
+        $lesson['blocks'] = Blocks::normalize(array_merge(Blocks::fromText($body), $keep), self::mediaKeys($lesson));
+        $lesson['body'] = $body;
+
+        return $lesson;
+    }
+
     /** the plain text kept with a lesson: what its blocks say, at most CourseDraft::MAX_BODY characters */
     public static function plainBody(array $blocks): string
     {

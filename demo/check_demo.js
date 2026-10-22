@@ -119,6 +119,7 @@ const bodyText = async (page) => (await page.innerText('body').catch(() => '')).
         await admin.waitForFunction(() => /All changes saved/.test((document.querySelector('.ccx-status') || {}).textContent || ''), null, { timeout: 15000 }).catch(() => {});
         ok('a text block is added and saved by itself', /All changes saved/.test(await admin.locator('.ccx-status').innerText()));
         await admin.locator('.ccx-top .ccx-btn', { hasText: 'Preview' }).click();
+        await admin.frameLocator('.ccx-frame').locator('.cc-lesson').waitFor({ timeout: 15000 }).catch(() => {});
         const previewText = await admin.frameLocator('.ccx-frame').locator('body').innerText({ timeout: 10000 }).catch(() => '');
         ok('the preview shows the lesson as a learner will see it', /Lift with your legs/.test(previewText), previewText.slice(0, 120));
         await shot(admin, 'admin-editor-preview');

@@ -192,7 +192,7 @@ function modtest()
 }
 
 // XXX: uptest
-function uptest(Learning_Test $obj_test = null)
+function uptest(?Learning_Test $obj_test = null)
 {
     checkPerm('view', false, 'storage');
     $lang = FormaLanguage::createInstance('test');

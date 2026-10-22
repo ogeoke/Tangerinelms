@@ -880,7 +880,7 @@ if (!function_exists('verifyTransaction')) {
 }
 
 if (!function_exists('addCourseToTenantCatalogue')) {
-    function addCourseToTenantCatalogue(int $courseId, int $tenantId = null): bool
+    function addCourseToTenantCatalogue(int $courseId, ?int $tenantId = null): bool
     {
         if (!isCloudInstance() || (isSuperAdmin() && !\FormaLms\lib\FormaUser::getCurrentUser()->isTenantUser())) {
             return true;

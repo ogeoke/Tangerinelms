@@ -2102,6 +2102,13 @@ html[data-theme="dark"] .main-header .push-btn:hover {
     background-color: var(--color-primary);
 }
 
+/* .btn and .forma-button sit side by side in toolbars and forms; centre them on one line */
+.btn,
+.forma-button,
+.forma-button__action {
+    vertical-align: middle;
+}
+
 .theme-primary .pagination li a:hover {
     border: 1px solid var(--color-primary);
     background-color: var(--color-primary) !important;
@@ -7296,7 +7303,7 @@ input[type="text"].test-search-input::placeholder {
 }
 
 .forma-button__action.forma-delete.btn-sm {
-    padding: 6px 12px !important;
+    padding: 7px 14px !important;
     font-size: 13px !important;
     border: 1px solid var(--color-delete, #ef4444);
     color: var(--color-delete, #ef4444) !important;

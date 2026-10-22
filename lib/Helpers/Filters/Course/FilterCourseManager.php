@@ -15,7 +15,7 @@ require_once \FormaLms\lib\Forma::inc(_lib_ . '/Helpers/Filters/FilterManager.ph
 
 class FilterCourseManager extends FilterManager
 {
-    public function getCookieIndex(string $param, string $prefix = null): string
+    public function getCookieIndex(string $param, ?string $prefix = null): string
     {
         $arrayPartitions = [];
         $cookieIndex = '';

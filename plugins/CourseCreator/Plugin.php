@@ -102,6 +102,8 @@ class Plugin extends \FormaPlugin
             'coursecreator_draft_days' => ['int', 3, '180', 80],
             'coursecreator_max_files' => ['int', 2, '5', 90],
             'coursecreator_max_file_mb' => ['int', 2, '10', 100],
+            // the lesson editor: the largest video an author may upload (the server's own upload limit may be lower)
+            'coursecreator_max_video_mb' => ['int', 3, '100', 110],
             // the SCORM converter
             'coursecreator_scorm_enabled' => ['enum', 3, 'on', 200],
             'coursecreator_scorm_max_upload_mb' => ['int', 5, '500', 210],

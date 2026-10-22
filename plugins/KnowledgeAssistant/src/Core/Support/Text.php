@@ -32,6 +32,9 @@ final class Text
         'coursecreator' => [
             '/^A lesson can have up to (\d+) pictures\.$/' => 'A lesson can have up to {1} pictures.',
             '/^A lesson can have up to (\d+) files\.$/' => 'A lesson can have up to {1} files.',
+            '/^A lesson can have up to (\d+) videos\.$/' => 'A lesson can have up to {1} videos.',
+            '/^The video is larger than (\d+) MB, the most that can be uploaded\.$/' => 'The video is larger than {1} MB, the most that can be uploaded.',
+            '/^The file is larger than this server accepts \((\d+) MB\)\. Ask the administrator of the server to raise the PHP limits upload_max_filesize and post_max_size, or use a smaller file\.$/' => 'The file is larger than this server accepts ({1} MB). Ask the administrator of the server to raise the PHP limits upload_max_filesize and post_max_size, or use a smaller file.',
             '/^This site does not accept \.(\w+) files as uploads\.$/' => 'This site does not accept .{1} files as uploads.',
             '/^The picture must be a file of up to (\d+) MB\.$/' => 'The picture must be a file of up to {1} MB.',
             '/^The picture is too large to use\. Use one of up to (\d+) pixels on a side\.$/' => 'The picture is too large to use. Use one of up to {1} pixels on a side.',

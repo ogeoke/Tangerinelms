@@ -193,6 +193,16 @@ for ($i = 1; $i < LessonEditor::MAX_VIDEOS; ++$i) {
 }
 check('upload video: a lesson has at most 6 videos', raises(function () use ($editor, $id, $lid, $upload, $mp4) { $editor->upload($GLOBALS['ME'], $id, $lid, 'video', $upload('v.mp4', $mp4)); }, \InvalidArgumentException::class, 'up to 6'));
 
+// --- the most one draft may hold
+$id = $fresh();
+$lid = $editor->open($ME, $id)['outline']['modules'][0]['lessons'][0]['lid'];
+$full = $drafts->rows[$id]['content'];
+$full['modules'][0]['lessons'][0]['videos'] = [['key' => '9999999999999999', 'name' => 'big', 'ext' => 'mp4', 'size' => LessonEditor::MAX_DRAFT_BYTES - 1000, 'orphan_since' => 0]];
+$drafts->rows[$id]['content'] = $full;
+check('upload: a draft that holds as much as one may refuses more, in plain words, and keeps nothing', raises(function () use ($editor, $id, $lid, $upload, $pdf) { $editor->upload($GLOBALS['ME'], $id, $lid, 'file', array_merge($upload('over.pdf', str_repeat('x', 100) . $pdf), ['size' => 5000])); }, \InvalidArgumentException::class, 'as many uploaded') && count(glob($tmp . '/d/' . $id . '/*')) === 0);
+$small = $editor->upload($ME, $id, $lid, 'file', $upload('fits.pdf', $pdf));
+check('upload: a file that still fits is taken', $small['kind'] === 'file');
+
 // --- a file
 $id = $fresh();
 $lid = $editor->open($ME, $id)['outline']['modules'][0]['lessons'][0]['lid'];

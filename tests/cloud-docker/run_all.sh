@@ -16,10 +16,10 @@ MYSQL_HOST=${MYSQL_HOST:-127.0.0.1:13306}; MSSQL_HOST=${MSSQL_HOST:-127.0.0.1,11
 KNOWN=tests/cloud-docker/known_failures.txt
 FAILED=0
 RETRIED=0
-SCRIPTS="run_admin_insights run_admin_insights_window run_recommendations run_ai_repositories run_ai_usage run_ai_providers run_ai_streaming run_ai_audit run_ai_cleanup run_scheduler_runs run_json_roundtrip run_group_by_fixes run_and0_fixes run_course_assistant_api run_ca_web run_course_creator_images run_course_creator_faq run_course_creator_test run_cc_files run_cc_pictures_browser"
+SCRIPTS="run_admin_insights run_admin_insights_window run_recommendations run_ai_repositories run_ai_usage run_ai_providers run_ai_streaming run_ai_audit run_ai_cleanup run_scheduler_runs run_json_roundtrip run_group_by_fixes run_and0_fixes run_course_assistant_api run_ca_web run_course_creator_images run_course_creator_faq run_course_creator_test run_cc_files run_lesson_editor"
 
 echo "==== unit tests of the plugins (no database)"
-for t in plugins/KnowledgeAssistant/tests/core/aicore.php plugins/KnowledgeAssistant/tests/course/course_assistant.php plugins/CourseCreator/tests/course_creator.php plugins/AdminInsights/tests/admin_insights.php plugins/KnowledgeAssistant/tests/personal_assistant.php plugins/KnowledgeAssistant/tests/texts.php plugins/CourseCreator/tests/scorm/scorm_converter.php; do
+for t in plugins/KnowledgeAssistant/tests/core/aicore.php plugins/KnowledgeAssistant/tests/course/course_assistant.php plugins/CourseCreator/tests/course_creator.php plugins/CourseCreator/tests/blocks.php plugins/CourseCreator/tests/editor_model.php plugins/CourseCreator/tests/media.php plugins/CourseCreator/tests/blocks_integration.php plugins/CourseCreator/tests/lesson_editor.php plugins/AdminInsights/tests/admin_insights.php plugins/KnowledgeAssistant/tests/personal_assistant.php plugins/KnowledgeAssistant/tests/texts.php plugins/CourseCreator/tests/scorm/scorm_converter.php; do
   [ -f "$t" ] || { echo "  missing: $t"; continue; }
   out=$(php "$t" 2>&1); code=$?
   if [ $code -eq 0 ]; then echo "  ok    $t: $(echo "$out" | tail -1 | tr -d '\n')"; else echo "  FAIL  $t"; echo "$out" | grep -E "FAIL|Fatal|failure" | head -5; FAILED=1; fi

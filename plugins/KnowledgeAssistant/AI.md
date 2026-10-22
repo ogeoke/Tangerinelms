@@ -148,7 +148,7 @@ On the AI usage and limits screen (super administrator only):
 
 ### The AI usage and limits screen (version 1.4)
 
-Menu: Admin area, under the settings group, "AI usage and limits" (`index.php?r=adm/knowledgeusage/usage`). **Only the platform's super administrator** (the god administrator, on the platform site) can open it or its menu entry: any other administrator, and the god administrator of a tenant, get "Access denied" (`Usage\UsageAccess`). It shows, in **tokens only**:
+Menu: Admin Area > Contents > "AI Usage And Limits" (`index.php?r=adm/knowledgeusage/usage`; the entry is added by the plugin when it is installed, activated or updated, and only the super administrator's role gets it). The screen is also the **Usage and limits** tab of the Knowledge AI Assistant's administration. **Only the platform's super administrator** (the god administrator, on the platform site) can open it or its menu entry: any other administrator, and the god administrator of a tenant, get "Access denied" (`Usage\UsageAccess`). It shows, in **tokens only**:
 
 - this month's use of the platform, against its monthly allowance (a bar, the percentage, last month, the day the count restarts, a warning from 80% and a notice when the AI is paused);
 - the use by feature (Knowledge Assistant, course help, Course Creator, Admin Insights, recommendations), with calls and share;

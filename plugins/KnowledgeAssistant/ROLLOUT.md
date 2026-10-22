@@ -27,7 +27,7 @@ All of these are on the **Settings** tab of the Knowledge AI Assistant (Administ
 | **E-mail addresses for alerts** (`knowledgeassistant_alert_email`) | Up to 5 addresses. | They get a message when a site reaches 80% and 100% of its allowance. |
 | **Prices** (`knowledgeassistant_price_chat`, `_price_image`, `_price_embedding`, `knowledgeassistant_currency`) | What a million tokens cost you for text, pictures and search. | Only so the usage screen can show an estimate in money. Leave empty to show tokens only. |
 
-Then, on the screen **AI usage and limits** (Administration, settings group; only the platform's super administrator can open it):
+Then, on the screen **AI usage and limits** (Admin Area > Contents > **AI Usage And Limits**, next to Knowledge AI Assistant; only the platform's super administrator sees the entry and can open it):
 
 1. **The platform's monthly allowance**: how many tokens the platform's own site may use per month (0 = no limit). **Do not leave it at 0 on a live platform.**
 2. **A default allowance for every tenant** and, in the table, a **cap for each tenant** that needs a different one. Only you can change these; a tenant's administrator cannot raise their own.
@@ -117,6 +117,7 @@ Only a test site can have the old plugins (nothing of this work has been release
 - **Not copied: the settings.** The old plugins' settings (`aicore_*`, `courseassistant_*`) are not carried over. Enter the key, model and the rest once on the Knowledge AI Assistant's Settings tab (a key is never moved from one setting to another without someone entering it).
 - **Dropped: the old course conversations** (they were a separate store, `courseassistant_memory` and `courseassistant_threads`). Learners start new chats.
 - Course Creator 2.0 hides its old menu entry and keeps its permission, so the same administrators can use it.
+- **The "AI Usage And Limits" menu entry (version 2.0.1).** A site that already has 2.0.0 installed: after deploying, open the Plugin Manager and press **Update** on the Knowledge AI Assistant; the entry is added once (pressing Update again does not add it twice). Administrators see it the next time they sign in (the menu is kept for the session).
 
 ## Languages
 

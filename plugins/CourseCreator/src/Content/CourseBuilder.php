@@ -136,8 +136,33 @@ class CourseBuilder extends SqlRepository
         ];
     }
 
-    /** @return string[] titles of the lessons that could not be added */
+    /**
+     * @return string[] titles of the lessons that could not be added
+     *
+     * The LMS's own code that puts a learning object into a course (OrgDirDb::addItem) reads the language of "the current course" (the course the person
+     * is inside); an administrator who is making a course from the course list is inside none, and it stopped with an error, so the folders were made and
+     * no lesson. The new course is made the current one while its lessons are added, and the previous state is put back.
+     */
     private function lessons(int $courseId, array $draft, int $userId): array
+    {
+        $had = array_key_exists('course_descriptor', $GLOBALS);
+        $previous = $GLOBALS['course_descriptor'] ?? null;
+        if (method_exists('\FormaLms\lib\Forma', 'setCourse')) {
+            \FormaLms\lib\Forma::setCourse($courseId);
+        }
+        try {
+            return $this->addLessons($courseId, $draft, $userId);
+        } finally {
+            if ($had) {
+                $GLOBALS['course_descriptor'] = $previous;
+            } else {
+                unset($GLOBALS['course_descriptor']);
+            }
+        }
+    }
+
+    /** @return string[] titles of the lessons that could not be added */
+    private function addLessons(int $courseId, array $draft, int $userId): array
     {
         $organisation = new \OrgDirDb($courseId);
         $failed = [];

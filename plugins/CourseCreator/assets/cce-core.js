@@ -153,8 +153,15 @@
     }
 
     // ---- saving as the author works
+    // what is saved travels as one base64 field: the LMS filters every value of a request, which would spoil the text of a lesson
+    function pack(data) {
+        var bytes = new TextEncoder().encode(JSON.stringify(data));
+        var binary = '';
+        for (var i = 0; i < bytes.length; i += 8192) binary += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
+        return w.btoa(binary);
+    }
     function outlinePayload() {
-        return JSON.stringify({
+        return pack({
             title: S.outline.title, description: S.outline.description, objectives: S.outline.objectives,
             modules: S.outline.modules.map(function (m) { return {title: m.title, lessons: m.lessons.map(function (l) { return {lid: l.lid, title: l.title, summary: l.summary || ''}; })}; })
         });
@@ -168,7 +175,7 @@
             if (waiting.outline) {
                 S.dirtyOutline = false;
                 steps = steps.then(function () {
-                    return postForm('editorsave', {what: 'outline', rev: S.rev, outline: outlinePayload()}).then(function (json) { S.rev = json.rev; waiting.outline = false; });
+                    return postForm('editorsave', {what: 'outline', rev: S.rev, payload: outlinePayload()}).then(function (json) { S.rev = json.rev; waiting.outline = false; });
                 });
             }
             waiting.lessons.forEach(function (lid) {
@@ -176,7 +183,7 @@
                     var l = S.lessons[lid];
                     if (!l || !S.dirtyLessons[lid]) { waiting.lessons = waiting.lessons.filter(function (x) { return x !== lid; }); return null; }
                     delete S.dirtyLessons[lid];
-                    return postForm('editorsave', {what: 'lesson', lid: lid, rev: S.rev, title: l.title, summary: l.summary || '', blocks: JSON.stringify(l.blocks)}).then(function (json) {
+                    return postForm('editorsave', {what: 'lesson', rev: S.rev, payload: pack({lid: lid, title: l.title, summary: l.summary || '', blocks: l.blocks})}).then(function (json) {
                         S.rev = json.lesson.rev;
                         l.problems = json.lesson.problems;
                         l.media = json.lesson.media;

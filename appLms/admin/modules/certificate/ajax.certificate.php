@@ -88,7 +88,11 @@ switch ($op) {
 
         if ($newBgImage && isset($_FILES['bgImageFile'])) {
             $bgImageFile = $_FILES['bgImageFile'];
-            $file_extension = pathinfo($bgImageFile['name'], PATHINFO_EXTENSION);
+            $file_extension = strtolower(pathinfo($bgImageFile['name'], PATHINFO_EXTENSION));
+
+            if (!in_array($file_extension, ['png', 'jpg', 'jpeg', 'gif'], true)) {
+                $bgImageFile['name'] = '';
+            }
 
             if (!empty($bgImageFile['name']) && Validator::validateImage($bgImageFile['tmp_name'])) {
                 sl_open_fileoperations();

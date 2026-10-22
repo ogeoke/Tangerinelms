@@ -55,7 +55,7 @@ $settingLabels = [
     'coursecreator_scorm_retention_hours' => 'SCORM converter: hours a package is kept', 'coursecreator_scorm_ffmpeg_path' => 'SCORM converter: path of the program ffmpeg', 'coursecreator_scorm_pdftoppm_path' => 'SCORM converter: path of the program pdftoppm',
     'coursecreator_enabled' => 'Course Creator', 'coursecreator_max_material_chars' => 'Most characters of material given to the AI', 'coursecreator_max_questions' => 'Most test questions drafted at a time', 'coursecreator_hourly_limit' => 'AI calls an administrator may make an hour',
     'coursecreator_images' => 'AI pictures', 'coursecreator_hourly_image_limit' => 'AI pictures an administrator may make an hour', 'coursecreator_max_images' => 'Most pictures in one lesson', 'coursecreator_draft_days' => 'Days a draft is kept',
-    'coursecreator_max_files' => 'Most files attached to one lesson', 'coursecreator_max_file_mb' => 'Largest attached file (MB)',
+    'coursecreator_max_files' => 'Most files attached to one lesson', 'coursecreator_max_file_mb' => 'Largest attached file (MB)', 'coursecreator_max_video_mb' => 'Largest uploaded video (MB)',
     // Admin Insights
     'admininsights_enabled' => 'Admin Insights', 'admininsights_max_rows' => 'Most rows shown in a report', 'admininsights_hourly_limit' => 'Reports an administrator may run an hour',
 ];

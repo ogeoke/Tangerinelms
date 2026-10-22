@@ -329,8 +329,11 @@ class LessonEditor
             case UPLOAD_ERR_INI_SIZE:
             case UPLOAD_ERR_FORM_SIZE:
                 $limit = self::serverUploadLimit();
+                if ($limit > 0) {
+                    return 'The file is larger than this server accepts (' . VideoPolicy::megabytes($limit) . ' MB). Ask the administrator of the server to raise the PHP limits upload_max_filesize and post_max_size, or use a smaller file.';
+                }
 
-                return 'The file is larger than this server accepts' . ($limit > 0 ? ' (' . VideoPolicy::megabytes($limit) . ' MB)' : '') . '. Ask the administrator of the server to raise the PHP limits upload_max_filesize and post_max_size, or use a smaller ' . ($kind === 'video' ? 'video' : 'file') . '.';
+                return 'The file is larger than this server accepts. Ask the administrator of the server to raise the PHP limits upload_max_filesize and post_max_size, or use a smaller file.';
             case UPLOAD_ERR_PARTIAL:
                 return 'The upload was interrupted. Please try again.';
             case UPLOAD_ERR_NO_FILE:

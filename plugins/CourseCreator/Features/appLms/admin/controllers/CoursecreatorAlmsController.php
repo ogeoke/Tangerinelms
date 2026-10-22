@@ -166,7 +166,7 @@ class CoursecreatorAlmsController extends AlmsController
                 return ['lesson' => $editor->saveLesson($this->userId(), $id, $rev, (string)($data['lid'] ?? ''), $title, $summary, is_array($data['blocks'] ?? null) ? $data['blocks'] : [])];
             }
 
-            throw new \InvalidArgumentException('That request was not understood.');
+            throw new \InvalidArgumentException($this->t('That request was not understood.'));
         });
     }
 
@@ -177,7 +177,7 @@ class CoursecreatorAlmsController extends AlmsController
         $json = strlen($raw) <= 2800000 ? base64_decode($raw, true) : false;
         $data = $json === false ? null : json_decode($json, true);
         if (!is_array($data)) {
-            throw new \InvalidArgumentException('What the editor sent could not be read. Reload the page and try again.');
+            throw new \InvalidArgumentException($this->t('What the editor sent could not be read. Reload the page and try again.'));
         }
 
         return $data;
@@ -192,13 +192,13 @@ class CoursecreatorAlmsController extends AlmsController
         $this->editorCall(function (): array {
             $upload = is_array($_FILES['file'] ?? null) ? $_FILES['file'] : ['error' => UPLOAD_ERR_NO_FILE];
             if (is_array($upload['error'] ?? null)) {
-                throw new \InvalidArgumentException('Send one file at a time.');
+                throw new \InvalidArgumentException($this->t('Send one file at a time.'));
             }
             if (($upload['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_OK && empty($upload['tmp_name'])) {
-                throw new \InvalidArgumentException('No file was sent.');
+                throw new \InvalidArgumentException($this->t('No file was sent.'));
             }
             if (($upload['error'] ?? 0) === UPLOAD_ERR_OK && !is_uploaded_file((string)$upload['tmp_name'])) {
-                throw new \InvalidArgumentException('The file could not be received. Please try again.');
+                throw new \InvalidArgumentException($this->t('The file could not be received. Please try again.'));
             }
 
             return ['media' => (new LessonEditor())->upload($this->userId(), (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0), (string)($_POST['lid'] ?? ''), (string)($_POST['kind'] ?? ''), $upload)];

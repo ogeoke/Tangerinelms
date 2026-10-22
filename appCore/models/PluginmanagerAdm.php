@@ -194,7 +194,7 @@ class PluginmanagerAdm extends Model
         return $registry;
     }
 
-    private function getDependencyStatuses(array $manifest, array $registry = null)
+    private function getDependencyStatuses(array $manifest, ?array $registry = null)
     {
         $registry = $registry ?? $this->getInstalledPluginRegistry();
         $statuses = [];

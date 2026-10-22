@@ -783,7 +783,7 @@ class Field_Textfield extends Field
             foreach ($larr as $lang) {
                 if (isset($_POST['field_' . $this->getFieldType()][$this->id_common][$lang])) {
                     $ins_line = "(	'" . $id_user . "', '" . (int) $this->id_common . "', '0', '" . $lang . "', ";
-                    $ins_line .= "'" . $_POST['field_' . $this->getFieldType()][$this->id_common][$lang] . "')";
+                    $ins_line .= "'" . sanitizeData($_POST['field_' . $this->getFieldType()][$this->id_common][$lang]) . "')";
                     $ins_arr[] = $ins_line;
                 }
             }

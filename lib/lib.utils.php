@@ -1339,7 +1339,11 @@ function getSpecialUsersMenu()
 
 function getHiddenMenuItems()
 {
-    return ["_TRANSACTION"];
+    $hidden = ["_TRANSACTION"];
+    if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
+        $hidden[] = '_MOBILE_APP_SETTINGS';
+    }
+    return $hidden;
 }
 
 function isSpecialUser($userid = null)
@@ -1557,7 +1561,8 @@ function sanitizeData($str)
             case 'mssql':
                 return $db->real_escape_string(stripslashes($str));
             case 'mysqli':
-                return $db->real_escape_string($str);
+                // input is already addslashes()d by FilterInput: undo it, then escape once
+                return $db->real_escape_string(stripslashes($str));
             default:
                 return $str;
         }

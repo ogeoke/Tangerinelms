@@ -1184,7 +1184,7 @@ class Field_Dropdown extends Field
             if (!sql_query('
 			INSERT INTO ' . $this->_getElementLangTable() . "
 			(id_field_son, lang_code, translation) VALUES
-			('" . $id_field_son . "', '" . $mand_lang . "', '" . $_POST['new_dropdown_son'][$mand_lang] . "' ) ")) {
+			('" . $id_field_son . "', '" . $mand_lang . "', '" . sanitizeData($_POST['new_dropdown_son'][$mand_lang]) . "' ) ")) {
                 Util::jump_to($this->getUrl() . '&id_field='
                     . $this->id_field . '&type_field=' . $this->getFieldType() . '&back=' . $this->back_coded
                     . '&result=fail');

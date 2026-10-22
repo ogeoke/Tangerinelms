@@ -146,9 +146,10 @@ function displayCourseList(&$url, $order_type)
 
     if (must_search_filter()) {
         if (trim($s_searched) != '') {
-            $where_course .= " AND ( c.code LIKE '%" . $s_searched . "%' "
-                        . " OR c.name LIKE '%" . $s_searched . "%' "
-                        . " OR c.description LIKE '%" . $s_searched . "%' ) ";
+            $s_like = sql_escape_string($s_searched);
+            $where_course .= " AND ( c.code LIKE '%" . $s_like . "%' "
+                        . " OR c.name LIKE '%" . $s_like . "%' "
+                        . " OR c.description LIKE '%" . $s_like . "%' ) ";
         }
         if ($filter_lang != 'all') {
             $where_course .= " AND c.lang_code = '" . $all_lang[$filter_lang] . "' ";

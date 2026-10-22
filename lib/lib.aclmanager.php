@@ -3602,14 +3602,14 @@ class FormaACLManager
     {
         $pass = '';
         for ($a = 0; $a < 10; ++$a) {
-            $seed = mt_rand(0, 15);
+            $seed = random_int(0, 15);
 
             if ($seed > 10) {
-                $pass .= mt_rand(0, 9);
+                $pass .= random_int(0, 9);
             } elseif ($seed > 5) {
-                $pass .= chr(mt_rand(65, 90));
+                $pass .= chr(random_int(65, 90));
             } else {
-                $pass .= chr(mt_rand(97, 122));
+                $pass .= chr(random_int(97, 122));
             }
         }
 

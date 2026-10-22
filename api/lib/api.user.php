@@ -186,7 +186,7 @@ class User_API extends API
         }
 
         if (!isset($userdata['password']) || $userdata['password'] == '') {
-            $userdata['password'] = mt_rand();
+            $userdata['password'] = \FormaLms\lib\Forma::getAclManager()->random_password();
             $sendMailToUser = true;
         }
 

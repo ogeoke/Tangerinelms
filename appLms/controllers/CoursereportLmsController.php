@@ -2484,8 +2484,6 @@ class CoursereportLmsController extends LmsController
                         'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
                         'other_info' => ''
                     ]);
-                    echo $query_ins_report;
-
                     $re = sql_query($query_ins_report);
                 } else {
                     $query_upd_report = "

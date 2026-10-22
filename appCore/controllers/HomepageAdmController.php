@@ -384,7 +384,7 @@ class HomepageAdmController extends AdmController
                 $this->session->remove('validateotp');
                 $this->session->remove('auth_otp');
                 $this->session->remove('tennat');
-                setcookie('tenant_data', '', time() - 3600, '/');
+                setcookie('tenant_data', '', ['expires' => time() - 3600, 'path' => '/', 'secure' => true, 'httponly' => true, 'samesite' => 'Lax']);
 
                 $redirection['req'] = _login_;
 

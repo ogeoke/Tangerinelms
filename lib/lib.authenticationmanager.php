@@ -125,7 +125,7 @@ class AuthenticationManager
         TrackUser::logoutSessionCourseTrack();
 
         \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->invalidate();
-        setcookie('tenant_data', '', time() - 3600, '/');
+        setcookie('tenant_data', '', ['expires' => time() - 3600, 'path' => '/', 'secure' => true, 'httponly' => true, 'samesite' => 'Lax']);
 
         if (!$isAnonymous) {
             \FormaLms\lib\Audit\AuditLog::record('User LogOut', [

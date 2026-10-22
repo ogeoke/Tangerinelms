@@ -100,7 +100,7 @@
                 remove_script_host: false,
                 forced_root_block: false,
                 // only what a text field may hold; the server checks it again
-                valid_elements: 'b/strong,i/em,u,a[href|target=_blank|rel=noopener],br',
+                valid_elements: 'strong/b,em/i,u,a[href|target=_blank|rel=noopener],br',
                 paste_as_text: true,
                 plugins: 'link',
                 toolbar: 'bold italic underline | link | removeformat',

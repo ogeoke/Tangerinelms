@@ -6,10 +6,11 @@ Nothing has been merged into the original LMS, and no pull request is open. Ever
 
 The AI work is **one branch**, `feature/ai-in-knowledge-assistant`, in your own copy of the LMS (`ogeoke/Tangerinelms`). It contains everything before it (the older chain of 16 branches, `fix/courseAlms-and-0-mssql`, `fix/scheduler-task-runs-mssql`, `fix/ai-forms-signature`), so **you merge this one branch**. The older `feature/ai-*` and `feature/course-*` branches stay in the copy as history; do not merge them one by one any more.
 
-Compared with the original LMS (`master`), it changes **279 files**, about 31,000 lines added. **29 of them are outside `plugins/`** (the rest, about 250, are inside the three plugin folders):
+Compared with the original LMS (`master`), it changes **279 files**, about 31,000 lines added. **30 of them are outside `plugins/`** (the rest, about 250, are inside the three plugin folders):
 
 - the SQL Server fixes of `fix/courseAlms-and-0-mssql` (13 small files in `lib/`, `appCore/`, `appLms/`);
 - the scheduler: `scheduler/Kernel.php`, `scheduler/AbstractTask.php`, new `scheduler/Tasks/AiMaintenanceTask.php`, and one new migration, `Migrations/Version20261018000001.php`, that adds the "AI Maintenance Task" to the scheduler (once a day; it deletes what the AI features keep for a number of days);
+- a second new migration, `Migrations/Version20261022000001.php`: the 39 English texts of the new user selector and report columns screens, so they can be translated in the Language management (works on MySQL and SQL Server, safe to run twice);
 - the mobile API: `api/lib/api.course-assistant.php` (new), `api/lib/api.knowledge-ai.php`;
 - **small hooks that put the AI help inside screens the LMS already has**: `appLms/modules/test/test.php` + `templates/standard/layout/appLms/test/test_questions_list.html.twig` (button in the question list of a test), `appLms/modules/faq/faq.php` (link in the FAQ list), `appLms/modules/scorm/scorm.php` (button on the SCORM upload) and `appLms/admin/views/course/maskcourse.php` (the New course form). Without the plugin they change nothing on screen.
 - **new designs of three existing screens (presentation only; no field, route or saved value changed)**: the user selector (`appCore/views/multiuserselector/show.html.twig`, `widget/userselector/views/userselector.php` for the older selector, and a one-word safety default in `appCore/controllers/UserselectorAdmController.php` for a new selection with the Everyone choice) and the columns step of the report builder (`appLms/admin/modules/report/report.php`, new `report_columns_design.php`).
@@ -19,8 +20,8 @@ Everything else is inside `plugins/`:
 | Plugin | What it is now |
 | --- | --- |
 | `KnowledgeAssistant` 2.0.1 | One plugin for: the AI settings (provider, key, model ...), the usage counters and limits, the knowledge chat, and **the learner's course help** (it used to be the plugins "AI Core" and "Course Assistant", which no longer exist) |
-| `CourseCreator` 2.1 | An AI symbol inside the existing test, FAQ and SCORM upload screens and on the New course form; no menu entry of its own. It also holds the SCORM Converter (the former separate plugin) |
-| `AdminInsights` 1.1 | Admin Area > E-learning > Admin Insights (AI); uses the Knowledge Assistant's AI settings |
+| `CourseCreator` 2.1.1 | An AI symbol inside the existing test, FAQ and SCORM upload screens and on the New course form; no menu entry of its own. It also holds the SCORM Converter (the former separate plugin) |
+| `AdminInsights` 1.1.1 | Admin Area > E-learning > Admin Insights (AI); uses the Knowledge Assistant's AI settings |
 
 ## Order
 

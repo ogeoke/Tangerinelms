@@ -914,7 +914,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         $new_prerequisites = '';
         $postPrerequisites = array_key_exists('prerequisites', $_POST) ? $_POST['prerequisites'] : [];
-        $new_prerequisites = implode(',', $postPrerequisites);
+        $new_prerequisites = implode(',', array_map('intval', (array) $postPrerequisites));
 
         $re = sql_query('
 	UPDATE ' . $GLOBALS['prefix_lms'] . "_coursepath_courses

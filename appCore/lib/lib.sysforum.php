@@ -587,7 +587,7 @@ class sys_forum
 			textof = '" . sanitizeData($_POST['textof']) . "',
 			author = '" . $author . "',
 			posted = NOW(),
-			attach = '$name_file'";
+			attach = '" . sanitizeData($name_file) . "'";
 
         //     $query = "INSERT INTO " . $this->prefix . "_sysforum (" . get_sql_tk_str($tk, '', ', ') . ", title, textof, author, posted, attach)
         //   VALUES (" . get_sql_tk_str($tk_values, "'", ', ') . ", '" . $_POST['title'] . "', '" . $_POST['textof'] . "', '" . $author . "', NOW(), '" . $name_file . "')";
@@ -866,14 +866,14 @@ function get_sql_tk_str($tk, $table = '', $sep = ' AND ')
 
     $where_arr = [];
 
-    $where_arr[] = $table . "key1='" . $tk[1] . "'";
+    $where_arr[] = $table . "key1='" . sanitizeData($tk[1]) . "'";
 
     if ((int) $tk[2] > 0) {
-        $where_arr[] = $table . "key2='" . $tk[2] . "'";
+        $where_arr[] = $table . "key2='" . sanitizeData($tk[2]) . "'";
     }
 
     if (($tk[3] != null) && ((int) $tk[3] > 0)) {
-        $where_arr[] = $table . "key3='" . $tk[3] . "'";
+        $where_arr[] = $table . "key3='" . sanitizeData($tk[3]) . "'";
     }
 
     return implode($sep, $where_arr);

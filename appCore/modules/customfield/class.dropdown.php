@@ -97,9 +97,9 @@ class Field_Dropdown extends Field
                 return;
             }
 
-            $code = importVar('code', false, '');
+            $code = sanitizeData(importVar('code', false, ''));
 
-            $filter_area_field = importVar('filter_area_field', false, '');
+            $filter_area_field = sanitizeData(importVar('filter_area_field', false, ''));
 
             //insert mandatory field
             if (!sql_query('

@@ -24,13 +24,33 @@ The places are filled through small events that the LMS screens trigger, `lms.te
 
 1. **Describe it.** What the course is about and what people should be able to do after it; who it is for; the level; how many modules (1 to 10) and lessons in each (1 to 5). Optionally paste your own material (up to 20,000 characters): the course then follows it and does not add facts from outside. With no material the AI writes from general knowledge and the page says so, because the facts must be checked.
 2. **The plan.** The AI returns a title, a description, 3 to 8 objectives, and the modules with lesson titles and a one-line summary each. You land on the edit page.
-3. **Edit.** Every title, the description, the objectives, each lesson's summary and text are text boxes. Tick *Remove* on a module or lesson, type a title in an empty box to add a lesson, or type a name to add a module. *Save my changes* keeps the edits in the draft.
-4. **Write the lessons.** Each lesson has a *Write this lesson with AI* button (250 to 450 words, in plain text with `## heading`, `- item` and `**bold**`). Your other edits are saved first. You can write it again, or write it yourself. A lesson can also be left empty.
-
-   **Streaming (version 1.4).** When the site has streaming on (Knowledge AI Assistant setting `knowledgeassistant_streaming`), the button shows the lesson in its box as it is written, and turns into **Stop** while it works. Stopping keeps the draft as it was: a lesson that was not finished is not saved, and the text on screen stays in the box so the author can press *Save* if they want to keep it. If the author closes the page, the writing stops and nothing half-written is saved. The tokens used are counted either way, once, against the site's monthly allowance, and a stopped lesson is audited as `course_creator.lesson_stopped` (the title only). With streaming off, or without the script, the button submits the form and the page reloads with the finished lesson, as before. Only lesson writing is streamed: the plan, the outline and the test questions are data that is checked as a whole before the author sees it, so they still arrive whole.
-5. **Create the course.** The LMS's own course code makes the course: **closed to enrolment and in preparation status**, so no learner sees it; the tenant, your course list, the course menu, roles, the "course created" event and the audit entry all happen as for a course made by hand. Each module becomes a folder and each lesson an HTML page object in it (an empty lesson gets the note "This lesson has not been written yet"). The draft then links to the course, and the author goes on in the normal course administration: add tests, set dates, open it.
+3. **Edit in the lesson editor** (see below). The plan opens in a screen built like a course authoring tool: the outline on the left, the lesson's blocks in the middle. Everything is saved as you work.
+4. **Write the lessons.** Each lesson has a *Write this lesson with AI* button (250 to 450 words). The text becomes headings, text and lists at the top of the lesson; **what you added yourself that is not text (pictures, videos, files, tabs and so on) stays**. When the site has streaming on (Knowledge AI Assistant setting `knowledgeassistant_streaming`) the text appears as it is written, and there is a **Stop** button; a stopped lesson is left as it was. Or write the lesson yourself, with blocks.
+5. **Create the course** (a button in the top bar, after the editor has saved). The LMS's own course code makes the course: **closed to enrolment and in preparation status**, so no learner sees it; the tenant, your course list, the course menu, roles, the "course created" event and the audit entry all happen as for a course made by hand. Each module becomes a folder and each lesson an HTML page object in it (an empty lesson gets the note "This lesson has not been written yet"). The draft then links to the course, and the author goes on in the normal course administration: add tests, set dates, open it.
 
 If some lessons cannot be added, the course is still made and the page lists them. If the LMS refuses to make the course, nothing is left half done in the draft and it can be tried again. A second click or a second tab cannot make a second course.
+
+## The lesson editor (version 2.2)
+
+The page of a course draft is a block editor, built like a course authoring tool, with the LMS's colours and buttons. It replaces the old form of text boxes. It works with the **blocks** a lesson is made of, in this order of the screen:
+
+- **Top bar:** the course title, the state of saving ("All changes saved"), **Preview**, **Export as SCORM** (only when the converter is switched on) and **Create the course**.
+- **Left: the outline.** Modules and lessons: click a lesson to open it; rename it in place; **drag** a lesson or a module (by its handle) to move it, also from one module to another, or use the arrows; add and remove lessons and modules; **Course details** opens the description and the learning objectives.
+- **Middle: the lesson.** Its title and summary, then its blocks. A **+** between two blocks (and the **Add a block** button) opens the list of kinds of block. Each block has a handle to **drag** it (and arrows, for the keyboard and for touch screens), **duplicate** and **remove** (with an *Undo* for a few seconds). A picture, a video or a file **dropped on the lesson** becomes a block of its kind.
+- **Kinds of block:** heading, text (bold, italic, underline and links), list, quote, divider, callout (information, tip, warning, success), button; image, image and text, video, file to download; columns (two or three); accordion, tabs, flip cards, process steps and a knowledge check (a practice question with answers and an explanation; **not graded**).
+- **Pictures:** PNG, JPEG or WebP up to 8 MB each, drawn again as a JPEG of at most 1280 pixels (anything else a file can carry is dropped). Up to 30 a lesson.
+- **Videos:** an **MP4 or WebM file** (opened and looked at, not trusted by its name or by what the browser says; up to 6 a lesson) up to `coursecreator_max_video_mb` MB (100 by default, 500 at most, and never more than the server's own upload limit `upload_max_filesize` / `post_max_size`; the editor says so when the server's is lower), or **a YouTube or Vimeo link**. A link is kept only as "YouTube (or Vimeo) and this identifier": an address an author types is never put into a page, and the page embeds the privacy-friendly YouTube address (`youtube-nocookie.com`) or Vimeo's player.
+- **Files for learners:** as before (PDF, Word, Excel, PowerPoint, OpenDocument, text, CSV, RTF; up to `coursecreator_max_file_mb` and `coursecreator_max_files`); see "Files for learners".
+- **Preview** shows the lesson as a learner will see it (the same page the course gets), on a wide or a phone-sized screen. It runs under a strict content policy: only its own styles, the author's own media and the two video sites.
+- **Saving:** every change is saved a moment later; a failed save says so, keeps what is waiting and offers *Try again*. Each save carries a number (the *rev*): if the draft was saved from **another window or tab** since, the save is refused and the editor says so instead of replacing that work.
+- **What a page is made of.** A lesson made of blocks becomes the LMS's own page object, with its HTML written by the plugin from the blocks (every text escaped, the formatted text rebuilt from a short list of allowed tags, no script of the author's anywhere). **The page needs no script either:** the accordion, the tabs, the flip cards and the practice question's answer work with the browser's own elements (details, hidden inputs), also in the LMS's player and in a SCORM package. The page's words ("Show the answer", "Download", ...) come from the Language management, in the language of the person who makes the course.
+- **The pictures and videos** are copied into the LMS's folder for page media when the course is made (`files/common/users/`, named for the course); **files** become the LMS's own file lessons right after the lesson, as before, and the page says where they are. A picture, a video or a file that cannot be copied is counted and left out; the lesson is still made.
+- **SCORM export:** the lessons go into the package with their pictures, videos and **PDF** files as files of each lesson (a package holds no other documents; a document that is not a PDF is left out and the page says so). The converter's plain-text filter is not applied to these pages (it would take their markup away): they come only from the plugin's own block renderer.
+- **Texts and limits kept safe:** what the editor sends is rebuilt from scratch on the server (unknown kinds of block dropped, every field cut to its size, a picture, video or file used only when the lesson really has it by its key). Because the LMS filters every request value (it takes tags out and puts backslashes before quotes), a save travels as one base64 field.
+- **Older drafts:** a lesson written as plain text (by the AI, or in a draft made before 2.2) is read as blocks when it is opened, with its pictures and files where they were.
+- **Unused media:** a picture, video or file that no block uses any more is kept for 15 minutes (so an undo finds it) and then removed from the lesson and from the disk.
+- **Not in the editor yet:** pictures made with AI (the service code and its settings are kept; the buttons will come back as an "AI picture" block), and writing a whole lesson in blocks with AI (the AI still writes the text of a lesson, above).
+- Audit: `course_creator.image_uploaded`, `video_uploaded`, `file_attached` (the draft, the kind and the size; never the name or the link), as in `AUDIT.md`.
 
 ## SCORM packages (the converter is part of this plugin)
 
@@ -75,21 +95,9 @@ On the course page, **Questions learners asked that the course could not answer*
 - Audit: `faqs_drafted`, `questions_dismissed`, `faq_created`, with counts and titles; never question or answer text.
 - Drafting is one AI call and counts against the hourly limit; making the FAQ makes no call.
 
-## Pictures in a new course (versions 1.7 to 1.9)
+## Pictures made with AI (versions 1.7 to 1.9, not in the lesson editor yet)
 
-A lesson can have **as many pictures as it needs** (up to `coursecreator_max_images`, 10 by default, never more than 12), each put **where the author wants it in the lesson**: at the top, or after any heading, list or paragraph. On the edit page of a course draft, each lesson has a **Pictures for this lesson** box.
-
-- **Add a picture** adds a place for one (free; nothing is made yet). **Add a picture for each section** adds a place at the top and one after each heading, each named after its section (a lesson with no headings gets one after every fourth block). **Make the empty pictures with AI** makes the empty places **one after the other**: each picture appears on the page as soon as it is ready ("Making picture 2 of 5…"), the page is not reloaded, and **Stop after this picture** keeps what was made and leaves the rest for later. A refusal or an error stops the rest, says why in plain words and keeps what was made before it. **Make this picture with AI** makes one in place, and **Make another** replaces it. (Without the script, or in a browser that cannot run it, the same buttons work as before: the page reloads, up to 4 pictures at a time.)
-- **The AI picture** is made from the words the author gives for that picture (otherwise the lesson summary, then the title) and the lesson title only. **The lesson text, the source material and anything about learners are never sent.** The picture service is told to put no text in the picture and to show no logos and no real people. **Every picture the AI makes carries the words "AI Generated" in its bottom right corner, burned into the picture** (white letters on a dark strip), so nobody takes it for a photograph and the label goes wherever the picture goes. Pictures the author uploads are not marked: they are the author's own.
-- **Change it.** Making another replaces the picture only when the new one is ready, so a refusal or an error keeps the old one. The author can **upload their own** PNG, JPEG or WebP into a place, **move** a picture (the place list), edit its **alt text** (what a person who cannot see it reads), or **remove** the picture and its place.
-- **What is kept.** Every picture is read as a picture and drawn again as a JPEG at most 1280 pixels wide (anything else a file can carry is dropped; a file that only has a picture's name, a GIF, an SVG or a PHP file is refused). It is kept for the draft in `files/appLms/coursecreator/<draft>/` under a random name, and shown to the author through the plugin, which checks the draft is theirs (not at a public address). When the course is created, each is copied to `files/common/users/ai-<course>-<name>.jpg`, where the LMS's own editor keeps page pictures, and the lesson page gets `<img src="/files/common/users/..." alt="...">` at its place. The draft's own copies are deleted when the course is created or the draft is thrown away; a picture of a lesson that was removed is deleted when the draft is saved. A place that was never filled makes no hole in the page.
-- **SCORM export of a draft** the pictures are in the package, at their places, as files of each lesson.
-- **Cost.** A picture is counted in the the Knowledge AI Assistant monthly allowance, in tokens, as "Course Creator" (what the picture service reports; 4000 when it does not say). Each administrator is limited to `coursecreator_hourly_image_limit` pictures an hour (default 20). No picture is made unless the author presses a button.
-- **Switching off.** `coursecreator_images` = off hides the AI picture buttons (places and uploads still work). Without a picture key in the Knowledge AI Assistant the box says AI pictures are not available.
-- Audit: `course_creator.image_made`, `image_uploaded`, `image_removed` (draft, lesson and picture number only, never the words) and the course audit counts the pictures.
-- Drafts made when a lesson could have only one picture read the same way: the one picture is the first, at the top.
-
-AI pictures can show odd or wrong things: the author must look at each one. The picture service decides what it will draw; if it refuses a description the author gets a plain message and changes the words.
+The service code that makes a picture from a description (`makeImage`, the hourly limit, the allowance count, the "AI Generated" mark, the checks on what comes back) and the settings `coursecreator_images`, `coursecreator_hourly_image_limit` and `coursecreator_max_images` are kept, with their tests. Since 2.2 the lesson editor has no button for them: the author adds a picture by uploading one. They will return as an "AI picture" block. A draft that has pictures with their places (from before 2.2) shows them as picture blocks.
 
 ## Safety
 
@@ -114,7 +122,8 @@ AI pictures can show odd or wrong things: the author must look at each one. The 
 | `coursecreator_hourly_limit` | 30 | AI calls one administrator can make in an hour |
 | `coursecreator_images` | on | off hides the AI picture button (uploads still work) |
 | `coursecreator_hourly_image_limit` | 20 | AI pictures one administrator can make in an hour |
-| `coursecreator_max_images` | 10 | most pictures in one lesson (never over 12) |
+| `coursecreator_max_images` | 10 | most AI pictures in one lesson (never over 12; the lesson editor itself allows 30 uploaded pictures) |
+| `coursecreator_max_video_mb` | 100 | largest video an author may upload, in MB (never over 500, and never more than the server's own upload limit) |
 
 The provider, key and model are the Knowledge AI Assistant's.
 
@@ -125,22 +134,28 @@ The provider, key and model are the Knowledge AI Assistant's.
 
 ## Not in this version
 
-- Video and files inside a created course. The created course has text lessons with an optional picture each; the author adds the rest in the course administration.
+- Making pictures with AI inside the lesson editor, and writing a lesson as blocks (other than text) with AI.
+- Editing a course after it is created: the lessons are the LMS's own page objects, which the course administration edits with the LMS's own editor (that editor may take away the markup of the interactive blocks: change those lessons in the editor and make the course again).
 - Writing all the lessons in one click (each lesson is one call, so the author controls the cost and the time).
 
 ## What has not been run
 
-The tests below use no database and no AI provider. The step that creates the course calls the LMS's own `CourseAlms::insCourse()` and its learning object code (`OrgDirDb`); it has been checked against the source (every value `insCourse()` reads is set, a test fails if a new one appears) but **not run on a real LMS, on MSSQL or on MySQL, or with a real AI key**. The first run on a test site should create one small course and check: the course exists in preparation status, the lessons are in folders in the right order, the text reads well, and the course shows in the author's course list.
+The course is made by the LMS's own course code (`CourseAlms::insCourse()` and `OrgDirDb`). **Found by running it in a real LMS (version 2.2):** the module folders were made and **no lesson was added to them**, because `OrgDirDb::addItem()` reads the language of "the current course" and an administrator on the course list is inside none. The plugin now makes the new course the current one while it adds the lessons, and puts the previous state back. It was found by the browser test below; the unit tests and the database tests use stand-ins for that code and could not see it.
 
-**FAQs (1.6)** have been checked only by the unit tests so far (below); see the harness notes in the commit for the database and HTTP runs. Not run on a real LMS: open the new FAQ in the course administration and read it before making it visible.
+Not run: a **real AI company's service** (the demo uses a pretend AI); the **mobile app**; the course administration's own page editor on a lesson made of blocks (it may take away the markup of the interactive blocks, see "Not in this version"); SCORM 2004 of a lesson with blocks in a real LMS player.
 
 ## Tests
 
-    php plugins/CourseCreator/tests/course_creator.php
+    php plugins/CourseCreator/tests/course_creator.php        the services, the exports, the screens' escaping
+    php plugins/CourseCreator/tests/blocks.php                the blocks: formatted text, rebuilding what an editor sends, the page they make
+    php plugins/CourseCreator/tests/editor_model.php          the draft as the editor changes it (ids, blocks, media, outline)
+    php plugins/CourseCreator/tests/media.php                 which videos are accepted and how a draft keeps and publishes them
+    php plugins/CourseCreator/tests/blocks_integration.php    pictures and videos into the course, and a real SCORM package made from blocks
+    php plugins/CourseCreator/tests/lesson_editor.php         what the editor asks of the server: open, save with the rev check, uploads, media
 
-The streaming of a lesson (the pieces, a stop, the saved text, the page and its script) was also run over real HTTP, with the real controller and a real browser, on MySQL and MSSQL, by `tests/cloud-docker/stream_cc_smoke.php` (kept on the `test/cloud-docker-harness` branch).
+On the `test/cloud-docker-harness` branch: `run_lesson_editor.php` runs the same things on **MySQL 8 and SQL Server 2022** (a lesson of 300 KB of JSON, text in many scripts, real files, tenants), and `run_all.sh` runs all of it. The editor itself was run in a **real browser against the demo LMS** (every kind of block, uploads, drag and drop, the preview, two windows at once, writing a lesson with AI, making the course, reading it as a learner inside the LMS's own player, and the SCORM package).
 
-The checks cover the text helpers, the checks on what the AI writes, the exports, the tenant separation of the draft table, the service (who may use a course or a draft, what the AI is given, what is changed), the values handed to the LMS course code, and the escaping of the screens. They were also run against deliberate breaks of the code (about 70 in all), and each break made them fail except one that cannot change the result.
+The checks were also run against deliberate breaks of the code (the link and tag filters, the media keys, the rev check, the video inspection, the escaping, the package builder), and each break made them fail.
 
 ## Old drafts (version 1.9)
 
@@ -148,7 +163,7 @@ A draft is a working copy: it holds the text the author gave the AI and the pict
 
 ## Files for learners (version 1.9)
 
-A lesson can have **files learners download**: a handout, a worksheet, a template. On the edit page of a course draft each lesson has a **Files for learners** box: choose a file and press **Attach this file**; the name learners see can be changed, a file can be downloaded again by the author, and **Remove this file** takes it off. When the course is created each file becomes a **file lesson** (the LMS's own "file" learning object) right after its lesson, stored in the LMS's lesson files folder, so it is downloaded, tracked and removed like any file added by hand.
+A lesson can have **files learners download**: a handout, a worksheet, a template. In the lesson editor, add a **File to download** block (or drop the file on the lesson): choose a file. (Before 2.2: on the edit page each lesson had a **Files for learners** box: choose a file and press **Attach this file**; the name learners see can be changed, a file can be downloaded again by the author, and **Remove this file** takes it off. When the course is created each file becomes a **file lesson** (the LMS's own "file" learning object) right after its lesson, stored in the LMS's lesson files folder, so it is downloaded, tracked and removed like any file added by hand.
 
 - **Allowed:** PDF, Word (.docx), Excel (.xlsx), PowerPoint (.pptx), OpenDocument (.odt, .ods, .odp), text, CSV and RTF, up to `coursecreator_max_file_mb` MB each (10 by default, 50 at most) and `coursecreator_max_files` per lesson (5 by default, 10 at most). The site's own list of accepted upload types (`file_upload_whitelist`) is honoured as well.
 - **Checked, not trusted by name.** Every file is opened and looked at. **Refused:** programs, scripts, web pages and archives; the old binary Office formats (.doc, .xls, .ppt) and macro-enabled ones (.docm and the like), because a macro cannot be told from outside; Word, Excel, PowerPoint and OpenDocument files that hold macros, embedded programs or embedded objects; a PDF that holds scripts, launches programs, embeds files or uses forms scripting (even when the names are hidden with #-codes); a file that is not what its name says. The refusal says so in plain words and keeps nothing.

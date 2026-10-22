@@ -3,7 +3,7 @@
     <title>Admin Insights</title>
     <author>Zercom Systems</author>
     <name>AdminInsights</name>
-    <version>1.1.0</version>
+    <version>1.1.1</version>
     <description>Ask questions about your own learning data in plain words, such as "who is overdue on compliance?". The AI only picks a ready-made report; the report runs for your learners, your courses and your tenant only.</description>
     <category>knowledge</category>
     <icon>clipboard-check</icon>

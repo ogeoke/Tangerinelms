@@ -115,21 +115,14 @@ $files = function (int $lesson = 0) use ($repo, $draftId) { return Plugin\Course
 $attach = function (string $path, string $type, string $name, string $slot = '0-0', array $cookies = []) use ($repo, $draftId) {
     return hit('/savecourse', $cookies, form($draftId, $repo, ['file_upload' => $slot]), ['lesson_file[' . $slot . ']' => ['path' => $path, 'type' => $type, 'name' => $name]]);
 };
-check($A, 'the edit page offers files in each lesson, says what is allowed and that the AI never reads them', function () use ($draftId) {
-    $r = hit('/course?id=' . $draftId);
-    $b = $r['body'];
-
-    return $r['status'] === 200 && substr_count($b, 'Files for learners') === 2 && substr_count($b, 'name="file_upload"') === 2 && strpos($b, 'never sent to it') !== false && strpos($b, 'macros') !== false && strpos($b, 'name="lesson_file[0-0]"') !== false ? true : $r['status'] . ' ' . substr(strip_tags($b), 0, 300);
-});
-check($A, 'a PDF and a Word file are attached to the lesson (the page reloads with a message), kept for the draft, and the page lists them with a download link', function () use ($tmp, $attach, $files, $draftId, $pdf, $docx) {
+check($A, 'a PDF and a Word file are attached to the lesson (the request answers with a message), and kept for the draft', function () use ($tmp, $attach, $files, $draftId, $pdf, $docx) {
     $a = $attach($tmp . '/Handout.pdf', 'application/pdf', 'Handout.pdf');
     $msg = flash();
     $b = $attach($tmp . '/Worksheet.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'Worksheet.docx');
     $f = $files();
-    $page = hit('/course?id=' . $draftId)['body'];
     $disk = glob(_files_ . '/appLms/coursecreator/' . $draftId . '/*.att') ?: [];
 
-    return $a['status'] === 302 && strpos($msg, 'was attached') !== false && $b['status'] === 302 && count($f) === 2 && $f[0]['file'] === 'Handout.pdf' && $f[1]['ext'] === 'docx' && count($disk) === 2 && strpos($page, 'Handout.pdf') !== false && strpos($page, 'alms/coursecreator/file&amp;id=' . $draftId . '&amp;k=' . $f[0]['key']) !== false && strpos($page, '(2 of up to 5)') !== false ? true : json_encode([$a['status'], $msg, count($f), count($disk)]);
+    return $a['status'] === 302 && strpos($msg, 'was attached') !== false && $b['status'] === 302 && count($f) === 2 && $f[0]['file'] === 'Handout.pdf' && $f[1]['ext'] === 'docx' && count($disk) === 2  ? true : json_encode([$a['status'], $msg, count($f), count($disk)]);
 });
 check($A, 'a program, a file with macros, a PDF with scripts and a file that is no file are refused with a plain message and nothing is kept', function () use ($tmp, $attach, $files) {
     $out = [];

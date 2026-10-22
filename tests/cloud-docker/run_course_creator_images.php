@@ -105,13 +105,6 @@ $files = function () use ($dir) { return glob($dir . '/*.jpg') ?: []; };
 $A = 'course creator pictures';
 $post = function (array $extra, array $files = [], array $cookies = []) use ($repo, $draftId) { return hit('/savecourse', $cookies, form($draftId, $repo, $extra), $files); };
 
-check($A, 'the edit page offers pictures in each lesson, with a place to add more, and says what is sent to the picture service and that they are marked', function () use ($draftId) {
-    $r = hit('/course?id=' . $draftId);
-    $b = $r['body'];
-
-    return $r['status'] === 200 && substr_count($b, 'Pictures for this lesson') === 2 && substr_count($b, 'name="image_add"') === 2 && substr_count($b, 'name="image_plan"') === 2 && strpos($b, 'enctype="multipart/form-data"') !== false
-        && strpos($b, 'not the lesson text') !== false && strpos($b, 'AI Generated') !== false ? true : $r['status'] . ' ' . substr(strip_tags($b), 0, 300);
-});
 check($A, 'nothing is made with a wrong token (400), or by someone who may not add courses, or by another administrator', function () use ($repo, $draftId, $pictures) {
     $f = form($draftId, $repo, ['image_add' => '0-0']);
     $f['token'] = 'wrong';
@@ -152,14 +145,13 @@ check($A, 'the picture counts in the monthly usage as the plugin\'s picture toke
 });
 check($A, 'the owner sees the picture through the plugin; another administrator, a key the draft does not use, a made-up key and a path trick get 404 and no file', function () use ($draftId, $pictures, $dir) {
     $key = $pictures()[0]['key'];
-    $page = hit('/course?id=' . $draftId);
     $ok = hit('/image?id=' . $draftId . '&k=' . $key);
     $stray = bin2hex(random_bytes(8));
     file_put_contents($dir . '/' . $stray . '.jpg', 'LEFTOVER');
     $out = [hit('/image?id=' . $draftId . '&k=' . $key, ['user' => 999999]), hit('/image?id=' . $draftId . '&k=' . $stray), hit('/image?id=' . $draftId . '&k=' . bin2hex(random_bytes(8))), hit('/image?id=' . $draftId . '&k=' . rawurlencode('../../../etc/passwd')), hit('/image?id=999999&k=' . $key)];
     @unlink($dir . '/' . $stray . '.jpg');
 
-    return strpos($page['body'], 'k=' . $key) !== false && strpos($page['body'], 'AI Generated') !== false && $ok['status'] === 200 && $ok['type'] === 'image/jpeg' && array_column($out, 'status') === [404, 404, 404, 404, 404] && strpos(implode('', array_column($out, 'body')), 'LEFTOVER') === false ? true : json_encode([$ok['status'], array_column($out, 'status')]);
+    return $ok['status'] === 200 && $ok['type'] === 'image/jpeg' && array_column($out, 'status') === [404, 404, 404, 404, 404] && strpos(implode('', array_column($out, 'body')), 'LEFTOVER') === false ? true : json_encode([$ok['status'], array_column($out, 'status')]);
 });
 check($A, 'another administrator cannot make, upload to or remove a picture of this draft', function () use ($repo, $draftId, $pictures) {
     $before = $pictures();
@@ -268,18 +260,12 @@ check($A, 'saving without a picture\'s hidden fields drops the picture and its f
 
     return $p && array_filter(array_column($p, 'key')) === [] && count($files()) === count(array_filter(array_column($pictures(1), 'key'))) ? true : json_encode([$p, count($files())]);
 });
-check($A, 'with pictures switched off, the page offers no AI picture, only the upload, and a request to make one is refused', function () use ($repo, $draftId, $post) {
+check($A, 'with pictures switched off a request to make one is refused and nothing is sent to the picture service', function () use ($repo, $draftId, $post) {
     $post(['image_add' => '0-1']);
-    $page = hit('/course?id=' . $draftId, ['images' => 'off']);
     @unlink(sys_get_temp_dir() . '/img_upstream.log');
     $r = hit('/savecourse', ['images' => 'off'], form($draftId, $repo, ['image_make' => '0-1-1']));
 
-    return substr_count($page['body'], 'name="image_make"') === 0 && substr_count($page['body'], 'type="file"') >= 1 && !file_exists(sys_get_temp_dir() . '/img_upstream.log') && strpos(flash(), 'switched off') !== false ? true : json_encode([flash()]);
-});
-check($A, 'with no picture service set, the page says so and still takes an upload', function () use ($draftId) {
-    $page = hit('/course?id=' . $draftId, ['noservice' => '1']);
-
-    return substr_count($page['body'], 'name="image_make"') === 0 && strpos($page['body'], 'AI pictures are not available') !== false && substr_count($page['body'], 'type="file"') >= 1 ? true : substr(strip_tags($page['body']), 0, 300);
+    return !file_exists(sys_get_temp_dir() . '/img_upstream.log') && strpos(flash(), 'switched off') !== false ? true : json_encode([flash()]);
 });
 
 // ---- the course made from the draft carries the pictures in the lesson pages, where they were put

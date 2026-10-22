@@ -142,7 +142,11 @@ class CoursecreatorAlmsController extends AlmsController
         });
     }
 
-    /** Saves what the editor changed: one lesson (what=lesson) or the outline (what=outline). The rev says which version of the draft the editor saw. */
+    /**
+     * Saves what the editor changed: one lesson (what=lesson) or the outline (what=outline). The rev says which version of the draft the editor saw.
+     * What is saved travels as one field, "payload": the data as JSON, written in base64. The LMS filters every value of a request (it takes tags out and
+     * puts backslashes before quotes), which would spoil the text of a lesson; base64 passes through that filter as it is.
+     */
     public function editorsave()
     {
         $this->post();
@@ -150,26 +154,28 @@ class CoursecreatorAlmsController extends AlmsController
         $this->editorCall(function (): array {
             $id = (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0);
             $rev = isset($_POST['rev']) && is_numeric($_POST['rev']) ? (int)$_POST['rev'] : -1;
+            $data = $this->postedPayload();
             $editor = new LessonEditor();
             if (($_POST['what'] ?? '') === 'outline') {
-                return $editor->saveOutline($this->userId(), $id, $rev, $this->postedJson('outline'));
+                return $editor->saveOutline($this->userId(), $id, $rev, $data);
             }
             if (($_POST['what'] ?? '') === 'lesson') {
-                $title = isset($_POST['title']) ? (string)$_POST['title'] : null;
-                $summary = isset($_POST['summary']) ? (string)$_POST['summary'] : null;
+                $title = isset($data['title']) && is_string($data['title']) ? $data['title'] : null;
+                $summary = isset($data['summary']) && is_string($data['summary']) ? $data['summary'] : null;
 
-                return ['lesson' => $editor->saveLesson($this->userId(), $id, $rev, (string)($_POST['lid'] ?? ''), $title, $summary, $this->postedJson('blocks'))];
+                return ['lesson' => $editor->saveLesson($this->userId(), $id, $rev, (string)($data['lid'] ?? ''), $title, $summary, is_array($data['blocks'] ?? null) ? $data['blocks'] : [])];
             }
 
             throw new \InvalidArgumentException('That request was not understood.');
         });
     }
 
-    /** a field of the request that holds JSON (a list or an object), at most 2 MB */
-    private function postedJson(string $field): array
+    /** the "payload" field of a request: JSON in base64, at most 2 MB (see editorsave) */
+    private function postedPayload(): array
     {
-        $raw = (string)($_POST[$field] ?? '');
-        $data = strlen($raw) <= 2000000 ? json_decode($raw, true) : null;
+        $raw = (string)($_POST['payload'] ?? '');
+        $json = strlen($raw) <= 2800000 ? base64_decode($raw, true) : false;
+        $data = $json === false ? null : json_decode($json, true);
         if (!is_array($data)) {
             throw new \InvalidArgumentException('What the editor sent could not be read. Reload the page and try again.');
         }

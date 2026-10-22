@@ -12,6 +12,7 @@ use Plugin\CourseCreator\Content\TestBuilder;
 use Plugin\CourseCreator\Content\CourseScope;
 use Plugin\CourseCreator\Content\MaterialReader;
 use Plugin\CourseCreator\Draft\CourseDraft;
+use Plugin\CourseCreator\Draft\Editor;
 use Plugin\KnowledgeAssistant\Core\Audit\AiAudit;
 use Plugin\CourseCreator\Draft\LessonHtml;
 use Plugin\CourseCreator\Image\ImagePrompt;
@@ -178,7 +179,17 @@ final class CourseCreatorService
         }
         $made = $this->scorm->export($draft['content'], $userId, $version, function (string $key) use ($draftId): ?string {
             return $this->images->read($draftId, $key);
-        });
+        }, [
+            'image' => function (string $key) use ($draftId): ?string {
+                return $this->images->read($draftId, $key);
+            },
+            'video' => function (string $key, string $ext) use ($draftId): ?string {
+                return $this->images->videoPath($draftId, $key, $ext);
+            },
+            'file' => function (string $key) use ($draftId): ?string {
+                return $this->images->readFile($draftId, $key);
+            },
+        ]);
         $this->audit('Course Creator SCORM Export', 'Course draft exported as a SCORM package', 'course_creator.scorm_exported', $draft['course_id'], (string)$draft['content']['title'], ['Draft' => (string)$draftId, 'Lessons' => (string)$made['lessons'], 'Left out' => (string)count($made['skipped'])]);
 
         return $made;
@@ -282,6 +293,14 @@ final class CourseCreatorService
     public function saveCourse(int $userId, int $draftId, array $post): array
     {
         $draft = $this->openCourseDraft($userId, $draftId);
+        foreach ($draft['content']['modules'] ?? [] as $module) {
+            foreach ($module['lessons'] ?? [] as $lesson) {
+                if (isset($lesson['blocks'])) {
+                    // a page left open from before the lesson editor would replace the lessons' blocks with its plain text
+                    throw new \RuntimeException('This course is edited in the lesson editor now. Reload the page.');
+                }
+            }
+        }
         $content = CourseDraft::fromForm($post, $draft['content']);
         $this->drafts->updateContent($draftId, $content);
         // a picture of a lesson that was removed is not kept
@@ -727,7 +746,9 @@ final class CourseCreatorService
         if (mb_strlen($body) < CourseDraft::MIN_BODY) {
             throw new \RuntimeException('The AI did not write a usable lesson this time. Please try again.');
         }
-        $content['modules'][$module]['lessons'][$lesson]['body'] = $body;
+        // the text is the lesson's text blocks; what the author put in the lesson besides text stays
+        $content['modules'][$module]['lessons'][$lesson] = Editor::withAiText($content['modules'][$module]['lessons'][$lesson], $body);
+        $content = Editor::bump($content);
         $this->drafts->updateContent($draftId, $content);
         $this->audit('Course Creator Lesson Drafted', 'Lesson text drafted with AI', 'course_creator.lesson_drafted', 0, $content['title'], ['Draft' => (string)$draftId, 'Lesson' => $target['title']]);
         $draft['content'] = $content;

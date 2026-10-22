@@ -5,6 +5,8 @@ defined('IN_FORMA') or exit('Direct access is forbidden');
 use Plugin\CourseCreator\Draft\DraftExporter;
 use Plugin\CourseCreator\Draft\DraftRepository;
 use Plugin\CourseCreator\Service\CourseCreatorService;
+use Plugin\CourseCreator\Service\LessonEditor;
+use Plugin\CourseCreator\Service\RevisionConflict;
 
 /**
  * The Course Creator screen for administrators: pick a course, choose the lessons (or paste text), ask for test questions or a
@@ -98,7 +100,255 @@ class CoursecreatorAlmsController extends AlmsController
             $this->redirect('draft', ['id' => $id]);
         }
         $this->flash();
-        $this->render('course', ['draft' => $draft, 'token' => $this->token(), 'scorm' => $this->scormOffered(), 'images' => (new CourseCreatorService())->imagesAvailable(), 'maxImages' => (new CourseCreatorService())->maxImages(), 'maxFiles' => (new CourseCreatorService())->maxFiles(), 'maxFileMb' => (int)((new CourseCreatorService())->maxFileBytes() / 1048576)]);
+        try {
+            $start = (new LessonEditor())->open($this->userId(), $id);
+        } catch (\RuntimeException | \InvalidArgumentException $e) {
+            $this->redirect('show', ['error' => $this->t($e->getMessage())]);
+        }
+        $this->render('editor', ['draft' => $draft, 'start' => $start, 'token' => $this->token(), 'scorm' => $this->scormOffered(), 'aiWrite' => true, 'streaming' => \Plugin\KnowledgeAssistant\Core\Support\Settings::streamingEnabled()]);
+    }
+
+    /** What every call of the editor answers: JSON, with a status that says whether it worked, a conflict (409) or a request that cannot be done (422). */
+    private function editorCall(callable $call): void
+    {
+        try {
+            $payload = $call();
+            http_response_code(200);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['ok' => true] + $payload, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+        } catch (RevisionConflict $e) {
+            http_response_code(409);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['ok' => false, 'conflict' => true, 'message' => $this->t($e->getMessage())]);
+        } catch (\Plugin\KnowledgeAssistant\Core\Ai\AiException | \InvalidArgumentException | \RuntimeException $e) {
+            http_response_code(422);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['ok' => false, 'message' => $this->t($e->getMessage())], JSON_UNESCAPED_UNICODE);
+        } catch (\Throwable $e) {
+            $this->logFailure($e, 'editor');
+            http_response_code(503);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['ok' => false, 'message' => $this->t('That could not be done right now. Please try again later.')], JSON_UNESCAPED_UNICODE);
+        }
+        exit;
+    }
+
+    /** One lesson for the editor: its blocks, its media and what its blocks still need. */
+    public function editorlesson()
+    {
+        $this->mustCreate();
+        $this->editorCall(function (): array {
+            return ['lesson' => (new LessonEditor())->lesson($this->userId(), (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0), (string)\FormaLms\lib\Get::req('lid', DOTY_ALPHANUM, ''))];
+        });
+    }
+
+    /** Saves what the editor changed: one lesson (what=lesson) or the outline (what=outline). The rev says which version of the draft the editor saw. */
+    public function editorsave()
+    {
+        $this->post();
+        $this->mustCreate();
+        $this->editorCall(function (): array {
+            $id = (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0);
+            $rev = isset($_POST['rev']) && is_numeric($_POST['rev']) ? (int)$_POST['rev'] : -1;
+            $editor = new LessonEditor();
+            if (($_POST['what'] ?? '') === 'outline') {
+                return $editor->saveOutline($this->userId(), $id, $rev, $this->postedJson('outline'));
+            }
+            if (($_POST['what'] ?? '') === 'lesson') {
+                $title = isset($_POST['title']) ? (string)$_POST['title'] : null;
+                $summary = isset($_POST['summary']) ? (string)$_POST['summary'] : null;
+
+                return ['lesson' => $editor->saveLesson($this->userId(), $id, $rev, (string)($_POST['lid'] ?? ''), $title, $summary, $this->postedJson('blocks'))];
+            }
+
+            throw new \InvalidArgumentException('That request was not understood.');
+        });
+    }
+
+    /** a field of the request that holds JSON (a list or an object), at most 2 MB */
+    private function postedJson(string $field): array
+    {
+        $raw = (string)($_POST[$field] ?? '');
+        $data = strlen($raw) <= 2000000 ? json_decode($raw, true) : null;
+        if (!is_array($data)) {
+            throw new \InvalidArgumentException('What the editor sent could not be read. Reload the page and try again.');
+        }
+
+        return $data;
+    }
+
+    /** A picture, a video or a file added to a lesson (one file in $_FILES['file']). */
+    public function editorupload()
+    {
+        $this->post();
+        $this->mustCreate();
+        @set_time_limit(300);
+        $this->editorCall(function (): array {
+            $upload = is_array($_FILES['file'] ?? null) ? $_FILES['file'] : ['error' => UPLOAD_ERR_NO_FILE];
+            if (is_array($upload['error'] ?? null)) {
+                throw new \InvalidArgumentException('Send one file at a time.');
+            }
+            if (($upload['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_OK && empty($upload['tmp_name'])) {
+                throw new \InvalidArgumentException('No file was sent.');
+            }
+            if (($upload['error'] ?? 0) === UPLOAD_ERR_OK && !is_uploaded_file((string)$upload['tmp_name'])) {
+                throw new \InvalidArgumentException('The file could not be received. Please try again.');
+            }
+
+            return ['media' => (new LessonEditor())->upload($this->userId(), (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0), (string)($_POST['lid'] ?? ''), (string)($_POST['kind'] ?? ''), $upload)];
+        });
+    }
+
+    /** A picture, video or file of the author's own draft, for the editor (never at a public address). A video can be played and skipped through. */
+    public function editormedia()
+    {
+        $this->mustCreate();
+        try {
+            $media = (new LessonEditor())->media($this->userId(), (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0), (string)\FormaLms\lib\Get::req('kind', DOTY_ALPHANUM, ''), (string)\FormaLms\lib\Get::req('k', DOTY_ALPHANUM, ''));
+        } catch (\RuntimeException | \InvalidArgumentException $e) {
+            $media = null;
+        }
+        if ($media === null) {
+            http_response_code(404);
+            exit('Not found.');
+        }
+        header('X-Content-Type-Options: nosniff');
+        header('Cache-Control: private, max-age=300');
+        header('Content-Type: ' . $media['mime']);
+        if (isset($media['bytes'])) {
+            if ($media['mime'] !== 'image/jpeg') {
+                header('Content-Disposition: attachment; filename="' . preg_replace('/[^A-Za-z0-9._-]+/', '_', (string)$media['name']) . '"');
+            }
+            header('Content-Length: ' . strlen($media['bytes']));
+            echo $media['bytes'];
+            exit;
+        }
+        $size = (int)filesize($media['path']);
+        $start = 0;
+        $end = $size - 1;
+        header('Accept-Ranges: bytes');
+        if (preg_match('/^bytes=(\d*)-(\d*)$/', (string)($_SERVER['HTTP_RANGE'] ?? ''), $m) && ($m[1] !== '' || $m[2] !== '')) {
+            $start = $m[1] === '' ? max(0, $size - (int)$m[2]) : (int)$m[1];
+            $end = $m[1] === '' || $m[2] === '' ? $size - 1 : min((int)$m[2], $size - 1);
+            if ($start > $end || $start >= $size) {
+                http_response_code(416);
+                header('Content-Range: bytes */' . $size);
+                exit;
+            }
+            http_response_code(206);
+            header('Content-Range: bytes ' . $start . '-' . $end . '/' . $size);
+        }
+        header('Content-Length: ' . ($end - $start + 1));
+        $handle = fopen($media['path'], 'rb');
+        fseek($handle, $start);
+        $left = $end - $start + 1;
+        while ($left > 0 && !feof($handle)) {
+            $chunk = fread($handle, min(262144, $left));
+            if ($chunk === false || $chunk === '') {
+                break;
+            }
+            echo $chunk;
+            $left -= strlen($chunk);
+            flush();
+        }
+        fclose($handle);
+        exit;
+    }
+
+    /** The page a lesson's saved blocks make, to show in the editor as a learner would see it. */
+    public function editorpreview()
+    {
+        $this->mustCreate();
+        $id = (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0);
+        try {
+            $body = (new LessonEditor())->preview($this->userId(), $id, (string)\FormaLms\lib\Get::req('lid', DOTY_ALPHANUM, ''), static function (string $kind, string $key) use ($id): ?string {
+                return 'index.php?r=alms/coursecreator/editormedia&id=' . $id . '&kind=' . rawurlencode($kind) . '&k=' . rawurlencode($key);
+            });
+        } catch (\RuntimeException | \InvalidArgumentException $e) {
+            http_response_code(404);
+            exit('Not found.');
+        }
+        header('Content-Type: text/html; charset=utf-8');
+        header('X-Content-Type-Options: nosniff');
+        // the preview is the lesson only: its own styles and the author's own media, and the two video sites; nothing else may load or run
+        header("Content-Security-Policy: default-src 'none'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'; frame-src https://www.youtube-nocookie.com https://player.vimeo.com; base-uri 'none'; form-action 'none'");
+        echo '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' . $this->e($this->t('Preview')) . '</title>'
+            . '<style>body{margin:0;padding:28px 22px;background:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}</style></head><body>'
+            . ($body !== '' ? $body : '<p style="color:#6b756f;text-align:center;margin-top:60px">' . $this->e($this->t('Nothing to show yet. Add a block and fill it in.')) . '</p>') . '</body></html>';
+        exit;
+    }
+
+    /** Makes the course from the draft (closed, in preparation); the editor has already saved everything. */
+    public function editorcreate()
+    {
+        $this->post();
+        $this->mustCreate();
+        $id = (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0);
+        try {
+            $built = (new CourseCreatorService())->createCourse($this->userId(), $id);
+            $this->redirect('draft', ['id' => $id, 'ok' => $this->createdMessage($built)]);
+        } catch (\Plugin\KnowledgeAssistant\Core\Ai\AiException | \InvalidArgumentException | \RuntimeException $e) {
+            $this->problem($e, 'course_create', 0);
+            $this->redirect('course', ['id' => $id, 'error' => $this->t($e->getMessage())]);
+        } catch (\Throwable $e) {
+            $this->logFailure($e, 'course_create');
+            $this->redirect('course', ['id' => $id, 'error' => $this->t('That could not be done right now. Your changes were saved. Please try again later.')]);
+        }
+    }
+
+    /** Makes a SCORM package of the draft and goes to the converter's page for it. */
+    public function editorexport()
+    {
+        $this->post();
+        $this->mustCreate();
+        $id = (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0);
+        try {
+            $this->exportAndGo(new CourseCreatorService(), $id);
+        } catch (\InvalidArgumentException | \RuntimeException $e) {
+            $this->redirect('course', ['id' => $id, 'error' => $this->t($e->getMessage())]);
+        }
+    }
+
+    /** the message after a course was made from a draft */
+    private function createdMessage(array $built): string
+    {
+        return $this->t('The course was created in preparation status, closed to learners.')
+            . ($built['failed'] ? ' ' . $this->t('These lessons could not be added: {lessons}.', ['{lessons}' => implode(', ', $built['failed'])]) : '')
+            . (!empty($built['images_failed']) ? ' ' . $this->t('{n} picture(s) could not be added; add them in the course administration.', ['{n}' => (int)$built['images_failed']]) : '')
+            . (!empty($built['files_failed']) ? ' ' . $this->t('{n} file(s) could not be added; add them in the course administration.', ['{n}' => (int)$built['files_failed']]) : '');
+    }
+
+    /**
+     * Writes one lesson with the AI, as the editor's "Write with AI" asks (the editor has saved its changes first). The text appears as it is written when
+     * the site allows streaming; the lesson's blocks are replaced by the text, except what is not text (pictures, videos and the like), which stays.
+     */
+    public function editorwrite()
+    {
+        $this->post();
+        $this->mustCreate();
+        $id = (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0);
+        $emitter = \Plugin\KnowledgeAssistant\Core\Support\Settings::streamingEnabled() ? new \Plugin\KnowledgeAssistant\Core\Stream\SseEmitter() : null;
+        try {
+            $service = new CourseCreatorService();
+            $lid = (string)($_POST['lid'] ?? '');
+            $at = \Plugin\CourseCreator\Draft\Editor::find($service->draft($id, $this->userId())['content'], $lid);
+            if ($at === null) {
+                throw new \InvalidArgumentException('That lesson is not in the draft.');
+            }
+            $draft = $service->writeLesson($this->userId(), $id, $at[0], $at[1], $emitter === null ? null : static function (string $text) use ($emitter) {
+                return $emitter->send('delta', ['text' => $text]);
+            });
+            if (!empty($draft['stopped'])) {
+                $this->respond($emitter, 'done', ['success' => true, 'stopped' => true]);
+            }
+            $this->respond($emitter, 'done', ['success' => true, 'stopped' => false, 'lesson' => (new LessonEditor())->lesson($this->userId(), $id, $lid)]);
+        } catch (\Plugin\KnowledgeAssistant\Core\Ai\AiException | \InvalidArgumentException | \RuntimeException $e) {
+            $this->problem($e, 'lesson', 0);
+            $this->respond($emitter, 'error', ['success' => false, 'message' => $this->t($e->getMessage())], 422);
+        } catch (\Throwable $e) {
+            $this->logFailure($e, 'lesson');
+            $this->respond($emitter, 'error', ['success' => false, 'message' => $this->t('The lesson could not be written right now. Your changes were saved. Please try again later.')], 503);
+        }
     }
 
     /**
@@ -189,10 +439,7 @@ class CoursecreatorAlmsController extends AlmsController
             $service->saveCourse($this->userId(), $id, $_POST);
             if (isset($_POST['create'])) {
                 $built = $service->createCourse($this->userId(), $id);
-                $this->redirect('draft', ['id' => $id, 'ok' => $this->t('The course was created in preparation status, closed to learners.')
-                    . ($built['failed'] ? ' ' . $this->t('These lessons could not be added: {lessons}.', ['{lessons}' => implode(', ', $built['failed'])]) : '')
-                    . (!empty($built['images_failed']) ? ' ' . $this->t('{n} picture(s) could not be added; add them in the course administration.', ['{n}' => (int)$built['images_failed']]) : '')
-                    . (!empty($built['files_failed']) ? ' ' . $this->t('{n} file(s) could not be added; add them in the course administration.', ['{n}' => (int)$built['files_failed']]) : '')]);
+                $this->redirect('draft', ['id' => $id, 'ok' => $this->createdMessage($built)]);
             }
             if (isset($_POST['export'])) {
                 $this->exportAndGo($service, $id);

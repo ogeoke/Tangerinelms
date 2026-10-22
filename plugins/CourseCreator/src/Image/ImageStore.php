@@ -131,6 +131,85 @@ class ImageStore
         }
     }
 
+    /**
+     * Keeps a video of a lesson: the file is copied from where the upload was received (not read into memory), under its key and kind (mp4 or webm).
+     *
+     * @param string $from the path of the received file
+     */
+    public function putVideo(int $draftId, string $key, string $ext, string $from): void
+    {
+        if (!self::validKey($key) || $draftId <= 0 || !in_array($ext, ['mp4', 'webm'], true) || !is_file($from)) {
+            throw new \InvalidArgumentException('That video name is not valid.');
+        }
+        $dir = $this->dir($draftId);
+        if (!is_dir($dir) && !@mkdir($dir, 0775, true) && !is_dir($dir)) {
+            throw new \RuntimeException('The video could not be saved (the folder cannot be made).');
+        }
+        $file = $dir . '/' . $key . '.' . $ext;
+        $temp = $file . '.tmp';
+        if (!@copy($from, $temp) || !@rename($temp, $file)) {
+            @unlink($temp);
+
+            throw new \RuntimeException('The video could not be saved.');
+        }
+        @chmod($file, 0664);
+    }
+
+    /** @return string|null the path of a video of the draft, or null when there is none with this key */
+    public function videoPath(int $draftId, string $key, string $ext): ?string
+    {
+        if (!self::validKey($key) || $draftId <= 0 || !in_array($ext, ['mp4', 'webm'], true)) {
+            return null;
+        }
+        $file = $this->dir($draftId) . '/' . $key . '.' . $ext;
+
+        return is_file($file) ? $file : null;
+    }
+
+    public function deleteVideo(int $draftId, string $key): void
+    {
+        foreach (['mp4', 'webm'] as $ext) {
+            $file = $this->videoPath($draftId, $key, $ext);
+            if ($file !== null) {
+                @unlink($file);
+            }
+        }
+    }
+
+    /** removes the videos of the draft that no lesson lists any more */
+    public function sweepVideos(int $draftId, array $keep): void
+    {
+        foreach (array_merge(glob($this->dir($draftId) . '/*.mp4') ?: [], glob($this->dir($draftId) . '/*.webm') ?: []) as $file) {
+            if (!in_array(pathinfo($file, PATHINFO_FILENAME), $keep, true)) {
+                @unlink($file);
+            }
+        }
+    }
+
+    /**
+     * Copies a video into the folder the LMS keeps page media in, a stream at a time.
+     *
+     * @return string the address to put in the lesson, from the site root
+     */
+    public function publishVideo(int $draftId, string $key, string $ext, int $courseId): string
+    {
+        $from = $this->videoPath($draftId, $key, $ext);
+        if ($from === null || $courseId <= 0) {
+            throw new \RuntimeException('The video is not there.');
+        }
+        if (!is_dir($this->public) && !@mkdir($this->public, 0775, true) && !is_dir($this->public)) {
+            throw new \RuntimeException('The folder for page media cannot be made.');
+        }
+        $name = 'ai-' . $courseId . '-' . $key . '.' . $ext;
+        if (!@copy($from, $this->public . '/' . $name)) {
+            throw new \RuntimeException('The video could not be copied.');
+        }
+        @chmod($this->public . '/' . $name, 0664);
+        $root = defined('_deeppath_') ? rtrim((string)_deeppath_, '/') : '';
+
+        return $root . '/' . (defined('_folder_files_') ? _folder_files_ : 'files') . '/common/users/' . $name;
+    }
+
     /** @return array the draft folders there are: draft number => when the folder was last changed */
     public function folders(): array
     {
@@ -148,6 +227,7 @@ class ImageStore
     {
         $this->sweep($draftId, []);
         $this->sweepFiles($draftId, []);
+        $this->sweepVideos($draftId, []);
         @rmdir($this->dir($draftId));
     }
 

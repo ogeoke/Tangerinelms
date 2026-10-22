@@ -59,12 +59,24 @@ final class LessonsPackager
             $moduleTitle = Names::clean(self::text(is_array($module) ? ($module['title'] ?? '') : ''), 'Module');
             foreach (is_array($module) && is_array($module['lessons'] ?? null) ? $module['lessons'] : [] as $lesson) {
                 $lessonTitle = Names::clean(self::text(is_array($lesson) ? ($lesson['title'] ?? '') : ''), 'Lesson');
-                $html = HtmlGuard::clean(self::text(is_array($lesson) ? ($lesson['html'] ?? '') : ''));
-                if (!self::hasText(self::withoutPlaces($html))) {
-                    $skipped[] = $lessonTitle;
-                    continue;
+                // a lesson made of blocks arrives as the page the Course Creator's own block renderer made (escaped there, with no script), with the
+                // files it uses; the paths of those files are checked again by the package builder
+                $trusted = is_array($lesson) && is_string($lesson['trusted_html'] ?? null) ? $lesson['trusted_html'] : null;
+                if ($trusted !== null) {
+                    $html = $trusted;
+                    $files = is_array($lesson['files'] ?? null) ? $lesson['files'] : [];
+                    if ($html === '') {
+                        $skipped[] = $lessonTitle;
+                        continue;
+                    }
+                } else {
+                    $html = HtmlGuard::clean(self::text(is_array($lesson) ? ($lesson['html'] ?? '') : ''));
+                    if (!self::hasText(self::withoutPlaces($html))) {
+                        $skipped[] = $lessonTitle;
+                        continue;
+                    }
+                    [$html, $files] = self::pictures($html, is_array($lesson) && is_array($lesson['images'] ?? null) ? $lesson['images'] : [], $temporary);
                 }
-                [$html, $files] = self::pictures($html, is_array($lesson) && is_array($lesson['images'] ?? null) ? $lesson['images'] : [], $temporary);
                 if (count($items) >= self::MAX_LESSONS) {
                     throw new \InvalidArgumentException('The course has more than ' . self::MAX_LESSONS . ' lessons, which is more than one package should hold.');
                 }
@@ -81,7 +93,7 @@ final class LessonsPackager
         try {
             $built = $this->builder->build($items, $title, $version, $zipPath);
         } finally {
-            foreach ($temporary as $file) {
+            foreach (array_merge($temporary, array_filter(array_map('strval', is_array($course['cleanup'] ?? null) ? $course['cleanup'] : []))) as $file) {
                 @unlink($file);
             }
         }

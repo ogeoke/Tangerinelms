@@ -101,7 +101,7 @@ foreach ($plugins as $module => $dir) {
         if (strpos($path, '/tests/') !== false || strpos($path, '/vendor/') !== false || strpos($path, '/db/') !== false) {
             continue;
         }
-        $ext = substr($path, -4);
+        $ext = '.' . strtolower((string)pathinfo($path, PATHINFO_EXTENSION));
         $rel = substr($path, strlen($root) + 1);
         if ($ext === '.php') {
             $src = (string)file_get_contents($path);

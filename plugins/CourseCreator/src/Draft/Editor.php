@@ -343,7 +343,10 @@ final class Editor
                     $lesson = $existing[$lid];
                     $kept[$lid] = true;
                 } else {
-                    $lesson = ['lid' => self::newLessonId(), 'title' => '', 'summary' => '', 'body' => ''];
+                    // a new lesson: the editor makes its id, so that it can go on using it (an id that is a lesson's already, or is used twice, is not taken)
+                    $mine = self::validLessonId($lid) && !isset($existing[$lid]) && !isset($kept[$lid]) ? $lid : self::newLessonId();
+                    $kept[$mine] = true;
+                    $lesson = ['lid' => $mine, 'title' => '', 'summary' => '', 'body' => ''];
                 }
                 $lesson['title'] = $title !== '' ? $title : ($lesson['title'] !== '' ? $lesson['title'] : 'Untitled lesson');
                 $lesson['summary'] = mb_substr(CourseDraft::title($row['summary'] ?? ''), 0, 300);

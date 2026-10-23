@@ -14,8 +14,9 @@ services:
     image:
       url: docker.io/library/mysql:8.0
     plan: starter             # the cheapest paid size (Render has no free database or free private service); the options below keep MySQL small enough for it
-    # the data folder is a folder inside the disk, not the disk's top (a new disk has a lost+found folder, which MySQL refuses to start beside)
-    dockerCommand: mysqld --datadir=/data/mysql --innodb-buffer-pool-size=64M --performance-schema=OFF --max-connections=30
+    # Render's Docker Command replaces the image's start script too, so the command calls it itself (it sets up the passwords and the database at the first start).
+    # The data folder is a folder inside the disk, not the disk's top (a new disk has a lost+found folder, which MySQL refuses to start beside)
+    dockerCommand: docker-entrypoint.sh mysqld --datadir=/data/mysql --innodb-buffer-pool-size=64M --performance-schema=OFF --max-connections=30
     disk:
       name: demo-mysql-data
       mountPath: /data

@@ -26,6 +26,8 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             WHERE idCategory = {$idCategory}
         "));
 
+        // plugins may add an action (html link) next to "Edit"
+        $pluginActions = Events::trigger('lms.faq.list.actions', ['idFaq' => $idCategory, 'idCourse' => (int) \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse'), 'actions' => ''])['actions'] ?? '';
         $GLOBALS['page']->add(getTitleArea($lang->def('_SECT_FAQ'), 'faq')
         . '<div class="std_block">'
         . getBackUi(Util::str_replace_once('&', '&amp;', $object_faq->back_url) . '&amp;mod_result=0', $lang->def('_BACK'))
@@ -35,6 +37,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         . '<a href="index.php?modname=faq&amp;op=modfaqcat&amp;idCategory=' . $object_faq->getId()
             . '&amp;back_url=' . $back_coded . '" title="' . $lang->def('_MOD') . '">'
         . '<img src="' . getPathImage() . 'standard/edit.png" alt="' . $lang->def('_MOD') . '" /> ' . $lang->def('_MOD') . '</a>'
+        . $pluginActions
         . '</div><br />', 'content');
         $tableCat = new Table(0, '', $lang->def('_SUMMARY_FAQ'));
 

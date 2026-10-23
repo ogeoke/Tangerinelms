@@ -13,7 +13,7 @@ final class KnowledgeAssistantDashboardService extends SqlRepository
         $events = $this->knowledgeEvents();
         $confidence = ['high' => 0, 'medium' => 0, 'low' => 0, 'none' => 0];
         foreach ($events as $event) {
-            $details = json_decode((string)($event['details_json'] ?? ''), true) ?: [];
+            $details = \Plugin\KnowledgeAssistant\Core\Support\JsonColumn::decode($event['details_json'] ?? '');
             $level = (string)($details['confidence']['level'] ?? '');
             if (isset($confidence[$level])) ++$confidence[$level];
         }
@@ -23,8 +23,8 @@ final class KnowledgeAssistantDashboardService extends SqlRepository
         return [
             'summary' => [
                 'indexed' => $index['indexed_items'],
-                'questions' => $this->countWhere('knowledge_chat_messages', "role = 'user'"),
-                'conversations' => $this->countWhere('knowledge_chat_conversations'),
+                'questions' => $this->countWhere('knowledge_chat_messages', "role = 'user' AND conversation_id NOT IN (SELECT id FROM knowledge_chat_conversations WHERE course_id IS NOT NULL)"),
+                'conversations' => $this->countWhere('knowledge_chat_conversations', 'course_id IS NULL'),
                 'unanswered' => $this->countWhere('knowledge_chat_unanswered', "status IN ('open','reviewing')"),
                 'helpful' => $quality['helpful'],
                 'provider_errors' => $this->countWhere('knowledge_chat_events', "event_type = 'provider_error'"),
@@ -78,7 +78,7 @@ final class KnowledgeAssistantDashboardService extends SqlRepository
         $usage = [];
         foreach ($this->rows("SELECT sources_json FROM knowledge_chat_messages WHERE role = 'assistant' AND sources_json IS NOT NULL") as $row) {
             $seen = [];
-            foreach (json_decode((string)$row['sources_json'], true) ?: [] as $source) {
+            foreach (\Plugin\KnowledgeAssistant\Core\Support\JsonColumn::decode($row['sources_json']) as $source) {
                 $id = (int)($source['id'] ?? 0);
                 if ($id <= 0 || isset($seen[$id])) continue;
                 $seen[$id] = true;

@@ -41,7 +41,7 @@
     right: 0;
     bottom: 68px;
     width: 400px;
-    height: min(620px, calc(100vh - 116px));
+    height: min(620px, calc(100vh - 220px)); /* the LMS top bar (about 100px) stays free, so the title and the close button stay visible */
     display: none;
     grid-template-rows:auto minmax(0, 1fr);
     background: #fff;
@@ -694,7 +694,7 @@
 @media (min-width: 768px) and (max-width: 1024px) {
     .ka-widget__panel {
         width: 390px;
-        height: min(600px, calc(100vh - 100px))
+        height: min(600px, calc(100vh - 220px))
     }
 }
 
@@ -702,4 +702,95 @@
     .ka-widget {
         display: none !important
     }
+}
+
+/* help inside a course: the quick actions, the practice quiz and the privacy note (the colours are the LMS's) */
+.ka-widget__course-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem;
+    padding: .4rem .9rem 0
+}
+
+.ka-course-action {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    padding: .35rem .7rem;
+    border: 1px solid color-mix(in srgb, var(--color-primary) 35%, white);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--color-primary) 8%, white);
+    color: var(--color-primary);
+    font-size: .76rem;
+    font-weight: 600;
+    cursor: pointer
+}
+
+.ka-course-action:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--color-primary) 16%, white)
+}
+
+.ka-course-action:disabled {
+    opacity: .5;
+    cursor: not-allowed
+}
+
+.ka-widget__source--static {
+    cursor: default
+}
+
+.ka-widget__quiz {
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    gap: .4rem;
+    margin: .4rem 0;
+    padding: .7rem;
+    border: 1px solid #e4e7ec;
+    border-radius: 10px;
+    background: #fff;
+    font-size: .8rem
+}
+
+.ka-widget__quiz-option {
+    text-align: left;
+    padding: .4rem .55rem;
+    border: 1px solid #d0d5dd;
+    border-radius: 8px;
+    background: #fff;
+    color: #344054;
+    cursor: pointer
+}
+
+.ka-widget__quiz-option:hover:not(:disabled) {
+    border-color: var(--color-primary)
+}
+
+.ka-widget__quiz-option:disabled {
+    cursor: default
+}
+
+.ka-widget__quiz-option.is-correct {
+    border-color: #12b76a;
+    background: #ecfdf3
+}
+
+.ka-widget__quiz-option.is-wrong {
+    border-color: #f04438;
+    background: #fef3f2
+}
+
+.ka-widget__quiz-feedback {
+    color: #475467
+}
+
+.ka-widget__privacy {
+    margin: 0;
+    padding: .3rem .9rem .6rem;
+    font-size: .68rem;
+    color: #667085
+}
+
+.ka-widget__privacy a {
+    color: var(--color-primary)
 }

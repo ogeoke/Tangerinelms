@@ -1109,6 +1109,51 @@ $(document).on('show.bs.modal', '.modal', function () {
 
 // ===== EnjoyHint Enhancements (Dark Theme Overlay, Element Visibility Filtering, Active Element Focus) =====
 (function () {
+    // EnjoyHint places the button row 100px left of the hint and can pull it toward the target.
+    // Centre the row under the hint and keep it inside the viewport once a step is rendered.
+    function alignTourButtons() {
+        var $ = window.jQuery;
+        var label = document.getElementById('enjoyhint_label');
+        var $btns = $('.enjoyhint_prev_btn, .enjoyhint_next_btn, .enjoyhint_skip_btn').not('.enjoyhint_hide').filter(':visible');
+        if (!label || !$btns.length) return;
+
+        var rowLeft = Infinity;
+        var rowRight = -Infinity;
+        $btns.each(function () {
+            var r = this.getBoundingClientRect();
+            rowLeft = Math.min(rowLeft, r.left);
+            rowRight = Math.max(rowRight, r.right);
+        });
+        var rowWidth = rowRight - rowLeft;
+        var labelRect = label.getBoundingClientRect();
+        var target = labelRect.left + (labelRect.width - rowWidth) / 2;
+        target = Math.max(10, Math.min(window.innerWidth - rowWidth - 10, target));
+
+        var shift = target - rowLeft;
+        $btns.each(function () {
+            var $b = $(this);
+            $b.css('left', (parseFloat($b.css('left')) || 0) + shift + 'px');
+        });
+    }
+
+    // Wrap the jQuery plugin once so every step's render is followed by an alignment pass.
+    function hookTourPlacement() {
+        var $ = window.jQuery;
+        if (!$ || !$.fn.enjoyhint || $.fn.enjoyhint.alignsButtons) return;
+        var plugin = $.fn.enjoyhint;
+        $.fn.enjoyhint = function (method) {
+            var result = plugin.apply(this, arguments);
+            if (method === 'render_label_with_shape') {
+                // The hint is swapped into the DOM after animation_time / 2; align once it is there.
+                var obj = this[0] && this[0].enjoyhint_obj;
+                var swapDelay = obj && obj.options ? obj.options.animation_time / 2 : 0;
+                setTimeout(alignTourButtons, swapDelay + 10);
+            }
+            return result;
+        };
+        $.fn.enjoyhint.alignsButtons = true;
+    }
+
     function patchEnjoyHint(EnjoyHintCtor) {
         if (!EnjoyHintCtor || EnjoyHintCtor.__enhanced) return EnjoyHintCtor;
 
@@ -1139,6 +1184,7 @@ $(document).on('show.bs.modal', '.modal', function () {
                 if (typeof origOnSkip === 'function') origOnSkip.apply(this, arguments);
             };
 
+            hookTourPlacement();
             var instance = new EnjoyHintCtor(opts);
 
             function getStepSelector(step) {

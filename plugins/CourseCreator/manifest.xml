@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plugin_manifest>
+    <title>SCORM Builder</title>
+    <author>Zercom Systems</author>
+    <name>CourseCreator</name>
+    <version>2.3.0</version>
+    <description>Helps course authors: plans and writes a whole new course for the author to edit and create, and drafts test questions and course descriptions from course material, and turns video, audio, PDF, Word, PowerPoint, pictures and text files into SCORM packages. Everything is a draft the author reviews.</description>
+    <category>knowledge</category>
+    <icon>wand</icon>
+    <dependencies>
+        <dependency>
+            <name>KnowledgeAssistant</name>
+            <version>2.0.0</version>
+            <required>true</required>
+        </dependency>
+    </dependencies>
+</plugin_manifest>

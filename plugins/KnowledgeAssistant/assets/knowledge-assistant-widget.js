@@ -38,11 +38,23 @@
         var send = form ? form.querySelector('button[type="submit"]') : null;
         if (!trigger || !panel || !messages || !form || !input || !send) return;
 
+        // the texts shown to a person, in the language of the LMS: the page gives them (English words -> translated); an unknown text is shown in English
+        var texts = {};
+        try { texts = JSON.parse((document.querySelector('.ka-widget__texts') || {}).textContent || '{}') || {}; } catch (e) { texts = {}; }
+        function tr(text, vars) {
+            var out = Object.prototype.hasOwnProperty.call(texts, text) && texts[text] ? texts[text] : text;
+            if (vars) Object.keys(vars).forEach(function (name) { out = out.split('{' + name + '}').join(String(vars[name])); });
+            return out;
+        }
+
         function renderLucide(target) {
             if (window.lucide && window.lucide.createIcons) window.lucide.createIcons({root: target || root});
         }
 
-        var storageKey = 'knowledgeAssistantConversation_' + root.dataset.userId;
+        // inside a course the same assistant helps with that course: its own conversations, a summary, a practice quiz
+        var course = root.dataset.courseId ? {id: root.dataset.courseId, name: root.dataset.courseName || '', askUrl: root.dataset.courseAskUrl || '', statusUrl: root.dataset.courseStatusUrl || ''} : null;
+        var courseReadable = true;
+        var storageKey = 'knowledgeAssistantConversation_' + root.dataset.userId + (course ? '_course' + course.id : '');
 
         function readStoredConversation() {
             try {
@@ -81,7 +93,14 @@
             return element.innerHTML;
         }
 
+        function courseEmptyHtml() {
+            return '<div class="ka-widget__empty"><span class="ka-widget__avatar"><i data-lucide="graduation-cap"></i></span><strong>Help with this course</strong><p>' + (courseReadable
+                ? escapeHtml(tr('Ask a question, get a summary, or practise with a short quiz. Answers come from the material of {course}.', {course: course.name || tr('this course')}))
+                : escapeHtml(tr('I can see the lesson titles of this course but not the lessons themselves, so my help is limited.'))) + '</p></div>';
+        }
+
         function emptyHtml() {
+            if (course) return courseEmptyHtml();
             var shortcuts = cachedSuggestions.length ? '<span class="ka-widget__try">Try asking:</span>' + cachedSuggestions.map(function (suggestion) {
                 return '<button type="button" class="ka-starter ka-widget__suggestion" data-question="' + escapeHtml(suggestion.question) + '">' + escapeHtml(suggestion.question) + '</button>';
             }).join('') : '';
@@ -99,18 +118,59 @@
             }
         }
 
+        // links to the learner's own courses and certificates are not "sources" of knowledge
+        function sourcesHeading(sources) {
+            if (sources.every(function (source) { return !source.url && !source.type; })) return tr('From this course');
+            return sources.every(function (source) { return source.type === 'course' || source.type === 'certificate'; }) ? tr('Your learning') : tr('Sources');
+        }
+
         function sourceHtml(source) {
+            if (!source.url) return '<span class="ka-widget__source ka-widget__source--static"><i data-lucide="book-open" aria-hidden="true"></i><span><strong>' + escapeHtml(source.title) + '</strong><small>' + escapeHtml(tr('Lesson of this course')) + '</small></span></span>';
             return '<a class="ka-widget__source" href="' + escapeHtml(source.url) + '"><i data-lucide="file-text" aria-hidden="true"></i><span><strong>' + escapeHtml(source.title) + '</strong><small>' + escapeHtml(String(source.type || '').replace(/_/g, ' ') + (source.section ? ' • ' + source.section : '')) + '</small></span><i data-lucide="chevron-right" aria-hidden="true"></i></a>';
         }
 
         function relatedHtml(related) {
             if (!related || !related.length) return '';
-            return '<div class="ka-widget__related"><strong>Related Knowledge</strong>' + related.map(function (item) { return '<a class="ka-widget__source" href="' + escapeHtml(item.url) + '"><i data-lucide="file-text"></i><span><strong>' + escapeHtml(item.title) + '</strong><small>' + escapeHtml([item.type, item.category].filter(Boolean).join(' • ')) + '</small></span><i data-lucide="chevron-right"></i></a>'; }).join('') + '</div>';
+            return '<div class="ka-widget__related"><strong>' + escapeHtml(tr('Related Knowledge')) + '</strong>' + related.map(function (item) { return '<a class="ka-widget__source" href="' + escapeHtml(item.url) + '"><i data-lucide="file-text"></i><span><strong>' + escapeHtml(item.title) + '</strong><small>' + escapeHtml([item.type, item.category].filter(Boolean).join(' • ')) + '</small></span><i data-lucide="chevron-right"></i></a>'; }).join('') + '</div>';
         }
 
         function followUpsHtml(followUps) {
             if (!followUps || !followUps.length) return '';
-            return '<div class="ka-widget__follow-ups"><strong>You may also ask</strong>' + followUps.slice(0, 2).map(function (item) { return '<button type="button" class="ka-starter ka-follow-up" data-question="' + escapeHtml(item.question) + '">' + escapeHtml(item.question) + '</button>'; }).join('') + '</div>';
+            return '<div class="ka-widget__follow-ups"><strong>' + escapeHtml(tr('You may also ask')) + '</strong>' + followUps.slice(0, 2).map(function (item) { return '<button type="button" class="ka-starter ka-follow-up" data-question="' + escapeHtml(item.question) + '">' + escapeHtml(item.question) + '</button>'; }).join('') + '</div>';
+        }
+
+        // Reads an answer that arrives as server-sent events: onDelta gets each new piece of text, and the "done" (or "error") event is
+        // the result, the same JSON the ordinary answer has. A reply that is not a stream (an error with a status code, or a site where
+        // streaming is off) is read as plain JSON, so the caller has one path.
+        async function readAnswer(response, onDelta) {
+            if ((response.headers.get('content-type') || '').indexOf('text/event-stream') === -1 || !response.body) return response.json();
+            var reader = response.body.getReader();
+            var decoder = new TextDecoder();
+            var buffer = '';
+            var result = null;
+            function handle(block) {
+                var name = 'message';
+                var data = [];
+                block.split(/\r?\n/).forEach(function (line) {
+                    if (line.indexOf('event:') === 0) name = line.slice(6).trim();
+                    else if (line.indexOf('data:') === 0) data.push(line.slice(5).replace(/^ /, ''));
+                });
+                if (!data.length) return;
+                var payload = JSON.parse(data.join('\n'));
+                if (name === 'delta') onDelta(payload.text || '');
+                else if (name === 'done' || name === 'error') result = payload;
+            }
+            for (;;) {
+                var chunk = await reader.read();
+                if (chunk.done) break;
+                buffer += decoder.decode(chunk.value, {stream: true});
+                var blocks = buffer.split(/\r?\n\r?\n/);
+                buffer = blocks.pop();
+                blocks.forEach(handle);
+            }
+            if (buffer.trim()) handle(buffer);
+            if (!result) throw new Error(tr('The answer was interrupted. Please try again.'));
+            return result;
         }
 
         function localTimestamp() {
@@ -178,11 +238,65 @@
             if (messageId) article.dataset.messageId = String(messageId);
             if (timestamp && timestamp.date_key) article.dataset.messageDate = timestamp.date_key;
             if (timestamp && timestamp.date_label) article.dataset.messageDateLabel = timestamp.date_label;
-            article.innerHTML = '<div class="ka-widget__message-meta"><span class="ka-widget__message-label">' + (role === 'user' ? 'You' : 'Assistant') + '</span>' + timestampHtml(timestamp) + '</div><div class="ka-widget__bubble">' + escapeHtml(text).replace(/\n/g, '<br>') + '</div>' + (sources && sources.length ? '<div class="ka-widget__sources"><strong>Sources</strong>' + sources.map(sourceHtml).join('') + '</div>' : '') + relatedHtml(related) + followUpsHtml(followUps) + (role === 'assistant' && messageId ? '<div class="ka-widget__feedback" aria-label="Rate this answer"><span>Was this helpful?</span><button type="button" data-rating="1" title="Helpful" aria-label="Helpful">👍</button><button type="button" data-rating="-1" title="Not helpful" aria-label="Not helpful">👎</button></div>' : '');
+            article.innerHTML = '<div class="ka-widget__message-meta"><span class="ka-widget__message-label">' + (role === 'user' ? tr('You') : tr('Assistant')) + '</span>' + timestampHtml(timestamp) + '</div><div class="ka-widget__bubble">' + escapeHtml(text).replace(/\n/g, '<br>') + '</div>' + (sources && sources.length ? '<div class="ka-widget__sources"><strong>' + sourcesHeading(sources) + '</strong>' + sources.map(sourceHtml).join('') + '</div>' : '') + relatedHtml(related) + followUpsHtml(followUps) + (role === 'assistant' && messageId ? '<div class="ka-widget__feedback" aria-label="' + escapeHtml(tr('Rate this answer')) + '"><span>' + escapeHtml(tr('Was this helpful?')) + '</span><button type="button" data-rating="1" title="' + escapeHtml(tr('Helpful')) + '" aria-label="' + escapeHtml(tr('Helpful')) + '">👍</button><button type="button" data-rating="-1" title="' + escapeHtml(tr('Not helpful')) + '" aria-label="' + escapeHtml(tr('Not helpful')) + '">👎</button></div>' : '');
             messages.appendChild(article);
             renderLucide(article);
             messages.scrollTop = messages.scrollHeight;
             return article;
+        }
+
+        // a practice quiz: questions to answer, each with its options; the learner sees at once which was right and why (nothing is kept)
+        function appendQuiz(quiz) {
+            (quiz || []).forEach(function (item, index) {
+                var card = document.createElement('div');
+                card.className = 'ka-widget__quiz';
+                var title = document.createElement('strong');
+                title.textContent = (index + 1) + '. ' + item.question;
+                card.appendChild(title);
+                var feedback = document.createElement('div');
+                feedback.className = 'ka-widget__quiz-feedback';
+                var buttons = [];
+                item.options.forEach(function (option, optionIndex) {
+                    var button = document.createElement('button');
+                    button.type = 'button';
+                    button.className = 'ka-widget__quiz-option';
+                    button.textContent = String.fromCharCode(65 + optionIndex) + '. ' + option;
+                    button.addEventListener('click', function () {
+                        buttons.forEach(function (other, i) {
+                            other.disabled = true;
+                            if (i === item.answer) other.classList.add('is-correct');
+                        });
+                        if (optionIndex !== item.answer) button.classList.add('is-wrong');
+                        feedback.textContent = (optionIndex === item.answer ? tr('Correct.') + ' ' : tr('Not quite.') + ' ') + (item.explanation || '');
+                    });
+                    buttons.push(button);
+                    card.appendChild(button);
+                });
+                card.appendChild(feedback);
+                messages.appendChild(card);
+            });
+            messages.scrollTop = messages.scrollHeight;
+        }
+
+        var courseStatusLoaded = false;
+        async function loadCourseStatus() {
+            if (!course || courseStatusLoaded || !course.statusUrl) return;
+            courseStatusLoaded = true;
+            try {
+                var separator = course.statusUrl.indexOf('?') === -1 ? '?' : '&';
+                var response = await fetch(course.statusUrl + separator + 'course_id=' + encodeURIComponent(course.id) + '&authentic_request=' + encodeURIComponent(root.dataset.authenticRequest), {credentials: 'same-origin'});
+                var json = await response.json();
+                if (!json.success) throw new Error(json.message || tr('The course help is unavailable.'));
+                courseReadable = !!json.data.readable;
+                if (json.data.course) course.name = json.data.course;
+                root.querySelectorAll('.ka-course-action').forEach(function (button) { button.disabled = !courseReadable; });
+                var subtitle = root.querySelector('.ka-widget__identity small');
+                if (subtitle) subtitle.textContent = course.name;
+                if (!messages.querySelector('.ka-widget__message')) { messages.innerHTML = emptyHtml(); renderLucide(messages); }
+            } catch (error) {
+                status.textContent = error.message || tr('The course help is unavailable.');
+                root.querySelectorAll('.ka-course-action').forEach(function (button) { button.disabled = true; });
+            }
         }
 
         function setConversation(id) {
@@ -208,12 +322,12 @@
                 return;
             }
             loadingConversation = true;
-            status.textContent = 'Loading conversation…';
+            status.textContent = tr('Loading conversation…');
             try {
                 var separator = root.dataset.stateUrl.indexOf('?') === -1 ? '?' : '&';
                 var response = await fetch(root.dataset.stateUrl + separator + 'conversation_id=' + encodeURIComponent(conversationId) + '&authentic_request=' + encodeURIComponent(root.dataset.authenticRequest), {credentials: 'same-origin'});
                 var json = await response.json();
-                if (!json.success) throw new Error(json.message || 'Conversation unavailable.');
+                if (!json.success) throw new Error(json.message || tr('Conversation unavailable.'));
                 messages.innerHTML = '';
                 json.data.messages.forEach(function (message) {
                     appendMessage(message.role, message.message, message.sources || [], message.id, message);
@@ -237,7 +351,7 @@
 
         function conversationHtml(conversation) {
             var archived = !!conversation.archived;
-            return '<div role="listitem" class="ka-widget__conversation' + (parseInt(conversation.id, 10) === conversationId ? ' is-active' : '') + '" data-conversation-id="' + escapeHtml(conversation.id) + '" data-conversation-title="' + escapeHtml(conversation.title) + '"><button type="button" class="ka-widget__conversation-open"' + (archived ? ' disabled' : '') + (parseInt(conversation.id, 10) === conversationId ? ' aria-current="true"' : '') + '><span class="ka-widget__conversation-title" title="' + escapeHtml(conversation.title) + '">' + escapeHtml(conversation.title || 'New Chat') + '</span><time class="ka-widget__conversation-time" datetime="' + escapeHtml(conversation.updated_at_iso) + '" title="' + escapeHtml(conversation.updated_at_title) + '">' + escapeHtml(conversation.updated_at_display) + '</time></button><button type="button" class="ka-widget__conversation-menu" title="Conversation actions" aria-label="Actions for ' + escapeHtml(conversation.title) + '"><i data-lucide="ellipsis-vertical"></i></button><div class="ka-widget__conversation-popover" hidden><button type="button" class="ka-widget__conversation-rename"><i data-lucide="pencil"></i> Rename chat</button>' + (archived ? '<button type="button" class="ka-widget__conversation-restore"><i data-lucide="undo-2"></i> Restore chat</button>' : '<button type="button" class="ka-widget__conversation-archive"><i data-lucide="archive"></i> Archive chat</button>') + '</div></div>';
+            return '<div role="listitem" class="ka-widget__conversation' + (parseInt(conversation.id, 10) === conversationId ? ' is-active' : '') + '" data-conversation-id="' + escapeHtml(conversation.id) + '" data-conversation-title="' + escapeHtml(conversation.title) + '"><button type="button" class="ka-widget__conversation-open"' + (archived ? ' disabled' : '') + (parseInt(conversation.id, 10) === conversationId ? ' aria-current="true"' : '') + '><span class="ka-widget__conversation-title" title="' + escapeHtml(conversation.title) + '">' + escapeHtml(conversation.title || tr('New Chat')) + '</span><time class="ka-widget__conversation-time" datetime="' + escapeHtml(conversation.updated_at_iso) + '" title="' + escapeHtml(conversation.updated_at_title) + '">' + escapeHtml(conversation.updated_at_display) + '</time></button><button type="button" class="ka-widget__conversation-menu" title="' + escapeHtml(tr('Conversation actions')) + '" aria-label="' + escapeHtml(tr('Actions for {title}', {title: conversation.title})) + '"><i data-lucide="ellipsis-vertical"></i></button><div class="ka-widget__conversation-popover" hidden><button type="button" class="ka-widget__conversation-rename"><i data-lucide="pencil"></i> ' + escapeHtml(tr('Rename chat')) + '</button>' + (archived ? '<button type="button" class="ka-widget__conversation-restore"><i data-lucide="undo-2"></i> ' + escapeHtml(tr('Restore chat')) + '</button>' : '<button type="button" class="ka-widget__conversation-archive"><i data-lucide="archive"></i> ' + escapeHtml(tr('Archive chat')) + '</button>') + '</div></div>';
         }
 
         async function loadConversationList(force) {
@@ -246,11 +360,11 @@
             if (!conversationsLoaded) conversationList.innerHTML = '<div class="ka-widget__conversation-empty">Loading conversations…</div>';
             try {
                 var separator = root.dataset.conversationsUrl.indexOf('?') === -1 ? '?' : '&';
-                var response = await fetch(root.dataset.conversationsUrl + separator + 'status=' + encodeURIComponent(conversationMode) + '&authentic_request=' + encodeURIComponent(root.dataset.authenticRequest), {credentials: 'same-origin'});
+                var response = await fetch(root.dataset.conversationsUrl + separator + 'status=' + encodeURIComponent(conversationMode) + (course ? '&course_id=' + encodeURIComponent(course.id) : '') + '&authentic_request=' + encodeURIComponent(root.dataset.authenticRequest), {credentials: 'same-origin'});
                 var json = await response.json();
-                if (!json.success) throw new Error(json.message || 'Conversations unavailable.');
+                if (!json.success) throw new Error(json.message || tr('Conversations unavailable.'));
                 var items = json.data.conversations || [];
-                conversationList.innerHTML = items.length ? items.map(conversationHtml).join('') : '<div class="ka-widget__conversation-empty"><strong>' + (conversationMode === 'archived' ? 'No archived chats' : 'No active chats') + '</strong>' + (conversationMode === 'archived' ? '<span>Chats you archive will appear here.</span>' : '') + '</div>';
+                conversationList.innerHTML = items.length ? items.map(conversationHtml).join('') : '<div class="ka-widget__conversation-empty"><strong>' + (conversationMode === 'archived' ? tr('No archived chats') : tr('No active chats')) + '</strong>' + (conversationMode === 'archived' ? '<span>Chats you archive will appear here.</span>' : '') + '</div>';
                 renderLucide(conversationList);
                 conversationsLoaded = true;
             } catch (ignore) {
@@ -264,13 +378,13 @@
             var separator = root.dataset.stateUrl.indexOf('?') === -1 ? '?' : '&';
             var response = await fetch(root.dataset.stateUrl + separator + 'conversation_id=0&authentic_request=' + encodeURIComponent(root.dataset.authenticRequest), {credentials: 'same-origin'});
             var json = await response.json();
-            if (!json.success) throw new Error(json.message || 'Could not start a new chat.');
+            if (!json.success) throw new Error(json.message || tr('Could not start a new chat.'));
             setConversation(0);
             renderedConversationId = 0;
         }
 
         async function startNewConversation() {
-            status.textContent = 'Starting a new chat…';
+            status.textContent = tr('Starting a new chat…');
             newChatControls.forEach(function (control) { control.disabled = true; });
             try {
                 await Promise.all([resetConversationState(), refreshSuggestions()]);
@@ -279,7 +393,7 @@
                 setSidebar(false, false);
                 input.focus();
             } catch (error) {
-                status.textContent = error.message || 'Could not start a new chat.';
+                status.textContent = error.message || tr('Could not start a new chat.');
                 return;
             } finally {
                 newChatControls.forEach(function (control) { control.disabled = false; });
@@ -294,14 +408,14 @@
             Object.keys(extra || {}).forEach(function (key) { data.append(key, extra[key]); });
             var response = await fetch(url, {method: 'POST', body: data, credentials: 'same-origin'});
             var json = await response.json();
-            if (!json.success) throw new Error(json.message || 'The conversation could not be updated.');
+            if (!json.success) throw new Error(json.message || tr('The conversation could not be updated.'));
             return json;
         }
 
         function setConversationMode(mode) {
             conversationMode = mode === 'archived' ? 'archived' : 'active';
             conversationsLoaded = false;
-            if (sidebarLabel) sidebarLabel.textContent = conversationMode === 'archived' ? 'Archived Chats' : 'Recent Chats';
+            if (sidebarLabel) sidebarLabel.textContent = conversationMode === 'archived' ? tr('Archived Chats') : tr('Recent Chats');
             if (archiveView) {
                 archiveView.dataset.status = conversationMode === 'archived' ? 'active' : 'archived';
                 archiveView.innerHTML = conversationMode === 'archived' ? '<i data-lucide="chevron-left"></i><span>Recent Chats</span>' : '<i data-lucide="archive"></i><span>Archived Chats</span><i data-lucide="chevron-right"></i>';
@@ -314,7 +428,7 @@
             if (!sidebarToggle || !sidebar) return;
             panel.classList.toggle('is-sidebar-open', open);
             sidebarToggle.setAttribute('aria-expanded', String(open));
-            sidebarToggle.setAttribute('aria-label', open ? 'Hide conversations' : 'Show conversations');
+            sidebarToggle.setAttribute('aria-label', open ? tr('Hide conversations') : tr('Show conversations'));
             sidebar.setAttribute('aria-hidden', String(!open));
             if (open) {
                 loadConversationList(false);
@@ -326,8 +440,9 @@
             panel.classList.add('is-open');
             panel.setAttribute('aria-hidden', 'false');
             trigger.setAttribute('aria-expanded', 'true');
-            trigger.setAttribute('aria-label', 'Close Knowledge Assistant');
+            trigger.setAttribute('aria-label', tr('Close Knowledge Assistant'));
             document.body.classList.add('ka-widget-open');
+            loadCourseStatus();
             loadConversation().then(function () {
                 input.focus();
             });
@@ -338,7 +453,7 @@
             panel.classList.remove('is-open');
             panel.setAttribute('aria-hidden', 'true');
             trigger.setAttribute('aria-expanded', 'false');
-            trigger.setAttribute('aria-label', 'Open Knowledge Assistant');
+            trigger.setAttribute('aria-label', tr('Open Knowledge Assistant'));
             document.body.classList.remove('ka-widget-open');
             trigger.focus();
         }
@@ -394,7 +509,7 @@
                     if (conversationId === pendingArchiveId) {
                         await resetConversationState(); await refreshSuggestions(); messages.innerHTML = emptyHtml(); renderLucide(messages);
                     }
-                    confirmDialog.hidden = true; pendingArchiveId = 0; status.textContent = 'Chat archived.';
+                    confirmDialog.hidden = true; pendingArchiveId = 0; status.textContent = tr('Chat archived.');
                     await loadConversationList(true);
                     window.setTimeout(function () { status.textContent = ''; }, 2200);
                 } catch (error) { confirmDialog.hidden = true; pendingArchiveId = 0; status.textContent = error.message; }
@@ -403,7 +518,7 @@
             var restoreAction = event.target.closest('.ka-widget__conversation-restore');
             if (restoreAction) {
                 var restoreId = parseInt(restoreAction.closest('.ka-widget__conversation').dataset.conversationId, 10);
-                try { await postConversationAction(root.dataset.restoreUrl, restoreId); status.textContent = 'Chat restored.'; await loadConversationList(true); window.setTimeout(function () { status.textContent = ''; }, 2200); }
+                try { await postConversationAction(root.dataset.restoreUrl, restoreId); status.textContent = tr('Chat restored.'); await loadConversationList(true); window.setTimeout(function () { status.textContent = ''; }, 2200); }
                 catch (error) { status.textContent = error.message; }
                 return;
             }
@@ -454,7 +569,7 @@
             event.preventDefault();
             if (!pendingRenameRow) return;
             var title = renameInput.value.trim();
-            if (!title) { renameError.textContent = 'Chat title is required.'; return; }
+            if (!title) { renameError.textContent = tr('Chat title is required.'); return; }
             try {
                 var json = await postConversationAction(root.dataset.renameUrl, pendingRenameRow.dataset.conversationId, {title: title});
                 conversationList.querySelectorAll('.ka-widget__conversation[data-conversation-id="' + json.data.conversation_id + '"]').forEach(function (row) {
@@ -462,9 +577,9 @@
                     var titleNode = row.querySelector('.ka-widget__conversation-title');
                     titleNode.textContent = json.data.title; titleNode.title = json.data.title;
                     var menuButton = row.querySelector('.ka-widget__conversation-menu');
-                    if (menuButton) menuButton.setAttribute('aria-label', 'Actions for ' + json.data.title);
+                    if (menuButton) menuButton.setAttribute('aria-label', tr('Actions for {title}', {title: json.data.title}));
                 });
-                renameDialog.hidden = true; pendingRenameRow = null; status.textContent = 'Chat renamed.';
+                renameDialog.hidden = true; pendingRenameRow = null; status.textContent = tr('Chat renamed.');
                 window.setTimeout(function () { status.textContent = ''; }, 2200);
             } catch (error) { renameError.textContent = error.message; }
         });
@@ -474,38 +589,67 @@
             return send.disabled || loadingConversation;
         });
 
-        form.addEventListener('submit', async function (event) {
-            event.preventDefault();
-            var question = input.value.trim();
-            if (!question || send.disabled) return;
-            var userArticle = appendMessage('user', question, [], null, localTimestamp());
+        // mode: auto (a question), summary or quiz: the last two are buttons of the course help and need no question
+        async function submitQuestion(question, mode) {
+            if ((!question && mode !== 'summary' && mode !== 'quiz') || send.disabled) return;
+            var shown = question || (mode === 'quiz' ? tr('Give me a practice quiz.') : tr('Summarise this course.'));
+            var userArticle = appendMessage('user', shown, [], null, localTimestamp());
             input.value = '';
             send.disabled = true;
-            status.textContent = 'Searching Knowledge Repository…';
+            status.textContent = course ? tr('Reading the course…') : tr('Searching Knowledge Repository…');
             var data = new FormData();
             data.append('authentic_request', root.dataset.authenticRequest);
             data.append('question', question);
-            if (conversationId) data.append('conversation_id', String(conversationId));
+            if (course) {
+                data.append('course_id', course.id);
+                data.append('mode', mode || 'auto');
+                data.append('conversation_id', conversationId ? String(conversationId) : 'new');
+            } else if (conversationId) data.append('conversation_id', String(conversationId));
+            if (mode !== 'quiz') data.append('stream', '1');
+            var writing = null;
+            var written = '';
             try {
-                var response = await fetch(root.dataset.askUrl, {
+                var response = await fetch(course ? course.askUrl : root.dataset.askUrl, {
                     method: 'POST',
                     body: data,
                     credentials: 'same-origin'
                 });
-                var json = await response.json();
-                if (!json.success) throw new Error(json.message || 'Unable to answer.');
-                updateMessageTimestamp(userArticle, json.data.user_message);
+                var json = await readAnswer(response, function (text) {
+                    if (!writing) {
+                        writing = appendMessage('assistant', '', [], null, localTimestamp());
+                        status.textContent = tr('Writing answer…');
+                    }
+                    written += text;
+                    writing.querySelector('.ka-widget__bubble').innerHTML = escapeHtml(written).replace(/\n/g, '<br>');
+                    messages.scrollTop = messages.scrollHeight;
+                });
+                // the finished answer replaces the one being written: it has the sources, the rating buttons and the follow-up questions
+                if (writing) { writing.remove(); writing = null; }
+                if (!json.success) throw new Error(json.message || tr('Unable to answer.'));
+                if (json.data.user_message) updateMessageTimestamp(userArticle, json.data.user_message);
                 setConversation(json.data.conversation_id);
                 renderedConversationId = conversationId;
                 appendMessage('assistant', json.data.answer, json.data.sources || [], json.data.message_id, json.data.assistant_message, json.data.related || [], json.data.follow_ups || []);
+                if (json.data.quiz && json.data.quiz.length) appendQuiz(json.data.quiz);
                 loadConversationList(true);
             } catch (error) {
-                appendMessage('assistant', error.message || 'The assistant could not answer right now.', [], null, localTimestamp());
+                if (writing) writing.remove();
+                appendMessage('assistant', error.message || tr('The assistant could not answer right now.'), [], null, localTimestamp());
             } finally {
                 status.textContent = '';
                 send.disabled = false;
                 input.focus();
             }
+        }
+
+        form.addEventListener('submit', function (event) {
+            event.preventDefault();
+            submitQuestion(input.value.trim(), 'auto');
+        });
+
+        root.addEventListener('click', function (event) {
+            var action = event.target.closest('.ka-course-action');
+            if (action && !action.disabled && !send.disabled) submitQuestion('', action.dataset.mode);
         });
 
         input.addEventListener('keydown', function (event) {

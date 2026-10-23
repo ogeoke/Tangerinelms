@@ -4,6 +4,14 @@ The same throwaway demo as `README-RAILWAY.md` (invented data, a pretend AI insi
 
 **What was and was not checked:** the image and its variables (`MYSQLHOST`, `MYSQLPORT`, `MYSQLUSER`, `MYSQLPASSWORD`, `MYSQLDATABASE`, `DEMO_ADMIN_PASSWORD`, `DEMO_LEARNER_PASSWORD`, `PORT`) are the ones the demo has been tested with against MySQL 8. These Render steps themselves were written from Render's documentation and have **not** been tried on Render. Render has no managed MySQL, so the database is a second service that runs MySQL.
 
+## The quick way: one file (`render.yaml`)
+
+The file `render.yaml` at the top of this branch describes both services. In render.com: **New + > Blueprint**, connect `ogeoke/tangerinelms`, choose the branch **`test/railway-demo`**, **Apply**. Render makes the MySQL service and the demo, wires the five database variables between them and makes every password itself. When the web service has built (the logs end with "Demo built."), open its **Environment** tab to read `DEMO_ADMIN_PASSWORD` and `DEMO_LEARNER_PASSWORD`, then sign in as `demoadmin` / `maria.santos`.
+
+It was written from Render's Blueprint documentation and **has not been tried on Render**. The one setting most likely to need a change is `dockerCommand: mysqld --datadir=/data/mysql` on the database: it keeps the data in a folder of the disk (a new disk holds a `lost+found` folder, which MySQL will not start beside) and assumes Render passes it to the image's own start script, as Docker does. If the database logs say it could not start, open the `demo-mysql` service > **Settings** and look at *Docker Command*; if Render replaced the image's start script, remove the command and the disk's mount path `/data`, mount the disk at `/var/lib/mysql` instead, and put a folder-less data directory right: ask for help with the log line. The plans are `standard` (2 GB) for both services because the first start builds the whole demo; lower them once it runs.
+
+If you would rather click through it yourself, the steps are below.
+
 ## Steps (about 15 minutes, in render.com)
 
 1. **Database first.** **New + > Private Service** > *Deploy an existing image* > image `mysql:8.0`.

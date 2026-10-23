@@ -181,7 +181,8 @@ class CourseBuilder extends SqlRepository
                     if (is_array($lesson['blocks'] ?? null)) {
                         // a lesson made of blocks: the page the blocks make, with its pictures and videos copied into the LMS's folder for page media
                         $lesson['blocks'] = Editor::lessonBlocks($lesson);
-                        $html = BlockRenderer::render($lesson['blocks'], $this->mediaAddress($draft, $lesson, $courseId), Words::translated());
+                        // no <style> in the stored lesson: the LMS's own text editor drops it when the lesson is saved there, so the page gets the stylesheet from the plugin (assets/cc-lesson.css, see Event.php)
+                        $html = BlockRenderer::render($lesson['blocks'], $this->mediaAddress($draft, $lesson, $courseId), Words::translated(), false);
                         $html = $html !== '' ? $html : '<p>' . CourseDraft::PLACEHOLDER . '</p>';
                     } else {
                         $html = LessonHtml::withPictures((string)$lesson['body'], $this->pictures($draft, $lesson, $courseId));

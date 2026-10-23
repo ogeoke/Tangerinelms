@@ -65,3 +65,24 @@ Events::listen('lms.course.new.actions', static function ($event) use ($courseCr
     }
     $event->setArgument('actions', (string)($event['actions'] ?? '') . '<a class="forma-button t365-cf-btn t365-cf-btn--secondary" href="index.php?r=alms/coursecreator/show" title="' . $courseCreatorText('Create the course with AI') . '" aria-label="' . $courseCreatorText('Create the course with AI') . '"><i data-lucide="sparkles" class="icon-sm"></i></a>');
 });
+
+// The stylesheet of a lesson made in the lesson editor (colours, tabs, flip cards, accordions) is a file of this plugin and not a <style> block in the lesson:
+// the LMS's own text editor (TinyMCE) drops a <style> block when a lesson is saved in the course administration. The LMS page event below fires on every page
+// just before the page is shown; the file is small, cached by the browser and every rule starts with .cc-lesson, so it changes nothing else.
+Events::listen('core.ai.widget', static function (): void {
+    if (!defined('LMS') || LMS !== true) {
+        return;
+    }
+    try {
+        $user = \FormaLms\lib\FormaUser::getCurrentUser();
+        if (!$user->isLoggedIn() || $user->isAnonymous()) {
+            return;
+        }
+        $file = __DIR__ . '/assets/cc-lesson.css';
+        if (is_file($file)) {
+            \Util::get_css(\FormaLms\lib\Get::rel_path('base') . '/plugins/CourseCreator/assets/cc-lesson.css?v=' . (int)@filemtime($file), true, true);
+        }
+    } catch (\Throwable $e) {
+        // a stylesheet must never break a page
+    }
+});

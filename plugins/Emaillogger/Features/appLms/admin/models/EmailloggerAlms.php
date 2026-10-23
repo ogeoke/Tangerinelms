@@ -194,6 +194,11 @@ class EmailloggerAlms extends Model
             return 0;
         }
 
+        // Sensitive content is redacted when logged; resending it would deliver "[REDACTED]".
+        if (strpos($mailRec['body'] . $mailRec['subject'], '[REDACTED]') !== false) {
+            return 2;
+        }
+
         $recipient = $mailRec['recipient'];
         $sender = !empty($mailRec['sender']) ? $mailRec['sender'] : null;
         $extra_data = self::decodeExtra($mailRec['extra']);

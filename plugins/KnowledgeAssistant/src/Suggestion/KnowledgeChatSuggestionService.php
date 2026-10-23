@@ -3,6 +3,7 @@
 namespace Plugin\KnowledgeAssistant\Suggestion;
 
 use Plugin\KnowledgeRepository\KnowledgeService;
+use Plugin\KnowledgeRepository\KnowledgeTenantScope;
 
 final class KnowledgeChatSuggestionService
 {
@@ -31,7 +32,13 @@ final class KnowledgeChatSuggestionService
             return [];
         }
 
-        $limit = min(20, $limit);
+        return KnowledgeTenantScope::asUser($userId, function () use ($limit): array {
+            return $this->suggestionsForViewer(min(20, $limit));
+        });
+    }
+
+    private function suggestionsForViewer(int $limit): array
+    {
         $visible = [];
         $seen = [];
         $faqs = [];

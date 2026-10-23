@@ -100,6 +100,7 @@ IF OBJECT_ID('knowledge_chat_unanswered', 'U') IS NULL
 BEGIN
     CREATE TABLE knowledge_chat_unanswered (
         id INT IDENTITY(1,1) PRIMARY KEY,
+        tenant_id INT NOT NULL CONSTRAINT DF_kchat_unanswered_tenant DEFAULT 0,
         normalized_question NVARCHAR(191) NOT NULL,
         sample_question NVARCHAR(500) NOT NULL,
         occurrence_count INT NOT NULL DEFAULT 1,
@@ -115,7 +116,7 @@ BEGIN
         created_at DATETIME NOT NULL,
         updated_at DATETIME NOT NULL
     )
-    CREATE UNIQUE INDEX kchat_unanswered_question ON knowledge_chat_unanswered (normalized_question)
+    CREATE UNIQUE INDEX kchat_unanswered_tenant_question ON knowledge_chat_unanswered (tenant_id, normalized_question)
     CREATE INDEX kchat_unanswered_priority ON knowledge_chat_unanswered (status, occurrence_count, last_seen_at)
     CREATE INDEX kchat_unanswered_resolution ON knowledge_chat_unanswered (resolved_knowledge_item_id)
 END;

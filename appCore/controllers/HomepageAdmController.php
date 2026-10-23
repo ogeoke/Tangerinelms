@@ -388,7 +388,7 @@ class HomepageAdmController extends AdmController
                 $this->session->remove('validateotp');
                 $this->session->remove('auth_otp');
                 $this->session->remove('tennat');
-                setcookie('tenant_data', '', time() - 3600, '/');
+                setcookie('tenant_data', '', ['expires' => time() - 3600, 'path' => '/', 'secure' => true, 'httponly' => true, 'samesite' => 'Lax']);
 
                 $redirection['req'] = _login_;
 
@@ -629,11 +629,12 @@ class HomepageAdmController extends AdmController
             case EMPTY_USERID:
                 $msg_output = Lang::t('_NOACCESS', 'login');
                 break;
+            // Same text for every credential failure, including suspended accounts, so the
+            // login page can't be used to enumerate valid usernames or their status.
+            // The real reason is kept in the audit log.
             case ACCESS_FAILURE:
-                $msg_output = Lang::t('_NOACCESS', 'login');
-                break;
             case ACCOUNT_SUSPENDED:
-                $msg_output = 'User Suspended Please Contact Admin';
+                $msg_output = 'Invalid username or password';
                 break;
             case INVALID_CODE:
                 $msg_output = Lang::t('_INVALID_RANDOM_CODE', 'register');
@@ -821,14 +822,13 @@ class HomepageAdmController extends AdmController
         }
 
         switch ($res) {
-            case USER_NOT_FOUND:
-                $error = true;
-                $errorMessage = Lang::t('_INEXISTENT_USER', 'register');
-                break;
             case FAILURE_SEND_LOST_PWD:
                 $error = true;
                 $errorMessage = Lang::t('_OPERATION_FAILURE', 'register');
                 break;
+            // Unknown users get the same confirmation as real ones so this form can't be used
+            // to check whether a username or email exists.
+            case USER_NOT_FOUND:
             case SUCCESS_SEND_LOST_PWD:
                 $dataView['loginAction'] = FormaLms\lib\Get::rel_path('base') . '/index.php?r=' . _login_;
 
@@ -1505,7 +1505,7 @@ class HomepageAdmController extends AdmController
         if (($user_info[ACL_INFO_VALID] ?? 0) == 0) {
             return self::redirect([
                 'req' => _homepage_,
-                'query' => ['msg' => ACCOUNT_SUSPENDED],
+                'query' => ['msg' => ACCESS_FAILURE],
             ]);
         }
 
@@ -1621,7 +1621,7 @@ class HomepageAdmController extends AdmController
             $cookieValue = '';
             $expiryDate = time() - 3600;
         }
-        setcookie($cookieName, $cookieValue, $expiryDate, $path, $domain);
+        setcookie($cookieName, $cookieValue, ['expires' => $expiryDate, 'path' => $path, 'domain' => $domain ?? '', 'secure' => true, 'httponly' => true, 'samesite' => 'Lax']);
         self::redirect();
     }
 

@@ -30,7 +30,10 @@ class MailtemplateAdmController extends AdmController
 
     public function init()
     {
-        parent::init();
+        // Event Manager links and redirects here using its own view permission.
+        if (!checkPerm('view_event_manager', true, 'event_manager', 'framework')) {
+            parent::init();
+        }
 
         $this->model = new MailtemplateAdm();
 

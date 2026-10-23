@@ -227,7 +227,7 @@
                <li>Each certificate gives {{ gamificationData.pointRecs['certificate_points'] }} points</li>
                <li>Each successful test completion gives {{ gamificationData.pointRecs['test_points'] }} point</li>
                <li>Each discussion topic or comment gives {{ gamificationData.pointRecs['discussion_points'] }} points</li>
-               <li>Each competency attained gives {{ gamificationData.pointRecs['competence_points'] }} points</li>
+               <li>{{ Util_is1Gov() ? 'Each skill gained' : 'Each competency attained' }} gives {{ gamificationData.pointRecs['competence_points'] }} points</li>
             </ul>
             <ul class="g-conditions hidden" id="g-level-condition">
                <li>Upgrade level for every {{ gamificationData.levelRecs['point_level'] }} points</li>

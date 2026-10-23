@@ -49,7 +49,7 @@ function event_manager_view($op)
             $result = sql_query('UPDATE ' . $GLOBALS['prefix_fw'] . '_event_manager '
                                     . "   SET permission='" . $permission . "'"
                                     . (isset($arr_channel[$key]) ?
-                                            (", channel='" . implode(',', $arr_channel[$key]) . "'")
+                                            (", channel='" . implode(',', array_map('sanitizeData', (array) $arr_channel[$key])) . "'")
                                             : (", channel=''"))
                                     . " WHERE idEventMgr = '" . (int) $key . "'");
             if ($result === false) {
@@ -333,7 +333,7 @@ function event_special_view($op)
 
                     $result1 = sql_query('INSERT INTO ' . $GLOBALS['prefix_fw'] . '_event_manager '
                                             . ' (idClass,recipients,show_level) VALUES '
-                                            . " ('" . $idClass . "','" . $recipient . "','" . $arr_show_level[$key] . "') ");
+                                            . " ('" . $idClass . "','" . $recipient . "','" . sanitizeData($arr_show_level[$key]) . "') ");
                 }
             } else {
                 $result1 = sql_query('UPDATE ' . $GLOBALS['prefix_fw'] . '_event_class '
@@ -353,7 +353,7 @@ function event_special_view($op)
             } else {
                 $result2 = sql_query('UPDATE ' . $GLOBALS['prefix_fw'] . '_event_manager '
                                         . "   SET recipients='" . $recipients . "',"
-                                        . "       show_level='" . $arr_show_level[$key] . "'"
+                                        . "       show_level='" . sanitizeData($arr_show_level[$key]) . "'"
                                         . " WHERE idEventMgr = '" . (int) $key . "'");
             }
             if ($result1 === false) {

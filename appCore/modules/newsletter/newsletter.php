@@ -41,7 +41,7 @@ function newsletter()
   $lang = FormaLanguage::createInstance('admin_newsletter', 'framework');
 
   YuiLib::load();
-  $GLOBALS['page']->add('<script type="text/javascript" src="' . $GLOBALS['where_framework_relative'] . '/modules/newsletter/newsletter.js' . '"></script>' . "\n", 'page_head');
+  $GLOBALS['page']->add('<script type="text/javascript" src="' . FormaLms\lib\Get::rel_path('base') . '/appCore/modules/newsletter/newsletter.js' . '"></script>' . "\n", 'page_head');
 
   $form = new Form();
 

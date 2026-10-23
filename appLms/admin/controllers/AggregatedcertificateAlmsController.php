@@ -502,8 +502,8 @@ class AggregatedcertificateAlmsController extends AlmsController
 
         $layoutArr = [
             'id_certificate' => $_POST['id_certificate'],
-            'cert_structure' => "'" . $_POST['structure'] . "'",
-            'orientation' => "'" . $_POST['orientation'] . "'",
+            'cert_structure' => "'" . sanitizeData($_POST['structure']) . "'",
+            'orientation' => "'" . sanitizeData($_POST['orientation']) . "'",
             'bgimage' => "'" . $bgimage . "'",
         ];
 

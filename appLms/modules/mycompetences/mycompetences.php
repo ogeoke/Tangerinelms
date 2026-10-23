@@ -18,7 +18,7 @@ function mycompetences(&$url)
     checkPerm('view');
 
     $html = '';
-    $html .= getTitleArea(Lang::t('_COMPETENCES'), 'competences');
+    $html .= getTitleArea(is1Gov() ? Lang::t('_MYCOMPETENCES', 'menu_over') : Lang::t('_COMPETENCES'), 'competences');
     $html .= '<div class="std_block">';
 
     $cmodel = new CompetencesAdm();
@@ -44,8 +44,8 @@ function mycompetences(&$url)
                 . '<span class="d-flex align-items-center justify-content-center rounded-circle mb-20" style="width: 90px; height: 90px; background-color: var(--color-primary-light);">'
                 . '<i data-lucide="badge-check" style="width: 40px; height: 40px; color: var(--color-primary);"></i>'
                 . '</span>'
-                . '<h4 class="text-dark mb-10">No competences yet</h4>'
-                . '<p class="text-fade mb-0" style="max-width: 420px;">You haven\'t earned any competences yet. Your achieved competences will appear here as you progress through your learning.</p>'
+                . '<h4 class="text-dark mb-10">' . Lang::t('_NO_COMPETENCES_FOUND', 'competences', [], false, 'No competences yet') . '</h4>'
+                . '<p class="text-fade mb-0" style="max-width: 420px;">' . Lang::t('_NO_COMPETENCES_FOUND_DESC', 'competences', [], false, 'You haven\'t earned any competences yet. Your achieved competences will appear here as you progress through your learning.') . '</p>'
                 . '</div>';
     } else {
         require_once _base_ . '/lib/lib.table.php';

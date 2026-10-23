@@ -37,9 +37,9 @@ class KnowledgerepoAdm
 
     // ---- Items -------------------------------------------------------------
 
-    public function getStats()
+    public function getStats($scope = '')
     {
-        return $this->service->getStats();
+        return $this->service->getStats((string)$scope);
     }
 
     public function getItemAnalytics($id)
@@ -153,9 +153,9 @@ class KnowledgerepoAdm
         return $this->service->getCategoryTree();
     }
 
-    public function getCategoryOptions()
+    public function getCategoryOptions(?array $owner = null)
     {
-        return $this->service->getCategoryOptions();
+        return $this->service->getCategoryOptions($owner);
     }
 
     public function getCategory($id)

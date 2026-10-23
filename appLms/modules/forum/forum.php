@@ -720,9 +720,9 @@ function upforum()
     $idCourse = sanitizeInt($idCourse);
     $ins_query = '
 	UPDATE ' . $GLOBALS['prefix_lms'] . "_forum
-	SET title = '" . $title . "',
+	SET title = '" . sanitizeData($title) . "',
 		description = " . $description . ",
-		emoticons = '" . $emoticons . "',
+		emoticons = '" . sanitizeData($emoticons) . "',
 		max_threads = " . $maxThreads . ',
 		threads_are_private = ' . $allThreadsPrivate . "
 	WHERE idForum = $idForum AND idCourse = $idCourse";
@@ -1520,7 +1520,7 @@ function save_file($file)
     $path = '/appLms/' . FormaLms\lib\Get::sett('pathforum');
 
     if ($file['name'] != '') {
-        $savefile = $idCourse . '_' . rand(0, 100) . '_' . time() . '_' . $file['name'];
+        $savefile = $idCourse . '_' . rand(0, 100) . '_' . time() . '_' . sanitize_filename($file['name']);
         if (!file_exists(_files_ . $path . $savefile)) {
             sl_open_fileoperations();
             if (!sl_upload($file['tmp_name'], $path . $savefile)) {
@@ -3314,7 +3314,7 @@ function viewprofile()
     require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.usermanager.php');
     $lang = FormaLanguage::createInstance('forum');
 
-    $id_message = importVar('idMessage');
+    $id_message = importVar('idMessage', true, 0);
     $ini = importVar('ini', true, 1);
     $idThread = importVar('idThread', true, 1);
 

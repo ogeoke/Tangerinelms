@@ -512,7 +512,7 @@ class DashboardsettingsAdmController extends AdmController
                 $response['status'] = 400;
                 $response['error'] = Lang::t('_FILE_NOT_VALID', 'dashboardsetting');
             } else {
-                $savefile = mt_rand(0, 100) . '_' . time() . '_' . $_FILES[$fieldName]['name'];
+                $savefile = mt_rand(0, 100) . '_' . time() . '_' . sanitize_filename($_FILES[$fieldName]['name']);
                 $strategy = UploadStrategyFactory::getStrategy();
                 $options = UploadStrategyFactory::getDefaultOptions($strategy);
                 $dstFile = $path . '/' . $savefile;

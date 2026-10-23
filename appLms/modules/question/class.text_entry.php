@@ -89,8 +89,8 @@ class TextEntry_Question extends Question
             //insert answer
             $answer = strtolower(sanitizeData($_REQUEST['answer']));
             $comment = sanitizeData($_REQUEST['comment']);
-            $score_correct = $this->_checkScore($_REQUEST['score_correct']);
-            $score_incorrect = $this->_checkScore($_REQUEST['score_incorrect']);
+            $score_correct = (float) $this->_checkScore($_REQUEST['score_correct']);
+            $score_incorrect = (float) $this->_checkScore($_REQUEST['score_incorrect']);
 
             $ins_answer_query = '
 			INSERT INTO ' . $GLOBALS['prefix_lms'] . "_testquestanswer
@@ -249,8 +249,8 @@ class TextEntry_Question extends Question
             // answer update
             $answerText     = strtolower(sanitizeData($_REQUEST['answer']));
             $commentText    = sanitizeData($_REQUEST['comment']);
-            $scoreCorrect   = $this->_checkScore($_REQUEST['score_correct']);
-            $scoreIncorrect = $this->_checkScore($_REQUEST['score_incorrect']);
+            $scoreCorrect   = (float) $this->_checkScore($_REQUEST['score_correct']);
+            $scoreIncorrect = (float) $this->_checkScore($_REQUEST['score_incorrect']);
 
             $updateAnswer = "
                 UPDATE {$GLOBALS['prefix_lms']}_testquestanswer

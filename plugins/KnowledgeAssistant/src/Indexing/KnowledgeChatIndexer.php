@@ -3,6 +3,7 @@
 namespace Plugin\KnowledgeAssistant\Indexing;
 
 use Plugin\KnowledgeRepository\KnowledgeService;
+use Plugin\KnowledgeRepository\KnowledgeTenantScope;
 use Plugin\KnowledgeAssistant\Repository\KnowledgeChatChunkRepository;
 
 final class KnowledgeChatIndexer
@@ -18,16 +19,23 @@ final class KnowledgeChatIndexer
         $this->extractor = $extractor ?: new KnowledgeFileTextExtractor();
     }
 
+    /**
+     * The index holds every published item of every tenant; it runs without tenant rules because it is
+     * maintenance done for the platform (often inside an admin's request). Retrieval applies the asking user's
+     * tenant rules (DatabaseKnowledgeRetriever).
+     */
     public function reindexItem(int $knowledgeItemId): bool
     {
         if ($knowledgeItemId <= 0) {
             return false;
         }
-        $item = $this->knowledge->getVisibleItem($knowledgeItemId, false);
-        if ($item === null) {
-            return $this->removeItem($knowledgeItemId);
-        }
-        return $this->chunks->replaceItem($knowledgeItemId, $this->buildChunks($item));
+        return KnowledgeTenantScope::system(function () use ($knowledgeItemId): bool {
+            $item = $this->knowledge->getVisibleItem($knowledgeItemId, false);
+            if ($item === null) {
+                return $this->removeItem($knowledgeItemId);
+            }
+            return $this->chunks->replaceItem($knowledgeItemId, $this->buildChunks($item));
+        });
     }
 
     public function removeItem(int $knowledgeItemId): bool
@@ -35,13 +43,60 @@ final class KnowledgeChatIndexer
         return $knowledgeItemId > 0 && $this->chunks->removeItem($knowledgeItemId);
     }
 
+    /**
+     * The index is shared by every tenant. The base Super Admin (or a single-tenant install) rebuilds all of it;
+     * a tenant's Super Admin rebuilds only the knowledge that tenant owns, never the shared index or another
+     * tenant's chunks.
+     */
     public function rebuildIndex(): array
     {
+        if (self::isTenantScoped()) {
+            return $this->indexOwnItems();
+        }
         $this->chunks->clear();
         return $this->indexAllEligibleItems();
     }
 
+    /** Whether the current viewer is limited to their own tenant's knowledge. */
+    public static function isTenantScoped(): bool
+    {
+        return KnowledgeTenantScope::active() && !KnowledgeTenantScope::isPlatformAdmin();
+    }
+
+    /** Condition (alias ki, no leading AND) for the items the tenant viewer owns, '' when not tenant scoped. */
+    public static function ownItemsCondition(string $alias = 'ki'): string
+    {
+        return self::isTenantScoped() ? KnowledgeTenantScope::writeSql($alias) : '';
+    }
+
+    private function indexOwnItems(): array
+    {
+        $condition = self::ownItemsCondition();
+        $ids = [];
+        $res = sql_query('SELECT ki.id FROM knowledge_items ki WHERE ' . $condition);
+        while ($res && ($row = sql_fetch_assoc($res))) {
+            $ids[] = (int)$row['id'];
+        }
+        $indexed = 0;
+        $failed = [];
+        foreach ($ids as $id) {
+            try {
+                $this->reindexItem($id) ? ++$indexed : $failed[] = $id;
+            } catch (\Throwable $e) {
+                $failed[] = $id;
+            }
+        }
+        return ['indexed' => $indexed, 'failed' => $failed, 'stats' => $this->chunks->stats($condition)];
+    }
+
     public function indexAllEligibleItems(): array
+    {
+        return KnowledgeTenantScope::system(function (): array {
+            return $this->indexAllAsSystem();
+        });
+    }
+
+    private function indexAllAsSystem(): array
     {
         $indexed = 0;
         $failed = [];

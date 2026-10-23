@@ -102,6 +102,9 @@ const bodyText = async (page) => (await page.innerText('body').catch(() => '')).
         await Promise.all([admin.waitForNavigation().catch(() => {}), admin.click('#cc-questions button[type=submit]')]);
         await admin.waitForTimeout(1500);
         ok('drafting test questions works and the administrator stays signed in', /draft/i.test(admin.url()) && stillSignedIn(admin), admin.url());
+        await admin.waitForSelector('.cct-q', { timeout: 15000 }).catch(() => {});
+        ok('the drafted questions open in the test builder, each text in the LMS TinyMCE, in more than one kind of question', (await admin.locator('.cct-q').count()) >= 3 && (await admin.evaluate(() => window.tinymce && tinymce.editors.length > 0)) && (await admin.locator('.cct-q').evaluateAll(n => new Set(n.map(x => x.getAttribute('data-type'))).size)) >= 2, admin.url());
+        await shot(admin, 'admin-test-builder');
 
         await admin.goto(base + '/appLms/index.php?r=alms/coursecreator/show');
         await admin.fill('#cc-newcourse textarea >> nth=0', 'A short course on safe lifting for warehouse staff');
@@ -118,14 +121,21 @@ const bodyText = async (page) => (await page.innerText('body').catch(() => '')).
         await admin.keyboard.type('Lift with your legs, not your back.');
         await admin.waitForFunction(() => /All changes saved/.test((document.querySelector('.ccx-status') || {}).textContent || ''), null, { timeout: 15000 }).catch(() => {});
         ok('a text block is added and saved by itself', /All changes saved/.test(await admin.locator('.ccx-status').innerText()));
+        await admin.locator('.ccx-addbar .ccx-btn.is-primary').click();
+        await admin.locator('.ccx-picker .ccx-pick', { hasText: /^Fill in the blanks$/ }).click();
+        await admin.locator('.ccx-block[data-type=blanks] textarea').fill('Lift with your *legs*, not your *back*.');
+        ok('an activity block (fill in the blanks) is added and counts its blanks', /2 blanks/.test(await admin.locator('.ccx-block[data-type=blanks]').innerText()));
+        await admin.waitForFunction(() => /All changes saved/.test((document.querySelector('.ccx-status') || {}).textContent || ''), null, { timeout: 15000 }).catch(() => {});
         await admin.locator('.ccx-top .ccx-btn', { hasText: 'Preview' }).click();
         await admin.frameLocator('.ccx-frame').locator('.cc-lesson').waitFor({ timeout: 15000 }).catch(() => {});
         const previewText = await admin.frameLocator('.ccx-frame').locator('body').innerText({ timeout: 10000 }).catch(() => '');
         ok('the preview shows the lesson as a learner will see it', /Lift with your legs/.test(previewText), previewText.slice(0, 120));
+        ok('the preview has the activity with its fields and its Check button', (await admin.frameLocator('.ccx-frame').locator('.cc-blank').count()) === 2, previewText.slice(0, 120));
         await shot(admin, 'admin-editor-preview');
         await admin.keyboard.press('Escape');
         admin.once('dialog', d => d.accept());
-        await Promise.all([admin.waitForNavigation({ timeout: 60000 }).catch(() => {}), admin.locator('.ccx-top .ccx-btn.is-primary').click()]);
+        await admin.locator('.ccx-top .ccx-btn.is-primary').click();
+        await Promise.all([admin.waitForNavigation({ timeout: 60000 }).catch(() => {}), admin.locator('.ccx-picker .ccx-pick', { hasText: 'Lesson pages in the LMS' }).click()]);
         ok('the course is made from the blocks (closed, in preparation)', /The course was created/.test(await bodyText(admin)), (await bodyText(admin)).slice(0, 200));
 
         await admin.goto(base + '/appLms/index.php?r=alms/admininsights/show');

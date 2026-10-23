@@ -17,7 +17,9 @@ if ($path === '/draft') {
     $draft = (new Plugin\CourseCreator\Service\CourseCreatorService())->draft((int)$_GET['id'], (int)getenv('TEST_USER'));
     $token = 'tok'; $scorm = false; $canAddToTest = (bool)checkPerm('mod', true, 'course', 'lms');
     echo '<!doctype html><meta charset="utf-8"><body>';
-    include _plugins_ . '/CourseCreator/Features/appLms/admin/views/coursecreator/draft.php';
+    // the controller's choice: an open draft of questions, for an administrator who may change courses, is the test builder; anything else is the read-only page
+    $kind = $draft['kind'] === 'questions' && $draft['status'] === 'draft' && $draft['course_id'] > 0 && $canAddToTest ? 'testbuilder' : 'draft';
+    include _plugins_ . '/CourseCreator/Features/appLms/admin/views/coursecreator/' . $kind . '.php';
     return;
 }
 $c->addtotest();

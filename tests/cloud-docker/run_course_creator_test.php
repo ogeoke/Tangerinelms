@@ -91,7 +91,7 @@ check($A, 'the chosen questions are put in a new test, in the order of the draft
 
     return $made['questions'] === 5 && $made['test_id'] > 0 && $t === [$totalsBefore[0] + 1, $totalsBefore[1] + 5, $totalsBefore[2] + 20, $totalsBefore[3] + 1] ? true : json_encode([$made, $t, $totalsBefore]);
 });
-check($A, 'the test row is what the LMS writes for a new test (title, description, type) and every option is left at its default', function () use (&$made, $god) {
+check($A, 'the test row is what the LMS writes for a new test (title, description, type) and every option is left at its default; only the points of the test (one for each right answer) are set', function () use (&$made, $god) {
     // a control test made the way the LMS's "new test" form saves it
     $control = Seed::insert('learning_test', ['author' => $god, 'title' => 'Control', 'description' => '', 'obj_type' => 'test']);
     $row = Seed::all('SELECT * FROM learning_test WHERE idTest = ' . $made['test_id'])[0];
@@ -99,8 +99,11 @@ check($A, 'the test row is what the LMS writes for a new test (title, descriptio
     // the time the row was made is the one thing that differs
     unset($row['idTest'], $row['title'], $ctl['idTest'], $ctl['title'], $row['created_at'], $row['updated_at'], $ctl['created_at'], $ctl['updated_at']);
     Seed::exec('DELETE FROM learning_test WHERE idTest = ' . $control);
+    // the points of the test: one for each right answer, and every question made here has one
+    $points = (int)$row['score_max'];
+    unset($row['score_max'], $ctl['score_max']);
 
-    return $row === $ctl ? true : json_encode(array_diff_assoc($row, $ctl));
+    return $row === $ctl && $points === (int)$made['questions'] ? true : json_encode(array_diff_assoc($row, $ctl) + ['points' => $points]);
 });
 check($A, 'the test has the given title, the author, and the standard type', function () use (&$made, $god) {
     $row = Seed::all('SELECT title, author, obj_type, description FROM learning_test WHERE idTest = ' . $made['test_id'])[0];

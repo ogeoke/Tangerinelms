@@ -25,7 +25,7 @@ class TestBuilder extends SqlRepository
      *
      * @throws \RuntimeException when the LMS could not make the test; nothing is left behind then
      */
-    public function create(int $courseId, string $title, array $questions, int $userId): array
+    public function create(int $courseId, string $title, array $questions, int $userId, array $options = []): array
     {
         $this->load();
         if (!in_array('test', (array)\Learning_Test::getTestTypes(), true)) {
@@ -61,11 +61,7 @@ class TestBuilder extends SqlRepository
             $finished->testId = $testId;
             $ids = [];
             foreach ($questions as $one) {
-                $id = $question->importFromRaw(self::raw($one), $testId);
-                if (!$id) {
-                    throw new \RuntimeException('question');
-                }
-                $ids[] = (int)$id;
+                $ids[] = $this->import($question, $one, $testId);
             }
             // one page, in the order of the draft (the LMS's import gives every question the same place and then renumbers)
             foreach ($ids as $position => $id) {
@@ -80,6 +76,7 @@ class TestBuilder extends SqlRepository
             }
             // hidden until the administrator has checked it and set its options
             sql_query('UPDATE %lms_organization SET visible = 0 WHERE idOrg = ' . $orgId);
+            $this->applyOptions($testId, $questions, $options);
             $finished->done = true;
         } catch (\Throwable $e) {
             $finished->done = true;
@@ -134,11 +131,7 @@ class TestBuilder extends SqlRepository
         $added = [];
         try {
             foreach ($questions as $one) {
-                $id = $question->importFromRaw(self::raw($one), $testId);
-                if (!$id) {
-                    throw new \RuntimeException('question');
-                }
-                $added[] = (int)$id;
+                $added[] = $this->import($question, $one, $testId);
             }
             foreach ($added as $id) {
                 sql_query('UPDATE %lms_testquest SET sequence = ' . (++$sequence) . ', page = ' . $page . ' WHERE idQuest = ' . $id . ' AND idTest = ' . $testId);
@@ -156,12 +149,67 @@ class TestBuilder extends SqlRepository
     }
 
     /**
+     * Puts one question in a test with the LMS's own question import (the single answer question's). A question with several right answers is made the same way and then
+     * given the LMS's type for it: the LMS's import for that type reads the wrong list, so it cannot be used, and both types keep their answers in the same table.
+     */
+    private function import(\Question $question, array $one, int $testId): int
+    {
+        $id = (int)$question->importFromRaw(self::raw($one), $testId);
+        if ($id <= 0) {
+            throw new \RuntimeException('question');
+        }
+        if (($one['type'] ?? '') === \Plugin\CourseCreator\Test\Questions::MULTIPLE) {
+            sql_query("UPDATE %lms_testquest SET type_quest = 'choice_multiple' WHERE idQuest = " . $id . ' AND idTest = ' . $testId);
+        }
+
+        return $id;
+    }
+
+    /**
+     * The options the author set, written the way the LMS's own option screens write them (columns of the test row). What was not set stays as the LMS made it.
+     * The points of the test are the sum of the points of its questions (one for each right answer), and the pass mark is a share of them.
+     *
+     * @param array $options Questions::options()
+     */
+    private function applyOptions(int $testId, array $questions, array $options): void
+    {
+        $max = 0;
+        foreach ($questions as $one) {
+            $max += isset($one['type']) ? \Plugin\CourseCreator\Test\Questions::maxScore($one) : 1;
+        }
+        $set = ['score_max = ' . (int)$max];
+        if (isset($options['pass_percent'])) {
+            $set[] = 'point_type = 0';
+            $set[] = 'point_required = ' . round($max * (int)$options['pass_percent'] / 100, 2);
+        }
+        if (isset($options['time_minutes'])) {
+            $set[] = 'time_dependent = 1';
+            $set[] = 'time_assigned = ' . ((int)$options['time_minutes'] * 60);
+        }
+        if (isset($options['max_attempts'])) {
+            $set[] = 'max_attempt = ' . (int)$options['max_attempts'];
+        }
+        if (!empty($options['shuffle_questions'])) {
+            $set[] = 'order_type = 1';
+        }
+        if (!empty($options['shuffle_answers'])) {
+            $set[] = 'shuffle_answer = 1';
+        }
+        if (!sql_query('UPDATE %lms_test SET ' . implode(', ', $set) . ' WHERE idTest = ' . $testId)) {
+            throw new \RuntimeException('options');
+        }
+    }
+
+    /**
      * The question as the LMS's own question import holds it: the text is stored the way the editor stores it (markup characters as entities),
      * the right answer scores 1 and the others 0 (the same as a question imported from a GIFT file with one correct answer), and the
      * explanation is the comment of the right answer.
      */
     public static function raw(array $question): \QuestionRaw
     {
+        if (isset($question['type'])) {
+            return self::rawTyped($question);
+        }
         $raw = new \QuestionRaw();
         $raw->qtype = self::QUESTION_TYPE;
         $raw->quest_text = self::slashed(self::html($question['question']));
@@ -178,6 +226,50 @@ class TestBuilder extends SqlRepository
         }
 
         return $raw;
+    }
+
+    /**
+     * A question of the test builder (Questions) as the LMS's question import holds it. Its texts are already the formatted text the LMS's own editor makes (bold,
+     * italic, links), so they are stored as they are. Each right answer scores one point, a wrong one nothing; the explanation is the comment of the first right answer.
+     * True or false is a single answer question with two answers, in the LMS's words for them, as the LMS's own import makes it.
+     */
+    public static function rawTyped(array $question): \QuestionRaw
+    {
+        $raw = new \QuestionRaw();
+        $raw->qtype = $question['type'] === \Plugin\CourseCreator\Test\Questions::MULTIPLE ? 'choice_multiple' : 'choice';
+        $raw->quest_text = self::slashed((string)$question['question']);
+        $raw->answers = [];
+        $options = $question['type'] === \Plugin\CourseCreator\Test\Questions::TRUEFALSE
+            ? [self::word('_TRUE', 'True'), self::word('_FALSE', 'False')]
+            : array_values($question['options']);
+        $first = true;
+        foreach ($options as $index => $option) {
+            $right = in_array($index, $question['correct'], true);
+            $answer = new \AnswerRaw();
+            $answer->is_correct = $right ? 1 : 0;
+            $answer->score_correct = $right ? 1 : 0;
+            $answer->score_penalty = 0;
+            $answer->text = self::slashed((string)$option);
+            $answer->comment = '';
+            if ($right && $first && trim((string)$question['explanation']) !== '') {
+                $answer->comment = self::slashed((string)$question['explanation']);
+            }
+            $first = $first && !$right;
+            $raw->answers[] = $answer;
+        }
+
+        return $raw;
+    }
+
+    /** a word of the LMS's test screens, in the language of the site (English words when the LMS has no language yet, as in the unit tests) */
+    private static function word(string $key, string $fallback): string
+    {
+        if (!class_exists('\Lang', false)) {
+            return $fallback;
+        }
+        $text = (string)\Lang::t($key, 'test');
+
+        return $text !== '' && $text !== $key ? htmlspecialchars($text, ENT_NOQUOTES, 'UTF-8') : $fallback;
     }
 
     /**

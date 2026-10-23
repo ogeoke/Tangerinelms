@@ -176,3 +176,25 @@
 .ccx-undo { position: fixed; z-index: 1300; left: 50%; bottom: 74px; transform: translate(-50%, 20px); display: inline-flex; gap: 6px; align-items: center; padding: 8px 16px; border: 0; border-radius: 999px; background: #fff; color: #1f2a24; box-shadow: 0 6px 20px rgba(0, 0, 0, .3); font: inherit; font-weight: 600; cursor: pointer; opacity: 0; pointer-events: none; transition: all .2s; }
 .ccx-undo.is-on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
 @media (prefers-reduced-motion: reduce) { .ccx-bar, .ccx-toast, .ccx-undo { transition: none; } }
+
+/* the test builder */
+.cct-top { align-items: flex-end; }
+.cct-titlefield { display: flex; flex-direction: column; gap: 2px; flex: 1 1 260px; min-width: 200px; }
+.cct-count { color: var(--ccx-muted, #5b665f); font-size: 14px; }
+.cct-body { display: block; padding: 14px; border: 1px solid var(--ccx-line); border-top: 0; border-radius: 0 0 10px 10px; background: var(--ccx-soft, #f3f7f4); }
+.cct-list { display: flex; flex-direction: column; gap: 12px; margin: 12px 0; }
+.cct-options { margin-bottom: 12px; padding: 10px 14px; background: #fff; border: 1px solid var(--ccx-line); border-radius: 10px; }
+.cct-options summary { cursor: pointer; font-weight: 600; }
+.cct-check { display: block; margin: 6px 0; }
+.cct-head { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--ccx-line); }
+.cct-head .ccx-select { width: auto; min-height: 32px; }
+.cct-num { min-width: 1.6em; }
+.cct-badge { padding: 2px 8px; border-radius: 999px; background: #fff3e0; color: #8a4b00; font-size: 13px; }
+.cct-badge[hidden] { display: none; }
+.cct-answers { display: flex; flex-direction: column; gap: 8px; }
+.cct-answer { display: flex; align-items: flex-start; gap: 8px; }
+.cct-answer .ccx-rich { flex: 1 1 auto; }
+.cct-answer input[type=radio], .cct-answer input[type=checkbox] { margin-top: 12px; }
+.cct-tf { display: block; padding: 6px 0; }
+.cct-add { display: flex; flex-wrap: wrap; gap: 8px; }
+.ccx-status.is-error { color: #b3261e; }

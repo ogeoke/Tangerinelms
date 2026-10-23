@@ -449,9 +449,9 @@ class FakeTests extends \Plugin\CourseCreator\Content\TestBuilder
     public $calls = [];
     public $fail = null;
 
-    public function create(int $courseId, string $title, array $questions, int $userId): array
+    public function create(int $courseId, string $title, array $questions, int $userId, array $options = []): array
     {
-        $this->calls[] = [$courseId, $title, $questions, $userId];
+        $this->calls[] = [$courseId, $title, $questions, $userId, $options];
         if ($this->fail !== null) {
             throw $this->fail;
         }

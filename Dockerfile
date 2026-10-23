@@ -22,7 +22,7 @@ RUN printf 'memory_limit=512M\nupload_max_filesize=64M\npost_max_size=64M\nmax_e
     && printf '<Directory /var/www/html>\n    AllowOverride All\n    Require all granted\n</Directory>\n' > /etc/apache2/conf-available/demo.conf \
     && a2enconf demo \
     && apache2ctl -t \
-    && sed -i 's/\r$//' demo/entrypoint.sh && chmod +x demo/entrypoint.sh
+    && sed -i 's/\r$//' demo/entrypoint.sh demo/*.sql && chmod +x demo/entrypoint.sh
 
 EXPOSE 8080
 CMD ["bash", "demo/entrypoint.sh"]

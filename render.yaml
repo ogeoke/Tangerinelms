@@ -13,9 +13,10 @@ services:
     runtime: image
     image:
       url: docker.io/library/mysql:8.0
-    plan: standard            # MySQL 8 needs more than 512 MB; lower it only if you know the demo still starts
-    # the data folder is a folder inside the disk, not the disk's top (a new disk has a lost+found folder, which MySQL refuses to start beside)
-    dockerCommand: mysqld --datadir=/data/mysql
+    plan: starter             # the cheapest paid size (Render has no free database or free private service); the options below keep MySQL small enough for it
+    # Render's Docker Command replaces the image's start script too, so the command calls it itself (it sets up the passwords and the database at the first start).
+    # The data folder is a folder inside the disk, not the disk's top (a new disk has a lost+found folder, which MySQL refuses to start beside)
+    dockerCommand: docker-entrypoint.sh mysqld --datadir=/data/mysql --innodb-buffer-pool-size=64M --performance-schema=OFF --max-connections=30
     disk:
       name: demo-mysql-data
       mountPath: /data
@@ -36,7 +37,7 @@ services:
     runtime: docker
     branch: test/railway-demo
     dockerfilePath: ./Dockerfile
-    plan: standard            # the first start builds the whole demo and needs the memory; lower it once it runs if you like
+    plan: free                # the cheapest: free. It goes to sleep after a while without visitors and takes about a minute to wake; the data is in the database, so it stays. If the first build runs out of memory, change this to starter and deploy again.
     healthCheckPath: /
     envVars:
       - key: MYSQLHOST

@@ -49,7 +49,8 @@ switch ($mode) {
         exit(0);
     case 'file':
         $failed = 0;
-        foreach (array_filter(array_map('trim', explode(";\n", file_get_contents($argv[2])))) as $sql) {
+        // a file saved with Windows line endings (Git does that on Windows) is read the same: statements end with a semicolon and a line break, whichever kind
+        foreach (array_filter(array_map('trim', explode(";\n", str_replace(["\r\n", "\r"], "\n", file_get_contents($argv[2]))))) as $sql) {
             if (!$db->query($sql)) {
                 $failed++;
                 fwrite(STDERR, "SQL failed: " . $db->error . "\n");

@@ -12,7 +12,7 @@
 		{% endfor %}
 		{% if tab.type == 'organization' and extra_items|default([]) %}
 			{% for item in extra_items %}
-				<li class="folderView__li">
+				<li class="folderView__li itemLink">
 					<div class="folderView__el {% if item.type %}bg-fv-is-{{ item.type }}{% else %}bg-fv-is-folder{% endif %}">
 						<a href="{{ item.url }}" class="folderView__label" title="{{ item.hint|default(item.title) }}">{{ item.title }}</a>
 					</div>

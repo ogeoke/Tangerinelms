@@ -78,6 +78,16 @@ It is switched on and off with the setting `coursecreator_scorm_enabled`; there 
 
 If the AI is off, not configured, over the site's monthly allowance, or the reply is not usable, the author gets a plain message and nothing is saved.
 
+## Activities in a lesson (version 2.3)
+
+Three blocks take what H5P is known for into the lesson editor, without H5P: **Fill in the blanks** (the author marks each missing word between asterisks, `The capital of France is *Paris*.`, with other right answers after a slash, `*colour/color*`; learners type the words or choose them from a list), **Put in order** (the author writes the steps in the right order; learners see them mixed up and move them with buttons) and **Match pairs** (learners choose the match for each item). Each has **Check** (what is right and what is not, and a score), **Try again** (keeps the right answers) and **Show the answers**.
+
+- **How it works:** the block makes plain fields (it works as a form without a script) and the right answers are in the page, as in any such activity: it is practice, not a secret test (use the test builder for that). One small script of the plugin, `assets/cc-activities.js`, adds the buttons. It is **not in the lesson**: LMS pages get it from the plugin through the LMS's page event (`Event.php`, as the stylesheet does), so the LMS's text editor cannot take it out; a SCORM package carries its own copy (`shared/cc-activities.js`).
+- **The score:** in a **SCORM course** the page reports it to the LMS (`cmi.core.score.raw/min/max`, or the 2004 names): the score is the best result of each activity, summed over the lesson; at **80%** the lesson becomes *passed*. The status is only ever raised: a lesson that is read to the end is *completed*, a low score does not fail it. In a lesson made as an LMS page object there is no place for a score (the LMS records only that the page was opened), so the activities give feedback only.
+- **Safe by construction:** the author's texts are escaped wherever they are put (text, attribute), and the page needs no inline script; `tests/blocks.php` makes hostile texts and checks every tag and attribute of the page. The answers of a "show the answers" are never counted in the score.
+- **Checked:** unit tests of the blocks and the page; in a real browser against the demo LMS: building the three in the editor, a course made as lesson pages (a learner types, checks, tries again, moves steps, picks matches, shows the answers) and a SCORM course in the LMS's own SCORM player, where the LMS recorded *passed, 6 of 7*.
+- **What is not there yet** (H5P has it): dragging the words, image hotspots, interactive video with questions, a slide presentation, a timeline, a memory game, branching; the activities are not kept between visits (no suspend data).
+
 ## The test builder (version 2.3)
 
 The draft of test questions is no longer a list to tick: it opens as a **test builder** (for an administrator who may change courses; anyone else still sees the read-only list). It uses what the LMS has: its own question types, its own import of questions, its own option columns, and the **LMS's own TinyMCE** for every text.

@@ -192,7 +192,11 @@
 		//console.log("Current user ID:", {{ Util_getCurrentUserIdSt() }});
 		//console.log("Current user ID:", window.userId);
 		{# console.log("Current user ID:", userId); #}
-		window.runCourseMenuHint = function () {
+		window.runCourseMenuHint = function (pageReady) {
+			if (!pageReady) {
+				window.whenPageReady(() => window.runCourseMenuHint(true));
+				return;
+			}
 			const courseMenuTour = window.driver.js.driver({
 				steps: [
 					{

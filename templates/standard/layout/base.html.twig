@@ -226,7 +226,11 @@
 
 
     // ===== Sidebar Tour Function =====
-    window.runSidebarHint = function () {
+    window.runSidebarHint = function (pageReady) {
+        if (!pageReady) {
+            window.whenPageReady(() => window.runSidebarHint(true));
+            return;
+        }
         const hasMenu = document.getElementById('lms-menu') || document.querySelector('.sidebar-menu');
         if (!hasMenu) return;
 

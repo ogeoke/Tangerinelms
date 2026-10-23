@@ -128,7 +128,11 @@
 
 
   // ========= Onboarding Hint for Course Page =========
-  window.runCourseHint = function () {
+  window.runCourseHint = function (pageReady) {
+    if (!pageReady) {
+      window.whenPageReady(() => window.runCourseHint(true));
+      return;
+    }
     const courseTour = window.driver.js.driver({
       steps: [
         {

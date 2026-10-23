@@ -223,6 +223,7 @@
         var started = new Date().getTime();
         var open = false;
         var completed = false;
+        var passed = false;
 
         var conn = {
             available: !!api,
@@ -305,9 +306,41 @@
                 if (is2004) {
                     conn.set('cmi.completion_status', 'completed');
                     conn.set('cmi.progress_measure', '1');
-                    conn.set('cmi.success_status', 'unknown');
+                    conn.set('cmi.success_status', passed ? 'passed' : 'unknown');
                 } else {
-                    conn.set('cmi.core.lesson_status', 'completed');
+                    conn.set('cmi.core.lesson_status', passed ? 'passed' : 'completed');
+                }
+                conn.commit();
+            },
+            /**
+             * The score of the activities of a lesson (right answers over all answers). The status is only ever raised: a lesson that was passed stays passed,
+             * and a lesson that is not passed is left as it is (reading it to the end completes it; a low score does not fail it).
+             */
+            setScore: function (raw, max, passPercent) {
+                if (!api || !open || !(max > 0)) {
+                    return;
+                }
+                var fraction = Math.max(0, Math.min(1, raw / max));
+                var pass = fraction * 100 >= (Number(passPercent) || 80);
+                if (is2004) {
+                    conn.set('cmi.score.min', '0');
+                    conn.set('cmi.score.max', String(max));
+                    conn.set('cmi.score.raw', String(raw));
+                    conn.set('cmi.score.scaled', fraction.toFixed(2));
+                } else {
+                    conn.set('cmi.core.score.min', '0');
+                    conn.set('cmi.core.score.max', String(max));
+                    conn.set('cmi.core.score.raw', String(raw));
+                }
+                if (pass && !passed) {
+                    passed = true;
+                    completed = true;
+                    if (is2004) {
+                        conn.set('cmi.success_status', 'passed');
+                        conn.set('cmi.completion_status', 'completed');
+                    } else {
+                        conn.set('cmi.core.lesson_status', 'passed');
+                    }
                 }
                 conn.commit();
             },
@@ -588,10 +621,22 @@
     }
 
     // a text document: complete once the end has been on the screen
+    /** the activities of a lesson (cc-activities.js, when the page has any) report what the learner scored */
+    function bindActivities(win, session, config) {
+        var activities = win.CCActivities;
+        if (!activities || typeof activities.onChange !== 'function') {
+            return;
+        }
+        activities.onChange(function (s) {
+            session.conn.setScore(s.score, s.max, config.activityPass);
+        });
+    }
+
     function startScroll(win, doc, config, labels) {
         var end = byId(doc, 'sco-end');
         var ui = makeUi(doc, labels);
         var session = Runtime.createSession(win, config, ui);
+        bindActivities(win, session, config);
         var done = session.wasCompleted;
         function reached() {
             if (!done) {

@@ -904,7 +904,7 @@ $check($report->summary(null, $NOW)['used'] === 0, 'usage screen: no usage at al
 $reset();
 $GLOBALS['answers'] = ['GROUP BY plugin, kind' => [], 'GROUP BY plugin' => [['plugin' => 'coursecreator', 'calls' => '4', 'tokens' => '300'], ['plugin' => 'knowledgeassistant', 'calls' => '30', 'tokens' => '600'], ['plugin' => 'something_new', 'calls' => '1', 'tokens' => '100']]];
 $feat = $report->byFeature(null, $NOW);
-$check(array_column($feat, 'feature') === ['Knowledge Assistant', 'Course Creator', 'something_new'] && array_column($feat, 'tokens') === [600, 300, 100] && array_column($feat, 'share') === [60, 30, 10] && array_column($feat, 'calls') === [30, 4, 1], 'usage screen: by feature, the biggest first, with names people know (an unknown plugin keeps its own name) and the share of the month');
+$check(array_column($feat, 'feature') === ['Knowledge Assistant', 'SCORM Builder', 'something_new'] && array_column($feat, 'tokens') === [600, 300, 100] && array_column($feat, 'share') === [60, 30, 10] && array_column($feat, 'calls') === [30, 4, 1], 'usage screen: by feature, the biggest first, with names people know (an unknown plugin keeps its own name) and the share of the month');
 $check($report->byFeature(null, $NOW) !== [] && strpos(end($GLOBALS['queries']), 'tenant_id IS NULL') !== false, 'usage screen: by feature asks for the platform only');
 $GLOBALS['answers'] = [];
 $check($report->byFeature(null, $NOW) === [], 'usage screen: no usage, no rows');

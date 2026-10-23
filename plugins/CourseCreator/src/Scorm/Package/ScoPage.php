@@ -41,6 +41,7 @@ final class ScoPage
             'version' => $options['version'] === '2004' ? '2004' : '1.2',
             'threshold' => (int)($options['threshold'] ?? 100),
             'minSeconds' => (int)($options['minSeconds'] ?? 0),
+            'activityPass' => 80,
             'labels' => self::LABELS,
         ];
         $title = self::e($item['title']);
@@ -51,6 +52,7 @@ final class ScoPage
             . "<header class=\"sco-head\"><h1>{$title}</h1></header>\n<main class=\"sco-main\">\n{$body}\n</main>\n"
             . "<footer class=\"sco-foot\" id=\"sco-progress\"><div class=\"sco-track\"><div id=\"sco-bar\"></div></div><span id=\"sco-status\"></span></footer>\n"
             . '<script type="application/json" id="sco-config">' . json_encode($config, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) . "</script>\n"
+            . (strpos($body, 'data-cc-activity') !== false ? "<script src=\"../shared/cc-activities.js\"></script>\n" : '')
             . "<script src=\"../shared/scorm-runtime.js\"></script>\n</body>\n</html>\n";
     }
 

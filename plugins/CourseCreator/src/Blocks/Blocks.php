@@ -20,12 +20,16 @@ final class Blocks
     public const MAX_CARDS = 8;
     public const MAX_OPTIONS = 6;
     public const MAX_TEXT = 6000;
+    public const MAX_BLANKS = 20;
+    public const MAX_SORT = 10;
+    public const MAX_PAIRS = 8;
 
     /** the kinds of block, each with its name as the editor shows it (English; the editor translates it) */
     public const TYPES = [
         'heading' => 'Heading', 'text' => 'Text', 'list' => 'List', 'quote' => 'Quote', 'divider' => 'Divider', 'callout' => 'Callout', 'button' => 'Button',
         'image' => 'Image', 'imagetext' => 'Image and text', 'video' => 'Video', 'file' => 'File to download',
         'columns' => 'Columns', 'accordion' => 'Accordion', 'tabs' => 'Tabs', 'flipcards' => 'Flip cards', 'steps' => 'Process steps', 'check' => 'Knowledge check',
+        'blanks' => 'Fill in the blanks', 'sort' => 'Put in order', 'match' => 'Match pairs',
     ];
 
     public const TONES = ['info', 'tip', 'warning', 'success'];
@@ -161,9 +165,71 @@ final class Blocks
                 }
                 $out['explanation'] = InlineHtml::clean($b['explanation'] ?? '', 1000);
                 break;
+            case 'blanks':
+                $out['title'] = self::line($b['title'] ?? '', 160);
+                $out['text'] = self::lines($b['text'] ?? '', 1500);
+                $out['choose'] = !empty($b['choose']) && $b['choose'] !== 'false' && $b['choose'] !== '0';
+                break;
+            case 'sort':
+                $out['title'] = self::line($b['title'] ?? '', 160);
+                $out['items'] = [];
+                foreach (array_slice(array_values(is_array($b['items'] ?? null) ? $b['items'] : []), 0, self::MAX_SORT) as $item) {
+                    $out['items'][] = self::line($item, 200);
+                }
+                break;
+            case 'match':
+                $out['title'] = self::line($b['title'] ?? '', 160);
+                $out['pairs'] = [];
+                foreach (array_slice(self::arrays($b['pairs'] ?? []), 0, self::MAX_PAIRS) as $pair) {
+                    $out['pairs'][] = ['left' => self::line($pair['left'] ?? '', 120), 'right' => self::line($pair['right'] ?? '', 120)];
+                }
+                break;
         }
 
         return $out;
+    }
+
+    /**
+     * A text with blanks, cut into pieces. A blank is the answer between asterisks, "*Paris*"; several accepted answers are separated by a slash, "*colour/color*";
+     * a literal asterisk is written "\*". At most MAX_BLANKS blanks are read; text after the last one is kept as text.
+     *
+     * @return array[] pieces: ['text' => string] or ['answers' => string[]] (the first answer is the one shown as the right one)
+     */
+    public static function blankPieces(string $text): array
+    {
+        $out = [];
+        $at = 0;
+        $blanks = 0;
+        $literal = static function (string $t): string {
+            return str_replace('\\*', '*', $t);
+        };
+        if (preg_match_all('/(?<!\\\\)\*(?=\S)([^*\n]{1,120}?)(?<=\S)\*/u', $text, $m, PREG_OFFSET_CAPTURE | PREG_SET_ORDER)) {
+            foreach ($m as $hit) {
+                $answers = array_values(array_filter(array_map('trim', explode('/', $hit[1][0])), static function ($a) { return $a !== ''; }));
+                if (!$answers || $blanks >= self::MAX_BLANKS) {
+                    continue;
+                }
+                $before = substr($text, $at, $hit[0][1] - $at);
+                if ($before !== '') {
+                    $out[] = ['text' => $literal($before)];
+                }
+                $out[] = ['answers' => array_slice($answers, 0, 5)];
+                $at = $hit[0][1] + strlen($hit[0][0]);
+                ++$blanks;
+            }
+        }
+        $rest = substr($text, $at);
+        if ($rest !== '') {
+            $out[] = ['text' => $literal($rest)];
+        }
+
+        return $out;
+    }
+
+    /** the number of blanks in a text with blanks */
+    public static function countBlanks(string $text): int
+    {
+        return count(array_filter(self::blankPieces($text), static function ($p) { return isset($p['answers']); }));
     }
 
     /** What each block still needs before it shows in the lesson: a list of [block id, short reason in English]. */
@@ -222,6 +288,12 @@ final class Blocks
                 }
 
                 return $texts < 2 || $correct < 1 ? 'It needs at least two answers, one of them correct.' : null;
+            case 'blanks':
+                return self::countBlanks((string)($b['text'] ?? '')) < 1 ? 'Mark at least one blank with asterisks, like *this*.' : null;
+            case 'sort':
+                return count(array_filter($b['items'] ?? [], static function ($i) { return $i !== ''; })) < 2 ? 'Add at least two steps.' : null;
+            case 'match':
+                return count(array_filter($b['pairs'] ?? [], static function ($p) { return $p['left'] !== '' && $p['right'] !== ''; })) < 2 ? 'Add at least two pairs, each with both sides.' : null;
         }
 
         return null;
@@ -285,6 +357,15 @@ final class Blocks
                     foreach ($b['cards'] as $card) {
                         $parts[] = InlineHtml::text($card['front']) . ': ' . InlineHtml::text($card['back']);
                     }
+                    break;
+                case 'blanks':
+                    $parts[] = trim(($b['title'] !== '' ? $b['title'] . "\n" : '') . implode('', array_map(static function ($p) { return $p['text'] ?? $p['answers'][0]; }, self::blankPieces($b['text']))));
+                    break;
+                case 'sort':
+                    $parts[] = trim(($b['title'] !== '' ? $b['title'] . "\n" : '') . implode("\n", array_map(static function ($i, $n) { return ($n + 1) . '. ' . $i; }, array_filter($b['items'], static function ($i) { return $i !== ''; }), array_keys(array_filter($b['items'], static function ($i) { return $i !== ''; })))));
+                    break;
+                case 'match':
+                    $parts[] = trim(($b['title'] !== '' ? $b['title'] . "\n" : '') . implode("\n", array_map(static function ($p) { return $p['left'] . ' - ' . $p['right']; }, array_filter($b['pairs'], static function ($p) { return $p['left'] !== '' && $p['right'] !== ''; }))));
                     break;
                 case 'check':
                     $parts[] = InlineHtml::text($b['question']) . "\n" . implode("\n", array_map(static function ($o) { return '- ' . $o['text'] . ($o['correct'] ? ' (correct)' : ''); }, array_filter($b['options'], static function ($o) { return $o['text'] !== ''; })));
@@ -377,6 +458,19 @@ final class Blocks
         $text = trim((string)preg_replace('/\s+/u', ' ', $text));
 
         return mb_strlen($text) > $max ? mb_substr($text, 0, $max) : $text;
+    }
+
+    /** a text of several lines: each line cleaned like a line, empty lines kept as one break, cut to its size */
+    private static function lines($text, int $max): string
+    {
+        $text = is_string($text) ? str_replace(["\r\n", "\r"], "\n", $text) : '';
+        $out = [];
+        foreach (explode("\n", $text) as $line) {
+            $out[] = (string)preg_replace('/\s+/u', ' ', (string)preg_replace('/[^\P{C}]/u', ' ', $line));
+        }
+        $joined = trim((string)preg_replace("/\n{3,}/", "\n\n", implode("\n", array_map('trim', $out))));
+
+        return mb_strlen($joined) > $max ? mb_substr($joined, 0, $max) : $joined;
     }
 
     /** @return array[] the entries of a list that are arrays (anything else is not an entry) */

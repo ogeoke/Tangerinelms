@@ -3,7 +3,7 @@
 An AI helper for **course authors**. It can:
 
 - **Create a whole new course.** The author describes the course; the AI plans it (title, description, learning objectives, modules and lessons); the author edits the plan; the AI writes the lessons one at a time; the author edits every text; then the author creates the course in the LMS. (Version 1.1.)
-- **Draft test questions** for an existing course: multiple choice, four options, one correct, with a one-line explanation. 3 to 15 at a time, at an easy, medium or hard level.
+- **Build a test** for an existing course: one right answer, several right answers, or true or false, each with a one-line explanation, 3 to 15 at a time, at an easy, medium or hard level; then edit every question in the test builder (see below) and make the test.
 
 Everything the AI writes is a **draft**. The author reads it and changes it. The plugin never puts a question into a test. The only things it puts into the LMS are a **new course** and the **description of an existing course**, and only when the author clicks the button for that on a draft they have open.
 
@@ -77,6 +77,17 @@ It is switched on and off with the setting `coursecreator_scorm_enabled`; there 
 4. The reply is checked before the author sees it. A question is dropped if it does not have exactly four different options and one correct one, repeats another question, or has an option such as "all of the above", "none of the above" or "both A and B". The correct letter is spread over A to D. A description is refused if it is too short or has fewer than 3 learning objectives.
 
 If the AI is off, not configured, over the site's monthly allowance, or the reply is not usable, the author gets a plain message and nothing is saved.
+
+## The test builder (version 2.3)
+
+The draft of test questions is no longer a list to tick: it opens as a **test builder** (for an administrator who may change courses; anyone else still sees the read-only list). It uses what the LMS has: its own question types, its own import of questions, its own option columns, and the **LMS's own TinyMCE** for every text.
+
+- **Kinds of question:** *one right answer* (the LMS's "choice"), *several right answers* (its "choice_multiple", one point for each right answer) and *true or false* (the LMS makes it as a single answer question with two answers, in the site's words for true and false, as its own import does). The author chooses which kinds the AI may write (*Kinds of question* on the AI help page), 3 to the most set in `coursecreator_max_questions` at a time.
+- **Editable:** every question, answer and explanation is a TinyMCE field (bold, italic, underline, links); the kind can be changed, answers added (up to 6), removed and marked right, questions added, moved, copied and removed. Changes are saved as the author works (`testsave`, one base64 field like the lesson editor, rebuilt on the server by `Test\Questions`). A question that is not complete says why (no text, fewer than two different answers, no right answer) and the test is not made until it is.
+- **Options of the test (all optional):** pass mark (percent of the points), time limit for the whole test, most attempts, random order of questions, random order of answers. They are written as the LMS's own option screens write them (`point_required`, `time_dependent`/`time_assigned`, `max_attempt`, `order_type`, `shuffle_answer`); an option left empty stays as the LMS makes a new test. The points of the test (`score_max`) are always set: one for each right answer.
+- **Making the test:** *Make the test in the course* makes a **new** test (hidden from learners, as before), or *Add the questions to the test* adds them at the end of the test the author came from (nothing else of it changes). The text is stored as the LMS's editor stores it (a quotation mark is the character, not an entity).
+- **Afterwards** the LMS's own screens edit it: the test screen lists the questions, and its question editor (TinyMCE) opens every question, including the right answers.
+- **Found by running it:** the LMS's own import for *several right answers* reads the wrong list (`Question::importFromRaw` loops over the properties of the question, not its answers), so it cannot be used: the question is written with the single answer import and then given the type `choice_multiple` (both keep their answers in the same table). The LMS's `addItem` also needs "the current course" set, as for lessons and packages: `Support\CurrentCourse` does it for all of them (tests, FAQs, SCORM packages, lessons). Tests on MySQL and SQL Server: `run_course_creator_test.php`; in a browser against the demo LMS: building, editing, the LMS's own test and question screens, and a learner answering and being scored.
 
 ## Putting questions into a test (version 1.5)
 

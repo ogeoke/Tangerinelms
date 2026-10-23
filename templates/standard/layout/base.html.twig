@@ -254,16 +254,17 @@
                        document.body.classList.contains('dark') ||
                        document.documentElement.classList.contains('dark');
 
-        const isMobile = window.innerWidth < 992;
+        // The menu counts as open only when the sidebar is on screen. Mobile drawers sit off screen and collapsed
+        // desktop sidebars are hidden, so both count as closed.
+        const sidebarIsOpen = function () {
+            const sidebar = document.querySelector('.onegov-general-sidebar, .lms-general-sidebar');
+            if (!sidebar || document.body.classList.contains('sidebar-collapse')) return false;
+            const r = sidebar.getBoundingClientRect();
+            return r.width > 0 && r.right > 0;
+        };
+        // Steps flagged oneGov run only on 1Gov instances, and steps flagged false run only on the classic layout
+        const isOneGov = {{ Util_use1GovBranding() ? 'true' : 'false' }};
         const candidateSteps = [];
-
-        candidateSteps.push(
-            {
-                element: '.navbar-custom-menu',
-                popover: { description: 'This is your navigation menu!<br>Click "Next" to continue.' },
-                onHighlightStarted: closeMobileSidebar
-            }
-        );
 
         // Helper to check if element is actually visible and rendered
         const isElementVisible = function (el) {
@@ -318,15 +319,13 @@
         // handler, so the open is deferred past that handler. The popover goes to the right of the sidebar so it
         // does not cover menu items. Driver can place the popover before the slide ends, so the popover is
         // repositioned once the target is highlighted.
-        const sidebarStep = function (event, selector, text) {
-            const advanceOnClick = event === 'click';
+        const sidebarStep = function (selector, text) {
             return {
                 element: selector,
-                advanceOnClick: advanceOnClick,
                 popover: {
                     description: text,
                     side: 'right',
-                    showButtons: advanceOnClick ? ['previous', 'close'] : ['next', 'previous', 'close']
+                    showButtons: ['next', 'previous', 'close']
                 },
                 onHighlightStarted: function () {
                     setTimeout(openMobileSidebar, 0);
@@ -338,62 +337,74 @@
             };
         };
 
-        // Only include fullscreen toggle step if the button is actually visible and rendered on screen
-        const fsBtn = document.querySelector('.full-screen');
-        if (fsBtn && isElementVisible(fsBtn)) {
-            candidateSteps.push({
-                element: '.full-screen',
-                popover: { description: 'Click here to toggle fullscreen mode for a distraction-free experience.<br>Click "Next" to continue.' },
-                onHighlightStarted: closeMobileSidebar
-            });
-        }
-
-        candidateSteps.push(
-            {
-                element: '.notifications-menu',
-                popover: { description: 'Click here to view your notification alerts.<br>Click "Next" to continue.' },
-                onHighlightStarted: closeMobileSidebar
-            },
-            {
-                element: '.user-menu',
-                popover: { description: 'Access your profile, log out and other options from this user menu.<br>Click "Next" to continue.' },
-                onHighlightStarted: closeMobileSidebar
-            },
-            {
-                element: '.content',
-                popover: { description: 'This is<br>your Dashboard<br>area.<br>Click "Next"<br>to continue.' },
-                onHighlightStarted: closeMobileSidebar
+        // My Courses serves several tabs under one route, so the route decides what the final step describes.
+        const pageDescription = function () {
+            const route = new URLSearchParams(window.location.search).get('r') || '';
+            if (route.indexOf('mycourses/show') !== -1) return 'These are your courses.<br>Filter the list to find one, or click "Continue learning" to resume it.';
+            if (route.indexOf('lo/show') !== -1 || window.location.href.indexOf('op=aula') !== -1) {
+                return 'This is the course you are in.<br>Its learning objects and documents are listed here.';
             }
-        );
+            if (route.indexOf('catalog/show') !== -1) return 'This is the Course Catalogue.<br>Pick a category to narrow down the courses.';
+            if (route.indexOf('home/show') !== -1) return 'These are your Course Recommendations.';
+            if (route.indexOf('dashboard/show') !== -1) return 'This is your Dashboard area.';
+            return 'This is the main area of this page.';
+        };
 
-        // The sidebar is off-canvas until toggled on mobile/tablet (and hidden once collapsed on desktop),
-        // so the learner opens it with the toggle before the menu links are pointed at
+        // Header controls in the order they sit on screen, left to right, so the tour moves across the bar.
+        // Controls this header does not render are dropped by the filter below.
+        const headerStep = function (selector, text, oneGov) {
+            return {
+                element: selector,
+                oneGov: oneGov,
+                popover: { description: text },
+                onHighlightStarted: closeMobileSidebar
+            };
+        };
+
+        // When the menu is closed (mobile, or a collapsed sidebar), the learner opens it with the menu button first.
+        // The step waits for that click, so the menu links are only pointed at once the menu is open.
         const sidebarToggle = tagTarget('sidebar-toggle', [
             '.main-header [data-toggle="push-menu"]',
             '.onegov-apps-toggle-box [data-toggle="push-menu"]'
         ]);
-        if (sidebarToggle && (isMobile || document.body.classList.contains('sidebar-collapse'))) {
+        if (sidebarToggle && !sidebarIsOpen()) {
             candidateSteps.push({
                 element: sidebarToggle,
                 advanceOnClick: true,
-                popover: { description: 'Tap this button to open the sidebar.', showButtons: ['previous', 'close'] },
+                popover: { description: 'Click this button to open the menu.', showButtons: ['previous', 'close'] },
                 onHighlightStarted: closeMobileSidebar
             });
         }
 
+        // The whole sidebar first, then the three menu links the tour covers, then the header and the page.
+        // Links are scoped to .sidebar-menu because the sidebar logo also links to the dashboard.
         candidateSteps.push(
-            sidebarStep('next', '.sidebar-menu li:first-child a', 'This is your menu bar!<br>Click "Next" to continue.'),
-            sidebarStep('next', 'a[href*="mycourses/show"]', 'Here you can find your Courses.<br>Click "Next" to continue.'),
-            sidebarStep('next', 'a[href*="catalog/show"]', 'Browse the Course Catalogue here.'),
-            sidebarStep('next', 'a[href*="index.php?modname=helpdesk&op=popup&sop=unregistercourse&of_platform=lms"]', 'Click here to request help from the admin.'),
-            sidebarStep('next', 'a[href="index.php?r=lms/home/show"]', 'Here you can find your Course Recommendations.'),
-            sidebarStep('next', 'a[href*="mycertificate/show"]', 'View your Certificates here.'),
-            sidebarStep('next', 'a[href*="modname=mycompetences"]', 'Track your Competences here.'),
-            sidebarStep('next', 'a[href*="message/show"]', 'Check your Messages here.'),
-            sidebarStep('click', 'a[href*="mycourses/show"]', 'Click here to view your Courses.')
+            sidebarStep('.onegov-general-sidebar, .lms-general-sidebar', 'This is your menu bar!<br>Click "Next" to continue.'),
+            sidebarStep('.sidebar-menu a[href*="dashboard/show"]', 'This is your Dashboard.<br>Click "Next" to continue.'),
+            sidebarStep('.sidebar-menu a[href*="mycourses/show"]', 'Here you can find your Courses.<br>Click "Next" to continue.'),
+            sidebarStep('.sidebar-menu a[href*="catalog/show"]', 'Browse the Course Catalogue here.<br>Click "Next" to continue.'),
+            {
+                element: '.navbar-custom-menu',
+                popover: { description: 'This is your navigation menu!<br>Click "Next" to continue.' },
+                onHighlightStarted: closeMobileSidebar
+            },
+            headerStep('.view-switch-item', 'Switch between your learner and admin views here.'),
+            headerStep('.custom-language-picker', 'Choose your language here.'),
+            headerStep('.network-menu', 'Check your network connection status here.'),
+            headerStep('.theme-toggle-item', 'Choose light, dark or system theme here.'),
+            headerStep('.notifications-menu', 'Click here to view your notification alerts.'),
+            headerStep('.onegov-app-switcher', 'Open your 1Gov apps from here.', true),
+            headerStep('.full-screen', 'Click here to toggle fullscreen mode for a distraction-free experience.', false),
+            headerStep('.user-menu', 'Access your profile, log out and other options from this user menu.'),
+            {
+                element: '.content',
+                popover: { description: pageDescription() + '<br>Click "Next" to continue.' },
+                onHighlightStarted: closeMobileSidebar
+            }
         );
 
         const sidebarHintSteps = candidateSteps.filter(step => {
+            if (step.oneGov !== undefined && step.oneGov !== isOneGov) return false;
             const sel = step.element;
             if (!sel) return true;
             const el = document.querySelector(sel);

@@ -224,5 +224,60 @@ check('attack: every link and source in the page is http, https, mailto, tel or 
     return true;
 })());
 
+// --- the activities: fill in the blanks, put in order, match pairs
+$pieces = Blocks::blankPieces('The capital of France is *Paris/paris*, not \*Rome\*. And *two*.');
+check('blanks: a blank is the answer between asterisks, a slash gives other right answers, an escaped asterisk is text', count($pieces) === 5 && $pieces[1]['answers'] === ['Paris', 'paris'] && $pieces[2]['text'] === ', not *Rome*. And ' && $pieces[3]['answers'] === ['two']);
+check('blanks: a text with no blank has none', Blocks::countBlanks('No blank here, only a * star and another * star') === 0 && Blocks::countBlanks('*a* and *b*') === 2);
+check('blanks: at most the most blanks are read', Blocks::countBlanks(str_repeat('*x* ', 40)) === Blocks::MAX_BLANKS);
+$act = Blocks::normalize([
+    ['type' => 'blanks', 'title' => "Fill\nin", 'text' => "A *b* c\r\n\r\n\r\n\r\nd *e/f*", 'choose' => '1'],
+    ['type' => 'sort', 'title' => 'Order', 'items' => ['one', 'two', '', 'three']],
+    ['type' => 'match', 'title' => 'Match', 'pairs' => [['left' => 'cat', 'right' => 'meow'], ['left' => 'dog', 'right' => 'woof'], 'junk', ['left' => '', 'right' => 'lonely']]],
+]);
+check('activities: the three kinds are kept', array_column($act, 'type') === ['blanks', 'sort', 'match']);
+check('blanks: text keeps its paragraphs, loses control characters and long gaps', $act[0]['text'] === "A *b* c\n\nd *e/f*" && $act[0]['choose'] === true && $act[0]['title'] === 'Fill in');
+check('blanks: "false" and "0" do not mean choose', Blocks::block(['type' => 'blanks', 'text' => '*a*', 'choose' => 'false'])['choose'] === false && Blocks::block(['type' => 'blanks', 'text' => '*a*', 'choose' => '0'])['choose'] === false);
+check('sort: the steps are kept in the author\'s order, a blank one stays for the editor but is not shown', $act[1]['items'] === ['one', 'two', '', 'three']);
+check('match: a pair that is not an array is dropped, a half pair stays for the editor', count($act[2]['pairs']) === 3 && $act[2]['pairs'][2] === ['left' => '', 'right' => 'lonely']);
+check('activities: at most ten steps and eight pairs', count(Blocks::block(['type' => 'sort', 'items' => array_fill(0, 30, 'x')])['items']) === Blocks::MAX_SORT && count(Blocks::block(['type' => 'match', 'pairs' => array_fill(0, 30, ['left' => 'a', 'right' => 'b'])])['pairs']) === Blocks::MAX_PAIRS);
+check('blanks: a text with no blank says what is missing, and is left out of the page', Blocks::missing(['type' => 'blanks', 'text' => 'no blank', 'title' => '', 'choose' => false]) !== null && BlockRenderer::render(Blocks::normalize([['type' => 'blanks', 'text' => 'no blank']]), $url) === '');
+check('sort: fewer than two steps is not enough', Blocks::missing(['type' => 'sort', 'items' => ['only', '']]) !== null && Blocks::missing(['type' => 'sort', 'items' => ['a', 'b']]) === null);
+check('match: fewer than two complete pairs is not enough', Blocks::missing(['type' => 'match', 'pairs' => [['left' => 'a', 'right' => 'b'], ['left' => 'c', 'right' => '']]]) !== null && Blocks::missing($act[2]) === null);
+$labels = ['check' => 'Controlla', 'result' => 'Hai {n} su {total}', 'choose' => 'Scegli'];
+$page = BlockRenderer::render($act, $url, $labels, false);
+check('activities page: no script and no style in the page itself', stripos($page, '<script') === false && stripos($page, '<style') === false);
+check('blanks page: a field for each blank with its right answers (here chosen from a list)', preg_match_all('#<select class="cc-blank" data-answers="([^"]*)"#', $page, $mm) === 2 && $mm[1] === ['b', 'e|f']);
+$typed = BlockRenderer::render(Blocks::normalize([['type' => 'blanks', 'text' => 'Say *hello/hi* to *Ann*.']]), $url, [], false);
+check('blanks page: typed blanks are text fields with a width, and no answer is the placeholder', preg_match_all('#<input type="text" class="cc-blank" data-answers="([^"]*)" size="(\d+)"#', $typed, $tm) === 2 && $tm[1] === ['hello|hi', 'Ann'] && stripos($typed, 'placeholder') === false);
+check('blanks page: the words around the fields are escaped text', strpos(BlockRenderer::render(Blocks::normalize([['type' => 'blanks', 'text' => 'a < b & *c*']]), $url, [], false), 'a &lt; b &amp; ') !== false);
+check('blanks page: "choose" gives each blank the list of all the answers, after a first line in the site\'s language', preg_match('#<select class="cc-blank"[^>]*>(.*?)</select>#s', $page, $sm) && substr_count($sm[1], '<option>') === 2 && strpos($sm[1], '>Scegli</option>') !== false);
+check('activities page: the words of the buttons and the result are attributes, in the site\'s language', strpos($page, 'data-l-check="Controlla"') !== false && strpos($page, 'data-l-result="Hai {n} su {total}"') !== false && strpos($page, 'data-l-choose="Scegli"') !== false);
+check('sort page: the steps are in the right order with their numbers, for the page\'s script to mix', preg_match_all('#<li data-pos="(\d)">([^<]*)</li>#', $page, $om) === 3 && $om[1] === ['1', '2', '3'] && $om[2] === ['one', 'two', 'three']);
+check('match page: each item has a list of the matches, in an order that is not the author\'s pairs, and carries its right match', preg_match_all('#<select class="cc-pick" data-answer="([^"]*)"#', $page, $pm) === 2 && $pm[1] === ['meow', 'woof'] && substr_count($page, '<option>meow</option>') === 2 && substr_count($page, '<option>woof</option>') === 2);
+check('activities: the plain text of a lesson (search, course help) holds them', strpos(Blocks::plainText($act), 'A b c') !== false && strpos(Blocks::plainText($act), '1. one') !== false && strpos(Blocks::plainText($act), 'cat - meow') !== false);
+check('activities: the stylesheet has rules for them', strpos(BlockRenderer::css(), '.cc-blank') !== false && strpos(BlockRenderer::css(), '.cc-sort-list') !== false && strpos(BlockRenderer::css(), '.cc-match-table') !== false);
+// what a hostile author types into them
+$hostile = Blocks::normalize([
+    ['type' => 'blanks', 'title' => '"><script>alert(1)</script>', 'text' => 'x *"><img src=x onerror=alert(1)>* y *a" onfocus="alert(2)*'],
+    ['type' => 'sort', 'title' => '<b>t</b>', 'items' => ['"><script>1</script>', "a' onclick='x"]],
+    ['type' => 'match', 'title' => '&lt;', 'pairs' => [['left' => '"><svg onload=1>', 'right' => '" onmouseover="x'], ['left' => 'ok', 'right' => 'fine']]],
+]);
+$hostilePage = BlockRenderer::render($hostile, $url, ['check' => '"><script>', 'result' => '" onclick="x'], false);
+check('activities attack: no script element and no javascript address', stripos($hostilePage, '<script') === false && stripos($hostilePage, 'javascript:') === false);
+$hdom = new DOMDocument();
+@$hdom->loadHTML('<?xml encoding="UTF-8">' . $hostilePage);
+$allowed = ['class', 'type', 'size', 'autocomplete', 'autocapitalize', 'spellcheck', 'aria-label', 'scope', 'value'];
+$bad = [];
+foreach ($hdom->getElementsByTagName('*') as $el) {
+    foreach ($el->attributes as $attr) {
+        if (!in_array($attr->name, $allowed, true) && strpos($attr->name, 'data-') !== 0) {
+            $bad[] = $el->nodeName . '@' . $attr->name;
+        }
+    }
+}
+check('activities attack: every attribute is one we make (a quote in a text or a word cannot start a new one)', $bad === [], implode(',', $bad));
+check('activities attack: the tags are only ours', preg_match_all('/<([a-z][a-z0-9]*)/i', $hostilePage, $hm) && count(array_diff(array_unique(array_map('strtolower', $hm[1])), ['div', 'p', 'input', 'select', 'option', 'ol', 'li', 'table', 'tbody', 'tr', 'th', 'td', 'br'])) === 0, implode(',', array_unique($hm[1] ?? [])));
+check('activities attack: the hostile texts are in the page as text and attribute values', strpos($hostilePage, '&quot;&gt;&lt;img src=x onerror=alert(1)&gt;') !== false);
+
 echo $failed === 0 ? "all block checks passed ($passed)\n" : "$passed passed, $failed failed\n";
 exit($failed === 0 ? 0 : 1);

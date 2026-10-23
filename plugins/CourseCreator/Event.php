@@ -82,6 +82,12 @@ Events::listen('core.ai.widget', static function (): void {
         if (is_file($file)) {
             \Util::get_css(\FormaLms\lib\Get::rel_path('base') . '/plugins/CourseCreator/assets/cc-lesson.css?v=' . (int)@filemtime($file), true, true);
         }
+        // the script of the activities of a lesson (fill in the blanks, put in order, match pairs): it does nothing on a page that has none, and is not part of the lesson,
+        // so the LMS's text editor cannot take it out
+        $script = __DIR__ . '/assets/cc-activities.js';
+        if (is_file($script)) {
+            \Util::get_js(\FormaLms\lib\Get::rel_path('base') . '/plugins/CourseCreator/assets/cc-activities.js?v=' . (int)@filemtime($script), true, true, 'text/javascript', 'defer');
+        }
     } catch (\Throwable $e) {
         // a stylesheet must never break a page
     }

@@ -81,3 +81,16 @@ foreach (['Coursereco', 'KnowledgeRepository', 'KnowledgeAssistant', 'CourseCrea
         }
     }
 }
+
+// The real install scripts give these two columns of the picture/lesson table a default of 0 (db/updates/20100719.sql); the table definitions made from
+// the code's classes leave them without one, and the LMS inserts a row without naming them (appLms/lib/lib.kbres.php). SQL Server then refuses the row.
+// MySQL fills them in by itself. So the test database gets the default the real one has.
+if ($driver === 'mssql') {
+    foreach (['force_visible', 'is_mobile'] as $column) {
+        $row = sql_fetch_row(sql_query("SELECT COUNT(*) FROM sys.default_constraints d JOIN sys.columns c ON c.object_id = d.parent_object_id AND c.column_id = d.parent_column_id WHERE d.parent_object_id = OBJECT_ID('learning_kb_res') AND c.name = '$column'"));
+        if ((int)$row[0] === 0) {
+            sql_query("ALTER TABLE learning_kb_res ADD DEFAULT 0 FOR $column");
+        }
+    }
+    echo str_pad('learning_kb_res defaults', 34) . "ok\n";
+}

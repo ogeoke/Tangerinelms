@@ -91,6 +91,9 @@ class LomanagerLmsController extends LmsController
 
         $lo_types = $this->model->getLoTypes();
 
+        // plugins may add entries to the "Create new" list of the course's own content (each: title, url, type = the icon of a learning object type, hint)
+        $createMenu = Events::trigger('lms.lomanager.create_menu', ['idCourse' => $this->idCourse, 'items' => []]);
+
         $tabsControllers = [];
 
         if (checkPerm('home', true, 'storage')) {
@@ -115,6 +118,7 @@ class LomanagerLmsController extends LmsController
         $this->render('show', [
             'tabs' => $tabs,
             'lo_types' => $lo_types,
+            'extra_items' => $createMenu['items'] ?? [],
             'new_objects_prompt' => $this->getNewObjectsPrompt(),
         ]);
     }

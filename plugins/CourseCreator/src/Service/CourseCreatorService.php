@@ -300,7 +300,7 @@ final class CourseCreatorService
      *
      * @return int the id of the new draft
      */
-    public function draftCourse(int $userId, string $brief, string $audience, string $level, int $modules, int $lessonsPerModule, string $material): int
+    public function draftCourse(int $userId, string $brief, string $audience, string $level, int $modules, int $lessonsPerModule, string $material, int $intoCourse = 0): int
     {
         $brief = trim((string)preg_replace('/\s+/u', ' ', $brief));
         $audience = CourseDraft::title($audience);
@@ -317,6 +317,9 @@ final class CourseCreatorService
         $lessonsPerModule = max(1, min(5, $lessonsPerModule));
         $max = Settings::int('max_material_chars', 12000, 2000, 60000);
         $material = MaterialText::clip(MaterialText::normalize(mb_substr($material, 0, self::MAX_PASTED_CHARS)), $max);
+        if ($intoCourse > 0) {
+            $this->usableCourse($intoCourse);
+        }
         $this->consume($userId);
 
         $raw = $this->generate(
@@ -336,6 +339,10 @@ final class CourseCreatorService
             throw new \RuntimeException('The AI did not write a usable course plan this time. Please try again.');
         }
         $draft += ['brief' => $brief, 'audience' => $audience, 'level' => $level, 'material' => $material];
+        if ($intoCourse > 0) {
+            // the lessons are for a course that exists: they are added to it as a SCORM package, no new course is made
+            $draft['into_course'] = $intoCourse;
+        }
         $id = $this->drafts->save(0, DraftRepository::KIND_COURSE, $userId, $draft, ['pasted' => $material !== '', 'modules' => count($draft['modules'])]);
         $this->audit('Course Creator Course Planned', 'Course plan drafted with AI', 'course_creator.course_planned', 0, $draft['title'], ['Draft' => (string)$id, 'Modules' => (string)count($draft['modules'])]);
 
@@ -1029,8 +1036,10 @@ final class CourseCreatorService
      */
     public function createCourse(int $userId, int $draftId, string $output = 'pages', string $scormVersion = '1.2'): array
     {
-        $output = $output === 'scorm' ? 'scorm' : 'pages';
         $draft = $this->openCourseDraft($userId, $draftId);
+        $into = (int)($draft['content']['into_course'] ?? 0);
+        // lessons planned for a course that exists are only ever added to it, as a SCORM package
+        $output = $into > 0 || $output === 'scorm' ? 'scorm' : 'pages';
         $problems = CourseDraft::problems($draft['content']);
         if ($problems) {
             throw new \InvalidArgumentException(implode(' ', $problems));
@@ -1043,8 +1052,13 @@ final class CourseCreatorService
                 // the package is made first: if it cannot be made no course is left behind
                 $package = $this->exportScorm($userId, $draftId, $scormVersion);
             }
-            $code = 'AI-' . $draftId . '-' . strtoupper(substr(bin2hex(random_bytes(3)), 0, 5));
-            $built = $this->builder->create($draft['content'] + ['draft_id' => $draftId, 'output' => $output], $userId, $code);
+            if ($into > 0) {
+                $this->usableCourse($into);
+                $built = ['course_id' => $into, 'failed' => [], 'images_failed' => 0, 'files_failed' => 0, 'into' => true];
+            } else {
+                $code = 'AI-' . $draftId . '-' . strtoupper(substr(bin2hex(random_bytes(3)), 0, 5));
+                $built = $this->builder->create($draft['content'] + ['draft_id' => $draftId, 'output' => $output], $userId, $code);
+            }
         } catch (\Throwable $e) {
             $this->drafts->setStatus($draftId, DraftRepository::STATUS_DRAFT);
 
@@ -1071,7 +1085,7 @@ final class CourseCreatorService
         $this->images->deleteDraft($draftId);
         $counts = CourseDraft::counts($content);
         $this->audit('Course Creator Course Created', 'Course created from an AI draft', 'course_creator.course_created', $built['course_id'], $content['title'], [
-            'Draft' => (string)$draftId, 'Output' => $output === 'scorm' ? 'SCORM course' : 'Lesson pages', 'Modules' => (string)$counts['modules'], 'Lessons' => (string)$counts['lessons'], 'Lessons written' => (string)$counts['written'], 'Lessons not added' => (string)count($built['failed']), 'Pictures' => (string)$counts['images'], 'Pictures not added' => (string)(int)($built['images_failed'] ?? 0), 'Files' => (string)$counts['files'], 'Files not added' => (string)(int)($built['files_failed'] ?? 0),
+            'Draft' => (string)$draftId, 'Output' => $into > 0 ? 'SCORM package added to an existing course' : ($output === 'scorm' ? 'SCORM course' : 'Lesson pages'), 'Modules' => (string)$counts['modules'], 'Lessons' => (string)$counts['lessons'], 'Lessons written' => (string)$counts['written'], 'Lessons not added' => (string)count($built['failed']), 'Pictures' => (string)$counts['images'], 'Pictures not added' => (string)(int)($built['images_failed'] ?? 0), 'Files' => (string)$counts['files'], 'Files not added' => (string)(int)($built['files_failed'] ?? 0),
         ]);
 
         return $built + ['lessons' => $counts['lessons']];

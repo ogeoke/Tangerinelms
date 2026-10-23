@@ -87,13 +87,17 @@
                 <key id="coursecreator&amp;_CC_ADD_IT_TO_A_COURSE_2B9F25" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Add it to a course]]></key>
                 <key id="coursecreator&amp;_CC_ADD_ITEM_FF19C9" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Add item]]></key>
                 <key id="coursecreator&amp;_CC_ADD_THE_LEARNING_OBJECTIVES_TO_T_1D0905" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Add the learning objectives to the description]]></key>
+                <key id="coursecreator&amp;_CC_ADD_THE_LESSONS_TO_THE_COURSE_AS_034541" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Add the lessons to the course as]]></key>
                 <key id="coursecreator&amp;_CC_ADD_THE_QUESTIONS_TO_THE_TEST_19C7B1" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Add the questions to the test]]></key>
                 <key id="coursecreator&amp;_CC_ADD_THE_TICKED_ANSWERS_TO_THE_FA_FDD74B" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Add the ticked answers to the FAQ]]></key>
                 <key id="coursecreator&amp;_CC_ADD_THE_TICKED_ANSWERS_TO_THIS_F_9E3F7D" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Add the ticked answers to this FAQ]]></key>
                 <key id="coursecreator&amp;_CC_ADD_THE_TICKED_QUESTIONS_TO_THE_6CB813" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Add the ticked questions to the test]]></key>
                 <key id="coursecreator&amp;_CC_ADD_THE_TICKED_QUESTIONS_TO_THIS_585659" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Add the ticked questions to this test]]></key>
+                <key id="coursecreator&amp;_CC_ADD_THESE_LESSONS_TO_THE_COURSE_049428" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Add these lessons to the course now?]]></key>
                 <key id="coursecreator&amp;_CC_ADD_THIS_PACKAGE_TO_THE_SELECTED_AC3338" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Add this package to the selected course now?]]></key>
                 <key id="coursecreator&amp;_CC_ADD_TO_THE_COURSE_B0D807" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Add to the course]]></key>
+                <key id="coursecreator&amp;_CC_ADD_TO_THE_COURSE_SCORM_1_2_CA1DEF" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Add to the course (SCORM 1.2)]]></key>
+                <key id="coursecreator&amp;_CC_ADD_TO_THE_COURSE_SCORM_2004_78F79B" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Add to the course (SCORM 2004)]]></key>
                 <key id="coursecreator&amp;_CC_ADDED_TO_13728C" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Added to]]></key>
                 <key id="coursecreator&amp;_CC_ALL_CHANGES_SAVED_2D7D86" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[All changes saved]]></key>
                 <key id="coursecreator&amp;_CC_ALL_RIGHT_WELL_DONE_8E8DDC" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[All right. Well done!]]></key>
@@ -159,6 +163,7 @@
                 <key id="coursecreator&amp;_CC_CREATING_A6FFF5" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Creating]]></key>
                 <key id="coursecreator&amp;_CC_DESCRIBE_THE_COURSE_71A008" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Describe the course]]></key>
                 <key id="coursecreator&amp;_CC_DESCRIBE_THE_COURSE_IN_A_SENTENC_DB871C" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Describe the course in a sentence or two: what it is about and what people should be able to do after it.]]></key>
+                <key id="coursecreator&amp;_CC_DESCRIBE_WHAT_THE_LESSONS_SHOULD_633DE2" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Describe what the lessons should teach. The AI plans them, you edit them like in a course authoring tool, and they are added to this course as one SCORM package. Nothing is added until you press the button at the end.]]></key>
                 <key id="coursecreator&amp;_CC_DESCRIPTION_B5A7AD" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Description]]></key>
                 <key id="coursecreator&amp;_CC_DESCRIPTION_AND_OUTLINE_1A19D9" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Description and outline]]></key>
                 <key id="coursecreator&amp;_CC_DISCARD_THIS_DRAFT_23D6E6" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Discard this draft]]></key>
@@ -256,6 +261,7 @@
                 <key id="coursecreator&amp;_CC_LESSON_C88F4D" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Lesson]]></key>
                 <key id="coursecreator&amp;_CC_LESSON_PAGES_IN_THE_LMS_9198A3" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Lesson pages in the LMS]]></key>
                 <key id="coursecreator&amp;_CC_LESSON_TITLES_6AF9D5" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Lesson titles]]></key>
+                <key id="coursecreator&amp;_CC_LESSONS_FOR_THE_COURSE_COURSE_A63BB2" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Lessons for the course "{course}"]]></key>
                 <key id="coursecreator&amp;_CC_LESSONS_IN_EACH_DEB9C6" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Lessons in each]]></key>
                 <key id="coursecreator&amp;_CC_LESSONS_IN_THE_PACKAGE_E69B1F" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Lessons in the package]]></key>
                 <key id="coursecreator&amp;_CC_LEVEL_A0DB49" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Level]]></key>
@@ -392,6 +398,7 @@
                 <key id="coursecreator&amp;_CC_SCORM_1_2_WORKS_ALMOST_EVERYWHER_EBA8A3" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[SCORM 1.2 (works almost everywhere)]]></key>
                 <key id="coursecreator&amp;_CC_SCORM_2004_3D01E3" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[SCORM 2004]]></key>
                 <key id="coursecreator&amp;_CC_SCORM_2004_4TH_EDITION_CE7D6C" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[SCORM 2004 4th edition]]></key>
+                <key id="coursecreator&amp;_CC_SCORM_BUILDER_E1A288" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[SCORM Builder]]></key>
                 <key id="coursecreator&amp;_CC_SCORM_PACKAGE_READY_922A30" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[SCORM package ready]]></key>
                 <key id="coursecreator&amp;_CC_SCORM_PACKAGES_FROM_FILES_03B40B" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[SCORM packages from files]]></key>
                 <key id="coursecreator&amp;_CC_SCORM_VERSION_F5D776" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[SCORM version]]></key>
@@ -551,8 +558,10 @@
                 <key id="coursecreator&amp;_CC_THE_LESSON_EDITOR_NEEDS_JAVASCRI_A57913" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[The lesson editor needs JavaScript. Turn it on in your browser and reload the page.]]></key>
                 <key id="coursecreator&amp;_CC_THE_LESSON_WAS_INTERRUPTED_PLEAS_934547" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[The lesson was interrupted. Please try again.]]></key>
                 <key id="coursecreator&amp;_CC_THE_LESSON_WAS_WRITTEN_READ_IT_A_4E974B" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[The lesson was written. Read it and change what you need.]]></key>
+                <key id="coursecreator&amp;_CC_THE_LESSONS_ARE_ADDED_TO_THIS_CO_12D405" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[The lessons are added to this course as one SCORM package, tracked by the LMS like any SCORM. Works in every SCORM player.]]></key>
                 <key id="coursecreator&amp;_CC_THE_LESSONS_BECOME_ONE_SCORM_PAC_B22108" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[The lessons become one SCORM package in the course. Tracked by the LMS like any SCORM. Works in every SCORM player.]]></key>
                 <key id="coursecreator&amp;_CC_THE_LESSONS_OF_THIS_COURSE_HAVE_4E8831" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[The lessons of this course have too little text to answer from. The FAQ can only be drafted from lessons the SCORM Builder can read.]]></key>
+                <key id="coursecreator&amp;_CC_THE_LESSONS_WERE_ADDED_TO_THE_CO_DB6D29" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[The lessons were added to the course as a SCORM package. Open the course content to check it, and arrange it with the other objects.]]></key>
                 <key id="coursecreator&amp;_CC_THE_PACKAGE_COULD_NOT_BE_ADDED_T_D6044C" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[The package could not be added to the course right now. Download it and upload it to the course instead.]]></key>
                 <key id="coursecreator&amp;_CC_THE_PACKAGE_COULD_NOT_BE_ADDED_T_F5C24C" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[The package could not be added to the course.]]></key>
                 <key id="coursecreator&amp;_CC_THE_PACKAGE_COULD_NOT_BE_CREATED_DCD470" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[The package could not be created.]]></key>

@@ -315,6 +315,36 @@ $builtF = $service->createCourse(3, $idN, 'scorm');
 check('scorm course: when the package cannot be added the course is still made and says so', $builtF['course_id'] === 88 && $builtF['scorm_added'] === false && $builtF['scorm_url'] !== '' && $drafts->rows[$idN]['status'] === 'used');
 $GLOBALS['scormImportFails'] = false;
 
+// --- lessons for a course that exists (the "SCORM Builder" entry of the course's Create new list)
+[$service, $provider, $drafts, $limiter, $written] = build();
+$builder = $GLOBALS['builder'];
+$provider->reply = $planJson;
+$GLOBALS['scormThere'] = true;
+$GLOBALS['scormCalls'] = [];
+$GLOBALS['scormImports'] = [];
+$GLOBALS['scormImportFails'] = false;
+$idI = $service->draftCourse(3, str_repeat('word ', 10), '', 'beginner', 2, 2, $material, 7);
+check('into: a plan for a course that exists remembers the course', $drafts->rows[$idI]['content']['into_course'] === 7);
+check('into: a course that does not exist is refused before the AI is asked', throws(function () use ($service, $material) { $service->draftCourse(3, str_repeat('word ', 10), '', 'beginner', 2, 2, $material, 4040); }, RuntimeException::class, 'not found'));
+$builder->calls = [];
+$builtI = $service->createCourse(3, $idI, 'pages');
+check('into: no new course is made, whatever way is asked for', $builder->calls === [] && $builtI['course_id'] === 7 && !empty($builtI['into']));
+check('into: the lessons are one SCORM package added to THAT course', count($GLOBALS['scormCalls']) === 1 && count($GLOBALS['scormImports']) === 1 && $GLOBALS['scormImports'][0][1] === 7 && $builtI['scorm_added'] === true);
+check('into: the draft is used and linked to that course', $drafts->rows[$idI]['status'] === 'used' && $drafts->rows[$idI]['course_id'] === 7);
+check('into: the audit says what was done', end($GLOBALS['audit'])[1]['context']['Output'] === 'SCORM package added to an existing course');
+$idJ = $service->draftCourse(3, str_repeat('word ', 10), '', 'beginner', 2, 2, $material, 7);
+$GLOBALS['scormImportFails'] = true;
+$builtJ = $service->createCourse(3, $idJ);
+check('into: when the package cannot be added the author is told and the package is kept', $builtJ['scorm_added'] === false && $builtJ['scorm_url'] !== '' && $drafts->rows[$idJ]['status'] === 'used');
+$GLOBALS['scormImportFails'] = false;
+$idK = $service->draftCourse(3, str_repeat('word ', 10), '', 'beginner', 2, 2, $material, 7);
+$GLOBALS['scormThere'] = false;
+check('into: without the package maker nothing is added and the draft can be tried again', throws(function () use ($service, $idK) { $service->createCourse(3, $idK); }, RuntimeException::class, 'not installed') && $drafts->rows[$idK]['status'] === 'draft');
+$GLOBALS['scormThere'] = true;
+$controllerSource2 = (string)file_get_contents(__DIR__ . '/../Features/appLms/admin/controllers/CoursecreatorAlmsController.php');
+check('into: asking for lessons in a course needs the right to change courses, a new course the right to add one', strpos($controllerSource2, "private function intoCourse") !== false && strpos($controllerSource2, "checkPerm('mod', true, 'course', 'lms')") !== false && strpos($controllerSource2, '$into === 0 && !$this->canAddCourse()') !== false);
+check('into: the plugin adds one entry to the Create new list, only for who may use the builder and change the course', preg_match("/lms\\.lomanager\\.create_menu.*?checkPerm\\('mod', true, 'course', 'lms'\\)/s", (string)file_get_contents(__DIR__ . '/../Event.php')) === 1);
+
 // --- throwing a draft away
 $id4 = $service->draftCourse(3, str_repeat('word ', 10), '', 'beginner', 2, 2, $material);
 $service->discard(3, $id4);

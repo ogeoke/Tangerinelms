@@ -22,7 +22,7 @@
         <main class="folderViewContent folderViewContent--two-third">
             {% if tab.edit %}
                 <div class="folderTree__actions">
-                    {% include 'create_new_item.html.twig' with { tab: tab, lo_types: lo_types } %}
+                    {% include 'create_new_item.html.twig' with { tab: tab, lo_types: lo_types, extra_items: extra_items|default([]) } %}
                 </div>
             {% endif %}
             <div class="folderView"></div>

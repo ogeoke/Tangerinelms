@@ -81,7 +81,7 @@ class Upload_Question extends Question
             }
             list($id_quest) = sql_fetch_row(sql_query('SELECT LAST_INSERT_ID()'));
 
-            $max_score = $this->_checkScore($_REQUEST['max_score']);
+            $max_score = (float) $this->_checkScore($_REQUEST['max_score']);
             
             if (!sql_query('
 			INSERT INTO ' . $GLOBALS['prefix_lms'] . "_testquestanswer
@@ -184,7 +184,7 @@ class Upload_Question extends Question
             }
             $sequence = isset($_REQUEST['sequence']) ? (int)$_REQUEST['sequence'] : 1;
             $title_quest = sanitizeData($_REQUEST['title_quest']);
-            $max_score = $this->_checkScore($_REQUEST['max_score']);
+            $max_score = (float) $this->_checkScore($_REQUEST['max_score']);
             $idQuest = sanitizeInt($this->id);
 
             if (!sql_query('

@@ -3372,7 +3372,7 @@ class UserManagerOption
 
             if (!sql_query('
 			UPDATE ' . $this->_table . "
-			SET param_value = '$new_value'
+			SET param_value = '" . sanitizeData($new_value) . "'
 			WHERE pack = 'log_option' AND param_name = '$var_name'")) {
                 $re = false;
             }

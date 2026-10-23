@@ -19,7 +19,7 @@ class UsageReport extends SqlRepository
     private const FEATURES = [
         'knowledgeassistant' => 'Knowledge Assistant',
         'courseassistant' => 'Course help',
-        'coursecreator' => 'Course Creator',
+        'coursecreator' => 'SCORM Builder',
         'admininsights' => 'Admin Insights',
         'coursereco' => 'Course recommendations',
     ];

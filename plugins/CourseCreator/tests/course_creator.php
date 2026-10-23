@@ -562,7 +562,14 @@ function build(array $lessons = null): array
         $GLOBALS['scormCalls'][] = [$course, $version, $userId];
 
         return ['token' => str_repeat('a', 32), 'url' => 'index.php?r=alms/scormconverter/result&token=' . str_repeat('a', 32), 'lessons' => 3, 'skipped' => ['Not written'], 'bytes' => 100];
-    }), $GLOBALS['tests'] = new FakeTests(), $GLOBALS['unanswered'] = new FakeUnanswered(), $GLOBALS['faqs'] = new FakeFaqs(), $GLOBALS['imageStore'] = new \Plugin\CourseCreator\Image\ImageStore($GLOBALS['imageDir'] . '/drafts', $GLOBALS['imageDir'] . '/public'), $GLOBALS['imageLimiter'] = new FakeLimiter());
+    }), $GLOBALS['tests'] = new FakeTests(), $GLOBALS['unanswered'] = new FakeUnanswered(), $GLOBALS['faqs'] = new FakeFaqs(), $GLOBALS['imageStore'] = new \Plugin\CourseCreator\Image\ImageStore($GLOBALS['imageDir'] . '/drafts', $GLOBALS['imageDir'] . '/public'), $GLOBALS['imageLimiter'] = new FakeLimiter(), static function (string $token, int $course, int $user, string $title): array {
+        $GLOBALS['scormImports'][] = [$token, $course, $user, $title];
+        if (!empty($GLOBALS['scormImportFails'])) {
+            throw new RuntimeException('This site keeps course files outside the server.');
+        }
+
+        return ['package_id' => 7];
+    });
     $GLOBALS['factory'] = $factory;
     $factory->images = $GLOBALS['fakeImages'] = new FakeImages();
 

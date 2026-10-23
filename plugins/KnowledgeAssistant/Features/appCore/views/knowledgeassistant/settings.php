@@ -31,7 +31,7 @@ include __DIR__ . '/_tabs.php'; ?>
     <label><?= $tr('All AI features') ?><select name="ai_enabled">
             <option value="on" <?= ($settings['ai_enabled'] ?? 'on') === 'on' ? 'selected' : '' ?>><?= $tr('On') ?></option>
             <option value="off" <?= ($settings['ai_enabled'] ?? 'on') === 'off' ? 'selected' : '' ?>><?= $tr('Off') ?></option>
-        </select><small><?= $tr('The one switch for the knowledge chat, the course help, the Course Creator and Admin Insights. Off stops all of them at once.') ?></small></label>
+        </select><small><?= $tr('The one switch for the knowledge chat, the course help, the SCORM Builder and Admin Insights. Off stops all of them at once.') ?></small></label>
     <label><?= $tr('Knowledge chat') ?><select name="enabled">
             <option value="on" <?= $settings['enabled'] === 'on' ? 'selected' : '' ?>><?= $tr('On') ?></option>
             <option value="off" <?= $settings['enabled'] === 'off' ? 'selected' : '' ?>><?= $tr('Off') ?></option>
@@ -41,7 +41,7 @@ include __DIR__ . '/_tabs.php'; ?>
             <?php foreach (\Plugin\KnowledgeAssistant\Core\Ai\ProviderFactory::providers() as $providerKey => $providerName): ?>
                 <option value="<?= htmlspecialchars($providerKey, ENT_QUOTES, 'UTF-8') ?>" <?= $currentProvider === $providerKey ? 'selected' : '' ?>><?= htmlspecialchars($tr($providerName), ENT_QUOTES, 'UTF-8') ?></option>
             <?php endforeach; ?>
-        </select><small><?= $tr('The same provider, key and model are used by the knowledge chat, the course help, the Course Creator and Admin Insights. Azure OpenAI, OpenAI-compatible services and local models (Ollama ...) also need their address, below. Changing the provider keeps no key from the old one: enter the key for the new provider.') ?></small></label>
+        </select><small><?= $tr('The same provider, key and model are used by the knowledge chat, the course help, the SCORM Builder and Admin Insights. Azure OpenAI, OpenAI-compatible services and local models (Ollama ...) also need their address, below. Changing the provider keeps no key from the old one: enter the key for the new provider.') ?></small></label>
     <label><?= $tr('API Key') ?><input type="password" name="api_key" value="" autocomplete="new-password"
                          placeholder="<?= $ta('Leave blank to keep the current key') ?>"><small><?= $tr('The stored key is never returned to this page.') ?></small><small class="ka-provider-unsaved" hidden><?= $tr('Save the settings before testing a newly entered API key.') ?></small></label>
     <label><?= $tr('Model') ?><input type="text" name="model" value="<?= htmlspecialchars($settings['model'], ENT_QUOTES, 'UTF-8') ?>"

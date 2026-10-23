@@ -284,6 +284,37 @@ $bad = $service->saveCourse(3, $id3, ['title' => 'T', 'modules' => [['title' => 
 $callsBefore = count($builder->calls);
 check('create: a draft with a module without lessons is refused before the LMS is asked', throws(function () use ($service, $id3) { $service->createCourse(3, $id3); }, InvalidArgumentException::class, 'No lessons') && count($builder->calls) === $callsBefore);
 
+// --- creating the course as a SCORM course
+[$service, $provider, $drafts, $limiter, $written] = build();
+$builder = $GLOBALS['builder'];
+$provider->reply = $planJson;
+$GLOBALS['scormThere'] = true;
+$GLOBALS['scormCalls'] = [];
+$GLOBALS['scormImports'] = [];
+$GLOBALS['scormImportFails'] = false;
+$idS = $service->draftCourse(3, str_repeat('word ', 10), '', 'beginner', 2, 2, $material);
+$builder->calls = [];
+$builtS = $service->createCourse(3, $idS, 'scorm', '2004');
+check('scorm course: the package is made in the version asked for', count($GLOBALS['scormCalls']) === 1 && $GLOBALS['scormCalls'][0][1] === '2004');
+check('scorm course: the builder is told to make no lesson pages', count($builder->calls) === 1 && $builder->calls[0][0]['output'] === 'scorm');
+check('scorm course: the package is added to the new course, for the author, with the course title', count($GLOBALS['scormImports']) === 1 && $GLOBALS['scormImports'][0][1] === 88 && $GLOBALS['scormImports'][0][2] === 3 && $GLOBALS['scormImports'][0][3] === $drafts->rows[$idS]['content']['title'] && $GLOBALS['scormImports'][0][0] === str_repeat('a', 32));
+check('scorm course: the answer says so, and the draft is used', $builtS['output'] === 'scorm' && $builtS['scorm_added'] === true && $drafts->rows[$idS]['status'] === 'used' && $drafts->rows[$idS]['course_id'] === 88);
+check('scorm course: the audit names the output', end($GLOBALS['audit'])[1]['context']['Output'] === 'SCORM course');
+$idP = $service->draftCourse(3, str_repeat('word ', 10), '', 'beginner', 2, 2, $material);
+$GLOBALS['scormCalls'] = [];
+$builder->calls = [];
+$builtP = $service->createCourse(3, $idP);
+check('lesson pages: the default makes pages and no package', count($GLOBALS['scormCalls']) === 0 && $builder->calls[0][0]['output'] === 'pages' && !isset($builtP['scorm_added']));
+$idN = $service->draftCourse(3, str_repeat('word ', 10), '', 'beginner', 2, 2, $material);
+$GLOBALS['scormThere'] = false;
+$builder->calls = [];
+check('scorm course: without the package maker no course is made and the draft can be tried again', throws(function () use ($service, $idN) { $service->createCourse(3, $idN, 'scorm'); }, RuntimeException::class, 'not installed') && $builder->calls === [] && $drafts->rows[$idN]['status'] === 'draft');
+$GLOBALS['scormThere'] = true;
+$GLOBALS['scormImportFails'] = true;
+$builtF = $service->createCourse(3, $idN, 'scorm');
+check('scorm course: when the package cannot be added the course is still made and says so', $builtF['course_id'] === 88 && $builtF['scorm_added'] === false && $builtF['scorm_url'] !== '' && $drafts->rows[$idN]['status'] === 'used');
+$GLOBALS['scormImportFails'] = false;
+
 // --- throwing a draft away
 $id4 = $service->draftCourse(3, str_repeat('word ', 10), '', 'beginner', 2, 2, $material);
 $service->discard(3, $id4);

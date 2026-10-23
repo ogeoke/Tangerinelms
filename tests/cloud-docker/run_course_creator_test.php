@@ -245,11 +245,11 @@ function hit(string $path, array $cookies = [], ?array $post = null): array
     return ['status' => $status, 'body' => $body, 'location' => $loc];
 }
 $httpDraft = $repo->save($course, 'questions', $god, ['questions' => $questions], ['pasted' => false]);
-check($A, 'over HTTP: the draft page offers the questions with tick boxes and a title, and says what the AI does and does not do', function () use ($httpDraft) {
+check($A, 'over HTTP: the draft page is the test builder with the five questions, the title and the form that makes the test, and says what the AI does and does not do', function () use ($httpDraft) {
     $r = hit('/draft?id=' . $httpDraft);
 
-    return $r['status'] === 200 && substr_count($r['body'], 'name="q[]"') === 5 && strpos($r['body'], 'Make a new test with the ticked questions') !== false && strpos($r['body'], 'a test that exists is never changed') !== false
-        && strpos($r['body'], 'hidden from learners') !== false && strpos($r['body'], 'name="title"') !== false ? true : $r['status'] . ' ' . substr(strip_tags($r['body']), 0, 300);
+    return $r['status'] === 200 && strpos($r['body'], 'id="ccx"') !== false && strpos($r['body'], 'id="cct-make"') !== false && substr_count($r['body'], '&quot;question&quot;') === 5
+        && strpos($r['body'], 'action="index.php?r=alms/coursecreator/addtotest"') !== false && strpos($r['body'], 'hidden from learners') !== false && strpos($r['body'], 'name="title"') !== false ? true : $r['status'] . ' ' . substr(strip_tags($r['body']), 0, 300);
 });
 check($A, 'over HTTP: an administrator who may not change courses sees no form, and a request from them is refused (403) and makes nothing', function () use ($httpDraft, $totals) {
     $t0 = $totals();
@@ -312,6 +312,36 @@ check($A, 'a draft aimed at a test of another course is refused and adds nothing
     $draftAfter = Seed::all('SELECT status FROM coursecreator_drafts WHERE id = ' . $draft)[0]['status'];
 
     return strpos($message, 'not in this course') !== false && $totals() === $t0 && $draftAfter === 'draft' ? true : json_encode([$message, $draftAfter]);
+});
+check($A, 'the kinds of question and the options of the test: one right answer, several right answers, true or false; what is written is what the LMS reads (types, answers, points, options)', function () use ($course, $god) {
+    $qs = \Plugin\CourseCreator\Test\Questions::normalize([
+        ['type' => 'single', 'question' => 'Which leg position protects the back?', 'options' => ['Bent knees', 'Straight legs', 'Twisted hips', 'On one foot'], 'correct' => [0], 'explanation' => 'Lift with the legs.'],
+        ['type' => 'multiple', 'question' => 'Which are safe lifting steps?', 'options' => ['Keep the load close', 'Twist while lifting', 'Bend the knees'], 'correct' => [0, 2]],
+        ['type' => 'truefalse', 'question' => 'Twisting while lifting is safe.', 'correct' => [1], 'explanation' => 'It is not.'],
+    ]);
+    $made = (new \Plugin\CourseCreator\Content\TestBuilder())->create($course, 'Typed test', $qs, $god, ['pass_percent' => 70, 'time_minutes' => 30, 'max_attempts' => 2, 'shuffle_questions' => true, 'shuffle_answers' => true]);
+    $id = $made['test_id'];
+    $row = Seed::all('SELECT * FROM learning_test WHERE idTest = ' . $id)[0];
+    $types = array_column(Seed::all('SELECT type_quest FROM learning_testquest WHERE idTest = ' . $id . ' ORDER BY sequence'), 'type_quest');
+    $answers = Seed::all('SELECT q.sequence AS s, a.is_correct AS r, a.score_correct AS sc, a.score_incorrect AS pen FROM learning_testquestanswer a JOIN learning_testquest q ON q.idQuest = a.idQuest WHERE q.idTest = ' . $id . ' ORDER BY q.sequence, a.idAnswer');
+    $perQuestion = [];
+    foreach ($answers as $a) { $perQuestion[(int)$a['s']][] = [(int)$a['r'], (float)$a['sc'], (float)$a['pen']]; }
+    $visible = (int)Seed::all("SELECT visible FROM learning_organization WHERE objectType = 'test' AND idResource = " . $id)[0]['visible'];
+    $ok = $types === ['choice', 'choice_multiple', 'choice']
+        && count($perQuestion[1]) === 4 && count($perQuestion[2]) === 3 && count($perQuestion[3]) === 2
+        && array_column($perQuestion[1], 1) === [1.0, 0.0, 0.0, 0.0] && array_column($perQuestion[2], 1) === [1.0, 0.0, 1.0] && array_column($perQuestion[3], 1) === [0.0, 1.0]
+        && array_sum(array_merge(...array_map(static function ($q) { return array_column($q, 2); }, $perQuestion))) == 0
+        && (int)$row['score_max'] === 4 && abs((float)$row['point_required'] - 2.8) < 0.001 && (int)$row['time_dependent'] === 1 && (int)$row['time_assigned'] === 1800
+        && (int)$row['max_attempt'] === 2 && (int)$row['order_type'] === 1 && (int)$row['shuffle_answer'] === 1 && $visible === 0;
+
+    return $ok ? true : json_encode([$types, $perQuestion, $row['score_max'], $row['point_required'], $row['time_assigned'], $row['max_attempt'], $row['order_type'], $row['shuffle_answer'], $visible]);
+});
+check($A, 'a test made without options leaves the options as the LMS made them (only the points of the test are set)', function () use ($course, $god) {
+    $qs = \Plugin\CourseCreator\Test\Questions::normalize([['type' => 'single', 'question' => 'One?', 'options' => ['a', 'b'], 'correct' => [0]]]);
+    $id = (new \Plugin\CourseCreator\Content\TestBuilder())->create($course, 'Plain test', $qs, $god)['test_id'];
+    $row = Seed::all('SELECT * FROM learning_test WHERE idTest = ' . $id)[0];
+
+    return (int)$row['score_max'] === 1 && (int)($row['time_dependent'] ?? 0) === 0 && (int)($row['max_attempt'] ?? 0) === 0 && (int)($row['order_type'] ?? 0) === 0 && (int)($row['shuffle_answer'] ?? 0) === 0 ? true : json_encode($row);
 });
 proc_terminate($server);
 finish(__DIR__ . '/out/cc_test_' . getDatabaseDriver() . '.json');

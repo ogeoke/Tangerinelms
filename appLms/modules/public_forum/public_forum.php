@@ -3533,7 +3533,7 @@ function viewprofile()
     require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.usermanager.php');
     $lang = FormaLanguage::createInstance('forum');
 
-    $id_message = importVar('idMessage');
+    $id_message = importVar('idMessage', true, 0);
     $ini = importVar('ini', true, 1);
     $idThread = importVar('idThread', true, 1);
 

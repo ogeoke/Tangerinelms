@@ -42,7 +42,7 @@ $date_string = '';
 $start_mounth = '';
 
 if (isset($_POST['date_selected']) && !empty($_POST['date_selected'])) {
-    $array_day = explode(',', htmlspecialchars($_POST['date_selected'], ENT_QUOTES, 'UTF-8'));
+    $array_day = array_slice(explode(',', htmlspecialchars($_POST['date_selected'], ENT_QUOTES, 'UTF-8')), 0, 366);
 
     $first = true;
     if (count($array_day) > 0) {

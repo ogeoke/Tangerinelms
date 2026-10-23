@@ -890,7 +890,7 @@ function ioTask_UITemplateNew(&$module)
         } else {
             $file_name = strtolower(str_replace(' ', '', $file_name));
             $path = '/common/iofiles/';
-            $savefile = $file_name . '.' . pathinfo($file_import['name'], PATHINFO_EXTENSION);
+            $savefile = $file_name . '.csv';
             if (!$overwrite_file && file_exists(_files_ . $path . $savefile)) {
                 Util::jump_to($redirectUrl . '&res=file_name_exist');
             }

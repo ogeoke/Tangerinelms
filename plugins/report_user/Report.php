@@ -915,7 +915,7 @@ class Report extends \ReportPlugin
                     $acl_man = new FormaACLManager();
 
                     $sender = FormaLms\lib\Get::sett('sender_event');
-                    $mail_recipients = unserialize(urldecode(FormaLms\lib\Get::req('mail_recipients', DOTY_STRING, '')));
+                    $mail_recipients = unserialize(urldecode(FormaLms\lib\Get::req('mail_recipients', DOTY_STRING, '')), ['allowed_classes' => false]);
 
                     // prepare intestation for email
                     $from = 'From: ' . $sender . $GLOBALS['mail_br'];
@@ -2032,7 +2032,7 @@ class Report extends \ReportPlugin
                     $acl_man = new FormaACLManager();
 
                     $sender = FormaLms\lib\Get::sett('sender_event');
-                    $mail_recipients = unserialize(urldecode(FormaLms\lib\Get::req('mail_recipients', DOTY_STRING, '')));
+                    $mail_recipients = unserialize(urldecode(FormaLms\lib\Get::req('mail_recipients', DOTY_STRING, '')), ['allowed_classes' => false]);
 
                     // prepare intestation for email
                     $from = 'From: ' . $sender . $GLOBALS['mail_br'];
@@ -2534,7 +2534,7 @@ class Report extends \ReportPlugin
                     $body = importVar('mail_body', false, '');
                     $acl_man = new FormaACLManager();
                     $sender = FormaLms\lib\Get::sett('sender_event');
-                    $mail_recipients = unserialize(urldecode(FormaLms\lib\Get::req('mail_recipients', DOTY_STRING, '')));
+                    $mail_recipients = unserialize(urldecode(FormaLms\lib\Get::req('mail_recipients', DOTY_STRING, '')), ['allowed_classes' => false]);
 
                     // prepare intestation for email
                     $from = 'From: ' . $sender . $GLOBALS['mail_br'];
@@ -3231,7 +3231,7 @@ class Report extends \ReportPlugin
                     $acl_man = new FormaACLManager();
                     $sender = FormaLms\lib\Get::sett('sender_event');
 
-                    $mail_recipients = unserialize(urldecode(FormaLms\lib\Get::req('mail_recipients', DOTY_STRING, '')));
+                    $mail_recipients = unserialize(urldecode(FormaLms\lib\Get::req('mail_recipients', DOTY_STRING, '')), ['allowed_classes' => false]);
 
                     // prepare intestation for email
                     $from = 'From: ' . $sender . $GLOBALS['mail_br'];
@@ -4526,7 +4526,7 @@ class Report extends \ReportPlugin
                     $acl_man = new FormaACLManager();
                     $sender = FormaLms\lib\Get::sett('sender_event');
 
-                    $mail_recipients = unserialize(urldecode(FormaLms\lib\Get::req('mail_recipients', DOTY_STRING, '')));
+                    $mail_recipients = unserialize(urldecode(FormaLms\lib\Get::req('mail_recipients', DOTY_STRING, '')), ['allowed_classes' => false]);
 
                     // prepare intestation for email
                     $from = 'From: ' . $sender . $GLOBALS['mail_br'];

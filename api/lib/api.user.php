@@ -186,7 +186,7 @@ class User_API extends API
         }
 
         if (!isset($userdata['password']) || $userdata['password'] == '') {
-            $userdata['password'] = mt_rand();
+            $userdata['password'] = \FormaLms\lib\Forma::getAclManager()->random_password();
             $sendMailToUser = true;
         }
 
@@ -2079,7 +2079,7 @@ class User_API extends API
             exit();
         }
 
-        $fileName = SSLEncryption::decryptDownloadUrl($downloadString);
+        $fileName = basename((string) SSLEncryption::decryptDownloadUrl($downloadString));
         $baseUrl = $_SERVER['DOCUMENT_ROOT'] . '/files/appLms/certificate/';
         $fileUrl = $baseUrl . $fileName;
 

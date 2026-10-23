@@ -246,7 +246,7 @@ class Util
         if (!$session->has("mdsign")) {
             $session->set(
                 "mdsign",
-                md5(uniqid(mt_rand(), true) . "|" . mt_rand() . "|" . $addendum)
+                bin2hex(random_bytes(16))
             );
             $session->set("mdsign_timestamp", time());
             $session->save();

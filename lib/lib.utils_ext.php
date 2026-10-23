@@ -212,20 +212,6 @@ function getUserAvailableCertificates()
     return $availables + $model->countAggrCertsToRelease();
 }
 
-function generateSSOUrl($username)
-{
-    $sso_secret = FormaLms\lib\Get::sett('sso_secret', '');
-    $base_url = getSiteUrl() . 'appCore/index.php?r=adm/homepage/sso';
-    $timestamp = time();
-    $token = md5("$username,$timestamp,$sso_secret");
-    $query = http_build_query([
-        'login_user' => $username,
-        'time' => $timestamp,
-        'token' => $token,
-    ]);
-    return "$base_url&$query";
-}
-
 if (!function_exists('trackUserTime')) {
     function trackUserTime()
     {

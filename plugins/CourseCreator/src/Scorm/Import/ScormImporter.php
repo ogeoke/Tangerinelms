@@ -43,10 +43,10 @@ class ScormImporter
         if ($course === null) {
             throw new \RuntimeException('That course was not found.');
         }
-        if (!$this->db->localStorage()) {
-            throw new \RuntimeException('This site keeps course files outside the server, which the converter cannot write to. Download the package and upload it to the course as a SCORM object.');
-        }
         $bytes = $this->files->inspect($zipPath);
+        if (!$this->db->localStorage()) {
+            return $this->importRemote($zipPath, $courseId, $userId, $title, $course, $bytes);
+        }
         $quota = ($this->quotaFactory)($courseId);
         if (!$quota->fits($bytes)) {
             throw new \RuntimeException('The course does not have enough free space for this package.');
@@ -73,6 +73,35 @@ class ScormImporter
                 $this->files->remove($directory);
             }
             $quota->release($bytes);
+
+            throw $e instanceof \RuntimeException ? $e : new \RuntimeException('The package could not be added to the course.');
+        }
+
+        return ['course' => $course, 'package_id' => $packageId, 'item_id' => $itemId, 'bytes' => $bytes];
+    }
+
+    /**
+     * A site that keeps its files with a file service: the package goes to the service, which unpacks it, and the LMS keeps its address (as the LMS's own SCORM upload
+     * does in this mode). The service decides where files live and how much space a course has, so there is no disk quota here; if the package row or the course
+     * cannot be written the rows are taken away again (the LMS's own undo, which leaves the files at the service, as its own upload does).
+     */
+    private function importRemote(string $zipPath, int $courseId, int $userId, string $title, array $course, int $bytes): array
+    {
+        $name = $userId . '_' . random_int(0, 100) . '_' . time() . '_' . substr(pathinfo(Names::file($title, 'zip'), PATHINFO_FILENAME), 0, 100) . '.zip';
+        $url = $this->db->uploadPackage($zipPath, $this->db->packageFolder() . $name);
+        $packageId = 0;
+        try {
+            $packageId = $this->db->importPackage($url, $url, $userId);
+            $itemId = (int)\Plugin\CourseCreator\Support\CurrentCourse::during($courseId, function () use ($courseId, $packageId, $title, $userId) {
+                return $this->db->addToCourse($courseId, $packageId, Names::clean($title, 'SCORM package'), $userId);
+            });
+            if ($itemId <= 0) {
+                throw new \RuntimeException('The package could not be added to the course.');
+            }
+        } catch (\Throwable $e) {
+            if ($packageId > 0) {
+                $this->db->rollback($packageId, null);
+            }
 
             throw $e instanceof \RuntimeException ? $e : new \RuntimeException('The package could not be added to the course.');
         }

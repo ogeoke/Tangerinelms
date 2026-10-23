@@ -108,7 +108,21 @@ if (strpos($system, 'You are the course assistant. Answer') === 0) {
     $reply = "Main ideas:\n" . implode("\n", array_slice($items, 0, 6)) . "\n\nWhy it matters: these are the habits that keep people safe and the organisation compliant.";
 } elseif (strpos($system, 'You write practice quizzes') === 0 || strpos($system, 'write test questions') !== false) {
     preg_match('/exactly (\d+)/', $system, $m);
-    $reply = json_encode(['questions' => quiz(material($system) ?: ['Course' => $system], (int)($m[1] ?? 5))]);
+    $made = quiz(material($system) ?: ['Course' => $system], (int)($m[1] ?? 5));
+    // the test builder asks for kinds of question by name: the pretend AI mixes them, like a real one would
+    if (strpos($system, '"type":"multiple"') !== false || strpos($system, '"type":"truefalse"') !== false) {
+        foreach ($made as $i => $q) {
+            if ($i % 3 === 1 && strpos($system, '"type":"multiple"') !== false) {
+                $second = ($q['answer'] + 1) % 4;
+                $made[$i] = ['type' => 'multiple', 'question' => 'Which of these statements are taught? Choose all that apply.', 'options' => $q['options'], 'answers' => [$q['answer'], $second], 'explanation' => $q['explanation']];
+            } elseif ($i % 3 === 2 && strpos($system, '"type":"truefalse"') !== false) {
+                $made[$i] = ['type' => 'truefalse', 'question' => $q['options'][$q['answer']], 'answer' => true, 'explanation' => $q['explanation']];
+            } else {
+                $made[$i]['type'] = 'single';
+            }
+        }
+    }
+    $reply = json_encode(['questions' => $made]);
 } elseif (strpos($system, 'ready-made reports') !== false || strpos($system, 'ready-made report') !== false) {
     $q = mb_strtolower($user);
     $report = 'none'; $days = null; $period = null;

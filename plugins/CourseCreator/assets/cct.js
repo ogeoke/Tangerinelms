@@ -63,7 +63,8 @@
         });
     }
     var later = CCE.debounce(function () { save().catch(function () {}); }, 800);
-    function changed() { state.dirty = true; setStatus('pending'); later(); refreshStatusBar(); }
+    function notice(text) { if (!ui.notice) return; ui.notice.textContent = text || ''; ui.notice.hidden = !text; }
+    function changed() { notice(''); state.dirty = true; setStatus('pending'); later(); refreshStatusBar(); }
     function flush() {
         later.cancel();
         if (!state.dirty && !state.busy) return Promise.resolve();
@@ -196,7 +197,7 @@
         var bad = -1;
         Q.forEach(function (q, i) { if (bad < 0 && problem(q)) bad = i; });
         if (bad >= 0) {
-            setStatus('error', tr('Question {n} is not complete: {why}', {'{n}': bad + 1, '{why}': problem(Q[bad])}));
+            notice(tr('Question {n} is not complete: {why}', {'{n}': bad + 1, '{why}': problem(Q[bad])}));
             if (cards[bad]) cards[bad].node.scrollIntoView({block: 'center', behavior: 'smooth'});
             return;
         }
@@ -207,7 +208,7 @@
             Q.forEach(function (q, i) { form.appendChild(el('input', {type: 'hidden', name: 'q[]', value: String(i)})); });
             w.onbeforeunload = null;
             form.submit();
-        }).catch(function (err) { setStatus('error', err.message); });
+        }).catch(function (err) { notice(err.message); });
     }
 
     // ---- the first draw
@@ -217,13 +218,14 @@
         titleInput.className += ' cct-title';
         ui.status = el('span', {class: 'ccx-status', role: 'status', 'aria-live': 'polite'});
         ui.count = el('span', {class: 'cct-count'});
+        ui.notice = el('p', {class: 'ccx-error', role: 'alert', hidden: true});
         ui.list = el('div', {class: 'cct-list'});
         var add = el('div', {class: 'cct-add'}, KINDS.map(function (k) {
             return CCE.ui.button('+ ' + k[1], function () { if (Q.length >= cfg.maxQuestions) { setStatus('error', tr('A test can have at most {n} questions here.', {'{n}': cfg.maxQuestions})); return; } Q.push(newQuestion(k[0])); redraw(); changed(); }, 'is-quiet');
         }));
         var makeButton = el('button', {type: 'button', class: 'ccx-btn is-primary', onclick: make, text: cfg.target > 0 ? tr('Add the questions to the test') : tr('Make the test in the course')});
         app.appendChild(el('div', {class: 'ccx-top cct-top'}, [el('label', {class: 'cct-titlefield'}, [el('span', {class: 'ccx-label', text: cfg.target > 0 ? tr('Questions added to the test you came from') : tr('Name of the test')}), cfg.target > 0 ? el('span', {}) : titleInput]), ui.count, ui.status, makeButton]));
-        app.appendChild(el('div', {class: 'ccx-body cct-body'}, [cfg.target > 0 ? null : optionsPanel(), ui.list, add,
+        app.appendChild(el('div', {class: 'ccx-body cct-body'}, [ui.notice, cfg.target > 0 ? null : optionsPanel(), ui.list, add,
             el('p', {class: 'ccx-hint', text: cfg.target > 0
                 ? tr('The questions are added at the end of the test. Nothing else of the test is changed: its options, its visibility and its other questions stay as they are.')
                 : tr('The test is made in this course and is hidden from learners until you open it in the course, check it and make it visible.')})]));

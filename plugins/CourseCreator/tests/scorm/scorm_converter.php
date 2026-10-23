@@ -24,6 +24,7 @@ spl_autoload_register(static function (string $class): void {
 });
 
 require_once __DIR__ . '/../../../KnowledgeAssistant/src/Core/Support/Text.php';   // the texts of the screens go through it
+require_once __DIR__ . '/../../src/Support/CurrentCourse.php';   // the importer makes the course the current one while it adds the package
 use FormaLms\lib\Get;
 use Plugin\CourseCreator\Scorm\Convert\DocxConverter;
 use Plugin\CourseCreator\Scorm\Convert\MediaTranscoder;

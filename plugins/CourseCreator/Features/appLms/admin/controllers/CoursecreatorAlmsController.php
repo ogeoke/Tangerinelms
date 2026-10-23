@@ -497,7 +497,28 @@ class CoursecreatorAlmsController extends AlmsController
             $this->redirect('course', ['id' => $draft['id']]);
         }
         $this->flash();
-        $this->render('draft', ['draft' => $draft, 'token' => $this->token(), 'scorm' => $this->scormOffered(), 'canAddToTest' => (bool)checkPerm('mod', true, 'course', 'lms')]);
+        $canAddToTest = (bool)checkPerm('mod', true, 'course', 'lms');
+        if ($draft['kind'] === DraftRepository::KIND_QUESTIONS && $draft['status'] === DraftRepository::STATUS_DRAFT && $draft['course_id'] > 0 && $canAddToTest) {
+            $this->render('testbuilder', ['draft' => $draft, 'token' => $this->token()]);
+
+            return;
+        }
+        $this->render('draft', ['draft' => $draft, 'token' => $this->token(), 'scorm' => $this->scormOffered(), 'canAddToTest' => $canAddToTest]);
+    }
+
+    /** Keeps the author's edits of the questions of a draft (the test builder saves as the author works). */
+    public function testsave()
+    {
+        $this->post();
+        if (!checkPerm('mod', true, 'course', 'lms')) {
+            $this->deny('test');
+        }
+        $this->editorCall(function (): array {
+            $id = (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0);
+            $data = $this->postedPayload();
+
+            return (new CourseCreatorService())->saveQuestions($this->userId(), $id, $data['questions'] ?? [], is_string($data['title'] ?? null) ? $data['title'] : '', $data['options'] ?? []);
+        });
     }
 
     /**
@@ -757,7 +778,7 @@ class CoursecreatorAlmsController extends AlmsController
         $csv = false;
         if ($draft['kind'] === DraftRepository::KIND_QUESTIONS) {
             $csv = $format === 'csv';
-            $body = $csv ? DraftExporter::questionsCsv($draft['content']['questions']) : DraftExporter::questionsText($draft['content']['questions']);
+            $body = $csv ? DraftExporter::questionsCsv(\Plugin\CourseCreator\Test\Questions::ofDraft($draft['content'])) : DraftExporter::questionsText(\Plugin\CourseCreator\Test\Questions::ofDraft($draft['content']));
             $name = 'questions-' . $draft['id'] . ($csv ? '.csv' : '.txt');
         } elseif ($draft['kind'] === DraftRepository::KIND_FAQS) {
             $body = DraftExporter::faqsText($draft['content']['faqs']);

@@ -17,7 +17,7 @@ foreach ($scripts as $script) {
 }
 $config = [
     'id' => (int)$draft['id'], 'rev' => (int)$start['rev'], 'outline' => $start['outline'], 'limits' => $start['limits'], 'token' => (string)$token, 'signature' => (string)\Util::getSignature(),
-    'scorm' => !empty($scorm), 'scormCourse' => !empty($scorm), 'aiWrite' => !empty($aiWrite), 'sources' => !empty($start['sources']),
+    'scorm' => !empty($scorm), 'scormCourse' => !empty($scorm), 'into' => (int)($c['into_course'] ?? 0), 'aiWrite' => !empty($aiWrite), 'sources' => !empty($start['sources']),
 ];
 echo getContentHeader($tr('Draft course: {title}', ['{title}' => $e($c['title'])]), [
     ['label' => Lang::t('_COURSE', 'course'), 'url' => 'index.php?r=alms/course/show'],

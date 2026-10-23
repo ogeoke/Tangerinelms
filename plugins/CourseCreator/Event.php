@@ -92,3 +92,20 @@ Events::listen('core.ai.widget', static function (): void {
         // a stylesheet must never break a page
     }
 });
+
+// The "Create new" list of the course's own content (the teacher's area): one entry, "SCORM Builder". It opens the planner for lessons of THIS course; what is built is added to
+// the course as a SCORM package. The LMS has no place in that list for a plugin, so it triggers this event (three small lines in LomanagerLmsController and its templates).
+Events::listen('lms.lomanager.create_menu', static function ($event) use ($courseCreatorAllowed, $courseCreatorText): void {
+    $courseId = (int)($event['idCourse'] ?? 0);
+    if ($courseId <= 0 || !$courseCreatorAllowed() || !checkPerm('mod', true, 'course', 'lms')) {
+        return;
+    }
+    $items = (array)($event['items'] ?? []);
+    $items[] = [
+        'title' => $courseCreatorText('SCORM Builder'),
+        'url' => 'index.php?r=alms/coursecreator/show&into=' . $courseId,
+        'type' => 'scormorg',
+        'hint' => $courseCreatorText('Plan lessons with the AI, edit them like a course authoring tool, and add them to this course as a SCORM package'),
+    ];
+    $event->setArgument('items', $items);
+});

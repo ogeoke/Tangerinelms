@@ -24,6 +24,11 @@ if ($overview !== null) {
         ['label' => Lang::t('_COURSE', 'course'), 'url' => 'index.php?r=alms/course/show'],
         ['label' => $tr('Learning object management'), 'url' => 'index.php?r=lms/lomanager/show'],
     ]);
+} elseif ((int)($into ?? 0) > 0) {
+    echo getContentHeader($tr('SCORM Builder') . ' - ' . $e($intoName), [
+        ['label' => Lang::t('_COURSE', 'course'), 'url' => 'index.php?r=alms/course/show'],
+        ['label' => $tr('Learning object management'), 'url' => 'index.php?r=lms/lomanager/show'],
+    ]);
 } else {
     echo getContentHeader($tr('Plan a new course with AI'), [
         ['label' => Lang::t('_COURSE', 'course'), 'url' => 'index.php?r=alms/course/show'],
@@ -34,12 +39,16 @@ if ($overview !== null) {
 <div class="std_block cc-page">
 
 <?php if ($overview === null) { ?>
+    <?php if ((int)($into ?? 0) > 0) { ?>
+        <p><strong><?= $tr('Lessons for the course "{course}"', ['{course}' => $e($intoName)]) ?></strong> <?= $tr('Describe what the lessons should teach. The AI plans them, you edit them like in a course authoring tool, and they are added to this course as one SCORM package. Nothing is added until you press the button at the end.') ?></p>
+    <?php } ?>
     <p><?= $tr('The AI plans a whole new course for you to edit: title, description, objectives, modules and lessons. Everything it writes is a draft. You read it, change it, and only then create the course. For a course you already have, open its test or FAQ: each has an AI button.') ?></p>
     <?php if ($canCreate) { ?>
         <section class="cc-section">
             <h2><?= $tr('Describe the course') ?></h2>
             <form method="post" action="index.php?r=alms/coursecreator/newcourse" id="cc-newcourse">
                 <input type="hidden" name="token" value="<?= $e($token) ?>">
+                <?php if ((int)($into ?? 0) > 0) { ?><input type="hidden" name="into_course" value="<?= (int)$into ?>"><?php } ?>
                 <p><label for="cc-brief"><strong><?= $tr('What is the course about?') ?></strong> <?= $tr('What should people be able to do after it?') ?></label></p>
                 <textarea name="brief" id="cc-brief" rows="4" class="form-control" maxlength="2000" required></textarea>
                 <div class="cc-row">

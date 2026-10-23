@@ -51,7 +51,19 @@ class CoursecreatorAlmsController extends AlmsController
             'overview' => null, 'token' => $this->token(), 'courseId' => $courseId,
             'levels' => array_keys(CourseCreatorService::LEVELS), 'courseLevels' => CourseCreatorService::COURSE_LEVELS,
             'unanswered' => null, 'canCreate' => $this->canCreate(), 'openCourses' => $this->canCreate() ? $service->openCourseDrafts($this->userId()) : [],
+            'into' => 0, 'intoName' => '',
         ];
+        // opened from "SCORM Builder" in the Create new list of a course: the lessons are for that course
+        $into = $courseId > 0 ? 0 : $this->intoCourse((int)\FormaLms\lib\Get::req('into', DOTY_INT, 0));
+        if ($into > 0) {
+            try {
+                $params['into'] = $into;
+                $params['intoName'] = (string)$service->overview($into)['course']['name'];
+            } catch (\RuntimeException $e) {
+                $params['into'] = 0;
+                UIFeedback::error($this->e($this->t($e->getMessage())));
+            }
+        }
         if ($courseId > 0) {
             try {
                 $params['overview'] = $service->overview($courseId);
@@ -78,8 +90,12 @@ class CoursecreatorAlmsController extends AlmsController
     {
         $this->post();
         $this->mustCreate();
-        $this->run(0, 'course', function (CourseCreatorService $service, int $userId) {
-            return $service->draftCourse($userId, (string)($_POST['brief'] ?? ''), (string)($_POST['audience'] ?? ''), (string)($_POST['level'] ?? 'intermediate'), (int)($_POST['modules'] ?? 3), (int)($_POST['lessons'] ?? 3), (string)($_POST['material'] ?? ''));
+        $into = $this->intoCourse((int)($_POST['into_course'] ?? 0));
+        if ($into === 0 && !$this->canAddCourse()) {
+            $this->deny('create');
+        }
+        $this->run($into, 'course', function (CourseCreatorService $service, int $userId) use ($into) {
+            return $service->draftCourse($userId, (string)($_POST['brief'] ?? ''), (string)($_POST['audience'] ?? ''), (string)($_POST['level'] ?? 'intermediate'), (int)($_POST['modules'] ?? 3), (int)($_POST['lessons'] ?? 3), (string)($_POST['material'] ?? ''), $into);
         }, 'course_plan');
     }
 
@@ -291,6 +307,15 @@ class CoursecreatorAlmsController extends AlmsController
         $this->mustCreate();
         $id = (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0);
         try {
+            $into = (int)((new CourseCreatorService())->draft($id, $this->userId())['content']['into_course'] ?? 0);
+        } catch (\RuntimeException $e) {
+            $into = 0;
+        }
+        // lessons for a course that exists need the right to change courses; a new course needs the right to add one
+        if (($into > 0 && !checkPerm('mod', true, 'course', 'lms')) || ($into === 0 && !$this->canAddCourse())) {
+            $this->deny('create');
+        }
+        try {
             $output = (string)\FormaLms\lib\Get::req('as', DOTY_ALPHANUM, 'scorm') === 'pages' ? 'pages' : 'scorm';
             $built = (new CourseCreatorService())->createCourse($this->userId(), $id, $output, (string)\FormaLms\lib\Get::req('scorm_version', DOTY_MIXED, '1.2'));
             $this->redirect('draft', ['id' => $id, 'ok' => $this->createdMessage($built)]);
@@ -319,6 +344,11 @@ class CoursecreatorAlmsController extends AlmsController
     /** the message after a course was made from a draft */
     private function createdMessage(array $built): string
     {
+        if (!empty($built['into'])) {
+            return $built['scorm_added']
+                ? $this->t('The lessons were added to the course as a SCORM package. Open the course content to check it, and arrange it with the other objects.')
+                : $this->t('The SCORM package could not be added to the course yet. It is kept on the SCORM page, where you can download it or add it to the course again.');
+        }
         if (($built['output'] ?? '') === 'scorm') {
             return $this->t('The course was created in preparation status, closed to learners.')
                 . ' ' . ($built['scorm_added']
@@ -873,9 +903,28 @@ class CoursecreatorAlmsController extends AlmsController
     }
 
     /** Making a new course needs the same permission as adding a course by hand. */
+    /** The builder is for whoever may add a course, or change a course (a teacher building lessons for a course that exists); a NEW course still needs the right to add one (see mustAddCourse). */
     private function canCreate(): bool
     {
+        return $this->canAddCourse() || (bool)checkPerm('mod', true, 'course', 'lms');
+    }
+
+    private function canAddCourse(): bool
+    {
         return (bool)checkPerm('add', true, 'course', 'lms');
+    }
+
+    /** the course the lessons are for (0 = a new course): only a course the person may change */
+    private function intoCourse(int $courseId): int
+    {
+        if ($courseId <= 0) {
+            return 0;
+        }
+        if (!checkPerm('mod', true, 'course', 'lms')) {
+            $this->deny('create');
+        }
+
+        return $courseId;
     }
 
     private function mustCreate(): void

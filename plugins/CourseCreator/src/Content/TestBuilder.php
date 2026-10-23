@@ -239,7 +239,7 @@ class TestBuilder extends SqlRepository
     {
         $raw = new \QuestionRaw();
         $raw->qtype = $question['type'] === \Plugin\CourseCreator\Test\Questions::MULTIPLE ? 'choice_multiple' : 'choice';
-        $raw->quest_text = self::slashed((string)$question['question']);
+        $raw->quest_text = self::slashed(self::asEditorStores((string)$question['question']));
         $raw->answers = [];
         $options = $question['type'] === \Plugin\CourseCreator\Test\Questions::TRUEFALSE
             ? [self::word('_TRUE', 'True'), self::word('_FALSE', 'False')]
@@ -251,16 +251,25 @@ class TestBuilder extends SqlRepository
             $answer->is_correct = $right ? 1 : 0;
             $answer->score_correct = $right ? 1 : 0;
             $answer->score_penalty = 0;
-            $answer->text = self::slashed((string)$option);
+            $answer->text = self::slashed(self::asEditorStores((string)$option));
             $answer->comment = '';
             if ($right && $first && trim((string)$question['explanation']) !== '') {
-                $answer->comment = self::slashed((string)$question['explanation']);
+                $answer->comment = self::slashed(self::asEditorStores((string)$question['explanation']));
             }
             $first = $first && !$right;
             $raw->answers[] = $answer;
         }
 
         return $raw;
+    }
+
+    /**
+     * The text as the LMS's own editor (TinyMCE) stores it: a quotation mark or an apostrophe in a text is the character itself, not an entity (the LMS's lists of
+     * questions show an entity as it is written). A link keeps its quotes: its address cannot hold one.
+     */
+    public static function asEditorStores(string $html): string
+    {
+        return str_replace(['&quot;', '&#039;', '&#39;'], ['"', "'", "'"], $html);
     }
 
     /** a word of the LMS's test screens, in the language of the site (English words when the LMS has no language yet, as in the unit tests) */

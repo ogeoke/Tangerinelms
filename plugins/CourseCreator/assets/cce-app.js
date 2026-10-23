@@ -628,7 +628,7 @@
         function choice(title, hint, as, version) {
             return el('button', {type: 'button', class: 'ccx-pick', onclick: function () { go(as, version); }}, [el('span', {text: title}), el('small', {class: 'ccx-hint', text: hint})]);
         }
-        var options = cfg.scorm ? [
+        var options = cfg.scormCourse ? [
             choice(tr('A SCORM course (SCORM 1.2)'), tr('The lessons become one SCORM package in the course. Tracked by the LMS like any SCORM. Works in every SCORM player.'), 'scorm', '1.2'),
             choice(tr('A SCORM course (SCORM 2004)'), tr('The same, as a SCORM 2004 package.'), 'scorm', '2004')
         ] : [];

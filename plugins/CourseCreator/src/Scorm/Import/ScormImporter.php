@@ -60,7 +60,7 @@ class ScormImporter
         try {
             $this->files->extract($zipPath, $directory);
             $packageId = $this->db->importPackage($directory, $stored, $userId);
-            $itemId = $this->withCourse($courseId, function () use ($courseId, $packageId, $title, $userId): int {
+            $itemId = (int)\Plugin\CourseCreator\Support\CurrentCourse::during($courseId, function () use ($courseId, $packageId, $title, $userId) {
                 return $this->db->addToCourse($courseId, $packageId, Names::clean($title, 'SCORM package'), $userId);
             });
             if ($itemId <= 0) {
@@ -78,28 +78,5 @@ class ScormImporter
         }
 
         return ['course' => $course, 'package_id' => $packageId, 'item_id' => $itemId, 'bytes' => $bytes];
-    }
-
-    /**
-     * The LMS's own code that puts a learning object into a course (OrgDirDb::addItem) reads the language of "the current course" (the course the person is inside).
-     * An administrator who adds a package from the converter page, or from the lesson editor, is inside no course, and it stopped with an error. The course is made the
-     * current one while the object is added, and the previous state is put back.
-     */
-    private function withCourse(int $courseId, callable $work): int
-    {
-        $had = array_key_exists('course_descriptor', $GLOBALS);
-        $previous = $GLOBALS['course_descriptor'] ?? null;
-        if (method_exists('\FormaLms\lib\Forma', 'setCourse')) {
-            \FormaLms\lib\Forma::setCourse($courseId);
-        }
-        try {
-            return (int)$work();
-        } finally {
-            if ($had) {
-                $GLOBALS['course_descriptor'] = $previous;
-            } else {
-                unset($GLOBALS['course_descriptor']);
-            }
-        }
     }
 }

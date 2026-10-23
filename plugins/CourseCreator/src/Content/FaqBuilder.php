@@ -54,7 +54,9 @@ class FaqBuilder extends SqlRepository
                 }
             }
             $organisation = new \OrgDirDb($courseId);
-            $organisation->addItem(0, $title, 'faq', $faqId, '0', '0', $userId, '1.0', '_DIFFICULT_MEDIUM', '', '', '', '', date('Y-m-d H:i:s'));
+            \Plugin\CourseCreator\Support\CurrentCourse::during($courseId, static function () use ($organisation, $title, $faqId, $userId): void {
+                $organisation->addItem(0, $title, 'faq', $faqId, '0', '0', $userId, '1.0', '_DIFFICULT_MEDIUM', '', '', '', '', date('Y-m-d H:i:s'));
+            });
             $row = $this->row("SELECT MAX(idOrg) AS id FROM %lms_organization WHERE idCourse = " . $courseId . " AND objectType = 'faq' AND idResource = " . $faqId);
             $orgId = (int)($row['id'] ?? 0);
             if ($orgId <= 0) {

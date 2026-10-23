@@ -146,20 +146,9 @@ class CourseBuilder extends SqlRepository
      */
     private function lessons(int $courseId, array $draft, int $userId): array
     {
-        $had = array_key_exists('course_descriptor', $GLOBALS);
-        $previous = $GLOBALS['course_descriptor'] ?? null;
-        if (method_exists('\FormaLms\lib\Forma', 'setCourse')) {
-            \FormaLms\lib\Forma::setCourse($courseId);
-        }
-        try {
+        return \Plugin\CourseCreator\Support\CurrentCourse::during($courseId, function () use ($courseId, $draft, $userId): array {
             return $this->addLessons($courseId, $draft, $userId);
-        } finally {
-            if ($had) {
-                $GLOBALS['course_descriptor'] = $previous;
-            } else {
-                unset($GLOBALS['course_descriptor']);
-            }
-        }
+        });
     }
 
     /** @return string[] titles of the lessons that could not be added */

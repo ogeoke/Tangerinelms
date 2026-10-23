@@ -116,8 +116,13 @@ if ($overview !== null) {
                         <?php } ?>
                     </select>
                 </label>
-                <button type="submit" class="forma-button"><?= $tr('Draft test questions') ?></button>
             </div>
+            <p class="cc-row"><strong><?= $tr('Kinds of question') ?></strong>
+                <label><input type="checkbox" name="types[]" value="single" checked> <?= $tr('One right answer') ?></label>
+                <label><input type="checkbox" name="types[]" value="multiple" checked> <?= $tr('Several right answers') ?></label>
+                <label><input type="checkbox" name="types[]" value="truefalse" checked> <?= $tr('True or false') ?></label>
+                <button type="submit" class="forma-button"><?= $tr('Draft test questions') ?></button>
+            </p>
             <p class="cc-note"><?= $tr('Drafting can take up to a minute. The AI can make mistakes: check every question and every claim against your material. A test is made only when you choose to, and it is hidden until you open it.') ?></p>
         </section>
 

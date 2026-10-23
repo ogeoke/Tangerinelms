@@ -69,7 +69,7 @@ class CoursecreatorAlmsController extends AlmsController
         $this->post();
         $courseId = (int)\FormaLms\lib\Get::req('course_id', DOTY_INT, 0);
         $this->run($courseId, 'draft', function (CourseCreatorService $service, int $userId) use ($courseId) {
-            return $service->draftQuestions($userId, $courseId, $this->lessonIds(), (string)($_POST['pasted'] ?? ''), (int)($_POST['count'] ?? 5), (string)($_POST['level'] ?? 'medium'), (int)($_POST['test_id'] ?? 0));
+            return $service->draftQuestions($userId, $courseId, $this->lessonIds(), (string)($_POST['pasted'] ?? ''), (int)($_POST['count'] ?? 5), (string)($_POST['level'] ?? 'medium'), (int)($_POST['test_id'] ?? 0), is_array($_POST['types'] ?? null) ? array_values(array_filter($_POST['types'], 'is_string')) : []);
         }, 'questions');
     }
 

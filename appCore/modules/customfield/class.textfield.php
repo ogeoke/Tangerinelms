@@ -116,9 +116,9 @@ class Field_Textfield extends Field
                 return;
             }
 
-            $code = importVar('code', false, '');
+            $code = sanitizeData(importVar('code', false, ''));
 
-            $filter_area_field = importVar('filter_area_field', false, '');
+            $filter_area_field = sanitizeData(importVar('filter_area_field', false, ''));
 
             // Insert mandatory field
             if (!sql_query('
@@ -278,9 +278,9 @@ class Field_Textfield extends Field
 
             $use_multilang = (isset($_POST['use_multi_lang']) ? 1 : 0);
 
-            $code = importVar('code', false, '');
+            $code = sanitizeData(importVar('code', false, ''));
 
-            $filter_area_field = importVar('filter_area_field', false, '');
+            $filter_area_field = sanitizeData(importVar('filter_area_field', false, ''));
 
             $re = true;
             //insert other field

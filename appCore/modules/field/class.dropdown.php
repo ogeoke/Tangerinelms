@@ -107,6 +107,8 @@ class Field_Dropdown extends Field
             $re = true;
             //insert other field
             foreach ($_POST['new_dropdown'] as $lang_code => $translation) {
+                $lang_code = sanitizeData($lang_code);
+                $translation = sanitizeData($translation);
                 if ($mand_lang != $lang_code && $translation != $lang->def('_FIELD_NAME') && trim($translation) != '') {
                     $re_ins = sql_query('
 					INSERT INTO ' . $this->_getMainTable() . "
@@ -891,6 +893,8 @@ class Field_Dropdown extends Field
             $re = true;
             //insert other field
             foreach ($_POST['new_textfield'] as $lang_code => $translation) {
+                $lang_code = sanitizeData($lang_code);
+                $translation = sanitizeData($translation);
                 if (isset($existsing_translation[$lang_code])) {
                     if (!sql_query('
 					UPDATE ' . $this->_getMainTable() . "

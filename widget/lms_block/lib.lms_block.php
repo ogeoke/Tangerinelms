@@ -137,7 +137,7 @@ class Lms_BlockWidget extends Widget
         $re_news = sql_query($query_news);
 
         while (list($id_news, $publish_date, $title, $short_desc, $impo, $viewer) = sql_fetch_row($re_news)) {
-            $viewer = (is_string($viewer) && $viewer != false ? unserialize($viewer) : []);
+            $viewer = (is_string($viewer) && $viewer != false ? unserialize($viewer, ['allowed_classes' => false]) : []);
             $intersect = array_intersect($user_assigned, $viewer);
             if (!empty($intersect) || empty($viewer)) {
                 echo '<h3>' . $title . '</h3>' . '<div class="news_textof">' . '<span class="news_data">' . Format::date($publish_date, 'date') . ' - </span>' . $short_desc . '</div>';

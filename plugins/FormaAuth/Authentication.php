@@ -134,10 +134,6 @@ class Authentication extends \PluginAuthentication implements \PluginAuthenticat
             return LOGIN_NOT_ALLOWED;
         }
 
-        if (!$login_data['email_verified']) {
-            return EMAIL_NOT_VERIFIED;
-        }
-
         $user = \FormaLms\lib\FormaUser::createFormaUserFromLogin($login_data['userid'], $login_data['password'], 'public_area'); // XXX: ??? $login_data['lang'])
         if ($user === false) {
             self::_loginFailure($login_data['userid']);
@@ -148,7 +144,15 @@ class Authentication extends \PluginAuthentication implements \PluginAuthenticat
             self::_loginFailure($login_data['userid']);
             self::_auditLoginFailure($login_data['userid'], \FormaLms\lib\Audit\AuditLog::RESULT_DENIED, 'Account suspended');
 
-            return ACCOUNT_SUSPENDED;
+            // Same code as a bad password so the redirect URL doesn't reveal the account state;
+            // the audit entry above records the real reason.
+            return ACCESS_FAILURE;
+        }
+
+        // Only reveal "email not verified" once the password has been accepted,
+        // otherwise this message leaks which usernames exist.
+        if (!$login_data['email_verified']) {
+            return EMAIL_NOT_VERIFIED;
         }
 
         if(isCloudInstance() && $user->isTenantUser()){

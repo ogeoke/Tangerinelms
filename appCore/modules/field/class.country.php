@@ -134,6 +134,8 @@ class Field_Country extends Field
             $re = true;
             //insert other field
             foreach ($_POST['new_dropdown'] as $lang_code => $translation) {
+                $lang_code = sanitizeData($lang_code);
+                $translation = sanitizeData($translation);
                 if ($mand_lang != $lang_code && $translation != $lang->def('_FIELD_NAME') && trim($translation) != '') {
                     $re_ins = sql_query('
 					INSERT INTO ' . $this->_getMainTable() . "
@@ -250,6 +252,8 @@ class Field_Country extends Field
             $re = true;
             //insert other field
             foreach ($_POST['new_country'] as $lang_code => $translation) {
+                $lang_code = sanitizeData($lang_code);
+                $translation = sanitizeData($translation);
                 if (isset($existsing_translation[$lang_code])) {
                     if (!sql_query('
 					UPDATE ' . $this->_getMainTable() . "
@@ -614,7 +618,7 @@ class Field_Country extends Field
             $query_tax_country = '
 			SELECT name_country
 			FROM ' . Field_Country::getCountryTable() . "
-			WHERE id_country = '" . $grab_from['field_' . self::getFieldType()][$this->id_common] . "'";
+			WHERE id_country = '" . sanitizeData($grab_from['field_' . self::getFieldType()][$this->id_common]) . "'";
             $re_field_element = sql_query($query_tax_country);
 
             list($translation) = sql_fetch_row($query_tax_country);

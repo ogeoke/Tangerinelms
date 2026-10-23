@@ -1,0 +1,20 @@
+/* Course Creator screens: the LMS's own colours (--color-primary and friends from the template), buttons (.forma-button) and header. */
+.cc-page { --cc-line: color-mix(in srgb, var(--color-primary) 16%, #ffffff); --cc-tint: color-mix(in srgb, var(--color-primary) 5%, #ffffff); }
+.cc-page .cc-section { margin: 0 0 24px; padding: 16px 20px; border: 1px solid var(--cc-line); border-radius: 8px; background: #fff; }
+.cc-page .cc-section h2 { margin: 0 0 8px; font-size: 18px; color: var(--color-primary); }
+.cc-page .cc-row { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: end; margin: 12px 0; }
+.cc-page .cc-row label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; }
+.cc-page .cc-note { color: var(--bs-secondary-color, #6c757d); font-size: 13px; }
+.cc-page .cc-module { border: 1px solid var(--cc-line); border-radius: 8px; padding: 12px 16px; margin-bottom: 18px; }
+.cc-page .cc-module > legend { width: auto; font-size: 16px; padding: 0 6px; color: var(--color-primary); }
+.cc-page .cc-lesson { border-top: 1px solid var(--cc-line); padding-top: 10px; margin-top: 10px; }
+.cc-page .cc-box { background: var(--cc-tint); border: 1px solid var(--cc-line); border-radius: 6px; padding: 10px 12px; margin-bottom: 10px; }
+.cc-page .cc-box .cc-sep { border-top: 1px solid var(--cc-line); padding-top: 8px; margin-top: 8px; }
+.cc-page .cc-picture-img { max-width: 320px; height: auto; border: 1px solid var(--cc-line); border-radius: 4px; display: block; margin: 6px 0; }
+.cc-page .cc-picture.is-working { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.cc-page .cc-error { color: var(--bs-danger, #b02a37); }
+.cc-page .cc-correct { font-weight: 600; color: var(--color-primary); }
+.cc-page .cc-form-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 12px 0; }
+.cc-page .forma-button { margin-bottom: 0; }
+.cc-page .cc-choice { margin-bottom: 18px; }
+.cc-page .cc-choice-body { margin-left: 22px; }

@@ -1,3 +1,32 @@
+<?php
+static $userSelectorStyleDone = false;
+if (!$userSelectorStyleDone) {
+    $userSelectorStyleDone = true; ?>
+<style>
+/* The older user selector (tabs of users, groups, org chart, roles) wears the same look as the new one. Inline on purpose: style_override.css is cached under an unchanged ?v= URL. */
+div[id$="_tabview"] { --mus-line: color-mix(in srgb, var(--color-primary) 14%, #ffffff); --mus-soft: color-mix(in srgb, var(--color-primary) 8%, #ffffff); --mus-muted: var(--bs-secondary-color, #5f6b66); color: #1f2a24; }
+div[id$="_tabview"] > .nav-pills { display: flex; gap: 6px; margin: 0 0 14px; padding: 0; list-style: none; border-bottom: 1px solid var(--mus-line); }
+div[id$="_tabview"] > .nav-pills > li { margin: 0; float: none; }
+div[id$="_tabview"] > .nav-pills > li > a { display: block; padding: 12px 16px; margin-bottom: -1px; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: transparent; color: var(--mus-muted); font-size: 16px; text-decoration: none; }
+div[id$="_tabview"] > .nav-pills > li > a em { font-style: normal; }
+div[id$="_tabview"] > .nav-pills > li.active > a, div[id$="_tabview"] > .nav-pills > li > a.active { border-bottom-color: var(--color-primary) !important; background: transparent !important; color: var(--color-primary) !important; font-weight: 600; }
+div[id$="_tabview"] > .nav-pills > li > a:hover { background: var(--mus-soft); }
+div[id$="_tabview"] .quick_search_form input[type=text] { height: 42px; border: 1px solid var(--mus-line); border-radius: 8px 0 0 8px; background: #fff; font-size: 15px; }
+div[id$="_tabview"] .quick_search_form .reset_b { height: 42px; }
+div[id$="_tabview"] .advanced_search_box, div[id$="_tabview"] .overlay_menu { border: 1px solid var(--mus-line); border-radius: 10px; background: var(--mus-soft); }
+div[id$="_tabview"] table { width: 100%; border-collapse: collapse; }
+div[id$="_tabview"] .yui-dt-hd th, div[id$="_tabview"] .yui-dt-hd th a, div[id$="_tabview"] thead th { background: var(--mus-soft) !important; color: #1f2a24 !important; font-weight: 600; }
+div[id$="_tabview"] .yui-dt-hd th *, div[id$="_tabview"] .yui-dt-hd th.yui-dt-asc *, div[id$="_tabview"] .yui-dt-hd th.yui-dt-desc * { color: #1f2a24 !important; }
+div[id$="_tabview"] .yui-dt-hd th.yui-dt-asc, div[id$="_tabview"] .yui-dt-hd th.yui-dt-desc, div[id$="_tabview"] .yui-dt-hd th.yui-dt-sortable { background: var(--mus-soft) !important; }
+div[id$="_tabview"] .yui-dt-data td.yui-dt-asc, div[id$="_tabview"] .yui-dt-data td.yui-dt-desc { background: #fff !important; }
+div[id$="_tabview"] .yui-dt-hd th { padding: 6px 10px; border: 0; border-bottom: 1px solid var(--mus-line); }
+div[id$="_tabview"] .yui-dt-data td { border: 0; border-bottom: 1px solid var(--mus-line); background: #fff !important; font-weight: 400; }
+div[id$="_tabview"] .yui-dt-data td .yui-dt-liner { padding: 9px 10px; font-weight: 400; }
+div[id$="_tabview"] .yui-dt-data tr:hover td { background: color-mix(in srgb, var(--color-primary) 4%, #ffffff) !important; }
+div[id$="_tabview"] .yui-dt-data tr.yui-dt-selected td, div[id$="_tabview"] .yui-dt-data tr.yui-dt-highlighted td { background: var(--mus-soft) !important; }
+div[id$="_tabview"] input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--color-primary); }
+</style>
+<?php } ?>
 <?php if ($use_form_input && !$separate_input) {
     echo '<input type="hidden" id="userselector_input_' . $id . '" name="userselector_input[' . $id . ']" value="" />';
 } ?>

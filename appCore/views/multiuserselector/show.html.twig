@@ -1,4 +1,91 @@
-<h2>{{ Lang_translate('_MULTIUSERSELECTOR_TITLE') }}</h2>
+{# a text with a key; the English given here is used when the language has no text for the key (the LMS then answers with the key made readable, or with the key) #}
+{% macro t(key, fallback, module) %}{% set v = Lang_translate(key, module|default('standard')) %}{% set readable = key|trim('_')|lower|replace({'_': ' '}) %}{% if v == key or v is empty or v|lower == readable %}{{ fallback }}{% else %}{{ v }}{% endif %}{% endmacro %}
+{% import _self as m %}
+<style>
+/* The user selector: one look for every place that picks users, groups, org chart branches or roles. Inline on purpose: style_override.css is cached under an unchanged ?v= URL. */
+.mus { --mus-line: color-mix(in srgb, var(--color-primary) 14%, #ffffff); --mus-soft: color-mix(in srgb, var(--color-primary) 8%, #ffffff); --mus-muted: var(--bs-secondary-color, #5f6b66); color: #1f2a24; }
+.mus * { box-sizing: border-box; }
+.mus-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin: 0 0 16px; }
+.mus-title { margin: 0; font-size: 34px; font-weight: 700; line-height: 1.15; color: #1f2a24; }
+.mus-sub { margin: 4px 0 0; font-size: 20px; color: var(--mus-muted); }
+.mus-card { margin: 0 0 16px; padding: 18px 20px; border: 1px solid var(--mus-line); border-radius: 12px; background: #fff; }
+.mus-card h2 { margin: 0 0 12px; font-size: 22px; font-weight: 700; color: #1f2a24; }
+.mus-radios { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.mus-radio { display: flex; gap: 14px; align-items: flex-start; margin: 0; padding: 16px 18px; border: 1px solid var(--mus-line); border-radius: 8px; background: #fff; cursor: pointer; font-weight: 400; }
+.mus-radio.is-on { background: var(--mus-soft); border-color: color-mix(in srgb, var(--color-primary) 30%, #ffffff); }
+.mus-radio input { flex: none; width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--color-primary); }
+.mus-radio strong { display: block; font-size: 18px; font-weight: 600; }
+.mus-radio small { display: block; margin-top: 2px; font-size: 15px; color: var(--mus-muted); }
+.mus-info { display: flex; align-items: center; gap: 12px; margin: 14px 0 0; padding: 14px 16px; border-radius: 8px; background: var(--mus-soft); font-size: 15px; }
+.mus-info .mus-i { flex: none; width: 24px; height: 24px; border: 2px solid var(--color-primary); border-radius: 50%; color: var(--color-primary); text-align: center; font: 700 14px/20px sans-serif; }
+
+.mus-pick { padding: 0; overflow: hidden; }
+.mus.is-everyone .mus-pick-body { opacity: .5; pointer-events: none; }
+.mus .tabs-wrapper { margin: 0 !important; }
+.mus .nav-pills { display: flex; gap: 6px; margin: 0; padding: 0 20px; list-style: none; border-bottom: 1px solid var(--mus-line); }
+.mus .nav-pills > li { margin: 0; float: none; }
+.mus .nav-pills > li > a { display: block; padding: 14px 16px; margin-bottom: -1px; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: transparent; color: var(--mus-muted); font-size: 17px; text-decoration: none; }
+.mus .nav-pills > li > a em { font-style: normal; }
+.mus .nav-pills > li.active > a, .mus .nav-pills > li > a.active, .mus .nav-pills > li.active > a:focus, .mus .nav-pills > li > a.nav-link.active { border-bottom-color: var(--color-primary) !important; background: transparent !important; color: var(--color-primary) !important; font-weight: 600; }
+.mus .nav-pills > li > a:hover { background: var(--mus-soft); color: #1f2a24; }
+.mus .tab-content { padding: 4px 20px 6px; box-shadow: none; background: transparent; }
+.mus .tab-content.app-card_shadow { box-shadow: none; }
+.mus-bar { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; }
+.mus-bar-end { flex-wrap: wrap; justify-content: space-between; margin: 0 0 8px; }
+.mus-search { position: relative; flex: 1 1 auto; margin: 0; }
+.mus-search i, .mus-search svg { position: absolute; left: 14px; top: 11px; width: 20px; height: 20px; color: var(--mus-muted); }
+.mus-search input { width: 100%; height: 42px; padding: 0 14px 0 44px; border: 1px solid var(--mus-line); border-radius: 8px; background: #fff; font-size: 16px; color: #1f2a24; }
+.mus .mus-btn { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 16px; border: 1px solid var(--mus-line); border-radius: 8px; background: #fff; color: #1f2a24; font-size: 15px; cursor: pointer; }
+.mus .mus-btn:hover { background: var(--mus-soft); }
+.mus .mus-btn:disabled, .mus .mus-btn.disabled { background: var(--mus-soft); color: var(--mus-muted); cursor: default; opacity: .8; }
+.mus .mus-btn-sm { height: 38px; }
+.mus .mus-select-btns { display: flex; gap: 10px; }
+.mus .mus-length { display: inline-flex; align-items: center; gap: 10px; color: var(--mus-muted); font-size: 15px; }
+.mus .mus-length select { height: 38px; padding: 0 12px; border: 1px solid var(--mus-line); border-radius: 8px; background: #fff; color: #1f2a24; font-size: 15px; }
+.mus .dataTables_wrapper .top { display: none; }
+.mus .dataTables_wrapper .dataTables_length label { display: inline-flex; align-items: center; gap: 10px; margin: 0; }
+.mus .dataTables_wrapper .bottom { display: flex; justify-content: space-between; align-items: center; margin: 10px 0 6px; color: var(--mus-muted); font-size: 15px; }
+.mus .dataTables_wrapper .dataTables_info { padding: 0; color: var(--mus-muted); }
+.mus table.multiuserselector { border-collapse: collapse !important; border: 1px solid var(--mus-line); border-radius: 8px; overflow: hidden; }
+.mus table.multiuserselector thead th { padding: 12px 14px; border: 0; border-bottom: 1px solid var(--mus-line); background: var(--mus-soft); color: #1f2a24; font-size: 15px; font-weight: 600; text-align: left; vertical-align: top; }
+.mus table.multiuserselector tbody td { padding: 10px 14px; border: 0; border-bottom: 1px solid var(--mus-line); background: #fff; color: #1f2a24; font-size: 15px; vertical-align: middle; }
+.mus table.multiuserselector tbody tr:hover td { background: color-mix(in srgb, var(--color-primary) 4%, #ffffff); }
+.mus table.multiuserselector tbody tr.selected td { background: var(--mus-soft); }
+.mus table.multiuserselector td small { display: block; color: var(--mus-muted); font-size: 13px; }
+.mus table.multiuserselector .mus-hide { display: none; }
+.mus table.multiuserselector input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--color-primary); }
+.mus table.multiuserselector thead input.searchbar { margin-top: 6px; width: 100%; height: 34px; padding: 0 10px; border: 1px solid var(--mus-line); border-radius: 6px; font-weight: 400; }
+.mus-pick .dataTables_scrollBody { border: 0 !important; }
+.mus .dataTables_scrollBody thead th, .mus .dataTables_scrollBody thead td { height: 0 !important; padding-top: 0 !important; padding-bottom: 0 !important; border: 0 !important; line-height: 0 !important; overflow: hidden; }
+.mus .dataTables_scrollBody thead .searchbar, .mus .dataTables_scrollBody thead input { display: none !important; }
+.mus table.multiuserselector tbody tr:nth-child(odd) td, .mus table.multiuserselector tbody tr:nth-child(even) td { background: #fff; }
+.mus table.multiuserselector tbody tr:hover td { background: color-mix(in srgb, var(--color-primary) 4%, #ffffff); }
+.mus table.multiuserselector tbody tr.selected td { background: var(--mus-soft); }
+.mus table.multiuserselector thead th.select-checkbox, .mus table.multiuserselector tbody td.select-checkbox { width: 44px; text-align: center; }
+.mus table.multiuserselector thead input[type=checkbox], .mus table.multiuserselector tbody input[type=checkbox] { appearance: auto; opacity: 1; position: static; margin: 0; }
+.mus .dataTables_wrapper .paginate_button { border-radius: 6px; }
+.mus table.multiuserselector th.select-checkbox:before, .mus table.multiuserselector td.select-checkbox:before { border: 1px solid #98a2b3 !important; background: #fff !important; border-radius: 3px; }
+.mus table.multiuserselector tr.selected td.select-checkbox:after, .mus table.multiuserselector th.select-checkbox.selected:after { color: var(--color-primary) !important; }
+
+.mus-footer { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 20px; border: 1px solid var(--mus-line); border-radius: 12px; background: #fff; }
+.mus-footer .forma-button { margin: 0; height: 42px; }
+.mus-status { margin-left: auto; color: var(--mus-muted); font-size: 15px; }
+.mus-alert { display: inline-flex; align-items: center; gap: 8px; margin-right: 12px; }
+
+@media (max-width: 900px) {
+    .mus-radios { grid-template-columns: minmax(0, 1fr); }
+    .mus-bar { flex-wrap: wrap; }
+    .mus-title { font-size: 28px; }
+}
+</style>
+
+<div class="mus{% if showSelectAll and selectAllValue == 1 %} is-everyone{% endif %}" id="mus">
+<header class="mus-head">
+  <div>
+    <h1 class="mus-title">{{ Lang_translate('_MULTIUSERSELECTOR_TITLE')|trim(': ') }}</h1>
+    <p class="mus-sub">{{ m.t('_MULTIUSERSELECTOR_SUBTITLE', 'Choose who can see and join.') }}</p>
+  </div>
+</header>
 
 {{ Form_openForm('form_tabs', 'index.php?r=adm/userselector/associate', false, 'post', 'multipart/form-data') }}
 
@@ -6,53 +93,63 @@
   {{ Form_getHidden('id','id',  instanceId ) }}
 
   {% if showSelectAll %}
-    <div style="display: block; margin-top: 5%;"/>
-      {{ Form_getOpenCombo( Lang_translate('_SHOW_INSTANCE')) }}
-      {{ Form_getRadio(Lang_translate('_SHOW_INSTANCE_ALL'), 'everyone', 'all_idst','1', (selectAllValue == 1)) }}
-      {{ Form_getRadio(Lang_translate('_SHOW_INSTANCE_ONLY'), 'not_everyone', 'all_idst','0', (selectAllValue == 0)) }}
-      {{ Form_getCloseCombo() }}
-    </div>
+    <section class="mus-card mus-audience" aria-labelledby="mus-audience-title">
+      <h2 id="mus-audience-title">{{ m.t('_MUS_WHO_SEES', 'Who should this be shown to?') }}</h2>
+      <div class="mus-radios" role="radiogroup">
+        <label class="mus-radio{% if selectAllValue == 1 %} is-on{% endif %}" for="everyone">
+          <input type="radio" id="everyone" name="all_idst" value="1"{% if selectAllValue == 1 %} checked="checked"{% endif %}>
+          <span><strong>{{ Lang_translate('_SHOW_INSTANCE_ALL') }}</strong><small>{{ m.t('_MUS_EVERYONE_HINT', 'Available to all users.') }}</small></span>
+        </label>
+        <label class="mus-radio{% if selectAllValue != 1 %} is-on{% endif %}" for="not_everyone">
+          <input type="radio" id="not_everyone" name="all_idst" value="0"{% if selectAllValue != 1 %} checked="checked"{% endif %}>
+          <span><strong>{{ Lang_translate('_SHOW_INSTANCE_ONLY') }}</strong><small>{{ m.t('_MUS_ONLY_HINT', 'Choose users, groups, organizational units, or roles.') }}</small></span>
+        </label>
+      </div>
+      <p class="mus-info" id="mus-info" aria-live="polite"><span class="mus-i" aria-hidden="true">i</span><span id="mus-info-text"></span></p>
+    </section>
   {% endif %}
 
-  <div id="multiuserselector_tab" class="tabs-wrapper" style='margin-top:5%;'>
-    <ul class="nav nav-pills">
-      {% for tabValue,tab in tabs %}
-        {% if tab %}
-          {% set tabname = '_' ~ tabValue|upper ~ '_TAB' %}
-          {% set tabtrans =  Lang_translate(tabname, 'standard') %}
-          <li {% if selection == tabValue %} class='active' {% endif %}>
-            <a data-toggle="pill" href="#multiuser_tab_{{ tabValue }}" class="nav-link" rel="{{ tabValue }}"><em>{{ tabtrans }}</em></a>
-          </li>
-        {% endif %}
-      {% endfor %}
-    </ul>
+  <section class="mus-card mus-pick">
+   <div class="mus-pick-body">
+    <div id="multiuserselector_tab" class="tabs-wrapper">
+      <ul class="nav nav-pills">
+        {% for tabValue,tab in tabs %}
+          {% if tab %}
+            {% set tabname = '_' ~ tabValue|upper ~ '_TAB' %}
+            {% set tabtrans =  Lang_translate(tabname, 'standard') %}
+            <li {% if selection == tabValue %} class='active' {% endif %}>
+              <a data-toggle="pill" href="#multiuser_tab_{{ tabValue }}" class="nav-link{% if selection == tabValue %} active{% endif %}" rel="{{ tabValue }}"><em>{{ tabtrans }}</em></a>
+            </li>
+          {% endif %}
+        {% endfor %}
+      </ul>
 
-    <div class="tab-content app-card_shadow">
-      {% for tabValue,tab in tabs %}
-        {% if tab %}
-          <div class="tab-pane {% if selection == tabValue %} active {% endif %}" id="multiuser_tab_{{ tabValue }}">
-            {% if tabValue != 'org' %}
-              <table class="table multiuserselector table-bordered display" rel="{{ tabValue }}" active_search="0" style="width:100%" id="{{ tabValue }}Content">
-              </table>
-            {% else %}
-              <div data-container='plugin' class='folder-tree'></div>
-            {% endif %}
-          </div>
-        {% endif %}
-      {% endfor %}
+      <div class="tab-content">
+        {% for tabValue,tab in tabs %}
+          {% if tab %}
+            <div class="tab-pane {% if selection == tabValue %} active {% endif %}" id="multiuser_tab_{{ tabValue }}">
+              {% if tabValue != 'org' %}
+                <table class="table multiuserselector table-bordered display" rel="{{ tabValue }}" active_search="0" style="width:100%" id="{{ tabValue }}Content">
+                </table>
+              {% else %}
+                <div data-container='plugin' class='folder-tree'></div>
+              {% endif %}
+            </div>
+          {% endif %}
+        {% endfor %}
+      </div>
     </div>
+   </div>
+  </section>
 
-    <div class="modal-footer">
-      {{ Form_openButtonSpace() }}
-      {% if showUserAlert %}
-        {{ Form_getInputCheckbox('send_alert', 'send_alert', 1, 0, false) }}
-        <label for="send_alert">{{ Lang_translate('_SEND_ALERT', 'subscribe') }}</label>&nbsp;&nbsp;&nbsp;&nbsp;'
-      {% endif %}
-      {{ Form_getButton('save', 'save', Lang_translate('_SAVE', 'admin_lang')) }}
-      {{ Form_getButton('undo', 'undo', Lang_translate('_UNDO', 'admin_lang'), 'forma-button forma-button-v1') }}
-      {{ Form_closeButtonSpace() }}
-    </div>
-
+  <div class="mus-footer">
+    {% if showUserAlert %}
+      <span class="mus-alert">{{ Form_getInputCheckbox('send_alert', 'send_alert', 1, 0, false) }}
+      <label for="send_alert">{{ Lang_translate('_SEND_ALERT', 'subscribe') }}</label></span>
+    {% endif %}
+    {{ Form_getButton('save', 'save', Lang_translate('_SAVE', 'admin_lang')) }}
+    {{ Form_getButton('undo', 'undo', Lang_translate('_UNDO', 'admin_lang'), 'forma-button forma-button--border') }}
+    <span class="mus-status" id="mus-status" aria-live="polite"></span>
     {% if debug %}
       <button id="test-btn" style='margin-top:3%;' class="button btn btn-primary dahsboard__button--save js-save-block" type="submit">
       TEST
@@ -60,6 +157,7 @@
     {% endif %}
   </div>
 {{ Form_closeForm() }}
+</div>
 
 
 <script>
@@ -72,6 +170,68 @@
     var data = {{ selectedData | json_encode(constant('JSON_HEX_APOS')) | raw }};
     var selection = {{ accessSelection | json_encode(constant('JSON_HEX_APOS')) | raw }};
     var ajax = {{ ajax | json_encode }};
+
+    // the words of the new look (a translation of the key is used when there is one)
+    var musText = {
+        user: {{ m.t('_USER', 'User')|json_encode|raw }},
+        never: {{ m.t('_MUS_NEVER', 'Never')|json_encode|raw }},
+        search: {
+            user: {{ m.t('_MUS_SEARCH_USERS', 'Search name, username, or email')|json_encode|raw }},
+            group: {{ m.t('_MUS_SEARCH_GROUPS', 'Search groups')|json_encode|raw }},
+            role: {{ m.t('_MUS_SEARCH_ROLES', 'Search roles')|json_encode|raw }}
+        },
+        rows: {{ m.t('_MUS_ROWS_PER_PAGE', 'Rows per page')|json_encode|raw }},
+        everyoneLead: {{ m.t('_MUS_INFO_EVERYONE_LEAD', 'Everyone is included.')|json_encode|raw }},
+        everyoneInfo: {{ m.t('_MUS_INFO_EVERYONE', 'Switch to Only selected users to choose a specific audience.')|json_encode|raw }},
+        onlyLead: {{ m.t('_MUS_INFO_ONLY_LEAD', 'Only selected users are included.')|json_encode|raw }},
+        onlyInfo: {{ m.t('_MUS_INFO_ONLY', 'Choose them in the tabs below.')|json_encode|raw }},
+        audienceEveryone: {{ m.t('_MUS_AUDIENCE_EVERYONE', 'Audience: Everyone')|json_encode|raw }},
+        audienceSelected: {{ m.t('_MUS_AUDIENCE_SELECTED', 'Audience: {n} selected')|json_encode|raw }},
+        selected: {{ m.t('_MUS_N_SELECTED', '{n} selected')|json_encode|raw }},
+        allIncluded: {{ m.t('_MUS_ALL_INCLUDED', 'All included')|json_encode|raw }},
+        showing: {{ m.t('_MUS_SHOWING', 'Showing _START_-_END_ of _TOTAL_')|json_encode|raw }},
+        none: {{ m.t('_MUS_SHOWING_NONE', 'Nothing to show')|json_encode|raw }},
+        nouns: {
+            user: {{ m.t('_MUS_USERS', 'users')|json_encode|raw }},
+            group: {{ m.t('_MUS_GROUPS', 'groups')|json_encode|raw }},
+            role: {{ m.t('_MUS_ROLES', 'roles')|json_encode|raw }}
+        },
+        hasEveryone: {{ showSelectAll ? 'true' : 'false' }}
+    };
+    var musSearchIcon = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>';
+
+    // two-line cells like the new design: the date, then the time under it
+    function musDate(value, type) {
+        if (type !== 'display') { return value; }
+        var text = $.trim(String(value === null || value === undefined ? '' : value));
+        if (text === '') { return musText.never; }
+        var parts = text.split(' ');
+        var d = parts[0].split('-');
+        var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        if (d.length === 3 && d[0].length === 2 && months[parseInt(d[1], 10) - 1]) {
+            return parseInt(d[0], 10) + ' ' + months[parseInt(d[1], 10) - 1] + ' ' + d[2] + (parts[1] ? '<small>' + parts[1].substring(0, 5) + '</small>' : '');
+        }
+        return text;
+    }
+
+    // the user list shows one "User" column (name over username) next to the e-mail and the dates
+    function musUserColumns(list) {
+        list.forEach(function (c) {
+            if (c.data === 'userid') {
+                c.title = musText.user;
+                c.render = function (data, type, row) {
+                    if (type !== 'display') { return data; }
+                    var name = $.trim(((row.firstname || '') + ' ' + (row.lastname || '')).replace(/<[^>]*>/g, ''));
+                    return '<strong>' + (name !== '' ? $('<span>').text(name).html() : '') + '</strong><small>' + data + '</small>';
+                };
+            } else if (c.data === 'lastname' || c.data === 'firstname') {
+                c.className = (c.className ? c.className + ' ' : '') + 'mus-hide';
+            } else if (c.data === 'lastenter' || c.data === 'register_date') {
+                c.render = musDate;
+            }
+        });
+        return list;
+    }
 
     const ft = FolderTreeMultiUser.create({}, 'adm/userselector/getData', selection['org']);
     ft.getTree();
@@ -150,6 +310,9 @@
             ];
 
             options.buttons = buttons;
+            if (rel === 'user') { columns[rel] = musUserColumns(columns[rel]); }
+            var noun = musText.nouns[rel] || '';
+            options.language = { info: musText.showing + (noun ? ' ' + noun : ''), infoEmpty: musText.none, infoFiltered: '', lengthMenu: '_MENU_' };
             options.columns = columns[rel];
             options.preselection = selection[rel];
 
@@ -248,14 +411,32 @@
             });
 
 
-            let topDiv = $(this).closest('.dataTables_wrapper').find('div.top');
-            topDiv.append('<label style="margin-right: 10px;float:right;">Search<input type="text" id="customSearch" placeholder="Search..." style="border: 1px solid #aaa; border-radius: 3px; padding: 5px; background-color: transparent; color: inherit; margin-left: 3px;"></label>');
-            $('#customSearch').on('keydown', function(e) {
-                var code = e.keyCode || e.which;
-                if (code == 13) {
-                    e.preventDefault();
-                    table.search(this.value).draw();
-                }
+            // the toolbar of the new look: search and the two table buttons on one line, select all / unselect all and the rows per page on the next
+            var wrapper = $(this).closest('.dataTables_wrapper');
+            var topDiv = wrapper.find('div.top');
+            var search = $('<label class="mus-search"><span class="mus-sr" style="position:absolute;left:-9999px">' + $('<span>').text(musText.search[rel] || musText.search.user).html() + '</span>' + musSearchIcon + '<input type="search" autocomplete="off" placeholder="' + $('<span>').text(musText.search[rel] || musText.search.user).html().replace(/"/g, '&quot;') + '"></label>');
+            var bar = $('<div class="mus-bar"></div>').append(search);
+            var bar2 = $('<div class="mus-bar mus-bar-end"></div>');
+            var buttonsDiv = topDiv.find('.dt-buttons');
+            var selectBtns = $('<div class="mus-select-btns"></div>');
+            buttonsDiv.find('button').each(function () {
+                var btn = $(this);
+                btn.addClass('mus-btn');
+                if (btn.hasClass('buttons-select-all') || btn.hasClass('buttons-select-none')) { selectBtns.append(btn); btn.addClass('mus-btn-sm'); } else { bar.append(btn); }
+            });
+            var lengthBox = topDiv.find('.dataTables_length');
+            lengthBox.find('label').contents().filter(function () { return this.nodeType === 3; }).remove();
+            lengthBox.find('label').prepend($('<span></span>').text(musText.rows));
+            bar2.append(selectBtns).append(lengthBox.addClass('mus-length'));
+            wrapper.prepend(bar2).prepend(bar);
+            var searchTimer = null;
+            var searchInput = search.find('input');
+            searchInput.on('keydown', function (e) {
+                if (e.which === 13) { e.preventDefault(); clearTimeout(searchTimer); table.search(this.value).draw(); }
+            }).on('input', function () {
+                var value = this.value;
+                clearTimeout(searchTimer);
+                searchTimer = setTimeout(function () { table.search(value).draw(); }, 700);
             });
 
         });
@@ -300,6 +481,33 @@
         alert(alertMsg);
 
     });
+
+    // what is chosen, said in words: under the two choices, at the foot of the page and under each list
+    function musTotal() {
+        var n = 0;
+        Object.keys(DTable).forEach(function (k) { if (DTable[k] && DTable[k]._selection) { n += (DTable[k]._selection.rows || []).length; } });
+        try { n += (ft.getFormData() || []).length; } catch (err) { /* the org chart may not be ready yet */ }
+        return n;
+    }
+    function musEveryone() {
+        return musText.hasEveryone && $('#everyone').is(':checked');
+    }
+    function musUpdate() {
+        var everyone = musEveryone();
+        var n = musTotal();
+        $('#mus').toggleClass('is-everyone', everyone);
+        $('.mus-radio').each(function () { $(this).toggleClass('is-on', $(this).find('input').is(':checked')); });
+        $('#mus-info-text').empty().append($('<strong></strong>').text(everyone ? musText.everyoneLead : musText.onlyLead)).append(document.createTextNode(' ' + (everyone ? musText.everyoneInfo : musText.onlyInfo)));
+        $('#mus-status').text(musText.hasEveryone ? (everyone ? musText.audienceEveryone : musText.audienceSelected.replace('{n}', n)) : musText.selected.replace('{n}', n));
+        $('.mus .bottom').each(function () {
+            var cell = $(this).find('.mus-bottom-status');
+            if (!cell.length) { cell = $('<span class="mus-bottom-status"></span>').appendTo($(this)); }
+            cell.text(everyone ? musText.allIncluded : musText.selected.replace('{n}', n));
+        });
+    }
+    $('#mus').on('click change keyup', function () { setTimeout(musUpdate, 60); });
+    $('input[name="all_idst"]').on('change', musUpdate);
+    $(document).ready(function () { setTimeout(musUpdate, 500); setTimeout(musUpdate, 1500); });
 
     $('#undo').on('click', function (e) {
         e.preventDefault();

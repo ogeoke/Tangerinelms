@@ -33,6 +33,7 @@
         </div>
 
         <div class="toolbar-right d-flex align-items-center gap-2">
+            {{ plugin_actions|default('')|raw }}
             <!-- Export Dropdown -->
             <div class="test-export-wrapper position-relative">
                 <button type="button" id="test-export-btn" class="forma-button forma-button-v1 btn-sm test-btn-outline test-export-btn" aria-haspopup="true" aria-expanded="false">

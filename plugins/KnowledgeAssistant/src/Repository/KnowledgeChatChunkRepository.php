@@ -16,7 +16,7 @@ final class KnowledgeChatChunkRepository extends SqlRepository
                 . $itemId . ', ' . $this->nullableInt($chunk['content_id'] ?? null) . ', ' . $this->nullableInt($chunk['faq_item_id'] ?? null) . ', '
                 . $this->nullableInt($chunk['attachment_id'] ?? null) . ', ' . $this->q($chunk['chunk_type']) . ', ' . $this->q($chunk['title']) . ', '
                 . $this->q($chunk['content']) . ', ' . $this->q(hash('sha256', $chunk['content'])) . ', '
-                . $this->q(json_encode($chunk['metadata'] ?? [], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)) . ', '
+                . $this->qJson($chunk['metadata'] ?? [], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . ', '
                 . (int)($chunk['sort_order'] ?? 0) . ', ' . $this->now() . ', ' . $this->now() . ')';
             if (!sql_query($sql)) {
                 sql_rollback();

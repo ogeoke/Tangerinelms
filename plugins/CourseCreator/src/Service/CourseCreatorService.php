@@ -58,10 +58,15 @@ final class CourseCreatorService
     private $images;
     private $imageLimiter;
     private $scorm;
+    /** @var callable fn(string $zipPath, int $courseId, int $userId, string $title): array, adds a package to a course (the SCORM importer; replaced in tests) */
+    private $scormImporter;
 
     /** @param callable|null $courseWriter fn(int $courseId, string $descriptionHtml): bool, for tests */
-    public function __construct(?CourseScope $scope = null, ?MaterialReader $reader = null, ?DraftRepository $drafts = null, ?ProviderFactory $providers = null, ?RateLimiter $rateLimiter = null, ?callable $courseWriter = null, ?CourseBuilder $builder = null, ?ScormExport $scorm = null, ?TestBuilder $tests = null, ?UnansweredStore $unanswered = null, ?FaqBuilder $faqs = null, ?ImageStore $images = null, ?RateLimiter $imageLimiter = null)
+    public function __construct(?CourseScope $scope = null, ?MaterialReader $reader = null, ?DraftRepository $drafts = null, ?ProviderFactory $providers = null, ?RateLimiter $rateLimiter = null, ?callable $courseWriter = null, ?CourseBuilder $builder = null, ?ScormExport $scorm = null, ?TestBuilder $tests = null, ?UnansweredStore $unanswered = null, ?FaqBuilder $faqs = null, ?ImageStore $images = null, ?RateLimiter $imageLimiter = null, ?callable $scormImporter = null)
     {
+        $this->scormImporter = $scormImporter ?: static function (string $zipPath, int $courseId, int $userId, string $title): array {
+            return (new \Plugin\CourseCreator\Scorm\Import\ScormImporter())->import($zipPath, $courseId, $userId, $title);
+        };
         $this->scorm = $scorm ?: new ScormExport();
         $this->scope = $scope ?: new CourseScope();
         $this->reader = $reader ?: new MaterialReader();
@@ -959,8 +964,15 @@ final class CourseCreatorService
      *
      * @return array course_id, failed (titles of lessons that could not be added), lessons
      */
-    public function createCourse(int $userId, int $draftId): array
+    /**
+     * @param string $output 'pages' (each lesson is an HTML page object of the course) or 'scorm' (the lessons are one SCORM package, added to the course
+     *                       as a SCORM learning object by the LMS's own SCORM tables; the LMS then tracks it as it tracks any SCORM)
+     *
+     * @return array course_id, failed, images_failed, files_failed, lessons; for a SCORM course also output, scorm_added (bool), scorm_url (the page of the package, when it could not be added)
+     */
+    public function createCourse(int $userId, int $draftId, string $output = 'pages', string $scormVersion = '1.2'): array
     {
+        $output = $output === 'scorm' ? 'scorm' : 'pages';
         $draft = $this->openCourseDraft($userId, $draftId);
         $problems = CourseDraft::problems($draft['content']);
         if ($problems) {
@@ -968,24 +980,42 @@ final class CourseCreatorService
         }
         // claim the draft first, so a second click or a second tab cannot make a second course
         $this->drafts->setStatus($draftId, DraftRepository::STATUS_CREATING);
+        $package = null;
         try {
+            if ($output === 'scorm') {
+                // the package is made first: if it cannot be made no course is left behind
+                $package = $this->exportScorm($userId, $draftId, $scormVersion);
+            }
             $code = 'AI-' . $draftId . '-' . strtoupper(substr(bin2hex(random_bytes(3)), 0, 5));
-            $built = $this->builder->create($draft['content'] + ['draft_id' => $draftId], $userId, $code);
+            $built = $this->builder->create($draft['content'] + ['draft_id' => $draftId, 'output' => $output], $userId, $code);
         } catch (\Throwable $e) {
             $this->drafts->setStatus($draftId, DraftRepository::STATUS_DRAFT);
 
-            throw $e instanceof \RuntimeException ? $e : new \RuntimeException('The course could not be created.');
+            throw $e instanceof \RuntimeException || $e instanceof \InvalidArgumentException ? $e : new \RuntimeException('The course could not be created.');
+        }
+        if ($package !== null) {
+            $built['output'] = 'scorm';
+            $built['scorm_added'] = false;
+            $built['scorm_url'] = (string)($package['url'] ?? '');
+            try {
+                $zip = (new \Plugin\CourseCreator\Scorm\Storage\PackageStore())->zipPath((string)$package['token']);
+                ($this->scormImporter)($zip, $built['course_id'], $userId, (string)$draft['content']['title']);
+                $built['scorm_added'] = true;
+            } catch (\Throwable $e) {
+                // the course exists and the package is kept on the converter's page, to download or to add again
+                $this->audit('Course Creator SCORM Add Failed', 'The SCORM package of a new course could not be added to it', 'course_creator.scorm_add_failed', $built['course_id'], (string)$draft['content']['title'], ['Draft' => (string)$draftId, 'Error' => get_class($e)]);
+            }
         }
         $content = $draft['content'];
         $content['material'] = '';
         $this->drafts->updateContent($draftId, $content);
         $this->drafts->setCourse($draftId, $built['course_id']);
         $this->drafts->setStatus($draftId, DraftRepository::STATUS_USED);
-        // the pictures were copied into the course; the draft's own copies are not needed any more
+        // the pictures were copied into the course (or into the package); the draft's own copies are not needed any more
         $this->images->deleteDraft($draftId);
         $counts = CourseDraft::counts($content);
         $this->audit('Course Creator Course Created', 'Course created from an AI draft', 'course_creator.course_created', $built['course_id'], $content['title'], [
-            'Draft' => (string)$draftId, 'Modules' => (string)$counts['modules'], 'Lessons' => (string)$counts['lessons'], 'Lessons written' => (string)$counts['written'], 'Lessons not added' => (string)count($built['failed']), 'Pictures' => (string)$counts['images'], 'Pictures not added' => (string)(int)($built['images_failed'] ?? 0), 'Files' => (string)$counts['files'], 'Files not added' => (string)(int)($built['files_failed'] ?? 0),
+            'Draft' => (string)$draftId, 'Output' => $output === 'scorm' ? 'SCORM course' : 'Lesson pages', 'Modules' => (string)$counts['modules'], 'Lessons' => (string)$counts['lessons'], 'Lessons written' => (string)$counts['written'], 'Lessons not added' => (string)count($built['failed']), 'Pictures' => (string)$counts['images'], 'Pictures not added' => (string)(int)($built['images_failed'] ?? 0), 'Files' => (string)$counts['files'], 'Files not added' => (string)(int)($built['files_failed'] ?? 0),
         ]);
 
         return $built + ['lessons' => $counts['lessons']];

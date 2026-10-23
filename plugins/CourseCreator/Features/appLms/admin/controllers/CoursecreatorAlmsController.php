@@ -291,7 +291,8 @@ class CoursecreatorAlmsController extends AlmsController
         $this->mustCreate();
         $id = (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0);
         try {
-            $built = (new CourseCreatorService())->createCourse($this->userId(), $id);
+            $output = (string)\FormaLms\lib\Get::req('as', DOTY_ALPHANUM, 'scorm') === 'pages' ? 'pages' : 'scorm';
+            $built = (new CourseCreatorService())->createCourse($this->userId(), $id, $output, (string)\FormaLms\lib\Get::req('scorm_version', DOTY_MIXED, '1.2'));
             $this->redirect('draft', ['id' => $id, 'ok' => $this->createdMessage($built)]);
         } catch (\Plugin\KnowledgeAssistant\Core\Ai\AiException | \InvalidArgumentException | \RuntimeException $e) {
             $this->problem($e, 'course_create', 0);
@@ -318,6 +319,13 @@ class CoursecreatorAlmsController extends AlmsController
     /** the message after a course was made from a draft */
     private function createdMessage(array $built): string
     {
+        if (($built['output'] ?? '') === 'scorm') {
+            return $this->t('The course was created in preparation status, closed to learners.')
+                . ' ' . ($built['scorm_added']
+                    ? $this->t('Its lessons are one SCORM package in the course, tracked by the LMS like any SCORM package.')
+                    : $this->t('The SCORM package could not be added to the course yet. It is kept on the SCORM page, where you can download it or add it to the course again.'));
+        }
+
         return $this->t('The course was created in preparation status, closed to learners.')
             . ($built['failed'] ? ' ' . $this->t('These lessons could not be added: {lessons}.', ['{lessons}' => implode(', ', $built['failed'])]) : '')
             . (!empty($built['images_failed']) ? ' ' . $this->t('{n} picture(s) could not be added; add them in the course administration.', ['{n}' => (int)$built['images_failed']]) : '')

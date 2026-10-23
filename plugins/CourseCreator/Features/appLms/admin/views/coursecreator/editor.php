@@ -33,6 +33,8 @@ echo getContentHeader($tr('Draft course: {title}', ['{title}' => $e($c['title'])
 </div>
 <form id="ccx-create-form" method="post" action="index.php?r=alms/coursecreator/editorcreate" hidden>
     <input type="hidden" name="token" value="<?= $e($token) ?>">
+    <input type="hidden" name="as" value="scorm">
+    <input type="hidden" name="scorm_version" value="1.2">
     <input type="hidden" name="id" value="<?= (int)$draft['id'] ?>">
 <?= \Plugin\KnowledgeAssistant\Core\Support\Signature::field() ?></form>
 <form id="ccx-export-form" method="post" action="index.php?r=alms/coursecreator/editorexport" hidden>

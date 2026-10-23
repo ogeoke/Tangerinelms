@@ -65,7 +65,8 @@ class CourseBuilder extends SqlRepository
 
         $this->imagesFailed = 0;
         $this->filesFailed = 0;
-        $failed = $this->lessons($courseId, $draft, $userId);
+        // a course made as a SCORM course has no lesson pages: its lessons are one SCORM package that the caller adds to the course afterwards
+        $failed = ($draft['output'] ?? '') === 'scorm' ? [] : $this->lessons($courseId, $draft, $userId);
 
         return ['course_id' => $courseId, 'failed' => $failed, 'images_failed' => $this->imagesFailed, 'files_failed' => $this->filesFailed];
     }

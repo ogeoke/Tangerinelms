@@ -29,6 +29,7 @@ $config = [
     'defaultTitle' => mb_substr('Test: ' . (string)($draft['course']['name'] ?? ''), 0, 120),
     'options' => (object)($c['test_options'] ?? []),
     'target' => $target,
+    'made' => count((array)($c['tests'] ?? [])),
     'maxQuestions' => \Plugin\CourseCreator\Test\Questions::MAX_QUESTIONS,
     'words' => ['true' => $word('_TRUE', 'True'), 'false' => $word('_FALSE', 'False')],
 ];

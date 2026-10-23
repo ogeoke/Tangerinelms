@@ -134,15 +134,19 @@ $statusText = ['draft' => $tr('Draft'), 'used' => $tr('Used'), 'discarded' => $t
         <form method="post" action="index.php?r=alms/coursecreator/addtotest"<?= !empty($content['tests']) ? ' onsubmit="return confirm(' . $trjs('These questions were already put in a test. Make another new test with them?') . ');"' : '' ?>>
             <input type="hidden" name="token" value="<?= $e($token) ?>">
             <input type="hidden" name="id" value="<?= (int)$draft['id'] ?>">
-            <?php foreach ($content['questions'] as $i => $q) { ?>
+            <?php foreach (\Plugin\CourseCreator\Test\Questions::ofDraft($content) as $i => $q) { ?>
                 <div class="cc-choice">
-                    <p><?php if ($addable) { ?><label><input type="checkbox" name="q[]" value="<?= (int)$i ?>" checked> <?php } ?><strong><?= $i + 1 ?>. <?= $e($q['question']) ?></strong><?php if ($addable) { ?></label><?php } ?></p>
+                    <p><?php if ($addable) { ?><label><input type="checkbox" name="q[]" value="<?= (int)$i ?>" checked> <?php } ?><strong><?= $i + 1 ?>. <?= $q['question'] ?></strong><?php if ($addable) { ?></label><?php } ?></p>
+                    <?php if ($q['type'] === 'truefalse') { ?>
+                        <ol type="A" style="margin-bottom:4px"><?php foreach ([0 => $tr('True'), 1 => $tr('False')] as $k => $word) { ?><li<?= in_array($k, $q['correct'], true) ? ' class="cc-correct"' : '' ?>><?= $e($word) ?><?= in_array($k, $q['correct'], true) ? ' &nbsp;&#10003; ' . $tr('correct') : '' ?></li><?php } ?></ol>
+                    <?php } else { ?>
                     <ol type="A" style="margin-bottom:4px">
                         <?php foreach ($q['options'] as $k => $option) { ?>
-                            <li<?= (int)$q['answer'] === $k ? ' class="cc-correct"' : '' ?>><?= $e($option) ?><?= (int)$q['answer'] === $k ? ' &nbsp;&#10003; ' . $tr('correct') : '' ?></li>
+                            <li<?= in_array($k, $q['correct'], true) ? ' class="cc-correct"' : '' ?>><?= $option ?><?= in_array($k, $q['correct'], true) ? ' &nbsp;&#10003; ' . $tr('correct') : '' ?></li>
                         <?php } ?>
                     </ol>
-                    <?php if ($q['explanation'] !== '') { ?><small><?= $tr('Why:') ?> <?= $e($q['explanation']) ?></small><?php } ?>
+                    <?php } ?>
+                    <?php if ($q['explanation'] !== '') { ?><small><?= $tr('Why:') ?> <?= $q['explanation'] ?></small><?php } ?>
                 </div>
             <?php } ?>
             <?php if ($addable) { ?>

@@ -25,7 +25,7 @@ $unquote = static function (string $s): string {
 };
 
 /** The label of every setting on the LMS's settings screens, and the title of each plugin's group */
-$groupTitles = ['knowledgeassistant' => 'Knowledge AI Assistant', 'coursecreator' => 'Course Creator', 'admininsights' => 'Admin Insights'];
+$groupTitles = ['knowledgeassistant' => 'Knowledge AI Assistant', 'coursecreator' => 'SCORM Builder', 'admininsights' => 'Admin Insights'];
 $settingLabels = [
     // Knowledge AI Assistant: the AI settings
     'knowledgeassistant_ai_enabled' => 'All AI features', 'knowledgeassistant_provider' => 'AI provider', 'knowledgeassistant_api_key' => 'AI provider API key', 'knowledgeassistant_model' => 'AI model',
@@ -53,7 +53,7 @@ $settingLabels = [
     'coursecreator_scorm_media_percent' => 'SCORM converter: share of a video or audio a learner must watch (percent)', 'coursecreator_scorm_pdf_mode' => 'SCORM converter: how a PDF is shown (auto, pages or embed)',
     'coursecreator_scorm_pdf_confirm_seconds' => 'SCORM converter: seconds before "I have finished reading" appears', 'coursecreator_scorm_max_pdf_pages' => 'SCORM converter: most pages of a PDF',
     'coursecreator_scorm_retention_hours' => 'SCORM converter: hours a package is kept', 'coursecreator_scorm_ffmpeg_path' => 'SCORM converter: path of the program ffmpeg', 'coursecreator_scorm_pdftoppm_path' => 'SCORM converter: path of the program pdftoppm',
-    'coursecreator_enabled' => 'Course Creator', 'coursecreator_max_material_chars' => 'Most characters of material given to the AI', 'coursecreator_max_questions' => 'Most test questions drafted at a time', 'coursecreator_hourly_limit' => 'AI calls an administrator may make an hour',
+    'coursecreator_enabled' => 'SCORM Builder', 'coursecreator_max_material_chars' => 'Most characters of material given to the AI', 'coursecreator_max_questions' => 'Most test questions drafted at a time', 'coursecreator_hourly_limit' => 'AI calls an administrator may make an hour',
     'coursecreator_images' => 'AI pictures', 'coursecreator_hourly_image_limit' => 'AI pictures an administrator may make an hour', 'coursecreator_max_images' => 'Most pictures in one lesson', 'coursecreator_draft_days' => 'Days a draft is kept',
     'coursecreator_max_files' => 'Most files attached to one lesson', 'coursecreator_max_file_mb' => 'Largest attached file (MB)', 'coursecreator_max_video_mb' => 'Largest uploaded video (MB)',
     // Admin Insights

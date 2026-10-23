@@ -92,7 +92,7 @@ if ($overview !== null) {
         <section class="cc-section" id="cc-material-section">
             <h2><?= $tr('1. Material') ?></h2>
             <?php if (!$overview['lessons']) { ?>
-                <p><em><?= $tr('This course has no lessons the Course Creator can read. Paste some text below instead.') ?></em></p>
+                <p><em><?= $tr('This course has no lessons the SCORM Builder can read. Paste some text below instead.') ?></em></p>
             <?php } else { ?>
                 <p><?= $tr('Tick the lessons to write from. Lessons that are hidden or not yet published can be used. Tests and polls are never read.') ?></p>
                 <ul style="list-style:none;padding-left:0">

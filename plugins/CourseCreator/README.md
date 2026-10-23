@@ -1,4 +1,4 @@
-# Course Creator
+# SCORM Builder (plugin name `CourseCreator`)
 
 An AI helper for **course authors**. It can:
 
@@ -29,6 +29,15 @@ The places are filled through small events that the LMS screens trigger, `lms.te
 5. **Create the course** (a button in the top bar, after the editor has saved). The LMS's own course code makes the course: **closed to enrolment and in preparation status**, so no learner sees it; the tenant, your course list, the course menu, roles, the "course created" event and the audit entry all happen as for a course made by hand. Each module becomes a folder and each lesson an HTML page object in it (an empty lesson gets the note "This lesson has not been written yet"). The draft then links to the course, and the author goes on in the normal course administration: add tests, set dates, open it.
 
 If some lessons cannot be added, the course is still made and the page lists them. If the LMS refuses to make the course, nothing is left half done in the draft and it can be tried again. A second click or a second tab cannot make a second course.
+
+## Creating the course: as a SCORM course (version 2.3)
+
+The plugin is called **SCORM Builder** on every screen (the folder, the permission `coursecreator`, the texts' module and the audit event names keep their old names, so nothing stored changes). *Create the course* asks how:
+
+- **A SCORM course (SCORM 1.2 or 2004):** the lessons are packed as one SCORM package (each lesson a SCO, each module a heading, with the pictures, videos and PDF files) and the package is added to the new course as a SCORM learning object, through the same LMS tables and code as the LMS's own SCORM upload (`Scorm/Import`). The LMS tracks it like any SCORM package. The package is made first, so if it cannot be made no course is left behind; if the course is made and the package cannot be added, the package stays on the SCORM page to download or add again.
+- **Lesson pages in the LMS:** as before, each lesson an HTML page object.
+
+Needs the LMS to keep its files on the server's own disk (`fsmethod` not `fs`); with the file service (`fsmethod = fs`) the package is kept for download and the author adds it by hand. `ScormImporter` now makes the new course the current course while it adds the package (the LMS's `addItem` needs that).
 
 ## The lesson editor (version 2.2)
 

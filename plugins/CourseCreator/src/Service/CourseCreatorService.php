@@ -58,14 +58,14 @@ final class CourseCreatorService
     private $images;
     private $imageLimiter;
     private $scorm;
-    /** @var callable fn(string $zipPath, int $courseId, int $userId, string $title): array, adds a package to a course (the SCORM importer; replaced in tests) */
+    /** @var callable fn(string $token (of the package on the SCORM page), int $courseId, int $userId, string $title): array, adds a package to a course (the SCORM importer; replaced in tests) */
     private $scormImporter;
 
     /** @param callable|null $courseWriter fn(int $courseId, string $descriptionHtml): bool, for tests */
     public function __construct(?CourseScope $scope = null, ?MaterialReader $reader = null, ?DraftRepository $drafts = null, ?ProviderFactory $providers = null, ?RateLimiter $rateLimiter = null, ?callable $courseWriter = null, ?CourseBuilder $builder = null, ?ScormExport $scorm = null, ?TestBuilder $tests = null, ?UnansweredStore $unanswered = null, ?FaqBuilder $faqs = null, ?ImageStore $images = null, ?RateLimiter $imageLimiter = null, ?callable $scormImporter = null)
     {
-        $this->scormImporter = $scormImporter ?: static function (string $zipPath, int $courseId, int $userId, string $title): array {
-            return (new \Plugin\CourseCreator\Scorm\Import\ScormImporter())->import($zipPath, $courseId, $userId, $title);
+        $this->scormImporter = $scormImporter ?: static function (string $token, int $courseId, int $userId, string $title): array {
+            return (new \Plugin\CourseCreator\Scorm\Import\ScormImporter())->import((new \Plugin\CourseCreator\Scorm\Storage\PackageStore())->zipPath($token), $courseId, $userId, $title);
         };
         $this->scorm = $scorm ?: new ScormExport();
         $this->scope = $scope ?: new CourseScope();
@@ -434,7 +434,7 @@ final class CourseCreatorService
             throw new \InvalidArgumentException('That picture is not in the draft.');
         }
         if (Settings::get('images', 'on') === 'off') {
-            throw new \RuntimeException('Pictures are switched off for the Course Creator.');
+            throw new \RuntimeException('Pictures are switched off for the SCORM Builder.');
         }
         $generator = $this->providers->createImages();
         if ($generator === null) {
@@ -868,7 +868,7 @@ final class CourseCreatorService
         try {
             [$material, $sources] = $this->material($courseId, array_column($this->reader->lessons($courseId), 'id'), '');
         } catch (\InvalidArgumentException $e) {
-            throw new \InvalidArgumentException('The lessons of this course have too little text to answer from. The FAQ can only be drafted from lessons the Course Creator can read.');
+            throw new \InvalidArgumentException('The lessons of this course have too little text to answer from. The FAQ can only be drafted from lessons the SCORM Builder can read.');
         }
         $this->consume($userId);
         $list = '';
@@ -998,8 +998,7 @@ final class CourseCreatorService
             $built['scorm_added'] = false;
             $built['scorm_url'] = (string)($package['url'] ?? '');
             try {
-                $zip = (new \Plugin\CourseCreator\Scorm\Storage\PackageStore())->zipPath((string)$package['token']);
-                ($this->scormImporter)($zip, $built['course_id'], $userId, (string)$draft['content']['title']);
+                ($this->scormImporter)((string)$package['token'], $built['course_id'], $userId, (string)$draft['content']['title']);
                 $built['scorm_added'] = true;
             } catch (\Throwable $e) {
                 // the course exists and the package is kept on the converter's page, to download or to add again

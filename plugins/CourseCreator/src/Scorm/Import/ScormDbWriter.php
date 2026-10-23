@@ -12,10 +12,36 @@ namespace Plugin\CourseCreator\Scorm\Import;
  */
 class ScormDbWriter
 {
-    /** The LMS keeps extracted packages in a folder of the files area; a site that keeps files elsewhere (fsmethod other than "fs") is not supported. */
+    /** true when the site keeps its files on the server's own disk; false when it hands them to a file service (the LMS's fsmethod "fs") */
     public function localStorage(): bool
     {
         return function_exists('fsMethod') ? !fsMethod() : true;
+    }
+
+    /**
+     * Hands a package to the site's file service, as the LMS's own SCORM upload does when the site keeps its files there (appLms/modules/scorm/scorm.php, the
+     * fsMethod branch): api_sl_upload() with the SCORM flag, to a file of the SCORM folder named like the one the LMS would make. The service unpacks it and
+     * answers with the address of the unpacked package, which is what the package row keeps in its path column and what the player opens the lessons from.
+     *
+     * @param string $remotePath the folder of the SCORM files and the name of the zip, from packageFolder()
+     *
+     * @return string the address of the unpacked package
+     *
+     * @throws \RuntimeException with a message fit to show the administrator
+     */
+    public function uploadPackage(string $zipPath, string $remotePath): string
+    {
+        require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.upload.php');
+        $response = api_sl_upload($zipPath, $remotePath, '', true);
+        $url = is_array($response) && !empty($response['success']) ? (string)($response['data']['file']['url'] ?? '') : '';
+        $path = is_array($response) && !empty($response['success']) ? (string)($response['data']['file']['path'] ?? '') : '';
+        if ($url === '' || $path === '' || strpos($url, 'http') !== 0) {
+            logError('SCORM import: the file service did not take the package');
+
+            throw new \RuntimeException('The file service did not accept the package.');
+        }
+
+        return rtrim($url, '/');
     }
 
     /** the folder of the files area that holds extracted SCORM packages, with a slash at both ends, as part of a path below _files_ */
@@ -29,8 +55,8 @@ class ScormDbWriter
     /**
      * Reads the manifest of the extracted package and writes the package, its resources, its organizations and its items.
      *
-     * @param string $directory   full path of the extracted package
-     * @param string $storedPath  what goes in the package row's path column: the folder name below the SCORM folder
+     * @param string $directory   full path of the extracted package (or, on a site that uses the file service, its address)
+     * @param string $storedPath  what goes in the package row's path column: the folder name below the SCORM folder (or, with the file service, the address)
      *
      * @return int the id of the package (idscorm_package)
      *

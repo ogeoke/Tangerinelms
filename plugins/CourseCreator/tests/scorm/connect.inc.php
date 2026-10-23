@@ -176,6 +176,18 @@ class FakeDbWriter extends ScormDbWriter
     public $failAdd = false;
     public $itemId = 901;
     public $directoryAtImport = null;
+    public $uploads = [];
+    public $failUpload = false;
+
+    public function uploadPackage(string $zipPath, string $remotePath): string
+    {
+        $this->uploads[] = [is_file($zipPath), $remotePath];
+        if ($this->failUpload) {
+            throw new RuntimeException('The file service did not accept the package.');
+        }
+
+        return 'https://files.example.test/appLms/scorm/' . basename($remotePath) . '_content';
+    }
 
     public function localStorage(): bool
     {
@@ -271,7 +283,22 @@ check('import: the room is asked for and then used', $quota->log === [['fits', $
 check('import: a course the administrator may not use is refused before anything happens', throws(function () use ($importer, $packageZip) { $importer->import($packageZip, 99, 12, 'T'); }, RuntimeException::class, 'not found') && $db->calls === [] && $quota->log === []);
 [$importer, $db, $quota] = importer();
 $db->local = false;
-check('import: a site that keeps files elsewhere is told to upload by hand, and nothing is touched', throws(function () use ($importer, $packageZip) { $importer->import($packageZip, 7, 12, 'T'); }, RuntimeException::class, 'upload it to the course') && $db->calls === [] && $quota->log === []);
+$importer->import($packageZip, 7, 12, 'Safe handling basics');
+check('import with a file service: one upload of a real file, to the SCORM folder, named for the administrator and the title', count($db->uploads) === 1 && $db->uploads[0][0] === true && preg_match('#^/appLms/scorm/12_\d+_\d+_[a-z0-9-]+\.zip$#', $db->uploads[0][1]) === 1, json_encode($db->uploads));
+check('import with a file service: the package row keeps the address the service gave (as its path and for the manifest), and it is added to the course', array_column($db->calls, 0) === ['import', 'add'] && strpos($db->calls[0][1], 'https://files.example.test/appLms/scorm/') === 0 && substr($db->calls[0][1], -12) === '.zip_content' && $db->calls[1][1] === 7 && $db->calls[1][2] === 55);
+check('import with a file service: no disk room is asked for (the service decides), and no local folder is made', $quota->log === [] && !is_dir($scormDir . '/' . basename($db->uploads[0][1]) . '_content'));
+[$importer, $db, $quota] = importer();
+$db->local = false;
+$db->failUpload = true;
+check('import with a file service: when the service refuses, the administrator is told and nothing is written', throws(function () use ($importer, $packageZip) { $importer->import($packageZip, 7, 12, 'T'); }, RuntimeException::class, 'file service') && $db->calls === []);
+[$importer, $db, $quota] = importer();
+$db->local = false;
+$db->failImport = true;
+check('import with a file service: a package the LMS cannot read leaves no rows and no rollback is needed', throws(function () use ($importer, $packageZip) { $importer->import($packageZip, 7, 12, 'T'); }, RuntimeException::class, 'could not read') && array_column($db->calls, 0) === ['import']);
+[$importer, $db, $quota] = importer();
+$db->local = false;
+$db->failAdd = true;
+check('import with a file service: when the course cannot take it the rows are taken away (the files stay at the service, as with the LMS\'s own upload)', throws(function () use ($importer, $packageZip) { $importer->import($packageZip, 7, 12, 'T'); }, RuntimeException::class, 'could not be added') && array_column($db->calls, 0) === ['import', 'add', 'rollback'] && $db->calls[2][2] === 'none');
 [$importer, $db, $quota] = importer();
 $quota->room = false;
 $before = glob($scormDir . '/*');

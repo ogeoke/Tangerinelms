@@ -447,6 +447,62 @@
                 field(tr('Explanation shown with the answer (optional)'), CCE.rich(b.explanation, function (v) { b.explanation = v; ctx.changed(); }, {small: true, label: tr('Explanation'), placeholder: tr('Why this is the answer')})),
                 el('p', {class: 'ccx-hint', text: tr('A practice question: learners can try an answer and then show the correct one. It is not graded.')})];
         }};
+    // ---- the activities: the learner checks the answers on the lesson page (cc-activities.js) and the LMS gets the score when the course is a SCORM course
+    T.blanks = {label: tr('Fill in the blanks'), icon: 'blanks', group: 'interactive', make: function () { return {type: 'blanks', title: '', text: '', choose: false}; },
+        edit: function (b, ctx) {
+            var area = el('textarea', {class: 'ccx-textarea', rows: 5, maxlength: 1500, 'aria-label': tr('Text with blanks'), placeholder: tr('The capital of France is *Paris*.')});
+            area.value = b.text || '';
+            var count = el('p', {class: 'ccx-hint'});
+            function counted() {
+                var n = (area.value.match(/(^|[^\\])\*[^*\s](?:[^*\n]*[^*\s])?\*/g) || []).length;
+                count.textContent = n === 1 ? tr('1 blank') : tr('{n} blanks', {'{n}': n});
+            }
+            area.addEventListener('input', function () { b.text = area.value; counted(); ctx.changed(); });
+            counted();
+            var box = el('input', {type: 'checkbox', 'aria-label': tr('Learners choose from the answers')});
+            box.checked = !!b.choose;
+            box.addEventListener('change', function () { b.choose = box.checked; ctx.changed(); });
+            return [field(tr('Instruction (optional)'), textInput(b.title, function (v) { b.title = v; ctx.changed(); }, {max: 160, placeholder: tr('Fill in the missing words')})),
+                field(tr('Text'), area, tr('Put each missing word between asterisks: The capital of France is *Paris*. Give other right answers with a slash: *colour/color*.')),
+                el('label', {class: 'ccx-correctlabel'}, [box, el('span', {text: tr('Learners choose from the answers (instead of typing them)')})]), count,
+                el('p', {class: 'ccx-hint', text: tr('Learners press Check and see what is right. In a SCORM course the score goes to the LMS.')})];
+        }};
+    T.sort = {label: tr('Put in order'), icon: 'sort', group: 'interactive', make: function () { return {type: 'sort', title: '', items: ['', '']}; },
+        edit: function (b, ctx) {
+            var holder = el('div', {class: 'ccx-items'});
+            function draw(focus) {
+                holder.textContent = '';
+                b.items.forEach(function (item, i) {
+                    var t = textInput(item, function (v) { b.items[i] = v; ctx.changed(); }, {max: 200, placeholder: tr('Step {n}', {'{n}': i + 1}), label: tr('Step {n}', {'{n}': i + 1})});
+                    holder.appendChild(el('div', {class: 'ccx-optrow'}, [el('span', {class: 'ccx-hint', text: String(i + 1) + '.'}), t,
+                        CCE.iconButton('up', tr('Move up'), function () { if (i > 0) { var x = b.items[i]; b.items[i] = b.items[i - 1]; b.items[i - 1] = x; ctx.changed(); draw(i - 1); } }),
+                        CCE.iconButton('down', tr('Move down'), function () { if (i < b.items.length - 1) { var x = b.items[i]; b.items[i] = b.items[i + 1]; b.items[i + 1] = x; ctx.changed(); draw(i + 1); } }),
+                        CCE.iconButton('x', tr('Remove this step'), function () { if (b.items.length > 2) { b.items.splice(i, 1); ctx.changed(); draw(); } })]));
+                    if (focus === i) t.focus();
+                });
+            }
+            draw();
+            return [field(tr('Instruction (optional)'), textInput(b.title, function (v) { b.title = v; ctx.changed(); }, {max: 160, placeholder: tr('Put the steps in the right order')})),
+                el('p', {class: 'ccx-hint', text: tr('Write the steps in the right order. Learners see them mixed up.')}), holder,
+                button(tr('Add a step'), function () { if (b.items.length < 10) { b.items.push(''); ctx.changed(); draw(b.items.length - 1); } }, 'is-quiet')];
+        }};
+    T.match = {label: tr('Match pairs'), icon: 'match', group: 'interactive', make: function () { return {type: 'match', title: '', pairs: [{left: '', right: ''}, {left: '', right: ''}]}; },
+        edit: function (b, ctx) {
+            var holder = el('div', {class: 'ccx-items'});
+            function draw(focus) {
+                holder.textContent = '';
+                b.pairs.forEach(function (p, i) {
+                    var l = textInput(p.left, function (v) { p.left = v; ctx.changed(); }, {max: 120, placeholder: tr('Item {n}', {'{n}': i + 1}), label: tr('Item {n}', {'{n}': i + 1})});
+                    var r = textInput(p.right, function (v) { p.right = v; ctx.changed(); }, {max: 120, placeholder: tr('Its match'), label: tr('Match of item {n}', {'{n}': i + 1})});
+                    holder.appendChild(el('div', {class: 'ccx-grid2 ccx-pairrow'}, [l, el('div', {class: 'ccx-optrow'}, [r, CCE.iconButton('x', tr('Remove this pair'), function () { if (b.pairs.length > 2) { b.pairs.splice(i, 1); ctx.changed(); draw(); } })])]));
+                    if (focus === i) l.focus();
+                });
+            }
+            draw();
+            return [field(tr('Instruction (optional)'), textInput(b.title, function (v) { b.title = v; ctx.changed(); }, {max: 160, placeholder: tr('Match each item with the right one')})),
+                el('p', {class: 'ccx-hint', text: tr('Write each item and its match. Learners choose the match for every item.')}), holder,
+                button(tr('Add a pair'), function () { if (b.pairs.length < 8) { b.pairs.push({left: '', right: ''}); ctx.changed(); draw(b.pairs.length - 1); } }, 'is-quiet')];
+        }};
     CCE.groups = [['text', tr('Text')], ['media', tr('Media')], ['interactive', tr('Interactive')], ['layout', tr('Layout')]];
     // normalise a block read from the server, so that every field the editor uses is there
     CCE.fill = function (b) {

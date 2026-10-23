@@ -26,6 +26,17 @@ final class Words
             'step' => $tr('Step'),
             'video_unsupported' => $tr('Your browser cannot play this video.'),
             'file_next' => $tr('(download it from the next item of the course)'),
+            'check' => $tr('Check'),
+            'retry' => $tr('Try again'),
+            'solution' => $tr('Show the answers'),
+            'result' => $tr('You got {n} of {total} right.'),
+            'all_right' => $tr('All right. Well done!'),
+            'choose' => $tr('Choose…'),
+            'move_up' => $tr('Move up'),
+            'move_down' => $tr('Move down'),
+            'right' => $tr('Right'),
+            'wrong' => $tr('Not right'),
+            'blank' => $tr('Blank {n}'),
         ];
     }
 }

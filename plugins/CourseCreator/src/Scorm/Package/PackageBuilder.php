@@ -43,6 +43,14 @@ final class PackageBuilder
         try {
             $this->addString($zip, $entries, 'shared/scorm-runtime.js', $this->asset('scorm-runtime.js'));
             $this->addString($zip, $entries, 'shared/sco.css', $this->asset('scorm-sco.css'));
+            // the script of the activities of a lesson (fill in the blanks, put in order, match pairs), only when a page of the package asks for it
+            foreach ($items as $item) {
+                if (strpos((string)$item['page'], 'shared/cc-activities.js') !== false) {
+                    $shared[] = 'shared/cc-activities.js';
+                    $this->addString($zip, $entries, 'shared/cc-activities.js', $this->asset('cc-activities.js'));
+                    break;
+                }
+            }
             foreach (array_values($items) as $i => $item) {
                 $folder = 'sco' . ($i + 1);
                 $files = [$folder . '/index.html'];

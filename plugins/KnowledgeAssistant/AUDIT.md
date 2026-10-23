@@ -38,6 +38,7 @@ The first column is checked by a test: an event type in the code that is not lis
 | `course_creator.file_attached` | course | success | a file added to a lesson for learners to download (in the lesson editor) | draft, kind of file (pdf, docx, ...), size in bytes; never the name or content |
 | `course_creator.file_removed` | course | success | a file taken off a lesson | draft, lesson number |
 | `course_creator.scorm_exported` | course | success | a course draft exported as a SCORM package | draft, counts |
+| `course_creator.scorm_add_failed` | course | failed | a new course was made as a SCORM course and its package could not be added to it (the package is kept on the SCORM page) | draft, kind of error (never the message) |
 | `course_creator.draft_discarded` | course | success | a draft thrown away | course, draft, kind |
 | `course_creator.request_failed` | ai | failed or denied | an AI request of the Course Creator failed, or the AI or an hourly limit refused it | feature, reason code, course |
 | `course_creator.error` | course | failed | an unexpected error in a Course Creator request | the kind of error, the feature |

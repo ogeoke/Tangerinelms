@@ -14,6 +14,12 @@ spl_autoload_register(static function (string $class): void {
     }
 });
 
+// stand-ins: the repository base class of the Knowledge AI Assistant, and the LMS's raw question classes (what its question import reads)
+eval('namespace Plugin\\KnowledgeAssistant\\Core\\Support; abstract class SqlRepository {}');
+class QuestionRaw { public $qtype = null; public $quest_text = false; public $answers = []; }
+class AnswerRaw { public $is_correct = 0; public $text = false; public $comment = false; public $score_correct = 0; public $score_penalty = 0; }
+
+use Plugin\CourseCreator\Content\TestBuilder;
 use Plugin\CourseCreator\Draft\QuestionParser;
 use Plugin\CourseCreator\Test\Questions;
 
@@ -96,6 +102,21 @@ for ($i = 0; $i < 8; $i++) {
 $positions = array_map(static function ($q) { return $q['correct'][0]; }, QuestionParser::parseTyped(json_encode($spread), 8, ['single']));
 check('typed: the right answer does not stay in the first place every time', count(array_unique($positions)) === 4, json_encode($positions));
 check('typed: text with angle brackets stays text', QuestionParser::parseTyped(json_encode([['type' => 'single', 'question' => 'Is 1 < 2?', 'options' => ['yes', 'no'], 'answer' => 0]]), 3, ['single'])[0]['question'] === 'Is 1 &lt; 2?');
+
+
+// what is written into the LMS's question import
+$rawSingle = TestBuilder::rawTyped(Questions::normalize([$single])[0]);
+check('write: a single answer question is the LMS\'s "choice"', $rawSingle->qtype === 'choice' && count($rawSingle->answers) === 4);
+check('write: the right answer scores one point, the others none, and nobody is penalised', array_map(static function ($a) { return $a->score_correct; }, $rawSingle->answers) === [1, 0, 0, 0] && array_sum(array_map(static function ($a) { return $a->score_penalty; }, $rawSingle->answers)) === 0);
+check('write: the explanation is the comment of the right answer only', $rawSingle->answers[0]->comment === 'Lift with the legs.' && $rawSingle->answers[1]->comment === '');
+$rawMulti = TestBuilder::rawTyped(Questions::normalize([$multiple])[0]);
+check('write: a several-answer question is the LMS\'s "choice_multiple", one point for each right answer', $rawMulti->qtype === 'choice_multiple' && array_map(static function ($a) { return $a->score_correct; }, $rawMulti->answers) === [1, 0, 1]);
+$rawTf = TestBuilder::rawTyped(Questions::normalize([$tf])[0]);
+check('write: true or false is a single answer question with two answers (the LMS\'s own way), the false one right', $rawTf->qtype === 'choice' && count($rawTf->answers) === 2 && $rawTf->answers[1]->is_correct === 1 && $rawTf->answers[0]->is_correct === 0);
+check('write: the explanation of true or false is on the right answer', $rawTf->answers[1]->comment === 'It is not.');
+$quoted = TestBuilder::rawTyped(Questions::normalize([['question' => 'What does "safe" mean? It\'s <b>key</b>.', 'options' => ['It\'s "a"', 'b'], 'correct' => [0]] + $single])[0]);
+check('write: a quotation mark is stored as the character, as the LMS\'s editor stores it; bold stays bold', strpos(stripslashes($quoted->quest_text), 'What does "safe" mean? It\'s <strong>key</strong>.') === 0 && stripslashes($quoted->answers[0]->text) === 'It\'s "a"', $quoted->quest_text);
+check('write: the points of a question', Questions::maxScore($multiple) === 2);
 
 echo $failed === 0 ? "all test builder checks passed ($passed)\n" : "$passed passed, $failed failed\n";
 exit($failed === 0 ? 0 : 1);

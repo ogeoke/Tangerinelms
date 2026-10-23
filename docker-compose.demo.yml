@@ -1,0 +1,47 @@
+# The Tangerine365 AI demo on your own computer: the demo and its MySQL, started together. Free, no account.
+# Invented data only and a pretend AI inside the image: no real key, ever. Steps: demo/README-LOCAL.md
+#
+#   docker compose -f docker-compose.demo.yml up --build        (the first start builds the demo: about five minutes, then "Demo built." in the log)
+#   then open  http://localhost:8080  and sign in as  demoadmin  or  maria.santos
+#   docker compose -f docker-compose.demo.yml down              stops it, keeps the demo's data;   docker compose -f docker-compose.demo.yml down -v   stops it and deletes the data (the next start builds it again)
+#
+# The two demo passwords below are public (they are written here): fine for a demo that only your own computer can reach. To use your own,
+# make a file called .env next to this one with the two lines  DEMO_ADMIN_PASSWORD=...  and  DEMO_LEARNER_PASSWORD=...
+services:
+  db:
+    image: mysql:8.0
+    # kept small: the demo's database is small
+    command: ["mysqld", "--innodb-buffer-pool-size=128M", "--performance-schema=OFF", "--max-connections=50", "--skip-log-bin"]
+    environment:
+      MYSQL_ROOT_PASSWORD: demo-root-local-only
+      MYSQL_DATABASE: demo
+      MYSQL_USER: demo
+      MYSQL_PASSWORD: demo-local-only
+    volumes:
+      - demo-db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -udemo -pdemo-local-only --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+    # no port is published: only the demo below can reach the database
+
+  web:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      MYSQLHOST: db
+      MYSQLPORT: "3306"
+      MYSQLUSER: demo
+      MYSQLPASSWORD: demo-local-only
+      MYSQLDATABASE: demo
+      DEMO_ADMIN_PASSWORD: ${DEMO_ADMIN_PASSWORD:-DemoAdmin2026x}
+      DEMO_LEARNER_PASSWORD: ${DEMO_LEARNER_PASSWORD:-DemoLearner2026x}
+      PORT: "8080"
+    ports:
+      - "127.0.0.1:8080:8080"   # only this computer can open it
+
+volumes:
+  demo-db:

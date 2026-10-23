@@ -193,6 +193,7 @@
                 <key id="coursecreator&amp;_CC_FAQ_ANSWERS_DE57E6" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[FAQ answers]]></key>
                 <key id="coursecreator&amp;_CC_FAQ_IS_MADE_IN_THIS_COURSE_AN_FA_CA3172" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[FAQ is made in this course; an FAQ that exists is never changed. It is hidden from learners until you have opened it in the course, read the answers and made it visible.]]></key>
                 <key id="coursecreator&amp;_CC_FAQ_COURSE_9AEE56" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[FAQ: {course}]]></key>
+                <key id="coursecreator&amp;_CC_FALSE_F8320B" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[False]]></key>
                 <key id="coursecreator&amp;_CC_FILE_0B2791" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[File]]></key>
                 <key id="coursecreator&amp;_CC_FILE_ADDED_3A3581" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[File added]]></key>
                 <key id="coursecreator&amp;_CC_FILE_TO_DOWNLOAD_00F6E9" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[File to download]]></key>
@@ -622,6 +623,7 @@
                 <key id="coursecreator&amp;_CC_TITLE_OF_THE_NEW_TEST_3417C6" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Title of the new test]]></key>
                 <key id="coursecreator&amp;_CC_TOO_MANY_DRAFTS_WERE_REQUESTED_P_406402" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Too many drafts were requested. Please try again later.]]></key>
                 <key id="coursecreator&amp;_CC_TOO_MANY_PICTURES_WERE_REQUESTED_3E5B04" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Too many pictures were requested. Please try again later.]]></key>
+                <key id="coursecreator&amp;_CC_TRUE_F827CF" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[True]]></key>
                 <key id="coursecreator&amp;_CC_TRUE_OR_FALSE_DF66ED" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[True or false]]></key>
                 <key id="coursecreator&amp;_CC_TRY_AGAIN_F915A9" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Try again]]></key>
                 <key id="coursecreator&amp;_CC_TURN_YOUR_VIDEOS_AUDIO_PDFS_WORD_D84B0C" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Turn your videos, audio, PDFs, Word documents, PowerPoint presentations, pictures and text files into a SCORM package. Each file becomes one lesson that tells the LMS when the learner has completed it. You can then add the package to a course straight away, or download it and upload it as a SCORM learning object, like any other SCORM package.]]></key>

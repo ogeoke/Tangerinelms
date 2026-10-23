@@ -201,6 +201,7 @@
             if (cards[bad]) cards[bad].node.scrollIntoView({block: 'center', behavior: 'smooth'});
             return;
         }
+        if (cfg.made > 0 && !w.confirm(tr('These questions were already put in a test. Make another new test with them?'))) return;
         flush().then(function () {
             var form = document.getElementById('cct-make');
             form.querySelector('[name="title"]').value = title || cfg.defaultTitle;

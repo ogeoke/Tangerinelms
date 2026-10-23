@@ -1,0 +1,62 @@
+# Render Blueprint for the throwaway Tangerine365 AI demo: the demo itself (built from the Dockerfile of this branch) and a MySQL database for it.
+# Invented data only and a pretend AI inside the image: no real key, ever. Read demo/README-RENDER.md first.
+#
+# Use it: render.com > New + > Blueprint > connect ogeoke/tangerinelms, branch test/railway-demo > Apply.
+# Render makes the two services below and fills in every password itself (generateValue); you read the two demo passwords afterwards in the
+# web service's Environment tab (DEMO_ADMIN_PASSWORD, DEMO_LEARNER_PASSWORD).
+#
+# NOT TRIED ON RENDER from where this was written. Check the first deploy's logs; demo/README-RENDER.md lists what to do if one setting is not accepted.
+services:
+  # the database: Render has no managed MySQL, so it is the official MySQL image as a private service (reachable only from your other services)
+  - type: pserv
+    name: demo-mysql
+    runtime: image
+    image:
+      url: docker.io/library/mysql:8.0
+    plan: starter             # the cheapest paid size (Render has no free database or free private service); the options below keep MySQL small enough for it
+    # Render's Docker Command replaces the image's start script too, so the command calls it itself (it sets up the passwords and the database at the first start).
+    # The data folder is a folder inside the disk, not the disk's top (a new disk has a lost+found folder, which MySQL refuses to start beside)
+    dockerCommand: docker-entrypoint.sh mysqld --datadir=/data/mysql --innodb-buffer-pool-size=64M --performance-schema=OFF --max-connections=30
+    disk:
+      name: demo-mysql-data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: MYSQL_ROOT_PASSWORD
+        generateValue: true
+      - key: MYSQL_DATABASE
+        value: demo
+      - key: MYSQL_USER
+        value: demo
+      - key: MYSQL_PASSWORD
+        generateValue: true
+
+  # the demo: the LMS with the AI plugins and the pretend AI, built on an empty database at its first start (two to four minutes)
+  - type: web
+    name: tangerine-demo
+    runtime: docker
+    branch: test/railway-demo
+    dockerfilePath: ./Dockerfile
+    plan: free                # the cheapest: free. It goes to sleep after a while without visitors and takes about a minute to wake; the data is in the database, so it stays. If the first build runs out of memory, change this to starter and deploy again.
+    healthCheckPath: /
+    envVars:
+      - key: MYSQLHOST
+        fromService:
+          type: pserv
+          name: demo-mysql
+          property: host
+      - key: MYSQLPORT
+        value: "3306"
+      - key: MYSQLUSER
+        value: demo
+      - key: MYSQLPASSWORD
+        fromService:
+          type: pserv
+          name: demo-mysql
+          envVarKey: MYSQL_PASSWORD
+      - key: MYSQLDATABASE
+        value: demo
+      - key: DEMO_ADMIN_PASSWORD
+        generateValue: true
+      - key: DEMO_LEARNER_PASSWORD
+        generateValue: true

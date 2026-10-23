@@ -611,15 +611,38 @@
         w.onbeforeunload = null;
         form.submit();
     }
-    function createCourse() {
-        CCE.flush().then(function () {
-            var problems = [];
-            if (!S.outline.title.trim()) problems.push(tr('The course needs a title.'));
-            S.outline.modules.forEach(function (m, i) { if (!m.lessons.length) problems.push(tr('Module {n} has no lessons. Add a lesson or remove the module.', {'{n}': i + 1})); });
-            if (problems.length) { say(problems[0]); return; }
-            if (!w.confirm(tr('Create this course now? It is made closed, in preparation status, and you can keep editing it in the course administration.'))) return;
-            submitForm('ccx-create-form');
-        }).catch(function (err) { say(err.message); });
+    function createCourse(e) {
+        var anchor = e.currentTarget;
+        closePicker();
+        function go(as, version) {
+            closePicker();
+            CCE.flush().then(function () {
+                var problems = [];
+                if (!S.outline.title.trim()) problems.push(tr('The course needs a title.'));
+                S.outline.modules.forEach(function (m, i) { if (!m.lessons.length) problems.push(tr('Module {n} has no lessons. Add a lesson or remove the module.', {'{n}': i + 1})); });
+                if (problems.length) { say(problems[0]); return; }
+                if (!w.confirm(tr('Create this course now? It is made closed, in preparation status.'))) return;
+                submitForm('ccx-create-form', {as: as, scorm_version: version});
+            }).catch(function (err) { say(err.message); });
+        }
+        function choice(title, hint, as, version) {
+            return el('button', {type: 'button', class: 'ccx-pick', onclick: function () { go(as, version); }}, [el('span', {text: title}), el('small', {class: 'ccx-hint', text: hint})]);
+        }
+        var options = cfg.scorm ? [
+            choice(tr('A SCORM course (SCORM 1.2)'), tr('The lessons become one SCORM package in the course. Tracked by the LMS like any SCORM. Works in every SCORM player.'), 'scorm', '1.2'),
+            choice(tr('A SCORM course (SCORM 2004)'), tr('The same, as a SCORM 2004 package.'), 'scorm', '2004')
+        ] : [];
+        options.push(choice(tr('Lesson pages in the LMS'), tr('Each lesson is an HTML page of the course, which you can also edit in the course administration.'), 'pages', '1.2'));
+        ui.picker = el('div', {class: 'ccx-picker is-small', role: 'dialog', 'aria-label': tr('Create the course as')}, [el('div', {class: 'ccx-pickhead'}, [el('strong', {text: tr('Create the course as')}), CCE.iconButton('x', tr('Close'), closePicker)]),
+            el('div', {class: 'ccx-pickgrid is-one'}, options)]);
+        document.body.appendChild(ui.picker);
+        var r = anchor.getBoundingClientRect();
+        ui.picker.style.top = (r.bottom + w.scrollY + 8) + 'px';
+        ui.picker.style.left = Math.max(8, Math.min(r.left + w.scrollX, w.innerWidth - ui.picker.offsetWidth - 12)) + 'px';
+        setTimeout(function () { document.addEventListener('mousedown', outside, true); document.addEventListener('keydown', esc, true); }, 0);
+        function outside(ev) { if (ui.picker && !ui.picker.contains(ev.target)) closePicker(); }
+        function esc(ev) { if (ev.key === 'Escape') { closePicker(); anchor.focus(); } }
+        ui.pickerOff = function () { document.removeEventListener('mousedown', outside, true); document.removeEventListener('keydown', esc, true); };
     }
     function exportScorm(e) {
         var anchor = e.currentTarget;

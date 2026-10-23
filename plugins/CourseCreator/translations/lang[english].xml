@@ -535,6 +535,7 @@
                 <key id="coursecreator&amp;_CC_THE_FILE_IS_LARGER_THAN_N_MB_B1B068" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[The file is larger than {n} MB.]]></key>
                 <key id="coursecreator&amp;_CC_THE_FILE_IS_NOT_THE_KIND_OF_VIDE_D0F93B" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[The file is not the kind of video its name says.]]></key>
                 <key id="coursecreator&amp;_CC_THE_FILE_IS_TOO_LARGE_ONCE_UNPAC_08CC37" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[The file is too large once unpacked.]]></key>
+                <key id="coursecreator&amp;_CC_THE_FILE_SERVICE_DID_NOT_ACCEPT_BB305F" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[The file service did not accept the package.]]></key>
                 <key id="coursecreator&amp;_CC_THE_FILE_WAS_ATTACHED_LEARNERS_W_F77C94" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[The file was attached. Learners will download it from the course.]]></key>
                 <key id="coursecreator&amp;_CC_THE_FILE_WAS_REMOVED_14FECE" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[The file was removed.]]></key>
                 <key id="coursecreator&amp;_CC_THE_FILES_ARE_LARGER_THAN_THIS_S_1197D7" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[The files are larger than this server accepts ({mb} MB in all).]]></key>
@@ -635,7 +636,6 @@
                 <key id="coursecreator&amp;_CC_THIS_PACKAGE_WAS_ALREADY_ADDED_T_D7B9F2" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[This package was already added to that course.]]></key>
                 <key id="coursecreator&amp;_CC_THIS_SERVER_ACCEPTS_UPLOADS_OF_U_DDD45C" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[This server accepts uploads of up to {n} MB.]]></key>
                 <key id="coursecreator&amp;_CC_THIS_SITE_DOES_NOT_ACCEPT_1_FILE_48F4D9" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[This site does not accept .{1} files as uploads.]]></key>
-                <key id="coursecreator&amp;_CC_THIS_SITE_KEEPS_COURSE_FILES_OUT_330C39" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[This site keeps course files outside the server, which the converter cannot write to. Download the package and upload it to the course as a SCORM object.]]></key>
                 <key id="coursecreator&amp;_CC_THREE_COLUMNS_63BD7D" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Three columns]]></key>
                 <key id="coursecreator&amp;_CC_TICK_AT_LEAST_ONE_ANSWER_F20B4B" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Tick at least one answer.]]></key>
                 <key id="coursecreator&amp;_CC_TICK_AT_LEAST_ONE_QUESTION_3AA3F6" attributes="" save_date="2026-10-19 00:00:00"><![CDATA[Tick at least one question.]]></key>

@@ -115,9 +115,17 @@ class ScormDbWriter
     public function addToCourse(int $courseId, int $idscorm_package, string $title, int $userId): int
     {
         $this->load();
+        // a SCORM learning object of the LMS points at the ORGANIZATION of the package (the LMS's own getMultipleResource turns a package into its organizations), not at
+        // the package: the two numbers are the same only while both tables have been counting in step
+        $row = sql_fetch_row(sql_query('SELECT o.idscorm_organization FROM %lms_scorm_organizations o JOIN %lms_scorm_package p ON p.idscorm_package = o.idscorm_package'
+            . ' WHERE o.idscorm_package = ' . (int)$idscorm_package . ' ORDER BY (o.org_identifier = p.defaultOrg) DESC, o.idscorm_organization LIMIT 1'));
+        $idscorm_organization = (int)($row[0] ?? 0);
+        if ($idscorm_organization <= 0) {
+            return 0;
+        }
         $organisation = new \OrgDirDb($courseId);
 
-        return (int)$organisation->addItem(0, $title, 'scormorg', $idscorm_package, '0', '0', $userId, '1.0', '_DIFFICULT_MEDIUM', '', '', '', '', date('Y-m-d H:i:s'));
+        return (int)$organisation->addItem(0, $title, 'scormorg', $idscorm_organization, '0', '0', $userId, '1.0', '_DIFFICULT_MEDIUM', '', '', '', '', date('Y-m-d H:i:s'));
     }
 
     /** Undoes an import: the rows of the package, and the extracted files when a folder is given. Uses the LMS's own undo. */

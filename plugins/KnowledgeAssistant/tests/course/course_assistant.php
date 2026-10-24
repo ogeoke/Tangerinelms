@@ -462,7 +462,7 @@ $service->ask(5, 7, '', 'summary');
 $provider->reply = json_encode(['questions' => [['question' => 'Q?', 'options' => ['a', 'b', 'c', 'd'], 'answer' => 0, 'explanation' => 'e'], ['question' => 'Q2?', 'options' => ['a', 'b', 'c', 'd'], 'answer' => 1, 'explanation' => 'e'], ['question' => 'Q3?', 'options' => ['a', 'b', 'c', 'd'], 'answer' => 2, 'explanation' => 'e']]]);
 try { $service->ask(5, 7, '', 'quiz'); } catch (Throwable $e) { }
 $sys = array_map(function ($c) { return $c[0]['content']; }, $provider->calls);
-check('language: the answer is asked to follow the language of the learner\'s question, the summary and the quiz the language of the course material', strpos($sys[0], "Answer in the language of the learner's question") !== false && strpos($sys[1], 'Write in the language of the course material') !== false && strpos($sys[count($sys) - 1], 'in the language of the course material') !== false);
+check('language: the answer is asked to follow the language of the learner\'s question, the summary and the quiz the language of the course material', strpos($sys[0], "Answer in the language of the learner's question") !== false && strpos($sys[1], 'Write the whole summary in the language the course material is written in') !== false && strpos($sys[count($sys) - 1], 'Write the questions, the options and the explanations in the language the course material is written in') !== false);
 $d30 = \Plugin\KnowledgeAssistant\Course\Memory\ConversationMemory::days();
 Get::$settings['knowledgeassistant_course_memory_days'] = '0';
 $d0 = [\Plugin\KnowledgeAssistant\Course\Memory\ConversationMemory::days(), \Plugin\KnowledgeAssistant\Course\Memory\ConversationMemory::enabled()];
@@ -757,6 +757,27 @@ foreach ($all as $file) {
 }
 check('plugin: the course help uses no code from the Knowledge Repository, the Course Creator or Admin Insights', $offenders === [], implode(', ', $offenders));
 check('plugin: the check above really looked at the files of the course help', $scanned > 8, 'files looked at: ' . $scanned);
+
+// the language of a quiz and of a summary is the LMS's current language, whatever the language of the material
+if (!class_exists('Lang', false)) {
+    class Lang
+    {
+        public static $code = 'spanish';
+
+        public static function get()
+        {
+            return self::$code;
+        }
+    }
+}
+$ruleQuiz = \Plugin\KnowledgeAssistant\Course\Service\CourseAssistantService::languageRule('quiz');
+$ruleSummary = \Plugin\KnowledgeAssistant\Course\Service\CourseAssistantService::languageRule('summary');
+check('language: a quiz is written in the current system language of the LMS', strpos($ruleQuiz, 'in Spanish') !== false && strpos($ruleQuiz, 'even when the course material is in another language') !== false, $ruleQuiz);
+check('language: a summary is written in the current system language of the LMS', strpos($ruleSummary, 'in Spanish') !== false);
+\Lang::$code = 'english';
+check('language: with English chosen the quiz is asked for in English', strpos(\Plugin\KnowledgeAssistant\Course\Service\CourseAssistantService::languageRule('quiz'), 'in English, the language the learner has chosen') !== false);
+\Lang::$code = 'bad<code>';
+check('language: a language code that is not a plain name is not put in the instruction', strpos(\Plugin\KnowledgeAssistant\Course\Service\CourseAssistantService::languageRule('quiz'), 'bad') === false);
 
 echo "\n$passed passed, $failed failed\n";
 exit($failed === 0 ? 0 : 1);

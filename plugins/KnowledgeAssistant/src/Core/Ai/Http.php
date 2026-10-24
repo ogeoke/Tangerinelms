@@ -14,6 +14,22 @@ final class Http
     public static $streamTransport = null;
 
     /**
+     * Writes one line to the PHP error log when a call to an AI service did not connect, so an administrator can see WHY: "could not be reached" alone does not say whether
+     * it was the name lookup, the connection, the certificate or the time. Only the host name, the HTTP status, the cURL number and the cURL message are written: never the
+     * path or query of the address, a key, a header or any text of a conversation. Silent while a test has replaced the transport.
+     */
+    public static function logFailure(string $where, string $url, int $status, int $errno, string $error): void
+    {
+        if (self::$transport !== null || self::$streamTransport !== null) {
+            return;
+        }
+        $host = (string)(parse_url($url, PHP_URL_HOST) ?: 'unknown');
+        $error = (string)preg_replace('/([?&](?:key|api[-_]?key|token)=)[^&\s]+/i', '$1[hidden]', $error);
+        $error = (string)preg_replace('/(sk-|Bearer\s+)[A-Za-z0-9_\-]{8,}/', '$1[hidden]', $error);
+        error_log(sprintf('[KnowledgeAssistant] AI request did not connect (%s): host=%s http=%d curl_errno=%d curl_error=%s', $where, $host, $status, $errno, mb_substr(trim($error), 0, 200)));
+    }
+
+    /**
      * @param string[] $headers "Name: value" lines
      * @param array    $options  'resolve' => ["host:port:ip"] pins the call to an address already checked, 'allow_http' => true lets it use plain http
      *

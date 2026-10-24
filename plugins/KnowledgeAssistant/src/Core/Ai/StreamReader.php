@@ -88,6 +88,9 @@ final class StreamReader
         if ($failure !== null) {
             throw new AiException($text === '' ? 'The AI provider returned an error.' : 'The AI provider stopped before it finished.');
         }
+        if (!$stopped && ($reply['status'] === 0 || $reply['errno'] !== 0)) {
+            Http::logFailure('streamed answer', $url, (int)$reply['status'], (int)$reply['errno'], (string)$reply['error']);
+        }
         if (!$stopped && ($reply['status'] < 200 || $reply['status'] >= 300)) {
             throw new AiException($reply['status'] === 429 ? 'The AI provider rate limit was reached.' : ($reply['status'] === 0 ? 'The AI provider could not be reached.' : 'The AI provider returned an error.'));
         }

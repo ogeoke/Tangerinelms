@@ -134,6 +134,7 @@ abstract class HttpProvider implements AiProviderInterface, StreamingProviderInt
         [$url, $headers, $payload] = $this->chatRequest([['role' => 'system', 'content' => 'You are performing a connectivity test.'], ['role' => 'user', 'content' => 'Reply with OK.']], 256);
         $reply = Http::postJson($url, $headers, $payload, 5, $this->testTimeout(), $this->httpOptions());
         if ($reply['body'] === false || $reply['error'] !== '') {
+            Http::logFailure('connection test', $url, $reply['status'], $reply['errno'], $reply['error']);
             return $this->testResult(false, 'failed', $reply['errno'] === 28 ? 'The provider did not respond before the request timed out.' : 'The application could not reach the AI provider.',
                 ['http_status' => $reply['status'], 'curl_errno' => $reply['errno'], 'error' => $reply['error']]);
         }
@@ -152,6 +153,8 @@ abstract class HttpProvider implements AiProviderInterface, StreamingProviderInt
     {
         $reply = Http::postJson($url, $headers, $payload, $connectTimeout, $timeout, $this->httpOptions());
         if ($reply['body'] === false || $reply['error'] !== '') {
+            Http::logFailure('request', $url, $reply['status'], $reply['errno'], $reply['error']);
+
             throw new AiException('The AI provider could not be reached.');
         }
         $decoded = json_decode((string)$reply['body'], true);

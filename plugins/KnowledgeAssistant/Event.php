@@ -175,3 +175,18 @@ Events::listen('knowledge.repository.widget', static function (): void {
 
     include __DIR__ . '/Features/appLms/views/knowledgeassistant/_widget.php';
 });
+
+// The Settings button of the Plugin Manager opens the settings screen of this plugin (the one with its own help texts and connection test) instead of the plain form
+// the LMS makes for every plugin. Both show the same stored settings. Without the permission to manage them the plain form is still what the administrator gets.
+Events::listen('adm.pluginmanager.settings_page', static function ($event): void {
+    if ((string)($event['plugin'] ?? '') !== 'KnowledgeAssistant') {
+        return;
+    }
+    try {
+        if (checkPerm('manage_settings', true, 'knowledgeassistant', 'framework')) {
+            $event->setArgument('url', 'index.php?r=adm/knowledgeassistant/settings');
+        }
+    } catch (\Throwable $e) {
+        // the plain form is the fallback: a settings button must never break
+    }
+});

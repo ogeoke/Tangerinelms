@@ -5,6 +5,22 @@ $tr = static function (string $s, array $v = []): string {
 $ta = static function (string $s) use ($tr): string {
     return htmlspecialchars($tr($s), ENT_QUOTES, 'UTF-8');
 };
+/** the name of a field with its badge (Required, Optional, Sometimes required) and a tip that says what the field is for and what to enter; a field without a tip is just its name */
+$title = static function (string $label, string $field) use ($tr): string {
+    $e = static function (string $s): string {
+        return htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
+    };
+    $hint = \Plugin\KnowledgeAssistant\Core\Support\SettingsHints::for($field);
+    $html = '<span class="ka-field-title"><span class="ka-field-title__text">' . $e($label) . '</span>';
+    if ($hint !== null) {
+        $id = 'ka-tip-' . preg_replace('/[^a-z0-9_]/i', '', $field);
+        $html .= ($hint[0] === \Plugin\KnowledgeAssistant\Core\Support\SettingsHints::FIXED ? '' : '<span class="ka-badge ka-badge--' . $e($hint[0]) . '">' . $e(\Plugin\KnowledgeAssistant\Core\Support\SettingsHints::badge($hint[0])) . '</span>')
+            . '<button type="button" class="ka-tip" aria-describedby="' . $id . '" aria-label="' . $e($tr('What is this field for?') . ' ' . $label) . '"><span aria-hidden="true">i</span></button>'
+            . '<span role="tooltip" id="' . $id . '" class="ka-tip__bubble">' . $e($hint[1]) . '</span>';
+    }
+
+    return $html . '</span>';
+};
 ?>
 <?php echo getContentHeader($tr('Knowledge Assistant Settings'), [['label' => $tr('Knowledge AI Assistant'), 'url' => 'index.php?r=adm/knowledgeassistant/show'], ['label' => $tr('Settings'), 'url' => '#']], $tr('Configure the server-side AI provider and grounded response limits.'), []); ?>
 <?php $active = 'settings';
@@ -28,23 +44,23 @@ include __DIR__ . '/_tabs.php'; ?>
 <form class="ka-card ka-settings" method="post" action="index.php?r=adm/knowledgeassistant/savesettings">
     <input type="hidden" name="authentic_request"
            value="<?= htmlspecialchars($authenticRequest, ENT_QUOTES, 'UTF-8') ?>">
-    <label><?= $tr('All AI features') ?><select name="ai_enabled">
+    <label><?= $title($tr('All AI features'), 'ai_enabled') ?><select name="ai_enabled">
             <option value="on" <?= ($settings['ai_enabled'] ?? 'on') === 'on' ? 'selected' : '' ?>><?= $tr('On') ?></option>
             <option value="off" <?= ($settings['ai_enabled'] ?? 'on') === 'off' ? 'selected' : '' ?>><?= $tr('Off') ?></option>
         </select><small><?= $tr('The one switch for the knowledge chat, the course help, the SCORM Builder and Admin Insights. Off stops all of them at once.') ?></small></label>
-    <label><?= $tr('Knowledge chat') ?><select name="enabled">
+    <label><?= $title($tr('Knowledge chat'), 'enabled') ?><select name="enabled">
             <option value="on" <?= $settings['enabled'] === 'on' ? 'selected' : '' ?>><?= $tr('On') ?></option>
             <option value="off" <?= $settings['enabled'] === 'off' ? 'selected' : '' ?>><?= $tr('Off') ?></option>
         </select><small><?= $tr('The chat over the Knowledge Repository and the courses.') ?></small></label>
     <?php $currentProvider = \Plugin\KnowledgeAssistant\Core\Support\Settings::canonical((string)$settings['provider']) ?: 'openai'; ?>
-    <label><?= $tr('Provider') ?><select name="provider">
+    <label><?= $title($tr('Provider'), 'provider') ?><select name="provider">
             <?php foreach (\Plugin\KnowledgeAssistant\Core\Ai\ProviderFactory::providers() as $providerKey => $providerName): ?>
                 <option value="<?= htmlspecialchars($providerKey, ENT_QUOTES, 'UTF-8') ?>" <?= $currentProvider === $providerKey ? 'selected' : '' ?>><?= htmlspecialchars($tr($providerName), ENT_QUOTES, 'UTF-8') ?></option>
             <?php endforeach; ?>
         </select><small><?= $tr('The same provider, key and model are used by the knowledge chat, the course help, the SCORM Builder and Admin Insights. Azure OpenAI, OpenAI-compatible services and local models (Ollama ...) also need their address, below. Changing the provider keeps no key from the old one: enter the key for the new provider.') ?></small></label>
-    <label><?= $tr('API Key') ?><input type="password" name="api_key" value="" autocomplete="new-password"
+    <label><?= $title($tr('API Key'), 'api_key') ?><input type="password" name="api_key" value="" autocomplete="new-password"
                          placeholder="<?= $ta('Leave blank to keep the current key') ?>"><small><?= $tr('The stored key is never returned to this page.') ?></small><small class="ka-provider-unsaved" hidden><?= $tr('Save the settings before testing a newly entered API key.') ?></small></label>
-    <label><?= $tr('Model') ?><input type="text" name="model" value="<?= htmlspecialchars($settings['model'], ENT_QUOTES, 'UTF-8') ?>"
+    <label><?= $title($tr('Model'), 'model') ?><input type="text" name="model" value="<?= htmlspecialchars($settings['model'], ENT_QUOTES, 'UTF-8') ?>"
                        maxlength="80"></label>
     <?php foreach (\Plugin\KnowledgeAssistant\Core\Support\SettingsSchema::groups() as $groupTitle => $group): ?>
         <fieldset class="ka-settings-group">
@@ -53,7 +69,7 @@ include __DIR__ . '/_tabs.php'; ?>
             <?php foreach ($group['fields'] as $fieldName => $field):
                 $locked = in_array($fieldName, \Plugin\KnowledgeAssistant\Core\Support\SettingsSchema::PLATFORM_ONLY, true) && !\Plugin\KnowledgeAssistant\Core\Usage\UsageAccess::currentUserAllowed();
                 $value = (string)($settings[$fieldName] ?? ''); ?>
-                <label><?= htmlspecialchars($field['label'], ENT_QUOTES, 'UTF-8') ?>
+                <label><?= $title($field['label'], $fieldName) ?>
                     <?php if ($field['type'] === 'onoff'): ?>
                         <select name="<?= $fieldName ?>" <?= $locked ? 'disabled' : '' ?>>
                             <option value="on" <?= $value === 'on' ? 'selected' : '' ?>><?= $tr('On') ?></option>
@@ -77,32 +93,32 @@ include __DIR__ . '/_tabs.php'; ?>
             <?php endforeach; ?>
         </fieldset>
     <?php endforeach; ?>
-    <label><?= $tr('Maximum Sources') ?><input type="number" name="max_sources" min="1" max="12"
+    <label><?= $title($tr('Maximum Sources'), 'max_sources') ?><input type="number" name="max_sources" min="1" max="12"
                                  value="<?= (int)$settings['max_sources'] ?>"></label>
-    <label><?= $tr('Maximum Response Tokens') ?><input type="number" name="max_tokens" min="100" max="4000"
+    <label><?= $title($tr('Maximum Response Tokens'), 'max_tokens') ?><input type="number" name="max_tokens" min="100" max="4000"
                                          value="<?= (int)$settings['max_tokens'] ?>"></label>
-    <label><?= $tr('Conversation History Messages') ?><input type="number" name="history_limit" min="0" max="12"
+    <label><?= $title($tr('Conversation History Messages'), 'history_limit') ?><input type="number" name="history_limit" min="0" max="12"
                                                value="<?= (int)$settings['history_limit'] ?>"></label>
-    <label><?= $tr('Show Sources') ?><select name="show_sources">
+    <label><?= $title($tr('Show Sources'), 'show_sources') ?><select name="show_sources">
             <option value="on" <?= $settings['show_sources'] === 'on' ? 'selected' : '' ?>><?= $tr('On') ?></option>
             <option value="off" <?= $settings['show_sources'] === 'off' ? 'selected' : '' ?>><?= $tr('Off') ?></option>
         </select></label>
-    <label><?= $tr('Strict Grounded Mode') ?><select name="grounded_mode">
+    <label><?= $title($tr('Strict Grounded Mode'), 'grounded_mode') ?><select name="grounded_mode">
             <option value="on" selected><?= $tr('On') ?></option>
         </select><small><?= $tr('Version 1 intentionally supports repository-only grounding.') ?></small></label>
-    <label><?= $tr('High Confidence Score') ?><input type="number" name="confidence_high" min="10" max="100"
+    <label><?= $title($tr('High Confidence Score'), 'confidence_high') ?><input type="number" name="confidence_high" min="10" max="100"
                                        value="<?= (int)$settings['confidence_high'] ?>"><small><?= $tr('Exact FAQ matches score at least 40.') ?></small></label>
-    <label><?= $tr('Medium Confidence Score') ?><input type="number" name="confidence_medium" min="4" max="100"
+    <label><?= $title($tr('Medium Confidence Score'), 'confidence_medium') ?><input type="number" name="confidence_medium" min="4" max="100"
                                          value="<?= (int)$settings['confidence_medium'] ?>"></label>
-    <label><?= $tr('Related Fallback Score') ?><input type="number" name="confidence_related" min="1" max="100"
+    <label><?= $title($tr('Related Fallback Score'), 'confidence_related') ?><input type="number" name="confidence_related" min="1" max="100"
                                         value="<?= (int)$settings['confidence_related'] ?>"></label>
-    <label><?= $tr('Maximum Related Items') ?><input type="number" name="related_limit" min="1" max="5"
+    <label><?= $title($tr('Maximum Related Items'), 'related_limit') ?><input type="number" name="related_limit" min="1" max="5"
                                        value="<?= (int)$settings['related_limit'] ?>"></label>
-    <label><?= $tr('Follow-up Suggestions') ?><select name="follow_ups_enabled">
+    <label><?= $title($tr('Follow-up Suggestions'), 'follow_ups_enabled') ?><select name="follow_ups_enabled">
             <option value="on" <?= $settings['follow_ups_enabled'] === 'on' ? 'selected' : '' ?>><?= $tr('On') ?></option>
             <option value="off" <?= $settings['follow_ups_enabled'] === 'off' ? 'selected' : '' ?>><?= $tr('Off') ?></option>
         </select></label>
-    <label><?= $tr('Maximum Follow-ups') ?><input type="number" name="follow_up_limit" min="1" max="3"
+    <label><?= $title($tr('Maximum Follow-ups'), 'follow_up_limit') ?><input type="number" name="follow_up_limit" min="1" max="3"
                                     value="<?= (int)$settings['follow_up_limit'] ?>"></label>
     <button class="forma-button" type="submit"><?= $tr('Save Settings') ?></button>
 </form>

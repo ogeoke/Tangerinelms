@@ -143,6 +143,17 @@ class PluginmanagerAdmController extends AdmController
     public function showSettings()
     {
         $plugin = FormaLms\lib\Get::req('plugin');
+
+        // a plugin that has a settings screen of its own says where it is; the Settings button then opens that screen instead of the plain form of the LMS
+        // (the plain form stays reachable with &plain=1). Only an address inside the LMS is followed.
+        if (FormaLms\lib\Get::req('plain', DOTY_INT, 0) !== 1) {
+            $own = Events::trigger('adm.pluginmanager.settings_page', ['plugin' => (string) $plugin, 'url' => '']);
+            $ownUrl = is_array($own) || $own instanceof ArrayAccess ? (string) ($own['url'] ?? '') : '';
+            if ($ownUrl !== '' && strpos($ownUrl, 'index.php?r=') === 0) {
+                Util::jump_to($ownUrl);
+            }
+        }
+
         $settingAdm = new SettingAdm();
         $pg_adm = new PluginmanagerAdm();
         $plugin_info = $pg_adm->getPluginFromDB($plugin, 'name');

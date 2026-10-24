@@ -31,6 +31,7 @@ final class OpenAiProvider implements AiProviderInterface, EmbeddingProviderInte
         $status = (int)curl_getinfo($curl, CURLINFO_HTTP_CODE);
         curl_close($curl);
         if ($body === false || $error !== '') {
+            Http::logFailure('connection test', 'https://api.openai.com/v1/chat/completions', $status, $errno, $error);
             return $this->testResult(false, 'failed', $errno === 28 ? 'The provider did not respond before the request timed out.' : 'The application could not reach the AI provider.', ['http_status' => $status, 'curl_errno' => $errno, 'error' => $error]);
         }
         $decoded = json_decode((string)$body, true);
@@ -59,9 +60,14 @@ final class OpenAiProvider implements AiProviderInterface, EmbeddingProviderInte
         curl_setopt_array($curl, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_CONNECTTIMEOUT => 10, CURLOPT_TIMEOUT => 45, CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . $this->apiKey, 'Content-Type: application/json'], CURLOPT_POSTFIELDS => json_encode($payload)]);
         $body = curl_exec($curl);
         $error = curl_error($curl);
+        $errno = curl_errno($curl);
         $status = (int)curl_getinfo($curl, CURLINFO_HTTP_CODE);
         curl_close($curl);
-        if ($body === false || $error !== '') throw new AiException('The AI provider could not be reached.');
+        if ($body === false || $error !== '') {
+            Http::logFailure('chat', 'https://api.openai.com/v1/chat/completions', $status, $errno, $error);
+
+            throw new AiException('The AI provider could not be reached.');
+        }
         $decoded = json_decode($body, true);
         if ($status < 200 || $status >= 300 || !is_array($decoded)) throw new AiException($status === 429 ? 'The AI provider rate limit was reached.' : 'The AI provider returned an error.');
         $text = trim((string)($decoded['choices'][0]['message']['content'] ?? ''));
@@ -91,9 +97,14 @@ final class OpenAiProvider implements AiProviderInterface, EmbeddingProviderInte
         curl_setopt_array($curl, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_CONNECTTIMEOUT => 10, CURLOPT_TIMEOUT => 60, CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . $this->apiKey, 'Content-Type: application/json'], CURLOPT_POSTFIELDS => json_encode($payload)]);
         $body = curl_exec($curl);
         $error = curl_error($curl);
+        $errno = curl_errno($curl);
         $status = (int)curl_getinfo($curl, CURLINFO_HTTP_CODE);
         curl_close($curl);
-        if ($body === false || $error !== '') throw new AiException('The AI provider could not be reached.');
+        if ($body === false || $error !== '') {
+            Http::logFailure('embeddings', 'https://api.openai.com/v1/embeddings', $status, $errno, $error);
+
+            throw new AiException('The AI provider could not be reached.');
+        }
         $decoded = json_decode($body, true);
         if ($status < 200 || $status >= 300 || !is_array($decoded) || !isset($decoded['data'])) throw new AiException($status === 429 ? 'The AI provider rate limit was reached.' : 'The AI provider returned an error.');
         $vectors = [];

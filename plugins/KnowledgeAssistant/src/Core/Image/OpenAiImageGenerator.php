@@ -60,6 +60,7 @@ final class OpenAiImageGenerator implements ImageGeneratorInterface
         $headers = $this->apiKey !== '' ? ['Authorization: Bearer ' . $this->apiKey] : [];
         $reply = Http::postJson($url . '/images/generations', $headers, $this->payload($prompt, $shape), 10, $this->timeout, $options);
         if ($reply['body'] === false || $reply['status'] === 0) {
+            Http::logFailure('picture', $url . '/images/generations', (int)$reply['status'], (int)$reply['errno'], (string)$reply['error']);
             throw new AiException($reply['errno'] === 28 ? 'The picture service did not answer in time. Please try again.' : 'The picture service could not be reached.');
         }
         $decoded = json_decode((string)$reply['body'], true);

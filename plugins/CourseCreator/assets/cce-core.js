@@ -77,7 +77,7 @@
         sparkles: '<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/>',
         alert: '<path d="M12 3l10 18H2zM12 10v5M12 18h.01"/>', menu: '<path d="M4 6h16M4 12h16M4 18h16"/>', chevright: '<path d="M9 6l6 6-6 6"/>', module: '<path d="M3 7l9-4 9 4-9 4zM3 12l9 4 9-4M3 17l9 4 9-4"/>',
         lesson: '<path d="M5 4h11l3 3v13H5z"/><path d="M8 11h8M8 15h8"/>', phone: '<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>', desktop: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
-        undo: '<path d="M9 7L4 12l5 5M4 12h10a6 6 0 0 1 0 12"/>', info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>'
+        undo: '<path d="M9 7L4 12l5 5M4 12h10a6 6 0 0 1 0 12"/>', lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>'
     };
     CCE.icon = function (name, size) {
         var s = size || 18;
@@ -162,7 +162,7 @@
     }
     function outlinePayload() {
         return pack({
-            title: S.outline.title, description: S.outline.description, objectives: S.outline.objectives,
+            title: S.outline.title, description: S.outline.description, objectives: S.outline.objectives, lock: !!S.outline.lock,
             modules: S.outline.modules.map(function (m) { return {title: m.title, lessons: m.lessons.map(function (l) { return {lid: l.lid, title: l.title, summary: l.summary || ''}; })}; })
         });
     }

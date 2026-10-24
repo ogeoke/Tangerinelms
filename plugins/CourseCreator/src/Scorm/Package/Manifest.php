@@ -70,6 +70,13 @@ final class Manifest
             $w->writeAttribute('identifierref', 'RES-' . ($i + 1));
             $w->writeAttribute('isvisible', 'true');
             $w->writeElement('title', $item['title']);
+            if (!$is2004 && !empty($item['requires'])) {
+                // SCORM 1.2 prerequisites: the LMS keeps the lesson locked until the one named here is completed
+                $w->startElement('adlcp:prerequisites');
+                $w->writeAttribute('type', 'aicc_script');
+                $w->text((string)$item['requires']);
+                $w->endElement();
+            }
             $w->endElement();
         }
         if ($group !== '') {

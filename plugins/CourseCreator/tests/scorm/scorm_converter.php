@@ -24,6 +24,16 @@ spl_autoload_register(static function (string $class): void {
 });
 
 require_once __DIR__ . '/../../../KnowledgeAssistant/src/Core/Support/Text.php';   // the texts of the screens go through it
+require_once __DIR__ . '/../../../KnowledgeAssistant/src/Core/Support/Signature.php';   // the forms carry the LMS's signature field (a stand-in for its Util below)
+if (!class_exists('Util', false)) {
+    class Util
+    {
+        public static function getSignature()
+        {
+            return 'test-signature';
+        }
+    }
+}
 require_once __DIR__ . '/../../src/Support/CurrentCourse.php';   // the importer makes the course the current one while it adds the package
 use FormaLms\lib\Get;
 use Plugin\CourseCreator\Scorm\Convert\DocxConverter;

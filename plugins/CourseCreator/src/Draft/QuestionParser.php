@@ -83,12 +83,22 @@ final class QuestionParser
                 continue;
             }
             $type = is_string($item['type'] ?? null) ? strtolower(trim($item['type'])) : \Plugin\CourseCreator\Test\Questions::SINGLE;
-            $type = ['multiple_choice' => 'single', 'single_answer' => 'single', 'multiple_answers' => 'multiple', 'true_false' => 'truefalse', 'true/false' => 'truefalse'][$type] ?? $type;
+            $type = ['multiple_choice' => 'single', 'single_answer' => 'single', 'multiple_answers' => 'multiple', 'true_false' => 'truefalse', 'true/false' => 'truefalse', 'matching' => 'match', 'match_pairs' => 'match', 'fill_blank' => 'blank', 'fill_in_the_blank' => 'blank', 'fill_the_blank' => 'blank'][$type] ?? $type;
             if (!in_array($type, $types, true)) {
                 continue;
             }
             $correct = [];
-            if ($type === \Plugin\CourseCreator\Test\Questions::TRUEFALSE) {
+            $matches = [];
+            $options = [];
+            if ($type === \Plugin\CourseCreator\Test\Questions::MATCH) {
+                // pairs: each has a left and a right side, kept in the same order
+                foreach (is_array($item['pairs'] ?? null) ? $item['pairs'] : [] as $pair) {
+                    if (is_array($pair) && is_string($pair['left'] ?? null) && is_string($pair['right'] ?? null)) {
+                        $options[] = htmlspecialchars(self::clean($pair['left']), ENT_NOQUOTES, 'UTF-8');
+                        $matches[] = htmlspecialchars(self::clean($pair['right']), ENT_NOQUOTES, 'UTF-8');
+                    }
+                }
+            } elseif ($type === \Plugin\CourseCreator\Test\Questions::TRUEFALSE) {
                 $answer = $item['answer'] ?? ($item['correct'] ?? null);
                 $true = $answer === true || (is_string($answer) && in_array(strtolower(trim($answer)), ['true', 't', 'yes'], true));
                 $false = $answer === false || (is_string($answer) && in_array(strtolower(trim($answer)), ['false', 'f', 'no'], true));
@@ -104,14 +114,16 @@ final class QuestionParser
                     }
                 }
             }
-            $options = [];
-            foreach (is_array($item['options'] ?? null) ? $item['options'] : [] as $option) {
-                $options[] = is_array($option) ? '' : htmlspecialchars(self::clean($option), ENT_NOQUOTES, 'UTF-8');
+            if ($type !== \Plugin\CourseCreator\Test\Questions::MATCH) {
+                foreach (is_array($item['options'] ?? null) ? $item['options'] : [] as $option) {
+                    $options[] = is_array($option) ? '' : htmlspecialchars(self::clean($option), ENT_NOQUOTES, 'UTF-8');
+                }
             }
             $made = \Plugin\CourseCreator\Test\Questions::normalize([[
                 'type' => $type,
                 'question' => htmlspecialchars(self::clean($item['question'] ?? ''), ENT_NOQUOTES, 'UTF-8'),
                 'options' => $options,
+                'matches' => $matches,
                 'correct' => $correct,
                 'explanation' => htmlspecialchars(self::clean($item['explanation'] ?? ''), ENT_NOQUOTES, 'UTF-8'),
             ]], 1);
@@ -119,7 +131,7 @@ final class QuestionParser
                 continue;
             }
             $one = $made[0];
-            if ($one['options'] && preg_match(self::WEAK_OPTION, strip_tags(implode(' | ', $one['options'])))) {
+            if ($one['type'] !== \Plugin\CourseCreator\Test\Questions::MATCH && $one['options'] && preg_match(self::WEAK_OPTION, strip_tags(implode(' | ', $one['options'])))) {
                 continue;
             }
             $key = trim(mb_strtolower((string)preg_replace('/[^\p{L}\p{N}]+/u', ' ', strip_tags($one['question']))));

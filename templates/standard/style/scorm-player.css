@@ -1,0 +1,180 @@
+/* Tangerine365 SCORM PLAYER shell — load after lms-scormplayer.css AND
+   player_scorm/<template>/def_style.css in the LMS parent player document.
+   This is NOT a lesson/ZIP stylesheet. No runtime selectors are renamed.
+   The existing showhidetree() switches *_hiddentree classes; preserve them.
+   No generated lesson links, completion counts or course state. */
+#page_head {
+  --player-accent: var(--color-primary, #1f6f3d);
+  --player-ink: #202823;
+  --player-muted: #526058;
+  --player-line: #dce3df;
+  --player-soft: #f4f6f5;
+  --player-menu-width: 286px;
+  --player-gutter: 44px;
+  --player-menu-height: clamp(180px, 32vh, 260px);
+  margin: 0; padding: 0; height: 100vh; overflow: hidden;
+  background: white; color: var(--player-ink);
+  font-family: Inter, "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  font-size: 16px; line-height: 1.5; color-scheme: light;
+}
+@supports (background: color-mix(in srgb, white, black)) {
+  #page_head { --player-soft: color-mix(in srgb, var(--player-accent) 6%, white); }
+}
+#page_head *, #page_head *::before, #page_head *::after { box-sizing: border-box; }
+/* Layout stays compatible with the existing runtime's class swaps. */
+#page_head #treecontent.treecontent {
+  position: absolute; inset: 0 auto 0 0; width: var(--player-menu-width);
+  height: 100%; display: flex; flex-direction: column;
+  background: white; border-right: 1px solid var(--player-line); overflow: hidden;
+}
+#page_head #treecontent.treecontent_hiddentree {
+  position: absolute; width: 0; height: 0; overflow: hidden; visibility: hidden;
+}
+#page_head .menubox {
+  flex: 0 0 auto; padding: 26px 22px 20px; margin: 0;
+  background: white; border-top: 5px solid var(--player-accent);
+  border-bottom: 1px solid var(--player-line); text-align: left;
+  font-size: 15px; font-weight: 750; letter-spacing: .01em;
+}
+#page_head #treecontent > br { display: none; }
+#page_head #TreeContainer {
+  flex: 1 1 auto; min-height: 0; width: 100%; height: auto;
+  margin: 0; padding: 12px 12px 30px; overflow-y: auto; overflow-x: hidden;
+  font-size: 15px; scrollbar-width: thin; scrollbar-color: #85938a white;
+}
+/* Remove legacy striped backgrounds, preserve title markup and click handlers. */
+#page_head #TreeContainer .TreeRowClass {
+  position: relative; display: block; clear: both;
+  margin: 4px 0; padding: 0; border: 0; background: none;
+}
+#page_head #TreeContainer .TreeRowFolder {
+  display: block; margin: 20px 0 6px; padding: 10px 10px 6px;
+  background: none; border: 0; color: var(--player-muted);
+  font-size: 12px; font-weight: 750; line-height: 1.55;
+  letter-spacing: .045em; text-transform: uppercase; overflow-wrap: anywhere;
+}
+#page_head #TreeContainer .TreeRowFolder:first-child { margin-top: 0; }
+#page_head #TreeContainer .TreeRowClass > :is(a, span) {
+  position: relative; display: block; min-height: 48px;
+  padding: 13px 38px 13px 14px; border: 1px solid transparent;
+  border-radius: 10px; color: var(--player-ink); text-decoration: none;
+  font-weight: 500; line-height: 1.55; overflow-wrap: anywhere;
+}
+#page_head #TreeContainer a.RunningSco {
+  background: var(--player-soft); border-color: var(--player-line);
+  box-shadow: inset 3px 0 0 var(--player-accent);
+  color: var(--player-ink); font-weight: 750; text-decoration: none;
+}
+#page_head #TreeContainer a.notaccessible { color: var(--player-muted); }
+#page_head #TreeContainer a:focus-visible, #page_head #sep_command:focus-visible {
+  outline: 3px solid var(--player-ink); outline-offset: 2px; z-index: 2;
+}
+#page_head #TreeContainer a { transition: background-color .16s ease, box-shadow .16s ease; }
+@media (hover: hover) {
+  #page_head #TreeContainer a:hover { background: var(--player-soft); text-decoration: none; box-shadow: inset 0 0 0 1px var(--player-accent); }
+}
+/* Legacy status images remain available as the fallback and accessible names.
+   Modern engines replace their visual appearance with consistent CSS symbols. */
+#page_head #TreeContainer img.icoStatus { position: absolute; top: 17px; right: 12px; width: 17px; height: 17px; padding: 0; border: 0; }
+@supports selector(a:has(img)) {
+  #page_head #TreeContainer img.icoStatus {
+    width: 1px; height: 1px; padding: 0; overflow: hidden;
+    clip-path: inset(50%); /* keep original alt/title available to assistive technology */
+  }
+  #page_head #TreeContainer a:has(.icoStatus)::after {
+    content: ""; position: absolute; top: 18px; right: 13px; width: 15px; height: 15px;
+    border: 1.5px solid #85938a; border-radius: 50%;
+  }
+  #page_head #TreeContainer a:has(.icoCompleted)::after {
+    width: 8px; height: 14px; top: 16px; right: 16px; border: 0;
+    border-right: 2px solid var(--player-accent); border-bottom: 2px solid var(--player-accent);
+    border-radius: 0; transform: rotate(45deg);
+  }
+  #page_head #TreeContainer a:has(.icoIncomplete)::after { border: 2px solid var(--player-accent); border-style: solid dashed solid solid; }
+  #page_head #TreeContainer a:has(.icoLoked)::after { border-radius: 4px; width: 12px; height: 12px; top: 20px; right: 15px; }
+}
+/* Existing separator is now a proper 44px collapse control, not a 5px sliver.
+   The img stays in DOM because StdPlayer.js updates its src when toggling. */
+#page_head #separator.separator, #page_head #separator.separator_hiddentree {
+  position: absolute; top: 0; bottom: 0; left: var(--player-menu-width);
+  width: var(--player-gutter); height: 100%; overflow: visible;
+  background: var(--player-soft); border-right: 1px solid var(--player-line);
+}
+#page_head #separator.separator_hiddentree { left: 0; }
+#page_head #sep_command {
+  position: absolute; top: 16px; left: 0; display: flex;
+  align-items: center; justify-content: center; width: 44px; height: 44px;
+  border: 1px solid #85938a; border-radius: 10px; background: white;
+  color: var(--player-ink); text-decoration: none;
+}
+#page_head #sep_command img { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); border: 0; margin: 0; }
+#page_head #sep_command::before { content: ""; width: 9px; height: 9px; border-left: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); }
+#page_head .separator_hiddentree #sep_command::before { transform: rotate(225deg); }
+#page_head #scocontent.scocontent, #page_head #scocontent.scocontent_hiddentree {
+  position: relative; width: 100%; height: 100%; min-width: 0;
+  padding: 0 0 0 calc(var(--player-menu-width) + var(--player-gutter));
+}
+#page_head #scocontent.scocontent_hiddentree { padding-left: var(--player-gutter); }
+#page_head #scormbody { display: block; width: 100%; height: 100%; border: 0; background: var(--player-soft); }
+/* Below 800px use a compact top menu rather than squeezing the lesson iframe.
+   Existing collapse classes also work here. No JS breakpoint logic required. */
+@media (max-width: 800px) {
+  #page_head #treecontent.treecontent { width: 100%; height: var(--player-menu-height); border-right: 0; border-bottom: 1px solid var(--player-line); }
+  #page_head .menubox { padding: 12px 18px; border-top-width: 3px; }
+  #page_head #TreeContainer { padding: 8px 12px 20px; }
+  #page_head #separator.separator { top: var(--player-menu-height); left: 0; bottom: auto; width: 100%; height: 44px; border-right: 0; border-bottom: 1px solid var(--player-line); }
+  #page_head #separator.separator_hiddentree { top: 0; left: 0; width: 100%; height: 44px; border-right: 0; border-bottom: 1px solid var(--player-line); }
+  #page_head #sep_command { top: 0; left: 12px; }
+  #page_head .separator #sep_command::before { transform: rotate(135deg); }
+  #page_head .separator_hiddentree #sep_command::before { transform: rotate(315deg); }
+  #page_head #scocontent.scocontent { padding: calc(var(--player-menu-height) + 44px) 0 0; }
+  #page_head #scocontent.scocontent_hiddentree { padding: 44px 0 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #page_head #TreeContainer a { transition: none; }
+}
+
+/* The show/hide control for the course contents is a burger icon (three lines), centred in the gutter beside the lesson; it does not turn when the menu closes. */
+#page_head #sep_command { top: 14px; left: 4px; width: 36px; height: 36px; border-radius: 8px; box-shadow: 0 1px 2px rgba(16, 24, 20, .08); }
+#page_head #sep_command::before,
+#page_head .separator_hiddentree #sep_command::before,
+#page_head .separator #sep_command::before {
+  content: ""; width: 16px; height: 2px; border: 0; border-radius: 2px; background: currentColor;
+  box-shadow: 0 -5px 0 currentColor, 0 5px 0 currentColor; transform: none;
+}
+#page_head #sep_command:hover { background: var(--player-soft); border-color: var(--player-accent); color: var(--player-accent); }
+@media (max-width: 800px) {
+  #page_head #sep_command { top: 4px; left: 12px; }
+  #page_head .separator #sep_command::before, #page_head .separator_hiddentree #sep_command::before { transform: none; }
+}
+
+/* a module heading opens and closes its lessons: an arrow at its end that turns when it is closed */
+#page_head #TreeContainer .TreeRowFolder[role="button"] { position: relative; cursor: pointer; padding-right: 44px; border-radius: 8px; user-select: none; }
+#page_head #TreeContainer .TreeRowFolder[role="button"]:hover { background: var(--player-soft); color: var(--player-ink); }
+#page_head #TreeContainer .TreeRowFolder[role="button"]:focus-visible { outline: 3px solid #1b5fcf; outline-offset: 2px; }
+#page_head #TreeContainer .TreeRowFolder[role="button"]::after { content: ""; position: absolute; right: 18px; top: 50%; width: 8px; height: 8px; margin-top: -6px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); transition: transform .15s ease; }
+#page_head #TreeContainer .TreeRowFolder.TreeFolderClosed::after { margin-top: -3px; transform: rotate(-45deg); }
+@media (prefers-reduced-motion: reduce) { #page_head #TreeContainer .TreeRowFolder[role="button"]::after { transition: none; } }
+
+/* The burger sits at the top left of the course contents, beside its heading, and stays at the top left when the menu is closed. */
+#page_head { --player-gutter: 0px; }
+#page_head #separator.separator { width: 0; border-right: 0; background: none; z-index: 4100; }
+#page_head #separator.separator #sep_command { top: 14px; left: calc(-1 * var(--player-menu-width) + 14px); }
+#page_head .menubox { padding-left: 66px; min-height: 66px; display: flex; align-items: center; box-sizing: border-box; }
+#page_head #separator.separator_hiddentree { width: 0; border-right: 0; background: none; z-index: 4100; }
+#page_head #separator.separator_hiddentree #sep_command { top: 14px; left: 14px; }
+#page_head #scocontent.scocontent_hiddentree { padding-left: 56px; }
+#page_head #scocontent.scocontent_hiddentree #scormbody { padding-top: 0; }
+@media (max-width: 800px) {
+  #page_head .menubox { padding-left: 66px; }
+  #page_head #separator.separator { width: 100%; background: none; }
+  #page_head #separator.separator #sep_command { top: 4px; left: 12px; }
+  #page_head #scocontent.scocontent { padding-top: var(--player-menu-height); }
+}
+
+/* a lesson that is not open yet shows a padlock where the others show their status */
+#page_head #TreeContainer .TreeRowClass a:has(.icoLoked)::after {
+  content: ""; width: 16px; height: 18px; top: 15px; right: 14px; border: 0; border-radius: 0; transform: none;
+  background: #85938a; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 10V7a5 5 0 0 1 10 0v3h1a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h1zm2 0h6V7a3 3 0 0 0-6 0v3z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 10V7a5 5 0 0 1 10 0v3h1a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h1zm2 0h6V7a3 3 0 0 0-6 0v3z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+#page_head #TreeContainer .TreeRowClass a:has(.icoLoked) { color: var(--player-muted); }

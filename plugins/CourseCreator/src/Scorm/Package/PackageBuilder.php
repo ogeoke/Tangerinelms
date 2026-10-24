@@ -60,7 +60,7 @@ final class PackageBuilder
                     $this->addFile($zip, $entries, $name, $local);
                     $files[] = $name;
                 }
-                $manifestItems[] = ['title' => $item['title'], 'href' => $folder . '/index.html', 'files' => $files, 'module' => (string)($item['module'] ?? '')];
+                $manifestItems[] = ['title' => $item['title'], 'href' => $folder . '/index.html', 'files' => $files, 'module' => (string)($item['module'] ?? ''), 'requires' => !empty($item['lock']) && $i > 0 ? 'ITEM-' . $i : ''];
             }
             $this->addString($zip, $entries, 'imsmanifest.xml', Manifest::build($version, $title, $manifestItems, $shared, $zipPath . microtime(true)));
         } catch (\Throwable $e) {

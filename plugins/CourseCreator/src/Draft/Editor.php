@@ -304,6 +304,7 @@ final class Editor
 
         return [
             'title' => (string)($content['title'] ?? ''), 'description' => (string)($content['description'] ?? ''), 'objectives' => array_values($content['objectives'] ?? []),
+            'lock' => !array_key_exists('lock', $content) || !empty($content['lock']),
             'modules' => $modules,
         ];
     }
@@ -370,6 +371,9 @@ final class Editor
             $description = CourseDraft::body($post['description']);
             $description = str_replace(["'", '"', '\\'], ['’', '”', ' '], $description);
             $content['description'] = mb_substr($description, 0, OutlineParser::MAX_DESCRIPTION);
+        }
+        if (array_key_exists('lock', $post)) {
+            $content['lock'] = !empty($post['lock']) && $post['lock'] !== 'false' && $post['lock'] !== '0';
         }
         if (array_key_exists('objectives', $post)) {
             $list = is_array($post['objectives']) ? $post['objectives'] : (preg_split('/\R/u', (string)$post['objectives']) ?: []);

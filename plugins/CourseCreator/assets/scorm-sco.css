@@ -106,3 +106,13 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
 .sco-pager__btn:focus-visible { outline: 3px solid #1b5fcf; outline-offset: 3px; }
 @media (max-width: 480px) { .sco-pager__btn { flex: 1 1 100%; } .sco-pager__btn.is-primary { margin-left: 0; } }
 @media (prefers-reduced-motion: reduce) { .sco-pager__btn { transition: none; } }
+
+/* a locked course: Next waits until the lesson is completed */
+.sco-pager__btn[disabled], .sco-pager__btn.is-locked { opacity: .55; cursor: not-allowed; box-shadow: none; }
+.sco-pager__hint { flex: 1 1 100%; order: 3; margin: 0; color: #526058; font-size: .9rem; text-align: right; }
+
+/* the progress bar and its words are not shown to the learner (the page still tells assistive technology when the lesson is completed) */
+.sco-foot { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* the Next button of a locked lesson carries a padlock */
+.sco-pager__btn.is-locked::before { content: ""; display: inline-block; width: 15px; height: 17px; margin: 0 .5rem -3px 0; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 10V7a5 5 0 0 1 10 0v3h1a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h1zm2 0h6V7a3 3 0 0 0-6 0v3z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 10V7a5 5 0 0 1 10 0v3h1a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h1zm2 0h6V7a3 3 0 0 0-6 0v3z'/%3E%3C/svg%3E") center / contain no-repeat; }

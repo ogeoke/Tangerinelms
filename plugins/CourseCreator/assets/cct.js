@@ -7,7 +7,8 @@
     if (!CCE || !CCE.root) return;
     var el = CCE.el, tr = CCE.tr, cfg = CCE.cfg;
     var app = document.getElementById('ccx-app');
-    var KINDS = [['single', tr('One right answer')], ['multiple', tr('Several right answers')], ['truefalse', tr('True or false')]];
+    var KINDS = [['single', tr('One right answer')], ['multiple', tr('Several right answers')], ['truefalse', tr('True or false')], ['match', tr('Match the pairs')], ['blank', tr('Fill the blank')]];
+    var MARK = '[answer]';
     var MAX_OPTIONS = 6;
     var Q = (cfg.questions || []).map(clone);
     var title = cfg.title || '';
@@ -22,6 +23,13 @@
     function problem(q) {
         if (!plain(q.question)) return tr('The question has no text.');
         if (q.type === 'truefalse') return q.correct.length === 1 ? '' : tr('Choose whether the statement is true or false.');
+        if (q.type === 'match') {
+            var pairs = q.options.map(function (o, i) { return [plain(o), plain((q.matches || [])[i])]; }).filter(function (p) { return p[0] !== '' && p[1] !== ''; });
+            if (pairs.length < 2) return tr('Write at least two pairs.');
+            if (pairs.some(function (p, i) { return pairs.some(function (o, k) { return k !== i && (o[0] === p[0] || o[1] === p[1]); }); })) return tr('Two items on one side are the same.');
+            return '';
+        }
+        if (q.type === 'blank' && plain(q.question).split(MARK).length !== 2) return tr('Write [answer] once in the question, where the word is missing.');
         var texts = q.options.map(plain).filter(function (t) { return t !== ''; });
         if (texts.length < 2) return tr('Write at least two answers.');
         if (texts.filter(function (t, i) { return texts.indexOf(t) !== i; }).length) return tr('Two answers are the same.');
@@ -80,16 +88,21 @@
         cards.forEach(function (c) { c.check(); });
     }
     function newQuestion(type) {
-        var q = {type: type, question: '', options: type === 'truefalse' ? [] : ['', '', '', ''], correct: [], explanation: ''};
+        var q = {type: type, question: '', options: type === 'truefalse' ? [] : type === 'match' ? ['', '', ''] : ['', '', '', ''], correct: [], explanation: ''};
+        if (type === 'match') q.matches = ['', '', ''];
         return q;
     }
     function setType(q, type) {
         if (q.type === type) return;
         if (type === 'truefalse') { q.options = []; q.correct = []; }
-        else {
+        else if (type === 'match') {
+            q.options = q.options.length ? q.options : ['', '', '']; q.matches = q.options.map(function () { return ''; }); q.correct = [];
+        } else {
             if (q.type === 'truefalse') { q.options = ['', '', '', '']; q.correct = []; }
-            if (type === 'single') q.correct = q.correct.slice(0, 1);
+            if (q.type === 'match') { q.options = ['', '', '', '']; q.correct = []; }
+            if (type === 'single' || type === 'blank') q.correct = q.correct.slice(0, 1);
         }
+        if (type !== 'match') delete q.matches;
         q.type = type;
     }
 
@@ -107,6 +120,22 @@
                     radio.addEventListener('change', function () { q.correct = [pair[0]]; changed(); });
                     answers.appendChild(el('label', {class: 'cct-tf'}, [radio, ' ', pair[1]]));
                 });
+                return;
+            }
+            if (q.type === 'match') {
+                q.options.forEach(function (option, k) {
+                    var left = CCE.rich(option, function (v) { q.options[k] = v; changed(); }, {small: true, label: tr('Item {n}', {'{n}': k + 1}), placeholder: tr('Item {n}', {'{n}': k + 1})});
+                    var right = CCE.rich((q.matches || [])[k], function (v) { q.matches[k] = v; changed(); }, {small: true, label: tr('Goes with {n}', {'{n}': k + 1}), placeholder: tr('Goes with {n}', {'{n}': k + 1})});
+                    var remove = CCE.iconButton('x', tr('Remove this pair'), function () {
+                        if (q.options.length <= 2) return;
+                        q.options.splice(k, 1); q.matches.splice(k, 1);
+                        drawAnswers(); changed();
+                    });
+                    answers.appendChild(el('div', {class: 'cct-pair'}, [left, right, remove]));
+                });
+                if (q.options.length < MAX_OPTIONS) {
+                    answers.appendChild(CCE.ui.button(tr('Add a pair'), function () { q.options.push(''); q.matches.push(''); drawAnswers(); changed(); }, 'is-quiet'));
+                }
                 return;
             }
             q.options.forEach(function (option, k) {
@@ -141,7 +170,7 @@
         ]);
         var body = el('div', {class: 'ccx-blockbody'}, [
             CCE.ui.field(tr('Question'), CCE.rich(q.question, function (v) { q.question = v; changed(); }, {label: tr('Question'), placeholder: tr('Write the question')})),
-            el('div', {class: 'ccx-field'}, [el('span', {class: 'ccx-label', text: q.type === 'truefalse' ? tr('Is the statement true or false?') : tr('Answers (mark the right one)')}), answers]),
+            el('div', {class: 'ccx-field'}, [el('span', {class: 'ccx-label', text: q.type === 'truefalse' ? tr('Is the statement true or false?') : q.type === 'match' ? tr('Pairs (each item on the left goes with the one on its right)') : q.type === 'blank' ? tr('Words to choose from (mark the right one; write [answer] in the question)') : tr('Answers (mark the right one)')}), answers]),
             CCE.ui.field(tr('Explanation (shown with the right answer)'), CCE.rich(q.explanation, function (v) { q.explanation = v; changed(); }, {small: true, label: tr('Explanation'), placeholder: tr('Why this is the answer')}))
         ]);
         card.appendChild(head); card.appendChild(body);
@@ -229,7 +258,7 @@
         app.appendChild(el('div', {class: 'ccx-body cct-body'}, [ui.notice, cfg.target > 0 ? null : optionsPanel(), ui.list, add,
             el('p', {class: 'ccx-hint', text: cfg.target > 0
                 ? tr('The questions are added at the end of the test. Nothing else of the test is changed: its options, its visibility and its other questions stay as they are.')
-                : tr('The test is made in this course and is hidden from learners until you open it in the course, check it and make it visible.')})]));
+                : tr('The test is made in this course. Open it in the course afterwards to check it and set its options.')})]));
         setStatus('saved');
         redraw();
     }

@@ -1268,5 +1268,32 @@ $withBlocks['modules'][0]['lessons'][0]['blocks'] = [['id' => 'aaaaaaa1', 'type'
 $draftsB->updateContent($didB, $withBlocks);
 check('save course: the old form is refused for a course whose lessons have blocks, and changes nothing', throws(function () use ($serviceB, $didB) { $serviceB->saveCourse(3, $didB, ['title' => 'Overwritten', 'modules' => [['title' => 'M', 'lessons' => [['title' => 'L', 'body' => 'plain']]]]]); }, \RuntimeException::class, 'lesson editor') && $draftsB->find($didB)['content']['modules'][0]['lessons'][0]['blocks'][0]['html'] === 'Written in the editor' && $draftsB->find($didB)['content']['title'] !== 'Overwritten');
 
+// --- the cover and the exit page of a package have the look of the lessons, and a lesson does not repeat its title as its first heading
+$lookZip = sys_get_temp_dir() . '/cc_look_' . getmypid() . '.zip';
+$lookBlocks = \Plugin\CourseCreator\Blocks\Blocks::normalize([['type' => 'heading', 'text' => 'The cost', 'level' => 2], ['type' => 'text', 'html' => 'Body text'], ['type' => 'heading', 'text' => 'Another heading', 'level' => 2]], []);
+$lookPage = \Plugin\CourseCreator\Blocks\BlockRenderer::render($lookBlocks, static function () { return null; });
+$lookMade = (new \Plugin\CourseCreator\Scorm\Service\LessonsPackager())->build([
+    'title' => 'Course X', 'intro' => ['title' => 'About this course', 'html' => '<p>Hello.</p><ul><li>Aim one</li></ul>'],
+    'modules' => [['title' => 'Module', 'lessons' => [['title' => 'The cost', 'trusted_html' => $lookPage, 'files' => []]]]],
+], '1.2', $lookZip);
+$lookArchive = new ZipArchive();
+$lookArchive->open($lookZip);
+$lookCover = (string)$lookArchive->getFromName('sco1/index.html');
+$lookLesson = (string)$lookArchive->getFromName('sco2/index.html');
+$lookExit = (string)$lookArchive->getFromName('sco3/index.html');
+$lookArchive->close();
+@unlink($lookZip);
+check('package look: the cover is in the look of the lessons (their stylesheet, wrapper, text and list classes)', strpos($lookCover, '<div class="cc-lesson"><p class="cc-p">Hello.</p><ul class="cc-list"><li>Aim one</li></ul></div>') !== false && strpos($lookCover, '.cc-lesson') !== false);
+check('package look: the exit page is in the look of the lessons and lists the lesson', strpos($lookExit, '<div class="cc-lesson">') !== false && strpos($lookExit, '<ul class="cc-list"><li>The cost</li></ul>') !== false);
+check('package look: a first heading that only repeats the title of the lesson is left out, the other headings stay', strpos($lookLesson, '<h2 class="cc-h">The cost</h2>') === false && strpos($lookLesson, '<h2 class="cc-h">Another heading</h2>') !== false && strpos($lookLesson, 'Body text') !== false);
+
+// the LMS signs the user out of a POST form that lacks its signature field: every form of the screens must carry it
+foreach (glob(__DIR__ . '/../Features/appLms/admin/views/*/*.php') ?: [] as $view) {
+    $source = (string)file_get_contents($view);
+    $forms = preg_match_all('/<form\b[^>]*method="post"/i', $source);
+    $signed = substr_count($source, 'Signature::field()');
+    check('forms: every POST form of ' . basename(dirname($view)) . '/' . basename($view) . ' carries the LMS signature (' . $forms . ' forms, ' . $signed . ' signatures)', $signed >= $forms);
+}
+
 echo "\n$passed passed, $failed failed\n";
 exit($failed === 0 ? 0 : 1);

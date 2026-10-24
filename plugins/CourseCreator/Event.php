@@ -34,7 +34,7 @@ Events::listen('lms.test.questions.actions', static function ($event) use ($cour
     if ($courseId <= 0 || $testId <= 0 || !$courseCreatorAllowed()) {
         return;
     }
-    $event->setArgument('actions', (string)($event['actions'] ?? '') . '<a class="forma-button forma-button-v1 btn-sm test-btn-outline" href="index.php?r=alms/coursecreator/show&amp;course_id=' . $courseId . '&amp;section=questions&amp;test_id=' . $testId .  '" title="' . $courseCreatorText('Create test questions with AI') . '" aria-label="' . $courseCreatorText('Create test questions with AI') . '"><i data-lucide="sparkles" class="icon-sm"></i></a>');
+    $event->setArgument('actions', (string)($event['actions'] ?? '') . '<a class="forma-button forma-button-v1 btn-sm test-btn-outline" href="index.php?r=alms/coursecreator/show&amp;course_id=' . $courseId . '&amp;section=questions&amp;test_id=' . $testId .  '" title="' . $courseCreatorText('Add questions to this test with AI') . '" aria-label="' . $courseCreatorText('Add questions to this test with AI') . '"><i data-lucide="sparkles" class="icon-sm"></i></a>');
 });
 
 Events::listen('lms.faq.list.actions', static function ($event) use ($courseCreatorAllowed, $courseCreatorText): void {

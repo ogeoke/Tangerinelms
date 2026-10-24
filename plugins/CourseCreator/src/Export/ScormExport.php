@@ -100,6 +100,7 @@ class ScormExport
             'title' => (string)$content['title'],
             'intro' => ['title' => 'About this course', 'html' => OutlineParser::descriptionHtml(['description' => (string)($content['description'] ?? ''), 'objectives' => $content['objectives'] ?? []], true)],
             'modules' => $modules,
+            'lock' => !array_key_exists('lock', $content) || !empty($content['lock']),
             'cleanup' => $cleanup,
         ];
     }

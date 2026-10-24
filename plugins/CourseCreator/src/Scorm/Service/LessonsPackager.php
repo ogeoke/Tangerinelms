@@ -46,13 +46,16 @@ final class LessonsPackager
         $items = [];
         $summary = [];
         $skipped = [];
+        $lock = !empty($course['lock']) && $version === '1.2';
         $options = ['version' => $version, 'threshold' => 100, 'minSeconds' => 0];
+        $lessonOptions = $options + ['lock' => $lock];
+        $first = true;
         $temporary = [];
 
         $intro = is_array($course['intro'] ?? null) ? HtmlGuard::clean(self::text($course['intro']['html'] ?? '')) : '';
         if (self::hasText($intro)) {
             $introTitle = Names::clean(self::text($course['intro']['title'] ?? ''), 'About this course');
-            $items[] = ['title' => $introTitle, 'page' => ScoPage::render(['mode' => ScoPage::MODE_SCROLL, 'html' => $intro, 'title' => $introTitle, 'role' => 'cover', 'cover' => $title], $options), 'files' => []];
+            $items[] = ['title' => $introTitle, 'page' => ScoPage::render(['mode' => ScoPage::MODE_SCROLL, 'html' => self::inLessonLook($intro), 'title' => $introTitle, 'role' => 'cover', 'cover' => $title], $options), 'files' => []];
             $summary[] = ['title' => $introTitle, 'module' => ''];
         }
         foreach (is_array($course['modules'] ?? null) ? $course['modules'] : [] as $module) {
@@ -63,7 +66,7 @@ final class LessonsPackager
                 // files it uses; the paths of those files are checked again by the package builder
                 $trusted = is_array($lesson) && is_string($lesson['trusted_html'] ?? null) ? $lesson['trusted_html'] : null;
                 if ($trusted !== null) {
-                    $html = $trusted;
+                    $html = self::withoutRepeatedTitle($trusted, $lessonTitle);
                     $files = is_array($lesson['files'] ?? null) ? $lesson['files'] : [];
                     if ($html === '') {
                         $skipped[] = $lessonTitle;
@@ -80,7 +83,8 @@ final class LessonsPackager
                 if (count($items) >= self::MAX_LESSONS) {
                     throw new \InvalidArgumentException('The course has more than ' . self::MAX_LESSONS . ' lessons, which is more than one package should hold.');
                 }
-                $items[] = ['title' => $lessonTitle, 'module' => $moduleTitle, 'page' => ScoPage::render(['mode' => ScoPage::MODE_SCROLL, 'html' => $html, 'title' => $lessonTitle], $options), 'files' => $files];
+                $items[] = ['title' => $lessonTitle, 'module' => $moduleTitle, 'page' => ScoPage::render(['mode' => ScoPage::MODE_SCROLL, 'html' => $html, 'title' => $lessonTitle], $lessonOptions), 'files' => $files, 'lock' => $lock && !$first];
+                $first = false;
                 $summary[] = ['title' => $lessonTitle, 'module' => $moduleTitle];
             }
         }
@@ -91,8 +95,8 @@ final class LessonsPackager
             throw new \InvalidArgumentException('There is no lesson with text to put in a package.');
         }
         // the last page of the course: it says the course is done, lists the lessons and leaves with the Exit course button (not counted among the lessons)
-        $outroTitle = 'Course complete';
-        $items[] = ['title' => $outroTitle, 'page' => ScoPage::render(['mode' => ScoPage::MODE_SCROLL, 'html' => self::outroHtml($title, $summary), 'title' => $outroTitle, 'role' => 'outro'], $options), 'files' => []];
+        $outroTitle = 'Conclusion';
+        $items[] = ['title' => $outroTitle, 'page' => ScoPage::render(['mode' => ScoPage::MODE_SCROLL, 'html' => self::inLessonLook(self::outroHtml($title, $summary)), 'title' => $outroTitle, 'role' => 'outro'], $lessonOptions), 'files' => [], 'lock' => $lock];
         try {
             $built = $this->builder->build($items, $title, $version, $zipPath);
         } finally {
@@ -102,6 +106,28 @@ final class LessonsPackager
         }
 
         return ['title' => $title, 'lessons' => $summary, 'skipped' => $skipped, 'bytes' => $built['bytes'], 'version' => $version];
+    }
+
+    /**
+     * A page that is not a lesson (the cover, the exit page) in the look of the lessons: their stylesheet and wrapper, and the classes of their text and lists.
+     * The stylesheet is the one of the Course Creator's own block renderer, which is trusted, so it is added after the text has been cleaned.
+     */
+    private static function inLessonLook(string $html): string
+    {
+        $html = str_replace(['<p>', '<ul>'], ['<p class="cc-p">', '<ul class="cc-list">'], $html);
+
+        // the converter works on its own too: without the block renderer the page simply has no lesson stylesheet
+        $css = class_exists('\Plugin\CourseCreator\Blocks\BlockRenderer') ? \Plugin\CourseCreator\Blocks\BlockRenderer::css() : '';
+
+        return ($css !== '' ? '<style>' . $css . '</style>' : '') . '<div class="cc-lesson">' . $html . '</div>';
+    }
+
+    /** the title of a lesson is in the title bar of its page: a first heading with the same words is not shown a second time (a heading with a picture stays) */
+    private static function withoutRepeatedTitle(string $html, string $lessonTitle): string
+    {
+        $heading = '<h2 class="cc-h">' . htmlspecialchars($lessonTitle, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</h2>';
+
+        return preg_replace('~(<div class="cc-lesson">)' . preg_quote($heading, '~') . '~', '$1', $html, 1) ?? $html;
     }
 
     /** the exit page: well done, the lessons of the course, and how to leave (the Exit course button is the one the page gets from the player) */
@@ -119,7 +145,7 @@ final class LessonsPackager
 
         return '<div class="sco-outro"><p class="sco-kicker">Well done</p><p class="sco-cover-title">You have reached the end of the course</p>'
             . '<p>You have completed <strong>' . $e($courseTitle) . '</strong>.</p>'
-            . ($list !== '' ? '<p>What you covered:</p><ul class="sco-outro-list">' . $list . '</ul>' : '')
+            . ($list !== '' ? '<p>What you covered:</p><ul>' . $list . '</ul>' : '')
             . '<p>You can go back to any lesson from the menu, or leave the course now.</p></div>';
     }
 

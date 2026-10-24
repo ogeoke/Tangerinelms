@@ -384,6 +384,7 @@
         var seen = new Seen(Runtime.decodeRanges(state.suspend));
         var threshold = Number(config.threshold) || 100;
         var dirty = false;
+        var doneCallbacks = [];
         var session = {
             conn: conn,
             seen: seen,
@@ -413,6 +414,38 @@
                 if (ui && ui.done) {
                     ui.done();
                 }
+                session.finished();
+            },
+            /** what to do once the lesson is completed (the Next button of a locked course unlocks) */
+            onDone: function (fn) {
+                if (conn.isCompleted() || state.completed) {
+                    fn();
+                } else {
+                    doneCallbacks.push(fn);
+                }
+            },
+            finished: function () {
+                while (doneCallbacks.length) {
+                    try {
+                        doneCallbacks.shift()();
+                    } catch (e) {
+                        // a button that cannot unlock must not stop the lesson from completing
+                    }
+                }
+                // the player's menu was drawn before this lesson was completed: ask it to read the lessons again, so the next one is open when Next is pressed
+                if (typeof win.setTimeout !== 'function') {
+                    return;
+                }
+                win.setTimeout(function () {
+                    try {
+                        var host = win.parent;
+                        if (host && host !== win && host.StdUIPlayer && typeof host.StdUIPlayer.refresh === 'function') {
+                            host.StdUIPlayer.refresh();
+                        }
+                    } catch (e) {
+                        // a player of another site cannot be reached
+                    }
+                }, 900);
             },
             save: function (location, total) {
                 if (dirty || location !== undefined) {
@@ -666,8 +699,27 @@
                 win.setInterval(look, 1000);
             }
         }
+        // where the learner stopped reading: kept with the attempt, so Resume brings them back to the same place (Start again begins at the top)
+        var host = playerOf(win);
+        var again = !!(host && host.__ccRestart);
+        if (config.role === 'cover') {
+            try {
+                if (host) {
+                    host.__ccRestart = false;
+                }
+            } catch (e) {
+                // the player is of another site
+            }
+        } else if (!config.role) {
+            var at = parseInt(session.restoredLocation, 10);
+            if (!again && at > 0) {
+                win.setTimeout(function () {
+                    win.scrollTo(0, at);
+                }, 60);
+            }
+        }
         onLeave(win, function () {
-            session.save(undefined, 0);
+            session.save(config.role ? undefined : String(Math.max(0, Math.round(win.pageYOffset || 0))), 0);
             session.end();
         });
         return session;
@@ -743,7 +795,33 @@
         return null;
     }
 
-    function pager(win, doc, config, labels) {
+    // where the learner is in the course, from the player's own list of lessons (the first page is the cover and the last the exit page): the lessons they have started,
+    // the first one that is not finished, and the id of the first lesson
+    function courseProgress(player) {
+        var out = {started: false, resume: null, first: null};
+        try {
+            var nodes = player.xmlTree.selectNodes('//item[@isLeaf="1"]');
+            for (var i = 1; i < nodes.length - 1; i++) {
+                var id = nodes[i].getAttribute('id');
+                var status = nodes[i].getAttribute('status');
+                var done = status === 'completed' || status === 'passed';
+                if (out.first === null) {
+                    out.first = id;
+                }
+                if (done || status === 'incomplete') {
+                    out.started = true;
+                }
+                if (!done && out.resume === null) {
+                    out.resume = id;
+                }
+            }
+        } catch (e) {
+            // the list cannot be read: the cover offers Start course only
+        }
+        return out;
+    }
+
+    function pager(win, doc, config, labels, session) {
         var host = playerOf(win);
         if (!host || byId(doc, 'sco-pager')) {
             return null;
@@ -774,6 +852,8 @@
             button.textContent = text;
             button.addEventListener('click', action);
             nav.appendChild(button);
+
+            return button;
         }
         // the cover is the first page: nothing comes before it, whatever the player says
         if (hasPrev && config.role !== 'cover') {
@@ -781,10 +861,79 @@
                 player.playPrevSco();
             });
         }
-        if (hasNext) {
-            add('sco-lesson-next', (config.role === 'cover' ? (labels.start || 'Start course') : (labels.next || 'Next')) + ' \u203a', 'primary', function () {
-                player.playNextSco();
+        if (hasNext && config.role === 'cover') {
+            var progress = courseProgress(player);
+            var playLesson = function (id, again) {
+                try {
+                    host.__ccRestart = !!again;
+                } catch (e) {
+                    // the player is of another site
+                }
+                player.play(id, host.uiPlayer.cntSco);
+            };
+            if (progress.started && progress.resume !== null) {
+                add('sco-lesson-resume', (labels.resume || 'Resume course') + ' \u203a', 'primary', function () {
+                    playLesson(progress.resume, false);
+                });
+                add('sco-lesson-restart', labels.restart || 'Start again', 'secondary', function () {
+                    playLesson(progress.first, true);
+                });
+            } else if (progress.started && progress.first !== null) {
+                add('sco-lesson-restart', (labels.restart || 'Start again') + ' \u203a', 'primary', function () {
+                    playLesson(progress.first, true);
+                });
+            } else {
+                add('sco-lesson-next', (labels.start || 'Start course') + ' \u203a', 'primary', function () {
+                    player.playNextSco();
+                });
+            }
+        } else if (hasNext) {
+            var nextButton = add('sco-lesson-next', (labels.next || 'Next') + ' \u203a', 'primary', function () {
+                if (!config.lock) {
+                    player.playNextSco();
+
+                    return;
+                }
+                // a locked course: the player's list of lessons is read again first, so the lesson that was just completed has opened the next one
+                var before = player.xmlTree;
+                var tries = 0;
+                try {
+                    host.StdUIPlayer.refresh();
+                } catch (e) {
+                    player.playNextSco();
+
+                    return;
+                }
+                (function wait() {
+                    if (player.xmlTree !== before || ++tries > 20) {
+                        player.playNextSco();
+                    } else {
+                        win.setTimeout(wait, 150);
+                    }
+                })();
             });
+            // a locked course: the next lesson opens once this one is completed (the menu has it locked until then, too)
+            var next = nextButton;
+            if (config.lock && session && !session.wasCompleted) {
+                next.disabled = true;
+                next.className += ' is-locked';
+                next.title = labels.locked || 'Finish this lesson to unlock the next one';
+                var hint = doc.createElement('span');
+                hint.className = 'sco-pager__hint';
+                hint.id = 'sco-lock-hint';
+                hint.textContent = next.title;
+                next.setAttribute('aria-describedby', 'sco-lock-hint');
+                nav.appendChild(hint);
+                session.onDone(function () {
+                    next.disabled = false;
+                    next.className = next.className.replace(' is-locked', '');
+                    next.removeAttribute('title');
+                    next.removeAttribute('aria-describedby');
+                    if (hint.parentNode) {
+                        hint.parentNode.removeChild(hint);
+                    }
+                });
+            }
         } else {
             add('sco-lesson-exit', labels.exit || 'Exit course', 'primary', function () {
                 // the player's own close ends the session and saves what the learner did (it waits half a second to do it), but it does not leave the page: the page
@@ -817,7 +966,7 @@
         var kinds = { media: startMedia, pages: startPages, scroll: startScroll, confirm: startConfirm, glance: startGlance };
         var starter = kinds[config.mode];
         var session = starter ? starter(win, doc, config, labels) : null;
-        pager(win, doc, config, labels);
+        pager(win, doc, config, labels, session);
 
         return session;
     };

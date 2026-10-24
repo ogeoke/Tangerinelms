@@ -115,6 +115,8 @@ final class CourseCreatorService
             Questions::SINGLE => 'a single answer question ("type":"single": exactly four different options and one correct option, "answer" is the index 0-3 of the correct option)',
             Questions::MULTIPLE => 'a question with several right answers ("type":"multiple": four different options of which two or three are correct, "answers" is the list of the indexes 0-3 of the correct options)',
             Questions::TRUEFALSE => 'a true or false question ("type":"truefalse": a statement, no options, "answer" is true or false)',
+            Questions::MATCH => 'a match the pairs question ("type":"match": "question" tells the learner what to match, "pairs" is a list of three to five {"left":"...","right":"..."} that belong together, short, with no left or right repeated, no "options", no "answer")',
+            Questions::BLANK => 'a fill the blank question ("type":"blank": "question" is one sentence with the missing word replaced by exactly one [answer], four different options for the missing word and "answer" is the index 0-3 of the right one)',
         ];
         $allowed = implode('; ', array_map(static function ($t) use ($kinds) {
             return $kinds[$t];
@@ -300,7 +302,7 @@ final class CourseCreatorService
      *
      * @return int the id of the new draft
      */
-    public function draftCourse(int $userId, string $brief, string $audience, string $level, int $modules, int $lessonsPerModule, string $material, int $intoCourse = 0): int
+    public function draftCourse(int $userId, string $brief, string $audience, string $level, int $modules, int $lessonsPerModule, string $material, int $intoCourse = 0, bool $lock = true): int
     {
         $brief = trim((string)preg_replace('/\s+/u', ' ', $brief));
         $audience = CourseDraft::title($audience);
@@ -338,7 +340,7 @@ final class CourseCreatorService
         if ($draft === null) {
             throw new \RuntimeException('The AI did not write a usable course plan this time. Please try again.');
         }
-        $draft += ['brief' => $brief, 'audience' => $audience, 'level' => $level, 'material' => $material];
+        $draft += ['brief' => $brief, 'audience' => $audience, 'level' => $level, 'material' => $material, 'lock' => $lock];
         if ($intoCourse > 0) {
             // the lessons are for a course that exists: they are added to it as a SCORM package, no new course is made
             $draft['into_course'] = $intoCourse;
@@ -966,7 +968,7 @@ final class CourseCreatorService
     }
 
     /**
-     * Puts the chosen answers of an FAQ draft into a NEW FAQ of the draft's course, hidden from learners until the administrator makes it visible.
+     * Puts the chosen answers of an FAQ draft into a NEW FAQ of the draft's course (learners see it unless Content Approval is on and has not approved it).
      * Only answers the AI found in the material can be chosen. An FAQ that exists is never changed. The AI is not asked anything here.
      *
      * @param int[] $picked the numbers (from 0) of the entries to use

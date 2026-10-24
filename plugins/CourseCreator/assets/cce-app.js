@@ -43,9 +43,9 @@
         ui.status = el('span', {class: 'ccx-status', role: 'status', 'aria-live': 'polite'});
         ui.retry = el('button', {type: 'button', class: 'ccx-link', hidden: true, text: tr('Try again'), onclick: function () { CCE.retry(); }});
         ui.top = el('div', {class: 'ccx-top'}, [title, el('span', {class: 'ccx-grow'}), ui.status, ui.retry,
-            el('button', {type: 'button', class: 'ccx-btn', onclick: function () { openPreview(); }}, [CCE.icon('eye', 16), ' ' + tr('Preview')]),
-            cfg.scorm ? el('button', {type: 'button', class: 'ccx-btn', onclick: exportScorm}, [CCE.icon('upload', 16), ' ' + tr('Export as SCORM')]) : null,
-            el('button', {type: 'button', class: 'ccx-btn is-primary', onclick: createCourse, text: cfg.replace ? tr('Update the item in the course') : (cfg.into ? tr('Add to the course') : tr('Create the course'))})]);
+            el('button', {type: 'button', class: 'ccx-btn', title: tr('See the lessons as a learner will see them. Nothing is changed.'), onclick: function () { openPreview(); }}, [CCE.icon('eye', 16), ' ' + tr('Preview')]),
+            cfg.scorm ? el('button', {type: 'button', class: 'ccx-btn', title: tr('Download the lessons as a SCORM package, to use anywhere. Nothing is added to the course.'), onclick: exportScorm}, [CCE.icon('upload', 16), ' ' + tr('Export as SCORM')]) : null,
+            el('button', {type: 'button', class: 'ccx-btn is-primary', onclick: createCourse, text: cfg.replace ? tr('Update the item in the course') : (cfg.into ? tr('Add to the course') : tr('Create the course')), title: cfg.replace ? tr('Replace the lessons of this item with these. The item keeps its place and settings.') : (cfg.into ? tr('Add these lessons to the course as one SCORM item. Nothing is added until you confirm.') : tr('Create the course from these lessons. Nothing is created until you confirm.'))})]);
         S.onStatus = function (st) {
             var map = {saved: tr('All changes saved'), saving: tr('Saving…'), pending: tr('Unsaved changes…'), error: st.message || tr('Not saved'), conflict: ''};
             ui.status.textContent = map[st.kind] || '';
@@ -67,8 +67,14 @@
     // ---- the outline
     function buildSide() {
         ui.outline = el('div', {class: 'ccx-outline'});
+        // the lock switch is always in view, under Course details: learners finish each lesson before the next one opens
+        var lockBox = el('input', {type: 'checkbox', id: 'ccx-lock', 'aria-label': tr('Lock the lessons in order')});
+        lockBox.checked = S.outline.lock !== false && !!S.outline.lock;
+        lockBox.addEventListener('change', function () { S.outline.lock = lockBox.checked; CCE.changedOutline(); });
+        var lockRow = el('label', {class: 'ccx-check ccx-lockrow'}, [lockBox, el('span', {}, [CCE.icon('lock', 14), ' ' + tr('Lock the lessons in order'), CCE.tip(tr('Learners must finish each lesson before the next one opens, in the menu and with the Next button. They can always go back. Works with SCORM 1.2 packages, the kind this builder makes.'))])]);
         ui.side = el('aside', {class: 'ccx-side', 'aria-label': tr('Course outline')}, [
             el('button', {type: 'button', class: 'ccx-sidebtn', id: 'ccx-details-btn', onclick: function () { select('details'); }}, [CCE.icon('info', 16), ' ' + tr('Course details')]),
+            lockRow,
             ui.outline,
             el('button', {type: 'button', class: 'ccx-btn is-quiet', onclick: addModule}, [CCE.icon('plus', 14), ' ' + tr('Add a module')])]);
         return ui.side;

@@ -324,10 +324,23 @@ ScormPlayer.prototype.playNext = function() {
 		var item = this.xmlTree.selectSingleNode('//item[@id="'+this.nextScoId+'"]');
 		var prerequisites = item.getAttribute('prerequisites');
 		if( prerequisites == "" ) {
+			// the list of lessons may have been read before the lesson just finished was saved: read it once more, then decide
+			if( !this.prereqRetried && window.StdUIPlayer && typeof StdUIPlayer.refresh == 'function' ) {
+				this.prereqRetried = true;
+				var self = this, before = this.xmlTree, tries = 0;
+				StdUIPlayer.refresh();
+				(function wait() {
+					if( self.xmlTree !== before || ++tries > 20 ) self.playNext();
+					else setTimeout(wait, 150);
+				})();
+				return;
+			}
+			this.prereqRetried = false;
 			if( this.cntWin.msgPrereqNotSatisfied )
 				this.cntWin.msgPrereqNotSatisfied(this.getScoName(this.nextScoId));
 			return;
 		}
+		this.prereqRetried = false;
 		this.api.notUnloading();
 		this.api.setIdscorm_item( item.getAttribute('uniqueid') );
 		this.api.setIdscorm_organization( playerConfig.idscorm_organization );

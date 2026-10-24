@@ -27,6 +27,9 @@ final class ScoPage
         'start' => 'Start course',
         'exit' => 'Exit course',
         'lessons' => 'Lessons',
+        'resume' => 'Resume course',
+        'restart' => 'Start again',
+        'locked' => 'Finish this lesson to unlock the next one',
     ];
 
     private const MIME = [
@@ -47,6 +50,8 @@ final class ScoPage
             'threshold' => (int)($options['threshold'] ?? 100),
             'minSeconds' => (int)($options['minSeconds'] ?? 0),
             'activityPass' => 80,
+            // the next lesson stays locked until this one is completed (the LMS keeps the menu in step with prerequisites in the manifest)
+            'lock' => !empty($options['lock']),
             // cover = the first page (its button says Start course); outro = the last page
             'role' => in_array($item['role'] ?? '', ['cover', 'outro'], true) ? $item['role'] : '',
             'labels' => self::LABELS,

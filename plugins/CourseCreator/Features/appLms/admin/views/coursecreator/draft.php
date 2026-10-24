@@ -114,7 +114,7 @@ $statusText = ['draft' => $tr('Draft'), 'used' => $tr('Used'), 'discarded' => $t
                     <p><strong><?= $tr('Put the ticked answers in an FAQ') ?></strong></p>
                     <p><label for="cc-faqtitle"><?= $tr('Title of the new FAQ') ?></label>
                         <input type="text" name="title" id="cc-faqtitle" class="form-control" maxlength="120" style="width:60%" value="<?= $e($tr('FAQ: {course}', ['{course}' => $draft['course']['name']])) ?>"></p>
-                    <p><small>A <em><?= $tr('new') ?></em> <?= $tr('FAQ is made in this course; an FAQ that exists is never changed. It is hidden from learners until you have opened it in the course, read the answers and made it visible.') ?></small></p>
+                    <p><small>A <em><?= $tr('new') ?></em> <?= $tr('FAQ is made in this course; an FAQ that exists is never changed. Open it in the course afterwards and read the answers.') ?></small></p>
                     <button type="submit" class="forma-button"><?= $tr('Make a new FAQ with the ticked answers') ?></button>
                 </div>
                 <?php } ?>
@@ -137,7 +137,9 @@ $statusText = ['draft' => $tr('Draft'), 'used' => $tr('Used'), 'discarded' => $t
             <?php foreach (\Plugin\CourseCreator\Test\Questions::ofDraft($content) as $i => $q) { ?>
                 <div class="cc-choice">
                     <p><?php if ($addable) { ?><label><input type="checkbox" name="q[]" value="<?= (int)$i ?>" checked> <?php } ?><strong><?= $i + 1 ?>. <?= $q['question'] ?></strong><?php if ($addable) { ?></label><?php } ?></p>
-                    <?php if ($q['type'] === 'truefalse') { ?>
+                    <?php if ($q['type'] === 'match') { ?>
+                        <ul style="margin-bottom:4px"><?php foreach ($q['options'] as $k => $option) { ?><li><?= $option ?> &rarr; <?= $q['matches'][$k] ?? '' ?></li><?php } ?></ul>
+                    <?php } elseif ($q['type'] === 'truefalse') { ?>
                         <ol type="A" style="margin-bottom:4px"><?php foreach ([0 => $tr('True'), 1 => $tr('False')] as $k => $word) { ?><li<?= in_array($k, $q['correct'], true) ? ' class="cc-correct"' : '' ?>><?= $e($word) ?><?= in_array($k, $q['correct'], true) ? ' &nbsp;&#10003; ' . $tr('correct') : '' ?></li><?php } ?></ol>
                     <?php } else { ?>
                     <ol type="A" style="margin-bottom:4px">
@@ -161,7 +163,7 @@ $statusText = ['draft' => $tr('Draft'), 'used' => $tr('Used'), 'discarded' => $t
                     <p><strong><?= $tr('Put the ticked questions in a test') ?></strong></p>
                     <p><label for="cc-testtitle"><?= $tr('Title of the new test') ?></label>
                         <input type="text" name="title" id="cc-testtitle" class="form-control" maxlength="120" style="width:60%" value="<?= $e($tr('Test: {course}', ['{course}' => $draft['course']['name']])) ?>"></p>
-                    <p><small>A <em><?= $tr('new') ?></em> <?= $tr('test is made in this course; a test that exists is never changed. The AI only wrote the questions: they are single answer questions, one correct answer each, and the explanation is the comment of the right answer. Every option of the test (time, points, how questions are shown, feedback, pages) is left as the LMS makes a new test, for you to set. The test is hidden from learners until you make it visible in the course.') ?></small></p>
+                    <p><small>A <em><?= $tr('new') ?></em> <?= $tr('test is made in this course; a test that exists is never changed. The AI only wrote the questions: they are single answer questions, one correct answer each, and the explanation is the comment of the right answer. Every option of the test (time, points, how questions are shown, feedback, pages) is left as the LMS makes a new test, for you to set.') ?></small></p>
                     <button type="submit" class="forma-button"><?= $tr('Make a new test with the ticked questions') ?></button>
                 </div>
                 <?php } ?>

@@ -39,7 +39,7 @@ echo '<div class="cc-head">' . getContentHeader($tr('SCORM package ready'), []) 
                 </select>
                 <button type="submit" class="forma-button"><?= $tr('Add to the course') ?></button></p>
             <p><small><?= $tr('It is added at the end of the course\'s learning objects, as a SCORM object, and counts against the course\'s disk space. You can move it in the course afterwards.') ?></small></p>
-        </form>
+        <?= \Plugin\KnowledgeAssistant\Core\Support\Signature::field() ?></form>
     <?php } ?>
     <?php if (!empty($added)) { ?>
         <ul>

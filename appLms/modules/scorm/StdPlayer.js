@@ -181,7 +181,61 @@ StdUIPlayer.prototype.drawTree = function () {
         this._removeContents(tc);
     }
     this.scormPlayer.parseTree(this);
+    this.foldModules();
 }
+
+/**
+ * Each module heading of the course menu opens and closes its lessons (an arrow at its end). The lessons are the rows after the heading that sit deeper than it. A module
+ * that was closed stays closed when the menu is drawn again, except the one that holds the lesson being played, which is always open.
+ **/
+StdUIPlayer.collapsed = {};
+StdUIPlayer.prototype.foldModules = function () {
+    var tc = document.getElementById('TreeContainer');
+    if (!tc) return;
+    var rows = tc.children;
+    for (var i = 0; i < rows.length; i++) {
+        var head = rows[i];
+        if (head.className.indexOf('TreeRowFolder') === -1) continue;
+        var level = parseInt(head.getAttribute('data-level'), 10) || 1;
+        var members = [];
+        for (var j = i + 1; j < rows.length; j++) {
+            if ((parseInt(rows[j].getAttribute('data-level'), 10) || 1) <= level) break;
+            members.push(rows[j]);
+        }
+        if (!members.length) continue;
+        var key = head.getElementsByTagName('span')[0] ? head.getElementsByTagName('span')[0].id : 'folder' + i;
+        var playing = false;
+        for (var k = 0; k < members.length; k++) {
+            if (members[k].innerHTML.indexOf('RunningSco') !== -1) playing = true;
+        }
+        if (playing) StdUIPlayer.collapsed[key] = false;
+        StdUIPlayer.setFolded(head, members, !!StdUIPlayer.collapsed[key]);
+        head.setAttribute('role', 'button');
+        head.setAttribute('tabindex', '0');
+        (function (head, members, key) {
+            var toggle = function () {
+                var closed = head.getAttribute('aria-expanded') === 'true';
+                StdUIPlayer.collapsed[key] = closed;
+                StdUIPlayer.setFolded(head, members, closed);
+            };
+            head.onclick = toggle;
+            head.onkeydown = function (e) {
+                e = e || window.event;
+                if (e.keyCode === 13 || e.keyCode === 32) {
+                    toggle();
+                    return false;
+                }
+            };
+        })(head, members, key);
+    }
+};
+StdUIPlayer.setFolded = function (head, members, closed) {
+    head.setAttribute('aria-expanded', closed ? 'false' : 'true');
+    head.className = head.className.replace(' TreeFolderClosed', '') + (closed ? ' TreeFolderClosed' : '');
+    for (var i = 0; i < members.length; i++) {
+        members[i].style.display = closed ? 'none' : '';
+    }
+};
 
 /* ============ interfaccia per ScormPlayer.parseTree =============== */
 StdUIPlayer.prototype.startItem = function (objItem, level) {
@@ -189,6 +243,7 @@ StdUIPlayer.prototype.startItem = function (objItem, level) {
     var doc = this.cntTree.ownerDocument;
     var div = doc.createElement('div');
     div.className = objItem.isLeaf ? 'TreeRowClass' : 'TreeRowFolder';
+    div.setAttribute('data-level', level);
 
     if (objItem.resource) var elem = doc.createElement('a');
     else var elem = doc.createElement('span');
@@ -232,6 +287,12 @@ StdUIPlayer.prototype.stopItem = function (objItem, level) {
 StdUIPlayer.prototype.treeonclick = function (id) {
 
     if (disable_chapter_change) return;
+    // a lesson whose prerequisites are not met stays where it is (playing it would only empty the lesson area)
+    var item = this.scormPlayer.xmlTree ? this.scormPlayer.xmlTree.selectSingleNode('//item[@id="' + id + '"]') : null;
+    if (item && item.getAttribute('prerequisites') == '') {
+        alert('Finish the earlier lessons to open this one.');
+        return;
+    }
     this.scormPlayer.play(id, this.cntSco);
 }
 

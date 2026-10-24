@@ -29,6 +29,10 @@ Boot::init(BOOT_DATETIME);
     $playertemplate = 'default';
 } ?>
 	<link href="<?php echo getPathTemplate() . 'player_scorm/' . $playertemplate; ?>/def_style.css" rel="stylesheet" type="text/css" />
+	<style type="text/css">
+		/* the page between two lessons shows nothing but a notice when a lesson is not open yet: no links to the lessons before and after */
+		#prevblocklink, #nextblocklink { display: none !important; }
+	</style>
 	<script type="text/javascript">
 		function msgPrereqNotSatisfied( text ) {
 			var elem = document.getElementById('prerequisites');

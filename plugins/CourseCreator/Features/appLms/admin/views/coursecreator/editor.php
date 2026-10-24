@@ -39,15 +39,17 @@ echo '<div class="cc-head">' . getContentHeader($tr('Draft course: {title}', ['{
     <input type="hidden" name="id" value="<?= (int)$draft['id'] ?>">
     <input type="hidden" name="scorm_version" value="1.2">
 <?= \Plugin\KnowledgeAssistant\Core\Support\Signature::field() ?></form>
-<p class="ccx-foot">
-    <a href="index.php?r=alms/coursecreator/show"><?= $tr('&laquo; Back') ?></a>
-    &middot; <a href="index.php?r=alms/coursecreator/download&amp;id=<?= (int)$draft['id'] ?>"><?= $tr('Download as text') ?></a>
-</p>
-<form method="post" action="index.php?r=alms/coursecreator/discard" onsubmit="return confirm(<?= $e(json_encode($tr('Discard this draft? The text is deleted from the draft.'), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) ?>);">
-    <input type="hidden" name="token" value="<?= $e($token) ?>">
-    <input type="hidden" name="id" value="<?= (int)$draft['id'] ?>">
-    <button type="submit" class="forma-button forma-button--border"><?= $tr('Discard this draft') ?></button>
-<?= \Plugin\KnowledgeAssistant\Core\Support\Signature::field() ?></form>
+<div class="ccx-footbar">
+    <nav class="ccx-footlinks" aria-label="<?= $e($tr('Draft')) ?>">
+        <a class="ccx-footlink" href="index.php?r=alms/coursecreator/show"><?= $tr('&laquo; Back') ?></a>
+        <a class="ccx-footlink" href="index.php?r=alms/coursecreator/download&amp;id=<?= (int)$draft['id'] ?>"><?= $tr('Download as text') ?></a>
+    </nav>
+    <form method="post" class="ccx-footdiscard" action="index.php?r=alms/coursecreator/discard" onsubmit="return confirm(<?= $e(json_encode($tr('Discard this draft? The text is deleted from the draft.'), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) ?>);">
+        <input type="hidden" name="token" value="<?= $e($token) ?>">
+        <input type="hidden" name="id" value="<?= (int)$draft['id'] ?>">
+        <button type="submit" class="ccx-footbtn"><?= $tr('Discard this draft') ?></button>
+    <?= \Plugin\KnowledgeAssistant\Core\Support\Signature::field() ?></form>
+</div>
 <?php foreach ($scripts as $script) { ?>
 <script src="<?= $base . $script ?>?v=<?= (int)@filemtime($assets . $script) ?>" defer></script>
 <?php } ?>

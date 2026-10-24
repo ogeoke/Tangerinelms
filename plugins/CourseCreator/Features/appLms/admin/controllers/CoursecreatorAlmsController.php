@@ -97,7 +97,7 @@ class CoursecreatorAlmsController extends AlmsController
             $this->deny('create');
         }
         $this->run($into, 'course', function (CourseCreatorService $service, int $userId) use ($into) {
-            return $service->draftCourse($userId, (string)($_POST['brief'] ?? ''), (string)($_POST['audience'] ?? ''), (string)($_POST['level'] ?? 'intermediate'), (int)($_POST['modules'] ?? 3), (int)($_POST['lessons'] ?? 3), (string)($_POST['material'] ?? ''), $into);
+            return $service->draftCourse($userId, (string)($_POST['brief'] ?? ''), (string)($_POST['audience'] ?? ''), (string)($_POST['level'] ?? 'intermediate'), (int)($_POST['modules'] ?? 3), (int)($_POST['lessons'] ?? 3), (string)($_POST['material'] ?? ''), $into, !empty($_POST['lock']));
         }, 'course_plan');
     }
 
@@ -372,6 +372,18 @@ class CoursecreatorAlmsController extends AlmsController
     }
 
     /** the message after a course was made from a draft */
+    /** a learning object is hidden from learners only while Content Approval is on and has not approved it: say so when that plugin is on */
+    private function approvalNote(): string
+    {
+        try {
+            $plugin = new \PluginManager('Contentapproval');
+
+            return $plugin::is_plugin_active('Contentapproval') ? ' ' . $this->t('Content Approval is on, so a super administrator must approve it before learners see it.') : '';
+        } catch (\Throwable $e) {
+            return '';
+        }
+    }
+
     private function createdMessage(array $built): string
     {
         if (!empty($built['into'])) {
@@ -603,9 +615,12 @@ class CoursecreatorAlmsController extends AlmsController
                     ? $this->t('1 question was added to the test "{title}". Open the test to check it.', ['{title}' => $built['title']])
                     : $this->t('{n} questions were added to the test "{title}". Open the test to check them.', ['{title}' => $built['title'], '{n}' => $built['questions']])]);
             }
-            $this->redirect('draft', ['id' => $id, 'ok' => $built['questions'] === 1
-                ? $this->t('The test "{title}" was made in the course with 1 question. It is hidden from learners. Open it in the course to set its options, check the questions and make it visible.', ['{title}' => $built['title']])
-                : $this->t('The test "{title}" was made in the course with {n} questions. It is hidden from learners. Open it in the course to set its options, check the questions and make it visible.', ['{title}' => $built['title'], '{n}' => $built['questions']])]);
+            // a new test: back to the learning objects of the course, with the message shown there (as the built-in object types do)
+            $made = $built['questions'] === 1
+                ? $this->t('The test "{title}" was made in the course with 1 question. Open it in the course to set its options and check the questions.', ['{title}' => $built['title']]) . $this->approvalNote()
+                : $this->t('The test "{title}" was made in the course with {n} questions. Open it in the course to set its options and check the questions.', ['{title}' => $built['title'], '{n}' => $built['questions']]) . $this->approvalNote();
+            \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->set('cc_flash', $made);
+            \Util::jump_to('index.php?r=lms/lomanager/show');
         } catch (\Plugin\KnowledgeAssistant\Core\Ai\AiException | \InvalidArgumentException | \RuntimeException $e) {
             $this->problem($e, 'test', 0);
             $this->redirect('draft', ['id' => $id, 'error' => $this->t($e->getMessage())]);
@@ -667,8 +682,8 @@ class CoursecreatorAlmsController extends AlmsController
                     : $this->t('{n} questions were added to the FAQ "{title}". Open the FAQ to read them.', ['{title}' => $built['title'], '{n}' => $built['items']])]);
             }
             $this->redirect('draft', ['id' => $id, 'ok' => $built['items'] === 1
-                ? $this->t('The FAQ "{title}" was made in the course with 1 question. It is hidden from learners. Open it in the course, read the answers and make it visible.', ['{title}' => $built['title']])
-                : $this->t('The FAQ "{title}" was made in the course with {n} questions. It is hidden from learners. Open it in the course, read the answers and make it visible.', ['{title}' => $built['title'], '{n}' => $built['items']])]);
+                ? $this->t('The FAQ "{title}" was made in the course with 1 question. Open it in the course and read the answers.', ['{title}' => $built['title']]) . $this->approvalNote()
+                : $this->t('The FAQ "{title}" was made in the course with {n} questions. Open it in the course and read the answers.', ['{title}' => $built['title'], '{n}' => $built['items']]) . $this->approvalNote()]);
         } catch (\Plugin\KnowledgeAssistant\Core\Ai\AiException | \InvalidArgumentException | \RuntimeException $e) {
             $this->problem($e, 'faq', 0);
             $this->redirect('draft', ['id' => $id, 'error' => $this->t($e->getMessage())]);
@@ -879,8 +894,14 @@ class CoursecreatorAlmsController extends AlmsController
         $id = (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0);
         try {
             $service = new CourseCreatorService();
-            $courseId = $service->draft($id, $this->userId())['course_id'];
+            $draft = $service->draft($id, $this->userId());
+            $courseId = $draft['course_id'];
+            $into = (int)($draft['content']['into_course'] ?? 0);
             $service->discard($this->userId(), $id);
+            if ($courseId <= 0 && $into > 0) {
+                // a draft of lessons for a course that exists: back to the planner of that course
+                $this->redirect('show', ['into' => $into, 'mode' => 'course', 'ok' => $this->t('The draft was deleted.')]);
+            }
             $this->redirect('show', ['course_id' => $courseId, 'ok' => $this->t('The draft was discarded.')]);
         } catch (\InvalidArgumentException | \RuntimeException $e) {
             $this->redirect('show', ['error' => $this->t($e->getMessage())]);

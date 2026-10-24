@@ -143,6 +143,7 @@ if ($cfg_keepalivetmo > 0) {
     echo '    "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">' . "\n";
     echo '<html xmlns="http://www.w3.org/1999/xhtml">' . "\n";
     echo '<head>';
+    echo '<meta name="viewport" content="width=device-width, initial-scale=1" />';
     echo '	<title>' . $lo_title . '</title>';
     echo '	<link href="' . FormaLms\lib\Get::tmpl_path() . '/style/lms-scormplayer.css" rel="stylesheet" type="text/css" />';
 
@@ -150,7 +151,10 @@ if ($cfg_keepalivetmo > 0) {
         echo '	<link href="' . FormaLms\lib\Get::tmpl_path() . '/player_scorm/' . $playertemplate . '/def_style.css" rel="stylesheet" type="text/css" />';
     }
 
-    $rnd = 2007101900;
+    // the course menu of the Tangerine365 look (loaded after the player styles, so older template styles cannot bring the striped rows back)
+    echo '<link href="' . FormaLms\lib\Get::tmpl_path() . '/style/scorm-player.css" rel="stylesheet" type="text/css" />';
+
+    $rnd = 2026102403;
     echo '<SCRIPT type="text/javascript" src="' . FormaLms\lib\Get::rel_path('lms') . '/modules/scorm/prototype.js' . "?v=$rnd" . '"></SCRIPT>' . "\n";
     echo '<SCRIPT type="text/javascript" src="' . FormaLms\lib\Get::rel_path('lms') . '/modules/scorm/ScormTypes.js' . "?v=$rnd" . '"></SCRIPT>' . "\n";
     echo '<SCRIPT type="text/javascript" src="' . FormaLms\lib\Get::rel_path('lms') . '/modules/scorm/ScormCache.js' . "?v=$rnd" . '"></SCRIPT>' . "\n";
@@ -205,16 +209,16 @@ if ($cfg_keepalivetmo > 0) {
 
     echo '<body class="yui-skin-sam" id="page_head" class="' . $playertemplate . '" onunload="trackUnloadOnLms()">
 	<div id="treecontent" class="treecontent' . $class_extension . ' ' . $playertemplate . '_menu" style="z-index: 4000;">
-		<div class="menubox">Menu</div>
+		<div class="menubox">Course contents</div>
 		<br />
 	</div>
 	<div id="separator" class="separator' . $class_extension . '" >
-		<a id="sep_command" href="#" onclick="showhidetree();">
+		<a id="sep_command" href="#" onclick="showhidetree();" aria-label="Show or hide course contents" aria-controls="treecontent">
 			<img src="' . $imagesPath . '../scorm/' . ($nItem > 1 ? 'bt_sx' : 'bt_dx') . '.png" alt="Expand/Collapse" />
 		</a>
 	</div>
 	<div id="scocontent" class="scocontent' . $class_extension . '">
-		<iframe id="scormbody" name="scormbody" frameborder="0" marginwidth="0" marginheight="0" framespacing="0" width="100%" height="100%">
+		<iframe id="scormbody" name="scormbody" title="Course lesson" frameborder="0" marginwidth="0" marginheight="0" framespacing="0" width="100%" height="100%">
 		</iframe>
 	</div>
 	<div id="log_reader" style="position:absolute;background:#fff;"></div>';

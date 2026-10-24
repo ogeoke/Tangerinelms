@@ -191,10 +191,12 @@
 .cct-num { min-width: 1.6em; }
 .cct-badge { padding: 2px 8px; border-radius: 999px; background: #fff3e0; color: #8a4b00; font-size: 13px; }
 .cct-badge[hidden] { display: none; }
-.cct-answers { display: flex; flex-direction: column; gap: 8px; }
-.cct-answer { display: flex; align-items: flex-start; gap: 8px; }
+.cct-answers { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+.cct-answer { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: start; column-gap: 12px; }
 .cct-answer .ccx-rich { flex: 1 1 auto; }
-.cct-answer input[type=radio], .cct-answer input[type=checkbox] { margin-top: 12px; }
+.cct-answer .ccx-richwrap { min-width: 0; }
+.cct-answer input[type=radio], .cct-answer input[type=checkbox] { width: 22px; height: 22px; margin: 8px 0 0 !important; }
+.ccx-richwrap { flex: 1 1 auto; min-width: 0; }
 .cct-tf { display: block; padding: 6px 0; }
 .cct-add { display: flex; flex-wrap: wrap; gap: 8px; }
 .ccx-status.is-error { color: #b3261e; }
@@ -222,3 +224,78 @@
 .ccx-richbar:empty { display: none; }
 .ccx-richbar .tox.tox-tinymce.tox-tinymce-inline { position: static !important; display: inline-block; margin: 0 0 6px; max-width: 100%; box-shadow: none; }
 .ccx-richbar .tox-tinymce-inline .tox-editor-header { border: 1px solid var(--ccx-line); border-radius: 8px; box-shadow: none; background: #fff; }
+
+/* a small round i that explains a field in the editor: opens on hover, keyboard focus or tap; used only where a field is not obvious */
+.ccx-label { display: inline-flex; align-items: center; gap: .4rem; flex-wrap: wrap; }
+.ccx-tipwrap { position: relative; display: inline-flex; vertical-align: middle; }
+.ccx-tip { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; min-height: 0 !important; padding: 0 !important; border: 1px solid #98a2b3 !important; border-radius: 50% !important; background: #fff; color: #475467; font: 700 .75rem/1 Georgia, serif; cursor: help; }
+.ccx-tip:hover, .ccx-tip:focus-visible { background: var(--color-primary, #1f6f3d); border-color: var(--color-primary, #1f6f3d) !important; color: #fff; }
+.ccx-tip__bubble { display: none; position: absolute; top: calc(100% + .35rem); left: 0; z-index: 40; box-sizing: border-box; width: min(320px, 80vw); padding: .6rem .75rem; border-radius: 6px; background: #1d2939; color: #fff; font-size: .82rem; font-weight: 400; line-height: 1.45; text-align: left; box-shadow: 0 6px 18px rgba(16, 24, 40, .25); }
+.ccx-tip:hover + .ccx-tip__bubble, .ccx-tip.is-open + .ccx-tip__bubble, .ccx-tip:focus-visible + .ccx-tip__bubble { display: block; }
+.ccx-tip__bubble { pointer-events: none; }
+
+/* a pair of a match question: the two sides next to each other */
+.cct-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-items: start; gap: 12px; }
+@media (max-width: 640px) { .cct-pair { grid-template-columns: minmax(0, 1fr) auto; } .cct-pair > :nth-child(2) { grid-column: 1; } }
+
+/* the switch that locks the lessons in order */
+.ccx-check { display: flex; align-items: center; gap: .6rem; margin: 1rem 0; font-weight: 600; }
+.ccx-check input { width: 20px; height: 20px; flex: none; }
+
+/* the lock switch under Course details in the outline */
+.ccx-lockrow { margin: 0 0 12px; padding: 8px 10px; border: 1px solid var(--ccx-line); border-radius: 8px; background: #fff; font-size: 14px; }
+.ccx-lockrow > span { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+/* the top bar on a phone: the title takes the whole width, the buttons share the next rows */
+@media (max-width: 640px) {
+  .ccx-top { gap: 8px; padding: 10px; }
+  .ccx-coursetitle { flex: 1 1 100%; min-width: 0; font-size: 17px; }
+  .ccx-top .ccx-grow { display: none; }
+  .ccx-top .ccx-status { flex: 1 1 100%; }
+  .ccx-top .ccx-btn { flex: 1 1 calc(50% - 8px); justify-content: center; text-align: center; }
+  .ccx-top .ccx-btn.is-primary { flex: 1 1 100%; order: 5; }
+  .ccx-side { border-right: 0; border-bottom: 1px solid var(--ccx-line); }
+}
+
+/* on a narrow screen the outline and the lesson fill the width and never push the page wider */
+@media (max-width: 900px) {
+  .ccx-body { grid-template-columns: minmax(0, 1fr); }
+  .ccx-side, .ccx-main { min-width: 0; box-sizing: border-box; }
+  .ccx-lessonbtn, .ccx-modhead .ccx-input { min-width: 0; }
+}
+
+/* the foot of the editor: the way back and the download on the left, discarding the draft on the right; on a phone they stack and fill the width */
+.ccx-footbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; margin: 16px 0 8px; padding: 14px 16px; border: 1px solid var(--ccx-line); border-radius: 10px; background: #fff; }
+.ccx-footlinks { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.ccx-footlink { display: inline-flex; align-items: center; min-height: 40px; padding: 6px 14px; border: 1px solid var(--ccx-line); border-radius: 8px; color: var(--ccx-ink); font-weight: 600; text-decoration: none; background: #fff; }
+.ccx-footlink:hover { background: var(--ccx-soft); border-color: var(--ccx-accent); color: var(--ccx-accent); }
+.ccx-footdiscard { margin: 0; }
+.ccx-footbtn { min-height: 40px; padding: 6px 16px; border: 1px solid #c4382e; border-radius: 8px; background: #fff; color: #b3261e; font: inherit; font-weight: 600; cursor: pointer; }
+.ccx-footbtn:hover { background: #fdecea; }
+.ccx-footlink:focus-visible, .ccx-footbtn:focus-visible { outline: 3px solid #1b5fcf; outline-offset: 2px; }
+@media (max-width: 640px) {
+  .ccx-footbar { flex-direction: column; align-items: stretch; padding: 12px; }
+  .ccx-footlinks { flex-direction: column; align-items: stretch; }
+  .ccx-footlink, .ccx-footbtn { width: 100%; justify-content: center; text-align: center; box-sizing: border-box; }
+}
+
+/* the Add a block button keeps its words on one line; its hint moves below on a phone */
+.ccx-addbar { flex-wrap: wrap; }
+.ccx-addbar .ccx-btn { white-space: nowrap; }
+.ccx-footlink { border-color: #cfd8d2; }
+
+/* the test builder on a phone: every row fits the width, the answers keep their marker beside them, the add buttons share the width */
+@media (max-width: 640px) {
+  .cct-body { padding: 10px; }
+  .cct-head { flex-wrap: wrap; gap: 6px; }
+  .cct-head .ccx-spacer { display: none; }
+  .cct-head .ccx-select { flex: 1 1 10rem; min-width: 0; }
+  .cct-badge { flex: 1 1 100%; white-space: normal; }
+  .cct-answer { grid-template-columns: 22px minmax(0, 1fr) auto; column-gap: 8px; }
+  .cct-add .ccx-btn { flex: 1 1 calc(50% - 8px); justify-content: center; text-align: center; }
+  .cct-options { padding: 10px; }
+  .cct-top { align-items: stretch; }
+  .cct-titlefield { flex: 1 1 100%; min-width: 0; }
+  .cct-count { flex: 1 1 100%; }
+  .ccx-blockbody { padding: 10px; }
+}

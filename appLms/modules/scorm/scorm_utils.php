@@ -652,23 +652,21 @@ class SCORM12_Sequencing
         return $nTotComplete >= $nComplete;
     }
 
+    /**
+     * Whether the prerequisites of a lesson are met. The prerequisites are the SCORM 1.2 expression of the manifest: lesson identifiers joined with & (and), | (or) and
+     * ~ (not), with brackets. Each identifier is true when that lesson is completed or passed for this learner. An expression that is anything else (the comparisons and
+     * counts of the older standard) is not understood and counts as not met.
+     */
     public function evauatePrerequisites($prerequisites)
     {
-        global $scorm_pre_replacements, $scorm_pre_patterns;
+        $expr = preg_replace_callback('/[A-Za-z0-9_\-]+/', function (array $m): string {
+            return $this->isOk_itemid($m[0]) ? '1' : '0';
+        }, '(' . $prerequisites . ')');
 
-        $expr = preg_replace(
-            $scorm_pre_patterns,
-            $scorm_pre_replacements,
-            '(' . $prerequisites . ')'
-        );
+        $expr = str_ireplace(['AND', 'OR', 'NOT'], ['&&', '||', '!'], str_replace(['&', '|', '~'], ['&&', '||', '!'], $expr));
+        $expr = str_replace(['&&&&', '||||'], ['&&', '||'], $expr);
 
-        $expr = str_ireplace(
-            ['AND', 'OR', 'NOT'],
-            ['&&', '||', '!'],
-            $expr
-        );
-
-        if (!preg_match('/^[\s\(\)!&|01truefalse]+$/i', $expr)) {
+        if (!preg_match('/^[\s\(\)!&|01]+$/', $expr)) {
             return false;
         }
 

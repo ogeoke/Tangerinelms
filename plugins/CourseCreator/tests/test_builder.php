@@ -118,5 +118,32 @@ $quoted = TestBuilder::rawTyped(Questions::normalize([['question' => 'What does 
 check('write: a quotation mark is stored as the character, as the LMS\'s editor stores it; bold stays bold', strpos(stripslashes($quoted->quest_text), 'What does "safe" mean? It\'s <strong>key</strong>.') === 0 && stripslashes($quoted->answers[0]->text) === 'It\'s "a"', $quoted->quest_text);
 check('write: the points of a question', Questions::maxScore($multiple) === 2);
 
+
+// ---- match the pairs and fill the blank
+$match = ['type' => 'match', 'question' => 'Match each tool to its use.', 'options' => ['Hammer', 'Saw', '', 'Drill'], 'matches' => ['Nails', 'Wood', 'Ignored', 'Holes'], 'correct' => [], 'explanation' => 'Each tool has one job.'];
+$m = Questions::normalize([$match]);
+check('match: a pair with a blank side is dropped, the others keep their order', count($m) === 1 && $m[0]['options'] === ['Hammer', 'Saw', 'Drill'] && $m[0]['matches'] === ['Nails', 'Wood', 'Holes'] && $m[0]['correct'] === []);
+check('match: one pair is not enough', Questions::normalize([['matches' => ['A', ''], 'options' => ['x', 'y']] + $match]) === []);
+check('match: the same item twice on a side is refused', Questions::normalize([['matches' => ['Nails', 'Nails', 'Holes'], 'options' => ['Hammer', 'Saw', 'Drill']] + $match]) === [] && Questions::normalize([['options' => ['Saw', 'Saw', 'Drill'], 'matches' => ['a', 'b', 'c']] + $match]) === []);
+check('match: one point for each pair', Questions::maxScore($m[0]) === 3);
+$lenient = Questions::lenient([['options' => ['a', 'b'], 'matches' => ['1']] + $match]);
+check('match: an unfinished question keeps its pairs and is padded', $lenient[0]['matches'] === ['1', ''] && $lenient[0]['type'] === 'match');
+$rawMatch = TestBuilder::rawTyped($m[0]);
+check('write: a match question starts as a question without answers (its pairs are written separately)', $rawMatch->answers === []);
+$blank = ['type' => 'blank', 'question' => 'The heart pumps [answer] around the body.', 'options' => ['blood', 'air', 'water'], 'correct' => [0], 'explanation' => ''];
+$b = Questions::normalize([$blank]);
+check('blank: a question with one [answer] and one right word is kept', count($b) === 1 && $b[0]['type'] === 'blank' && $b[0]['correct'] === [0]);
+check('blank: no [answer], or two, is refused', Questions::normalize([['question' => 'No gap here.'] + $blank]) === [] && Questions::normalize([['question' => 'One [answer] and another [answer].'] + $blank]) === []);
+check('blank: it needs exactly one right word', Questions::normalize([['correct' => [0, 1]] + $blank]) === [] && Questions::normalize([['correct' => []] + $blank]) === []);
+$rawBlank = TestBuilder::rawTyped($b[0]);
+check('write: a fill the blank question is written as the LMS\'s "inline_choice", the right word scoring one point', $rawBlank->qtype === 'inline_choice' && array_map(static function ($a) { return $a->score_correct; }, $rawBlank->answers) === [1, 0, 0] && strpos($rawBlank->quest_text, '[answer]') !== false);
+$ai = json_encode(['questions' => [
+    ['type' => 'match', 'question' => 'Match the organs.', 'pairs' => [['left' => 'Heart', 'right' => 'Pumps blood'], ['left' => 'Lungs', 'right' => 'Breathe air'], ['left' => 'Brain', 'right' => 'Thinks']]],
+    ['type' => 'fill_blank', 'question' => 'Plants take in [answer] from the air.', 'options' => ['carbon dioxide', 'gold', 'plastic', 'salt'], 'answer' => 0],
+    ['type' => 'match', 'question' => 'Skipped when not asked for.', 'pairs' => [['left' => 'a', 'right' => 'b'], ['left' => 'c', 'right' => 'd']]],
+]]);
+$both = QuestionParser::parseTyped($ai, 5, ['match', 'blank']);
+check('AI: pairs and a blank question are read', count($both) === 3 && $both[0]['type'] === 'match' && $both[0]['options'] === ['Heart', 'Lungs', 'Brain'] && $both[0]['matches'][2] === 'Thinks' && $both[1]['type'] === 'blank' && $both[1]['correct'] === [0]);
+check('AI: a kind that was not asked for is left out', count(QuestionParser::parseTyped($ai, 5, ['blank'])) === 1 && count(QuestionParser::parseTyped($ai, 5, ['single'])) === 0);
 echo $failed === 0 ? "all test builder checks passed ($passed)\n" : "$passed passed, $failed failed\n";
 exit($failed === 0 ? 0 : 1);

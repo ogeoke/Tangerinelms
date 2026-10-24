@@ -11,7 +11,7 @@ use Plugin\KnowledgeAssistant\Core\Support\SqlRepository;
  *
  * What it does NOT do, on purpose: it makes a new test only with create(); append() adds questions at the end of a test the administrator has open (nothing else of it is changed). It sets none of the test's options (time, points,
  * how questions are shown, feedback, pages, who may see the result): those stay as the LMS creates them and the administrator sets them.
- * The test is added to the course hidden, so no learner sees it until the administrator has checked it and made it visible.
+ * The test is added to the course like any test the LMS makes: it is hidden from learners only by Content Approval, while that plugin is on and the test has not been approved.
  */
 class TestBuilder extends SqlRepository
 {
@@ -76,8 +76,6 @@ class TestBuilder extends SqlRepository
             if ($orgId <= 0) {
                 throw new \RuntimeException('organization');
             }
-            // hidden until the administrator has checked it and set its options
-            sql_query('UPDATE %lms_organization SET visible = 0 WHERE idOrg = ' . $orgId);
             $this->applyOptions($testId, $questions, $options);
             $finished->done = true;
         } catch (\Throwable $e) {
@@ -140,6 +138,7 @@ class TestBuilder extends SqlRepository
             }
         } catch (\Throwable $e) {
             if ($added) {
+                sql_query('DELETE FROM %lms_testquestanswer_associate WHERE idQuest IN (' . implode(',', $added) . ')');
                 sql_query('DELETE FROM %lms_testquestanswer WHERE idQuest IN (' . implode(',', $added) . ')');
                 sql_query('DELETE FROM %lms_testquest WHERE idTest = ' . $testId . ' AND idQuest IN (' . implode(',', $added) . ')');
             }
@@ -160,11 +159,42 @@ class TestBuilder extends SqlRepository
         if ($id <= 0) {
             throw new \RuntimeException('question');
         }
-        if (($one['type'] ?? '') === \Plugin\CourseCreator\Test\Questions::MULTIPLE) {
+        $type = (string)($one['type'] ?? '');
+        if ($type === \Plugin\CourseCreator\Test\Questions::MULTIPLE) {
             sql_query("UPDATE %lms_testquest SET type_quest = 'choice_multiple' WHERE idQuest = " . $id . ' AND idTest = ' . $testId);
+        } elseif ($type === \Plugin\CourseCreator\Test\Questions::BLANK) {
+            // its answers are kept as a single answer question keeps them: the LMS's fill the blank question reads the same table
+            sql_query("UPDATE %lms_testquest SET type_quest = 'inline_choice' WHERE idQuest = " . $id . ' AND idTest = ' . $testId);
+        } elseif ($type === \Plugin\CourseCreator\Test\Questions::MATCH) {
+            sql_query("UPDATE %lms_testquest SET type_quest = 'associate' WHERE idQuest = " . $id . ' AND idTest = ' . $testId);
+            $this->pairs($id, $one);
         }
 
         return $id;
+    }
+
+    /**
+     * The pairs of a match question the way the LMS's own screen keeps them: the right items in their own table, each left item an answer whose is_correct is the number
+     * of the right item it goes with, worth one point. The LMS's import for this kind cannot be used (it reads the wrong list), so the rows are written here.
+     */
+    private function pairs(int $questionId, array $one): void
+    {
+        $text = static function ($html): string {
+            return sql_encodeStringForDB(self::asEditorStores((string)$html));
+        };
+        $comment = trim((string)($one['explanation'] ?? '')) !== '' ? $text($one['explanation']) : "''";
+        $rows = [];
+        foreach (array_values($one['matches']) as $match) {
+            if (!sql_query('INSERT INTO %lms_testquestanswer_associate (idQuest, answer) VALUES (' . $questionId . ', ' . $text($match) . ')')) {
+                throw new \RuntimeException('pairs');
+            }
+            $rows[] = (int)$this->row('SELECT LAST_INSERT_ID() AS id')['id'];
+        }
+        foreach (array_values($one['options']) as $index => $left) {
+            if (!sql_query('INSERT INTO %lms_testquestanswer (idQuest, is_correct, answer, comment, score_correct, score_incorrect) VALUES (' . $questionId . ', ' . $rows[$index] . ', ' . $text($left) . ', ' . ($index === 0 ? $comment : "''") . ', 1, 0)')) {
+                throw new \RuntimeException('pairs');
+            }
+        }
     }
 
     /**
@@ -238,12 +268,12 @@ class TestBuilder extends SqlRepository
     public static function rawTyped(array $question): \QuestionRaw
     {
         $raw = new \QuestionRaw();
-        $raw->qtype = $question['type'] === \Plugin\CourseCreator\Test\Questions::MULTIPLE ? 'choice_multiple' : 'choice';
+        $raw->qtype = $question['type'] === \Plugin\CourseCreator\Test\Questions::MULTIPLE ? 'choice_multiple' : ($question['type'] === \Plugin\CourseCreator\Test\Questions::BLANK ? 'inline_choice' : 'choice');
         $raw->quest_text = self::slashed(self::asEditorStores((string)$question['question']));
         $raw->answers = [];
         $options = $question['type'] === \Plugin\CourseCreator\Test\Questions::TRUEFALSE
             ? [self::word('_TRUE', 'True'), self::word('_FALSE', 'False')]
-            : array_values($question['options']);
+            : ($question['type'] === \Plugin\CourseCreator\Test\Questions::MATCH ? [] : array_values($question['options']));
         $first = true;
         foreach ($options as $index => $option) {
             $right = in_array($index, $question['correct'], true);
@@ -310,6 +340,7 @@ class TestBuilder extends SqlRepository
             $ids[] = (int)$row['idQuest'];
         }
         if ($ids) {
+            sql_query('DELETE FROM %lms_testquestanswer_associate WHERE idQuest IN (' . implode(',', $ids) . ')');
             sql_query('DELETE FROM %lms_testquestanswer WHERE idQuest IN (' . implode(',', $ids) . ')');
         }
         sql_query('DELETE FROM %lms_testquest WHERE idTest = ' . $testId);

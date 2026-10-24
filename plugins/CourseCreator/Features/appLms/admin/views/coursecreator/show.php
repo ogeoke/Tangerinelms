@@ -6,6 +6,13 @@ $tr = static function (string $s, array $v = []): string {
 $ta = static function (string $s) use ($tr): string {
     return htmlspecialchars($tr($s), ENT_QUOTES, 'UTF-8');
 };
+$tipCount = 0;
+$tip = static function (string $text) use ($tr, &$tipCount): string {
+    $id = 'cc-tip-' . (++$tipCount);
+
+    return '<span class="cc-tipwrap"><span role="button" tabindex="0" class="cc-tip" aria-describedby="' . $id . '" aria-label="' . htmlspecialchars($tr('What is this?'), ENT_QUOTES, 'UTF-8') . '">i</span>'
+        . '<span role="tooltip" id="' . $id . '" class="cc-tip__bubble">' . htmlspecialchars($text, ENT_QUOTES, 'UTF-8') . '</span></span>';
+};
 $trjs = static function (string $s) use ($tr): string {
     return htmlspecialchars(json_encode($tr($s), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), ENT_QUOTES, 'UTF-8');   // a text for an onclick="..." attribute
 };
@@ -72,17 +79,18 @@ echo '<div class="cc-head">' . getContentHeader($ccTitle, []) . '<a class="cc-ba
                 <p><label for="cc-brief"><strong><?= $tr('What is the course about?') ?></strong> <?= $tr('What should people be able to do after it?') ?></label></p>
                 <textarea name="brief" id="cc-brief" rows="4" class="form-control" maxlength="2000" required></textarea>
                 <div class="cc-row">
-                    <label><?= $tr('Who is it for?') ?> <input type="text" name="audience" class="form-control" style="width:320px" maxlength="120" placeholder="<?= $ta('for example: new warehouse staff') ?>"></label>
-                    <label><?= $tr('Level') ?>
+                    <label><span class="cc-labeltext"><?= $tr('Who is it for?') ?> <?= $tip($tr('Optional. The AI chooses words and examples that suit these people, for example new staff or managers.')) ?></span> <input type="text" name="audience" class="form-control" style="width:320px" maxlength="120" placeholder="<?= $ta('for example: new warehouse staff') ?>"></label>
+                    <label><span class="cc-labeltext"><?= $tr('Level') ?> <?= $tip($tr('How much the learners already know. Beginner explains from the start, Advanced assumes experience.')) ?></span>
                         <select name="level" class="form-control" style="width:auto">
                             <?php foreach ($courseLevels as $level) { ?>
                                 <option value="<?= $e($level) ?>"<?= $level === 'intermediate' ? ' selected' : '' ?>><?= $e(ucfirst($level)) ?></option>
                             <?php } ?>
                         </select>
                     </label>
-                    <label><?= $tr('Modules') ?> <input type="number" name="modules" value="3" min="1" max="10" class="form-control" style="width:90px"></label>
-                    <label><?= $tr('Lessons in each') ?> <input type="number" name="lessons" value="3" min="1" max="5" class="form-control" style="width:90px"></label>
+                    <label><span class="cc-labeltext"><?= $tr('Modules') ?> <?= $tip($tr('A module is a group of lessons on one theme. The AI plans this many; you can add, remove or rename them afterwards.')) ?></span> <input type="number" name="modules" value="3" min="1" max="10" class="form-control" style="width:90px"></label>
+                    <label><span class="cc-labeltext"><?= $tr('Lessons in each') ?> <?= $tip($tr('How many lessons the AI plans in every module. You write each lesson next, and can change the plan first.')) ?></span> <input type="number" name="lessons" value="3" min="1" max="5" class="form-control" style="width:90px"></label>
                 </div>
+                <p><label class="cc-check"><input type="checkbox" name="lock" value="1" checked> <span class="cc-labeltext"><?= $tr('Lock the lessons in order') ?> <?= $tip($tr('Learners must finish each lesson before the next one opens, in the menu and with the Next button. They can always go back. You can change this later in the editor.')) ?></span></label></p>
                 <p><label for="cc-material"><strong><?= $tr('Your own material') ?></strong> <?= $tr('(optional, up to 20,000 characters). If you paste text here, the course follows it and does not add facts from outside. If you leave it empty the AI writes from general knowledge, so check the facts.') ?></label></p>
                 <textarea name="material" id="cc-material" rows="5" class="form-control" maxlength="20000"></textarea>
                 <p style="margin-top:12px"><button type="submit" class="forma-button"><?= $tr('Plan the course') ?></button></p>
@@ -95,7 +103,8 @@ echo '<div class="cc-head">' . getContentHeader($ccTitle, []) . '<a class="cc-ba
                 <h2><?= $tr('Your course drafts in progress') ?></h2>
                 <ul>
                     <?php foreach ($openCourses as $d) { ?>
-                        <li><a href="index.php?r=alms/coursecreator/course&amp;id=<?= (int)$d['id'] ?>"><?= $tr('Draft {n}', ['{n}' => (int)$d['id']]) ?></a> <small>(<?= $e($d['created_at']) ?>)</small></li>
+                        <li class="cc-draftrow"><a href="index.php?r=alms/coursecreator/course&amp;id=<?= (int)$d['id'] ?>"><?= $tr('Draft {n}', ['{n}' => (int)$d['id']]) ?></a> <small>(<?= $e($d['created_at']) ?>)</small>
+                            <form method="post" action="index.php?r=alms/coursecreator/discard" class="cc-inline"><input type="hidden" name="token" value="<?= $e($token) ?>"><input type="hidden" name="id" value="<?= (int)$d['id'] ?>"><input type="hidden" name="into" value="<?= (int)($into ?? 0) ?>"><button type="submit" class="cc-linkbtn" onclick="return confirm(<?= $trjs('Delete this draft? It cannot be brought back.') ?>);"><?= $tr('Delete') ?></button><?= \Plugin\KnowledgeAssistant\Core\Support\Signature::field() ?></form></li>
                     <?php } ?>
                 </ul>
             </section>
@@ -113,54 +122,64 @@ echo '<div class="cc-head">' . getContentHeader($ccTitle, []) . '<a class="cc-ba
     <?php } ?>
 
     <?php if ($section !== 'faqs') { ?>
+    <p class="cc-banner"><span class="cc-banner__i" aria-hidden="true">i</span> <?= $tr('AI content is a draft. Review and edit it before use.') ?></p>
     <form method="post" action="index.php?r=alms/coursecreator/questions" id="cc-form">
         <input type="hidden" name="token" value="<?= $e($token) ?>">
         <input type="hidden" name="test_id" value="<?= $testId ?>">
         <input type="hidden" name="course_id" value="<?= (int)$courseId ?>">
 
-        <section class="cc-section" id="cc-material-section">
-            <h2><?= $tr('1. Material') ?></h2>
+        <div class="cc-aigrid">
+        <section class="cc-card" id="cc-material-section">
+            <h2><?= $tr('Source material') ?></h2>
+            <p class="cc-card__sub"><?= $tr('Choose lessons or paste text. Tests and polls are never read.') ?></p>
             <?php if (!$overview['lessons']) { ?>
                 <p><em><?= $tr('This course has no lessons the SCORM Builder can read. Paste some text below instead.') ?></em></p>
             <?php } else { ?>
-                <p><?= $tr('Tick the lessons to write from. Lessons that are hidden or not yet published can be used. Tests and polls are never read.') ?></p>
-                <ul style="list-style:none;padding-left:0">
+                <ul class="cc-checks cc-checks--lessons">
                     <?php foreach ($overview['lessons'] as $lesson) { ?>
-                        <li><label><input type="checkbox" name="lessons[]" value="<?= (int)$lesson['id'] ?>"> <?= $e($lesson['title']) ?> <small>(<?= $e($lesson['type'] === 'htmlpage' ? $tr('page') : ($lesson['type'] === 'scormorg' ? $tr('SCORM, titles only') : $tr('file'))) ?>)</small></label></li>
+                        <li><label class="cc-lessonrow"><input type="checkbox" name="lessons[]" value="<?= (int)$lesson['id'] ?>"> <span class="cc-lessonrow__title"><?= $e($lesson['title']) ?></span> <span class="cc-pill"><?= $e($lesson['type'] === 'htmlpage' ? $tr('page') : ($lesson['type'] === 'scormorg' ? $tr('SCORM, titles only') : $tr('file'))) ?></span></label></li>
                     <?php } ?>
                 </ul>
+                <p class="cc-card__note"><?= $tr('Hidden and unpublished lessons can also be used.') ?></p>
             <?php } ?>
-            <p><label for="cc-pasted"><strong><?= $tr('Or paste text') ?></strong> <?= $tr('(optional, up to 20,000 characters; it is used only for this draft and is not kept)') ?></label></p>
-            <textarea name="pasted" id="cc-pasted" rows="6" class="form-control" maxlength="20000"></textarea>
+            <p class="cc-paste"><label for="cc-pasted"><strong><?= $tr('Or paste text') ?></strong></label> <span class="cc-pill cc-pill--soft"><?= $tr('Optional') ?></span></p>
+            <textarea name="pasted" id="cc-pasted" rows="6" class="form-control" maxlength="20000" placeholder="<?= $ta('Paste reference material for this draft...') ?>"></textarea>
+            <p class="cc-card__foot"><span><?= $tr('Used only for this draft. Pasted text is not kept.') ?></span> <span id="cc-count" aria-live="off">0 / 20,000</span></p>
         </section>
 
-        <section class="cc-section" id="cc-questions">
-            <h2><?= $tr('2. Test questions') ?></h2>
+        <section class="cc-card" id="cc-questions">
+            <h2><?= $tr('Test questions') ?></h2>
             <div class="cc-row">
-                <label><?= $tr('Questions') ?> <input type="number" name="count" value="5" min="3" max="30" class="form-control" style="width:90px"></label>
-                <label><?= $tr('Level') ?>
-                    <select name="level" class="form-control" style="width:auto">
+                <label><span class="cc-labeltext"><?= $tr('Questions') ?> <?= $tip($tr('How many questions the AI drafts, from 3 to 30. You read them all and can remove or change any.')) ?></span> <input type="number" name="count" value="5" min="3" max="30" class="form-control"></label>
+                <label><span class="cc-labeltext"><?= $tr('Level') ?> <?= $tip($tr('How hard the questions are. Easy checks that people remember, Hard asks them to apply what they learned.')) ?></span>
+                    <select name="level" class="form-control">
                         <?php foreach ($levels as $level) { ?>
                             <option value="<?= $e($level) ?>"<?= $level === 'medium' ? ' selected' : '' ?>><?= $e(ucfirst($level)) ?></option>
                         <?php } ?>
                     </select>
                 </label>
             </div>
-            <p class="cc-row"><strong><?= $tr('Kinds of question') ?></strong>
-                <label><input type="checkbox" name="types[]" value="single" checked> <?= $tr('One right answer') ?></label>
-                <label><input type="checkbox" name="types[]" value="multiple" checked> <?= $tr('Several right answers') ?></label>
-                <label><input type="checkbox" name="types[]" value="truefalse" checked> <?= $tr('True or false') ?></label>
-                <button type="submit" class="forma-button"><?= $tr('Draft test questions') ?></button>
-            </p>
-            <p class="cc-note"><?= $tr('Drafting can take up to a minute. The AI can make mistakes: check every question and every claim against your material. A test is made only when you choose to, and it is hidden until you open it.') ?></p>
+            <div class="cc-kinds">
+                <strong><?= $tr('Question types') ?> <?= $tip($tr('One right answer: choose one. Several right answers: choose all that apply. True or false: decide if a statement is true. Match the pairs: join each item to the one it goes with. Fill the blank: pick the missing word. The AI mixes the kinds you tick.')) ?></strong>
+                <div class="cc-kinds__list">
+                    <label class="cc-check"><input type="checkbox" name="types[]" value="single" checked> <span><?= $tr('One right answer') ?></span></label>
+                    <label class="cc-check"><input type="checkbox" name="types[]" value="multiple" checked> <span><?= $tr('Several right answers') ?></span></label>
+                    <label class="cc-check"><input type="checkbox" name="types[]" value="truefalse" checked> <span><?= $tr('True or false') ?></span></label>
+                    <label class="cc-check"><input type="checkbox" name="types[]" value="match" checked> <span><?= $tr('Match the pairs') ?></span></label>
+                    <label class="cc-check"><input type="checkbox" name="types[]" value="blank" checked> <span><?= $tr('Fill the blank') ?></span></label>
+                </div>
+            </div>
+            <p class="cc-actions"><button type="submit" class="forma-button"><?= $tr('Draft test questions') ?></button></p>
+            <p class="cc-card__note"><?= $tr('Drafting can take up to a minute.') ?></p>
+            <p class="cc-callout"><span class="cc-banner__i" aria-hidden="true">i</span> <span><?= $tr('AI can make mistakes. Check every question against your material. A test is created only when you choose.') ?></span></p>
         </section>
-
+        </div>
     <?= \Plugin\KnowledgeAssistant\Core\Support\Signature::field() ?></form>
     <?php } ?>
 
     <?php if ($unanswered !== null && $section !== 'questions') { ?>
-        <section class="cc-section" id="cc-faqs">
-            <h2><?= $tr('4. FAQ from learners\' questions') ?></h2>
+        <section class="cc-section cc-faqcard" id="cc-faqs">
+            <div class="cc-faqhead"><h2><?= $tr('FAQ from learners\' questions') ?></h2><?php if (!$unanswered['keeping']) { ?><span class="cc-pill cc-pill--soft"><?= $tr('Retention off') ?></span><?php } ?></div>
             <?php if (!$unanswered['keeping']) { ?>
                 <p><em><?= $tr('The course help is not keeping the questions it could not answer. A super administrator can turn this on (Knowledge AI Assistant settings, "Keep unanswered questions"). Until then nothing is kept.') ?></em></p>
             <?php } elseif (!$unanswered['questions']) { ?>
@@ -195,28 +214,7 @@ echo '<div class="cc-head">' . getContentHeader($ccTitle, []) . '<a class="cc-ba
         </section>
     <?php } ?>
 
-    <?php if ($section === '') { ?>
-    <section class="cc-section">
-        <h2><?= $tr('Earlier drafts') ?></h2>
-        <?php if (!$overview['drafts']) { ?>
-            <p><em><?= $tr('None yet.') ?></em></p>
-        <?php } else { ?>
-            <table class="table table-striped">
-                <thead><tr><th>#</th><th><?= $tr('What') ?></th><th><?= $tr('Status') ?></th><th><?= $tr('Made') ?></th><th></th></tr></thead>
-                <tbody>
-                <?php foreach ($overview['drafts'] as $d) { ?>
-                    <tr>
-                        <td><?= (int)$d['id'] ?></td>
-                        <td><?= $e($kinds[$d['kind']] ?? $d['kind']) ?></td>
-                        <td><?= $e($statusText[$d['status']] ?? $d['status']) ?></td>
-                        <td><?= $e($d['created_at']) ?></td>
-                        <td><a href="index.php?r=alms/coursecreator/draft&amp;id=<?= (int)$d['id'] ?>"><?= $tr('Open') ?></a></td>
-                    </tr>
-                <?php } ?>
-                </tbody>
-            </table>
-        <?php } ?>
-    </section>
-    <?php } ?>
+    <?php // no list of earlier drafts here: a draft is a working copy, the course item is what is kept (its Edit lessons button brings the lessons back) ?>
 <?php } ?>
+<script src="<?= $e(\FormaLms\lib\Get::rel_path('base')) ?>/plugins/CourseCreator/assets/coursecreator.js?v=<?= (int)@filemtime(__DIR__ . '/../../../../../assets/coursecreator.js') ?>" defer></script>
 </div>

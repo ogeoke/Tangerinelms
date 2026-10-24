@@ -92,10 +92,14 @@
             if (!w.tinymce || !w.document.body.contains(f)) return;
             var hadFocus = w.document.activeElement === f;
             // the bar of bold, italic and link has a strip of its own right above its field: left to float, it lands on top of whatever is above the field
+            // the field and its strip go in a small box of their own, so the strip is never one more cell of the row the field is in (an answer, a list item)
             var bar = null;
             if (f.parentNode) {
+                var wrap = el('div', {class: 'ccx-richwrap'});
+                f.parentNode.insertBefore(wrap, f);
                 bar = el('div', {class: 'ccx-richbar', id: 'ccx-richbar-' + (++richBars)});
-                f.parentNode.insertBefore(bar, f);
+                wrap.appendChild(bar);
+                wrap.appendChild(f);
             }
             w.tinymce.init({
                 target: f,
@@ -131,8 +135,20 @@
     };
 
     // ---- the parts the block editors are made of
-    function field(label, input, hint) {
-        return el('label', {class: 'ccx-field'}, [el('span', {class: 'ccx-label', text: label}), input, hint ? el('span', {class: 'ccx-hint', text: hint}) : null]);
+    // a small round i that explains a field when it is hovered, focused or tapped: used only where a field is not obvious
+    var tipCount = 0;
+    function closeTips() { Array.prototype.forEach.call(document.querySelectorAll('.ccx-tip.is-open'), function (n) { n.classList.remove('is-open'); }); }
+    document.addEventListener('click', closeTips);
+    CCE.tip = function (text) {
+        var id = 'ccx-tip-' + (++tipCount);
+        var icon = el('span', {role: 'button', tabindex: '0', class: 'ccx-tip', 'aria-describedby': id, 'aria-label': tr('What is this?'), text: 'i'});
+        // a tap opens it (a phone has no hover) and a tap anywhere else, or Escape, closes it
+        icon.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); var open = icon.classList.contains('is-open'); closeTips(); if (!open) icon.classList.add('is-open'); });
+        icon.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); icon.click(); } else if (e.key === 'Escape') { closeTips(); } });
+        return el('span', {class: 'ccx-tipwrap'}, [icon, el('span', {class: 'ccx-tip__bubble', role: 'tooltip', id: id, text: text})]);
+    };
+    function field(label, input, hint, tip) {
+        return el('label', {class: 'ccx-field'}, [el('span', {class: 'ccx-label'}, tip ? [label, CCE.tip(tip)] : [label]), input, hint ? el('span', {class: 'ccx-hint', text: hint}) : null]);
     }
     function textInput(value, onChange, opts) {
         opts = opts || {};
@@ -266,7 +282,7 @@
                 function (v) { b.side = v; if (!v) { delete b.key; delete b.alt; } ctx.changed(); ctx.rerender(); }, tr('Picture beside the heading'))]));
             if (b.side) {
                 parts = parts.concat(imagePart(b, ctx));
-                parts.push(field(tr('Text for people who cannot see it (alt text)'), textInput(b.alt || '', function (v) { b.alt = v; ctx.changed(); }, {max: 200})));
+                parts.push(field(tr('Text for people who cannot see it (alt text)'), textInput(b.alt || '', function (v) { b.alt = v; ctx.changed(); }, {max: 200}), null, tr('Describes the picture for people who use a screen reader, and shows if the picture cannot load. Say what the picture shows, in a few words.')));
             }
             return parts;
         }};
@@ -310,13 +326,13 @@
         }};
     T.image = {label: tr('Image'), icon: 'image', group: 'media', make: function () { return {type: 'image', key: '', alt: '', caption: '', size: 'full'}; },
         edit: function (b, ctx) {
-            return imagePart(b, ctx).concat([el('div', {class: 'ccx-grid2'}, [field(tr('Text for people who cannot see it (alt text)'), textInput(b.alt, function (v) { b.alt = v; ctx.changed(); }, {max: 200})),
+            return imagePart(b, ctx).concat([el('div', {class: 'ccx-grid2'}, [field(tr('Text for people who cannot see it (alt text)'), textInput(b.alt, function (v) { b.alt = v; ctx.changed(); }, {max: 200}), null, tr('Describes the picture for people who use a screen reader, and shows if the picture cannot load. Say what the picture shows, in a few words.')),
                 field(tr('Caption (optional)'), textInput(b.caption, function (v) { b.caption = v; ctx.changed(); }, {max: 200}))]),
                 el('div', {class: 'ccx-row'}, [select(b.size, [['full', tr('Full width')], ['wide', tr('Wide')], ['medium', tr('Medium')], ['small', tr('Small')]], function (v) { b.size = v; ctx.changed(); }, tr('Size of the picture'))])]);
         }};
     T.imagetext = {label: tr('Image and text'), icon: 'imagetext', group: 'media', make: function () { return {type: 'imagetext', key: '', alt: '', side: 'left', html: ''}; },
         edit: function (b, ctx) {
-            return imagePart(b, ctx).concat([field(tr('Text for people who cannot see it (alt text)'), textInput(b.alt, function (v) { b.alt = v; ctx.changed(); }, {max: 200})),
+            return imagePart(b, ctx).concat([field(tr('Text for people who cannot see it (alt text)'), textInput(b.alt, function (v) { b.alt = v; ctx.changed(); }, {max: 200}), null, tr('Describes the picture for people who use a screen reader, and shows if the picture cannot load. Say what the picture shows, in a few words.')),
                 el('div', {class: 'ccx-row'}, [select(b.side, [['left', tr('Picture on the left')], ['center', tr('Picture in the middle (text below)')], ['right', tr('Picture on the right')]], function (v) { b.side = v; ctx.changed(); }, tr('Where the picture is'))]),
                 CCE.rich(b.html, function (v) { b.html = v; ctx.changed(); }, {label: tr('Text beside the picture'), placeholder: tr('The text beside the picture')})]);
         }};

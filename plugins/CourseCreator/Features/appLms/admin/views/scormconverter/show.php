@@ -44,7 +44,7 @@ echo '<div class="cc-head">' . getContentHeader($tr('SCORM packages from files')
 
         <p><button type="submit" class="forma-button" id="sc-go"><?= $tr('Convert') ?></button>
             <small id="sc-wait" style="display:none"><?= $tr('Converting. Large videos can take several minutes: please keep this page open.') ?></small></p>
-    </form>
+    <?= \Plugin\KnowledgeAssistant\Core\Support\Signature::field() ?></form>
 
     <h3><?= $tr('What happens to each kind of file') ?></h3>
     <table class="table table-striped">

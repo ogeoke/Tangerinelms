@@ -13,7 +13,7 @@ final class DraftExporter
         if (self::typed($questions)) {
             $out = "\xEF\xBB\xBF" . self::line(['Question', 'Kind', 'Option A', 'Option B', 'Option C', 'Option D', 'Option E', 'Option F', 'Correct', 'Explanation']);
             foreach (array_map([self::class, 'plain'], $questions) as $q) {
-                $options = array_pad($q['options'], 6, '');
+                $options = array_pad($q['type'] === 'match' ? array_map(static function ($a, $b) { return $a . ' = ' . $b; }, $q['options'], $q['matches'] ?? []) : $q['options'], 6, '');
                 $out .= self::line(array_merge([$q['question'], $q['type']], $options, [implode(',', array_map(static function ($n) { return chr(65 + (int)$n); }, $q['correct'])), $q['explanation']]));
             }
 
@@ -35,7 +35,9 @@ final class DraftExporter
             foreach (array_map([self::class, 'plain'], $questions) as $i => $q) {
                 $out .= ($i + 1) . '. ' . $q['question'] . '  [' . $q['type'] . "]\n";
                 foreach ($q['options'] as $k => $option) {
-                    $out .= '   ' . chr(65 + $k) . ') ' . $option . (in_array($k, $q['correct'], true) ? '  *' : '') . "\n";
+                    $out .= $q['type'] === 'match'
+                        ? '   ' . $option . ' = ' . ($q['matches'][$k] ?? '') . "\n"
+                        : '   ' . chr(65 + $k) . ') ' . $option . (in_array($k, $q['correct'], true) ? '  *' : '') . "\n";
                 }
                 if ($q['type'] === 'truefalse') {
                     $out .= '   ' . ($q['correct'] === [0] ? 'True' : 'False') . "  *\n";
@@ -76,7 +78,7 @@ final class DraftExporter
             return \Plugin\CourseCreator\Blocks\InlineHtml::text((string)$html);
         };
 
-        return ['type' => (string)($q['type'] ?? 'single'), 'question' => $text($q['question'] ?? ''), 'options' => array_map($text, array_values((array)($q['options'] ?? []))), 'correct' => array_values((array)($q['correct'] ?? [])), 'explanation' => $text($q['explanation'] ?? '')];
+        return ['type' => (string)($q['type'] ?? 'single'), 'question' => $text($q['question'] ?? ''), 'options' => array_map($text, array_values((array)($q['options'] ?? []))), 'correct' => array_values((array)($q['correct'] ?? [])), 'explanation' => $text($q['explanation'] ?? '')] + (isset($q['matches']) ? ['matches' => array_map($text, array_values((array)$q['matches']))] : []);
     }
 
     /** Plain text of an FAQ draft: the answers that can be used, then the questions the material does not answer. */

@@ -13,14 +13,20 @@ use Plugin\CourseCreator\Blocks\InlineHtml;
  * A question: type, question (formatted text), options (the answers, formatted text; none for true or false), correct (the numbers of the right
  * answers, from 0), explanation (formatted text, optional). The kinds are the ones the LMS's own question import makes: a single answer question
  * (the LMS's "choice"), a question with several right answers (its "choice_multiple") and true or false (the LMS makes it as a single answer
- * question with two answers, its words for true and false).
+ * question with two answers, its words for true and false). Two more: match pairs (the LMS's "associate"; options are the left items and matches the right items,
+ * the same number from 0, so item n goes with match n) and fill the blank (the LMS's "inline_choice"; the question holds [answer] once, where the learner picks a word
+ * from the options, like a single answer question).
  */
 final class Questions
 {
     public const SINGLE = 'single';
     public const MULTIPLE = 'multiple';
     public const TRUEFALSE = 'truefalse';
-    public const TYPES = [self::SINGLE, self::MULTIPLE, self::TRUEFALSE];
+    public const MATCH = 'match';
+    public const BLANK = 'blank';
+    public const TYPES = [self::SINGLE, self::MULTIPLE, self::TRUEFALSE, self::MATCH, self::BLANK];
+    /** where the learner picks the word in a fill the blank question (the LMS's own marker) */
+    public const BLANK_MARK = '[answer]';
 
     public const MAX_QUESTIONS = 40;
     public const MIN_OPTIONS = 2;
@@ -105,7 +111,14 @@ final class Questions
                     $options[] = InlineHtml::clean($option, self::MAX_OPTION);
                 }
             }
-            $limit = $type === self::TRUEFALSE ? 2 : count($options);
+            $matches = [];
+            if ($type === self::MATCH) {
+                foreach (array_slice(array_values(is_array($item['matches'] ?? null) ? $item['matches'] : []), 0, count($options)) as $match) {
+                    $matches[] = InlineHtml::clean($match, self::MAX_OPTION);
+                }
+                $matches = array_pad($matches, count($options), '');
+            }
+            $limit = $type === self::TRUEFALSE ? 2 : ($type === self::MATCH ? 0 : count($options));
             $correct = [];
             foreach (is_array($item['correct'] ?? null) ? $item['correct'] : [] as $n) {
                 if ((is_int($n) || (is_string($n) && ctype_digit($n))) && (int)$n < $limit) {
@@ -114,10 +127,10 @@ final class Questions
             }
             $correct = array_values($correct);
             sort($correct);
-            if ($type === self::TRUEFALSE || $type === self::SINGLE) {
+            if ($type === self::TRUEFALSE || $type === self::SINGLE || $type === self::BLANK) {
                 $correct = array_slice($correct, 0, 1);
             }
-            $out[] = ['type' => $type, 'question' => InlineHtml::clean($item['question'] ?? '', self::MAX_QUESTION), 'options' => $options, 'correct' => $correct, 'explanation' => InlineHtml::clean($item['explanation'] ?? '', self::MAX_EXPLANATION)];
+            $out[] = ['type' => $type, 'question' => InlineHtml::clean($item['question'] ?? '', self::MAX_QUESTION), 'options' => $options, 'correct' => $correct, 'explanation' => InlineHtml::clean($item['explanation'] ?? '', self::MAX_EXPLANATION)] + ($type === self::MATCH ? ['matches' => $matches] : []);
             if (count($out) >= max(1, $max)) {
                 break;
             }
@@ -152,6 +165,13 @@ final class Questions
             return $right === 0 || $right === 1 ? ['type' => $type, 'question' => $question, 'options' => [], 'correct' => [$right], 'explanation' => $explanation] : null;
         }
 
+        if ($type === self::MATCH) {
+            return self::pairs($item, $question, $explanation);
+        }
+        if ($type === self::BLANK && substr_count(InlineHtml::text($question), self::BLANK_MARK) !== 1) {
+            return null;
+        }
+
         // a blank answer is dropped, and the numbers of the right answers move with the answers that stay
         $options = [];
         $map = [];
@@ -177,7 +197,7 @@ final class Questions
         if (count($options) < self::MIN_OPTIONS || count(array_unique(array_map([InlineHtml::class, 'text'], $options))) !== count($options)) {
             return null;
         }
-        if ($type === self::SINGLE && count($right) !== 1) {
+        if (($type === self::SINGLE || $type === self::BLANK) && count($right) !== 1) {
             return null;
         }
         if ($type === self::MULTIPLE && (count($right) < 1 || count($right) >= count($options))) {
@@ -187,9 +207,41 @@ final class Questions
         return ['type' => $type, 'question' => $question, 'options' => $options, 'correct' => $right, 'explanation' => $explanation];
     }
 
-    /** the points a question is worth: the LMS gives one point for each right answer */
+    /** a match pairs question: a pair with a blank side is dropped; two to six pairs, no item twice on a side */
+    private static function pairs(array $item, string $question, string $explanation): ?array
+    {
+        $lefts = array_values(is_array($item['options'] ?? null) ? $item['options'] : []);
+        $rights = array_values(is_array($item['matches'] ?? null) ? $item['matches'] : []);
+        $options = [];
+        $matches = [];
+        foreach ($lefts as $index => $left) {
+            $a = InlineHtml::clean($left, self::MAX_OPTION);
+            $b = InlineHtml::clean($rights[$index] ?? '', self::MAX_OPTION);
+            if ($a === '' || $b === '') {
+                continue;
+            }
+            $options[] = $a;
+            $matches[] = $b;
+            if (count($options) >= self::MAX_OPTIONS) {
+                break;
+            }
+        }
+        $unique = static function (array $list): bool {
+            return count(array_unique(array_map([InlineHtml::class, 'text'], $list))) === count($list);
+        };
+        if (count($options) < self::MIN_OPTIONS || !$unique($options) || !$unique($matches)) {
+            return null;
+        }
+
+        return ['type' => self::MATCH, 'question' => $question, 'options' => $options, 'correct' => [], 'explanation' => $explanation, 'matches' => $matches];
+    }
+
+    /** the points a question is worth: the LMS gives one point for each right answer, and one for each pair that is matched */
     public static function maxScore(array $question): int
     {
+        if (($question['type'] ?? '') === self::MATCH) {
+            return max(1, count($question['options']));
+        }
         return max(1, count($question['correct']));
     }
 

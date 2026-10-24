@@ -8,7 +8,7 @@ use Plugin\CourseCreator\Draft\LessonHtml;
 /**
  * Puts the answers of an FAQ draft into a NEW FAQ of a course: the LMS's own FAQ (a category, and the questions in it) as a learning object of
  * the course, written the way the LMS's FAQ screens write it and added with its own learning object code (OrgDirDb). An FAQ that exists is never
- * opened or changed. It is added to the course hidden, so no learner sees it until the administrator has read it and made it visible.
+ * opened or changed. It is added to the course like any FAQ the LMS makes: it is hidden from learners only by Content Approval, while that plugin is on and the FAQ has not been approved.
  */
 class FaqBuilder extends SqlRepository
 {
@@ -62,8 +62,6 @@ class FaqBuilder extends SqlRepository
             if ($orgId <= 0) {
                 throw new \RuntimeException('organization');
             }
-            // hidden until the administrator has read it and made it visible
-            sql_query('UPDATE %lms_organization SET visible = 0 WHERE idOrg = ' . $orgId);
             $finished->done = true;
         } catch (\Throwable $e) {
             $finished->done = true;

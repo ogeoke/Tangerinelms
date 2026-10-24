@@ -50,6 +50,22 @@ class DraftRepository extends SqlRepository
         return array_slice($rows, 0, $limit);
     }
 
+    /**
+     * The course drafts whose lessons were added to this course as a SCORM item, newest first, with their content: how an item of the course is linked back to the
+     * lessons that made it.
+     *
+     * @return array[] id, course_id, kind, status, created_by, created_at, content, sources
+     */
+    public function usedCourseDrafts(int $courseId): array
+    {
+        $rows = $this->rows('SELECT id, course_id, kind, status, created_by, content_json, sources_json, created_at FROM coursecreator_drafts WHERE course_id = ' . $courseId
+            . ' AND kind = ' . $this->q(self::KIND_COURSE) . ' AND status = ' . $this->q(self::STATUS_USED) . $this->tenantCondition() . ' ORDER BY id DESC');
+
+        return array_map(function (array $row): array {
+            return $this->decode($row);
+        }, $rows);
+    }
+
     /** @return array[] the administrator's own course drafts that have not become a course yet, newest first, without the content */
     public function openCourseDrafts(int $userId, int $limit = 20): array
     {

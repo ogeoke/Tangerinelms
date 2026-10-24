@@ -176,7 +176,8 @@ check('page: columns, accordion, steps', strpos($page, 'cc-columns cc-cols-2') !
 check('page: tabs are radio inputs of one group, each with a label that points at it', preg_match('/<input type="radio" name="cc([a-f0-9]{8})" id="cc\1-1" checked>.*<input type="radio" name="cc\1" id="cc\1-2">.*<input type="radio" name="cc\1" id="cc\1-3">/s', $page) === 1 && substr_count($page, '<label for="cc') === 3);
 check('page: flip cards are checkboxes with a front and a back', substr_count($page, '<label class="cc-flip"><input type="checkbox">') === 2 && strpos($page, 'cc-flip-back">B2</span>') !== false);
 check('page: the check shows its question, its answers and the answer in a details element', strpos($page, 'Practice question (not graded)') !== false && strpos($page, '<input type="radio" name="cc') !== false && strpos($page, '<details class="cc-answer"><summary>Show the answer</summary><p><strong>Correct answer:</strong> Right</p><p>Why</p>') !== false);
-check('page: the stylesheet has the rules for eight tabs', substr_count(BlockRenderer::css(), ':checked~.cc-panels>.cc-panel:nth-child(') === Blocks::MAX_TABS);
+// the rules may be written compactly or with spaces around ~ and >: only the selectors count
+check('page: the stylesheet has the rules for eight tabs', substr_count(preg_replace('/\s*([~>])\s*/', '$1', BlockRenderer::css()), ':checked~.cc-panels>.cc-panel:nth-child(') === Blocks::MAX_TABS);
 check('page: a block that is not complete is left out', BlockRenderer::render(Blocks::normalize([['type' => 'text', 'html' => ''], ['type' => 'image']]), $url) === '');
 $noAddress = BlockRenderer::render(Blocks::normalize([['type' => 'image', 'key' => $K1], ['type' => 'text', 'html' => 'kept']], $media), null, [], false);
 check('page: a picture with no address from the callback is left out, the rest stays', strpos($noAddress, '<figure') === false && strpos($noAddress, 'kept') !== false, $noAddress);
@@ -278,6 +279,22 @@ foreach ($hdom->getElementsByTagName('*') as $el) {
 check('activities attack: every attribute is one we make (a quote in a text or a word cannot start a new one)', $bad === [], implode(',', $bad));
 check('activities attack: the tags are only ours', preg_match_all('/<([a-z][a-z0-9]*)/i', $hostilePage, $hm) && count(array_diff(array_unique(array_map('strtolower', $hm[1])), ['div', 'p', 'input', 'select', 'option', 'ol', 'li', 'table', 'tbody', 'tr', 'th', 'td', 'br'])) === 0, implode(',', array_unique($hm[1] ?? [])));
 check('activities attack: the hostile texts are in the page as text and attribute values', strpos($hostilePage, '&quot;&gt;&lt;img src=x onerror=alert(1)&gt;') !== false);
+
+// --- a heading with a picture beside it, and the picture in the middle of an image and text block
+$hp = Blocks::normalize([
+    ['type' => 'heading', 'text' => 'With picture', 'level' => 2, 'side' => 'right', 'key' => $K1, 'alt' => 'A "pic"'],
+    ['type' => 'heading', 'text' => 'Picture that does not exist', 'side' => 'left', 'key' => 'nope-nope-nope-nope'],
+    ['type' => 'heading', 'text' => 'Bad side', 'side' => 'middle', 'key' => $K1],
+    ['type' => 'heading', 'text' => 'Plain'],
+    ['type' => 'imagetext', 'key' => $K1, 'alt' => 'x', 'side' => 'center', 'html' => 'Below'],
+    ['type' => 'imagetext', 'key' => $K1, 'alt' => 'x', 'side' => 'diagonal', 'html' => 'Bad side'],
+], $media);
+check('heading picture: kept with its side, key and alt', ($hp[0]['side'] ?? '') === 'right' && ($hp[0]['key'] ?? '') === $K1 && ($hp[0]['alt'] ?? '') === 'A "pic"');
+check('heading picture: a picture that was not uploaded, or a side that does not exist, is dropped', !isset($hp[1]['side'], $hp[1]['key']) && !isset($hp[2]['side']) && !isset($hp[3]['side']));
+check('heading picture: the picture counts as used, so it is kept when the course is made', in_array($K1, Blocks::usedMedia($hp)['image'] ?? [], true));
+$hpPage = BlockRenderer::render($hp, $url);
+check('heading picture: the page has the picture beside the heading on its side, and a plain heading stays plain', strpos($hpPage, '<div class="cc-headpic cc-side-right"><div class="cc-hp-image"><img src="/files/img-' . $K1 . '.jpg" alt="A &quot;pic&quot;"') !== false && strpos($hpPage, '<h2 class="cc-h">Plain</h2>') !== false && substr_count($hpPage, 'cc-headpic cc-side-') === 1);
+check('image and text: the picture can be in the middle, any other side becomes left', strpos($hpPage, 'cc-imagetext cc-side-center') !== false && strpos($hpPage, 'cc-imagetext cc-side-left') !== false && strpos($hpPage, 'cc-side-diagonal') === false);
 
 echo $failed === 0 ? "all block checks passed ($passed)\n" : "$passed passed, $failed failed\n";
 exit($failed === 0 ? 0 : 1);

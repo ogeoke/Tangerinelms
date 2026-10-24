@@ -55,6 +55,7 @@
     // LMS's forma.js (silver theme, no branding, the same URL settings); only what the server keeps
     // is allowed, so what the author sees is what is stored.
     var richEditors = [];
+    var richBars = 0;
     function disposeDetached() {
         richEditors = richEditors.filter(function (ed) {
             var node = ed.getElement && ed.getElement();
@@ -90,9 +91,16 @@
         function start() {
             if (!w.tinymce || !w.document.body.contains(f)) return;
             var hadFocus = w.document.activeElement === f;
+            // the bar of bold, italic and link has a strip of its own right above its field: left to float, it lands on top of whatever is above the field
+            var bar = null;
+            if (f.parentNode) {
+                bar = el('div', {class: 'ccx-richbar', id: 'ccx-richbar-' + (++richBars)});
+                f.parentNode.insertBefore(bar, f);
+            }
             w.tinymce.init({
                 target: f,
                 inline: true,
+                fixed_toolbar_container: bar ? '#' + bar.id : undefined,
                 theme: 'silver',
                 branding: false,
                 menubar: false,
@@ -250,8 +258,18 @@
         return [holder, bar, err, library('image', b, ctx, b.key)];
     }
     T.heading = {label: tr('Heading'), icon: 'heading', group: 'text', make: function () { return {type: 'heading', text: '', level: 2}; },
-        edit: function (b, ctx) { return [el('div', {class: 'ccx-row'}, [textInput(b.text, function (v) { b.text = v; ctx.changed(); }, {big: true, max: 160, placeholder: tr('Heading'), label: tr('Heading')}),
-            select(b.level, [[2, tr('Large')], [3, tr('Small')]], function (v) { b.level = parseInt(v, 10); ctx.changed(); }, tr('Size of the heading'))])]; }};
+        edit: function (b, ctx) {
+            var parts = [el('div', {class: 'ccx-row'}, [textInput(b.text, function (v) { b.text = v; ctx.changed(); }, {big: true, max: 160, placeholder: tr('Heading'), label: tr('Heading')}),
+                select(b.level, [[2, tr('Large')], [3, tr('Small')]], function (v) { b.level = parseInt(v, 10); ctx.changed(); }, tr('Size of the heading'))])];
+            // a heading can have a picture beside it, on the left or on the right
+            parts.push(el('div', {class: 'ccx-row'}, [select(b.side || '', [['', tr('No picture')], ['left', tr('Picture on the left')], ['right', tr('Picture on the right')]],
+                function (v) { b.side = v; if (!v) { delete b.key; delete b.alt; } ctx.changed(); ctx.rerender(); }, tr('Picture beside the heading'))]));
+            if (b.side) {
+                parts = parts.concat(imagePart(b, ctx));
+                parts.push(field(tr('Text for people who cannot see it (alt text)'), textInput(b.alt || '', function (v) { b.alt = v; ctx.changed(); }, {max: 200})));
+            }
+            return parts;
+        }};
     T.text = {label: tr('Text'), icon: 'text', group: 'text', make: function () { return {type: 'text', html: ''}; },
         edit: function (b, ctx) { return [CCE.rich(b.html, function (v) { b.html = v; ctx.changed(); }, {label: tr('Text'), placeholder: tr('Write your text here…')})]; }};
     T.list = {label: tr('List'), icon: 'list', group: 'text', make: function () { return {type: 'list', style: 'bullet', items: ['']}; },
@@ -299,7 +317,7 @@
     T.imagetext = {label: tr('Image and text'), icon: 'imagetext', group: 'media', make: function () { return {type: 'imagetext', key: '', alt: '', side: 'left', html: ''}; },
         edit: function (b, ctx) {
             return imagePart(b, ctx).concat([field(tr('Text for people who cannot see it (alt text)'), textInput(b.alt, function (v) { b.alt = v; ctx.changed(); }, {max: 200})),
-                el('div', {class: 'ccx-row'}, [select(b.side, [['left', tr('Picture on the left')], ['right', tr('Picture on the right')]], function (v) { b.side = v; ctx.changed(); }, tr('Where the picture is'))]),
+                el('div', {class: 'ccx-row'}, [select(b.side, [['left', tr('Picture on the left')], ['center', tr('Picture in the middle (text below)')], ['right', tr('Picture on the right')]], function (v) { b.side = v; ctx.changed(); }, tr('Where the picture is'))]),
                 CCE.rich(b.html, function (v) { b.html = v; ctx.changed(); }, {label: tr('Text beside the picture'), placeholder: tr('The text beside the picture')})]);
         }};
     function youtubeFrom(b) {

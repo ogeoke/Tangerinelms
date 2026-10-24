@@ -69,7 +69,10 @@ final class BlockRenderer
         $id = 'cc' . $b['id'];
         switch ($b['type']) {
             case 'heading':
-                return '<h' . ($b['level'] === 3 ? '3' : '2') . ' class="cc-h">' . $e($b['text']) . '</h' . ($b['level'] === 3 ? '3' : '2') . '>';
+                $h = '<h' . ($b['level'] === 3 ? '3' : '2') . ' class="cc-h">' . $e($b['text']) . '</h' . ($b['level'] === 3 ? '3' : '2') . '>';
+                $pic = ($b['key'] ?? '') !== '' && in_array($b['side'] ?? '', ['left', 'right'], true) ? $url('image', $b['key']) : null;
+
+                return $pic === null ? $h : '<div class="cc-headpic cc-side-' . $e($b['side']) . '"><div class="cc-hp-image"><img src="' . $e($pic) . '" alt="' . $e($b['alt'] ?? '') . '" loading="lazy"></div><div class="cc-hp-text">' . $h . '</div></div>';
             case 'text':
                 return '<p class="cc-p">' . $b['html'] . '</p>';
             case 'list':
@@ -254,6 +257,15 @@ final class BlockRenderer
     /** the stylesheet of a lesson page (no script is needed for any block; the three activities are filled in by assets/cc-activities.js, and are plain fields without it) */
     public static function css(): string
     {
+        // the file of the plugin is the one source of the look of a lesson (the page of a lesson and the LMS both use it); the stylesheet below is only a fallback
+        $css = @file_get_contents(dirname(__DIR__, 2) . '/assets/cc-lesson.css');
+
+        return is_string($css) && $css !== '' ? $css : self::builtInCss();
+    }
+
+    /** the stylesheet written in the code: used only when assets/cc-lesson.css cannot be read */
+    private static function builtInCss(): string
+    {
         $tabs = '';
         for ($i = 1; $i <= Blocks::MAX_TABS; ++$i) {
             $tabs .= ".cc-lesson .cc-tabs>input:nth-of-type($i):checked~.cc-panels>.cc-panel:nth-child($i){display:block}"
@@ -274,6 +286,9 @@ final class BlockRenderer
             . '.cc-lesson .cc-size-wide{max-width:100%}.cc-lesson .cc-size-medium{max-width:70%}.cc-lesson .cc-size-small{max-width:40%}'
             . '.cc-lesson .cc-embed{position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:10px;background:#000}.cc-lesson .cc-embed iframe{position:absolute;inset:0;width:100%;height:100%;border:0}'
             . '.cc-lesson .cc-imagetext{display:flex;gap:1.4em;align-items:center;margin:1.4em 0}.cc-lesson .cc-imagetext.cc-side-right{flex-direction:row-reverse}.cc-lesson .cc-it-image{flex:0 0 42%}.cc-lesson .cc-it-image img{display:block;width:100%;height:auto;border-radius:10px}.cc-lesson .cc-it-text{flex:1}.cc-lesson .cc-it-text p{margin:0}'
+            . '.cc-lesson .cc-headpic{display:flex;gap:1.4em;align-items:center;margin:1.6em 0 .6em}.cc-lesson .cc-headpic.cc-side-right{flex-direction:row-reverse}.cc-lesson .cc-hp-image{flex:0 0 26%}.cc-lesson .cc-hp-image img{display:block;width:100%;height:auto;border-radius:10px}.cc-lesson .cc-hp-text{flex:1}.cc-lesson .cc-hp-text .cc-h{margin:0}'
+            . '@media (max-width:640px){.cc-lesson .cc-headpic,.cc-lesson .cc-headpic.cc-side-right{flex-direction:column;align-items:flex-start}.cc-lesson .cc-hp-image{flex:none;width:100%}}'
+            . '.cc-lesson .cc-imagetext.cc-side-center{flex-direction:column;align-items:stretch}.cc-lesson .cc-imagetext.cc-side-center .cc-it-image{flex:none;width:min(100%,560px);align-self:center}.cc-lesson .cc-imagetext.cc-side-center .cc-it-text{width:100%}'
             . '.cc-lesson .cc-columns{display:grid;gap:1.4em;margin:1.4em 0}.cc-lesson .cc-cols-2{grid-template-columns:repeat(2,1fr)}.cc-lesson .cc-cols-3{grid-template-columns:repeat(3,1fr)}.cc-lesson .cc-col p{margin:0}'
             . '.cc-lesson .cc-accordion{margin:1.4em 0;border:1px solid var(--cc-line);border-radius:10px;overflow:hidden}.cc-lesson .cc-item+.cc-item{border-top:1px solid var(--cc-line)}.cc-lesson .cc-item summary{cursor:pointer;padding:.9em 1.2em;font-weight:600;background:var(--cc-soft);list-style:none}.cc-lesson .cc-item summary::-webkit-details-marker{display:none}.cc-lesson .cc-item summary::after{content:"+";float:right;font-weight:400}.cc-lesson .cc-item[open] summary::after{content:"−"}.cc-lesson .cc-item-body{padding:.4em 1.2em 1em}.cc-lesson .cc-item-body p{margin:.5em 0 0}'
             . '.cc-lesson .cc-steps{list-style:none;margin:1.4em 0;padding:0;counter-reset:none}.cc-lesson .cc-steps li{display:flex;gap:1em;padding:0 0 1.2em;position:relative}.cc-lesson .cc-steps li:not(:last-child)::before{content:"";position:absolute;left:1.05em;top:2.3em;bottom:0;border-left:2px solid var(--cc-line)}.cc-lesson .cc-step-n{flex:0 0 2.2em;height:2.2em;border-radius:50%;background:var(--cc-accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}.cc-lesson .cc-steps p{margin:.2em 0 0}'

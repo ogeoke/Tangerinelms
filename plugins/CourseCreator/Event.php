@@ -96,6 +96,17 @@ Events::listen('core.ai.widget', static function (): void {
 // The "Create new" list of the course's own content (the teacher's area): one entry, "SCORM Builder". It opens the planner for lessons of THIS course; what is built is added to
 // the course as a SCORM package. The LMS has no place in that list for a plugin, so it triggers this event (three small lines in LomanagerLmsController and its templates).
 Events::listen('lms.lomanager.create_menu', static function ($event) use ($courseCreatorAllowed, $courseCreatorText): void {
+    // the list of learning objects shows, once, the message of what the SCORM Builder just added to the course
+    try {
+        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $flash = (string)$session->get('cc_flash');
+        if ($flash !== '') {
+            $session->remove('cc_flash');
+            \UIFeedback::info(htmlspecialchars($flash, ENT_QUOTES, 'UTF-8'));
+        }
+    } catch (\Throwable $e) {
+        // a message must never break the list
+    }
     $courseId = (int)($event['idCourse'] ?? 0);
     if ($courseId <= 0 || !$courseCreatorAllowed() || !checkPerm('mod', true, 'course', 'lms')) {
         return;
@@ -108,4 +119,23 @@ Events::listen('lms.lomanager.create_menu', static function ($event) use ($cours
         'hint' => $courseCreatorText('Plan lessons with the AI, edit them like a course authoring tool, and add them to this course as a SCORM package'),
     ];
     $event->setArgument('items', $items);
+});
+
+// The page of a SCORM item in the learning objects of a course (the one that opens from its Edit button, with Update Scorm Content and Export Scorm Content): an item made
+// by the SCORM Builder gets a third button, Edit lessons, that opens its lessons again in the lesson editor. The item itself changes only when the author updates it there.
+Events::listen('lms.scorm.edit.actions', static function ($event) use ($courseCreatorAllowed, $courseCreatorText): void {
+    $courseId = (int)($event['idCourse'] ?? 0);
+    $itemId = (int)($event['idReference'] ?? 0);
+    if ($courseId <= 0 || $itemId <= 0 || !$courseCreatorAllowed() || !checkPerm('mod', true, 'course', 'lms')) {
+        return;
+    }
+    try {
+        if ((new \Plugin\CourseCreator\Service\CourseCreatorService())->draftOfItem($courseId, $itemId) === null) {
+            return;
+        }
+    } catch (\Throwable $e) {
+        return; // a button must never break the page
+    }
+    $event->setArgument('actions', (string)($event['actions'] ?? '') . ' <a class="forma-button" href="index.php?r=alms/coursecreator/reopen&amp;into=' . $courseId . '&amp;item=' . $itemId . '" title="'
+        . $courseCreatorText('Open the lessons of this item again in the SCORM Builder editor. The item changes only when you update it there.') . '">' . $courseCreatorText('Edit lessons') . '</a>');
 });

@@ -14,10 +14,7 @@ $e = static function ($v): string {
     return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8');
 };
 $size = (int)$meta['bytes'] >= 1048576 ? number_format($meta['bytes'] / 1048576, 1, '.', '') . ' MB' : number_format($meta['bytes'] / 1024, 0, '.', '') . ' KB';
-echo getContentHeader($tr('SCORM package ready'), [
-    ['label' => Lang::t('_COURSE', 'course'), 'url' => 'index.php?r=alms/course/show'],
-    ['label' => $tr('SCORM packages from files'), 'url' => 'index.php?r=alms/scormconverter/show'],
-]);
+echo '<div class="cc-head">' . getContentHeader($tr('SCORM package ready'), []) . '<a class="cc-back" href="index.php?r=alms/scormconverter/show">&laquo; ' . $tr('Back') . '</a></div>';
 ?>
 
 <link rel="stylesheet" href="<?= $e(\FormaLms\lib\Get::rel_path('base')) ?>/plugins/CourseCreator/assets/coursecreator.css?v=<?= (int)@filemtime(__DIR__ . '/../../../../../assets/coursecreator.css') ?>">

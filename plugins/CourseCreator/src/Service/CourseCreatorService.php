@@ -65,8 +65,8 @@ final class CourseCreatorService
     /** @param callable|null $courseWriter fn(int $courseId, string $descriptionHtml): bool, for tests */
     public function __construct(?CourseScope $scope = null, ?MaterialReader $reader = null, ?DraftRepository $drafts = null, ?ProviderFactory $providers = null, ?RateLimiter $rateLimiter = null, ?callable $courseWriter = null, ?CourseBuilder $builder = null, ?ScormExport $scorm = null, ?TestBuilder $tests = null, ?UnansweredStore $unanswered = null, ?FaqBuilder $faqs = null, ?ImageStore $images = null, ?RateLimiter $imageLimiter = null, ?callable $scormImporter = null)
     {
-        $this->scormImporter = $scormImporter ?: static function (string $token, int $courseId, int $userId, string $title): array {
-            return (new \Plugin\CourseCreator\Scorm\Import\ScormImporter())->import((new \Plugin\CourseCreator\Scorm\Storage\PackageStore())->zipPath($token), $courseId, $userId, $title);
+        $this->scormImporter = $scormImporter ?: static function (string $token, int $courseId, int $userId, string $title, int $replaceItem = 0): array {
+            return (new \Plugin\CourseCreator\Scorm\Import\ScormImporter())->import((new \Plugin\CourseCreator\Scorm\Storage\PackageStore())->zipPath($token), $courseId, $userId, $title, $replaceItem);
         };
         $this->scorm = $scorm ?: new ScormExport();
         $this->scope = $scope ?: new CourseScope();
@@ -1047,6 +1047,7 @@ final class CourseCreatorService
         // claim the draft first, so a second click or a second tab cannot make a second course
         $this->drafts->setStatus($draftId, DraftRepository::STATUS_CREATING);
         $package = null;
+        $imported = null;
         try {
             if ($output === 'scorm') {
                 // the package is made first: if it cannot be made no course is left behind
@@ -1068,16 +1069,31 @@ final class CourseCreatorService
             $built['output'] = 'scorm';
             $built['scorm_added'] = false;
             $built['scorm_url'] = (string)($package['url'] ?? '');
+            // lessons reopened from an item of the course take the place of that item (it keeps its position, access and approval); otherwise a new item is added at the end
+            $replace = $into > 0 ? max(0, (int)($draft['content']['replace_item'] ?? 0)) : 0;
             try {
-                ($this->scormImporter)((string)$package['token'], $built['course_id'], $userId, (string)$draft['content']['title']);
+                $imported = ($this->scormImporter)((string)$package['token'], $built['course_id'], $userId, (string)$draft['content']['title'], $replace);
                 $built['scorm_added'] = true;
+                $built['replaced'] = $replace > 0;
             } catch (\Throwable $e) {
+                if ($replace > 0) {
+                    // an update that did not happen changes nothing in the course and keeps the author's work: the draft is open again
+                    $this->audit('Course Creator SCORM Update Failed', 'A SCORM item of a course could not be updated from its lessons', 'course_creator.scorm_add_failed', $built['course_id'], (string)$draft['content']['title'], ['Draft' => (string)$draftId, 'Error' => get_class($e)]);
+                    $this->drafts->setStatus($draftId, DraftRepository::STATUS_DRAFT);
+
+                    throw $e instanceof \RuntimeException ? $e : new \RuntimeException('The item could not be updated. Your changes are kept. Please try again.');
+                }
                 // the course exists and the package is kept on the converter's page, to download or to add again
                 $this->audit('Course Creator SCORM Add Failed', 'The SCORM package of a new course could not be added to it', 'course_creator.scorm_add_failed', $built['course_id'], (string)$draft['content']['title'], ['Draft' => (string)$draftId, 'Error' => get_class($e)]);
             }
         }
         $content = $draft['content'];
         $content['material'] = '';
+        if (!empty($imported) && is_array($imported) && (int)($imported['item_id'] ?? 0) > 0) {
+            // which item of the course these lessons made: the Edit button of that item brings the lessons back
+            $content['scorm_item'] = ['item' => (int)$imported['item_id'], 'package' => (int)($imported['package_id'] ?? 0)];
+        }
+        unset($content['replace_item']);
         $this->drafts->updateContent($draftId, $content);
         $this->drafts->setCourse($draftId, $built['course_id']);
         $this->drafts->setStatus($draftId, DraftRepository::STATUS_USED);
@@ -1085,10 +1101,107 @@ final class CourseCreatorService
         $this->images->deleteDraft($draftId);
         $counts = CourseDraft::counts($content);
         $this->audit('Course Creator Course Created', 'Course created from an AI draft', 'course_creator.course_created', $built['course_id'], $content['title'], [
-            'Draft' => (string)$draftId, 'Output' => $into > 0 ? 'SCORM package added to an existing course' : ($output === 'scorm' ? 'SCORM course' : 'Lesson pages'), 'Modules' => (string)$counts['modules'], 'Lessons' => (string)$counts['lessons'], 'Lessons written' => (string)$counts['written'], 'Lessons not added' => (string)count($built['failed']), 'Pictures' => (string)$counts['images'], 'Pictures not added' => (string)(int)($built['images_failed'] ?? 0), 'Files' => (string)$counts['files'], 'Files not added' => (string)(int)($built['files_failed'] ?? 0),
+            'Draft' => (string)$draftId, 'Output' => $into > 0 ? (!empty($built['replaced']) ? 'SCORM item of an existing course updated' : 'SCORM package added to an existing course') : ($output === 'scorm' ? 'SCORM course' : 'Lesson pages'), 'Modules' => (string)$counts['modules'], 'Lessons' => (string)$counts['lessons'], 'Lessons written' => (string)$counts['written'], 'Lessons not added' => (string)count($built['failed']), 'Pictures' => (string)$counts['images'], 'Pictures not added' => (string)(int)($built['images_failed'] ?? 0), 'Files' => (string)$counts['files'], 'Files not added' => (string)(int)($built['files_failed'] ?? 0),
         ]);
 
         return $built + ['lessons' => $counts['lessons']];
+    }
+
+    /**
+     * The lessons that made a SCORM item of a course: the draft linked to the item when it was made, or, for items made before that link was kept, the newest draft of the
+     * course whose title the item has.
+     *
+     * @return array|null the used draft (id, content, sources ...), or null when the item was not made by the SCORM Builder
+     */
+    public function draftOfItem(int $courseId, int $idOrg): ?array
+    {
+        $item = (new \Plugin\CourseCreator\Scorm\Import\ScormDbWriter())->itemPackage($courseId, $idOrg);
+        if ($item === null) {
+            return null;
+        }
+        $drafts = $this->drafts->usedCourseDrafts($courseId);
+        foreach ($drafts as $d) {
+            if ((int)($d['content']['scorm_item']['item'] ?? 0) === $idOrg) {
+                return $d;
+            }
+        }
+        foreach ($drafts as $d) {
+            // a draft that is linked to an item belongs to that item; the others are matched by their title
+            if (empty($d['content']['into_course']) || isset($d['content']['scorm_item'])) {
+                continue;
+            }
+            if (\Plugin\CourseCreator\Scorm\Input\Names::clean((string)($d['content']['title'] ?? ''), 'SCORM package') === $item['title']) {
+                return $d;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Opens the lessons of a SCORM item again for editing: a copy of the lessons becomes a new draft, with the pictures, videos and PDF files taken back out of the
+     * package. The item in the course is not touched until the author updates it from this draft.
+     *
+     * @return int the id of the new draft
+     */
+    public function reopenItem(int $userId, int $courseId, int $idOrg): int
+    {
+        $this->usableCourse($courseId);
+        $source = $this->draftOfItem($courseId, $idOrg);
+        if ($source === null) {
+            throw new \RuntimeException('This item was not made by the SCORM Builder, so its lessons cannot be reopened here.');
+        }
+        $content = $source['content'];
+        unset($content['scorm_item']);
+        $content['into_course'] = $courseId;
+        $content['replace_item'] = $idOrg;
+        $content['material'] = '';
+        $id = $this->drafts->save(0, DraftRepository::KIND_COURSE, $userId, $content, (array)($source['sources'] ?? []));
+        $restored = $this->restoreMedia($id, $courseId, $idOrg);
+        $this->audit('Course Creator Item Reopened', 'The lessons of a SCORM item were reopened for editing', 'course_creator.item_reopened', $courseId, (string)($content['title'] ?? ''), [
+            'Draft' => (string)$id, 'Item' => (string)$idOrg, 'From draft' => (string)$source['id'], 'Pictures' => (string)$restored['image'], 'Videos' => (string)$restored['video'], 'Files' => (string)$restored['file'],
+        ]);
+
+        return $id;
+    }
+
+    /**
+     * Puts the pictures, videos and PDF files of a package back into the store of a draft (the package names each one by its key, in the media folder of its lesson).
+     *
+     * @return array image, video, file: how many of each were restored
+     */
+    private function restoreMedia(int $draftId, int $courseId, int $idOrg): array
+    {
+        $counts = ['image' => 0, 'video' => 0, 'file' => 0];
+        $writer = new \Plugin\CourseCreator\Scorm\Import\ScormDbWriter();
+        $item = $writer->itemPackage($courseId, $idOrg);
+        if ($item === null || !$writer->localStorage()) {
+            return $counts;   // a package kept at a file service cannot be read from here: the blocks that need a picture show that one is missing
+        }
+        $dir = rtrim((string)_files_, '/\\') . $writer->packageFolder() . $item['path'];
+        foreach (glob($dir . '/sco*/media/*') ?: [] as $file) {
+            $key = (string)pathinfo($file, PATHINFO_FILENAME);
+            $ext = strtolower((string)pathinfo($file, PATHINFO_EXTENSION));
+            if (!ImageStore::validKey($key) || !is_file($file)) {
+                continue;
+            }
+            try {
+                if ($ext === 'jpg') {
+                    $this->images->put($draftId, $key, (string)file_get_contents($file));
+                    ++$counts['image'];
+                } elseif (in_array($ext, ['mp4', 'webm'], true)) {
+                    $this->images->putVideo($draftId, $key, $ext, $file);
+                    ++$counts['video'];
+                } elseif ($ext === 'pdf') {
+                    $this->images->putFile($draftId, $key, (string)file_get_contents($file));
+                    ++$counts['file'];
+                }
+            } catch (\Throwable $e) {
+                // a file that cannot be restored leaves its block incomplete, which the editor shows
+            }
+        }
+
+        return $counts;
     }
 
     /** A course draft that belongs to this administrator and has not become a course. */

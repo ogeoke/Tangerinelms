@@ -728,12 +728,98 @@
         return session;
     }
 
+    // ---- moving between the lessons of the package from the page itself: Previous, Next (Start on the cover) and Exit (on the last page)
+    // The LMS's player holds the lessons and this page runs in a frame of it, on the same site, so it can ask the player to move (the player's own functions
+    // playPrevSco, playNextSco and closeScormPlayer). A page opened on its own has no player, and then it has no buttons.
+    function playerOf(win) {
+        try {
+            var host = win.parent;
+            if (host && host !== win && host.scormPlayer && typeof host.scormPlayer.playNextSco === 'function') {
+                return host;
+            }
+        } catch (e) {
+            // a player of another site cannot be reached: no buttons
+        }
+        return null;
+    }
+
+    function pager(win, doc, config, labels) {
+        var host = playerOf(win);
+        if (!host || byId(doc, 'sco-pager')) {
+            return null;
+        }
+        var player = host.scormPlayer;
+        var hasPrev = false;
+        var hasNext = false;
+        // the player's own prevScoExists() and nextScoExists() measure from the lesson it has queued next, which is one step ahead once a lesson has started: the tree is asked directly
+        try {
+            var current = player.getCurrScoId();
+            if (!current) {
+                return null;
+            }
+            hasPrev = player.getPrevScoId(current) !== null;
+            hasNext = player.getNextScoId(current) !== null;
+        } catch (e) {
+            return null;
+        }
+        var nav = doc.createElement('nav');
+        nav.id = 'sco-pager';
+        nav.className = 'sco-pager';
+        nav.setAttribute('aria-label', labels.lessons || 'Lessons');
+        function add(id, text, kind, action) {
+            var button = doc.createElement('button');
+            button.type = 'button';
+            button.id = id;
+            button.className = 'sco-pager__btn is-' + kind;
+            button.textContent = text;
+            button.addEventListener('click', action);
+            nav.appendChild(button);
+        }
+        // the cover is the first page: nothing comes before it, whatever the player says
+        if (hasPrev && config.role !== 'cover') {
+            add('sco-lesson-prev', '\u2039 ' + (labels.previous || 'Previous'), 'secondary', function () {
+                player.playPrevSco();
+            });
+        }
+        if (hasNext) {
+            add('sco-lesson-next', (config.role === 'cover' ? (labels.start || 'Start course') : (labels.next || 'Next')) + ' \u203a', 'primary', function () {
+                player.playNextSco();
+            });
+        } else {
+            add('sco-lesson-exit', labels.exit || 'Exit course', 'primary', function () {
+                // the player's own close ends the session and saves what the learner did (it waits half a second to do it), but it does not leave the page: the page
+                // then goes back to where the player was opened from, the address the player itself keeps for that
+                if (typeof host.closeScormPlayer === 'function') {
+                    host.closeScormPlayer();
+                }
+                var settings = host.playerConfig || {};
+                var back = (settings.lms_base_url || '') + (settings.backurl || '');
+                if (back !== '') {
+                    win.setTimeout(function () {
+                        try {
+                            win.top.location.href = back;
+                        } catch (e) {
+                            host.location.href = back;
+                        }
+                    }, 900);
+                }
+            });
+        }
+        var main = doc.querySelector('main') || doc.body;
+        main.appendChild(nav);
+
+        return nav;
+    }
+
     Runtime.start = function (win, doc) {
         var config = readConfig(doc);
         var labels = config.labels || {};
         var kinds = { media: startMedia, pages: startPages, scroll: startScroll, confirm: startConfirm, glance: startGlance };
         var starter = kinds[config.mode];
-        return starter ? starter(win, doc, config, labels) : null;
+        var session = starter ? starter(win, doc, config, labels) : null;
+        pager(win, doc, config, labels);
+
+        return session;
     };
 
     if (typeof module !== 'undefined' && module.exports) {

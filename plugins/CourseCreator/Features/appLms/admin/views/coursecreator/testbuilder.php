@@ -33,11 +33,7 @@ $config = [
     'maxQuestions' => \Plugin\CourseCreator\Test\Questions::MAX_QUESTIONS,
     'words' => ['true' => $word('_TRUE', 'True'), 'false' => $word('_FALSE', 'False')],
 ];
-$crumbs = [
-    ['label' => Lang::t('_COURSE', 'course'), 'url' => 'index.php?r=alms/course/show'],
-    ['label' => $tr('AI help'), 'url' => 'index.php?r=alms/coursecreator/show&course_id=' . (int)$draft['course_id']],
-];
-echo getContentHeader($target > 0 ? $tr('Questions for the test') : $tr('Build a test'), $crumbs);
+echo '<div class="cc-head">' . getContentHeader($target > 0 ? $tr('Questions for the test') : $tr('Build a test'), []) . '<a class="cc-back" href="index.php?r=alms/coursecreator/show&amp;course_id=' . (int)$draft['course_id'] . '">&laquo; ' . $tr('Back') . '</a></div>';
 ?>
 <link rel="stylesheet" href="<?= $base ?>cce.css?v=<?= (int)@filemtime($assets . 'cce.css') ?>">
 <p class="ccx-intro"><strong><?= $tr('This is a draft written by an AI. It can be wrong.') ?></strong> <?= $tr('Change anything you like: the questions, the answers, which answer is right. Add the questions you miss and remove the ones you do not want. Nothing exists in the LMS until you click the button at the bottom.') ?></p>

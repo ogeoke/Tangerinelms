@@ -18,3 +18,25 @@
 .cc-page .forma-button { margin-bottom: 0; }
 .cc-page .cc-choice { margin-bottom: 18px; }
 .cc-page .cc-choice-body { margin-left: 22px; }
+
+/* the heading of a page of the plugin (the trail of pages, then the title): the trail is a small line of its own, the title has air around it, and a thin rule separates the heading from the page */
+.cc-head { margin: 0 0 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid color-mix(in srgb, var(--color-primary, #1f6f3d) 14%, #ffffff); }
+.cc-head .content-header { margin: 0; padding: 0; }
+.cc-head .breadcrumb { margin: 0 0 .5rem; padding: 0; font-size: .875rem; line-height: 1.4; flex-wrap: wrap; row-gap: .15rem; }
+.cc-head .breadcrumb-item + .breadcrumb-item { padding-left: .5rem; }
+.cc-head .breadcrumb-item.active { color: #5f6b66; font-weight: 600; }
+.cc-head .page-title { margin: 0; font-size: clamp(1.4rem, 2.4vw, 1.9rem); line-height: 1.25; font-weight: 700; letter-spacing: -.01em; }
+
+/* the Back link under a heading, as on the built-in learning object pages */
+.cc-head .cc-back { display: inline-block; margin: .35rem 0 0; font-size: .9rem; font-weight: 600; text-decoration: none; }
+.cc-head .cc-back:hover { text-decoration: underline; }
+
+/* the first screen of the SCORM Builder in a course: two cards, an AI SCORM course or an AI test */
+.cc-choice { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 1rem; margin: 1rem 0 1.5rem; }
+.cc-choice__card { display: flex; flex-direction: column; gap: .5rem; padding: 1.25rem 1.4rem; border: 1px solid color-mix(in srgb, var(--color-primary, #1f6f3d) 18%, #ffffff); border-radius: 14px; background: #fff; color: #1f2a24; text-decoration: none; box-shadow: 0 1px 2px rgba(16, 24, 20, .05); transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease; }
+.cc-choice__card:hover, .cc-choice__card:focus-visible { border-color: var(--color-primary, #1f6f3d); box-shadow: 0 8px 24px rgba(16, 24, 20, .1); transform: translateY(-2px); text-decoration: none; color: #1f2a24; }
+.cc-choice__card:focus-visible { outline: 3px solid #1b5fcf; outline-offset: 2px; }
+.cc-choice__card strong { font-size: 1.15rem; color: var(--color-primary, #1f6f3d); }
+.cc-choice__card span { color: #4a5751; line-height: 1.5; }
+.cc-choice__card em { margin-top: auto; font-style: normal; font-weight: 700; color: var(--color-primary, #1f6f3d); }
+@media (prefers-reduced-motion: reduce) { .cc-choice__card { transition: none; } .cc-choice__card:hover { transform: none; } }

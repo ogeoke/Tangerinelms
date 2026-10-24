@@ -71,7 +71,14 @@ $made = (new LessonsPackager())->build($course, '1.2', "$d/course.zip");
 $names = zipNames("$d/course.zip");
 check('lessons: an introduction and the lessons that have text', array_column($made['lessons'], 'title') === ['About this course', 'The cost', 'The steps'] && $made['skipped'] === ['Not written yet']);
 check('lessons: every name in the zip is accepted by the LMS rules', array_filter($names, static function ($n) { return PackageRules::problem($n) !== null; }) === []);
-check('lessons: one folder per lesson and the manifest', in_array('sco1/index.html', $names, true) && in_array('sco3/index.html', $names, true) && !in_array('sco4/index.html', $names, true) && in_array('imsmanifest.xml', $names, true));
+// one folder for the introduction (the cover), one for each lesson with text, and one for the exit page at the end
+check('lessons: one folder per page (the cover, the lessons, the exit page) and the manifest', in_array('sco1/index.html', $names, true) && in_array('sco4/index.html', $names, true) && !in_array('sco5/index.html', $names, true) && in_array('imsmanifest.xml', $names, true));
+$cover = (string)zipRead("$d/course.zip", 'sco1/index.html');
+$middle = (string)zipRead("$d/course.zip", 'sco2/index.html');
+$exit = (string)zipRead("$d/course.zip", 'sco4/index.html');
+check('cover: the first page is the cover: it has the title of the course (escaped) and its button says Start course', strpos($cover, '"role":"cover"') !== false && strpos($cover, '<p class="sco-cover-title">Safe handling &lt;b&gt;basics&lt;/b&gt;</p>') !== false && strpos($cover, 'Welcome.') !== false && strpos($cover, '"start":"Start course"') !== false);
+check('exit page: the last page says the course is done, lists the lessons that were made (not the one that was left out) and is marked as the last page', strpos($exit, '"role":"outro"') !== false && strpos($exit, 'Course complete') !== false && strpos($exit, '<li>The cost</li><li>The steps</li>') !== false && strpos($exit, 'Not written yet') === false && strpos($exit, 'Safe handling &lt;b&gt;basics&lt;/b&gt;') !== false);
+check('pages: a lesson in the middle is not the cover or the exit page, and no page has the lesson buttons in its HTML (the runtime adds them inside the player)', strpos($middle, '"role":""') !== false && strpos($cover . $middle . $exit, 'sco-lesson-next') === false && strpos($exit, '"exit":"Exit course"') !== false);
 $mx = new DOMDocument();
 $mx->loadXML(zipRead("$d/course.zip", 'imsmanifest.xml'));
 $mxp = new DOMXPath($mx);
@@ -106,7 +113,7 @@ check('pictures: the file is the picture that was handed over, and the names are
 check('pictures: a place with no picture is left out, and a picture an html brings itself never reaches the page', strpos($page, '[[image') === false && strpos($page, 'evil.example') === false && strpos($page, 'onerror') === false && substr_count($page, '<img') === 2);
 $page2 = (string)zipRead("$d/p.zip", 'sco2/index.html');
 check('pictures: bytes that are not a picture (a script, an SVG) are not in the package and their places are left out', strpos($page2, '<img') === false && strpos($page2, '[[image') === false && !preg_grep('~^sco2/media/~', $names) && strpos($page2, 'Intro words.') !== false);
-check('pictures: a lesson that is only places for pictures has no text, so it is left out and reported', in_array('Only places', $made['skipped'], true) && !in_array('sco3/index.html', $names, true));
+check('pictures: a lesson that is only places for pictures has no text, so it is left out and reported', in_array('Only places', $made['skipped'], true) && !in_array('sco4/index.html', $names, true));
 check('pictures: no temporary file is left behind', count(glob(sys_get_temp_dir() . '/scopic*')) === 0);
 $many = ['title' => 'T', 'modules' => [['title' => 'M', 'lessons' => [['title' => 'L', 'html' => '<p>Words.</p>' . str_repeat('<p>[[image:0]]</p>', 1) . '<p>[[image:20]]</p>', 'images' => array_fill(0, 30, ['bytes' => $jpg, 'alt' => 'a'])]]]]];
 (new LessonsPackager())->build($many, '1.2', "$d/many.zip");

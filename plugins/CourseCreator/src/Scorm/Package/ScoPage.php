@@ -22,6 +22,11 @@ final class ScoPage
         'scroll' => 'Scroll to the end to complete this lesson',
         'wait' => 'Please read the document ({s})',
         'finish' => 'I have finished reading',
+        'previous' => 'Previous',
+        'next' => 'Next',
+        'start' => 'Start course',
+        'exit' => 'Exit course',
+        'lessons' => 'Lessons',
     ];
 
     private const MIME = [
@@ -42,6 +47,8 @@ final class ScoPage
             'threshold' => (int)($options['threshold'] ?? 100),
             'minSeconds' => (int)($options['minSeconds'] ?? 0),
             'activityPass' => 80,
+            // cover = the first page (its button says Start course); outro = the last page
+            'role' => in_array($item['role'] ?? '', ['cover', 'outro'], true) ? $item['role'] : '',
             'labels' => self::LABELS,
         ];
         $title = self::e($item['title']);
@@ -50,7 +57,7 @@ final class ScoPage
         return "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
             . "<title>{$title}</title>\n<link rel=\"stylesheet\" href=\"../shared/sco.css\">\n</head>\n<body class=\"mode-" . self::e($item['mode']) . "\">\n"
             . "<header class=\"sco-head\"><h1>{$title}</h1></header>\n<main class=\"sco-main\">\n{$body}\n</main>\n"
-            . "<footer class=\"sco-foot\" id=\"sco-progress\"><div class=\"sco-track\"><div id=\"sco-bar\"></div></div><span id=\"sco-status\"></span></footer>\n"
+            . "<footer class=\"sco-foot\" id=\"sco-progress\"><div class=\"sco-track\"><div id=\"sco-bar\"></div></div><span id=\"sco-status\" role=\"status\" aria-live=\"polite\" aria-atomic=\"true\"></span></footer>\n"
             . '<script type="application/json" id="sco-config">' . json_encode($config, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) . "</script>\n"
             . (strpos($body, 'data-cc-activity') !== false ? "<script src=\"../shared/cc-activities.js\"></script>\n" : '')
             . "<script src=\"../shared/scorm-runtime.js\"></script>\n</body>\n</html>\n";
@@ -79,7 +86,11 @@ final class ScoPage
 
                 return $html;
             case self::MODE_SCROLL:
-                return '<article class="sco-doc">' . $item['html'] . '</article><div id="sco-end"></div>';
+                // the cover opens with the title of the course, before its description and objectives
+                $cover = ($item['role'] ?? '') === 'cover' && (string)($item['cover'] ?? '') !== ''
+                    ? '<div class="sco-cover"><p class="sco-kicker">Course</p><p class="sco-cover-title">' . self::e((string)$item['cover']) . '</p></div>' : '';
+
+                return '<article class="sco-doc">' . $cover . $item['html'] . '</article><div id="sco-end"></div>';
             case self::MODE_CONFIRM:
                 $name = self::e($item['media']);
 

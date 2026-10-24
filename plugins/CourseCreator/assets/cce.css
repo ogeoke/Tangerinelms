@@ -198,3 +198,27 @@
 .cct-tf { display: block; padding: 6px 0; }
 .cct-add { display: flex; flex-wrap: wrap; gap: 8px; }
 .ccx-status.is-error { color: #b3261e; }
+
+/* the list of kinds of block opens above its button: it can be long, so it never grows taller than the window and scrolls inside itself */
+.ccx-picker { max-height: min(78vh, 640px); overflow-y: auto; overscroll-behavior: contain; }
+
+/* the small lists (add to the course as ..., export as ...): a wider box, and each choice is a card with its title on top and its explanation under it */
+.ccx-picker.is-small { width: min(400px, calc(100vw - 24px)); padding: 14px 16px 16px; }
+.ccx-pickgrid.is-one { gap: 10px; }
+.ccx-pickgrid.is-one .ccx-pick { flex-direction: column; align-items: flex-start; gap: 4px; padding: 12px 14px; border-radius: 10px; }
+.ccx-pickgrid.is-one .ccx-pick > span { font-weight: 700; font-size: 15px; line-height: 1.3; }
+.ccx-pickgrid.is-one .ccx-pick .ccx-hint { display: block; margin: 0; font-weight: 400; font-size: 13px; line-height: 1.45; color: #5f6b66; }
+.ccx-pickgrid.is-one .ccx-pick:hover .ccx-hint { color: #3e4a44; }
+
+/* the heading of a page of the plugin: a title with air around it, a thin rule under it, and a Back link (no trail of pages, as on the built-in learning object pages) */
+.cc-head { margin: 0 0 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid color-mix(in srgb, var(--color-primary, #1f6f3d) 14%, #ffffff); }
+.cc-head .content-header { margin: 0; padding: 0; }
+.cc-head .page-title { margin: 0; font-size: clamp(1.4rem, 2.4vw, 1.9rem); line-height: 1.25; font-weight: 700; letter-spacing: -.01em; }
+.cc-head .cc-back { display: inline-block; margin: .35rem 0 0; font-size: .9rem; font-weight: 600; text-decoration: none; }
+.cc-head .cc-back:hover { text-decoration: underline; }
+
+/* the bar of bold, italic and link sits in its own strip right above its text field and never covers what is above it */
+.ccx-richbar { display: block; margin: 0; }
+.ccx-richbar:empty { display: none; }
+.ccx-richbar .tox.tox-tinymce.tox-tinymce-inline { position: static !important; display: inline-block; margin: 0 0 6px; max-width: 100%; box-shadow: none; }
+.ccx-richbar .tox-tinymce-inline .tox-editor-header { border: 1px solid var(--ccx-line); border-radius: 8px; box-shadow: none; background: #fff; }

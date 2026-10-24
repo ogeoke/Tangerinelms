@@ -19,26 +19,46 @@ $faqId = (int)($faqId ?? 0);
 $kinds = ['questions' => $tr('Test questions'), 'outline' => $tr('Description and outline'), 'course' => $tr('Whole course'), 'faqs' => $tr('FAQ answers')];
 $statusText = ['draft' => $tr('Draft'), 'used' => $tr('Used'), 'discarded' => $tr('Discarded'), 'creating' => $tr('Creating')];
 $courseName = $overview !== null ? (string)$overview['course']['name'] : '';
+// no trail of pages: like the built-in learning object pages, a title and a Back link
+$ccInto = (int)($into ?? 0);
+$ccMode = (string)($mode ?? '');
+$ccBackUrl = 'index.php?r=lms/lomanager/show';
 if ($overview !== null) {
-    echo getContentHeader($e($courseName) . ' - ' . $tr('AI help'), [
-        ['label' => Lang::t('_COURSE', 'course'), 'url' => 'index.php?r=alms/course/show'],
-        ['label' => $tr('Learning object management'), 'url' => 'index.php?r=lms/lomanager/show'],
-    ]);
-} elseif ((int)($into ?? 0) > 0) {
-    echo getContentHeader($tr('SCORM Builder') . ' - ' . $e($intoName), [
-        ['label' => Lang::t('_COURSE', 'course'), 'url' => 'index.php?r=alms/course/show'],
-        ['label' => $tr('Learning object management'), 'url' => 'index.php?r=lms/lomanager/show'],
-    ]);
+    $ccTitle = $e($courseName) . ' - ' . $tr('AI help');
+    if ($section === '' && (int)$courseId > 0) {
+        $ccBackUrl = 'index.php?r=alms/coursecreator/show&into=' . (int)$courseId;   // back to the choice
+    }
+} elseif ($ccInto > 0) {
+    if ($ccMode === 'course') {
+        $ccTitle = $tr('AI SCORM course') . ' - ' . $e($intoName);
+        $ccBackUrl = 'index.php?r=alms/coursecreator/show&into=' . $ccInto;
+    } else {
+        $ccTitle = $tr('SCORM Builder') . ' - ' . $e($intoName);
+    }
 } else {
-    echo getContentHeader($tr('Plan a new course with AI'), [
-        ['label' => Lang::t('_COURSE', 'course'), 'url' => 'index.php?r=alms/course/show'],
-    ]);
+    $ccTitle = $tr('Plan a new course with AI');
 }
+echo '<div class="cc-head">' . getContentHeader($ccTitle, []) . '<a class="cc-back" href="' . $e($ccBackUrl) . '">&laquo; ' . $tr('Back') . '</a></div>';
 ?>
 <link rel="stylesheet" href="<?= $e(\FormaLms\lib\Get::rel_path('base')) ?>/plugins/CourseCreator/assets/coursecreator.css?v=<?= (int)@filemtime(__DIR__ . '/../../../../../assets/coursecreator.css') ?>">
 <div class="std_block cc-page">
 
-<?php if ($overview === null) { ?>
+<?php if ($overview === null && $ccInto > 0 && $ccMode !== 'course') { ?>
+    <?php // what to make in this course: the SCORM Builder first asks, then goes on ?>
+    <p><?= $tr('What do you want to make in "{course}"? Choose one, then follow the steps. Nothing is added to the course until you confirm.', ['{course}' => $e($intoName)]) ?></p>
+    <div class="cc-choice">
+        <a class="cc-choice__card" href="index.php?r=alms/coursecreator/show&amp;into=<?= $ccInto ?>&amp;mode=course">
+            <strong><?= $tr('AI SCORM course') ?></strong>
+            <span><?= $tr('Describe the course and the AI plans modules and lessons. You edit them like in a course authoring tool, and they are added to this course as one SCORM package.') ?></span>
+            <em><?= $tr('Start') ?> &rsaquo;</em>
+        </a>
+        <a class="cc-choice__card" href="index.php?r=alms/coursecreator/show&amp;course_id=<?= $ccInto ?>">
+            <strong><?= $tr('AI test') ?></strong>
+            <span><?= $tr('The AI writes test questions from the lessons of this course, or from text you paste. You edit them, and they become a test in this course.') ?></span>
+            <em><?= $tr('Start') ?> &rsaquo;</em>
+        </a>
+    </div>
+<?php } elseif ($overview === null) { ?>
     <?php if ((int)($into ?? 0) > 0) { ?>
         <p><strong><?= $tr('Lessons for the course "{course}"', ['{course}' => $e($intoName)]) ?></strong> <?= $tr('Describe what the lessons should teach. The AI plans them, you edit them like in a course authoring tool, and they are added to this course as one SCORM package. Nothing is added until you press the button at the end.') ?></p>
     <?php } ?>

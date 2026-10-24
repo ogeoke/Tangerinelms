@@ -52,6 +52,8 @@ class CoursecreatorAlmsController extends AlmsController
             'levels' => array_keys(CourseCreatorService::LEVELS), 'courseLevels' => CourseCreatorService::COURSE_LEVELS,
             'unanswered' => null, 'canCreate' => $this->canCreate(), 'openCourses' => $this->canCreate() ? $service->openCourseDrafts($this->userId()) : [],
             'into' => 0, 'intoName' => '',
+            // opened from the SCORM Builder entry of a course: first a choice (an AI SCORM course or an AI test), then the page of the choice ('course' = the planner)
+            'mode' => (string)\FormaLms\lib\Get::req('mode', DOTY_ALPHANUM, '') === 'course' ? 'course' : '',
         ];
         // opened from "SCORM Builder" in the Create new list of a course: the lessons are for that course
         $into = $courseId > 0 ? 0 : $this->intoCourse((int)\FormaLms\lib\Get::req('into', DOTY_INT, 0));
@@ -301,6 +303,29 @@ class CoursecreatorAlmsController extends AlmsController
     }
 
     /** Makes the course from the draft (closed, in preparation); the editor has already saved everything. */
+    /**
+     * Opens the lessons of a SCORM item of a course again (the Edit lessons button of the importer page of the item): a copy of the lessons becomes a new draft in the
+     * editor. The item in the course is not changed until the author presses Update there.
+     */
+    public function reopen()
+    {
+        $this->mustCreate();
+        $course = $this->intoCourse((int)\FormaLms\lib\Get::req('into', DOTY_INT, 0));
+        $item = (int)\FormaLms\lib\Get::req('item', DOTY_INT, 0);
+        if ($course <= 0 || $item <= 0) {
+            $this->redirect('show', ['error' => $this->t('That item could not be opened.')]);
+        }
+        try {
+            $id = (new CourseCreatorService())->reopenItem($this->userId(), $course, $item);
+            $this->redirect('course', ['id' => $id, 'ok' => $this->t('The lessons are open. Nothing changes in the course until you press Update the item in the course.')]);
+        } catch (\Plugin\KnowledgeAssistant\Core\Ai\AiException | \InvalidArgumentException | \RuntimeException $e) {
+            $this->redirect('show', ['into' => $course, 'error' => $this->t($e->getMessage())]);
+        } catch (\Throwable $e) {
+            $this->logFailure($e, 'item_reopen');
+            $this->redirect('show', ['into' => $course, 'error' => $this->t('That could not be done right now. Please try again later.')]);
+        }
+    }
+
     public function editorcreate()
     {
         $this->post();
@@ -318,6 +343,11 @@ class CoursecreatorAlmsController extends AlmsController
         try {
             $output = (string)\FormaLms\lib\Get::req('as', DOTY_ALPHANUM, 'scorm') === 'pages' ? 'pages' : 'scorm';
             $built = (new CourseCreatorService())->createCourse($this->userId(), $id, $output, (string)\FormaLms\lib\Get::req('scorm_version', DOTY_MIXED, '1.2'));
+            if (!empty($built['into']) && !empty($built['scorm_added'])) {
+                // lessons added to a course that exists: back to the learning objects of the course, with the message shown there (as the built-in object types do)
+                \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->set('cc_flash', $this->createdMessage($built));
+                \Util::jump_to('index.php?r=lms/lomanager/show');
+            }
             $this->redirect('draft', ['id' => $id, 'ok' => $this->createdMessage($built)]);
         } catch (\Plugin\KnowledgeAssistant\Core\Ai\AiException | \InvalidArgumentException | \RuntimeException $e) {
             $this->problem($e, 'course_create', 0);
@@ -345,8 +375,12 @@ class CoursecreatorAlmsController extends AlmsController
     private function createdMessage(array $built): string
     {
         if (!empty($built['into'])) {
+            if (!empty($built['replaced']) && !empty($built['scorm_added'])) {
+                return $this->t('The item in the course was updated with your changes. Learners who played it before begin the updated lessons from the start.');
+            }
+
             return $built['scorm_added']
-                ? $this->t('The lessons were added to the course as a SCORM package. Open the course content to check it, and arrange it with the other objects.')
+                ? $this->t('The lessons were added to the course as a SCORM package. You will find it at the end of the list, and you can move it with the other objects.')
                 : $this->t('The SCORM package could not be added to the course yet. It is kept on the SCORM page, where you can download it or add it to the course again.');
         }
         if (($built['output'] ?? '') === 'scorm') {

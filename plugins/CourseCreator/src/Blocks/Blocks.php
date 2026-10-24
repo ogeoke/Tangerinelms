@@ -92,6 +92,12 @@ final class Blocks
             case 'heading':
                 $out['text'] = self::line($b['text'] ?? '', 160);
                 $out['level'] = (int)($b['level'] ?? 2) === 3 ? 3 : 2;
+                // a heading may have a picture beside it, on the left or on the right; a heading without one has none of these fields
+                if (in_array($b['side'] ?? '', ['left', 'right'], true) && $has('image', $b['key'] ?? null)) {
+                    $out['side'] = $b['side'];
+                    $out['key'] = $b['key'];
+                    $out['alt'] = self::line($b['alt'] ?? '', 200);
+                }
                 break;
             case 'text':
                 $out['html'] = InlineHtml::clean($b['html'] ?? '', self::MAX_TEXT);
@@ -123,7 +129,7 @@ final class Blocks
             case 'imagetext':
                 $out['key'] = $has('image', $b['key'] ?? null) ? $b['key'] : '';
                 $out['alt'] = self::line($b['alt'] ?? '', 200);
-                $out['side'] = ($b['side'] ?? '') === 'right' ? 'right' : 'left';
+                $out['side'] = in_array($b['side'] ?? '', ['left', 'right', 'center'], true) ? $b['side'] : 'left';
                 $out['html'] = InlineHtml::clean($b['html'] ?? '', 2500);
                 break;
             case 'video':
@@ -308,7 +314,7 @@ final class Blocks
             if ($key === '') {
                 continue;
             }
-            if (in_array($b['type'], ['image', 'imagetext'], true)) {
+            if (in_array($b['type'], ['image', 'imagetext', 'heading'], true)) {
                 $used['image'][] = $key;
             } elseif ($b['type'] === 'video' && ($b['source'] ?? '') === 'upload') {
                 $used['video'][] = $key;

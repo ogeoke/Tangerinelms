@@ -17,11 +17,7 @@ $isCourse = $draft['kind'] === 'course';
 $isFaqs = $draft['kind'] === 'faqs';
 $content = $draft['content'];
 $back = 'index.php?r=alms/coursecreator/show&amp;course_id=' . (int)$draft['course_id'];
-$crumbs = [['label' => Lang::t('_COURSE', 'course'), 'url' => 'index.php?r=alms/course/show']];
-if ((int)$draft['course_id'] > 0) {
-    $crumbs[] = ['label' => $tr('AI help'), 'url' => 'index.php?r=alms/coursecreator/show&course_id=' . (int)$draft['course_id']];
-}
-echo getContentHeader($isCourse ? $tr('Course made from a draft') : ($isFaqs ? $tr('Draft FAQ answers') : ($isQuestions ? $tr('Draft test questions') : $tr('Draft description and outline'))), $crumbs);
+echo '<div class="cc-head">' . getContentHeader($isCourse ? $tr('Course made from a draft') : ($isFaqs ? $tr('Draft FAQ answers') : ($isQuestions ? $tr('Draft test questions') : $tr('Draft description and outline'))), []) . '<a class="cc-back" href="index.php?r=lms/lomanager/show">&laquo; ' . $tr('Back') . '</a>' . '</div>';
 $statusText = ['draft' => $tr('Draft'), 'used' => $tr('Used'), 'discarded' => $tr('Discarded'), 'creating' => $tr('Creating')];
 ?>
 <link rel="stylesheet" href="<?= $e(\FormaLms\lib\Get::rel_path('base')) ?>/plugins/CourseCreator/assets/coursecreator.css?v=<?= (int)@filemtime(__DIR__ . '/../../../../../assets/coursecreator.css') ?>">
@@ -41,7 +37,11 @@ $statusText = ['draft' => $tr('Draft'), 'used' => $tr('Used'), 'discarded' => $t
     <?php } ?>
 
     <?php if ($isCourse) { ?>
-        <?php if ($draft['course_id'] > 0) { ?>
+        <?php if ($draft['course_id'] > 0 && !empty($content['into_course'])) { ?>
+            <?php // lessons added to a course that already existed: its learning objects are where to go next, not the administration of the course ?>
+            <p><?= $tr('These lessons were added to the course as one SCORM package, at the end of its learning objects.') ?></p>
+            <p><a class="forma-button" href="index.php?r=lms/lomanager/show"><?= $tr('Go to the learning objects') ?></a></p>
+        <?php } elseif ($draft['course_id'] > 0) { ?>
             <p><?= $tr('The course was created in preparation status, closed to learners. Open it in the course administration to check it, add tests and other material, set the dates and open it when it is ready.') ?></p>
             <p><a class="forma-button" href="index.php?r=alms/course/modcourse&amp;id_course=<?= (int)$draft['course_id'] ?>"><?= $tr('Open the course') ?></a></p>
         <?php } ?>

@@ -17,15 +17,12 @@ foreach ($scripts as $script) {
 }
 $config = [
     'id' => (int)$draft['id'], 'rev' => (int)$start['rev'], 'outline' => $start['outline'], 'limits' => $start['limits'], 'token' => (string)$token, 'signature' => (string)\Util::getSignature(),
-    'scorm' => !empty($scorm), 'scormCourse' => !empty($scorm), 'into' => (int)($c['into_course'] ?? 0), 'aiWrite' => !empty($aiWrite), 'sources' => !empty($start['sources']),
+    'scorm' => !empty($scorm), 'scormCourse' => !empty($scorm), 'into' => (int)($c['into_course'] ?? 0), 'replace' => (int)($c['replace_item'] ?? 0), 'aiWrite' => !empty($aiWrite), 'sources' => !empty($start['sources']),
 ];
-echo getContentHeader($tr('Draft course: {title}', ['{title}' => $e($c['title'])]), [
-    ['label' => Lang::t('_COURSE', 'course'), 'url' => 'index.php?r=alms/course/show'],
-    ['label' => $tr('Plan a new course with AI'), 'url' => 'index.php?r=alms/coursecreator/show'],
-]);
+echo '<div class="cc-head">' . getContentHeader($tr('Draft course: {title}', ['{title}' => $e($c['title'])]), []) . '<a class="cc-back" href="index.php?r=lms/lomanager/show">&laquo; ' . $tr('Back') . '</a>' . '</div>';
 ?>
 <link rel="stylesheet" href="<?= $base ?>cce.css?v=<?= (int)@filemtime($assets . 'cce.css') ?>">
-<p class="ccx-intro"><strong><?= $tr('This is a draft written by an AI. It can be wrong.') ?></strong> <?= $tr('Change anything you like: titles, descriptions, lesson text. Remove what you do not want, add what is missing. Nothing exists in the LMS until you click') ?> <em><?= $tr('Create the course') ?></em><?= $tr(', and then it is created closed, in preparation status, so learners cannot see it. You can go on editing it afterwards in the course administration.') ?>
+<p class="ccx-intro"><strong><?= $tr('This is a draft written by an AI. It can be wrong.') ?></strong> <?php if (!empty($c['replace_item'])) { ?><?= $tr('These are the lessons of an item of the course, opened again. Change anything you like: titles, descriptions, lesson text, pictures. Nothing changes in the course until you click') ?> <em><?= $tr('Update the item in the course') ?></em><?= $tr('. Until then the item stays exactly as it is.') ?><?php } elseif (!empty($c['into_course'])) { ?><?= $tr('Change anything you like: titles, descriptions, lesson text. Remove what you do not want, add what is missing. Nothing is added to the course until you click') ?> <em><?= $tr('Add to the course') ?></em><?= $tr('. The lessons are then added as one SCORM package at the end of the learning objects of the course.') ?><?php } else { ?><?= $tr('Change anything you like: titles, descriptions, lesson text. Remove what you do not want, add what is missing. Nothing exists in the LMS until you click') ?> <em><?= $tr('Create the course') ?></em><?= $tr(', and then it is created closed, in preparation status, so learners cannot see it. You can go on editing it afterwards in the course administration.') ?><?php } ?>
     <?= empty($start['sources']) ? '<strong>' . $tr('No source material:') . '</strong> ' . $tr('the AI writes from general knowledge, so check the facts.') : $tr('Following the material you pasted.') ?></p>
 <div id="ccx" class="ccx" data-config="<?= $e(json_encode($config, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP)) ?>" data-texts="<?= $e(json_encode($texts, JSON_UNESCAPED_UNICODE)) ?>">
     <div id="ccx-app"><p class="ccx-loading"><?= $tr('Opening the editor…') ?></p></div>

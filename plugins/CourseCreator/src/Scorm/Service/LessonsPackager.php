@@ -52,7 +52,7 @@ final class LessonsPackager
         $intro = is_array($course['intro'] ?? null) ? HtmlGuard::clean(self::text($course['intro']['html'] ?? '')) : '';
         if (self::hasText($intro)) {
             $introTitle = Names::clean(self::text($course['intro']['title'] ?? ''), 'About this course');
-            $items[] = ['title' => $introTitle, 'page' => ScoPage::render(['mode' => ScoPage::MODE_SCROLL, 'html' => $intro, 'title' => $introTitle], $options), 'files' => []];
+            $items[] = ['title' => $introTitle, 'page' => ScoPage::render(['mode' => ScoPage::MODE_SCROLL, 'html' => $intro, 'title' => $introTitle, 'role' => 'cover', 'cover' => $title], $options), 'files' => []];
             $summary[] = ['title' => $introTitle, 'module' => ''];
         }
         foreach (is_array($course['modules'] ?? null) ? $course['modules'] : [] as $module) {
@@ -90,6 +90,9 @@ final class LessonsPackager
         })) {
             throw new \InvalidArgumentException('There is no lesson with text to put in a package.');
         }
+        // the last page of the course: it says the course is done, lists the lessons and leaves with the Exit course button (not counted among the lessons)
+        $outroTitle = 'Course complete';
+        $items[] = ['title' => $outroTitle, 'page' => ScoPage::render(['mode' => ScoPage::MODE_SCROLL, 'html' => self::outroHtml($title, $summary), 'title' => $outroTitle, 'role' => 'outro'], $options), 'files' => []];
         try {
             $built = $this->builder->build($items, $title, $version, $zipPath);
         } finally {
@@ -99,6 +102,25 @@ final class LessonsPackager
         }
 
         return ['title' => $title, 'lessons' => $summary, 'skipped' => $skipped, 'bytes' => $built['bytes'], 'version' => $version];
+    }
+
+    /** the exit page: well done, the lessons of the course, and how to leave (the Exit course button is the one the page gets from the player) */
+    private static function outroHtml(string $courseTitle, array $summary): string
+    {
+        $e = static function (string $v): string {
+            return htmlspecialchars($v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        };
+        $list = '';
+        foreach ($summary as $lesson) {
+            if (($lesson['module'] ?? '') !== '') {
+                $list .= '<li>' . $e((string)$lesson['title']) . '</li>';
+            }
+        }
+
+        return '<div class="sco-outro"><p class="sco-kicker">Well done</p><p class="sco-cover-title">You have reached the end of the course</p>'
+            . '<p>You have completed <strong>' . $e($courseTitle) . '</strong>.</p>'
+            . ($list !== '' ? '<p>What you covered:</p><ul class="sco-outro-list">' . $list . '</ul>' : '')
+            . '<p>You can go back to any lesson from the menu, or leave the course now.</p></div>';
     }
 
     /**

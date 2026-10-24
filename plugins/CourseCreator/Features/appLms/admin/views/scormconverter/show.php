@@ -17,10 +17,7 @@ $mb = static function (int $bytes): string {
 };
 ?>
 <?php
-echo getContentHeader($tr('SCORM packages from files'), [
-    ['label' => Lang::t('_COURSE', 'course'), 'url' => 'index.php?r=alms/course/show'],
-    ['label' => $tr('Learning object management'), 'url' => 'index.php?r=lms/lomanager/show'],
-]);
+echo '<div class="cc-head">' . getContentHeader($tr('SCORM packages from files'), []) . '<a class="cc-back" href="index.php?r=lms/lomanager/show">&laquo; ' . $tr('Back') . '</a>' . '</div>';
 ?>
 
 <link rel="stylesheet" href="<?= $e(\FormaLms\lib\Get::rel_path('base')) ?>/plugins/CourseCreator/assets/coursecreator.css?v=<?= (int)@filemtime(__DIR__ . '/../../../../../assets/coursecreator.css') ?>">

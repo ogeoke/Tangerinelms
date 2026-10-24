@@ -770,7 +770,10 @@ function moditem($object_item)
         . '<div class="scorm_button_wrapper">
         <div>
             <a class="forma-button" href="index.php?r=lms/lomanagerorganization/edit&id=' . (int)$id_reference . '&type=organization&edit_mode=scorm_edit" title="Update Scorm content"> Update Scorm Content</a>
-           <a class="forma-button forma-button-v1" href="index.php?modname=scorm&op=export_scorm&id=' . (int)$object_item->id . '" title="Export Scorm content"> Export Scorm Content</a>
+           <a class="forma-button forma-button-v1" href="index.php?modname=scorm&op=export_scorm&id=' . (int)$object_item->id . '" title="Export Scorm content"> Export Scorm Content</a>'
+        // a plugin that made this package may add its own button here (for example to reopen the lessons it made)
+        . (Events::trigger('lms.scorm.edit.actions', ['idCourse' => (int) $idCourse, 'idReference' => (int) $id_reference, 'idOrganization' => (int) $object_item->id, 'actions' => ''])['actions'] ?? '')
+        . '
         </div>'
         . getBackUi($object_item->back_url . '&amp;edit_result=0', $lang->getLangText('_BACK_TOLIST'))
         . '</div>'

@@ -45,7 +45,7 @@
         ui.top = el('div', {class: 'ccx-top'}, [title, el('span', {class: 'ccx-grow'}), ui.status, ui.retry,
             el('button', {type: 'button', class: 'ccx-btn', onclick: function () { openPreview(); }}, [CCE.icon('eye', 16), ' ' + tr('Preview')]),
             cfg.scorm ? el('button', {type: 'button', class: 'ccx-btn', onclick: exportScorm}, [CCE.icon('upload', 16), ' ' + tr('Export as SCORM')]) : null,
-            el('button', {type: 'button', class: 'ccx-btn is-primary', onclick: createCourse, text: cfg.into ? tr('Add to the course') : tr('Create the course')})]);
+            el('button', {type: 'button', class: 'ccx-btn is-primary', onclick: createCourse, text: cfg.replace ? tr('Update the item in the course') : (cfg.into ? tr('Add to the course') : tr('Create the course'))})]);
         S.onStatus = function (st) {
             var map = {saved: tr('All changes saved'), saving: tr('Saving…'), pending: tr('Unsaved changes…'), error: st.message || tr('Not saved'), conflict: ''};
             ui.status.textContent = map[st.kind] || '';
@@ -427,7 +427,13 @@
         ui.picker = el('div', {class: 'ccx-picker', role: 'dialog', 'aria-label': tr('Choose a kind of block')}, [el('div', {class: 'ccx-pickhead'}, [el('strong', {text: tr('Add a block')}), CCE.iconButton('x', tr('Close'), closePicker)])].concat(groups));
         document.body.appendChild(ui.picker);
         var r = anchor.getBoundingClientRect();
-        var top = r.bottom + w.scrollY + 8;
+        // the list opens ABOVE the button (a lesson grows downwards, so the space below the last block is where the page ends). When the window has less room above than the list
+        // needs, the list gets that height and scrolls inside itself; only when there is almost no room above (a button at the very top of the window) does it open below
+        var roomAbove = r.top - 16;
+        var above = roomAbove >= 240;
+        ui.picker.style.maxHeight = Math.max(200, above ? Math.min(roomAbove, 640) : Math.min(w.innerHeight - r.bottom - 24, 640)) + 'px';
+        var height = ui.picker.offsetHeight;
+        var top = above ? r.top + w.scrollY - height - 8 : r.bottom + w.scrollY + 8;
         var left = Math.max(8, Math.min(r.left + w.scrollX - 20, w.innerWidth - ui.picker.offsetWidth - 12));
         ui.picker.style.top = top + 'px';
         ui.picker.style.left = left + 'px';
@@ -621,14 +627,17 @@
                 if (!S.outline.title.trim()) problems.push(tr('The course needs a title.'));
                 S.outline.modules.forEach(function (m, i) { if (!m.lessons.length) problems.push(tr('Module {n} has no lessons. Add a lesson or remove the module.', {'{n}': i + 1})); });
                 if (problems.length) { say(problems[0]); return; }
-                if (!w.confirm(cfg.into ? tr('Add these lessons to the course now?') : tr('Create this course now? It is made closed, in preparation status.'))) return;
+                if (!w.confirm(cfg.replace ? tr('Update the item in the course now? Learners who played it before will begin the updated lessons from the start.') : cfg.into ? tr('Add these lessons to the course now?') : tr('Create this course now? It is made closed, in preparation status.'))) return;
                 submitForm('ccx-create-form', {as: as, scorm_version: version});
             }).catch(function (err) { say(err.message); });
         }
         function choice(title, hint, as, version) {
             return el('button', {type: 'button', class: 'ccx-pick', onclick: function () { go(as, version); }}, [el('span', {text: title}), el('small', {class: 'ccx-hint', text: hint})]);
         }
-        var options = cfg.into ? [
+        var options = cfg.replace ? [
+            choice(tr('Update the item (SCORM 1.2)'), tr('The item keeps its place in the course, its access and its settings. Its lessons are replaced by these. Works in every SCORM player.'), 'scorm', '1.2'),
+            choice(tr('Update the item (SCORM 2004)'), tr('The same, as a SCORM 2004 package.'), 'scorm', '2004')
+        ] : cfg.into ? [
             choice(tr('Add to the course (SCORM 1.2)'), tr('The lessons are added to this course as one SCORM package, tracked by the LMS like any SCORM. Works in every SCORM player.'), 'scorm', '1.2'),
             choice(tr('Add to the course (SCORM 2004)'), tr('The same, as a SCORM 2004 package.'), 'scorm', '2004')
         ] : cfg.scormCourse ? [
@@ -636,7 +645,7 @@
             choice(tr('A SCORM course (SCORM 2004)'), tr('The same, as a SCORM 2004 package.'), 'scorm', '2004')
         ] : [];
         if (!cfg.into) options.push(choice(tr('Lesson pages in the LMS'), tr('Each lesson is an HTML page of the course, which you can also edit in the course administration.'), 'pages', '1.2'));
-        ui.picker = el('div', {class: 'ccx-picker is-small', role: 'dialog', 'aria-label': tr('Create the course as')}, [el('div', {class: 'ccx-pickhead'}, [el('strong', {text: cfg.into ? tr('Add the lessons to the course as') : tr('Create the course as')}), CCE.iconButton('x', tr('Close'), closePicker)]),
+        ui.picker = el('div', {class: 'ccx-picker is-small', role: 'dialog', 'aria-label': tr('Create the course as')}, [el('div', {class: 'ccx-pickhead'}, [el('strong', {text: cfg.replace ? tr('Update the item in the course as') : cfg.into ? tr('Add the lessons to the course as') : tr('Create the course as')}), CCE.iconButton('x', tr('Close'), closePicker)]),
             el('div', {class: 'ccx-pickgrid is-one'}, options)]);
         document.body.appendChild(ui.picker);
         var r = anchor.getBoundingClientRect();

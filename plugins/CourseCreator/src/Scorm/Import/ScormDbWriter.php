@@ -115,17 +115,61 @@ class ScormDbWriter
     public function addToCourse(int $courseId, int $idscorm_package, string $title, int $userId): int
     {
         $this->load();
-        // a SCORM learning object of the LMS points at the ORGANIZATION of the package (the LMS's own getMultipleResource turns a package into its organizations), not at
-        // the package: the two numbers are the same only while both tables have been counting in step
-        $row = sql_fetch_row(sql_query('SELECT o.idscorm_organization FROM %lms_scorm_organizations o JOIN %lms_scorm_package p ON p.idscorm_package = o.idscorm_package'
-            . ' WHERE o.idscorm_package = ' . (int)$idscorm_package . ' ORDER BY (o.org_identifier = p.defaultOrg) DESC, o.idscorm_organization LIMIT 1'));
-        $idscorm_organization = (int)($row[0] ?? 0);
+        $idscorm_organization = $this->organizationOf($idscorm_package);
         if ($idscorm_organization <= 0) {
             return 0;
         }
         $organisation = new \OrgDirDb($courseId);
 
         return (int)$organisation->addItem(0, $title, 'scormorg', $idscorm_organization, '0', '0', $userId, '1.0', '_DIFFICULT_MEDIUM', '', '', '', '', date('Y-m-d H:i:s'));
+    }
+
+    /**
+     * A SCORM learning object of the LMS points at the ORGANIZATION of the package (the LMS's own getMultipleResource turns a package into its organizations), not at
+     * the package: the two numbers are the same only while both tables have been counting in step.
+     */
+    private function organizationOf(int $idscorm_package): int
+    {
+        $row = sql_fetch_row(sql_query('SELECT o.idscorm_organization FROM %lms_scorm_organizations o JOIN %lms_scorm_package p ON p.idscorm_package = o.idscorm_package'
+            . ' WHERE o.idscorm_package = ' . $idscorm_package . ' ORDER BY (o.org_identifier = p.defaultOrg) DESC, o.idscorm_organization LIMIT 1'));
+
+        return (int)($row[0] ?? 0);
+    }
+
+    /**
+     * The package behind a SCORM item of a course: what an update swaps out, and what is taken away once the new package is in.
+     *
+     * @return array|null organization (what the item points at), package (idscorm_package), path (the package row's path column), title; null when the course has no such SCORM item
+     */
+    public function itemPackage(int $courseId, int $idOrg): ?array
+    {
+        $this->load();
+        $row = sql_fetch_assoc(sql_query('SELECT o.idResource AS org, o.title AS title, so.idscorm_package AS pkg, sp.path AS path FROM %lms_organization o'
+            . ' JOIN %lms_scorm_organizations so ON so.idscorm_organization = o.idResource JOIN %lms_scorm_package sp ON sp.idscorm_package = so.idscorm_package'
+            . ' WHERE o.idOrg = ' . $idOrg . ' AND o.idCourse = ' . $courseId . " AND o.objectType = 'scormorg' LIMIT 1"));
+
+        return $row ? ['organization' => (int)$row['org'], 'package' => (int)$row['pkg'], 'path' => (string)$row['path'], 'title' => (string)$row['title']] : null;
+    }
+
+    /** Points an item of the course at a new package and gives it the new title; its place, access, approval and properties stay as they are. */
+    public function repointItem(int $courseId, int $idOrg, int $idscorm_package, string $title): bool
+    {
+        $this->load();
+        $idscorm_organization = $this->organizationOf($idscorm_package);
+        if ($idscorm_organization <= 0) {
+            return false;
+        }
+
+        return (bool)sql_query('UPDATE %lms_organization SET idResource = ' . $idscorm_organization . ", title = '" . sanitizeData($title) . "' WHERE idOrg = " . $idOrg . ' AND idCourse = ' . $courseId . " AND objectType = 'scormorg'")
+            && (int)sql_affected_rows() >= 0;
+    }
+
+    /** What learners did in the old package belongs to lessons that no longer exist: it is taken away, so the player does not look for them. */
+    public function clearTracking(int $idOrg): void
+    {
+        $this->load();
+        sql_query('DELETE FROM %lms_scorm_tracking WHERE idReference = ' . $idOrg);
+        sql_query('DELETE FROM %lms_scorm_items_track WHERE idReference = ' . $idOrg);
     }
 
     /** Undoes an import: the rows of the package, and the extracted files when a folder is given. Uses the LMS's own undo. */

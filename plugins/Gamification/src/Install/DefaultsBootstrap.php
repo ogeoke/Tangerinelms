@@ -17,8 +17,9 @@ use Plugin\Gamification\Repositories\DefaultsMarkerRepository;
  *     tenant's own scope, inside core's tenant-creation transaction;
  *   - tools/defaults.php seed, explicitly, for a scope that holds no data.
  *
- * Completing a pending marker (never creating one): Plugin::install() and
- * Plugin::activate() for Enterprise, and the event worker for every pending
+ * Completing a pending marker: Plugin::install() and Plugin::activate() for
+ * Enterprise (onExistingInstallation, which also initialises an existing,
+ * marker-less Enterprise scope that holds no catalogue or reward data), and the event worker for every pending
  * scope (tools/process-events.php run). Plugin::update(), schema checks and
  * page requests never seed.
  */
@@ -37,6 +38,24 @@ final class DefaultsBootstrap
     {
         self::assertEnterprise($enterprise);
         return (new DefaultDataSeeder($enterprise))->run();
+    }
+
+    /**
+     * Install over preserved tables, or activation: completes a pending
+     * marker, and - when the scope has NO marker yet - initialises it if, and
+     * only if, it holds no catalogue, reward or learner-reward data
+     * (DefaultDataSeeder::activityBlockers() is empty; reward-free activity
+     * such as a sign-in is kept untouched). Any marker already set (done,
+     * skipped, failed) is never revisited.
+     */
+    public static function onExistingInstallation(Db $enterprise): array
+    {
+        self::assertEnterprise($enterprise);
+        $seeder = new DefaultDataSeeder($enterprise);
+        if ((new DefaultsMarkerRepository($enterprise))->get() === null && $seeder->activityBlockers() === []) {
+            return $seeder->runExplicit();
+        }
+        return $seeder->run();
     }
 
     /**

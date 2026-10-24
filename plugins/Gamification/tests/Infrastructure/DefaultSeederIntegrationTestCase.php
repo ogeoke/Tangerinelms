@@ -106,6 +106,42 @@ abstract class DefaultSeederIntegrationTestCase extends M7IntegrationTestCase
         }
     }
 
+    public function testKeptTablesWithNoMarkerAreInitialisedOnlyWhenTheyHoldNoCatalogue(): void
+    {
+        $fresh = static::open();
+        try {
+            SchemaSetup::install($fresh);
+            $enterprise = new Db($fresh->driver, Db::driverOf($fresh->driver), TenantScope::forTenant(null));
+            $count = static fn(string $t): int => (int)$enterprise->selectAcrossTenants('SELECT COUNT(*) AS n FROM {' . $t . '} WHERE tenant_id IS NULL')[0]['n'];
+            // An earlier install's tables: no marker, no catalogue, one reward-free learner row.
+            $this->assertNull((new DefaultsMarkerRepository($enterprise))->get());
+            $enterprise->insert('user_state', ['user_id' => SqlValue::int(7), 'xp_total' => SqlValue::int(0), 'xp_earned_total' => SqlValue::int(0)]);
+            $result = DefaultsBootstrap::onExistingInstallation($enterprise);
+            $this->assertSame('created', $result['state'], json_encode($result));
+            $this->assertSame([8, 7, 13, 11, 4], [$count('levels'), $count('rules'), $count('badges'), $count('achievements'), $count('challenges')]);
+            $this->assertSame(1, $count('user_state'), 'the learner row is kept as it was');
+            $this->assertSame(0, $count('xp_ledger'));
+            $this->assertMatchesRegularExpression('/^done:1:/', (string)(new DefaultsMarkerRepository($enterprise))->get());
+            $this->assertSame('done', DefaultsBootstrap::onExistingInstallation($enterprise)['state'], 'never twice');
+            $this->assertSame(7, $count('rules'));
+        } finally {
+            $fresh->drop();
+        }
+
+        $configured = static::open();
+        try {
+            SchemaSetup::install($configured);
+            $enterprise = new Db($configured->driver, Db::driverOf($configured->driver), TenantScope::forTenant(null));
+            $enterprise->insert('rules', ['name' => SqlValue::string('Custom'), 'trigger_event' => SqlValue::string('user.login')]);
+            $result = DefaultsBootstrap::onExistingInstallation($enterprise);
+            $this->assertNotSame('created', $result['state'], 'a configured scope is never seeded');
+            $this->assertNull((new DefaultsMarkerRepository($enterprise))->get(), 'and no marker is written');
+            $this->assertSame(1, (int)$enterprise->selectAcrossTenants('SELECT COUNT(*) AS n FROM {rules}')[0]['n']);
+        } finally {
+            $configured->drop();
+        }
+    }
+
     public function testInterruptedFirstInstallationIsStillFirstButAPopulatedOrVerifiedSchemaIsNot(): void
     {
         $fresh = static::open();

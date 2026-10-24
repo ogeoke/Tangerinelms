@@ -82,7 +82,7 @@ final class DefaultsLifecycleArchitectureTest extends TestCase
         $this->assertDoesNotMatchRegularExpression('/Defaults|Seeder|defaults\(/', $update, 'updates and upgrades never seed');
         $this->assertStringContainsString("applySchema('update')", $update);
         $this->assertDoesNotMatchRegularExpression('/Defaults|Seeder/', self::body($plugin, 'applySchema'));
-        $this->assertStringContainsString('DefaultsBootstrap::completeEnterprise(', self::body($plugin, 'activate'), 'activate only completes a pending marker');
+        $this->assertStringContainsString('DefaultsBootstrap::onExistingInstallation(', self::body($plugin, 'activate'), 'activate completes a pending marker or initialises kept, empty tables');
         $this->assertStringNotContainsString('onFirstInstallation', self::body($plugin, 'activate'));
     }
 
@@ -92,13 +92,13 @@ final class DefaultsLifecycleArchitectureTest extends TestCase
         $this->assertSame(['src/Install/DefaultsBootstrap.php', 'src/Install/DefaultsCommand.php', 'src/Install/TenantDefaultsListener.php'], self::filesUsing('->createPending('));
         $this->assertSame(['src/Install/DefaultsBootstrap.php', 'src/Install/DefaultsCommand.php', 'src/Install/TenantDefaultsListener.php'], self::filesUsing('new DefaultDataSeeder('));
         $this->assertSame(['tools/process-events.php'], self::filesUsing('DefaultsBootstrap::processPending('), 'the event worker');
-        $this->assertSame(['Plugin.php'], self::filesUsing('DefaultsBootstrap::completeEnterprise('));
+        $this->assertSame(['Plugin.php'], self::filesUsing('DefaultsBootstrap::onExistingInstallation('));
         $this->assertSame(['tools/defaults.php'], self::filesUsing('new DefaultsCommand('));
         // Explicit initialisation of an existing installation (--allow-activity): the CLI only, never implicitly.
-        $this->assertSame(['src/Install/DefaultsCommand.php'], self::filesUsing('->runExplicit('));
-        $this->assertSame(['src/Install/DefaultDataSeeder.php', 'src/Install/DefaultsCommand.php'], self::filesUsing('->activityBlockers('));
+        $this->assertSame(['src/Install/DefaultsBootstrap.php', 'src/Install/DefaultsCommand.php'], self::filesUsing('->runExplicit('));
+        $this->assertSame(['src/Install/DefaultDataSeeder.php', 'src/Install/DefaultsBootstrap.php', 'src/Install/DefaultsCommand.php'], self::filesUsing('->activityBlockers('));
         $this->assertSame(['tools/defaults.php'], self::filesUsing("'--allow-activity'"));
-        foreach (['Plugin.php', 'Event.php', 'tools/process-events.php', 'src/Install/DefaultsBootstrap.php', 'src/Install/TenantDefaultsListener.php'] as $file) {
+        foreach (['Plugin.php', 'Event.php', 'tools/process-events.php', 'src/Install/TenantDefaultsListener.php'] as $file) {
             $this->assertDoesNotMatchRegularExpression('/runExplicit|activityBlockers|allow.?activity/i', self::code('plugins/Gamification/' . $file), "$file never initialises an existing installation");
         }
         $this->assertSame(1, preg_match("/->run\\(\\\$command, !empty\\(\\\$opts\\['confirm'\\]\\), !empty\\(\\\$opts\\['allow_activity'\\]\\)\\)/", self::code('plugins/Gamification/tools/defaults.php')), 'only an explicit command-line flag enables it');

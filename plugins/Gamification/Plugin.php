@@ -28,10 +28,10 @@ class Plugin extends \FormaPlugin
      */
     public static function install()
     {
-        // Default configuration (DefaultDataSeeder): only a FIRST installation
-        // is entitled to it - decided before the schema runs, never from a
-        // missing marker or an empty table (a reinstallation over preserved
-        // data, or a populated schema, is not a first installation).
+        // Default configuration (DefaultDataSeeder): a FIRST installation is
+        // decided before the schema runs. Kept tables (reinstall) are only
+        // initialised when they hold no catalogue or reward data
+        // (DefaultsBootstrap::onExistingInstallation).
         try {
             $first = \Plugin\Gamification\Install\SchemaInstaller::forLms()->isFirstInstallation();
         } catch (\Throwable $e) {
@@ -44,7 +44,7 @@ class Plugin extends \FormaPlugin
         self::defaults(static function (\Plugin\Gamification\Infrastructure\Db $enterprise) use ($first): array {
             return $first
                 ? \Plugin\Gamification\Install\DefaultsBootstrap::onFirstInstallation($enterprise)
-                : \Plugin\Gamification\Install\DefaultsBootstrap::completeEnterprise($enterprise); // an interrupted first install's pending marker
+                : \Plugin\Gamification\Install\DefaultsBootstrap::onExistingInstallation($enterprise); // pending marker, or tables kept from an earlier install that hold no catalogue
         });
         // Settings live in the tenant-aware learning_gamification_settings
         // table (M3; defaults in Settings\SettingsSchema). The six
@@ -91,8 +91,8 @@ class Plugin extends \FormaPlugin
             return false;
         }
         self::registerRequests();
-        // Completes a first installation's pending default configuration (never creates one).
-        self::defaults(static fn(\Plugin\Gamification\Infrastructure\Db $enterprise): array => \Plugin\Gamification\Install\DefaultsBootstrap::completeEnterprise($enterprise));
+        // Completes a pending default configuration, or creates it for kept tables that hold no catalogue.
+        self::defaults(static fn(\Plugin\Gamification\Infrastructure\Db $enterprise): array => \Plugin\Gamification\Install\DefaultsBootstrap::onExistingInstallation($enterprise));
         return true;
     }
 

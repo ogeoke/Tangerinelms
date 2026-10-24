@@ -33,6 +33,50 @@ final class NotificationRepository
         ]);
     }
 
+    /** A row for $kind; $silent stores it already claimed and not displayed (a record that the item is known). */
+    public function record(int $userId, string $kind, array $payload, \DateTimeImmutable $at, bool $silent): int
+    {
+        $row = [
+            'user_id' => SqlValue::int($userId),
+            'kind' => SqlValue::string($kind, 24),
+            'payload_json' => SqlValue::string((string)json_encode($payload, JSON_UNESCAPED_UNICODE)),
+        ];
+        if ($silent) {
+            $row['shown_at'] = SqlValue::dateTime($at);
+            $row['dismissed_at'] = SqlValue::dateTime($at);
+        }
+        return $this->db->insert('notifications', $row);
+    }
+
+    /**
+     * The learner's rows of these kinds, as [kind => [ref => true]] (a kind without an item, like the baseline marker, maps to [0 => true]).
+     *
+     * @param list<string> $kinds
+     * @return array<string, array<int, bool>>
+     */
+    public function announced(int $userId, array $kinds): array
+    {
+        $in = [];
+        $params = ['u' => $userId];
+        foreach (array_values($kinds) as $i => $kind) {
+            $in[] = ':k' . $i;
+            $params['k' . $i] = $kind;
+        }
+        $out = [];
+        foreach ($this->db->select('SELECT kind, payload_json FROM {notifications} WHERE {tenant} AND user_id = :u AND kind IN (' . implode(', ', $in) . ')', $params) as $row) {
+            $payload = json_decode((string)$row['payload_json'], true);
+            $out[(string)$row['kind']][(int)(is_array($payload) ? ($payload['ref'] ?? 0) : 0)] = true;
+        }
+        return $out;
+    }
+
+    /** The lowest row id of an announced item for the learner (payload starts {"ref":N,), or null. */
+    public function firstRowOf(int $userId, string $kind, int $ref): ?int
+    {
+        $id = $this->db->scalar('SELECT MIN(id) FROM {notifications} WHERE {tenant} AND user_id = :u AND kind = :k AND payload_json LIKE :p', ['u' => $userId, 'k' => $kind, 'p' => '{"ref":' . $ref . ',%']);
+        return $id === null ? null : (int)$id;
+    }
+
     /** @return array<int, array<string, mixed>> */
     public function pendingFor(int $userId): array
     {

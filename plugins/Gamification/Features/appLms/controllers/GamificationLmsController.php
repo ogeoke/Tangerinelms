@@ -16,6 +16,9 @@ class GamificationLmsController extends LmsController
 {
     public $name = 'gamification';
 
+    /** How often (per session) a notifications poll also looks for newly available items. */
+    private const ANNOUNCE_EVERY_SECONDS = 300;
+
     public function init()
     {
         $user = \FormaLms\lib\FormaUser::getCurrentUser();
@@ -351,7 +354,7 @@ class GamificationLmsController extends LmsController
     {
         try {
             \Plugin\Gamification\Infrastructure\RequestGuard::current()->learnerWrite();
-            $toasts = (new \Plugin\Gamification\Services\NotificationService(Db::current(), SettingsService::current(), TerminologyService::current()))->deliver($this->userId());
+            $toasts = (new \Plugin\Gamification\Services\NotificationService(Db::current(), SettingsService::current(), TerminologyService::current()))->deliver($this->userId(), null, $this->announceDue());
             $this->json(200, ['ok' => true, 'toasts' => $toasts]);
         } catch (\Plugin\Gamification\Infrastructure\GuardException $e) {
             $this->json($e->status(), $e->toArray());
@@ -359,6 +362,23 @@ class GamificationLmsController extends LmsController
             error_log('[Gamification] Notification delivery failed: ' . get_class($e) . ': ' . $e->getMessage());
             $this->json(500, ['ok' => false, 'toasts' => []]);
         }
+    }
+
+    /**
+     * Whether this poll should also look for new challenges, polls, quizzes and
+     * achievements: at most once every ANNOUNCE_EVERY_SECONDS per session (the
+     * check reads the learner's boards, so it is not run on every 30 s poll).
+     */
+    private function announceDue(): bool
+    {
+        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $last = (int)$session->get('gmf_announce_at');
+        if (time() - $last < self::ANNOUNCE_EVERY_SECONDS) {
+            return false;
+        }
+        $session->set('gmf_announce_at', time());
+        $session->save();
+        return true;
     }
 
     private function learnerContext(string $active): array

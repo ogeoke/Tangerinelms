@@ -40,8 +40,14 @@ final class NotificationService
         'level_up' => ['level', 'notify_level_up'],
         'badge' => ['badge', 'notify_badge'],
         'achievement' => ['achievement', 'notify_achievement'],
+        // "New" announcements (AvailabilityAnnouncer): one toast per item, once.
+        'new_challenge' => ['challenge', 'notify_new_items'],
+        'new_poll' => ['info', 'notify_new_items'],
+        'new_quiz' => ['info', 'notify_new_items'],
+        'new_achievement' => ['achievement', 'notify_new_items'],
     ];
 
+    private Db $db;
     private NotificationRepository $repository;
     private SettingsService $settings;
     private TerminologyService $terminology;
@@ -49,6 +55,7 @@ final class NotificationService
 
     public function __construct(Db $db, ?SettingsService $settings = null, ?TerminologyService $terminology = null)
     {
+        $this->db = $db;
         $this->repository = new NotificationRepository($db);
         $this->settings = $settings ?? new SettingsService($db);
         $this->terminology = $terminology ?? TerminologyService::fromSettings($this->settings);
@@ -60,7 +67,7 @@ final class NotificationService
      *
      * @return list<array{id: int, type: string, title: string, message: string, icon: string}>
      */
-    public function deliver(int $userId, ?\DateTimeImmutable $now = null): array
+    public function deliver(int $userId, ?\DateTimeImmutable $now = null, bool $announce = false): array
     {
         $s = $this->settings->all();
         if (!self::active($s)) {
@@ -71,6 +78,14 @@ final class NotificationService
             $this->repository->expire($userId, $at->modify('-' . (int)$s['notification_expiry_hours'] . ' hours'), $at);
         } catch (DbException $e) {
             return []; // a lock conflict: nothing this call, so an expired row can never slip through
+        }
+        if ($announce && $s['notify_new_items']) {
+            // Queue "new challenge / poll / quiz / achievement" rows for this learner; the loop below delivers them. Never blocks the rest.
+            try {
+                (new AvailabilityAnnouncer($this->db, $this->terminology))->announce($userId, $s, $at);
+            } catch (\Throwable $e) {
+                error_log('[Gamification] New-item announcements failed: ' . get_class($e) . ': ' . $e->getMessage());
+            }
         }
         $out = [];
         // Suppressed rows do not use up the batch; the scan is still bounded.
@@ -106,7 +121,11 @@ final class NotificationService
         if (!isset(self::KINDS[$kind]) || $s['celebration_level'] === 'none' || !$s[self::KINDS[$kind][1]]) {
             return null;
         }
-        if ($kind === 'achievement' && !$s['module_achievements']) {
+        if (($kind === 'achievement' || $kind === 'new_achievement') && !$s['module_achievements']) {
+            return null;
+        }
+        $module = ['new_challenge' => 'module_challenges', 'new_poll' => 'module_polls', 'new_quiz' => 'module_quizzes'][$kind] ?? null;
+        if ($module !== null && !$s[$module]) {
             return null;
         }
         $p = json_decode((string)$row['payload_json'], true);
@@ -128,6 +147,18 @@ final class NotificationService
                 break;
             case 'badge':
                 [$title, $message, $icon] = ['Badge Unlocked', ($name !== '' ? $name : 'A new badge') . $suffix, (string)($p['icon'] ?? '')];
+                break;
+            case 'new_challenge':
+                [$title, $message, $icon] = ['New Challenge', ($name !== '' ? $name : 'A new challenge') . $suffix . ' — open Gamification to see it.', (string)($p['icon'] ?? '')];
+                break;
+            case 'new_poll':
+                [$title, $message, $icon] = ['New Poll', ($name !== '' ? $name : 'A new poll') . $suffix, 'chart-pie'];
+                break;
+            case 'new_quiz':
+                [$title, $message, $icon] = ['New Quiz', ($name !== '' ? $name : 'A new quiz') . ' is ready to take.', (string)($p['icon'] ?? '') ?: 'circle-help'];
+                break;
+            case 'new_achievement':
+                [$title, $message, $icon] = ['New Achievement Available', ($name !== '' ? $name : 'A new achievement') . $suffix . ' — you can earn it now.', (string)($p['icon'] ?? '')];
                 break;
             default:
                 [$title, $message, $icon] = ['Achievement Unlocked', ($name !== '' ? $name : 'A new achievement') . $suffix, (string)($p['icon'] ?? '')];

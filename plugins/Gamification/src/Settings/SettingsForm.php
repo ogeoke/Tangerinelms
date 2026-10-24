@@ -33,6 +33,7 @@ final class SettingsForm
         'notifications[badge]' => 'notify_badge',
         'notifications[achievement]' => 'notify_achievement',
         'notifications[level_up]' => 'notify_level_up',
+        'notifications[new_items]' => 'notify_new_items',
         'notifications[expiry_hours]' => 'notification_expiry_hours',
         'leaderboard[default_period]' => 'leaderboard_default_period',
         'leaderboard[default_scope]' => 'leaderboard_default_scope',
@@ -129,7 +130,7 @@ final class SettingsForm
             ],
             'notifications' => [
                 'position' => $s['notification_position'], 'celebration' => $s['celebration_level'],
-                'xp' => $s['notify_xp'], 'badge' => $s['notify_badge'], 'achievement' => $s['notify_achievement'], 'level_up' => $s['notify_level_up'],
+                'xp' => $s['notify_xp'], 'badge' => $s['notify_badge'], 'achievement' => $s['notify_achievement'], 'level_up' => $s['notify_level_up'], 'new_items' => $s['notify_new_items'],
                 'expiry_hours' => $s['notification_expiry_hours'],
             ],
             'leaderboard' => [

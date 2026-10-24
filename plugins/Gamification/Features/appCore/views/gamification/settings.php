@@ -28,6 +28,7 @@ $notificationRows = [
     'badge' => ['Badge notifications', 'Notify when learners earn badges.', 'award'],
     'achievement' => ['Achievement notifications', 'Notify when learners unlock achievements.', 'trophy'],
     'level_up' => ['Level-up notifications', 'Notify when learners reach a new level.', 'chevrons-up'],
+    'new_items' => ['New item notifications', 'Notify once when a new challenge, poll, quiz or achievement becomes available.', 'bell-ring'],
 ];
 $options = [
     'position' => ['top-right' => 'Top Right', 'top-left' => 'Top Left', 'bottom-right' => 'Bottom Right', 'bottom-left' => 'Bottom Left'],

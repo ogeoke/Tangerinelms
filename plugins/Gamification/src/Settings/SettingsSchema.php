@@ -54,6 +54,8 @@ final class SettingsSchema
         'notify_badge' => [self::BOOL, true],
         'notify_achievement' => [self::BOOL, true],
         'notify_level_up' => [self::BOOL, true],
+        // A popup, once per learner and item, when a new challenge, poll, quiz or achievement opens (AvailabilityAnnouncer).
+        'notify_new_items' => [self::BOOL, true],
         // Undelivered celebrations older than this are dropped unseen (NotificationService), 1 hour .. 30 days.
         'notification_expiry_hours' => [self::INT, 48, ['min' => 1, 'max' => 720]],
         // Leaderboard, streak, privacy

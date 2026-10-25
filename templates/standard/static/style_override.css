@@ -10047,3 +10047,31 @@ body.light-skin .dataTables_scrollBody table.dataTable thead th .dataTables_sizi
 .sch-page .sch-ack-error[hidden] { display: none; }
 .sch-page .form_elem_button, .sch-page .button_space { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0 0; }
 @media (max-width: 760px) { .sch-page .form_line_l > p, .sch-page .form_line_l > label.floating { min-width: 100%; } .sch-page table { display: block; overflow-x: auto; } }
+
+/* proctoring: tabs, the attempts overview, risk and status badges */
+.proc-page .proc-tabs { display: flex; gap: 4px; border-bottom: 1px solid #e3e6ea; margin: 0 0 16px; }
+.proc-page .proc-tabs a { padding: 8px 16px; color: #4a5560; text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.proc-page .proc-tabs a.is-active { color: #1b6ec2; border-bottom-color: #1b6ec2; font-weight: 600; }
+.proc-page .proc-lead { margin: 0 0 14px; color: #4a5560; }
+.proc-page .proc-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+.proc-page .proc-filters .form-control { width: auto; min-width: 160px; flex: 1 1 160px; max-width: 260px; }
+.proc-page .proc-empty { padding: 24px; text-align: center; color: #6b7680; background: #f6f8fa; border-radius: 6px; }
+.proc-page .proc-table-wrap { overflow-x: auto; }
+.proc-page .proc-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.proc-page .proc-table th { text-align: left; padding: 8px 10px; background: #f6f8fa; color: #4a5560; font-weight: 600; border-bottom: 1px solid #e3e6ea; }
+.proc-page .proc-table td { padding: 8px 10px; border-bottom: 1px solid #eef0f2; vertical-align: middle; }
+.proc-page .proc-actions { white-space: nowrap; }
+.proc-page .proc-actions form { display: inline; }
+.proc-page .proc-badge { display: inline-block; padding: 2px 10px; border-radius: 10px; font-size: 12px; background: #eef0f2; color: #4a5560; }
+.proc-page .proc-risk-high, .proc-page .proc-status-failed { background: #fde8e8; color: #b42318; }
+.proc-page .proc-risk-medium, .proc-page .proc-status-flagged { background: #fff3d6; color: #9a6700; }
+.proc-page .proc-risk-none, .proc-page .proc-status-cleared { background: #e3f5e8; color: #1a7f37; }
+.proc-page .proc-pager { display: flex; gap: 14px; align-items: center; justify-content: center; margin: 16px 0 0; }
+@media (max-width: 767px) {
+  .proc-page .proc-table thead { display: none; }
+  .proc-page .proc-table, .proc-page .proc-table tbody, .proc-page .proc-table tr, .proc-page .proc-table td { display: block; width: 100%; }
+  .proc-page .proc-table tr { border: 1px solid #e3e6ea; border-radius: 6px; margin-bottom: 10px; padding: 6px 0; }
+  .proc-page .proc-table td { border: 0; padding: 4px 12px; }
+  .proc-page .proc-table td[data-label]::before { content: attr(data-label) ": "; color: #6b7680; }
+  .proc-page .proc-filters .form-control { max-width: none; }
+}

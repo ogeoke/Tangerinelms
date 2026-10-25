@@ -35,6 +35,7 @@ class ProctoringController extends LmsController
     {
         // parent::init();
         require_once __DIR__ . '/../../lib/ProctoringGuard.php';
+        require_once __DIR__ . '/../../lib/ProctoringReview.php';
 
         $this->json = new Services_JSON();
         $this->model = new ProctoringModel();
@@ -166,9 +167,14 @@ class ProctoringController extends LmsController
             // the time is the server's, and a request to clear the earlier violations is not obeyed
             $res = $this->model->reportViolation($violation, $idTrack);
             if ($res) {
+                // the limit chosen in the Proctoring settings: the attempt is flagged, or failed (then the browser is told to end the test)
+                $settings = ProctoringReview::settings();
+                $review = ProctoringReview::evaluate($idTrack, $settings['action'], $settings['limit']);
                 $response = [
                     'success' => true,
                     'message' => 'Proctoring violation recorded successfully',
+                    'terminate' => $review['terminate'],
+                    'review' => $review['status'],
                 ];
             }
         } else {

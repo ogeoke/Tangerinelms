@@ -9,3 +9,14 @@ CREATE TABLE IF NOT EXISTS proctoring_violations (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 );
+
+
+CREATE TABLE IF NOT EXISTS proctoring_review (
+    testtrack_id INT NOT NULL PRIMARY KEY,
+    status VARCHAR(16) NOT NULL,
+    violations INT NOT NULL DEFAULT 0,
+    reason VARCHAR(255) NULL,
+    decided_by INT NULL,
+    decided_at DATETIME NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+) DEFAULT CHARSET=utf8mb4;

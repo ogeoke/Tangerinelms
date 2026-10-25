@@ -62,6 +62,36 @@ class ProctoringAlmsController extends AlmsController
         $this->render('show', $params);
     }
 
+    /** the proctored attempts, with risk level and review status, and the filters */
+    public function attempts()
+    {
+        $filter = [
+            'q' => (string) FormaLms\lib\Get::req('q', DOTY_STRING, ''),
+            'risk' => (string) FormaLms\lib\Get::req('risk', DOTY_ALPHANUM, ''),
+            'status' => (string) FormaLms\lib\Get::req('status', DOTY_ALPHANUM, ''),
+            'course' => (string) FormaLms\lib\Get::req('course', DOTY_ALPHANUM, ''),
+        ];
+        $data = $this->model->getAttempts($filter, (int) FormaLms\lib\Get::req('page', DOTY_INT, 1));
+        switch (FormaLms\lib\Get::req('result', DOTY_ALPHANUM, '')) {
+            case 'ok': UIFeedback::info('The flag was cleared.'); break;
+            case 'err': UIFeedback::error('The flag could not be cleared.'); break;
+        }
+        $this->render('attempts', $data + ['filter' => $filter, 'courses' => $this->model->getCourses()]);
+    }
+
+    /** a reviewer found nothing wrong in a flagged attempt: the flag is cleared (a failure is never cleared here) */
+    public function clearflag()
+    {
+        require_once __DIR__ . '/../../../lib/ProctoringGuard.php';
+        require_once __DIR__ . '/../../../lib/ProctoringReview.php';
+        $user = \FormaLms\lib\FormaUser::getCurrentUser();
+        $idTrack = ProctoringGuard::trackId((string) FormaLms\lib\Get::req('idTrack', DOTY_ALPHANUM, ''));
+        $ok = $_SERVER['REQUEST_METHOD'] === 'POST'
+            && ProctoringGuard::canReview($idTrack, (int) $user->getIdSt(), (string) $user->getUserLevelId())
+            && ProctoringReview::clear($idTrack, (int) $user->getIdSt());
+        Util::jump_to('index.php?r=alms/proctoring/attempts&result=' . ($ok ? 'ok' : 'err'));
+    }
+
     public function saveconfig(){
         $model = new SettingAdm();
 

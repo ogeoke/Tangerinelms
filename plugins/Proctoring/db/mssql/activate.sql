@@ -12,3 +12,16 @@ BEGIN
         updated_at DATETIME2 DEFAULT GETDATE()
     )
 END;
+
+IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'proctoring_review')
+BEGIN
+    CREATE TABLE proctoring_review (
+        testtrack_id INT NOT NULL PRIMARY KEY,
+        status VARCHAR(16) NOT NULL,
+        violations INT NOT NULL DEFAULT 0,
+        reason VARCHAR(255) NULL,
+        decided_by INT NULL,
+        decided_at DATETIME NULL,
+        created_at DATETIME DEFAULT GETDATE()
+    )
+END;

@@ -1,8 +1,8 @@
 <div class="title_block">
     <h1><a href="index.php?r=alms/proctoring/show">Proctoring Configuration</a></h1>
 </div>
-<hr>
-<div class="std_block">
+<div class="std_block proc-page">
+    <?php $active = 'settings'; include __DIR__ . '/tabs.php'; ?>
     <div id="global_conf" class="tabs-wrapper">
         <div class="tab-content app-card_shadow py-5">
             <div class="row">
@@ -13,7 +13,7 @@
                         <?php
                             if(!empty($configs)){
                                 foreach($configs as $param => $config){
-                                    if(!in_array($param, ['Proctoring_rules','Proctoring_violation_interval'])){
+                                    if(!in_array($param, ['Proctoring_rules','Proctoring_violation_interval','Proctoring_violation_action','Proctoring_violation_limit'])){
                                         echo '
                                         <div class="col-xs-12 col-sm-6">
                                             <div class="form-group d-flex flex-column">
@@ -28,6 +28,23 @@
                             <div class="form-group d-flex flex-column">
                                 <label for="Proctoring_violation_interval">Violation Reporting Interval</label>
                                 <input type="text" id="Proctoring_violation_interval" name="option[Proctoring_violation_interval]" class="form-control" value="<?php echo isset($configs['Proctoring_violation_interval']['param_value']) ? $configs['Proctoring_violation_interval']['param_value'] : '' ?>" />
+                            </div>
+                        </div>
+                        <div class="col-xs-12 col-sm-6">
+                            <div class="form-group d-flex flex-column">
+                                <label for="Proctoring_violation_limit">Violation limit</label>
+                                <input type="number" min="0" max="1000" id="Proctoring_violation_limit" name="option[Proctoring_violation_limit]" class="form-control" value="<?php echo (int) ($configs['Proctoring_violation_limit']['param_value'] ?? 10); ?>" />
+                                <small>The number of violations in one attempt that triggers the action on the right. 0 means nothing happens by itself.</small>
+                            </div>
+                        </div>
+                        <div class="col-xs-12 col-sm-6">
+                            <div class="form-group d-flex flex-column">
+                                <label for="Proctoring_violation_action">When the limit is reached</label>
+                                <?php $action = $configs['Proctoring_violation_action']['param_value'] ?? 'flag'; ?>
+                                <select id="Proctoring_violation_action" name="option[Proctoring_violation_action]" class="form-control">
+                                    <option value="flag"<?php echo $action !== 'fail' ? ' selected' : ''; ?>>Flag the attempt for a teacher to review</option>
+                                    <option value="fail"<?php echo $action === 'fail' ? ' selected' : ''; ?>>End the test and fail the attempt</option>
+                                </select>
                             </div>
                         </div>
                     </div>

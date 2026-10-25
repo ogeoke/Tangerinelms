@@ -11,6 +11,7 @@
 defined('IN_FORMA') or exit('Direct access is forbidden.');
 
 require_once __DIR__ . '/../../lib/ProctoringGuard.php';
+require_once __DIR__ . '/../../lib/ProctoringReview.php';
 
 class ProctoringModel extends Model
 {

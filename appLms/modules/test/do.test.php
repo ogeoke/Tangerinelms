@@ -1346,6 +1346,19 @@ function showResult($object_test, $id_param)
             $score_status = 'valid';
         }
     }
+    // an attempt that the Proctoring plugin failed for its violations counts as failed, whatever the answers were
+    $proctoringManager = new PluginManager('Proctoring');
+    if ($proctoringManager::is_plugin_active('Proctoring')) {
+        $proctoringPluginForResult = $proctoringManager->get_plugin('Proctoring');
+        if ($proctoringPluginForResult !== false && method_exists($proctoringPluginForResult, 'isFailedByProctoring') && $proctoringPluginForResult->isFailedByProctoring($id_track)) {
+            $point_do = 0;
+            $save_score = 0;
+            $next_status = 'failed';
+            if (!empty($test_info['show_only_status'])) {
+                $score_status = 'not_passed';
+            }
+        }
+    }
     $test_track = new Track_Test($id_track);
     $test_track->setDate($now);
     if (!in_array($test_track->status, ['passed', 'completed', 'valid'])) {

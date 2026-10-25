@@ -145,6 +145,14 @@ class Proctoring
 
     }
 
+    /** true when the attempt was failed because of its violations (the limit set in the Proctoring settings, with the action "fail"): the test result then counts as failed */
+    public function isFailedByProctoring($idTrack)
+    {
+        require_once __DIR__ . '/Features/lib/ProctoringReview.php';
+
+        return \ProctoringReview::isFailed((int) $idTrack);
+    }
+
     public function isProctoringEnabledForTest($idTest)
     {
         if (empty($idTest)) {

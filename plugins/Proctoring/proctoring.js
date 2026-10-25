@@ -577,12 +577,29 @@ window.addEventListener("message", function (event) {
     })
         .then(response => response.json())
         .then(data => {
+          // the limit of violations chosen for the site is reached and the site fails such an attempt: the test ends now
+          if (data && data.terminate) {
+            endTestBecauseOfViolations();
+          }
         })
         .catch(error => console.error('Error:', error));
 
     // Display a modal informing the user of the violation
     if (type !== 'NO_FACE_DETECTED' && type !== 'MULTIPLE_FACES') {
       showViolationModal(type);
+    }
+  }
+
+  var testEndedForViolations = false;
+  function endTestBecauseOfViolations() {
+    if (testEndedForViolations) { return; }
+    testEndedForViolations = true;
+    var message = 'Too many violations were recorded, so the test is ended and counted as failed.';
+    if (window.Swal) {
+      Swal.fire({ icon: 'error', title: 'Test ended', text: message, allowOutsideClick: false, confirmButtonText: 'OK' }).then(function () { stopTestandEndRecording(); });
+    } else {
+      alert(message);
+      stopTestandEndRecording();
     }
   }
 

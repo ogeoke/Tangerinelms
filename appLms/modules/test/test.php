@@ -1350,7 +1350,9 @@ function modassignpoint()
 
             require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/' . $type_file);
             $quest_obj = new $type_class($idQuest);
-            $score_assign[$idQuest] = $quest_obj->setMaxScore($_REQUEST['new_score_quest'][$idQuest]);
+            // a score that is empty or not a number is not saved (it was a fatal error); the question keeps the score it has
+            $newScore = str_replace(',', '.', trim((string) ($_REQUEST['new_score_quest'][$idQuest] ?? '')));
+            $score_assign[$idQuest] = is_numeric($newScore) ? $quest_obj->setMaxScore((float) $newScore) : $quest_obj->getMaxScore();
         }
         auditTest($idTest, 'Test Question Score Assignment Update', 'Question difficulty and scores updated', 'learning_object.updated');
     }
@@ -1439,7 +1441,7 @@ function modassignpoint()
             $content[] = ($difficult ? $difficult : '&nbsp;');
 
             if ($difficult) {
-                $content[] = ($score_assign[$idQuest] != $_REQUEST['new_score_quest'][$idQuest] ? $score_assign[$idQuest] . '&nbsp;<span class="font_red">*</span>' : $score_assign[$idQuest]);
+                $content[] = ($score_assign[$idQuest] != ($_REQUEST['new_score_quest'][$idQuest] ?? '') ? $score_assign[$idQuest] . '&nbsp;<span class="font_red">*</span>' : $score_assign[$idQuest]);
             } else {
                 $content[] = '&nbsp;';
             }

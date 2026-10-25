@@ -575,6 +575,42 @@ function playTestDispatch($object_test, $id_param)
     }
 }
 
+/**
+ * An attempt that was already submitted is asked to play or to show its result again (the learner reloaded the result page, or pressed Back and then Next):
+ * instead of an error and a blank page, the saved result is shown.
+ *
+ * @return bool true when the attempt is complete and its result was shown
+ */
+function showSavedResultIfComplete($object_test, $test_info, $track_info, $lang)
+{
+    if (!in_array($track_info['score_status'], ['valid', 'passed', 'not_passed', 'completed'], true)) {
+        return false;
+    }
+    $needed = (float) $test_info['point_required'];
+    $score = (float) $track_info['score'];
+    $failed = $track_info['score_status'] === 'not_passed' || ($needed != 0 && $score < $needed);
+    $tiles = '';
+    if ($test_info['show_score']) {
+        $tiles .= '<div class="tr-stat"><span>' . rtrim(trim($lang->def('_TEST_TOTAL_SCORE')), ':') . '</span><strong>' . $score . ($test_info['point_type'] == '1' ? ' %' : '') . '</strong></div>';
+        if ($needed != 0) {
+            $tiles .= '<div class="tr-stat"><span>' . rtrim(trim($lang->def('_TEST_REQUIREDSCORE_RESULT')), ':') . '</span><strong>' . $needed . '</strong></div>';
+        }
+    }
+    $GLOBALS['page']->add(
+        getTitleArea($test_info['title'], 'test', $lang->def('_TEST_INFO'))
+        . '<div class="std_block"><div class="tr-page"><div class="tr-card tr-final">'
+        . '<span class="tr-pill ' . ($failed ? 'is-failed' : 'is-passed') . '">' . ($failed ? $lang->def('_TEST_FAILED') : $lang->def('_TEST_COMPLETED')) . '</span>'
+        . ($tiles !== '' ? '<div class="tr-summary tr-final-summary">' . $tiles . '</div>' : '')
+        . '<p>This attempt was already submitted. This is its result.</p>'
+        . '</div></div>'
+        . Form::openForm('test_show', Util::str_replace_once('&', '&amp;', $object_test->back_url), 'mb-3')
+        . '<div class="align_right">' . Form::getButton('end_test', 'end_test', $lang->def('_TEST_END_BACKTOLESSON')) . '</div>'
+        . Form::closeForm()
+        . '</div>', 'content');
+
+    return true;
+}
+
 function play($object_test, $id_param)
 {
     if (!checkPerm('view', true, 'organization') && !checkPerm('view', true, 'storage')) {
@@ -656,6 +692,9 @@ function play($object_test, $id_param)
         return;
     }
     if ($track_info['score_status'] != 'not_complete' && $track_info['score_status'] != 'doing') {
+        if (showSavedResultIfComplete($object_test, $test_info, $track_info, $lang)) {
+            return;
+        }
         $GLOBALS['page']->add(getErrorUi($lang->def('_ERR_INCOERENCY_WITH_PAGE_NUMBER'))
             . getBackUi(Util::str_replace_once('&', '&amp;', $object_test->back_url), $lang->def('_BACK')), 'content');
 
@@ -1237,6 +1276,9 @@ function showResult($object_test, $id_param)
 
     if (isset($_POST['page_to_save']) && (($_POST['page_to_save'] > $track_info['last_page_saved']) || $test_info['mod_doanswer'])) {
         if ($track_info['score_status'] != 'not_complete' && $track_info['score_status'] != 'doing') {
+            if (showSavedResultIfComplete($object_test, $test_info, $track_info, $lang)) {
+                return;
+            }
             $GLOBALS['page']->add(getErrorUi($lang->def('_ERR_INCOERENCY_WITH_PAGE_NUMBER'))
                 . getBackUi(Util::str_replace_once('&', '&amp;', $object_test->back_url), $lang->def('_BACK')), 'content');
 

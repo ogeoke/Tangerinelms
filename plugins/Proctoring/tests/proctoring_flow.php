@@ -41,7 +41,26 @@ foreach (['lms', 'lms_user'] as $layout) {
 $viewer = $read('plugins/Proctoring/proctoring-viewer.html');
 $check('preview window: it never shows the recorded screen (it is on the screen and would film itself); only the camera', strpos($viewer, 'getElementById("proctoringPlayer").srcObject = stream') === false && strpos($viewer, 'new MediaStream(cameraStream.getVideoTracks())') !== false);
 $test = $read('appLms/modules/test/do.test.php');
-$check('result page: status and figures are in a card with tiles, and the card is closed', strpos($test, 'tr-card tr-final') !== false && substr_count($test, 'tr-final-summary') === 2 && strpos($test, "add('</div></div>', 'content');   // the card") !== false);
+$check('result page: status and figures are in a card with tiles, and the card is closed', strpos($test, 'tr-card tr-final') !== false && substr_count($test, 'tr-final-summary') === 3 && strpos($test, "add('</div></div>', 'content');   // the card") !== false);
+
+// an attempt that was submitted already, asked for again (reload of the result page, Back and Next): its saved result is shown, not an error and a blank page
+$GLOBALS['page'] = new class { public $html = ''; public function add($h, $where) { $this->html .= $h; } };
+class Lang404 { public function def($k) { return ['_TEST_TOTAL_SCORE' => 'Total score:', '_TEST_REQUIREDSCORE_RESULT' => 'Pass Mark:', '_TEST_FAILED' => 'Not passed', '_TEST_COMPLETED' => 'Test completed', '_TEST_INFO' => 'Info', '_TEST_END_BACKTOLESSON' => 'OK'][$k] ?? $k; } }
+class Form { public static function openForm() { return '<form>'; } public static function closeForm() { return '</form>'; } public static function getButton($a, $b, $c) { return '<button>' . $c . '</button>'; } }
+class Util { public static function str_replace_once($a, $b, $c) { return $c; } }
+function getTitleArea($t) { return '<h1>' . $t . '</h1>'; }
+preg_match('/function showSavedResultIfComplete\(.*?\n}\n/s', $test, $fn);
+eval($fn[0]);
+$obj = (object) ['back_url' => 'index.php'];
+$info = ['title' => 'T', 'point_required' => 80, 'point_type' => 0, 'show_score' => 1];
+$shown = showSavedResultIfComplete($obj, $info, ['score_status' => 'valid', 'score' => 3], new Lang404());
+$check('saved result: a complete attempt shows its status, score and pass mark and a way back', $shown === true && strpos($GLOBALS['page']->html, 'is-failed') !== false && strpos($GLOBALS['page']->html, 'Not passed') !== false && strpos($GLOBALS['page']->html, '>3<') !== false && strpos($GLOBALS['page']->html, '>80<') !== false && strpos($GLOBALS['page']->html, 'already submitted') !== false && strpos($GLOBALS['page']->html, '<button>OK</button>') !== false);
+$GLOBALS['page']->html = '';
+$check('saved result: an attempt that is not complete is left to the usual error, nothing is shown', showSavedResultIfComplete($obj, $info, ['score_status' => 'doing', 'score' => 0], new Lang404()) === false && $GLOBALS['page']->html === '');
+$GLOBALS['page']->html = '';
+showSavedResultIfComplete($obj, $info, ['score_status' => 'passed', 'score' => 90], new Lang404());
+$check('saved result: a passed attempt is shown as passed', strpos($GLOBALS['page']->html, 'is-passed') !== false && strpos($GLOBALS['page']->html, 'is-failed') === false);
+$check('saved result: used where a finished attempt is asked to play and to show its result again', substr_count($test, 'showSavedResultIfComplete(') === 3);
 
 echo $failed === 0 ? "all proctoring flow checks passed\n" : "$failed failed\n";
 exit($failed === 0 ? 0 : 1);

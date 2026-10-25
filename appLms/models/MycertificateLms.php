@@ -30,6 +30,26 @@ class MycertificateLms extends Model
         parent::__construct();
     }
 
+    /** the buttons that put a certificate on LinkedIn (the profile form and a post) and copy the link where anyone can check it */
+    protected function shareButtons(int $idCourse, int $idCertificate, string $certificateName, string $issued): string
+    {
+        require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.certificate_share.php');
+        try {
+            $code = CertificateShare::code((int)$this->id_user, $idCourse, $idCertificate);
+        } catch (\Throwable $e) {
+            return '';
+        }
+        $e = static function ($v): string {
+            return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8');
+        };
+        $verify = CertificateShare::verifyUrl($code);
+
+        return '<div class="btn-group mb-5 cert-share">'
+            . '<a class="waves-effect waves-light btn forma-button forma-button--border" target="_blank" rel="noopener" href="' . $e(CertificateShare::addToProfileUrl($certificateName, $code, $issued)) . '" title="' . $e(Lang::t('_CERT_LINKEDIN_PROFILE_HINT', 'certificate')) . '"><i data-lucide="linkedin"></i> ' . $e(Lang::t('_CERT_ADD_TO_LINKEDIN', 'certificate')) . '</a>'
+            . '<a class="waves-effect waves-light btn forma-button forma-button--border" target="_blank" rel="noopener" href="' . $e(CertificateShare::shareUrl($code)) . '" title="' . $e(Lang::t('_CERT_LINKEDIN_POST_HINT', 'certificate')) . '"><i data-lucide="share-2"></i> ' . $e(Lang::t('_CERT_SHARE_POST', 'certificate')) . '</a>'
+            . '<button type="button" class="waves-effect waves-light btn forma-button forma-button--border" data-copy="' . $e($verify) . '" onclick="navigator.clipboard.writeText(this.dataset.copy); this.title=\'OK\';" title="' . $e(Lang::t('_CERT_COPY_LINK_HINT', 'certificate')) . '"><i data-lucide="link"></i> ' . $e(Lang::t('_CERT_COPY_LINK', 'certificate')) . '</button>'
+            . '</div>';
+    }
     public function loadMyCertificates($pagination = false, $count = false)
     {
         $startIndex = FormaLms\lib\Get::req('startIndex', DOTY_INT, 0);
@@ -57,7 +77,7 @@ class MycertificateLms extends Model
                                       <button type="button" class="waves-effect waves-light btn forma-button" onclick="download_certificate(' . $this->id_user . ',' . $cert['id_course'] . ',' . $cert['id_certificate'] . ',\'png\');">
                                         <i data-lucide="file-image"></i> PNG
                                       </button>
-                                    </div>';
+                                    </div>' . $this->shareButtons((int)$cert['id_course'], (int)$cert['id_certificate'], (string)$cert['cert_name'], (string)$cert['on_date']);
                 }
                 else{
                     $download = '<a class="forma-button" id="pdf_download" href="?r=mycertificate/'

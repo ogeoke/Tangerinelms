@@ -54,7 +54,7 @@ DirectoryIndex index.php index.html index.htm
   Deny from all
 </FilesMatch>
 
-<FilesMatch "(dev\.php|index\.php|admin\.php|status\.php|ajax\..*\.php|paypal\.php|cron\.php|cron\..*\.php|tasks\.php|tinymce\.gzip\.php|index_tiny\.php|scormXmlTree\.php|soaplms\.php|scorm_page_body\.php|keep_alive\.php|text\.php|users\.php|write\.php|check\.php|verify-email\.php|migrate\.php|scheduler\.php)$">
+<FilesMatch "(dev\.php|index\.php|admin\.php|status\.php|ajax\..*\.php|paypal\.php|cron\.php|cron\..*\.php|tasks\.php|tinymce\.gzip\.php|index_tiny\.php|scormXmlTree\.php|soaplms\.php|scorm_page_body\.php|keep_alive\.php|text\.php|users\.php|write\.php|check\.php|verify-email\.php|verify\.php|migrate\.php|scheduler\.php)$">
   Order Allow,Deny
   Allow from all
 </FilesMatch>

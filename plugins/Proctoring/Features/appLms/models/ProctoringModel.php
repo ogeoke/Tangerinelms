@@ -10,6 +10,8 @@
 
 defined('IN_FORMA') or exit('Direct access is forbidden.');
 
+require_once __DIR__ . '/../../lib/ProctoringGuard.php';
+
 class ProctoringModel extends Model
 {
     protected $db;
@@ -21,40 +23,37 @@ class ProctoringModel extends Model
     }
 
     public function updateTestIdTrack($idTrack,$videoPath){
-        if(empty($idTrack) || empty($videoPath)){
+        $idTrack = ProctoringGuard::trackId($idTrack);
+        if($idTrack <= 0 || empty($videoPath)){
             return false;
         }
-        $query = "UPDATE learning_testtrack SET proctoring_video_path='$videoPath' WHERE idTrack=$idTrack";
+        $query = "UPDATE learning_testtrack SET proctoring_video_path='" . sql_escape_string((string) $videoPath) . "' WHERE idTrack=" . $idTrack;
         return sql_query($query);
     }
 
-    public function reportViolation($violation, $idTrack, $timestamp, $clearPrevious = false){
-        $violationMessages = [
-            'NOISE_DETECTED' => 'Excessive noise detected.',
-            'NO_FACE_DETECTED' => 'No face detected.',
-            'MULTIPLE_FACES' => 'Multiple faces detected.',
-            'EXITED_FULL_SCREEN' => 'Exited fullscreen mode.',
-            'TAB_SWITCHED' => 'Tab switching detected.',
-            'MULTIPLE_MONITORS' => 'Multiple monitors detected.',
-        ];
-
-        if($clearPrevious){
-            sql_query("DELETE FROM proctoring_violations WHERE testtrack_id=$idTrack");
+    /**
+     * Records one violation of an attempt. The kind must be one of ProctoringGuard::VIOLATIONS, and the time is the server's (the browser's clock and its request
+     * to clear the earlier violations are not trusted: a learner could otherwise erase what was recorded). $timestamp and $clearPrevious are kept in the signature
+     * for the callers that still send them, and are ignored.
+     */
+    public function reportViolation($violation, $idTrack, $timestamp = null, $clearPrevious = false){
+        $idTrack = ProctoringGuard::trackId($idTrack);
+        $violation = is_string($violation) ? $violation : '';
+        if ($idTrack <= 0 || !isset(ProctoringGuard::VIOLATIONS[$violation])) {
+            return false;
         }
+        $description = ProctoringGuard::VIOLATIONS[$violation];
+        $timestamp = date('Y-m-d H:i:s');
+        $query = "INSERT INTO proctoring_violations (testtrack_id,violation_type,violation_time,description) VALUES($idTrack, '$violation', '$timestamp', '" . sql_escape_string($description) . "')";
 
-        $description = $violationMessages[$violation] ?? 'Unknown violation.';
-        if(!empty($violation) && !empty($idTrack)){
-            $query = "INSERT INTO proctoring_violations (testtrack_id,violation_type,violation_time,description) VALUES($idTrack, '$violation', '$timestamp', '$description')";
-
-            $res = sql_query($query);
-
-            return $res ? true : false;
-        }
-
-        return false;
+        return sql_query($query) ? true : false;
     }
 
     public function getViolations($idTrack){
+        $idTrack = ProctoringGuard::trackId($idTrack);
+        if ($idTrack <= 0) {
+            return [];
+        }
         try {
             // Query for violation stats
             $statsQuery = "SELECT SUM(CASE WHEN violation_type = 'TAB_SWITCHED' THEN 1 ELSE 0 END) AS tabSwitched, SUM(CASE WHEN violation_type = 'NO_FACE_DETECTED' THEN 1 ELSE 0 END) AS noFaceDetected, SUM(CASE WHEN violation_type = 'MULTIPLE_FACES' THEN 1 ELSE 0 END) AS multipleFaces, SUM(CASE WHEN violation_type = 'MULTIPLE_MONITORS' THEN 1 ELSE 0 END) AS multipleMonitors FROM proctoring_violations WHERE testtrack_id = $idTrack";

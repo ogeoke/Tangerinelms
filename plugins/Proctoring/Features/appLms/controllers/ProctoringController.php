@@ -34,10 +34,42 @@ class ProctoringController extends LmsController
     public function __construct()
     {
         // parent::init();
+        require_once __DIR__ . '/../../lib/ProctoringGuard.php';
 
         $this->json = new Services_JSON();
         $this->model = new ProctoringModel();
         $this->logger = new ProctoringLogger();
+    }
+
+    /** @return int the signed-in user; a request from nobody is answered with 401 and stops */
+    private function userId(): int
+    {
+        $user = \FormaLms\lib\FormaUser::getCurrentUser();
+        $id = (int) $user->getIdSt();
+        if ($id <= 0 || $user->isAnonymous()) {
+            $this->stop(401, 'Authentication required.');
+        }
+
+        return $id;
+    }
+
+    /** the attempt must be the signed-in learner's own: the answer to anything else is 403 and nothing is written */
+    private function ownTrack($value): int
+    {
+        $idTrack = ProctoringGuard::trackId($value);
+        if (!ProctoringGuard::ownsTrack($idTrack, $this->userId())) {
+            $this->stop(403, 'This attempt is not yours.');
+        }
+
+        return $idTrack;
+    }
+
+    private function stop(int $status, string $message): void
+    {
+        http_response_code($status);
+        header('Content-Type: application/json');
+        echo json_encode(['success' => false, 'message' => $message]);
+        exit;
     }
 
     public function saverecording(){
@@ -47,7 +79,7 @@ class ProctoringController extends LmsController
         ];
 
         $videoData = FormaLms\lib\Get::req('proctoringvideo', DOTY_MIXED, '');
-        $idTrack = FormaLms\lib\Get::req('idTrack', DOTY_INT, '');
+        $idTrack = $this->ownTrack(FormaLms\lib\Get::req('idTrack', DOTY_INT, ''));
 
         $videoData = str_replace('data:video/mp4;base64,', '', $videoData);
 
@@ -104,14 +136,15 @@ class ProctoringController extends LmsController
         }
     }
 
-    public function getProctoringVideoPath($idTrack){
-        if(empty($idTrack)){
+    private function getProctoringVideoPath($idTrack){
+        $idTrack = ProctoringGuard::trackId($idTrack);
+        if($idTrack <= 0){
             return '';
         }
         [$proctoringVideoPath]= sql_fetch_row(sql_query("
             SELECT proctoring_video_path
             FROM learning_testtrack
-            WHERE idTrack = '" . $idTrack . "'"));
+            WHERE idTrack = " . $idTrack));
 
         return $proctoringVideoPath;
     }
@@ -127,12 +160,11 @@ class ProctoringController extends LmsController
         $data = json_decode($postData, true);
 
         if ($data) {
-            $violation = $data['violation'];
-            $idTrack = $data['idTrack'];
-            $timestamp = $data['timestamp'];
-            $clearPrevious = $data['clear_previous'];
+            $violation = $data['violation'] ?? '';
+            $idTrack = $this->ownTrack($data['idTrack'] ?? 0);
 
-            $res = $this->model->reportViolation($violation, $idTrack, $timestamp, $clearPrevious);
+            // the time is the server's, and a request to clear the earlier violations is not obeyed
+            $res = $this->model->reportViolation($violation, $idTrack);
             if ($res) {
                 $response = [
                     'success' => true,
@@ -160,7 +192,11 @@ class ProctoringController extends LmsController
         $data = json_decode($postData, true);
 
         if ($data) {
-            $idTrack = $data['idTrack'];
+            $idTrack = ProctoringGuard::trackId($data['idTrack'] ?? 0);
+            $user = \FormaLms\lib\FormaUser::getCurrentUser();
+            if (!ProctoringGuard::canRead($idTrack, $this->userId(), (string) $user->getUserLevelId())) {
+                $this->stop(403, 'You cannot see the violations of this attempt.');
+            }
 
             $res = $this->model->getViolations($idTrack);
             if($res){
@@ -183,6 +219,7 @@ class ProctoringController extends LmsController
     public function saveChunk() {
         $startTime = microtime(true);
         try {
+            $_REQUEST['idTrack'] = $this->ownTrack($_REQUEST['idTrack'] ?? 0);   // a whole number, and the learner's own attempt (the id is part of a folder name below)
             $this->validateRequest();
             $chunkPath = $this->saveChunkToDisk();
             $this->updateSessionMetadata();
@@ -248,6 +285,7 @@ class ProctoringController extends LmsController
     }
 
     public function saveChunkPath(){
+        $_POST['idTrack'] = $this->ownTrack($_POST['idTrack'] ?? 0);
         if (empty($_POST['idTrack']) || empty($_POST['sessionToken'])) {
             echo json_encode([
                 'success' => false,
@@ -398,7 +436,7 @@ class ProctoringController extends LmsController
             }
 
             $sessionToken = $this->sanitizeInput($input['sessionToken']);
-            $idTrack = intval($input['idTrack']);
+            $idTrack = $this->ownTrack($input['idTrack']);
             $sessionDir = $this->basePath . 'tmp/'.$idTrack. '/' . $sessionToken;
 
 

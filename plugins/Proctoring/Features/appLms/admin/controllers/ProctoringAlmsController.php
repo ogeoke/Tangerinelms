@@ -25,6 +25,9 @@ class ProctoringAlmsController extends AlmsController
     public function init()
     {
         require_once _base_ . '/lib/lib.json.php';
+        require_once __DIR__ . '/../../../lib/ProctoringGuard.php';
+        require_once __DIR__ . '/../../../lib/ProctoringReview.php';
+        require_once __DIR__ . '/../../../lib/ProctoringRetention.php';
         $this->json = new Services_JSON();
         $this->model = new ProctoringAlms();
         $this->requestObj = $this->request->request->all();
@@ -72,10 +75,7 @@ class ProctoringAlmsController extends AlmsController
             'course' => (string) FormaLms\lib\Get::req('course', DOTY_ALPHANUM, ''),
         ];
         $data = $this->model->getAttempts($filter, (int) FormaLms\lib\Get::req('page', DOTY_INT, 1));
-        switch (FormaLms\lib\Get::req('result', DOTY_ALPHANUM, '')) {
-            case 'ok': UIFeedback::info('The flag was cleared.'); break;
-            case 'err': UIFeedback::error('The flag could not be cleared.'); break;
-        }
+        $this->feedback();
         $this->render('attempts', $data + ['filter' => $filter, 'courses' => $this->model->getCourses()]);
     }
 
@@ -90,6 +90,85 @@ class ProctoringAlmsController extends AlmsController
             && ProctoringGuard::canReview($idTrack, (int) $user->getIdSt(), (string) $user->getUserLevelId())
             && ProctoringReview::clear($idTrack, (int) $user->getIdSt());
         Util::jump_to('index.php?r=alms/proctoring/attempts&result=' . ($ok ? 'ok' : 'err'));
+    }
+
+    /** the result messages of the actions on the Attempts and Storage pages */
+    private function feedback(): void
+    {
+        $messages = ['ok' => 'The flag was cleared.', 'held' => 'The recording is kept: it will not be deleted by the daily job.', 'released' => 'The hold was released: the recording follows the normal number of days.',
+            'deleted' => 'The recording was deleted. The violations of the attempt are kept.', 'saved' => 'The space was saved.'];
+        $result = (string) FormaLms\lib\Get::req('result', DOTY_ALPHANUM, '');
+        if (isset($messages[$result])) {
+            UIFeedback::info($messages[$result]);
+        } elseif ($result === 'err') {
+            UIFeedback::error('This could not be done.');
+        }
+    }
+
+    /** the administrators and the teachers of the course may act on the recording of an attempt */
+    private function mayReview(int $idTrack): bool
+    {
+        $user = \FormaLms\lib\FormaUser::getCurrentUser();
+
+        return $idTrack > 0 && ProctoringGuard::canReview($idTrack, (int) $user->getIdSt(), (string) $user->getUserLevelId());
+    }
+
+    /** a reviewer keeps a recording or lets it go back to the normal period (POST) */
+    public function hold()
+    {
+        require_once __DIR__ . '/../../../lib/ProctoringRetention.php';
+        $idTrack = ProctoringGuard::trackId((string) FormaLms\lib\Get::req('idTrack', DOTY_ALPHANUM, ''));
+        $on = FormaLms\lib\Get::req('on', DOTY_ALPHANUM, '') === '1';
+        $user = \FormaLms\lib\FormaUser::getCurrentUser();
+        $ok = $_SERVER['REQUEST_METHOD'] === 'POST' && $this->mayReview($idTrack) && ProctoringRetention::hold($idTrack, $on, (int) $user->getIdSt());
+        Util::jump_to('index.php?r=alms/proctoring/attempts&result=' . ($ok ? ($on ? 'held' : 'released') : 'err'));
+    }
+
+    /** a reviewer deletes the recording of an attempt before its time; the violations stay (POST) */
+    public function deletevideo()
+    {
+        require_once __DIR__ . '/../../../lib/ProctoringRetention.php';
+        $idTrack = ProctoringGuard::trackId((string) FormaLms\lib\Get::req('idTrack', DOTY_ALPHANUM, ''));
+        $user = \FormaLms\lib\FormaUser::getCurrentUser();
+        $ok = $_SERVER['REQUEST_METHOD'] === 'POST' && $this->mayReview($idTrack) && ProctoringRetention::delete($idTrack, ProctoringRetention::REASON_MANUAL, (int) $user->getIdSt());
+        Util::jump_to('index.php?r=alms/proctoring/attempts&result=' . ($ok ? 'deleted' : 'err'));
+    }
+
+    /** the space for recordings: how much the client uses and may use; on the platform site of a multi-tenant installation, the space of each client */
+    public function storage()
+    {
+        require_once __DIR__ . '/../../../lib/ProctoringRetention.php';
+        $this->feedback();
+        $tenant = ProctoringRetention::currentTenant();
+        $user = \FormaLms\lib\FormaUser::getCurrentUser();
+        $cloud = function_exists('isCloudInstance') && isCloudInstance();
+        $platform = $cloud && $tenant === null && $user->getUserLevelId() === ADMIN_GROUP_GODADMIN;
+        $this->render('storage', [
+            'used' => ProctoringRetention::usedBytes($tenant),
+            'limit' => ProctoringRetention::limitBytes($tenant),
+            'source' => ProctoringRetention::limitSource($tenant),
+            'cloud' => $cloud,
+            'platform' => $platform,
+            'overview' => $platform ? ProctoringRetention::overview() : [],
+            'retention' => ProctoringRetention::settings($tenant),
+        ]);
+    }
+
+    /** only the platform's super administrator sets the space of a client, or the default of every client (POST) */
+    public function setlimit()
+    {
+        require_once __DIR__ . '/../../../lib/ProctoringRetention.php';
+        $user = \FormaLms\lib\FormaUser::getCurrentUser();
+        $allowed = $_SERVER['REQUEST_METHOD'] === 'POST' && function_exists('isCloudInstance') && isCloudInstance() && ProctoringRetention::currentTenant() === null && $user->getUserLevelId() === ADMIN_GROUP_GODADMIN;
+        $ok = false;
+        if ($allowed) {
+            $tenant = (string) FormaLms\lib\Get::req('tenant', DOTY_ALPHANUM, '');
+            $mb = trim((string) FormaLms\lib\Get::req('mb', DOTY_ALPHANUM, ''));
+            if (ctype_digit($tenant) && ($mb === '' || ctype_digit($mb))) {
+                $ok = ProctoringRetention::setLimit((int) $tenant, $mb === '' ? null : (int) $mb, (int) $user->getIdSt());
+            }
+        }
+        Util::jump_to('index.php?r=alms/proctoring/storage&result=' . ($ok ? 'saved' : 'err'));
     }
 
     public function saveconfig(){

@@ -36,6 +36,7 @@ class ProctoringController extends LmsController
         // parent::init();
         require_once __DIR__ . '/../../lib/ProctoringGuard.php';
         require_once __DIR__ . '/../../lib/ProctoringReview.php';
+        require_once __DIR__ . '/../../lib/ProctoringRetention.php';
 
         $this->json = new Services_JSON();
         $this->model = new ProctoringModel();
@@ -185,6 +186,129 @@ class ProctoringController extends LmsController
         }
 
         echo $this->json->encode($response);
+    }
+
+    /** the learner ticked the proctoring rules and started the attempt: the moment, and which text of the rules, are kept with the attempt */
+    public function saveconsent()
+    {
+        $data = json_decode((string) file_get_contents('php://input'), true);
+        $idTrack = $this->ownTrack(is_array($data) ? ($data['idTrack'] ?? 0) : 0);
+        $rules = (string) FormaLms\lib\Get::sett('Proctoring_rules', '');
+        header('Content-Type: application/json');
+        echo json_encode(['success' => ProctoringRetention::recordConsent($idTrack, $this->userId(), $rules)]);
+    }
+
+    /** @return int the attempt asked for, only for a reviewer (an administrator, or a teacher of the course) of that attempt */
+    private function reviewTrack(): int
+    {
+        $idTrack = ProctoringGuard::trackId((string) FormaLms\lib\Get::req('idTrack', DOTY_ALPHANUM, ''));
+        $user = \FormaLms\lib\FormaUser::getCurrentUser();
+        if (!ProctoringGuard::canReview($idTrack, $this->userId(), (string) $user->getUserLevelId())) {
+            $this->stop(403, 'You cannot see the recording of this attempt.');
+        }
+
+        return $idTrack;
+    }
+
+    /**
+     * The recording of an attempt, for a reviewer: watched in the page (mode=view) or downloaded (mode=download). The folder of the recordings is not
+     * reachable by its address, so this is the only way to the file, and each time a reviewer starts it the audit log records who and which attempt.
+     */
+    public function video()
+    {
+        $idTrack = $this->reviewTrack();
+        $download = FormaLms\lib\Get::req('mode', DOTY_ALPHANUM, '') === 'download';
+        $result = sql_query('SELECT proctoring_video_path FROM learning_testtrack WHERE idTrack = ' . $idTrack);
+        $row = $result ? sql_fetch_assoc($result) : false;
+        $file = ProctoringRetention::safePath(is_array($row) ? $row['proctoring_video_path'] : null);
+        if ($file === null) {
+            $this->stop(404, 'There is no recording for this attempt: it may have been deleted.');
+        }
+        $size = (int) filesize($file);
+        $start = 0;
+        $end = $size - 1;
+        $partial = false;
+        if (!$download && isset($_SERVER['HTTP_RANGE']) && preg_match('/^bytes=(\d*)-(\d*)$/', trim($_SERVER['HTTP_RANGE']), $m) && ($m[1] !== '' || $m[2] !== '')) {
+            if ($m[1] === '') {
+                $start = max(0, $size - (int) $m[2]);
+            } else {
+                $start = (int) $m[1];
+                $end = $m[2] === '' ? $end : min($end, (int) $m[2]);
+            }
+            if ($start > $end || $start >= $size) {
+                header('Content-Range: bytes */' . $size);
+                $this->stop(416, 'The part asked for is outside the recording.');
+            }
+            $partial = true;
+        }
+        if ($start === 0) {
+            ProctoringAudit::record($download ? 'proctoring.video_downloaded' : 'proctoring.video_viewed', $download ? 'Recording of a proctored attempt downloaded' : 'Recording of a proctored attempt watched',
+                $download ? 'Proctoring Recording Downloaded' : 'Proctoring Recording Viewed', $idTrack, ['Size in bytes' => $size]);
+        }
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            session_write_close();
+        }
+        while (ob_get_level() > 0) {
+            ob_end_clean();
+        }
+        $isMp4 = strtolower(pathinfo($file, PATHINFO_EXTENSION)) === 'mp4';
+        http_response_code($partial ? 206 : 200);
+        header('Content-Type: ' . ($isMp4 ? 'video/mp4' : 'video/webm'));
+        header('Accept-Ranges: bytes');
+        header('Content-Length: ' . ($end - $start + 1));
+        header('Cache-Control: private, no-store');
+        header('X-Content-Type-Options: nosniff');
+        if ($partial) {
+            header('Content-Range: bytes ' . $start . '-' . $end . '/' . $size);
+        }
+        header('Content-Disposition: ' . ($download ? 'attachment' : 'inline') . '; filename="attempt-' . $idTrack . '.' . ($isMp4 ? 'mp4' : 'webm') . '"');
+        $handle = fopen($file, 'rb');
+        fseek($handle, $start);
+        $left = $end - $start + 1;
+        while ($left > 0 && !feof($handle)) {
+            $chunk = fread($handle, min(1048576, $left));
+            if ($chunk === false) {
+                break;
+            }
+            echo $chunk;
+            $left -= strlen($chunk);
+            flush();
+        }
+        fclose($handle);
+        exit;
+    }
+
+    /** the violations of an attempt as a file (a CSV), for a reviewer: the part of the report that stays after the recording is deleted */
+    public function report()
+    {
+        $idTrack = $this->reviewTrack();
+        $rows = [];
+        $result = sql_query('SELECT violation_type, violation_time, description FROM proctoring_violations WHERE testtrack_id = ' . $idTrack . ' ORDER BY violation_time');
+        while ($result && ($row = sql_fetch_assoc($result))) {
+            $rows[] = $row;
+        }
+        ProctoringAudit::record('proctoring.report_downloaded', 'Violation report of a proctored attempt downloaded', 'Proctoring Report Downloaded', $idTrack, ['Violations' => count($rows)]);
+        while (ob_get_level() > 0) {
+            ob_end_clean();
+        }
+        header('Content-Type: text/csv; charset=utf-8');
+        header('Content-Disposition: attachment; filename="attempt-' . $idTrack . '-violations.csv"');
+        $out = fopen('php://output', 'w');
+        fputcsv($out, ['Attempt', 'Violation', 'Time', 'Description']);
+        foreach ((array) $rows as $row) {
+            $row = (array) $row;
+            fputcsv($out, [$idTrack, $this->csvCell($row['violation_type'] ?? ''), $row['violation_time'] ?? '', $this->csvCell($row['description'] ?? '')]);
+        }
+        fclose($out);
+        exit;
+    }
+
+    /** a cell that starts like a formula is made text, so that a spreadsheet does not run it */
+    private function csvCell($value): string
+    {
+        $value = (string) $value;
+
+        return $value !== '' && strpos('=+-@', $value[0]) !== false ? "'" . $value : $value;
     }
 
     public function getViolations() {

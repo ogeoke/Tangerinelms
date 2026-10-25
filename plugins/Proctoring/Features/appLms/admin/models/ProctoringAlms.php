@@ -11,6 +11,7 @@
 defined('IN_FORMA') or exit('Direct access is forbidden.');
 
 require_once __DIR__ . '/../../../lib/ProctoringGuard.php';
+require_once __DIR__ . '/../../../lib/ProctoringRetention.php';
 
 class ProctoringAlms extends Model
 {
@@ -53,7 +54,9 @@ class ProctoringAlms extends Model
     {
         require_once __DIR__ . '/../../../lib/ProctoringReview.php';
         ProctoringReview::ensureTable();
+        ProctoringRetention::ensureTables();
         $settings = ProctoringReview::settings();
+        $retention = ProctoringRetention::settings(ProctoringRetention::currentTenant());
 
         $user = \FormaLms\lib\FormaUser::getCurrentUser();
         $where = ' WHERE (EXISTS (SELECT 1 FROM proctoring_violations pv0 WHERE pv0.testtrack_id = tt.idTrack) OR rv.testtrack_id IS NOT NULL)';
@@ -62,7 +65,9 @@ class ProctoringAlms extends Model
             . ' JOIN learning_test t ON t.idTest = tt.idTest'
             . " LEFT JOIN learning_organization o ON o.objectType = 'test' AND o.idResource = tt.idTest"
             . ' LEFT JOIN learning_course c ON c.idCourse = o.idCourse'
-            . ' LEFT JOIN proctoring_review rv ON rv.testtrack_id = tt.idTrack';
+            . ' LEFT JOIN proctoring_review rv ON rv.testtrack_id = tt.idTrack'
+            . ' LEFT JOIN proctoring_media pm ON pm.testtrack_id = tt.idTrack'
+            . ' LEFT JOIN proctoring_consent pc ON pc.testtrack_id = tt.idTrack';
         $extra = '';
         if ($user->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
             require_once _base_ . '/lib/lib.preference.php';
@@ -86,7 +91,8 @@ class ProctoringAlms extends Model
         }
 
         $sql = 'SELECT tt.idTrack, tt.date_attempt, tt.score_status, u.userid, u.firstname, u.lastname, t.title AS test_title, c.name AS course_name, c.idCourse,'
-            . ' rv.status AS review_status, tt.proctoring_video_path,'
+            . ' rv.status AS review_status, tt.proctoring_video_path, pm.bytes AS video_bytes, pm.held AS video_held, pm.deleted_at AS video_deleted_at, pm.deleted_reason AS video_deleted_reason, pc.consented_at,'
+            . ' COALESCE(tt.date_end_attempt, tt.date_attempt) AS ended,'
             . ' (SELECT COUNT(*) FROM proctoring_violations pv WHERE pv.testtrack_id = tt.idTrack) AS violations'
             . $from . $where . $extra;
 
@@ -97,6 +103,8 @@ class ProctoringAlms extends Model
         while ($result && ($row = sql_fetch_assoc($result))) {
             $row['violations'] = (int) $row['violations'];
             $row['risk'] = ProctoringReview::risk($row['violations'], $settings['limit']);
+            $row['has_video'] = (string) ($row['proctoring_video_path'] ?? '') !== '';
+            $row['expires'] = ($row['has_video'] && (int) $row['video_held'] !== 1 && !empty($row['ended'])) ? ProctoringRetention::expiresAt((string) $row['ended'], $retention['days']) : null;
             $row['name'] = trim(($row['lastname'] ?? '') . ' ' . ($row['firstname'] ?? '')) ?: ltrim((string) $row['userid'], '/');
             if ($risk === '' || $row['risk'] === $risk) {
                 $rows[] = $row;
@@ -106,7 +114,7 @@ class ProctoringAlms extends Model
         $pages = max(1, (int) ceil($total / self::PER_PAGE));
         $page = max(1, min($pages, $page));
 
-        return ['rows' => array_slice($rows, ($page - 1) * self::PER_PAGE, self::PER_PAGE), 'total' => $total, 'page' => $page, 'pages' => $pages, 'settings' => $settings];
+        return ['rows' => array_slice($rows, ($page - 1) * self::PER_PAGE, self::PER_PAGE), 'total' => $total, 'page' => $page, 'pages' => $pages, 'settings' => $settings, 'retention' => $retention, 'soon' => ProctoringRetention::expiringSoon(ProctoringRetention::currentTenant())];
     }
 
     /** @return array id => name of the courses that have a proctored attempt, for the filter */

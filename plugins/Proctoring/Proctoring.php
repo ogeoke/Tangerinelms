@@ -137,6 +137,7 @@ class Proctoring
         var violationInterval = ' . json_encode((int)$violationInterval * 1000) .';
         document.getElementById("content-container").classList.add("hidden");
         // wait a bit for the popup has the time to set our video src
+        proctoringSaveConsent();
         if (!streamingInProgress) {
             loadProctoringWindow(pluginPath, null, "' . $this->recordingMode . '");
         }

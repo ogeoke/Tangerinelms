@@ -693,8 +693,8 @@ class CoursereportLmsController extends LmsController
                 $userTest = reset($tests_score);
                 $proctoring_video_path = $userTest[$idst_user]['proctoring_video_path'] ?? false;
                 if($proctoring_video_path){
-                    $enterprise_path = ($_SERVER['HTTP_HOST'] == 'localhost') ? '/enterprise/' : '/';
-                    $student['proctoring_video'] = $enterprise_path . $proctoring_video_path;
+                    // the recording is served by the Proctoring controller, which checks who asks and records who watched
+                    $student['proctoring_video'] = 'index.php?r=lms/proctoring/video&idTrack=' . (int) ($userTest[$idst_user]['idTrack'] ?? 0);
                 }
 
                 //get proctoring summary popup

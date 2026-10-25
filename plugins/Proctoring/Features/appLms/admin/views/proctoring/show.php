@@ -13,7 +13,7 @@
                         <?php
                             if(!empty($configs)){
                                 foreach($configs as $param => $config){
-                                    if(!in_array($param, ['Proctoring_rules','Proctoring_violation_interval','Proctoring_violation_action','Proctoring_violation_limit'])){
+                                    if(!in_array($param, ['Proctoring_rules','Proctoring_violation_interval','Proctoring_violation_action','Proctoring_violation_limit','Proctoring_retention_days','Proctoring_retention_warn_days','Proctoring_storage_limit_mb'])){
                                         echo '
                                         <div class="col-xs-12 col-sm-6">
                                             <div class="form-group d-flex flex-column">
@@ -30,6 +30,29 @@
                                 <input type="text" id="Proctoring_violation_interval" name="option[Proctoring_violation_interval]" class="form-control" value="<?php echo isset($configs['Proctoring_violation_interval']['param_value']) ? $configs['Proctoring_violation_interval']['param_value'] : '' ?>" />
                             </div>
                         </div>
+                        <div class="col-xs-12 col-sm-6">
+                            <div class="form-group d-flex flex-column">
+                                <label for="Proctoring_retention_days">Days a recording is kept after the test</label>
+                                <input type="number" min="7" max="3650" id="Proctoring_retention_days" name="option[Proctoring_retention_days]" class="form-control" value="<?php echo (int) ($configs['Proctoring_retention_days']['param_value'] ?? 90); ?>" />
+                                <small>After this many days the video is deleted (the violations of the attempt stay). You can download a recording first, or keep it, in the Attempts tab. Default 90.</small>
+                            </div>
+                        </div>
+                        <div class="col-xs-12 col-sm-6">
+                            <div class="form-group d-flex flex-column">
+                                <label for="Proctoring_retention_warn_days">Warn the administrators this many days before</label>
+                                <input type="number" min="0" max="90" id="Proctoring_retention_warn_days" name="option[Proctoring_retention_warn_days]" class="form-control" value="<?php echo (int) ($configs['Proctoring_retention_warn_days']['param_value'] ?? 14); ?>" />
+                                <small>An e-mail and a notice on the Attempts tab. 0 means no warning.</small>
+                            </div>
+                        </div>
+<?php if (!(function_exists('isCloudInstance') && isCloudInstance())) { ?>
+                        <div class="col-xs-12 col-sm-6">
+                            <div class="form-group d-flex flex-column">
+                                <label for="Proctoring_storage_limit_mb">Space for recordings (megabytes)</label>
+                                <input type="number" min="0" id="Proctoring_storage_limit_mb" name="option[Proctoring_storage_limit_mb]" class="form-control" value="<?php echo (int) ($configs['Proctoring_storage_limit_mb']['param_value'] ?? 0); ?>" />
+                                <small>When this is full, new recordings are not kept. 0 means no limit.</small>
+                            </div>
+                        </div>
+<?php } ?>
                         <div class="col-xs-12 col-sm-6">
                             <div class="form-group d-flex flex-column">
                                 <label for="Proctoring_violation_limit">Violation limit</label>

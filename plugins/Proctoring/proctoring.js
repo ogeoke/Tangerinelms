@@ -2,6 +2,17 @@ var proctoringPopup;
 var streamingInProgress = false;
 var isFirstCall = true;
 
+// the learner ticked the proctoring rules (the test cannot be started without) and the attempt begins: the server keeps the consent with the attempt
+function proctoringSaveConsent() {
+  var track = document.getElementById("idTrack");
+  if (!track || !track.value) { return; }
+  fetch('ajax.server.php?r=lms/proctoring/saveconsent', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ idTrack: track.value }),
+  }).catch(function (error) { console.error('Error:', error); });
+}
+
 function loadProctoringWindow(strPluginPath, prevChunks = null, recordingMode = "both") {
   var baseUrl = window.frontend.config["url"]["base"];
   if (!strPluginPath || strPluginPath.trim().length === 0) {

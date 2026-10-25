@@ -113,6 +113,10 @@ function mergeRecordingChunks($id, $idTrack, $sessionToken, $sessionDir) {
 
          // Update database
         updateTestIdTrack($idTrack, $videoPath);
+        // the recording is registered for its retention; when the space of the client is full it is not kept (the violations are)
+        require_once __DIR__ . '/../Features/lib/ProctoringRetention.php';
+        ProctoringRetention::protectFolder();
+        ProctoringRetention::afterMerge($idTrack);
         $duration = calculateVideoDuration($sessionDir."/".$sessionToken);
         // Cleanup temporary files
         cleanupTempFiles($sessionDir);

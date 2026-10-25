@@ -18,6 +18,13 @@ $query = static function (array $f, int $page) { return 'index.php?r=alms/procto
         <?php } ?>
     </p>
 
+    <?php if (!empty($soon['count'])) { ?>
+        <div class="proc-banner">
+            <strong><?php echo (int) $soon['count']; ?> recording<?php echo $soon['count'] === 1 ? '' : 's'; ?></strong>
+            <?php echo $soon['count'] === 1 ? 'is' : 'are'; ?> within <?php echo (int) $soon['warn']; ?> days of being deleted<?php echo $soon['first'] ? ', the first on <strong>' . $e(date('j F Y', (int) $soon['first'])) . '</strong>' : ''; ?>.
+            Download what you need, or choose <em>Keep</em>, before then. The violations of an attempt stay after its recording is deleted.
+        </div>
+    <?php } ?>
     <form method="get" action="index.php" class="proc-filters">
         <input type="hidden" name="r" value="alms/proctoring/attempts" />
         <input type="text" name="q" value="<?php echo $e($filter['q']); ?>" placeholder="Search learner, test or course" class="form-control" />
@@ -43,7 +50,7 @@ $query = static function (array $f, int $page) { return 'index.php?r=alms/procto
     <?php } else { ?>
         <div class="proc-table-wrap">
         <table class="proc-table">
-            <thead><tr><th>Learner</th><th>Course</th><th>Test</th><th>Date</th><th>Violations</th><th>Risk</th><th>Status</th><th></th></tr></thead>
+            <thead><tr><th>Learner</th><th>Course</th><th>Test</th><th>Date</th><th>Violations</th><th>Risk</th><th>Status</th><th>Recording</th><th>Consent</th><th></th></tr></thead>
             <tbody>
             <?php foreach ($rows as $row) { ?>
                 <tr>
@@ -54,7 +61,34 @@ $query = static function (array $f, int $page) { return 'index.php?r=alms/procto
                     <td data-label="Violations"><?php echo (int) $row['violations']; ?></td>
                     <td data-label="Risk"><span class="proc-badge proc-risk-<?php echo $e($row['risk']); ?>"><?php echo $e($riskText[$row['risk']] ?? ''); ?></span></td>
                     <td data-label="Status"><?php echo $row['review_status'] ? '<span class="proc-badge proc-status-' . $e($row['review_status']) . '">' . $e($statusText[$row['review_status']] ?? $row['review_status']) . '</span>' : 'Not reviewed'; ?></td>
+                    <td data-label="Recording">
+                        <?php if ($row['has_video']) { ?>
+                            <a href="../appLms/index.php?r=lms/proctoring/video&amp;idTrack=<?php echo (int) $row['idTrack']; ?>&amp;mode=view" target="_blank" rel="noopener">Watch</a> ·
+                            <a href="../appLms/index.php?r=lms/proctoring/video&amp;idTrack=<?php echo (int) $row['idTrack']; ?>&amp;mode=download">Download</a>
+                            <div class="proc-sub"><?php
+                                if ((int) $row['video_held'] === 1) { echo 'Kept'; }
+                                elseif ($row['expires']) { echo 'Deleted on ' . $e(date('j M Y', $row['expires'])) . ($row['expires'] - time() <= $retention['warn'] * 86400 ? ' <span class="proc-badge proc-risk-medium">soon</span>' : ''); }
+                            ?><?php if (!empty($row['video_bytes'])) { echo ' · ' . $e(number_format($row['video_bytes'] / 1048576, 1)) . ' MB'; } ?></div>
+                        <?php } elseif (!empty($row['video_deleted_at'])) { ?>
+                            <?php echo $row['video_deleted_reason'] === 'storage_full' ? 'Not kept (space full)' : 'Deleted'; ?>
+                        <?php } else { ?>
+                            No recording
+                        <?php } ?>
+                    </td>
+                    <td data-label="Consent"><?php echo !empty($row['consented_at']) ? 'Yes' : 'Not recorded'; ?></td>
                     <td class="proc-actions">
+                        <a href="../appLms/index.php?r=lms/proctoring/report&amp;idTrack=<?php echo (int) $row['idTrack']; ?>" class="btn btn-default btn-sm">Violations (CSV)</a>
+                        <?php if ($row['has_video']) { ?>
+                            <?php echo Form::openForm('proc_hold_' . (int) $row['idTrack'], 'index.php?r=alms/proctoring/hold'); ?>
+                            <input type="hidden" name="idTrack" value="<?php echo (int) $row['idTrack']; ?>" />
+                            <input type="hidden" name="on" value="<?php echo (int) $row['video_held'] === 1 ? '0' : '1'; ?>" />
+                            <button type="submit" class="btn btn-default btn-sm"><?php echo (int) $row['video_held'] === 1 ? 'Release hold' : 'Keep'; ?></button>
+                            <?php echo Form::closeForm(); ?>
+                            <?php echo Form::openForm('proc_del_' . (int) $row['idTrack'], 'index.php?r=alms/proctoring/deletevideo'); ?>
+                            <input type="hidden" name="idTrack" value="<?php echo (int) $row['idTrack']; ?>" />
+                            <button type="submit" class="btn btn-default btn-sm" onclick="return confirm('Delete this recording now? The violations of the attempt are kept.');">Delete video</button>
+                            <?php echo Form::closeForm(); ?>
+                        <?php } ?>
                         <?php if (!empty($row['idCourse'])) { ?>
                             <a href="../appLms/index.php?r=lms/coursereport/coursereport&amp;id_course=<?php echo (int) $row['idCourse']; ?>" class="btn btn-default btn-sm">Open course report</a>
                         <?php } ?>

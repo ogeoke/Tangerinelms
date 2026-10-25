@@ -35,6 +35,10 @@ class Plugin extends \FormaPlugin
         // what happens when an attempt has many violations: flag it (default), or fail it, after this many violations (0 = nothing happens by itself)
         parent::addSetting('Proctoring_violation_action', 'string', 8, 'flag');
         parent::addSetting('Proctoring_violation_limit', 'int', 4, '10');
+        // how many days a recording is kept after the test, how many days before its deletion the administrators are warned, and the space of the client in megabytes (0 = no limit)
+        parent::addSetting('Proctoring_retention_days', 'int', 4, '90');
+        parent::addSetting('Proctoring_retention_warn_days', 'int', 3, '14');
+        parent::addSetting('Proctoring_storage_limit_mb', 'int', 9, '0');
         parent::addSetting('Proctoring_rules', 'tinymyce_textarea', 65535, '
             <ul class="test_info_list">
                 <li>You must not close the recording window.</li>
@@ -71,6 +75,10 @@ class Plugin extends \FormaPlugin
         parent::addRequest('alms', 'proctoring', 'ProctoringAlmsController', 'ProctoringAlms');
         parent::addSetting('Proctoring_violation_action', 'string', 8, 'flag');
         parent::addSetting('Proctoring_violation_limit', 'int', 4, '10');
+        // how many days a recording is kept after the test, how many days before its deletion the administrators are warned, and the space of the client in megabytes (0 = no limit)
+        parent::addSetting('Proctoring_retention_days', 'int', 4, '90');
+        parent::addSetting('Proctoring_retention_warn_days', 'int', 3, '14');
+        parent::addSetting('Proctoring_storage_limit_mb', 'int', 9, '0');
     }
 
     public static function deactivate()

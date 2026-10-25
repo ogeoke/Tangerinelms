@@ -2,6 +2,23 @@
 
 Admin Insights does not let the AI look at learners or write anything: the AI only **chooses one of nine ready-made reports and its options** from the question, and the plugin checks the choice again (the course is found in the administrator's own list, numbers are brought inside limits). So the thing worth measuring is whether the AI picks the right report and options. This page says how that was measured and what came out. **It is a measurement with stand-in models, not with the model your site will use: read "What this does not show".**
 
+## Measured again with 19 reports (25 October 2026)
+
+Re-run after the ten new reports were added (the instructions now list 19 reports). The same 124 questions plus **67 new ones** (ids 201-267: five or more for each new report, eleven that could be confused between an old and a new report, six that must be refused), **191 in all**, answered by Claude Haiku and Claude Sonnet, one pass each, scored by the same script. Nothing in the instructions was changed for this run.
+
+| | Right report | Right report and options |
+| --- | --- | --- |
+| **Haiku, all 191** | 177 (93%) | 173 (91%) |
+| **Sonnet, all 191** | 184 (96%) | 181 (95%) |
+| **Haiku, the 67 new questions only** | 66 of 67 | 65 of 67 |
+| **Sonnet, the 67 new questions only** | 67 of 67 | 66 of 67 |
+
+- **The ten new reports were picked correctly almost every time**: nine of the ten reports got every question right with both models. The only misses on new reports: Haiku answered "none" for "Learners who have not downloaded their certificate" (the safe way to be wrong), and one Haiku answer read "more than 60 days" as 61. Sonnet had one wrong option: it gave a period (7 days) to "Who has logged in recently?".
+- **The old reports did not get worse because of the new ones**, with one exception that is a stale label, not a model fault (next point). Old-versus-new confusions: none (11 of 11 right report with both models).
+- **Stale labels: ids 20-25, 93 and 106** (eight questions). They were written when the report `expiring` meant *learners whose completion expires* ("Whose training expires next month?"). Since the report became *Courses about to expire* (courses whose end date is near, 24 October), those questions have no report that answers them, so "none" is now the right answer and Haiku, which said "none" for six of them, was right. They were left as they were (labels are not changed after seeing answers); excluding them, the right report was chosen **177 of 183 (97%) by Haiku and 178 of 183 (97%) by Sonnet**. **A question about which learners must retake a course now gets no report**: this is a gap in the reports, not in the AI.
+- **Two new overlaps in the older labels:** "Show me the quiz scores per question" and "Who are my best learners?" were labelled "none" before the new reports existed; the models now pick *Hardest questions* and *Learner progress*. The first is a fair answer; the second is not (progress lists the least progress first, not the best), so a wrong report is shown, with its title.
+- **Same limits as above**: two models, one run each, invented questions, labels by one person; the differences between Haiku and Sonnet are within the noise of a single run.
+
 ## What was measured
 
 - **124 invented questions**, each with the answer a careful person would expect (`tests/cloud-docker/eval/admin_insights_eval_set.json` on the harness branch):

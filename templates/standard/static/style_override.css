@@ -9892,3 +9892,22 @@ div.card.mb-4.fm-post { border: 1px solid #e5e7eb !important; border-style: soli
 .lop-page label.floating::first-letter, .lop-page .label_effect::first-letter { text-transform: uppercase; }
 .lop-page .panel-treeview table.table-striped > tbody > tr > td, .lop-page .panel-treeview table.table-striped > tbody > tr:nth-of-type(odd) > td { background-color: #fff !important; }
 .lop-page .panel-treeview table.table-striped > tbody > tr:hover > td { background-color: #f9fbf9 !important; }
+
+/* Language list: the header and the body are two tables for DataTables, so both get the same fixed widths and the same alignment */
+.lang-page.lang-list table#langlist { table-layout: fixed !important; width: 100% !important; }
+.lang-page.lang-list .dataTables_scrollHead table, .lang-page.lang-list .dataTables_scrollBody table { table-layout: fixed !important; width: 100% !important; }
+.lang-page.lang-list table th:nth-child(1), .lang-page.lang-list table td:nth-child(1) { width: 13% !important; text-align: left !important; }
+.lang-page.lang-list table th:nth-child(2), .lang-page.lang-list table td:nth-child(2) { width: 14% !important; text-align: left !important; }
+.lang-page.lang-list table th:nth-child(3), .lang-page.lang-list table td:nth-child(3) { width: 11% !important; text-align: left !important; }
+.lang-page.lang-list table th:nth-child(4), .lang-page.lang-list table td:nth-child(4) { width: 14% !important; text-align: left !important; }
+.lang-page.lang-list table th:nth-child(5), .lang-page.lang-list table td:nth-child(5) { width: 9% !important; text-align: center !important; }
+.lang-page.lang-list table th:nth-child(6), .lang-page.lang-list table td:nth-child(6) { width: 12% !important; text-align: center !important; }
+.lang-page.lang-list table th:nth-child(7), .lang-page.lang-list table td:nth-child(7) { width: 11% !important; text-align: center !important; }
+.lang-page.lang-list table th:nth-child(8), .lang-page.lang-list table td:nth-child(8) { width: 8% !important; text-align: center !important; }
+.lang-page.lang-list table th:nth-child(9), .lang-page.lang-list table td:nth-child(9) { width: 8% !important; text-align: center !important; }
+.lang-page.lang-list table thead th { padding-left: 14px !important; padding-right: 22px !important; white-space: normal !important; }
+.lang-page.lang-list table thead th:nth-child(n+5) { padding-left: 8px !important; padding-right: 22px !important; }
+.lang-page.lang-list table tbody td { padding-left: 14px !important; padding-right: 14px !important; }
+.lang-page.lang-list table tbody td:nth-child(n+5) { padding-left: 8px !important; padding-right: 8px !important; }
+.lang-page.lang-list .dataTables_scrollHead, .lang-page.lang-list .dataTables_scrollBody { width: 100% !important; overflow: hidden !important; }
+.lang-page.lang-list table th, .lang-page.lang-list table td { box-sizing: border-box !important; }

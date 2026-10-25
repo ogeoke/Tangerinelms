@@ -10,6 +10,12 @@ Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type
 
 ## 2026-10-25
 
+### Language list and Learning object properties in the new look
+- **What.** *Language* (the list of languages, admin): the table in a card with the light header and aligned columns, *Add* and *Import* as buttons. *Language > Translate* was checked in the browser too (my test user can open the admin pages). *Learning object management > Properties*: the tabs *Prerequisites* and *Properties* as underlined tabs, the form in a card with the label on the left and the field on the right, radio buttons in one line, the prerequisites as a clean list, Submit and Cancel as LMS buttons, and the first letter of every label in capital. It also works on a phone (one column).
+- **Where.** `appCore/views/lang/show.php` (wrapper classes), `appLms/modules/organization/orgprop.php` (the page is drawn inside `<div class="lop-page">`), `templates/standard/static/style_override.css` (`.lang-*`, `.lop-*`, appended).
+- **Database / audit log / texts.** None.
+- **Tested.** In the browser as the test user switched to the Teacher Area of the Marriage Course (the Student Area / Teacher Area menu in the course bar): both tabs, top and bottom of the form. Not tested: saving the form (the logic is unchanged), phone width, learning objects of other types (their extra fields use the same form classes).
+
 ### Certificates: no more 1970 dates; search text once; Language page headers
 - **What.** *My certificates* showed **1970-01-01** in "Course completed" for a certificate without a completion date (an empty date went through `strtotime()` and `date()`). The dates of the certificate pages now go through one function, `CertificateDate::format()`, which turns an empty value, a zero date of the database (`0000-00-00 …`), a text that is not a date and anything in 1970 into nothing. The time is also in 24 hours now (the page used `h`, which showed 3 PM as 03). The date column of the meta-certificates uses the same rule in its script. The search of both certificate tables shows its text once (inside the box); the label stays for screen readers. Language > Translate: the table headers (also the copy DataTables keeps above the scrolling body) and the narrow date column get the new look; written from a screenshot, still not seen by me in the browser.
 - **Where.** `appLms/lib/lib.certificate_date.php` (new), `appLms/models/MycertificateLms.php`, `appLms/views/mycertificate/show.php`, `templates/standard/static/style_override.css`, `tests/certificate_date_test.php` (new).

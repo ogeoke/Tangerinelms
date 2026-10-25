@@ -32,6 +32,8 @@ function organization_property(&$treeView, $idItem)
     require_once _base_ . '/lib/lib.form.php';
     $form = new Form();
 
+    // the whole page of the properties is drawn inside one block, so that its look is set in one place (templates/standard/static/style_override.css, .lop-page)
+    $GLOBALS['page']->add('<div class="lop-page">');
     $GLOBALS['page']->add($form->openForm('properties', 'index.php?modname=storage&amp;op=display'));
 
     $GLOBALS['page']->add($form->getHidden($tv->_getStateId(),
@@ -79,6 +81,7 @@ function organization_property(&$treeView, $idItem)
     $GLOBALS['page']->add(Form::getButton('org_properties_cancel', 'org_properties_cancel', $lang->def('_CANCEL')), 'content');
     $GLOBALS['page']->add($form->closeButtonSpace());
     $GLOBALS['page']->add($form->closeForm());
+    $GLOBALS['page']->add('</div>');
 }
 
 function organization_property_prereqisites(&$treeView, $idItem, &$form, &$lang)

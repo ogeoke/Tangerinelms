@@ -1,9 +1,14 @@
 <?php FormaLms\lib\Get::title(Lang::t('_LANGUAGE', 'admin_lang')); ?>
 
+<div class="lang-page lang-list">
+<div class="lang-card">
 <table class="table table-bordered display" style="width:100%" id="langlist"></table>
-<br>
+</div>
+<div class="lang-actions">
 <a id="addlang_bottom" href="#" onclick="openAddFunc()" class="ico-wt-sprite subs_add" title="<?php echo Lang::t('_ADD', 'standard'); ?>"><span><?php echo Lang::t('_ADD', 'standard'); ?></span></a>
 <a href="index.php?r=adm/lang/import" class="ico-wt-sprite subs_import" title="<?php echo Lang::t('_IMPORT', 'standard'); ?>"><span><?php echo Lang::t('_IMPORT', 'standard'); ?></span></a>
+</div>
+</div>
 
 <!-- Modal add -->
 <div class="modal" id="addModal" style="display: none; z-index: 9999;">

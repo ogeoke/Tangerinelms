@@ -178,6 +178,28 @@ Events::listen('knowledge.repository.widget', static function (): void {
 
 // The Settings button of the Plugin Manager opens the settings screen of this plugin (the one with its own help texts and connection test) instead of the plain form
 // the LMS makes for every plugin. Both show the same stored settings. Without the permission to manage them the plain form is still what the administrator gets.
+// System configuration > Settings gets a tab of its own for the AI usage and limits, for the platform's super administrator only (the same figures and forms as the screen
+// under Contents, which stays as it is).
+Events::listen('adm.setting.tabs', static function ($event): void {
+    try {
+        \Plugin\KnowledgeAssistant\Plugin::bootstrap();
+        if (!\Plugin\KnowledgeAssistant\Core\Usage\UsageAccess::currentUserAllowed()) {
+            return;
+        }
+        require_once _plugins_ . '/KnowledgeAssistant/Features/appCore/controllers/KnowledgeusageAdmController.php';
+        \Util::get_css(\FormaLms\lib\Get::rel_path('base') . '/plugins/KnowledgeAssistant/assets/knowledgeassistant.css', true, true);
+        $html = \KnowledgeusageAdmController::embeddedHtml();
+        if ($html === '') {
+            return;
+        }
+        $tabs = is_array($event['tabs'] ?? null) ? $event['tabs'] : [];
+        $tabs[] = ['id' => 'ka_usage', 'label' => \Plugin\KnowledgeAssistant\Core\Support\Text::t('AI Usage and Limits', [], 'knowledgeassistant'), 'html' => $html];
+        $event->setArgument('tabs', $tabs);
+    } catch (\Throwable $e) {
+        error_log('[KnowledgeAssistant] the usage tab of Settings could not be drawn: ' . $e->getMessage() . ' at ' . basename($e->getFile()) . ':' . $e->getLine());
+    }
+});
+
 Events::listen('adm.pluginmanager.settings_page', static function ($event): void {
     if ((string)($event['plugin'] ?? '') !== 'KnowledgeAssistant') {
         return;

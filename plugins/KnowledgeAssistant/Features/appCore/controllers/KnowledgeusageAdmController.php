@@ -27,6 +27,47 @@ class KnowledgeusageAdmController extends AdmController
         \Util::get_css(\FormaLms\lib\Get::rel_path('base') . '/plugins/KnowledgeAssistant/assets/knowledgeassistant.css', true, true);
     }
 
+    /** true while the screen is drawn inside the Settings page of the LMS (a tab) and not as a page of its own */
+    private static $embedded = false;
+
+    /**
+     * The screen as the text of a tab of System configuration > Settings: the same figures and forms, with its links and the way back after saving pointing to that tab.
+     * Only for who may open the screen; anyone else gets an empty text.
+     */
+    public static function embeddedHtml(): string
+    {
+        if (!UsageAccess::currentUserAllowed()) {
+            return '';
+        }
+        $controller = new self();
+        self::$embedded = true;
+        // the view is drawn here, into a buffer of its own: the LMS's render() would hand it to the page, or take the text of the whole page with it
+        try {
+            $data = $controller->viewData();
+        } finally {
+            self::$embedded = false;
+        }
+        $data['embedded'] = true;
+        $show = static function (string $file, array $vars): string {
+            extract($vars, EXTR_SKIP);
+            ob_start();
+            include $file;
+
+            return (string) ob_get_clean();
+        };
+
+        return $show($controller->viewPath() . '/knowledgeusage/usage.php', $data);
+    }
+
+    /** where to go after a save: the tab of the Settings page when the form was in it, the screen of its own otherwise */
+    private function back(string $message, string $tab = ''): string
+    {
+        $embedded = (string) ($_POST['from'] ?? '') === 'settings';
+        $base = $embedded ? 'index.php?r=adm/setting/show&active_tab=ka_usage' : 'index.php?r=adm/knowledgeusage/usage';
+
+        return $base . ($tab !== '' ? '&tab=' . $tab : '') . '&msg=' . $message;
+    }
+
     public function viewPath()
     {
         return _plugins_ . '/KnowledgeAssistant/Features/appCore/views';
@@ -34,6 +75,12 @@ class KnowledgeusageAdmController extends AdmController
 
     /** The screen: the platform's figures, or those of one tenant with ?tenant=N. ?tab=settings is the settings tab, ?month=YYYY-MM another month. */
     public function usage()
+    {
+        $this->render('usage', $this->viewData());
+    }
+
+    /** everything the screen shows, for the page of its own and for the tab of the Settings page */
+    private function viewData(): array
     {
         $real = time();
         $month = (string)($_GET['month'] ?? '');
@@ -65,7 +112,7 @@ class KnowledgeusageAdmController extends AdmController
             $summary['daysLeft'] = $today['daysLeft'];
             $summary['blocked'] = $today['blocked'];
         }
-        $this->render('usage', [
+        return [
             'summary' => $summary,
             'features' => $report->byFeature($tenant, $now),
             'days' => $report->byDay($tenant, $now),
@@ -86,14 +133,15 @@ class KnowledgeusageAdmController extends AdmController
             'keepDays' => $this->platformSetting('knowledgeassistant_unanswered_days'),
             'streaming' => \Plugin\KnowledgeAssistant\Core\Support\Settings::streamingEnabled(),
             'platformLimit' => $this->platformLimit(),
-        ]);
+            'embedded' => self::$embedded,
+        ];
     }
 
     /** Every setting of the Settings tab in one go: all of it is checked first, and nothing is saved unless all of it is right. */
     public function savesettings()
     {
-        $back = 'index.php?r=adm/knowledgeusage/usage&tab=settings&msg=';
         $this->post();
+        $back = $this->back('', 'settings');
         $limit = trim((string)($_POST['limit'] ?? ''));
         if (!preg_match('/^\d{1,10}$/', $limit) || (int)$limit > 2000000000) {
             Util::jump_to($back . 'invalid');
@@ -135,10 +183,10 @@ class KnowledgeusageAdmController extends AdmController
         $this->post();
         $raw = trim((string)($_POST['limit'] ?? ''));
         if (!preg_match('/^\d{1,10}$/', $raw) || (int)$raw > 2000000000) {
-            Util::jump_to('index.php?r=adm/knowledgeusage/usage&msg=invalid');
+            Util::jump_to($this->back('invalid'));
         }
         $this->applyLimit((int)$raw);
-        Util::jump_to('index.php?r=adm/knowledgeusage/usage&msg=saved');
+        Util::jump_to($this->back('saved'));
     }
 
     private function applyLimit(int $new): void
@@ -156,10 +204,10 @@ class KnowledgeusageAdmController extends AdmController
         $this->post();
         $raw = trim((string)($_POST['days'] ?? ''));
         if (!preg_match('/^\d{1,3}$/', $raw) || (int)$raw > 365) {
-            Util::jump_to('index.php?r=adm/knowledgeusage/usage&msg=keepinvalid');
+            Util::jump_to($this->back('keepinvalid'));
         }
         $this->applyKeep((int)$raw);
-        Util::jump_to('index.php?r=adm/knowledgeusage/usage&msg=keepsaved');
+        Util::jump_to($this->back('keepsaved'));
     }
 
     private function applyKeep(int $new): void
@@ -190,10 +238,10 @@ class KnowledgeusageAdmController extends AdmController
         $raw = trim((string)($_POST['limit'] ?? ''));
         $report = new UsageReport();
         if ($tenant <= 0 || $report->tenantName($tenant) === null || ($raw !== '' && !preg_match('/^\d{1,13}$/', $raw)) || ($raw !== '' && (int)$raw > AllowancePolicy::MAX)) {
-            Util::jump_to('index.php?r=adm/knowledgeusage/usage&msg=tenantinvalid');
+            Util::jump_to($this->back('tenantinvalid'));
         }
         $this->applyTenantLimit($tenant, $raw === '' ? null : (int)$raw);
-        Util::jump_to('index.php?r=adm/knowledgeusage/usage&msg=tenantsaved');
+        Util::jump_to($this->back('tenantsaved'));
     }
 
     private function applyTenantLimit(int $tenant, ?int $new): void
@@ -213,10 +261,10 @@ class KnowledgeusageAdmController extends AdmController
         $this->post();
         $raw = trim((string)($_POST['limit'] ?? ''));
         if ($raw !== '' && (!preg_match('/^\d{1,13}$/', $raw) || (int)$raw > AllowancePolicy::MAX)) {
-            Util::jump_to('index.php?r=adm/knowledgeusage/usage&msg=tenantinvalid');
+            Util::jump_to($this->back('tenantinvalid'));
         }
         $this->applyDefaultTenantLimit($raw === '' ? null : (int)$raw);
-        Util::jump_to('index.php?r=adm/knowledgeusage/usage&msg=defaultsaved');
+        Util::jump_to($this->back('defaultsaved'));
     }
 
     private function applyDefaultTenantLimit(?int $new): void
@@ -235,10 +283,10 @@ class KnowledgeusageAdmController extends AdmController
         $this->post();
         $cost = $this->checkedCost();
         if ($cost === null) {
-            Util::jump_to('index.php?r=adm/knowledgeusage/usage&msg=costinvalid');
+            Util::jump_to($this->back('costinvalid'));
         }
         $this->applyCost($cost[0], $cost[1], $cost[2]);
-        Util::jump_to('index.php?r=adm/knowledgeusage/usage&msg=costsaved');
+        Util::jump_to($this->back('costsaved'));
     }
 
     /** the prices, the symbol and the addresses of the request, checked: [prices by setting name, symbol, addresses], or null when something is wrong */

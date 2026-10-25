@@ -242,11 +242,14 @@
         return el('div', {class: 'ccx-library'}, [el('span', {class: 'ccx-label', text: kind === 'image' ? tr('Use a picture you already added') : (kind === 'video' ? tr('Use a video you already added') : tr('Use a file you already added'))}),
             el('div', {class: 'ccx-library-row'}, others.map(function (r) {
                 var inner = kind === 'image' ? el('img', {src: CCE.mediaUrl('image', r.key), alt: r.alt || '', loading: 'lazy'}) : el('span', {text: r.name || r.key});
-                return el('button', {type: 'button', class: 'ccx-thumb', title: tr('Use this'), onclick: function () {
+                var thumb = el('button', {type: 'button', class: 'ccx-thumb', title: tr('Use this'), onclick: function () {
                     b.key = r.key;
                     if (kind === 'file') b.name = r.name || '';
                     ctx.changed(); ctx.rerender();
                 }}, [inner]);
+                // a picture whose file is gone is not offered (it would show as a broken image)
+                if (kind === 'image') inner.addEventListener('error', function () { if (thumb.parentNode) thumb.parentNode.removeChild(thumb); });
+                return thumb;
             }))]);
     }
 

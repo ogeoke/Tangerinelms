@@ -2,6 +2,14 @@
 <?php
 
 // Fallback to a human-readable label when a translation is missing.
+// tabs that plugins add to this page (each: id, label, html), through the event adm.setting.tabs
+$pluginTabs = [];
+try {
+    $tabEvent = Events::trigger('adm.setting.tabs', ['tabs' => []]);
+    $pluginTabs = (is_array($tabEvent) || $tabEvent instanceof ArrayAccess) && is_array($tabEvent['tabs'] ?? null) ? $tabEvent['tabs'] : [];
+} catch (\Throwable $e) {
+    $pluginTabs = [];   // a plugin must never break the Settings page
+}
 $labelFallback = static function (string $canonicalName): string {
     $translated = Lang::t('_' . strtoupper($canonicalName), 'configuration');
 
@@ -19,7 +27,18 @@ $labelFallback = static function (string $canonicalName): string {
 					</a>
 				</li><?php
             }
-            reset($regroup); ?>
+            reset($regroup);
+            foreach ($pluginTabs as $pluginTab) {
+                $pluginId = preg_replace('/[^A-Za-z0-9_]/', '', (string) ($pluginTab['id'] ?? ''));
+                if ($pluginId === '') {
+                    continue;
+                } ?>
+				<li class="<?php echo (string) $active_tab === $pluginId ? ' active' : ''; ?>">
+					<a data-toggle="pill" href="#tab_g_<?php echo $pluginId; ?>" class="nav-link">
+						<em><?php echo htmlspecialchars((string) ($pluginTab['label'] ?? $pluginId), ENT_QUOTES); ?></em>
+					</a>
+				</li><?php
+            } ?>
 		</ul>
 		<div class="tab-content app-card_shadow"><?php
       foreach ($regroup as $id => $canonical_name) {
@@ -133,6 +152,13 @@ $labelFallback = static function (string $canonicalName): string {
 
           echo '</div>'
                     . '</div>';
+      }
+      foreach ($pluginTabs as $pluginTab) {
+          $pluginId = preg_replace('/[^A-Za-z0-9_]/', '', (string) ($pluginTab['id'] ?? ''));
+          if ($pluginId === '') {
+              continue;
+          }
+          echo '<div class="tab-pane' . ((string) $active_tab === $pluginId ? ' active' : '') . '" id="tab_g_' . $pluginId . '"><div class="box-body d-flex flex-column">' . (string) ($pluginTab['html'] ?? '') . '</div></div>';
       }?>
 		</div>
 		<div class="nofloat">&nbsp;</div>

@@ -23,10 +23,12 @@ $pct = $summary['percent'];
 $level = $pct === null ? 'none' : ($pct >= 100 ? 'over' : ($pct >= 80 ? 'near' : 'ok'));
 $sourceText = ['platform' => '', 'tenant' => $tr('set for this tenant by the platform'), 'default' => $tr('the default the platform set for every tenant'), 'own' => $tr('not set by the platform')];
 $busiest = max(array_column($days, 'tokens') ?: [0]);
-$base = 'index.php?r=adm/knowledgeusage/usage';
+$embedded = !empty($embedded);   // drawn as a tab of the Settings page
+$base = $embedded ? 'index.php?r=adm/setting/show&active_tab=ka_usage' : 'index.php?r=adm/knowledgeusage/usage';
 $settingsTab = $tab === 'settings';
+$tableWords = $e(json_encode(['search' => $tr('Search tenants'), 'previous' => $tr('Previous'), 'next' => $tr('Next'), 'showing' => $tr('Showing {from} to {to} of {total}'), 'none' => $tr('No tenant matches your search.'), 'perPage' => $tr('Per page')], JSON_UNESCAPED_UNICODE));
 $crumbs = [['label' => $tr('Knowledge AI Assistant'), 'url' => 'index.php?r=adm/knowledgeassistant/show'], ['label' => $tr('AI usage and limits'), 'url' => '#']];
-echo getContentHeader($tenant === null ? $tr('AI usage and limits') : $tr('AI usage and limits') . ': ' . $e($site), $crumbs, $tr('Monitor AI activity and manage your allowances.'));
+if (!$embedded) echo getContentHeader($tenant === null ? $tr('AI usage and limits') : $tr('AI usage and limits') . ': ' . $e($site), $crumbs, $tr('Monitor AI activity and manage your allowances.'));
 
 // the chart: a round top for the axis, and about six dates under it
 $top = 100;
@@ -45,8 +47,8 @@ $shortDate = static function (string $date): string {
     return date('j M', strtotime($date));
 };
 $labelAt = array_unique(array_map('intval', array_map(static function ($i) use ($days) { return round($i * (count($days) - 1) / 6); }, range(0, 6))));
-$monthSelect = static function () use ($months, $monthKey, $e, $tenant, $icon): string {
-    $out = '<form method="get" action="index.php" class="aiu-month"><input type="hidden" name="r" value="adm/knowledgeusage/usage">';
+$monthSelect = static function () use ($months, $monthKey, $e, $tenant, $icon, $embedded): string {
+    $out = '<form method="get" action="index.php" class="aiu-month">' . ($embedded ? '<input type="hidden" name="r" value="adm/setting/show"><input type="hidden" name="active_tab" value="ka_usage">' : '<input type="hidden" name="r" value="adm/knowledgeusage/usage">');
     if ($tenant !== null) {
         $out .= '<input type="hidden" name="tenant" value="' . (int)$tenant . '">';
     }
@@ -132,7 +134,7 @@ $monthSelect = static function () use ($months, $monthKey, $e, $tenant, $icon): 
                     <div class="aiu-dates"><?php foreach ($labelAt as $i) { ?><span><?= $e($shortDate($days[$i]['date'])) ?></span><?php } ?></div>
                 </div>
             </div>
-            <div class="aiu-sub"><?= $tr('Busiest day: {tokens} tokens', ['{tokens}' => $n($busiest)]) ?></div>
+            <div class="aiu-sub aiu-busiest"><?= $tr('Busiest day: {tokens} tokens', ['{tokens}' => $n($busiest)]) ?></div>
         </section>
 
         <section class="aiu-card">
@@ -158,8 +160,8 @@ $monthSelect = static function () use ($months, $monthKey, $e, $tenant, $icon): 
             <?php if (!$tenants) { ?>
                 <div class="aiu-empty"><span class="aiu-empty-icon"><?= $icon('users', 'aiu-icon aiu-icon--lg') ?></span><strong><?= $tr('No tenants yet') ?></strong><span class="aiu-sub"><?= $tr('Each tenant has its own usage count and allowance.') ?></span></div>
             <?php } else { ?>
-                <table class="aiu-table">
-                    <thead><tr><th><?= $tr('Tenant') ?></th><th class="num"><?= $tr('Tokens this month') ?></th><th class="num"><?= $tr('Calls') ?></th><th class="num"><?= $tr('Used') ?></th><?php if ($summary['cost'] !== null) { ?><th class="num"><?= $tr('Estimate') ?></th><?php } ?><th><?= $tr('Allowance') ?></th></tr></thead>
+                <table class="aiu-table" data-aiu-table="10" data-aiu-words="<?= $tableWords ?>">
+                    <thead><tr><th data-sort="text"><?= $tr('Tenant') ?></th><th class="num" data-sort="num"><?= $tr('Tokens this month') ?></th><th class="num" data-sort="num"><?= $tr('Calls') ?></th><th class="num" data-sort="num"><?= $tr('Used') ?></th><?php if ($summary['cost'] !== null) { ?><th class="num" data-sort="num"><?= $tr('Estimate') ?></th><?php } ?><th data-sort="text"><?= $tr('Allowance') ?></th></tr></thead>
                     <tbody>
                         <?php foreach ($tenants as $t) { ?>
                             <tr>
@@ -193,6 +195,7 @@ $monthSelect = static function () use ($months, $monthKey, $e, $tenant, $icon): 
 <?php } else { ?>
     <form method="post" action="index.php?r=adm/knowledgeusage/savesettings" class="aiu-form">
         <input type="hidden" name="token" value="<?= $e($token) ?>">
+        <?php if ($embedded) { ?><input type="hidden" name="from" value="settings"><?php } ?>
         <div class="aiu-row">
             <section class="aiu-card" id="aiu-allowances">
                 <div class="aiu-card-head"><h2><?= $tr('Token allowances') ?></h2></div>
@@ -208,12 +211,19 @@ $monthSelect = static function () use ($months, $monthKey, $e, $tenant, $icon): 
                 <?php if (!$tenants) { ?>
                     <div class="aiu-empty"><span class="aiu-empty-icon"><?= $icon('users', 'aiu-icon aiu-icon--lg') ?></span><strong><?= $tr('No tenants yet') ?></strong><span class="aiu-sub"><?= $tr('Individual tenant allowances will appear here.') ?></span></div>
                 <?php } else { ?>
-                    <?php foreach ($tenants as $t) { ?>
-                        <label class="aiu-field" for="aiu-tenant-<?= (int)$t['id'] ?>"><span class="aiu-label-strong"><?= $e($t['name']) ?></span>
-                            <span class="aiu-addon"><input type="text" inputmode="numeric" name="tenant_limit[<?= (int)$t['id'] ?>]" id="aiu-tenant-<?= (int)$t['id'] ?>" value="<?= $t['source'] === 'tenant' ? (int)$t['limit'] : '' ?>" maxlength="13" placeholder="<?= $t['source'] === 'default' ? $e($n($t['limit']) . ' (' . $tr('default') . ')') : ($t['source'] === 'own' ? $ta('its own setting') : '') ?>"><span class="aiu-addon-text"><?= $tr('tokens') ?></span></span>
-                            <small><?= $tr('Empty: this tenant follows the default.') ?></small>
-                        </label>
-                    <?php } ?>
+                    <table class="aiu-table aiu-table--limits" data-aiu-table="10" data-aiu-words="<?= $tableWords ?>">
+                        <thead><tr><th data-sort="text"><?= $tr('Tenant') ?></th><th data-sort="text"><?= $tr('Allowance now') ?></th><th><?= $tr('Monthly limit set by the platform') ?></th></tr></thead>
+                        <tbody>
+                        <?php foreach ($tenants as $t) { ?>
+                            <tr>
+                                <td><label for="aiu-tenant-<?= (int)$t['id'] ?>"><?= $e($t['name']) ?></label></td>
+                                <td><?= $t['limit'] > 0 ? $n($t['limit']) . ' ' . $e($tr('tokens')) : $e($tr('Unlimited')) ?><?= $t['source'] === 'default' ? ' <span class="aiu-sub">(' . $e($tr('default')) . ')</span>' : '' ?><?= $t['source'] === 'own' ? ' <span class="aiu-sub">(' . $e($tr('its own setting')) . ')</span>' : '' ?></td>
+                                <td><span class="aiu-addon"><input type="text" inputmode="numeric" name="tenant_limit[<?= (int)$t['id'] ?>]" id="aiu-tenant-<?= (int)$t['id'] ?>" value="<?= $t['source'] === 'tenant' ? (int)$t['limit'] : '' ?>" maxlength="13" placeholder="<?= $ta('Default') ?>"><span class="aiu-addon-text"><?= $tr('tokens') ?></span></span></td>
+                            </tr>
+                        <?php } ?>
+                        </tbody>
+                    </table>
+                    <small><?= $tr('Empty: this tenant follows the default.') ?></small>
                 <?php } ?>
             </section>
 
@@ -263,4 +273,5 @@ $monthSelect = static function () use ($months, $monthKey, $e, $tenant, $icon): 
         </div>
     <?= \Plugin\KnowledgeAssistant\Core\Support\Signature::field() ?></form>
 <?php } ?>
+<script src="<?= $e(\FormaLms\lib\Get::rel_path('base')) ?>/plugins/KnowledgeAssistant/assets/knowledgeusage.js?v=<?= (int)@filemtime(__DIR__ . '/../../../../assets/knowledgeusage.js') ?>" defer></script>
 </div>

@@ -140,26 +140,21 @@ class Plugin extends \FormaPlugin
     }
 
     /**
-     * The "AI Usage And Limits" entry under Contents, next to the Knowledge AI Assistant's. Only the super administrator may open the
-     * screen (the controller checks that too), so only that level gets the menu role. Safe to run again: an entry that exists is left as it is,
-     * which is how a site that installed an earlier version gets it with the Plugin Manager's Update.
+     * The usage and limits screen is a tab of System configuration > Settings now (added through the event adm.setting.tabs), so its own entry under Contents is taken
+     * away: a site that installed an earlier version loses it with the Plugin Manager's Update. Safe to run again: nothing happens when the entry is already gone.
      */
     private static function ensureUsageMenu(): void
     {
-        if (!empty(\CoreMenu::getByMVC('adm/knowledgeusage/usage')->idMenu)) {
-            return;
+        try {
+            $menu = \CoreMenu::getByMVC('adm/knowledgeusage/usage');
+            if (!empty($menu->idMenu)) {
+                \CoreMenu::delete((int)$menu->idMenu);
+            }
+            // the line that tied the entry to the screen goes with it
+            sql_query("DELETE FROM %adm_menu_under WHERE module_name = 'knowledgeusage'");
+        } catch (\Throwable $e) {
+            // an entry that cannot be taken away stays; the screen works in either place
         }
-        $acl = \FormaLms\lib\Forma::getAclManager();
-        $assistant = \CoreMenu::getByMVC('adm/knowledgeassistant/show');
-        $menu = ['name' => '_AI_USAGE_LIMITS', 'idParent' => 3, 'ofPlatform' => 'framework'];
-        if (!empty($assistant->idMenu)) {
-            $menu['sequence'] = (int)$assistant->sequence + 1;
-        }
-        self::addMenu(
-            $menu,
-            ['moduleName' => 'knowledgeusage', 'defaultName' => '_AI_USAGE_LIMITS', 'associatedToken' => 'view', 'mvcPath' => 'adm/knowledgeusage/usage', 'ofPlatform' => 'framework'],
-            array_filter([$acl->getGroupST(ADMIN_GROUP_GODADMIN)])
-        );
     }
 
     private static function ensureLmsMenuIcon(): void

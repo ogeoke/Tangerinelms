@@ -299,3 +299,11 @@
   .cct-count { flex: 1 1 100%; }
   .ccx-blockbody { padding: 10px; }
 }
+
+/* the fields of a block: two columns only while each has room, one column otherwise; a label keeps its tip on the same line as its words */
+.ccx-grid2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+.ccx-label { display: block; }
+.ccx-label .ccx-tipwrap { display: inline-flex; margin-left: .4rem; }
+.ccx-field { min-width: 0; }
+.ccx-field .ccx-input, .ccx-field .ccx-select { max-width: 100%; box-sizing: border-box; }
+.ccx-row .ccx-select { flex: 1 1 10rem; min-width: 0; }

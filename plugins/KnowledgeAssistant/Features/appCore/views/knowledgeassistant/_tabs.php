@@ -13,7 +13,7 @@ foreach ($kaTabs as $key => $tab) {
 }
 // the usage and limits screen is the platform's super administrator's only
 if (\Plugin\KnowledgeAssistant\Core\Usage\UsageAccess::currentUserAllowed()) {
-    $kaLinks['usage'] = ['index.php?r=adm/knowledgeusage/usage', $tr('Usage and limits')];
+    $kaLinks['usage'] = ['index.php?r=adm/setting/show&active_tab=ka_usage', $tr('AI Usage and Limits')];
 }
 ?>
 <nav class="ka-tabs" aria-label="<?= $ta('Knowledge Assistant administration') ?>">

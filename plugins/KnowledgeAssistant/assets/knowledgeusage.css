@@ -122,3 +122,38 @@
 .aiu-page a.forma-button--border { background-color: transparent; border: 2px solid var(--color-primary); color: var(--color-primary); }
 .aiu-page a.forma-button--border:hover, .aiu-page a.forma-button--border:focus-visible { background-color: var(--color-primary); color: var(--color-white, #fff); }
 .aiu-page .aiu-form { margin-top: 18px; }
+
+/* the text of this page follows the LMS's own sizes (14 px text, 18 px headings), not larger */
+.aiu-page { font-size: 14px; }
+.aiu-page h2 { font-size: 18px !important; }
+.aiu-page .aiu-sub, .aiu-page small, .aiu-page .aiu-note { font-size: 13px; }
+.aiu-page .aiu-label, .aiu-page .aiu-alert, .aiu-page .aiu-table, .aiu-page .aiu-retention-side { font-size: 14px; }
+.aiu-page .aiu-label-strong, .aiu-page .aiu-unit, .aiu-page .aiu-empty strong, .aiu-page .aiu-links strong { font-size: 14px; }
+.aiu-page .aiu-tabs a, .aiu-page .aiu-month select { font-size: 14px; }
+.aiu-page .aiu-big { font-size: 24px; }
+.aiu-page .aiu-strip-value { font-size: 18px; }
+.aiu-page .aiu-axis, .aiu-page .aiu-dates { font-size: 12px; }
+.aiu-page h2 { color: #1f2a24 !important; }
+
+/* the busiest day sits in the middle at the bottom of the chart card */
+.aiu-page .aiu-busiest { margin-top: 14px; text-align: center; }
+
+/* the cards of a row are the same height, side by side */
+.aiu-page .aiu-row { align-items: stretch; }
+.aiu-page .aiu-row > .aiu-card { box-sizing: border-box; height: calc(100% - 20px); }
+
+/* the tenant tables: a search box above, sortable headers, a pager below */
+.aiu-page .aiu-tablebar { margin: 0 0 12px; }
+.aiu-page .aiu-tablesearch { width: 100%; max-width: 340px; height: 40px; padding: 0 12px; border: 1px solid var(--aiu-line); border-radius: 8px; background: #fff; font-size: 14px; box-sizing: border-box; }
+.aiu-page .aiu-pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; margin: 12px 0 0; }
+.aiu-page .aiu-pager[hidden], .aiu-page .aiu-tableempty[hidden] { display: none; }
+.aiu-page .aiu-pager__info { margin-right: auto; color: var(--aiu-muted); font-size: 13px; }
+.aiu-page .aiu-pager__btn { min-height: 38px; padding: 0 14px; border: 1px solid var(--aiu-line); border-radius: 8px; background: #fff; color: #1f2a24; font: inherit; cursor: pointer; }
+.aiu-page .aiu-pager__btn:disabled { opacity: .5; cursor: not-allowed; }
+.aiu-page .aiu-sortable { cursor: pointer; user-select: none; white-space: nowrap; }
+.aiu-page .aiu-sortable[aria-sort="ascending"]::after { content: " \25B2"; font-size: 10px; }
+.aiu-page .aiu-sortable[aria-sort="descending"]::after { content: " \25BC"; font-size: 10px; }
+.aiu-page .aiu-table--limits td { vertical-align: middle; }
+.aiu-page .aiu-table--limits .aiu-addon { max-width: 320px; }
+.aiu-page .aiu-table tbody tr[hidden] { display: none; }
+@media (max-width: 640px) { .aiu-page .aiu-tablesearch { max-width: none; } .aiu-page .aiu-table { display: block; overflow-x: auto; } }

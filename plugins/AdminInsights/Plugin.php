@@ -51,7 +51,8 @@ class Plugin extends \FormaPlugin
         }
         $acl = \FormaLms\lib\Forma::getAclManager();
         $admins = [$acl->getGroupST(ADMIN_GROUP_ADMIN), $acl->getGroupST(ADMIN_GROUP_GODADMIN)];
-        $menu = ['name' => '_ADMIN_INSIGHTS', 'idParent' => '2', 'ofPlatform' => 'alms'];
+        // a menu entry of its own, right after the Dashboard (before Users), not a line inside another group
+        $menu = ['name' => '_ADMIN_INSIGHTS', 'idParent' => 'NULL', 'ofPlatform' => 'alms', 'sequence' => 0, 'image' => '<i data-lucide="chart-no-axes-combined"></i>'];
         $menuUnder = ['moduleName' => 'admininsights', 'defaultName' => '_ADMIN_INSIGHTS', 'associatedToken' => 'view', 'mvcPath' => 'alms/admininsights/show', 'ofPlatform' => 'alms'];
         self::addMenu($menu, $menuUnder, $admins);
         self::registerRequests();
@@ -70,8 +71,19 @@ class Plugin extends \FormaPlugin
             parent::addSetting($name, $definition[0], $definition[1], $definition[2], $definition[3]);
         }
         self::registerRequests();
+        self::placeMenuAfterDashboard();
 
         return true;
+    }
+
+    /** an installation that had the entry inside the E-learning group gets it right after the Dashboard (nothing changes when it is already there) */
+    private static function placeMenuAfterDashboard(): void
+    {
+        try {
+            sql_query("UPDATE %adm_menu SET idParent = NULL, sequence = 0, image = '<i data-lucide=\"chart-no-axes-combined\"></i>' WHERE name = '_ADMIN_INSIGHTS' AND of_platform = 'alms' AND (idParent IS NOT NULL OR sequence <> 0)");
+        } catch (\Throwable $e) {
+            // the menu stays where it was: never a reason to fail an update
+        }
     }
 
     public static function uninstall()

@@ -17,6 +17,12 @@ Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type
 - **Behaviour to know.** Tests that were already made keep their answers in the old places (they are in the LMS as they were saved): remake the questions, or move the options by hand in the test's question editor. The drafts of the author still show the right answer for each question as before.
 - **Tested.** `php plugins/CourseCreator/tests/course_creator.php` (470 pass) and `test_builder.php` (all pass), including: the right option is still the right one after mixing, no two single-answer questions in a row with the right answer in the same place, all four places turn up over 200 runs, and the two right answers of a multiple question are not at the top every time. The real AI was not asked; the instruction sentence was not measured on a real model.
 
+### Proctoring: dialog buttons in the tangerine colour
+- **What.** The buttons of the proctoring dialogs (Reload and Exit when the camera or screen cannot be used, OK on "Do not close this window", and the others) were purple and red-orange; they are now tangerine (confirm \`#F26B1D\`, cancel a darker tangerine \`#C4520F\`).
+- **Where.** \`plugins/Proctoring/proctoring.js\`, \`proctoring-viewer.html\`, \`tests/proctoring_flow.php\`.
+- **Database / audit log / texts.** None.
+- **Tested.** \`proctoring_flow.php\` checks the colours. Not seen in a browser: the script is loaded with a new address on every test page, so no cache step is needed.
+
 ### Test result page: a "Take the test again" button when the attempt did not pass and attempts are left
 - **What.** The result page at the end of a test (and the saved result shown when a finished attempt is asked for again) now has a **Take the test again** button when the attempt did not reach the pass mark and the test still allows an attempt (*Maximum number of attempts*; 0 is no limit). With a limit it says how many attempts are left. It sits beside the OK button (the note of attempts left first, then the two buttons in a row; they wrap on a phone). The button opens the first page of the test (rules and the tick to agree, device test for a proctored test, then Start / Restart), as when the test is opened again; a passed attempt, or one with no attempt left, gets no button.
 - **Where.** `appLms/modules/test/do.test.php` (`testRetakeUi()`, used in `showResult()` and `showSavedResultIfComplete()`), `templates/standard/static/style_override.css` (`.tr-retake`), `plugins/Proctoring/tests/proctoring_flow.php`.

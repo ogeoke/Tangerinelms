@@ -77,5 +77,8 @@ $check('retake: both result pages offer it', substr_count($test, 'testRetakeUi('
 
 $check('saved result: used where a finished attempt is asked to play and to show its result again', substr_count($test, 'showSavedResultIfComplete(') === 3);
 
+$js = $read('plugins/Proctoring/proctoring.js') . $read('plugins/Proctoring/proctoring-viewer.html');
+$check('proctoring dialogs: the buttons are tangerine, not the old purple and red', substr_count($js, '#F26B1D') === 4 && substr_count($js, '#C4520F') === 4 && strpos($js, '#980B80') === false && strpos($js, '#DD6B55') === false);
+
 echo $failed === 0 ? "all proctoring flow checks passed\n" : "$failed failed\n";
 exit($failed === 0 ? 0 : 1);

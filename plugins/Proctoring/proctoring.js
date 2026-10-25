@@ -137,8 +137,8 @@ window.addEventListener("message", function (event) {
         timerProgressBar: true,
         cancelButtonText: "Reshare Screen",
         confirmButtonText: "Submit Test",
-        cancelButtonColor: "#DD6B55",
-        confirmButtonColor: "#980B80",
+        cancelButtonColor: "#C4520F",
+        confirmButtonColor: "#F26B1D",
         backdrop: "rgba(0,0,0,0.1)",
       }).then((result) => {
         if (proctoringLoader) {
@@ -306,8 +306,8 @@ window.addEventListener("message", function (event) {
         allowOutsideClick: false,
         cancelButtonText: "Exit",
         confirmButtonText: "Reload",
-        cancelButtonColor: "#DD6B55",
-        confirmButtonColor: "#980B80",
+        cancelButtonColor: "#C4520F",
+        confirmButtonColor: "#F26B1D",
         backdrop: "rgba(0,0,0,0.1)",
       }).then((result) => {
         if (result.isConfirmed) {
@@ -354,8 +354,8 @@ window.addEventListener("message", function (event) {
         showCancelButton: false,
         allowOutsideClick: false,
         confirmButtonText: "OK",
-        cancelButtonColor: "#DD6B55",
-        confirmButtonColor: "#980B80",
+        cancelButtonColor: "#C4520F",
+        confirmButtonColor: "#F26B1D",
         backdrop: "rgba(0,0,0,0.1)",
       }).then((result) => {
         if (back_url) {

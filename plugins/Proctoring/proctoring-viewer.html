@@ -72,7 +72,12 @@
           );
         });
 
-        document.getElementById("proctoringPlayer").srcObject = stream;
+        // The window must not show what is being recorded of the screen: it is on the screen, so it would film itself over and over. Only the camera is shown.
+        if (cameraStream) {
+          document.getElementById("proctoringPlayer").srcObject = new MediaStream(cameraStream.getVideoTracks());
+        } else {
+          document.getElementById("proctoringPlayer").style.display = "none";
+        }
         mediaRecorder = new MediaRecorder(stream, {
           mimeType: 'video/webm;codecs=vp9,opus',
           videoBitsPerSecond: 500000,

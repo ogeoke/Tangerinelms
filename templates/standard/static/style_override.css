@@ -10119,3 +10119,11 @@ body.light-skin .dataTables_scrollBody table.dataTable thead th .dataTables_sizi
     left: 0;
   }
 }
+
+/* result page at the end of a test: status, score tiles */
+.tr-page .tr-final { padding: 22px; }
+.tr-page .tr-final .tr-pill { font-size: 15px; padding: 5px 16px; margin: 0 0 16px; }
+.tr-page .tr-final-summary { margin: 0 0 4px; }
+.tr-page .tr-final-summary .tr-stat strong { font-size: 24px; font-weight: 700; color: #0f172a; }
+.tr-page .tr-final-summary .tr-stat span { font-size: 13px; font-weight: 600; color: #6b7280; }
+.tr-page .tr-final p { margin: 12px 0 0; }

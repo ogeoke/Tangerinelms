@@ -38,5 +38,10 @@ foreach (['lms', 'lms_user'] as $layout) {
     $check("layout $layout: the stylesheet address changes every day, so a returning learner gets new rules", strpos($read('templates/standard/layout/' . $layout . '.html.twig'), 'style_override.css?v={{ Template_getVersion() }}.{{ "now"|date("Ymd") }}') !== false);
 }
 
+$viewer = $read('plugins/Proctoring/proctoring-viewer.html');
+$check('preview window: it never shows the recorded screen (it is on the screen and would film itself); only the camera', strpos($viewer, 'getElementById("proctoringPlayer").srcObject = stream') === false && strpos($viewer, 'new MediaStream(cameraStream.getVideoTracks())') !== false);
+$test = $read('appLms/modules/test/do.test.php');
+$check('result page: status and figures are in a card with tiles, and the card is closed', strpos($test, 'tr-card tr-final') !== false && substr_count($test, 'tr-final-summary') === 2 && strpos($test, "add('</div></div>', 'content');   // the card") !== false);
+
 echo $failed === 0 ? "all proctoring flow checks passed\n" : "$failed failed\n";
 exit($failed === 0 ? 0 : 1);

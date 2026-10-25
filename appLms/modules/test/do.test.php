@@ -1391,11 +1391,14 @@ function showResult($object_test, $id_param)
     $GLOBALS['page']->add(
     // getTitleArea($lang->def('_TITLE').' : '.$test_info['title'], 'test', $lang->def('_TEST_INFO'))
         getTitleArea($test_info['title'], 'test', $lang->def('_TEST_INFO'))
-        . '<div class="std_block">'
-        . ($next_status == 'failed'
-            ? '<b>' . $lang->def('_TEST_FAILED') . '</b>'
-            : $lang->def('_TEST_COMPLETED'))
-        . '<br />', 'content');
+        . '<div class="std_block"><div class="tr-page"><div class="tr-card tr-final">'
+        . '<span class="tr-pill ' . ($next_status == 'failed' ? 'is-failed' : 'is-passed') . '">'
+        . ($next_status == 'failed' ? $lang->def('_TEST_FAILED') : $lang->def('_TEST_COMPLETED'))
+        . '</span>', 'content');
+    // the figures of the result, one tile each
+    $tile = static function ($label, $value) {
+        return '<div class="tr-stat"><span>' . rtrim(trim($label), ':') . '</span><strong>' . $value . '</strong></div>';
+    };
 
     if ($next_status != 'failed') {
         $event = [
@@ -1515,23 +1518,21 @@ function showResult($object_test, $id_param)
 	WHERE idTrack = '" . (int) $id_track . "'"));
 
     if ($test_info['show_score'] && $test_info['point_type'] != '1') {
-        $GLOBALS['page']->add('<span class="test_score_note">' . $lang->def('_TEST_TOTAL_SCORE') . '</span> ' . ($point_do + $bonus_score) . ' / ' . $max_score . '<br />', 'content');
-        //$GLOBALS['page']->add('<span class="test_score_note">' . $lang->def('_TEST_TOTAL_SCORE') . '</span> ' . ($point_do + $bonus_score) . ' / 100<br />', 'content');
-        if ($num_manual != 0 && $score_status != 'valid') {
-            $GLOBALS['page']->add('<br />'
-                . '<span class="test_score_note">' . $lang->def('_TEST_MANUAL_SCORE') . '</span> ' . $manual_score . ' ' . $lang->def('_TEST_SCORES') . '<br />', 'content');
-        }
+        $tiles = $tile($lang->def('_TEST_TOTAL_SCORE'), ($point_do + $bonus_score) . ' / ' . $max_score);
         if ($test_info['point_required'] != 0) {
-            $GLOBALS['page']->add('<br />'
-                . '<span class="test_score_note">' . $lang->def('_TEST_REQUIREDSCORE_RESULT') . '</span> ' . $test_info['point_required'] . '<br />', 'content');
+            $tiles .= $tile($lang->def('_TEST_REQUIREDSCORE_RESULT'), $test_info['point_required']);
         }
+        if ($num_manual != 0 && $score_status != 'valid') {
+            $tiles .= $tile($lang->def('_TEST_MANUAL_SCORE'), $manual_score . ' ' . $lang->def('_TEST_SCORES'));
+        }
+        $GLOBALS['page']->add('<div class="tr-summary tr-final-summary">' . $tiles . '</div>', 'content');
     }
     if ($test_info['show_score'] && $test_info['point_type'] == '1') {
-        $GLOBALS['page']->add('<span class="test_score_note">' . $lang->def('_TEST_TOTAL_SCORE') . '</span> ' . $save_score . ' %' . '<br />', 'content');
+        $tiles = $tile($lang->def('_TEST_TOTAL_SCORE'), $save_score . ' %');
         if ($num_manual != 0) {
-            $GLOBALS['page']->add('<br />'
-                . '<span class="test_score_note">' . $lang->def('_TEST_MANUAL_SCORE') . '</span> ' . $manual_score . ' ' . $lang->def('_TEST_SCORES') . '<br />', 'content');
+            $tiles .= $tile($lang->def('_TEST_MANUAL_SCORE'), $manual_score . ' ' . $lang->def('_TEST_SCORES'));
         }
+        $GLOBALS['page']->add('<div class="tr-summary tr-final-summary">' . $tiles . '</div>', 'content');
     }
     if ($test_info['show_score_cat']) {
         /*
@@ -1621,7 +1622,7 @@ function showResult($object_test, $id_param)
             $GLOBALS['page']->add($eventResult['scoreCategoryTable'], 'content');
         }
     }
-    $GLOBALS['page']->add('<br /><br />', 'content');
+    $GLOBALS['page']->add('</div></div>', 'content');   // the card and the page of the result
 
     //--- if chart visualization enabled, then show it ---------------------------
 

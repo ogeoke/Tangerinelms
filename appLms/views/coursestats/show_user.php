@@ -233,9 +233,20 @@ $(function() {
             }
         });
 
+        // the total access time and the score go on the same row as the last session
+        var extra = [];
+        if (data.totaltime) {
+            extra.push('<div class="cs-detail"><span><?php echo addslashes(Lang::t('_ACCESS_TOTAL_TIME', 'standard')); ?></span><strong>' + esc(data.totaltime) + '</strong></div>');
+        }
+        if (data.score !== null && data.score !== undefined && data.score !== '') {
+            extra.push('<div class="cs-detail"><span><?php echo addslashes(Lang::t('_SCORE', 'standard')); ?></span><strong>' + esc(data.score) + '</strong></div>');
+        }
         var html = '<div class="cs-details">';
         if (!attempts.length) {
             html += '<p class="cs-muted">No sessions recorded for this learning object.</p>';
+            if (extra.length) {
+                html += '<div class="cs-details-grid">' + extra.join('') + '</div>';
+            }
         }
         $.each(attempts, function(i, a) {
             html += '<div class="cs-details-grid">' +
@@ -244,18 +255,9 @@ $(function() {
                 '<div class="cs-detail"><span>Session end</span><strong>' + esc(a.end || '-') + '</strong></div>' +
                 '<div class="cs-detail"><span>Duration</span><strong>' + esc(a.duration || 'Not recorded') + '</strong></div>' +
                 '<div class="cs-detail"><span>Result</span><strong>' + esc(a.result ? a.result.charAt(0).toUpperCase() + a.result.slice(1) : '-') + '</strong></div>' +
+                (i === attempts.length - 1 ? extra.join('') : '') +
                 '</div>';
         });
-        var extra = [];
-        if (data.totaltime) {
-            extra.push('<div class="cs-detail"><span><?php echo addslashes(Lang::t('_ACCESS_TOTAL_TIME', 'standard')); ?></span><strong>' + esc(data.totaltime) + '</strong></div>');
-        }
-        if (data.score !== null && data.score !== undefined && data.score !== '') {
-            extra.push('<div class="cs-detail"><span><?php echo addslashes(Lang::t('_SCORE', 'standard')); ?></span><strong>' + esc(data.score) + '</strong></div>');
-        }
-        if (extra.length) {
-            html += '<div class="cs-details-grid cs-details-extra">' + extra.join('') + '</div>';
-        }
         return html + '</div>';
     }
 

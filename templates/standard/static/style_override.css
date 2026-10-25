@@ -9714,3 +9714,4 @@ div.card.mb-4.fm-post { border: 1px solid #e5e7eb !important; border-style: soli
 .cert-page .dataTables_info { font-size: 15px; font-weight: 400; color: #111827; }
 .cert-page .cert-tabs > li > a, .std_block.cert-page ul.cert-tabs > li > a { font-size: 16px !important; }
 .cert-page .cert-note, .cert-subtitle { font-size: 16px; font-weight: 400; }
+.cs-details-grid { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }

@@ -10,6 +10,12 @@ Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type
 
 ## 2026-10-25
 
+### Course statistics: details of a learning object on one row
+- **What.** In *User learning activity*, the opened details of a learning object showed *Total access time* (and *Score*) in a second box with empty space. They are now in the same row as session start, session end, duration and result (for a learner with several sessions, on the row of the last session). The row wraps by itself on narrow screens.
+- **Where.** `appLms/views/coursestats/show_user.php` (`detailsHtml()` script), `templates/standard/static/style_override.css` (`.cs-details-grid`, appended).
+- **Database / audit log / texts.** None.
+- **Tested.** In the browser with the admin's activity in the Marriage Course: the rows have five items in one grid row. Not checked: a learner with several sessions of one object, phone width.
+
 ### My certificates, meta-certificates and Profile photo in the new look
 - **What.** *My certificates* (both tabs: Certificates and Meta-certificate) follow the new design: heading and subtitle, icon tabs, a card with the title and count, a search box at the top right, the table, "Showing 1 - n of n". The table uses the same type and spacing as the other restyled tables of the LMS (course statistics): 15px, bold headings, regular cells. PDF and PNG are outlined green buttons; the LinkedIn buttons (*Add to LinkedIn*, *Share a post*, *Copy link*) are in the same style below them (course certificates only). The *Profile photo* page: back link, heading, card with the current photo (initials in a circle when there is none) and the upload box with the chosen file name and a live preview, Save changes, Cancel, Delete photo.
 - **Where.** `appLms/views/mycertificate/show.php`, `appLms/models/MycertificateLms.php` (`shareButtons()`, button markup), `lib/lib.user_profile.php` (`modAvatarGui()`; the copy in `appLms/lib/` is not the one used), `templates/standard/static/style_override.css` (blocks `.cert-*` and `.photo-*`, appended). Icons: Lucide; the LinkedIn mark is an inline SVG because current Lucide has no brand icons.

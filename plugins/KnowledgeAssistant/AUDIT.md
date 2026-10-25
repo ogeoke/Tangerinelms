@@ -49,6 +49,8 @@ The first column is checked by a test: an event type in the code that is not lis
 | `course_creator.request_failed` | ai | failed or denied | an AI request of the Course Creator failed, or the AI or an hourly limit refused it | feature, reason code, course |
 | `course_creator.error` | course | failed | an unexpected error in a Course Creator request | the kind of error, the feature |
 | `course_creator.access_denied` | security | denied | someone without the permission asked for a Course Creator page or action | which feature |
+| `course_help.request_failed` | ai | failed or denied | a question, practice quiz or summary of the course help failed, or the AI or a limit refused it | feature (chat, quiz, summary), reason code, course (never what was asked or answered) |
+| `knowledge_assistant.request_failed` | ai | failed or denied | a question to the Knowledge Assistant failed, or the AI or a limit refused it | feature, reason code |
 | `admin_insights.report_run` | report | success | a report was run (from a question or from the list) | report, options, number of rows |
 | `admin_insights.report_downloaded` | report | success | a report was downloaded as CSV | report, options, number of rows |
 | `admin_insights.declined` | report | success | a question no report could answer | the length of the question |
@@ -70,6 +72,7 @@ The first column is checked by a test: an event type in the code that is not lis
 
 ## Not recorded, on purpose
 
+- **Each successful question to a chat.** Every use of a chat would fill the log and say who asked what about; the number of calls and tokens of each feature is already in the AI usage screen. Only failures and refusals are recorded (`course_help.request_failed`, `knowledge_assistant.request_failed`), as a reason code.
 - **What learners ask the course help, and what it answers.** That is private, and an audit log is read by many. The course help keeps, apart from the learner's own chats, only counts of use (`knowledge_course_events`) and the tokens (Usage and limits tab). The one exception is the optional list of unanswered questions, kept cleaned and without who asked, only when the platform sets a number of days; it is changed and deleted through the events above.
 - **A learner's chat in a course** (what they asked and were answered, kept so that a follow-up is understood) is theirs alone: no administrator and no report sees it, and the audit log does not record it. See `PRIVACY.md`.
 - **The mobile API** (`/api/course-assistant`) is the same service as the web panel and is recorded the same way: not at all, for the reasons above.

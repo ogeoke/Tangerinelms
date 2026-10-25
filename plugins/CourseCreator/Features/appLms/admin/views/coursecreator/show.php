@@ -66,40 +66,50 @@ echo '<div class="cc-head">' . getContentHeader($ccTitle, []) . '<a class="cc-ba
         </a>
     </div>
 <?php } elseif ($overview === null) { ?>
-    <?php if ((int)($into ?? 0) > 0) { ?>
-        <p><strong><?= $tr('Lessons for the course "{course}"', ['{course}' => $e($intoName)]) ?></strong> <?= $tr('Describe what the lessons should teach. The AI plans them, you edit them like in a course authoring tool, and they are added to this course as one SCORM package. Nothing is added until you press the button at the end.') ?></p>
-    <?php } ?>
-    <p><?= $tr('The AI plans a whole new course for you to edit: title, description, objectives, modules and lessons. Everything it writes is a draft. You read it, change it, and only then create the course. For a course you already have, open its test or FAQ: each has an AI button.') ?></p>
     <?php if ($canCreate) { ?>
-        <section class="cc-section">
+        <p class="cc-banner"><span class="cc-banner__i" aria-hidden="true">i</span> <?= $tr('AI content is a draft. Review and edit it before adding it to your course.') ?></p>
+        <div class="cc-aigrid cc-aigrid--plan">
+        <section class="cc-card">
             <h2><?= $tr('Describe the course') ?></h2>
             <form method="post" action="index.php?r=alms/coursecreator/newcourse" id="cc-newcourse">
                 <input type="hidden" name="token" value="<?= $e($token) ?>">
                 <?php if ((int)($into ?? 0) > 0) { ?><input type="hidden" name="into_course" value="<?= (int)$into ?>"><?php } ?>
-                <p><label for="cc-brief"><strong><?= $tr('What is the course about?') ?></strong> <?= $tr('What should people be able to do after it?') ?></label></p>
-                <textarea name="brief" id="cc-brief" rows="4" class="form-control" maxlength="2000" required></textarea>
-                <div class="cc-row">
-                    <label><span class="cc-labeltext"><?= $tr('Who is it for?') ?> <?= $tip($tr('Optional. The AI chooses words and examples that suit these people, for example new staff or managers.')) ?></span> <input type="text" name="audience" class="form-control" style="width:320px" maxlength="120" placeholder="<?= $ta('for example: new warehouse staff') ?>"></label>
-                    <label><span class="cc-labeltext"><?= $tr('Level') ?> <?= $tip($tr('How much the learners already know. Beginner explains from the start, Advanced assumes experience.')) ?></span>
-                        <select name="level" class="form-control" style="width:auto">
+                <label class="cc-field" for="cc-brief"><span class="cc-labeltext"><?= $tr('Course topic and learning outcomes') ?> <?= $tip($tr('What the course is about, and what people should be able to do after it.')) ?></span></label>
+                <textarea name="brief" id="cc-brief" rows="3" class="form-control" maxlength="2000" required></textarea>
+                <div class="cc-plangrid">
+                    <label class="cc-field cc-field--wide"><span class="cc-labeltext"><?= $tr('Who is it for?') ?> <?= $tip($tr('Optional. The AI chooses words and examples that suit these people, for example new staff or managers.')) ?></span> <input type="text" name="audience" class="form-control" maxlength="120" placeholder="<?= $ta('for example: new warehouse staff') ?>"></label>
+                    <label class="cc-field"><span class="cc-labeltext"><?= $tr('Level') ?> <?= $tip($tr('How much the learners already know. Beginner explains from the start, Advanced assumes experience.')) ?></span>
+                        <select name="level" class="form-control">
                             <?php foreach ($courseLevels as $level) { ?>
                                 <option value="<?= $e($level) ?>"<?= $level === 'intermediate' ? ' selected' : '' ?>><?= $e(ucfirst($level)) ?></option>
                             <?php } ?>
                         </select>
                     </label>
-                    <label><span class="cc-labeltext"><?= $tr('Modules') ?> <?= $tip($tr('A module is a group of lessons on one theme. The AI plans this many; you can add, remove or rename them afterwards.')) ?></span> <input type="number" name="modules" value="3" min="1" max="10" class="form-control" style="width:90px"></label>
-                    <label><span class="cc-labeltext"><?= $tr('Lessons in each') ?> <?= $tip($tr('How many lessons the AI plans in every module. You write each lesson next, and can change the plan first.')) ?></span> <input type="number" name="lessons" value="3" min="1" max="5" class="form-control" style="width:90px"></label>
+                    <label class="cc-field"><span class="cc-labeltext"><?= $tr('Modules') ?> <?= $tip($tr('A module is a group of lessons on one theme. The AI plans this many; you can add, remove or rename them afterwards.')) ?></span> <input type="number" name="modules" value="3" min="1" max="10" class="form-control"></label>
+                    <label class="cc-field"><span class="cc-labeltext"><?= $tr('Lessons per module') ?> <?= $tip($tr('How many lessons the AI plans in every module. You write each lesson next, and can change the plan first.')) ?></span> <input type="number" name="lessons" value="3" min="1" max="5" class="form-control"></label>
                 </div>
-                <p><label class="cc-check"><input type="checkbox" name="lock" value="1" checked> <span class="cc-labeltext"><?= $tr('Lock the lessons in order') ?> <?= $tip($tr('Learners must finish each lesson before the next one opens, in the menu and with the Next button. They can always go back. You can change this later in the editor.')) ?></span></label></p>
-                <p><label for="cc-material"><strong><?= $tr('Your own material') ?></strong> <?= $tr('(optional, up to 20,000 characters). If you paste text here, the course follows it and does not add facts from outside. If you leave it empty the AI writes from general knowledge, so check the facts.') ?></label></p>
-                <textarea name="material" id="cc-material" rows="5" class="form-control" maxlength="20000"></textarea>
-                <p style="margin-top:12px"><button type="submit" class="forma-button"><?= $tr('Plan the course') ?></button></p>
-                <p class="cc-note"><?= $tr('First you get a plan (title, modules, lesson titles) that you can change. The lessons are written next, one at a time. The course is created only when you click Create.') ?></p>
+                <label class="cc-check cc-check--lock"><input type="checkbox" name="lock" value="1" checked> <span><span class="cc-labeltext"><?= $tr('Lock the lessons in order') ?> <?= $tip($tr('Learners must finish each lesson before the next one opens, in the menu and with the Next button. They can always go back. You can change this later in the editor.')) ?></span><small><?= $tr('Learners complete lessons in sequence.') ?></small></span></label>
+                <p class="cc-paste"><label for="cc-material"><strong><?= $tr('Your source material') ?></strong></label> <span class="cc-pill cc-pill--soft"><?= $tr('Optional') ?></span></p>
+                <textarea name="material" id="cc-material" rows="4" class="form-control" maxlength="20000" oninput="document.getElementById('cc-material-count').textContent = this.value.length.toLocaleString('en-US') + ' / 20,000'" placeholder="<?= $ta('Paste reference material for this course...') ?>"></textarea>
+                <p class="cc-card__foot"><span><?= $tr('When provided, the course uses only your material. Without it, AI uses general knowledge, so check the facts.') ?></span> <span id="cc-material-count" aria-live="off">0 / 20,000</span></p>
+                <p class="cc-actions"><button type="submit" class="forma-button"><?= $tr('Plan the course') ?></button></p>
             <?= \Plugin\KnowledgeAssistant\Core\Support\Signature::field() ?></form>
         </section>
 
+        <aside class="cc-card cc-steps">
+            <h2><?= $tr('From plan to SCORM') ?></h2>
+            <ol class="cc-steplist">
+                <li><span class="cc-stepno">1</span><div><strong><?= $tr('Plan') ?></strong><span><?= $tr('Review the title, description, objectives, modules, and lesson outline.') ?></span></div></li>
+                <li><span class="cc-stepno">2</span><div><strong><?= $tr('Edit') ?></strong><span><?= $tr('Write and refine lessons one at a time.') ?></span></div></li>
+                <li><span class="cc-stepno">3</span><div><strong><?= $tr('Add to course') ?></strong><span><?= $tr('Add the finished lessons as one SCORM package.') ?></span></div></li>
+            </ol>
+            <p class="cc-callout cc-callout--ok"><span class="cc-banner__i" aria-hidden="true">&#10003;</span> <span><?= $tr('Nothing is added until you confirm the final action.') ?></span></p>
+            <p class="cc-callout cc-callout--info"><span class="cc-banner__i" aria-hidden="true">i</span> <span><?= $tr('For test questions or FAQs in an existing course, use the AI button in the test or FAQ area.') ?></span></p>
+        </aside>
+        </div>
+
         <?php if ($openCourses) { ?>
-            <section class="cc-section">
+            <section class="cc-card cc-drafts">
                 <h2><?= $tr('Your course drafts in progress') ?></h2>
                 <ul>
                     <?php foreach ($openCourses as $d) { ?>

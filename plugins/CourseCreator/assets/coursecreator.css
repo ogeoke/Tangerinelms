@@ -105,3 +105,23 @@
 .cc-page .cc-tip__bubble { max-width: calc(100vw - 2rem); }
 .cc-page .cc-aigrid .cc-card + .cc-card .cc-tip__bubble,
 .cc-page .cc-row label:nth-last-child(-n+2) .cc-tip__bubble { left: auto; right: -6px; }
+
+/* the planner of an AI SCORM course: the description on the left, the steps on the right */
+.cc-page .cc-aigrid--plan { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
+.cc-page .cc-field { display: block; margin: 0 0 .2rem; font-weight: 600; }
+.cc-page .cc-field .form-control, .cc-page .cc-card > form > textarea { width: 100%; box-sizing: border-box; margin-top: .3rem; }
+.cc-page .cc-plangrid { display: grid; grid-template-columns: 2fr 1.2fr .8fr 1fr; gap: .8rem; margin: .9rem 0; align-items: end; }
+.cc-page .cc-plangrid .cc-field { margin: 0; }
+.cc-page .cc-check--lock { display: flex; gap: .6rem; align-items: flex-start; margin: .2rem 0 1rem; }
+.cc-page .cc-check--lock small { display: block; color: #526058; font-weight: 400; margin-top: 2px; }
+.cc-page .cc-steplist { list-style: none; margin: .6rem 0 1.1rem; padding: 0; display: grid; gap: 1.1rem; }
+.cc-page .cc-steplist li { display: flex; gap: .9rem; align-items: flex-start; }
+.cc-page .cc-steplist li > div { display: flex; flex-direction: column; gap: 2px; }
+.cc-page .cc-steplist li > div > span { color: #526058; }
+.cc-page .cc-stepno { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; background: #e3f0e6; color: var(--color-primary, #2f5d34); font-weight: 700; }
+.cc-page .cc-callout--ok, .cc-page .cc-callout--info { border: 0; border-radius: 8px; padding: .8rem 1rem; align-items: center; }
+.cc-page .cc-callout--ok { background: #e7f3ea; color: #26402f; }
+.cc-page .cc-callout--info { background: #eef2f6; }
+.cc-page .cc-drafts { margin-top: 1rem; }
+@media (max-width: 900px) { .cc-page .cc-aigrid--plan { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) { .cc-page .cc-plangrid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .cc-page .cc-field--wide { grid-column: 1 / -1; } }

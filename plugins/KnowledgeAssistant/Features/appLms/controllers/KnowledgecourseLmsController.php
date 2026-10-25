@@ -64,9 +64,11 @@ class KnowledgecourseLmsController extends LmsController
         } catch (InvalidArgumentException $e) {
             $this->respond($emitter, 'error', ['success' => false, 'message' => \Plugin\KnowledgeAssistant\Core\Support\Text::message($e->getMessage())], 422);
         } catch (RuntimeException $e) {
+            $this->audit($e, $mode);
             $this->respond($emitter, 'error', ['success' => false, 'message' => \Plugin\KnowledgeAssistant\Core\Support\Text::message($e->getMessage())], 409);
         } catch (Throwable $e) {
             $this->logError($e);
+            $this->audit($e, $mode);
             $this->respond($emitter, 'error', ['success' => false, 'message' => \Plugin\KnowledgeAssistant\Core\Support\Text::t('The course help could not answer right now. Please try again later.')], 503);
         }
     }
@@ -118,6 +120,14 @@ class KnowledgecourseLmsController extends LmsController
         header('Content-Type: application/json; charset=utf-8');
         echo json_encode($payload);
         exit;
+    }
+
+    /** an AI request of the course help (a question, a practice quiz, a summary) that failed or was refused by a limit: the kind and the reason as a code, never what was asked or answered */
+    private function audit(Throwable $e, string $mode): void
+    {
+        if ($e instanceof \Plugin\KnowledgeAssistant\Core\Ai\AiException || stripos($e->getMessage(), 'Too many') === 0 || !($e instanceof RuntimeException)) {
+            \Plugin\KnowledgeAssistant\Core\Audit\AiAudit::failed('Course Help Request Failed', 'course_help.request_failed', in_array($mode, ['quiz', 'summary'], true) ? $mode : 'chat', $e, [], ['course', $this->courseId() ?: null, 'Course help', 'Course']);
+        }
     }
 
     private function logError(Throwable $e): void

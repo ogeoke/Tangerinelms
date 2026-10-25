@@ -127,6 +127,14 @@ class KnowledgeassistantLmsController extends LmsController
         $this->json(['success' => true, 'data' => ['status' => $archived ? 'archived' : 'active', 'conversations' => $items]]);
     }
 
+    /** a question to the Knowledge Assistant that failed or was refused by a limit: the reason as a code, never the question or the answer */
+    private function auditAsk(Throwable $e): void
+    {
+        if ($e instanceof \Plugin\KnowledgeAssistant\Core\Ai\AiException || stripos($e->getMessage(), 'Too many') === 0 || !($e instanceof RuntimeException)) {
+            \Plugin\KnowledgeAssistant\Core\Audit\AiAudit::failed('Knowledge Assistant Request Failed', 'knowledge_assistant.request_failed', 'chat', $e, [], ['knowledge_assistant', null, 'Knowledge Assistant', 'Knowledge AI Assistant']);
+        }
+    }
+
     public function ask()
     {
         // stream=1: the answer arrives piece by piece as server-sent events, when the site allows it; otherwise the whole answer, as ever
@@ -139,9 +147,11 @@ class KnowledgeassistantLmsController extends LmsController
         } catch (InvalidArgumentException $e) {
             $this->respond($emitter, 'error', ['success' => false, 'message' => \Plugin\KnowledgeAssistant\Core\Support\Text::message($e->getMessage())], 422);
         } catch (RuntimeException $e) {
+            $this->auditAsk($e);
             $this->respond($emitter, 'error', ['success' => false, 'message' => \Plugin\KnowledgeAssistant\Core\Support\Text::message($e->getMessage())], 409);
         } catch (Throwable $e) {
             $this->logError($e);
+            $this->auditAsk($e);
             $this->respond($emitter, 'error', ['success' => false, 'message' => \Plugin\KnowledgeAssistant\Core\Support\Text::t('The assistant could not answer right now. Please try again later.')], 503);
         }
     }

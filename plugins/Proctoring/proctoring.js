@@ -107,8 +107,8 @@ function stopTestandEndRecording() {
   }
 }
 
+// one listener for the messages of the recording window (it used to be registered inside itself: every message added a listener, so the last message was handled once more each time)
 window.addEventListener("message", function (event) {
-  window.addEventListener("message", function (event) {
     if (event.origin !== window.location.origin) {
       console.warn("Rejected postMessage from unauthorized origin:", event.origin);
       return;
@@ -157,8 +157,13 @@ window.addEventListener("message", function (event) {
   });
 
 
+  // the test is submitted once, however many times the recording window reports the end
+  var testSubmittedWithRecording = false;
+
   function markLastChunkInDb(chunkIndex, sessionToken) {
+    if (testSubmittedWithRecording) { return; }
     if (chunkIndex > 0) {
+      testSubmittedWithRecording = true;
       $.ajax({
         type: "POST",
         url: "ajax.server.php?r=lms/proctoring/saveChunkPath",
@@ -195,6 +200,7 @@ window.addEventListener("message", function (event) {
             var notification = new SpeechSynthesisUtterance("Recording stopped");
             speechSynthesis.speak(notification);
           } else {
+            testSubmittedWithRecording = false;
             handleErrors(
                 "Error sending the recorded video:",
                 jsonResponse.message,
@@ -204,12 +210,14 @@ window.addEventListener("message", function (event) {
           }
         },
         error: function (xhr, status, error) {
+          testSubmittedWithRecording = false;
           handleErrors("Error sending the recorded video:", status);
           var notification = new SpeechSynthesisUtterance("There is a problem");
           speechSynthesis.speak(notification);
         },
       });
     } else {
+      testSubmittedWithRecording = false;
       handleErrors("Error sending the recorded video:", status);
       var notification = new SpeechSynthesisUtterance("There is a problem");
       speechSynthesis.speak(notification);
@@ -367,7 +375,10 @@ window.addEventListener("message", function (event) {
   }
 
 
+  var proctoringViolationsStarted = false;
   function startProctoringViolations() {
+    if (proctoringViolationsStarted) { return; }
+    proctoringViolationsStarted = true;
 
     if (tabswitchDetection) {
       activateTabSwitchDetection();
@@ -844,4 +855,3 @@ window.addEventListener("message", function (event) {
     }
   }
 
-});

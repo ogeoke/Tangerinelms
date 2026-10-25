@@ -52,8 +52,23 @@ class ProctoringController extends LmsController
         if ($id <= 0 || $user->isAnonymous()) {
             $this->stop(401, 'Authentication required.');
         }
+        $this->releaseSession();
 
         return $id;
+    }
+
+    /**
+     * The recording is uploaded in pieces of up to 10 MB while the learner goes on with the test. A session is locked for the whole of a request, so a long
+     * upload made the next page of the test (or the submit) wait for it. The user is known by now and these endpoints write nothing to the session, so the
+     * lock is let go (the session opens again by itself if something reads it later).
+     */
+    private function releaseSession(): void
+    {
+        try {
+            \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->save();
+        } catch (\Throwable $e) {
+            // nothing to release
+        }
     }
 
     /** the attempt must be the signed-in learner's own: the answer to anything else is 403 and nothing is written */
@@ -427,8 +442,12 @@ class ProctoringController extends LmsController
         $idTrack = sanitizeInt($_POST['idTrack']);
         $sessionToken = $this->sanitizeInput($_POST['sessionToken']);
         $filePath =  _folder_files_.'/' ._folder_files_lms_ .'/proctoring/tmp/'.$idTrack. '/'  . $sessionToken;
-        $query = "INSERT INTO core_chunk_path (idTrack, session_token, file_path) VALUES ('".$idTrack ."','".  $sessionToken . "', '" .  $filePath . "')";
-        sql_query($query);
+        // the browser may report the end of a recording more than once: one row per attempt and recording, so the merge job does not run for each
+        $known = sql_query("SELECT id FROM core_chunk_path WHERE idTrack = " . $idTrack . " AND session_token = '" . sql_escape_string($sessionToken) . "'");
+        if (!($known && sql_fetch_assoc($known))) {
+            $query = "INSERT INTO core_chunk_path (idTrack, session_token, file_path) VALUES ('".$idTrack ."','".  $sessionToken . "', '" .  $filePath . "')";
+            sql_query($query);
+        }
         echo json_encode(['success' => true]);
     }
     private function saveChunkToDisk() {

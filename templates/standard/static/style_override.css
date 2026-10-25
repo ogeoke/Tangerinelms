@@ -10098,3 +10098,24 @@ body.light-skin .dataTables_scrollBody table.dataTable thead th .dataTables_sizi
 .proc-page .proc-wide { grid-column: 1 / -1; max-width: 520px; }
 .proc-page .proc-rules { margin-top: 10px; }
 .proc-page .proc-save { margin: 4px 0 8px; }
+
+/* test page: the invisible checkbox/radio must sit exactly over the box that is drawn for it. A global rule ([type="checkbox"] 18px, position unset) had moved the real input away from the drawn box, so a click on the box hit nothing and only a click on the answer text ticked it. */
+.test_answer_space .answer_question .input-wrapper input[type="checkbox"],
+.test_answer_space .answer_question .input-wrapper input[type="radio"] {
+  position: absolute !important;
+  top: -3px;
+  left: 30px;
+  width: 20px !important;
+  height: 20px !important;
+  margin: 0 !important;
+  opacity: 0;
+  cursor: pointer;
+  z-index: 5;
+}
+
+@media screen and (max-width: 600px) {
+  .test_answer_space .answer_question .input-wrapper input[type="checkbox"],
+  .test_answer_space .answer_question .input-wrapper input[type="radio"] {
+    left: 0;
+  }
+}

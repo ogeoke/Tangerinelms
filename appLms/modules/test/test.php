@@ -1524,7 +1524,9 @@ function modassignpoint()
             . Form::getHidden('point_manual', 'point_assignement', 2)
             . Form::getButton('setpoint', 'setpoint', $lang->def('_TEST_BACK_TO_SETTIME'), 'forma-button')
             . Form::getButton('back_to_home', 'back_to_home', $lang->def('_SAVE'), 'forma-button')
-            . Form::closeButtonSpace(),
+            . Form::closeButtonSpace()
+            // the form opened above must be closed here, as in the other branch: left open it took in the hidden required fields of the page layout, and the browser then refused to submit it (both buttons did nothing)
+            . '</form>',
             'content'
         );
     }

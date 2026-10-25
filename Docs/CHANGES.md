@@ -10,6 +10,17 @@ Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type
 
 ## 2026-10-25
 
+### Audit log of the report builder: the missing events
+- **Already recorded before (8 Oct):** `report.created`, `report.updated` (with the changes), `report.deleted`, `report.exported` (HTML, CSV, XLS), `report.downloaded` (a generated file), `report.generation_requested`, `report.sharing_changed`, `report.schedule_created`, `report.schedule_updated`, `report.schedule_deleted`, `report.schedule_status_changed`.
+- **Added now:**
+  - `report.viewed`: a report was opened on the screen (a saved one, or a preview before saving: context "Saved"). Who opened which report, never what it shows.
+  - `report.send_requested`: someone pressed "send me this report by e-mail" (also when one was already waiting).
+  - `report.generated` and `report.generation_failed`: the scheduler made (or could not make) the files of a queued report (number of files; for a failure the kind of error, never its message). Actor: `scheduler`.
+  - `report.schedule_sent`: the scheduled e-mails of a report went out: how many were sent, how many failed, and whether as a link or an attachment (never the addresses). The result is success, partial (some failed) or failed (none sent). Actor: `scheduler`.
+- **Where.** `appLms/lib/lib.report.php` (`report_audit_event()` can now take a result such as partial, and an actor for jobs nobody started), `appLms/admin/modules/report/report.php` (`report_show_results()`, `send_email()`), `cron/cron.report_queue.php`, `cron/cron.report.php` (both now load `lib.report.php`).
+- **Database / texts.** None.
+- **Tested.** The four cron-style events were written the way the cron files write them (a script booted like the cron job) and read back from the audit log: the actor `scheduler`, the result and the context are right; the test rows were removed. **Not tested:** `report.viewed` and `report.send_requested` in the browser (the builder page shows nothing for my test user inside a course, so they were written but not exercised), and a real run of the two cron jobs (they would send real e-mails). The audit log lists them in the Activity Logs under the category "report".
+
 ### Reports home page and ten new ready-made reports
 - **What.** *Reports* in the admin menu now opens a home page (`alms/reportshome/show`): **Build your own report** (Create a report, Saved reports and a note on the three kinds), and **Ready-made reports** in six groups with a search box, each card opening that report in Admin Insights. The report builder of the LMS is **not changed** and still makes, saves, schedules and exports reports as before. Ten new ready-made reports (also available to the Admin Insights question box, because the AI chooses from the same list): progress per learner, started but not finished, new learners, active learners, courses nobody takes, test results, questions learners get wrong, certificates issued, completed without a certificate, progress per group. They are 19 reports in all.
 - **Where.** `plugins/AdminInsights/`: `src/Report/ExtraReports.php` (new, the ten queries), `src/Report/Reports.php` and `Catalogue.php`, `Features/appLms/admin/controllers/ReportshomeAlmsController.php`, `views/reportshome/show.php`, `models/ReportshomeAlms.php`, `assets/reportshome.css`, `Plugin.php` (the route and `placeReportsHome()`), `AdmininsightsAlmsController::show()` (reads `?report=id`, only an id of the list), `views/admininsights/show.php` (six groups, icons, texts), `README.md`, `tests/admin_insights.php`.

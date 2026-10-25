@@ -1080,6 +1080,10 @@ function report_show_results($idrep = false)
   $query_update = "UPDATE %lms_report_filter SET views = views+1 WHERE id_filter = '" . $idrep . "'";
   $re_update = sql_query($query_update);
 
+  // the report is opened on the screen (a saved one, or a preview before it is saved): who looked at which report, never what it shows
+  require_once _lms_ . '/lib/lib.report.php';
+  report_audit_event('Report View', $nosave > 0 ? 'Report previewed' : 'Report opened', 'report.viewed', 'report', $idrep ?: null, $filter_name, true, ['Saved' => $nosave > 0 ? 'No (preview)' : 'Yes']);
+
 
   cout(Form::openForm('user_report_columns_courses', $obj_report->jump_url));
   cout($obj_report->show_results(is_array($data) ? $data['columns_filter_category'] : null, $data));
@@ -1407,6 +1411,9 @@ function send_email($idrep)
   if ($background_task_search->num_rows == 0) {
     $recipients = [$user_id];
     report_save_schedulation($idrep, 'Send report email', 'now,', '', $recipients);
+    report_audit_event('Report Send Request', 'Report e-mail to the person who asked requested', 'report.send_requested', 'report', $idrep, getReportNameById($idrep), true, ['Recipients' => '1 (the person who asked)']);
+  } else {
+    report_audit_event('Report Send Request', 'Report e-mail requested again while one is waiting', 'report.send_requested', 'report', $idrep, getReportNameById($idrep), true, ['Already waiting' => 'Yes']);
   }
 
   Util::jump_to('index.php?modname=report&op=reportlist');

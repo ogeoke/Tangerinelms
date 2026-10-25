@@ -21,6 +21,7 @@ if (!function_exists('report_log')) {
 
 require_once _adm_ . '/lib/lib.permission.php';
 require_once _base_ . '/lib/lib.pagewriter.php';
+require_once _lms_ . '/lib/lib.report.php';
 
 $roleid = '/admin/view';
 $GLOBALS['user_roles'][$roleid] = true;
@@ -51,12 +52,15 @@ function process_report_queue($batchSize = 5, $sleepTime = 5) {
             if (!empty($filePaths)) {
                 saveReportFiles($reportQueueId, $filePaths);
                 notifyReportCreator($reportId);
+                report_audit_event('Report Generation', 'Report files generated', 'report.generated', 'report', $reportId, getReportNameById($reportId), true, ['Files' => count($filePaths), 'Run by' => 'Scheduler'], [], [], null, 'scheduler');
             } else {
                 updateReportStatus($reportQueueId, 'failed');
+                report_audit_event('Report Generation', 'Report files could not be generated', 'report.generation_failed', 'report', $reportId, getReportNameById($reportId), false, ['Run by' => 'Scheduler'], [], [], null, 'scheduler');
             }
         } catch (Exception $e) {
             report_log("Error processing report $reportId: " . $e->getMessage());
             updateReportStatus($reportQueueId, 'failed');
+            report_audit_event('Report Generation', 'Report files could not be generated', 'report.generation_failed', 'report', $reportId, getReportNameById($reportId), false, ['Run by' => 'Scheduler', 'Error' => get_class($e)], [], [], null, 'scheduler');
             $no_of_errors++;
         }
 

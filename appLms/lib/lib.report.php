@@ -16,13 +16,13 @@ defined('IN_FORMA') or exit('Direct access is forbidden.');
 /**
  * Audit event for a report (saved filter), schedule, export or generation.
  */
-function report_audit_event($action, $summary, $eventType, $type, $id, $name, $ok = true, array $context = [], array $changes = [], array $related = [])
+function report_audit_event($action, $summary, $eventType, $type, $id, $name, $ok = true, array $context = [], array $changes = [], array $related = [], $result = null, $actor = null)
 {
     $event = [
         'summary' => $ok ? $summary : $summary . ' (operation failed)',
         'event_type' => $eventType,
         'category' => 'report',
-        'result' => $ok ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+        'result' => $result !== null ? $result : ($ok ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED),
         'resource' => \FormaLms\lib\Audit\AuditLog::resource($type, $id, $name !== null ? stripslashes((string) $name) : null),
         'changes' => $changes,
         'context' => array_filter($context, static function ($value) {
@@ -31,6 +31,10 @@ function report_audit_event($action, $summary, $eventType, $type, $id, $name, $o
     ];
     if ($related) {
         $event['related'] = $related;
+    }
+    if ($actor !== null) {
+        // a job that no one started (the scheduler of the server): there is no signed-in user, so the log says who ran it
+        $event['userid'] = (string) $actor;
     }
     \FormaLms\lib\Audit\AuditLog::record($action, $event);
 }

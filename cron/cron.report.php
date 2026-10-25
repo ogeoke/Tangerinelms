@@ -38,6 +38,7 @@ if (!function_exists('report_log')) {
 require_once _adm_ . '/lib/lib.permission.php';
 require_once _base_ . '/lib/lib.pagewriter.php';
 require_once _base_ . '/lib/lib.template.php';
+require_once _lms_ . '/lib/lib.report.php';
 
 //--- here the specific code ---------------------------------------------------
 //#17598 - REPORT - CRON REPORT RICHIEDE UTENTE LOGGATO (patch)
@@ -328,6 +329,11 @@ if ($lock_stream) {
                 }
                 report_log($row['filter_name'] . ': Report generated in ' . $execution_time_secs);
 
+                // how many e-mails of this report were sent and how many failed (counted below, written to the audit log once)
+                $sent_ok = 0;
+                $sent_failed = 0;
+                $sent_as = '';
+
                 //Gets XLS size in MB
                 clearstatcache($path . $tmpfile);
                 $report_size = filesize($path . $tmpfile);
@@ -336,6 +342,7 @@ if ($lock_stream) {
                 $attachmentName = $row['filter_name'] . '.xls';
 
                 //Checks if report should be sent by link or attachment
+                $sent_as = $report_size > $report_max_email_size * 1048576 ? 'Link' : 'Attachment';
                 if ($report_size > $report_max_email_size * 1048576) {
                     $abs_report_folder = _base_ . $report_store_folder;
                     $report_url = trim($base_url, '/') . "/$report_store_folder";
@@ -396,8 +403,10 @@ if ($lock_stream) {
                         );
 
                         if (!$response[$recipient['email']]) {
+                            ++$sent_failed;
                             report_log($row['filter_name'] . ': Error while sending mail.' . $mailer->ErrorInfo);
                         } else {
+                            ++$sent_ok;
                             report_log($row['filter_name'] . ': Mail sent to ' . implode(',', $recipient));
 
                             update_schedules($schedules);
@@ -424,8 +433,10 @@ if ($lock_stream) {
                         );
 
                         if (!$response[$recipient['email']]) {
+                            ++$sent_failed;
                             report_log($row['filter_name'] . ': Error while sending mail.' . $mailer->ErrorInfo);
                         } else {
+                            ++$sent_ok;
                             report_log($row['filter_name'] . ': Mail sent to ' . implode(',', $recipient));
 
                             update_schedules($schedules);
@@ -433,6 +444,13 @@ if ($lock_stream) {
                             report_log($row['filter_name'] . ': Schedule info updated');
                         }
                     }
+                }
+
+                if ($sent_ok + $sent_failed > 0) {
+                    // never the addresses: how many, and how they were sent
+                    report_audit_event('Report Schedule Run', $sent_failed === 0 ? 'Scheduled report sent by e-mail' : 'Scheduled report sent by e-mail, some e-mails failed', 'report.schedule_sent', 'report', $row['id_filter'], $row['filter_name'], $sent_ok > 0,
+                        ['E-mails sent' => $sent_ok, 'E-mails failed' => $sent_failed ?: '', 'Sent as' => $sent_as, 'Run by' => 'Scheduler'], [], [],
+                        $sent_ok === 0 ? \FormaLms\lib\Audit\AuditLog::RESULT_FAILED : ($sent_failed > 0 ? \FormaLms\lib\Audit\AuditLog::RESULT_PARTIAL : \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS), 'scheduler');
                 }
 
                 //delete temp file

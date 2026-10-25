@@ -32,13 +32,19 @@ final class Version20261005000001 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
+        $create = 'CREATE INDEX ' . self::INDEX . ' ON ' . self::TABLE . ' (' . self::COLUMN . ')';
+        if (isMssql()) {
+            // Self-guarded, so the generated script can be run any number of times; EXEC makes the index
+            // statement compile after the column exists when everything runs as one batch.
+            $this->addSql("IF COL_LENGTH('" . self::TABLE . "', '" . self::COLUMN . "') IS NULL ALTER TABLE " . self::TABLE . ' ADD ' . self::COLUMN . ' INT NULL');
+            $this->addSql("IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = '" . self::INDEX . "' AND object_id = OBJECT_ID('" . self::TABLE . "')) EXEC('" . $create . "')");
+            return;
+        }
         if (!$this->columnExists()) {
-            $this->addSql(isMssql()
-                ? 'ALTER TABLE ' . self::TABLE . ' ADD ' . self::COLUMN . ' INT NULL'
-                : 'ALTER TABLE ' . self::TABLE . ' ADD COLUMN ' . self::COLUMN . ' INT NULL DEFAULT NULL');
+            $this->addSql('ALTER TABLE ' . self::TABLE . ' ADD COLUMN ' . self::COLUMN . ' INT NULL DEFAULT NULL');
         }
         if (!$this->indexExists()) {
-            $this->addSql('CREATE INDEX ' . self::INDEX . ' ON ' . self::TABLE . ' (' . self::COLUMN . ')');
+            $this->addSql($create);
         }
     }
 

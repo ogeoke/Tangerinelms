@@ -21,6 +21,7 @@ final class Version20260914123456 extends AbstractMigration
     {
         if (isMssql()) {
             $this->addSql('
+                IF OBJECT_ID(\'core_course_library\', \'U\') IS NULL
                 CREATE TABLE core_course_library (
                     id INT IDENTITY(1,1) NOT NULL,
                     price DECIMAL(10,2) NOT NULL DEFAULT 0,
@@ -33,7 +34,7 @@ final class Version20260914123456 extends AbstractMigration
                 )
             ');
              if (!sql_column_exists('core_tenant_subscriptions', 'course_library_enabled')) {
-                $this->addSql('ALTER TABLE core_tenant_subscriptions ADD course_library_enabled BIT NOT NULL DEFAULT 0');
+                $this->addSql("IF COL_LENGTH('core_tenant_subscriptions', 'course_library_enabled') IS NULL ALTER TABLE core_tenant_subscriptions ADD course_library_enabled BIT NOT NULL DEFAULT 0");
             }
         } else {
             $this->addSql('

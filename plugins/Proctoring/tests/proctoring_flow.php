@@ -78,7 +78,7 @@ $check('retake: both result pages offer it', substr_count($test, 'testRetakeUi('
 $check('saved result: used where a finished attempt is asked to play and to show its result again', substr_count($test, 'showSavedResultIfComplete(') === 3);
 
 $js = $read('plugins/Proctoring/proctoring.js') . $read('plugins/Proctoring/proctoring-viewer.html');
-$check('proctoring dialogs: the buttons are tangerine, not the old purple and red', substr_count($js, '#F26B1D') === 4 && substr_count($js, '#C4520F') === 4 && strpos($js, '#980B80') === false && strpos($js, '#DD6B55') === false);
+$check('proctoring dialogs: the buttons use the colour of the LMS (the page: its own colour variable; the small recording window, which has no stylesheet: the same green), not the old purple, red or the tangerine tried first', substr_count($js, 'confirmButtonColor: "var(--color-primary)"') === 3 && substr_count($js, 'confirmButtonColor: "hsl(100, 36%, 29%)"') === 1 && substr_count($js, 'cancelButtonColor: "#6b7280"') === 4 && strpos($js, '#980B80') === false && strpos($js, '#DD6B55') === false && strpos($js, '#F26B1D') === false && strpos($js, '#C4520F') === false);
 
 echo $failed === 0 ? "all proctoring flow checks passed\n" : "$failed failed\n";
 exit($failed === 0 ? 0 : 1);

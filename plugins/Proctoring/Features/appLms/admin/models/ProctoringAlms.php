@@ -114,7 +114,7 @@ class ProctoringAlms extends Model
         $pages = max(1, (int) ceil($total / self::PER_PAGE));
         $page = max(1, min($pages, $page));
 
-        return ['rows' => array_slice($rows, ($page - 1) * self::PER_PAGE, self::PER_PAGE), 'total' => $total, 'page' => $page, 'pages' => $pages, 'settings' => $settings, 'retention' => $retention, 'soon' => ProctoringRetention::expiringSoon(ProctoringRetention::currentTenant())];
+        return ['rows' => array_slice($rows, ($page - 1) * self::PER_PAGE, self::PER_PAGE), 'total' => $total, 'page' => $page, 'pages' => $pages, 'settings' => $settings, 'retention' => $retention, 'can_keep' => ProctoringRetention::canKeep(ProctoringRetention::currentTenant()), 'soon' => ProctoringRetention::expiringSoon(ProctoringRetention::currentTenant())];
     }
 
     /** @return array id => name of the courses that have a proctored attempt, for the filter */

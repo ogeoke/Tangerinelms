@@ -43,6 +43,9 @@ function sql_affected_rows()
 }
 
 $failed = 0;
+$GLOBALS['cloud'] = false;
+function isCloudInstance() { return $GLOBALS['cloud']; }
+function getCurrentTenantId() { return null; }
 $check = static function (string $name, bool $ok) use (&$failed): void {
     echo ($ok ? 'ok   ' : 'FAIL ') . $name . "\n";
     if (!$ok) {
@@ -74,8 +77,7 @@ ProctoringRetention::$mailer = static function (array $to, string $subject, stri
 ProctoringRetention::$adminEmails = static function (?int $tenant): array { return ['admin@example.com']; };
 
 // what is cleaned
-$check('days: from 7 to 3650, anything else is 90', ProctoringRetention::cleanDays('30') === 30 && ProctoringRetention::cleanDays(2) === 7 && ProctoringRetention::cleanDays('99999') === 3650 && ProctoringRetention::cleanDays('abc') === 90 && ProctoringRetention::cleanDays('-5') === 90 && ProctoringRetention::cleanDays(null) === 90 && ProctoringRetention::cleanDays([5]) === 90);
-$check('warning days: from 0 to 90, anything else is 14', ProctoringRetention::cleanWarn('0') === 0 && ProctoringRetention::cleanWarn('30') === 30 && ProctoringRetention::cleanWarn('500') === 90 && ProctoringRetention::cleanWarn('x') === 14);
+$check('days: 90 for every client, and the warning is 14 days before, whatever a client wrote in its own settings', ProctoringRetention::settings(null) === ['days' => 90, 'warn' => 14] && ProctoringRetention::settings(5) === ['days' => 90, 'warn' => 14]);
 $check('space: a whole number of megabytes, anything else is no limit', ProctoringRetention::cleanMb('250') === 250 && ProctoringRetention::cleanMb('-1') === 0 && ProctoringRetention::cleanMb('1; DROP') === 0 && ProctoringRetention::cleanMb(null) === 0);
 $check('expiry: the end of the attempt plus the days', ProctoringRetention::expiresAt('2026-01-01 00:00:00', 90) === strtotime('2026-04-01 00:00:00'));
 
@@ -169,6 +171,22 @@ $given([
 ]);
 $check('merge: a recording that fits is registered and kept, without a notice', ProctoringRetention::afterMerge(12) === true && is_file($tmp . '/' . $small) && $sent('INSERT INTO proctoring_media (testtrack_id, tenant_id, bytes) VALUES (12, 5, 1000)') === 1 && $GLOBALS['mails'] === []);
 
+// keeping a recording longer than the 90 days needs space of the client's own
+$given([]);
+$GLOBALS['cloud'] = false;
+$check('keep: an installation of one client may keep recordings (it pays its own storage)', ProctoringRetention::canKeep(null) === true);
+$GLOBALS['cloud'] = true;
+$check('keep: the platform\'s own site may', ProctoringRetention::canKeep(null) === true);
+$given([]);
+$check('keep: a client of the cloud with no space of its own may not', ProctoringRetention::canKeep(5) === false);
+$given(['/FROM proctoring_limits WHERE tenant_id = 5$/' => [['limit_mb' => '100']]]);
+$check('keep: a client of the cloud that has space may', ProctoringRetention::canKeep(5) === true);
+$given(['/FROM learning_testtrack tt JOIN core_user u ON u\.idst = tt\.idUser WHERE tt\.idTrack = 30$/' => [['tenant_id' => '5']]]);
+$GLOBALS['affected'] = 1;
+$check('keep: holding a recording of a client with no space is refused, nothing is written or recorded', ProctoringRetention::hold(30, true, 3) === false && $sent('UPDATE proctoring_media') === 0 && $kinds() === []);
+$check('keep: releasing a hold is always allowed', ProctoringRetention::hold(30, false, 3) === true && $kinds() === ['proctoring.video_released']);
+$GLOBALS['cloud'] = false;
+
 // the platform sets the space
 $given([]);
 $check('limit: setting the space of a client is recorded with the old and the new figure', ProctoringRetention::setLimit(5, 300, 1) === true && $kinds() === ['proctoring.storage_limit_changed'] && $GLOBALS['events'][0]['context']['New megabytes'] === '300' && $sent('INSERT INTO proctoring_limits (tenant_id, limit_mb) VALUES (5, 300)') === 1);
@@ -201,6 +219,9 @@ foreach (['hold', 'deletevideo'] as $action) {
     preg_match('/function ' . $action . '\(\)\s*\{(.*?)\n    \}/s', $adm, $mm);
     $check("admin: $action needs the right to review the attempt", isset($mm[1]) && strpos($mm[1], 'mayReview') !== false);
 }
+preg_match('/function hold\(\)\s*\{(.*?)
+    \}/s', $adm, $mm);
+$check('admin: keeping a recording asks canKeep (the message says more space is needed)', strpos($mm[1] ?? '', 'canKeep') !== false && strpos($adm, "'nospace'") !== false);
 $cron = file_get_contents(__DIR__ . '/../cron/cron.proctoring.php');
 $check('merge job: a merged recording goes through afterMerge (registered, space checked)', strpos($cron, 'ProctoringRetention::afterMerge($idTrack)') !== false);
 $kernel = file_get_contents(__DIR__ . '/../../../scheduler/Kernel.php');

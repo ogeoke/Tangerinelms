@@ -22,7 +22,7 @@ $query = static function (array $f, int $page) { return 'index.php?r=alms/procto
         <div class="proc-banner">
             <strong><?php echo (int) $soon['count']; ?> recording<?php echo $soon['count'] === 1 ? '' : 's'; ?></strong>
             <?php echo $soon['count'] === 1 ? 'is' : 'are'; ?> within <?php echo (int) $soon['warn']; ?> days of being deleted<?php echo $soon['first'] ? ', the first on <strong>' . $e(date('j F Y', (int) $soon['first'])) . '</strong>' : ''; ?>.
-            Download what you need, or choose <em>Keep</em>, before then. The violations of an attempt stay after its recording is deleted.
+            Download what you need before then. Recordings are kept for <?php echo (int) $retention['days']; ?> days; to keep them longer your account needs more space. The violations of an attempt stay after its recording is deleted.
         </div>
     <?php } ?>
     <form method="get" action="index.php" class="proc-filters">
@@ -82,7 +82,11 @@ $query = static function (array $f, int $page) { return 'index.php?r=alms/procto
                             <?php echo Form::openForm('proc_hold_' . (int) $row['idTrack'], 'index.php?r=alms/proctoring/hold'); ?>
                             <input type="hidden" name="idTrack" value="<?php echo (int) $row['idTrack']; ?>" />
                             <input type="hidden" name="on" value="<?php echo (int) $row['video_held'] === 1 ? '0' : '1'; ?>" />
+                            <?php if ((int) $row['video_held'] === 1 || $can_keep) { ?>
                             <button type="submit" class="btn btn-default btn-sm"><?php echo (int) $row['video_held'] === 1 ? 'Release hold' : 'Keep'; ?></button>
+                            <?php } else { ?>
+                            <button type="button" class="btn btn-default btn-sm" disabled="disabled" title="Recordings are kept for 90 days. To keep them longer your account needs more space.">Keep (needs more space)</button>
+                            <?php } ?>
                             <?php echo Form::closeForm(); ?>
                             <?php echo Form::openForm('proc_del_' . (int) $row['idTrack'], 'index.php?r=alms/proctoring/deletevideo'); ?>
                             <input type="hidden" name="idTrack" value="<?php echo (int) $row['idTrack']; ?>" />

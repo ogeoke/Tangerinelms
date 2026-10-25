@@ -10,6 +10,27 @@ Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type
 
 ## 2026-10-25
 
+### Proctoring: recordings are kept 90 days for everyone, keeping longer needs space; the folder of recordings is closed; settings page in the new look
+- **What.**
+  - **90 days, the same for every client** (this replaces the setting added in the entry below): the number of days (90) and the warning (14 days before) are no longer settings; like the free tier of a messaging service, recordings older than 90 days are deleted, with the e-mail and the notice on the Attempts tab first. **Keeping a recording longer needs space**: on a multi-tenant installation the **Keep** button works only for a client that has space of its own (a figure above 0 set by the platform, for it or as the default); otherwise it is greyed ("Keep (needs more space)") and the server refuses it with a message. An installation of one client, and the platform's own site, may keep recordings (they pay their own storage). Releasing a hold is always allowed.
+  - **The folder of recordings is closed on the server** (Linux/Apache): a rule in the root `.htaccess` (`RewriteRule "^files/appLms/proctoring(/|$)" - [F]`), a committed `files/appLms/proctoring/.htaccess` (`Require all denied`, and the old `Order/Deny` form), and the plugin writes the same file and makes the folder if they are missing. A recording is reached only through `lms/proctoring/video`. **nginx** needs the rule below in the server settings (an `.htaccess` is not read there).
+  - **Proctoring settings page in the new look.** The same page style as Attempts and Storage: cards (*What is recorded and checked*, *Violations*, *Recordings*, *Rules the learner agrees to*), a grid of fields that stacks on a phone, one Save button. Titles and hints in plain words; the limit and the action are no longer mixed in the old grid.
+- **Where.** `plugins/Proctoring/Features/lib/ProctoringRetention.php` (`DAYS`, `WARN_DAYS`, `canKeep`, `protectFolder`), `Features/appLms/admin/controllers/ProctoringAlmsController.php` (`hold`, messages, `storage`), `admin/models/ProctoringAlms.php`, `admin/views/proctoring/show.php`, `attempts.php`, `storage.php`, `Features/appLms/controllers/ProctoringController.php`, `Plugin.php` (the two retention settings removed), `.htaccess`, `files/appLms/proctoring/.htaccess` (new, added with `git add -f` because `files/*` is ignored), `templates/standard/static/style_override.css` (`.proc-card`, `.proc-grid`, `.proc-field`), `tests/proctoring_retention.php`.
+- **Database.** None new. The settings `Proctoring_retention_days` and `Proctoring_retention_warn_days` added by the previous entry are not used; a site that already ran the update can delete the two rows from `core_setting`.
+- **Audit log.** No new events.
+- **Texts.** English in the views.
+- **Go-live (for the developer): do these in this order.**
+  1. **Migrations:** run them (`Version20261025000006` adds the *Proctoring Retention Task* to the scheduler), and run **Plugin Manager > Update for Proctoring**.
+  2. **First run of the daily job:** it registers every recording that exists and **deletes every recording older than 90 days (and there is no setting to change that)**. If old recordings must be kept, press **Keep** on them (the platform must first give the client space, or the site must be a single-client installation) or download them **before the scheduler's first run of *Proctoring Retention Task***.
+  3. **Web server, Linux/Apache:** nothing to do if `AllowOverride All` is on (the root `.htaccess` and `files/appLms/proctoring/.htaccess` do it). Check: `curl -I https://SITE/files/appLms/proctoring/anything.webm` must answer 403.
+  4. **Web server, nginx** (the `.htaccess` files are not read): add inside the `server { }` block, before the `location ~ \.php$` rule:
+     ```
+     location ^~ /files/appLms/proctoring/ { deny all; return 403; }
+     ```
+     then `nginx -t && systemctl reload nginx`. IIS: a `web.config` with `<authorization><deny users="*"/></authorization>` in that folder.
+  5. Make sure the scheduler runs (`scheduler/scheduler.php`, from cron every minute).
+- **Tested.** `php plugins/Proctoring/tests/proctoring_retention.php`: 54 checks, all pass (the same days for every client, who may keep, a refused hold, and the earlier checks); the security and review tests pass. The settings page and the others were rendered with sample data and checked for PHP errors. **Not tested:** the settings page in the browser after the redesign (the browser session had expired) and the 403 on a real server.
+
 ### Proctoring: how long recordings are kept, downloads and warnings, space per client, consent, who watched
 - **What.**
   - **Retention.** A recording is deleted a number of days after the end of the attempt: **90 by default**, set by each client in Proctoring > Settings (7 to 3650). A daily job (*Proctoring Retention Task*) deletes the video file, forgets its address, and keeps the violations of the attempt. A reviewer can choose **Keep** on a recording (the job never deletes a kept recording; it counts in the space of the client) or **Release hold**, and can **Delete video** by hand.

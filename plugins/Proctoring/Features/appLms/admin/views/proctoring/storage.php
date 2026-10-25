@@ -9,8 +9,9 @@ $percent = $limit > 0 ? min(100, (int) round($used * 100 / $limit)) : 0;
 <div class="std_block proc-page">
     <?php $active = 'storage'; include __DIR__ . '/tabs.php'; ?>
     <p class="proc-lead">
-        The space the recordings of proctored tests use. A recording is deleted <strong><?php echo (int) $retention['days']; ?> days</strong> after its test unless you keep it; the violations of the attempt stay.
-        Change the number of days in the Settings tab.
+        The space the recordings of proctored tests use. Every recording is deleted <strong><?php echo (int) $retention['days']; ?> days</strong> after its test; the violations of the attempt stay.
+        You are told by e-mail <?php echo (int) $retention['warn']; ?> days before, so that you can download what you need.
+        <?php echo $can_keep ? 'You may keep recordings longer (the Keep button in the Attempts tab); they use your space.' : 'To keep recordings longer than that, your account needs more space: ask for it.'; ?>
     </p>
 
     <div class="proc-meter-box">

@@ -17,6 +17,9 @@ DirectoryIndex index.php index.html index.htm
   # block .idea and .vscode directories
   RewriteRule "(^|/)(\.idea|\.vscode)(/|$)" - [F]
 
+  # recordings of proctored tests: no direct address, the Proctoring controller is the only way to a video (it checks who asks and records who watched)
+  RewriteRule "^files/appLms/proctoring(/|$)" - [F]
+
   # ==========================================
   # 1Gov LMS Routing Rules
   # ==========================================

@@ -96,7 +96,7 @@ class ProctoringAlmsController extends AlmsController
     private function feedback(): void
     {
         $messages = ['ok' => 'The flag was cleared.', 'held' => 'The recording is kept: it will not be deleted by the daily job.', 'released' => 'The hold was released: the recording follows the normal number of days.',
-            'deleted' => 'The recording was deleted. The violations of the attempt are kept.', 'saved' => 'The space was saved.'];
+            'deleted' => 'The recording was deleted. The violations of the attempt are kept.', 'saved' => 'The space was saved.', 'nospace' => 'Recordings are kept for 90 days. To keep a recording longer, your account needs more space: ask for more space.'];
         $result = (string) FormaLms\lib\Get::req('result', DOTY_ALPHANUM, '');
         if (isset($messages[$result])) {
             UIFeedback::info($messages[$result]);
@@ -120,6 +120,11 @@ class ProctoringAlmsController extends AlmsController
         $idTrack = ProctoringGuard::trackId((string) FormaLms\lib\Get::req('idTrack', DOTY_ALPHANUM, ''));
         $on = FormaLms\lib\Get::req('on', DOTY_ALPHANUM, '') === '1';
         $user = \FormaLms\lib\FormaUser::getCurrentUser();
+        if ($on && !ProctoringRetention::canKeep(ProctoringRetention::currentTenant())) {
+            Util::jump_to('index.php?r=alms/proctoring/attempts&result=nospace');
+
+            return;
+        }
         $ok = $_SERVER['REQUEST_METHOD'] === 'POST' && $this->mayReview($idTrack) && ProctoringRetention::hold($idTrack, $on, (int) $user->getIdSt());
         Util::jump_to('index.php?r=alms/proctoring/attempts&result=' . ($ok ? ($on ? 'held' : 'released') : 'err'));
     }
@@ -151,6 +156,7 @@ class ProctoringAlmsController extends AlmsController
             'platform' => $platform,
             'overview' => $platform ? ProctoringRetention::overview() : [],
             'retention' => ProctoringRetention::settings($tenant),
+            'can_keep' => ProctoringRetention::canKeep($tenant),
         ]);
     }
 

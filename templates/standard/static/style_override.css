@@ -10087,3 +10087,14 @@ body.light-skin .dataTables_scrollBody table.dataTable thead th .dataTables_sizi
 .proc-page .proc-meter-fill.is-full { background: #b42318; }
 .proc-page .proc-mb { display: inline-block; width: 140px; margin-right: 8px; }
 .proc-page .proc-table .proc-actions form { margin: 2px 0; }
+
+/* proctoring settings: cards and a grid of fields */
+.proc-page .proc-card { border: 1px solid #e3e6ea; border-radius: 8px; padding: 16px 18px; margin: 0 0 16px; background: #fff; }
+.proc-page .proc-card .proc-h { margin: 0 0 4px; }
+.proc-page .proc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px 20px; margin-top: 12px; }
+.proc-page .proc-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.proc-page .proc-field label { font-weight: 600; font-size: 13px; color: #36414c; }
+.proc-page .proc-field small { color: #6b7680; font-size: 12px; }
+.proc-page .proc-wide { grid-column: 1 / -1; max-width: 520px; }
+.proc-page .proc-rules { margin-top: 10px; }
+.proc-page .proc-save { margin: 4px 0 8px; }

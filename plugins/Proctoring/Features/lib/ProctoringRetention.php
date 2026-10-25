@@ -5,9 +5,10 @@
  *
  * How long the recordings of test attempts are kept, who is told before they are deleted, how much space each client may use, and the learner's consent.
  *
- *   - A recording is deleted RETENTION days after the end of the attempt (default 90), by the daily job, unless a reviewer put a hold on it (a held recording
- *     is kept, and counts in the space of the client). The administrators of the client are told by e-mail, and on the Attempts page, when a recording is
- *     within the warning days of its deletion, so that they can download it first.
+ *   - A recording is deleted 90 days after the end of the attempt, for every client, by the daily job (the number of days is not a setting: like the free
+ *     tier of a messaging service, keeping more needs more space). The administrators of the client are told by e-mail, and on the Attempts page, when a
+ *     recording is within 14 days of its deletion, so that they can download it first. A reviewer can put a hold on a recording so that the job does not delete
+ *     it, but only a client that has space of its own (see canKeep); a held recording counts in that space.
  *   - Each client has a space for recordings. On a multi-tenant installation only the platform sets it (a default for every tenant, and one per tenant);
  *     on an installation of one client it is that client's own setting. 0 means no limit. A recording that does not fit when the job merges it is not kept
  *     (the violations of the attempt are); the administrators are told at 70, 90 and 100 per cent.
@@ -20,11 +21,9 @@ require_once __DIR__ . '/ProctoringAudit.php';
 
 final class ProctoringRetention
 {
-    public const DEFAULT_DAYS = 90;
-    public const MIN_DAYS = 7;
-    public const MAX_DAYS = 3650;
-    public const DEFAULT_WARN = 14;
-    public const MAX_WARN = 90;
+    /** days a recording is kept after the end of its attempt, and the days before that on which the administrators are warned: the same for every client */
+    public const DAYS = 90;
+    public const WARN_DAYS = 14;
     public const MAX_MB = 100000000;
 
     /** the levels of the space that are told, once a month each */
@@ -76,20 +75,6 @@ final class ProctoringRetention
 
     // ---- cleaning
 
-    public static function cleanDays($value): int
-    {
-        $ok = is_int($value) || (is_string($value) && ctype_digit(trim($value)));
-
-        return $ok ? max(self::MIN_DAYS, min(self::MAX_DAYS, (int) $value)) : self::DEFAULT_DAYS;
-    }
-
-    public static function cleanWarn($value): int
-    {
-        $ok = is_int($value) || (is_string($value) && ctype_digit(trim($value)));
-
-        return $ok ? max(0, min(self::MAX_WARN, (int) $value)) : self::DEFAULT_WARN;
-    }
-
     /** @return int a whole number of megabytes from 0 (no limit) to MAX_MB */
     public static function cleanMb($value): int
     {
@@ -118,13 +103,24 @@ final class ProctoringRetention
         return $row === null ? null : (string) $row['param_value'];
     }
 
-    /** @return array days, warn: what the client chose in the Proctoring settings (the defaults when it chose nothing) */
-    public static function settings(?int $tenant): array
+    /** @return array days, warn: the same for every client (the argument is kept for the callers that pass a client) */
+    public static function settings(?int $tenant = null): array
     {
-        return [
-            'days' => self::cleanDays(self::settingOf('Proctoring_retention_days', $tenant) ?? (string) self::DEFAULT_DAYS),
-            'warn' => self::cleanWarn(self::settingOf('Proctoring_retention_warn_days', $tenant) ?? (string) self::DEFAULT_WARN),
-        ];
+        return ['days' => self::DAYS, 'warn' => self::WARN_DAYS];
+    }
+
+    /**
+     * @return bool true when the client may keep a recording longer than the 90 days: an installation of one client (it pays its own storage), the platform's own
+     *              site, or a client of a multi-tenant installation that has space of its own (the platform set a figure above 0 for it or as the default)
+     */
+    public static function canKeep(?int $tenant): bool
+    {
+        $cloud = function_exists('isCloudInstance') && isCloudInstance();
+        if (!$cloud || $tenant === null) {
+            return true;
+        }
+
+        return self::limitBytes($tenant) > 0;
     }
 
     /** @return int the moment (a time stamp) a recording that ended at $ended is deleted */
@@ -164,8 +160,11 @@ final class ProctoringRetention
     public static function protectFolder(): void
     {
         $root = self::root();
+        if (!is_dir($root)) {
+            @mkdir($root, 0755, true);
+        }
         if (is_dir($root) && !is_file($root . '/.htaccess')) {
-            @file_put_contents($root . '/.htaccess', "Require all denied\n");
+            @file_put_contents($root . '/.htaccess', "Require all denied\n<IfModule !mod_authz_core.c>\n  Order allow,deny\n  Deny from all\n</IfModule>\n");
         }
     }
 
@@ -242,6 +241,9 @@ final class ProctoringRetention
     {
         self::ensureTables();
         if ($idTrack <= 0 || $by <= 0) {
+            return false;
+        }
+        if ($on && !self::canKeep(self::tenantOfTrack($idTrack))) {
             return false;
         }
         sql_query('UPDATE proctoring_media SET held = ' . ($on ? 1 : 0) . ' WHERE testtrack_id = ' . $idTrack . ' AND deleted_at IS NULL AND held = ' . ($on ? 0 : 1));
@@ -327,7 +329,7 @@ final class ProctoringRetention
             ['Recordings' => count($items), 'First deletion' => date('Y-m-d', $first)], null);
         self::mail($tenant, 'Proctoring recordings will be deleted on ' . date('j F Y', $first),
             count($items) . ' proctoring recording' . (count($items) === 1 ? '' : 's') . ' will be deleted from your account, the first on ' . date('j F Y', $first) . ", because they pass the number of days they are kept.\n\n"
-            . "If you need them, open Proctoring > Attempts, download them before that day, or choose Keep to hold a recording (a kept recording uses the space of your account).\n\n"
+            . "If you need them, open Proctoring > Attempts and download them before that day. Recordings are kept for 90 days; to keep them longer you need more space on your account, which you can ask for.\n\n"
             . 'The violations of each attempt stay; only the video is deleted.');
 
         return count($items);

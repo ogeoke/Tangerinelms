@@ -37,6 +37,7 @@ class ProctoringController extends LmsController
         require_once __DIR__ . '/../../lib/ProctoringGuard.php';
         require_once __DIR__ . '/../../lib/ProctoringReview.php';
         require_once __DIR__ . '/../../lib/ProctoringRetention.php';
+        ProctoringRetention::protectFolder();
 
         $this->json = new Services_JSON();
         $this->model = new ProctoringModel();

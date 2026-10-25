@@ -103,13 +103,16 @@ class CoursestatsLms extends Model
                         $sort = 'u.userid';
                         break;
                     case 1:
-                        $sort = 'lastname';
-                        break;
-                    case 2:
                         $sort = 'level';
                         break;
-                    case 3:
+                    case 2:
                         $sort = 'status';
+                        break;
+                    case 3:
+                        $sort = 'cu.date_first_access';
+                        break;
+                    case 4:
+                        $sort = 'cu.date_complete';
                         break;
                 }
                 if (isset($pagination['order_dir'])) {

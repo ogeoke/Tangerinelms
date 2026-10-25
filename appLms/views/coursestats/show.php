@@ -3,74 +3,65 @@
 include \FormaLms\lib\Forma::inc(_lib_ . '/formatable/include.php');
 Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/views/coursestats/coursestats.js', true, true);
 
-echo getTitleArea(Lang::t('_COURSESTATS', 'menu_course'));
+$loTypeLabels = ['test' => 'Test', 'scormorg' => 'SCORM', 'poll' => 'Poll', 'htmlpage' => 'Page', 'item' => 'File', 'faq' => 'FAQ', 'glossary' => 'Glossary', 'link' => 'Link', 'video' => 'Video', 'authoring' => 'Authoring', 'folder' => 'Folder'];
+
+$columns = [
+    ['label' => 'User'],
+    ['label' => Lang::t('_LEVEL', 'standard')],
+    ['label' => 'Course status'],
+    ['label' => 'First access'],
+    ['label' => Lang::t('_COMPLETED', 'course')],
+];
+
+$loHeads = [];
+foreach ($lo_list as $lo) {
+    $title = htmlspecialchars((string) $lo->title, ENT_QUOTES, 'UTF-8');
+    switch ($lo->type) {
+        case 'poll':
+            $title = '<a title="" href="index.php?r=lms/coursestats/show_object&id_lo=' . (int) $lo->id . '">' . $title . '</a>';
+            break;
+    }
+    $typeLabel = $loTypeLabels[$lo->type] ?? ucfirst((string) $lo->type);
+    $loHeads[] = ['label' => '<span class="cs-lo-title">' . $title . '</span><span class="cs-lo-type">' . htmlspecialchars($typeLabel, ENT_QUOTES, 'UTF-8') . '</span>'];
+}
+$columns = array_merge($columns, $loHeads, [['label' => Lang::t('_RESET', 'Reset Course')]]);
+$loCount = count($loHeads);
 ?>
-<div class="std_block">
-    <?php if (isset($result_message)) {
-    echo $result_message;
+<div class="cs-page">
+    <div class="cs-card cs-grid-card">
+        <div class="cs-card-head cs-card-head-wrap">
+            <div>
+                <h1 class="cs-heading cs-heading-card"><?php echo Lang::t('_COURSESTATS', 'menu_course'); ?></h1>
+                <p class="cs-subtitle">Compare learner progress across course activities.</p>
+            </div>
+            <div class="cs-card-tools">
+                <a href="index.php?r=coursestats/export_csv" class="cs-btn cs-btn-outline" title="<?php echo Lang::t('_EXPORT_CSV', 'report'); ?>">
+                    <i data-lucide="file-spreadsheet"></i><span><?php echo Lang::t('_EXPORT_CSV', 'report'); ?></span>
+                </a>
+                <div class="cs-search-slot"></div>
+            </div>
+        </div>
+        <?php if (!empty($result_message)) {
+    echo '<div class="cs-message">' . $result_message . '</div>';
 } ?>
-    <div class="std_block"><?php
-
-    $columns = [
-        ['key' => 'userid', 'label' => Lang::t('_USERNAME', 'standard'), 'sortable' => true, 'formatter' => 'CourseStats.useridFormatter', 'className' => 'min-cell'],
-        ['key' => 'fullname', 'label' => Lang::t('_NAME', 'standard'), 'sortable' => true, 'formatter' => 'CourseStats.fullnameFormatter', 'className' => 'min-cell'],
-        ['key' => 'level', 'label' => Lang::t('_LEVEL', 'standard'), 'sortable' => true, 'className' => 'min-cell'],
-        ['key' => 'status', 'label' => Lang::t('_STATUS', 'standard'), 'sortable' => true, 'className' => 'min-cell', 'editor' => 'CourseStats.statusEditor'],
-        ['key' => 'first_access', 'label' => Lang::t('_DATE_FIRST_ACCESS', ''), 'sortable' => true, 'className' => '', 'editor' => '', 'edit' => "{ type: 'datetime' }"],
-        ['key' => 'date_complete', 'label' => Lang::t('_DATE_COMPLETE', ''), 'sortable' => true, 'className' => '', 'editor' => '', 'edit' => "{ type: 'datetime' }"],
-    ];
-
-        foreach ($lo_list as $lo) {
-            $icon = '(' . $lo->type . ')';
-            $link = '';
-            switch ($lo->type) {
-                case 'poll':
-                    $link = '<a title="" href="index.php?r=lms/coursestats/show_object&id_lo=' . (int) $lo->id . '">' . $lo->title . '</a>';
-                    break;
-                default:
-                    $link = $lo->title;
-            }
-            $columns[] = ['key' => 'lo_' . $lo->id, 'label' => $link . '<br />' . $icon, 'sortable' => false, 'formatter' =>'CourseStats.LOFormatter', 'className' => 'min-cell'];
-        }
-
-        $columns[] = ['key' => 'completed', 'label' => Lang::t('_COMPLETED', 'course'), 'sortable' => false, 'formatter'=>'CourseStats.completedFormatter', 'className' => 'min-cell'];
-        $columns[] = ['key' => 'reset', 'label' => Lang::t('_RESET', 'Reset Course'), 'sortable' => false, 'formatter'=>'CourseStats.resetFormatter', 'className' => 'min-cell'];
-
-        $fields = ['id', 'userid', 'firstname', 'lastname', 'level', 'status', 'status_id', 'completed'];
-        foreach ($lo_list as $lo) {
-            $fields[] = 'lo_' . $lo->id;
-        }
-
-        $a = isset($a) ? $a : null;
-        $rel_actions = '
-        <a href="index.php?r=coursestats/export_csv" class="ico-wt-sprite subs_csv"
-            title="' . Lang::t('_EXPORT_CSV', 'report') . '">
-            <span>' . Lang::t('_EXPORT_CSV', 'report') . '</span>
-        </a>';
-        ?>
-
-        <br><?php
-    echo $rel_actions; ?>
-        <br><br>
-        <div class="dtable-responsive">
-            <table class="table table-striped table-bordered display" style="width:100%; overflow: scroll" id="coursestats">
+        <div class="cs-table-wrap">
+            <table class="table table-striped table-bordered display cs-table cs-grid-table" style="width:100%" id="coursestats">
                 <thead>
                     <tr><?php
                 foreach ($columns as $column) { ?>
-                    <th scope="col"><b><?php echo $column['label']; ?></b></th><?php
+                    <th scope="col"><?php echo $column['label']; ?></th><?php
                 } ?>
-                                </tr>
+                    </tr>
                 </thead>
             </table>
         </div>
-        <br><?php
-    echo $rel_actions; ?>
-        <br><br>
     </div>
+</div>
 
-    <script>
+<script>
     $(function() {
         var tableId = '#coursestats';
+        var loCount = <?php echo (int) $loCount; ?>;
 
         var tableFields = [{
                 name: 'status',
@@ -112,6 +103,29 @@ echo getTitleArea(Lang::t('_COURSESTATS', 'menu_course'));
                 },
             },
         });
+
+        var api = $(tableId).DataTable();
+        var card = $(tableId).closest('.cs-card');
+        var filter = $('#coursestats_filter');
+        filter.find('input').attr('placeholder', 'Search users...').attr('aria-label', 'Search users');
+        card.find('.cs-search-slot').append(filter);
+
+        // the learning objects share a heading above their columns
+        if (loCount > 0) {
+            $(tableId).find('thead').prepend(
+                '<tr class="cs-group-row"><th colspan="5" class="cs-gh-blank"></th>' +
+                '<th colspan="' + loCount + '" class="cs-gh-group">Learning objects</th>' +
+                '<th class="cs-gh-blank"></th></tr>'
+            );
+        }
+
+        function updateInfo() {
+            var i = api.page.info();
+            $('#coursestats_info').text(i.recordsDisplay === 0 ? 'No users' :
+                'Showing ' + (i.start + 1) + '-' + i.end + ' of ' + i.recordsDisplay + ' users');
+        }
+        $(tableId).on('draw.dt', updateInfo);
+        updateInfo();
     });
 
     $(document).on('click', '.reset-course', function(e) {
@@ -120,4 +134,4 @@ echo getTitleArea(Lang::t('_COURSESTATS', 'menu_course'));
             window.location.href = $(this).attr('href');
         }
     });
-    </script>
+</script>

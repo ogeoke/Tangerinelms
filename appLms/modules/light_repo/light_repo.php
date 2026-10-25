@@ -39,9 +39,14 @@ function repoList(&$url)
 
         return repoMyDetails($url, $repo[LR_ID]);
     }
+    $newRepoButton = $mod_perm
+        ? '<a class="fm-btn fm-btn-primary" href="' . $url->getUrl('op=mod_repo') . '" title="' . $lang->def('_NEW_REPOSITORY') . '">'
+            . '<i data-lucide="circle-plus"></i><span>' . $lang->def('_NEW_REPOSITORY') . '</span></a>'
+        : '';
     cout(
-        getTitleArea($lang->def('_TITLE_LIGHT_REPO'), 'light_repo')
-        . '<div id="light_repo_block" class="std_block">', 'content');
+        '<div id="light_repo_block" class="std_block fm-page fm-repo-page">'
+        . '<div class="fm-head"><div class="fm-head-text"><h1 class="fm-heading">' . $lang->def('_TITLE_LIGHT_REPO') . '</h1></div>'
+        . $newRepoButton . '</div>', 'content');
 
     if ($repositories !== false && sql_num_rows($repositories) > 0) {
         if (isset($_GET['result'])) {
@@ -58,19 +63,18 @@ function repoList(&$url)
         $last_enter = $file_man->getUserLastEnterInRepo($repo[LR_ID]);
         $new_file = $file_man->getNumberOfFileInReport($repo[LR_ID], $last_enter);
         cout(
-            '<div class="list_block" id="repo_container_' . $repo[LR_ID] . '">'
-            . '<h2 class=heading"><a href="' . $url->getUrl('op=' . ($mod_perm ? 'repo_manager_details' : 'repo_my_details') . '&id_repo=' . $repo[LR_ID]) . '">'
+            '<article class="fm-repo-card list_block" id="repo_container_' . $repo[LR_ID] . '">'
+            . '<h2 class="fm-repo-title heading"><a href="' . $url->getUrl('op=' . ($mod_perm ? 'repo_manager_details' : 'repo_my_details') . '&id_repo=' . $repo[LR_ID]) . '">'
                 . $repo[LR_TITLE]
             . '</a></h2>'
-            . '<div class="content">' . $repo[LR_DESCR]
-            . '<br />'
-            . '' . $lang->def('_FILE_COUNT') . ': ' . $repo[LR_FILECOUNT] . '</div>', 'content');
+            . '<div class="fm-repo-body content">' . $repo[LR_DESCR] . '</div>'
+            . '<p class="fm-repo-files"><i data-lucide="file-text"></i><span>' . $lang->def('_FILE_COUNT') . ': ' . $repo[LR_FILECOUNT] . '</span></p>', 'content');
         if ($mod_perm) {
             if (isset($new_file) && $new_file !== '0') {
                 cout('<b>(' . $new_file . ' ' . $lang->def('_REPO_NEW_FILE') . ')</b>', 'content');
             }
 
-            cout('<div class="actions">'
+            cout('<div class="fm-actions actions">'
                 . '<ul class="link_list_inline">'
                 . '<li>'
                 . '<a href="' . $url->getUrl('op=mod_repo&id_repo=' . $repo[LR_ID]) . '" title="' . $lang->def('_MOD') . '">'
@@ -83,16 +87,11 @@ function repoList(&$url)
                 . '</ul></div>', 'content');
         }
 
-        cout('</div>', 'content');
+        cout('</article>', 'content');
     }
     if ($mod_perm) {
         require_once _base_ . '/lib/lib.dialog.php';
         setupHrefDialogBox('a[href*=del_repo]');
-
-        cout('<br/><div class="table-container-below">'
-                . '<a href="' . $url->getUrl('op=mod_repo') . '" title="' . $lang->def('_NEW_REPOSITORY') . '">'
-                . '<i data-lucide="file-plus-2" class="me-1"></i><span>' . $lang->def('_NEW_REPOSITORY') . '</span></a>'
-                . '</div>', 'content');
     }
     cout('</div>', 'content');
 }
@@ -122,10 +121,11 @@ function modRepo(&$url)
     }
 
     cout(
-        getTitleArea([$url->getUrl() => $lang->def('_TITLE_LIGHT_REPO'),
-            ($id_repo == 0 ? $lang->def('_NEW_REPOSITORY') : $lang->def('_MOD') . ' ' . $repo[LR_TITLE]),
-        ], 'light_repo')
-        . '<div class="std_block">', 'content');
+        '<div class="std_block fm-page fm-form-page fm-repo-form">'
+        . '<div class="fm-crumbs"><a href="index.php?r=lms/dashboard/show">Dashboard</a><span>&rsaquo;</span><a href="' . $url->getUrl() . '">' . $lang->def('_TITLE_LIGHT_REPO') . '</a></div>'
+        . '<h1 class="fm-heading">' . ($id_repo == 0 ? $lang->def('_NEW_REPOSITORY') : $lang->def('_MOD') . ' ' . $lang->def('_TITLE_LIGHT_REPO')) . '</h1>'
+        . ($id_repo == 0 ? '' : '<p class="fm-subtitle">' . $repo[LR_TITLE] . '</p>')
+        . '<a class="fm-back" href="' . $url->getUrl() . '"><i data-lucide="arrow-left"></i><span>Back to ' . $lang->def('_TITLE_LIGHT_REPO') . '</span></a>', 'content');
 
     // save modification if needed
     if (isset($_POST['save'])) {

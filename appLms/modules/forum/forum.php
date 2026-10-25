@@ -327,32 +327,33 @@ function forum()
     } else {
         // second view styles
         $i = 1;
+        $addForumButton = '';
+        if ($mod_perm) {
+            require_once _base_ . '/lib/lib.dialog.php';
+            setupHrefDialogBox('a[href*=delforum]');
+            $addForumButton = '<a class="fm-btn fm-btn-outline" href="index.php?modname=forum&amp;op=addforum">'
+                . '<i data-lucide="circle-plus"></i><span>' . $lang->def('_ADDFORUM') . '</span></a>';
+        }
         $GLOBALS['page']->add(
-            getTitleArea($lang->def('_FORUM'), 'forum')
-            . '<div class="std_block">'
+            '<div class="fm-page">'
+            . '<div class="fm-head"><div class="fm-head-text"><h1 class="fm-heading">' . $lang->def('_FORUM') . '</h1>'
+            . '<p class="fm-subtitle">Discuss course topics and share what you learn.</p></div>'
+            . $addForumButton . '</div>'
             . Form::openForm('search_forum', 'index.php?modname=forum&amp;op=search')
-            . '<div class="quick_search_form">'
-            . '<label for="search_arg">' . $lang->def('_SEARCH_LABEL') . '</label> '
+            . '<div class="quick_search_form fm-find">'
+            . '<label for="search_arg">Find topic</label>'
+            . '<div class="fm-find-field"><i data-lucide="search"></i>'
             . Form::getInputTextfield('search_t',
                 'search_arg',
                 'search_arg',
                 '',
-                $lang->def('_SEARCH'), 255, '')
+                'Search forums', 255, '')
+            . '</div>'
             . '<input class="search_b" type="submit" id="search_button" name="search_button" value="' . $lang->def('_SEARCH') . '" />'
             . '</div>'
-            . Form::closeForm(), 'content');
+            . Form::closeForm()
+            . '<div class="fm-list">', 'content');
 
-            if ($mod_perm) {
-                require_once _base_ . '/lib/lib.dialog.php';
-                setupHrefDialogBox('a[href*=delforum]');
-                $GLOBALS['page']->add(
-                    '<div class="my-15" >'
-                    . '<a class="forma-button forma-button-v1" href="index.php?modname=forum&amp;op=addforum"><span> <i data-lucide="pencil" class="me-2"></i>'
-                    . $lang->def('_ADDFORUM')
-                    . '</span></a>'
-                    . '</div>', 'content'
-                );
-            }
         while (list($idF, $title, $descr, $num_thread, $num_post, $locked, $emoticons) = sql_fetch_row($re_forum)) {
             $c_css = '';
             $thread_notread = 0;
@@ -382,73 +383,51 @@ function forum()
 
             $emoticonImg= !empty($emoticons) ? '<img src="' . getPathImage() . 'emoticons/' . $emoticons . '.gif" title="' . $lang->def('_EMOTICONS') . '" alt="' . $lang->def('_EMOTICONS') . '" />' : '';
             $descr = stripslashes($descr);
-            $GLOBALS['page']->add(
-                '<table class="forum_table" cellspacing="0" summary="' . $lang->def('_FORUM_INFORMATION') . '">'
-                . '<tr class="forum_header">'
-                . '<th class="forum_title">' . $status . '&nbsp;'
-                . $emoticonImg
-                . '&nbsp;'
-                . '<a' . $c_css . ' href="index.php?modname=forum&amp;op=thread&amp;idForum=' . $idF . '">' . $title . '</a>'
-                . '</th>'
-                . '<th class="image" nowrap="nowrap">' . $lang->def('_NUMTHREAD') . '</th>'
-                . '<th class="image" nowrap="nowrap">' . $lang->def('_NUMPOST') . '</th>'
-                . '</tr>'
-                . '<tr>'
-                . '<td>' . $descr . '</td>'
-                . '<td class="image" nowrap="nowrap">' . $num_thread
-                . ($thread_notread ? '<div class="forum_notread">' . $thread_notread . ' ' . $lang->def('_UNREAD') . '</div>' : '')
-                . '</td>'
-                . '<td class="image" nowrap="nowrap">' . $num_post
-                . ($mess_notread ? '<div class="forum_notread">' . $mess_notread . ' ' . $lang->def('_UNREAD') . '</div>' : '')
-                . '</td>'
-                . '</tr>'
-                . '<tr>'
-                . '<td colspan="3">', 'content');
-
+            $lastPostHtml = '';
             if (isset($last_post[$idF])) {
                 $author = $last_post[$idF]['author'];
-                $GLOBALS['page']->add('<span class="forum_lastpost">' . $lang->def('_LASTPOST') . ' : ' . $last_post[$idF]['info'] . ' ( ' . $lang->def('_BY') . ': <span class="mess_author">'
+                $lastPostHtml = '<p class="fm-lastpost forum_lastpost">' . $lang->def('_LASTPOST') . ' : ' . $last_post[$idF]['info'] . ' ( ' . $lang->def('_BY') . ': <span class="mess_author">'
                     . (isset($authors_names[$author])
                         ? ($authors_names[$author][ACL_INFO_LASTNAME] . $authors_names[$author][ACL_INFO_FIRSTNAME] == ''
                             ? $acl_man->relativeId($authors_names[$author][ACL_INFO_USERID])
                             : $authors_names[$author][ACL_INFO_LASTNAME] . ' ' . $authors_names[$author][ACL_INFO_FIRSTNAME])
                         : $lang->def('_UNKNOWN_AUTHOR')
-                    ) . '</span> )'
-                    . '</span>', 'content');
-            } else {
-                //$GLOBALS['page']->add($lang->def('_NONE'), 'content');
+                    ) . '</span> )</p>';
             }
-            $GLOBALS['page']->add(
-                '</td>'
-                . '</tr>'
-                . '<tr>'
-                . '<td colspan="3" class="forum_manag">', 'content');
+
+            $actions = '';
             if ($mod_perm) {
-                $GLOBALS['page']->add('<ul class="link_list_inline">', 'content');
+                $actions .= '<div class="fm-actions">';
                 if ($i != $tot_forum) {
-                    $GLOBALS['page']->add('<li><a href="index.php?modname=forum&amp;op=downforum&amp;idForum=' . $idF . '">
-					<i data-lucide="arrow-down" title="' . $lang->def('_MOVE_DOWN') . '"></i></a></li>', 'content');
+                    $actions .= '<a class="fm-icon-link" href="index.php?modname=forum&amp;op=downforum&amp;idForum=' . $idF . '" title="' . $lang->def('_MOVE_DOWN') . '" aria-label="' . $lang->def('_MOVE_DOWN') . '"><i data-lucide="arrow-down"></i></a>';
                 }
                 if ($i != 1) {
-                    $GLOBALS['page']->add('<li><a href="index.php?modname=forum&amp;op=moveupforum&amp;idForum=' . $idF . '">
-					<i data-lucide="arrow-up" title="' . $lang->def('_UP') . '"></i></a></li>', 'content');
-                } else {
-                    $GLOBALS['page']->add('<li><div style=" display: inline; margin: 0px 11px;"></div></li>', 'content');
+                    $actions .= '<a class="fm-icon-link" href="index.php?modname=forum&amp;op=moveupforum&amp;idForum=' . $idF . '" title="' . $lang->def('_UP') . '" aria-label="' . $lang->def('_UP') . '"><i data-lucide="arrow-up"></i></a>';
                 }
-                $GLOBALS['page']->add(
-                    '<li><a href="index.php?modname=forum&amp;op=modforumaccess&amp;idForum=' . $idF . '&amp;load=1">
-						<i data-lucide="user" title="' . $lang->def('_VIEW_PERMISSION') . '"></i></a></li>'
-                    . '<li><a href="index.php?modname=forum&amp;op=export&amp;idForum=' . $idF . '" title="' . $lang->def('_EXPORT_CSV') . ': ' . strip_tags($title) . '"><i data-lucide="file-spreadsheet"></i></a></li>'
-                    . '<li><a href="index.php?modname=forum&amp;op=modforum&amp;idForum=' . $idF . '">
-						<i data-lucide="pencil" title="' . $lang->def('_MOD') . '"></i></a></li>'
-                    . '<li><a href="index.php?modname=forum&amp;op=delforum&amp;idForum=' . $idF . '"' .
-                    ' title="' . $lang->def('_DEL') . ' : ' . strip_tags($title) . '">
-						<i data-lucide="trash-2" title="' . $lang->def('_DEL') . '"></i></a></li>', 'content');
-                $GLOBALS['page']->add('</ul>', 'content');
+                $actions .= '<a class="fm-icon-link" href="index.php?modname=forum&amp;op=modforumaccess&amp;idForum=' . $idF . '&amp;load=1" title="' . $lang->def('_VIEW_PERMISSION') . '" aria-label="' . $lang->def('_VIEW_PERMISSION') . '"><i data-lucide="user"></i></a>'
+                    . '<a class="fm-icon-link" href="index.php?modname=forum&amp;op=export&amp;idForum=' . $idF . '" title="' . $lang->def('_EXPORT_CSV') . ': ' . strip_tags($title) . '" aria-label="' . $lang->def('_EXPORT_CSV') . '"><i data-lucide="file-spreadsheet"></i></a>'
+                    . '<span class="fm-sep"></span>'
+                    . '<a class="fm-text-link" href="index.php?modname=forum&amp;op=modforum&amp;idForum=' . $idF . '"><i data-lucide="pencil"></i><span>' . $lang->def('_MOD') . '</span></a>'
+                    . '<span class="fm-sep"></span>'
+                    . '<a class="fm-text-link fm-danger" href="index.php?modname=forum&amp;op=delforum&amp;idForum=' . $idF . '" title="' . $lang->def('_DEL') . ' : ' . strip_tags($title) . '"><i data-lucide="trash-2"></i><span>' . $lang->def('_DEL') . '</span></a>'
+                    . '</div>';
             }
-            $GLOBALS['page']->add('</td>'
-                . '</tr>'
-                . '</table>', 'content');
+
+            $GLOBALS['page']->add(
+                '<article class="fm-card forum_table">'
+                . '<header class="fm-card-head forum_header">'
+                . '<h2 class="fm-card-title forum_title">' . $status . $emoticonImg
+                . '<a' . $c_css . ' href="index.php?modname=forum&amp;op=thread&amp;idForum=' . $idF . '">' . $title . '</a></h2>'
+                . '<div class="fm-counts">'
+                . '<span>' . $num_thread . ' <span class="fm-count-label">' . $lang->def('_NUMTHREAD') . '</span>'
+                . ($thread_notread ? '<span class="forum_notread">' . $thread_notread . ' ' . $lang->def('_UNREAD') . '</span>' : '') . '</span>'
+                . '<span>' . $num_post . ' <span class="fm-count-label">' . $lang->def('_NUMPOST') . '</span>'
+                . ($mess_notread ? '<span class="forum_notread">' . $mess_notread . ' ' . $lang->def('_UNREAD') . '</span>' : '') . '</span>'
+                . '</div></header>'
+                . '<div class="fm-card-body">' . $descr . '</div>'
+                . $lastPostHtml
+                . $actions
+                . '</article>', 'content');
             ++$i;
         }
         // if ($mod_perm) {
@@ -463,7 +442,8 @@ function forum()
         //     );
         // }
         $GLOBALS['page']->add(
-            $tb->getNavBar($ini, $tot_forum)
+            '</div>'
+            . $tb->getNavBar($ini, $tot_forum)
             . '</div>', 'content');
     }
 }
@@ -1475,12 +1455,13 @@ function addthread()
     ];
     $GLOBALS['page']->add(
         getTitleArea($page_title, 'forum', $lang->def('_FORUM'))
-        . '<div class="std_block">'
+        . '<div class="std_block fm-page fm-form-page">'
         . getBackUi('index.php?modname=forum&amp;op=thread&amp;idForum=' . $id_forum, $lang->def('_BACK'))
         . ((false === $moderate && (int) $maxThreads > 0) ? '<div class="forum__remaining-thread"><span>' . strtoupper($remainingThreadsString) . '</span></div>' : ''), 'content');
 
     if ($canInsert) {
         $GLOBALS['page']->add(Form::openForm('form_forum', 'index.php?modname=forum&amp;op=insthread', false, false, 'multipart/form-data')
+            . '<div class="fm-thread-grid"><div class="fm-panel fm-form-card">'
             . Form::openElementSpace()
 
             . Form::getHidden('idForum', 'idForum', $id_forum)
@@ -1506,6 +1487,8 @@ function addthread()
             . Form::getButton('post_thread', 'post_thread', $lang->def('_SEND'))
             . Form::getButton('undp', 'undo', $lang->def('_UNDO'))
             . Form::closeButtonSpace()
+            . '</div>'
+            . '<aside class="fm-panel fm-side-card"><h3 class="fm-panel-title">' . $lang->def('_FORUM') . '</h3><p>' . $title . '</p></aside></div>'
             . Form::closeForm()
             . '</div>', 'content');
     }
@@ -2346,9 +2329,9 @@ function message()
         $tb->addBodyExpanded('<ul class="link_list_inline align-right">' . $action . '</ul>', 'forum_action');
 
         $output .='
-        <div class="card mb-4 p-3" style="background-color: #fff;">
+        <div class="card mb-4 p-3 fm-post">
             <div class="d-flex align-items-center justify-content-center gap-4 flex-column flex-sm-row">
-                <div class=" text-center">
+                <div class="fm-post-author text-center">
                     <div class="forum_avatar mb-3 rounded-circle overflow-hidden w-100 h-100 mx-auto">
                         ' . $author['avatar'] . (!empty($message_info['attach'])
                             ? '<img class="" src="' . getPathImage('fw') . mimeDetect($message_info['attach']) . '" alt="' . $lang->def('_ATTACHMENT') . '" />'
@@ -2366,8 +2349,8 @@ function message()
                 <div class="d-none d-sm-block vr mx-4" style="width:2px; background-color:#e0e0e0; min-height:120px;"></div>
 
 
-                <div class="flex-grow-1">
-                    <div class="">' . $lang->def('_DATE') . ' : ' . Format::date($message_info['posted']) . ' ( ' . loadDistance($message_info['posted']) . ' )'. '</div>
+                <div class="flex-grow-1 fm-post-main">
+                    <div class="fm-post-date">' . $lang->def('_DATE') . ' : ' . Format::date($message_info['posted']) . ' ( ' . loadDistance($message_info['posted']) . ' )'. '</div>
                     <div class="forum_post_title">' . $message_info['title'] . '</div>
                     <p class="text-muted"><em></em></p>
 
@@ -2384,7 +2367,7 @@ function message()
                     </div>
 
 
-                    <div class="mt-3 text-end">
+                    <div class="mt-3 text-end fm-post-actions">
                         ' . $action . '
                     </div>
                 </div>
@@ -2401,7 +2384,7 @@ function message()
 
     $GLOBALS['page']->add(
         getTitleArea($page_title, 'forum')
-        . '<div class="std_block">'
+        . '<div class="std_block fm-page fm-thread-page">'
         . Form::openForm('search_forum', 'index.php?modname=forum&amp;op=search&amp;idThread=' . $id_thread)
         . '<div class="quick_search_form">'
 
@@ -2445,7 +2428,7 @@ function message()
     }
 
     if ($show_buttons) {
-        $text_inner .= '<div class="d-flex align-items-center gap-2 flex-wrap mb-15">';
+        $text_inner .= '<div class="d-flex align-items-center gap-2 flex-wrap mb-15 fm-toolbar">';
 
         if (!$locked_t && !$locked_f && $write_perm) {
             $text_inner .= '<a class="forma-button forma-button-v1" href="index.php?modname=forum&amp;op=addmessage&amp;idThread=' . $id_thread . '&amp;ini=' . $ini_page . '" title="' . $lang->def('_REPLY') . '">'
@@ -2824,9 +2807,10 @@ function addmessage()
 
     $GLOBALS['page']->add(
         getTitleArea($page_title, 'forum')
-        . '<div class="std_block">'
+        . '<div class="std_block fm-page fm-form-page">'
         . getBackUi('index.php?modname=forum&amp;op=message&amp;idThread=' . $id_thread . '&amp;ini=' . $ini, $lang->def('_BACK'))
         . Form::openForm('form_forum', 'index.php?modname=forum&amp;op=insmessage', false, false, 'multipart/form-data')
+        . '<div class="fm-reply-grid"><div class="fm-panel fm-form-card">'
         . Form::openElementSpace()
 
         . Form::getHidden('idThread', 'idThread', $id_thread)
@@ -2842,13 +2826,12 @@ function addmessage()
         . Form::openButtonSpace()
         . Form::getButton('post_thread', 'post_thread', $lang->def('_SEND'))
         . Form::getButton('undo', 'undo', $lang->def('_UNDO'))
-        . Form::closeButtonSpace(), 'content');
-    showMessageForAdd($id_thread, 3);
-    $GLOBALS['page']->add(
-        Form::openButtonSpace()
-        . Form::getButton('post_thread_2', 'post_thread', $lang->def('_SEND'))
-        . Form::getButton('undo_2', 'undo', $lang->def('_UNDO'))
         . Form::closeButtonSpace()
+        . '</div>'
+        . '<aside class="fm-panel fm-last-card"><h3 class="fm-panel-title">Last message in this thread</h3>', 'content');
+    showMessageForAdd($id_thread, 1);
+    $GLOBALS['page']->add(
+        '</aside></div>'
         . Form::closeForm()
         . '</div>', 'content');
 }
@@ -3836,7 +3819,7 @@ function forumsearchmessage()
     }
     $GLOBALS['page']->add(
         getTitleArea($page_title, 'forum')
-        . '<div class="std_block">'
+        . '<div class="std_block fm-page fm-thread-page">'
         . Form::openForm('search_forum', 'index.php?modname=forum&amp;op=search&amp;idThread=' . $id_thread)
         . '<div class="quick_search_form">'
         . '<label for="search_arg">' . $lang->def('_SEARCH_LABEL') . '</label> '

@@ -17,9 +17,85 @@ if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
     exit("You can't access");
 }
 
-/** @noinspection PhpUnusedLocalVariableInspection
- * @noinspection PhpUnusedLocalVariableInspection
+/**
+ * Escapes a value for use inside an HTML attribute or plain text.
  */
+function adviceEsc($value)
+{
+    return htmlspecialchars(strip_tags((string) $value), ENT_QUOTES, 'UTF-8');
+}
+
+/**
+ * Date as shown on the announcements pages, e.g. "24 Oct 2026, 21:46".
+ */
+function adviceDateLabel($posted)
+{
+    $time = strtotime((string) $posted);
+
+    return $time ? date('j M Y, H:i', $time) : '';
+}
+
+/**
+ * The row of actions under an announcement.
+ *
+ * Moving to the archive is offered only while the announcement is not archived yet.
+ */
+function adviceActions($idA, $title, $mod_perm, $lang, $archived = false)
+{
+    $safeTitle = adviceEsc($title);
+    $html = '<div class="adv-actions">';
+
+    if (!$archived) {
+        $html .= '<a class="adv-action" href="index.php?modname=advice&amp;op=archiveadvice&amp;idAdvice=' . $idA . '" title="' . adviceEsc($lang->def('_ARCHIVE_THIS_ADVICE')) . ' : ' . $safeTitle . '">'
+            . '<i data-lucide="archive"></i><span>' . $lang->def('_ALT_ARCHIVE') . '</span></a>';
+    }
+    if ($mod_perm) {
+        $html .= '<a class="adv-action" href="index.php?modname=advice&amp;op=modreader&amp;id_advice=' . $idA . '&amp;load=1" title="' . adviceEsc($lang->def('_VIEW_PERMISSION')) . ' : ' . $safeTitle . '">'
+            . '<i data-lucide="user-plus"></i><span>Assign user</span></a>'
+            . '<a class="adv-action" href="index.php?modname=advice&amp;op=modadvice&amp;idAdvice=' . $idA . '" title="' . adviceEsc($lang->def('_MOD')) . ' : ' . $safeTitle . '">'
+            . '<i data-lucide="pencil"></i><span>' . $lang->def('_MOD') . '</span></a>'
+            . '<a class="adv-action adv-action-danger" href="index.php?modname=advice&amp;op=deladvice&amp;idAdvice=' . $idA . '" title="' . adviceEsc($lang->def('_DEL')) . ' : ' . $safeTitle . '">'
+            . '<i data-lucide="trash-2"></i><span>' . $lang->def('_DEL') . '</span></a>';
+    }
+
+    return $html . '</div>';
+}
+
+/**
+ * The status messages shown after an action (saved, failed...).
+ */
+function adviceResultMessage($out, $lang)
+{
+    if (isset($_GET['result'])) {
+        switch ($_GET['result']) {
+            case 'ok':
+                $out->add(getResultUi($lang->def('_OPERATION_SUCCESSFUL')));
+                break;
+            case 'err':
+                $out->add(getErrorUi($lang->def('_ERR_INSERT')));
+                break;
+            case 'err_user':
+                $out->add(getErrorUi($lang->def('_OPERATION_FAILURE')));
+                break;
+        }
+    }
+}
+
+/**
+ * Ids of the announcements the user has archived.
+ */
+function adviceArchivedIds()
+{
+    $ids = [];
+    $re = sql_query("SELECT DISTINCT idAdvice FROM %lms_adviceuser
+		WHERE idUser = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "' AND COALESCE(archivied, '0') = '1'");
+    foreach ($re as $row) {
+        $ids[] = (int) $row['idAdvice'];
+    }
+
+    return $ids;
+}
+
 function adviceList()
 {
     require_once _base_ . '/lib/lib.navbar.php';
@@ -45,30 +121,15 @@ function adviceList()
     foreach ($re_my_advice as $row) {
         $advice_all[$row['idAdvice']] = $row['idAdvice'];
     }
-    $query_my_arch_advice = "SELECT DISTINCT idAdvice FROM %lms_adviceuser
-		WHERE idUser = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "' AND COALESCE(archivied, '0') = '1'";
-    $re_my_arch_advice = sql_query($query_my_arch_advice);
-
-    foreach ($re_my_arch_advice as $row) {
-        $advice_arch[] = $row['idAdvice'];
-    }
-    if (isset($advice_arch) && is_array($advice_arch)) {
+    $advice_arch = adviceArchivedIds();
+    if (!empty($advice_arch)) {
         $advice_all = array_diff($advice_all, $advice_arch);
     }
 
-    if (isset($_GET['result'])) {
-        switch ($_GET['result']) {
-            case 'ok':
-                $out->add(getResultUi($lang->def('_OPERATION_SUCCESSFUL')));
-                break;
-            case 'err':
-                $out->add(getErrorUi($lang->def('_ERR_INSERT')));
-                break;
-            case 'err_user':
-                $out->add(getErrorUi($lang->def('_OPERATION_FAILURE')));
-                break;
-        }
-    }
+    adviceResultMessage($out, $lang);
+
+    $cards = '';
+    $toc = '';
     if (!empty($advice_all)) {
         $query_advice = "
 			SELECT idAdvice, posted, title, description, important, author
@@ -84,59 +145,39 @@ function adviceList()
 			WHERE idCourse='" . $session->get('idCourse') . "' AND idAdvice IN ( " . implode(',', $advice_all) . ' )'));
         $nav_bar->setElementTotal($numofadvice);
 
-        if (sql_num_rows($re_advice) >= 1 && $mod_perm) {
-            $out->add('<div class="table-container-over">'
-                . '<a" href="index.php?modname=advice&amp;op=addadvice" title="' . $lang->def('_ADD_ADVICE') . '">'
-                . '<i data-lucide="file-plus-2" class="me-5"></i>'
-                . '<span>' . $lang->def('_ADD_ADVICE') . '</span></a>'
-                . '</div>');
-        }
         while (list($idA, $posted, $title, $description, $impo, $author) = sql_fetch_row($re_advice)) {
-            $out->add('<div class="list_block">'
-                . '<h2 class="heading">');
-            if ($impo) {
-                $out->add('<i data-lucide="circle-alert" class="text-warning me-1" title="' . $lang->def('_IMPORTANT') . '"></i>');
-            } else {
-                $out->add('');
-            }
-            $out->add($title . '</h2>'
-                . '<div class="content"><p class="publish-date">' . Format::date($posted) . '</p>'
-                . $description
-                . '</div>'
+            $date = adviceDateLabel($posted);
+            $important = $impo
+                ? '<i data-lucide="circle-alert" class="adv-important" title="' . adviceEsc($lang->def('_IMPORTANT')) . '"></i>'
+                : '';
 
-                . '<div class="actions">'
-                . '<ul class="link_list_inline">'
-                . '<li><a href="index.php?modname=advice&amp;op=archiveadvice&amp;idAdvice=' . $idA . '" title="' . $lang->def('_ARCHIVE_THIS_ADVICE') . ' : ' . $title . '">'
-                . '<i data-lucide="archive" class="me-1"></i>'
-                . $lang->def('_ALT_ARCHIVE') . '</a></li>');
-            if ($mod_perm) {
-                $out->add('<li><a href="index.php?modname=advice&amp;op=modreader&amp;id_advice=' . $idA . '&amp;load=1" title="' . $lang->def('_VIEW_PERMISSION') . ' : ' . $title . '">'
-                    . '<i data-lucide="user-plus" class="me-1"></i>Assign User</a></li>'
-                    . '<li><a href="index.php?modname=advice&amp;op=modadvice&amp;idAdvice=' . $idA . '" title="' . $lang->def('_MOD') . ' : ' . $title . '">'
-                    . '<i data-lucide="pencil" class="me-1"></i>'
-                    . $lang->def('_MOD') . '</a></li>'
-                    . '<li><a href="index.php?modname=advice&amp;op=deladvice&amp;idAdvice=' . $idA . '" title="' . $lang->def('_DEL') . ' : ' . $title . '">'
-                    . '<i data-lucide="trash-2" class="me-1"></i>'
-                    . $lang->def('_DEL') . '</a></li>');
-            }
-            $out->add(
-                '</ul>'
-                    . '</div>'
-                    . '</div>'
-            );
+            $cards .= '<article class="adv-card" id="advice-' . (int) $idA . '">'
+                . '<h3 class="adv-card-title">' . $important . $title . '</h3>'
+                . '<div class="adv-meta"><span class="adv-date">' . $date . '</span>'
+                . '<span class="adv-pill adv-pill-unread">Unread</span></div>'
+                . '<div class="adv-body">' . $description . '</div>'
+                . adviceActions($idA, $title, $mod_perm, $lang)
+                . '</article>';
+
+            $toc .= '<li><a class="adv-toc-item" href="#advice-' . (int) $idA . '"><i data-lucide="file-text"></i>'
+                . '<span class="adv-toc-text"><span class="adv-toc-title">' . adviceEsc($title) . '</span>'
+                . '<span class="adv-toc-date">' . $date . '</span></span></a></li>';
         }
+    }
+
+    if ($cards === '') {
+        $out->add('<div class="adv-empty"><i data-lucide="megaphone"></i><p>' . 'No announcements to show.' . '</p></div>');
+    } else {
+        $out->add('<div class="adv-layout">'
+            . '<div class="adv-main">' . $cards . '</div>'
+            . '<aside class="adv-aside"><div class="adv-panel"><h3 class="adv-panel-title">On this page</h3><ul class="adv-toc">' . $toc . '</ul></div></aside>'
+            . '</div>');
     }
 
     if ($mod_perm) {
-        cout('<br/><div class="table-container-below">
-			<a href="index.php?modname=advice&amp;op=addadvice" title="' . $lang->def('_ADD_ADVICE') . '">
-			<i data-lucide="file-plus-2" class="me-1"></i><span>' . $lang->def('_ADD_ADVICE') . '</span></a>
-		</div>', 'content');
-
         require_once _base_ . '/lib/lib.dialog.php';
         setupHrefDialogBox('a[href*=deladvice]');
     }
-    $form = new Form();
     $out->add($nav_bar->getNavBar($ini));
 }
 
@@ -149,88 +190,124 @@ function archiveList()
     $out = $GLOBALS['page'];
     $out->setWorkingZone('content');
 
-    $nav_bar = new NavBar('ini', FormaLms\lib\Get::sett('visuItem'), 0, 'button');
-    $ini = $nav_bar->getSelectedElement();
+    $advice_arch = adviceArchivedIds();
 
-    $query_my_arch_advice = '
-		SELECT DISTINCT idAdvice
-		FROM ' . $GLOBALS['prefix_lms'] . "_adviceuser
-		WHERE idUser = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "' AND COALESCE(archivied, '0') = '1'";
-    $re_my_arch_advice = sql_query($query_my_arch_advice);
-    while (list($id) = sql_fetch_row($re_my_arch_advice)) {
-        $advice_arch[] = $id;
-    }
+    adviceResultMessage($out, $lang);
 
-
-    if (isset($_GET['result'])) {
-        switch ($_GET['result']) {
-            case 'ok':
-                $out->add(getResultUi($lang->def('_OPERATION_SUCCESSFUL')));
-                break;
-            case 'err':
-                $out->add(getErrorUi($lang->def('_ERR_INSERT')));
-                break;
-            case 'err_user':
-                $out->add(getErrorUi($lang->def('_OPERATION_FAILURE')));
-                break;
-        }
-    }
-
-
+    $items = [];
     if (!empty($advice_arch)) {
         $query_advice = '
 			SELECT idAdvice, posted, title, description, important, author
 			FROM ' . $GLOBALS['prefix_lms'] . "_advice
-			WHERE idCourse='" . $session->get('idCourse') . "' AND idAdvice IN ( " . implode(',', $advice_arch) . " )
-			ORDER BY posted DESC
-			LIMIT $ini," . FormaLms\lib\Get::sett('visuItem');
+			WHERE idCourse='" . $session->get('idCourse') . "' AND idAdvice IN ( " . implode(',', $advice_arch) . ' )
+			ORDER BY posted DESC';
         $re_advice = sql_query($query_advice);
-
-        list($numofadvice) = sql_fetch_row(sql_query('
-			SELECT COUNT(DISTINCT idAdvice)
-			FROM ' . $GLOBALS['prefix_lms'] . "_advice
-			WHERE idCourse='" . $session->get('idCourse') . "' AND idAdvice IN ( " . implode(',', $advice_arch) . ' )'));
-        $nav_bar->setElementTotal($numofadvice);
-
         while (list($idA, $posted, $title, $description, $impo, $author) = sql_fetch_row($re_advice)) {
-            $out->add('<div class="list_block">'
-                . '<h2 class="heading">');
-            if ($impo) {
-                $out->add('<img src="' . getPathImage() . 'standard/important.png" alt="' . $lang->def('_IMPORTANT') . '" /> ');
-            } else {
-                $out->add('');
-            }
-            $out->add($title . '</h2>'
-                . '<div class="content"><p class="publish-date">' . Format::date($posted) . '</p>'
-                . $description
-                . '</div>'
-                . '<div class="actions">');
-            if ($mod_perm) {
-                $out->add(
-                    '<ul class="link_list_inline">'
-                        . '<li><a class="ico-wt-sprite subs_users" href="index.php?modname=advice&amp;op=modreader&amp;id_advice=' . $idA . '&amp;load=1" title="' . $lang->def('_VIEW_PERMISSION') . ' : ' . $title . '">'
-                        . '<span>' . $lang->def('_MOD') . '</span></a></li>'
-                        . '<li><a class="ico-wt-sprite subs_mod" href="index.php?modname=advice&amp;op=modadvice&amp;idAdvice=' . $idA . '" title="' . $lang->def('_MOD') . ' : ' . $title . '">'
-                        . '<span>' . $lang->def('_MOD') . '</span></a></li>'
-                        . '<li><a class="ico-wt-sprite subs_del" href="index.php?modname=advice&amp;op=deladvice&amp;idAdvice=' . $idA . '" title="' . $lang->def('_DEL') . ' : ' . $title . '">'
-                        . '<span>' . $lang->def('_DEL') . '</span></a></li>'
-                        . '</ul>'
-                );
-
-                require_once _base_ . '/lib/lib.dialog.php';
-                setupHrefDialogBox('a[href*=deladvice]');
-            }
-            $out->add('</div>'
-                . '</div><br />');
+            $items[] = [
+                'id' => (int) $idA,
+                'posted' => $posted,
+                'title' => $title,
+                'description' => $description,
+                'important' => $impo,
+            ];
         }
     }
 
-    $form = new Form();
-    $out->add($form->getHidden('archive_status', 'archive_status', '1')
-        . $nav_bar->getNavBar($ini));
+    if (empty($items)) {
+        $out->add('<div class="adv-empty"><i data-lucide="megaphone"></i><p>' . 'No announcements to show.' . '</p></div>');
+
+        return;
+    }
+
+    $list = '';
+    $details = '';
+    $month = '';
+    foreach ($items as $n => $item) {
+        $time = strtotime((string) $item['posted']);
+        $monthLabel = $time ? date('F Y', $time) : '';
+        if ($monthLabel !== $month) {
+            $month = $monthLabel;
+            $list .= '<li class="adv-month" data-month="' . adviceEsc($month) . '">' . adviceEsc($month) . '</li>';
+        }
+        $date = adviceDateLabel($item['posted']);
+        $snippet = trim(preg_replace('/\s+/', ' ', html_entity_decode(strip_tags((string) $item['description']), ENT_QUOTES, 'UTF-8')));
+        $snippet = function_exists('mb_strimwidth') ? mb_strimwidth($snippet, 0, 80, '…', 'UTF-8') : substr($snippet, 0, 80);
+
+        $list .= '<li class="adv-month-item"><button type="button" class="adv-list-item' . ($n === 0 ? ' is-active' : '') . '" data-target="advice-detail-' . $item['id'] . '" data-search="' . adviceEsc(strtolower($item['title'] . ' ' . $snippet)) . '">'
+            . '<i data-lucide="file-text"></i>'
+            . '<span class="adv-list-text"><span class="adv-list-title">' . adviceEsc($item['title']) . '</span>'
+            . ($snippet !== '' ? '<span class="adv-list-snippet">' . adviceEsc($snippet) . '</span>' : '')
+            . '<span class="adv-list-date">' . $date . '</span>'
+            . '</span></button></li>';
+
+        $important = $item['important']
+            ? '<i data-lucide="circle-alert" class="adv-important" title="' . adviceEsc($lang->def('_IMPORTANT')) . '"></i>'
+            : '';
+        $details .= '<article class="adv-detail' . ($n === 0 ? ' is-active' : '') . '" id="advice-detail-' . $item['id'] . '">'
+            . '<h3 class="adv-card-title">' . $important . $item['title'] . '</h3>'
+            . '<div class="adv-meta"><span class="adv-date">' . $date . '</span></div>'
+            . '<div class="adv-body">' . $item['description'] . '</div>'
+            . adviceActions($item['id'], $item['title'], $mod_perm, $lang, true)
+            . '</article>';
+    }
+
+    $count = count($items);
+    $out->add('<div class="adv-history">'
+        . '<div class="adv-panel adv-history-list">'
+        . '<h3 class="adv-panel-title">Announcement history</h3>'
+        . '<label class="adv-search"><i data-lucide="search"></i><input type="search" id="adv-search" placeholder="Search history" autocomplete="off" aria-label="Search history" /></label>'
+        . '<ul class="adv-list" id="adv-list">' . $list . '</ul>'
+        . '<p class="adv-nomatch" id="adv-nomatch" hidden>No announcements match your search.</p>'
+        . '<p class="adv-count" id="adv-count">' . $count . ' ' . ($count === 1 ? 'announcement' : 'announcements') . '</p>'
+        . '</div>'
+        . '<div class="adv-panel adv-history-detail" id="adv-detail">' . $details . '</div>'
+        . '</div>'
+        . '<script type="text/javascript">
+(function () {
+	var list = document.getElementById("adv-list");
+	var search = document.getElementById("adv-search");
+	var detail = document.getElementById("adv-detail");
+	if (!list || !detail) { return; }
+	function show(id) {
+		Array.prototype.forEach.call(detail.querySelectorAll(".adv-detail"), function (d) { d.classList.toggle("is-active", d.id === id); });
+		Array.prototype.forEach.call(list.querySelectorAll(".adv-list-item"), function (b) { b.classList.toggle("is-active", b.getAttribute("data-target") === id); });
+	}
+	list.addEventListener("click", function (e) {
+		var b = e.target.closest(".adv-list-item");
+		if (!b) { return; }
+		show(b.getAttribute("data-target"));
+		if (window.matchMedia("(max-width: 991px)").matches) {
+			detail.scrollIntoView({ behavior: "smooth", block: "start" });
+		}
+	});
+	search.addEventListener("input", function () {
+		var q = search.value.trim().toLowerCase();
+		var shown = 0;
+		var lastMonth = null, monthHasItem = false;
+		Array.prototype.forEach.call(list.children, function (li) {
+			if (li.classList.contains("adv-month")) {
+				if (lastMonth) { lastMonth.hidden = !monthHasItem; }
+				lastMonth = li; monthHasItem = false;
+				return;
+			}
+			var match = !q || li.querySelector(".adv-list-item").getAttribute("data-search").indexOf(q) !== -1;
+			li.hidden = !match;
+			if (match) { shown++; monthHasItem = true; }
+		});
+		if (lastMonth) { lastMonth.hidden = !monthHasItem; }
+		document.getElementById("adv-nomatch").hidden = shown !== 0;
+		var c = document.getElementById("adv-count");
+		c.textContent = shown + (shown === 1 ? " announcement" : " announcements");
+	});
+}());
+</script>');
+
+    if ($mod_perm) {
+        require_once _base_ . '/lib/lib.dialog.php';
+        setupHrefDialogBox('a[href*=deladvice]');
+    }
 }
 
-/** @noinspection PhpUnusedLocalVariableInspection */
 function advice()
 {
     checkPerm('view');
@@ -245,39 +322,35 @@ function advice()
     $out = $GLOBALS['page'];
     $out->setWorkingZone('content');
 
-    $out->add(
-        getTitleArea($lang->def('_ADVICE'), 'advice')
-    );
+    $subtitle = $active_tab == 'archive' ? 'Browse past course announcements.' : 'Course updates and important notices.';
 
-    cout('<br><div class="yui-navset yui-navset-top tab_block">
-		<ul class="nav nav-tabs">
-			<li class="first ' . ($active_tab == 'advice' ? 'active' : '') . '">
-				<a href="index.php?modname=advice&amp;op=advice&amp;tab=advice">
-					<em>' . Lang::t('_UNREAD', 'advice') . '</em>
-				</a>
-			</li>
-			<li class="' . ($active_tab == 'archive' ? 'active' : '') . '">
-				<a href="index.php?modname=advice&amp;op=advice&amp;tab=archive">
-					<em>' . Lang::t('_HISTORY', 'advice') . '</em>
-				</a>
-			</li>
-		</ul>
-		<div class="yui-content">');
+    $addButton = $mod_perm
+        ? '<a class="adv-add" href="index.php?modname=advice&amp;op=addadvice" title="' . adviceEsc($lang->def('_ADD_ADVICE')) . '">'
+            . '<i data-lucide="circle-plus"></i><span>' . $lang->def('_ADD_ADVICE') . '</span></a>'
+        : '';
+
+    cout('<div class="adv-page">'
+        . '<div class="adv-head"><div class="adv-head-text"><h1 class="adv-heading">' . $lang->def('_ADVICE') . '</h1>'
+        . '<p class="adv-subtitle">' . $subtitle . '</p></div>' . $addButton . '</div>'
+        . '<ul class="adv-tabs" role="tablist">'
+        . '<li class="' . ($active_tab == 'advice' ? 'active' : '') . '"><a href="index.php?modname=advice&amp;op=advice&amp;tab=advice">' . Lang::t('_UNREAD', 'advice') . '</a></li>'
+        . '<li class="' . ($active_tab == 'archive' ? 'active' : '') . '"><a href="index.php?modname=advice&amp;op=advice&amp;tab=archive">' . Lang::t('_HISTORY', 'advice') . '</a></li>'
+        . '</ul>'
+        . '<div class="adv-content">', 'content');
     switch ($active_tab) {
         case 'advice':
-                adviceList();
+            adviceList();
 
             break;
         case 'archive':
-                archiveList();
+            archiveList();
 
             break;
     }
 
-    cout('<div class="nofloat"></div>
-		</div>
-	</div>');
+    cout('</div></div>', 'content');
 }
+
 
 function addadvice()
 {

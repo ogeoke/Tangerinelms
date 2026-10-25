@@ -314,6 +314,7 @@ function editEvent (ObjReq) {
 	w.mycal_id = id;
 	w.setHeader(title);
 	w.setBody(str+'<input type="hidden" name="idev" id="idev" value="'+id+'" />');
+	if (window.modernizeEventDialog) w.renderEvent.subscribe(function () { modernizeEventDialog(w, !!id); });
 	w.render(document.body);
 
 }
@@ -455,6 +456,7 @@ function viewEvent (ObjReq) {
 		buttons: buttns
 	} );
 	w.cal_data = {eYear:eYear, eMonth:eMonth, eDay:eDay, id:id};
+	if (window.modernizeEventDetails) w.renderEvent.subscribe(function () { modernizeEventDetails(w); });
 	w.setHeader(title);
 	w.setBody(str);
 	w.render(document.body);
@@ -734,6 +736,7 @@ function delEvent(id) {
 		buttons: buttns
 	} );
 	w.cal_data = {id:id};
+	if (window.modernizeEventConfirm) w.renderEvent.subscribe(function () { modernizeEventConfirm(w); });
 	w.setHeader(title);
 	w.setBody(str);
 	w.render(document.body);

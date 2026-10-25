@@ -156,6 +156,51 @@ class CoursestatsLmsController extends LmsController
 
     //----------------------------------------------------------------------------
 
+    protected function _pill($label, $type)
+    {
+        return '<span class="cs-pill cs-pill-' . $type . '">' . $label . '</span>';
+    }
+
+    protected function _courseStatusType($status)
+    {
+        switch ((int) $status) {
+            case 0:
+                return 'ok';
+            case 1:
+                return 'progress';
+            case 2:
+                return 'done';
+            case 3:
+                return 'danger';
+            default:
+                return 'muted';
+        }
+    }
+
+    protected function _loStatusType($status)
+    {
+        switch ($status) {
+            case 'completed':
+            case 'passed':
+                return 'done';
+            case 'failed':
+                return 'danger';
+            case 'in-progress':
+            case 'incomplete':
+            case 'attempted':
+                return 'progress';
+            default:
+                return 'muted';
+        }
+    }
+
+    protected function _shortDate($date)
+    {
+        $time = strtotime((string) $date);
+
+        return $time ? date('j M Y H:i', $time) : (string) $date;
+    }
+
     public function showTask()
     {
         $view_all_perm = checkPerm('view_all', true, 'coursestats');
@@ -312,38 +357,49 @@ class CoursestatsLmsController extends LmsController
             foreach ($list as $record) {
                 $_userid = $acl_man->relativeId($record->userid);
                 $filter_text = isset($filter_text)?$filter_text : '';
+                $fullName = trim($record->firstname . ' ' . $record->lastname);
                 $row = [
-//                     'id' => (int)$record->idst,
-                    'userid' => '<a href="./index.php?r=lms/coursestats/show_user&id_user=' . (int) $record->idst . '">' . Layout::highlight($_userid, $filter_text) . '</a>',
-                    'firstname' => Layout::highlight($record->lastname, $filter_text) . ' ' . Layout::highlight($record->firstname, $filter_text),
+                    'userid' => '<a class="cs-user-link" href="./index.php?r=lms/coursestats/show_user&id_user=' . (int) $record->idst . '">' . Layout::highlight($fullName !== '' ? $fullName : $_userid, $filter_text) . '</a>'
+                        . '<span class="cs-sub">' . Layout::highlight($_userid, $filter_text) . '</span>',
                     'level' => isset($arr_level[$record->level]) ? $arr_level[$record->level] : '',
-                    'status' => isset($arr_status[$record->status]) ? $arr_status[$record->status] : '',
-                    'first_access' => $record->date_first_access ? $record->date_first_access : '',
-                    'last_access' => $record->date_complete ? $record->date_complete : '',
+                    'status' => $this->_pill(isset($arr_status[$record->status]) ? $arr_status[$record->status] : '', $this->_courseStatusType($record->status)),
+                    'first_access' => $record->date_first_access ? $this->_shortDate($record->date_first_access) : Lang::t('_NEVER', ''),
                 ];
 
                 //get LO data
                 $completed = 0;
+                $loCells = [];
                 foreach ($lo_list as $idOrg => $lo) {
                     if (isset($record->lo_status[$idOrg])) {
-                        if ($record->lo_status[$idOrg] === 'completed') {
-                            $row['lo_' . $idOrg] = Lang::t('_COMPLETED', 'standard');
-                        } elseif ($record->lo_status[$idOrg] == 'passed') {
-                            $row['lo_' . $idOrg] = Lang::t('passed', 'standard');
-                        } elseif ($record->lo_status[$idOrg] == 'failed') {
-                            $row['lo_' . $idOrg] = Lang::t('failed', 'standard');
+                        $loStatus = $record->lo_status[$idOrg];
+                        if ($loStatus === 'completed') {
+                            $label = Lang::t('_COMPLETED', 'standard');
+                        } elseif ($loStatus == 'passed') {
+                            $label = Lang::t('passed', 'standard');
+                        } elseif ($loStatus == 'failed') {
+                            $label = Lang::t('failed', 'standard');
                         } else {
-                            $row['lo_' . $idOrg] = Lang::t($record->lo_status[$idOrg], 'standard');
+                            $label = Lang::t($loStatus, 'standard');
                         }
-                        if ($record->lo_status[$idOrg] == 'completed' || $record->lo_status[$idOrg] == 'passed') {
+                        $loCells[] = $this->_pill($label, $this->_loStatusType($loStatus));
+                        if ($loStatus == 'completed' || $loStatus == 'passed') {
                             ++$completed;
                         }
                     } else {
-                        $row['lo_' . $idOrg] = Lang::t('_NOT_STARTED', 'standard');
+                        $loCells[] = $this->_pill(Lang::t('_NOT_STARTED', 'standard'), 'muted');
                     }
                 }
-                $row['completed'] = $completed . ' / ' . count($lo_list);
-                $row['reset'] = '<a class="reset-course" href="./index.php?r=lms/coursestats/resetCourse&id_user=' . (int) $record->idst . '&id_course=' . (int) (int)$this->idCourse. '">Reset</a>';
+
+                if ($completed === 0 && !$record->date_complete) {
+                    $row['completed'] = $this->_pill(Lang::t('_NONE', ''), 'warn');
+                } else {
+                    $row['completed'] = $this->_pill($completed . ' / ' . count($lo_list), $completed == count($lo_list) ? 'ok' : 'progress')
+                        . ($record->date_complete ? '<span class="cs-sub">' . $this->_shortDate($record->date_complete) . '</span>' : '');
+                }
+                foreach ($loCells as $cell) {
+                    $row[] = $cell;
+                }
+                $row['reset'] = '<a class="reset-course cs-reset-link" href="./index.php?r=lms/coursestats/resetCourse&id_user=' . (int) $record->idst . '&id_course=' . (int) (int)$this->idCourse. '">Reset</a>';
 
                 $records[] = array_values($row);
             }

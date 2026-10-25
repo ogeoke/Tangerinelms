@@ -146,12 +146,28 @@ function outPageView($link)
     Util::get_js(FormaLms\lib\Get::rel_path('base') . '/addons/jquery/chartist-plugin-pointlabels/chartist-plugin-pointlabels.min.js', true, true);
     Util::get_css(FormaLms\lib\Get::rel_path('base') . '/addons/jquery/chartist/chartist.min.css', true, true);
 
-    cout('<canvas id="statistic_chart"></canvas>', 'content');
-
     foreach ($chartData as $row) {
         $labels[] = $row['x_axis'];
         $series[] = $row['y_axis'];
     }
+
+    $totalViews = (int) array_sum($series);
+    $viewsLabel = $totalViews . ' ' . ($totalViews === 1 ? 'page view' : 'page views');
+
+    $toggle = '<div class="cs-toggle" role="group" aria-label="Period">';
+    foreach ((array) $times as $value) {
+        if ($for == $value) {
+            $toggle .= '<span class="is-active" aria-current="true">' . $lang->def('_FOR_' . $value) . '</span>';
+        } else {
+            $toggle .= '<a href="' . $link . '&amp;for=' . $value . '" title="' . $lang->def('_FOR_TITLE_' . $value) . '">' . $lang->def('_FOR_' . $value) . '</a>';
+        }
+    }
+    $toggle .= '</div>';
+
+    cout('<div class="cs-card cs-views">'
+        . '<div class="cs-card-head"><div><h2 class="cs-card-title">Page views</h2><p class="cs-card-sub">' . $viewsLabel . '</p></div>' . $toggle . '</div>'
+        . '<div class="cs-chart"><canvas id="statistic_chart"></canvas></div>'
+        . '</div>', 'content');
 
     $dataset = [
         'label' => $lang->def('_PAGE_VIEW'),
@@ -161,6 +177,8 @@ function outPageView($link)
         'borderColor' => [],
         'pointHoverRadius' => 5,
         'hoverBackgroundColor' => [],
+        'borderRadius' => 4,
+        'maxBarThickness' => 64,
     ];
 
     $chartString = '<script type="text/javascript">$(document).ready(function () {';
@@ -182,9 +200,14 @@ function outPageView($link)
         datasets: [ dataset ]
     },
     options: {
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
         scales: {
+            x: { grid: { color: "#e5e7eb" } },
             y: {
-                beginAtZero: true
+                beginAtZero: true,
+                ticks: { precision: 0 },
+                grid: { color: "#e5e7eb" }
             }
         }
     }
@@ -192,19 +215,6 @@ function outPageView($link)
 
     $chartString .= '});</script>';
     cout($chartString, 'content');
-
-    cout('<div class="align-center">'
-        . '<ul class="link_list_inline">', 'content');
-    foreach((Array) $times as $key => $value) {
-        if ($for == $value) {
-            $GLOBALS['page']->add('<li><span>' . $lang->def('_FOR_' . $value) . '</span></li>', 'content');
-        } else {
-            $GLOBALS['page']->add('<li><a href="' . $link . '&amp;for=' . $value . '" '
-                . 'title="' . $lang->def('_FOR_TITLE_' . $value) . '">' . $lang->def('_FOR_' . $value) . '</a></li>', 'content');
-        }
-    }
-    $GLOBALS['page']->add('</ul>'
-        . '</div>', 'content');
 }
 
 function statistic()
@@ -233,23 +243,19 @@ function statistic()
     }
 
     $users_list = $acl_man->getUsers($course_user);
-    $GLOBALS['page']->add(getTitleArea(lang::t('_STAT', 'menu_course')), 'content');
-
     $GLOBALS['page']->add(
-        '<div class="py-20">' .
-        '</br>' .
-        '<a href="index.php?r=coursestats/exportUsageStatistics" title="' . Lang::t('_EXPORT_CSV', 'report') . '">
-            <i data-lucide="file-spreadsheet" class="me-5"></i>
-		    <span>' . Lang::t('_EXPORT_CSV', 'report') . '</span>
-	    </a>'
+        '<div class="cs-page">'
+        . '<div class="cs-head"><div class="cs-head-text">'
+        . '<h1 class="cs-heading">' . Lang::t('_STAT', 'menu_course') . '</h1>'
+        . '<p class="cs-subtitle">Review course page views and user activity.</p></div>'
+        . '<a class="cs-btn cs-btn-outline" href="index.php?r=coursestats/exportUsageStatistics" title="' . Lang::t('_EXPORT_CSV', 'report') . '">'
+        . '<i data-lucide="file-spreadsheet"></i><span>' . Lang::t('_EXPORT_CSV', 'report') . '</span></a>'
         . '</div>', 'content'
     );
 
     if (FormaLms\lib\Get::sett('tracking') == 'on') {
-        $GLOBALS['page']->add('<div class="title">' . $lang->def('_PAGE_VIEW') . '</div>', 'content');
         outPageView('index.php?modname=statistic&amp;op=statistic');
     }
-    $GLOBALS['page']->add('<br />', 'content');
     $tb = new Table(0, $lang->def('_USERS_LIST_CAPTION'), $lang->def('_USERS_LIST_SUMMARY'));
 
     $type_h = ['', '', ''];
@@ -271,10 +277,10 @@ function statistic()
         $tb->addBody($cont);
     }
 
-    $GLOBALS['page']->add(getTable($tb, '_USERS_LIST_CAPTION', 'stats_users_list'), 'content');
+    $GLOBALS['page']->add(getTable($tb, '_USERS_LIST_CAPTION', 'stats_users_list', 'Search name or username', 'users') . '</div>', 'content');
 }
 
-function getTable($tb, $title = null, $id = '')
+function getTable($tb, $title = null, $id = '', $searchPlaceholder = 'Search', $unit = 'entries')
 {
     $table_head = '';
     foreach ($tb->table_head as $row) {
@@ -294,18 +300,20 @@ function getTable($tb, $title = null, $id = '')
         $table_body .= '</tr>';
     }
 
-    return '
-        <table class="table table-striped table-bordered display" style="width:100%" id="' . $id . '">
-          <thead>
-            <tr>
-                <th colspan="6"><b>' . Lang::t($title, 'statistic') . '</b></th>
-            </tr>' .
+    $jsPlaceholder = json_encode($searchPlaceholder);
+    $jsUnit = json_encode($unit);
+
+    return '<div class="cs-card cs-table-card">'
+        . '<div class="cs-card-head"><h2 class="cs-card-title">' . Lang::t($title, 'statistic') . '</h2><div class="cs-search-slot"></div></div>'
+        . '<div class="cs-table-wrap">
+        <table class="table table-striped table-bordered display cs-table" style="width:100%" id="' . $id . '">
+          <thead>' .
         $table_head
         . '</thead>
           <tbody>' .
         $table_body
         . '</tbody>
-        </table>'
+        </table></div></div>'
 
         . '<script>
         $(function() {
@@ -315,9 +323,21 @@ function getTable($tb, $title = null, $id = '')
             processing: true,
             serverSide: false,
             pagingType: "full_numbers",
-            scrollX: true,
             order: [[ 0, "asc" ]],
           });
+
+          var api = $(tableId).DataTable();
+          var card = $(tableId).closest(".cs-card");
+          var filter = $("#' . $id . '_filter");
+          filter.find("input").attr("placeholder", ' . $jsPlaceholder . ').attr("aria-label", ' . $jsPlaceholder . ');
+          card.find(".cs-search-slot").append(filter);
+          var unit = ' . $jsUnit . ';
+          function updateInfo() {
+            var i = api.page.info();
+            $("#' . $id . '_info").text(i.recordsDisplay === 0 ? "No " + unit : "Showing " + (i.start + 1) + "-" + i.end + " of " + i.recordsDisplay + " " + unit);
+          }
+          $(tableId).on("draw.dt", updateInfo);
+          updateInfo();
         });
         </script>';
 }
@@ -462,7 +482,7 @@ function userdetails()
     cout(
         '<div>'
         . '<span class="text_bold">' . $lang->def('_USER_TOTAL_TIME') . ' : </span>' . $hours . 'h ' . $minutes . 'm ' . $seconds . 's '
-        . getTable($tb, '_USERS_LIST_DETAILS_CAPTION', 'stats_user_details')
+        . getTable($tb, '_USERS_LIST_DETAILS_CAPTION', 'stats_user_details', 'Search sessions', 'sessions')
         . getBackUi('index.php?modname=statistic&amp;op=statistic', $lang->def('_BACK'))
         . '</div>', 'content');
 }

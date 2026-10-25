@@ -33,6 +33,7 @@ function drawCalendar()
     YuiLib::load('base,dragdrop');
     Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/modules/calendar/calendar.js?v=' . filemtime(__DIR__ . '/calendar.js'), true, true);
     Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/modules/calendar/calendar_helper.js?v=' . filemtime(__DIR__ . '/calendar_helper.js'), true, true);
+    Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/modules/calendar/calendar_event_dialog.js?v=' . filemtime(__DIR__ . '/calendar_event_dialog.js'), true, true);
 
     //permissions = permissions granted to the logged user according to his/her level and role
     //	2 => can create/delete/modify all events

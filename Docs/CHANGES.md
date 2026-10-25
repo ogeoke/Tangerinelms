@@ -10,6 +10,18 @@ Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type
 
 ## 2026-10-25
 
+### Report builder steps and the tables of the admin pages in the new look; schedule button; Dashboard settings fixes
+- **What.**
+  - **Report builder.** The steps of the builder (rows, columns, change a report) for the user, course and aggregate reports have the new look: the blocks are cards with a plain title, the choices are in a row, the columns are in groups with a grid of boxes (empty groups are hidden), "Other options" has the label on the left and the fields on the right, the buttons are at the foot. The page is drawn inside `<div class="std_block rpt-page">` (ten steps of `report.php`).
+  - **Schedule button.** In *Reports > Saved reports* the schedule button (a clock) was commented out of the table, so the schedule page (`op=schedulelist&idrep=ID`, with its period, time and recipients) could not be reached. It is back, for administrators with the schedule permission.
+  - **Tables.** Every DataTables table in light mode (Category, Dashboard settings, Language and the others that use `table.dataTable`) uses the light header and the type of the other tables; the header and the body keep the same column widths and no empty strip is left under the header. The "Add" and "Import" links look like buttons.
+  - **Dashboard settings.** The form of a new dashboard no longer floats over the table when the page is scrolled (the fixed sidebar belongs to the page that edits a dashboard; its script was removed from the list page). The texts "Dashboard", "Clone", "Description" and "Type" that the page asked for and the Language management did not have are added. The form is a card.
+  - **Cache.** `style_override.css` was cached under an unchanged `?v=`, so new rules did not reach people who had visited before. Its address now also carries the date (`adm.html.twig`, `base.html.twig`): the file is fetched again once a day.
+- **Where.** `appLms/admin/modules/report/report.php`, `appCore/views/dashboardsettings/show.html.twig`, `templates/standard/static/style_override.css` (`.rpt-*`, the `body.light-skin table.dataTable` block, `.dashboard__add`), `templates/standard/layout/adm.html.twig`, `base.html.twig`, `Migrations/Version20261025000004.php`.
+- **Database / audit log.** None. Texts: the migration above (module `standard` and `dashboardsetting`).
+- **Go-live.** Run the Migrations.
+- **Tested.** In the browser as the god administrator: the columns step of a user report, the rows step of a course report, Category, Dashboard settings (with the form open and the page scrolled), the header/body widths of the tables (identical). **Not tested:** the schedule button (the saved-reports list was seen before the change; the clock icon was not clicked after it), the aggregate report steps (no aggregate report type is enabled on this site: only Users and Courses report are offered), the other builder steps (modify name, rows, columns), phone width, dark mode (left unchanged on purpose), and the pages that still use the old YUI tables (for example the Course list), which are not changed.
+
 ### Audit log of the report builder: the missing events
 - **Already recorded before (8 Oct):** `report.created`, `report.updated` (with the changes), `report.deleted`, `report.exported` (HTML, CSV, XLS), `report.downloaded` (a generated file), `report.generation_requested`, `report.sharing_changed`, `report.schedule_created`, `report.schedule_updated`, `report.schedule_deleted`, `report.schedule_status_changed`.
 - **Added now:**

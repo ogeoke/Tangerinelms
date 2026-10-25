@@ -68,11 +68,7 @@
         const layoutsTable = $('#layouts');
         let openedLayoutForm = false;
 
-        if (windowWidth >= 1024) {
-            $(window).scroll(function () {
-                anchorSidebar();
-            });
-        }
+        // (the form of a new dashboard stays where it is when the page is scrolled: the fixed sidebar belongs to the page that edits a dashboard)
 
         initSortable();
         formLayout.slideUp();

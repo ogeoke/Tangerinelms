@@ -115,7 +115,7 @@
           href="{{ Get_relPath('base') }}/addons/flag-icon/css/flag-icons.min.css?v={{ Template_getVersion() }}"/>
 
     <link rel="stylesheet" type="text/css"
-          href="{{ Layout_getPath() }}static/style_override.css?v={{ Template_getVersion() }}"/>
+          href="{{ Layout_getPath() }}static/style_override.css?v={{ Template_getVersion() }}.{{ "now"|date("Ymd") }}"/>
 
     {% if Layout_getClientStyle() is not empty %}
         <link rel="stylesheet" type="text/css" href="{{ Layout_getClientStyle() }}?v={{ Template_getVersion() }}">

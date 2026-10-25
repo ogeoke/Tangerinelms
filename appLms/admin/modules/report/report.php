@@ -333,7 +333,9 @@ function get_report_table($url = '')
   }
 
   if ($level == ADMIN_GROUP_GODADMIN || $can_schedule) {
-    //$col_content[] = '<img src="' . getPathImage() . 'standard/wait_alarm.png" alt="' . $lang->def('_SCHEDULE') . '" title="' . $lang->def('_SCHEDULE') . '" />';
+    // the schedule button (a clock): it opens the schedules of the report, where a period, a time and the recipients are chosen
+    $col_type[] = 'image';
+    $col_content[] = '<i data-lucide="clock" title="' . $lang->def('_SCHEDULE') . '"></i>';
   }
 
   if ($level == ADMIN_GROUP_GODADMIN || $can_mod) {
@@ -480,7 +482,7 @@ function get_report_table($url = '')
       }
 
       if ($level == ADMIN_GROUP_GODADMIN || $can_schedule) {
-        //$tb_content[_REP_KEY_SCHED] = $sch_link;
+        $tb_content[_REP_KEY_SCHED] = $sch_link;
       }
 
       if ($level == ADMIN_GROUP_GODADMIN || $can_mod) {
@@ -645,7 +647,7 @@ function report_category()
         );
         if($id_report == 5){
           if ($obj_report->usestandardtitle_rows) {
-            cout($page_title . '<div class="std_block">');
+            cout($page_title . '<div class="std_block rpt-page">');
           } else {
             //this is used just to pass std title string to object functions, who may use it
             $obj_report->page_title = $page_title;
@@ -666,7 +668,7 @@ function report_category()
     cout(getTitleArea([
         'index.php?modname=report&amp;op=reportlist' => $lang->def('_REPORT'),
         $lang->def('_NEW'),
-    ], 'report') . '<div class="std_block">');
+    ], 'report') . '<div class="std_block rpt-page">');
 
     $error = FormaLms\lib\Get::req('err', DOTY_STRING, false);
     if ($error === 'noname') {
@@ -801,10 +803,10 @@ function report_rows_filter()
     'index.php?modname=report&amp;op=report_category&of_platform=lms' => $lang->def('_NEW'),
     $lang->def('_REPORT_SEL_ROWS'),
   ], 'report')
-    . '<div class="std_block">';
+    . '<div class="std_block rpt-page">';
 
   if ($obj_report->usestandardtitle_rows) {
-    cout($page_title . '<div class="std_block">');
+    cout($page_title . '<div class="std_block rpt-page">');
   } else {
     //this is used just to pass std title string to object functions, who may use it
     $obj_report->page_title = $page_title;
@@ -833,7 +835,7 @@ function report_sel_columns()
     'index.php?modname=report&amp;op=report_rows_filter' => $lang->def('_REPORT_SEL_ROWS'),
     $lang->def('_REPORT_SEL_COLUMNS'),
   ])
-    . '<div class="std_block">'
+    . '<div class="std_block rpt-page">'
     . Form::openForm('choose_category_form', 'index.php?modname=report&op=report_columns_filter&of_platform=lms'), 'content');
   $i = 1;
   foreach ($temp as $key => $value) {
@@ -876,7 +878,7 @@ function report_columns_filter()
     // 'index.php?modname=report&amp;op=report_sel_columns' => $lang->def('_REPORT_SEL_COLUMNS'),
     $lang->def('_REPORT_COLUMNS'),
   ])
-    . '<div class="std_block">';
+    . '<div class="std_block rpt-page">';
   //.  	getBackUi($obj_report->back_url, $lang->def('_BACK'), 'content');
 
   if ($obj_report->useStandardTitle_Columns()) {
@@ -1223,7 +1225,7 @@ function report_modify_name()
     'index.php?modname=report&amp;op=reportlist' => $lang->def('_REPORT'),
     $lang->def('_MOD'),
   ], 'report'/*, $lang->def('_ALT_REPORT')*/);
-  cout($page_title . '<div class="std_block">');
+  cout($page_title . '<div class="std_block rpt-page">');
 
   $info = get_update_info();
   //if($info) cout( getInfoUi($info) );
@@ -1296,13 +1298,13 @@ function report_modify_rows()
     'index.php?modname=report&op=modify_name&modid=' . $idrep => $lang->def('_MOD'),
     $lang->def('_REPORT_MOD_ROWS'),
   ], 'report')
-    . '<div class="std_block">';
+    . '<div class="std_block rpt-page">';
 
   /*$info = get_update_info();
     if($info) getInfoUi($info) );*/
 
   if ($obj_report->usestandardtitle_rows) {
-    cout($page_title . '<div class="std_block">'); //.getBackUi($obj_report->back_url, $lang->def('_BACK'), 'content'));
+    cout($page_title . '<div class="std_block rpt-page">'); //.getBackUi($obj_report->back_url, $lang->def('_BACK'), 'content'));
     $info = get_update_info();
     if ($info) {
       cout(getInfoUi($info));
@@ -1364,7 +1366,7 @@ function report_modify_columns()
     'index.php?modname=report&op=modify_rows&modid=' . $idrep => $lang->def('_REPORT_MOD_ROWS'),
     $lang->def('_REPORT_MOD_COLUMNS'),
   ])
-    . '<div class="std_block">';
+    . '<div class="std_block rpt-page">';
 
   /*$info = get_update_info();
     if($info) cout( getInfoUi($info) );*/

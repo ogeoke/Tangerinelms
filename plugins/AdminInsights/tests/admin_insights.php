@@ -377,13 +377,51 @@ answers([]);
 check('completion rate: no enrolments is said plainly', $reports->run('completion_rate', ['course' => 0, 'days' => null, 'period' => null], $TODAY, 200)['summary'] === 'There are no enrolments to report on.');
 check('a report that does not exist cannot run', throws(function () use ($reports, $TODAY) { $reports->run('select_all', [], $TODAY, 10); }, InvalidArgumentException::class));
 
+// the ten reports added later
+$none = ['course' => 0, 'days' => null, 'period' => null];
+answers(['/^SELECT u\.idst, u\.userid, u\.firstname, u\.lastname, COUNT/' => [
+    ['idst' => 1, 'userid' => '/a', 'firstname' => 'Ada', 'lastname' => 'One', 'enrolled' => 4, 'completed' => 4, 'in_progress' => 0, 'not_started' => 0],
+    ['idst' => 2, 'userid' => '/b', 'firstname' => 'Ben', 'lastname' => 'Two', 'enrolled' => 4, 'completed' => 1, 'in_progress' => 2, 'not_started' => 1],
+]]);
+$r = $reports->run('learner_progress', $none, $TODAY, 200);
+check('progress per learner: the learner with the least progress comes first, with the percentage', $r['rows'][0][0] === 'Ben Two (b)' && $r['rows'][0][5] === '25%' && $r['rows'][1][5] === '100%' && strpos($r['summary'], '2 learners') === 0);
+answers([]);
+check('progress per learner: no enrolments is said plainly', $reports->run('learner_progress', $none, $TODAY, 200)['summary'] === 'There are no enrolments to report on.');
+answers(['/^SELECT q\.idQuest/' => [
+    ['idQuest' => 1, 'title_quest' => '<p>Easy   one</p>', 'title' => 'Test A', 'code' => 'C1', 'name' => 'Course', 'answered' => 10, 'correct' => 9],
+    ['idQuest' => 2, 'title_quest' => 'Hard one', 'title' => 'Test A', 'code' => 'C1', 'name' => 'Course', 'answered' => 10, 'correct' => 2],
+]]);
+$r = $reports->run('question_difficulty', $none, $TODAY, 200);
+check('questions learners get wrong: the hardest first, the question without tags or double spaces', $r['rows'][0][0] === 'Hard one' && $r['rows'][0][4] === '20%' && $r['rows'][1][0] === 'Easy one' && $r['rows'][1][4] === '90%');
+answers(['/^SELECT t\.idTest/' => [['idTest' => 1, 'title' => 'Exam', 'point_required' => 80, 'code' => 'C1', 'name' => 'Course', 'learners' => 3, 'attempts' => 4, 'average' => 72.46, 'passed' => 1], ['idTest' => 2, 'title' => 'Quiz', 'point_required' => 0, 'code' => '', 'name' => 'Other', 'learners' => 1, 'attempts' => 1, 'average' => 5, 'passed' => 0]]]);
+$r = $reports->run('test_results', $none, $TODAY, 200);
+check('test results: the average, the pass mark and those who reached it; a test without a pass mark shows none', $r['rows'][0][4] === '72.5' && $r['rows'][0][5] === '80' && $r['rows'][0][6] === '1' && $r['rows'][1][5] === '' && $r['rows'][1][6] === '');
+answers(['/^SELECT COUNT\(\*\) AS total/' => [['total' => '2']], '/^SELECT c\.idCourse, c\.code, c\.name, c\.date_begin/' => [['idCourse' => 3, 'code' => 'X', 'name' => 'Empty course', 'date_begin' => '0000-00-00 00:00:00', 'date_end' => '1970-01-01 00:00:00']]]);
+$r = $reports->run('unused_courses', $none, $TODAY, 200);
+check('courses nobody takes: a zero date or a 1970 date is shown as nothing', $r['rows'][0] === ['Empty course (X)', '', ''] && $r['summary'] === '2 courses have no learners.');
+answers([]);
+check('courses nobody takes: none is said plainly', $reports->run('unused_courses', $none, $TODAY, 200)['summary'] === 'Every course has at least one learner.');
+answers(['/^SELECT c\.idCourse, c\.code, c\.name, COUNT\(\*\) AS total FROM %lms_certificate_assign/' => [['idCourse' => 1, 'code' => 'A', 'name' => 'One', 'total' => 3], ['idCourse' => 2, 'code' => 'B', 'name' => 'Two', 'total' => 1]]]);
+$r = $reports->run('certificates_issued', ['course' => 0, 'days' => null, 'period' => 'last_month'], $TODAY, 200);
+check('certificates issued: counted for each course in the period', $r['rows'][0] === ['One (A)', '3'] && strpos($r['summary'], '4 certificates in last month') === 0);
+answers(['/^SELECT cu\.idUser/' => [['idUser' => 1, 'userid' => '/a', 'firstname' => 'Ada', 'lastname' => 'One', 'code' => 'C1', 'name' => 'Course', 'date_complete' => '2026-10-01 09:00:00']], '/^SELECT COUNT\(\*\) AS total/' => [['total' => '1']]]);
+$r = $reports->run('no_certificate', $none, $TODAY, 200);
+check('completed without a certificate: the learner, the course and the date', $r['rows'][0] === ['Ada One (a)', 'Course (C1)', '2026-10-01'] && strpos(implode(' ', $GLOBALS['queries']), 'NOT EXISTS (SELECT 1 FROM %lms_certificate_assign a WHERE a.id_user = cu.idUser AND a.id_course = cu.idCourse') !== false);
+answers(['/^SELECT g\.idst/' => [['idst' => 1, 'groupid' => '/Sales', 'learners' => 5, 'enrolled' => 10, 'completed' => 9], ['idst' => 2, 'groupid' => '/Support', 'learners' => 4, 'enrolled' => 8, 'completed' => 2]]]);
+$r = $reports->run('group_progress', $none, $TODAY, 200);
+check('progress per group: the lowest completion first, the slash of the group name left out, only groups that are not system groups', $r['rows'][0][0] === 'Support' && $r['rows'][0][4] === '25%' && strpos(implode(' ', $GLOBALS['queries']), "g.hidden = 'false'") !== false);
+answers(['/^SELECT cu\.idUser/' => [['idUser' => 1, 'userid' => '/a', 'firstname' => 'Ada', 'lastname' => 'One', 'code' => 'C1', 'name' => 'Course', 'date_first_access' => '2026-08-15 10:00:00']], '/^SELECT COUNT\(\*\) AS total/' => [['total' => '1']]]);
+$r = $reports->run('long_in_progress', ['course' => 0, 'days' => 30, 'period' => null], $TODAY, 200);
+check('started but not finished: the days since the start, and only started enrolments that are in progress', $r['rows'][0][3] === '60' && strpos(implode(' ', $GLOBALS['queries']), "cu.status = 1 AND cu.date_first_access >= '1971-01-01 00:00:00' AND cu.date_first_access < '2026-09-14 00:00:00'") !== false);
+answers(['/^SELECT u\.idst/' => [['idst' => 1, 'userid' => '/a', 'firstname' => 'Ada', 'lastname' => 'One', 'register_date' => '2026-10-10 10:00:00', 'lastenter' => '2026-10-13 08:30:45']], '/^SELECT COUNT\(\*\) AS total/' => [['total' => '1']]]);
+check('new learners and active learners: the date of registration, the time of the last login', $reports->run('new_learners', ['course' => 0, 'days' => null, 'period' => 'this_month'], $TODAY, 200)['rows'][0][1] === '2026-10-10' && $reports->run('active_learners', ['course' => 0, 'days' => null, 'period' => 'last_7_days'], $TODAY, 200)['rows'][0][1] === '2026-10-13 08:30');
 // the most important check: every query of every report carries the administrator's scope
 $every = [];
 foreach (Catalogue::REPORTS as $id => $def) {
     $params = Catalogue::params($id, ['course' => 7], [7]);
     answers([
         '/^SELECT COUNT\(\*\) AS total/' => [['total' => '1']],
-        '/^SELECT/' => [['idUser' => 1, 'idst' => 1, 'userid' => '/a', 'firstname' => 'A', 'lastname' => 'B', 'idCourse' => 7, 'code' => '', 'name' => 'N', 'status' => 1, 'date_first_access' => null, 'date_expire_validity' => null, 'date_end' => null, 'valid_time' => 0, 'date_inscr' => '2026-01-01', 'lastenter' => '2026-01-01', 'total' => '1', 'enrolled' => '1', 'completed' => '1']],
+        '/^SELECT/' => [['idUser' => 1, 'idst' => 1, 'userid' => '/a', 'firstname' => 'A', 'lastname' => 'B', 'idCourse' => 7, 'code' => '', 'name' => 'N', 'status' => 1, 'date_first_access' => null, 'date_expire_validity' => null, 'date_end' => null, 'valid_time' => 0, 'date_inscr' => '2026-01-01', 'lastenter' => '2026-01-01', 'in_progress' => 1, 'not_started' => 0, 'register_date' => '2026-01-01 10:00:00', 'date_begin' => null, 'point_required' => 80, 'title' => 'T', 'learners' => 1, 'attempts' => 1, 'average' => 50, 'answered' => 4, 'correct' => 1, 'title_quest' => 'Q', 'enrolled' => 2, 'completed' => 1, 'not_completed' => 1, 'passed' => 1, 'groupid' => '/G', 'date_complete' => '2026-01-02', 'total' => '1', 'enrolled' => '1', 'completed' => '1']],
     ]);
     $reports->run($id, $params, $TODAY, 200);
     $every[$id] = $GLOBALS['queries'];
@@ -397,6 +435,15 @@ foreach ($every as $id => $queries) {
         $needs = ['/*LEARNERS:' . $learner . '*/', '/*TENANT:core_user:u*/'];
         if (strpos($sql, '%lms_courseuser') !== false) {
             $needs = array_merge($needs, ['/*COURSES:c.idCourse*/', '/*TENANT:learning_courseuser:cu*/', '/*TENANT:learning_course:c*/']);
+        }
+        if (in_array($id, ['test_results', 'question_difficulty'], true)) {
+            $needs = ['/*LEARNERS:tt.idUser*/', '/*TENANT:core_user:u*/', '/*COURSES:c.idCourse*/', '/*TENANT:learning_course:c*/', '/*TENANT:learning_test:t*/'];
+        }
+        if ($id === 'certificates_issued') {
+            $needs = ['/*LEARNERS:a.id_user*/', '/*TENANT:core_user:u*/', '/*COURSES:c.idCourse*/', '/*TENANT:learning_course:c*/'];
+        }
+        if ($id === 'unused_courses') {
+            $needs = ['/*COURSES:c.idCourse*/', '/*TENANT:learning_course:c*/', '/*LEARNERS:x.idUser*/'];   // a report of courses: the learners are only looked for inside it
         }
         if ($id === 'expiring') {
             $needs = ['/*COURSES:c.idCourse*/', '/*TENANT:learning_course:c*/'];   // a report of courses: the learners are only counted
@@ -416,13 +463,13 @@ foreach ($every as $id => $queries) {
 }
 check('scope: EVERY query of EVERY report carries the learner, course and tenant scope', $unscoped === [], implode('; ', $unscoped));
 $rules = "cu.waiting = 0 AND c.course_type <> 'assessment' AND c.status NOT IN (0, 4) AND u.valid = 1";
-foreach (['overdue', 'due_soon', 'not_started', 'completions', 'enrolments', 'completion_rate'] as $id) {
+foreach (['overdue', 'due_soon', 'not_started', 'completions', 'enrolments', 'completion_rate', 'learner_progress', 'long_in_progress', 'no_certificate', 'group_progress'] as $id) {
     check("rules: $id leaves out waiting lists, assessments, courses in preparation or cancelled, and suspended learners", strpos(implode(' ', $every[$id]), $rules) !== false);
 }
 check('rules: courses about to expire leaves out assessments and courses in preparation or cancelled, and keeps to the course asked for', strpos(implode(' ', $every['expiring']), "c.course_type <> 'assessment' AND c.status NOT IN (0, 4) AND c.date_end >= ") !== false && strpos(implode(' ', $every['expiring']), 'AND c.idCourse = 7') !== false);
 check('rules: overdue and due soon look only at enrolments that are not completed', strpos(implode(' ', $every['overdue']), 'cu.status IN (0, 1) AND (cu.date_expire_validity IS NOT NULL') !== false && strpos(implode(' ', $every['due_soon']), 'cu.status IN (0, 1) AND') !== false);
 check('rules: the completion rate counts completed enrolments as completed', strpos(implode(' ', $every['completion_rate']), 'SUM(CASE WHEN cu.status = 2 THEN 1 ELSE 0 END) AS completed') !== false);
-check('scope: and every enrolment report restricts to the course asked for', (function () use ($every) { foreach (['overdue', 'due_soon', 'not_started', 'completions', 'enrolments', 'completion_rate'] as $id) { if (strpos(implode(' ', $every[$id]), 'AND c.idCourse = 7') === false) { return false; } } return true; })());
+check('scope: and every enrolment report restricts to the course asked for', (function () use ($every) { foreach (['overdue', 'due_soon', 'not_started', 'completions', 'enrolments', 'completion_rate', 'learner_progress', 'long_in_progress', 'no_certificate', 'group_progress', 'test_results', 'question_difficulty', 'certificates_issued'] as $id) { if (strpos(implode(' ', $every[$id]), 'AND c.idCourse = 7') === false) { return false; } } return true; })());
 check('scope: a scope that allows nothing gives an empty report, not a full one', (function () use ($TODAY) {
     $none = new class extends FakeScope {
         public function learners(string $column): string { return ' AND 1 = 0'; }
@@ -613,7 +660,7 @@ $evil = '<script>alert(1)</script>';
 $base = ['token' => 'tok', 'catalogue' => Catalogue::REPORTS, 'periods' => Catalogue::PERIODS, 'courses' => [['id' => 7, 'name' => $evil]], 'aiReady' => true, 'outcome' => null, 'error' => '', 'question' => '', 'maxQuestion' => 300];
 $html = renderView($base);
 check('view: the start page has the question box and every report with a View report button', strpos($html, 'name="question"') !== false && substr_count($html, 'alms/admininsights/run') === count(Catalogue::REPORTS) + 3 && strpos($html, 'View report') !== false && strpos($html, 'Reset filters') !== false);
-check('view: the page follows the design: the ask card with quick questions, a library in three groups with a search box, and the report panel with its empty state', strpos($html, 'What would you like to know?') !== false && strpos($html, 'Ask insights') !== false && substr_count($html, 'class="ai-chip"') === 3 && strpos($html, 'Compliance') !== false && strpos($html, 'Engagement') !== false && strpos($html, 'Activity') !== false && substr_count($html, 'class="ai-item') === count(Catalogue::REPORTS) && strpos($html, 'id="ai-find"') !== false && strpos($html, 'Your report will appear here') !== false);
+check('view: the page follows the design: the ask card with quick questions, a library in six groups with a search box, and the report panel with its empty state', strpos($html, 'What would you like to know?') !== false && strpos($html, 'Ask insights') !== false && substr_count($html, 'class="ai-chip"') === 3 && strpos($html, 'Compliance') !== false && strpos($html, 'Engagement') !== false && strpos($html, 'Activity') !== false && strpos($html, 'Courses and tests') !== false && strpos($html, 'Certificates') !== false && substr_count($html, 'class="ai-item') === count(Catalogue::REPORTS) && strpos($html, 'id="ai-find"') !== false && strpos($html, 'Your report will appear here') !== false);
 check('view: every form carries the token, and only POST forms change anything', substr_count($html, 'name="token"') === count(Catalogue::REPORTS) + 4 && substr_count($html, 'method="post"') === count(Catalogue::REPORTS) + 4 && strpos($html, 'method="get"') === false);
 check('view: a course name is escaped in the lists', strpos($html, $evil) === false && strpos($html, '&lt;script&gt;') !== false);
 check('view: without an AI key the box is disabled and the reports are still there', strpos(renderView(['aiReady' => false] + $base), 'has not been configured') !== false && strpos(renderView(['aiReady' => false] + $base), 'disabled') !== false && substr_count(renderView(['aiReady' => false] + $base), 'alms/admininsights/run') === count(Catalogue::REPORTS) + 3);
@@ -630,7 +677,7 @@ $ctl = (string)file_get_contents(__DIR__ . '/../Features/appLms/admin/controller
 check('controller: the screen needs the plugin to be available and the menu permission', strpos($ctl, "checkPerm('view', true, self::mod_name, 'lms')") !== false && strpos($ctl, 'Plugin::isAvailable()') !== false);
 check('controller: asking, running and downloading need a posted token first', preg_match('/function ask\(\)\s*\{\s*\$this->post\(\);/', $ctl) === 1 && preg_match('/function run\(\)\s*\{\s*\$this->post\(\);/', $ctl) === 1 && preg_match('/function download\(\)\s*\{\s*\$this->post\(\);/', $ctl) === 1);
 check('controller: the token is compared safely', strpos($ctl, 'hash_equals') !== false && strpos($ctl, 'REQUEST_METHOD') !== false);
-check('controller: nothing is read from the address (GET) and the question is never logged', strpos($ctl, '$_GET') === false && strpos($ctl, 'Get::req') === false && strpos($ctl, "Log::add('Admin Insights error: ' . get_class(\$e))") !== false);
+check('controller: the only thing read from the address (GET) is the id of a report, to have it chosen (it must be one of the list), and the question is never logged', substr_count($ctl, '$_GET') === 1 && strpos($ctl, '$_GET[\'report\']') !== false && strpos($ctl, 'Catalogue::has($asked)') !== false && strpos($ctl, 'Get::req') === false && strpos($ctl, "Log::add('Admin Insights error: ' . get_class(\$e))") !== false);
 check('controller: the download is sent as an attachment of plain text type', strpos($ctl, 'Content-Disposition: attachment') !== false && strpos($ctl, 'nosniff') !== false);
 $plugin = (string)file_get_contents(__DIR__ . '/../Plugin.php');
 check('plugin: only administrators get the menu entry, and the route is registered', strpos($plugin, 'ADMIN_GROUP_ADMIN') !== false && strpos($plugin, 'ADMIN_GROUP_GODADMIN') !== false && strpos($plugin, "addRequest('alms', 'admininsights'") !== false);

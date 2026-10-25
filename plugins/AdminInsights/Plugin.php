@@ -72,6 +72,7 @@ class Plugin extends \FormaPlugin
         }
         self::registerRequests();
         self::placeMenuAfterDashboard();
+        self::placeReportsHome();
 
         return true;
     }
@@ -86,6 +87,19 @@ class Plugin extends \FormaPlugin
         }
     }
 
+    /**
+     * The Reports entry of the menu opens the home page of Reports, which links to the report builder (nothing is taken away from the builder). Only an entry that
+     * has no page of its own yet is changed; nothing happens when it is already done.
+     */
+    private static function placeReportsHome(): void
+    {
+        try {
+            sql_query("UPDATE %adm_menu_under SET mvc_path = 'alms/reportshome/show' WHERE module_name = 'report' AND of_platform = 'alms' AND (mvc_path IS NULL OR mvc_path = '')");
+        } catch (\Throwable $e) {
+            // the menu stays as it was: never a reason to fail an update
+        }
+    }
+
     public static function uninstall()
     {
         // The Plugin Manager removes the plugin's settings and routes. Nothing else is kept.
@@ -94,6 +108,8 @@ class Plugin extends \FormaPlugin
     private static function registerRequests(): void
     {
         parent::addRequest('alms', 'admininsights', 'AdmininsightsAlmsController', 'AdmininsightsAlms');
+        // the home page of Reports: the report builder, the saved reports and the ready-made reports in one place
+        parent::addRequest('alms', 'reportshome', 'ReportshomeAlmsController', 'ReportshomeAlms');
     }
 
     private static function settingDefinitions(): array

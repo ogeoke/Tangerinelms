@@ -41,6 +41,16 @@ The scope is put into every query by the report, not decided by the AI, so a que
 | `completions` | Completions per course in a period |
 | `enrolments` | New enrolments per course in a period |
 | `completion_rate` | Per course: enrolled, completed, percentage (lowest first) |
+| `learner_progress` | Per learner: enrolled, completed, in progress, not started, percentage (least progress first) |
+| `long_in_progress` | Enrolments started at least N days ago and not completed |
+| `new_learners` | Learners who registered in a period |
+| `active_learners` | Learners whose last login was in a period |
+| `unused_courses` | Open courses with no learner enrolled |
+| `test_results` | Per test: learners, finished attempts, average score, pass mark, attempts that reached it |
+| `question_difficulty` | Per test question: attempts and the share that got points (hardest first) |
+| `certificates_issued` | Certificates generated per course in a period |
+| `no_certificate` | Completed a course that has a certificate and has not generated it |
+| `group_progress` | Per group: learners, enrolments, completed, percentage (lowest first) |
 
 **Overdue** uses the rule of Report > Compliance, written out in `src/Report/Compliance.php` so this plugin does not depend on that code: the due date is the earliest of the enrolment expiry date, the course end date, and the first access plus the course's "days to complete". A course with none of them has no due date and is never overdue. Waiting lists, assessments, courses in preparation or cancelled, and suspended learners are left out.
 

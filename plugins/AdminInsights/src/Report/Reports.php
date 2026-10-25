@@ -12,6 +12,8 @@ use Plugin\KnowledgeAssistant\Core\Support\Text;
  */
 class Reports
 {
+    use ExtraReports;
+
     /** most enrolments looked at to find the overdue or due soon ones, and most courses in a report that adds up per course */
     public const SCAN_CAP = 20000;
     public const GROUP_CAP = 5000;
@@ -53,6 +55,26 @@ class Reports
                 return $this->perCourse($report, 'cu.date_inscr', '1 = 1', 'Enrolled', $params, $today, $maxRows);
             case 'completion_rate':
                 return $this->completionRate($params, $maxRows);
+            case 'learner_progress':
+                return $this->learnerProgress($params, $maxRows);
+            case 'long_in_progress':
+                return $this->longInProgress($params, $today, $maxRows);
+            case 'new_learners':
+                return $this->newLearners($params, $today, $maxRows);
+            case 'active_learners':
+                return $this->activeLearners($params, $today, $maxRows);
+            case 'unused_courses':
+                return $this->unusedCourses($maxRows);
+            case 'test_results':
+                return $this->testResults($params, $maxRows);
+            case 'question_difficulty':
+                return $this->questionDifficulty($params, $maxRows);
+            case 'certificates_issued':
+                return $this->certificatesIssued($params, $today, $maxRows);
+            case 'no_certificate':
+                return $this->noCertificate($params, $maxRows);
+            case 'group_progress':
+                return $this->groupProgress($params, $maxRows);
         }
         throw new \InvalidArgumentException('That report does not exist.');
     }

@@ -37,7 +37,9 @@ class AdmininsightsAlmsController extends AlmsController
 
     public function show()
     {
-        $this->screen([]);
+        // ?report=id opens the screen with that report chosen (from the home page of Reports)
+        $asked = (string)($_GET['report'] ?? '');
+        $this->screen(Catalogue::has($asked) ? ['preselect' => $asked] : []);
     }
 
     /** A question in words. */

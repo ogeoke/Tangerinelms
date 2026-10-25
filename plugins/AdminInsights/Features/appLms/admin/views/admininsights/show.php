@@ -31,11 +31,16 @@ echo getContentHeader($tr('Admin Insights'), [
 
 // the report library: groups, icons, the short line of each report and the label of its number of days
 $groups = [
-    $tr('Compliance') => ['overdue', 'due_soon', 'not_started', 'expiring'],
-    $tr('Engagement') => ['inactive', 'never_logged_in'],
+    $tr('Compliance') => ['overdue', 'due_soon', 'not_started', 'expiring', 'long_in_progress'],
+    $tr('Learners') => ['learner_progress', 'group_progress', 'new_learners'],
+    $tr('Engagement') => ['active_learners', 'inactive', 'never_logged_in'],
     $tr('Activity') => ['completions', 'enrolments', 'completion_rate'],
+    $tr('Courses and tests') => ['unused_courses', 'test_results', 'question_difficulty'],
+    $tr('Certificates') => ['certificates_issued', 'no_certificate'],
 ];
-$icons = ['overdue' => 'clock', 'due_soon' => 'calendar', 'not_started' => 'circle-play', 'expiring' => 'file-text', 'inactive' => 'user', 'never_logged_in' => 'user-x', 'completions' => 'circle-check', 'enrolments' => 'users', 'completion_rate' => 'chart-column'];
+$icons = ['overdue' => 'clock', 'due_soon' => 'calendar', 'not_started' => 'circle-play', 'expiring' => 'file-text', 'inactive' => 'user', 'never_logged_in' => 'user-x', 'completions' => 'circle-check', 'enrolments' => 'users', 'completion_rate' => 'chart-column',
+    'learner_progress' => 'trending-up', 'long_in_progress' => 'hourglass', 'new_learners' => 'user-plus', 'active_learners' => 'activity', 'unused_courses' => 'book-open',
+    'test_results' => 'clipboard-check', 'question_difficulty' => 'circle-help', 'certificates_issued' => 'award', 'no_certificate' => 'file-x', 'group_progress' => 'users-round'];
 $lines = [
     'overdue' => $tr('Find learners who have not completed a course by its due date.'),
     'due_soon' => $tr('Find learners whose course is due soon and not yet completed.'),
@@ -46,16 +51,26 @@ $lines = [
     'completions' => $tr('See how many learners completed each course in a period.'),
     'enrolments' => $tr('See how many learners were enrolled in each course in a period.'),
     'completion_rate' => $tr('See, for each course, the learners enrolled, the completions and the percentage.'),
+    'learner_progress' => $tr('See how far along each learner is, the least progress first.'),
+    'long_in_progress' => $tr('Find learners who started a course a while ago and have not finished it.'),
+    'new_learners' => $tr('See who registered in a period.'),
+    'active_learners' => $tr('See who logged in during a period.'),
+    'unused_courses' => $tr('Find open courses that have no learners.'),
+    'test_results' => $tr('See, for each test, the attempts, the average score and how many reached the pass mark.'),
+    'question_difficulty' => $tr('Find the test questions that most learners get wrong.'),
+    'certificates_issued' => $tr('See how many certificates were issued for each course in a period.'),
+    'no_certificate' => $tr('Find learners who completed a course but have not generated the certificate.'),
+    'group_progress' => $tr('See, for each group, the enrolments, the completions and the percentage.'),
 ];
 $dayLabels = [
     'overdue' => [$tr('Overdue by at least'), $tr('days')], 'due_soon' => [$tr('Due within'), $tr('days')], 'not_started' => [$tr('Enrolled at least'), $tr('days ago')],
-    'expiring' => [$tr('Ends within'), $tr('days')], 'inactive' => [$tr('No login for at least'), $tr('days')],
+    'expiring' => [$tr('Ends within'), $tr('days')], 'inactive' => [$tr('No login for at least'), $tr('days')], 'long_in_progress' => [$tr('Started at least'), $tr('days ago')],
 ];
 $dueNote = $tr('Due dates use the earliest of enrolment expiry, course end, or first access plus days to complete.');
 $notes = ['overdue' => $dueNote, 'due_soon' => $dueNote];
 $chips = ['due_soon' => $tr('Due in the next 14 days'), 'not_started' => $tr('Enrolled but not started'), 'expiring' => $tr('Courses expiring soon')];
 $result = $status === 'result' ? $outcome['result'] : null;
-$selected = $result !== null ? (string)$result['report'] : ($status === 'choose' ? (string)$outcome['report'] : 'overdue');
+$selected = $result !== null ? (string)$result['report'] : ($status === 'choose' ? (string)$outcome['report'] : (isset($preselect) ? (string)$preselect : 'overdue'));
 if (!isset($catalogue[$selected])) {
     $selected = (string)array_key_first($catalogue);
 }

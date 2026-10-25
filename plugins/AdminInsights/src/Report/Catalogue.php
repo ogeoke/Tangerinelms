@@ -73,6 +73,66 @@ final class Catalogue
             'example' => 'Which courses have the lowest completion rate?',
             'course' => true, 'days' => false, 'period' => false,
         ],
+        'learner_progress' => [
+            'title' => 'Progress per learner',
+            'about' => 'For each learner: the courses enrolled in, completed, in progress and not started, and the percentage completed. The learners with the least progress come first.',
+            'example' => 'How far along is each learner?',
+            'course' => true, 'days' => false, 'period' => false,
+        ],
+        'long_in_progress' => [
+            'title' => 'Started but not finished',
+            'about' => 'Learners who started a course at least a number of days ago and have still not completed it (stuck or slow learners).',
+            'example' => 'Who started a course over a month ago and has not finished?',
+            'course' => true, 'days' => ['Started at least this many days ago', 30, 1, 365], 'period' => false,
+        ],
+        'new_learners' => [
+            'title' => 'New learners',
+            'about' => 'Learners whose account was made in a period.',
+            'example' => 'Who joined this month?',
+            'course' => false, 'days' => false, 'period' => true,
+        ],
+        'active_learners' => [
+            'title' => 'Active learners',
+            'about' => 'Learners whose last login was in a period.',
+            'example' => 'Who logged in during the last 7 days?',
+            'course' => false, 'days' => false, 'period' => true,
+        ],
+        'unused_courses' => [
+            'title' => 'Courses nobody takes',
+            'about' => 'Open courses that have no learner enrolled.',
+            'example' => 'Which courses have no learners?',
+            'course' => false, 'days' => false, 'period' => false,
+        ],
+        'test_results' => [
+            'title' => 'Test results',
+            'about' => 'For each test: the learners, the finished attempts, the average score, the pass mark and how many attempts reached it.',
+            'example' => 'How did learners do in the tests?',
+            'course' => true, 'days' => false, 'period' => false,
+        ],
+        'question_difficulty' => [
+            'title' => 'Questions learners get wrong',
+            'about' => 'For each test question: how many attempts answered it and the share that got points, the hardest first.',
+            'example' => 'Which test questions do most learners get wrong?',
+            'course' => true, 'days' => false, 'period' => false,
+        ],
+        'certificates_issued' => [
+            'title' => 'Certificates issued',
+            'about' => 'How many certificates were generated for each course in a period.',
+            'example' => 'How many certificates were issued last month?',
+            'course' => true, 'days' => false, 'period' => true,
+        ],
+        'no_certificate' => [
+            'title' => 'Completed without a certificate',
+            'about' => 'Learners who completed a course that has a certificate and have not generated it yet.',
+            'example' => 'Who completed a course but has no certificate?',
+            'course' => true, 'days' => false, 'period' => false,
+        ],
+        'group_progress' => [
+            'title' => 'Progress per group',
+            'about' => 'For each group of learners: the learners, the enrolments, the completed ones and the percentage, the lowest first.',
+            'example' => 'Which group has the lowest completion?',
+            'course' => true, 'days' => false, 'period' => false,
+        ],
     ];
 
     public static function has(string $report): bool

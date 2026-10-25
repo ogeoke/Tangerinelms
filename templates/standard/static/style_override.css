@@ -9715,3 +9715,105 @@ div.card.mb-4.fm-post { border: 1px solid #e5e7eb !important; border-style: soli
 .cert-page .cert-tabs > li > a, .std_block.cert-page ul.cert-tabs > li > a { font-size: 16px !important; }
 .cert-page .cert-note, .cert-subtitle { font-size: 16px; font-weight: 400; }
 .cs-details-grid { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+
+/* the test result page (the Results link of the Grade book) in the new look */
+.tr-page { padding-bottom: 12px; }
+.tr-page .container-back { margin: 6px 0 12px; }
+.tr-page .container-back a { display: inline-flex; align-items: center; gap: 8px; color: var(--color-primary); font-size: 16px; text-decoration: none; }
+.tr-page .container-back a:hover { text-decoration: underline; }
+.tr-heading { margin: 0 0 4px; font-size: 36px; font-weight: 700; line-height: 1.15; color: var(--color-primary); }
+.tr-subtitle { margin: 0 0 20px; font-size: 16px; color: #6b7280; }
+.tr-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin: 0 0 20px; }
+.tr-stat { display: flex; flex-direction: column; gap: 4px; padding: 16px 18px; border: 1px solid #e5e7eb; border-radius: 12px; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .04); }
+.tr-stat span { font-size: 14px; font-weight: 700; color: #111827; }
+.tr-stat strong { font-size: 15px; font-weight: 400; color: #374151; }
+.tr-pill { display: inline-block; padding: 3px 12px; border-radius: 8px; font-size: 14px; font-style: normal; font-weight: 600; background: #eef0f2; color: #374151; }
+.tr-pill.is-passed { background: #e3f0e6; color: var(--color-primary); }
+.tr-pill.is-failed { background: #fde6e6; color: #9b1c1c; }
+.tr-pill.is-progress { background: #fff4d6; color: #7a5600; }
+.tr-card { margin: 0 0 20px; padding: 22px; border: 1px solid #e5e7eb; border-radius: 14px; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .04); }
+.tr-card-title { margin: 0 0 16px; font-size: 22px; font-weight: 700; color: #0f172a; }
+.tr-scroll { overflow-x: auto; }
+.tr-page .tr-card table { width: 100%; margin: 0; border: 1px solid #e5e7eb; border-collapse: separate; border-spacing: 0; border-radius: 10px; overflow: hidden; }
+.tr-page .tr-card table th { padding: 14px 16px; background: #f3f4f6; border: 0; border-bottom: 1px solid #e5e7eb; border-right: 1px solid #e5e7eb; color: #111827; font-size: 15px; font-weight: 700; text-align: left; }
+.tr-page .tr-card table td { padding: 12px 16px; background: #fff; border: 0; border-bottom: 1px solid #e5e7eb; border-right: 1px solid #e5e7eb; color: #111827; font-size: 15px; font-weight: 400; text-align: left; }
+.tr-page .tr-card table th:last-child, .tr-page .tr-card table td:last-child { border-right: 0; }
+.tr-page .tr-card table tr:last-child td { border-bottom: 0; }
+.tr-page .tr-card table caption { display: none; }
+
+.tr-page .test_quest_review_container { margin: 0 0 14px; padding: 16px 18px; border: 1px solid #e5e7eb; border-radius: 12px; background: #fff; }
+.tr-page .test_quest_review_container:last-child { margin-bottom: 0; }
+.tr-page .title_question { margin: 0 0 10px; font-size: 15px; font-weight: 700; color: #111827; }
+.tr-page .answer_question { font-size: 15px; font-weight: 400; line-height: 1.9; color: #111827; }
+.tr-page .answer_question img { width: 16px; height: 16px; vertical-align: -2px; }
+.tr-page .test_answer_correct { display: inline-block; margin-left: 6px; padding: 1px 10px; border-radius: 8px; background: #e3f0e6; color: var(--color-primary); font-size: 13px; font-weight: 600; }
+.tr-page .test_answer_comment { margin-top: 12px; padding: 12px 14px; border-radius: 10px; background: #f3f4f6; color: #374151; font-size: 15px; }
+.tr-page .test_score_note { margin-bottom: 4px; font-size: 15px; font-weight: 700; color: #111827; }
+.tr-page .test_score_positive { color: var(--color-primary); }
+.tr-page .test_score_negative { color: #9b1c1c; }
+@media (max-width: 640px) { .tr-heading { font-size: 30px; } .tr-card { padding: 16px; } .tr-summary { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.tr-page .tr-card .panel-heading { display: none; }
+.tr-page .tr-card .panel, .tr-page .tr-card .panel-default { margin: 0; border: 0; box-shadow: none; background: transparent; }
+.tr-page .container-back { text-align: left; float: none; }
+.tr-page .title_question { padding: 0; background: transparent; border: 0; }
+
+/* Language management > Translate in the new look: the filters in a card, the table with the light header of the other tables of the LMS */
+.lang-page .lang-filters { margin: 0 0 18px; padding: 18px 20px; border: 1px solid #e5e7eb; border-radius: 14px; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .04); }
+.lang-page .container-back { float: none; margin: 0 0 14px; text-align: left; }
+.lang-page .container-back a.forma-button { display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border: 1px solid var(--color-primary); border-radius: 8px; background: #fff; color: var(--color-primary); font-size: 15px; font-weight: 600; text-decoration: none; }
+.lang-page #addlang_top { display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border: 1px solid #d1d5db; border-radius: 8px; background: #fff; color: var(--color-primary); font-size: 15px; font-weight: 600; text-decoration: none; }
+.lang-page #addlang_top span { position: static; width: auto; height: auto; text-indent: 0; clip: auto; }
+.lang-page .search_form { margin-top: 6px; }
+.lang-page .search_form label { margin: 0 0 6px; font-size: 14px; font-weight: 700; color: #111827; }
+.lang-page .search_form select { width: 100%; height: 40px; padding: 0 12px; border: 1px solid #d1d5db; border-radius: 8px; background-color: #fff; font-size: 15px; color: #111827; }
+.lang-page .search_form input[type="checkbox"] { width: 18px; height: 18px; margin-top: 8px; accent-color: var(--color-primary); }
+
+.lang-page .lang-card { padding: 22px; border: 1px solid #e5e7eb; border-radius: 14px; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .04); }
+.lang-page .lang-card .dataTables_wrapper { overflow-x: auto; }
+.lang-page .lang-card .dataTables_length, .lang-page .lang-card .dataTables_filter { font-size: 15px; color: #111827; }
+.lang-page .lang-card .dataTables_length select, .lang-page .lang-card .dataTables_filter input { height: 38px; padding: 0 10px; border: 1px solid #d1d5db; border-radius: 8px; background: #fff; font-size: 15px; }
+.lang-page table#lang_table { width: 100% !important; margin: 0; border: 1px solid #e5e7eb; border-collapse: separate; border-spacing: 0; border-radius: 10px; overflow: hidden; background: #fff; }
+.lang-page table#lang_table thead th, .lang-page table#lang_table thead td { padding: 12px 14px; background: #f3f4f6 !important; color: #111827 !important; border: 0 !important; border-bottom: 1px solid #e5e7eb !important; border-right: 1px solid #e5e7eb !important; font-size: 15px; font-weight: 700; text-align: left; vertical-align: middle; }
+.lang-page table#lang_table thead th:last-child { border-right: 0 !important; }
+.lang-page table#lang_table thead th * { color: #111827; }
+.lang-page table#lang_table thead input, .lang-page table#lang_table thead select { width: 100%; height: 36px; padding: 0 10px; border: 1px solid #d1d5db; border-radius: 8px; background: #fff; color: #111827; font-size: 14px; font-weight: 400; }
+.lang-page table#lang_table tbody td { padding: 12px 14px; background: #fff; color: #111827; border: 0 !important; border-bottom: 1px solid #e5e7eb !important; border-right: 1px solid #e5e7eb !important; font-size: 15px; font-weight: 400; vertical-align: middle; overflow-wrap: anywhere; }
+.lang-page table#lang_table tbody td:last-child { border-right: 0 !important; }
+.lang-page table#lang_table tbody tr:last-child td { border-bottom: 0 !important; }
+.lang-page table#lang_table.table-striped > tbody > tr:nth-of-type(odd) > td, .lang-page table#lang_table tbody tr:nth-child(odd) td { background: #fff; }
+.lang-page table#lang_table tbody tr:hover td { background: #f9fbf9; }
+.lang-page table#lang_table input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--color-primary); }
+.lang-page .dataTables_info { padding-top: 14px; font-size: 15px; color: #111827; }
+.lang-page .dataTables_paginate .paginate_button { border-radius: 8px; font-size: 15px; }
+.lang-page .dataTables_paginate .paginate_button.current { background: var(--color-primary) !important; color: #fff !important; border-color: var(--color-primary) !important; }
+.lang-page #export-btn { margin-top: 16px; height: 44px; padding: 0 20px; border-radius: 8px; font-size: 15px; font-weight: 600; }
+.lang-page .highlight { background: #fff4d6; }
+@media (max-width: 760px) { .lang-page .lang-card { padding: 14px; } .lang-page .lang-filters { padding: 14px; } }
+
+/* the date must stay on one line, and the sorted column and the striped rows must not turn grey */
+.cert-page table.cert-table tbody td:first-child, .cert-page table.cert-table thead th:first-child { white-space: nowrap; }
+.cert-page table.cert-table.dataTable tbody tr td, .cert-page table.cert-table.dataTable tbody tr.odd td, .cert-page table.cert-table.dataTable tbody tr.even td,
+.cert-page table.cert-table.dataTable tbody td.sorting_1, .cert-page table.cert-table.dataTable tbody td.sorting_2, .cert-page table.cert-table.dataTable tbody td.sorting_3,
+.cert-page table.cert-table.table-striped > tbody > tr:nth-of-type(odd) > td { background-color: #fff !important; }
+.cert-page table.cert-table.dataTable tbody tr:hover td { background-color: #f9fbf9 !important; }
+
+/* the search shows its text once, inside the box; the label stays for screen readers only */
+.cert-page .cert-card .dataTables_filter label { font-size: 0; line-height: 0; gap: 0; }
+.cert-page .cert-card .dataTables_filter label input { font-size: 15px; line-height: normal; }
+.cert-page .cert-card .dataTables_filter { top: 20px; }
+
+/* Language > Translate: every header of the page (also the copy that DataTables keeps above the scrolling body) gets the light header; the date stays on one line */
+.lang-page .lang-card table thead th, .lang-page .lang-card table thead td, .lang-page .dataTables_scrollHead table thead th,
+.lang-page .dataTables_scrollHeadInner table thead th { background: #f3f4f6 !important; background-color: #f3f4f6 !important; color: #111827 !important; border: 0 !important; border-bottom: 1px solid #e5e7eb !important; border-right: 1px solid #e5e7eb !important; font-size: 15px !important; font-weight: 700 !important; padding: 12px 14px !important; text-align: left; vertical-align: middle; }
+.lang-page .lang-card table thead th:last-child { border-right: 0 !important; }
+.lang-page .lang-card table thead th label, .lang-page .lang-card table thead th span { color: #111827 !important; font-size: 15px; font-weight: 700; }
+.lang-page .lang-card table thead input, .lang-page .lang-card table thead select { width: 100% !important; height: 36px !important; padding: 0 10px !important; border: 1px solid #d1d5db !important; border-radius: 8px !important; background: #fff !important; color: #111827 !important; font-size: 14px !important; font-weight: 400 !important; box-shadow: none !important; }
+.lang-page .dataTables_scrollHead, .lang-page .dataTables_scrollBody { border: 0 !important; background: transparent !important; }
+.lang-page .lang-card table tbody td { font-size: 15px !important; font-weight: 400 !important; color: #111827 !important; background: #fff !important; padding: 12px 14px !important; border-bottom: 1px solid #e5e7eb !important; border-right: 1px solid #e5e7eb !important; border-top: 0 !important; border-left: 0 !important; }
+.lang-page .lang-card table tbody td:nth-last-child(2) { white-space: nowrap; }
+.lang-page .lang-card table tbody td:last-child { text-align: center; border-right: 0 !important; width: 56px; }
+.lang-page .lang-card table tbody td:first-child, .lang-page .lang-card table thead th:first-child { width: 44px; text-align: center; }
+.lang-page .lang-card table tbody td.sorting_1, .lang-page .lang-card table tbody td.sorting_2 { background: #fff !important; }
+.lang-page .lang-card table tbody tr:hover td { background: #f9fbf9 !important; }
+.lang-page .lang-card .dataTables_wrapper button.forma-button, .lang-page .lang-card .dt-buttons button, .lang-page .lang-card #select_all, .lang-page .lang-card #unselect_all { height: 40px; padding: 0 16px; border-radius: 8px; font-size: 15px; font-weight: 600; }
+.lang-page .lang-card .dataTables_filter label, .lang-page .lang-card .dataTables_length label { font-size: 15px; font-weight: 400; color: #111827; }

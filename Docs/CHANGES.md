@@ -10,6 +10,27 @@ Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type
 
 ## 2026-10-25
 
+### Certificates: no more 1970 dates; search text once; Language page headers
+- **What.** *My certificates* showed **1970-01-01** in "Course completed" for a certificate without a completion date (an empty date went through `strtotime()` and `date()`). The dates of the certificate pages now go through one function, `CertificateDate::format()`, which turns an empty value, a zero date of the database (`0000-00-00 …`), a text that is not a date and anything in 1970 into nothing. The time is also in 24 hours now (the page used `h`, which showed 3 PM as 03). The date column of the meta-certificates uses the same rule in its script. The search of both certificate tables shows its text once (inside the box); the label stays for screen readers. Language > Translate: the table headers (also the copy DataTables keeps above the scrolling body) and the narrow date column get the new look; written from a screenshot, still not seen by me in the browser.
+- **Where.** `appLms/lib/lib.certificate_date.php` (new), `appLms/models/MycertificateLms.php`, `appLms/views/mycertificate/show.php`, `templates/standard/static/style_override.css`, `tests/certificate_date_test.php` (new).
+- **Tested.** `php tests/certificate_date_test.php`: 16 checks (null, false, empty, zero dates, "not a date", 1970, 1969, 0, real dates, formats). In the browser: a certificate without a completion date shows an empty cell and "1970" appears nowhere on the page. Not tested: the Language page.
+- **Database / audit log / texts.** None.
+
+### Language management > Translate in the new look; small fixes
+- **What.** The *Translate* page of Language management: the language, comparison and "only untranslated" filters in a card, a back button and the Add button in the LMS style, and the table with the light header and the same type and spacing as the other tables (15px, bold headings, regular cells, one border colour) instead of the dark green header. Written from the markup and the screenshot of the page, **not seen in the browser** (it is an admin page; the test user has no access): the first look needs a check.
+- **Also.** The heading of the attempt history on the test result page now starts with a capital ("Historic table"). In *My certificates* the date no longer wraps ("2024-04-" / "25") and the sorted column and the striped rows are no longer grey.
+- **Where.** `appCore/views/lang/list.html.twig` (two wrapper classes), `appLms/modules/organization/orgresults.php`, `templates/standard/static/style_override.css` (`.lang-*`, `.cert-*`, appended).
+- **Database / audit log / texts.** None.
+- **Not done.** The *Properties / Prerequisites* page of a learning object (orgprop.php, the page with the tabs Prerequisites and Properties) is still in the old design: it needs a teacher login to be checked in the browser.
+
+### Test result page (Grade book, Results link) in the new look
+- **What.** The page behind the *Results* icon of the Grade book has the new design: one back link, heading "Test result" with the test title, summary cards (date, score, required score, status), the attempt history in a card, and the review of the answers (each question with the learner's answer, the correct one, the points and the teacher's comment). An attempt that is not finished shows the score as *Not assigned* and the status *In progress*; before, it showed 0. Showing the review of the answers is decided by the test's own settings (*Show all the answers inserted by user*, *Show correct answers*; in the test's properties, "show results" step).
+- **Where.** `appLms/modules/organization/orgresults.php` (`getCompilationTable()`), `templates/standard/static/style_override.css` (`.tr-*`, appended).
+- **Database / audit log.** None in the code. Local test data only: the attempt 2261 of the admin on test 1346 ("Test: Marriage Course") was completed with 10 answers and two history rows, and that test got `show_doanswer = 1`, `show_solution = 1`, so the page can be seen in full. Do not copy this to a live site.
+- **Texts.** Migration `Migrations/Version20261025000003.php`: `_TR_*` (module `organization`).
+- **Go-live.** Run the Migrations; clear the browser cache for the stylesheet.
+- **Tested.** In the browser with the populated attempt (summary cards, history, answers review). Not tested: an attempt whose answers are not shown, a test with several pages or other question types (the layout of those question types is the LMS's own), phone widths.
+
 ### Course statistics: details of a learning object on one row
 - **What.** In *User learning activity*, the opened details of a learning object showed *Total access time* (and *Score*) in a second box with empty space. They are now in the same row as session start, session end, duration and result (for a learner with several sessions, on the row of the last session). The row wraps by itself on narrow screens.
 - **Where.** `appLms/views/coursestats/show_user.php` (`detailsHtml()` script), `templates/standard/static/style_override.css` (`.cs-details-grid`, appended).

@@ -14,6 +14,7 @@
 defined('IN_FORMA') or exit('Direct access is forbidden.');
 
 require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.certificate.php');
+require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.certificate_date.php');
 
 class MycertificateLms extends Model
 {
@@ -85,7 +86,8 @@ class MycertificateLms extends Model
                         . ' title="' . Lang::t('_GENERATE', 'certificate') . '"><i data-lucide="file-text"></i>'
                         . Lang::t('_GENERATE', 'certificate') . '</a>';
                 }
-                $date_complete = date("Y-m-d h:i:s", strtotime($cert['date_complete']));
+                // an empty completion date is shown as nothing, never as 1970; the time is in 24 hours
+                $date_complete = CertificateDate::format($cert['date_complete']);
                 $data[] = [
                     'on_date' => (!empty($cert['on_date'])) ? substr($cert['on_date'], 0, 10) : date('Y-m-d'),
                     'code' => $cert['code'],

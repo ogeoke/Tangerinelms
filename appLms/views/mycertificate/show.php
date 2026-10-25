@@ -101,9 +101,12 @@ $(function() {
        { data: 'id_certificate', title: 'id_certificate', sortable: false, visible: false, searchable: false },
        { data: 'idAssociation', title: 'idAssociation', sortable: false, visible: false, searchable: false },
        { data: 'on_date', title: '<?php echo Lang::t('_DATE'); ?>', sortable: true, visible: true, searchable: false, render: function(data){
-           if (data !=  '' && data != '0000/00/00') {
-               d = new Date(data)
-               return d.toLocaleDateString()
+           // an empty or zero date, or one that is not a date (or is 1970), is shown as nothing
+           if (data && !/^0{4}[-\/]0{2}[-\/]0{2}/.test(data)) {
+               var d = new Date(data);
+               if (!isNaN(d.getTime()) && d.getFullYear() > 1970) {
+                   return d.toLocaleDateString();
+               }
            }
            return '';
        }},

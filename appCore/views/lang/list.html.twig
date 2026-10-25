@@ -3,7 +3,8 @@
     '':Lang_translate('_TRANSLATELANG', 'admin_lang')
 },false) }}
 
-<div class="std_blockx">
+<div class="lang-page">
+<div class="std_blockx lang-filters">
   <div class="container-back">
     <a class="forma-button" href="index.php?r=adm/lang/show"><span>{{ Lang_translate('_BACK', 'standard')|raw }}</span></a>
   </div>
@@ -29,6 +30,7 @@
     </div>
 </div>
 
+<div class="lang-card">
 <form id="form_langs" class="mt-3">
     <table class="table table-bordered display" style="width:100%" id="lang_table"></table>
     <button id="export-btn" class="forma-button dahsboard__button--save js-save-block" type="submit" disabled="disabled">
@@ -36,6 +38,8 @@
         {{ Lang_translate('_EXPORT_XML', 'admin_lang') }}
     </button>
 </form>
+</div>
+</div>
 
 <!-- Modal Add -->
 <div class="modal" id="addModal" style="display: none; z-index: 9999;">

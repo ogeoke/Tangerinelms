@@ -64,9 +64,12 @@ function getCompilationTable($id_user, $id_test)
 
     $result = sql_query($query);
 
-    cout(getTitleArea('')
-            . '<div class="std_block">'
-            . $back, 'content');
+    $testTitle = (string)($test_man->getTestAllInfo()['title'] ?? '');
+    // the back link is drawn once, above the title (getBackUi gives it as a link in a block of its own)
+    cout('<div class="std_block tr-page">'
+            . $back
+            . '<h1 class="tr-heading">' . Lang::t('_TR_TITLE', 'organization') . '</h1>'
+            . '<p class="tr-subtitle">' . htmlspecialchars($testTitle, ENT_QUOTES, 'UTF-8') . '</p>', 'content');
 
     if (sql_num_rows($result) > 0) {
         $track_info = sql_fetch_assoc($result);
@@ -91,11 +94,18 @@ function getCompilationTable($id_user, $id_test)
         } elseif ($test_info['show_solution'] == 2 && !$incomplete) {
             $show_solution = true;
         }
-        cout('<b>' . Lang::t('_DATE', 'organization') . ':</b> ' . Format::date($track_info['date_end_attempt'], 'datetime') . '<br/>', 'content');
-
+        $unfinished = in_array($track_info['score_status'], ['doing', 'not_complete', ''], true) || $track_info['score'] === null || $track_info['score'] === '';
+        $statusText = $unfinished ? Lang::t('_TR_IN_PROGRESS', 'organization') : ($incomplete ? Lang::t('_TR_NOT_PASSED', 'organization') : Lang::t('_TR_PASSED', 'organization'));
+        $statusClass = $unfinished ? 'is-progress' : ($incomplete ? 'is-failed' : 'is-passed');
+        $cards = '<div class="tr-stat"><span>' . Lang::t('_DATE', 'organization') . '</span><strong>' . Format::date($track_info['date_end_attempt'], 'datetime') . '</strong></div>';
         if ($test_info['show_score'] == 1) {
-            cout('<b>' . Lang::t('_SCORE', 'organization') . ':</b> ' . ($track_info['score'] == '' ? '0' : $track_info['score']) . '<br/>', 'content');
+            $cards .= '<div class="tr-stat"><span>' . Lang::t('_SCORE', 'organization') . '</span><strong>' . ($unfinished ? Lang::t('_NOT_ASSIGNED', 'test') : ($track_info['score'] + 0)) . '</strong></div>';
+            if (!empty($test_info['point_required'])) {
+                $cards .= '<div class="tr-stat"><span>' . Lang::t('_TR_REQUIRED', 'organization') . '</span><strong>' . ($test_info['point_required'] + 0) . '</strong></div>';
+            }
         }
+        $cards .= '<div class="tr-stat"><span>' . Lang::t('_TR_STATUS', 'organization') . '</span><strong><em class="tr-pill ' . $statusClass . '">' . $statusText . '</em></strong></div>';
+        cout('<div class="tr-summary">' . $cards . '</div>', 'content');
 
         $query = 'SELECT date_attempt, score'
                     . ' FROM %lms_testtrack_times'
@@ -104,7 +114,7 @@ function getCompilationTable($id_user, $id_test)
         $result = sql_query($query);
 
         if (sql_num_rows($result) > 1) {
-            cout('<div id="hystoric">', 'content');
+            cout('<div id="hystoric" class="tr-card"><h2 class="tr-card-title">' . ucfirst(Lang::t('_HISTORIC_TABLE', 'organization')) . '</h2><div class="tr-scroll">', 'content');
 
             $tb = new Table(0, Lang::t('_HISTORIC_TABLE', 'organization'), Lang::t('_HISTORIC_TABLE', 'organization'));
 
@@ -119,7 +129,7 @@ function getCompilationTable($id_user, $id_test)
             }
 
             cout($tb->getTable()
-                    . '</div>', 'content');
+                    . '</div></div>', 'content');
         }
         $query_passed = 'SELECT status FROM %lms_commontrack WHERE idTrack = ' . (int) $track_info['idTrack'] . " AND objectType = 'test' AND idUser = " . (int) $id_user;
         $result_passed = sql_query($query_passed);
@@ -150,7 +160,7 @@ function getCompilationTable($id_user, $id_test)
 
             $reQuest = sql_query($query_question);
 
-            cout('<div class="test_answer_space">', 'content');
+            cout('<div class="test_answer_space tr-card"><h2 class="tr-card-title">' . Lang::t('_TR_ANSWERS', 'organization') . '</h2>', 'content');
 
             $quest_sequence_number = 1;
 
@@ -193,8 +203,7 @@ function getCompilationTable($id_user, $id_test)
         cout(Lang::t('_NO_TEST_STATS', 'organization'), 'content');
     }
 
-    cout($back
-            . '</div>', 'content');
+    cout('</div>', 'content');
 }
 
 function getTrackingTable($id_user, $id_org)

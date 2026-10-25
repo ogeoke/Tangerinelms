@@ -145,38 +145,94 @@ final class QuestionParser
             }
         }
 
-        // the right answer of a single answer question should not always be in the same place
-        $single = 0;
-        foreach ($out as $i => $q) {
-            if ($q['type'] !== \Plugin\CourseCreator\Test\Questions::SINGLE) {
-                continue;
-            }
-            $target = $single++ % count($q['options']);
-            $shift = ($q['correct'][0] - $target + count($q['options'])) % count($q['options']);
-            if ($shift !== 0) {
-                $out[$i]['options'] = array_merge(array_slice($q['options'], $shift), array_slice($q['options'], 0, $shift));
-                $out[$i]['correct'] = [$target];
-            }
-        }
+        // the models put the right answers first: the options are mixed so that the right ones are anywhere
+        return self::spread($out);
+    }
 
-        return $out;
+    /** @var callable|null fn(int $max): int a whole number from 0 to $max, for tests; the default is random_int */
+    public static $random = null;
+
+    private static function pick(int $max): int
+    {
+        return $max <= 0 ? 0 : (self::$random !== null ? (int)(self::$random)($max) : random_int(0, $max));
     }
 
     /**
-     * Models tend to put the right answer in the same place every time. The options of each question are rotated so the correct
-     * letter is spread over A to D in turn. The order of the other options is kept.
+     * The options of a single answer or multiple answers question are put in a random order, and the numbers of the right ones follow. The right answer of
+     * a single answer question never lands in the same place as in the question before (when there is a choice), and the right answers of a multiple answers
+     * question are not left at the top. Questions of other kinds are not touched.
+     *
+     * @param array[] $questions as Questions makes them (type, options, correct)
+     *
+     * @return array[] the same questions with the options in a new order
+     */
+    public static function spread(array $questions): array
+    {
+        $last = null;
+        foreach ($questions as $i => $q) {
+            $type = $q['type'] ?? '';
+            $n = count($q['options'] ?? []);
+            if (($type !== \Plugin\CourseCreator\Test\Questions::SINGLE && $type !== \Plugin\CourseCreator\Test\Questions::MULTIPLE) || $n < 2 || !$q['correct']) {
+                continue;
+            }
+            $right = array_values($q['correct']);
+            for ($try = 0; $try < 6; ++$try) {
+                // order[j] is the old place of the option that goes to place j
+                $order = range(0, $n - 1);
+                for ($k = $n - 1; $k > 0; --$k) {
+                    $j = self::pick($k);
+                    [$order[$k], $order[$j]] = [$order[$j], $order[$k]];
+                }
+                if ($type === \Plugin\CourseCreator\Test\Questions::SINGLE) {
+                    $target = self::pick($n - 1);
+                    if ($target === $last) {
+                        $target = ($last + 1 + self::pick($n - 2)) % $n;
+                    }
+                    $at = array_search($right[0], $order, true);
+                    [$order[$at], $order[$target]] = [$order[$target], $order[$at]];
+                    break;
+                }
+                $places = [];
+                foreach ($right as $old) {
+                    $places[] = array_search($old, $order, true);
+                }
+                sort($places);
+                if (count($right) >= $n || $places !== range(0, count($right) - 1)) {
+                    break;
+                }
+            }
+            $options = [];
+            foreach ($order as $old) {
+                $options[] = $q['options'][$old];
+            }
+            $correct = [];
+            foreach ($right as $old) {
+                $correct[] = array_search($old, $order, true);
+            }
+            sort($correct);
+            $questions[$i]['options'] = $options;
+            $questions[$i]['correct'] = $correct;
+            if ($type === \Plugin\CourseCreator\Test\Questions::SINGLE) {
+                $last = $correct[0];
+            }
+        }
+
+        return $questions;
+    }
+
+    /**
+     * Models tend to put the right answer in the same place every time (the first). The options of each question are mixed so the correct
+     * letter is anywhere, and not the same as in the question before.
      */
     public static function balanced(array $questions): array
     {
+        $typed = [];
         foreach (array_values($questions) as $i => $q) {
-            $target = $i % 4;
-            $shift = ($q['answer'] - $target + 4) % 4;
-            if ($shift === 0) {
-                continue;
-            }
-            $options = array_merge(array_slice($q['options'], $shift), array_slice($q['options'], 0, $shift));
-            $questions[$i]['options'] = $options;
-            $questions[$i]['answer'] = $target;
+            $typed[$i] = ['type' => \Plugin\CourseCreator\Test\Questions::SINGLE, 'options' => $q['options'], 'correct' => [$q['answer']]];
+        }
+        foreach (self::spread($typed) as $i => $q) {
+            $questions[$i]['options'] = $q['options'];
+            $questions[$i]['answer'] = $q['correct'][0];
         }
 
         return array_values($questions);

@@ -90,7 +90,9 @@ $ai = json_encode(['questions' => [
 $parsed = QuestionParser::parseTyped("Here it is:\n```json\n" . $ai . "\n```", 10, ['single', 'multiple', 'truefalse']);
 check('typed: the good questions are read (a repeat, a weak answer and an unknown kind are left out)', count($parsed) === 4 && array_column($parsed, 'type') === ['single', 'multiple', 'truefalse', 'truefalse'], json_encode(array_column($parsed, 'type')));
 check('typed: the letter C is the third answer', $parsed[0]['options'][$parsed[0]['correct'][0]] === 'c1');
-check('typed: several right answers are read', $parsed[1]['correct'] === [0, 3]);
+$texts = array_map(static function ($n) use ($parsed) { return $parsed[1]['options'][$n]; }, $parsed[1]['correct']);
+sort($texts);
+check('typed: several right answers are read, and they are still the right ones after mixing', $texts === ['a2', 'd2']);
 check('typed: false is the second answer, true the first', $parsed[2]['correct'] === [1] && $parsed[3]['correct'] === [0]);
 check('typed: a kind that was not asked for is left out', array_column(QuestionParser::parseTyped($ai, 10, ['truefalse']), 'type') === ['truefalse', 'truefalse']);
 check('typed: no more than asked for', count(QuestionParser::parseTyped($ai, 2, ['single', 'multiple', 'truefalse'])) === 2);
@@ -100,7 +102,18 @@ for ($i = 0; $i < 8; $i++) {
     $spread[] = ['type' => 'single', 'question' => 'Question number ' . $i, 'options' => ['right', 'w1', 'w2', 'w3'], 'answer' => 0];
 }
 $positions = array_map(static function ($q) { return $q['correct'][0]; }, QuestionParser::parseTyped(json_encode($spread), 8, ['single']));
-check('typed: the right answer does not stay in the first place every time', count(array_unique($positions)) === 4, json_encode($positions));
+$texts = array_map(static function ($q) { return $q['options'][$q['correct'][0]]; }, QuestionParser::parseTyped(json_encode($spread), 8, ['single']));
+check('typed: the right answer is still the right one after mixing', $texts === array_fill(0, 8, 'right'), json_encode($texts));
+check('typed: the right answer is not in the same place in two questions in a row', count(array_filter(array_keys($positions), static function ($i) use ($positions) { return $i > 0 && $positions[$i] === $positions[$i - 1]; })) === 0, json_encode($positions));
+$seen = [];
+$topOnly = 0;
+for ($run = 0; $run < 200; $run++) {
+    $mixed = QuestionParser::parseTyped(json_encode([['type' => 'single', 'question' => 'Only one', 'options' => ['right', 'w1', 'w2', 'w3'], 'answer' => 0], ['type' => 'multiple', 'question' => 'Two right', 'options' => ['r1', 'r2', 'w1', 'w2'], 'answers' => [0, 1]]]), 5, ['single', 'multiple']);
+    $seen[$mixed[0]['correct'][0]] = true;
+    $topOnly += $mixed[1]['correct'] === [0, 1] ? 1 : 0;
+}
+check('typed: with a single question the right answer is not always first: it turns up in all four places over many runs', count($seen) === 4, json_encode(array_keys($seen)));
+check('typed: the two right answers of a multiple question are not left at the top every time', $topOnly < 100, (string) $topOnly);
 check('typed: text with angle brackets stays text', QuestionParser::parseTyped(json_encode([['type' => 'single', 'question' => 'Is 1 < 2?', 'options' => ['yes', 'no'], 'answer' => 0]]), 3, ['single'])[0]['question'] === 'Is 1 &lt; 2?');
 
 

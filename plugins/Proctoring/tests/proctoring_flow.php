@@ -46,8 +46,9 @@ $check('result page: status and figures are in a card with tiles, and the card i
 // an attempt that was submitted already, asked for again (reload of the result page, Back and Next): its saved result is shown, not an error and a blank page
 $GLOBALS['page'] = new class { public $html = ''; public function add($h, $where) { $this->html .= $h; } };
 class Lang404 { public function def($k) { return ['_TEST_TOTAL_SCORE' => 'Total score:', '_TEST_REQUIREDSCORE_RESULT' => 'Pass Mark:', '_TEST_FAILED' => 'Not passed', '_TEST_COMPLETED' => 'Test completed', '_TEST_INFO' => 'Info', '_TEST_END_BACKTOLESSON' => 'OK'][$k] ?? $k; } }
-class Form { public static function openForm() { return '<form>'; } public static function closeForm() { return '</form>'; } public static function getButton($a, $b, $c) { return '<button>' . $c . '</button>'; } }
-class Util { public static function str_replace_once($a, $b, $c) { return $c; } }
+class Form { public static function getHidden($a, $b, $c) { return '<input name="' . $b . '" value="' . $c . '">'; } public static function openForm() { return '<form>'; } public static function closeForm() { return '</form>'; } public static function getButton($a, $b, $c) { return '<button>' . $c . '</button>'; } }
+class Util { public static function str_replace_once($a, $b, $c) { return $c; } public static function serialize($v) { return 'x'; } }
+class Track_Test { public static $row = []; public static function getTrackInfoById($id) { return self::$row; } }
 function getTitleArea($t) { return '<h1>' . $t . '</h1>'; }
 preg_match('/function showSavedResultIfComplete\(.*?\n}\n/s', $test, $fn);
 eval($fn[0]);
@@ -60,6 +61,20 @@ $check('saved result: an attempt that is not complete is left to the usual error
 $GLOBALS['page']->html = '';
 showSavedResultIfComplete($obj, $info, ['score_status' => 'passed', 'score' => 90], new Lang404());
 $check('saved result: a passed attempt is shown as passed', strpos($GLOBALS['page']->html, 'is-passed') !== false && strpos($GLOBALS['page']->html, 'is-failed') === false);
+// the button to take the test again
+preg_match('/function testRetakeUi\(.*?\n}\n/s', $test, $fn2);
+eval($fn2[0]);
+$obj2 = new class { public $back_url = 'index.php'; public function getId() { return 9; } public function getObjectType() { return 'test'; } };
+$retake = static function (array $row, int $max) use ($obj2) { Track_Test::$row = $row; return testRetakeUi($obj2, 5, 77, ['point_required' => 80, 'max_attempt' => $max], new Lang404()); };
+$html = $retake(['score_status' => 'valid', 'score' => 3, 'number_of_attempt' => 1], 2);
+$check('retake: a failed attempt with an attempt left gets the button, with the number left, back to the first page of the test (no next_step)', strpos($html, 'Take the test again') !== false && strpos($html, 'You have 1 attempt left.') !== false && strpos($html, 'name="id_test" value="9"') !== false && strpos($html, 'next_step') === false);
+$check('retake: no attempt left, no button', $retake(['score_status' => 'valid', 'score' => 3, 'number_of_attempt' => 2], 2) === '');
+$check('retake: a passed attempt gets no button', $retake(['score_status' => 'passed', 'score' => 90, 'number_of_attempt' => 1], 2) === '');
+$html = $retake(['score_status' => 'not_passed', 'score' => 3, 'number_of_attempt' => 7], 0);
+$check('retake: with no limit (0) the button is always there, without a count', strpos($html, 'Take the test again') !== false && strpos($html, 'left') === false);
+$check('retake: an attempt that is not finished gets none', $retake(['score_status' => 'doing', 'score' => 0, 'number_of_attempt' => 0], 2) === '');
+$check('retake: both result pages offer it', substr_count($test, 'testRetakeUi(') === 3);
+
 $check('saved result: used where a finished attempt is asked to play and to show its result again', substr_count($test, 'showSavedResultIfComplete(') === 3);
 
 echo $failed === 0 ? "all proctoring flow checks passed\n" : "$failed failed\n";

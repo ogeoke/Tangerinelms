@@ -581,7 +581,42 @@ function playTestDispatch($object_test, $id_param)
  *
  * @return bool true when the attempt is complete and its result was shown
  */
-function showSavedResultIfComplete($object_test, $test_info, $track_info, $lang)
+/**
+ * The button to take the test again, on the result page: shown when the attempt did not reach the pass mark and the test still allows an attempt
+ * (a maximum of 0 means no limit). It leads to the first page of the test (rules, device test, start), the same as opening the test again.
+ *
+ * @return string the html, '' when there is nothing to offer
+ */
+function testRetakeUi($object_test, $id_param, $id_track, $test_info, $lang)
+{
+    $track = Track_Test::getTrackInfoById($id_track);
+    if (!is_array($track) || !in_array($track['score_status'], ['valid', 'passed', 'not_passed', 'completed'], true)) {
+        return '';
+    }
+    $needed = (float) $test_info['point_required'];
+    $failed = $track['score_status'] === 'not_passed' || ($needed != 0 && (float) $track['score'] < $needed);
+    if (!$failed) {
+        return '';
+    }
+    $max = (int) $test_info['max_attempt'];
+    $left = $max > 0 ? $max - (int) $track['number_of_attempt'] : null;
+    if ($left !== null && $left <= 0) {
+        return '';
+    }
+
+    return '<div class="tr-retake">'
+        . ($left !== null ? '<p>You have ' . $left . ' attempt' . ($left === 1 ? '' : 's') . ' left.</p>' : '')
+        . Form::openForm('test_retake', 'index.php?modname=test&amp;op=play', 'mb-3')
+        . Form::getHidden('id_test', 'id_test', $object_test->getId())
+        . Form::getHidden('test_type', 'test_type', $object_test->getObjectType())
+        . Form::getHidden('id_param', 'id_param', $id_param)
+        . Form::getHidden('back_url', 'back_url', urlencode(Util::serialize($object_test->back_url)))
+        . Form::getButton('retake', 'retake', 'Take the test again')
+        . Form::closeForm()
+        . '</div>';
+}
+
+function showSavedResultIfComplete($object_test, $test_info, $track_info, $lang, $id_param = 0, $id_track = 0)
 {
     if (!in_array($track_info['score_status'], ['valid', 'passed', 'not_passed', 'completed'], true)) {
         return false;
@@ -603,10 +638,12 @@ function showSavedResultIfComplete($object_test, $test_info, $track_info, $lang)
         . ($tiles !== '' ? '<div class="tr-summary tr-final-summary">' . $tiles . '</div>' : '')
         . '<p>This attempt was already submitted. This is its result.</p>'
         . '</div></div>'
+        . '<div class="tr-actions">'
+        . ($id_track ? testRetakeUi($object_test, $id_param, $id_track, $test_info, $lang) : '')
         . Form::openForm('test_show', Util::str_replace_once('&', '&amp;', $object_test->back_url), 'mb-3')
-        . '<div class="align_right">' . Form::getButton('end_test', 'end_test', $lang->def('_TEST_END_BACKTOLESSON')) . '</div>'
+        . Form::getButton('end_test', 'end_test', $lang->def('_TEST_END_BACKTOLESSON'))
         . Form::closeForm()
-        . '</div>', 'content');
+        . '</div></div>', 'content');
 
     return true;
 }
@@ -692,7 +729,7 @@ function play($object_test, $id_param)
         return;
     }
     if ($track_info['score_status'] != 'not_complete' && $track_info['score_status'] != 'doing') {
-        if (showSavedResultIfComplete($object_test, $test_info, $track_info, $lang)) {
+        if (showSavedResultIfComplete($object_test, $test_info, $track_info, $lang, $id_param, $id_track)) {
             return;
         }
         $GLOBALS['page']->add(getErrorUi($lang->def('_ERR_INCOERENCY_WITH_PAGE_NUMBER'))
@@ -1276,7 +1313,7 @@ function showResult($object_test, $id_param)
 
     if (isset($_POST['page_to_save']) && (($_POST['page_to_save'] > $track_info['last_page_saved']) || $test_info['mod_doanswer'])) {
         if ($track_info['score_status'] != 'not_complete' && $track_info['score_status'] != 'doing') {
-            if (showSavedResultIfComplete($object_test, $test_info, $track_info, $lang)) {
+            if (showSavedResultIfComplete($object_test, $test_info, $track_info, $lang, $id_param, $id_track)) {
                 return;
             }
             $GLOBALS['page']->add(getErrorUi($lang->def('_ERR_INCOERENCY_WITH_PAGE_NUMBER'))
@@ -1747,11 +1784,11 @@ function showResult($object_test, $id_param)
         $GLOBALS['page']->add('<p class="mobile-test-end">You can now close this window</p>', 'content');
     }
 
-    $GLOBALS['page']->add(Form::openForm('test_show', Util::str_replace_once('&', '&amp;', $object_test->back_url),'mb-3')
-        . '<div class="align_right">'
+    // the button to take the test again and the OK button, side by side
+    $GLOBALS['page']->add('<div class="tr-actions">' . testRetakeUi($object_test, $id_param, $id_track, $test_info, $lang)
+        . Form::openForm('test_show', Util::str_replace_once('&', '&amp;', $object_test->back_url),'mb-3')
         . Form::getButton('end_test', 'end_test', $lang->def('_TEST_END_BACKTOLESSON'))
-        . '</div>'
-        . Form::closeForm(), 'content');
+        . Form::closeForm() . '</div>', 'content');
 
     $GLOBALS['page']->add('</div>', 'content');
 }

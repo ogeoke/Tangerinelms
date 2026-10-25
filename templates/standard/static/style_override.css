@@ -10018,3 +10018,32 @@ body.light-skin .dataTables_scrollBody thead th { background-image: none !import
 body.light-skin .dataTables_scrollBody table.dataTable thead th, body.light-skin .dataTables_scrollBody table.dataTable thead td { padding-top: 0 !important; padding-bottom: 0 !important; height: 0 !important; line-height: 0 !important; border: 0 !important; background: transparent !important; color: transparent !important; }
 body.light-skin .dataTables_scrollBody table.dataTable thead tr { height: 0 !important; }
 body.light-skin .dataTables_scrollBody table.dataTable thead th .dataTables_sizing { display: block !important; height: 0 !important; line-height: 0 !important; overflow: hidden !important; }
+
+/* Schedule of a report: the list and the form in the new look */
+.sch-page { padding-bottom: 8px; }
+.sch-page .sch-warning { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 18px; padding: 12px 16px; border: 1px solid #f1d58a; border-radius: 10px; background: #fff8e1; color: #5f4600; font-size: 15px; }
+.sch-page .sch-warning svg { flex: none; width: 20px; height: 20px; margin-top: 1px; }
+.sch-page hr { display: none; }
+.sch-page table { width: 100%; margin: 14px 0 0; border: 1px solid #e5e7eb; border-collapse: separate; border-spacing: 0; border-radius: 10px; overflow: hidden; background: #fff; }
+.sch-page table th { padding: 14px 16px; background: #f3f4f6; border: 0; border-bottom: 1px solid #e5e7eb; border-right: 1px solid #e5e7eb; color: #111827; font-size: 15px; font-weight: 700; text-align: left; vertical-align: middle; }
+.sch-page table td { padding: 12px 16px; background: #fff; border: 0; border-bottom: 1px solid #e5e7eb; border-right: 1px solid #e5e7eb; color: #111827; font-size: 15px; font-weight: 400; vertical-align: middle; }
+.sch-page table th:last-child, .sch-page table td:last-child { border-right: 0; }
+.sch-page table tr:last-child td { border-bottom: 0; }
+.sch-page table td img { vertical-align: middle; }
+
+/* the form: a line for the name, and a line for each choice of when */
+.sch-page form { margin: 0; }
+.sch-page .form_line_l { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 0 0 14px; padding: 0; float: none; width: auto; }
+.sch-page .form_line_l > p, .sch-page .form_line_l > label.floating { margin: 0; min-width: 170px; font-size: 15px; font-weight: 700; color: #111827; }
+.sch-page .form_line_l label, .sch-page .label_normal, .sch-page .label_effect { margin: 0; font-size: 15px; font-weight: 400; color: #111827; }
+.sch-page .form_line_l input[type="text"], .sch-page .form_line_l .form-control.textfield { width: 100%; max-width: 460px; height: 40px; padding: 0 12px; border: 1px solid #d1d5db; border-radius: 8px; background: #fff; font-size: 15px; box-shadow: none; }
+.sch-page .form_line_l input[type="radio"], .sch-page .sch-ack input[type="checkbox"] { width: 18px; height: 18px; margin: 0 4px 0 0; accent-color: var(--color-primary); vertical-align: middle; }
+.sch-page input[type="time"], .sch-page .form_line_l select { height: 40px; padding: 0 12px; border: 1px solid #d1d5db; border-radius: 8px; background-color: #fff; font-size: 15px; color: #111827; box-shadow: none; }
+.sch-page .form_line_l select { min-width: 150px; }
+.sch-page .nofloat, .sch-page .form_line_l br { display: none; }
+.sch-page .sch-ack { margin: 18px 0 6px; padding: 14px 16px; border: 1px solid #cfe3d6; border-radius: 10px; background: #eef6f0; }
+.sch-page .sch-ack-label { display: flex; align-items: flex-start; gap: 10px; margin: 0; font-size: 15px; font-weight: 400; color: #1f2a24; cursor: pointer; }
+.sch-page .sch-ack-error { margin: 8px 0 0; color: #9b1c1c; font-size: 14px; font-weight: 600; }
+.sch-page .sch-ack-error[hidden] { display: none; }
+.sch-page .form_elem_button, .sch-page .button_space { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0 0; }
+@media (max-width: 760px) { .sch-page .form_line_l > p, .sch-page .form_line_l > label.floating { min-width: 100%; } .sch-page table { display: block; overflow-x: auto; } }

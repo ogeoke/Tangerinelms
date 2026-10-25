@@ -1179,8 +1179,8 @@ function schedulelist()
     $lang->def('_SCHEDULE') . '"<b>' . getReportNameById($idrep) . '</b>"',
   ]));
 
-  cout('<div class="std_block">');
-  cout('<p><i data-lucide="triangle-alert"></i> ' . $lang->def('_WARNING_REPORT') . '<p><hr>');
+  cout('<div class="std_block rpt-page sch-page">');
+  cout('<p class="sch-warning"><i data-lucide="triangle-alert"></i> ' . $lang->def('_WARNING_REPORT') . '</p>');
   cout(get_schedulations_table($idrep));
 
   cout('</div>', 'content'); //std_block div

@@ -51,6 +51,11 @@ function schedule_recipients($idrep)
             $session->save();
         }
 
+        if (array_key_exists('cron_radio', $_POST) && empty($_POST['schedule_ack'])) {
+            // the person did not tick "I understand" (the page also asks for it before the button works): nothing is kept, and the form is shown again
+            Util::jump_to('index.php?modname=report&op=report_schedule&idrep=' . (int) $idrep . '&ack=missing');
+        }
+
         if(array_key_exists('cron_radio', $_POST)) {
             switch ($_POST['cron_radio']) {
                 case 'day':
@@ -250,6 +255,13 @@ function schedule_set($idrep, $checkperm = 'mod')
 
             Form::getHidden('idrep', 'idrep', $idrep);
 
+    require_once __DIR__ . '/report_columns_design.php';   // for report_design_text(): the text of the language, or the English given here when it has none
+    $ackText = report_design_text($lang, '_SCHEDULE_ACK', 'I understand that the people I choose will receive this report with everything it contains as I see it, and will see who created it.');
+    $ackNeeded = report_design_text($lang, '_SCHEDULE_ACK_NEEDED', 'Tick "I understand" to go on.');
+    $body .= '<div class="sch-ack" id="sch-ack"><label class="sch-ack-label"><input type="checkbox" name="schedule_ack" id="schedule_ack" value="1"> <span>' . htmlspecialchars($ackText, ENT_QUOTES, 'UTF-8') . '</span></label>'
+        . '<p class="sch-ack-error" id="sch-ack-error" role="alert"' . (isset($_GET['ack']) ? '' : ' hidden') . '>' . htmlspecialchars($ackNeeded, ENT_QUOTES, 'UTF-8') . '</p></div>'
+        . '<script>(function(){var c=document.getElementById("schedule_ack"),e=document.getElementById("sch-ack-error");if(!c){return;}c.form.addEventListener("submit",function(ev){var s=ev.submitter;if(s&&s.name==="schedule_confirm"&&!c.checked){ev.preventDefault();e.hidden=false;c.focus();}});c.addEventListener("change",function(){if(c.checked){e.hidden=true;}});})();</script>';
+
     $body .=
             Form::openButtonSpace() .
 
@@ -262,7 +274,7 @@ function schedule_set($idrep, $checkperm = 'mod')
 
     //output content
     cout(getTitleArea($lang->def('_SCHEDULE')));
-    cout('<div class="std_block">');
+    cout('<div class="std_block rpt-page sch-page">');
 
     cout($body);
 
@@ -393,15 +405,15 @@ function get_schedulations_table($idrep = false)
         default: $admin_cond .= ' AND schedule.id_creator=' . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(); break;
     }
     $groupByColumns = \FormaLms\lib\Helpers\MssqlHelper::getTableColumnList( $GLOBALS['prefix_lms'] . '_report_schedule','schedule',['idCourse']);
-    $query = 'SELECT schedule.*, [user].userid as report_owner, report_filter.filter_name as report_name, ' .
+    $query = 'SELECT schedule.*, sched_user.userid as report_owner, report_filter.filter_name as report_name, ' .
         'COUNT(recipients.id_user) as num_users FROM ' .
         $GLOBALS['prefix_lms'] . '_report_schedule as schedule, ' .
-        $GLOBALS['prefix_lms'] . '_report_filter as report_filter, ' . $GLOBALS['prefix_fw'] . '_user as [user], ' .
+        $GLOBALS['prefix_lms'] . '_report_filter as report_filter, ' . $GLOBALS['prefix_fw'] . '_user as sched_user, ' .
         $GLOBALS['prefix_lms'] . '_report_schedule_recipient as recipients ' .
-        'WHERE schedule.id_report_filter=report_filter.id_filter AND [user].idst=schedule.id_creator ' .
+        'WHERE schedule.id_report_filter=report_filter.id_filter AND sched_user.idst=schedule.id_creator ' .
         'AND recipients.id_report_schedule=schedule.id_report_schedule ' . $admin_cond . ' ' .
         ($idrep ? "AND schedule.id_report_filter=$idrep " : '') .
-        'GROUP BY schedule.id_report_schedule, [user].userid, report_filter.filter_name'. (!empty($groupByColumns) ? ", ".$groupByColumns : '');
+        'GROUP BY schedule.id_report_schedule, sched_user.userid, report_filter.filter_name'. (!empty($groupByColumns) ? ", ".$groupByColumns : '');
 
     $lang = FormaLanguage::createInstance('report', 'framework');
     $output = '';

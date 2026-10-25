@@ -10,6 +10,15 @@ Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type
 
 ## 2026-10-25
 
+### Schedule of a report: schedules shown in the list, an "I understand" tick, new look
+- **Bug fixed.** A schedule that was saved did not appear in *Schedule "report name"*. The list query used the SQL Server way of writing an alias (`[user]`), which MySQL rejects, so the list was always empty (the error was in `sql-error.log`). The alias is now `sched_user`, which both databases accept. The schedules were in the database all along (the recipients too); the earlier one with 31 recipients now shows.
+- **"I understand" tick.** The first step of the schedule (name and when) has a tick: "I understand that the people I choose will receive this report with everything it contains as I see it, and will see who created it." *Next* does not work without it (the page says so), and the server also refuses a form sent without it (it goes back to the form with the message), so the tick cannot be skipped. It applies to a new schedule and to a change of one.
+- **New look.** The schedule list (the warning as a banner, the table) and the form (name, the four choices of when, the tick, the buttons).
+- **Where.** `appLms/admin/modules/report/report_schedule.php` (`get_schedulations_table()`, `schedule_set()`, `schedule_recipients()`), `report.php` (`schedulelist()`), `templates/standard/static/style_override.css` (`.sch-*`), `Migrations/Version20261025000005.php` (`_SCHEDULE_ACK`, `_SCHEDULE_ACK_NEEDED`).
+- **Audit log.** The existing `report.schedule_created`, `report.schedule_updated`, `report.schedule_deleted` and `report.schedule_status_changed` (checked after the test saves).
+- **Go-live.** Run the Migrations.
+- **Tested.** In the browser: the saved schedules in the list; Next without the tick (blocked), the same form posted without the tick (sent back with the message), with the tick (goes on to the choice of recipients), a recipient chosen and saved (the schedule appears in the list). The test schedules were removed. **Not tested:** editing a schedule and the phone width. **Careful:** the schedule that the administrator made earlier, "report now" with 31 recipients, is still active: the next time the report cron job runs it sends that report to those 31 people.
+
 ### Report builder steps and the tables of the admin pages in the new look; schedule button; Dashboard settings fixes
 - **What.**
   - **Report builder.** The steps of the builder (rows, columns, change a report) for the user, course and aggregate reports have the new look: the blocks are cards with a plain title, the choices are in a row, the columns are in groups with a grid of boxes (empty groups are hidden), "Other options" has the label on the left and the fields on the right, the buttons are at the foot. The page is drawn inside `<div class="std_block rpt-page">` (ten steps of `report.php`).

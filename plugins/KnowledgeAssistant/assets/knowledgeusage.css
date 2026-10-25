@@ -215,3 +215,14 @@
   .aiu-page .aiu-inline { flex-wrap: wrap; }
   .aiu-page .aiu-inline input[type="text"] { width: 100%; }
 }
+
+/* the filter of the payments, and the small fields of the lists: the same look as the tenant search and the month choice */
+.aiu-page .aiu-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 14px; }
+.aiu-page .aiu-filter select, .aiu-page .aiu-filter input[type="search"], .aiu-page .aiu-inline input[type="text"], .aiu-page .aiu-form input[type="text"], .aiu-page .aiu-form textarea {
+  height: 40px; padding: 0 12px; border: 1px solid var(--aiu-line); border-radius: 8px; background: #fff; font-size: 14px; box-sizing: border-box; box-shadow: none; }
+.aiu-page .aiu-form textarea { height: auto; padding: 10px 12px; }
+.aiu-page .aiu-filter select { min-width: 160px; padding-right: 30px; }
+.aiu-page .aiu-filter input[type="search"] { flex: 0 1 340px; min-width: 0; }
+.aiu-page .aiu-filter input:focus, .aiu-page .aiu-filter select:focus, .aiu-page .aiu-inline input:focus { outline: 0; border-color: var(--color-primary); box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary) 18%, #ffffff); }
+.aiu-page .aiu-filter .forma-button, .aiu-page .aiu-actions .forma-button { height: 40px; padding-top: 0; padding-bottom: 0; display: inline-flex; align-items: center; }
+@media (max-width: 640px) { .aiu-page .aiu-filter select, .aiu-page .aiu-filter input[type="search"] { flex: 1 1 100%; } }

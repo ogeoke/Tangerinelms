@@ -3402,58 +3402,69 @@ class UserProfileViewer
 
     $this->loadUserData(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
 
-    $html = '<div class="up_user_info">'
-        . '<div class="alert alert-warning text-dark" role="alert">
-          '.str_replace('[max_px]', $this->max_dim_avatar, $this->_lang->def('_AVATAR_PHOTO_INSTRUCTION')).'
-        </div>'
-      . '<div class="up_name">' . $this->resolveUsername(false, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()) . '</div>';
+    $user = $this->user_info;
+    $name = trim(trim((string)$user[ACL_INFO_FIRSTNAME]) . ' ' . trim((string)$user[ACL_INFO_LASTNAME]));
+    if ($name === '') {
+      $name = $this->resolveUsername(false, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+    }
+    $initials = '';
+    foreach (preg_split('/\s+/', $name) as $word) {
+      $initials .= mb_strtoupper(mb_substr($word, 0, 1));
+    }
+    $initials = mb_substr($initials, 0, 2);
+    $has = $user[ACL_INFO_AVATAR] != '';
+    $e = static function ($v): string {
+      return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8');
+    };
+    $noFile = Lang::t('_PHOTO_NO_FILE', 'profile');
+    $pic = $has
+      ? '<span class="photo-circle" id="photo_circle">' . $this->getPASrc($user[ACL_INFO_AVATAR], $this->_lang->def('_AVATAR'), 'up_avatar_preview_img') . '</span>'
+      : '<span class="photo-circle photo-circle--initials" id="photo_circle" aria-hidden="true">' . $e($initials) . '</span>';
 
-    // user standard info -----------------------------------------------------------------
-    //$html .= getInfoUi(str_replace('[max_px]', $this->max_dim_avatar, $this->_lang->def('_AVATAR_PHOTO_INSTRUCTION')));
+    $html = '<div class="up_user_info photo-page">'
+      . '<a class="photo-back" href="index.php?r=lms/profile/show"><i data-lucide="arrow-left" aria-hidden="true"></i> ' . $e(Lang::t('_PHOTO_BACK', 'profile')) . '</a>'
+      . '<h1 class="photo-heading">' . $e(Lang::t('_PHOTO_TITLE', 'profile')) . '</h1>'
+      . '<p class="photo-subtitle">' . $e(Lang::t('_PHOTO_SUBTITLE', 'profile')) . '</p>';
 
-    //preview container
-    $html .= '<div class="up_avatar_preview my-10" style="max-width: 150px; max-height: 150px;">'
-      . (($this->user_info[ACL_INFO_AVATAR] != '')
-        ? $this->getPASrc($this->user_info[ACL_INFO_AVATAR], $this->_lang->def('_AVATAR'), 'up_avatar_preview_img')
-        : '<img class="up_avatar_preview_img rounded-circle" src="' . getPathImage() . 'standard/default-avatar.png" alt="' . $this->_lang->def('_NOAVATAR') . '" />')
-      . '</div>';
+    $html .= Form::openForm('mod_avatar', $this->_url_man->getUrl($this->_varname_action . '=saveavatar'), 'photo-form', false, 'multipart/form-data');
+    $html .= '<div class="photo-card"><h2 class="photo-name">' . $e($name) . '</h2><div class="photo-grid">'
+      . '<div class="photo-current"><h3>' . $e(Lang::t('_PHOTO_CURRENT', 'profile')) . '</h3>' . $pic . '</div>'
+      . '<div class="photo-upload"><h3>' . $e(Lang::t('_PHOTO_UPLOAD', 'profile')) . '</h3>'
+      . '<label class="photo-file" for="up_avatar"><i data-lucide="upload" aria-hidden="true"></i>'
+      . '<span class="photo-choose">' . $e(Lang::t('_PHOTO_CHOOSE', 'profile')) . '</span>'
+      . '<span class="photo-filename" id="up_avatar_name">' . $e($noFile) . '</span>'
+      . '<input type="file" name="up_avatar" id="up_avatar" accept=".jpeg,.jpg,.png,.gif"></label>'
+      . '<p class="photo-formats">' . $e(Lang::t('_PHOTO_FORMATS', 'profile')) . '</p>'
+      . '<p class="photo-info"><i data-lucide="info" aria-hidden="true"></i> <span>' . str_replace('[max_px]', (int)$this->max_dim_avatar, $this->_lang->def('_AVATAR_PHOTO_INSTRUCTION')) . '</span></p>'
+      . '</div></div>'
+      . '<hr><p class="photo-hint">' . $e(Lang::t('_PHOTO_HINT', 'profile')) . '</p>'
+      . '<div class="photo-buttons"><div>'
+      . '<button type="submit" name="save" id="save" value="1" class="photo-btn photo-btn--primary">' . $e($this->_lang->def('_SAVE')) . '</button>'
+      . '<button type="submit" name="undo" id="undo" value="1" class="photo-btn photo-btn--outline">' . $e($this->_lang->def('_UNDO')) . '</button></div>';
+    if ($has) {
+      $html .= '<button type="submit" name="delete_current" id="delete_current" value="1" class="photo-btn photo-btn--danger"><i data-lucide="trash-2" aria-hidden="true"></i> ' . $e(Lang::t('_PHOTO_DELETE', 'profile')) . '</button>';
+    }
+    $html .= '</div></div>';
 
-    $html .= Form::openForm('mod_avatar', $this->_url_man->getUrl($this->_varname_action . '=saveavatar'), false, false, 'multipart/form-data');
-
-    $html .= Form::getFilefield2(
-      $this->_lang->def('_AVATAR'),
-      'up_avatar',
-      'up_avatar','','','accept=".jpeg,.jpg,.png,.gif"'
-    );
-
-    //preview functionality
+    // the name of the chosen file, and a preview of the picture in the circle
     $html .= '<script>
       document.getElementById("up_avatar").onchange = function (e) {
+        var file = e.target.files[0];
+        document.getElementById("up_avatar_name").textContent = file ? file.name : ' . json_encode($noFile) . ';
+        if (!file) { return; }
         var reader = new FileReader();
-        reader.onload = function (e) {
-          // get loaded data and render thumbnail.
-          document.querySelector(".up_avatar_preview_img").src = e.target.result;
+        reader.onload = function (ev) {
+          var circle = document.getElementById("photo_circle");
+          circle.classList.remove("photo-circle--initials");
+          circle.innerHTML = "<img alt=\"\">";
+          circle.firstChild.src = ev.target.result;
         };
-        // read the image file as a data URL.
-        reader.readAsDataURL(e.target.files[0]);
+        reader.readAsDataURL(file);
       };
       </script>';
 
-    // if ($this->user_info[ACL_INFO_AVATAR] != '') {
-    //   $html .= Form::getButton('delete_current', 'delete_current', $this->_lang->def('_DEL'), 'forma-button__action forma-delete');
-    // }
-
-    $html .= Form::openButtonSpace()
-      . Form::getButton('save', 'save', $this->_lang->def('_SAVE'))
-      . Form::getButton('undo', 'undo', $this->_lang->def('_UNDO'));
-    if ($this->user_info[ACL_INFO_AVATAR] != '') {
-      $html .= Form::getButton('delete_current', 'delete_current', $this->_lang->def('_DEL'), 'forma-button__action forma-delete');
-    }
-    $html .= Form::closeButtonSpace();
-
     $html .= Form::closeForm()
       . '</div>';
-
     return $html;
   }
 

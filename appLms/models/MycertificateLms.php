@@ -44,10 +44,10 @@ class MycertificateLms extends Model
         };
         $verify = CertificateShare::verifyUrl($code);
 
-        return '<div class="btn-group mb-5 cert-share">'
-            . '<a class="waves-effect waves-light btn forma-button forma-button--border" target="_blank" rel="noopener" href="' . $e(CertificateShare::addToProfileUrl($certificateName, $code, $issued)) . '" title="' . $e(Lang::t('_CERT_LINKEDIN_PROFILE_HINT', 'certificate')) . '"><i data-lucide="linkedin"></i> ' . $e(Lang::t('_CERT_ADD_TO_LINKEDIN', 'certificate')) . '</a>'
-            . '<a class="waves-effect waves-light btn forma-button forma-button--border" target="_blank" rel="noopener" href="' . $e(CertificateShare::shareUrl($code)) . '" title="' . $e(Lang::t('_CERT_LINKEDIN_POST_HINT', 'certificate')) . '"><i data-lucide="share-2"></i> ' . $e(Lang::t('_CERT_SHARE_POST', 'certificate')) . '</a>'
-            . '<button type="button" class="waves-effect waves-light btn forma-button forma-button--border" data-copy="' . $e($verify) . '" onclick="navigator.clipboard.writeText(this.dataset.copy); this.title=\'OK\';" title="' . $e(Lang::t('_CERT_COPY_LINK_HINT', 'certificate')) . '"><i data-lucide="link"></i> ' . $e(Lang::t('_CERT_COPY_LINK', 'certificate')) . '</button>'
+        return '<div class="cert-actions cert-share">'
+            . '<a class="cert-btn cert-btn--share" target="_blank" rel="noopener" href="' . $e(CertificateShare::addToProfileUrl($certificateName, $code, $issued)) . '" title="' . $e(Lang::t('_CERT_LINKEDIN_PROFILE_HINT', 'certificate')) . '"><svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg> ' . $e(Lang::t('_CERT_ADD_TO_LINKEDIN', 'certificate')) . '</a>'
+            . '<a class="cert-btn cert-btn--share" target="_blank" rel="noopener" href="' . $e(CertificateShare::shareUrl($code)) . '" title="' . $e(Lang::t('_CERT_LINKEDIN_POST_HINT', 'certificate')) . '"><i data-lucide="share-2"></i> ' . $e(Lang::t('_CERT_SHARE_POST', 'certificate')) . '</a>'
+            . '<button type="button" class="cert-btn cert-btn--share" data-copy="' . $e($verify) . '" onclick="navigator.clipboard.writeText(this.dataset.copy); this.title=\'OK\';" title="' . $e(Lang::t('_CERT_COPY_LINK_HINT', 'certificate')) . '"><i data-lucide="link"></i> ' . $e(Lang::t('_CERT_COPY_LINK', 'certificate')) . '</button>'
             . '</div>';
     }
     public function loadMyCertificates($pagination = false, $count = false)
@@ -70,12 +70,12 @@ class MycertificateLms extends Model
 
                 $download = '';
                 if(isset($cert['on_date']) && !empty($cert['on_date'])){
-                    $download = '<div class="btn-group mb-5">
-                                      <button type="button" class="waves-effect waves-light btn forma-button" onclick="download_certificate(' . $this->id_user . ',' . $cert['id_course'] . ',' . $cert['id_certificate'] . ',\'pdf\');">
+                    $download = '<div class="cert-actions">
+                                      <button type="button" class="cert-btn" onclick="download_certificate(' . $this->id_user . ',' . $cert['id_course'] . ',' . $cert['id_certificate'] . ',\'pdf\');">
                                         <i data-lucide="file-text"></i> PDF
                                       </button>
-                                      <button type="button" class="waves-effect waves-light btn forma-button" onclick="download_certificate(' . $this->id_user . ',' . $cert['id_course'] . ',' . $cert['id_certificate'] . ',\'png\');">
-                                        <i data-lucide="file-image"></i> PNG
+                                      <button type="button" class="cert-btn" onclick="download_certificate(' . $this->id_user . ',' . $cert['id_course'] . ',' . $cert['id_certificate'] . ',\'png\');">
+                                        <i data-lucide="image"></i> PNG
                                       </button>
                                     </div>' . $this->shareButtons((int)$cert['id_course'], (int)$cert['id_certificate'], (string)$cert['cert_name'], (string)$cert['on_date']);
                 }

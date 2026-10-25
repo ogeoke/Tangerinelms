@@ -14,6 +14,9 @@ foreach ($kaTabs as $key => $tab) {
 // the usage and limits screen is the platform's super administrator's only
 if (\Plugin\KnowledgeAssistant\Core\Usage\UsageAccess::currentUserAllowed()) {
     $kaLinks['usage'] = ['index.php?r=adm/setting/show&active_tab=ka_usage', $tr('AI Usage and Limits')];
+} elseif (\Plugin\KnowledgeAssistant\Core\Usage\UsageAccess::clientAllowed((string)\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId(), \Plugin\KnowledgeAssistant\Core\Support\Tenant::currentId())) {
+    // a client's own administrator: its usage, and the purchase of tokens
+    $kaLinks['account'] = ['index.php?r=adm/knowledgeaccount/show', $tr('AI Usage')];
 }
 ?>
 <nav class="ka-tabs" aria-label="<?= $ta('Knowledge Assistant administration') ?>">

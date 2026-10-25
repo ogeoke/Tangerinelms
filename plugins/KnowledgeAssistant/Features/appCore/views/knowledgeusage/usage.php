@@ -20,15 +20,17 @@ $money = static function ($amount) use ($currency): string {
 };
 $site = $tenant === null ? 'Platform' : (string)$tenantName;
 $pct = $summary['percent'];
-$level = $pct === null ? 'none' : ($pct >= 100 ? 'over' : ($pct >= 80 ? 'near' : 'ok'));
+$level = $pct === null ? 'none' : ($pct >= 100 ? 'over' : ($pct >= ($client ? 70 : 80) ? 'near' : 'ok'));
 $sourceText = ['platform' => '', 'tenant' => $tr('set for this tenant by the platform'), 'default' => $tr('the default the platform set for every tenant'), 'own' => $tr('not set by the platform')];
 $busiest = max(array_column($days, 'tokens') ?: [0]);
 $embedded = !empty($embedded);   // drawn as a tab of the Settings page
-$base = $embedded ? 'index.php?r=adm/setting/show&active_tab=ka_usage' : 'index.php?r=adm/knowledgeusage/usage';
+$client = !empty($client);   // the page of a client (read only, with the top-ups)
+$base = $client ? 'index.php?r=adm/knowledgeaccount/show' : ($embedded ? 'index.php?r=adm/setting/show&active_tab=ka_usage' : 'index.php?r=adm/knowledgeusage/usage');
 $settingsTab = $tab === 'settings';
+$platformTab = in_array($tab, ['settings', 'prices', 'payments'], true);   // the tabs that are not the figures
 $tableWords = $e(json_encode(['search' => $tr('Search tenants'), 'previous' => $tr('Previous'), 'next' => $tr('Next'), 'showing' => $tr('Showing {from} to {to} of {total}'), 'none' => $tr('No tenant matches your search.'), 'perPage' => $tr('Per page')], JSON_UNESCAPED_UNICODE));
 $crumbs = [['label' => $tr('Knowledge AI Assistant'), 'url' => 'index.php?r=adm/knowledgeassistant/show'], ['label' => $tr('AI usage and limits'), 'url' => '#']];
-if (!$embedded) echo getContentHeader($tenant === null ? $tr('AI usage and limits') : $tr('AI usage and limits') . ': ' . $e($site), $crumbs, $tr('Monitor AI activity and manage your allowances.'));
+if (!$embedded) echo getContentHeader($client ? $tr('AI usage') . ($tenantName !== null && !\Plugin\KnowledgeAssistant\Core\Support\Tenant::currentId() ? ': ' . $e($site) : '') : ($tenant === null ? $tr('AI usage and limits') : $tr('AI usage and limits') . ': ' . $e($site)), $client ? [['label' => $tr('AI usage'), 'url' => '#']] : $crumbs, $client ? $tr('How much of your AI allowance you have used, and buy more tokens.') : $tr('Monitor AI activity and manage your allowances.'));
 
 // the chart: a round top for the axis, and about six dates under it
 $top = 100;
@@ -47,8 +49,8 @@ $shortDate = static function (string $date): string {
     return date('j M', strtotime($date));
 };
 $labelAt = array_unique(array_map('intval', array_map(static function ($i) use ($days) { return round($i * (count($days) - 1) / 6); }, range(0, 6))));
-$monthSelect = static function () use ($months, $monthKey, $e, $tenant, $icon, $embedded): string {
-    $out = '<form method="get" action="index.php" class="aiu-month">' . ($embedded ? '<input type="hidden" name="r" value="adm/setting/show"><input type="hidden" name="active_tab" value="ka_usage">' : '<input type="hidden" name="r" value="adm/knowledgeusage/usage">');
+$monthSelect = static function () use ($months, $monthKey, $e, $tenant, $icon, $embedded, $client): string {
+    $out = '<form method="get" action="index.php" class="aiu-month">' . ($client ? '<input type="hidden" name="r" value="adm/knowledgeaccount/show">' : ($embedded ? '<input type="hidden" name="r" value="adm/setting/show"><input type="hidden" name="active_tab" value="ka_usage">' : '<input type="hidden" name="r" value="adm/knowledgeusage/usage">'));
     if ($tenant !== null) {
         $out .= '<input type="hidden" name="tenant" value="' . (int)$tenant . '">';
     }
@@ -63,28 +65,32 @@ $monthSelect = static function () use ($months, $monthKey, $e, $tenant, $icon, $
 <link rel="stylesheet" href="<?= $e(\FormaLms\lib\Get::rel_path('base')) ?>/plugins/KnowledgeAssistant/assets/knowledgeusage.css?v=<?= (int)@filemtime(__DIR__ . '/../../../../assets/knowledgeusage.css') ?>">
 <div class="std_block aiu-page">
     <div class="aiu-top">
-        <?php if ($tenant === null) { ?>
+        <?php if ($client) { ?>
+            <span></span>
+        <?php } elseif ($tenant === null) { ?>
             <nav class="aiu-tabs" aria-label="<?= $ta('AI usage and limits') ?>">
-                <a href="<?= $e($base) ?>" class="<?= $settingsTab ? '' : 'is-active' ?>"><?= $tr('Usage') ?></a>
+                <a href="<?= $e($base) ?>" class="<?= $platformTab ? '' : 'is-active' ?>"><?= $tr('Usage') ?></a>
                 <a href="<?= $e($base) ?>&amp;tab=settings" class="<?= $settingsTab ? 'is-active' : '' ?>"><?= $tr('Settings') ?></a>
+                <a href="<?= $e($base) ?>&amp;tab=prices" class="<?= $tab === 'prices' ? 'is-active' : '' ?>"><?= $tr('Token prices') ?></a>
+                <a href="<?= $e($base) ?>&amp;tab=payments" class="<?= $tab === 'payments' ? 'is-active' : '' ?>"><?= $tr('Payments') ?><?php if ($pending > 0) { ?> <span class="aiu-count"><?= (int)$pending ?></span><?php } ?></a>
             </nav>
         <?php } else { ?>
             <a class="aiu-back" href="<?= $e($base) ?>"><?= $icon('arrow-left') ?> <?= $tr('Back to the platform') ?></a>
         <?php } ?>
         <div class="aiu-top-right">
-            <?php if (!$settingsTab) { echo $monthSelect(); } ?>
-            <span class="aiu-badge"><?= $icon('crown') ?> <?= $tr('Super administrator') ?></span>
+            <?php if (!$platformTab) { echo $monthSelect(); } ?>
+            <?php if (!$client) { ?><span class="aiu-badge"><?= $icon('crown') ?> <?= $tr('Super administrator') ?></span><?php } ?>
         </div>
     </div>
-    <?php if (!$settingsTab) { ?><p class="aiu-note aiu-note--right"><?= $icon('info', 'aiu-icon aiu-icon--sm') ?> <?= $tr('Usage counts tokens only. Prompts and answers are not stored here.') ?></p><?php } ?>
+    <?php if (!$platformTab) { ?><p class="aiu-note aiu-note--right"><?= $icon('info', 'aiu-icon aiu-icon--sm') ?> <?= $tr('Usage counts tokens only. Prompts and answers are not stored here.') ?></p><?php } ?>
 
     <?php if ($message !== '') { ?><div class="aiu-alert <?= $failed ? 'over' : 'ok' ?>" role="status"><?= $e($message) ?></div><?php } ?>
 
-<?php if (!$settingsTab) { ?>
+<?php if (!$platformTab) { ?>
     <?php if ($summary['blocked']) { ?>
-        <div class="aiu-alert over" role="alert"><strong><?= $tr('The monthly allowance has been used.') ?></strong> <?= $tr('AI features are paused for this site until {date}.', ['{date}' => $e($summary['resetsOn'])]) ?></div>
+        <div class="aiu-alert over" role="alert"><strong><?= $tr('The monthly allowance has been used.') ?></strong> <?= $tr('AI features are paused for this site until {date}.', ['{date}' => $e($summary['resetsOn'])]) ?><?php if ($client) { ?> <a href="#aiu-buy"><?= $tr('Buy more tokens') ?></a><?php } ?></div>
     <?php } elseif ($level === 'near') { ?>
-        <div class="aiu-alert near" role="alert"><strong><?= $tr('Nearly at the monthly allowance') ?></strong> <?= $tr('({pct}% used). AI features pause when it is used up, until {date}.', ['{pct}' => (int)$pct, '{date}' => $e($summary['resetsOn'])]) ?></div>
+        <div class="aiu-alert near" role="alert"><strong><?= $tr('Nearly at the monthly allowance') ?></strong> <?= $tr('({pct}% used). AI features pause when it is used up, until {date}.', ['{pct}' => (int)$pct, '{date}' => $e($summary['resetsOn'])]) ?><?php if ($client) { ?> <a href="#aiu-buy"><?= $tr('Buy more tokens') ?></a><?php } ?></div>
     <?php } ?>
 
     <section class="aiu-card aiu-stats aiu-<?= $e($level) ?>">
@@ -114,6 +120,13 @@ $monthSelect = static function () use ($months, $monthKey, $e, $tenant, $icon, $
             <div class="aiu-big"><?= $e(date('j M Y', strtotime($summary['resetsOn']))) ?></div>
             <div class="aiu-sub"><?= $tr('Last month: {previous} tokens.', ['{previous}' => $n($summary['previous'])]) ?></div>
         </div>
+        <?php if ($client || $credit > 0) { ?>
+        <div class="aiu-stat">
+            <div class="aiu-label"><?= $tr('Bought tokens left') ?></div>
+            <div class="aiu-big"><?= $n($credit) ?> <span class="aiu-unit"><?= $tr('tokens') ?></span></div>
+            <div class="aiu-sub"><?= $tr('Used after the monthly allowance, and kept until used. Bought so far: {n}.', ['{n}' => $n($bought)]) ?></div>
+        </div>
+        <?php } ?>
     </section>
 
     <div class="aiu-row">
@@ -154,6 +167,8 @@ $monthSelect = static function () use ($months, $monthKey, $e, $tenant, $icon, $
         </section>
     </div>
 
+    <?php if ($client) { include __DIR__ . '/_topup.php'; } ?>
+
     <?php if ($tenant === null) { ?>
         <section class="aiu-card">
             <div class="aiu-card-head"><h2><?= $tr('Tenant allowances') ?></h2><a class="forma-button forma-button--border" href="<?= $e($base) ?>&amp;tab=settings#aiu-allowances"><?= $tr('Manage allowances') ?></a></div>
@@ -177,7 +192,8 @@ $monthSelect = static function () use ($months, $monthKey, $e, $tenant, $icon, $
             <?php } ?>
             <div class="aiu-strip">
                 <div><span class="aiu-label"><?= $tr('Default tenant allowance') ?></span><span class="aiu-strip-value"><?= $tenantDefault === null ? $tr('Not set') : ((int)$tenantDefault > 0 ? $n($tenantDefault) . ' ' . $tr('tokens') : $tr('Unlimited')) ?></span></div>
-                <span class="aiu-sub"><?= $tenantDefault === null ? $tr('Tenants use their own settings until a default is set.') : $tr('Tenants without an allowance of their own get this one.') ?></span>
+                <span class="aiu-strip-text"><?= $tenantDefault === null ? $tr('Tenants use their own settings until a default is set.') : $tr('Tenants without an allowance of their own get this one.') ?></span>
+                <a class="forma-button forma-button--border aiu-strip-action" href="<?= $e($base) ?>&amp;tab=settings#aiu-allowances"><?= $tr('Set the default') ?></a>
             </div>
         </section>
 
@@ -192,7 +208,7 @@ $monthSelect = static function () use ($months, $monthKey, $e, $tenant, $icon, $
         </section>
     <?php } ?>
 
-<?php } else { ?>
+<?php } elseif ($tab === 'prices') { include __DIR__ . '/_prices.php'; } elseif ($tab === 'payments') { include __DIR__ . '/_payments.php'; } else { ?>
     <form method="post" action="index.php?r=adm/knowledgeusage/savesettings" class="aiu-form">
         <input type="hidden" name="token" value="<?= $e($token) ?>">
         <?php if ($embedded) { ?><input type="hidden" name="from" value="settings"><?php } ?>

@@ -265,3 +265,51 @@ BEGIN
     )
     CREATE INDEX cassist_event_type ON knowledge_course_events (event_type, created_at)
 END;
+
+-- token top-ups: the bundles the platform sells, what clients asked for and paid, and the bought tokens that carry over until used (tenant 0 is the platform)
+IF OBJECT_ID('aicore_token_tiers', 'U') IS NULL
+    CREATE TABLE aicore_token_tiers (
+        id INT IDENTITY(1,1) PRIMARY KEY,
+        name NVARCHAR(80) NOT NULL,
+        tokens BIGINT NOT NULL,
+        price DECIMAL(14,2) NOT NULL,
+        currency CHAR(3) NOT NULL DEFAULT 'NGN',
+        active TINYINT NOT NULL DEFAULT 1,
+        sort_order INT NOT NULL DEFAULT 0,
+        created_at DATETIME DEFAULT GETDATE(),
+        updated_at DATETIME DEFAULT GETDATE()
+    );
+
+IF OBJECT_ID('aicore_topups', 'U') IS NULL
+BEGIN
+    CREATE TABLE aicore_topups (
+        id INT IDENTITY(1,1) PRIMARY KEY,
+        tenant_id INT NOT NULL,
+        tier_id INT NULL,
+        tier_name NVARCHAR(80) NOT NULL,
+        tokens BIGINT NOT NULL,
+        price DECIMAL(14,2) NOT NULL,
+        currency CHAR(3) NOT NULL,
+        method VARCHAR(12) NOT NULL,
+        status VARCHAR(12) NOT NULL DEFAULT 'pending',
+        reference VARCHAR(40) NOT NULL,
+        provider_ref VARCHAR(100) NULL,
+        po_number NVARCHAR(80) NULL,
+        note NVARCHAR(500) NULL,
+        requested_by INT NULL,
+        requested_at DATETIME DEFAULT GETDATE(),
+        paid_at DATETIME NULL,
+        decided_by INT NULL,
+        decided_at DATETIME NULL,
+        CONSTRAINT aicore_topups_ref UNIQUE (reference)
+    );
+    CREATE INDEX aicore_topups_tenant ON aicore_topups (tenant_id, status);
+END;
+
+IF OBJECT_ID('aicore_token_credit', 'U') IS NULL
+    CREATE TABLE aicore_token_credit (
+        tenant_id INT NOT NULL PRIMARY KEY,
+        balance BIGINT NOT NULL DEFAULT 0,
+        purchased BIGINT NOT NULL DEFAULT 0,
+        updated_at DATETIME DEFAULT GETDATE()
+    );

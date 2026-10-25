@@ -17,3 +17,6 @@ IF OBJECT_ID('aicore_user_day', 'U') IS NOT NULL DROP TABLE aicore_user_day;
 IF OBJECT_ID('knowledge_course_events', 'U') IS NOT NULL DROP TABLE knowledge_course_events;
 IF OBJECT_ID('knowledge_course_chunks', 'U') IS NOT NULL DROP TABLE knowledge_course_chunks;
 IF OBJECT_ID('knowledge_course_index', 'U') IS NOT NULL DROP TABLE knowledge_course_index;
+IF OBJECT_ID('aicore_token_credit', 'U') IS NOT NULL DROP TABLE aicore_token_credit;
+IF OBJECT_ID('aicore_topups', 'U') IS NOT NULL DROP TABLE aicore_topups;
+IF OBJECT_ID('aicore_token_tiers', 'U') IS NOT NULL DROP TABLE aicore_token_tiers;

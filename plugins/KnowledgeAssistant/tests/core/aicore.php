@@ -974,7 +974,7 @@ $reset();
 $GLOBALS['answers'] = ['FROM aicore_limit_notices' => []];
 $NOWN = strtotime('2026-10-16 10:00:00');
 $check($notifier->after(null, 'The platform', 0, 0, 999, $NOWN) === [] && $sent === [], 'notice: a site with no allowance is told nothing');
-$check($notifier->after(null, 'The platform', 1000, 0, 700, $NOWN) === [] && $sent === [], 'notice: below 80% nothing is told');
+$check($notifier->after(null, 'The platform', 1000, 0, 600, $NOWN) === [] && $sent === [], 'notice: below 70% nothing is told');
 $told = $notifier->after(null, 'The platform', 1000, 700, 810, $NOWN);
 $check($told === [80] && count($sent) === 1 && $sent[0][0] === ['boss@example.com', 'second@example.com'] && strpos($sent[0][1], 'warning') !== false && strpos($sent[0][2], '81%') === false && strpos($sent[0][2], '80%') !== false && strpos($sent[0][2], '2026-11-01') !== false, 'notice: passing 80% e-mails the valid addresses once, with the day the count restarts');
 $check($events[0][1]['event_type'] === 'aicore.allowance_warning' && $events[0][1]['context']['Level'] === '80%' && strpos(json_encode($events), 'boss@example.com') === false, 'notice: it is an audit event too, without the addresses');
@@ -985,7 +985,7 @@ $check($notifier->after(null, 'The platform', 1000, 810, 900, $NOWN) === [] && $
 $GLOBALS['answers'] = ['FROM aicore_limit_notices' => []];
 $sent = [];
 $both = $notifier->after(7, 'Acme', 1000, 100, 1500, $NOWN);
-$check($both === [80, 100] && count($sent) === 2 && strpos($sent[1][1], 'AI paused') !== false && strpos($sent[1][2], 'paused until 2026-11-01') !== false && end($events)[1]['event_type'] === 'aicore.allowance_reached', 'notice: a call that jumps from 10% to 150% tells both levels, and 100% says the AI is paused');
+$check($both === [70, 80, 90, 100] && count($sent) === 2 && strpos($sent[1][1], 'AI paused') !== false && strpos($sent[1][2], 'paused until 2026-11-01') !== false && end($events)[1]['event_type'] === 'aicore.allowance_reached', 'notice: a call that jumps from 10% to 150% tells all four levels (the platform\'s addresses get 80% and 100%), and 100% says the AI is paused');
 Get::$settings = [];
 $sent = [];
 $GLOBALS['answers'] = ['FROM aicore_limit_notices' => []];
@@ -1237,7 +1237,7 @@ $noAudit = [];
 foreach (['KnowledgeAssistant', 'CourseCreator', 'AdminInsights'] as $plugin) {
     $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(realpath(__DIR__ . '/../../../' . $plugin), FilesystemIterator::SKIP_DOTS));
     foreach ($it as $file) {
-        $path = (string)$file;
+        $path = str_replace('\\', '/', (string)$file);   // whichever way the system writes a path
         if (substr($path, -4) !== '.php' || strpos($path, '/tests/') !== false || strpos($path, '/vendor/') !== false) { continue; }
         $text = (string)file_get_contents($path);
         if (strpos($path, '/src/Course/') !== false && stripos($text, 'AuditLog') !== false) { $noAudit[] = basename($path); }

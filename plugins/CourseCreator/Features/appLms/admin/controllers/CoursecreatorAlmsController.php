@@ -916,11 +916,21 @@ class CoursecreatorAlmsController extends AlmsController
             $this->redirect($next, ['id' => $id, 'ok' => $this->t('The draft is ready. Read it carefully before you use it.')]);
         } catch (\Plugin\KnowledgeAssistant\Core\Ai\AiException | \InvalidArgumentException | \RuntimeException $e) {
             $this->problem($e, $feature, $courseId);
-            $this->redirect('show', ['course_id' => $courseId, 'error' => $this->t($e->getMessage())]);
+            $this->redirect('show', $this->failedAt($next, $courseId) + ['error' => $this->t($e->getMessage())]);
         } catch (\Throwable $e) {
             $this->logFailure($e, $feature);
-            $this->redirect('show', ['course_id' => $courseId, 'error' => $this->t('The draft could not be made right now. Please try again later.')]);
+            $this->redirect('show', $this->failedAt($next, $courseId) + ['error' => $this->t('The draft could not be made right now. Please try again later.')]);
         }
+    }
+
+    /** Where a failed drafting request goes back to: the planner of a SCORM course stays on the planner (of its course, when it was opened from one); the questions go back to the course's AI help. */
+    private function failedAt(string $next, int $courseId): array
+    {
+        if ($next === 'course') {
+            return ['mode' => 'course'] + ($courseId > 0 ? ['into' => $courseId] : []);
+        }
+
+        return ['course_id' => $courseId];
     }
 
     /** An unexpected failure: recorded with the kind of error and the feature, never its message. */

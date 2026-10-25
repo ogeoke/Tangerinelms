@@ -9,6 +9,7 @@ use Plugin\KnowledgeAssistant\Core\Limit\AllowancePolicy;
 use Plugin\KnowledgeAssistant\Core\Support\Settings;
 use Plugin\KnowledgeAssistant\Core\Support\SqlRepository;
 use Plugin\KnowledgeAssistant\Core\Support\Tenant;
+use Plugin\KnowledgeAssistant\Core\Topup\TokenCredit;
 
 /**
  * Counts what the AI plugins spend, per site (the platform, or one tenant), and stops the AI calls of a site that has used its
@@ -30,7 +31,26 @@ class UsageMeter extends SqlRepository
         if (LearnerBudget::user() !== null) {
             LearnerBudget::add(LearnerBudget::user(), $tokens);
         }
+        $this->spendCredit($tenant, $tokens);
         $this->warn($tenant, $tokens);
+    }
+
+    /** the part of a call that is above the monthly allowance is paid from the tokens the site bought (they carry over until used); never lets a failure reach the AI call */
+    private function spendCredit(?int $tenant, int $tokens): void
+    {
+        try {
+            $limit = (new AllowancePolicy())->limitFor($tenant)['limit'];
+            if ($limit <= 0) {
+                return;
+            }
+            $after = $this->monthTokens();
+            $over = $after - max(max(0, $after - $tokens), $limit);
+            if ($over > 0) {
+                (new TokenCredit())->consume($tenant ?? 0, $over);
+            }
+        } catch (\Throwable $e) {
+            // best effort
+        }
     }
 
     private function totals(): RunningTotal
@@ -76,6 +96,16 @@ class UsageMeter extends SqlRepository
         return $total;
     }
 
+    /** whether the site still has tokens it bought */
+    private function hasCredit(): bool
+    {
+        try {
+            return (new TokenCredit())->balance(Tenant::currentId() ?? 0) > 0;
+        } catch (\Throwable $e) {
+            return false;
+        }
+    }
+
     /**
      * @throws AiException when the site has used its monthly allowance
      * @throws \Plugin\KnowledgeAssistant\Core\Limit\LearnerBudgetException when the learner the call is made for has used the day's tokens
@@ -84,8 +114,8 @@ class UsageMeter extends SqlRepository
     {
         LearnerBudget::assertWithin();
         $limit = (new AllowancePolicy())->current()['limit'];
-        if ($limit > 0 && $this->monthTokens() >= $limit) {
-            throw new AiException('The monthly AI allowance of this site has been used. It starts again next month.');
+        if ($limit > 0 && $this->monthTokens() >= $limit && !$this->hasCredit()) {
+            throw new AiException('The monthly AI allowance of this site has been used. It starts again next month, or you can buy a top-up of tokens.');
         }
     }
 }

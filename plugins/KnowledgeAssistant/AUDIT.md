@@ -16,7 +16,12 @@ The first column is checked by a test: an event type in the code that is not lis
 | `aicore.tenant_limit_changed` | settings | success | the super administrator set or cleared the allowance of one tenant | tenant, old and new number |
 | `aicore.default_tenant_limit_changed` | settings | success | the default allowance of the tenants was changed | old and new number |
 | `aicore.cost_settings_changed` | settings | success | the prices behind the estimate in money, or the alert addresses, were changed | old and new prices; how many alert addresses (never the addresses) |
-| `aicore.allowance_warning` | ai | success | a site passed 80% of its monthly allowance (told once a month) | the site, the figures, the day the count restarts |
+| `aicore.allowance_warning` | ai | success | a site passed 70%, 80% or 90% of its monthly allowance (each level told once a month) | the site, the figures, the day the count restarts |
+| `aicore.topup_requested` | ai | success | a client asked to buy a bundle of AI tokens (online or by transfer) | the bundle, the tokens, the price, the method, the reference |
+| `aicore.topup_paid` | ai | success | a bundle was paid for and its tokens were added to the client's credit (once) | the bundle, the tokens, the price, the method, the reference |
+| `aicore.tier_saved` | settings | success | the platform made, changed, deleted or switched off a token bundle | the number of the bundle |
+| `aicore.transfer_details_changed` | settings | success | the platform changed the bank transfer details shown to clients | how many characters (never the text) |
+| `aicore.topup_rejected` | ai | success | the platform turned down a request for AI tokens | the bundle, the tokens, the price, the method, the reference |
 | `aicore.allowance_reached` | ai | success | a site used all of its monthly allowance and its AI features paused (told once a month) | the site, the figures, the day the count restarts |
 | `aicore.access_denied` | security | denied | someone who is not the super administrator asked for the AI usage screen or tried to change its settings | the page asked for |
 | `course_creator.questions_drafted` | course | success | test questions drafted from a course | course, draft, counts |

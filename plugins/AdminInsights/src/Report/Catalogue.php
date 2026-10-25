@@ -38,10 +38,10 @@ final class Catalogue
             'course' => true, 'days' => ['Enrolled at least this many days ago', 14, 1, 365], 'period' => false,
         ],
         'expiring' => [
-            'title' => 'Completions about to expire',
-            'about' => 'Learners who completed a course and whose completion expires within a number of days (they must retake it).',
-            'example' => 'Whose training expires next month?',
-            'course' => true, 'days' => ['Expires within this many days', 30, 1, 365], 'period' => false,
+            'title' => 'Courses about to expire',
+            'about' => 'Courses whose end date comes within a number of days, with how many learners are enrolled and how many have not completed them yet.',
+            'example' => 'Which courses end next month?',
+            'course' => true, 'days' => ['Ends within this many days', 30, 1, 365], 'period' => false,
         ],
         'inactive' => [
             'title' => 'Learners who have not logged in',

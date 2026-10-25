@@ -40,7 +40,7 @@ $lines = [
     'overdue' => $tr('Find learners who have not completed a course by its due date.'),
     'due_soon' => $tr('Find learners whose course is due soon and not yet completed.'),
     'not_started' => $tr('Find learners who were enrolled but have not started the course.'),
-    'expiring' => $tr('Find learners whose completion is about to expire.'),
+    'expiring' => $tr('Find courses that are about to expire.'),
     'inactive' => $tr('Find learners who have not logged in for a while.'),
     'never_logged_in' => $tr('Find learners who have never logged in.'),
     'completions' => $tr('See how many learners completed each course in a period.'),
@@ -49,11 +49,11 @@ $lines = [
 ];
 $dayLabels = [
     'overdue' => [$tr('Overdue by at least'), $tr('days')], 'due_soon' => [$tr('Due within'), $tr('days')], 'not_started' => [$tr('Enrolled at least'), $tr('days ago')],
-    'expiring' => [$tr('Expires within'), $tr('days')], 'inactive' => [$tr('No login for at least'), $tr('days')],
+    'expiring' => [$tr('Ends within'), $tr('days')], 'inactive' => [$tr('No login for at least'), $tr('days')],
 ];
 $dueNote = $tr('Due dates use the earliest of enrolment expiry, course end, or first access plus days to complete.');
 $notes = ['overdue' => $dueNote, 'due_soon' => $dueNote];
-$chips = ['due_soon' => $tr('Due in the next 14 days'), 'not_started' => $tr('Enrolled but not started'), 'expiring' => $tr('Training expiring soon')];
+$chips = ['due_soon' => $tr('Due in the next 14 days'), 'not_started' => $tr('Enrolled but not started'), 'expiring' => $tr('Courses expiring soon')];
 $result = $status === 'result' ? $outcome['result'] : null;
 $selected = $result !== null ? (string)$result['report'] : ($status === 'choose' ? (string)$outcome['report'] : 'overdue');
 if (!isset($catalogue[$selected])) {

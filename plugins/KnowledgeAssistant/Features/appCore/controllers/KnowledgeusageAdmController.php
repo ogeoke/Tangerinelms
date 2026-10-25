@@ -6,6 +6,10 @@ use Plugin\KnowledgeAssistant\Core\Audit\AiAudit;
 use Plugin\KnowledgeAssistant\Core\Limit\AllowancePolicy;
 use Plugin\KnowledgeAssistant\Core\Usage\UsageAccess;
 use Plugin\KnowledgeAssistant\Core\Usage\UsageReport;
+use Plugin\KnowledgeAssistant\Core\Topup\PaystackGateway;
+use Plugin\KnowledgeAssistant\Core\Topup\TokenCredit;
+use Plugin\KnowledgeAssistant\Core\Topup\TokenTiers;
+use Plugin\KnowledgeAssistant\Core\Topup\Topups;
 
 /**
  * The AI usage and limits screen, for the platform's super administrator only: how many tokens the AI features used this month, which feature
@@ -79,8 +83,8 @@ class KnowledgeusageAdmController extends AdmController
         $this->render('usage', $this->viewData());
     }
 
-    /** everything the screen shows, for the page of its own and for the tab of the Settings page */
-    private function viewData(): array
+    /** everything the screen shows, for the page of its own, for the tab of the Settings page, and (with $client) for the page of a client */
+    protected function viewData(?int $client = null): array
     {
         $real = time();
         $month = (string)($_GET['month'] ?? '');
@@ -96,14 +100,25 @@ class KnowledgeusageAdmController extends AdmController
             $month = date('Y-m', $real);
         }
         $report = new UsageReport();
-        $tenant = isset($_GET['tenant']) && (int)$_GET['tenant'] > 0 ? (int)$_GET['tenant'] : null;
+        $tenant = $client !== null ? $client : (isset($_GET['tenant']) && (int)$_GET['tenant'] > 0 ? (int)$_GET['tenant'] : null);
         $tenantName = $tenant === null ? null : ($report->tenantName($tenant) ?? 'Tenant ' . $tenant);
         $messages = ['saved' => \Plugin\KnowledgeAssistant\Core\Support\Text::t('The monthly allowance was saved.'), 'invalid' => \Plugin\KnowledgeAssistant\Core\Support\Text::t('Enter a whole number of tokens, 0 or more (0 means no limit).'),
             'keepsaved' => \Plugin\KnowledgeAssistant\Core\Support\Text::t('The setting for unanswered questions was saved.'), 'keepinvalid' => \Plugin\KnowledgeAssistant\Core\Support\Text::t('Enter a whole number of days from 0 to 365 (0 means they are not kept).'),
             'tenantsaved' => \Plugin\KnowledgeAssistant\Core\Support\Text::t('The allowance of the tenant was saved.'), 'tenantinvalid' => \Plugin\KnowledgeAssistant\Core\Support\Text::t('Enter a whole number of tokens, 0 or more (0 means no limit), or leave it empty to follow the default.'),
             'defaultsaved' => \Plugin\KnowledgeAssistant\Core\Support\Text::t('The default allowance of the tenants was saved.'), 'costsaved' => \Plugin\KnowledgeAssistant\Core\Support\Text::t('The prices and the alert addresses were saved.'),
             'costinvalid' => \Plugin\KnowledgeAssistant\Core\Support\Text::t('A price must be a number from 0 to 100000 (or empty), the symbol at most 4 characters, and the alert addresses valid e-mail addresses (up to 5).'),
-            'allsaved' => \Plugin\KnowledgeAssistant\Core\Support\Text::t('The settings were saved.')];
+            'allsaved' => \Plugin\KnowledgeAssistant\Core\Support\Text::t('The settings were saved.'),
+            'tiersaved' => \Plugin\KnowledgeAssistant\Core\Support\Text::t('The bundle was saved.'), 'tierdeleted' => \Plugin\KnowledgeAssistant\Core\Support\Text::t('The bundle was deleted.'),
+            'tierhidden' => \Plugin\KnowledgeAssistant\Core\Support\Text::t('The bundle was asked for before, so it was switched off instead of deleted.'),
+            'tierinvalid' => \Plugin\KnowledgeAssistant\Core\Support\Text::t('Check the bundle: a name of up to 80 characters, tokens from 1,000, a price above zero with at most two decimals, and a currency code such as NGN.'),
+            'transfersaved' => \Plugin\KnowledgeAssistant\Core\Support\Text::t('The bank transfer details were saved.'), 'transferinvalid' => \Plugin\KnowledgeAssistant\Core\Support\Text::t('The details can have up to 1,000 characters.'),
+            'topuppaid' => \Plugin\KnowledgeAssistant\Core\Support\Text::t('Marked as paid: the tokens were added to the client.'), 'topupnotpending' => \Plugin\KnowledgeAssistant\Core\Support\Text::t('That request is no longer pending, so nothing changed.'),
+            'topuprejected' => \Plugin\KnowledgeAssistant\Core\Support\Text::t('The request was turned down.'), 'paystackpaid' => \Plugin\KnowledgeAssistant\Core\Support\Text::t('Paystack confirms the payment: the tokens were added to the client.'),
+            'paystackopen' => \Plugin\KnowledgeAssistant\Core\Support\Text::t('Paystack does not show this payment as completed yet.'),
+            'requested' => \Plugin\KnowledgeAssistant\Core\Support\Text::t('Your request was sent. We will add the tokens as soon as the payment is confirmed.'), 'paid' => \Plugin\KnowledgeAssistant\Core\Support\Text::t('Thank you. The payment was confirmed and the tokens were added to your account.'),
+            'notpaid' => \Plugin\KnowledgeAssistant\Core\Support\Text::t('The payment was not confirmed yet. If you have paid, use Check payment again in a moment.'),
+            'cancelled' => \Plugin\KnowledgeAssistant\Core\Support\Text::t('Your request was cancelled.'), 'nobundle' => \Plugin\KnowledgeAssistant\Core\Support\Text::t('Choose a bundle and how you will pay.'),
+            'nopaystack' => \Plugin\KnowledgeAssistant\Core\Support\Text::t('Online payment is not available at the moment. You can pay by bank transfer.')];
         $summary = $report->summary($tenant, $now);
         if ($now !== $real) {
             // a past month: what used to be true then is shown, but when the count starts again, and whether the AI is paused now, are today's
@@ -122,10 +137,10 @@ class KnowledgeusageAdmController extends AdmController
             'month' => date('F Y', $now),
             'monthKey' => $month,
             'months' => $months,
-            'tab' => $tenant === null && (string)($_GET['tab'] ?? '') === 'settings' ? 'settings' : 'usage',
+            'tab' => $client === null && $tenant === null && in_array((string)($_GET['tab'] ?? ''), ['settings', 'prices', 'payments'], true) ? (string)$_GET['tab'] : 'usage',
             'token' => $this->token(),
             'message' => $messages[(string)($_GET['msg'] ?? '')] ?? '',
-            'failed' => in_array((string)($_GET['msg'] ?? ''), ['invalid', 'keepinvalid', 'tenantinvalid', 'costinvalid'], true),
+            'failed' => in_array((string)($_GET['msg'] ?? ''), ['invalid', 'keepinvalid', 'tenantinvalid', 'costinvalid', 'tierinvalid', 'transferinvalid', 'topupnotpending', 'paystackopen', 'notpaid', 'nobundle', 'nopaystack'], true),
             'tenantDefault' => ($rows = (new AllowancePolicy())->all()) && array_key_exists(AllowancePolicy::DEFAULT_ROW, $rows) ? $rows[AllowancePolicy::DEFAULT_ROW] : null,
             'prices' => ['chat' => $this->rawSetting('knowledgeassistant_price_chat'), 'image' => $this->rawSetting('knowledgeassistant_price_image'), 'embedding' => $this->rawSetting('knowledgeassistant_price_embedding')],
             'currency' => \Plugin\KnowledgeAssistant\Core\Support\Settings::currency(),
@@ -134,7 +149,116 @@ class KnowledgeusageAdmController extends AdmController
             'streaming' => \Plugin\KnowledgeAssistant\Core\Support\Settings::streamingEnabled(),
             'platformLimit' => $this->platformLimit(),
             'embedded' => self::$embedded,
-        ];
+        ] + $this->topupData($client, $tenant);
+    }
+
+    /** what the screens of the top-ups need: for a client its credit, the bundles on sale and its own requests; for the platform the bundles and the payments of every client */
+    private function topupData(?int $client, ?int $tenant): array
+    {
+        $credit = new TokenCredit();
+        $gateway = new PaystackGateway();
+        $out = ['client' => $client !== null, 'credit' => $credit->balance($tenant ?? 0), 'bought' => $credit->purchased($tenant ?? 0), 'paystack' => $gateway->enabled(), 'paystackCurrency' => $gateway->settings()['currency'],
+            'transferDetails' => $this->rawSetting('knowledgeassistant_transfer_details'), 'tiers' => [], 'topups' => [], 'topupTotal' => 0, 'topupPage' => 0, 'topupStatus' => '', 'topupSearch' => '', 'pending' => 0, 'tenantNames' => [], 'editTier' => null, 'pay' => null];
+        if ($client !== null) {
+            $out['tiers'] = (new TokenTiers())->all(true);
+            $out['topups'] = (new Topups())->forTenant($client, 20);
+
+            return $out;
+        }
+        $tab = (string)($_GET['tab'] ?? '');
+        $topups = new Topups();
+        $out['pending'] = $topups->pendingCount();
+        if ($tenant === null && $tab === 'prices') {
+            $out['tiers'] = (new TokenTiers())->all();
+            $edit = (int)($_GET['edit'] ?? 0);
+            $out['editTier'] = $edit > 0 ? (new TokenTiers())->find($edit) : null;
+        } elseif ($tenant === null && $tab === 'payments') {
+            $out['topupStatus'] = (string)($_GET['status'] ?? '');
+            $out['topupSearch'] = mb_substr(trim((string)($_GET['q'] ?? '')), 0, 60);
+            $out['topupPage'] = max(0, (int)($_GET['page'] ?? 0));
+            [$out['topups'], $out['topupTotal']] = $topups->page($out['topupStatus'], $out['topupSearch'], $out['topupPage'], 10);
+            $report = new UsageReport();
+            foreach ($out['topups'] as $row) {
+                $out['tenantNames'][$row['tenant']] = $row['tenant'] > 0 ? ($report->tenantName($row['tenant']) ?? 'Tenant ' . $row['tenant']) : 'The platform';
+            }
+        }
+
+        return $out;
+    }
+
+    /** a bundle, new or changed */
+    public function savetier()
+    {
+        $this->post();
+        $id = (int)($_POST['id'] ?? 0);
+        try {
+            $saved = (new TokenTiers())->save($id > 0 ? $id : null, (string)($_POST['name'] ?? ''), (string)($_POST['tokens'] ?? ''), (string)($_POST['price'] ?? ''), (string)($_POST['currency'] ?? ''), !empty($_POST['active']), (int)($_POST['sort'] ?? 0));
+        } catch (\InvalidArgumentException $e) {
+            Util::jump_to($this->back('tierinvalid', 'prices'));
+        }
+        AiAudit::record('AI Token Bundle Saved', 'A bundle of AI tokens for sale was ' . ($id > 0 ? 'changed' : 'made'), 'aicore.tier_saved', 'settings', ['settings', 'aicore_tiers', 'AI token bundles', 'Knowledge AI Assistant'], ['Bundle' => (string)$saved]);
+        Util::jump_to($this->back('tiersaved', 'prices'));
+    }
+
+    public function deletetier()
+    {
+        $this->post();
+        $removed = (new TokenTiers())->remove((int)($_POST['id'] ?? 0));
+        AiAudit::record('AI Token Bundle Removed', 'A bundle of AI tokens for sale was ' . ($removed ? 'deleted' : 'switched off'), 'aicore.tier_saved', 'settings', ['settings', 'aicore_tiers', 'AI token bundles', 'Knowledge AI Assistant'], ['Bundle' => (string)(int)($_POST['id'] ?? 0)]);
+        Util::jump_to($this->back($removed ? 'tierdeleted' : 'tierhidden', 'prices'));
+    }
+
+    /** the text a client sees when it chooses to pay by bank transfer or purchase order */
+    public function savetransfer()
+    {
+        $this->post();
+        $text = trim(str_replace("\r\n", "\n", strip_tags((string)($_POST['transfer_details'] ?? ''))));
+        if (mb_strlen($text) > 1000) {
+            Util::jump_to($this->back('transferinvalid', 'prices'));
+        }
+        $name = 'knowledgeassistant_transfer_details';
+        $had = $this->rawSetting($name);
+        sql_query("UPDATE core_setting SET param_value = '" . sql_escape_string($text) . "' WHERE param_name = '" . $name . "'" . $this->platformRows());
+        if ($had !== $text) {
+            AiAudit::record('AI Transfer Details Update', 'The bank transfer details shown to clients were changed', 'aicore.transfer_details_changed', 'settings', ['settings', 'aicore_transfer', 'Bank transfer details', 'Knowledge AI Assistant'], ['Characters' => (string)mb_strlen($text)]);
+        }
+        Util::jump_to($this->back('transfersaved', 'prices'));
+    }
+
+    /** the platform has checked the money of a transfer or purchase order: the tokens are added to the client (once) */
+    public function markpaid()
+    {
+        $this->post();
+        $done = (new Topups())->markPaid((int)($_POST['id'] ?? 0), trim(strip_tags((string)($_POST['provider_ref'] ?? ''))) ?: 'manual', $this->userId());
+        Util::jump_to($this->back($done ? 'topuppaid' : 'topupnotpending', 'payments'));
+    }
+
+    public function rejecttopup()
+    {
+        $this->post();
+        $done = (new Topups())->reject((int)($_POST['id'] ?? 0), $this->userId(), (string)($_POST['note'] ?? ''));
+        Util::jump_to($this->back($done ? 'topuprejected' : 'topupnotpending', 'payments'));
+    }
+
+    /** asks Paystack about an online payment that is still pending (the client closed the window before the page came back) */
+    public function checkpaystack()
+    {
+        $this->post();
+        $topups = new Topups();
+        $topup = $topups->find((int)($_POST['id'] ?? 0));
+        $gateway = new PaystackGateway();
+        if ($topup !== null && $topup['status'] === Topups::PENDING && $topup['method'] === Topups::PAYSTACK) {
+            $checked = $gateway->verify($topup['reference']);
+            if (PaystackGateway::matches($topup, $checked) && $topups->markPaid($topup['id'], $topup['reference'], $this->userId())) {
+                Util::jump_to($this->back('paystackpaid', 'payments'));
+            }
+        }
+        Util::jump_to($this->back('paystackopen', 'payments'));
+    }
+
+    protected function userId(): int
+    {
+        return (int)\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
     }
 
     /** Every setting of the Settings tab in one go: all of it is checked first, and nothing is saved unless all of it is right. */
@@ -370,7 +494,7 @@ class KnowledgeusageAdmController extends AdmController
     }
 
     /** A request that changes something must be a POST from the screen that holds the session token. */
-    private function post(): void
+    protected function post(): void
     {
         $token = (string)($_POST['token'] ?? '');
         if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || $token === '' || !hash_equals($this->token(), $token)) {
@@ -379,7 +503,7 @@ class KnowledgeusageAdmController extends AdmController
         }
     }
 
-    private function token(): string
+    protected function token(): string
     {
         if (empty($_SESSION['aicore_usage_token'])) {
             $_SESSION['aicore_usage_token'] = bin2hex(random_bytes(16));

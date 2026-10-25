@@ -186,3 +186,46 @@ CREATE TABLE IF NOT EXISTS knowledge_course_events (
 -- the course help keeps its conversations in the assistant's own tables now
 DROP TABLE IF EXISTS courseassistant_memory;
 DROP TABLE IF EXISTS courseassistant_threads;
+
+-- token top-ups: the bundles the platform sells, what clients asked for and paid, and the bought tokens that carry over until used (tenant 0 is the platform)
+CREATE TABLE IF NOT EXISTS aicore_token_tiers (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(80) NOT NULL,
+    tokens BIGINT NOT NULL,
+    price DECIMAL(14,2) NOT NULL,
+    currency CHAR(3) NOT NULL DEFAULT 'NGN',
+    active TINYINT NOT NULL DEFAULT 1,
+    sort_order INT NOT NULL DEFAULT 0,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS aicore_topups (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    tenant_id INT NOT NULL,
+    tier_id INT NULL,
+    tier_name VARCHAR(80) NOT NULL,
+    tokens BIGINT NOT NULL,
+    price DECIMAL(14,2) NOT NULL,
+    currency CHAR(3) NOT NULL,
+    method VARCHAR(12) NOT NULL,
+    status VARCHAR(12) NOT NULL DEFAULT 'pending',
+    reference VARCHAR(40) NOT NULL,
+    provider_ref VARCHAR(100) NULL,
+    po_number VARCHAR(80) NULL,
+    note VARCHAR(500) NULL,
+    requested_by INT NULL,
+    requested_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    paid_at DATETIME NULL,
+    decided_by INT NULL,
+    decided_at DATETIME NULL,
+    UNIQUE KEY aicore_topups_ref (reference),
+    KEY aicore_topups_tenant (tenant_id, status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS aicore_token_credit (
+    tenant_id INT NOT NULL PRIMARY KEY,
+    balance BIGINT NOT NULL DEFAULT 0,
+    purchased BIGINT NOT NULL DEFAULT 0,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

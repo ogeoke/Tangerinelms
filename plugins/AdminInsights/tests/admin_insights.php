@@ -348,9 +348,9 @@ answers(['/^SELECT COUNT\(\*\) AS total/' => [['total' => '2']], '/date_inscr FR
 $ns = $reports->run('not_started', ['course' => 0, 'days' => 14, 'period' => null], $TODAY, 200);
 check('not started: enrolled long ago and never started, with the days since', $ns['rows'][0] === ['Ada Obi (ada)', 'Fire Safety (FS1)', '2026-09-20', '24'] && $ns['rows'][1] === ['ben', 'Data Privacy', '', ''] && $ns['summary'] === '2 enrolments have not been started after 14 days or more.');
 check('not started: the cut-off date and the status are in the query', strpos(implode(' ', $GLOBALS['queries']), "cu.status = 0 AND cu.date_inscr < '2026-09-30 00:00:00'") !== false);
-answers(['/^SELECT COUNT\(\*\) AS total/' => [['total' => '1']], '/date_expire_validity FROM/' => [['idUser' => 1, 'userid' => '/ada', 'firstname' => 'Ada', 'lastname' => 'Obi', 'code' => 'FS1', 'name' => 'Fire Safety', 'date_expire_validity' => '2026-10-20 00:00:00']]]);
+answers(['/^SELECT COUNT\(\*\) AS total/' => [['total' => '1']], '/c\.date_end, \(SELECT COUNT/' => [['idCourse' => 1, 'code' => 'FS1', 'name' => 'Fire Safety', 'date_end' => '2026-10-20 00:00:00', 'enrolled' => '12', 'not_completed' => '5']]]);
 $ex = $reports->run('expiring', ['course' => 0, 'days' => 30, 'period' => null], $TODAY, 200);
-check('expiring: completed, expiring inside the window, with the days left', $ex['rows'][0] === ['Ada Obi (ada)', 'Fire Safety (FS1)', '2026-10-20', '6'] && $ex['summary'] === '1 completion expires within 30 days.' && strpos(implode(' ', $GLOBALS['queries']), "cu.status = 2 AND cu.date_expire_validity >= '2026-10-14 00:00:00' AND cu.date_expire_validity < '2026-11-14 00:00:00'") !== false);
+check('expiring: a course whose end date is inside the window, with the days left, the learners enrolled and those who have not completed it', $ex['rows'][0] === ['Fire Safety (FS1)', '2026-10-20', '6', '12', '5'] && $ex['summary'] === '1 course expires within 30 days.' && strpos(implode(' ', $GLOBALS['queries']), "c.date_end >= '2026-10-14 00:00:00' AND c.date_end < '2026-11-14 00:00:00'") !== false && $ex['title'] === 'Courses about to expire');
 answers(['/^SELECT COUNT\(\*\) AS total/' => [['total' => '3']], '/u\.lastenter FROM/' => [['idst' => 1, 'userid' => '/ada', 'firstname' => 'Ada', 'lastname' => 'Obi', 'lastenter' => '2026-08-15 08:00:00']]]);
 $in = $reports->run('inactive', ['course' => 0, 'days' => 60, 'period' => null], $TODAY, 1);
 check('inactive: the last login and the days ago, one page of the total', $in['rows'] === [['Ada Obi (ada)', '2026-08-15', '60']] && $in['total'] === 3 && $in['truncated'] === true && $in['summary'] === '3 learners have not logged in for 60 days or more.');
@@ -398,6 +398,12 @@ foreach ($every as $id => $queries) {
         if (strpos($sql, '%lms_courseuser') !== false) {
             $needs = array_merge($needs, ['/*COURSES:c.idCourse*/', '/*TENANT:learning_courseuser:cu*/', '/*TENANT:learning_course:c*/']);
         }
+        if ($id === 'expiring') {
+            $needs = ['/*COURSES:c.idCourse*/', '/*TENANT:learning_course:c*/'];   // a report of courses: the learners are only counted
+            if (strpos($sql, '%lms_courseuser') !== false) {
+                $needs[] = '/*LEARNERS:x.idUser*/';   // the counts of learners inside it carry the learner scope
+            }
+        }
         foreach ($needs as $marker) {
             if (strpos($sql, $marker) === false) {
                 $unscoped[] = $id . ' lacks ' . $marker;
@@ -410,12 +416,13 @@ foreach ($every as $id => $queries) {
 }
 check('scope: EVERY query of EVERY report carries the learner, course and tenant scope', $unscoped === [], implode('; ', $unscoped));
 $rules = "cu.waiting = 0 AND c.course_type <> 'assessment' AND c.status NOT IN (0, 4) AND u.valid = 1";
-foreach (['overdue', 'due_soon', 'not_started', 'expiring', 'completions', 'enrolments', 'completion_rate'] as $id) {
+foreach (['overdue', 'due_soon', 'not_started', 'completions', 'enrolments', 'completion_rate'] as $id) {
     check("rules: $id leaves out waiting lists, assessments, courses in preparation or cancelled, and suspended learners", strpos(implode(' ', $every[$id]), $rules) !== false);
 }
+check('rules: courses about to expire leaves out assessments and courses in preparation or cancelled, and keeps to the course asked for', strpos(implode(' ', $every['expiring']), "c.course_type <> 'assessment' AND c.status NOT IN (0, 4) AND c.date_end >= ") !== false && strpos(implode(' ', $every['expiring']), 'AND c.idCourse = 7') !== false);
 check('rules: overdue and due soon look only at enrolments that are not completed', strpos(implode(' ', $every['overdue']), 'cu.status IN (0, 1) AND (cu.date_expire_validity IS NOT NULL') !== false && strpos(implode(' ', $every['due_soon']), 'cu.status IN (0, 1) AND') !== false);
 check('rules: the completion rate counts completed enrolments as completed', strpos(implode(' ', $every['completion_rate']), 'SUM(CASE WHEN cu.status = 2 THEN 1 ELSE 0 END) AS completed') !== false);
-check('scope: and every enrolment report restricts to the course asked for', (function () use ($every) { foreach (['overdue', 'due_soon', 'not_started', 'expiring', 'completions', 'enrolments', 'completion_rate'] as $id) { if (strpos(implode(' ', $every[$id]), 'AND c.idCourse = 7') === false) { return false; } } return true; })());
+check('scope: and every enrolment report restricts to the course asked for', (function () use ($every) { foreach (['overdue', 'due_soon', 'not_started', 'completions', 'enrolments', 'completion_rate'] as $id) { if (strpos(implode(' ', $every[$id]), 'AND c.idCourse = 7') === false) { return false; } } return true; })());
 check('scope: a scope that allows nothing gives an empty report, not a full one', (function () use ($TODAY) {
     $none = new class extends FakeScope {
         public function learners(string $column): string { return ' AND 1 = 0'; }

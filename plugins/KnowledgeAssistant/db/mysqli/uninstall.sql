@@ -17,3 +17,6 @@ DROP TABLE IF EXISTS aicore_user_day;
 DROP TABLE IF EXISTS knowledge_course_events;
 DROP TABLE IF EXISTS knowledge_course_chunks;
 DROP TABLE IF EXISTS knowledge_course_index;
+DROP TABLE IF EXISTS aicore_token_credit;
+DROP TABLE IF EXISTS aicore_topups;
+DROP TABLE IF EXISTS aicore_token_tiers;

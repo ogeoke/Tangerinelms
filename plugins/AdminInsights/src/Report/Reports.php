@@ -187,21 +187,27 @@ class Reports
             array_map([$this, 'say'], ['Learner', 'Course', 'Enrolled on', 'Days since']), $rows, $total, $maxRows, []);
     }
 
+    /** the courses whose end date is today or comes within the number of days, with the learners enrolled and those who have not completed them */
     private function expiring(array $params, string $today, int $maxRows): array
     {
         $from = $today . ' 00:00:00';
         $to = (new \DateTimeImmutable($today))->modify('+' . ((int)$params['days'] + 1) . ' days')->format('Y-m-d') . ' 00:00:00';
-        $where = $this->enrolmentWhere($params) . " AND cu.status = 2 AND cu.date_expire_validity >= '" . $from . "' AND cu.date_expire_validity < '" . $to . "'";
-        [$total, $found] = $this->page('SELECT cu.idUser, u.userid, u.firstname, u.lastname, c.code, c.name, cu.date_expire_validity' . self::ENROLMENTS . $where, 'cu.date_expire_validity, c.name, u.lastname, u.firstname, cu.idUser', self::ENROLMENTS . $where, $maxRows);
+        $fromWhere = ' FROM %lms_course c'
+            . " WHERE c.course_type <> 'assessment' AND c.status NOT IN (0, 4) AND c.date_end >= '" . $from . "' AND c.date_end < '" . $to . "'"
+            . (!empty($params['course']) ? ' AND c.idCourse = ' . (int)$params['course'] : '')
+            . $this->scope->courses('c.idCourse') . $this->scope->tenant('learning_course', 'c');
+        $learners = ' FROM %lms_courseuser x WHERE x.idCourse = c.idCourse AND x.waiting = 0' . $this->scope->learners('x.idUser');
+        $select = 'SELECT c.idCourse, c.code, c.name, c.date_end, (SELECT COUNT(*)' . $learners . ') AS enrolled, (SELECT COUNT(*)' . $learners . ' AND x.status <> 2) AS not_completed' . $fromWhere;
+        [$total, $found] = $this->page($select, 'c.date_end, c.name, c.idCourse', $fromWhere, $maxRows);
         $rows = [];
         foreach ($found as $row) {
-            $on = Compliance::date($row['date_expire_validity']);
-            $rows[] = [$this->learner($row), $this->course($row), $on ?? '', $on === null ? '' : (string)Compliance::daysBetween($today, $on)];
+            $on = Compliance::date($row['date_end']);
+            $rows[] = [$this->course($row), $on ?? '', $on === null ? '' : (string)Compliance::daysBetween($today, $on), (string)(int)$row['enrolled'], (string)(int)$row['not_completed']];
         }
 
-        return $this->result('expiring', 'Completions about to expire', $total === 0 ? $this->say('No completion expires in the next {days} days.', ['{days}' => (int)$params['days']]) : ($total === 1 ? $this->say('1 completion expires within {days} days.', ['{days}' => (int)$params['days']]) : $this->say('{n} completions expire within {days} days.', ['{n}' => $total, '{days}' => (int)$params['days']])),
-            $this->say('Completed courses whose expiry date is today or within the next {days} days.', ['{days}' => (int)$params['days']]) . $this->courseSentence($params),
-            array_map([$this, 'say'], ['Learner', 'Course', 'Expires on', 'Days left']), $rows, $total, $maxRows, []);
+        return $this->result('expiring', 'Courses about to expire', $total === 0 ? $this->say('No course expires in the next {days} days.', ['{days}' => (int)$params['days']]) : ($total === 1 ? $this->say('1 course expires within {days} days.', ['{days}' => (int)$params['days']]) : $this->say('{n} courses expire within {days} days.', ['{n}' => $total, '{days}' => (int)$params['days']])),
+            $this->say('Courses whose end date is today or within the next {days} days.', ['{days}' => (int)$params['days']]) . $this->courseSentence($params),
+            array_map([$this, 'say'], ['Course', 'Ends on', 'Days left', 'Learners enrolled', 'Not completed yet']), $rows, $total, $maxRows, []);
     }
 
     // ---------------------------------------------------------------- logins

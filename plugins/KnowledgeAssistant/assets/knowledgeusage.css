@@ -157,3 +157,61 @@
 .aiu-page .aiu-table--limits .aiu-addon { max-width: 320px; }
 .aiu-page .aiu-table tbody tr[hidden] { display: none; }
 @media (max-width: 640px) { .aiu-page .aiu-tablesearch { max-width: none; } .aiu-page .aiu-table { display: block; overflow-x: auto; } }
+
+/* the tenant table uses the whole width: the name gets the room, the figures stay as narrow as their text */
+.aiu-page .aiu-table { width: 100%; table-layout: auto; }
+.aiu-page .aiu-table th:first-child, .aiu-page .aiu-table td:first-child { width: 38%; min-width: 220px; }
+.aiu-page .aiu-table th.num, .aiu-page .aiu-table td.num { width: 1%; white-space: nowrap; padding-left: 24px; }
+.aiu-page .aiu-table th:last-child, .aiu-page .aiu-table td:last-child { white-space: nowrap; }
+.aiu-page .aiu-table--limits th:first-child, .aiu-page .aiu-table--limits td:first-child { width: 34%; }
+
+/* the default allowance bar: the figure on the left, what it means in the middle, the action on the right */
+.aiu-page .aiu-strip { display: grid; grid-template-columns: minmax(240px, max-content) minmax(0, 1fr) max-content; align-items: center; gap: 28px; margin-top: 18px; padding: 18px 24px; }
+.aiu-page .aiu-strip > div { padding-right: 28px; }
+.aiu-page .aiu-strip-text { color: #1f2a24; font-size: 14px; line-height: 1.5; }
+.aiu-page .aiu-strip-action { white-space: nowrap; }
+@media (max-width: 900px) {
+  .aiu-page .aiu-strip { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .aiu-page .aiu-strip > div { padding-right: 0; border-right: 0; }
+  .aiu-page .aiu-strip-action { justify-self: start; }
+}
+
+/* token top-ups: the client's buy section, the bundles, the lists of requests and payments */
+.aiu-page .aiu-lead { margin: 0 0 14px; }
+.aiu-page .aiu-bundles { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+.aiu-page .aiu-bundle { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border: 1px solid var(--aiu-line); border-radius: 8px; background: #fff; cursor: pointer; position: relative; }
+.aiu-page .aiu-bundle input { position: absolute; top: 12px; right: 12px; }
+.aiu-page .aiu-bundle:has(input:checked) { border-color: var(--color-primary); box-shadow: 0 0 0 1px var(--color-primary); background: var(--aiu-soft); }
+.aiu-page .aiu-bundle-tokens { color: var(--aiu-muted); font-size: 13px; }
+.aiu-page .aiu-bundle-price { font-size: 18px; font-weight: 600; color: var(--color-primary); }
+.aiu-page .aiu-methods { display: grid; gap: 10px; }
+.aiu-page .aiu-method { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border: 1px solid var(--aiu-line); border-radius: 8px; cursor: pointer; }
+.aiu-page .aiu-method:has(input:checked) { border-color: var(--color-primary); background: var(--aiu-soft); }
+.aiu-page .aiu-method small { display: block; color: var(--aiu-muted); margin-top: 2px; }
+.aiu-page .aiu-details { padding: 12px 14px; border-radius: 8px; background: var(--aiu-soft); margin: 4px 0 12px; }
+.aiu-page .aiu-details pre { margin: 6px 0 0; white-space: pre-wrap; font: inherit; }
+.aiu-page .aiu-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.aiu-page .aiu-buyform .aiu-footer { margin-top: 14px; }
+.aiu-page .aiu-scroll { overflow-x: auto; }
+.aiu-page .aiu-scroll .aiu-table { display: table; min-width: 560px; }
+.aiu-page .aiu-status { display: inline-block; padding: 2px 10px; border-radius: 6px; font-size: 12.5px; background: var(--aiu-soft); color: var(--color-primary); white-space: nowrap; }
+.aiu-page .aiu-status--pending { background: #fff4d6; color: #7a5600; }
+.aiu-page .aiu-status--rejected { background: #fde6e6; color: #9b1c1c; }
+.aiu-page .aiu-status--cancelled { background: #eceeed; color: #55605b; }
+.aiu-page .aiu-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.aiu-page .aiu-actions form { margin: 0; }
+.aiu-page .aiu-inline { display: flex; gap: 6px; align-items: center; }
+.aiu-page .aiu-inline input[type="text"] { width: 150px; max-width: 100%; }
+.aiu-page .aiu-filter { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.aiu-page .aiu-filter input[type="search"] { flex: 1 1 220px; min-width: 0; }
+.aiu-page .aiu-pager { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 14px; }
+.aiu-page .aiu-pager .is-disabled { opacity: .45; pointer-events: none; }
+.aiu-page .aiu-count { display: inline-block; min-width: 18px; padding: 0 6px; border-radius: 9px; background: #d97706; color: #fff; font-size: 12px; line-height: 18px; text-align: center; }
+.aiu-page .aiu-check { display: flex; gap: 8px; align-items: center; margin: 4px 0 10px; }
+.aiu-page textarea { width: 100%; box-sizing: border-box; }
+@media (max-width: 640px) {
+  .aiu-page .aiu-two { grid-template-columns: minmax(0, 1fr); }
+  .aiu-page .aiu-bundles { grid-template-columns: minmax(0, 1fr); }
+  .aiu-page .aiu-inline { flex-wrap: wrap; }
+  .aiu-page .aiu-inline input[type="text"] { width: 100%; }
+}

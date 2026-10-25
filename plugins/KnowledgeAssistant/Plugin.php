@@ -113,6 +113,8 @@ class Plugin extends \FormaPlugin
         parent::addRequest('adm', 'knowledgeassistant', 'KnowledgeassistantAdmController', 'KnowledgeassistantAdm');
         // the usage and limits screen (a tab of the Knowledge AI Assistant's administration; the platform's super administrator only)
         parent::addRequest('adm', 'knowledgeusage', 'KnowledgeusageAdmController', 'KnowledgeusageAdm');
+        // the page of a client: its own AI usage, and the purchase of tokens (the tenant's administrators)
+        parent::addRequest('adm', 'knowledgeaccount', 'KnowledgeaccountAdmController', 'KnowledgeaccountAdm');
         parent::addRequest('lms', 'knowledgeassistant', 'KnowledgeassistantLmsController', 'KnowledgeassistantLms');
         // the help inside a course (a learner's questions about the course they are in)
         parent::addRequest('lms', 'knowledgecourse', 'KnowledgecourseLmsController', 'KnowledgecourseLms');
@@ -216,6 +218,8 @@ class Plugin extends \FormaPlugin
             'knowledgeassistant_image_api_key' => ['password', 255, '', 342],
             'knowledgeassistant_image_base_url' => ['string', 255, '', 343],
             'knowledgeassistant_alert_email' => ['string', 255, '', 350],
+            // what a client sees when it chooses to pay a top-up by bank transfer or purchase order (the account, the name on it, what to quote)
+            'knowledgeassistant_transfer_details' => ['string', 1000, '', 360],
             'knowledgeassistant_price_chat' => ['string', 10, '', 351],
             'knowledgeassistant_price_image' => ['string', 10, '', 352],
             'knowledgeassistant_price_embedding' => ['string', 10, '', 353],

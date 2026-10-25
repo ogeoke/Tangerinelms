@@ -19,6 +19,25 @@ final class UsageAccess
         return $tenant === null && $levelId !== '' && $levelId === (string)ADMIN_GROUP_GODADMIN;
     }
 
+    /** a client's own administrator (the god administrator or an administrator of a tenant) may open the page of its tenant's usage and buy tokens */
+    public static function clientAllowed(string $levelId, ?int $tenant): bool
+    {
+        return $tenant !== null && $levelId !== '' && in_array($levelId, [(string)ADMIN_GROUP_GODADMIN, (string)ADMIN_GROUP_ADMIN], true);
+    }
+
+    /** @return int|null the tenant whose page this user sees: its own, or (the super administrator only, read only) the one asked for with ?tenant=N */
+    public static function clientTenant(): ?int
+    {
+        $level = (string)\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId();
+        $own = Tenant::currentId();
+        if (self::clientAllowed($level, $own)) {
+            return $own;
+        }
+        $asked = (int)($_GET['tenant'] ?? 0);
+
+        return self::allowed($level, $own) && $asked > 0 ? $asked : null;
+    }
+
     public static function currentUserAllowed(): bool
     {
         return self::allowed((string)\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId(), Tenant::currentId());

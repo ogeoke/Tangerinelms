@@ -78,6 +78,7 @@ $others = ['Proctoring_rules', 'Proctoring_violation_interval', 'Proctoring_viol
         <p class="proc-sub">
             You are not told for each violation. When a proctored test is over, the administrators get <strong>one e-mail</strong> with a CSV file: every attempt, the violations of each kind, the risk and what was decided.
             Attempts that are flagged also show in the bell of the top bar until someone reviews them. The learner is told once if an attempt was ended and failed.
+            All the proctoring messages are in <strong>Settings &gt; Event manager</strong>, where each one can be switched off, and their wording is in the e-mail templates.
         </p>
         <div class="proc-grid">
             <div class="proc-field">

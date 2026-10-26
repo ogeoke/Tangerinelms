@@ -40,6 +40,9 @@ class Plugin extends \FormaPlugin
         // the summary e-mail of a proctored test (one for the whole test, with a CSV file) and the hours after its last attempt before it is sent
         parent::addSetting('Proctoring_summary_email', 'on_off', 10, 'on');
         parent::addSetting('Proctoring_summary_quiet_hours', 'int', 3, '3');
+        // the notifications are events of the Event Manager (Admin > Settings > Event manager)
+        require_once __DIR__ . '/Features/lib/ProctoringEvents.php';
+        \ProctoringEvents::registerAll();
         parent::addSetting('Proctoring_rules', 'tinymyce_textarea', 65535, '
             <ul class="test_info_list">
                 <li>You must not close the recording window.</li>
@@ -81,6 +84,9 @@ class Plugin extends \FormaPlugin
         // the summary e-mail of a proctored test (one for the whole test, with a CSV file) and the hours after its last attempt before it is sent
         parent::addSetting('Proctoring_summary_email', 'on_off', 10, 'on');
         parent::addSetting('Proctoring_summary_quiet_hours', 'int', 3, '3');
+        // the notifications are events of the Event Manager (Admin > Settings > Event manager)
+        require_once __DIR__ . '/Features/lib/ProctoringEvents.php';
+        \ProctoringEvents::registerAll();
     }
 
     public static function deactivate()

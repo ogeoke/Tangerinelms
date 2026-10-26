@@ -73,8 +73,8 @@ $video = static function (string $name, int $size) use ($tmp): string {
 
 require __DIR__ . '/../Features/lib/ProctoringRetention.php';
 ProctoringAudit::$sink = static function (string $action, array $event): void { $GLOBALS['events'][] = $event + ['action' => $action]; };
-ProctoringRetention::$mailer = static function (array $to, string $subject, string $body): void { $GLOBALS['mails'][] = compact('to', 'subject', 'body'); };
-ProctoringRetention::$adminEmails = static function (?int $tenant): array { return ['admin@example.com']; };
+PluginEventNotifier::$dispatcher = static function (array $def, array $recipients, string $subject, string $body, array $attachments): string { $GLOBALS['mails'][] = compact('def', 'recipients', 'subject', 'body', 'attachments'); return PluginEventNotifier::SENT; };
+PluginEventNotifier::$adminIdsHook = static function (?int $tenant): array { return [101]; };
 
 // what is cleaned
 $check('days: 90 for every client, and the warning is 14 days before, whatever a client wrote in its own settings', ProctoringRetention::settings(null) === ['days' => 90, 'warn' => 14] && ProctoringRetention::settings(5) === ['days' => 90, 'warn' => 14]);
@@ -108,7 +108,7 @@ $r = ProctoringRetention::run($now);
 $check('job: a recording past its 90 days is deleted: the file, the address, and the record', $r['deleted'] === 1 && !is_file($tmp . '/' . $old) && $sent('UPDATE learning_testtrack SET proctoring_video_path = NULL WHERE idTrack = 1') === 1 && $sent("deleted_reason = 'retention'") === 1);
 $check('job: the recordings that are not past their days stay', is_file($tmp . '/' . $soon) && is_file($tmp . '/' . $fresh) && $sent('idTrack = 2') === 0 && $sent('idTrack = 3') === 0);
 $check('job: a recording within the 14 warning days is warned about once (marked), a fresh one is not', $r['warned'] === 1 && $sent('SET warned_at') === 1 && $sent('SET warned_at = NOW() WHERE testtrack_id = 2') + $sent('SET warned_at = GETDATE() WHERE testtrack_id = 2') === 1);
-$check('job: the administrators get one e-mail that says how many and when, and where to download', count($GLOBALS['mails']) === 1 && $GLOBALS['mails'][0]['to'] === ['admin@example.com'] && strpos($GLOBALS['mails'][0]['body'], '1 proctoring recording will be deleted') !== false && strpos($GLOBALS['mails'][0]['body'], 'Proctoring > Attempts') !== false);
+$check('job: the administrators get one e-mail that says how many and when, and where to download', count($GLOBALS['mails']) === 1 && $GLOBALS['mails'][0]['recipients'] === [101] && $GLOBALS['mails'][0]['def']['class'] === 'ProctoringRetentionWarning' && strpos($GLOBALS['mails'][0]['body'], '1 proctoring recording will be deleted') !== false && strpos($GLOBALS['mails'][0]['body'], 'Proctoring &gt; Attempts') !== false);
 $check('job: the audit log gets the deletion (attempt, reason, size) and the warning (how many), never the video', $kinds() === ['proctoring.video_deleted', 'proctoring.retention_warning'] && $GLOBALS['events'][0]['context']['Reason'] === 'retention' && $GLOBALS['events'][0]['context']['Size in bytes'] === 100 && $GLOBALS['events'][1]['context']['Recordings'] === 1);
 
 // a held recording is not deleted by the job; a person may still delete it
@@ -161,7 +161,7 @@ $given([
 ]);
 $kept = ProctoringRetention::afterMerge(11);
 $check('merge: a recording that does not fit in the space of the client is not kept (file gone, violations stay)', $kept === false && !is_file($tmp . '/' . $big) && $kinds()[0] === 'proctoring.video_not_kept' && $sent('proctoring_violations') === 0);
-$check('merge: the administrators are told the space is full, once', count($GLOBALS['mails']) === 3 && in_array('proctoring.storage_warning', $kinds(), true) && strpos($GLOBALS['mails'][2]['subject'], 'full') !== false);
+$check('merge: the administrators are told the space is full, once', count($GLOBALS['mails']) === 3 && $GLOBALS['mails'][2]['def']['class'] === 'ProctoringStorageWarning' && in_array('proctoring.storage_warning', $kinds(), true) && strpos($GLOBALS['mails'][2]['subject'], 'full') !== false);
 $small = $video('small.webm', 1000);
 $given([
     '/^SELECT proctoring_video_path FROM learning_testtrack WHERE idTrack = 12$/' => [['proctoring_video_path' => $small]],

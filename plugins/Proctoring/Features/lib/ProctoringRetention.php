@@ -33,12 +33,6 @@ final class ProctoringRetention
     public const REASON_MANUAL = 'manual';
     public const REASON_FULL = 'storage_full';
 
-    /** @var callable|null fn(array $to, string $subject, string $body): void, for tests; the default is the LMS mailer */
-    public static $mailer = null;
-
-    /** @var callable|null fn(?int $tenant): string[], for tests */
-    public static $adminEmails = null;
-
     private static $ready = false;
 
     private static function mssql(): bool
@@ -327,10 +321,9 @@ final class ProctoringRetention
         }
         ProctoringAudit::record('proctoring.retention_warning', 'Recordings of proctored attempts will be deleted soon', 'Proctoring Recordings Expiring', 0,
             ['Recordings' => count($items), 'First deletion' => date('Y-m-d', $first)], null);
-        self::mail($tenant, 'Proctoring recordings will be deleted on ' . date('j F Y', $first),
-            count($items) . ' proctoring recording' . (count($items) === 1 ? '' : 's') . ' will be deleted from your account, the first on ' . date('j F Y', $first) . ", because they pass the number of days they are kept.\n\n"
-            . "If you need them, open Proctoring > Attempts and download them before that day. Recordings are kept for 90 days; to keep them longer you need more space on your account, which you can ask for.\n\n"
-            . 'The violations of each attempt stay; only the video is deleted.');
+        $n = count($items);
+        ProctoringNotify::event(ProctoringEvents::RETENTION, PluginEventNotifier::adminIds($tenant), [
+            'date' => date('j F Y', $first), 'days' => self::DAYS, 'count_text' => $n . ' proctoring recording' . ($n === 1 ? '' : 's'), 'button' => 'Open the Attempts list']);
 
         return count($items);
     }
@@ -459,9 +452,10 @@ final class ProctoringRetention
             if ($level >= 100 && $tenant !== null && class_exists('ProctoringNotify')) {
                 ProctoringNotify::platform('space_full', 'A client has no space left for proctoring recordings', ['The proctoring recording space of client ' . $tenant . ' is full (' . (int) round($used / 1048576) . ' MB of ' . (int) round($limit / 1048576) . ' MB). New recordings are not kept for it until it frees space or is given more.'], (string) $tenant);
             }
-            self::mail($tenant, $level >= 100 ? 'Your proctoring recording space is full' : 'Your proctoring recording space is ' . $level . '% used',
-                'Your account has used ' . (int) round($used / 1048576) . ' MB of ' . (int) round($limit / 1048576) . " MB for proctoring recordings.\n\n"
-                . ($level >= 100 ? "It is full: new recordings are not kept until you free space (download and delete recordings in Proctoring > Attempts) or ask for more space. The violations of each attempt are still recorded.\n" : "Download and delete recordings you no longer need in Proctoring > Attempts, or ask for more space.\n"));
+            ProctoringNotify::event(ProctoringEvents::STORAGE, PluginEventNotifier::adminIds($tenant), [
+                'headline' => $level >= 100 ? 'Your proctoring recording space is full' : 'Your proctoring recording space is ' . $level . '% used',
+                'level' => $level, 'used_mb' => (int) round($used / 1048576), 'limit_mb' => (int) round($limit / 1048576),
+                'advice' => $level >= 100 ? 'It is full: new recordings are not kept until you free space (download and delete recordings in Proctoring > Attempts) or ask for more space. The violations of each attempt are still recorded.' : 'Download and delete recordings you no longer need in Proctoring > Attempts, or ask for more space.']);
         }
     }
 
@@ -488,58 +482,6 @@ final class ProctoringRetention
         }
 
         return (bool) sql_query('INSERT INTO proctoring_notices (tenant_id, kind, ref) VALUES (' . $id . ", '" . sql_escape_string($kind) . "', '" . sql_escape_string($ref) . "')");
-    }
-
-    // ---- the e-mail to the administrators of a client
-
-    /** @return string[] valid addresses of the administrators of the client */
-    public static function adminEmails(?int $tenant): array
-    {
-        if (self::$adminEmails !== null) {
-            return array_values((self::$adminEmails)($tenant));
-        }
-        $groups = [];
-        try {
-            $acl = \FormaLms\lib\Forma::getAclManager();
-            foreach ([ADMIN_GROUP_GODADMIN, ADMIN_GROUP_ADMIN] as $group) {
-                $id = (int) $acl->getGroupST($group);
-                if ($id > 0) {
-                    $groups[] = $id;
-                }
-            }
-        } catch (\Throwable $e) {
-            return [];
-        }
-        if (!$groups) {
-            return [];
-        }
-        $out = [];
-        $result = sql_query('SELECT DISTINCT u.email FROM core_user u JOIN core_group_members m ON m.idstMember = u.idst WHERE ' . ($tenant === null ? 'u.tenant_id IS NULL' : 'u.tenant_id = ' . $tenant) . ' AND u.valid = 1 AND m.idst IN (' . implode(',', $groups) . ')');
-        while ($result && ($row = sql_fetch_assoc($result))) {
-            $email = trim((string) ($row['email'] ?? ''));
-            if ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL) !== false) {
-                $out[strtolower($email)] = $email;
-            }
-        }
-
-        return array_values($out);
-    }
-
-    private static function mail(?int $tenant, string $subject, string $body): void
-    {
-        $to = self::adminEmails($tenant);
-        if (!$to) {
-            return;
-        }
-        try {
-            if (self::$mailer !== null) {
-                (self::$mailer)($to, $subject, $body);
-            } else {
-                \FormaLms\lib\Mailer\FormaMailer::getInstance()->SendMail($to, $subject, nl2br(htmlspecialchars($body, ENT_QUOTES, 'UTF-8')));
-            }
-        } catch (\Throwable $e) {
-            // a notice that cannot be e-mailed must never stop the job that caused it
-        }
     }
 
     // ---- the learner's consent

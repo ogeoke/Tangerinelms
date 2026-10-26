@@ -77,6 +77,7 @@ class Plugin extends \FormaPlugin
         self::registerRequests();
         self::registerMenusAndRoles();
         parent::registerAdminPermissions('/framework/admin/knowledgeassistant/', self::ADMIN_PERMISSIONS);
+        \Plugin\KnowledgeAssistant\Core\Support\AiEvents::registerAll();
     }
 
     public static function activate()
@@ -86,6 +87,8 @@ class Plugin extends \FormaPlugin
         parent::registerAdminPermissions('/framework/admin/knowledgeassistant/', self::ADMIN_PERMISSIONS);
         self::ensureLmsMenuIcon();
         self::ensureUsageMenu();
+        // the notifications are events of the Event Manager (Admin > Settings > Event manager)
+        \Plugin\KnowledgeAssistant\Core\Support\AiEvents::registerAll();
     }
 
     public static function update($pluginName = null, $pluginVersion = null)
@@ -98,6 +101,8 @@ class Plugin extends \FormaPlugin
         parent::registerAdminPermissions('/framework/admin/knowledgeassistant/', self::ADMIN_PERMISSIONS);
         self::ensureLmsMenuIcon();
         self::ensureUsageMenu();
+        // the notifications are events of the Event Manager (Admin > Settings > Event manager)
+        \Plugin\KnowledgeAssistant\Core\Support\AiEvents::registerAll();
         return true;
     }
 

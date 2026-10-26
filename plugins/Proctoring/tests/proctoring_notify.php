@@ -61,9 +61,10 @@ $sent = static function (string $needle): int {
 
 require __DIR__ . '/../Features/lib/ProctoringSummary.php';
 ProctoringAudit::$sink = static function (string $action, array $event): void { $GLOBALS['events'][] = $event + ['action' => $action]; };
-ProctoringNotify::$mailer = static function (array $to, string $subject, string $html, array $attachments): bool { $GLOBALS['mails'][] = compact('to', 'subject', 'html', 'attachments'); return true; };
-ProctoringRetention::$adminEmails = static function (?int $tenant): array { return $tenant === 7 ? [] : ['admin@example.com']; };
-ProctoringNotify::$platformEmails = static function (): array { return ['platform@example.com']; };
+$GLOBALS['dispatch'] = PluginEventNotifier::SENT;
+PluginEventNotifier::$dispatcher = static function (array $def, array $recipients, string $subject, string $html, array $attachments): string { if ($GLOBALS['dispatch'] === PluginEventNotifier::SENT) { $GLOBALS['mails'][] = compact('def', 'recipients', 'subject', 'html', 'attachments'); } return $GLOBALS['dispatch']; };
+PluginEventNotifier::$adminIdsHook = static function (?int $tenant): array { return $tenant === 7 ? [] : [101, 102]; };
+ProctoringNotify::$platformIds = static function (): array { return [1]; };
 
 $now = strtotime('2026-10-26 12:00:00');
 $ago = static function (float $hours) use ($now) { return date('Y-m-d H:i:s', (int) ($now - $hours * 3600)); };
@@ -123,11 +124,11 @@ $check('run: each attempt is marked as sent, so that it is in one summary only',
 $given([$readyQuery => [$attempt(9, 20, 'No admin test', 'valid', $ago(9), $ago(8), 7)] ]);
 $r = ProctoringSummary::run($now);
 $check('run: with nobody to tell, nothing is sent or marked (the attempts wait)', $r['emails'] === 0 && $GLOBALS['mails'] === [] && $sent('INSERT INTO proctoring_summary') === 0);
-ProctoringNotify::$mailer = static function (array $to, string $subject, string $html, array $attachments): bool { return false; };
+$GLOBALS['dispatch'] = PluginEventNotifier::FAILED;
 $given([$readyQuery => [$attempt(9, 20, 'Mail down test', 'valid', $ago(9), $ago(8), null)] ]);
 $r = ProctoringSummary::run($now);
 $check('run: when the mail cannot be sent, nothing is marked (it is tried again at the next run)', $r['emails'] === 0 && $sent('INSERT INTO proctoring_summary') === 0);
-ProctoringNotify::$mailer = static function (array $to, string $subject, string $html, array $attachments): bool { $GLOBALS['mails'][] = compact('to', 'subject', 'html', 'attachments'); return true; };
+$GLOBALS['dispatch'] = PluginEventNotifier::SENT;
 
 // the old files go
 $old = $tmp . '/files/appLms/proctoring/summaries/summary_0_1_old.csv';
@@ -138,8 +139,8 @@ file_put_contents($fresh, 'x');
 $check('tidy: a summary file older than 30 days is deleted, a newer one is kept', ProctoringSummary::tidy($now) >= 1 && !is_file($old) && is_file($fresh));
 
 // the learner
-$given(['/FROM learning_testtrack tt JOIN core_user u ON u\.idst = tt\.idUser JOIN learning_test t ON t\.idTest = tt\.idTest WHERE tt\.idTrack = 30$/' => [['email' => 'learner@example.com', 'firstname' => 'Ada', 'title' => 'Fire safety']]]);
-$check('learner: told once, by e-mail, that the attempt was ended and failed; the audit log records it without the text', ProctoringNotify::attemptFailed(30) === true && count($GLOBALS['mails']) === 1 && $GLOBALS['mails'][0]['to'] === ['learner@example.com'] && strpos($GLOBALS['mails'][0]['html'], 'Fire safety') !== false && strpos($GLOBALS['mails'][0]['html'], 'counts as failed') !== false && $GLOBALS['events'][0]['event_type'] === 'proctoring.learner_notified');
+$given(['/^SELECT tt\.idUser, t\.title FROM learning_testtrack tt JOIN learning_test t ON t\.idTest = tt\.idTest WHERE tt\.idTrack = 30$/' => [['idUser' => '55', 'title' => 'Fire safety']]]);
+$check('learner: told once, by e-mail, that the attempt was ended and failed; the audit log records it without the text', ProctoringNotify::attemptFailed(30) === true && count($GLOBALS['mails']) === 1 && $GLOBALS['mails'][0]['recipients'] === [55] && $GLOBALS['mails'][0]['def']['class'] === 'ProctoringAttemptFailed' && strpos($GLOBALS['mails'][0]['html'], 'Fire safety') !== false && strpos($GLOBALS['mails'][0]['html'], 'counts as failed') !== false && $GLOBALS['events'][0]['event_type'] === 'proctoring.learner_notified');
 $given(['/FROM proctoring_notices WHERE tenant_id = 0 AND kind = \'learner\' AND ref = \'30\'/' => [['ref' => '30']]]);
 $check('learner: a second call for the same attempt sends nothing', ProctoringNotify::attemptFailed(30) === false && $GLOBALS['mails'] === []);
 $given([]);
@@ -147,10 +148,11 @@ $check('learner: no attempt, no e-mail', ProctoringNotify::attemptFailed(0) === 
 
 // the platform
 $given([]);
-$check('platform: a problem is told to the platform addresses, in the LMS e-mail format', ProctoringNotify::platform('merge_failed', 'Recordings could not be put together', ['3 failed']) === true && $GLOBALS['mails'][0]['to'] === ['platform@example.com'] && strpos($GLOBALS['mails'][0]['html'], '<h2') !== false && $GLOBALS['events'][0]['event_type'] === 'proctoring.platform_alert');
+$check('platform: a problem is told to the platform addresses, in the LMS e-mail format', ProctoringNotify::platform('merge_failed', 'Recordings could not be put together', ['3 failed']) === true && $GLOBALS['mails'][0]['recipients'] === [1] && $GLOBALS['mails'][0]['def']['class'] === 'ProctoringPlatformAlert' && strpos($GLOBALS['mails'][0]['html'], '<h2') !== false && $GLOBALS['events'][0]['event_type'] === 'proctoring.platform_alert');
 $given(['/FROM proctoring_notices WHERE tenant_id = 0 AND kind = \'alert\' AND ref = \'merge_failed-' . date('Y-m-d') . '\'/' => [['ref' => 'x']]]);
 $check('platform: the same problem is told once a day', ProctoringNotify::platform('merge_failed', 'Recordings could not be put together', ['3 failed']) === false && $GLOBALS['mails'] === []);
-ProctoringNotify::$platformEmails = null;
+ProctoringNotify::$platformIds = null;
+PluginEventNotifier::$godIdsHook = static function (): array { return [1]; };
 $GLOBALS['cloud'] = false;
 $given([]);
 $check('platform: on an installation of one client nobody is told (the client is told already)', ProctoringNotify::platform('space_full', 'x', ['y']) === false && $GLOBALS['mails'] === []);
@@ -165,6 +167,33 @@ $check('scheduler: the summary runs every hour, and a failing retention or summa
 $check('bell: the line for flagged attempts is in the notification list of the top bar, for administrators only', strpos(file_get_contents(__DIR__ . '/../../../lib/layout/lib.layout.php'), 'ProctoringNotify::bellItem()') !== false && strpos(file_get_contents(__DIR__ . '/../Features/lib/ProctoringNotify.php'), 'ADMIN_GROUP_GODADMIN, ADMIN_GROUP_ADMIN') !== false);
 $check('settings: the two settings are in the plugin and in the settings page', substr_count(file_get_contents(__DIR__ . '/../Plugin.php'), "'Proctoring_summary_email'") === 2 && strpos(file_get_contents(__DIR__ . '/../Features/appLms/admin/views/proctoring/show.php'), 'Proctoring_summary_quiet_hours') !== false);
 
+// the Event Manager
+$given([$readyQuery => [$attempt(40, 30, 'Switched off in the Event Manager', 'valid', $ago(9), $ago(8), null)]]);
+$GLOBALS['dispatch'] = PluginEventNotifier::DISABLED;
+$r = ProctoringSummary::run($now);
+$check('event manager: when the administrator switches the summary off there, nothing is sent, but the attempts count as done (no backlog when it is switched on again) and the file is removed', $r['emails'] === 0 && $GLOBALS['mails'] === [] && $sent('INSERT INTO proctoring_summary (testtrack_id) VALUES (40)') === 1 && $GLOBALS['events'] === []);
+$GLOBALS['dispatch'] = PluginEventNotifier::SENT;
+$defs = ProctoringEvents::all();
+$check('event manager: the five notifications are described (name, who receives, template code, subject and body)', array_keys($defs) === ['ProctoringSummary', 'ProctoringAttemptFailed', 'ProctoringRetentionWarning', 'ProctoringStorageWarning', 'ProctoringPlatformAlert'] && count(array_filter($defs, static function ($d) { return $d['name'] !== '' && $d['recipients'] !== '' && strpos($d['code'], '_PROCTORING_') === 0 && $d['subject'] !== '' && $d['body'] !== '' && strlen($d['class']) <= 50; })) === 5);
+$sql = implode("\n", PluginEventNotifier::registrationSql($defs['ProctoringSummary'], false));
+$check('event manager: the registration puts the name in the Language management, the class, its line, the consumer and the mail template, and changes nothing that exists', strpos($sql, "'_EVENT_CLASS_ProctoringSummary', 'event_manager'") !== false && strpos($sql, 'INSERT INTO core_event_class') !== false && strpos($sql, 'INSERT INTO core_event_manager') !== false && strpos($sql, 'INSERT INTO core_event_consumer_class') !== false && strpos($sql, 'INSERT INTO core_mail_templates') !== false && substr_count($sql, 'WHERE NOT EXISTS') >= 6 && strpos($sql, "'mandatory', 'email', '_EVENT_RECIPIENTS_ADMINS'") !== false);
+$check('event manager: the same for SQL Server', strpos(implode("\n", PluginEventNotifier::registrationSql($defs['ProctoringSummary'], true)), 'GETDATE()') !== false && strpos(implode("\n", PluginEventNotifier::registrationSql($defs['ProctoringSummary'], true)), 'FROM DUAL') === false);
+$check('event manager: a quote in a name cannot break the statement', strpos(implode("\n", PluginEventNotifier::registrationSql(['class' => 'X', 'name' => "It's", 'platform' => 'lms-a', 'recipients' => 'R', 'show_level' => 'godadmin', 'code' => 'C', 'title' => 'T', 'subject' => "S'", 'body' => "B'"], false)), "'It''s'") !== false);
+$given(['/FROM core_mail_templates WHERE emailCode = \'_PROCTORING_ATTEMPT_FAILED_TEXT\'/' => [['subject' => 'Hello, your test [test] was stopped', 'body' => '<p>Custom text for [test]</p>', 'tenant_id' => null]]]);
+$GLOBALS['captured'] = null;
+$prev = PluginEventNotifier::$dispatcher;
+PluginEventNotifier::$dispatcher = static function (array $def, array $recipients, string $subject, string $html, array $attachments): string { $GLOBALS['captured'] = compact('subject', 'html'); return PluginEventNotifier::SENT; };
+PluginEventNotifier::fire($defs['ProctoringAttemptFailed'], [5], ['test' => 'Fire safety']);
+$check('event manager: the wording an administrator saved in the e-mail template is the one sent, with the words in brackets filled in', $GLOBALS['captured']['subject'] === 'Hello, your test Fire safety was stopped' && $GLOBALS['captured']['html'] === '<p>Custom text for Fire safety</p>');
+$GLOBALS['captured'] = null;
+$given([]);
+PluginEventNotifier::fire($defs['ProctoringAttemptFailed'], [5], ['test' => 'Fire safety']);
+$check('event manager: until a template exists the wording written in the plugin is used', strpos($GLOBALS['captured']['subject'], 'Your test attempt was ended: Fire safety') === 0);
+$check('event manager: no recipient, nothing sent', PluginEventNotifier::fire($defs['ProctoringSummary'], [], []) === PluginEventNotifier::NOBODY && PluginEventNotifier::fire($defs['ProctoringSummary'], [0, -3], []) === PluginEventNotifier::NOBODY);
+PluginEventNotifier::$dispatcher = $prev;
+$check('event manager: the plugin registers them when it is installed and activated, and a migration registers them on existing sites', substr_count(file_get_contents(__DIR__ . '/../Plugin.php'), 'ProctoringEvents::registerAll()') === 2 && strpos(file_get_contents(__DIR__ . '/../../../Migrations/Version20261026000300.php'), 'registrationSql') !== false);
+$check('event manager: no message of the plugin is sent straight by the mailer any more', strpos(file_get_contents(__DIR__ . '/../Features/lib/ProctoringNotify.php'), 'FormaMailer') === false && strpos(file_get_contents(__DIR__ . '/../Features/lib/ProctoringRetention.php'), 'FormaMailer') === false && strpos(file_get_contents(__DIR__ . '/../Features/lib/ProctoringSummary.php'), 'FormaMailer') === false);
+$check('event manager: the warnings of deletion and of space go through their events', strpos(file_get_contents(__DIR__ . '/../Features/lib/ProctoringRetention.php'), 'ProctoringEvents::RETENTION') !== false && strpos(file_get_contents(__DIR__ . '/../Features/lib/ProctoringRetention.php'), 'ProctoringEvents::STORAGE') !== false);
 // tidy
 foreach (glob($tmp . '/files/appLms/proctoring/summaries/*') ?: [] as $f) { @unlink($f); }
 @rmdir($tmp . '/files/appLms/proctoring/summaries'); @rmdir($tmp . '/files/appLms/proctoring'); @rmdir($tmp . '/files/appLms'); @rmdir($tmp . '/files'); @rmdir($tmp);

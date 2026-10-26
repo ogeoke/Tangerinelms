@@ -61,7 +61,6 @@ spl_autoload_register(static function (string $class): void {
 
 use Plugin\KnowledgeAssistant\Core\Limit\AllowanceNotifier;
 use Plugin\KnowledgeAssistant\Core\Topup\PaystackGateway;
-use Plugin\KnowledgeAssistant\Core\Topup\TenantAdmins;
 use Plugin\KnowledgeAssistant\Core\Topup\TokenCredit;
 use Plugin\KnowledgeAssistant\Core\Topup\TokenTiers;
 use Plugin\KnowledgeAssistant\Core\Topup\Topups;
@@ -184,26 +183,45 @@ check('paystack: a reference with odd characters is never sent', (function () us
 
 // ---- the alerts: 70, 80, 90 and 100% to the client's administrators, 80 and 100% to the platform's addresses
 $GLOBALS['sent'] = [];
-AllowanceNotifier::$mailer = static function (array $to, string $subject, string $body): void { $GLOBALS['sent'][] = [$to, $subject, $body]; };
+$GLOBALS['extra'] = [];
+\PluginEventNotifier::$dispatcher = static function (array $def, array $recipients, string $subject, string $body, array $att): string { $GLOBALS['sent'][] = [$recipients, $subject, $body, $def['class']]; return 'sent'; };
+\PluginEventNotifier::$extraMailer = static function (array $addresses, string $subject, string $body, array $att): void { $GLOBALS['extra'][] = [$addresses, $subject, $body]; };
+\PluginEventNotifier::$godIdsHook = static function (): array { return [1]; };
 \FormaLms\lib\Get::$settings['knowledgeassistant_alert_email'] = 'boss@example.com';
-TenantAdmins::$override = static function (int $tenant): array { return $tenant === 7 ? ['admin@client.test'] : ($tenant === 8 ? ['admin8@client.test'] : []); };
+\PluginEventNotifier::$adminIdsHook = static function (?int $tenant): array { return $tenant === 7 ? [707] : ($tenant === 8 ? [708] : []); };
 $notifier = new AllowanceNotifier();
 $now = strtotime('2026-10-25 10:00:00');
 $told = $notifier->after(7, 'Acme', 1000, 0, 1000, $now);
 check('alerts: a call from 0 to 100% tells every level', $told === [70, 80, 90, 100], json_encode($told));
-$toClient = array_values(array_filter($GLOBALS['sent'], static function ($m) { return $m[0] === ['admin@client.test']; }));
-$toPlatform = array_values(array_filter($GLOBALS['sent'], static function ($m) { return $m[0] === ['boss@example.com']; }));
-check('alerts: the client\'s administrators get all four, the platform two', count($toClient) === 4 && count($toPlatform) === 2);
+$toClient = array_values(array_filter($GLOBALS['sent'], static function ($m) { return $m[0] === [707]; }));
+$toPlatform = array_values(array_filter($GLOBALS['sent'], static function ($m) { return $m[0] === [1]; }));
+check('alerts: the client\'s administrators get all four, the platform two (and the alert address the same two)', count($toClient) === 4 && count($toPlatform) === 2 && count($GLOBALS['extra']) === 2 && $GLOBALS['extra'][0][0] === ['boss@example.com'] && $toClient[0][3] === 'AiAllowanceClient' && $toPlatform[0][3] === 'AiPlatformAlert');
 check('alerts: the client is told the figures and where to buy more', strpos($toClient[0][1], '70% used') !== false && strpos($toClient[0][2], 'top-up') !== false && strpos($toClient[3][1], 'bought tokens are now in use') !== false);   // this client bought tokens earlier in this test
 $GLOBALS['sent'] = [];
 $notifier->after(8, 'Beta', 1000, 900, 1100, $now);
-$nocredit = array_values(array_filter($GLOBALS['sent'], static function ($m) { return $m[0] === ['admin8@client.test']; }));
+$nocredit = array_values(array_filter($GLOBALS['sent'], static function ($m) { return $m[0] === [708]; }));
 check('alerts: at 100% a client with no bought tokens is told that the AI is paused until the allowance restarts, or until it buys a top-up', count($nocredit) === 1 && strpos($nocredit[0][1], 'paused') !== false && strpos($nocredit[0][2], 'unless you buy a top-up') !== false);
 $GLOBALS['sent'] = [];
 check('alerts: a level is told once a month', $notifier->after(7, 'Acme', 1000, 0, 1000, $now) === [] && $GLOBALS['sent'] === []);
 $GLOBALS['sent'] = [];
 $notifier->after(null, 'The platform', 1000, 0, 750, strtotime('2026-12-02 10:00:00'));
 check('alerts: the platform itself is told nothing at 70% (its addresses keep 80 and 100)', $GLOBALS['sent'] === []);
+
+// ---- the notifications are events of the Event Manager
+$GLOBALS['sent'] = [];
+$tn = new \Plugin\KnowledgeAssistant\Core\Topup\TopupNotifier();
+$topup = ['tenant' => 7, 'name' => 'Starter', 'tokens' => 1000000, 'price' => 20.0, 'currency' => 'USD', 'method' => 'transfer', 'reference' => 'REF1', 'po' => 'PO-9'];
+$tn->notify($topup, 'requested');
+check('events: a top-up requested by transfer goes to the platform event', count($GLOBALS['sent']) === 1 && $GLOBALS['sent'][0][3] === 'AiPlatformAlert' && $GLOBALS['sent'][0][0] === [1] && strpos($GLOBALS['sent'][0][2], 'PO-9') !== false);
+$GLOBALS['sent'] = [];
+$tn->notify($topup, 'paid');
+check('events: a paid top-up goes to the platform event and to the client event', count($GLOBALS['sent']) === 2 && $GLOBALS['sent'][0][3] === 'AiPlatformAlert' && $GLOBALS['sent'][1][3] === 'AiTopupClient' && $GLOBALS['sent'][1][0] === [707] && strpos($GLOBALS['sent'][1][1], 'tokens were added') !== false);
+$GLOBALS['sent'] = [];
+$tn->notify($topup, 'rejected');
+check('events: a rejected request goes to the client event only', count($GLOBALS['sent']) === 1 && $GLOBALS['sent'][0][3] === 'AiTopupClient' && strpos($GLOBALS['sent'][0][1], 'not accepted') !== false);
+$defs = \Plugin\KnowledgeAssistant\Core\Support\AiEvents::all();
+check('events: the three AI notifications are described and put in the Event Manager by the plugin and by a migration', array_keys($defs) === ['AiAllowanceClient', 'AiTopupClient', 'AiPlatformAlert'] && substr_count(file_get_contents(__DIR__ . '/../../Plugin.php'), 'AiEvents::registerAll()') === 3 && is_file(__DIR__ . '/../../../../Migrations/Version20261026000400.php'));
+check('events: no AI message is sent straight by the mailer any more', strpos(file_get_contents(__DIR__ . '/../../src/Core/Limit/AllowanceNotifier.php'), 'FormaMailer') === false && strpos(file_get_contents(__DIR__ . '/../../src/Core/Topup/TopupNotifier.php'), 'FormaMailer') === false);
 
 echo $failed === 0 ? "all top-up checks passed ($passed)\n" : "$passed passed, $failed failed\n";
 exit($failed === 0 ? 0 : 1);

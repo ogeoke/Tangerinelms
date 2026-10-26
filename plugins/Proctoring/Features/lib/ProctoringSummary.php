@@ -15,6 +15,7 @@ defined('IN_FORMA') or defined('PROCTORING_TEST') or exit('Direct access is forb
 
 require_once __DIR__ . '/ProctoringRetention.php';
 require_once __DIR__ . '/ProctoringNotify.php';
+require_once __DIR__ . '/ProctoringEvents.php';
 require_once __DIR__ . '/ProctoringReview.php';
 
 final class ProctoringSummary
@@ -207,7 +208,7 @@ final class ProctoringSummary
         }
         foreach ($byTenant as $groups) {
             $tenant = $groups[0]['tenant'];
-            $to = ProctoringRetention::adminEmails($tenant);
+            $to = PluginEventNotifier::adminIds($tenant);
             if (!$to) {
                 continue;   // nobody to tell yet: the attempts stay for the next time
             }
@@ -217,7 +218,7 @@ final class ProctoringSummary
                 @mkdir($dir, 0755, true);
             }
             $files = [];
-            $rows = [];
+            $rows = '';
             $attempts = 0;
             foreach ($groups as $g) {
                 $file = $dir . '/summary_' . (int) ($tenant ?? 0) . '_' . $g['idTest'] . '_' . date('Ymd_His', $now) . '.csv';
@@ -227,29 +228,38 @@ final class ProctoringSummary
                 $files[] = $file;
                 $flagged = count(array_filter($g['attempts'], static function ($a) { return $a['decision'] === 'flagged'; }));
                 $failed = count(array_filter($g['attempts'], static function ($a) { return $a['decision'] === 'failed'; }));
-                $rows[] = [$g['title'] . ($g['course'] !== '' ? ' (' . $g['course'] . ')' : ''),
-                    count($g['attempts']) . ' attempts, ' . array_sum(array_column($g['attempts'], 'total')) . ' violations, ' . $flagged . ' flagged, ' . $failed . ' failed'];
+                $label = $g['title'] . ($g['course'] !== '' ? ' (' . $g['course'] . ')' : '');
+                $rows .= '<tr><td style="padding:8px 10px;border-bottom:1px solid #e3e6ea;color:#1f2933;font-weight:600;width:45%;">' . htmlspecialchars($label, ENT_QUOTES, 'UTF-8') . '</td>'
+                    . '<td style="padding:8px 10px;border-bottom:1px solid #e3e6ea;color:#36414c;">' . count($g['attempts']) . ' attempts, ' . array_sum(array_column($g['attempts'], 'total')) . ' violations, ' . $flagged . ' flagged, ' . $failed . ' failed</td></tr>';
                 $attempts += count($g['attempts']);
             }
             if (!$files) {
                 continue;
             }
-            $html = ProctoringNotify::html('Proctoring summary',
-                ['The proctored ' . (count($files) === 1 ? 'test below is' : 'tests below are') . ' over. The attached file' . (count($files) === 1 ? '' : 's') . ' (CSV, opens in Excel) list' . (count($files) === 1 ? 's' : '') . ' every attempt with the violations recorded, the risk, and what was decided.',
-                    'You get this once for the test, not one message for each violation. Open the Attempts list to watch a recording, clear a flag, or download the recording before it is deleted.'],
-                $rows, ['Open the Attempts list', ProctoringNotify::siteUrl() . 'appCore/index.php?r=alms/proctoring/attempts']);
-            if (!ProctoringNotify::send($to, 'Proctoring summary: ' . $attempts . ' attempt' . ($attempts === 1 ? '' : 's') . ' in ' . count($files) . ' test' . (count($files) === 1 ? '' : 's'), $html, $files)) {
-                continue;
+            $result = ProctoringNotify::event(ProctoringEvents::SUMMARY, $to, [
+                'summary_line' => $attempts . ' attempt' . ($attempts === 1 ? '' : 's') . ' in ' . count($files) . ' test' . (count($files) === 1 ? '' : 's'),
+                'tests' => '<table role="presentation" style="width:100%;border-collapse:collapse;margin:6px 0 16px;font-size:14px;">' . $rows . '</table>',
+            ], $files);
+            if ($result !== PluginEventNotifier::SENT && $result !== PluginEventNotifier::DISABLED) {
+                continue;   // not handed over: tried again at the next run
+            }
+            if ($result === PluginEventNotifier::DISABLED) {
+                // the administrator switched the event off in the Event Manager: the attempts count as done, so that no backlog is sent when it is switched on again
+                foreach ($files as $file) {
+                    @unlink($file);
+                }
             }
             foreach ($groups as $g) {
                 foreach (array_column($g['attempts'], 'id') as $id) {
                     sql_query('INSERT INTO proctoring_summary (testtrack_id) VALUES (' . (int) $id . ')');
                 }
             }
-            ProctoringAudit::record('proctoring.summary_sent', 'The summary of proctored tests was sent to the administrators', 'Proctoring Summary Sent', 0, ['Tests' => count($files), 'Attempts' => $attempts]);
-            ++$done['emails'];
-            $done['tests'] += count($files);
-            $done['attempts'] += $attempts;
+            if ($result === PluginEventNotifier::SENT) {
+                ProctoringAudit::record('proctoring.summary_sent', 'The summary of proctored tests was sent to the administrators', 'Proctoring Summary Sent', 0, ['Tests' => count($files), 'Attempts' => $attempts]);
+                ++$done['emails'];
+                $done['tests'] += count($files);
+                $done['attempts'] += $attempts;
+            }
         }
         self::tidy($now);
 

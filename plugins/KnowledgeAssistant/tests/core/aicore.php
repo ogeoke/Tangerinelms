@@ -965,7 +965,11 @@ $check($bad === 3, 'allowance: a negative or enormous allowance, or a negative t
 
 // ---- the notices at 80% and 100%
 $sent = [];
-AllowanceNotifier::$mailer = function (array $to, string $subject, string $body) use (&$sent) { $sent[] = [$to, $subject, $body]; };
+$extra = [];
+\PluginEventNotifier::$dispatcher = function (array $def, array $recipients, string $subject, string $body, array $att) use (&$sent) { $sent[] = [$recipients, $subject, $body, $def['class']]; return 'sent'; };
+\PluginEventNotifier::$extraMailer = function (array $addresses, string $subject, string $body, array $att) use (&$extra) { $extra[] = [$addresses, $subject, $body]; };
+\PluginEventNotifier::$godIdsHook = function () { return [1]; };
+\PluginEventNotifier::$adminIdsHook = function (?int $tenant) { return []; };
 $events = [];
 \Plugin\KnowledgeAssistant\Core\Audit\AiAudit::$sink = function (string $action, array $event) use (&$events) { $events[] = [$action, $event]; };
 $notifier = new AllowanceNotifier();
@@ -976,7 +980,7 @@ $NOWN = strtotime('2026-10-16 10:00:00');
 $check($notifier->after(null, 'The platform', 0, 0, 999, $NOWN) === [] && $sent === [], 'notice: a site with no allowance is told nothing');
 $check($notifier->after(null, 'The platform', 1000, 0, 600, $NOWN) === [] && $sent === [], 'notice: below 70% nothing is told');
 $told = $notifier->after(null, 'The platform', 1000, 700, 810, $NOWN);
-$check($told === [80] && count($sent) === 1 && $sent[0][0] === ['boss@example.com', 'second@example.com'] && strpos($sent[0][1], 'warning') !== false && strpos($sent[0][2], '81%') === false && strpos($sent[0][2], '80%') !== false && strpos($sent[0][2], '2026-11-01') !== false, 'notice: passing 80% e-mails the valid addresses once, with the day the count restarts');
+$check($told === [80] && count($sent) === 1 && $sent[0][3] === 'AiPlatformAlert' && $sent[0][0] === [1] && $extra[0][0] === ['boss@example.com', 'second@example.com'] && strpos($sent[0][1], 'warning') !== false && strpos($sent[0][2], '81%') === false && strpos($sent[0][2], '80%') !== false && strpos($sent[0][2], '2026-11-01') !== false, 'notice: passing 80% tells the platform (an event of the Event Manager, and the valid alert addresses) once, with the day the count restarts');
 $check($events[0][1]['event_type'] === 'aicore.allowance_warning' && $events[0][1]['context']['Level'] === '80%' && strpos(json_encode($events), 'boss@example.com') === false, 'notice: it is an audit event too, without the addresses');
 $check($count("INSERT INTO aicore_limit_notices (tenant_id, month_key, level, notified_at) VALUES (0, '2026-10', 80") === 1, 'notice: the platform is kept as site 0, per month and level');
 $GLOBALS['answers'] = ['FROM aicore_limit_notices' => [['level' => '80']]];
@@ -985,18 +989,22 @@ $check($notifier->after(null, 'The platform', 1000, 810, 900, $NOWN) === [] && $
 $GLOBALS['answers'] = ['FROM aicore_limit_notices' => []];
 $sent = [];
 $both = $notifier->after(7, 'Acme', 1000, 100, 1500, $NOWN);
-$check($both === [70, 80, 90, 100] && count($sent) === 2 && strpos($sent[1][1], 'AI paused') !== false && strpos($sent[1][2], 'paused until 2026-11-01') !== false && end($events)[1]['event_type'] === 'aicore.allowance_reached', 'notice: a call that jumps from 10% to 150% tells all four levels (the platform\'s addresses get 80% and 100%), and 100% says the AI is paused');
+$check($both === [70, 80, 90, 100] && count($sent) === 2 && $sent[1][3] === 'AiPlatformAlert' && strpos($sent[1][1], 'AI paused') !== false && strpos($sent[1][2], 'paused until 2026-11-01') !== false && end($events)[1]['event_type'] === 'aicore.allowance_reached', 'notice: a call that jumps from 10% to 150% tells all four levels (the platform\'s addresses get 80% and 100%), and 100% says the AI is paused');
 Get::$settings = [];
 $sent = [];
+$extra = [];
 $GLOBALS['answers'] = ['FROM aicore_limit_notices' => []];
 $notifier->after(null, 'The platform', 1000, 0, 1000, $NOWN);
-$check($sent === [] && end($events)[1]['event_type'] === 'aicore.allowance_reached', 'notice: with no address set nobody is e-mailed, and the audit event is still made');
-AllowanceNotifier::$mailer = function () { throw new RuntimeException('smtp down'); };
+$check(count($sent) === 2 && $extra === [] && end($events)[1]['event_type'] === 'aicore.allowance_reached', 'notice: with no alert address set the super administrators still get the event, no address is mailed, and the audit event is made');
+\PluginEventNotifier::$dispatcher = function () { throw new RuntimeException('smtp down'); };
 Get::$settings = ['knowledgeassistant_alert_email' => 'boss@example.com'];
 $threw = false;
 try { $notifier->after(null, 'The platform', 1000, 0, 1000, strtotime('2026-11-02')); } catch (Throwable $t) { $threw = true; }
 $check(!$threw, 'notice: an e-mail that cannot be sent never stops the AI call');
-AllowanceNotifier::$mailer = null;
+\PluginEventNotifier::$dispatcher = null;
+\PluginEventNotifier::$extraMailer = null;
+\PluginEventNotifier::$godIdsHook = null;
+\PluginEventNotifier::$adminIdsHook = null;
 \Plugin\KnowledgeAssistant\Core\Audit\AiAudit::$sink = null;
 Get::$settings = [];
 

@@ -1399,7 +1399,8 @@ a.ka-admin-source-card:hover, a.ka-admin-source-card:focus-visible {
     padding: 1.4rem 1.6rem;
     overflow-x: hidden;
     overflow-y: auto;
-    overscroll-behavior: contain;
+    /* the page must still scroll when the mouse is over the chat (contain stopped the wheel there, so the bottom of the page could not be reached) */
+    overscroll-behavior: auto;
     background: #fcfcfd;
     scrollbar-gutter: stable;
 }

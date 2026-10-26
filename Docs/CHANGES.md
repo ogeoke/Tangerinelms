@@ -10,6 +10,12 @@ Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type
 
 ## 2026-10-25
 
+### Knowledge Assistant page: the page scrolls again when the mouse is over the chat
+- **What.** On the full Knowledge Assistant page the mouse wheel did nothing while the pointer was over the chat, so on a short window the bottom of the page (the question box) could not be reached. The chat list had `overscroll-behavior: contain`, which also stops the wheel from passing to the page when the list has nothing to scroll. It is now `auto`: the list scrolls first, then the page. The small floating chat widget is unchanged.
+- **Where.** `plugins/KnowledgeAssistant/assets/knowledgeassistant.css` (`.ka-messages`).
+- **Database / audit log / texts.** None.
+- **Tested.** In the browser at a 650 px high window: before, a wheel scroll over the chat left the page at the top; after, the page reached its bottom. Not tested with a long conversation (the list should scroll first).
+
 ### Messages (inbox, sent, read, write) and the delete dialog in the new look
 - **What.** The pages of the learner's Messages have the new design:
   - **Inbox and Sent** are tabs (Inbox / Sent) with the *Compose* button on the right in the LMS green (it was a red button, only for administrators; that rule is unchanged). Each message is a row: a round icon (a closed envelope for a message not read yet, an open one for a read message, a paper plane in Sent), who sent it (or *To:* the recipients), the subject (bold while not read), a label only for a message that is not of normal priority (Very high, High, Low, Very low), a paperclip when a file is attached, the date, and a trash icon for those who may delete. An empty folder says so. On a phone the date goes to its own line.

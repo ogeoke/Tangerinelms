@@ -100,13 +100,13 @@ class TwigManager
             clearstatcache(true, $filePath);
 
             if (!@rename($tempFile, $filePath)) {
-                if (@unlink($filePath)) {
+                if (\FormaLms\lib\Helpers\SafeFile::delete($filePath)) {
                     @rename($tempFile, $filePath);
                 }
             }
 
             if (file_exists($tempFile)) {
-                @unlink($tempFile);
+                \FormaLms\lib\Helpers\SafeFile::delete($tempFile);
             }
         }
 

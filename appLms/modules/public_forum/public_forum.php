@@ -237,7 +237,7 @@ function forum()
 
                 // NOTES: other content
                 $content = [
-                    '<a class="primary-color" ' . $c_css . ' href="index.php?modname=public_forum&amp;op=thread&amp;idForum=' . $idF . '"><i class="mdi mdi-message-text-outline me-2"></i>' . $status . ' ' . $title . '</a>
+                    '<a class="primary-color" ' . $c_css . ' href="index.php?modname=public_forum&amp;op=thread&amp;idForum=' . $idF . '"><i data-lucide="message-square-text" class="me-2"></i>' . $status . ' ' . $title . '</a>
                     <div class="text-muted forum_desc text-truncate-2">'.$descr.'</div>
                     ',
                     $num_thread . ($thread_notread ? '<div class="forum_notread">' . $thread_notread . ' ' . $lang->def('_ADD') . '</div>' : ''),

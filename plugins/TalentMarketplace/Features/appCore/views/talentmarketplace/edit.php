@@ -60,9 +60,9 @@ $competenceOptions = static function (int $selected) use ($competences, $e): str
             <button type="submit" name="do" value="prefill" class="forma-button forma-button--border" formnovalidate><?= $e($t('Load the requirements of this role')) ?></button>
         </div>
 
-        <div class="tm-field">
+        <div class="tm-field tm-field--wide">
             <label for="tm-description"><?= $e($t('Description')) ?></label>
-            <textarea id="tm-description" name="description" rows="6" maxlength="8000"><?= $e($v['description']) ?></textarea>
+            <textarea id="tm-description" name="description" rows="10" class="tinymce_simple"><?= $e(\Plugin\TalentMarketplace\Support\Text::rich($v['description'])) ?></textarea>
             <?php if ($aiAvailable): ?>
                 <details class="tm-draft">
                     <summary><?= $e($t('Write a draft with AI')) ?></summary>
@@ -100,7 +100,7 @@ $competenceOptions = static function (int $selected) use ($competences, $e): str
         <fieldset class="tm-field">
             <legend><?= $e($t('Requirements')) ?></legend>
             <p class="tm-hint"><?= $e($t('A competence, the lowest score that counts (empty = any), and whether it is required or only preferred. Employees who have no information about a competence are not counted as lacking it.')) ?></p>
-            <table class="tm-table tm-requirements" id="tm-requirements">
+            <div class="tm-table-wrap"><table class="tm-table tm-requirements" id="tm-requirements">
                 <thead><tr><th><?= $e($t('Competence')) ?></th><th><?= $e($t('Minimum score')) ?></th><th><?= $e($t('Importance')) ?></th></tr></thead>
                 <tbody>
                 <?php foreach ($rows as $r): ?>
@@ -119,7 +119,7 @@ $competenceOptions = static function (int $selected) use ($competences, $e): str
                     </tr>
                 <?php endforeach; ?>
                 </tbody>
-            </table>
+            </table></div>
             <button type="button" class="forma-button forma-button--border" id="tm-add-row"><?= $e($t('Add another requirement')) ?></button>
         </fieldset>
 

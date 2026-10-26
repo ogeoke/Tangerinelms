@@ -23,7 +23,7 @@ include __DIR__ . '/_nav.php';
 ?>
 <div class="tm-page">
     <section class="tm-detail">
-        <?php if ($o['description'] !== ''): ?><p><?= nl2br($e($o['description'])) ?></p><?php endif; ?>
+        <?php if ($o['description'] !== ''): ?><div class="tm-rich"><?= Text::rich($o['description']) ?></div><?php endif; ?>
         <p class="tm-muted">
             <?= $e($t('Company role')) ?>: <?= $e($o['role_name']) ?>
             · <?= $e($t('Places')) ?>: <?= (int)($o['places_total'] - $o['places_taken']) ?> / <?= (int)$o['places_total'] ?>

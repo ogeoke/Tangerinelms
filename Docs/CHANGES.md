@@ -10,6 +10,14 @@ Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type
 
 ## 2026-10-26
 
+### Talent Marketplace: text editor for the description, full-width layout, sample data
+- **What.** (1) The vacancy description now uses the LMS text editor (TinyMCE, `tinymce_simple`). The text is cleaned when it is saved and again when it is shown (`Text::rich()`: paragraphs, line breaks, bold, italic, underline, lists, small headings, quotes and http/https/mailto links only; scripts, styles and all attributes are dropped); older plain descriptions still show with their line breaks. (2) The pages use the whole width (the 1100 px limit is gone) and the forms are in two columns on a wide screen, one on a phone. The look follows the new LMS style (white cards with a thin grey border and 8 px corners, grey uppercase table headings, 6 px inputs, small text, green tabs and highlights from the LMS colour variables); all tables sit in such a card. (3) Local sample data was added: 8 competences, 5 company roles (plus competences for CEO and Developers), 7 published vacancies, course links for 5 competences (open courses only), and earned competences and typed skills for 8 sample users. No consent or application was made for anybody.
+- **Where.** `src/Support/Text.php`, `src/Service/OpportunityService.php`, `Features/appCore/views/talentmarketplace/edit.php`, `Features/appLms/views/talentmarketplace/detail.php`, `assets/talentmarketplace.css`.
+- **Database.** No structure change. The sample data is rows only, in this local copy, not in git.
+- **Audit log / Texts.** None.
+- **Tested.** The hostile-input cleaning on its own, saving through the editor, the vacancy list and the employee list. Not tested: the editor on a phone, an AI draft into the editor.
+
+
 ### Talent Marketplace: first run in the real LMS, four fixes
 - **What.** The plugin was run for the first time inside the LMS. (1) Activation crashed: it called two menu methods that do not exist (`addGlobalMenu`, `grantMenuToEveryone`); it now uses `addMenu` and adds the learner entry for the god admin, admin and learner groups (safe to run again). (2) Every form signed the person out: the LMS refuses a POST without its own `authentic_request` signature, so all 13 forms now carry it (`Csrf::signatureField()`). (3) Phone layout: tables become cards on a phone, the stylesheet uses the LMS green (`var(--color-primary)`), and the employee pages load the script that labels the card rows. (4) A vacancy title was escaped twice in the breadcrumb.
 - **Where.** `plugins/TalentMarketplace/Plugin.php`, `src/Support/Csrf.php`, `assets/talentmarketplace.css` and `.js`, the views of `Features/appCore` and `Features/appLms`, `TalentmarketplaceLmsController.php`.

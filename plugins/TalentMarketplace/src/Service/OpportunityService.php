@@ -39,7 +39,7 @@ class OpportunityService
         if (mb_strlen($title, 'UTF-8') < 3 || mb_strlen($title, 'UTF-8') > 200) {
             $errors[] = Text::t('Give the vacancy a title of 3 to 200 characters.');
         }
-        $description = trim((string)($input['description'] ?? ''));
+        $description = \Plugin\TalentMarketplace\Support\Text::rich((string)($input['description'] ?? ''));
         if (mb_strlen($description, 'UTF-8') > 8000) {
             $errors[] = Text::t('The description can have at most 8000 characters.');
         }

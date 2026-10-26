@@ -18,7 +18,7 @@ include __DIR__ . '/_nav.php';
     <?php if (!$items): ?>
         <p class="tm-empty"><?= $e($t('Your plan is empty. Open a vacancy and add the courses that can help you.')) ?></p>
     <?php else: ?>
-        <table class="tm-table">
+        <div class="tm-table-wrap"><table class="tm-table">
             <thead><tr><th><?= $e($t('Course')) ?></th><th><?= $e($t('Progress in the LMS')) ?></th><th></th></tr></thead>
             <tbody>
             <?php foreach ($items as $i): ?>
@@ -35,7 +35,7 @@ include __DIR__ . '/_nav.php';
                 </tr>
             <?php endforeach; ?>
             </tbody>
-        </table>
+        </table></div>
         <p class="tm-muted tm-small"><?= $e($t('Adding a course here does not enrol you. Enrol from the course catalogue; your progress is read from the course itself.')) ?></p>
     <?php endif; ?>
 </div>

@@ -29,7 +29,7 @@ include __DIR__ . '/_nav.php';
     <?php if (!$suggestions): ?>
         <p class="tm-empty"><?= $e($t('There are no suggestions to approve.')) ?></p>
     <?php else: ?>
-        <table class="tm-table">
+        <div class="tm-table-wrap"><table class="tm-table">
             <thead><tr><th><?= $e($t('Skill')) ?></th><th><?= $e($t('Suggested competence')) ?></th><th><?= $e($t('Confidence')) ?></th><th></th></tr></thead>
             <tbody>
             <?php foreach ($suggestions as $s): ?>
@@ -50,6 +50,6 @@ include __DIR__ . '/_nav.php';
                 </tr>
             <?php endforeach; ?>
             </tbody>
-        </table>
+        </table></div>
     <?php endif; ?>
 </div>

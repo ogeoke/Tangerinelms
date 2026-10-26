@@ -70,7 +70,7 @@ final class GamificationReportExporter
             $path = self::xlsx($result, $meta);
             self::headers('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', $name, filesize($path));
             readfile($path);
-            @unlink($path);
+            \FormaLms\lib\Helpers\SafeFile::delete($path);
             return;
         }
         $pdf = self::pdf($result, $meta);
@@ -193,7 +193,7 @@ final class GamificationReportExporter
         $path = tempnam(sys_get_temp_dir(), 'gmf') . '.xlsx';
         $zip = new \ZipArchive();
         if ($zip->open($path, \ZipArchive::CREATE | \ZipArchive::OVERWRITE) !== true) {
-            @unlink($sheetPath);
+            \FormaLms\lib\Helpers\SafeFile::delete($sheetPath);
             throw new \RuntimeException('Could not create the Excel file.');
         }
         $zip->addFromString('[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>');
@@ -203,7 +203,7 @@ final class GamificationReportExporter
         $zip->addFromString('xl/styles.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>');
         $zip->addFile($sheetPath, 'xl/worksheets/sheet1.xml');
         $zip->close();
-        @unlink($sheetPath);
+        \FormaLms\lib\Helpers\SafeFile::delete($sheetPath);
         return $path;
     }
 

@@ -44,6 +44,10 @@ $file = tempnam(sys_get_temp_dir(), 'key');
 file_put_contents($file, $key . "\n");
 putenv('CONFIG_KEY_FILE=' . $file);
 config_secret($enc) === $secret || $fail('key file');
+putenv('CONFIG_KEY_FILE');
+unset($_SERVER['CONFIG_KEY_FILE'], $_ENV['CONFIG_KEY_FILE']);
+define('CONFIG_KEY_FILE', $file);
+config_secret($enc) === $secret || $fail('key file named by constant');
 unlink($file);
 
 echo "ok\n";

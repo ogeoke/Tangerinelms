@@ -28,6 +28,17 @@
     <script type="text/javascript"
             src="{{ Layout_getPath() }}script/clientconfig.js?v={{ Template_getVersion() }}"></script>
     <script type="text/javascript" src="{{ Layout_getPath() }}script/base.js?v={{ Template_getVersion() }}"></script>
+    <script>
+        window.LMS_TOUR = {
+            userId: "{{ Util_getCurrentUserIdSt()|e('js') }}",
+            oneGov: {{ Util_use1GovBranding() ? 'true' : 'false' }},
+            driver: "{{ Util_getTourDriver() }}"
+        };
+    </script>
+    {% if Util_getTourDriver() == 'enjoyhint' %}
+        <script type="text/javascript" src="{{ Layout_getPath() }}script/enjoyhint-enhancements.js?v={{ Template_getVersion() }}"></script>
+    {% endif %}
+    <script type="text/javascript" src="{{ Layout_getPath() }}script/tours.js?v={{ Template_getVersion() }}"></script>
     <script type="text/javascript" src="{{ Layout_getPath() }}script/lucide.min.js?v={{ Template_getVersion() }}" defer></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
@@ -116,6 +127,10 @@
 
     <link rel="stylesheet" type="text/css"
           href="{{ Layout_getPath() }}static/style_override.css?v={{ Template_getVersion() }}"/>
+    {% if Util_getTourDriver() == 'enjoyhint' %}
+        <link rel="stylesheet" type="text/css"
+              href="{{ Layout_getPath() }}static/enjoyhint-overrides.css?v={{ Template_getVersion() }}"/>
+    {% endif %}
 
     {% if Layout_getClientStyle() is not empty %}
         <link rel="stylesheet" type="text/css" href="{{ Layout_getClientStyle() }}?v={{ Template_getVersion() }}">
@@ -224,217 +239,6 @@
         {% endfor %}
     });
 
-
-    // ===== Sidebar Tour Function =====
-    window.runSidebarHint = function (pageReady) {
-        if (!pageReady) {
-            window.whenPageReady(() => window.runSidebarHint(true));
-            return;
-        }
-        const hasMenu = document.getElementById('lms-menu') || document.querySelector('.sidebar-menu');
-        if (!hasMenu) return;
-
-        const openMobileSidebar = function () {
-            if (window.innerWidth < 992) {
-                document.body.classList.remove('sidebar-collapse');
-                document.body.classList.add('sidebar-open');
-            } else {
-                document.body.classList.remove('sidebar-collapse');
-            }
-        };
-
-        const closeMobileSidebar = function () {
-            if (window.innerWidth < 992) {
-                document.body.classList.remove('sidebar-open');
-                document.body.classList.add('sidebar-collapse');
-            }
-        };
-
-        const isDark = document.body.classList.contains('dark-skin') ||
-                       document.body.classList.contains('dark') ||
-                       document.documentElement.classList.contains('dark');
-
-        // The menu counts as open only when the sidebar is on screen. Mobile drawers sit off screen and collapsed
-        // desktop sidebars are hidden, so both count as closed.
-        const sidebarIsOpen = function () {
-            const sidebar = document.querySelector('.onegov-general-sidebar, .lms-general-sidebar');
-            if (!sidebar || document.body.classList.contains('sidebar-collapse')) return false;
-            const r = sidebar.getBoundingClientRect();
-            return r.width > 0 && r.right > 0;
-        };
-        // Steps flagged oneGov run only on 1Gov instances, and steps flagged false run only on the classic layout
-        const isOneGov = {{ Util_use1GovBranding() ? 'true' : 'false' }};
-        const candidateSteps = [];
-
-        // Helper to check if element is actually visible and rendered
-        const isElementVisible = function (el) {
-            if (!el) return false;
-            if (el.offsetWidth === 0 && el.offsetHeight === 0) return false;
-            const rect = el.getBoundingClientRect();
-            if (rect.width <= 0 || rect.height <= 0) return false;
-            const style = window.getComputedStyle(el);
-            if (style.display === 'none' || style.visibility === 'hidden' || style.opacity === '0') return false;
-            if (el.closest('.d-none, [hidden]')) return false;
-            let p = el.parentElement;
-            while (p && p !== document.body) {
-                if (window.getComputedStyle(p).display === 'none') return false;
-                p = p.parentElement;
-            }
-            return true;
-        };
-
-        // Marks the first visible candidate so the tour can target it with a unique selector
-        const tagTarget = function (name, candidates) {
-            document.querySelectorAll('[data-tour-target="' + name + '"]').forEach(function (el) {
-                el.removeAttribute('data-tour-target');
-            });
-            for (let i = 0; i < candidates.length; i++) {
-                const el = Array.from(document.querySelectorAll(candidates[i])).find(isElementVisible);
-                if (el) {
-                    el.setAttribute('data-tour-target', name);
-                    return '[data-tour-target="' + name + '"]';
-                }
-            }
-            return null;
-        };
-
-        // Driver scrolls the target into view when it highlights it, which can run before the sidebar has slid in.
-        // Scroll every clipping ancestor so the target sits inside it, once the sidebar has finished sliding in.
-        const revealInScrollBoxes = function (selector) {
-            setTimeout(function () {
-                const el = document.querySelector(selector);
-                if (!el) return;
-                for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
-                    if (p.scrollHeight <= p.clientHeight + 1 || window.getComputedStyle(p).overflowY === 'visible') continue;
-                    const box = p.getBoundingClientRect();
-                    const r = el.getBoundingClientRect();
-                    if (r.top >= box.top && r.bottom <= box.bottom) continue;
-                    p.scrollTop += (r.top - box.top) - (box.height - r.height) / 2;
-                }
-            }, 350);
-        };
-
-        // Explicit selectors are passed as the step's element, so each target is the one written here.
-        // The sidebar slides in over 300ms and AdminLTE's push-menu click handler runs after a step's click
-        // handler, so the open is deferred past that handler. The popover goes to the right of the sidebar so it
-        // does not cover menu items. Driver can place the popover before the slide ends, so the popover is
-        // repositioned once the target is highlighted.
-        const sidebarStep = function (selector, text) {
-            return {
-                element: selector,
-                popover: {
-                    description: text,
-                    side: 'right',
-                    showButtons: ['next', 'previous', 'close']
-                },
-                onHighlightStarted: function () {
-                    setTimeout(openMobileSidebar, 0);
-                    revealInScrollBoxes(selector);
-                },
-                onHighlighted: function (element, step, opts) {
-                    opts.driver.refresh();
-                }
-            };
-        };
-
-        // My Courses serves several tabs under one route, so the route decides what the final step describes.
-        const pageDescription = function () {
-            const route = new URLSearchParams(window.location.search).get('r') || '';
-            if (route.indexOf('mycourses/show') !== -1) return 'These are your courses.<br>Filter the list to find one, or click "Continue learning" to resume it.';
-            if (route.indexOf('lo/show') !== -1 || window.location.href.indexOf('op=aula') !== -1) {
-                return 'This is the course you are in.<br>Its learning objects and documents are listed here.';
-            }
-            if (route.indexOf('catalog/show') !== -1) return 'This is the Course Catalogue.<br>Pick a category to narrow down the courses.';
-            if (route.indexOf('home/show') !== -1) return 'These are your Course Recommendations.';
-            if (route.indexOf('dashboard/show') !== -1) return 'This is your Dashboard area.';
-            return 'This is the main area of this page.';
-        };
-
-        // Header controls in the order they sit on screen, left to right, so the tour moves across the bar.
-        // Controls this header does not render are dropped by the filter below.
-        const headerStep = function (selector, text, oneGov) {
-            return {
-                element: selector,
-                oneGov: oneGov,
-                popover: { description: text },
-                onHighlightStarted: closeMobileSidebar
-            };
-        };
-
-        // When the menu is closed (mobile, or a collapsed sidebar), the learner opens it with the menu button first.
-        // The step waits for that click, so the menu links are only pointed at once the menu is open.
-        const sidebarToggle = tagTarget('sidebar-toggle', [
-            '.main-header [data-toggle="push-menu"]',
-            '.onegov-apps-toggle-box [data-toggle="push-menu"]'
-        ]);
-        if (sidebarToggle && !sidebarIsOpen()) {
-            candidateSteps.push({
-                element: sidebarToggle,
-                advanceOnClick: true,
-                popover: { description: 'Click this button to open the menu.', showButtons: ['previous', 'close'] },
-                onHighlightStarted: closeMobileSidebar
-            });
-        }
-
-        // The whole sidebar first, then the three menu links the tour covers, then the header and the page.
-        // Links are scoped to .sidebar-menu because the sidebar logo also links to the dashboard.
-        candidateSteps.push(
-            sidebarStep('.onegov-general-sidebar, .lms-general-sidebar', 'This is your menu bar!<br>Click "Next" to continue.'),
-            sidebarStep('.sidebar-menu a[href*="dashboard/show"]', 'This is your Dashboard.<br>Click "Next" to continue.'),
-            sidebarStep('.sidebar-menu a[href*="mycourses/show"]', 'Here you can find your Courses.<br>Click "Next" to continue.'),
-            sidebarStep('.sidebar-menu a[href*="catalog/show"]', 'Browse the Course Catalogue here.<br>Click "Next" to continue.'),
-            {
-                element: '.navbar-custom-menu',
-                popover: { description: 'This is your navigation menu!<br>Click "Next" to continue.' },
-                onHighlightStarted: closeMobileSidebar
-            },
-            headerStep('.view-switch-item', 'Switch between your learner and admin views here.'),
-            headerStep('.custom-language-picker', 'Choose your language here.'),
-            headerStep('.network-menu', 'Check your network connection status here.'),
-            headerStep('.theme-toggle-item', 'Choose light, dark or system theme here.'),
-            headerStep('.notifications-menu', 'Click here to view your notification alerts.'),
-            headerStep('.onegov-app-switcher', 'Open your 1Gov apps from here.', true),
-            headerStep('.full-screen', 'Click here to toggle fullscreen mode for a distraction-free experience.', false),
-            headerStep('.user-menu', 'Access your profile, log out and other options from this user menu.'),
-            {
-                element: '.content',
-                popover: { description: pageDescription() + '<br>Click "Next" to continue.' },
-                onHighlightStarted: closeMobileSidebar
-            }
-        );
-
-        const sidebarHintSteps = candidateSteps.filter(step => {
-            if (step.oneGov !== undefined && step.oneGov !== isOneGov) return false;
-            const sel = step.element;
-            if (!sel) return true;
-            const el = document.querySelector(sel);
-            if (!el) return false;
-            const isInSidebar = el.closest('.main-sidebar, .sidebar-menu, .onegov-general-sidebar, .onegov-lms-menu-sidebar');
-            if (!isInSidebar) {
-                return isElementVisible(el);
-            } else {
-                const li = el.closest('li');
-                if (li && window.getComputedStyle(li).display === 'none') return false;
-                if (window.getComputedStyle(el).display === 'none') return false;
-            }
-            return true;
-        });
-
-        if (sidebarHintSteps.length > 0) {
-            window.driver.js.driver({
-                overlayOpacity: isDark ? 0.82 : 0.6,
-                steps: sidebarHintSteps,
-                onDestroyed: closeMobileSidebar
-            }).drive();
-        }
-    };
-
-    // ===== Run Tour Once Per User =====
-    const sidebarHintKey = `sidebarHintSeen_${userId}`;
-    if (userId && !localStorage.getItem(sidebarHintKey)) {
-        runSidebarHint();
-        localStorage.setItem(sidebarHintKey, 'true');
-    }
 
     // ===== Fullscreen handler across all headers and modes =====
     $(document).on('click', '[data-provide~="fullscreen"], a.full-screen', function (e) {

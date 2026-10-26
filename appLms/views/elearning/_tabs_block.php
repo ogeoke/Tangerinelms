@@ -127,37 +127,4 @@
   }
 
 
-  // ========= Onboarding Hint for Course Page =========
-  window.runCourseHint = function (pageReady) {
-    if (!pageReady) {
-      window.whenPageReady(() => window.runCourseHint(true));
-      return;
-    }
-    const courseTour = window.driver.js.driver({
-      steps: [
-        {
-          element: '#middlearea',
-          popover: { description: 'Use these filters to narrow down your course view.' }
-        },
-        {
-          element: '#div_course',
-          advanceOnClick: true,
-          popover: { description: 'Your filtered course list will appear here. Click on a course to view its details.', showButtons: ['previous', 'close'] }
-        }
-      ],
-      skipMissingElement: true
-    });
-
-    courseTour.drive();
-  };
-
-  // ===== Run Tour Once Per User =====
-  const courseUserId = '<?php echo \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(); ?>';
-  const courseHintKey = `courseHintSeen_${courseUserId}`;
-
-  if (courseUserId && !localStorage.getItem(courseHintKey)) {
-    runCourseHint();
-    localStorage.setItem(courseHintKey, 'true');
-  }
-
 </script>

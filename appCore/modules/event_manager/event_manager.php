@@ -114,7 +114,7 @@ function event_manager_view($op)
 
     while (list($idClass, $class, $platform, $description, $idEventMgr, $permission, $channel, $recipients) = sql_fetch_row($rs)) {
         $cont = [];
-        $cont[] = $lang->def('_EVENT_PLATFORM_' . $platform);
+        $cont[] = '<span class="em-platform">' . $lang->def('_EVENT_PLATFORM_' . $platform) . '</span>';
         $cont[] = $lang->def('_EVENT_CLASS_' . $class);
         //$cont[] = $lang->def($description);
         $perm_not_used = ($permission == 'not_used') ? ' checked="checked" ' : '';
@@ -132,7 +132,10 @@ function event_manager_view($op)
         $tb_event_classes->addBody($cont);
     }
 
+    $out->add('<style>#em-wrap .panel{border:1px solid #e3e6ea;border-radius:10px;box-shadow:none;overflow:hidden;margin-bottom:0}#em-wrap .panel-heading{background:var(--color-primary);color:#fff;font-weight:600;padding:10px 14px}#em-wrap table{margin:0;width:100%}#em-wrap th{background:#f5f6f8;color:#2b2f36;font-weight:600;text-align:center;vertical-align:middle;white-space:nowrap}#em-wrap th:nth-child(2),#em-wrap td:nth-child(2){text-align:left}#em-wrap td{vertical-align:middle;text-align:center;border-top:1px solid #eceef1}#em-wrap td:nth-child(2){text-align:left}#em-wrap tr:hover td{background:var(--color-primary-selected,#eef7f1)}#em-wrap td:nth-child(1),#em-wrap th:nth-child(1){white-space:nowrap;width:1%}#em-wrap .em-platform{display:inline-block;white-space:nowrap;padding:2px 10px;border-radius:12px;background:var(--color-primary-selected,#d6ecdc);color:var(--color-primary);font-size:12px;font-weight:600}#em-wrap input[type=radio],#em-wrap input[type=checkbox]{accent-color:var(--color-primary);width:16px;height:16px;cursor:pointer}#em-wrap .em-actions{margin-top:16px}@media (max-width:767px){#em-wrap td,#em-wrap th{font-size:12px;padding:6px}}</style>');
+    $out->add('<div id="em-wrap">');
     $out->add($tb_event_classes->getTable());
+    $out->add('</div>');
     $out->add($form->closeElementSpace());
     $out->add($form->openButtonSpace());
     $out->add($form->getButton('save', 'save', $lang->def('_SAVE')));

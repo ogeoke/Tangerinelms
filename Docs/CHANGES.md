@@ -10,6 +10,15 @@ Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type
 
 ## 2026-10-26
 
+### Event Manager: every event is in Manage Templates for every client, and the table is in the new look
+- **What.** (1) The 8 Proctoring and AI templates existed only for the platform, so a client's administrator did not see them in *Manage Templates*; they are now copied to every client. (2) The other events of the Event Manager were checked one by one: each has its template for the platform, but **14** (user created, modified, deleted, refused, password changed, node changed, course unsubscribe events …) were missing from the older clients; they are copied too. Templates a client already has are never touched. A client created later gets all of them as before. (3) The Event Manager table is in the new look: the *Platform* column no longer breaks "appLMS-A" over two lines (it is a green label that stays on one line), green header, hover line, green radio buttons and ticks, and it scrolls sideways on a phone.
+- **Where.** `lib/lib.plugineventnotifier.php` (registration also copies the template to the clients), `Migrations/Version20261026000500.php` (new, copies the missing templates), `appCore/modules/event_manager/event_manager.php` (look of the table).
+- **Database.** Rows added to `core_mail_templates` (one per missing template and client). No new tables.
+- **Audit log.** None.
+- **Texts.** None new.
+- **Go-live.** Run the Migrations.
+- **Tested.** On the local copy the templates now exist for every client (680+ rows, none missing); PHP syntax checked. **Not seen in the browser**: the browser session was logged out, so the new look of the table still has to be looked at (also on a phone).
+
 ### Notifications of the Proctoring and AI plugins are events of the Event Manager
 - **What.** Until now these plugins built their e-mails and sent them straight through the mailer, so nothing about them showed in *Settings > Event manager*. Now **every notification we built is an event of the Event Manager** (8 events), listed there with who receives it, and switched on or off there; each has a **mail template** (Admin > E-mail templates) an administrator can reword (the words in square brackets are filled in; until a template exists the text written in the plugin is used); the name of each event is a key of the Language management (module *event_manager*). The recipients are users (their e-mail, language and channel are used), not addresses written in the code.
   - **Proctoring (5):** *summary of a test that is over (CSV file)*, *a test attempt was ended and failed (to the learner)*, *recordings will be deleted soon*, *recording space is filling up or full*, *a problem for the platform (jobs failed, a client has no space)*.

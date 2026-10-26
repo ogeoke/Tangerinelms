@@ -2,7 +2,7 @@ $(document).ready(function() {
 
     $('#_HELPDESK').click(function() {
         $('#_HELPDESK').attr('href', '#');
-        $('#send_request').hide();
+        // the send button is not hidden: helpdesk_modal.js greys it until the privacy box is ticked
         $("#disclaimer").prop("checked", false);
         $('#modal_helpdesk').modal('show');
     })
@@ -11,14 +11,6 @@ $(document).ready(function() {
 		clearForm();
 	})
 
-
-    $("#disclaimer").change(function() {
-        if ($("#disclaimer").is(":checked")) {
-            $("#send_request").show();
-        } else {
-            $("#send_request").hide();
-        }
-    });
 
     $("#contact").submit(function() { return false; });
 

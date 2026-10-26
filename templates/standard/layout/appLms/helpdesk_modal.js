@@ -12,10 +12,23 @@ $(document).ready(function() {
 
     let selectedFiles = [];
 
-    // Reset disclaimer and hide send button when modal is shown
+    // The send button waits (it is greyed, not hidden) until the privacy box is ticked
+    function setConsent(on) {
+        sendButton.prop('disabled', !on);
+        $('#hd_note').toggle(!on);
+    }
+
+    // Start again each time the modal is opened: nothing ticked, normal priority
     modal.on('show.bs.modal', function() {
-        sendButton.hide();
         $("#disclaimer").prop("checked", false);
+        $('#priorita_select').val('normal');
+        $('#priorita').prop('checked', true);
+        setConsent(false);
+    });
+
+    // The server reads "priorita" as: on = normal priority, missing = high
+    $('#priorita_select').on('change', function() {
+        $('#priorita').prop('checked', $(this).val() === 'normal');
     });
 
     // Clear errors, inputs, and attachments when modal is closed
@@ -91,10 +104,8 @@ $(document).ready(function() {
     $('#disclaimer').on('change', function() {
         if ($(this).is(':checked')) {
             clearError();
-            sendButton.show();
-        } else {
-            sendButton.hide();
         }
+        setConsent($(this).is(':checked'));
     });
 
     // Screenshots input changed

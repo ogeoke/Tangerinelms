@@ -10135,6 +10135,51 @@ body.light-skin .dataTables_scrollBody table.dataTable thead th .dataTables_sizi
 .tr-retake p { margin: 0; color: #374151; }
 .tr-retake form { margin: 0; }
 
+/* help desk window (Support): the new look */
+#modal_helpdesk .hd-modal { border: 0; border-radius: 14px; overflow: hidden; box-shadow: 0 18px 50px rgba(15, 23, 42, .28); }
+#modal_helpdesk .hd-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; background: var(--color-primary); color: #fff; border: 0; }
+#modal_helpdesk .hd-title { display: flex; align-items: center; gap: 12px; }
+#modal_helpdesk .hd-title-icon { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 10px; background: rgba(255, 255, 255, .18); }
+#modal_helpdesk .hd-title-icon .lucide { width: 22px; height: 22px; }
+#modal_helpdesk .hd-header .modal-title { display: block; font-size: 18px; font-weight: 700; line-height: 1.2; color: #fff; }
+#modal_helpdesk .hd-subtitle { display: block; font-size: 13px; opacity: .85; color: #fff; }
+#modal_helpdesk .hd-close { margin: 0; padding: 0 6px; background: transparent; border: 0; color: #fff; font-size: 28px; line-height: 1; opacity: .85; cursor: pointer; }
+#modal_helpdesk .hd-close:hover { opacity: 1; }
+#modal_helpdesk .hd-body { padding: 20px; max-height: calc(100vh - 220px); overflow-y: auto; background: #fff; }
+#modal_helpdesk .hd-field { display: flex; flex-direction: column; gap: 6px; margin: 0 0 16px; min-width: 0; }
+#modal_helpdesk .hd-field > label { margin: 0; font-size: 13px; font-weight: 600; color: #1f2933; }
+#modal_helpdesk .hd-required { color: #b42318; }
+#modal_helpdesk .hd-row, #modal_helpdesk .hd-from { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; }
+#modal_helpdesk .hd-input { display: flex; align-items: center; gap: 10px; padding: 0 12px; height: 42px; border: 1px solid #cfd5db; border-radius: 10px; background: #fff; }
+#modal_helpdesk .hd-input:focus-within, #modal_helpdesk .hd-textarea:focus { border-color: var(--color-primary); box-shadow: 0 0 0 3px rgba(67, 102, 46, .18); outline: 0; }
+#modal_helpdesk .hd-input .lucide { width: 18px; height: 18px; color: #6b7680; flex: 0 0 auto; }
+#modal_helpdesk .hd-input input, #modal_helpdesk .hd-input select { flex: 1 1 auto; min-width: 0; height: 100%; padding: 0; border: 0; outline: 0; background: transparent; font-size: 14px; color: #1f2933; box-shadow: none; }
+#modal_helpdesk .hd-readonly { background: #f3f4f6; }
+#modal_helpdesk .hd-readonly input { color: #4a5560; }
+#modal_helpdesk .hd-textarea { width: 100%; padding: 10px 12px; border: 1px solid #cfd5db; border-radius: 10px; font-size: 14px; resize: vertical; min-height: 110px; }
+#modal_helpdesk .hd-hint { font-size: 12px; color: #6b7680; }
+#modal_helpdesk .hd-hidden { position: absolute; opacity: 0; width: 0; height: 0; pointer-events: none; }
+#modal_helpdesk .hd-attach { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 12px; border: 1px dashed #b8c0c8; border-radius: 10px; background: #fafbfc; }
+#modal_helpdesk .hd-attach-button { display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 8px 14px; border: 1px solid var(--color-primary); border-radius: 8px; background: #fff; color: var(--color-primary); font-weight: 600; font-size: 13px; cursor: pointer; }
+#modal_helpdesk .hd-attach-button:hover { background: #f3f8f0; }
+#modal_helpdesk .hd-attach-button .lucide { width: 16px; height: 16px; }
+#modal_helpdesk .hd-previews { display: flex; flex-wrap: wrap; gap: 10px; }
+#modal_helpdesk .hd-previews:empty { display: none; }
+#modal_helpdesk .hd-check { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 12px; font-size: 14px; font-weight: 400; color: #36414c; cursor: pointer; }
+#modal_helpdesk .hd-check input[type="checkbox"] { flex: 0 0 auto; width: 18px; height: 18px; margin-top: 2px; accent-color: var(--color-primary); cursor: pointer; }
+#modal_helpdesk .hd-consent { padding: 12px 14px; border: 1px solid #e3e6ea; border-radius: 10px; background: #f8faf7; }
+#modal_helpdesk .hd-footer { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 10px 12px; padding: 14px 20px; border-top: 1px solid #eef0f2; background: #fff; }
+#modal_helpdesk .hd-footer-note { margin-right: auto; font-size: 12px; color: #6b7680; }
+#modal_helpdesk .hd-btn { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 18px; border-radius: 10px; font-weight: 600; font-size: 14px; cursor: pointer; border: 1px solid transparent; }
+#modal_helpdesk .hd-btn .lucide { width: 16px; height: 16px; }
+#modal_helpdesk .hd-btn-primary { background: var(--color-primary); border-color: var(--color-primary); color: #fff; }
+#modal_helpdesk .hd-btn-primary:hover:not(:disabled) { filter: brightness(1.12); }
+#modal_helpdesk .hd-btn-primary:disabled { background: #c9d2c4; border-color: #c9d2c4; cursor: not-allowed; }
+#modal_helpdesk .hd-btn-secondary { background: #fff; border-color: #cfd5db; color: #36414c; }
+#modal_helpdesk .hd-btn-secondary:hover { background: #f3f4f6; }
+#modal_helpdesk .hd-footer .dialog_loading_msg { flex-basis: 100%; text-align: right; color: #4a5560; font-size: 13px; }
+@media (max-width: 575px) { #modal_helpdesk .hd-row, #modal_helpdesk .hd-from { grid-template-columns: minmax(0, 1fr); } #modal_helpdesk .hd-body { padding: 16px; } #modal_helpdesk .hd-footer-note { flex-basis: 100%; } }
+
 /* ------------------------------------------------------------------
    Messages (inbox, sent, read and write) in the new look
    ------------------------------------------------------------------ */

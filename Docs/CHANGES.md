@@ -10,6 +10,13 @@ Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type
 
 ## 2026-10-26
 
+### Help Desk window in the new look
+- **What.**
+  - **Help Desk window** (the Support / Help Desk button): redone like the other new screens. A green header with an icon and "Tell us what you need. We answer by e-mail."; the user name and e-mail as read-only boxes side by side; subject (required), phone (optional) and priority (a list: Normal or High) on a grid; the message with a hint (at least 10 characters); a dashed attach-screenshots box with a button and the picture previews; a tick to get a copy by e-mail; and the privacy tick in its own box. The **Send request button is now always shown** (it was hidden until the privacy box was ticked, so the window looked as if it could not be sent); it is greyed until the privacy box is ticked, and a note beside it says "Tick the privacy box to send." The window stacks to one column on a phone and scrolls inside when the screen is short. Nothing changed in what is sent (`priorita` is still on for normal and missing for high; the list sets it).
+- **Where.** `templates/standard/layout/appLms/helpdesk_modal.html.twig`, `helpdesk_modal.js` (send button greyed instead of hidden, priority list), `templates/standard/static/style_override.css` (`#modal_helpdesk .hd-*`).
+- **Database / audit log / texts.** None (the new sentences are English in the window, as the rest of it already was in part).
+- **Also fixed (found in the browser).** The old scripts `addons/jquery/helpdesk/helpdesk.js` and `helpdesk.min.js` still hid the Send request button when the window opened and until the privacy box was ticked, so the button was still missing. They no longer hide it; `helpdesk_modal.js` greys it until the box is ticked (checked: greyed with the note, green once the box is ticked). Those two files have no version in their address, so someone who opened the window before may need Ctrl+F5 once.
+
 ### Grade book (course report): new look, descriptions on every icon, and the faults found by clicking through it
 - **What.** The whole grade book was opened and every button, icon and page behind it was clicked (the full list is in the new `Docs/GRADEBOOK.md`). Result:
   - **Overview tab in the new look.** A card with a toolbar and a clean table; the words are no longer broken in the middle ("Tes t", "Marri age" came from an old rule `word-break: break-all`); yes/no marks as green and red dots; the action icons as buttons; the table scrolls inside its card on a phone. The **New activity** menu is a white drop-down in the LMS colours.

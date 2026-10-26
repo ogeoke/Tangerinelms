@@ -29,27 +29,31 @@ include __DIR__ . '/_nav.php';
     <?php if (!$suggestions): ?>
         <p class="tm-empty"><?= $e($t('There are no suggestions to approve.')) ?></p>
     <?php else: ?>
+        <form method="post" action="index.php?r=adm/talentmarketplace/decideskills" id="tm-bulk" class="tm-bulk">
+        <input type="hidden" name="token" value="<?= $e($token) ?>"><?= \Plugin\TalentMarketplace\Support\Csrf::signatureField() ?>
+        <div class="tm-bulkbar">
+            <span class="tm-hint" id="tm-bulk-count" data-one="<?= $e($t('{n} selected')) ?>"><?= $e($t('{n} selected', ['{n}' => '0'])) ?></span>
+            <button type="submit" name="decision" value="approve" class="forma-button forma-button--active" data-needs-selection disabled><?= $e($t('Approve selected')) ?></button>
+            <button type="submit" name="decision" value="reject" class="forma-button forma-button--border" data-needs-selection disabled><?= $e($t('Reject selected')) ?></button>
+        </div>
         <div class="tm-table-wrap"><table class="tm-table">
-            <thead><tr><th><?= $e($t('Skill')) ?></th><th><?= $e($t('Suggested competence')) ?></th><th><?= $e($t('Confidence')) ?></th><th></th></tr></thead>
+            <thead><tr><th class="tm-check"><input type="checkbox" id="tm-select-all" aria-label="<?= $e($t('Select all')) ?>" title="<?= $e($t('Select all')) ?>"></th><th><?= $e($t('Skill')) ?></th><th><?= $e($t('Suggested competence')) ?></th><th><?= $e($t('Confidence')) ?></th><th></th></tr></thead>
             <tbody>
             <?php foreach ($suggestions as $s): ?>
                 <tr>
+                    <td class="tm-check"><input type="checkbox" name="ids[]" value="<?= (int)$s['id'] ?>" class="tm-pick" aria-label="<?= $e($t('Select {skill}', ['{skill}' => $s['skill']])) ?>"></td>
                     <td><?= $e($s['skill']) ?></td>
                     <td><?= $e($s['competence']) ?></td>
                     <td><?= (int)$s['confidence'] ?>%</td>
                     <td class="tm-actions">
                         <?php foreach (['approve' => $t('Approve'), 'reject' => $t('Reject')] as $decision => $label): ?>
-                            <form method="post" action="index.php?r=adm/talentmarketplace/decideskill" class="tm-inline">
-                                <input type="hidden" name="token" value="<?= $e($token) ?>"><?= \Plugin\TalentMarketplace\Support\Csrf::signatureField() ?>
-                                <input type="hidden" name="id" value="<?= (int)$s['id'] ?>">
-                                <input type="hidden" name="decision" value="<?= $e($decision) ?>">
-                                <button type="submit" class="forma-button <?= $decision === 'approve' ? 'forma-button--active' : 'forma-button--border' ?>"><?= $e($label) ?></button>
-                            </form>
+                            <button type="submit" name="one" value="<?= (int)$s['id'] ?>:<?= $e($decision) ?>" class="forma-button <?= $decision === 'approve' ? 'forma-button--active' : 'forma-button--border' ?>" formnovalidate><?= $e($label) ?></button>
                         <?php endforeach; ?>
                     </td>
                 </tr>
             <?php endforeach; ?>
             </tbody>
         </table></div>
+        </form>
     <?php endif; ?>
 </div>

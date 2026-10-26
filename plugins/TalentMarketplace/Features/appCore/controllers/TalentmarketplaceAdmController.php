@@ -254,6 +254,28 @@ class TalentmarketplaceAdmController extends AdmController
         \Util::jump_to('index.php?r=adm/talentmarketplace/skills&msg=skilldone');
     }
 
+    /** one or several suggestions at once: the buttons of a row ("one" = id:decision) or the ticked rows (ids[] + decision) */
+    public function decideskills()
+    {
+        $this->need('manage', true);
+        $repo = new SkillMapRepository();
+        $pairs = [];
+        if (!empty($_POST['one']) && preg_match('/^(\d+):(approve|reject)$/', (string)$_POST['one'], $m)) {
+            $pairs[] = [(int)$m[1], $m[2] === 'approve'];
+        } else {
+            $approve = ($_POST['decision'] ?? '') === 'approve';
+            foreach (array_slice((array)($_POST['ids'] ?? []), 0, 200) as $id) {
+                if (is_scalar($id) && (int)$id > 0) {
+                    $pairs[] = [(int)$id, $approve];
+                }
+            }
+        }
+        foreach ($pairs as [$id, $approve]) {
+            $repo->decide($id, $approve, $this->userId());
+        }
+        \Util::jump_to('index.php?r=adm/talentmarketplace/skills&msg=skilldone');
+    }
+
     // ---- settings --------------------------------------------------------------------------------
 
     public function settings()

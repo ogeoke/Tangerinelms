@@ -30,6 +30,10 @@
 .tm-table tbody tr:hover td { background: var(--color-primary-selected, #D6ECDC); }
 .tm-table tbody tr:last-child td { border-bottom: 0; }
 .tm-actions { white-space: nowrap; }
+.tm-check { width: 1%; padding-right: 0 !important; }
+.tm-check input { accent-color: var(--color-primary, #006D43); width: 16px; height: 16px; cursor: pointer; }
+.tm-bulkbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 12px; }
+.tm-bulkbar .forma-button[disabled] { opacity: .5; cursor: not-allowed; }
 .tm-table td { white-space: nowrap; }
 .tm-table td:first-child { white-space: normal; min-width: 180px; }
 .tm-actions .forma-button, .tm-actions .tm-link { padding: 5px 12px; font-size: 12px; }
@@ -110,6 +114,7 @@
     .tm-table tr { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; margin-bottom: 12px; padding: 6px 12px; }
     .tm-table td { border-bottom: 1px solid #f3f4f6; padding: 8px 0; display: flex; gap: 12px; justify-content: space-between; align-items: flex-start; text-align: right; }
     .tm-table td:last-child { border-bottom: 0; }
+    .tm-table td.tm-check { width: 100%; padding-right: 0 !important; }
     .tm-table td[data-label]::before { content: attr(data-label); font-weight: 600; color: #3a4a57; text-align: left; flex: 0 0 38%; }
     .tm-table td > * { min-width: 0; overflow-wrap: anywhere; }
     .tm-actions { white-space: normal; justify-content: flex-start; flex-wrap: wrap; text-align: left; gap: 8px; }

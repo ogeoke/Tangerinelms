@@ -223,7 +223,7 @@ function notifyReportCreator($reportId) {
         }
         $recipients = array_unique($recipients);
 
-        $filePaths = unserialize($file_path);
+        $filePaths = unserialize($file_path, ['allowed_classes' => false]);
         $attachment = [];
         foreach($filePaths as $type => $file){
             $attachment[] = _files_. '/common/report/'. $file;

@@ -20,12 +20,12 @@ final class Version20260708000001 extends AbstractMigration
     public function up(Schema $schema): void
     {
         if(isMssql()){
-            if(!sql_column_exists('learning_aggregated_cert_assign', 'cert_template ')) {
-                $this->addSql("ALTER TABLE learning_aggregated_cert_assign ADD cert_template  NVARCHAR(MAX) NULL");
+            if(!sql_column_exists('learning_aggregated_cert_assign', 'cert_template')) {
+                $this->addSql("IF COL_LENGTH('learning_aggregated_cert_assign', 'cert_template') IS NULL ALTER TABLE learning_aggregated_cert_assign ADD cert_template NVARCHAR(MAX) NULL");
             }
         }
         else{
-            if(!sql_column_exists('learning_aggregated_cert_assign', 'cert_template ')) {
+            if(!sql_column_exists('learning_aggregated_cert_assign', 'cert_template')) {
                 $this->addSql("ALTER TABLE learning_aggregated_cert_assign ADD COLUMN cert_template  LONGTEXT  NULL");
             }
         }

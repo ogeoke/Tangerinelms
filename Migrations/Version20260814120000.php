@@ -23,7 +23,7 @@ final class Version20260814120000 extends AbstractMigration
     {
         if (isMssql()) {
             if (!sql_column_exists('core_rest_authentication', 'twofa_verified')) {
-                $this->addSql('ALTER TABLE core_rest_authentication ADD twofa_verified TINYINT NULL');
+                $this->addSql("IF COL_LENGTH('core_rest_authentication', 'twofa_verified') IS NULL ALTER TABLE core_rest_authentication ADD twofa_verified TINYINT NULL");
             }
         } else {
             if (!sql_column_exists('core_rest_authentication', 'twofa_verified')) {

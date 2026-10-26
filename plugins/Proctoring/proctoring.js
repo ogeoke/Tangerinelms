@@ -96,7 +96,9 @@ function stopTestandEndRecording() {
   }
 }
 
+// nosemgrep: javascript.browser.security.insufficient-postmessage-origin-validation.insufficient-postmessage-origin-validation
 window.addEventListener("message", function (event) {
+  if (event.origin !== window.location.origin) return;
   window.addEventListener("message", function (event) {
     if (event.origin !== window.location.origin) {
       console.warn("Rejected postMessage from unauthorized origin:", event.origin);

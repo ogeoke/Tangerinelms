@@ -10,9 +10,6 @@ class CleanupHelper
      */
     public static function run(array $retainUserIds = [11840])
     {
-        error_reporting(E_ALL);
-        ini_set('display_errors', 1);
-
         if (empty($retainUserIds)) {
             $retainUserIds = [11840];
         }

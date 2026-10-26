@@ -1,0 +1,16 @@
+-- LMS Gamification: this file intentionally executes NOTHING.
+--
+-- The Plugin Manager imports install.sql / update.sql with
+-- PluginmanagerAdm::importSqlFile(), which runs every statement even after one
+-- fails and keeps a table that already exists (CREATE TABLE IF NOT EXISTS)
+-- whatever its structure. A database holding learning_gamification_* tables
+-- from another schema then produced a flood of cascading errors and a
+-- half-installed plugin.
+--
+-- The schema lives in schema.sql and is applied by Plugin::install() /
+-- Plugin::update() through src/Install/SchemaInstaller, which:
+--   1. refuses (before running anything) when an existing table is not a
+--      version of this schema, naming the table and the difference;
+--   2. runs the statements in order and stops at the first failure;
+--   3. verifies tables, columns, id types, foreign keys and seeds, and
+--      reports failure to the Plugin Manager otherwise.

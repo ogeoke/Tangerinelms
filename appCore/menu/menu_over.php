@@ -309,7 +309,7 @@ function getAdminSidebar()
     $sidebar .= '
           <li class="header">Help & Support</li>
           <li title="Start Tour" class="sidebar-start-tour-item">
-              <a href="javascript:void(0);" onclick="if (typeof window.runSidebarHint === \'function\') { window.runSidebarHint(); } return false;">
+              <a href="javascript:void(0);" onclick="if (window.LmsTour) { window.LmsTour.replay(); } return false;">
                   <i data-lucide="globe"></i>
                   <span>Start Tour</span>
               </a>

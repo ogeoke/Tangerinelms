@@ -46,6 +46,7 @@ class JQueryLib
         'kinetic',
         'jquery-scrollTo',
         'enjoyhint',
+        'driver',
     ]; // malihu custom scrollbar
 
     public static $array_css_addons = ['table',    //  media query for table formatting
@@ -59,7 +60,8 @@ class JQueryLib
         'toastr',
         'select2',
         'select2-bootstrap4-theme',
-        'enjoyhint'
+        'enjoyhint',
+        'driver'
     ]; // malihu custom scrollbar
 
     public static function loadJQuery($which_version = '')
@@ -95,9 +97,7 @@ class JQueryLib
 
         $local_link .= Util::get_css(FormaLms\lib\Get::rel_path('base') . $tangerine_core_css, true);
 
-        $local_link .= Util::get_css("https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0", true);
-
-        $local_link .= Util::get_css("https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap", true);
+        $local_link .= Util::get_css(FormaLms\lib\Get::rel_path('base') . '/templates/standard/static/fonts/google/fonts.css', true);
 
         return $local_link;
     }
@@ -117,6 +117,12 @@ class JQueryLib
         return $local_link;
     }
 
+    /** Only the guided tour library chosen by TOUR_DRIVER is loaded. */
+    private static function isUnusedTourAddon($addon)
+    {
+        return in_array($addon, ['driver', 'enjoyhint'], true) && $addon !== EnvUtil::getTourDriver();
+    }
+
     public static function loadJsAddons($which_version, $exclude_addons = null, $single_addon = null)
     {
         if (!is_null($single_addon)) {
@@ -125,6 +131,9 @@ class JQueryLib
 
         $local_link = "\n\t\t";
         foreach (self::$array_js_addons as $a_addon_path) {
+            if (self::isUnusedTourAddon($a_addon_path)) {
+                continue;
+            }
             if (!$exclude_addons || (is_array($exclude_addons) && !in_array($a_addon_path, $exclude_addons, true))) {
                 $full_path = '/addons/' . self::_path . '/' . $a_addon_path . '/';
                 $addon_files = self::select_file($full_path, $which_version . '.js');
@@ -151,6 +160,9 @@ class JQueryLib
 
         $local_link = "\n\t\t";
         foreach (self::$array_css_addons as $a_addon_path) {
+            if (self::isUnusedTourAddon($a_addon_path)) {
+                continue;
+            }
             if (!$exclude_addons || (is_array($exclude_addons) && !in_array($a_addon_path, $exclude_addons, true))) {
                 $full_path = '/addons/' . self::_path . '/' . $a_addon_path . '/';
                 $addon_files = self::select_file($full_path, $which_version . '.css');

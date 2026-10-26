@@ -26,7 +26,7 @@ final class Version20261009000003 extends AbstractMigration
         $mssql = getDatabaseDriver() === 'mssql';
         if (!sql_column_exists('core_user', 'is_service_account')) {
             $this->addSql($mssql
-                ? 'ALTER TABLE core_user ADD is_service_account BIT NULL'
+                ? "IF COL_LENGTH('core_user', 'is_service_account') IS NULL ALTER TABLE core_user ADD is_service_account BIT NULL"
                 : 'ALTER TABLE core_user ADD COLUMN is_service_account TINYINT(1) UNSIGNED NULL');
         }
         if ($mssql) {

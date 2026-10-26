@@ -1661,6 +1661,17 @@ class EnvUtil
     }
 
     /**
+     * Guided tour library: 'driver' (Driver.js, the default) or 'enjoyhint', from TOUR_DRIVER.
+     * Any other value falls back to the default.
+     */
+    public static function getTourDriver(): string
+    {
+        $value = strtolower(trim((string) self::getEnv('TOUR_DRIVER')));
+
+        return $value === 'enjoyhint' ? 'enjoyhint' : 'driver';
+    }
+
+    /**
      * Read an environment flag using an explicit, safe boolean vocabulary.
      * Missing and invalid values return the supplied default.
      */

@@ -1271,6 +1271,7 @@ td.course_type {
 body .driver-popover {
     background-color: #fff;
     color: #000;
+    max-width: calc(100vw - 24px);
 }
 
 body .driver-popover .driver-popover-title,
@@ -1281,129 +1282,20 @@ body .driver-popover .driver-popover-footer-btn {
     color: #000;
 }
 
-/* Tour Guide Container & Stacking (Ensure tour appears above sidebar and headers) */
-.enjoyhint {
-    z-index: 99999 !important;
+/* "Skip tour" sits between the step counter and the Back/Next buttons as a quiet text link */
+body .driver-popover .driver-popover-skip-btn {
+    margin: 0 auto 0 12px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #6b7280;
+    font-size: 12px;
+    text-decoration: underline;
+    cursor: pointer;
 }
 
-.enjoyhint_disable_events {
-    z-index: 99998 !important;
-}
-
-/* Tour Guide Button Styling - White background, black text to improve readability */
-.enjoyhint_hide,
-.enjoyhint_next_btn.enjoyhint_hide,
-.enjoyhint_prev_btn.enjoyhint_hide,
-.enjoyhint_skip_btn.enjoyhint_hide,
-.enjoyhint_close_btn.enjoyhint_hide {
-    display: none !important;
-}
-
-.enjoyhint_next_btn,
-.enjoyhint_skip_btn,
-.enjoyhint_prev_btn,
-.enjoyhint_close_btn,
-.enjoyhint_btn {
-    position: absolute;
-    box-sizing: border-box !important;
-    border: 1px solid #d1d5db !important;
-    background: #ffffff !important;
-    background-color: #ffffff !important;
-    color: #000000 !important;
-    border-radius: 20px !important;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15) !important;
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
-    font-size: 14px !important;
-    font-weight: 600 !important;
-    line-height: 36px !important;
-    height: 38px !important;
-    padding: 0 16px !important;
-    min-width: 80px !important;
-    text-shadow: none !important;
-    letter-spacing: 0.3px !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    cursor: pointer !important;
-    transition: all 0.2s ease !important;
-    z-index: 100001 !important;
-}
-
-.enjoyhint_next_btn:hover,
-.enjoyhint_skip_btn:hover,
-.enjoyhint_prev_btn:hover,
-.enjoyhint_close_btn:hover,
-.enjoyhint_btn:hover {
-    color: #000000 !important;
-    background: #f3f4f6 !important;
-    background-color: #f3f4f6 !important;
-    border-color: #9ca3af !important;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2) !important;
-}
-
-.enjoyhint_next_btn:active,
-.enjoyhint_skip_btn:active,
-.enjoyhint_prev_btn:active,
-.enjoyhint_close_btn:active,
-.enjoyhint_btn:active {
-    background: #e5e7eb !important;
-    background-color: #e5e7eb !important;
-    color: #000000 !important;
-}
-
-.enjoyhint_close_btn {
-    width: 32px !important;
-    height: 32px !important;
-    min-width: 32px !important;
-    padding: 0 !important;
-    border-radius: 50% !important;
-    line-height: 1 !important;
-}
-
-.enjoyhint_close_btn::before,
-.enjoyhint_close_btn::after {
-    content: "" !important;
-    position: absolute !important;
-    width: 14px !important;
-    height: 2px !important;
-    background: #000000 !important;
-    background-color: #000000 !important;
-    top: 50% !important;
-    left: 50% !important;
-    border: none !important;
-}
-
-.enjoyhint_close_btn::before {
-    transform: translate(-50%, -50%) rotate(45deg) !important;
-}
-
-.enjoyhint_close_btn::after {
-    transform: translate(-50%, -50%) rotate(-45deg) !important;
-}
-
-@media (max-width: 768px) {
-    .enjoyhint_skip_btn {
-        display: inline-flex !important;
-    }
-
-    .enjoyhint_next_btn,
-    .enjoyhint_prev_btn,
-    .enjoyhint_skip_btn {
-        min-width: 72px !important;
-        height: 36px !important;
-        line-height: 34px !important;
-        font-size: 13px !important;
-        padding: 0 12px !important;
-        border-radius: 18px !important;
-    }
-
-    .enjoy_hint_label {
-        font-size: 15px !important;
-        max-width: calc(100vw - 32px) !important;
-        box-sizing: border-box !important;
-        padding: 14px 18px !important;
-        word-break: break-word !important;
-    }
+body .driver-popover .driver-popover-skip-btn:hover {
+    color: #000;
 }
 
 .list-group-item.node-treeview1 {
@@ -1535,30 +1427,6 @@ body .driver-popover .driver-popover-footer-btn {
 
 .sa-error-container {
     display: none !important;
-}
-
-.enjoy_hint_label,
-#enjoyhint_label {
-    background: #ffffff !important;
-    background-color: #ffffff !important;
-    color: #000000 !important;
-    padding: 16px 20px !important;
-    border-radius: 12px !important;
-    border: 1px solid #d1d5db !important;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.18) !important;
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
-    font-size: 14px !important;
-    font-weight: 500 !important;
-    line-height: 1.5 !important;
-    text-shadow: none !important;
-    z-index: 100000 !important;
-    max-width: 380px !important;
-}
-
-.enjoy_hint_label *,
-#enjoyhint_label * {
-    color: #000000 !important;
-    text-shadow: none !important;
 }
 
 .aside .icon.expand-icon {
@@ -7842,16 +7710,6 @@ input[type="text"].test-search-input::placeholder {
     color: var(--theme-heading);
 }
 
-
-/* Active element outline during EnjoyHint Tour */
-.theme-primary.dark-skin .enjoyhint-active-element,
-body.dark-skin .enjoyhint-active-element,
-html[data-theme="dark"] .enjoyhint-active-element {
-    outline: 2px solid #ffffff !important;
-    outline-offset: 3px !important;
-    box-shadow: 0 0 16px rgba(16, 185, 129, 0.8) !important;
-    border-radius: 6px;
-}
 
 /* ==========================================================================
    Modern LMS Menu Sidebar (General LMS & 1Gov Standard Column 2)

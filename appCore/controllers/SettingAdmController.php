@@ -78,6 +78,49 @@ class SettingAdmController extends AdmController
         );
     }
 
+    /**
+     * Disciplines that learners added from their CV, waiting for approval. This is the page the
+     * "DisciplineApproval" notification links to. Same permission as the rest of System Variables.
+     */
+    public function disciplineapprovalTask()
+    {
+        switch (FormaLms\lib\Get::req('result', DOTY_ALPHANUM, '')) {
+            case 'approved':
+                UIFeedback::info('The discipline was approved. It is now available to everyone.');
+                break;
+            case 'rejected':
+                UIFeedback::info('The discipline was rejected and removed. Profiles that used it were cleared.');
+                break;
+            case 'err':
+                UIFeedback::error('That discipline could not be updated. It may already have been approved or rejected.');
+                break;
+        }
+
+        $this->render('disciplineapproval', [
+            'pending' => \FormaLms\lib\CvImport\DisciplineApproval::listPending(),
+            'available' => \FormaLms\lib\CvImport\DisciplineApproval::isAvailable(),
+        ]);
+    }
+
+    /** Approve or reject one pending discipline (POST only; the form carries the request token). */
+    public function decidedisciplineTask()
+    {
+        $id = (int) FormaLms\lib\Get::req('id', DOTY_INT, 0);
+        $approver = (int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $result = 'err';
+
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+            $decision = FormaLms\lib\Get::req('decision', DOTY_ALPHANUM, '');
+            if ($decision === 'approve' && \FormaLms\lib\CvImport\DisciplineApproval::approve($id, $approver)) {
+                $result = 'approved';
+            } elseif ($decision === 'reject' && \FormaLms\lib\CvImport\DisciplineApproval::reject($id, $approver)) {
+                $result = 'rejected';
+            }
+        }
+
+        Util::jump_to('index.php?r=adm/setting/disciplineapproval&result=' . $result);
+    }
+
     public function savesysvariables()
     {
         $response = [

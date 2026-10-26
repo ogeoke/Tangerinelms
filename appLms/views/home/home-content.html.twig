@@ -1,5 +1,6 @@
 {% set hasRecommendations =
     (recentlyViewedCourses is not empty)
+    or (recommended_based_on_profile is not empty and recommended_based_on_profile.courselist is not empty)
     or (recommended_based_on_enrollment is not empty and recommended_based_on_enrollment.courselist is not empty)
     or (recommended_based_on_completed is not empty and recommended_based_on_completed.courselist is not empty)
     or (recommended_based_on_subscribed_users is not empty and recommended_based_on_subscribed_users.courselist is not empty)
@@ -20,6 +21,7 @@
             <p class="text-muted mb-4">
                 Recommendations are generated based on your learning activity.
                 Start a course or explore the catalogue to unlock personalized suggestions.
+                You can also <a href="index.php?r=lms/profile/show">add your skills and goals to your profile</a>, or upload your CV there.
             </p>
 
             <div class="d-flex justify-content-center gap-3 flex-wrap">
@@ -79,6 +81,23 @@
                 {% for course in recommended_based_on_completed.courselist %}
                     <div class="col-xs-12 col-sm-6 col-md-3 mycourses-list">
                         {% include 'elearning/partials/recommended-course-box.html.twig' with { 'course': course } %}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {# Recommended for your profile (skills to develop, learning interests, career goals) #}
+        {% if recommended_based_on_profile is not empty and recommended_based_on_profile.courselist is not empty %}
+            <h4 class="page-header course__last-visited col-xs-12" style="margin-top: 30px;">
+                <strong>
+                    Recommended based on your skills
+                </strong>
+            </h4>
+            <div class="clearfix row recommendation-row">
+                {% for course in recommended_based_on_profile.courselist %}
+                    <div class="col-xs-12 col-sm-6 col-md-3 mycourses-list">
+                        {% include 'elearning/partials/recommended-course-box.html.twig' with { 'course': course } %}
+                        <p class="small text-muted mt-1">{{ course.recommend_reason }}</p>
                     </div>
                 {% endfor %}
             </div>

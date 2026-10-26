@@ -1192,6 +1192,18 @@ class SettingAdm extends Model
                             </button>
                         </div><br><br>';
 
+        // disciplines that learners added from their CV wait here until an administrator approves them
+        $pendingBanner = '';
+        if (\FormaLms\lib\CvImport\DisciplineApproval::isAvailable() && (int) $regroup === \FormaLms\lib\CvImport\DisciplineApproval::parentId()) {
+            $pendingCount = count(\FormaLms\lib\CvImport\DisciplineApproval::listPending());
+            if ($pendingCount > 0) {
+                $pendingBanner = '<div class="alert alert-warning d-flex justify-content-between align-items-center">'
+                    . '<span><strong>' . $pendingCount . '</strong> discipline' . ($pendingCount === 1 ? '' : 's') . ' added from learners\' CVs '
+                    . ($pendingCount === 1 ? 'is' : 'are') . ' waiting for your approval.</span>'
+                    . '<a class="forma-button btn-sm" href="index.php?r=adm/setting/disciplineapproval">Review and approve</a></div>';
+            }
+        }
+
         $res = sql_query($query);
         $tableData = '
         <table class="table">
@@ -1208,14 +1220,16 @@ class SettingAdm extends Model
         if ($res && $this->db->num_rows($res) > 0) {
             $sno = 1;
             while ($records = $this->db->fetch_assoc($res)) {
+                $isPending = isset($records['status']) && $records['status'] === \FormaLms\lib\CvImport\DisciplineApproval::PENDING;
+                $pendingBadge = $isPending ? ' <span class="badge bg-warning text-dark">Pending approval</span>' : '';
                 $tableData .= '<tr>
                     <td>
                         ' . $sno++ . '
                     </td>
                     <td>' . $records['code'] . '</td>
-                    <td>' . $records['description'] . '</td>
+                    <td>' . $records['description'] . $pendingBadge . '</td>
                     <td>
-                        <button class="forma-button__action forma-edit" data-modal-title="Edit ' . $parentDesc . '" data-bs-toggle="modal" data-bs-target="#systemVariableModal" data-code=' . $records['code'] . ' data-desc=' . $records['description'] . ' data-href="ajax.adm_server.php?r=adm/setting/savesysvariables&parent_id=' . $regroup . '&id=' . $records['id'] . '"><i data-lucide="pencil"></i> <span>Edit</span></button>
+                        <button class="forma-button__action forma-edit" data-modal-title="Edit ' . $parentDesc . '" data-bs-toggle="modal" data-bs-target="#systemVariableModal" data-code="' . htmlspecialchars((string) $records['code'], ENT_QUOTES, 'UTF-8') . '" data-desc="' . htmlspecialchars((string) $records['description'], ENT_QUOTES, 'UTF-8') . '" data-href="ajax.adm_server.php?r=adm/setting/savesysvariables&parent_id=' . $regroup . '&id=' . $records['id'] . '"><i data-lucide="pencil"></i> <span>Edit</span></button>
                         <a class="forma-button__action forma-delete" href="ajax.adm_server.php?r=adm/setting/deletesysvariable&id=' . $records['id'] . '" onclick="return deleteItem(this);"><i data-lucide="trash-2"></i> Delete</a>
                     </td>
                 </tr>';
@@ -1230,7 +1244,7 @@ class SettingAdm extends Model
         $tableData .= '
                 </tbody>
             </table>';
-        echo $newButton . $tableData;
+        echo $newButton . $pendingBanner . $tableData;
         return;
     }
 

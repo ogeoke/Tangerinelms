@@ -29,6 +29,7 @@
         "symfony/serializer": "^5.4",
         "symfony/uid": "^5.3",
         "tecnickcom/tcpdf": "^6.3",
+        "smalot/pdfparser": "^2.0",
         "twig/extensions": "^1.5",
         "twig/string-extra": "^3.3",
         "twig/twig": "^v2.14",

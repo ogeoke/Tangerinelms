@@ -170,10 +170,27 @@ class HelperTool
                 "AND code IN($code) " :
                 "AND code IN('$code') ";
         } else {
-            $codeQuery = "";
+            // a full list (dropdowns): hide disciplines that are still waiting for approval, except the
+            // ones the current user added. A lookup by code is never filtered, so a profile can always
+            // show its own value.
+            $codeQuery = \FormaLms\lib\CvImport\DisciplineApproval::visibilityClause(
+                (int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(),
+                \FormaLms\lib\CvImport\DisciplineApproval::isAvailable()
+            );
         }
 
-        $query = "SELECT * FROM core_system_variables WHERE 1=1 $parentIdQuery $codeQuery ORDER BY parent_id, id";
+        // the lists are per tenant: a tenant sees its own values and the shared ones (no tenant), never another tenant's,
+        // and the main instance only sees the shared ones (like the System Variables admin screen)
+        $tenantQuery = '';
+        if (function_exists('getCurrentTenantId')) {
+            try {
+                $tenantQuery = \FormaLms\lib\CvImport\DisciplineApproval::tenantClause(getCurrentTenantId());
+            } catch (\Throwable $e) {
+                $tenantQuery = ''; // no session (a scheduled job): no tenant to scope to
+            }
+        }
+
+        $query = "SELECT * FROM core_system_variables WHERE 1=1 $parentIdQuery $codeQuery $tenantQuery ORDER BY parent_id, id";
 
         $res = $db->query($query);
 

@@ -37,6 +37,7 @@ config_secret($enc) === $secret || $fail('config_secret with env key');
 config_secret('plain') === 'plain' || $fail('plain values pass through');
 putenv('CONFIG_ENCRYPTION_KEY');
 putenv('CONFIG_KEY_FILE');
+unset($_SERVER['CONFIG_ENCRYPTION_KEY'], $_ENV['CONFIG_ENCRYPTION_KEY'], $_SERVER['CONFIG_KEY_FILE'], $_ENV['CONFIG_KEY_FILE']);
 $throws(static fn () => config_secret($enc)) || $fail('missing key must fail');
 
 $file = tempnam(sys_get_temp_dir(), 'key');

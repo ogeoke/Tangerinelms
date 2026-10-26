@@ -471,6 +471,34 @@ function hideLoadingModal() {
     document.body.classList.remove("loading-active");
 }
 
+// Calls back once the page has loaded, the loading overlay has stayed away for a short quiet period, and no other
+// tour is running. A tour therefore never opens behind a spinner or over another tour; waiting tours run in turn.
+window.whenPageReady = function (callback) {
+    const quietMs = 1200;
+    const giveUpAt = Date.now() + 30000;
+    let quietSince = null;
+
+    const check = function () {
+        // The overlay wait gives up after 30 seconds so a stuck spinner cannot block a tour forever
+        const overlayBusy = document.body.classList.contains("loading-active") && Date.now() < giveUpAt;
+        const tourBusy = document.body.classList.contains("driver-active");
+        if (overlayBusy || tourBusy) {
+            quietSince = null;
+            setTimeout(check, 200);
+            return;
+        }
+        if (quietSince === null) quietSince = Date.now();
+        if (Date.now() - quietSince < quietMs) {
+            setTimeout(check, 200);
+            return;
+        }
+        callback();
+    };
+
+    if (document.readyState === "complete") check();
+    else window.addEventListener("load", check, { once: true });
+};
+
 // Skeleton loading functions
 // function showSkeleton(elementId, skeletonType = 'default') {
 //   const container = document.getElementById(elementId);

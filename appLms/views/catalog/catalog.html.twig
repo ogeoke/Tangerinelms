@@ -54,19 +54,21 @@
 
         		userId = "{{ Util_getCurrentUserIdSt()|e('js') }}";
                 window.runCatalogHint = function () {
-                    const enjoyhint_instance = new EnjoyHint({});
+                    const catalogTour = window.driver.js.driver({
+                        steps: [
+                            {
+                                element: '.col-sm-3',
+                                popover: { description: 'Here is the filter for courses based on their categories.<br>Click "Next" to continue.' }
+                            },
+                            {
+                                element: '#div_course',
+                                popover: { description: 'Here you can find courses<br>to register or subscribe to.<br>Click on a course to continue.' }
+                            }
+                        ],
+                        skipMissingElement: true
+                    });
 
-                    const catalogHintSteps = [
-                        {
-                            'next .col-sm-3 #treeview1': 'Here is the filter for courses based on their categories.<br>Click "Next" to continue.',
-                        },
-                        {
-                            ' #div_course': 'Here you can find courses<br>to register or subscribe to.<br>Click on a course to continue.',
-                        }
-                    ];
-
-                    enjoyhint_instance.set(catalogHintSteps);
-                    enjoyhint_instance.run();
+                    catalogTour.drive();
                 };
 
                 // ===== Run Tour Once Per User =====

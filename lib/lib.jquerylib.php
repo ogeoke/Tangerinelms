@@ -46,6 +46,7 @@ class JQueryLib
         'kinetic',
         'jquery-scrollTo',
         'enjoyhint',
+        'driver',
     ]; // malihu custom scrollbar
 
     public static $array_css_addons = ['table',    //  media query for table formatting
@@ -59,7 +60,8 @@ class JQueryLib
         'toastr',
         'select2',
         'select2-bootstrap4-theme',
-        'enjoyhint'
+        'enjoyhint',
+        'driver'
     ]; // malihu custom scrollbar
 
     public static function loadJQuery($which_version = '')

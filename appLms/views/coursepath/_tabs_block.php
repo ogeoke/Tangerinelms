@@ -122,20 +122,27 @@
     }
 
   // ========= Onboarding Hint for Course Page =========
-    window.runCourseHint = function () {
-        const enjoyhint_instance = new EnjoyHint({});
+    window.runCourseHint = function (pageReady) {
+        if (!pageReady) {
+            window.whenPageReady(() => window.runCourseHint(true));
+            return;
+        }
+        const courseTour = window.driver.js.driver({
+            steps: [
+                {
+                    element: '#middlearea',
+                    popover: { description: 'Use these filters to narrow down your course view.' }
+                },
+                {
+                    element: '#div_course',
+                    advanceOnClick: true,
+                    popover: { description: 'Your filtered course list will appear here. Click on a course to view its details.', showButtons: ['previous', 'close'] }
+                }
+            ],
+            skipMissingElement: true
+        });
 
-        const courseHintSteps = [
-            {
-                'next #middlearea': 'Use these filters to narrow down your course view.',
-            },
-            {
-                'click #div_course': 'Your filtered course list will appear here. Click on a course to view its details.',
-            }
-        ];
-
-        enjoyhint_instance.set(courseHintSteps);
-        enjoyhint_instance.run();
+        courseTour.drive();
     };
 
     // Run only once PER USER

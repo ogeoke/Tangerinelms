@@ -203,7 +203,6 @@ class OneGovAuthService
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Authentication Error - 1Gov LMS</title>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&display=swap">
     <link rel="stylesheet" href="<?= $basePath ?>/templates/standard/static/main.min.css">
     <link rel="stylesheet" href="<?= $basePath ?>/templates/standard/static/style_override.css">
     <link rel="stylesheet" href="<?= $basePath ?>/templates/standard/custom/1gov.css">

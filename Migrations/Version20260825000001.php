@@ -21,6 +21,7 @@ final class Version20260825000001 extends AbstractMigration
     {
         if (isMssql()) {
             $this->addSql('
+                IF OBJECT_ID(\'core_subscription_package_user_ranges\', \'U\') IS NULL
                 CREATE TABLE core_subscription_package_user_ranges (
                     id INT IDENTITY(1,1) NOT NULL,
                     package_id INT NOT NULL,
@@ -33,7 +34,7 @@ final class Version20260825000001 extends AbstractMigration
                 )
             ');
             if (!sql_column_exists('core_tenant_subscriptions', 'user_range_id')) {
-                $this->addSql('ALTER TABLE core_tenant_subscriptions ADD user_range_id INT NULL');
+                $this->addSql("IF COL_LENGTH('core_tenant_subscriptions', 'user_range_id') IS NULL ALTER TABLE core_tenant_subscriptions ADD user_range_id INT NULL");
             }
         } else {
             $this->addSql('

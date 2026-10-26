@@ -21,7 +21,7 @@ final class Version20260304172238 extends AbstractMigration
     {
         if(isMssql()){
             if(!sql_column_exists('core_domain_configs', 'metadata')) {
-                $this->addSql("ALTER TABLE core_domain_configs ADD metadata NVARCHAR(MAX) NULL");
+                $this->addSql("IF COL_LENGTH('core_domain_configs', 'metadata') IS NULL ALTER TABLE core_domain_configs ADD metadata NVARCHAR(MAX) NULL");
             }
         }
         else{

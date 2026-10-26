@@ -95,9 +95,7 @@ class JQueryLib
 
         $local_link .= Util::get_css(FormaLms\lib\Get::rel_path('base') . $tangerine_core_css, true);
 
-        $local_link .= Util::get_css("https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0", true);
-
-        $local_link .= Util::get_css("https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap", true);
+        $local_link .= Util::get_css(FormaLms\lib\Get::rel_path('base') . '/templates/standard/static/fonts/google/fonts.css', true);
 
         return $local_link;
     }

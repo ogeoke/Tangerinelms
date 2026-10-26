@@ -25,7 +25,9 @@ final class Version20261021000001 extends AbstractMigration
 
         foreach (['core_deleted_user', 'learning_courseuser_deleted'] as $table) {
             if (!sql_column_exists($table, 'tenant_id')) {
-                $this->addSql("ALTER TABLE $table $add tenant_id $type");
+                $this->addSql(isMssql()
+                    ? "IF COL_LENGTH('$table', 'tenant_id') IS NULL ALTER TABLE $table $add tenant_id $type"
+                    : "ALTER TABLE $table $add tenant_id $type");
             }
         }
     }

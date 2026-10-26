@@ -21,7 +21,7 @@ final class Version20260529000001 extends AbstractMigration
     {
         if(isMssql()){
             if(!sql_column_exists('core_code_groups', 'tenant_id')) {
-                $this->addSql("ALTER TABLE core_code_groups ADD tenant_id NVARCHAR(255) NULL");
+                $this->addSql("IF COL_LENGTH('core_code_groups', 'tenant_id') IS NULL ALTER TABLE core_code_groups ADD tenant_id NVARCHAR(255) NULL");
             }
         }
         else{

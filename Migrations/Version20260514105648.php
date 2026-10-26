@@ -27,7 +27,7 @@ final class Version20260514105648 extends AbstractMigration
 
         foreach ($dbTables as $table) {
             if(isMssql()){
-                $this->addSql("ALTER TABLE $table ADD tenant_id INT NULL");
+                $this->addSql("IF COL_LENGTH('$table', 'tenant_id') IS NULL ALTER TABLE $table ADD tenant_id INT NULL");
             }else{
                 $this->addSql("ALTER TABLE $table ADD COLUMN tenant_id INT NULL");
             }

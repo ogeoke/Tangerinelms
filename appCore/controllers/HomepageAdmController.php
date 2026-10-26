@@ -324,6 +324,8 @@ class HomepageAdmController extends AdmController
                 $qrcode_url = FormaLms\lib\Get::req('qrcode_url', DOTY_MIXED, null);
                 $setupRes = Tangerine2FA::verifyFirstTime2FA($useridst, $otpcode, $user_secret);
                 if ($setupRes['success']) {
+                    // the sign-in is complete only now that the second factor is verified
+                    Events::trigger('core.user.logged_in', ['user' => $curUser, 'authenticated' => true, 'method' => 'otp']);
                     $pcm = new PrecompileLms();
 
                     $this->session->remove('validateotp');
@@ -355,6 +357,8 @@ class HomepageAdmController extends AdmController
 
                 if ($otpres['success']) {
                     Tangerine2FA::deleteOtp($useridst, $useremail);
+                    // the sign-in is complete only now that the second factor is verified
+                    Events::trigger('core.user.logged_in', ['user' => $curUser, 'authenticated' => true, 'method' => 'otp']);
                     $pcm = new PrecompileLms();
 
                     $this->session->remove('validateotp');
@@ -1469,6 +1473,9 @@ class HomepageAdmController extends AdmController
             }
         }
 
+        // A still-valid session of the same user is not a new sign-in.
+        $alreadySignedIn = \FormaLms\lib\FormaUser::getCurrentUser()->isLoggedIn();
+
         $user_manager = \FormaLms\lib\Forma::getAclManager();
 
         /**
@@ -1508,7 +1515,12 @@ class HomepageAdmController extends AdmController
         $user = new \FormaLms\lib\FormaUser($username, 'public_area');
         Lang::set($user->getUserPreference()->getLanguage());
 
-        switch ($this->model->saveUser($user)) {
+        $saved = $this->model->saveUser($user);
+        if (!$alreadySignedIn) {
+            Events::trigger('core.user.logged_in', ['user' => $user, 'authenticated' => true, 'method' => 'sso']);
+        }
+
+        switch ($saved) {
             case PWD_ELAPSED:
                 $session->set('must_renew_pwd', 1);
                 $redirection['req'] = 'lms/profile/renewalpwd';

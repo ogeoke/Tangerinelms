@@ -46,3 +46,6 @@ Docs/gamification-platform-plan-phases-1-4.md
 .codegpt
 dev/*
 tests/*
+# local-only (untracked)
+/Docs/
+/plugins/Gamification/tests/vendor/

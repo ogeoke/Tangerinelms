@@ -49,3 +49,4 @@ tests/*
 # local-only (untracked)
 /Docs/
 /plugins/Gamification/tests/vendor/
+/bin/config-secret-check.php

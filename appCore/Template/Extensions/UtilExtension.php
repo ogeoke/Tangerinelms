@@ -62,6 +62,9 @@ class UtilExtension extends \Twig\Extension\AbstractExtension
             new TwigFunction('Util_is1GovSource', function () {
                 return is1GovSource();
             }),
+            new TwigFunction('Util_getTourDriver', function () {
+                return \EnvUtil::getTourDriver();
+            }),
             new TwigFunction('Util_use1GovBranding', function () {
                 $appEnvironment = strtolower(trim((string) \EnvUtil::getEnv('APP_ENV')));
                 $isLocalEnvironment = in_array($appEnvironment, ['dev', 'development', 'local'], true);

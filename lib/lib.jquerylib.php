@@ -117,6 +117,12 @@ class JQueryLib
         return $local_link;
     }
 
+    /** Only the guided tour library chosen by TOUR_DRIVER is loaded. */
+    private static function isUnusedTourAddon($addon)
+    {
+        return in_array($addon, ['driver', 'enjoyhint'], true) && $addon !== EnvUtil::getTourDriver();
+    }
+
     public static function loadJsAddons($which_version, $exclude_addons = null, $single_addon = null)
     {
         if (!is_null($single_addon)) {
@@ -125,6 +131,9 @@ class JQueryLib
 
         $local_link = "\n\t\t";
         foreach (self::$array_js_addons as $a_addon_path) {
+            if (self::isUnusedTourAddon($a_addon_path)) {
+                continue;
+            }
             if (!$exclude_addons || (is_array($exclude_addons) && !in_array($a_addon_path, $exclude_addons, true))) {
                 $full_path = '/addons/' . self::_path . '/' . $a_addon_path . '/';
                 $addon_files = self::select_file($full_path, $which_version . '.js');
@@ -151,6 +160,9 @@ class JQueryLib
 
         $local_link = "\n\t\t";
         foreach (self::$array_css_addons as $a_addon_path) {
+            if (self::isUnusedTourAddon($a_addon_path)) {
+                continue;
+            }
             if (!$exclude_addons || (is_array($exclude_addons) && !in_array($a_addon_path, $exclude_addons, true))) {
                 $full_path = '/addons/' . self::_path . '/' . $a_addon_path . '/';
                 $addon_files = self::select_file($full_path, $which_version . '.css');

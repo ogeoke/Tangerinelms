@@ -52,28 +52,6 @@
                         $(".container-fluid").css("height", "auto");
                 }
 
-        		userId = "{{ Util_getCurrentUserIdSt()|e('js') }}";
-                window.runCatalogHint = function () {
-                    const catalogTour = window.driver.js.driver({
-                        steps: [
-                            {
-                                element: '.col-sm-3',
-                                popover: { description: 'Here is the filter for courses based on their categories.<br>Click "Next" to continue.' }
-                            },
-                            {
-                                element: '#div_course',
-                                popover: { description: 'Here you can find courses<br>to register or subscribe to.<br>Click on a course to continue.' }
-                            }
-                        ],
-                        skipMissingElement: true
-                    });
-
-                    catalogTour.drive();
-                };
-
-                // ===== Run Tour Once Per User =====
-                const catalogHintKey = `catalogHintSeen_${userId}`;
-
                 document.onreadystatechange = function () {
                     if (document.readyState === 'complete') {
 
@@ -137,11 +115,6 @@
                             window.enableLucideTreeview($treeview);
                         }
 
-
-                        if (userId && !localStorage.getItem(catalogHintKey)) {
-                            runCatalogHint();
-                            localStorage.setItem(catalogHintKey, 'true');
-                        }
                     }
                 };
 

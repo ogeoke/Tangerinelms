@@ -1,0 +1,1 @@
+-- 1.0.0 is the first version: nothing to update.

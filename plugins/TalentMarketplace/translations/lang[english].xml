@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<LANGUAGES>
+    <DATE>20261026</DATE>
+    <LANG id="english">
+        <lang_code>english</lang_code>
+        <lang_description>English</lang_description>
+        <lang_charset>utf-8</lang_charset>
+        <lang_browsercode>en</lang_browsercode>
+        <lang_direction>ltr</lang_direction>
+        <platform id="all">
+            <module id="menu">
+                <key id="talentmarketplace&amp;_TALENT_MARKETPLACE" attributes="" save_date="2026-10-26 00:00:00"><![CDATA[Talent Marketplace]]></key>
+                <key id="talentmarketplace&amp;_MANAGE" attributes="" save_date="2026-10-26 00:00:00"><![CDATA[Manage vacancies, skill links and settings]]></key>
+                <key id="talentmarketplace&amp;_REVIEW" attributes="" save_date="2026-10-26 00:00:00"><![CDATA[Review applications]]></key>
+                <key id="talentmarketplace&amp;_TALENTMARKETPLACE_ENABLED" attributes="" save_date="2026-10-26 00:00:00"><![CDATA[Talent Marketplace is on for employees]]></key>
+                <key id="talentmarketplace&amp;_TALENTMARKETPLACE_AI_WORDING" attributes="" save_date="2026-10-26 00:00:00"><![CDATA[Talent Marketplace: AI wording of explanations]]></key>
+                <key id="talentmarketplace&amp;_TALENTMARKETPLACE_SELF_THRESHOLD" attributes="" save_date="2026-10-26 00:00:00"><![CDATA[Level (%) a self-declared skill needs to count]]></key>
+                <key id="talentmarketplace&amp;_TALENTMARKETPLACE_WEIGHT_SELF" attributes="" save_date="2026-10-26 00:00:00"><![CDATA[Credit (%) of a self-declared skill]]></key>
+                <key id="talentmarketplace&amp;_TALENTMARKETPLACE_WEIGHT_UNKNOWN" attributes="" save_date="2026-10-26 00:00:00"><![CDATA[Credit (%) of an unknown skill in the "could reach" figure]]></key>
+                <key id="talentmarketplace&amp;_TALENTMARKETPLACE_EXPLAIN_PER_HOUR" attributes="" save_date="2026-10-26 00:00:00"><![CDATA[AI explanations an employee may ask for per hour]]></key>
+                <key id="talentmarketplace&amp;_TALENTMARKETPLACE_EXPLAIN_DAYS" attributes="" save_date="2026-10-26 00:00:00"><![CDATA[Days a stored AI explanation is kept]]></key>
+            </module>
+        </platform>
+    </LANG>
+</LANGUAGES>

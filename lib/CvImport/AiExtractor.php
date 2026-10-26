@@ -55,10 +55,12 @@ final class AiExtractor
             if (!class_exists('\PluginManager') || !\PluginManager::is_plugin_active('KnowledgeAssistant')) {
                 return null;
             }
-            if (!class_exists('\Plugin\KnowledgeAssistant\Support\Settings') || !\Plugin\KnowledgeAssistant\Support\Settings::enabled()) {
+            // the AI engine of the Knowledge AI Assistant: it holds the provider, key and model, counts the tokens against the monthly
+            // allowance and refuses the call when AI is switched off or the allowance is used (an AiException, caught below)
+            if (!class_exists('\Plugin\KnowledgeAssistant\Plugin') || !\Plugin\KnowledgeAssistant\Plugin::aiAvailable()) {
                 return null;
             }
-            $provider = (new \Plugin\KnowledgeAssistant\Ai\KnowledgeAiProviderFactory())->create();
+            $provider = (new \Plugin\KnowledgeAssistant\Core\Ai\ProviderFactory('cvimport'))->create();
 
             return $provider->isConfigured() ? $provider : null;
         } catch (\Throwable $e) {

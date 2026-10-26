@@ -1,0 +1,1 @@
+-- No schema changes are required when deactivateing the plugin.

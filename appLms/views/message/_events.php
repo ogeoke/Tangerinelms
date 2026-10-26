@@ -58,6 +58,25 @@
 
 				delDialog.render(document.body);
 				delDialog.show();
+
+				// the dialog in the new look (the same as the one of the calendar): an icon, a title, a line of explanation, and a red Delete button
+				YAHOO.util.Dom.addClass(delDialog.element, 'ev-dialog');
+				YAHOO.util.Dom.addClass(delDialog.element, 'ev-dialog-confirm');
+				delDialog.setHeader('<div class="ev-head"><span class="ev-head-icon"><i data-lucide="trash-2" aria-hidden="true"></i></span>'
+					+ '<div class="ev-head-text"><h3>Delete this message?</h3><p>It is removed from your list.</p></div></div>');
+				var ftButtons = delDialog.element.querySelectorAll('.ft button');
+				if (ftButtons.length > 1) {
+					ftButtons[0].textContent = "<?php echo Lang::t('_DEL', 'standard'); ?>";
+				}
+				var closeLink = delDialog.element.querySelector('.container-close');
+				if (closeLink && !closeLink.querySelector('i')) {
+					closeLink.innerHTML = '<i data-lucide="x" aria-hidden="true"></i>';
+					closeLink.setAttribute('aria-label', 'Close');
+				}
+				if (window.lucide && window.lucide.createIcons) {
+					window.lucide.createIcons();
+				}
+				if (delDialog.center) { delDialog.center(); }
 			});
 		};
 

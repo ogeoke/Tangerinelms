@@ -10134,3 +10134,97 @@ body.light-skin .dataTables_scrollBody table.dataTable thead th .dataTables_sizi
 .tr-retake { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0; }
 .tr-retake p { margin: 0; color: #374151; }
 .tr-retake form { margin: 0; }
+
+/* ------------------------------------------------------------------
+   Messages (inbox, sent, read and write) in the new look
+   ------------------------------------------------------------------ */
+.msg-page { max-width: 1100px; }
+.msg-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; margin: 0 0 14px; }
+.msg-tabs { display: flex; gap: 4px; border-bottom: 1px solid #e3e6ea; flex: 1 1 auto; }
+.msg-tabs a { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; color: #4a5560; text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px; font-weight: 500; }
+.msg-tabs a:hover { color: var(--color-primary); }
+.msg-tabs a.is-active { color: var(--color-primary); border-bottom-color: var(--color-primary); font-weight: 600; }
+.msg-tabs .lucide, .msg-compose-btn .lucide { width: 18px; height: 18px; }
+.msg-compose-btn { display: inline-flex; align-items: center; gap: 8px; margin: 0; text-decoration: none; }
+.msg-list { border: 1px solid #e3e6ea; border-radius: 12px; background: #fff; overflow: hidden; }
+.msg-row { display: flex; align-items: center; gap: 14px; padding: 14px 18px; border-bottom: 1px solid #eef0f2; }
+.msg-row:last-child { border-bottom: 0; }
+.msg-row:hover { background: #f8faf7; }
+.msg-row.is-unread { background: #f4f8f1; }
+.msg-state { display: inline-flex; width: 36px; height: 36px; flex: 0 0 36px; align-items: center; justify-content: center; border-radius: 50%; background: #eef0f2; color: #6b7680; }
+.msg-row.is-unread .msg-state { background: #e3f0e6; color: var(--color-primary); }
+.msg-state .lucide { width: 18px; height: 18px; }
+.msg-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.msg-from { font-size: 13px; color: #6b7680; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.msg-course { margin-left: 6px; padding: 1px 8px; border-radius: 10px; background: #eef0f2; font-size: 12px; }
+.msg-subject { font-size: 15px; color: #1f2933; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
+.msg-subject:hover { color: var(--color-primary); text-decoration: underline; }
+.msg-row.is-unread .msg-subject, .msg-row.is-unread .msg-from { font-weight: 700; color: #1f2933; }
+.msg-date { flex: 0 0 auto; font-size: 13px; color: #6b7680; white-space: nowrap; }
+.msg-attach { display: inline-flex; color: #6b7680; }
+.msg-attach .lucide { width: 18px; height: 18px; }
+.msg-actions { flex: 0 0 36px; display: inline-flex; justify-content: flex-end; }
+.msg-del { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border: 1px solid #d5d9de; border-radius: 8px; background: #fff; color: #6b7680; text-decoration: none; }
+.msg-del:hover { border-color: #b42318; color: #b42318; background: #fdf2f2; }
+.msg-del .lucide { width: 17px; height: 17px; }
+.msg-pill { display: inline-block; padding: 2px 10px; border-radius: 10px; font-size: 12px; font-weight: 600; background: #eef0f2; color: #374151; white-space: nowrap; }
+.msg-pill-danger { background: #fde8e8; color: #b42318; }
+.msg-pill-warning { background: #fff3d6; color: #9a6700; }
+.msg-pill-info { background: #e8f0fa; color: #1f4e8c; }
+.msg-empty { padding: 48px 20px; text-align: center; color: #6b7680; }
+.msg-empty .lucide { width: 34px; height: 34px; color: #a3acb5; }
+.msg-empty p { margin: 10px 0 0; }
+/* the read page */
+.msg-card { border: 1px solid #e3e6ea; border-radius: 12px; background: #fff; padding: 22px 24px; }
+.msg-card-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 0 0 12px; }
+.msg-card-title { margin: 0; font-size: 24px; font-weight: 600; color: #1f2933; line-height: 1.25; }
+.msg-meta { display: flex; flex-wrap: wrap; gap: 8px 32px; margin: 0 0 16px; padding: 0 0 16px; border-bottom: 1px solid #eef0f2; }
+.msg-meta dt { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: #6b7680; }
+.msg-meta dd { margin: 2px 0 0; color: #1f2933; }
+.msg-body { color: #1f2933; line-height: 1.6; overflow-wrap: anywhere; }
+.msg-attachment { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 18px 0 0; padding: 10px 14px; border: 1px solid #e3e6ea; border-radius: 8px; background: #f8faf7; }
+.msg-attachment .lucide { width: 18px; height: 18px; color: #6b7680; }
+.msg-attachment a { color: var(--color-primary); font-weight: 600; }
+.msg-card-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 0; padding-top: 16px; border-top: 1px solid #eef0f2; }
+.msg-card-actions .forma-button { display: inline-flex; align-items: center; gap: 8px; margin: 0; text-decoration: none; }
+.msg-card-actions .lucide { width: 18px; height: 18px; }
+/* the write page */
+.msg-compose { background: #fff; border: 1px solid #e3e6ea; border-radius: 12px; padding: 22px 24px; }
+.msg-compose .recipients { margin: 6px 0 18px; padding: 10px 14px; border: 1px solid #e3e6ea; border-radius: 8px; background: #f8faf7; }
+.msg-compose .form-control, .msg-compose input[type="text"], .msg-compose select { border-radius: 8px; }
+.msg-compose .form-line, .msg-compose .form_line_l { margin-bottom: 14px; }
+@media (max-width: 640px) {
+  .msg-row { flex-wrap: wrap; padding: 12px; gap: 8px 10px; }
+  .msg-date { order: 5; flex-basis: 100%; padding-left: 46px; }
+  .msg-actions { margin-left: auto; }
+  .msg-card, .msg-compose { padding: 16px; }
+  .msg-card-title { font-size: 20px; }
+}
+
+/* forum: new forum and change forum forms in the new look */
+.std_block.frm-page { max-width: 980px; }
+.frm-page form.std_form { padding: 6px 4px 2px; }
+.frm-page .form_elem { margin: 0; }
+.frm-page .form_line_l { margin: 0 0 18px; }
+.frm-page .form_line_l > p { margin: 0 0 6px; }
+.frm-page .form_line_l label.floating { margin: 0; font-size: 14px; font-weight: 600; color: #1f2933; }
+.frm-page .form-control.textfield, .frm-page input.textfield { width: 100%; max-width: 100%; height: 42px; padding: 0 12px; border: 1px solid #cfd5db; border-radius: 10px; font-size: 14px; background: #fff; }
+.frm-page .form-control.textfield:focus { border-color: var(--color-primary); box-shadow: 0 0 0 3px rgba(67, 102, 46, .18); outline: 0; }
+.frm-page .tox-tinymce { border: 1px solid #cfd5db !important; border-radius: 10px !important; overflow: hidden; }
+.frm-page .form_line_l label[for="all_threads_private"], .frm-page label[for="all_threads_private"] { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-weight: 600; cursor: pointer; }
+.frm-page input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--color-primary); cursor: pointer; }
+.frm-page .button_space, .frm-page .form_elem + div, .frm-page .std_form > div:last-child { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: center; margin-top: 8px; }
+.frm-page input[type="submit"], .frm-page button[type="submit"] { height: 40px; min-width: 110px; padding: 0 20px; border-radius: 10px; font-weight: 600; font-size: 14px; }
+.frm-page input[name="undo"], .frm-page button[name="undo"] { height: 40px; min-width: 110px; padding: 0 20px; border-radius: 10px; font-weight: 600; font-size: 14px; background: #fff !important; color: #36414c !important; border: 1px solid #cfd5db !important; margin: 0; }
+.frm-page input[name="undo"]:hover, .frm-page button[name="undo"]:hover { background: #f3f4f6 !important; }
+@media (max-width: 575px) { .frm-page input[type="submit"], .frm-page input[name="undo"] { flex: 1 1 100%; } }
+
+/* messages: the write form, labels above the fields */
+.msg-compose .form_line_l { display: block; float: none; width: 100%; margin: 0 0 16px; }
+.msg-compose .form_line_l p { margin: 0 0 6px; }
+.msg-compose label.floating { position: static; float: none; width: auto; margin: 0; font-weight: 600; font-size: 13px; color: #36414c; transform: none; }
+.msg-compose .form-control, .msg-compose select.form-control, .msg-compose input.textfield { width: 100%; height: 40px; padding: 8px 12px; border: 1px solid #cfd5db; border-radius: 8px; }
+.msg-compose select.form-control { max-width: 280px; }
+.msg-compose .text_bold { display: block; margin: 0 0 4px; font-weight: 600; font-size: 13px; color: #36414c; }
+.msg-compose .form_elem_button { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.msg-compose .form_elem_button .forma-button { margin: 0; }

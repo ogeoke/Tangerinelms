@@ -249,6 +249,29 @@ class MessageModule implements Accessible
         $this->getInbox();
     }
 
+    /** the folders (Inbox and Sent) as tabs, and the button to write a message (only for those who may write) */
+    private function msgTabs($active, $inbox_url, $outbox_url, $compose_url, $can_compose)
+    {
+        return '<div class="msg-top">'
+            . '<div class="msg-tabs" role="tablist">'
+            . '<a href="' . $inbox_url . '" class="' . ($active === 'inbox' ? 'is-active' : '') . '" title="The messages you received"><i data-lucide="inbox" aria-hidden="true"></i> Inbox</a>'
+            . '<a href="' . $outbox_url . '" class="' . ($active === 'outbox' ? 'is-active' : '') . '" title="The messages you sent"><i data-lucide="send" aria-hidden="true"></i> Sent</a>'
+            . '</div>'
+            . ($can_compose ? '<a href="' . $compose_url . '" class="forma-button msg-compose-btn" title="Write a new message"><i data-lucide="pencil-line" aria-hidden="true"></i> Compose</a>' : '')
+            . '</div>';
+    }
+
+    /** a small label for a message that is not of normal priority (nothing is shown for a normal one) */
+    private function msgPriorityPill($priority)
+    {
+        if ((int) $priority === 3 || (int) $priority === 0) {
+            return '';
+        }
+        list($img, $text, $color) = $this->decodePriority((int) $priority);
+
+        return '<span class="msg-pill msg-pill-' . $color . '" title="Priority of this message">' . $text . '</span>';
+    }
+
     public function getInbox()
     {
         require_once _lms_ . '/lib/lib.course.php';
@@ -333,110 +356,44 @@ class MessageModule implements Accessible
 
             list($tot_message) = $this->db->fetch_row(sql_query($query));
 
-            if(in_array($lg_user_level, $admin_Arr)){
-                $compose_link = ' <a href="'.$add_url.'" class="btn btn-danger w-p100 mb-30">Compose</a>';
-            }else{
-                $compose_link = '';
-            }
 
-        $output .= '
-        <div class="row mt-30">
-				<div class="col-xl-2 col-lg-4 col-12">'
-                    . $compose_link .
-
-				  '<div class="box">
-					<div class="box-header with-border">
-					  <h4 class="box-title border-0">Folders</h4>
-					  <ul class="box-controls pull-right">
-						<li><a class="box-btn-slide" href="#"></a></li>
-					  </ul>
-					</div>
-					<div class="box-body no-padding mailbox-nav">
-					  <ul class="nav nav-pills flex-column">
-						<li class="nav-item"><a class="nav-link active" href="'.$inbox_url.'"><i class="ion ion-ios-email-outline"></i> Inbox</a></li>
-						<li class="nav-item"><a class="nav-link" href="'.$outox_url.'"><i class="ion ion-paper-airplane"></i> Sent</a></li>
-					    </ul>
-					</div>
-					<!-- /.box-body-->
-				 </div>
-				  <!-- /. box-->
-				</div>
-				<!-- /.col -->
-                <div class="col-xl-10 col-lg-8 col-12">'
-                  .Form::openForm('inbox_tab_advice', $form_url)
-				  . '<div class="box">
-                        <div class="box-header with-border">
-                            <h4 class="box-title border-0">Inbox</h4>
-                            <!--<div class="box-controls pull-right">
-                                <div class="box-header-actions">
-                                '. $form_filter_inbox.'
-                                </div>
-                            </div>-->
-                        </div>
-                        <!-- /.box-header -->
-                        <div class="box-body">
-                        <div class="mailbox-messages inbox-bx">
-                            <div class="table-responsive">
-                                <table class="table table-hover table-striped">
-                                <tbody>';
-                                while (list($id_mess, $id_course, $sender, $posted, $attach, $title, $priority, $read) = sql_fetch_row($re_message)) {
-                                    $sender_info = $acl_man->getUser($sender, false);
-                                    $author = ($sender_info[ACL_INFO_LASTNAME] . $sender_info[ACL_INFO_FIRSTNAME] == '' ?
-                                                $acl_man->relativeId($sender_info[ACL_INFO_USERID]) :
-                                                $sender_info[ACL_INFO_LASTNAME] . ' ' . $sender_info[ACL_INFO_FIRSTNAME]);
-                                    list($img_priority, $text_priority, $color_priority) = self::decodePriority($priority);
-
-                                    $msg_priority = '<i data-lucide="circle-alert" class="text-' . $color_priority . '" title="' . $text_priority . '"></i>';
-                                    $readStatus = ($read == _MESSAGE_READED) ? '<i data-lucide="folder-open" title="' . Lang::t('_TITLE_READ') . '"></i>' : '<i data-lucide="folder-closed" title="' . Lang::t('_UNREAD') . '"></i>';
-                                    $read_url = $this->mvc_urls ? 'index.php?r=message/read&from=out&id_message=' . $id_mess : $um->getUrl('op=readmessage&from=out&id_message=' . $id_mess);
-                                    $authorName = $author . ' '
-                                    . (((!isset($_POST['msg_course_filter']) || ($_POST['msg_course_filter'] == false)) && $id_course != 0)
-                                            ? '[' . $course_list[$id_course] . ']'
-                                            : '');
-
-                                    $add_filter = '';
-                                    if (($_filter != '') && ($_filter != '0')) {
-                                        $add_filter = '&msg_course_filter=' . $_filter;
-                                    }
-
-                                    $del_url = $this->mvc_urls ? 'index.php?r=message/delete_message&from=out&id_message=' . $id_mess . $add_filter : $um->getUrl('op=delmessage&from=out&id_message=' . $id_mess . $add_filter);
-                                    if ($lg_user_level == ADMIN_GROUP_GODADMIN || $lg_user_level == ADMIN_GROUP_ADMIN) {
-                                        $del_msg = '<a id="_del_inbox_' . $id_mess . '" href="' . $del_url . '" class="forma-button__action forma-delete" title=""><i data-lucide="x"></i></a>';
-                                    }else{
-                                        $del_msg = '';
-                                    }
-                                    $output .= '<tr>
-                                    <td>'.$msg_priority.'</td>
-                                    <td>'.$readStatus.'</td>
-                                    <td>
-                                        <p class="mailbox-name mb-0 fs-16 fw-600">'.$authorName.'</p>
-                                        <a id="_title_inbox_' . $id_mess . '" class="mailbox-subject" href="'.$read_url.'" title="' . Lang::t('_READ_MESS') . '">' . $title . '</a>
-                                    </td>
-                                    <td>'.(!empty($attach) ? '<img src="' . getPathImage('fw') . mimeDetect($attach) . '" alt="' . Lang::t('_MIME') . '" />' : '').'</td>
-                                    <td>'.Format::date($posted).'</td>
-                                    <td>'.$del_msg.'</td>
-                                    <!--<td><a id="_del_inbox_' . $id_mess . '" href="' . $del_url . '" class="forma-button__action forma-delete" title=""><i data-lucide="x"></i></a></td>-->
-                                    </tr>';
-
-                                }
-
-                               $output .=' </tbody>
-                                </table>
-                            </div>
-                            <!-- /.table -->
-                        </div>
-                        <!-- /.mail-box-messages -->
-                        </div>
-                        <!-- /.box-body -->
-				    </div>
-				  <!-- /. box -->'
-                  . Form::closeForm() . '
-				</div>
-				<!-- /.col -->
-
-			  </div>
-        ';
-
+        $is_admin_level = in_array($lg_user_level, $admin_Arr);
+        $output .= '<div class="msg-page">'
+            . $this->msgTabs('inbox', $inbox_url, $outox_url, $add_url, $is_admin_level)
+            . Form::openForm('inbox_tab_advice', $form_url)
+            . '<div class="msg-list" role="list">';
+        $rows = 0;
+        while (list($id_mess, $id_course, $sender, $posted, $attach, $title, $priority, $read) = sql_fetch_row($re_message)) {
+            ++$rows;
+            $sender_info = $acl_man->getUser($sender, false);
+            $author = ($sender_info[ACL_INFO_LASTNAME] . $sender_info[ACL_INFO_FIRSTNAME] == '' ?
+                        $acl_man->relativeId($sender_info[ACL_INFO_USERID]) :
+                        $sender_info[ACL_INFO_LASTNAME] . ' ' . $sender_info[ACL_INFO_FIRSTNAME]);
+            $unread = $read != _MESSAGE_READED;
+            $read_url = $this->mvc_urls ? 'index.php?r=message/read&from=out&id_message=' . $id_mess : $um->getUrl('op=readmessage&from=out&id_message=' . $id_mess);
+            $course_label = ((!isset($_POST['msg_course_filter']) || ($_POST['msg_course_filter'] == false)) && $id_course != 0 && isset($all_courses[$id_course]))
+                ? ' <span class="msg-course" title="The course this message was sent in">' . $all_courses[$id_course] . '</span>' : '';
+            $add_filter = (($_filter_inbox != '') && ($_filter_inbox != '0')) ? '&msg_course_filter=' . $_filter_inbox : '';
+            $del_url = $this->mvc_urls ? 'index.php?r=message/delete_message&from=out&id_message=' . $id_mess . $add_filter : $um->getUrl('op=delmessage&from=out&id_message=' . $id_mess . $add_filter);
+            $del_msg = $is_admin_level
+                ? '<a id="_del_inbox_' . $id_mess . '" href="' . $del_url . '" class="msg-del forma-delete" title="Delete this message" aria-label="Delete this message"><i data-lucide="trash-2" aria-hidden="true"></i></a>'
+                : '';
+            $output .= '<div class="msg-row' . ($unread ? ' is-unread' : '') . '" role="listitem">'
+                . '<span class="msg-state" title="' . ($unread ? 'Not read yet' : 'Read') . '"><i data-lucide="' . ($unread ? 'mail' : 'mail-open') . '" aria-hidden="true"></i></span>'
+                . '<div class="msg-main">'
+                . '<span class="msg-from" title="Who sent this message">' . $author . $course_label . '</span>'
+                . '<a id="_title_inbox_' . $id_mess . '" class="msg-subject" href="' . $read_url . '" title="' . Lang::t('_READ_MESS') . '">' . $title . '</a>'
+                . '</div>'
+                . $this->msgPriorityPill($priority)
+                . (!empty($attach) ? '<span class="msg-attach" title="This message has a file attached"><i data-lucide="paperclip" aria-hidden="true"></i></span>' : '')
+                . '<span class="msg-date" title="When it was sent">' . Format::date($posted) . '</span>'
+                . '<span class="msg-actions">' . $del_msg . '</span>'
+                . '</div>';
+        }
+        if ($rows === 0) {
+            $output .= '<div class="msg-empty"><i data-lucide="inbox" aria-hidden="true"></i><p>You have no messages.</p></div>';
+        }
+        $output .= '</div>' . Form::closeForm() . '</div>';
         cout($output, 'content');
 
     }
@@ -548,126 +505,50 @@ class MessageModule implements Accessible
         $countres = sql_query($query);
         list($tot_message) = sql_fetch_row($countres);
         $admin_Arr =[ADMIN_GROUP_GODADMIN, ADMIN_GROUP_ADMIN];
-        if(in_array($lg_user_level, $admin_Arr)){
-            $compose_link = ' <a href="'.$add_url.'" class="btn btn-danger w-p100 mb-30">Compose</a>';
-        }else{
-            $compose_link = '';
+        $is_admin_level = in_array($lg_user_level, $admin_Arr);
+        $output .= '<div class="msg-page">'
+            . $this->msgTabs('outbox', $inbox_url, $outox_url, $add_url, $is_admin_level)
+            . Form::openForm('outbox_tab_advice', $form_url, false, $active_tab == 'outbox')
+            . '<div class="msg-list" role="list">';
+        $rows = 0;
+        while (list($id_mess, $posted, $attach, $title, $priority) = sql_fetch_row($re_message)) {
+            ++$rows;
+            $read_url = $this->mvc_urls ? 'index.php?r=message/read&from=out&id_message=' . $id_mess : $um->getUrl('op=readmessage&from=out&id_message=' . $id_mess);
+            $sql_receiver = "
+                SELECT muser.idUser
+                FROM %adm_message_user AS muser
+                WHERE muser.idMessage = '" . $id_mess . "' AND
+                    muser.idUser != '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "'";
+            $result_receiver = sql_query($sql_receiver);
+            $names = [];
+            while ($receiver = $this->db->fetch_array($result_receiver)) {
+                $message_user = $acl_man->getUser($receiver[0], false);
+                $names[] = $acl_man->relativeId($message_user[ACL_INFO_USERID]);
+            }
+            $cont_temp = $names ? implode(', ', $names) : '-';
+            $add_filter = (($_filter_outbox != '') && ($_filter_outbox != false)) ? '&msg_course_filter=' . $_filter_outbox : '';
+            $del_url = $this->mvc_urls
+                ? 'index.php?r=message/delete_message&id_message=' . $id_mess . '&out=out' . $add_filter
+                : $um->getUrl('op=delmessage&id_message=' . $id_mess . '&out=out' . $add_filter);
+            $del_msg = $is_admin_level
+                ? '<a id="_del_outbox_' . $id_mess . '" href="' . $del_url . '" class="msg-del forma-delete" title="Delete this message" aria-label="Delete this message"><i data-lucide="trash-2" aria-hidden="true"></i></a>'
+                : '';
+            $output .= '<div class="msg-row" role="listitem">'
+                . '<span class="msg-state" title="Sent"><i data-lucide="send" aria-hidden="true"></i></span>'
+                . '<div class="msg-main">'
+                . '<span class="msg-from" title="Who received this message">To: ' . $cont_temp . '</span>'
+                . '<a id="_title_inbox_' . $id_mess . '" class="msg-subject" href="' . $read_url . '" title="' . Lang::t('_READ_MESS') . '">' . $title . '</a>'
+                . '</div>'
+                . $this->msgPriorityPill($priority)
+                . (!empty($attach) ? '<span class="msg-attach" title="This message has a file attached"><i data-lucide="paperclip" aria-hidden="true"></i></span>' : '')
+                . '<span class="msg-date" title="When it was sent">' . Format::date($posted) . '</span>'
+                . '<span class="msg-actions">' . $del_msg . '</span>'
+                . '</div>';
         }
-        $output .= '
-        <div class="row mt-30">
-				<div class="col-xl-2 col-lg-4 col-12">'
-                    . $compose_link .
-
-				  '<div class="box">
-					<div class="box-header with-border">
-					  <h4 class="box-title border-0">Folders</h4>
-					  <ul class="box-controls pull-right">
-						<li><a class="box-btn-slide" href="#"></a></li>
-					  </ul>
-					</div>
-					<div class="box-body no-padding mailbox-nav">
-					  <ul class="nav nav-pills flex-column">
-						<li class="nav-item"><a class="nav-link" href="'.$inbox_url.'"><i class="ion ion-ios-email-outline"></i> Inbox</a></li>
-						<li class="nav-item"><a class="nav-link active" href="'.$outox_url.'"><i class="ion ion-paper-airplane"></i> Sent</a></li>
-					    </ul>
-					</div>
-					<!-- /.box-body -->
-				  </div>
-				  <!-- /. box -->
-				</div>
-				<!-- /.col -->
-				<div class="col-xl-10 col-lg-8 col-12">'
-                 . Form::openForm('outbox_tab_advice', $form_url,false,$active_tab == 'outbox')
-				  . '<div class="box">
-                        <div class="box-header with-border">
-                        <h4 class="box-title border-0">Outbox</h4>
-                            <!--<div class="box-controls pull-right">
-                            <div class="box-header-actions">
-                            '. $form_filter_outbox.'
-                            </div>
-                        </div>-->
-                        </div>
-                        <!-- /.box-header -->
-                        <div class="box-body">
-                        <div class="mailbox-messages inbox-bx">
-                            <div class="table-responsive">
-                                <table class="table table-hover table-striped">
-                                <tbody>';
-                                while (list($id_mess, $posted, $attach, $title, $priority) = sql_fetch_row($re_message)) {
-                                    list($img_priority, $text_priority, $color_priority) = self::decodePriority($priority);
-
-                                    $msg_priority = '<i data-lucide="circle-alert" class="text-' . $color_priority . '" title="' . $text_priority . '"></i>';
-
-                                    $read_url = $this->mvc_urls ? 'index.php?r=message/read&from=out&id_message=' . $id_mess : $um->getUrl('op=readmessage&from=out&id_message=' . $id_mess);
-
-                                    $del_url = $this->mvc_urls ? 'index.php?r=message/delete_message&from=out&id_message=' . $id_mess . $add_filter : $um->getUrl('op=delmessage&from=out&id_message=' . $id_mess . $add_filter);
-
-                                    $sql_receiver = "
-                                        SELECT muser.idUser
-                                        FROM %adm_message_user AS muser
-                                        WHERE muser.idMessage = '" . $id_mess . "' AND
-                                            muser.idUser != '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "'";
-
-                                    $result_receiver = sql_query($sql_receiver);
-                                    $counter_receiver = 0;
-                                    $cont_temp = '';
-                                    while ($receiver = $this->db->fetch_array($result_receiver)) {
-                                        if ($counter_receiver == 0) {
-                                            $message_user = $acl_man->getUser($receiver[0], false);
-                                            $username = $acl_man->relativeId($message_user[ACL_INFO_USERID]);
-                                            $cont_temp = $username;
-                                        } else {
-                                            $message_user = $acl_man->getUser($receiver[0], false);
-                                            $username = $acl_man->relativeId($message_user[ACL_INFO_USERID]);
-                                            $cont_temp .= ', ' . $username;
-                                        }
-                                        ++$counter_receiver;
-                                    }
-
-                                    $add_filter = '';
-                                    if (($_filter != '') && ($_filter != false)) {
-                                        $add_filter = '&msg_course_filter=' . $_filter;
-                                    }
-                                    $del_url = $this->mvc_urls
-                                        ? 'index.php?r=message/delete_message&id_message=' . $id_mess . '&out=out' . $add_filter
-                                        : $um->getUrl('op=delmessage&id_message=' . $id_mess . '&out=out' . $add_filter);
-                                    if ($lg_user_level == ADMIN_GROUP_GODADMIN || $lg_user_level == ADMIN_GROUP_ADMIN) {
-                                        $del_msg = '<a id="_del_outbox_' . $id_mess . '" href="' . $del_url . '" class="forma-button__action forma-delete" title=""><i data-lucide="x"></i></a>';
-                                    }else{
-                                        $del_msg = '';
-                                    }
-
-                                    $output .= '<tr>
-                                    <td>'.$msg_priority.'</td>
-                                    <td>
-                                        <p class="mailbox-name mb-0 fs-16 fw-600">'.$cont_temp.'</p>
-                                        <a id="_title_inbox_' . $id_mess . '" class="mailbox-subject" href="'.$read_url.'" title="' . Lang::t('_READ_MESS') . '">' . $title . '</a>
-                                    </td>
-                                    <td>'.(!empty($attach) ? '<img src="' . getPathImage('fw') . mimeDetect($attach) . '" alt="' . Lang::t('_MIME') . '" />' : '').'</td>
-                                    <td>'.Format::date($posted).'</td>
-                                    <td>'.$del_msg.'</td>
-                                    <!--<td><a id="_del_outbox_' . $id_mess . '" href="' . $del_url . '" class="forma-button__action forma-delete" title=""><i data-lucide="x"></i></a></td>-->
-                                    </tr>';
-
-                                }
-
-                               $output .=' </tbody>
-                                </table>
-                            </div>
-                            <!-- /.table -->
-                        </div>
-                        <!-- /.mail-box-messages -->
-                        </div>
-                        <!-- /.box-body -->
-				    </div>
-				  <!-- /. box -->'
-                  . Form::closeForm() . '
-				</div>
-				<!-- /.col -->
-
-			  </div>
-        ';
-
+        if ($rows === 0) {
+            $output .= '<div class="msg-empty"><i data-lucide="send" aria-hidden="true"></i><p>You have not sent any message.</p></div>';
+        }
+        $output .= '</div>' . Form::closeForm() . '</div>';
         cout($output, 'content');
 
     }
@@ -1200,7 +1081,7 @@ class MessageModule implements Accessible
         $output .=
             $this->messageGetTitleArea([$title_url => Lang::t('_MESSAGES'),
                 Lang::t('_SEND'), ], 'message')
-            . '<div class="std_block">';
+            . '<div class="std_block msg-page msg-compose">';
 
         if (isset($_POST['send'])) {
             // Validate required fields server-side
@@ -1461,7 +1342,7 @@ class MessageModule implements Accessible
             . Form::getTextfield(Lang::t('_SUBJECT'), 'message_subject', 'message[subject]', 255,
                 (isset($_POST['message']['subject']) ? $_POST['message']['subject'] : "$title"))
 
-            . Form::getDropdown(Lang::t('_PRIORITY'), 'message_priority', 'message[priority]', $prio_arr,
+            . Form::getDropdown(ucfirst(Lang::t('_PRIORITY')), 'message_priority', 'message[priority]', $prio_arr,
                 (isset($_POST['message']['priority']) ? $_POST['message']['priority'] : 3))
 
             . Form::getTextarea('Message', 'message_textof', 'message_textof',
@@ -1469,10 +1350,9 @@ class MessageModule implements Accessible
 
             . Form::getFilefield(Lang::t('_ATTACHMENT'), 'message_attach', 'message[attach]', 255)
             . Form::openButtonSpace()
-            . Form::getButton('back_recipients', 'back_recipients', Lang::t('_BACK'))
-
             . Form::getButton('sendbtn', 'send', Lang::t('_SEND'))
-            . Form::getButton('undo', 'undo', Lang::t('_UNDO'))
+            . Form::getButton('back_recipients', 'back_recipients', Lang::t('_BACK'), 'forma-button forma-button-v1')
+            . Form::getButton('undo', 'undo', Lang::t('_UNDO'), 'forma-button forma-button-v1')
             . Form::closeButtonSpace()
             . Form::closeForm()
             . '<script type="text/javascript">
@@ -1730,37 +1610,37 @@ class MessageModule implements Accessible
             : $um->getUrl('op=download&id_message=' . $idMessage);
 
         $output = '';
-        $output .=
-            $this->messageGetTitleArea($page_title, 'message')
-            . '<div class="std_block">'
-
-            . '<h2 class="message_title"><b>' . Lang::t('_TITLE') . ': </b>' . $title . '</h2>'
-            . '<br/>'
-            . '<p><b>' . Lang::t('_SENDER') . ' : </b>' . $author . '</p>'
-            . '<p><b>' . Lang::t('_DATE') . ' : </b>' . Format::date($posted) . '</p>'
-            . '<br/>'
-            . '<p><b>' . Lang::t('_TEXTOF') . '</b></p>'
-            . '<div>' . $textof . '</div>'
-            . '<br />'
-            . ($attach != ''
-                ? '<div class="message_attach"><span class="text_bold">' . Lang::t('_ATTACHMENT') . ' : </span>'
-                    . '<a href="' . $download_url . '">'
-                    . '<img src="' . getPathImage('fw') . mimeDetect($attach) . '" alt="' . Lang::t('_MIME') . '" />' . preg_replace('/^\d*_\d*_\d*_(.*)/is', '$1', $attach) . '</a></div>'
-                : '');
-        $sender_arr[$sender_info[ACL_INFO_IDST]] = $sender_info[ACL_INFO_IDST];
+        $pill = $this->msgPriorityPill($priority);
         if ($sender == \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()) {
             $reply_url = $this->mvc_urls
                     ? "index.php?r=message/add&id_forward=$idMessage"
                     : $um->getUrl("op=addmessage&id_forward=$idMessage");
-            $output .= '<p class="message_reply"><a href="' . $reply_url . '">' . Lang::t('_NEXT') . '</a></p>';
+            $reply_button = '<a href="' . $reply_url . '" class="forma-button" title="Write a new message that starts from this one"><i data-lucide="forward" aria-hidden="true"></i> Forward</a>';
         } else {
+            $sender_arr = [$sender_info[ACL_INFO_IDST] => $sender_info[ACL_INFO_IDST]];
             $reply_url = $this->mvc_urls
                     ? 'index.php?r=message/write&reply_recipients=' . urlencode(Util::serialize($sender_arr))
                     : $um->getUrl('op=writemessage&reply_recipients=' . urlencode(Util::serialize($sender_arr)));
-            $output .= '<p class="message_reply"><a href="' . $reply_url . '">' . Lang::t('_REPLY') . '</a></p>';
+            $reply_button = '<a href="' . $reply_url . '" class="forma-button" title="Write a reply to ' . htmlspecialchars($author, ENT_QUOTES, 'UTF-8') . '"><i data-lucide="reply" aria-hidden="true"></i> ' . Lang::t('_REPLY') . '</a>';
         }
-        $output .= '</div>';
-
+        $output .=
+            $this->messageGetTitleArea($page_title, 'message')
+            . '<div class="std_block msg-page">'
+            . '<article class="msg-card">'
+            . '<header class="msg-card-head"><h2 class="msg-card-title">' . $title . '</h2>' . $pill . '</header>'
+            . '<dl class="msg-meta">'
+            . '<div><dt>' . Lang::t('_SENDER') . '</dt><dd>' . $author . '</dd></div>'
+            . '<div><dt>' . Lang::t('_DATE') . '</dt><dd>' . Format::date($posted) . '</dd></div>'
+            . '</dl>'
+            . '<div class="msg-body">' . $textof . '</div>'
+            . ($attach != ''
+                ? '<div class="msg-attachment"><i data-lucide="paperclip" aria-hidden="true"></i> <span>' . Lang::t('_ATTACHMENT') . ':</span> '
+                    . '<a href="' . $download_url . '" title="Download this file">' . preg_replace('/^\d*_\d*_\d*_(.*)/is', '$1', $attach) . '</a></div>'
+                : '')
+            . '<footer class="msg-card-actions">' . $reply_button
+            . '<a href="' . $title_url . '" class="forma-button forma-button-v1" title="Go back to your messages">Back to messages</a></footer>'
+            . '</article>'
+            . '</div>';
         cout($output, 'content');
     }
 

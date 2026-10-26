@@ -45,9 +45,18 @@ class CoursereportLmsController extends LmsController
         ]);
     }
 
+    /** the style sheet of the grade book, for the pages behind it (the address carries the version of the file, so that a change reaches the browsers at once) */
+    protected function gradebookCss()
+    {
+        Util::get_css(FormaLms\lib\Get::rel_path('base') . '/appLms/views/coursereport/css/coursereport.css?v=' . filemtime(_lms_ . '/views/coursereport/css/coursereport.css'), true, true);
+    }
+
     public function init()
     {
         $this->idCourse = (int) $this->session->get('idCourse');
+
+        // getSubscribed() and getSubscribedInfo() are used by most of the actions of the grade book; without this some of them stopped with a fatal error (a blank page)
+        require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.course.php');
 
         /* @var Services_JSON json */
         $this->json = new Services_JSON();
@@ -519,8 +528,9 @@ class CoursereportLmsController extends LmsController
             'activities' => $results_activity,
         ];
 
-        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/appLms/views/coursereport/js/coursereport.js', true, true);
-        Util::get_css(FormaLms\lib\Get::rel_path('base') . '/appLms/views/coursereport/css/coursereport.css', true, true);
+        // the version of the file in the address, so that a changed file reaches the browsers at once
+        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/appLms/views/coursereport/js/coursereport.js?v=' . filemtime(_lms_ . '/views/coursereport/js/coursereport.js'), true, true);
+        Util::get_css(FormaLms\lib\Get::rel_path('base') . '/appLms/views/coursereport/css/coursereport.css?v=' . filemtime(_lms_ . '/views/coursereport/css/coursereport.css'), true, true);
 
         $this->render('coursereport', $ajaxResponse);
     }
@@ -689,12 +699,16 @@ class CoursereportLmsController extends LmsController
                 $student = [];
                 $student['name'] = $user_name;
 
-                // Get appropriate proctoring video
-                $userTest = reset($tests_score);
-                $proctoring_video_path = $userTest[$idst_user]['proctoring_video_path'] ?? false;
-                if($proctoring_video_path){
+                // the latest recording of the student in any test of the course (it used to look at the first test only, which is usually not the proctored one)
+                $videoTrack = 0;
+                foreach ($tests_score as $testScores) {
+                    if (!empty($testScores[$idst_user]['proctoring_video_path']) && (int) $testScores[$idst_user]['idTrack'] > $videoTrack) {
+                        $videoTrack = (int) $testScores[$idst_user]['idTrack'];
+                    }
+                }
+                if ($videoTrack > 0) {
                     // the recording is served by the Proctoring controller, which checks who asks and records who watched
-                    $student['proctoring_video'] = 'index.php?r=lms/proctoring/video&idTrack=' . (int) ($userTest[$idst_user]['idTrack'] ?? 0);
+                    $student['proctoring_video'] = 'index.php?r=lms/proctoring/video&idTrack=' . $videoTrack;
                 }
 
                 //get proctoring summary popup
@@ -908,14 +922,18 @@ class CoursereportLmsController extends LmsController
 
                                         $courseReportDetailValues[] = $value;
                                     }
-                                    $value = [
-                                        'icon' => 'proctoring-button',
-                                        'showIcon' => false,
-                                        'value' => '<button type="button" class="forma-button forma-button-v1 btn-proctoring-summary mt-3" title="Show Proctoring Violations" data-idtrack='.$tests_score[$info_report->getIdSource()][$idst_user]['idTrack'].'><i data-lucide="camera" aria-hidden="true"></i></button>',
-                                        'link' => 'javascript:void(0)',
-                                        'active' => false,
-                                    ];
-                                    $courseReportDetailValues[] = $value;
+                                    // the camera (violations of the attempt) only for a proctored test that the learner has attempted
+                                    $attemptTrack = (int) ($tests_score[$info_report->getIdSource()][$idst_user]['idTrack'] ?? 0);
+                                    if ($proctoringPlugin !== false && $attemptTrack > 0 && $proctoringPlugin->isProctoringEnabledForTest($info_report->getIdSource())) {
+                                        $value = [
+                                            'icon' => 'proctoring-button',
+                                            'showIcon' => false,
+                                            'value' => '<button type="button" class="gb-camera btn-proctoring-summary" title="Proctoring: see the violations recorded during this attempt" aria-label="Proctoring violations of this attempt" data-idtrack=' . $attemptTrack . '><i data-lucide="camera" aria-hidden="true"></i></button>',
+                                            'link' => 'javascript:void(0)',
+                                            'active' => false,
+                                        ];
+                                        $courseReportDetailValues[] = $value;
+                                    }
 
                                     $student['activities_results'][] = $courseReportDetailValues;
 
@@ -1223,8 +1241,16 @@ class CoursereportLmsController extends LmsController
 
     public function setVisibleInDetail()
     {
-        $idReport = FormaLms\lib\Get::pReq('idReport');
+        checkPerm('mod', true, $this->_mvc_name);
+        $idReport = (int) FormaLms\lib\Get::pReq('idReport');
         $show_in_detail = FormaLms\lib\Get::pReq('showInDetail', DOTY_INT, 0);
+        // only a line of the grade book of this course
+        [$own] = sql_fetch_row(sql_query('SELECT COUNT(*) FROM %lms_coursereport WHERE id_report = ' . $idReport . ' AND id_course = ' . (int) $this->idCourse));
+        if (!$own) {
+            echo $this->json->encode(['status' => 403, 'error' => 'Not a line of this grade book']);
+
+            return;
+        }
 
         $report = new ReportLms($idReport);
         $report->setShowInDetail(($show_in_detail === 1 ? true : false));
@@ -1245,17 +1271,56 @@ class CoursereportLmsController extends LmsController
         echo $this->json->encode($response);
     }
 
+    /**
+     * The order of the lines of the grade book, as the teacher dragged them: the places (sequence) the lines had are given again in the new order, so
+     * the lines that are not in the list (the final score) keep theirs.
+     */
+    public function saveOrder()
+    {
+        checkPerm('mod', true, $this->_mvc_name);
+        $ids = [];
+        foreach ((array) ($_POST['order'] ?? []) as $id) {
+            if (is_scalar($id) && ctype_digit((string) $id)) {
+                $ids[(int) $id] = (int) $id;
+            }
+        }
+        $ids = array_values($ids);
+        $ok = false;
+        if ($ids) {
+            $places = [];
+            $result = sql_query('SELECT id_report, sequence FROM %lms_coursereport WHERE id_course = ' . (int) $this->idCourse . ' AND id_report IN (' . implode(',', $ids) . ')');
+            while ($result && ($row = sql_fetch_assoc($result))) {
+                $places[(int) $row['id_report']] = (int) $row['sequence'];
+            }
+            if (count($places) === count($ids)) {
+                $sequences = array_values($places);
+                sort($sequences);
+                $ok = true;
+                foreach ($ids as $i => $id) {
+                    $ok = sql_query('UPDATE %lms_coursereport SET sequence = ' . $sequences[$i] . ' WHERE id_report = ' . $id . ' AND id_course = ' . (int) $this->idCourse) && $ok;
+                }
+            }
+        }
+        $this->_auditGradebook('Gradebook Column Moved', $ok ? 'Gradebook lines reordered' : 'Gradebook lines reorder failed', 'gradebook.reordered', [
+            'result' => $ok ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+            'context' => ['Lines' => count($ids)],
+        ]);
+        echo $this->json->encode(['status' => $ok ? 200 : 500]);
+    }
+
     public function testreport()
     {
+        // who may see the attempts of the learners: the people who may see the grade book (there was no check, and the numbers went into the query as sent)
+        checkPerm('view', true, $this->_mvc_name);
         require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.coursereport.php');
         require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.test.php');
 
-        $idTrack = FormaLms\lib\Get::gReq('idTrack');
-        $idTest = FormaLms\lib\Get::gReq('idTest');
+        $idTrack = (int) FormaLms\lib\Get::gReq('idTrack');
+        $idTest = (int) FormaLms\lib\Get::gReq('idTest');
 
-        $testName = FormaLms\lib\Get::gReq('testName');
+        $testName = htmlspecialchars((string) FormaLms\lib\Get::gReq('testName'), ENT_QUOTES, 'UTF-8');
 
-        $studentName = FormaLms\lib\Get::gReq('studentName');
+        $studentName = htmlspecialchars((string) FormaLms\lib\Get::gReq('studentName'), ENT_QUOTES, 'UTF-8');
 
         $lang = FormaLanguage::createInstance('coursereport', 'lms');
         $out = $GLOBALS['page'];
@@ -1314,7 +1379,7 @@ class CoursereportLmsController extends LmsController
 
     public function scormreport()
     {
-        $idTest = FormaLms\lib\Get::gReq('idTest');
+        $idTest = (int) FormaLms\lib\Get::gReq('idTest');
         checkPerm('view', true, $this->_mvc_name);
         require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.coursereport.php');
         require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.test.php');
@@ -1553,7 +1618,7 @@ class CoursereportLmsController extends LmsController
             $lang->def('_SHOW_ANSWER'),
             $lang->def('_DATE'),
             $lang->def('_COMMENTS'),
-            '<img src="' . getPathImage('lms') . 'standard/delete.png" alt="' . $lang->def('_RESET') . '" title="' . $lang->def('_RESET') . '" />',
+            '<img src="' . getPathImage('lms') . 'standard/delete.png" alt="Reset the attempt of a learner" title="Reset: deletes the attempt of a learner, so that they can take the test again" />',
         ];
         $tb->setColsStyle($type_h);
         $tb->addHead($cont_h);
@@ -1671,7 +1736,8 @@ class CoursereportLmsController extends LmsController
                     default:
                         $cont[] = '-';
                 }
-                if ($tests_score[$id_test][$idst_user]['score_status'] != 'not_comlete') {
+                // the answers, the date, the comment and the reset only for an attempt that is finished (the test was compared with the misspelt 'not_comlete', so they showed for every attempt)
+                if (!in_array($tests_score[$id_test][$idst_user]['score_status'], ['not_complete', 'doing'], true)) {
                     $cont[] = Form::getButton('view_anser_' . $idst_user, 'view_answer[' . $idst_user . ']', $lang->def('_SHOW_ANSWER'), 'button_nowh');
 
                     if ($chart_options->use_charts) {
@@ -1698,10 +1764,10 @@ class CoursereportLmsController extends LmsController
                     $cont[] = '<input 	class="reset_track"
 									type="image"
 									src="' . getPathImage('lms') . 'standard/delete.png"
-									alt="' . $lang->def('_RESET') . '"
+									alt="Reset the attempt of this learner"
 									id="reset_track_' . $idst_user . '"
 									name="reset_track[' . $idst_user . ']"
-									title="' . $lang->def('_RESET') . '" />';
+									title="Reset: delete the attempt of this learner, so that they can take the test again" />';
                 }
             } else {
                 $cont[] = '-'; //...
@@ -2402,6 +2468,11 @@ class CoursereportLmsController extends LmsController
             $this->model = new CoursereportLms($this->idCourse, $id_report, 'activity', '0');
 
             $info_report = $this->model->getCourseReports()[0];
+        }
+
+        // a report that does not exist (a wrong address) goes back to the grade book instead of stopping with a fatal error
+        if (empty($info_report)) {
+            Util::jump_to('index.php?r=lms/coursereport/coursereport');
         }
 
         $page_title = [
@@ -3555,6 +3626,7 @@ class CoursereportLmsController extends LmsController
 
         Util::get_js(FormaLms\lib\Get::rel_path('base') . '/appLms/views/coursereport/js/testquestion.js', true, true);
         Util::get_css(FormaLms\lib\Get::rel_path('base') . '/appLms/views/coursereport/css/testquestion.css', true, true);
+        $this->gradebookCss();
 
         $lang = FormaLanguage::createInstance('coursereport', 'lms');
 
@@ -4062,6 +4134,15 @@ class CoursereportLmsController extends LmsController
 
     public function showchart()
     {
+        checkPerm('view', true, $this->_mvc_name);
+        // the charts need the pChart library; without it the page stopped with a fatal error (a blank page)
+        if (!is_file(_base_ . '/appCore/addons/pchart/pChart/pData.class')) {
+            $GLOBALS['page']->setWorkingZone('content');
+            $GLOBALS['page']->add('<div class="std_block gb-sub"><div class="gb-card"><p class="gb-empty">The charts cannot be shown: the chart library (pChart) is not installed on this server.</p><p><a href="index.php?r=lms/coursereport/coursereport">Back to the grade book</a></p></div></div>', 'content');
+            $this->gradebookCss();
+
+            return;
+        }
         require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/test/charts.test.php');
 
         $idTest = FormaLms\lib\Get::req('id_test', DOTY_INT, -1);

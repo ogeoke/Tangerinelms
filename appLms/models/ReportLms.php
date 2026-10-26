@@ -237,7 +237,8 @@ class ReportLms extends Model
      */
     public function isShowToUserToString()
     {
-        return $this->useForFinal ? 'true' : 'false';
+        // it answered with the value of "use for final", so the form of an activity showed the wrong choice and saving it changed the setting
+        return $this->showToUser && $this->showToUser !== 'false' ? 'true' : 'false';
     }
 
     /**

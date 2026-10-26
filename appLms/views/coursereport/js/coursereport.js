@@ -337,7 +337,9 @@ window.CourseReport = (function ($) {
       });
     }
     _student += "</tr>";
-    if(student.proctoring_summary_modal){
+    // the window of the violations is made once (it was added again for each learner and each time the table was filled, so there were many of them,
+    // and the click on the camera was handled many times)
+    if(student.proctoring_summary_modal && !document.getElementById('proctoringSummaryDiv')){
       var proctoringSummaryDiv = document.createElement("div");
       proctoringSummaryDiv.id = 'proctoringSummaryDiv';
       proctoringSummaryDiv.innerHTML = student.proctoring_summary_modal;
@@ -357,7 +359,7 @@ window.CourseReport = (function ($) {
         table.columns.adjust();
       }, 2000);
 
-      $('body').on('click', '.btn-proctoring-summary', function(event) {
+      $('body').off('click.gbviolations').on('click.gbviolations', '.btn-proctoring-summary', function(event) {
         showLoadingModal('Loading proctoring violations.... please wait...');
         const modal = $("#proctoringViolationSummaryModal");
         var test_track = this.getAttribute('data-idtrack');
@@ -468,7 +470,8 @@ window.CourseReport = (function ($) {
       $table.append(buildStudentRow(elem));
     });
 
-    if (_editions) {
+    // an empty list of editions is still "true" in JavaScript: the edition filter showed up empty on every course
+    if (_editions && Object.keys(_editions).length > 0) {
       if (!$("select.js-editions-filter option").length) {
         $.each(_editions, function (i, elem) {
           $("select.js-editions-filter").append(
@@ -476,10 +479,14 @@ window.CourseReport = (function ($) {
           );
         });
       }
+      $(".js-editions-field").show();
       $("select.js-editions-filter").show();
     }
 
     // initDataTables();
+    if (window.lucide && lucide.createIcons) {
+      lucide.createIcons();
+    }
   };
 
   var initDataTables = function () {
@@ -593,6 +600,7 @@ window.CourseReport = (function ($) {
     clearPagination();
     clearDetailTable();
 
+    // the filter ("a" + id: round, "r" + id: recalculate) goes in the sixth place of loadUserData; it used to be sent as the edition filter, so nothing happened
     loadUserData(
       function (data) {
         userData = data;
@@ -600,6 +608,8 @@ window.CourseReport = (function ($) {
       },
       testData,
       false,
+      null,
+      null,
       filter,
     );
   };
@@ -618,6 +628,8 @@ window.CourseReport = (function ($) {
    */
   var clearDetailTable = function () {
     $(".js-details-table").empty();
+    // the windows of the recordings are made again with the rows, so the old ones go
+    $(".modal.proctoring-video").remove();
 
     $(".js-user-level-filter").attr("disabled", true);
     $(".js-user-level-filter").addClass("is-disabled");
@@ -649,11 +661,21 @@ window.CourseReport = (function ($) {
       beforeSend: function () {
         el.addClass("is-disabled");
       },
-      success: function () {
+      success: function (answer) {
         el.removeClass("is-disabled");
+        var _answer = {};
+        try {
+          _answer = typeof answer === "string" ? JSON.parse(answer) : answer;
+        } catch (e) {}
+        if (_answer.status && _answer.status !== 200) {
+          showGradebookMessage("This could not be saved.", true);
+          $('.js-set-detail-visibility[data-value="' + id + '"]').prop("checked", !state);
+        }
       },
       error: function (e) {
-        console.log(e);
+        el.removeClass("is-disabled");
+        showGradebookMessage("This could not be saved.", true);
+        $('.js-set-detail-visibility[data-value="' + id + '"]').prop("checked", !state);
       },
     });
   };
@@ -668,6 +690,20 @@ window.CourseReport = (function ($) {
     });
   };
 
+  /**
+   * a short message at the top of the grade book (it goes away by itself)
+   */
+  var showGradebookMessage = function (text, isError) {
+    $(".gb-message").remove();
+    var box = $('<div class="gb-message' + (isError ? " is-error" : "") + '" role="status"></div>').text(text);
+    $("body").append(box);
+    setTimeout(function () {
+      box.fadeOut(300, function () {
+        box.remove();
+      });
+    }, 3500);
+  };
+
   var setInteractions = function () {
     var fixHelper = function (e, ui) {
       ui.children().each(function () {
@@ -680,6 +716,29 @@ window.CourseReport = (function ($) {
       .sortable({
         handle: ".handle",
         helper: fixHelper,
+        // the new order is kept (it was only changed on the screen before)
+        update: function () {
+          var _order = $(".course-sortable tr[data-report]")
+            .map(function () {
+              return $(this).attr("data-report");
+            })
+            .get();
+          $.ajax({
+            type: "post",
+            url: "ajax.adm_server.php?r=lms/coursereport/saveOrder",
+            data: { order: _order },
+            success: function (answer) {
+              var _answer = {};
+              try {
+                _answer = typeof answer === "string" ? JSON.parse(answer) : answer;
+              } catch (e) {}
+              showGradebookMessage(_answer.status === 200 ? "The new order is saved." : "The order could not be saved.", _answer.status !== 200);
+            },
+            error: function () {
+              showGradebookMessage("The order could not be saved.", true);
+            },
+          });
+        },
       })
       .disableSelection();
 
@@ -722,8 +781,15 @@ window.CourseReport = (function ($) {
       fillActivitiesFilter();
     });
 
-    $(".js-finals-filter").on("click", function () {
+    $(".js-finals-filter").on("click", function (event) {
       var _selectedFilter;
+      var _question = $(this).hasClass("round-report")
+        ? "Round the final scores to whole numbers? The saved final scores are changed."
+        : "Calculate the final scores again from the scores and the weights of the activities? The saved final scores, also the ones typed by hand, are replaced.";
+      event.preventDefault();
+      if (!window.confirm(_question)) {
+        return;
+      }
 
       if ($(this).hasClass("round-report")) {
         _selectedFilter = "a" + $(this).attr("data-reportid");

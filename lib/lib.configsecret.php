@@ -9,6 +9,8 @@
  * The encryption key is NOT stored in the config file. It is read, in this order, from:
  *   1. the CONFIG_ENCRYPTION_KEY environment variable (base64 of 32 random bytes)
  *   2. the file named by the CONFIG_KEY_FILE environment variable (same content), kept outside the web root
+ *   3. the file named by a CONFIG_KEY_FILE constant, for servers that do not pass environment variables to PHP
+ *      (define('CONFIG_KEY_FILE', 'E:/secrets/lms.key'); in config.php before the first config_secret() call)
  *
  * Create a key and encrypt values with: php bin/config-secret
  */
@@ -85,6 +87,9 @@ class ConfigSecret
         }
 
         $file = self::env('CONFIG_KEY_FILE');
+        if ($file === '' && defined('CONFIG_KEY_FILE')) {
+            $file = trim((string) constant('CONFIG_KEY_FILE'));
+        }
         if ($file !== '') {
             $content = is_readable($file) ? file_get_contents($file) : false;
             if ($content === false || trim($content) === '') {
@@ -94,7 +99,7 @@ class ConfigSecret
             return $content;
         }
 
-        throw new RuntimeException('Config values are encrypted but no key is set: define CONFIG_ENCRYPTION_KEY or CONFIG_KEY_FILE in the server environment.');
+        throw new RuntimeException('Config values are encrypted but no key is set: define CONFIG_ENCRYPTION_KEY or CONFIG_KEY_FILE in the server environment, or define(\'CONFIG_KEY_FILE\', path) in config.php.');
     }
 
     private static function env(string $name): string

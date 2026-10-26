@@ -1837,7 +1837,7 @@ class KnowledgeService
             . 'JOIN knowledge_items ki ON ki.id = kit.knowledge_item_id'
             . $this->visibilitySql(true) . ' '
             . 'GROUP BY t.id, t.name, t.slug ORDER BY usage_count DESC, t.name ASC '
-            . sql_get_limit($limit, 0, false));
+            . sql_get_limit($limit, 0, true));
         if ($res) {
             while ($row = sql_fetch_assoc($res)) {
                 $rows[] = [
@@ -2460,7 +2460,7 @@ class KnowledgeService
             . 'GROUP BY ki.id, ki.title, ki.type '
             . 'HAVING SUM(ka.download_count) > 0 '
             . 'ORDER BY total_downloads DESC, ki.title ASC '
-            . sql_get_limit($limit, 0, false));
+            . sql_get_limit($limit, 0, true));
         if ($res) {
             while ($row = sql_fetch_assoc($res)) {
                 $rows[] = [
@@ -2506,7 +2506,7 @@ class KnowledgeService
             . 'WHERE 1=1' . $this->visibilitySql(true) . ' '
             . 'GROUP BY ki.id, ki.title, ki.type, ki.slug, ki.summary, ki.updated_at, c.name '
             . 'ORDER BY views DESC, ki.id DESC '
-            . sql_get_limit($limit, 0, false));
+            . sql_get_limit($limit, 0, true));
         if ($res) {
             while ($row = sql_fetch_assoc($res)) {
                 $rows[] = [
@@ -2535,7 +2535,7 @@ class KnowledgeService
             . $this->scopeAnd(KnowledgeTenantScope::viewsSql('kv')) . $this->scopeAnd($this->adminScope()) . ' '
             . 'GROUP BY ki.id, ki.title, ki.type '
             . 'ORDER BY total_views DESC, ki.title ASC '
-            . sql_get_limit($limit, 0, false));
+            . sql_get_limit($limit, 0, true));
         if ($res) {
             while ($row = sql_fetch_assoc($res)) {
                 $rows[] = [
@@ -2557,7 +2557,7 @@ class KnowledgeService
             . 'LEFT JOIN knowledge_categories c ON c.id = ki.category_id '
             . 'WHERE ' . $extraWhere . $this->visibilitySql(true) . ' '
             . 'ORDER BY ' . $orderBy . ' '
-            . sql_get_limit($limit, 0, false));
+            . sql_get_limit($limit, 0, true));
         if ($res) {
             while ($row = sql_fetch_assoc($res)) {
                 $rows[] = $this->normalizeItemRow($row);
@@ -2806,7 +2806,10 @@ class KnowledgeService
 
     private function like(string $value): string
     {
-        $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $value);
+        // MSSQL LIKE has no backslash escape (and the driver doubles backslashes); use bracket classes there.
+        $escaped = isMssql()
+            ? str_replace(['[', '%', '_'], ['[[]', '[%]', '[_]'], $value)
+            : str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $value);
 
         return $this->q('%' . $escaped . '%');
     }

@@ -1657,7 +1657,14 @@ class EnvUtil
         $filePath = $filePath ?: realpath(__DIR__ . "/../.env");
         $envData = self::parseEnv($filePath);
 
-        return $envData[$key] ?? false;
+        $value = $envData[$key] ?? false;
+        if (is_string($value) && strpos($value, 'enc:v1:') === 0) {
+            // Encrypted secret (see lib/lib.configsecret.php)
+            require_once __DIR__ . '/lib.configsecret.php';
+            $value = ConfigSecret::decrypt($value);
+        }
+
+        return $value;
     }
 
     /**

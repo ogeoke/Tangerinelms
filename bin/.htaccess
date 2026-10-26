@@ -2,3 +2,9 @@
  Order Allow,Deny
  Allow from all
 </FilesMatch>
+
+# Command-line tools for encrypted config values: never served over HTTP
+<FilesMatch "^config-secret(-check\.php)?$">
+ Order Allow,Deny
+ Deny from all
+</FilesMatch>

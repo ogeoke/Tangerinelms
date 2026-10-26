@@ -20,7 +20,7 @@ defined('IN_FORMA') or exit('Direct access is forbidden.');
  *   $cfg['db_pass'] = config_secret('enc:v1:...');
  * Create the value with `php bin/config-secret encrypt`. The key is never kept in this file: set
  * CONFIG_ENCRYPTION_KEY (or CONFIG_KEY_FILE, a path outside the web root) in the server environment.
- * Plain values keep working. See Docs/config-secrets.md.
+ * Plain values keep working.
  */
 require_once __DIR__ . '/lib/lib.configsecret.php';
 

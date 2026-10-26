@@ -407,7 +407,7 @@ class UsermanagementAdm extends Model implements Accessible
                 }
                 $query .= ' WHERE (1 = 1'
                     //." WHERE u.idst IN ( SELECT idstMember FROM %adm_group_members as gm WHERE gm.idst IN ( ".implode(",", $id_groups)." )  "// )
-                    . getTenantQuery('%adm_user','u','tenant_id',false)
+                    . (isSuperAdmin() ? '' : getTenantQuery('%adm_user','u','tenant_id',false))
                     . $queryUserFilter_1
                     . ($useSuspended ? '' : ' AND u.valid = 1 ') . ' '
                     . ($useAnonymous ? '' : " AND u.userid <> '/Anonymous' ") . ' ';
@@ -898,7 +898,7 @@ class UsermanagementAdm extends Model implements Accessible
                 )";
             }
         }
-        $filtered_query .= getTenantQuery('%adm_user','u','tenant_id',false);
+        $filtered_query .= (isSuperAdmin() ? '' : getTenantQuery('%adm_user','u','tenant_id',false));
         $filtered_query .= $userStatusFilter ;
         $res = sql_query($filtered_query) ?? [];
         $row = $this->db->fetch_row($res);

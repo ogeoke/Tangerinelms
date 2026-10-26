@@ -18,7 +18,7 @@ include __DIR__ . '/_nav.php';
     <p><strong><?= (int)$pending ?></strong> <?= $e($t('skills have no competence yet.')) ?></p>
     <?php if ($pending > 0): ?>
         <form method="post" action="index.php?r=adm/talentmarketplace/suggestskills">
-            <input type="hidden" name="token" value="<?= $e($token) ?>">
+            <input type="hidden" name="token" value="<?= $e($token) ?>"><?= \Plugin\TalentMarketplace\Support\Csrf::signatureField() ?>
             <button type="submit" class="forma-button forma-button--active"<?= $aiAvailable ? '' : ' disabled' ?>><?= $e($t('Suggest competences with AI')) ?></button>
             <?php if (!$aiAvailable): ?><span class="tm-hint"><?= $e($t('AI is not available right now.')) ?></span><?php endif; ?>
             <p class="tm-hint"><?= $e($t('Only the skill names and the names of your competences are sent. Up to 60 skills at a time.')) ?></p>
@@ -40,7 +40,7 @@ include __DIR__ . '/_nav.php';
                     <td class="tm-actions">
                         <?php foreach (['approve' => $t('Approve'), 'reject' => $t('Reject')] as $decision => $label): ?>
                             <form method="post" action="index.php?r=adm/talentmarketplace/decideskill" class="tm-inline">
-                                <input type="hidden" name="token" value="<?= $e($token) ?>">
+                                <input type="hidden" name="token" value="<?= $e($token) ?>"><?= \Plugin\TalentMarketplace\Support\Csrf::signatureField() ?>
                                 <input type="hidden" name="id" value="<?= (int)$s['id'] ?>">
                                 <input type="hidden" name="decision" value="<?= $e($decision) ?>">
                                 <button type="submit" class="forma-button <?= $decision === 'approve' ? 'forma-button--active' : 'forma-button--border' ?>"><?= $e($label) ?></button>

@@ -37,6 +37,7 @@ class TalentmarketplaceLmsController extends LmsController
             exit('The Talent Marketplace is not available.');
         }
         \Util::get_css(\FormaLms\lib\Get::rel_path('base') . '/plugins/TalentMarketplace/assets/talentmarketplace.css?v=' . (int)filemtime(_plugins_ . '/TalentMarketplace/assets/talentmarketplace.css'), true, true);
+        \Util::get_js(\FormaLms\lib\Get::rel_path('base') . '/plugins/TalentMarketplace/assets/talentmarketplace.js?v=' . (int)filemtime(_plugins_ . '/TalentMarketplace/assets/talentmarketplace.js'), true, true, 'text/javascript', 'defer');
     }
 
     public function viewPath()

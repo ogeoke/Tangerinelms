@@ -130,21 +130,34 @@ class Plugin extends \FormaPlugin
             array_filter([$acl->getGroupST(ADMIN_GROUP_GODADMIN)])
         );
         // the employees' page, in the learner area
-        self::addGlobalMenu(
+        self::addMenu(
             [
                 'name' => '_TALENT_MARKETPLACE',
                 'idParent' => null,
                 'ofPlatform' => 'lms',
                 'image' => '<i data-lucide="briefcase"></i>',
             ],
-            ['moduleName' => 'talentmarketplace', 'defaultName' => '_TALENT_MARKETPLACE', 'associatedToken' => 'view', 'mvcPath' => 'lms/talentmarketplace/show', 'ofPlatform' => 'lms']
+            ['moduleName' => 'talentmarketplace', 'defaultName' => '_TALENT_MARKETPLACE', 'associatedToken' => 'view', 'mvcPath' => 'lms/talentmarketplace/show', 'ofPlatform' => 'lms'],
+            array_filter([$acl->getGroupST('/framework/level/godadmin'), $acl->getGroupST('/framework/level/admin'), $acl->getGroupST('/framework/level/user')])
         );
-        self::ensureLmsMenuAudience();
     }
 
+    /**
+     * Activation and update: the learner entry is there for every kind of user (godadmin, admin, learner). Safe to run again: only the missing members are added.
+     */
     private static function ensureLmsMenuAudience(): void
     {
-        \CoreMenu::grantMenuToEveryone('lms', 'talentmarketplace', 'view', self::getID());
+        $acl = \FormaLms\lib\Forma::getAclManager();
+        $role = $acl->getRole(false, '/lms/course/public/talentmarketplace/view');
+        if (empty($role)) {
+            return;   // the entry is made by registerMenus
+        }
+        foreach (['/framework/level/godadmin', '/framework/level/admin', '/framework/level/user'] as $group) {
+            $idst = $acl->getGroupST($group);
+            if ($idst && !in_array($idst, (array) $acl->getRoleMembers($role[0]), true)) {
+                $acl->addToRole($role[0], $idst);
+            }
+        }
     }
 
     /** name => [type, length, default, sequence] */

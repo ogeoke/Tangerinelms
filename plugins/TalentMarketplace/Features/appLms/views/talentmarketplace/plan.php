@@ -27,7 +27,7 @@ include __DIR__ . '/_nav.php';
                     <td><?= $i['enrolment_status'] === null ? $e($t('Not enrolled yet')) : $e($progress[(int)$i['enrolment_status']] ?? $t('Enrolled')) ?></td>
                     <td class="tm-actions">
                         <form method="post" action="index.php?r=lms/talentmarketplace/removeplan" class="tm-inline">
-                            <input type="hidden" name="token" value="<?= $e($token) ?>">
+                            <input type="hidden" name="token" value="<?= $e($token) ?>"><?= \Plugin\TalentMarketplace\Support\Csrf::signatureField() ?>
                             <input type="hidden" name="item_id" value="<?= (int)$i['id'] ?>">
                             <button type="submit" class="forma-button forma-button--border"><?= $e($t('Remove')) ?></button>
                         </form>

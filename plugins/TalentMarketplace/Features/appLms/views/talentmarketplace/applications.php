@@ -33,7 +33,7 @@ include __DIR__ . '/_nav.php';
             </ol>
             <?php if (in_array($a['status'], ['submitted', 'in_review', 'shortlisted', 'selected'], true)): ?>
                 <form method="post" action="index.php?r=lms/talentmarketplace/withdraw" onsubmit="return confirm('<?= $e($t('Withdraw this application?')) ?>');">
-                    <input type="hidden" name="token" value="<?= $e($token) ?>">
+                    <input type="hidden" name="token" value="<?= $e($token) ?>"><?= \Plugin\TalentMarketplace\Support\Csrf::signatureField() ?>
                     <input type="hidden" name="application_id" value="<?= (int)$a['id'] ?>">
                     <button type="submit" class="forma-button forma-button--border"><?= $e($t('Withdraw')) ?></button>
                 </form>

@@ -10,6 +10,14 @@ Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type
 
 ## 2026-10-26
 
+### Talent Marketplace: first run in the real LMS, four fixes
+- **What.** The plugin was run for the first time inside the LMS. (1) Activation crashed: it called two menu methods that do not exist (`addGlobalMenu`, `grantMenuToEveryone`); it now uses `addMenu` and adds the learner entry for the god admin, admin and learner groups (safe to run again). (2) Every form signed the person out: the LMS refuses a POST without its own `authentic_request` signature, so all 13 forms now carry it (`Csrf::signatureField()`). (3) Phone layout: tables become cards on a phone, the stylesheet uses the LMS green (`var(--color-primary)`), and the employee pages load the script that labels the card rows. (4) A vacancy title was escaped twice in the breadcrumb.
+- **Where.** `plugins/TalentMarketplace/Plugin.php`, `src/Support/Csrf.php`, `assets/talentmarketplace.css` and `.js`, the views of `Features/appCore` and `Features/appLms`, `TalentmarketplaceLmsController.php`.
+- **Database.** None. **Audit log.** None. **Texts.** None.
+- **Go-live.** Install or update the plugin in the Plugin Manager (activation adds the learner menu members); run the Migrations of the CV import first (`Version20261008000001`, `20261009000001`, `20261010000001`, `20261010000002`).
+- **Tested.** In the browser as the god admin (acting as the employee too): settings, vacancy create/publish, role-changed notice, match, apply, shortlist/select/decline with e-mail in Mailpit, places, AI draft and explanation with a pretend AI and the allowance fallback, phone layout. Unit and integration tests pass. **Not tested:** a second company, the AI Usage screen, dark mode, a non-admin account, MSSQL.
+
+
 ### Notifications of the Proctoring and AI plugins are events of the Event Manager
 - **What.** Until now these plugins built their e-mails and sent them straight through the mailer, so nothing about them showed in *Settings > Event manager*. Now **every notification we built is an event of the Event Manager** (8 events), listed there with who receives it, and switched on or off there; each has a **mail template** (Admin > E-mail templates) an administrator can reword (the words in square brackets are filled in; until a template exists the text written in the plugin is used); the name of each event is a key of the Language management (module *event_manager*). The recipients are users (their e-mail, language and channel are used), not addresses written in the code.
   - **Proctoring (5):** *summary of a test that is over (CSV file)*, *a test attempt was ended and failed (to the learner)*, *recordings will be deleted soon*, *recording space is filling up or full*, *a problem for the platform (jobs failed, a client has no space)*.

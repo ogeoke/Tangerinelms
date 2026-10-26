@@ -22,6 +22,19 @@ final class Csrf
         return ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && $sent !== '' && hash_equals(self::token(), $sent);
     }
 
+    /**
+     * The LMS itself refuses any POST that does not carry its own request signature (Util::checkSignature) and signs the person out, so every form carries it too.
+     * Empty outside the LMS (the tests).
+     */
+    public static function signatureField(): string
+    {
+        if (!class_exists('\Util') || !method_exists('\Util', 'getSignature')) {
+            return '';
+        }
+
+        return '<input type="hidden" name="authentic_request" value="' . Text::h((string) \Util::getSignature()) . '">';
+    }
+
     /** a hidden field for forms */
     public static function field(): string
     {

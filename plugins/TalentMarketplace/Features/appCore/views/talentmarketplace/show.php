@@ -81,7 +81,7 @@ include __DIR__ . '/_nav.php';
                                 <?php foreach ([['publish', in_array($v['status'], ['draft', 'closed'], true), $t('Publish')], ['close', in_array($v['status'], ['published', 'filled'], true), $t('Close')], ['cancel', $v['status'] !== 'cancelled', $t('Cancel')]] as $action): ?>
                                     <?php if ($action[1]): ?>
                                         <form method="post" action="index.php?r=adm/talentmarketplace/<?= $e($action[0]) ?>" class="tm-inline"<?= $action[0] === 'cancel' ? ' onsubmit="return confirm(\'' . $e($t('Cancel this vacancy?')) . '\');"' : '' ?>>
-                                            <input type="hidden" name="token" value="<?= $e($token) ?>">
+                                            <input type="hidden" name="token" value="<?= $e($token) ?>"><?= \Plugin\TalentMarketplace\Support\Csrf::signatureField() ?>
                                             <input type="hidden" name="id" value="<?= (int)$v['id'] ?>">
                                             <button type="submit" class="forma-button forma-button--border"><?= $e($action[2]) ?></button>
                                         </form>

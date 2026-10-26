@@ -70,7 +70,7 @@ include __DIR__ . '/_nav.php';
 
             <?php if ($a['moves']): ?>
                 <form method="post" action="index.php?r=adm/talentmarketplace/review" class="tm-decide">
-                    <input type="hidden" name="token" value="<?= $e($token) ?>">
+                    <input type="hidden" name="token" value="<?= $e($token) ?>"><?= \Plugin\TalentMarketplace\Support\Csrf::signatureField() ?>
                     <input type="hidden" name="application_id" value="<?= (int)$a['id'] ?>">
                     <label class="tm-sr" for="tm-note-<?= (int)$a['id'] ?>"><?= $e($t('Note for the employee (optional)')) ?></label>
                     <input id="tm-note-<?= (int)$a['id'] ?>" type="text" name="note" maxlength="500" placeholder="<?= $e($t('Note for the employee (optional)')) ?>">

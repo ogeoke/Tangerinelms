@@ -34,7 +34,7 @@ $competenceOptions = static function (int $selected) use ($competences, $e): str
     <?php endforeach; ?>
 
     <form method="post" action="index.php?r=adm/talentmarketplace/save" class="tm-form">
-        <input type="hidden" name="token" value="<?= $e($token) ?>">
+        <input type="hidden" name="token" value="<?= $e($token) ?>"><?= \Plugin\TalentMarketplace\Support\Csrf::signatureField() ?>
         <input type="hidden" name="id" value="<?= (int)($v['id'] ?? 0) ?>">
 
         <div class="tm-field">

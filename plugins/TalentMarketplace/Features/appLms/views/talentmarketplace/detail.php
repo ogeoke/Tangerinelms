@@ -18,7 +18,7 @@ $status = [
 ];
 $m = $result['match'];
 $tmTab = 'show';
-echo getContentHeader($e($o['title']), [['label' => $t('Talent Marketplace'), 'url' => 'index.php?r=lms/talentmarketplace/show'], ['label' => $e($o['title']), 'url' => '#']], $e($o['role_name']));
+echo getContentHeader($e($o['title']), [['label' => $t('Talent Marketplace'), 'url' => 'index.php?r=lms/talentmarketplace/show'], ['label' => $o['title'], 'url' => '#']], $e($o['role_name']));
 include __DIR__ . '/_nav.php';
 ?>
 <div class="tm-page">
@@ -84,7 +84,7 @@ include __DIR__ . '/_nav.php';
                                 <span class="tm-badge tm-badge--published"><?= $e($t('In your plan')) ?></span>
                             <?php else: ?>
                                 <form method="post" action="index.php?r=lms/talentmarketplace/addplan" class="tm-inline">
-                                    <input type="hidden" name="token" value="<?= $e($token) ?>">
+                                    <input type="hidden" name="token" value="<?= $e($token) ?>"><?= \Plugin\TalentMarketplace\Support\Csrf::signatureField() ?>
                                     <input type="hidden" name="course_id" value="<?= (int)$c['id_course'] ?>">
                                     <input type="hidden" name="competence_id" value="<?= (int)$competenceId ?>">
                                     <input type="hidden" name="opportunity_id" value="<?= (int)$o['id'] ?>">
@@ -111,7 +111,7 @@ include __DIR__ . '/_nav.php';
             <?php endif; ?>
             <?php if (in_array($application['status'], ['submitted', 'in_review', 'shortlisted', 'selected'], true)): ?>
                 <form method="post" action="index.php?r=lms/talentmarketplace/withdraw" onsubmit="return confirm('<?= $e($t('Withdraw this application?')) ?>');">
-                    <input type="hidden" name="token" value="<?= $e($token) ?>">
+                    <input type="hidden" name="token" value="<?= $e($token) ?>"><?= \Plugin\TalentMarketplace\Support\Csrf::signatureField() ?>
                     <input type="hidden" name="application_id" value="<?= (int)$application['id'] ?>">
                     <button type="submit" class="forma-button forma-button--border"><?= $e($t('Withdraw my application')) ?></button>
                 </form>
@@ -122,7 +122,7 @@ include __DIR__ . '/_nav.php';
             <p class="tm-muted"><?= $e($t('Allow the marketplace to use your skills first, then you can apply.')) ?></p>
         <?php else: ?>
             <form method="post" action="index.php?r=lms/talentmarketplace/apply" class="tm-form">
-                <input type="hidden" name="token" value="<?= $e($token) ?>">
+                <input type="hidden" name="token" value="<?= $e($token) ?>"><?= \Plugin\TalentMarketplace\Support\Csrf::signatureField() ?>
                 <input type="hidden" name="id" value="<?= (int)$o['id'] ?>">
                 <div class="tm-field">
                     <label for="tm-motivation"><?= $e($t('Why are you interested? (optional)')) ?></label>

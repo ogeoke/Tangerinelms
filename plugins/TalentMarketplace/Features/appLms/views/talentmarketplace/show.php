@@ -25,7 +25,7 @@ include __DIR__ . '/_nav.php';
                 <li><?= $e($t('You can turn this off at any time.')) ?></li>
             </ul>
             <form method="post" action="index.php?r=lms/talentmarketplace/consent">
-                <input type="hidden" name="token" value="<?= $e($token) ?>">
+                <input type="hidden" name="token" value="<?= $e($token) ?>"><?= \Plugin\TalentMarketplace\Support\Csrf::signatureField() ?>
                 <button type="submit" class="forma-button forma-button--active"><?= $e($t('Allow and show my matches')) ?></button>
             </form>
         </section>
@@ -68,7 +68,7 @@ include __DIR__ . '/_nav.php';
 
     <?php if ($personal): ?>
         <form method="post" action="index.php?r=lms/talentmarketplace/consent" class="tm-consent-off" onsubmit="return confirm('<?= $e($t('Stop using my skills and interests for suggestions?')) ?>');">
-            <input type="hidden" name="token" value="<?= $e($token) ?>">
+            <input type="hidden" name="token" value="<?= $e($token) ?>"><?= \Plugin\TalentMarketplace\Support\Csrf::signatureField() ?>
             <input type="hidden" name="do" value="withdraw">
             <button type="submit" class="tm-link"><?= $e($t('Stop using my skills and interests for suggestions')) ?></button>
         </form>

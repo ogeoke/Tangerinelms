@@ -20,7 +20,7 @@ include __DIR__ . '/_nav.php';
         <div class="tm-flash tm-flash--error"><?= $e($t('The CV import tables are missing, so the marketplace cannot read skills and career interests.')) ?></div>
     <?php endif; ?>
     <form method="post" action="index.php?r=adm/talentmarketplace/savesettings" class="tm-form">
-        <input type="hidden" name="token" value="<?= $e($token) ?>">
+        <input type="hidden" name="token" value="<?= $e($token) ?>"><?= \Plugin\TalentMarketplace\Support\Csrf::signatureField() ?>
 
         <div class="tm-field">
             <label for="s-enabled"><?= $e($t('Talent Marketplace')) ?></label>

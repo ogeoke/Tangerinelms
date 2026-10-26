@@ -27,6 +27,8 @@ class ProctoringRetentionTask extends AbstractTask {
             } catch (\Throwable $e) {
                 $response['success'] = false;
                 $response['message'] = 'Retention failed: ' . $e->getMessage();
+                require_once dirname(__DIR__, 2) . '/plugins/Proctoring/Features/lib/ProctoringNotify.php';
+                \ProctoringNotify::platform('retention_failed', 'The proctoring deletion job failed', ['The daily job that deletes proctoring recordings after 90 days failed: ' . $e->getMessage()]);
             }
         }
 

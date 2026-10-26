@@ -1149,6 +1149,17 @@ class Layout
         $totalNotifications++;
     }
 
+    // proctored attempts that are flagged and wait for a review (administrators only; nothing when the plugin is not active)
+    $proctoringNotification = '';
+    $proctoringLib = _plugins_ . '/Proctoring/Features/lib/ProctoringNotify.php';
+    if (is_file($proctoringLib)) {
+        require_once $proctoringLib;
+        $proctoringNotification = \ProctoringNotify::bellItem();
+        if ($proctoringNotification !== '') {
+            $totalNotifications++;
+        }
+    }
+
         $notifyBadge = ($totalNotifications > 0) ? '<span class="badge badge-dot badge-danger position-absolute" style="right:10px;"></span>' : '';
 
         return <<<HTML
@@ -1175,6 +1186,7 @@ class Layout
             <ul class="menu sm-scrol">
               {$certNotification}
               {$courseApprovalNotification}
+              {$proctoringNotification}
             </ul>
           </li>
           <!-- <li class="footer">

@@ -3,7 +3,7 @@ $e = static function ($v) { return htmlspecialchars((string) $v, ENT_QUOTES, 'UT
 $value = static function (string $name, $default = '') use ($configs) { return isset($configs[$name]['param_value']) ? $configs[$name]['param_value'] : $default; };
 $cloud = function_exists('isCloudInstance') && isCloudInstance();
 $action = $value('Proctoring_violation_action', 'flag');
-$others = ['Proctoring_rules', 'Proctoring_violation_interval', 'Proctoring_violation_action', 'Proctoring_violation_limit', 'Proctoring_storage_limit_mb'];
+$others = ['Proctoring_rules', 'Proctoring_violation_interval', 'Proctoring_violation_action', 'Proctoring_violation_limit', 'Proctoring_storage_limit_mb', 'Proctoring_summary_email', 'Proctoring_summary_quiet_hours'];
 ?>
 <div class="title_block">
     <h1><a href="index.php?r=alms/proctoring/show">Proctoring</a></h1>
@@ -71,6 +71,25 @@ $others = ['Proctoring_rules', 'Proctoring_violation_interval', 'Proctoring_viol
         <?php } else { ?>
             <p class="proc-sub">The space of your account is set by the platform; see the Storage tab.</p>
         <?php } ?>
+    </section>
+
+    <section class="proc-card">
+        <h3 class="proc-h">Notifications</h3>
+        <p class="proc-sub">
+            You are not told for each violation. When a proctored test is over, the administrators get <strong>one e-mail</strong> with a CSV file: every attempt, the violations of each kind, the risk and what was decided.
+            Attempts that are flagged also show in the bell of the top bar until someone reviews them. The learner is told once if an attempt was ended and failed.
+        </p>
+        <div class="proc-grid">
+            <div class="proc-field">
+                <label for="Proctoring_summary_email">Send the summary e-mail</label>
+                <?php echo $model->printSelectBox('Proctoring_summary_email', $value('Proctoring_summary_email', 'on')); ?>
+            </div>
+            <div class="proc-field">
+                <label for="Proctoring_summary_quiet_hours">Hours after the last attempt</label>
+                <input type="number" min="0" max="72" id="Proctoring_summary_quiet_hours" name="option[Proctoring_summary_quiet_hours]" class="form-control" value="<?php echo (int) $value('Proctoring_summary_quiet_hours', 3); ?>" />
+                <small>The test is taken as over when no attempt is running and the last one ended this many hours ago. Then the summary is sent.</small>
+            </div>
+        </div>
     </section>
 
     <section class="proc-card">

@@ -456,10 +456,27 @@ final class ProctoringRetention
             }
             ProctoringAudit::record('proctoring.storage_warning', 'The space for proctoring recordings passed ' . $level . '% ', 'Proctoring Storage Warning', 0,
                 ['Level' => $level . '%', 'Used megabytes' => (int) round($used / 1048576), 'Space megabytes' => (int) round($limit / 1048576)], null);
+            if ($level >= 100 && $tenant !== null && class_exists('ProctoringNotify')) {
+                ProctoringNotify::platform('space_full', 'A client has no space left for proctoring recordings', ['The proctoring recording space of client ' . $tenant . ' is full (' . (int) round($used / 1048576) . ' MB of ' . (int) round($limit / 1048576) . ' MB). New recordings are not kept for it until it frees space or is given more.'], (string) $tenant);
+            }
             self::mail($tenant, $level >= 100 ? 'Your proctoring recording space is full' : 'Your proctoring recording space is ' . $level . '% used',
                 'Your account has used ' . (int) round($used / 1048576) . ' MB of ' . (int) round($limit / 1048576) . " MB for proctoring recordings.\n\n"
                 . ($level >= 100 ? "It is full: new recordings are not kept until you free space (download and delete recordings in Proctoring > Attempts) or ask for more space. The violations of each attempt are still recorded.\n" : "Download and delete recordings you no longer need in Proctoring > Attempts, or ask for more space.\n"));
         }
+    }
+
+    /** @return bool true the first time a notice (kind and ref) is asked for a client, false after: a message is sent once */
+    public static function once(?int $tenant, string $kind, string $ref): bool
+    {
+        self::ensureTables();
+
+        return self::claim($tenant, $kind, $ref);
+    }
+
+    /** @return string|null the value a client wrote for a setting of the plugin (its own row, not the platform's), null when it wrote none */
+    public static function setting(string $name, ?int $tenant): ?string
+    {
+        return self::settingOf($name, $tenant);
     }
 
     private static function claim(?int $tenant, string $kind, string $ref): bool
@@ -549,3 +566,5 @@ final class ProctoringRetention
         return is_array($row) ? $row : null;
     }
 }
+
+require_once __DIR__ . '/ProctoringNotify.php';

@@ -101,6 +101,15 @@ final class ProctoringReview
             sql_query('INSERT INTO proctoring_review (testtrack_id, status, violations, reason) VALUES (' . $idTrack . ", '" . $status . "', " . $count . ", 'Violation limit of " . $limit . " reached')");
             self::audit($status === self::FAILED ? 'proctoring.failed' : 'proctoring.flagged', $status === self::FAILED ? 'Proctored attempt failed for violations' : 'Proctored attempt flagged for violations', $idTrack, null,
                 ['Violations' => $count, 'Limit' => $limit], 'Proctoring Violation Limit');
+            if ($status === self::FAILED) {
+                // the learner is told once, when the decision is written (the administrators get the summary of the whole test)
+                try {
+                    require_once __DIR__ . '/ProctoringNotify.php';
+                    ProctoringNotify::attemptFailed($idTrack);
+                } catch (\Throwable $e) {
+                    // a message that cannot be sent must never stop the decision
+                }
+            }
         } elseif ($status !== self::CLEARED) {
             sql_query('UPDATE proctoring_review SET violations = ' . $count . ' WHERE testtrack_id = ' . $idTrack);
         }

@@ -28,6 +28,10 @@ function sql_fetch_assoc($result)
 {
     return array_shift($GLOBALS['cursor'][$result]) ?: false;
 }
+function sql_escape_string($text)
+{
+    return addslashes((string) $text);
+}
 function sql_affected_rows()
 {
     return $GLOBALS['affected'];

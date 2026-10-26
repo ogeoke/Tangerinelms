@@ -47,6 +47,12 @@ function mergeChunks(): array {
         }
     }
 
+    if ($failureCount > 0) {
+        // the platform is told (once a day) that recordings could not be put together
+        require_once __DIR__ . '/../Features/lib/ProctoringNotify.php';
+        ProctoringNotify::platform('merge_failed', 'Proctoring recordings could not be put together', ['The job that puts the pieces of proctoring recordings together failed for ' . $failureCount . ' recording' . ($failureCount === 1 ? '' : 's') . ' in its last run. The learners were recorded, but the video of those attempts may be missing. See plugins/Proctoring/Logs/error.log.']);
+    }
+
     return [
         'success' => true,
         'message' => "Chunks merged successfully. Success: $successCount, Error: $failureCount",

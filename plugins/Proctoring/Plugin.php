@@ -37,6 +37,9 @@ class Plugin extends \FormaPlugin
         parent::addSetting('Proctoring_violation_limit', 'int', 4, '10');
         // the space of the client for recordings in megabytes (0 = no limit); recordings are deleted after 90 days, the same for everyone
         parent::addSetting('Proctoring_storage_limit_mb', 'int', 9, '0');
+        // the summary e-mail of a proctored test (one for the whole test, with a CSV file) and the hours after its last attempt before it is sent
+        parent::addSetting('Proctoring_summary_email', 'on_off', 10, 'on');
+        parent::addSetting('Proctoring_summary_quiet_hours', 'int', 3, '3');
         parent::addSetting('Proctoring_rules', 'tinymyce_textarea', 65535, '
             <ul class="test_info_list">
                 <li>You must not close the recording window.</li>
@@ -75,6 +78,9 @@ class Plugin extends \FormaPlugin
         parent::addSetting('Proctoring_violation_limit', 'int', 4, '10');
         // the space of the client for recordings in megabytes (0 = no limit); recordings are deleted after 90 days, the same for everyone
         parent::addSetting('Proctoring_storage_limit_mb', 'int', 9, '0');
+        // the summary e-mail of a proctored test (one for the whole test, with a CSV file) and the hours after its last attempt before it is sent
+        parent::addSetting('Proctoring_summary_email', 'on_off', 10, 'on');
+        parent::addSetting('Proctoring_summary_quiet_hours', 'int', 3, '3');
     }
 
     public static function deactivate()

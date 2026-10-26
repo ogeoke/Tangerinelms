@@ -462,7 +462,7 @@ function addforum()
 
     $GLOBALS['page']->add(
         getTitleArea($lang->def('_FORUM'), 'forum')
-        . '<div class="std_block">'
+        . '<div class="std_block frm-page">'
         . getBackUi('index.php?modname=forum&amp;op=forum', $lang->def('_BACK'))
         . Form::openForm('addforumform', 'index.php?modname=forum&amp;op=insforum')
         . Form::openElementSpace()
@@ -512,7 +512,7 @@ function addforum()
         Form::closeFormLine()
         . Form::closeElementSpace()
         . Form::openButtonSpace()
-        . Form::getButton('insforum', 'insforum', $lang->def('_INSERT'))
+        . Form::getButton('insforum', 'insforum', $lang->def('_SAVE'))
         . Form::getButton('undo', 'undo', $lang->def('_UNDO'))
         . Form::closeButtonSpace()
         . Form::closeForm()
@@ -624,7 +624,7 @@ function modforum()
 
     $GLOBALS['page']->add(
         getTitleArea($lang->def('_FORUM'), 'forum', $lang->def('_FORUM'))
-        . '<div class="std_block">'
+        . '<div class="std_block frm-page">'
         . Form::openForm('addforumform', 'index.php?modname=forum&amp;op=upforum')
         . Form::openElementSpace()
         . Form::getHidden('idForum', 'idForum', (int) $_GET['idForum'])

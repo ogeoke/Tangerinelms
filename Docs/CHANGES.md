@@ -10,6 +10,15 @@ Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type
 
 ## 2026-10-26
 
+### Forum: the new forum and change forum forms in the new look, the button says Save, from the Language management
+- **What.** The page *Forum > Add new forum* had a button "Insert"; it now says **Save**, like the change-forum page and the thread pages. The text is a key of the Language management (module `forum`, key `_SAVE`, English "Save"), so an administrator changes or translates it in *Admin > Language management* and the button follows (tested: the text was changed in the table that screen edits, and the button changed at once). The new key also makes the other forum buttons that use `_SAVE` (change forum, new thread, change message, reply) read "Save" instead of "Save changes". The two forum forms (new, change) are in the new look: rounded title box, the editor in a rounded frame, the "all threads private" tick in the LMS green, and **Save** (green) and **Cancel** (white) side by side, one under the other on a phone.
+- **Where.** `appLms/modules/forum/forum.php` (`addforum`, `modforum`), `templates/standard/static/style_override.css` (`.frm-page`), `Migrations/Version20261026000001.php` (the key and its English text; nothing changes when the key exists).
+- **Database.** One row in `core_lang_text` and one in `core_lang_translation` (module forum, key `_SAVE`).
+- **Audit log.** None.
+- **Texts.** `forum` / `_SAVE`: "Save". The word "Insert" of the editor's own menu (File, Edit, Insert...) is the editor's and was not changed.
+- **Go-live.** Run the Migrations.
+- **Tested.** In the browser (local test account): the add-forum page shows Save and Cancel with the new look; changing the English text of the key in the table of the Language management changed the button, and it was put back. The admin Language management screen was opened and its module filter lists the forum texts, but its search box for the key did not answer to a scripted entry, so the row was confirmed in the database it reads. A forum was not saved.
+
 ### Help Desk window in the new look
 - **What.**
   - **Help Desk window** (the Support / Help Desk button): redone like the other new screens. A green header with an icon and "Tell us what you need. We answer by e-mail."; the user name and e-mail as read-only boxes side by side; subject (required), phone (optional) and priority (a list: Normal or High) on a grid; the message with a hint (at least 10 characters); a dashed attach-screenshots box with a button and the picture previews; a tick to get a copy by e-mail; and the privacy tick in its own box. The **Send request button is now always shown** (it was hidden until the privacy box was ticked, so the window looked as if it could not be sent); it is greyed until the privacy box is ticked, and a note beside it says "Tick the privacy box to send." The window stacks to one column on a phone and scrolls inside when the screen is short. Nothing changed in what is sent (`priorita` is still on for normal and missing for high; the list sets it).

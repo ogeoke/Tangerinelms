@@ -1,0 +1,2 @@
+# Vendored third-party editor plugins (TinyMCE); not first-party code
+templates/*/static/plugins/

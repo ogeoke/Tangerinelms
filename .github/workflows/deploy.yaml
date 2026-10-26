@@ -17,6 +17,7 @@ jobs:
         uses: semeton/ssh-action@master
         with:
           username: "root"
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
           host: "tangerine365.com"
           script: |
             cd /var/www/domains/tangerine365.com
@@ -26,6 +27,7 @@ jobs:
         uses: semeton/ssh-action@master
         with:
           username: "root"
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
           host: "tangerine365.com"
           script: |
             cd /home/zercomsystems.ng/public_html

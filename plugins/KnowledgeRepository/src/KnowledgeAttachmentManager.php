@@ -271,9 +271,10 @@ class KnowledgeAttachmentManager
 
                 return;
             }
-            $fullPath = rtrim(_files_, '/\\') . $directory . '/' . $storedName;
-            if (is_file($fullPath)) {
-                @unlink($fullPath);
+            $realBase = realpath(_files_ . self::BASE_STORAGE_PATH);
+            $realPath = realpath(rtrim(_files_, '/\\') . $directory . '/' . $storedName);
+            if ($realPath !== false && $realBase !== false && strpos($realPath, $realBase) === 0 && is_file($realPath)) {
+                @unlink($realPath);
             }
         } catch (\Throwable $e) {
             // Cleanup is best-effort; the original attachment remains intact.

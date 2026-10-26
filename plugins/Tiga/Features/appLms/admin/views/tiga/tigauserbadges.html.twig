@@ -1,52 +1,69 @@
-
 <div class="d-widget d-col d-col--12 {{ class }}">
     <nav class="buttonsBar tabs-wrapper">
         <ul class="nav nav-tabs slider-menu--tabs">
             <li>
-            <a id="myCourseButton2" href="index.php?r=lms/mycourses/show&amp;mycourses_tab=tb_dashboard&amp;sop=unregistercourse"><p>Dashboard</p></a>
+            <a id="myCourseButton2" href="index.php?r=lms/mycourses/show&amp;mycourses_tab=tb_dashboard&amp;sop=unregistercourse"><p>{{ texts.dashboard }}</p></a>
             </li>
         </ul>
     </nav>
-    <div class="row">
-        <div class="col-12">
-            <div class="box">
-                <div class="box-header with-border py-3">
-                    <h3 class="">My Badge Collection</h3>
-                </div>
-                <div class="box-body">
-                    {% if badges | length %}
-                        {% for badgetype,badgerec in badges %}
-                            <div class="badge-type-header my-2 fw-bold">
-                                {{ badgetype |upper }} BADGES
-                            </div>
-                            <div class="row gx-3 gy-3">
-                                {% for badge in badgerec %}
-                                    <div class="col-6 col-md-4 col-lg-3">
-                                        <div class="box">
-                                            <div class="box-header no-border d-flex flex-column justify-content-center align-items-center">
-                                                {% if badge.user_has_badge == false %}
-                                                    <img id="badge-img" class="img-fluid g-grayed-badge-image  w-100" src="{{ badge.badgepath }}">
-                                                {% else %}
-                                                    <img id="badge-img" class="img-fluid w-100" src="{{ badge.badgepath }}">
-                                                {% endif %}
-                                            </div>
-                                            <div class="box-body py-0">
-                                                <div class="text-center">
-                                                    <h4 class="mb-1">{{ badge.title }}</h4>
-                                                    <h6 class="user-info mt-0 mb-10 text-fade">({{ badge.description }})</h6>
-                                                    {% if badge.user_has_badge%}
-                                                        <a href="{{ badge.badgepath }}" download="{{ badge.title }}.png" class="">Download</a>
-                                                    {% endif %}                                                    
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                {% endfor %}
-                            </div>
-                        {% endfor %}
-                    {% endif %}
-                </div>
+    <div class="bdg-page">
+        <div class="tr-card bdg-head">
+            <div class="bdg-head-text">
+                <h3 class="tr-card-title">{{ texts.title }}</h3>
+                <p class="bdg-intro">{{ texts.intro }}</p>
+            </div>
+            <div class="bdg-total" title="{{ texts.total }}">
+                <span class="tr-pill is-passed">{{ texts.total }}</span>
+                <div class="bdg-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ percentAll }}"><span style="width: {{ percentAll }}%"></span></div>
             </div>
         </div>
+
+        {% if sections | length %}
+            {% for section in sections %}
+                <section class="tr-card bdg-section">
+                    <header class="bdg-section-head">
+                        <h4 class="bdg-section-title" title="{{ section.hover }}"><i data-lucide="{{ section.icon }}" aria-hidden="true"></i> {{ section.label }}</h4>
+                        <span class="tr-pill {{ section.earned == section.total ? 'is-passed' : '' }}" title="{{ section.earned == section.total ? texts.complete : section.hover }}">{{ section.line }}</span>
+                    </header>
+                    <div class="bdg-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ section.percent }}"><span style="width: {{ section.percent }}%"></span></div>
+                    <div class="bdg-grid">
+                        {% for badge in section.badges %}
+                            <article class="bdg-item {{ badge.has ? 'is-earned' : 'is-locked' }}{{ badge.next ? ' is-next' : '' }}" title="{{ badge.hover }}">
+                                <div class="bdg-medal" style="--bdg-img: url('{{ badge.path }}')">
+                                    <img src="{{ badge.path }}" alt="{{ badge.title }}" loading="lazy">
+                                    {% if not badge.has %}<span class="bdg-lock" aria-hidden="true"><i data-lucide="lock"></i></span>{% endif %}
+                                </div>
+                                <h5 class="bdg-name">{{ badge.title }}</h5>
+                                <p class="bdg-desc">{{ badge.description }}</p>
+                                {% if badge.has %}
+                                    <a href="{{ badge.path }}" download="{{ badge.title }}.png" class="bdg-download" title="{{ texts.downloadHover }}"><i data-lucide="download" aria-hidden="true"></i> {{ texts.download }}</a>
+                                {% elseif badge.next %}
+                                    <span class="tr-pill is-progress">{{ texts.next }}</span>
+                                {% else %}
+                                    <span class="tr-pill">{{ texts.locked }}</span>
+                                {% endif %}
+                            </article>
+                        {% endfor %}
+                    </div>
+                </section>
+            {% endfor %}
+        {% else %}
+            <div class="tr-card"><p>{{ texts.empty }}</p></div>
+        {% endif %}
     </div>
 </div>
+<script>
+(function () {
+    if (window.lucide && lucide.createIcons) { try { lucide.createIcons(); } catch (e) {} }
+    if (!window.matchMedia || matchMedia('(prefers-reduced-motion: reduce)').matches || !matchMedia('(hover: hover)').matches) { return; }
+    document.querySelectorAll('.bdg-item.is-earned .bdg-medal').forEach(function (m) {
+        m.addEventListener('pointermove', function (e) {
+            var r = m.getBoundingClientRect();
+            var x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+            m.style.setProperty('--bdg-ry', (x * 22).toFixed(1) + 'deg');
+            m.style.setProperty('--bdg-rx', (-y * 22).toFixed(1) + 'deg');
+        });
+        m.addEventListener('pointerleave', function () { m.style.removeProperty('--bdg-ry'); m.style.removeProperty('--bdg-rx'); });
+    });
+})();
+</script>

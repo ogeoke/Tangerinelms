@@ -475,8 +475,100 @@ class TigaAlmsController extends AlmsController
         // var_dump("My Badges Collection");
 
         $badges = $this->model->getUserBadge($userIdst);
-        $params = ['badges' => $badges];
+        $params = $this->buildBadgePage($badges);
         $this->render('tigauserbadges', $params);
+    }
+
+    /** A text of the badge page from the Language management (module badges), with the English text as fallback. */
+    private function badgeText(string $key, string $english, array $replace = []): string
+    {
+        $text = Lang::t($key, 'badges', [], false, $english);
+        if ($text === '' || $text === $key) {
+            $text = $english;
+        }
+
+        return $replace ? strtr($text, $replace) : $text;
+    }
+
+    /** Groups, totals, progress and hover texts of the My Badge Collection page. */
+    private function buildBadgePage(array $badges): array
+    {
+        $groups = [
+            'activity' => ['Activity badges', 'flame', 'Awarded for logging in to the platform.'],
+            'learning' => ['Learning badges', 'graduation-cap', 'Awarded for completing courses.'],
+            'certification' => ['Certification badges', 'award', 'Awarded for obtaining certifications.'],
+            'test' => ['Test badges', 'file-check', 'Awarded for passing tests.'],
+            'communication' => ['Communication badges', 'message-circle', 'Awarded for taking part in discussions (topics and comments).'],
+        ];
+        $sections = [];
+        $earnedAll = 0;
+        $totalAll = 0;
+        foreach ($badges as $type => $list) {
+            $def = $groups[$type] ?? [ucfirst((string) $type) . ' badges', 'badge-check', ''];
+            $earned = 0;
+            $nextFound = false;
+            $items = [];
+            foreach ($list as $badge) {
+                $has = !empty($badge['user_has_badge']);
+                $desc = (string) $badge['description'];
+                $tags = ['{title}' => $badge['title'], '{what}' => $desc];
+                $isNext = false;
+                if ($has) {
+                    ++$earned;
+                    $hover = $this->badgeText('_BADGE_HOVER_EARNED', '{title}: you earned this badge for {what}.', $tags);
+                } elseif (!$nextFound) {
+                    $nextFound = $isNext = true;
+                    $hover = $this->badgeText('_BADGE_HOVER_NEXT', '{title}: your next goal in this group. Reach {what} to earn it.', $tags);
+                } else {
+                    $hover = $this->badgeText('_BADGE_HOVER_LOCKED', '{title}: not earned yet. It is awarded for {what}.', $tags);
+                }
+                $items[] = [
+                    'title' => $badge['title'],
+                    'description' => $desc,
+                    'path' => $badge['badgepath'],
+                    'has' => $has,
+                    'next' => $isNext,
+                    'hover' => $hover,
+                ];
+            }
+            $total = count($items);
+            $earnedAll += $earned;
+            $totalAll += $total;
+            $sections[] = [
+                'type' => $type,
+                'label' => $this->badgeText('_BADGE_GROUP_' . strtoupper((string) $type), $def[0]),
+                'icon' => $def[1],
+                'hover' => $this->badgeText('_BADGE_GROUPDESC_' . strtoupper((string) $type), $def[2]),
+                'earned' => $earned,
+                'total' => $total,
+                'percent' => $total ? (int) round($earned * 100 / $total) : 0,
+                'line' => $this->badgeText('_BADGE_OF_LINE', '{earned} of {total} earned', ['{earned}' => (string) $earned, '{total}' => (string) $total]),
+                'badges' => $items,
+            ];
+        }
+
+        $tags = fn (int $e, int $t) => ['{earned}' => (string) $e, '{total}' => (string) $t];
+
+        return [
+            'sections' => $sections,
+            'earnedAll' => $earnedAll,
+            'totalAll' => $totalAll,
+            'percentAll' => $totalAll ? (int) round($earnedAll * 100 / $totalAll) : 0,
+            'year' => date('Y'),
+            'texts' => [
+                'title' => $this->badgeText('_BADGE_TITLE', 'My Badge Collection'),
+                'intro' => $this->badgeText('_BADGE_INTRO', 'Badges are awarded for what you do on the platform. They are counted for {year}.', ['{year}' => date('Y')]),
+                'total' => $this->badgeText('_BADGE_TOTAL', '{earned} of {total} badges earned', $tags($earnedAll, $totalAll)),
+                'dashboard' => $this->badgeText('_BADGE_DASHBOARD', 'Dashboard'),
+                'earned' => $this->badgeText('_BADGE_EARNED', 'Earned'),
+                'locked' => $this->badgeText('_BADGE_LOCKED', 'Not earned yet'),
+                'next' => $this->badgeText('_BADGE_NEXT', 'Next goal'),
+                'download' => $this->badgeText('_BADGE_DOWNLOAD', 'Download'),
+                'downloadHover' => $this->badgeText('_BADGE_DOWNLOAD_HOVER', 'Save this badge as an image'),
+                'complete' => $this->badgeText('_BADGE_COMPLETE', 'All badges of this group earned'),
+                'empty' => $this->badgeText('_BADGE_EMPTY', 'There are no badges yet.'),
+            ],
+        ];
     }
 
     public function create_notification()

@@ -839,7 +839,12 @@ class UsermanagementAdmController extends AdmController
         if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() == ADMIN_GROUP_GODADMIN) {
             $userdata->level = FormaLms\lib\Get::req('level', DOTY_STRING, ADMIN_GROUP_USER);
         } else {
-            $userdata->level = false;
+            // the edit form offers admins the levels _canUseLevel() allows: honour it, never touch a super admin
+            $requestedLevel = FormaLms\lib\Get::req('level', DOTY_STRING, '');
+            $targetLevel = \FormaLms\lib\Forma::getAclManager()->getUserLevelId($idst);
+            $userdata->level = $requestedLevel !== '' && $targetLevel !== ADMIN_GROUP_GODADMIN && $this->_canUseLevel($requestedLevel)
+                ? $requestedLevel
+                : false;
         }
         $userdata->force_change = FormaLms\lib\Get::req('force_changepwd', DOTY_INT, 0);
 

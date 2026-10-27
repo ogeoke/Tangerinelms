@@ -4169,7 +4169,7 @@ form.ft-edit-popup button:first-of-type, form.ft-edit-popup button[type="submit"
 .dash-tile__value--text { font-size: 22px; }
 
 /* Learner dashboard: level and badges (block "My level and badges"). Colours come from the theme variables; a badge takes the tone of its rarity */
-.dash-level { display: grid; grid-template-columns: minmax(220px, 1fr) minmax(220px, 1.6fr); gap: 18px 24px; align-items: center; padding: 16px 18px; }
+.dash-level { display: grid !important; grid-template-columns: minmax(220px, 1fr) minmax(220px, 1.6fr); gap: 18px 24px; align-items: center; padding: 16px 18px; }
 .dash-level__main { display: flex; align-items: center; gap: 16px; min-width: 0; }
 .dash-level__ring { width: 96px; height: 96px; flex: 0 0 auto; }
 .dash-level__track { fill: none; stroke: color-mix(in srgb, var(--color-primary) 16%, #fff); stroke-width: 4.5; }

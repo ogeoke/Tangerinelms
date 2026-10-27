@@ -2288,6 +2288,13 @@ class Tangerine2FA
                 "message" => "User ID is required",
             ];
         }
+        // 1Gov users authenticate (and use their second factor) in Gov Workspace: never email them a code
+        if (function_exists('is1Gov') && is1Gov() && function_exists('is1GovImportedUsers') && !empty(is1GovImportedUsers([(int)$useridst]))) {
+            return [
+                "success" => false,
+                "message" => "Verification codes are not sent to 1Gov users",
+            ];
+        }
         $user = $acl_man->getUser($useridst, null);
         if (empty($user)) {
             return [
@@ -2566,8 +2573,25 @@ class Tangerine2FA
         ];
     }
 
+    /**
+     * A user imported from 1Gov (core_user.onegov_id) is signed in by Gov Workspace, which owns their second factor.
+     */
+    private static function isOneGovManagedUser($userid): bool
+    {
+        if (!function_exists('is1Gov') || !is1Gov() || empty($userid)) {
+            return false;
+        }
+        $user = \FormaLms\lib\Forma::getAclManager()->getUser(false, $userid);
+
+        return !empty($user) && function_exists('is1GovImportedUsers') && !empty(is1GovImportedUsers([(int)$user[ACL_INFO_IDST]]));
+    }
+
     public static function require2FAIfAllowed($userid, $userLevelId): bool
     {
+        if (self::isOneGovManagedUser($userid)) {
+            return false;
+        }
+
         $twoFADisabled = filter_var(\EnvUtil::getEnv('DISABLE_2FA') ?? false, FILTER_VALIDATE_BOOLEAN);
 
         return

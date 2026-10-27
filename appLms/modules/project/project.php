@@ -301,11 +301,11 @@ function addprj_now()
     $err = '';
     $ptitle = sanitizeData($_POST['ptitle']);
     $pgroup = sanitizeData($_POST['pgroup']);
-    $psfiles = (isset($_POST['psfiles']) ? $_POST['psfiles'] : 0);
-    $pstasks = (isset($_POST['pstasks']) ? $_POST['pstasks'] : 0);
-    $psnews = (isset($_POST['psnews']) ? $_POST['psnews'] : 0);
-    $pstodo = (isset($_POST['pstodo']) ? $_POST['pstodo'] : 0);
-    $psmsg = (isset($_POST['psmsg']) ? $_POST['psmsg'] : 0);
+    $psfiles = (isset($_POST['psfiles']) ? (int) $_POST['psfiles'] : 0);
+    $pstasks = (isset($_POST['pstasks']) ? (int) $_POST['pstasks'] : 0);
+    $psnews = (isset($_POST['psnews']) ? (int) $_POST['psnews'] : 0);
+    $pstodo = (isset($_POST['pstodo']) ? (int) $_POST['pstodo'] : 0);
+    $psmsg = (isset($_POST['psmsg']) ? (int) $_POST['psmsg'] : 0);
     $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
 
     if ($ptitle == '') {
@@ -810,7 +810,7 @@ function edit_news($mode = 'edit')
 
     // Controllo che l'utente non cerchi di entrare in progetti a cui non e' iscritto.
     $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
-    $itemid = importVar('itemid');
+    $itemid = importVar('itemid', true, 0);
     $userIdst = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
     $myprj = user_projects($userIdst);
 
@@ -829,7 +829,7 @@ function edit_news($mode = 'edit')
         }
 
         if (isset($_POST['applychanges'])) {
-            $ndate = Format::dateDb($_POST['ndate'], 'date');
+            $ndate = sanitizeData(Format::dateDb($_POST['ndate'], 'date'));
             $ntitle = sanitizeData($_POST['ntitle']);
             $ntxt = sanitizeData($_POST['ntxt']);
 
@@ -952,7 +952,7 @@ function edit_todo($mode = 'edit')
 
     // Controllo che l'utente non cerchi di entrare in progetti a cui non e' iscritto.
     $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
-    $itemid = importVar('itemid');
+    $itemid = importVar('itemid', true, 0);
     $myprj = user_projects(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
 
     $view_perm = checkPerm('view', true);
@@ -1074,7 +1074,7 @@ function edit_tasks($mode = 'edit')
 
     // Controllo che l'utente non cerchi di entrare in progetti a cui non e' iscritto.
     $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
-    $itemid = importVar('itemid');
+    $itemid = importVar('itemid', true, 0);
     $myprj = user_projects(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
 
     $view_perm = checkPerm('view', true);
@@ -1207,7 +1207,7 @@ function edit_files($mode = 'edit')
 
     // Controllo che l'utente non cerchi di entrare in progetti a cui non e' iscritto.
     $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
-    $itemid = importVar('itemid');
+    $itemid = importVar('itemid', true, 0);
     $myprj = user_projects(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
 
     $view_perm = checkPerm('view', true);
@@ -1226,7 +1226,7 @@ function edit_files($mode = 'edit')
 
         if (isset($_POST['applychanges'])) {
             $ftitle = sanitizeData($_POST['ftitle']);
-            $fver = $_POST['fver'];
+            $fver = sanitizeData($_POST['fver']);
             $fdesc = sanitizeData($_POST['fdesc']);
 
             if ($mode == 'new') {
@@ -1238,7 +1238,7 @@ function edit_files($mode = 'edit')
                 if ((!isset($_FILES['attach'])) || ($_FILES['attach']['name'] == '')) {
                     $savefile = '';
                 } else {
-                    $savefile = $idCourse . '_' . mt_rand(0, 100) . '_' . time() . '_' . $_FILES['attach']['name'];
+                    $savefile = $idCourse . '_' . mt_rand(0, 100) . '_' . time() . '_' . sanitize_filename($_FILES['attach']['name']);
                     if (!file_exists(_FPATH_INTERNAL . $savefile)) {
                         if (!sl_upload($_FILES['attach']['tmp_name'], _FPATH_INTERNAL . $savefile)) {
                             $savefile = '';
@@ -1404,11 +1404,11 @@ function mod_prj()
             $ptitle = (isset($_POST['ptitle']) ? sanitizeData($_POST['ptitle']) : '');
             $pgroup = $_POST['pgroup'];
             $old_pgroup = $_POST['old_pgroup'];
-            $psfiles = (isset($_POST['psfiles']) ? $_POST['psfiles'] : 0);
-            $pstasks = (isset($_POST['pstasks']) ? $_POST['pstasks'] : 0);
-            $psnews = (isset($_POST['psnews']) ? $_POST['psnews'] : 0);
-            $pstodo = (isset($_POST['pstodo']) ? $_POST['pstodo'] : 0);
-            $psmsg = (isset($_POST['psmsg']) ? $_POST['psmsg'] : 0);
+            $psfiles = (isset($_POST['psfiles']) ? (int) $_POST['psfiles'] : 0);
+            $pstasks = (isset($_POST['pstasks']) ? (int) $_POST['pstasks'] : 0);
+            $psnews = (isset($_POST['psnews']) ? (int) $_POST['psnews'] : 0);
+            $pstodo = (isset($_POST['pstodo']) ? (int) $_POST['pstodo'] : 0);
+            $psmsg = (isset($_POST['psmsg']) ? (int) $_POST['psmsg'] : 0);
 
             $qtxt = 'UPDATE ' . $GLOBALS['prefix_lms'] . "_prj SET ptitle='$ptitle',psfiles='$psfiles',";
             $qtxt .= "pstasks='$pstasks',psnews='$psnews',pstodo='$pstodo',psmsg='$psmsg' ";
@@ -1422,7 +1422,7 @@ function mod_prj()
                     $q = sql_query($pgroup_qtxt);
 
                     if ($q) {
-                        $qtxt .= ",pgroup='" . $pgroup . "' ";
+                        $qtxt .= ",pgroup='" . sanitizeData($pgroup) . "' ";
                     }
                 } else {
                     $err = $lang->def('_PRJNOVALIDGROUP');
@@ -1820,7 +1820,7 @@ function edit_progtot()
 
     // Controllo che l'utente non cerchi di entrare in progetti a cui non e' iscritto.
     $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
-    $itemid = importVar('itemid');
+    $itemid = importVar('itemid', true, 0);
     $myprj = user_projects(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
 
     $view_perm = checkPerm('view', true);

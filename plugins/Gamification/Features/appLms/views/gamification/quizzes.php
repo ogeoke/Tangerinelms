@@ -54,7 +54,7 @@ require_once __DIR__ . '/partials/_quiz-card.php';
             gmf_quiz_card($q);
         } ?>
     </ul>
-    <div class="gmf-card gmf-gallery-empty" data-gmf-quiz-empty hidden>
+    <div class="gmf-gallery-empty" data-gmf-quiz-empty hidden>
         <span class="gmf-gallery-empty__icon" aria-hidden="true"><i data-lucide="circle-help"></i></span>
         <strong data-gmf-empty-title></strong>
         <p data-gmf-empty-text></p>

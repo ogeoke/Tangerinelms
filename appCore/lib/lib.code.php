@@ -208,6 +208,7 @@ class CodeManager
 
     public function getCodeNumber($id_code_group)
     {
+        $id_code_group = (int) $id_code_group;
         $query = 'SELECT COUNT(*)'
                     . ' FROM ' . $this->_getCodeTable()
                     . " WHERE idCodeGroup = '" . $id_code_group . "'"
@@ -222,6 +223,8 @@ class CodeManager
 
     public function getCodeList($id_code_group, $ini = '0', $apply_limit = true)
     {
+        $id_code_group = (int) $id_code_group;
+        $ini = (int) $ini;
         $query = 'SELECT code, used, idUser, unlimitedUse'
                     . ' FROM ' . $this->_getCodeTable()
                     . " WHERE idCodeGroup = '" . $id_code_group . "'"

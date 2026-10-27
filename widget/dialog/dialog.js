@@ -181,6 +181,11 @@ var CreateDialog = function(id, oParams) {
 		var centerAtLoad = true; //TO DO: make it optional
 
 		var messageDiv = '<div id="'+id+'_dialog_message"></div>';
+		// lucide replaces <i data-lucide> tags only at page load, so icons in later dialog content need a pass
+		var refreshLucide = function() {
+			var el = YAHOO.util.Dom.get(id);
+			if (window.lucide && el) window.lucide.createIcons({root: el});
+		};
 		if (oParams.isDynamic) {
 			oDialog.setHeader(consts._LOADING + '...');
 			oDialog.setBody(messageDiv+'<div class=""><img src="'+consts._loadingIcon+'" alt="'+consts._LOADING+'" /></div>');
@@ -193,6 +198,7 @@ var CreateDialog = function(id, oParams) {
 					var o = YAHOO.lang.JSON.parse(oResponse.responseText);
 					this.setHeader(o.header ? '<span>'+o.header+'</span>' : "");
 					this.setBody(messageDiv + (o.body ? o.body : ""));
+					refreshLucide();
 					if (centerAtLoad) this.center();//if (oConf.fixedcenter) this.center();
 					//manage some "magic" parameters for input to be initialized with scripts
 					if (o.__date_inputs) {
@@ -223,6 +229,7 @@ var CreateDialog = function(id, oParams) {
 		}
 
 		oDialog.render(document.body);
+		refreshLucide();
 		if (centerAtLoad) { oDialog.center(); }
 		oDialog.show();
 

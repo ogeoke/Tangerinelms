@@ -4080,6 +4080,9 @@ class UsermanagementAdm extends Model implements Accessible
                                         '{$user['email']}', '{$user['avatar']}', '{$user['signature']}', '{$user_level}', '{$user['lastenter']}',
                                         '{$user['valid']}', '{$user['pwd_expire_at']}', '{$user['register_date']}', '{$user['created_at']}', '{$user['updated_at']}')";
                 sql_query($insertQuery);
+                if (!empty($user['tenant_id']) && sql_column_exists('core_user', 'tenant_id')) {
+                    sql_query('UPDATE core_user SET tenant_id = ' . (int) $user['tenant_id'] . ' WHERE idst = ' . (int) $user['idst']);
+                }
             }
         }
 

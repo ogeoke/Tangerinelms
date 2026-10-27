@@ -92,7 +92,7 @@ class ExtendedText_Question extends Question
             list($id_quest) = sql_fetch_row(sql_query('SELECT LAST_INSERT_ID()'));
             $id_quest = (int)$id_quest;
 
-            $scoreCorrect = $this->_checkScore($_REQUEST['max_score']);
+            $scoreCorrect = (float) $this->_checkScore($_REQUEST['max_score']);
 
             $insertAnswer = "
                 INSERT INTO {$GLOBALS['prefix_lms']}_testquestanswer
@@ -207,7 +207,7 @@ class ExtendedText_Question extends Question
             }
             $sequence = isset($_REQUEST['sequence']) ? (int)$_REQUEST['sequence'] : 1;
             $typeQuest = sanitizeData($this->getQuestionType());
-            $scoreCorrect = $this->_checkScore($_REQUEST['max_score']);
+            $scoreCorrect = (float) $this->_checkScore($_REQUEST['max_score']);
 
             $updateQuest = "
                 UPDATE {$GLOBALS['prefix_lms']}_testquest

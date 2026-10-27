@@ -2151,7 +2151,7 @@
     padding: 40px 20px;
     text-align: center;
     background: var(--gmf-surface);
-    border: 1px solid var(--gmf-border);
+    border: 1px dashed var(--gmf-border);
     border-radius: 14px;
 }
 

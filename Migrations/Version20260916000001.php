@@ -16,17 +16,20 @@ final class Version20260916000001 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
-        if (sql_column_exists('core_user', 'last_activity_at')) {
-            return;
+        if (!isMssql() && sql_column_exists('core_user', 'last_activity_at')) {
+            return; // the MSSQL statements below carry their own existence guards
         }
 
         if (isMssql()) {
-            $this->addSql('ALTER TABLE core_user ADD last_activity_at DATETIME NULL');
+            $this->addSql("IF COL_LENGTH('core_user', 'last_activity_at') IS NULL ALTER TABLE core_user ADD last_activity_at DATETIME NULL");
         } else {
             $this->addSql('ALTER TABLE core_user ADD COLUMN last_activity_at DATETIME NULL');
         }
 
-        $this->addSql('CREATE INDEX idx_core_user_last_activity ON core_user (last_activity_at)');
+        $this->addSql(isMssql()
+            // EXEC: compiled after the column exists when the SQL is run as one script.
+            ? "IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'idx_core_user_last_activity' AND object_id = OBJECT_ID('core_user')) EXEC('CREATE INDEX idx_core_user_last_activity ON core_user (last_activity_at)')"
+            : 'CREATE INDEX idx_core_user_last_activity ON core_user (last_activity_at)');
     }
 
     public function down(Schema $schema): void

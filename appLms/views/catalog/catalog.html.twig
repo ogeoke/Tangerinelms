@@ -55,26 +55,6 @@
                         $(".container-fluid").css("height", "auto");
                 }
 
-        		userId = "{{ Util_getCurrentUserIdSt()|e('js') }}";
-                window.runCatalogHint = function () {
-                    const enjoyhint_instance = new EnjoyHint({});
-
-                    const catalogHintSteps = [
-                        {
-                            'next .col-sm-3 #treeview1': 'Here is the filter for courses based on their categories.<br>Click "Next" to continue.',
-                        },
-                        {
-                            ' #div_course': 'Here you can find courses<br>to register or subscribe to.<br>Click on a course to continue.',
-                        }
-                    ];
-
-                    enjoyhint_instance.set(catalogHintSteps);
-                    enjoyhint_instance.run();
-                };
-
-                // ===== Run Tour Once Per User =====
-                const catalogHintKey = `catalogHintSeen_${userId}`;
-
                 document.onreadystatechange = function () {
                     if (document.readyState === 'complete') {
 
@@ -119,6 +99,7 @@
                             selectedBackColor: (getComputedStyle(document.documentElement).getPropertyValue('--color-primary-selected') || '#D6ECDC').trim(),
                             expandIcon: "lucide-chevron-right",
                             collapseIcon: "lucide-chevron-down",
+                            emptyIcon: "",
 
                             onNodeSelected: function (event, node) {
                                 var id_cat = node.id_cat ? node.id_cat : node.nodeId;
@@ -166,10 +147,6 @@
                         // only the levels follow every change of the tree (setting an attribute does not change its children, so this cannot loop)
                         new MutationObserver(markLevels).observe($treeview[0], {childList: true, subtree: true});
 
-                        if (userId && !localStorage.getItem(catalogHintKey)) {
-                            runCatalogHint();
-                            localStorage.setItem(catalogHintKey, 'true');
-                        }
                     }
                 };
 

@@ -81,7 +81,7 @@ class CompetencesAdmController extends AdmController
             $actions[] = [
                 'id' => 'mod_' . $id_action,
                 'command' => 'modify',
-                'icon' => ' fa-edit',
+                'icon' => 'lucide-pencil',
                 'alt' => Lang::t('_MOD', 'standard'),
             ];
         }
@@ -92,7 +92,7 @@ class CompetencesAdmController extends AdmController
                 $actions[] = [
                     'id' => 'del_' . $id_action,
                     'command' => 'delete',
-                    'icon' => ' fa-trash',
+                    'icon' => 'lucide-trash-2',
                     'alt' => Lang::t('_DEL', 'standard'),
                 ];
             } else {

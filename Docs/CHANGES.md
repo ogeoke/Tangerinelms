@@ -23,7 +23,7 @@ Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type
 ---
 ## 2026-10-27 — Gamification plugin brought in from tangerine-mssql (branch feature/gamification)
 
-**What.** The new **Gamification** plugin (points, levels, badges, achievements, challenges, polls, quizzes, leaderboards, streaks, rewards, admin pages and learner pages, reports) is copied unchanged from the repository `Zercom-Tech-Team/tangerine-mssql`, branch `feat/gamification-empty-state-cards` (the newest gamification branch there; it holds the rebuild plus the empty-state cards). Work on it continues in this branch, `feature/gamification`.
+**What.** The new **Gamification** plugin (points, levels, badges, achievements, challenges, polls, quizzes, leaderboards, streaks, rewards, admin pages and learner pages, reports) is copied unchanged from the repository `Zercom-Tech-Team/tangerine-mssql`, branch `lms-prod` (its copy is kept; the two newer empty-state-card commits of `feat/gamification-empty-state-cards` are not used). Work on it continues in this branch, `feature/gamification`.
 
 **Where.** `plugins/Gamification/` (474 files: `Plugin.php`, `src/`, `Features/appCore` and `Features/appLms` views, `assets/`, `db/mysqli` and `db/mssql` scripts, `tests/`). Nothing else in the platform was touched.
 
@@ -34,6 +34,21 @@ Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type
 **Go-live.** Do not activate on the live server before the audit events and texts are reviewed and the plugin has been tested on the local copy.
 
 **Tested.** Only that all PHP files load without syntax errors. **Not tested:** activation on MySQL, the admin and learner pages, the tests of the plugin, the look against the LMS colours.
+## 2026-10-27 — Synchronised with tangerine-mssql (branch sync/tangerine-mssql)
+
+**What.** The branch `lms-prod` of `Zercom-Tech-Team/tangerine-mssql` (252 commits that this repository did not have) is merged into this repository. Our own UI work is kept. Main arrivals: the **Gamification** plugin, the tour system (driver and EnjoyHint files, `tours.js`), self-hosted Google fonts, `SafeFile` and the secret-config tools (`bin/config-secret`), security fixes (safe delete-track token in the grade book, safer postMessage origin, `sanitizeData` on the bonus score, template name check in SCORM), the application-logs screen, tenant scope for the Knowledge Repository, a cleaned-up repository (the unused `templates/modern` theme, QR/PDF examples and documentation folders are gone).
+
+**Kept as ours (conflicts decided).** Catalogue tree and its levels (`catalog.html.twig`: only the old tour lines of mssql were taken out), `style_override.css` (our 2,000+ lines kept; the real mssql changes and the settings "Utility tab" styles added on top), `base.js`, the grade-book drag order plus mssql's delete token, the certificate date format, the proctoring message listener, the whole **Knowledge AI Assistant plugin (version 2.0.2)**: mssql has a different, older line of it (1.5.2) with tenant scope, so none of its changes to this plugin were taken.
+
+**Where.** About 9,400 files; real changes outside `vendor`, `templates/modern` and `plugins/Gamification` are listed by `git diff --stat origin/master`.
+
+**Database.** mssql adds `Migrations/Version20261021000001.php`; run the migrator on a copy first. No data was changed by this merge.
+
+**Audit log.** The code of mssql was not reviewed for audit events. **Texts.** Not reviewed.
+
+**Go-live.** Do not deploy before the points in the pull request description are checked.
+
+**Tested.** Syntax of every changed PHP file, and the pages listed in the pull request. **Not tested:** the migration, the Gamification plugin from this version, MSSQL parts, the tours.
 
 ---
 ## 2026-10-27 — Administrators: Admin Insights permission shown; Courses, Locations and Add in the new look

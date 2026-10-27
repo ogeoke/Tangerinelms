@@ -194,7 +194,7 @@ class PluginmanagerAdm extends Model
         return $registry;
     }
 
-    private function getDependencyStatuses(array $manifest, array $registry = null)
+    private function getDependencyStatuses(array $manifest, ?array $registry = null)
     {
         $registry = $registry ?? $this->getInstalledPluginRegistry();
         $statuses = [];
@@ -804,7 +804,7 @@ class PluginmanagerAdm extends Model
                         author = '" . sanitizeData($plugin_info['author']) . "',
                         link = '" . sanitizeData($plugin_info['link']) . "',
                         description = '" . sanitizeData($plugin_info['description']) . "',
-                        updated_at = now()
+                        updated_at = CURRENT_TIMESTAMP
                     WHERE
                         plugin_id = " . $plugin_db['plugin_id'];
             $result = sql_query($query);

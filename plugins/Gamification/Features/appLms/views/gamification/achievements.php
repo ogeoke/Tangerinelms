@@ -50,7 +50,7 @@ $reward = static fn(array $a): string => '+' . GamificationMockData::formatXp((i
                 <?php endforeach; ?>
             </ul>
         <?php else: ?>
-            <div class="gmf-card"><?php gmf_empty_state('party-popper', 'Nothing left to unlock', "You've unlocked every available achievement."); ?></div>
+            <?php gmf_empty_state('party-popper', 'Nothing left to unlock', "You've unlocked every available achievement."); ?>
         <?php endif; ?>
     </section>
 
@@ -80,7 +80,7 @@ $reward = static fn(array $a): string => '+' . GamificationMockData::formatXp((i
                 <?php endforeach; ?>
             </ul>
         <?php else: ?>
-            <div class="gmf-card"><?php gmf_empty_state('trophy', 'No achievements unlocked yet', "Here's how to start: complete a course or pass an assessment."); ?></div>
+            <?php gmf_empty_state('trophy', 'No achievements unlocked yet', "Here's how to start: complete a course or pass an assessment."); ?>
         <?php endif; ?>
     </section>
 </div>

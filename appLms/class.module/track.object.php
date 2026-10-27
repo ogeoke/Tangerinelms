@@ -339,7 +339,8 @@ class Track_Object
         }
         if ($this->status == 'completed' || $this->status == 'passed') {
             //update complete dates in DB
-            $query = 'SELECT first_complete, last_complete FROM %lms_commontrack WHERE idTrack=' . (int) $this->idTrack;
+            $query = 'SELECT first_complete, last_complete FROM %lms_commontrack WHERE idTrack=' . (int) $this->idTrack
+                . " AND objectType='" . $this->objectType . "'";
             $res = sql_query($query);
             if ($res && sql_num_rows($res) > 0) {
                 $now = date('Y-m-d H:i:s');
@@ -367,7 +368,7 @@ class Track_Object
                 if (array_key_exists('first_complete', $data)) {
                     $query .= ", first_complete='" . $data['first_complete'] . "'";
                 }
-                $query .= ' WHERE idTrack=' . (int) $this->idTrack;
+                $query .= ' WHERE idTrack=' . (int) $this->idTrack . " AND objectType='" . $this->objectType . "'";
                 $res = sql_query($query);
 
                 Events::trigger('lms.lo_user.updated', [

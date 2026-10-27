@@ -688,7 +688,7 @@ class UserManager
                     $intestazione .= "X-Sender: ".$mail_sender.$GLOBALS['mail_br'];
                     $intestazione .= "X-Mailer: PHP/". phpversion().$GLOBALS['mail_br'];*/
 
-                $code = md5(mt_rand() . mt_rand());
+                $code = bin2hex(random_bytes(16));
 
                 $exist_code = $this->getPwdRandomCode($user_info[ACL_INFO_IDST]);
                 if ($exist_code === false) {
@@ -1754,7 +1754,7 @@ class UserManagerRenderer
         $errors = [];
 
         // Insert temporary
-        $random_code = md5($_POST['register']['userid'] . mt_rand() . mt_rand() . mt_rand());
+        $random_code = bin2hex(random_bytes(16));
         // register as temporary user and send mail
         $acl_man = \FormaLms\lib\Forma::getAclManager();
         $iduser = '';
@@ -3372,7 +3372,7 @@ class UserManagerOption
 
             if (!sql_query('
 			UPDATE ' . $this->_table . "
-			SET param_value = '$new_value'
+			SET param_value = '" . sanitizeData($new_value) . "'
 			WHERE pack = 'log_option' AND param_name = '$var_name'")) {
                 $re = false;
             }

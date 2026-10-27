@@ -121,7 +121,8 @@ class Password
 
     private function password_verify_md5($text)
     {
-        return $this->generate_hash(PASSWORD_MD5) == $text;
+        // ponytail: md5 kept only to verify legacy hashes; hash_equals avoids the loose "0e..." comparison
+        return hash_equals((string) $text, $this->generate_hash(PASSWORD_MD5));
     }
 
     private function verify_password_by_algorithm($hash, $algorithm = false)

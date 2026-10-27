@@ -127,7 +127,7 @@ $badgeIcon = static function (array $b, string $extra = ''): string {
         </table>
     </div>
 
-    <div class="gmf-card gmf-gallery-empty" data-gmf-badge-empty hidden>
+    <div class="gmf-gallery-empty" data-gmf-badge-empty hidden>
         <span class="gmf-gallery-empty__icon" aria-hidden="true"><i data-lucide="medal" data-gmf-empty-icon></i></span>
         <strong data-gmf-empty-title></strong>
         <p data-gmf-empty-text></p>

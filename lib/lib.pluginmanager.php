@@ -170,6 +170,11 @@ class PluginManager
             return false;
         }
 
+        // On 1Gov every enabled plugin is available to every tenant: no per-tenant disabling or package limits
+        if (strtolower(\EnvUtil::getEnv('APP_INSTANCE') ?: '') === '1gov') {
+            return false;
+        }
+
         if (function_exists('getTenantDisabledPlugins') && in_array($plugin, getTenantDisabledPlugins(), true)) {
             return true;
         }

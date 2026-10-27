@@ -214,6 +214,17 @@ class DashboardAdm extends Model
      *
      * @return array
      */
+    /**
+     * Scope a PeopleDataRetriever to the current tenant, the same way getTenantQuery() scopes the other widgets.
+     */
+    private function applyTenantScope(PeopleDataRetriever $data)
+    {
+        $tenantWhere = trim(preg_replace('/^\s*AND\s+/i', '', getTenantQuery('%adm_user')));
+        if ($tenantWhere !== '') {
+            $data->addCustomFilter('', $tenantWhere);
+        }
+    }
+
     public function getUsersStats($stats_required = false, $arr_users = false)
     {
         $aclManager = \FormaLms\lib\Forma::getAclManager();;
@@ -226,9 +237,11 @@ class DashboardAdm extends Model
 
         $data = new PeopleDataRetriever($GLOBALS['dbConn'], $GLOBALS['prefix_fw']);
 
-        if (!empty($this->users_filter)) {
+        // false = unrestricted; an empty list means the admin manages nobody, not everybody
+        if ($this->users_filter !== false) {
             $data->setUserFilter($this->users_filter);
         }
+        $this->applyTenantScope($data);
 
         if (isset($stats_required['all'])) {
             $users['all'] = $data->getTotalRows();
@@ -308,6 +321,7 @@ class DashboardAdm extends Model
         if ($this->users_filter !== false) {
             $data->setUserFilter($this->users_filter);
         }
+        $this->applyTenantScope($data);
 
         $data->addFieldFilter('userid', 'Anonymous', '<>');
         $total = (int)$data->getTotalRows();
@@ -500,7 +514,7 @@ class DashboardAdm extends Model
         //extract subscriptions for the last three months
         for ($i = 0; $i < 3; ++$i) {
             $date = date('Y-m', strtotime('-' . $i . ' months'));
-            $query = "SELECT COUNT(*) FROM %lms_courseuser WHERE date_inscr > '" . $date . "-01' AND date_inscr < '" . $date . "-28'";
+            $query = "SELECT COUNT(*) FROM %lms_courseuser WHERE date_inscr > '" . $date . "-01' AND date_inscr < '" . $date . "-28'" . getTenantQuery('%lms_courseuser');
             if ($this->user_level != ADMIN_GROUP_GODADMIN) {
                 if ($this->users_filter !== false) {
                     if (empty($this->users_filter)) {

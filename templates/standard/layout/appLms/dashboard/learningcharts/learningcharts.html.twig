@@ -11,12 +11,12 @@
                 <div class="lc-chart__head"><span>{{ c.labels.hoursTitle }}</span><strong>{{ c.hours.total }}</strong></div>
                 <div id="{{ c.ids }}_hours" class="lc-chart__canvas"></div>
             </div>
-            <div class="box lc-chart">
-                <div class="lc-chart__head"><span>{{ c.labels.statusTitle }}</span><strong>{{ c.status.completed + c.status.inProgress + c.status.subscribed }} {{ c.labels.courses }}</strong></div>
+            <div class="box lc-chart lc-chart--status">
+                <div class="lc-chart__head"><span>{{ c.labels.statusTitle }}</span></div>
                 <div id="{{ c.ids }}_status" class="lc-chart__canvas"></div>
             </div>
             <div class="box lc-chart">
-                <div class="lc-chart__head"><span>{{ c.labels.testsTitle }}</span></div>
+                <div class="lc-chart__head"><span>{{ c.labels.testsTitle }}</span>{% if c.tests|length %}<strong>{{ (c.tests|last).value }}% <small>{{ c.labels.latest }}</small></strong>{% endif %}</div>
                 {% if c.tests|length %}
                     <div id="{{ c.ids }}_tests" class="lc-chart__canvas"></div>
                 {% else %}
@@ -69,7 +69,7 @@
                     colors: [primary, info, warning],
                     legend: { position: 'bottom', fontSize: '12px' },
                     dataLabels: { enabled: false },
-                    plotOptions: { pie: { donut: { size: '68%' } } },
+                    plotOptions: { pie: { donut: { size: '68%', labels: { show: true, name: { show: false }, value: { show: true, fontSize: '30px', fontWeight: 700, offsetY: 10 }, total: { show: true, showAlways: true, label: '', fontSize: '30px', fontWeight: 700, formatter: function () { return s.completed + s.inProgress + s.subscribed; } } } } } },
                     stroke: { width: 2, colors: ['#fff'] }
                 }).render();
             }

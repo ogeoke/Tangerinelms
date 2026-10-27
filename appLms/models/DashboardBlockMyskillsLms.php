@@ -118,16 +118,18 @@ class DashboardBlockMyskillsLms extends DashboardBlockLms
             $got = $owned[$id]['got'] ?? 0;
             $type = $owned[$id]['type'] ?? 'score';
             $req = $required[$id] ?? 0;
-            $item = ['name' => $names[$id], 'bar' => false, 'percent' => 0, 'tone' => 'info', 'text' => '', 'order' => 0.0];
+            $item = ['name' => $names[$id], 'bar' => false, 'percent' => 0, 'tone' => 'info', 'text' => '', 'note' => '', 'order' => 0.0];
             if ($req > 0) {
                 $percent = (int) max(0, min(100, round($got / $req * 100)));
                 $item['bar'] = true;
                 $item['percent'] = $percent;
                 $item['tone'] = $percent >= 100 ? 'success' : ($percent >= 70 ? 'info' : 'warning');
                 $item['text'] = str_replace(['[got]', '[required]'], [(string) $got, (string) $req], Lang::t('_DASHBOARD_SKILL_OF_REQUIRED', 'dashboard'));
+                $item['note'] = $got >= $req ? Lang::t('_DASHBOARD_SKILL_REACHED', 'dashboard') : str_replace('[points]', (string) ($req - $got), Lang::t('_DASHBOARD_SKILL_POINTS_TO', 'dashboard'));
                 $item['order'] = $percent; // the biggest gaps first
             } elseif (isset($owned[$id])) {
                 $item['text'] = $type === 'flag' ? Lang::t('_DASHBOARD_SKILL_ACHIEVED', 'dashboard') : str_replace('[got]', (string) $got, Lang::t('_DASHBOARD_SKILL_SCORE', 'dashboard'));
+                $item['note'] = Lang::t('_DASHBOARD_SKILL_NO_REQ', 'dashboard');
                 $item['order'] = 1000 + (1000 - $got); // after the skills with a requirement, the best first
             } else {
                 continue;

@@ -52,7 +52,27 @@ class DashboardBlockWelcomeLms extends DashboardBlockLms
         $msg = str_replace('u0027', '\'', array_key_exists('welcome_text',$this->data ?? []) ? $this->data['welcome_text'] : '');
 
 
-        $msg = Lang::t($msg ?: '_DASHBOARD_WELCOME_MESSAGE', 'dashboardsetting');
+        // with no title the block greets the learner (good morning/afternoon/evening), says where they are in the course they were last in and offers the button to go on
+        $greeting = '';
+        $course = [];
+        $custom = $msg !== '';
+        if ($title === '') {
+            $hour = (int) date('G');
+            $greetKey = $hour < 12 ? '_DASHBOARD_GOOD_MORNING' : ($hour < 18 ? '_DASHBOARD_GOOD_AFTERNOON' : '_DASHBOARD_GOOD_EVENING');
+            $greeting = str_replace('[firstname]', (string) $data['data']['firstname'], Lang::t($greetKey, 'dashboard'));
+            try {
+                $course = DashboardBlockContinuelearningLms::getLatestCourse();
+            } catch (\Throwable $e) {
+                $course = [];
+            }
+            if (!$custom) {
+                $msg = $course
+                    ? str_replace(['[percent]', '[course]'], [(string) $course['percent'], $course['name']], Lang::t('_DASHBOARD_WELCOME_PROGRESS', 'dashboard'))
+                    : Lang::t('_DASHBOARD_WELCOME_NO_COURSE', 'dashboard');
+            }
+        }
+
+        $msg = $custom || $title !== '' ? Lang::t($msg ?: '_DASHBOARD_WELCOME_MESSAGE', 'dashboardsetting') : $msg;
 
 
         $placeholders = array_keys($data['data']);
@@ -61,6 +81,8 @@ class DashboardBlockWelcomeLms extends DashboardBlockLms
         }
         $data['msg'] = $msg;
         $data['title'] = $title;
+        $data['greeting'] = $greeting;
+        $data['course'] = $course;
 
         return $data;
     }

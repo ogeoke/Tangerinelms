@@ -34,7 +34,7 @@ class DashboardBlockContinuelearningLms extends DashboardBlockLms
     public function getViewData()
     {
         $data = $this->getCommonViewData();
-        $data['course'] = $this->getCourse();
+        $data['course'] = self::getLatestCourse();
 
         return $data;
     }
@@ -60,7 +60,7 @@ class DashboardBlockContinuelearningLms extends DashboardBlockLms
     }
 
     /** The course in progress the learner was in last, or an empty array. */
-    private function getCourse(): array
+    public static function getLatestCourse(): array
     {
         $idUser = (int) \FormaLms\lib\FormaUser::getCurrentUser()->getId();
         if ($idUser <= 0) {

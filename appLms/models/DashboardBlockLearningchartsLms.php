@@ -125,6 +125,7 @@ class DashboardBlockLearningchartsLms extends DashboardBlockLms
                 'subscribed' => Lang::t('_DASHBOARD_PROGRESS_SUBSCRIBED', 'dashboard'),
                 'testsName' => Lang::t('_DASHBOARD_CHART_TESTS_NAME', 'dashboard'),
                 'noTests' => Lang::t('_DASHBOARD_CHART_NO_TESTS', 'dashboard'),
+                'latest' => Lang::t('_DASHBOARD_CHART_LATEST', 'dashboard'),
                 'courses' => Lang::t('_DASHBOARD_CHART_COURSES', 'dashboard'),
             ],
         ];

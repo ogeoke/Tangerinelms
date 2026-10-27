@@ -23,6 +23,7 @@
                 </div>
                 <div class="dash-level__badges">
                     {% if block.level.badges|length %}
+                        <div class="dash-level__count"><strong>{{ Lang_translate('_DASHBOARD_BADGES_EARNED', 'dashboard')|replace({'[count]': block.level.badgeCount}) }}</strong> <a href="index.php?r=lms/gamification/badges">{{ Lang_translate('_DASHBOARD_VIEW_BADGES', 'dashboard') }}</a></div>
                         <div class="dash-badges">
                             {% for badge in block.level.badges %}
                                 <div class="dash-badge dash-badge--c{{ (loop.index0 % 5) + 1 }}" title="{{ badge.name }}{% if badge.earned %} - {{ badge.earned }}{% endif %}">
@@ -31,7 +32,6 @@
                                 </div>
                             {% endfor %}
                         </div>
-                        <div class="dash-level__count">{{ Lang_translate('_DASHBOARD_BADGES_EARNED', 'dashboard')|replace({'[count]': block.level.badgeCount}) }} <a href="index.php?r=lms/gamification/badges">{{ Lang_translate('_DASHBOARD_VIEW_BADGES', 'dashboard') }}</a></div>
                     {% else %}
                         <div class="dashboard-empty-state">{{ Lang_translate('_DASHBOARD_NO_BADGES', 'dashboard') }}</div>
                     {% endif %}

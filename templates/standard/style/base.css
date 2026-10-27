@@ -3997,15 +3997,15 @@ a:hover {
 
 /* Learner dashboard: every block is a white card with the same corners, section titles in a readable size, "View all" as a plain green link, course cards whose text never runs under the picture,
    no fixed empty heights */
-.dashboard-grid .box { border-radius: 12px; border: 1px solid #e5e7eb; box-shadow: none; }
+.dashboard-grid .box { border-radius: 12px; border: 1px solid var(--dash-border); box-shadow: none; }
 .dashboard-grid .box.bg-transparent, .dashboard-grid .box.no-shadow.bg-transparent { border: 0; }
-.dashboard-grid .box.bg-transparent .box-title { margin: 0; font-size: 16px; font-weight: 600; text-transform: none; letter-spacing: 0; color: #111827; }
+.dashboard-grid .box.bg-transparent .box-title { margin: 0; font-size: 16px; font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--dash-text); }
 .dashboard-grid .box-controls .btn.btn-primary-light { padding: 0; border: 0; background: transparent !important; color: var(--color-primary) !important; font-size: 13px; font-weight: 600; box-shadow: none; }
 .dashboard-grid .box-controls .btn.btn-primary-light:hover { text-decoration: underline; }
 .dashboard-grid .dashboard-course-card { background-size: auto 78%; background-position: right 4px bottom; }
 .dashboard-grid .dashboard-course-card .box-body { padding-right: 92px; }
 .dashboard-grid .dashboard-course-card h4 { font-size: 15px; line-height: 1.35; }
-.dashboard-grid .dashboard-empty-state { margin: 0 !important; padding: 18px 12px; border: 0; background: #f9fafb !important; color: #6b7280; font-size: 13px; }
+.dashboard-grid .dashboard-empty-state { margin: 0 !important; padding: 18px 12px; border: 0; background: color-mix(in srgb, var(--dash-card) 94%, var(--dash-text)) !important; color: var(--dash-muted); font-size: 13px; }
 .dashboard-grid .dashboard-welcome h2 { margin-top: 0; }
 @media (max-width: 767px) { .dashboard-grid .dashboard-course-card .box-body { padding-right: 84px; } }
 .dashboard-grid .box-controls .btn.btn-primary-light { font-family: inherit; line-height: 1.2; }
@@ -4015,7 +4015,7 @@ a:hover {
 .dashboard-grid #certificates-block .box.pull-up { margin-bottom: 10px !important; }
 /* Learner dashboard: every block has its title above the card, on the card's left edge (charts and calendar too) */
 .dashboard-grid .box.bg-transparent .box-header { padding-left: 0; padding-right: 0; }
-.dashboard-grid .dashboard-section-title { margin: 0 0 12px; font-size: 16px; font-weight: 600; text-transform: none; letter-spacing: 0; color: #111827; line-height: 1.5; }
+.dashboard-grid .dashboard-section-title { margin: 0 0 12px; font-size: 16px; font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--dash-text); line-height: 1.5; }
 .dashboard-grid .dashboard-section-title + .box.h-p100 { height: calc(100% - 40px); }
 .dashboard-grid .dashboard-calendar-card .course-calendar-header__info { display: none; }
 .dashboard-grid .dashboard-calendar-card .course-calendar-header { justify-content: flex-start; margin-bottom: 12px; }
@@ -4031,43 +4031,43 @@ a:hover {
 .dl-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin: 0 0 14px; }
 .dl-toolbar .forma-button { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 18px; border-radius: 8px; font-weight: 600; }
 .dl-toolbar .forma-button svg { width: 18px; height: 18px; }
-.dl-oldlink { margin-left: auto; font-size: 13px; color: #6b7280; text-decoration: underline; }
+.dl-oldlink { margin-left: auto; font-size: 13px; color: var(--dash-muted); text-decoration: underline; }
 .dl-oldlink:hover { color: var(--color-primary); }
-.dl-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 14px 16px; overflow-x: auto; }
-.dl-card .dataTables_wrapper { font-size: 13px; color: #374151; }
+.dl-card { background: #fff; border: 1px solid var(--dash-border); border-radius: 12px; padding: 14px 16px; overflow-x: auto; }
+.dl-card .dataTables_wrapper { font-size: 13px; color: var(--dash-text); }
 .dl-card .dataTables_filter { margin: 0 0 12px; text-align: right; }
-.dl-card .dataTables_filter label { font-weight: 600; color: #374151; }
+.dl-card .dataTables_filter label { font-weight: 600; color: var(--dash-text); }
 .dl-card .dataTables_filter input { height: 38px; min-width: 220px; margin-left: 8px; padding: 4px 12px; border: 1px solid #d1d5db; border-radius: 8px; background: #fff; }
 .dl-card .dataTables_filter input:focus { border-color: var(--color-primary); outline: 0; box-shadow: 0 0 0 3px var(--color-primary-selected, #D6ECDC); }
-.dl-card .dataTables_info { padding-top: 12px; font-size: 12.5px; color: #6b7280; }
+.dl-card .dataTables_info { padding-top: 12px; font-size: 12.5px; color: var(--dash-muted); }
 table.dl-table { width: 100%; border-collapse: collapse; border: 0; margin: 0; }
-table.dl-table thead th { background: #f9fafb !important; border: 0 !important; border-bottom: 1px solid #e5e7eb !important; padding: 11px 14px; font-size: 11px; font-weight: 600; color: #6b7280 !important; text-transform: uppercase; letter-spacing: .03em; white-space: nowrap; }
-table.dl-table tbody td { border: 0 !important; border-bottom: 1px solid #f3f4f6 !important; padding: 12px 14px; font-size: 13px; color: #111827; vertical-align: middle; background: #fff !important; text-align: left; }
+table.dl-table thead th { background: color-mix(in srgb, var(--dash-card) 94%, var(--dash-text)) !important; border: 0 !important; border-bottom: 1px solid var(--dash-border) !important; padding: 11px 14px; font-size: 11px; font-weight: 600; color: var(--dash-muted) !important; text-transform: uppercase; letter-spacing: .03em; white-space: nowrap; }
+table.dl-table tbody td { border: 0 !important; border-bottom: 1px solid #f3f4f6 !important; padding: 12px 14px; font-size: 13px; color: var(--dash-text); vertical-align: middle; background: #fff !important; text-align: left; }
 table.dl-table tbody tr:hover td { background: #f0f7f2 !important; }
 table.dl-table tbody tr:last-child td { border-bottom: 0 !important; }
 table.dl-table td.ft-edit:not(.ft-edit-open):hover { cursor: pointer; }
 .dl-badge { display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
 .dl-badge--publish { background: var(--color-primary-selected, #D6ECDC); color: var(--color-primary); }
-.dl-badge--draft { background: #f3f4f6; color: #6b7280; }
+.dl-badge--draft { background: #f3f4f6; color: var(--dash-muted); }
 .dl-default { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--color-primary); }
 .dl-default svg { width: 16px; height: 16px; fill: currentColor; }
-.dl-setdefault { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: 12.5px; font-weight: 500; color: #6b7280; cursor: pointer; }
+.dl-setdefault { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: 12.5px; font-weight: 500; color: var(--dash-muted); cursor: pointer; }
 .dl-setdefault input { width: 16px; height: 16px; margin: 0; accent-color: var(--color-primary); }
 .dl-actions { display: flex; align-items: center; gap: 6px; }
-.dl-actions > a, .dl-actions > button { display: inline-flex !important; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0 !important; margin: 0 !important; border: 1px solid #e5e7eb !important; border-radius: 8px !important; background: #fff !important; color: #374151 !important; box-shadow: none !important; }
+.dl-actions > a, .dl-actions > button { display: inline-flex !important; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0 !important; margin: 0 !important; border: 1px solid var(--dash-border) !important; border-radius: 8px !important; background: #fff !important; color: var(--dash-text) !important; box-shadow: none !important; }
 .dl-actions > a:hover, .dl-actions > button:hover { border-color: var(--color-primary) !important; color: var(--color-primary) !important; }
 .dl-actions > .btn-del { color: #b91c1c !important; border-color: #fecaca !important; }
 .dl-actions > .btn-del:hover { background: #fef2f2 !important; border-color: #b91c1c !important; color: #b91c1c !important; }
 .dl-actions > .disabled, .dl-actions > [disabled] { opacity: .4; pointer-events: none; }
 .dl-actions svg { width: 17px; height: 17px; }
-form.ft-edit-popup { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; box-shadow: 0 10px 28px rgba(17, 24, 39, .16); padding: 12px; }
+form.ft-edit-popup { background: #fff; border: 1px solid var(--dash-border); border-radius: 10px; box-shadow: 0 10px 28px rgba(17, 24, 39, .16); padding: 12px; }
 form.ft-edit-popup select, form.ft-edit-popup input, form.ft-edit-popup textarea { border: 1px solid #d1d5db; border-radius: 8px; padding: 6px 10px; font-size: 13px; }
 form.ft-edit-popup button { height: 34px; border-radius: 8px; font-size: 13px; font-weight: 600; }
 @media (max-width: 767px) { .dl-oldlink { margin-left: 0; } .dl-card .dataTables_filter { text-align: left; } .dl-card .dataTables_filter input { min-width: 0; width: 100%; margin: 6px 0 0; } }
 .d-row:has(.dl-toolbar), .dashboard__actions:has(.dl-toolbar) { width: 100% !important; max-width: 100%; }
 .dl-oldlink { margin-left: 0 !important; }
 .dl-setdefault { white-space: nowrap; }
-form.ft-edit-popup { background: #fff !important; border: 1px solid #e5e7eb !important; border-radius: 10px !important; box-shadow: 0 10px 28px rgba(17, 24, 39, .16) !important; padding: 12px !important; width: 240px; }
+form.ft-edit-popup { background: #fff !important; border: 1px solid var(--dash-border) !important; border-radius: 10px !important; box-shadow: 0 10px 28px rgba(17, 24, 39, .16) !important; padding: 12px !important; width: 240px; }
 form.ft-edit-popup .button-container { display: flex; gap: 8px; margin-top: 10px; text-align: left; }
 form.ft-edit-popup button { width: auto !important; min-width: 84px; height: 34px; margin: 0 !important; padding: 0 16px !important; border: 1px solid var(--color-primary) !important; border-radius: 8px !important; background: #fff !important; color: var(--color-primary) !important; font-size: 13px; font-weight: 600; box-shadow: none !important; }
 form.ft-edit-popup button:first-of-type, form.ft-edit-popup button[type="submit"] { background: var(--color-primary) !important; color: #fff !important; }
@@ -4078,7 +4078,7 @@ form.ft-edit-popup button:first-of-type, form.ft-edit-popup button[type="submit"
   table.dl-table tbody tr { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 4px; border-bottom: 1px solid #f3f4f6; }
   table.dl-table tbody td { display: block; padding: 0 !important; border: 0 !important; background: transparent !important; }
   table.dl-table tbody td:nth-child(1) { flex: 1 1 100%; font-size: 15px; font-weight: 600; }
-  table.dl-table tbody td:nth-child(2) { flex: 1 1 100%; color: #6b7280; }
+  table.dl-table tbody td:nth-child(2) { flex: 1 1 100%; color: var(--dash-muted); }
   table.dl-table tbody td:empty { display: none; }
   table.dl-table tbody td:nth-child(5) { margin-left: auto; }
   table.dl-table tbody tr:hover td { background: transparent !important; }
@@ -4093,7 +4093,7 @@ form.ft-edit-popup button:first-of-type, form.ft-edit-popup button[type="submit"
 
 /* Dashboard settings: the edit screen of a dashboard in the new look (the old view stays at ...&legacy=1). The blocks are drawn in the width they take on the dashboard;
    the settings of a block are folded until "Settings" is pressed */
-.db-edit .db-bar { position: sticky; top: 66px; z-index: 20; display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px 16px; padding: 12px 14px; margin: 0 0 12px; background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; box-shadow: 0 1px 3px rgba(0, 0, 0, .05); width: 100%; }
+.db-edit .db-bar { position: sticky; top: 66px; z-index: 20; display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px 16px; padding: 12px 14px; margin: 0 0 12px; background: #fff; border: 1px solid var(--dash-border); border-radius: 12px; box-shadow: 0 1px 3px rgba(0, 0, 0, .05); width: 100%; }
 .db-edit .db-add { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; }
 .db-edit .db-add .dashboard__select { width: auto; min-width: 190px; margin: 0; text-align: left; }
 .db-edit .dashboard__select--type { display: none; }
@@ -4108,7 +4108,7 @@ form.ft-edit-popup button:first-of-type, form.ft-edit-popup button[type="submit"
 .db-edit .dashboard__ok { color: #155724; background-color: #d4edda; border: 1px solid #c3e6cb; }
 .db-edit .dashboard__ko { color: #721c24; background-color: #f8d7da; border: 1px solid #f5c6cb; }
 .db-edit .db-oldlink { margin: 0 0 10px; font-size: 13px; }
-.db-edit .db-oldlink a { color: #6b7280; text-decoration: underline; }
+.db-edit .db-oldlink a { color: var(--dash-muted); text-decoration: underline; }
 .db-edit .db-oldlink a:hover { color: var(--color-primary); }
 .db-edit .db-grid { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px; margin: 0; padding: 0; min-height: 80px; }
 .db-edit .dashboard__block { box-sizing: border-box; width: 100%; }
@@ -4116,15 +4116,15 @@ form.ft-edit-popup button:first-of-type, form.ft-edit-popup button[type="submit"
 .db-edit .dashboard__block--3-col { width: calc(75% - 12px); }
 .db-edit .dashboard__block--2-col { width: calc(50% - 8px); }
 .db-edit .dashboard__block--1-col { width: calc(25% - 12px); }
-.db-edit .dashboard__content { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 12px 14px; }
+.db-edit .dashboard__content { background: #fff; border: 1px solid var(--dash-border); border-radius: 12px; padding: 12px 14px; }
 .db-edit .dashboard__content:hover { border-color: var(--color-primary); }
 .db-edit .db-head { display: flex; align-items: center; gap: 10px; }
 .db-edit .db-handle { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 32px; color: #9ca3af; cursor: grab; flex: 0 0 auto; }
 .db-edit .db-handle svg { width: 18px; height: 18px; }
 .db-edit .db-titles { flex: 1 1 auto; min-width: 0; }
-.db-edit .dashboard__title { margin: 0; text-align: left; font-size: 15px; font-weight: 600; color: #111827; word-break: normal; }
-.db-edit .dashboard__content .dashboard__description { margin: 2px 0 0; text-align: left; font-size: 12.5px; color: #6b7280; }
-.db-edit .db-toggle { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border: 1px solid #d1d5db; border-radius: 8px; background: #fff; color: #374151; font-size: 13px; font-weight: 600; cursor: pointer; flex: 0 0 auto; }
+.db-edit .dashboard__title { margin: 0; text-align: left; font-size: 15px; font-weight: 600; color: var(--dash-text); word-break: normal; }
+.db-edit .dashboard__content .dashboard__description { margin: 2px 0 0; text-align: left; font-size: 12.5px; color: var(--dash-muted); }
+.db-edit .db-toggle { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border: 1px solid #d1d5db; border-radius: 8px; background: #fff; color: var(--dash-text); font-size: 13px; font-weight: 600; cursor: pointer; flex: 0 0 auto; }
 .db-edit .db-toggle svg { width: 16px; height: 16px; }
 .db-edit .db-toggle:hover, .db-edit .is-open .db-toggle { border-color: var(--color-primary); color: var(--color-primary); }
 .db-edit .dashboard__remove { position: static; display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0; margin: 0; border: 1px solid #fecaca; border-radius: 8px; background: #fff !important; color: #b91c1c; cursor: pointer; flex: 0 0 auto; }
@@ -4133,7 +4133,7 @@ form.ft-edit-popup button:first-of-type, form.ft-edit-popup button[type="submit"
 .db-edit .dashboard__info { display: none; width: 100%; margin: 12px 0 0; padding: 12px 0 0; border-top: 1px solid #f3f4f6; }
 .db-edit .is-open > .dashboard__content .dashboard__info { display: block; }
 .db-edit .dashboard__infoBlock { margin: 0 0 12px; padding: 0; border: 0; background: transparent; }
-.db-edit .dashboard__label { display: block; margin: 0 0 4px; font-size: 12.5px; font-weight: 600; color: #374151; text-align: left; text-transform: none; }
+.db-edit .dashboard__label { display: block; margin: 0 0 4px; font-size: 12.5px; font-weight: 600; color: var(--dash-text); text-align: left; text-transform: none; }
 .db-edit .dashboard__infoContainer { margin: 0; }
 .db-edit .dashboard__info input.form-control, .db-edit .dashboard__info textarea.form-control { border: 1px solid #d1d5db; border-radius: 8px; font-size: 13px; }
 .db-edit .dashboard__info input[type="checkbox"], .db-edit .dashboard__info input[type="radio"] { accent-color: var(--color-primary); margin-right: 6px; }
@@ -4157,7 +4157,7 @@ form.ft-edit-popup button:first-of-type, form.ft-edit-popup button[type="submit"
 /* Learner dashboard: coloured tiles (block "My progress" and the blocks that follow it). Every tile takes its colour from the theme variables, so a change of the brand colours of the site
    changes the tiles too */
 .dash-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 0 0 4px; }
-.dash-tile { --tile: var(--color-primary); padding: 14px 16px; border-radius: 14px; background: color-mix(in srgb, var(--tile) 14%, #fff); color: color-mix(in srgb, var(--tile) 80%, #000); }
+.dash-tile { --tile: var(--color-primary); padding: 14px 16px; border-radius: 14px; background: color-mix(in srgb, var(--tile) 14%, var(--dash-card)); color: color-mix(in srgb, var(--tile) 80%, var(--dash-ink)); }
 .dash-tile--primary { --tile: var(--color-primary); }
 .dash-tile--secondary { --tile: var(--color-secondary); }
 .dash-tile--info { --tile: var(--color-info); }
@@ -4165,23 +4165,23 @@ form.ft-edit-popup button:first-of-type, form.ft-edit-popup button[type="submit"
 .dash-tile--success { --tile: var(--color-success); }
 .dash-tile__top { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 600; }
 .dash-tile__top svg { width: 20px; height: 20px; }
-.dash-tile__value { margin-top: 6px; font-size: 30px; font-weight: 700; line-height: 1.1; color: color-mix(in srgb, var(--tile) 70%, #000); }
+.dash-tile__value { margin-top: 6px; font-size: 30px; font-weight: 700; line-height: 1.1; color: color-mix(in srgb, var(--tile) 70%, var(--dash-ink)); }
 .dash-tile__value--text { font-size: 22px; }
 
 /* Learner dashboard: level and badges (block "My level and badges"). Colours come from the theme variables; a badge takes the tone of its rarity */
 .dash-level { display: grid !important; grid-template-columns: minmax(220px, 1fr) minmax(220px, 1.6fr); gap: 18px 24px; align-items: center; padding: 16px 18px; }
 .dash-level__main { display: flex; align-items: center; gap: 16px; min-width: 0; }
 .dash-level__ring { width: 96px; height: 96px; flex: 0 0 auto; }
-.dash-level__track { fill: none; stroke: color-mix(in srgb, var(--color-primary) 16%, #fff); stroke-width: 4.5; }
+.dash-level__track { fill: none; stroke: color-mix(in srgb, var(--color-primary) 16%, var(--dash-card)); stroke-width: 4.5; }
 .dash-level__bar { fill: none; stroke: var(--color-primary); stroke-width: 4.5; stroke-linecap: round; }
-.dash-level__label { font-size: 4.4px; fill: #6b7280; }
-.dash-level__number { font-size: 9px; font-weight: 700; fill: #111827; }
-.dash-level__name { font-size: 18px; font-weight: 700; color: #111827; line-height: 1.2; }
+.dash-level__label { font-size: 4.4px; fill: var(--dash-muted); }
+.dash-level__number { font-size: 9px; font-weight: 700; fill: var(--dash-text); }
+.dash-level__name { font-size: 18px; font-weight: 700; color: var(--dash-text); line-height: 1.2; }
 .dash-level__xp { font-size: 13px; font-weight: 600; color: var(--color-primary); }
-.dash-level__next { font-size: 12.5px; color: #6b7280; margin: 2px 0 6px; }
+.dash-level__next { font-size: 12.5px; color: var(--dash-muted); margin: 2px 0 6px; }
 .dash-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
 .dash-chip svg { width: 14px; height: 14px; }
-.dash-chip--warning { background: color-mix(in srgb, var(--color-warning) 22%, #fff); color: color-mix(in srgb, var(--color-warning) 45%, #000); }
+.dash-chip--warning { background: color-mix(in srgb, var(--color-warning) 22%, var(--dash-card)); color: color-mix(in srgb, var(--color-warning) 45%, var(--dash-ink)); }
 .dash-badges { display: flex; flex-wrap: wrap; gap: 12px; }
 .dash-badge { --tile: var(--color-primary); width: 84px; text-align: center; }
 /* every badge gets the next colour of the theme, so a row of badges is colourful */
@@ -4190,23 +4190,23 @@ form.ft-edit-popup button:first-of-type, form.ft-edit-popup button[type="submit"
 .dash-badge--c3 { --tile: var(--color-warning); }
 .dash-badge--c4 { --tile: var(--color-secondary); }
 .dash-badge--c5 { --tile: var(--color-success); }
-.dash-badge__icon { display: flex; align-items: center; justify-content: center; width: 56px; height: 56px; margin: 0 auto 4px; border-radius: 50%; background: color-mix(in srgb, var(--tile) 18%, #fff); color: color-mix(in srgb, var(--tile) 75%, #000); overflow: hidden; }
+.dash-badge__icon { display: flex; align-items: center; justify-content: center; width: 56px; height: 56px; margin: 0 auto 4px; border-radius: 50%; background: color-mix(in srgb, var(--tile) 18%, var(--dash-card)); color: color-mix(in srgb, var(--tile) 75%, var(--dash-ink)); overflow: hidden; }
 .dash-badge__icon svg { width: 26px; height: 26px; }
 .dash-badge__icon img { width: 100%; height: 100%; object-fit: cover; }
-.dash-badge__name { display: block; font-size: 12px; font-weight: 600; line-height: 1.25; color: #374151; }
-.dash-level__count { margin-top: 10px; font-size: 12.5px; color: #6b7280; }
+.dash-badge__name { display: block; font-size: 12px; font-weight: 600; line-height: 1.25; color: var(--dash-text); }
+.dash-level__count { margin-top: 10px; font-size: 12.5px; color: var(--dash-muted); }
 .dash-level__count a { margin-left: 8px; font-weight: 600; color: var(--color-primary); }
 @media (max-width: 767px) { .dash-level { grid-template-columns: 1fr; } }
 
 /* Learner dashboard: continue learning (block "Continue learning"). Colours come from the theme variables */
 .dash-continue { display: flex; flex-direction: row !important; align-items: center; gap: 16px; padding: 16px 18px; flex-wrap: wrap; }
-.dash-continue__icon { display: inline-flex; align-items: center; justify-content: center; width: 60px; height: 60px; flex: 0 0 auto; border-radius: 16px; background: var(--color-primary); color: var(--color-primary-text, #fff); }
-.dash-continue__icon--info { background: color-mix(in srgb, var(--color-info) 20%, #fff); color: color-mix(in srgb, var(--color-info) 70%, #000); }
+.dash-continue__icon { display: inline-flex; align-items: center; justify-content: center; width: 60px; height: 60px; flex: 0 0 auto; border-radius: 16px; background: var(--color-primary); color: var(--color-primary-text, var(--dash-card)); }
+.dash-continue__icon--info { background: color-mix(in srgb, var(--color-info) 20%, var(--dash-card)); color: color-mix(in srgb, var(--color-info) 70%, var(--dash-ink)); }
 .dash-continue__icon svg { width: 28px; height: 28px; }
 .dash-continue__body { flex: 1 1 220px; min-width: 0; }
-.dash-continue__name { font-size: 17px; font-weight: 700; color: #111827; line-height: 1.3; }
-.dash-continue__meta { font-size: 12.5px; color: #6b7280; margin-top: 2px; }
-.dash-continue__bar { height: 10px; margin-top: 10px; border-radius: 6px; background: color-mix(in srgb, var(--color-primary) 16%, #fff); overflow: hidden; }
+.dash-continue__name { font-size: 17px; font-weight: 700; color: var(--dash-text); line-height: 1.3; }
+.dash-continue__meta { font-size: 12.5px; color: var(--dash-muted); margin-top: 2px; }
+.dash-continue__bar { height: 10px; margin-top: 10px; border-radius: 6px; background: color-mix(in srgb, var(--color-primary) 16%, var(--dash-card)); overflow: hidden; }
 .dash-continue__bar span { display: block; height: 100%; border-radius: 6px; background: var(--color-primary); }
 .dash-continue__percent { margin-top: 4px; font-size: 12px; font-weight: 600; color: var(--color-primary); }
 .dash-continue__button { display: inline-flex; align-items: center; gap: 6px; height: 42px; padding: 0 20px; border-radius: 10px; font-weight: 600; }
@@ -4215,17 +4215,17 @@ form.ft-edit-popup button:first-of-type, form.ft-edit-popup button[type="submit"
 /* Learner dashboard: due soon (block "Due soon"). A line is red from today to tomorrow, amber within a week, blue later; colours come from the theme variables */
 .dash-due { padding: 6px 8px; }
 .dash-due__row { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 10px; color: inherit; text-decoration: none; }
-a.dash-due__row:hover { background: color-mix(in srgb, var(--color-primary) 7%, #fff); }
+a.dash-due__row:hover { background: color-mix(in srgb, var(--color-primary) 7%, var(--dash-card)); }
 .dash-due__row + .dash-due__row { border-top: 1px solid #f3f4f6; }
-.dash-due__icon { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; flex: 0 0 auto; border-radius: 10px; background: color-mix(in srgb, var(--color-primary) 14%, #fff); color: color-mix(in srgb, var(--color-primary) 80%, #000); }
-.dash-due__icon--session { background: color-mix(in srgb, var(--color-info) 16%, #fff); color: color-mix(in srgb, var(--color-info) 70%, #000); }
-.dash-due__icon--skill { background: color-mix(in srgb, var(--color-warning) 20%, #fff); color: color-mix(in srgb, var(--color-warning) 45%, #000); }
+.dash-due__icon { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; flex: 0 0 auto; border-radius: 10px; background: color-mix(in srgb, var(--color-primary) 14%, var(--dash-card)); color: color-mix(in srgb, var(--color-primary) 80%, var(--dash-ink)); }
+.dash-due__icon--session { background: color-mix(in srgb, var(--color-info) 16%, var(--dash-card)); color: color-mix(in srgb, var(--color-info) 70%, var(--dash-ink)); }
+.dash-due__icon--skill { background: color-mix(in srgb, var(--color-warning) 20%, var(--dash-card)); color: color-mix(in srgb, var(--color-warning) 45%, var(--dash-ink)); }
 .dash-due__icon svg { width: 20px; height: 20px; }
 .dash-due__text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
-.dash-due__title { font-size: 14px; font-weight: 600; color: #111827; overflow-wrap: anywhere; }
-.dash-due__sub { font-size: 12px; color: #6b7280; }
-.dash-chip--danger { background: color-mix(in srgb, var(--color-error) 16%, #fff); color: color-mix(in srgb, var(--color-error) 70%, #000); }
-.dash-chip--info { background: color-mix(in srgb, var(--color-info) 16%, #fff); color: color-mix(in srgb, var(--color-info) 70%, #000); }
+.dash-due__title { font-size: 14px; font-weight: 600; color: var(--dash-text); overflow-wrap: anywhere; }
+.dash-due__sub { font-size: 12px; color: var(--dash-muted); }
+.dash-chip--danger { background: color-mix(in srgb, var(--color-error) 16%, var(--dash-card)); color: color-mix(in srgb, var(--color-error) 70%, var(--dash-ink)); }
+.dash-chip--info { background: color-mix(in srgb, var(--color-info) 16%, var(--dash-card)); color: color-mix(in srgb, var(--color-info) 70%, var(--dash-ink)); }
 .dash-due__row .dash-chip { flex: 0 0 auto; white-space: nowrap; }
 
 /* Learner dashboard: my skills (block "My skills"). A bar is green when the score the role asks for is reached, blue from 70%, amber below; colours come from the theme variables */
@@ -4236,24 +4236,112 @@ a.dash-due__row:hover { background: color-mix(in srgb, var(--color-primary) 7%, 
 .dash-skill--info { --tile: var(--color-info); }
 .dash-skill--warning { --tile: var(--color-warning); }
 .dash-skill__top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: 13px; }
-.dash-skill__name { font-weight: 600; color: #111827; overflow-wrap: anywhere; }
-.dash-skill__text { flex: 0 0 auto; font-size: 12px; font-weight: 600; color: color-mix(in srgb, var(--tile) 65%, #000); }
-.dash-skill__bar { height: 8px; margin-top: 6px; border-radius: 5px; background: color-mix(in srgb, var(--tile) 18%, #fff); overflow: hidden; }
+.dash-skill__name { font-weight: 600; color: var(--dash-text); overflow-wrap: anywhere; }
+.dash-skill__text { flex: 0 0 auto; font-size: 12px; font-weight: 600; color: color-mix(in srgb, var(--tile) 65%, var(--dash-ink)); }
+.dash-skill__bar { height: 8px; margin-top: 6px; border-radius: 5px; background: color-mix(in srgb, var(--tile) 18%, var(--dash-card)); overflow: hidden; }
 .dash-skill__bar span { display: block; height: 100%; border-radius: 5px; background: var(--tile); }
 
 /* Learner dashboard: charts (block "My learning charts") and recommended courses (block "Recommended for you"). Colours come from the theme variables */
 .lc-charts { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
 .lc-chart { padding: 14px 16px !important; min-width: 0; }
-.lc-chart__head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 6px; font-size: 13px; color: #6b7280; }
-.lc-chart__head strong { font-size: 15px; font-weight: 700; color: #111827; }
+.lc-chart__head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 6px; font-size: 13px; color: var(--dash-muted); }
+.lc-chart__head strong { font-size: 15px; font-weight: 700; color: var(--dash-text); }
 .lc-chart__canvas { min-height: 200px; }
 .dash-recs { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
 .dash-rec { --tile: var(--color-primary); display: flex; flex-direction: column; gap: 6px; padding: 14px 16px !important; color: inherit; text-decoration: none; border-top: 4px solid var(--tile) !important; }
 .dash-rec--c1 { --tile: var(--color-info); }
 .dash-rec--c2 { --tile: var(--color-warning); }
 .dash-rec--c3 { --tile: var(--color-secondary); }
-.dash-rec:hover { background: color-mix(in srgb, var(--tile) 6%, #fff); }
-.dash-rec__top { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: color-mix(in srgb, var(--tile) 65%, #000); }
+.dash-rec:hover { background: color-mix(in srgb, var(--tile) 6%, var(--dash-card)); }
+.dash-rec__top { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: color-mix(in srgb, var(--tile) 65%, var(--dash-ink)); }
 .dash-rec__top svg { width: 18px; height: 18px; }
-.dash-rec__name { font-size: 15px; font-weight: 700; color: #111827; line-height: 1.3; overflow-wrap: anywhere; }
-.dash-rec__reason { font-size: 12.5px; color: #6b7280; }
+.dash-rec__name { font-size: 15px; font-weight: 700; color: var(--dash-text); line-height: 1.3; overflow-wrap: anywhere; }
+.dash-rec__reason { font-size: 12.5px; color: var(--dash-muted); }
+
+/* Learner dashboard: polish. The titles that sit in a transparent header (News, Certificates, Courses ...) line up with the plain titles (Calendar ...); every card is flat with the same hover;
+   the empty "Due soon" has the height of "Continue learning" and an icon; the spaces between the blocks are the same */
+.dashboard-grid .box.bg-transparent { margin-bottom: 0 !important; padding: 0; }
+.dashboard-grid .box.bg-transparent .box-header { padding: 0 !important; margin: 0 0 12px !important; min-height: 0; }
+.dashboard-grid .box.bg-transparent .box-header .box-title { line-height: 1.5; }
+.dashboard-grid .box.bg-transparent .box-controls { margin: 0; }
+.dashboard-grid .row.gy-3.mb-20 { margin-bottom: 0 !important; }
+.dashboard-grid .box, .dashboard-grid .box.pull-up, .dashboard-grid .box.h-p100 { box-shadow: none !important; }
+.dashboard-grid a.box:hover, .dashboard-grid .box.pull-up:hover { box-shadow: 0 6px 18px rgba(17, 24, 39, .08) !important; }
+.dash-continue, .dash-due { min-height: 128px; }
+.dash-due { display: flex; flex-direction: column; justify-content: center; }
+.dash-due__empty { display: flex; align-items: center; gap: 12px; padding: 10px; font-size: 14px; color: var(--dash-muted); }
+.dash-due__icon--ok { background: color-mix(in srgb, var(--color-success) 16%, var(--dash-card)); color: color-mix(in srgb, var(--color-success) 60%, var(--dash-ink)); }
+
+/* Learner dashboard: design of the proposal (welcome banner in the brand colour, tiles with a line, skills in two columns with a line, recommended cards with an icon and a button).
+   All colours come from the theme variables; the welcome banner is changed on the learner dashboard only (the admin dashboard keeps its own) */
+.dashboard-grid .dashboard-welcome { position: relative; overflow: hidden; background: var(--color-primary); border: 0; border-radius: 16px; padding: 28px 30px; color: var(--color-primary-text, var(--dash-card)); }
+.dashboard-grid .dashboard-welcome::after { content: ""; position: absolute; right: -40px; top: -90px; width: 270px; height: 270px; border: 40px solid rgba(255, 255, 255, .12); border-radius: 50%; pointer-events: none; }
+.dashboard-grid .dashboard-welcome h2, .dashboard-grid .dashboard-welcome > p, .dashboard-grid .dashboard-welcome__eyebrow { position: relative; z-index: 1; color: var(--color-primary-text, var(--dash-card)) !important; }
+.dashboard-grid .dashboard-welcome > p { opacity: .92; max-width: 620px; }
+.dash-tile { border: 1px solid color-mix(in srgb, var(--tile) 24%, var(--dash-border)); border-radius: 14px; padding: 20px 22px; }
+.dash-tile__value { font-size: 30px; letter-spacing: -1px; }
+.dash-tile__note { margin-top: 4px; font-size: 12px; color: var(--dash-text); }
+.dash-skills { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 32px; }
+.dash-skills .dash-skill + .dash-skill { margin-top: 0; }
+.dash-skills .dashboard-empty-state { grid-column: 1 / -1; }
+.dash-skill__note { margin-top: 5px; font-size: 11.5px; color: var(--dash-muted); }
+.dash-rec { gap: 8px; }
+.dash-rec__icon { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 11px; background: color-mix(in srgb, var(--tile) 16%, var(--dash-card)); color: color-mix(in srgb, var(--tile) 70%, var(--dash-ink)); }
+.dash-rec__icon svg { width: 22px; height: 22px; }
+.dash-rec__kind { font-size: 12px; color: var(--dash-muted); }
+.dash-rec__go { margin-top: auto; display: inline-flex; align-items: center; gap: 6px; padding-top: 6px; font-size: 13px; font-weight: 600; color: var(--color-primary); }
+.dash-rec__go svg { width: 16px; height: 16px; }
+.lc-chart__head small { font-size: 11px; font-weight: 500; color: var(--dash-muted); }
+@media (max-width: 767px) { .dash-skills { grid-template-columns: 1fr; } .dashboard-grid .dashboard-welcome { padding: 22px; } }
+
+/* Learner dashboard: the welcome card of the proposal (greeting, one sentence, one button), cards with a thin border and room inside, The colours of the dashboard are these variables. */
+.dashboard-grid { --dash-card: #fff; --dash-text: #111827; --dash-muted: #6b7280; --dash-border: #e5e7eb; --dash-ink: #000; }
+.dashboard-grid .box:not(.bg-transparent) { background: var(--dash-card); color: var(--dash-text); border-color: var(--dash-border); border-radius: 16px; }
+.dash-continue, .dash-due, .dash-skills, .lc-chart, .dash-rec, .dash-level { padding: 22px 24px !important; }
+.dashboard-grid .dashboard-welcome { padding: 30px; }
+.dashboard-grid .dashboard-welcome h2 { font-size: clamp(26px, 3vw, 34px); letter-spacing: -1px; line-height: 1.2; font-weight: 700; }
+.dashboard-grid .dashboard-welcome > p { margin: 12px 0 20px; font-size: 14px; line-height: 1.5; }
+.dashboard-welcome__button { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 10px 18px; border-radius: 9px; background: #fff; color: var(--color-primary) !important; font-weight: 600; text-decoration: none; }
+.dashboard-welcome__button svg { width: 18px; height: 18px; }
+.dashboard-welcome__button:hover { text-decoration: none; filter: brightness(.96); }
+@media (max-width: 767px) { .dashboard-grid .dashboard-welcome { padding: 24px; } .dashboard-grid .dashboard-welcome h2 { font-size: 27px; } }
+
+/* Learner dashboard: blocks side by side are the same height, also when one of them is empty (Due soon beside Continue learning, Calendar beside News ...) */
+.dashboard-grid > [class*="col-"] { display: flex; flex-direction: column; }
+.dashboard-grid > [class*="col-"] > .box:last-child { flex: 1 1 auto; height: auto; }
+.dashboard-grid > [class*="col-"] > .row, .dashboard-grid > [class*="col-"] > .dash-tiles { width: 100%; }
+
+/* Learner dashboard: recommended courses show the course picture on top, as the course cards of the site do (picture, name, short text, a full-width button); the donut and its legend sit in the middle of the chart card;
+   the block header (title with "View all" on the right) is one line, so the card under it starts at the same height as the card beside it; the last card of a column has no extra space below */
+.dash-rec { padding: 0 !important; gap: 0; overflow: hidden; border-top: 1px solid var(--dash-border) !important; }
+.dash-rec__pic { display: block; height: 150px; background-size: cover; background-position: center; background-color: color-mix(in srgb, var(--tile) 14%, var(--dash-card)); }
+.dash-rec__pic--none { display: flex; align-items: center; justify-content: center; color: color-mix(in srgb, var(--tile) 70%, var(--dash-ink)); }
+.dash-rec__pic--none svg { width: 38px; height: 38px; }
+.dash-rec__text { display: flex; flex: 1; flex-direction: column; gap: 6px; padding: 18px 20px 20px; }
+.dash-rec__why { font-size: 12px; color: var(--dash-muted); font-style: italic; }
+.dash-rec__go { justify-content: center; width: 100%; margin-top: auto; padding: 10px 14px; border-radius: 9px; background: var(--color-primary); color: var(--color-primary-text, #fff); font-size: 14px; }
+.dash-rec:hover .dash-rec__go { filter: brightness(1.1); }
+.lc-chart--status { display: flex !important; flex-direction: column !important; }
+.lc-chart--status .lc-chart__canvas { margin-top: auto; margin-bottom: auto; }
+.dashboard-grid .box.bg-transparent .box-header { display: flex; align-items: center; justify-content: space-between; }
+.dashboard-grid .box.bg-transparent .box-header .box-controls { float: none !important; margin: 0 !important; padding: 0; }
+.dashboard-grid > [class*="col-"] > .box:last-child { margin-bottom: 0 !important; }
+
+/* Learner dashboard: level card as in the proposal; the right half has "N badges earned" on the left and "View all badges" on the right, and the badges are spread over the whole width */
+.dash-level { grid-template-columns: minmax(260px, 1fr) minmax(260px, 1.15fr); gap: 18px 36px; }
+.dash-level__badges { min-width: 0; }
+.dash-level__count { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 14px; font-size: 15px; color: var(--dash-text); }
+.dash-level__count strong { font-weight: 700; }
+.dash-level__count a { margin-left: 0; font-size: 13px; }
+.dash-badges { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 12px; }
+.dash-badge { width: auto; }
+.dashboard-grid .box.bg-transparent .box-header .box-controls { position: static !important; top: auto !important; right: auto !important; transform: none !important; }
+.dashboard-grid .box.bg-transparent .box-header .box-controls li { margin: 0; }
+.dashboard-grid > [class*="col-"] > .dashboard-calendar-card, .dashboard-grid > [class*="col-"] > .box:has(+ .modal:last-child) { flex: 1 1 auto; margin-bottom: 0 !important; }
+/* Learner dashboard: the badges sit on the right edge of the level card, each in a slot of the same width; the third and fourth badge are added to the left of the first ones */
+.dash-badges { display: flex !important; flex-wrap: wrap; justify-content: flex-end; gap: 12px; }
+.dash-badge { flex: 0 0 104px; width: 104px; }
+@media (max-width: 767px) { .dash-badges { justify-content: flex-start; } }
+.dash-level__badges { justify-self: end; width: fit-content; min-width: 232px; max-width: 100%; }
+.dash-level__count { gap: 16px; font-size: 14px; }
+@media (max-width: 767px) { .dash-level__badges { justify-self: stretch; width: auto; } }

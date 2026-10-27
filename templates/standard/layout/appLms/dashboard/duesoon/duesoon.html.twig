@@ -16,7 +16,7 @@
                     </{{ tag }}>
                 {% endfor %}
             {% else %}
-                <div class="dashboard-empty-state">{{ Lang_translate('_DASHBOARD_NOTHING_DUE', 'dashboard') }}</div>
+                <div class="dash-due__empty"><span class="dash-due__icon dash-due__icon--ok"><i data-lucide="calendar-check"></i></span><span>{{ Lang_translate('_DASHBOARD_NOTHING_DUE', 'dashboard') }}</span></div>
             {% endif %}
         </div>
     </div>

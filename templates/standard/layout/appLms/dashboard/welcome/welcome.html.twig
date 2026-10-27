@@ -7,7 +7,9 @@
 	<div class="{{ helper.column_class(block.type)|trim }}">
         <section class="dashboard-welcome">
             <h2>
-                {% if block.title is empty %}
+                {% if block.greeting is not empty %}
+                    {{ block.greeting }}
+                {% elseif block.title is empty %}
                     What do you want to learn today?
                 {% else %}
                     {{ block.title }}
@@ -20,6 +22,13 @@
                     {{ block.msg | raw }}
                 {% endif %}
             </p>
+            {% if block.greeting is not empty %}
+                {% if block.course is not empty %}
+                    <a class="dashboard-welcome__button" href="{{ block.course.url }}">{{ Lang_translate('_DASHBOARDBLOCKCONTINUELEARNINGLMS', 'dashboard') }} <i data-lucide="arrow-right"></i></a>
+                {% else %}
+                    <a class="dashboard-welcome__button" href="index.php?r=lms/catalog/show">{{ Lang_translate('_DASHBOARD_BROWSE_CATALOGUE', 'dashboard') }} <i data-lucide="arrow-right"></i></a>
+                {% endif %}
+            {% endif %}
         </section>
     </div>
 

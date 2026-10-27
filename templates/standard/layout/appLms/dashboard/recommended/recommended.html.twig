@@ -9,9 +9,14 @@
             <div class="dash-recs">
                 {% for item in block.recommended.items %}
                     <a class="box dash-rec dash-rec--c{{ (loop.index0 % 3) + 1 }}" href="{{ block.link }}">
-                        <span class="dash-rec__top"><i data-lucide="{{ item.kind == 'supervisor' ? 'user-check' : (item.type == 'classroom' ? 'users' : 'graduation-cap') }}"></i>{% if item.type %}<span>{{ item.type|capitalize }}</span>{% endif %}</span>
-                        <span class="dash-rec__name">{{ item.name }}</span>
-                        <span class="dash-rec__reason">{{ item.reason }}</span>
+                        <span class="dash-rec__pic{% if not item.img %} dash-rec__pic--none{% endif %}"{% if item.img %} style="background-image:url('{{ item.img }}')"{% endif %}>{% if not item.img %}<i data-lucide="{{ item.kind == 'supervisor' ? 'user-check' : (item.type == 'classroom' ? 'users' : 'graduation-cap') }}"></i>{% endif %}</span>
+                        <span class="dash-rec__text">
+                            {% if item.type %}<span class="dash-rec__kind">{{ item.type|capitalize }}</span>{% endif %}
+                            <span class="dash-rec__name">{{ item.name }}</span>
+                            <span class="dash-rec__reason">{{ item.summary ?: item.reason }}</span>
+                            {% if item.summary %}<span class="dash-rec__why">{{ item.reason }}</span>{% endif %}
+                            <span class="dash-rec__go">{{ Lang_translate('_DASHBOARD_REC_EXPLORE', 'dashboard') }} <i data-lucide="arrow-right"></i></span>
+                        </span>
                     </a>
                 {% endfor %}
             </div>

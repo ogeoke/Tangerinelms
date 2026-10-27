@@ -90,6 +90,7 @@ class DashboardBlockRecommendedLms extends DashboardBlockLms
                 $seen[$id] = true;
                 $seen[$nameKey] = true;
                 $items[] = [
+                    'id' => $id,
                     'name' => (string) ($course['name'] ?? ''),
                     'type' => (string) ($course['course_type'] ?? ''),
                     'kind' => $kind,
@@ -130,6 +131,28 @@ class DashboardBlockRecommendedLms extends DashboardBlockLms
         } catch (\Throwable $e) {
             // the Home page of the learner does the same: recommendations are a bonus
         }
+
+        return $this->addPictures($items);
+    }
+
+    /** The picture and the short description of each course, as the course cards of the site show them. */
+    private function addPictures(array $items): array
+    {
+        $ids = array_filter(array_map(static fn ($item) => (int) $item['id'], $items));
+        $rows = [];
+        if ($ids) {
+            $result = sql_query('SELECT idCourse, img_course, box_description, description FROM %lms_course WHERE idCourse IN (' . implode(',', $ids) . ')');
+            while ($result && ($row = sql_fetch_assoc($result))) {
+                $rows[(int) $row['idCourse']] = $row;
+            }
+        }
+        foreach ($items as &$item) {
+            $row = $rows[$item['id']] ?? [];
+            $item['img'] = !empty($row['img_course']) ? \FormaLms\lib\Get::site_url() . _folder_files_ . '/' . _folder_lms_ . '/' . \FormaLms\lib\Get::sett('pathcourse') . $row['img_course'] : '';
+            $text = trim(strip_tags((string) (!empty($row['box_description']) ? $row['box_description'] : ($row['description'] ?? ''))));
+            $item['summary'] = mb_strlen($text) > 110 ? mb_substr($text, 0, 107) . '...' : $text;
+        }
+        unset($item);
 
         return $items;
     }

@@ -11,6 +11,7 @@
                     <div class="dash-skill dash-skill--{{ skill.tone }}">
                         <div class="dash-skill__top"><span class="dash-skill__name">{{ skill.name }}</span><span class="dash-skill__text">{{ skill.text }}</span></div>
                         {% if skill.bar %}<div class="dash-skill__bar" role="progressbar" aria-valuenow="{{ skill.percent }}" aria-valuemin="0" aria-valuemax="100"><span style="width: {{ skill.percent }}%"></span></div>{% endif %}
+                        {% if skill.note %}<div class="dash-skill__note">{{ skill.note }}</div>{% endif %}
                     </div>
                 {% endfor %}
             {% else %}

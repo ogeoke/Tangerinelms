@@ -114,8 +114,8 @@ class DashboardsettingsAdmController extends AdmController
             'dashboardId' => $dashboardId,
         ];
 
-        //render view
-        $this->render('edit', $data);
+        // the old view of the page stays available: index.php?r=adm/dashboardsettings/edit&dashboard=ID&legacy=1
+        $this->render(FormaLms\lib\Get::req('legacy', DOTY_INT, 0) ? 'edit_old' : 'edit', $data);
     }
 
     // add permission to layout
@@ -559,6 +559,6 @@ class DashboardsettingsAdmController extends AdmController
         /** @var DashboardBlockLms $blockObj */
         $blockObj = new $block('');
 
-        return $this->render('new-block-form', ['block' => $blockObj->getSettingsCommonViewData(), 'index' => $index, 'type' => $type]);
+        return $this->render(FormaLms\lib\Get::req('legacy', DOTY_INT, 0) ? 'new-block-form_old' : 'new-block-form', ['block' => $blockObj->getSettingsCommonViewData(), 'index' => $index, 'type' => $type]);
     }
 }

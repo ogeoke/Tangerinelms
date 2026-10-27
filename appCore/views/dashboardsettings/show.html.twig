@@ -94,9 +94,9 @@
                     },
                     render: function(data, type, row, meta) {
                         if (row.status === 'publish') {
-                            return '<span class="dl-badge dl-badge--publish">{{ Lang_translate("_DASHBOARD_STATUS_PUBLISH", "dashboardsetting") }}</span>';
+                            return '<span class="dl-badge dl-badge--publish">Published</span>';
                         }
-                        return '<span class="dl-badge dl-badge--draft">{{ Lang_translate("_DASHBOARD_STATUS_DRAFT", "dashboardsetting") }}</span>';
+                        return '<span class="dl-badge dl-badge--draft">Draft</span>';
                     }
                 },
                 { data: 'default', title: '{{ Lang_translate("_DASHBOARD_LAYOUT_DEFAULT", "dashboardsetting") }}', sortable: false, width: '16%',

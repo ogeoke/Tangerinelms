@@ -4197,3 +4197,17 @@ form.ft-edit-popup button:first-of-type, form.ft-edit-popup button[type="submit"
 .dash-level__count { margin-top: 10px; font-size: 12.5px; color: #6b7280; }
 .dash-level__count a { margin-left: 8px; font-weight: 600; color: var(--color-primary); }
 @media (max-width: 767px) { .dash-level { grid-template-columns: 1fr; } }
+
+/* Learner dashboard: continue learning (block "Continue learning"). Colours come from the theme variables */
+.dash-continue { display: flex; flex-direction: row !important; align-items: center; gap: 16px; padding: 16px 18px; flex-wrap: wrap; }
+.dash-continue__icon { display: inline-flex; align-items: center; justify-content: center; width: 60px; height: 60px; flex: 0 0 auto; border-radius: 16px; background: var(--color-primary); color: var(--color-primary-text, #fff); }
+.dash-continue__icon--info { background: color-mix(in srgb, var(--color-info) 20%, #fff); color: color-mix(in srgb, var(--color-info) 70%, #000); }
+.dash-continue__icon svg { width: 28px; height: 28px; }
+.dash-continue__body { flex: 1 1 220px; min-width: 0; }
+.dash-continue__name { font-size: 17px; font-weight: 700; color: #111827; line-height: 1.3; }
+.dash-continue__meta { font-size: 12.5px; color: #6b7280; margin-top: 2px; }
+.dash-continue__bar { height: 10px; margin-top: 10px; border-radius: 6px; background: color-mix(in srgb, var(--color-primary) 16%, #fff); overflow: hidden; }
+.dash-continue__bar span { display: block; height: 100%; border-radius: 6px; background: var(--color-primary); }
+.dash-continue__percent { margin-top: 4px; font-size: 12px; font-weight: 600; color: var(--color-primary); }
+.dash-continue__button { display: inline-flex; align-items: center; gap: 6px; height: 42px; padding: 0 20px; border-radius: 10px; font-weight: 600; }
+.dash-continue__button svg { width: 18px; height: 18px; }

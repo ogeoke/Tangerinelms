@@ -1,0 +1,29 @@
+{% extends "base/base.html.twig" %}
+
+{% block content %}
+    {% import "helper/helper.html.twig" as helper %}
+
+    <div class="{{ helper.column_class(block.type)|trim }}">
+        {% if block.data.title is not empty %}
+            <h4 class="dashboard-section-title">{{ block.data.title }}</h4>
+        {% endif %}
+        <div class="dash-tiles">
+            <div class="dash-tile dash-tile--info">
+                <div class="dash-tile__top"><span>{{ Lang_translate('_DASHBOARD_PROGRESS_IN_PROGRESS', 'dashboard') }}</span><i data-lucide="book-open"></i></div>
+                <div class="dash-tile__value">{{ block.progress.inProgress }}</div>
+            </div>
+            <div class="dash-tile dash-tile--primary">
+                <div class="dash-tile__top"><span>{{ Lang_translate('_DASHBOARD_PROGRESS_COMPLETED', 'dashboard') }}</span><i data-lucide="circle-check"></i></div>
+                <div class="dash-tile__value">{{ block.progress.completed }}</div>
+            </div>
+            <div class="dash-tile dash-tile--secondary">
+                <div class="dash-tile__top"><span>{{ Lang_translate('_DASHBOARD_PROGRESS_SUBSCRIBED', 'dashboard') }}</span><i data-lucide="bookmark"></i></div>
+                <div class="dash-tile__value">{{ block.progress.subscribed }}</div>
+            </div>
+            <div class="dash-tile dash-tile--warning">
+                <div class="dash-tile__top"><span>{{ Lang_translate('_DASHBOARD_PROGRESS_HOURS_THIS_WEEK', 'dashboard') }}</span><i data-lucide="clock"></i></div>
+                <div class="dash-tile__value dash-tile__value--text">{{ block.progress.weekTime ?: '0' }}</div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

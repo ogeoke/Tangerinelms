@@ -4153,3 +4153,17 @@ form.ft-edit-popup button:first-of-type, form.ft-edit-popup button[type="submit"
 .db-edit .dashboard__block--1-col .db-titles { flex: 1 1 calc(100% - 40px); }
 .db-edit .dashboard__block--1-col .dashboard__content .dashboard__description { display: none; }
 .db-edit .dashboard__block--1-col .db-toggle { margin-left: 38px; }
+
+/* Learner dashboard: coloured tiles (block "My progress" and the blocks that follow it). Every tile takes its colour from the theme variables, so a change of the brand colours of the site
+   changes the tiles too */
+.dash-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 0 0 4px; }
+.dash-tile { --tile: var(--color-primary); padding: 14px 16px; border-radius: 14px; background: color-mix(in srgb, var(--tile) 14%, #fff); color: color-mix(in srgb, var(--tile) 80%, #000); }
+.dash-tile--primary { --tile: var(--color-primary); }
+.dash-tile--secondary { --tile: var(--color-secondary); }
+.dash-tile--info { --tile: var(--color-info); }
+.dash-tile--warning { --tile: var(--color-warning); }
+.dash-tile--success { --tile: var(--color-success); }
+.dash-tile__top { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 600; }
+.dash-tile__top svg { width: 20px; height: 20px; }
+.dash-tile__value { margin-top: 6px; font-size: 30px; font-weight: 700; line-height: 1.1; color: color-mix(in srgb, var(--tile) 70%, #000); }
+.dash-tile__value--text { font-size: 22px; }

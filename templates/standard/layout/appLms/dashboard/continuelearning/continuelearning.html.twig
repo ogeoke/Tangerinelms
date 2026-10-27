@@ -1,0 +1,27 @@
+{% extends "base/base.html.twig" %}
+
+{% block content %}
+    {% import "helper/helper.html.twig" as helper %}
+
+    <div class="{{ helper.column_class(block.type)|trim }}">
+        <h4 class="dashboard-section-title">{% if block.data.title is empty %}{{ Lang_translate('_DASHBOARDBLOCKCONTINUELEARNINGLMS', 'dashboard') }}{% else %}{{ block.data.title }}{% endif %}</h4>
+        <div class="box dash-continue">
+            {% if block.course.name is defined %}
+                <span class="dash-continue__icon"><i data-lucide="graduation-cap"></i></span>
+                <div class="dash-continue__body">
+                    <div class="dash-continue__name">{{ block.course.name }}</div>
+                    {% if block.course.lastVisit %}<div class="dash-continue__meta">{{ block.course.lastVisit }}</div>{% endif %}
+                    <div class="dash-continue__bar" role="progressbar" aria-valuenow="{{ block.course.percent }}" aria-valuemin="0" aria-valuemax="100"><span style="width: {{ block.course.percent }}%"></span></div>
+                    <div class="dash-continue__percent">{{ Lang_translate('_DASHBOARD_PERCENT_COMPLETE', 'dashboard')|replace({'[percent]': block.course.percent}) }}</div>
+                </div>
+                <a class="forma-button dash-continue__button" href="{{ block.course.url }}">{{ Lang_translate('_DASHBOARD_CONTINUE', 'dashboard') }} <i data-lucide="arrow-right"></i></a>
+            {% else %}
+                <span class="dash-continue__icon dash-continue__icon--info"><i data-lucide="compass"></i></span>
+                <div class="dash-continue__body">
+                    <div class="dash-continue__meta">{{ Lang_translate('_DASHBOARD_NO_COURSE_IN_PROGRESS', 'dashboard') }}</div>
+                </div>
+                <a class="forma-button dash-continue__button" href="index.php?r=lms/catalog/show">{{ Lang_translate('_DASHBOARD_BROWSE_CATALOGUE', 'dashboard') }} <i data-lucide="arrow-right"></i></a>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

@@ -8,6 +8,20 @@ Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type
 
 ---
 
+## 2026-10-27 — Learner dashboard: new block "Continue learning"
+
+**What.** A third new block, offered in the **Add block** list of the Dashboard settings (nothing existing changes; it only shows on a dashboard when an administrator adds it): one large card for the **e-learning course in progress the learner was in last** (the latest session, else the first access), with the course name, "Last visit 33 hours ago", a progress bar with "x% complete" (the figure of the My Courses page) and a **Continue** button that opens the course. A learner without a course in progress sees a short invitation and a button "Browse the catalogue". The card is a row on a wide screen and wraps on a phone.
+
+**Where.** `appLms/models/DashboardBlockContinuelearningLms.php`, `templates/standard/layout/appLms/dashboard/continuelearning/continuelearning.html.twig`, `Migrations/Version20261027000500.php`, `templates/standard/style/base.css` (block "continue learning").
+
+**Database.** The migration adds one line to `dashboard_blocks` and 10 English texts to the Language management (modules `dashboardsetting` and `dashboard`); it changes nothing when they exist. The block only reads. **Audit log.** None. **Texts.** The block's name, description, field label "Title", "Continue", "[percent]% complete", "Last visit [when]", "ago", "You have no course in progress. Pick your next one from the catalogue.", "Browse the catalogue".
+
+**Go-live.** Run the migrator as usual.
+
+**Tested.** On this machine (the migration was applied with its SQL): the block is in the Add block list with its name, description and field; added to a copy of a dashboard through the settings screen and saved; the copy, assigned to the admin only, showed the course in progress the admin was in last, "Last visit 33 hours ago", 0% complete, and a Continue button to the right course; the copy was deleted. **Not tested:** the invitation for a learner without a course in progress, a course with a progress above 0%, classroom courses (the block only offers e-learning), phone width.
+
+---
+
 ## 2026-10-27 — Learner dashboard: new block "My level and badges"
 
 **What.** A second new block, offered in the **Add block** list of the Dashboard settings (nothing existing changes; it only shows on a dashboard when an administrator adds it): the learner's **level** (a progress ring with the level number and name), the **XP** and what is left to the next level, the **rank**, and the **badges the learner has earned** (earned ones only, no locked ones; newest first, 4 by default, 1 to 12 in the block's settings), each badge in the next colour of the theme, with the count and a link "View all badges". The figures come from the Gamification plugin through its own services (the same as its Hub page); when the plugin is not active, not installed, switched off, or the learner may not see it, the block shows nothing. Also: the missing field labels ("Title") of the block **My progress** in the settings screen are added (Language management).

@@ -1,0 +1,22 @@
+{% extends "base/base.html.twig" %}
+
+{% block content %}
+    {% import "helper/helper.html.twig" as helper %}
+
+    <div class="{{ helper.column_class(block.type)|trim }}">
+        <h4 class="dashboard-section-title">{% if block.data.title is empty %}{{ Lang_translate('_DASHBOARDBLOCKRECOMMENDEDLMS', 'dashboard') }}{% else %}{{ block.data.title }}{% endif %}</h4>
+        {% if block.recommended.items|length %}
+            <div class="dash-recs">
+                {% for item in block.recommended.items %}
+                    <a class="box dash-rec dash-rec--c{{ (loop.index0 % 3) + 1 }}" href="{{ block.link }}">
+                        <span class="dash-rec__top"><i data-lucide="{{ item.kind == 'supervisor' ? 'user-check' : (item.type == 'classroom' ? 'users' : 'graduation-cap') }}"></i>{% if item.type %}<span>{{ item.type|capitalize }}</span>{% endif %}</span>
+                        <span class="dash-rec__name">{{ item.name }}</span>
+                        <span class="dash-rec__reason">{{ item.reason }}</span>
+                    </a>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="box"><div class="dashboard-empty-state">{{ Lang_translate('_DASHBOARD_REC_NONE', 'dashboard') }}</div></div>
+        {% endif %}
+    </div>
+{% endblock %}

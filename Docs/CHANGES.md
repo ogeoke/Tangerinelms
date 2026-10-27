@@ -8,6 +8,24 @@ Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type
 
 ---
 
+## 2026-10-27 — Learner dashboard: new blocks "My learning charts" and "Recommended for you"
+
+**What.** Two more new blocks, offered in the **Add block** list of the Dashboard settings (nothing existing changes; they only show on a dashboard when an administrator adds them; the existing "course chart" block is untouched).
+
+**My learning charts.** Three charts in the colours of the theme (drawn by ApexCharts, which the learner dashboard already loads): the **hours learned this week** (bars per day, whole-hour scale, with the total), the **courses by status** (a donut: completed, in progress, subscribed, with the number of courses) and the **test results over time** (the last 8 finished tests as a percentage of the maximum score of each test, a test without a maximum counts its score as it is; with no test: "Your test results will appear here once you finish a test.").
+
+**Recommended for you.** Up to 3 courses (1 to 6 in the block's settings) as colourful cards with the kind of course and the reason, from the same sources as the Home page of the learner, in this order: recommended by a supervisor (plugin Course Recommendation, when active), matching the profile (when the platform has that feature), like the courses taken ("Because you are taking ..."), like the courses completed, and, when none gives anything, the courses most learners subscribe to; a course of the same name is shown once. A card opens the Home page of the learner (where a course is started). With nothing: "We have no recommendation for you yet. Take a course and we will suggest the next one." Each source that fails is left out, so the block never breaks the dashboard.
+
+**Where.** `appLms/models/DashboardBlockLearningchartsLms.php`, `DashboardBlockRecommendedLms.php`, `templates/standard/layout/appLms/dashboard/learningcharts/learningcharts.html.twig`, `.../recommended/recommended.html.twig`, `Migrations/Version20261027000800.php`, `Migrations/Version20261027000900.php`, `templates/standard/style/base.css` (blocks "charts" and "recommended"; the chart classes are called `lc-chart` because `dash-chart` is taken by the admin dashboard style). The draft dashboard "Modern dashboard (draft)" of this machine got both blocks after My skills.
+
+**Database.** The two migrations add two lines to `dashboard_blocks` and 11 + 12 English texts to the Language management (modules `dashboardsetting` and `dashboard`); they change nothing when they exist. The blocks only read. **Audit log.** None. **Texts.** The names, descriptions, field labels, the chart titles and names, the empty messages, and the recommendation reasons.
+
+**Go-live.** Run the migrator as usual.
+
+**Tested.** On this machine (the migrations were applied with their SQL): both blocks are in the Add block list with their names, descriptions and fields; added to the draft dashboard through the settings screen and saved; the draft, shown to the admin only for a few minutes and then put back to draft with no assignment, showed the three charts with the right figures (11 h 15 min this week, 23 courses, the test results of the admin) and three recommendation cards (two "Because you are taking ...", one "Because you completed ..."). Two problems were found and fixed: a card height of an admin style (class name taken, renamed) and the same course shown three times (courses of the same name). **Not tested:** the supervisor and the profile sources (no data here), the popular fallback, a learner with no tests, phone width.
+
+---
+
 ## 2026-10-27 — Learner dashboard: new block "My skills"
 
 **What.** A fifth new block, offered in the **Add block** list of the Dashboard settings (nothing existing changes; it only shows on a dashboard when an administrator adds it): the learner's **skills (competences)**, 5 by default (1 to 12 in the block's settings). A skill that a **company role of the learner asks for** is shown with a bar and "75 of 80 required", green when the asked score is reached, blue from 70%, amber below, and the **biggest gaps come first** (a skill the role asks for and the learner does not have yet shows "0 of 80 required"). A skill without a requirement shows its score only ("Score 75", no bar: the scale of such a score is not known) and a skill of the kind "obtained or not" shows "Achieved". With no skills: "Your skills will appear here once you earn them." The new draft dashboard "Modern dashboard (draft)" of this machine got the block after Due soon.

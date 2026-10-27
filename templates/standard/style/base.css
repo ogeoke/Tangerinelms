@@ -4240,3 +4240,20 @@ a.dash-due__row:hover { background: color-mix(in srgb, var(--color-primary) 7%, 
 .dash-skill__text { flex: 0 0 auto; font-size: 12px; font-weight: 600; color: color-mix(in srgb, var(--tile) 65%, #000); }
 .dash-skill__bar { height: 8px; margin-top: 6px; border-radius: 5px; background: color-mix(in srgb, var(--tile) 18%, #fff); overflow: hidden; }
 .dash-skill__bar span { display: block; height: 100%; border-radius: 5px; background: var(--tile); }
+
+/* Learner dashboard: charts (block "My learning charts") and recommended courses (block "Recommended for you"). Colours come from the theme variables */
+.lc-charts { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.lc-chart { padding: 14px 16px !important; min-width: 0; }
+.lc-chart__head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 6px; font-size: 13px; color: #6b7280; }
+.lc-chart__head strong { font-size: 15px; font-weight: 700; color: #111827; }
+.lc-chart__canvas { min-height: 200px; }
+.dash-recs { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+.dash-rec { --tile: var(--color-primary); display: flex; flex-direction: column; gap: 6px; padding: 14px 16px !important; color: inherit; text-decoration: none; border-top: 4px solid var(--tile) !important; }
+.dash-rec--c1 { --tile: var(--color-info); }
+.dash-rec--c2 { --tile: var(--color-warning); }
+.dash-rec--c3 { --tile: var(--color-secondary); }
+.dash-rec:hover { background: color-mix(in srgb, var(--tile) 6%, #fff); }
+.dash-rec__top { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: color-mix(in srgb, var(--tile) 65%, #000); }
+.dash-rec__top svg { width: 18px; height: 18px; }
+.dash-rec__name { font-size: 15px; font-weight: 700; color: #111827; line-height: 1.3; overflow-wrap: anywhere; }
+.dash-rec__reason { font-size: 12.5px; color: #6b7280; }

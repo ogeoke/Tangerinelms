@@ -152,6 +152,17 @@
                             markLevels();
                         };
                         $treeview.on('rendered nodeExpanded nodeCollapsed nodeSelected nodeUnselected', function () { window.setTimeout(redrawIcons, 0); });
+                        // a click anywhere on a row that has sub categories opens or closes it (before, only the small arrow did, and clicking the name of the open category did nothing):
+                        // the arrow of that row is pressed once the tree has drawn itself again after the click
+                        $treeview.on('click', 'li.list-group-item', function (event) {
+                            if ($(event.target).closest('.expand-icon').length) { return; }
+                            var nodeId = $(this).attr('data-nodeid');
+                            if (!$(this).find('> .expand-icon').length) { return; }
+                            window.setTimeout(function () {
+                                var arrow = $treeview.find('li.list-group-item[data-nodeid="' + nodeId + '"] > .expand-icon').get(0);
+                                if (arrow) { arrow.dispatchEvent(new MouseEvent('click', {bubbles: true})); }
+                            }, 60);
+                        });
                         // only the levels follow every change of the tree (setting an attribute does not change its children, so this cannot loop)
                         new MutationObserver(markLevels).observe($treeview[0], {childList: true, subtree: true});
 

@@ -341,6 +341,7 @@ class UsermanagementAdmController extends AdmController
             $current_user = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
             $user_entry_data = $fman->getUsersFieldEntryData(array_keys($list));
             $importedUsers = is1GovImportedUsers(array_keys($list));
+            [$inTenantNode] = $this->tenantNodeInfo((int)$idOrg);
             foreach ($list as $idst => $record) {
                 $userId = $acl_man->relativeId($record['userid']);
                 $record_row = [
@@ -351,7 +352,7 @@ class UsermanagementAdmController extends AdmController
                     'email' => Layout::highlight($record['email'], $filter_text),
                     'register_date' => Format::date($record['register_date'], 'datetime'),
                     'lastenter' => Format::date($record['lastenter'], 'datetime'),
-                    'unassoc' => $idOrg > 0 ? (!empty($record['is_descendant']) ? 0 : 1) : -1,
+                    'unassoc' => $idOrg > 0 && !$inTenantNode ? (!empty($record['is_descendant']) ? 0 : 1) : -1,
                     'valid' => (int)$record['valid'] > 0 ? 1 : 0,
                     'mod' => (!isSpecialUser($userId)) ? 'ajax.adm_server.php?r=' . $this->link . '/moduser&id=' . (int)$idst : (isSpecialUser($userId) && isSpecialUser() ? 'ajax.adm_server.php?r=' . $this->link . '/moduser&id=' . (int)$idst : false),
                     'suspend_locked' => isset($importedUsers[(int)$idst]) ? 1 : 0,
@@ -2370,6 +2371,54 @@ class UsermanagementAdmController extends AdmController
         return sql_fetch_object($query);
     }
 
+    /**
+     * On cloud, the top node of a tenant (a direct child of the root with a domain config) is the tenant node.
+     *
+     * @return array{0:bool,1:?int} [the node is a tenant node, the tenant node the given node belongs to]
+     */
+    private function tenantNodeInfo(int $idOrg): array
+    {
+        if (!isCloudInstance() || $idOrg <= 0) {
+            return [false, null];
+        }
+
+        $tenantOrg = TenantContext::getTenantIdFromOrgTree($idOrg);
+        if (empty($tenantOrg) || empty(TenantContext::getTenantByOrgId($tenantOrg))) {
+            return [false, null];
+        }
+
+        return [$tenantOrg === $idOrg, $tenantOrg];
+    }
+
+    /**
+     * Users left outside every node of the tenant after leaving a sub-node go back to the tenant node.
+     */
+    private function returnUsersToTenantNode(array $idsts, int $tenantOrg): void
+    {
+        $idsts = array_values(array_filter(array_map('intval', $idsts)));
+        $res = sql_query('SELECT iLeft, iRight, idst_oc, idst_ocd FROM core_org_chart_tree WHERE idOrg = ' . $tenantOrg);
+        $tenant = $res ? sql_fetch_assoc($res) : null;
+        if (empty($idsts) || empty($tenant)) {
+            return;
+        }
+
+        $stillInside = [];
+        $res = sql_query('SELECT DISTINCT gm.idstMember FROM core_group_members gm'
+            . ' JOIN core_org_chart_tree t ON (t.idst_oc = gm.idst OR t.idst_ocd = gm.idst)'
+            . ' WHERE gm.idstMember IN (' . implode(',', $idsts) . ')'
+            . ' AND t.iLeft >= ' . (int)$tenant['iLeft'] . ' AND t.iRight <= ' . (int)$tenant['iRight']);
+        while ($res && ($row = sql_fetch_assoc($res))) {
+            $stillInside[(int)$row['idstMember']] = true;
+        }
+
+        $acl_manager = \FormaLms\lib\Forma::getAclManager();
+        $back = array_values(array_filter($idsts, fn($idst) => !isset($stillInside[$idst])));
+        if (!empty($back)) {
+            $acl_manager->addToGroup((int)$tenant['idst_oc'], $back);
+            $acl_manager->addToGroup((int)$tenant['idst_ocd'], $back);
+        }
+    }
+
     public function unassoc()
     {
         //check permissions
@@ -2386,6 +2435,15 @@ class UsermanagementAdmController extends AdmController
         if ($id_org == 0) {
             $success = true;
         }
+
+        // a user cannot be removed from their tenant node, only from a sub-node (and then goes back to the tenant node)
+        [$isTenantNode, $tenantOrg] = $this->tenantNodeInfo($id_org);
+        if ($isTenantNode) {
+            echo $this->json->encode(['success' => false, 'message' => $this->_getErrorMessage('no permission')]);
+
+            return;
+        }
+
         $acl_manager = \FormaLms\lib\Forma::getAclManager();
         if ($id_user > 0 && $id_org > 0) { //idst of the user must be valid and the orgbranch must not be the root
             $idst_org = $acl_manager->getGroupST('oc_' . $id_org);
@@ -2393,6 +2451,9 @@ class UsermanagementAdmController extends AdmController
             //cancel from group
             $acl_manager->removeFromGroup($idst_org, $id_user);
             $acl_manager->removeFromGroup($idst_orgd, $id_user);
+            if ($tenantOrg) {
+                $this->returnUsersToTenantNode([$id_user], $tenantOrg);
+            }
             $success = true;
 
             \FormaLms\lib\Audit\AuditLog::record('User Removed from Node', [
@@ -2469,6 +2530,14 @@ class UsermanagementAdmController extends AdmController
             $output['count'] = 0;
             $output['list'] = [];
         }
+        // a user cannot be removed from their tenant node, only from a sub-node (and then goes back to the tenant node)
+        [$isTenantNode, $tenantOrg] = $this->tenantNodeInfo($id_org);
+        if ($isTenantNode) {
+            echo $this->json->encode(['success' => false, 'message' => $this->_getErrorMessage('no permission')]);
+
+            return;
+        }
+
         $acl_manager = \FormaLms\lib\Forma::getAclManager();
         if ($users != '' && $id_org >= 0) {
             $idst_org = $acl_manager->getGroupST('oc_' . $id_org);
@@ -2481,6 +2550,9 @@ class UsermanagementAdmController extends AdmController
             //cancel from group
             $acl_manager->removeFromGroup($idst_org, $arr_users);
             $acl_manager->removeFromGroup($idst_orgd, $arr_users);
+            if ($tenantOrg) {
+                $this->returnUsersToTenantNode($arr_users, $tenantOrg);
+            }
             $output['success'] = true;
             $output['count'] = count($arr_removed);
             $output['list'] = $arr_removed;

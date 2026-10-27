@@ -4227,3 +4227,16 @@ a.dash-due__row:hover { background: color-mix(in srgb, var(--color-primary) 7%, 
 .dash-chip--danger { background: color-mix(in srgb, var(--color-error) 16%, #fff); color: color-mix(in srgb, var(--color-error) 70%, #000); }
 .dash-chip--info { background: color-mix(in srgb, var(--color-info) 16%, #fff); color: color-mix(in srgb, var(--color-info) 70%, #000); }
 .dash-due__row .dash-chip { flex: 0 0 auto; white-space: nowrap; }
+
+/* Learner dashboard: my skills (block "My skills"). A bar is green when the score the role asks for is reached, blue from 70%, amber below; colours come from the theme variables */
+.dash-skills { padding: 14px 16px !important; }
+.dash-skill { --tile: var(--color-info); }
+.dash-skill + .dash-skill { margin-top: 14px; }
+.dash-skill--success { --tile: var(--color-success); }
+.dash-skill--info { --tile: var(--color-info); }
+.dash-skill--warning { --tile: var(--color-warning); }
+.dash-skill__top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: 13px; }
+.dash-skill__name { font-weight: 600; color: #111827; overflow-wrap: anywhere; }
+.dash-skill__text { flex: 0 0 auto; font-size: 12px; font-weight: 600; color: color-mix(in srgb, var(--tile) 65%, #000); }
+.dash-skill__bar { height: 8px; margin-top: 6px; border-radius: 5px; background: color-mix(in srgb, var(--tile) 18%, #fff); overflow: hidden; }
+.dash-skill__bar span { display: block; height: 100%; border-radius: 5px; background: var(--tile); }

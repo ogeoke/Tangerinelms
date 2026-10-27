@@ -1,0 +1,21 @@
+{% extends "base/base.html.twig" %}
+
+{% block content %}
+    {% import "helper/helper.html.twig" as helper %}
+
+    <div class="{{ helper.column_class(block.type)|trim }}">
+        <h4 class="dashboard-section-title">{% if block.data.title is empty %}{{ Lang_translate('_DASHBOARDBLOCKMYSKILLSLMS', 'dashboard') }}{% else %}{{ block.data.title }}{% endif %}</h4>
+        <div class="box dash-skills">
+            {% if block.skills.items|length %}
+                {% for skill in block.skills.items %}
+                    <div class="dash-skill dash-skill--{{ skill.tone }}">
+                        <div class="dash-skill__top"><span class="dash-skill__name">{{ skill.name }}</span><span class="dash-skill__text">{{ skill.text }}</span></div>
+                        {% if skill.bar %}<div class="dash-skill__bar" role="progressbar" aria-valuenow="{{ skill.percent }}" aria-valuemin="0" aria-valuemax="100"><span style="width: {{ skill.percent }}%"></span></div>{% endif %}
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="dashboard-empty-state">{{ Lang_translate('_DASHBOARD_NO_SKILLS', 'dashboard') }}</div>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

@@ -8,6 +8,19 @@ Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type
 
 ---
 
+## 2026-10-27 — Competences in the new look (lists)
+
+**What.** The Competences page follows the new look of the lists: the search panel (search box, Reset, "Also Show Children Node Content" check box in the green of the LMS), and the small windows that open when a cell is edited in a list (Typology and Type of a competence, the score in Competences > Users): white card with rounded corners and a shadow, a styled drop-down or input, a green **Save** and an outlined **Cancel**. The number in the green current-page square of every list pager is now in the middle of the square.
+
+**Where.** `templates/standard/style/base.css` only (new block "Competences" at the end, and the page-button rule of the pager). The same editor window is used by every list with editable cells, so they all get the new look.
+
+**Database.** None. **Audit log.** None (no behaviour change). **Texts.** None.
+
+**Go-live.** Deploy the file; if the old style shows, hard refresh (Ctrl+F5) because the file is cached.
+
+**Tested.** Competences list in the browser: pager number centred, search panel, Typology editor opens with the new look. **Not tested:** the Type editor and the score editor in Competences > Users (same style rules), phone width.
+
+---
 ## 2026-10-26
 
 ### Manage Users: lists and profile popup in the new look

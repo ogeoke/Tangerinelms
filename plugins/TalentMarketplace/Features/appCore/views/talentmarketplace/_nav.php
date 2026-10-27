@@ -3,6 +3,7 @@ defined('IN_FORMA') or exit('Direct access is forbidden');
 /** the tabs of the HR screens; $tmTab is the current one */
 $tmTabs = [
     'show' => [Plugin\TalentMarketplace\Support\Text::t('Vacancies'), 'index.php?r=adm/talentmarketplace/show', true],
+    'plans' => [Plugin\TalentMarketplace\Support\Text::t('Development plans'), 'index.php?r=adm/talentmarketplace/plans', checkPerm('review', true, 'talentmarketplace', 'framework')],
     'skills' => [Plugin\TalentMarketplace\Support\Text::t('Skills'), 'index.php?r=adm/talentmarketplace/skills', checkPerm('manage', true, 'talentmarketplace', 'framework')],
     'settings' => [Plugin\TalentMarketplace\Support\Text::t('Settings'), 'index.php?r=adm/talentmarketplace/settings', checkPerm('manage', true, 'talentmarketplace', 'framework')],
 ];

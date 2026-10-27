@@ -7,6 +7,7 @@ require_once __DIR__ . '/Tasks/EmailDispatchTask.php';
 require_once __DIR__ . '/Tasks/ProctoringMergeTask.php';
 require_once __DIR__ . '/Tasks/ProctoringRetentionTask.php';
 require_once __DIR__ . '/Tasks/ProctoringSummaryTask.php';
+require_once __DIR__ . '/Tasks/TalentPlanSummaryTask.php';
 require_once __DIR__ . '/Tasks/InactiveUserLockTask.php';
 require_once __DIR__ . '/Tasks/SubscriptionMaintenanceTask.php';
 require_once __DIR__ . '/Tasks/AiMaintenanceTask.php';
@@ -30,6 +31,7 @@ class Kernel {
         $this->tasks[] = new AiMaintenanceTask();
         $this->tasks[] = new ProctoringRetentionTask();
         $this->tasks[] = new ProctoringSummaryTask();
+        $this->tasks[] = new TalentPlanSummaryTask();
 
         // Heavy operation always last
         $this->tasks[] = new DBBackupTask();

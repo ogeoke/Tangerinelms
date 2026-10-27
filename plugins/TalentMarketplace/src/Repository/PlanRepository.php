@@ -24,6 +24,37 @@ class PlanRepository extends SqlRepository
         );
     }
 
+    /**
+     * For the administrators: every course an employee of this client chose, newest first, with the LMS enrolment status (null = not enrolled).
+     *
+     * @param string $filter '' (all) | 'notenrolled' | 'enrolled'
+     *
+     * @return array[]
+     */
+    public function forHr(string $filter = '', int $limit = 500): array
+    {
+        $where = '';
+        if ($filter === 'notenrolled') {
+            $where = ' AND cu.status IS NULL';
+        } elseif ($filter === 'enrolled') {
+            $where = ' AND cu.status IS NOT NULL';
+        }
+
+        return $this->rows(
+            'SELECT p.id, p.id_user, p.id_course, p.added_at, c.name AS course_name, c.code AS course_code, cu.status AS enrolment_status,'
+            . ' u.userid, u.firstname, u.lastname, cl.name AS competence_name, o.id AS vacancy_id, o.title AS vacancy_title'
+            . ' FROM tm_plan_item p'
+            . ' JOIN learning_course c ON c.idCourse = p.id_course'
+            . ' JOIN core_user u ON u.idst = p.id_user'
+            . ' LEFT JOIN learning_courseuser cu ON cu.idCourse = p.id_course AND cu.idUser = p.id_user'
+            . " LEFT JOIN learning_competence_lang cl ON cl.id_competence = p.id_competence AND cl.lang_code = 'english'"
+            . ' LEFT JOIN tm_opportunity o ON o.id = p.id_opportunity'
+            . " WHERE p.status <> 'removed'" . $where . TenantScope::andWhere('p') . TenantScope::lmsAnd('learning_course', 'c')
+            . ' ORDER BY p.id DESC'
+            . ' ' . sql_get_limit($limit, 0)
+        );
+    }
+
     /** @return int[] ids of the courses already in the plan */
     public function courseIds(int $userId): array
     {

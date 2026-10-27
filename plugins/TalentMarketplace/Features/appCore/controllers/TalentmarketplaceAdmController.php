@@ -14,6 +14,7 @@ use Plugin\TalentMarketplace\Service\MatchService;
 use Plugin\TalentMarketplace\Service\Notifier;
 use Plugin\TalentMarketplace\Service\OpportunityService;
 use Plugin\TalentMarketplace\Service\SkillMapService;
+use Plugin\TalentMarketplace\Support\Audit;
 use Plugin\TalentMarketplace\Support\Csrf;
 use Plugin\TalentMarketplace\Support\Text;
 
@@ -270,10 +271,32 @@ class TalentmarketplaceAdmController extends AdmController
                 }
             }
         }
+        $done = ['approved' => 0, 'rejected' => 0];
         foreach ($pairs as [$id, $approve]) {
-            $repo->decide($id, $approve, $this->userId());
+            if ($repo->decide($id, $approve, $this->userId())) {
+                $done[$approve ? 'approved' : 'rejected']++;
+            }
+        }
+        if ($done['approved'] + $done['rejected'] > 0) {
+            Audit::record('talent.skill_links_decided', 'Suggested competences for skills were approved or rejected', 'talent.skill_links_decided', 'skill_map', null, ['Approved' => (string)$done['approved'], 'Rejected' => (string)$done['rejected']]);
         }
         \Util::jump_to('index.php?r=adm/talentmarketplace/skills&msg=skilldone');
+    }
+
+    // ---- development plans: the courses employees chose ------------------------------------------
+
+    public function plans()
+    {
+        $this->need('review');
+        $filter = (string)($_GET['show'] ?? '');
+        if (!in_array($filter, ['', 'notenrolled', 'enrolled'], true)) {
+            $filter = '';
+        }
+        $this->render('plans', [
+            'items' => (new \Plugin\TalentMarketplace\Repository\PlanRepository())->forHr($filter),
+            'filter' => $filter,
+            'message' => $this->message(),
+        ]);
     }
 
     // ---- settings --------------------------------------------------------------------------------
@@ -320,9 +343,12 @@ class TalentmarketplaceAdmController extends AdmController
             }
         }
         // nothing is saved unless every value is right
+        $before = $this->settingValues();
         foreach ($clean as $name => $value) {
             sql_query("UPDATE core_setting SET param_value = '" . sql_escape_string($value) . "' WHERE param_name = '" . sql_escape_string($name) . "'" . \Plugin\TalentMarketplace\Support\TenantScope::lmsAnd('core_setting'));
         }
+        $changes = Audit::diff($before, $clean);
+        Audit::record('talent.settings_updated', 'Talent Marketplace settings changed', 'talent.settings_updated', 'settings', null, ['Settings changed' => (string)count($changes)], 'success', $changes);
         \Util::jump_to('index.php?r=adm/talentmarketplace/settings&msg=settingsaved');
     }
 

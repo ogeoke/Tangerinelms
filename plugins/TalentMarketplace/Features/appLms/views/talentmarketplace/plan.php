@@ -36,6 +36,6 @@ include __DIR__ . '/_nav.php';
             <?php endforeach; ?>
             </tbody>
         </table></div>
-        <p class="tm-muted tm-small"><?= $e($t('Adding a course here does not enrol you. Enrol from the course catalogue; your progress is read from the course itself.')) ?></p>
+        <p class="tm-muted tm-small"><?= $e($t('Adding a course here does not enrol you. If the course allows it, you can enrol yourself from the course catalogue; otherwise your administrator will enrol you. Your progress is read from the course itself.')) ?></p>
     <?php endif; ?>
 </div>

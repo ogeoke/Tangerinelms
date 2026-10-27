@@ -94,6 +94,7 @@ CREATE TABLE IF NOT EXISTS tm_plan_item (
     status VARCHAR(12) NOT NULL DEFAULT 'planned',
     target_date DATE NULL,
     added_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    notified_at DATETIME NULL,
     PRIMARY KEY (id),
     UNIQUE KEY tm_plan_once (id_user, id_course),
     KEY tm_plan_tenant (tenant_id)

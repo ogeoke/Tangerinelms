@@ -67,6 +67,8 @@ namespace FormaLms\lib {
     {
         public static function rel_path($what) { return ''; }
 
+        public static function site_url() { return 'https://lms.example/'; }
+
         public static function sett($name, $default = false) { return $GLOBALS['tm_settings'][$name] ?? $default; }
     }
 

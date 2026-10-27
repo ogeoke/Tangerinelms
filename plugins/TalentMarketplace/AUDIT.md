@@ -1,0 +1,20 @@
+# Talent Marketplace: audit log events
+
+Every event is written to the LMS audit log (Admin > Audit log) with the category `talent_marketplace`. An event says WHAT was done and to WHICH thing (a vacancy, an application, a count); never the words a person typed (a note, a statement, a title or a skill name is not recorded).
+
+| Event type | When | Context |
+|---|---|---|
+| `talent.vacancy_created` | HR saves a new vacancy | number of requirements |
+| `talent.vacancy_updated` | HR changes a vacancy | number of requirements |
+| `talent.vacancy_published` | a vacancy is published | |
+| `talent.vacancy_closed` | a vacancy is closed | |
+| `talent.vacancy_cancelled` | a vacancy is cancelled | |
+| `talent.application_submitted` | an employee applies (or applies again) | |
+| `talent.application_withdrawn` | an employee withdraws | |
+| `talent.application_status` | a reviewer moves an application (the action name says which: `talent.application_shortlisted`, `_selected`, `_declined`, `_in_review`) | from and to status |
+| `talent.consent` | an employee allows or stops the marketplace using their skills (`talent.consent_given`, `talent.consent_withdrawn`) | |
+| `talent.skills_suggested` | AI suggested competences for typed skills | number of skills |
+| `talent.skill_links_decided` | one or several suggestions approved or rejected | numbers approved and rejected |
+| `talent.settings_updated` | the marketplace settings are saved | the changed settings, old and new value |
+| `talent.plan_course` | an employee adds a course to (`talent.plan_course_added`) or removes it from (`talent.plan_course_removed`) their development plan | course, competence and vacancy ids |
+| `talent.plan_summary` | the daily summary of the development plans was handled for a client (`talent.plan_summary_sent`) | number of courses, result (sent, disabled, nobody, failed) |

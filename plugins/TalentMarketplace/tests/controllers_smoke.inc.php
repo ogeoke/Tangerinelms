@@ -88,9 +88,9 @@ $_POST = [];
 check('a change without the session token is not accepted', Csrf::valid() === false);
 
 [$out] = $run($adm, 'applicants', ['id' => $vid]);
-check('applicants: lists who applied with the match at the time', strpos($out, 'Ada Obi') !== false && strpos($out, 'Match when applying') !== false, substr(strip_tags($out), 0, 200));
+check('applicants: lists who applied with the match at the time', strpos($out, 'Ada Obi') !== false && strpos($out, 'At application') !== false && strpos($out, 'confirmed') !== false, substr(strip_tags($out), 0, 200));
 check('applicants: the e-mail of the applicant is not shown', strpos($out, 'ada@example.com') === false);
-check('applicants: says selection does not change company roles', strpos($out, 'does not change their company role') !== false);
+check('applicants: says selection does not change company roles', strpos($out, 'does not change company roles or any permission') !== false);
 
 $ana = $apps->apply(2, $sid, 'Smoke', true);
 check('(setup) Ada applies to the second vacancy', $ana['ok']);
@@ -174,3 +174,55 @@ $itemId = (int)sql_fetch_row(sql_query('SELECT id FROM tm_plan_item WHERE id_use
 check('someone else cannot remove Cy\'s plan item', $planRepo->courseIds(4) === [50]);
 [$out, $url] = $run($lms, 'removeplan', [], ['item_id' => $itemId], 4);
 check('Cy removes it', $planRepo->courseIds(4) === []);
+
+require_once dirname(__DIR__, 3) . '/lib/lib.plugineventnotifier.php';
+// ---- Development plans (HR), the daily summary and the audit events of this part
+$planSvc = new Plugin\TalentMarketplace\Service\PlanService();
+$beforeAudit = count($audit);
+check('plans: Cy adds a course', $planSvc->add(4, 50, 1, $sid)['ok']);
+check('plans: adding a course is audited, without words', in_array('talent.plan_course_added', array_slice($audit, $beforeAudit), true));
+[$out] = $run($adm, 'plans');
+check('plans: HR sees who chose which course, and that Cy is not enrolled', strpos($out, 'Cy Dan') !== false && strpos($out, 'SQL Basics') !== false && strpos($out, 'Not enrolled yet') !== false);
+[$out] = $run($adm, 'plans', ['show' => 'enrolled']);
+check('plans: the filter "already enrolled" leaves Cy out', strpos($out, 'Cy Dan') === false);
+sql_query('INSERT INTO learning_courseuser (idUser, idCourse, status) VALUES (4, 50, 1)');
+[$out] = $run($adm, 'plans', ['show' => 'enrolled']);
+check('plans: once enrolled in the LMS Cy is under "already enrolled", with the progress', strpos($out, 'Cy Dan') !== false && strpos($out, 'In progress') !== false);
+sql_query('DELETE FROM learning_courseuser WHERE idUser = 4 AND idCourse = 50');
+
+// the summary: one e-mail for the new choices, none the second time
+sql_query('UPDATE tm_plan_item SET notified_at = NULL');
+$sent = [];
+PluginEventNotifier::$dispatcher = static function (array $def, array $recipients, string $subject, string $body, array $att) use (&$sent): string { $sent[] = [$def['class'], $recipients, $subject, $body]; return 'sent'; };
+PluginEventNotifier::$adminIdsHook = static function (?int $tenant): array { return [1]; };
+$first = Plugin\TalentMarketplace\Service\PlanSummary::run();
+$second = Plugin\TalentMarketplace\Service\PlanSummary::run();
+check('summary: one e-mail to the administrators for the new choices, none the second time', $first['emails'] === 1 && $first['items'] >= 1 && $second['emails'] === 0 && count($sent) === 1 && $sent[0][0] === 'TalentPlanSummary' && $sent[0][1] === [1]);
+check('summary: it names the employee and the course, escaped', strpos($sent[0][3], 'Cy Dan') !== false && strpos($sent[0][3], 'SQL Basics') !== false && strpos($sent[0][3], '<script>') === false);
+check('summary: it is audited', in_array('talent.plan_summary_sent', $audit, true));
+PluginEventNotifier::$dispatcher = static function (array $def, array $recipients, string $subject, string $body, array $att): string { return 'disabled'; };
+$planSvc->add(2, 51, 1, $sid);
+$off = Plugin\TalentMarketplace\Service\PlanSummary::run();
+check('summary: with the event switched off nothing is sent, and the choice counts as told (no backlog later)', $off['emails'] === 0 && (int)sql_fetch_row(sql_query('SELECT COUNT(*) FROM tm_plan_item WHERE notified_at IS NULL'))[0] === 0);
+PluginEventNotifier::$dispatcher = static function (array $def, array $recipients, string $subject, string $body, array $att): string { return 'failed'; };
+$planSvc->add(3, 51, 1, $sid);
+Plugin\TalentMarketplace\Service\PlanSummary::run();
+check('summary: when the mail could not be sent the choice waits for the next run', (int)sql_fetch_row(sql_query('SELECT COUNT(*) FROM tm_plan_item WHERE notified_at IS NULL'))[0] === 1);
+PluginEventNotifier::$dispatcher = null;
+PluginEventNotifier::$adminIdsHook = null;
+
+// the skills page: bulk decisions are audited with counts
+$skillRepo = new Plugin\TalentMarketplace\Repository\SkillMapRepository();
+$skillRepo->add('zz bulk one', 1, 0.9, 'ai', 'suggested');
+$skillRepo->add('zz bulk two', 1, 0.8, 'ai', 'suggested');
+$ids = [];
+$rs = sql_query("SELECT id FROM tm_skill_map WHERE skill_key LIKE 'zz bulk%'");
+while ($rs && ($row = sql_fetch_row($rs))) { $ids[] = (int)$row[0]; }
+$beforeAudit = count($audit);
+$run($adm, 'decideskills', [], ['ids' => $ids, 'decision' => 'approve']);
+$statuses = [];
+$rs = sql_query("SELECT status FROM tm_skill_map WHERE skill_key LIKE 'zz bulk%'");
+while ($rs && ($row = sql_fetch_row($rs))) { $statuses[] = $row[0]; }
+check('skills: two ticked suggestions are approved together, and it is audited once', $statuses === ['approved', 'approved'] && array_slice($audit, $beforeAudit) === ['talent.skill_links_decided']);
+$run($adm, 'savesettings', [], ['talentmarketplace_enabled' => 'on', 'talentmarketplace_ai_wording' => 'on', 'talentmarketplace_self_threshold' => '60', 'talentmarketplace_weight_self' => '50', 'talentmarketplace_weight_unknown' => '50', 'talentmarketplace_explain_per_hour' => '20', 'talentmarketplace_explain_days' => '60']);
+check('settings: saving is audited', in_array('talent.settings_updated', $audit, true));

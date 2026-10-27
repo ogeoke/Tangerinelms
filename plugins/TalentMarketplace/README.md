@@ -43,7 +43,7 @@ What is sent to the provider: role, vacancy and competence names, skill names, t
 * Employees must **opt in** (`tm_consent`) before their skills and interests are used; they can withdraw at any time (explanations are deleted; applications stay).
 * Reviewers see: name, the match at the time of applying (requirement names and states only), the employee's note, and career interests only if the employee ticked "share". Never the CV file, e-mail or phone.
 * Cached AI explanations are deleted by the AI Maintenance Task after `talentmarketplace_explain_days` (0 = not kept). Applications and their history are business records and are kept.
-* Audit events: `talent.vacancy_*`, `talent.application_*`, `talent.consent`, `talent.skills_suggested` (what and which, never the words).
+* Audit events: see `AUDIT.md` (what and which, never the words).
 
 ## Requirements
 

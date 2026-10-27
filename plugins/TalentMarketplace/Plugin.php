@@ -81,6 +81,7 @@ class Plugin extends \FormaPlugin
         self::registerRequests();
         self::registerMenus();
         parent::registerAdminPermissions('/framework/admin/talentmarketplace/', self::ADMIN_PERMISSIONS);
+        self::registerNotifications();
     }
 
     public static function activate()
@@ -89,6 +90,7 @@ class Plugin extends \FormaPlugin
         self::registerRequests();
         parent::registerAdminPermissions('/framework/admin/talentmarketplace/', self::ADMIN_PERMISSIONS);
         self::ensureLmsMenuAudience();
+        self::registerNotifications();
     }
 
     public static function update($pluginName = null, $pluginVersion = null)
@@ -100,6 +102,7 @@ class Plugin extends \FormaPlugin
         self::registerRequests();
         parent::registerAdminPermissions('/framework/admin/talentmarketplace/', self::ADMIN_PERMISSIONS);
         self::ensureLmsMenuAudience();
+        self::registerNotifications();
 
         return true;
     }
@@ -112,6 +115,17 @@ class Plugin extends \FormaPlugin
     public static function uninstall()
     {
         // The Plugin Manager runs db/<driver>/uninstall.sql first, then removes the plugin's settings, routes, translations and menus.
+    }
+
+    /** the daily summary of the development plans is an event of the Event Manager; its table column is there too (safe to run again) */
+    private static function registerNotifications(): void
+    {
+        try {
+            Service\PlanSummary::ensureColumn();
+            Support\TalentEvents::registerAll();
+        } catch (\Throwable $e) {
+            // the plugin still works; the migration or the next activation registers it
+        }
     }
 
     private static function registerRequests(): void

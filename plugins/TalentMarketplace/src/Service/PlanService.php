@@ -6,6 +6,7 @@ use Plugin\TalentMarketplace\Repository\CompetenceRepository;
 use Plugin\TalentMarketplace\Repository\CourseRepository;
 use Plugin\TalentMarketplace\Repository\OpportunityRepository;
 use Plugin\TalentMarketplace\Repository\PlanRepository;
+use Plugin\TalentMarketplace\Support\Audit;
 use Plugin\TalentMarketplace\Support\TenantScope;
 use Plugin\TalentMarketplace\Support\Text;
 
@@ -43,12 +44,18 @@ class PlanService
             $opportunity = $this->opportunities->find($opportunityId) !== null ? $opportunityId : null;
         }
         $this->plan->add($userId, $courseId, $competence, $opportunity);
+        Audit::record('talent.plan_course_added', 'A course was added to a development plan', 'talent.plan_course', 'plan_item', $courseId, ['Course id' => (string)$courseId, 'Competence id' => (string)($competence ?? 0), 'Vacancy id' => (string)($opportunity ?? 0)]);
 
         return ['ok' => true, 'error' => ''];
     }
 
     public function remove(int $userId, int $itemId): bool
     {
-        return $this->plan->remove($userId, $itemId);
+        $removed = $this->plan->remove($userId, $itemId);
+        if ($removed) {
+            Audit::record('talent.plan_course_removed', 'A course was removed from a development plan', 'talent.plan_course', 'plan_item', $itemId);
+        }
+
+        return $removed;
     }
 }

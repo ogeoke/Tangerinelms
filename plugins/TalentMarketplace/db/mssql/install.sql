@@ -105,7 +105,8 @@ BEGIN
         id_opportunity BIGINT NULL,
         status NVARCHAR(12) NOT NULL DEFAULT 'planned',
         target_date DATE NULL,
-        added_at DATETIME DEFAULT GETDATE()
+        added_at DATETIME DEFAULT GETDATE(),
+        notified_at DATETIME NULL
     )
     CREATE UNIQUE INDEX tm_plan_once ON tm_plan_item (id_user, id_course)
     CREATE INDEX tm_plan_tenant ON tm_plan_item (tenant_id)

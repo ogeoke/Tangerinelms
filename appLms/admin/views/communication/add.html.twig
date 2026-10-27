@@ -1,11 +1,22 @@
-{{ Get_title({
-	'index.php?r=alms/communication/show' : Lang_translate('_COMMUNICATION', 'communication'),
-	'':Lang_translate('_ADD', 'communication')
-},false) }}
+{{ Template_getContentHeader('Add communication', [], 'Create content and link it to a course.') }}
+{% include 'partials/comm_form_style.html.twig' %}
+<div class="comm-page"><div class="comm-card">
+<h3 class="comm-card-title">Communication settings</h3>
 
 {{ Form_openForm('add_comm', 'index.php?r=alms/communication/insert', false, 'post', 'multipart/form-data') }}
     {{ Form_getDropdown(Lang_translate('_CATEGORY','communication'), 'category', 'id_category', []) }}
-    {{ Form_getRadioSet(Lang_translate('_TYPE', 'communication'), 'type_of', 'type_of', types, 'none') }}
+    <div class="form_line_l">
+        <p><span class="comm-label">{{ Lang_translate('_TYPE', 'communication') }}</span></p>
+        <div class="comm-types" role="radiogroup">
+            {% for label, value in types %}
+                <label class="comm-type" for="type_of_{{ loop.index0 }}">
+                    <input type="radio" class="radio" name="type_of" id="type_of_{{ loop.index0 }}" value="{{ value }}"{% if value == 'none' %} checked{% endif %}>
+                    {% if value == 'file' %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l8.6-8.6a3.7 3.7 0 0 1 5.2 5.2l-8.6 8.6a1.8 1.8 0 0 1-2.6-2.6l7.9-7.9"/></svg>{% elseif value == 'scorm' %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>{% endif %}
+                    <span>{{ label }}</span>
+                </label>
+            {% endfor %}
+        </div>
+    </div>
 
 
     <div id="translation_tab" style='margin-top:5%;'>
@@ -29,15 +40,17 @@
                 </div>
             {% endfor %}
         </div>
+    <div class="comm-two">
     {{ Form_getLineDateLocalField(Lang_translate('_DATE','communication'), 'publish_date', 'publish_date', '') }}
 
-
     {{ Form_getDropdown(Lang_translate('_COURSE', 'course'), 'idCourse', 'idCourse', []) }}
+    </div>
     {{ Form_openButtonSpace() }}
     {{ Form_getButton('save', 'save', Lang_translate('_SAVE', 'admin_lang')) }}
     {{ Form_getButton('undo', 'undo', Lang_translate('_UNDO', 'admin_lang'), 'forma-button forma-button-v1') }}
     {{ Form_closeButtonSpace() }}
 {{ Form_closeForm() }}
+</div></div>
 <script>
   var data = {{ categoriesDropdownData | json_encode(constant('JSON_HEX_APOS')) | raw }};
     var dropPlaceholder = '{{ Lang_translate('_OPTION','communication') }}';

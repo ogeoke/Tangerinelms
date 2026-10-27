@@ -53,6 +53,41 @@ Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type
 - **Go-live.** Install or update the plugin in the Plugin Manager (activation adds the learner menu members); run the Migrations of the CV import first (`Version20261008000001`, `20261009000001`, `20261010000001`, `20261010000002`).
 - **Tested.** In the browser as the god admin (acting as the employee too): settings, vacancy create/publish, role-changed notice, match, apply, shortlist/select/decline with e-mail in Mailpit, places, AI draft and explanation with a pretend AI and the allowance fallback, phone layout. Unit and integration tests pass. **Not tested:** a second company, the AI Usage screen, dark mode, a non-admin account, MSSQL.
 
+### New user popup (Organization chart tab): no more empty space under the tree
+- **What.** The tabs of the New user popup (Details, Organization chart) had a fixed minimum height of 500 px, so the Organization chart tab, whose tree needs about 300 px, showed a large empty area under it. The tabs now take the height of their content; the tree box has a height of 260 to 380 px with rounded corners and a light border; on a phone the popup no longer has a minimum width of 700 px.
+- **Where.** `templates/standard/style/base.css` (`.user-tab-container`, `#create_user_tab2 .folder_tree`).
+- **Database / audit / texts.** None. **Tested.** Not seen in the browser: open Dashboard > Quick actions > New user and switch between the tabs.
+
+### Add and Edit communication: new look
+- **What.** The two forms follow the new design: the page header (*Add communication* / *Edit communication* with a one-line explanation), one white **Communication settings** card, labels above fields, 42 px rounded fields (also the Category and Course dropdowns), the **Type** as three cards (*None*, *Upload file*, *SCORM*, each with its icon, the chosen one in light green), the language tab as a green underlined tab, the description editor with a single toolbar and no menu bar (the rest behind the "more" button; placeholder *Write your communication...*), **Date** and **Course** side by side, and the buttons under a thin line. Nothing changes in the fields, their names or what is saved. On a phone everything is one column.
+- **Where.** `appLms/admin/views/communication/add.html.twig`, `edit.html.twig`, `partials/comm_form_style.html.twig` (new: the styles and the editor settings of these two forms), `addons/tiny_mce/forma.js` (the same editor settings, used where that file is loaded).
+- **Database / audit / texts.** None (the page titles are plain English like the Mail Templates page).
+- **Tested.** Add communication looked at in the browser (phone width). **Not seen:** Edit communication and the wide-screen layout; saving a communication was not tried.
+
+
+### Dashboard "User profile" popup: icons were blank, new look
+- **What.** The small empty box next to *Username* in Quick actions > User profile was the **View** button: its magnifier icon (and the icons on the profile cards inside the popup: last login, forum posts, uploaded files) are Lucide placeholders that arrive after the page was loaded, and nobody drew them. Now every Lucide placeholder that is added to the page later (a dialog, a tab, an ajax list) is drawn when it appears (`templates/standard/script/base.js`), so this is fixed everywhere, not only here; the dashboard script also draws the icons of this dialog itself. The button now says **View** next to its icon. The popup is in the new look: 42 px rounded fields with a green focus ring, a green View button, and the list of suggested usernames as a white rounded card with a light-green highlight and the typed letters in green instead of the browser-blue and yellow.
+- **Where.** `appCore/views/dashboard/user_status_dialog.php`, `appCore/views/dashboard/dashboard.js`, `templates/standard/script/base.js`, `templates/standard/style/base.css`.
+- **Database / audit.** None. **Texts.** Uses the existing key `_VIEW` (standard).
+- **Tested.** Script syntax checked. **Not seen in the browser** (logged out): open Dashboard > Quick actions > User profile, type a few letters of a username, press View, and look at the Skills, Company roles and Groups tabs.
+
+
+### Course Catalogue: new look (filter and search row, "Browse categories" card)
+- **What.** The catalogue page follows the new design: the catalogue tabs are pills in a white card (the active one in the LMS green); the green bar is replaced by a white row with the **Course filter** dropdown (All, E-learning, Classroom) on the left and, on the right, a rounded search box with a magnifier icon (*Search courses by name...*) and a green **Search** button; the category tree is in a white **Browse categories** card ("All courses" in light green with a green bar, every category with a small round bullet before its name, the categories as a collapsible list with chevrons). Nothing changes in how the filter, the search and the tree work (same fields, same requests); the tree no longer uses the orange `#C84000` for the selected category but the LMS colour variables. On a phone the rows stack and the search box takes the whole width.
+- **Where.** `appLms/views/catalog/catalog.html.twig`, `appLms/views/catalog/partials/catalog_header.html.twig`, `Migrations/Version20261027000200.php`.
+- **Database.** Four texts in Language management (module *catalogue*): `_BROWSE_CATEGORIES`, `_COURSE_FILTER`, `_SEARCH_COURSES_BY_NAME`, `_SEARCH_BUTTON`.
+- **Audit log.** None. **Go-live.** Run the Migrations.
+- **Tested.** PHP and migration run locally. Looked at by the owner on screen and approved; the filter, the search and the tree were not changed in how they work.
+
+
+### Event Manager: every event is in Manage Templates for every client, and the table is in the new look
+- **What.** (1) The 8 Proctoring and AI templates existed only for the platform, so a client's administrator did not see them in *Manage Templates*; they are now copied to every client. (2) The other events of the Event Manager were checked one by one: each has its template for the platform, but **14** (user created, modified, deleted, refused, password changed, node changed, course unsubscribe events …) were missing from the older clients; they are copied too. Templates a client already has are never touched. A client created later gets all of them as before. (3) The Event Manager table is in the new look: the *Platform* column no longer breaks "appLMS-A" over two lines (it is a green label that stays on one line), green header, hover line, green radio buttons and ticks, and it scrolls sideways on a phone.
+- **Where.** `lib/lib.plugineventnotifier.php` (registration also copies the template to the clients), `Migrations/Version20261026000500.php` (new, copies the missing templates), `appCore/modules/event_manager/event_manager.php` (look of the table).
+- **Database.** Rows added to `core_mail_templates` (one per missing template and client). No new tables.
+- **Audit log.** None.
+- **Texts.** None new.
+- **Go-live.** Run the Migrations.
+- **Tested.** On the local copy the templates now exist for every client (680+ rows, none missing); PHP syntax checked. **Not seen in the browser**: the browser session was logged out, so the new look of the table still has to be looked at (also on a phone).
 
 ### Notifications of the Proctoring and AI plugins are events of the Event Manager
 - **What.** Until now these plugins built their e-mails and sent them straight through the mailer, so nothing about them showed in *Settings > Event manager*. Now **every notification we built is an event of the Event Manager** (8 events), listed there with who receives it, and switched on or off there; each has a **mail template** (Admin > E-mail templates) an administrator can reword (the words in square brackets are filled in; until a template exists the text written in the plugin is used); the name of each event is a key of the Language management (module *event_manager*). The recipients are users (their e-mail, language and channel are used), not addresses written in the code.

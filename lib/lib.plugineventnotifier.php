@@ -87,6 +87,12 @@ final class PluginEventNotifier
         $out[] = "INSERT INTO core_mail_templates (title, emailCode, subject, body, status) SELECT '" . self::esc($def['title']) . "', '$code', '" . self::esc($def['subject']) . "', '" . self::esc($def['body']) . "', 1"
             . ($mssql ? '' : ' FROM DUAL') . " WHERE NOT EXISTS (SELECT 1 FROM core_mail_templates WHERE emailCode = '$code')";
 
+        // every client (tenant) has its own copies of the mail templates, made when the client was created: the clients that exist get a copy of this one too, so that
+        // their administrators see it in Manage Templates and can reword it (a client made later gets it with the others)
+        $out[] = 'INSERT INTO core_mail_templates (title, emailCode, subject, body, status, tenant_id) SELECT m.title, m.emailCode, m.subject, m.body, m.status, t.tenant_id FROM core_mail_templates m'
+            . ' CROSS JOIN (SELECT DISTINCT tenant_id FROM core_mail_templates WHERE tenant_id IS NOT NULL) t'
+            . " WHERE m.emailCode = '$code' AND m.tenant_id IS NULL AND NOT EXISTS (SELECT 1 FROM core_mail_templates e WHERE e.emailCode = '$code' AND e.tenant_id = t.tenant_id)";
+
         return $out;
     }
 

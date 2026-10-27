@@ -1,7 +1,7 @@
-{{ Get_title({
-	'index.php?r=alms/communication/show' : Lang_translate('_COMMUNICATION', 'communication'),
-	'':Lang_translate('_MOD', 'communication')
-},false) }}
+{{ Template_getContentHeader('Edit communication', [], 'Change the content and the course it is linked to.') }}
+{% include 'partials/comm_form_style.html.twig' %}
+<div class="comm-page"><div class="comm-card">
+<h3 class="comm-card-title">Communication settings</h3>
 
 {{ Form_openForm('edit_comm', formUrl, false, 'post', 'multipart/form-data') }}
     {{ Form_getDropdown(Lang_translate('_CATEGORY','communication'), 'category', 'id_category', []) }}
@@ -28,14 +28,17 @@
                 </div>
             {% endfor %}
         </div>
+    <div class="comm-two">
     {{ Form_getLineDateLocalField(Lang_translate('_DATE','communication'), 'publish_date', 'publish_date', data.publish_date) }}
 
     {{ Form_getDropdown(Lang_translate('_COURSE', 'course'), 'idCourse', 'idCourse', []) }}
+    </div>
     {{ Form_openButtonSpace() }}
     {{ Form_getButton('save', 'save', Lang_translate('_SAVE', 'admin_lang')) }}
     {{ Form_getButton('undo', 'undo', Lang_translate('_UNDO', 'admin_lang'), 'forma-button forma-button-v1') }}
     {{ Form_closeButtonSpace() }}
 {{ Form_closeForm() }}
+</div></div>
 <script>
   var data = {{ categoriesDropdownData | json_encode(constant('JSON_HEX_APOS')) | raw }};
     var dropPlaceholder = '{{ Lang_translate('_OPTION','communication') }}';

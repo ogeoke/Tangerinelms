@@ -32,9 +32,10 @@ function initTinyMCEComplex() {
       "insertdatetime media nonbreaking save table contextmenu directionality",
       "emoticons template paste textcolor colorpicker textpattern imagetools"
     ],
-    toolbar1:
-        "insertfile undo redo | bold italic | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | link image | formatselect fontsizeselect",
-    toolbar2: "media | forecolor backcolor emoticons",
+    menubar: false,
+    toolbar_mode: "sliding",
+    toolbar: "undo redo | bold italic | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | link image media | forecolor backcolor | formatselect fontsizeselect | emoticons table code removeformat",
+    fontsize_formats: "10px 12px 14px 16px 18px 24px 32px",
     image_advtab: true,
     templates: [
       {title: "Test template 1", content: "Test 1"},
@@ -61,7 +62,7 @@ function initTinyMCEComplex() {
       {title: "Table row 1", selector: "tr", classes: "tablerow1"},
     ],
 
-    height: "200px",
+    height: "240px",
     width: "100%",
     file_browser_callback: function (field_name, url, type, win) {
       tinymce.activeEditor.windowManager.open(

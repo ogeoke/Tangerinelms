@@ -36,7 +36,7 @@ final class Version20260421000001 extends AbstractMigration
             }
 
             if (isMssql()) {
-                $this->addSql("ALTER TABLE {$table} ADD tenant_id INT NULL");
+                $this->addSql("IF COL_LENGTH('{$table}', 'tenant_id') IS NULL ALTER TABLE {$table} ADD tenant_id INT NULL");
             } else {
                 $this->addSql("ALTER TABLE {$table} ADD COLUMN tenant_id INT UNSIGNED NULL");
             }

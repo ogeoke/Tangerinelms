@@ -675,9 +675,57 @@ function getPageName()
   if (!empty($tab)) {
     $pageRef = $tab;
   }
-  $a = Lang::t(strtoupper('_' . $pageRef), 'page_title');
+  $langKey = strtoupper('_' . $pageRef);
+  $pageName = Lang::t($langKey, 'page_title');
 
-  return Lang::t(strtoupper('_' . $pageRef), 'page_title');
+  // Lang::t() falls back to the humanized key (e.g. "lms mycourses show") when no translation exists
+  if ($pageName === trim(strtolower(str_replace('_', ' ', $langKey)))) {
+    $pageName = humanizePageName($pageRef, $request);
+  }
+
+  return $pageName;
+}
+
+/*
+ * Build a readable page name from a route reference when no page_title translation exists
+ * (e.g. "lms_mycourses_show" => "My Courses", "adm_usermanagement_edit" => "User Management - Edit").
+ */
+function humanizePageName(string $pageRef, string $route = '')
+{
+  $known = [
+    'mycourses' => 'My Courses',
+    'usermanagement' => 'User Management',
+    'coursereport' => 'Course Report',
+    'elearning' => 'E-Learning',
+    'homepage' => 'Home',
+    'myfiles' => 'My Files',
+    'mycertificate' => 'My Certificates',
+    'mycompetences' => 'My Skills & Competencies',
+    'competences' => 'Skills & Competencies',
+    'kb' => 'Knowledge Base',
+  ];
+  $platforms = ['lms', 'adm', 'alms', 'scs', 'cms'];
+  $defaultTasks = ['show', 'index', 'default', 'main', 'view', ''];
+
+  $parts = array_values(array_filter(explode('_', strtolower($pageRef)), 'strlen'));
+  if (count($parts) > 1 && in_array($parts[0], $platforms, true)) {
+    array_shift($parts);
+  }
+  if (empty($parts)) {
+    return 'Home';
+  }
+
+  $label = function ($word) use ($known) {
+    return $known[$word] ?? ucwords(str_replace(['-', '.'], ' ', $word));
+  };
+
+  $name = $label(array_shift($parts));
+  $task = implode(' ', $parts);
+  if (!in_array($task, $defaultTasks, true)) {
+    $name .= ' - ' . ucwords($task);
+  }
+
+  return $name;
 }
 
 function getContentHeader(

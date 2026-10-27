@@ -1,0 +1,5 @@
+# Development-only test tooling (see tests/README.md).
+vendor/
+!composer.lock
+# The root .gitignore ignores *.sh; the matrix runner is part of the documented test harness.
+!run-matrix.sh

@@ -64,7 +64,9 @@ class DashboardAdmController extends AdmController
         Util::get_js(FormaLms\lib\Get::rel_path('base') . '/addons/jquery/chartist-plugin-pointlabels/chartist-plugin-pointlabels.min.js', true, true);
         Util::get_css(FormaLms\lib\Get::rel_path('base') . '/addons/jquery/chartist/chartist.min.css', true, true);
         Util::get_css(FormaLms\lib\Get::rel_path('base') . '/addons/jquery/chartist/chartist.min.css', true, true);
-        Util::get_css(FormaLms\lib\Get::rel_path('base') . '/plugins/Tiga/Features/appLms/admin/views/tiga/tigacss.css?v=' . time(), true, true);
+        if (\PluginManager::is_plugin_active('Tiga')) {
+            Util::get_css(FormaLms\lib\Get::rel_path('base') . '/plugins/Tiga/Features/appLms/admin/views/tiga/tigacss.css?v=' . time(), true, true);
+        }
         Util::get_js(FormaLms\lib\Get::rel_path('base') . '/templates/modern/assets/js/pages/statistic.js', true, true);
         Util::get_js(FormaLms\lib\Get::rel_path('base') . '/templates/modern/assets/vendor_components/chart.js-master/Chart.min.js', true, true);
         // Load one year once; the dashboard period controls filter these points client-side.

@@ -114,7 +114,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
             if (!$error) {
                 $path = '/' . _folder_lms_ . '/' . FormaLms\lib\Get::sett('pathlesson');
-                $savefile = ($idCourse ?? '0') . '_' . random_int(0, 100) . '_' . time() . '_' . $file['name'];
+                $savefile = ($idCourse ?? '0') . '_' . random_int(0, 100) . '_' . time() . '_' . sanitize_filename($file['name']);
                 $savefile = str_replace("'", "\'", $savefile); //Patch file con apostrofo
                 $strategy = UploadStrategyFactory::getStrategy();
                 if ($strategy instanceof LocalUploadStrategy && file_exists(_files_ . $path . $savefile)) {
@@ -285,7 +285,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
                 if (!$error) {
                     $path = '/' . _folder_lms_ . '/' . FormaLms\lib\Get::sett('pathlesson');
-                    $savefile = ($idCourse ?? '0') . '_' . random_int(0, 100) . '_' . time() . '_' . $file['name'];
+                    $savefile = ($idCourse ?? '0') . '_' . random_int(0, 100) . '_' . time() . '_' . sanitize_filename($file['name']);
                     $savefile = str_replace("'", "\'", $savefile); //Patch file con apostrofo
                     $strategy = UploadStrategyFactory::getStrategy();
                     if ($strategy instanceof LocalUploadStrategy && file_exists(_files_ . $path . $savefile)) {

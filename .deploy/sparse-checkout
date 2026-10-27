@@ -24,3 +24,19 @@
 # Development-only command wrappers
 !/bin/phpunit
 !/bin/phing
+
+
+# Dev-only composer packages. Keep symfony/var-dumper and myclabs/deep-copy:
+# composer's autoload_files.php requires them at boot.
+!/vendor/phpunit/
+!/vendor/phing/
+!/vendor/simpletest/
+!/vendor/sebastian/
+!/vendor/phpspec/
+!/vendor/phar-io/
+!/vendor/theseer/
+!/vendor/phpdocumentor/
+!/vendor/webmozart/
+!/vendor/roave/
+!/vendor/phpstan/
+

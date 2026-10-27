@@ -3231,35 +3231,86 @@ a.kr-stat-card:hover {
     z-index: 1065 !important;
 }
 
+.kr-video-modal .modal-dialog {
+    width: 90vw;
+    max-width: min(1100px, 90vw);
+    margin: 16px auto;
+}
+
 .kr-video-modal .modal-content {
     overflow: hidden;
     border: 0;
     border-radius: 11px;
+    max-height: calc(100vh - 32px);
 }
 
-.kr-video-modal .modal-header, .kr-video-modal .modal-footer {
-    border-color: #e5e9ef;
+.kr-video-modal .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 12px 8px 16px;
+    border-bottom: 1px solid #e5e9ef;
 }
 
 .kr-video-modal .modal-title {
+    min-width: 0;
+    overflow: hidden;
     color: #172447;
     font-size: 16px;
     font-weight: 700;
+    line-height: 1.3;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.kr-video-modal-close {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: #eef0f3;
+    color: #172447;
+    cursor: pointer;
+    transition: background-color .15s ease, color .15s ease;
+}
+
+.kr-video-modal-close:hover {
+    background: #dfe3e8;
+}
+
+.kr-video-modal-close:focus-visible {
+    outline: 2px solid var(--kr-primary, var(--color-primary, #247317));
+    outline-offset: 2px;
+}
+
+.kr-video-modal-close svg, .kr-video-modal-close i {
+    width: 18px;
+    height: 18px;
 }
 
 .kr-video-modal .modal-body {
+    display: flex;
+    justify-content: center;
     padding: 0;
     background: #000;
+    overflow: hidden;
 }
 
 .kr-video-modal [hidden] {
     display: none !important;
 }
 
+/* the player keeps its aspect ratio and never grows taller than the space left under the header */
 .kr-video-modal-frame {
     position: relative;
-    width: 100%;
-    padding-top: 56.25%;
+    width: min(100%, calc((100vh - 110px) * 16 / 9));
+    aspect-ratio: 16 / 9;
 }
 
 .kr-video-modal-frame iframe {
@@ -3271,14 +3322,12 @@ a.kr-stat-card:hover {
 }
 
 .kr-video-modal-upload {
-    width: 100%;
-    max-height: min(72vh, 640px);
     display: block;
+    width: 100%;
+    height: auto;
+    max-height: calc(100vh - 110px);
+    object-fit: contain;
     background: #000;
-}
-
-.kr-video-modal .btn-close span {
-    display: none;
 }
 
 .kr-preview-notice {
@@ -3489,8 +3538,9 @@ a.kr-stat-card:hover {
     }
 
     .kr-video-modal .modal-dialog {
-        margin: 8px;
+        width: calc(100% - 16px);
         max-width: calc(100% - 16px);
+        margin: 8px auto;
     }
 }
 
@@ -4959,18 +5009,18 @@ mark.kr-highlight {
         width: 100%;
     }
 
-    .kr-video-modal .modal-dialog, .kr-category-modal .modal-dialog, .knr-tag-modal .modal-dialog {
+    .kr-category-modal .modal-dialog, .knr-tag-modal .modal-dialog {
         width: calc(100% - 16px);
         max-width: calc(100% - 16px);
         margin: 8px auto;
     }
 
-    .kr-video-modal .modal-content, .kr-category-modal .modal-content, .knr-tag-modal .modal-content {
+    .kr-category-modal .modal-content, .knr-tag-modal .modal-content {
         max-height: calc(100vh - 16px);
         overflow: hidden;
     }
 
-    .kr-video-modal .modal-body, .kr-category-modal .modal-body, .knr-tag-modal .modal-body {
+    .kr-category-modal .modal-body, .knr-tag-modal .modal-body {
         max-height: calc(100vh - 145px);
         overflow-y: auto;
         overflow-x: hidden;
@@ -6360,8 +6410,7 @@ mark.kr-highlight {
     }
 
     .kr-category-modal .modal-footer,
-    .knr-tag-modal .modal-footer,
-    .kr-video-modal .modal-footer {
+    .knr-tag-modal .modal-footer {
         display: flex;
         flex-direction: row;
         flex-wrap: wrap;
@@ -6371,9 +6420,7 @@ mark.kr-highlight {
     }
 
     .kr-category-modal .modal-footer .forma-button,
-    .knr-tag-modal .modal-footer .forma-button,
-    .kr-video-modal .modal-footer .forma-button,
-    .kr-video-modal .modal-footer .btn {
+    .knr-tag-modal .modal-footer .forma-button {
         flex: 0 0 auto;
         width: auto;
         min-height: 42px;
@@ -6480,4 +6527,46 @@ mark.kr-highlight {
         align-items: center;
         justify-content: center;
     }
+}
+
+/* Global Knowledge (cloud installations): subtle badge that fits table cells, and the read-only notice */
+.kr-global-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    margin-left: 6px;
+    padding: 1px 7px;
+    border-radius: 7px;
+    background: #e7efff;
+    color: #254b87;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 18px;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+.kr-global-badge svg {
+    width: 12px;
+    height: 12px;
+}
+
+.kr-stat-note {
+    display: block;
+    margin-top: 2px;
+    color: #667085;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.kr-managed-notice {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 16px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: #e7efff;
+    color: #254b87;
+    font-size: 14px;
 }

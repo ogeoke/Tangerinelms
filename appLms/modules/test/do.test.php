@@ -2425,7 +2425,7 @@ function saveManualUserReport($id_user, $id_test, $id_track)
     $query_scores = '
 	UPDATE ' . $GLOBALS['prefix_lms'] . "_testtrack
 	SET score = '" . $save_score . "',
-		bonus_score = '" . $_POST['bonus_score'] . "'
+		bonus_score = '" . sanitizeData($_POST['bonus_score']) . "'
 	WHERE idTest = '" . $id_test . "' AND idUser = '" . $id_user . "'";
     $re = $re && sql_query($query_scores);
 

@@ -8,6 +8,23 @@ Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type
 
 ---
 
+## 2026-10-27 — Synchronised with tangerine-mssql (branch sync/tangerine-mssql)
+
+**What.** The branch `lms-prod` of `Zercom-Tech-Team/tangerine-mssql` (252 commits that this repository did not have) is merged into this repository. Our own UI work is kept. Main arrivals: the **Gamification** plugin, the tour system (driver and EnjoyHint files, `tours.js`), self-hosted Google fonts, `SafeFile` and the secret-config tools (`bin/config-secret`), security fixes (safe delete-track token in the grade book, safer postMessage origin, `sanitizeData` on the bonus score, template name check in SCORM), the application-logs screen, tenant scope for the Knowledge Repository, a cleaned-up repository (the unused `templates/modern` theme, QR/PDF examples and documentation folders are gone).
+
+**Kept as ours (conflicts decided).** Catalogue tree and its levels (`catalog.html.twig`: only the old tour lines of mssql were taken out), `style_override.css` (our 2,000+ lines kept; the real mssql changes and the settings "Utility tab" styles added on top), `base.js`, the grade-book drag order plus mssql's delete token, the certificate date format, the proctoring message listener, the whole **Knowledge AI Assistant plugin (version 2.0.2)**: mssql has a different, older line of it (1.5.2) with tenant scope, so none of its changes to this plugin were taken.
+
+**Where.** About 9,400 files; real changes outside `vendor`, `templates/modern` and `plugins/Gamification` are listed by `git diff --stat origin/master`.
+
+**Database.** mssql adds `Migrations/Version20261021000001.php`; run the migrator on a copy first. No data was changed by this merge.
+
+**Audit log.** The code of mssql was not reviewed for audit events. **Texts.** Not reviewed.
+
+**Go-live.** Do not deploy before the points in the pull request description are checked.
+
+**Tested.** Syntax of every changed PHP file, and the pages listed in the pull request. **Not tested:** the migration, the Gamification plugin from this version, MSSQL parts, the tours.
+
+---
 ## 2026-10-27 — Administrators: Admin Insights permission shown; Courses, Locations and Add in the new look
 
 **What.** (1) **Fix:** on Administrator Profile > Edit the **Admin Insights (AI)** tab was empty, so the permission to see Admin Insights could not be given to a profile. It now lists the "View" permission (the plugin model had no permission list, and the page did not look for the model inside a plugin folder). (2) Administrators management > **Courses**: the three choices (All courses / all courses in catalogue / Select) are choice cards; the tabs (Courses, Curricula, Course Catalogue), the category tree, the search row (with a Search button) and the lists are in the new look; Cancel is outlined like on the other pages. (3) **Search boxes** above lists (Locations and the same widget elsewhere) are full width with the magnifier inside. (4) Administrator Profile > users: **Add** with the new icon.

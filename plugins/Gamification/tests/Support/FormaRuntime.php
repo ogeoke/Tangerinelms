@@ -1,0 +1,35 @@
+<?php
+
+namespace Plugin\Gamification\Tests\Support;
+
+/**
+ * Loads Forma's real database layer (db/DbConn.php with its Mysqli and Mssql
+ * drivers) for integration tests, with the few framework globals those files
+ * touch stubbed: FormaLms\lib\Get::cfg(), logError() and Events::trigger().
+ * The drivers' own query rewriting, escaping and transaction code runs
+ * unchanged, so tests see exactly what the LMS would send to the server.
+ */
+final class FormaRuntime
+{
+    /** @var array<int, string> errors the drivers logged through logError() */
+    public static array $loggedErrors = [];
+
+    private static bool $loaded = false;
+
+    public static function load(): void
+    {
+        if (self::$loaded) {
+            return;
+        }
+        self::$loaded = true;
+        if (!defined('IN_FORMA')) {
+            define('IN_FORMA', true);
+        }
+        require_once __DIR__ . '/forma-stubs.php';
+        $root = dirname(__DIR__, 4);
+        require_once $root . '/db/DbConn.php';
+        // In the LMS these are loaded by Composer's autoloader.
+        require_once $root . '/db/drivers/Mysqli.php';
+        require_once $root . '/db/drivers/Mssql.php';
+    }
+}

@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<LANGUAGES>
+    <DATE>20260922</DATE>
+    <LANG id="english">
+        <lang_code>english</lang_code>
+        <lang_description>English</lang_description>
+        <lang_charset>utf-8</lang_charset>
+        <lang_browsercode>en</lang_browsercode>
+        <lang_direction>ltr</lang_direction>
+        <platform id="all">
+            <module id="menu">
+                <key id="gamification&amp;_LMS_GAMIFICATION" attributes="" save_date="2026-09-22 00:00:00">
+                    <![CDATA[LMS Gamification]]>
+                </key>
+            </module>
+            <module id="standard">
+                <key id="gamification&amp;_LMS_GAMIFICATION" attributes="" save_date="2026-09-22 00:00:00">
+                    <![CDATA[LMS Gamification]]>
+                </key>
+            </module>
+        </platform>
+    </LANG>
+</LANGUAGES>

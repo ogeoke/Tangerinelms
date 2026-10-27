@@ -246,7 +246,7 @@ class Util
         if (!$session->has("mdsign")) {
             $session->set(
                 "mdsign",
-                md5(uniqid(mt_rand(), true) . "|" . mt_rand() . "|" . $addendum)
+                bin2hex(random_bytes(16))
             );
             $session->set("mdsign_timestamp", time());
             $session->save();
@@ -1334,12 +1334,16 @@ function getProfileModifyUrl()
 
 function getSpecialUsersMenu()
 {
-    return ["_PLUGIN_MANAGER", "_DOMAIN_CONFIG", "_LICENSE_MANAGER"];
+    return ["_DOMAIN_CONFIG", "_LICENSE_MANAGER"];
 }
 
 function getHiddenMenuItems()
 {
-    return ["_TRANSACTION"];
+    $hidden = ["_TRANSACTION"];
+    if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
+        $hidden[] = '_MOBILE_APP_SETTINGS';
+    }
+    return $hidden;
 }
 
 function isSpecialUser($userid = null)
@@ -1557,7 +1561,8 @@ function sanitizeData($str)
             case 'mssql':
                 return $db->real_escape_string(stripslashes($str));
             case 'mysqli':
-                return $db->real_escape_string($str);
+                // input is already addslashes()d by FilterInput: undo it, then escape once
+                return $db->real_escape_string(stripslashes($str));
             default:
                 return $str;
         }
@@ -1652,7 +1657,25 @@ class EnvUtil
         $filePath = $filePath ?: realpath(__DIR__ . "/../.env");
         $envData = self::parseEnv($filePath);
 
-        return $envData[$key] ?? false;
+        $value = $envData[$key] ?? false;
+        if (is_string($value) && strpos($value, 'enc:v1:') === 0) {
+            // Encrypted secret (see lib/lib.configsecret.php)
+            require_once __DIR__ . '/lib.configsecret.php';
+            $value = ConfigSecret::decrypt($value);
+        }
+
+        return $value;
+    }
+
+    /**
+     * Guided tour library: 'driver' (Driver.js, the default) or 'enjoyhint', from TOUR_DRIVER.
+     * Any other value falls back to the default.
+     */
+    public static function getTourDriver(): string
+    {
+        $value = strtolower(trim((string) self::getEnv('TOUR_DRIVER')));
+
+        return $value === 'enjoyhint' ? 'enjoyhint' : 'driver';
     }
 
     /**

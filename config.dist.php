@@ -14,6 +14,19 @@
 defined('IN_FORMA') or exit('Direct access is forbidden.');
 
 /*
+ * Encrypted secrets
+ * -------------------------------------------------------------------------
+ * Passwords and keys can be stored encrypted instead of in plain text:
+ *   $cfg['db_pass'] = config_secret('enc:v1:...');
+ * Create the value with `php bin/config-secret encrypt`. The key is never kept in this file: set
+ * CONFIG_ENCRYPTION_KEY (or CONFIG_KEY_FILE, a path outside the web root) in the server environment. If the server
+ * does not pass environment variables to PHP, name the key file here instead, before the first config_secret() call:
+ *   define('CONFIG_KEY_FILE', 'E:/secrets/lms.key');
+ * Plain values keep working.
+ */
+require_once __DIR__ . '/lib/lib.configsecret.php';
+
+/*
  * Db info
  * -------------------------------------------------------------------------
  * db type, mysqli is supported

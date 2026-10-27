@@ -192,7 +192,7 @@ function modtest()
 }
 
 // XXX: uptest
-function uptest(Learning_Test $obj_test = null)
+function uptest(?Learning_Test $obj_test = null)
 {
     checkPerm('view', false, 'storage');
     $lang = FormaLanguage::createInstance('test');
@@ -881,7 +881,7 @@ function updatemodality()
     $queryString = '
     UPDATE ' . $GLOBALS['prefix_lms'] . "_test
     SET display_type = '" . ($_REQUEST['display_type'] ? 1 : 0) . "',
-        order_type = '" . $_REQUEST['order_type'] . "',
+        order_type = '" . sanitizeData($_REQUEST['order_type']) . "',
         shuffle_answer = '" . ($_REQUEST['shuffle_answer'] ? 1 : 0) . "',
         question_random_number = '" . ($_REQUEST['order_type'] == 2 ? $_REQUEST['question_random_number'] : 0) . "',
         save_keep = '" . ($_REQUEST['save_keep'] ? 1 : 0) . "',
@@ -892,8 +892,8 @@ function updatemodality()
         can_travel = '" . ($_REQUEST['can_travel'] ? 1 : 0) . "',
         show_score = '" . ($_REQUEST['show_tot'] ? 1 : 0) . "',
         show_score_cat = '" . ($_REQUEST['show_cat'] ? 1 : 0) . "',
-        show_doanswer = '" . $_REQUEST['show_doanswer'] . "',
-        show_solution = '" . $_REQUEST['show_solution'] . "',
+        show_doanswer = '" . sanitizeData($_REQUEST['show_doanswer']) . "',
+        show_solution = '" . sanitizeData($_REQUEST['show_solution']) . "',
         retain_answers_history = '" . ($_REQUEST['retain_answers_history'] ? 1 : 0) . "',
         max_attempt = '" . (int)$_REQUEST['max_attempt'] . "'"
         . ($time_dependent == 2 && $_REQUEST['display_type'] == 0 ? ' ,time_dependent = 0 ' : '')
@@ -1053,7 +1053,7 @@ function updatetime()
     $before = getTestSnapshot($idTest);
     $update_query = '
     UPDATE ' . $GLOBALS['prefix_lms'] . "_test
-    SET time_dependent = '" . $_REQUEST['time_limit'] . "',
+    SET time_dependent = '" . sanitizeData($_REQUEST['time_limit']) . "',
         time_assigned = '" . $time_assigned . "' "
         . ($_REQUEST['time_limit'] == 2 ? ' ,display_type = 1 ' : '')
         . " WHERE idTest = '$idTest'";
@@ -1102,7 +1102,7 @@ function modassigntime()
                 $re = sql_query("
                 UPDATE %lms_testquest
                 SET difficult = '" . $difficult . "',
-                    time_assigned = '" . $_REQUEST["new_time_quest"][$idQuest] . "'
+                    time_assigned = '" . sanitizeData($_REQUEST["new_time_quest"][$idQuest]) . "'
                 WHERE idTest = '" . $idTest . "' AND idQuest = '" . (int)$idQuest . "'");
             }
         }
@@ -1297,7 +1297,7 @@ function updatepoint()
 
     if (!sql_query('
     UPDATE ' . $GLOBALS['prefix_lms'] . "_test
-    SET point_required = '" . $_REQUEST['point_required'] . "',
+    SET point_required = '" . sanitizeData($_REQUEST['point_required']) . "',
         point_type = '" . ($_REQUEST['point_type'] ? $_REQUEST['point_type'] : 0) . "' ,
         score_max = " . (int)$max_score . "
     WHERE idTest = '$idTest'")) {

@@ -1,0 +1,95 @@
+{% extends "base/base.html.twig" %}
+
+{% block content %}
+    {% import "helper/helper.html.twig" as helper %}
+    {% set c = block.charts %}
+
+    <div class="{{ helper.column_class(block.type)|trim }}">
+        <h4 class="dashboard-section-title">{% if block.data.title is empty %}{{ Lang_translate('_DASHBOARDBLOCKLEARNINGCHARTSLMS', 'dashboard') }}{% else %}{{ block.data.title }}{% endif %}</h4>
+        <div class="lc-charts">
+            <div class="box lc-chart">
+                <div class="lc-chart__head"><span>{{ c.labels.hoursTitle }}</span><strong>{{ c.hours.total }}</strong></div>
+                <div id="{{ c.ids }}_hours" class="lc-chart__canvas"></div>
+            </div>
+            <div class="box lc-chart">
+                <div class="lc-chart__head"><span>{{ c.labels.statusTitle }}</span><strong>{{ c.status.completed + c.status.inProgress + c.status.subscribed }} {{ c.labels.courses }}</strong></div>
+                <div id="{{ c.ids }}_status" class="lc-chart__canvas"></div>
+            </div>
+            <div class="box lc-chart">
+                <div class="lc-chart__head"><span>{{ c.labels.testsTitle }}</span></div>
+                {% if c.tests|length %}
+                    <div id="{{ c.ids }}_tests" class="lc-chart__canvas"></div>
+                {% else %}
+                    <div class="dashboard-empty-state">{{ c.labels.noTests }}</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <script>
+    (function () {
+        var data = {{ c|json_encode|raw }};
+        function color(name, fallback) {
+            var probe = document.createElement('span');
+            probe.style.color = 'var(' + name + ')';
+            document.body.appendChild(probe);
+            var rgb = getComputedStyle(probe).color;
+            document.body.removeChild(probe);
+            return rgb && rgb !== 'rgba(0, 0, 0, 0)' ? rgb : fallback;
+        }
+        function draw() {
+            if (!window.ApexCharts) { return setTimeout(draw, 150); }
+            var primary = color('--color-primary', '#41652F');
+            var info = color('--color-info', '#3FB0D4');
+            var warning = color('--color-warning', '#F0A93A');
+            var text = '#6b7280';
+            var common = { toolbar: { show: false }, fontFamily: 'inherit', foreColor: text, animations: { enabled: true } };
+
+            var hours = document.getElementById(data.ids + '_hours');
+            var hoursMax = Math.max(4, Math.ceil(Math.max.apply(null, data.hours.values.concat([0]))));
+            if (hours) {
+                new ApexCharts(hours, {
+                    chart: Object.assign({ type: 'bar', height: 200 }, common),
+                    series: [{ name: data.labels.hoursName, data: data.hours.values }],
+                    xaxis: { categories: data.hours.labels, labels: { style: { fontSize: '12px' } } },
+                    yaxis: { min: 0, max: hoursMax, tickAmount: Math.min(hoursMax, 6), labels: { style: { fontSize: '12px' }, formatter: function (v) { return Math.round(v); } } },
+                    plotOptions: { bar: { borderRadius: 4, columnWidth: '45%' } },
+                    colors: [primary], dataLabels: { enabled: false }, grid: { borderColor: '#eef0ec' },
+                    tooltip: { y: { formatter: function (v) { return v + ' h'; } } }
+                }).render();
+            }
+
+            var status = document.getElementById(data.ids + '_status');
+            if (status) {
+                var s = data.status;
+                new ApexCharts(status, {
+                    chart: Object.assign({ type: 'donut', height: 200 }, common),
+                    series: [s.completed, s.inProgress, s.subscribed],
+                    labels: [data.labels.completed, data.labels.inProgress, data.labels.subscribed],
+                    colors: [primary, info, warning],
+                    legend: { position: 'bottom', fontSize: '12px' },
+                    dataLabels: { enabled: false },
+                    plotOptions: { pie: { donut: { size: '68%' } } },
+                    stroke: { width: 2, colors: ['#fff'] }
+                }).render();
+            }
+
+            var tests = document.getElementById(data.ids + '_tests');
+            if (tests) {
+                new ApexCharts(tests, {
+                    chart: Object.assign({ type: 'area', height: 200 }, common),
+                    series: [{ name: data.labels.testsName, data: data.tests.map(function (t) { return t.value; }) }],
+                    xaxis: { categories: data.tests.map(function (t) { return t.label; }), labels: { style: { fontSize: '12px' } } },
+                    yaxis: { min: 0, max: 100, tickAmount: 4, labels: { style: { fontSize: '12px' }, formatter: function (v) { return Math.round(v) + '%'; } } },
+                    stroke: { curve: 'smooth', width: 3 },
+                    markers: { size: 4, strokeColors: '#fff', strokeWidth: 2 },
+                    fill: { type: 'solid', opacity: 0.12 },
+                    colors: [info], dataLabels: { enabled: false }, grid: { borderColor: '#eef0ec' },
+                    tooltip: { y: { formatter: function (v) { return v + '%'; } } }
+                }).render();
+            }
+        }
+        if (document.readyState === 'complete') { draw(); } else { window.addEventListener('load', draw); }
+    })();
+    </script>
+{% endblock %}

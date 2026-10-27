@@ -23,7 +23,7 @@ abstract class TigaBaseModule implements Accessible {
         }
 
         while ($row = sql_fetch_array($re)) {
-            $user_ids = unserialize($row['user_ids']);
+            $user_ids = unserialize($row['user_ids'], ['allowed_classes' => false]);
             if (is_array($user_ids)) {
                 $records = array_merge($records, $user_ids);
             }
@@ -38,7 +38,7 @@ abstract class TigaBaseModule implements Accessible {
         $result = sql_query($query_check);
 
         if ($row = sql_fetch_assoc($result)) {
-            $existing_users = unserialize($row['user_ids']);
+            $existing_users = unserialize($row['user_ids'], ['allowed_classes' => false]);
             if (!is_array($existing_users)) {
                 $existing_users = [];
             }

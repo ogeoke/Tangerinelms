@@ -8,6 +8,19 @@ Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type
 
 ---
 
+## 2026-10-27 — Tiga: two improvements taken from tangerine-mssql
+
+**What.** After comparing with `Zercom-Tech-Team/tangerine-mssql`: (1) the three stat icons of the Gamification block on the learner dashboard (points, level, badges) are drawn with the platform's line icons instead of three hand-pasted pictures; (2) the list of users stored with a Tiga notification is read in the safe way (`unserialize(..., ['allowed_classes' => false])`), so stored data can never create program objects. tangerine-mssql keeps Tiga running next to the new Gamification plugin (the learner dashboard block still comes from Tiga); the Tiga replacement stays a separate plan.
+
+**Where.** `plugins/Tiga/Features/appLms/admin/views/tiga/tigadashboard.html.twig`, `plugins/Tiga/Features/lib/lib.tiga.php`.
+
+**Database.** None. **Audit log.** None. **Texts.** None.
+
+**Go-live.** Deploy the two files.
+
+**Tested.** Learner dashboard in the browser: the block shows 4975 points, level 50, 8 badges with the new icons. **Not tested:** sending a Tiga notification (the changed read of the user list).
+
+---
 ## 2026-10-27 — Gamification plugin brought in from tangerine-mssql (branch feature/gamification)
 
 **What.** The new **Gamification** plugin (points, levels, badges, achievements, challenges, polls, quizzes, leaderboards, streaks, rewards, admin pages and learner pages, reports) is copied unchanged from the repository `Zercom-Tech-Team/tangerine-mssql`, branch `feat/gamification-empty-state-cards` (the newest gamification branch there; it holds the rebuild plus the empty-state cards). Work on it continues in this branch, `feature/gamification`.
@@ -25,7 +38,7 @@ Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type
 ---
 ## 2026-10-27 — Administrators: Admin Insights permission shown; Courses, Locations and Add in the new look
 
-**What.** (1) **Fix:** on Administrator Profile > Edit the **Admin Insights (AI)** tab was empty, so the permission to see Admin Insights could not be given to a profile. It now lists the "View" permission (the plugin model had no permission list, and the page did not look for the model inside a plugin folder). (2) Administrators management > **Courses**: the three choices (All courses / all courses in catalogue / Select) are choice cards; the tabs (Courses, Curricula, Course Catalogue), the category tree, the search row (with a Search button) and the lists are in the new look; Cancel is outlined like on the other pages. (3) **Search boxes** above lists (Locations and the same widget elsewhere) are full width with the magnifier inside. (4) Administrator Profile > users: **Add** with the new icon.
+**What.** (1) **Fix:** on Administrator Profile > Edit the **Admin Insights (AI)** tab was empty, so the permission to see Admin Insights could not be given to a profile. It now lists the "View" permission (the plugin model had no permission list, and the page did not look for the model inside a plugin folder). (2) Administrators management > **Courses**: the three choices (All courses / all courses in catalogue / Select) are choice cards; the tabs (Courses, Curricula, Course Catalogue), the category tree, the search row (with a Search button) and the lists are in the new look; Cancel is outlined like on the other pages. (3) **Search boxes** above lists (Locations and the same widget elsewhere) are full width with the magnifier inside. (4) Administrator Profile > users: **Add** with the new icon. (5) The tick boxes of the Edit window (Administrator Profile) sit left of their text; the tabs of a page (Users / Company roles) no longer show a coloured box on hover.
 
 **Where.** `appCore/models/AdminrulesAdm.php` (`createPerm`), `plugins/AdminInsights/Features/appLms/admin/models/AdmininsightsAlms.php` (`getPerm`), `appCore/views/adminmanager/courses.php`, `classlocations.php`, `appCore/views/adminrules/admin_manage.php`, `templates/standard/style/base.css`.
 

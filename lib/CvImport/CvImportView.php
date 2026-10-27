@@ -324,7 +324,7 @@ final class CvImportView
 
         return '<tr><td><input type="text" class="form-control form-control-sm" name="skill_name[' . $key . ']" maxlength="150" value="' . self::e($skill['name'] ?? '') . '" placeholder="Skill"></td>'
             . '<td>' . $levelSelect . '</td>'
-            . '<td><label><input type="checkbox" name="skill_develop[]" value="' . $key . '"' . (!empty($skill['develop']) ? ' checked' : '') . '> I want to develop</label></td>'
+            . '<td><label style="white-space:nowrap;margin:0;display:inline-flex;align-items:center;gap:8px"><input type="checkbox" name="skill_develop[]" value="' . $key . '"' . (!empty($skill['develop']) ? ' checked' : '') . '> I want to develop</label></td>'
             . '<td><button type="button" class="btn btn-link btn-sm text-danger cv-skill-remove" title="Remove">&times;</button></td></tr>';
     }
 
@@ -343,8 +343,11 @@ final class CvImportView
         // the template row for "Add a skill"; __K__ is replaced by a new unique key in the browser
         $template = self::skillRow('__K__', ['name' => '', 'level' => 'intermediate', 'develop' => false]);
 
-        return '<table class="table table-sm align-middle"><thead><tr><th>Skill</th><th style="width:180px">Level</th><th style="width:150px">Develop</th><th style="width:60px"></th></tr></thead>'
-            . '<tbody id="cv-skills-body">' . $rows . '</tbody></table>'
+        // fixed column widths: the skill name does not take all the room, and "I want to develop" stays on one line
+        return '<div class="cv-skills-wrap" style="overflow-x:auto"><table class="table table-sm align-middle" style="table-layout:fixed;width:100%;min-width:640px">'
+            . '<colgroup><col style="width:44%"><col style="width:20%"><col style="width:28%"><col style="width:8%"></colgroup>'
+            . '<thead><tr><th>Skill</th><th>Level</th><th>Develop</th><th></th></tr></thead>'
+            . '<tbody id="cv-skills-body">' . $rows . '</tbody></table></div>'
             . '<button type="button" id="cv-skill-add" class="forma-button forma-button-v1 btn-sm">+ Add a skill</button>'
             . '<script type="text/template" id="cv-skill-template">' . $template . '</script>'
             . '<script>(function(){var body=document.getElementById("cv-skills-body"),n=0,'

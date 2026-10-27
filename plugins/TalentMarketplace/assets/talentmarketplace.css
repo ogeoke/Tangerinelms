@@ -273,3 +273,64 @@
 .tm-linkform select { min-width: 220px; max-width: 360px; flex: 1 1 220px; padding: 6px 28px 6px 10px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 12.25px; background-color: #fff; }
 .tm-linkform .forma-button { padding: 5px 16px; font-size: 12px; }
 @media (max-width: 767px) { .tm-linkform { width: 100%; } .tm-linkform select { max-width: none; } .tm-linkform .forma-button { flex: 1 1 100%; } }
+
+/* The vacancy list of HR: search, counts, sortable table, row menu */
+.tm-listbar { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 12px 16px; margin: 0 0 14px; }
+.tm-searchbox { position: relative; flex: 0 1 320px; min-width: 200px; }
+.tm-searchbox svg { position: absolute; left: 12px; top: 50%; margin-top: -9px; color: #374151; pointer-events: none; }
+.tm-searchbox input { width: 100%; height: 42px; padding: 6px 12px 6px 40px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; background: #fff; }
+.tm-listbar .tm-filter label { font-weight: 600; font-size: 14px; color: #111827; margin: 0; }
+.tm-listbar .tm-filter select { height: 42px; padding: 6px 32px 6px 12px; font-size: 14px; border-radius: 8px; }
+.tm-counts { display: flex; align-items: center; gap: 8px; margin-left: auto; padding: 6px 10px; background: #f9fafb; border: 1px solid #f3f4f6; border-radius: 8px; font-size: 13px; color: #374151; flex-wrap: wrap; }
+.tm-count { padding: 2px 10px; border-radius: 999px; font-weight: 600; background: #eef2fb; color: #1d3a5c; }
+.tm-count--published, .tm-count--filled { background: var(--color-primary-selected, #D6ECDC); color: var(--color-primary, #006D43); }
+.tm-count--closed, .tm-count--cancelled { background: #f3e3e3; color: #6b1d1d; }
+.tm-count--draft { background: #e6edf5; }
+.tm-new { height: 46px; display: inline-flex; align-items: center; padding: 0 22px; border-radius: 8px; font-size: 14px; }
+.tm-table-wrap--menu { overflow: visible; padding-bottom: 6px; }
+.tm-table-wrap--menu .tm-table th:first-child { border-top-left-radius: 8px; }
+.tm-table-wrap--menu .tm-table th:last-child { border-top-right-radius: 8px; }
+.tm-sortable th[data-sort] { user-select: none; }
+.tm-sort-icon { vertical-align: -2px; margin-left: 4px; opacity: .6; }
+.tm-sortable th[aria-sort="ascending"] .tm-sort-icon, .tm-sortable th[aria-sort="descending"] .tm-sort-icon { opacity: 1; color: var(--color-primary, #006D43); }
+.tm-sortable td { padding-top: 16px; padding-bottom: 16px; font-size: 13.5px; }
+.tm-status--sm { padding: 4px 14px; font-size: 13px; }
+.tm-status--filled { border: 1.5px solid var(--color-primary, #006D43); }
+.tm-applink { display: inline-flex; align-items: center; gap: 4px; font-weight: 500; color: #111827; text-decoration: none; }
+.tm-applink:hover { color: var(--color-primary, #006D43); }
+.tm-rowactions { display: flex; align-items: center; gap: 14px; }
+.tm-editlink { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: #111827; text-decoration: none; }
+.tm-editlink svg { color: var(--color-primary, #006D43); }
+.tm-editlink:hover { color: var(--color-primary, #006D43); }
+.tm-kebab { position: relative; }
+.tm-kebab summary { list-style: none; cursor: pointer; padding: 6px; border-radius: 6px; color: #374151; display: inline-flex; }
+.tm-kebab summary::-webkit-details-marker { display: none; }
+.tm-kebab summary:hover, .tm-kebab[open] summary { background: #f3f4f6; }
+.tm-kebab-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; min-width: 200px; background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; box-shadow: 0 8px 24px rgba(17, 24, 39, .12); padding: 6px; }
+.tm-kebab-menu form { margin: 0; }
+.tm-kebab-menu button { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: none; border: 0; padding: 10px 12px; border-radius: 6px; font-size: 14px; color: #111827; cursor: pointer; }
+.tm-kebab-menu button:hover { background: #f3f4f6; }
+.tm-showing { margin: 0; padding: 16px 20px 12px; font-size: 13px; color: #6b7280; }
+@media (max-width: 767px) {
+    .tm-listbar { padding: 12px; }
+    .tm-searchbox { flex: 1 1 100%; }
+    .tm-counts { margin-left: 0; }
+    .tm-new { width: 100%; justify-content: center; }
+    .tm-table-wrap--menu { background: transparent; border: 0; }
+    .tm-rowactions { width: 100%; justify-content: space-between; }
+    .tm-showing { padding: 8px 4px; }
+}
+
+/* Pages of the vacancy list */
+.tm-listfoot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 6px 20px 14px; }
+.tm-listfoot .tm-showing { padding: 0; }
+.tm-pager { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; font-size: 13px; color: #374151; }
+.tm-pager-size { display: inline-flex; align-items: center; gap: 8px; margin: 0; }
+.tm-pager-size select { height: 34px; padding: 2px 26px 2px 10px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 13px; background-color: #fff; }
+.tm-pager-nav { display: inline-flex; align-items: center; gap: 4px; }
+.tm-pager-nav button { min-width: 34px; height: 34px; padding: 0 8px; border: 1px solid #e5e7eb; border-radius: 6px; background: #fff; color: #111827; font-size: 13px; cursor: pointer; }
+.tm-pager-nav button:hover:not(:disabled) { border-color: var(--color-primary, #006D43); color: var(--color-primary, #006D43); }
+.tm-pager-nav button.is-current { background: var(--color-primary, #006D43); border-color: var(--color-primary, #006D43); color: #fff; font-weight: 600; }
+.tm-pager-nav button:disabled { opacity: .45; cursor: not-allowed; }
+.tm-pager-gap { padding: 0 4px; color: #6b7280; }
+@media (max-width: 767px) { .tm-listfoot { padding: 8px 4px; } .tm-pager { width: 100%; justify-content: space-between; } }

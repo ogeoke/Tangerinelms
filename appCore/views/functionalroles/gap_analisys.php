@@ -307,12 +307,12 @@ $columns[] = ['key' => 'last_assign_date', 'label' => Lang::t('_DATE_OBTAINED', 
 $columns[] = ['key' => 'date_expire', 'label' => Lang::t('_EXPIRATION_DATE', 'competences')/*, 'sortable' => true*/, 'formatter' => 'GapAnalisys.expireFormatter', 'className' => 'img-cell'];
 $columns[] = ['key' => 'gap_user', 'label' => $icon_chart, 'formatter' => 'GapAnalisys.userGapAnalisysFormatter', 'className' => 'img-cell'];
 
-$rel_actions = '<a class="ico-wt-sprite subs_csv" title="' . Lang::t('_EXPORT_CSV', 'report') . '" '
+$rel_actions = '<a class="me-5" title="' . Lang::t('_EXPORT_CSV', 'report') . '" '
     . 'href="javascript: GapAnalisys.exportCSV(this);">'
-    . '<span>' . Lang::t('_EXPORT_CSV', 'report') . '</span></a>'
-    . '<a class="ico-wt-sprite subs_xls" title="' . Lang::t('_EXPORT_XLS', 'report') . '" '
+    . '<i data-lucide="file-text" class="me-5"></i>' . Lang::t('_EXPORT_CSV', 'report') . '</a>'
+    . '<a class="me-5" title="' . Lang::t('_EXPORT_XLS', 'report') . '" '
     . 'href="javascript: GapAnalisys.exportXLS(this);">'
-    . '<span>' . Lang::t('_EXPORT_XLS', 'report') . '</span></a>'
+    . '<i data-lucide="file-spreadsheet" class="me-5"></i>' . Lang::t('_EXPORT_XLS', 'report') . '</a>'
     /*.'<a class="ico-wt-sprite subs_xls" title="'.Lang::t('_EXPORT_XLS', 'report').'" '
     .'href="index.php?r=adm/functionalroles/export_gap&id_fncrole='.(int)$id_fncrole.'&format=xls">'
     .'<span>'.Lang::t('_EXPORT_XLS', 'report').'</span></a>'*/;

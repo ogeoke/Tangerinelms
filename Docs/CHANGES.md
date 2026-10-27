@@ -8,6 +8,20 @@ Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type
 
 ---
 
+## 2026-10-27 — Learner dashboard: a draft "Modern dashboard" made in the Dashboard settings; level card fix
+
+**What.** In the Dashboard settings (not in the code) a new dashboard **"Modern dashboard (draft)"** was made with Clone from the current default and the four new blocks were added beside all the existing ones, in this order: Welcome, **My level and badges**, **My progress**, **Continue learning** and **Due soon** (half width each, side by side), Courses, the course charts, Certificates and Messages, Calendar and News, Communications and Announcements. It is a **draft assigned to nobody**: learners and the current default dashboard are unchanged. To look at it, open Settings > Dashboard, press the user icon of that dashboard, choose yourself, and open the learner view; to put it live, set it as default (to go back, set the previous one as default again). Because it is data, it exists in the database of this machine only; on another site it is made the same way (Clone, Add block, order). Also fixed: the card "My level and badges" showed its level and its badges one below the other on a wide screen (the theme's box rule won over its grid); it is two columns again.
+
+**Where.** `templates/standard/style/base.css` (one rule of the block "level and badges").
+
+**Database.** None in the code. (Local data only: one dashboard line with its 13 block lines.) **Audit log.** None. **Texts.** None.
+
+**Go-live.** Deploy the style; make the dashboard on the live site in the Dashboard settings when you want it.
+
+**Tested.** With the draft shown to the admin only for a few minutes and then put back to draft with no assignment: the four new blocks render in the intended order beside the existing ones, no errors; the level card is two columns. **Not tested:** phone width of the whole page, other users, the page with a learner who has no gamification data.
+
+---
+
 ## 2026-10-27 — Learner dashboard: new block "Due soon"
 
 **What.** A fourth new block, offered in the **Add block** list of the Dashboard settings (nothing existing changes; it only shows on a dashboard when an administrator adds it): what is coming up for the learner in the **next 30 days**, soonest first, 5 lines by default (1 to 10 in the block's settings): the **end date of the e-learning courses** the learner is subscribed to or taking, the **days of the classroom sessions** the learner is enrolled in, and the **skills (competences) that expire** (date of the last assignment plus the validity of the competence). Each line has an icon, the name, the kind and date, and a coloured label: red for today and tomorrow, amber up to a week ("In 3 days"), blue later (the date). Courses and sessions open the course. With nothing due: "Nothing is due in the next 30 days." Certificates that expire are not in this block: the platform keeps no expiry date for certificates.

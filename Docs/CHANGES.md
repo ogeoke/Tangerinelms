@@ -16,13 +16,15 @@ Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type
 
 **Where.** About 9,400 files; real changes outside `vendor`, `templates/modern` and `plugins/Gamification` are listed by `git diff --stat origin/master`.
 
-**Database.** mssql adds `Migrations/Version20261021000001.php`; run the migrator on a copy first. No data was changed by this merge.
+**Database.** mssql adds `Migrations/Version20261021000001.php` (adds a nullable `tenant_id` to `core_deleted_user` and `learning_courseuser_deleted`, skipped when the column exists). Tested on a copy of the two tables: it works, the 778 and 40 archived rows keep an empty tenant. This site already had the column in `learning_courseuser_deleted`. Run the migrator on the live server as usual.
 
-**Audit log.** The code of mssql was not reviewed for audit events. **Texts.** Not reviewed.
+**Audit log.** Reviewed: all 217 audit events of this repository are still there; two come from mssql: `User Created` (a user created by 1Gov single sign-on, `lib/OneGov/OneGovAuthService.php`) and `Deleted Data Purged` (`bin/purge_deleted.php`). `AuditLog.php` was not changed by mssql. The AI audit document check (`plugins/KnowledgeAssistant/tests/core/aicore.php`) passes. **Texts.** The AI texts check (`tests/texts.php`) passes: 484 + 802 + 247 texts.
 
 **Go-live.** Do not deploy before the points in the pull request description are checked.
 
-**Tested.** Syntax of every changed PHP file, and the pages listed in the pull request. **Not tested:** the migration, the Gamification plugin from this version, MSSQL parts, the tours.
+**Decisions.** Knowledge AI Assistant: ours kept. Gamification: the `lms-prod` copy is kept (branch `feature/gamification` merged with this one). `dev.php`: mssql's `.htaccess` and `web.config` taken (no `dev.php`).
+
+**Tested.** Syntax of 420 changed PHP files; logged in as the admin: 11 admin pages and 5 learner pages open without errors (dashboard, Manage Users, Competences, Company roles, plugin manager, Administrator profile, Gamification, settings, Dashboard settings, catalogue with our tree, certificates, communications); no missing style or script on the catalogue page. **Not tested:** MSSQL parts, the new tours, saving in each form.
 
 ---
 ## 2026-10-27 — Administrators: Admin Insights permission shown; Courses, Locations and Add in the new look

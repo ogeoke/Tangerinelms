@@ -232,7 +232,7 @@ class UsermanagementAdmController extends AdmController
             'selected' => $f_selected,
             'selected_orgchart' => $selected_orgchart, //$this->_getSelectedNode(),
             'root_node_actions' => $root_node_actions,
-            'show_descendants' => $this->_getSessionValue('show_descendants', false), //$this->_getDescendantsFilter(),
+            'show_descendants' => $this->_getSessionValue('show_descendants', true), //ticked by default: a node lists the users of its sub-nodes too
             'show_suspended' => $this->_getSessionValue('show_suspended', true), //$this-> _getSuspendedFilter(),
             'filter_text' => $this->_getSessionValue('text_filter', ''), //$this->_getTextFilter(),
             'result_message' => $message,

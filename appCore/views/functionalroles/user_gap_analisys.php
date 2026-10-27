@@ -194,7 +194,7 @@ var UserGapAnalisys = {
         const options = {
             chart: {
                 type: 'bar',
-                height: Math.max(categories.length * 60, 150),
+                height: Math.max(categories.length * 70, 200),
                 stacked: true,
                 toolbar: { show: false },
                 animations: { enabled: true },
@@ -202,7 +202,7 @@ var UserGapAnalisys = {
             plotOptions: {
                 bar: {
                     horizontal: true,
-                    barHeight: categories.length <= 2 ? '35%' : '70%',
+                    barHeight: categories.length <= 2 ? '55%' : '70%',
                     borderRadius: 3,
                     distributed: false,
                     dataLabels: { position: 'center' }
@@ -230,7 +230,7 @@ var UserGapAnalisys = {
             },
             yaxis: {
                 labels: {
-                    style: { fontWeight: 600 }
+                    style: { fontWeight: 600, fontSize: '13px' }
                 }
             },
             tooltip: {
@@ -242,7 +242,7 @@ var UserGapAnalisys = {
             dataLabels: {
                 enabled: true,
                 formatter: val => val === 0 ? '' : Math.abs(val) + "%",
-                style: { fontSize: '11px' }
+                style: { fontSize: '12px', fontWeight: 600 }
             },
             grid: {
                 borderColor: '#eee',
@@ -288,12 +288,12 @@ $columns[] = ['key' => 'gap', 'label' => Lang::t('_GAP', 'fncroles'), 'sortable'
 $columns[] = ['key' => 'last_assign_date', 'label' => Lang::t('_DATE_OBTAINED', 'competences'), 'sortable' => true, 'className' => 'img-cell'];
 $columns[] = ['key' => 'date_expire', 'label' => Lang::t('_EXPIRATION_DATE', 'competences')/*, 'sortable' => true*/, 'formatter' => 'UserGapAnalisys.expireFormatter', 'className' => 'img-cell'];
 
-$rel_actions = '<a class="ico-wt-sprite subs_csv" title="' . Lang::t('_EXPORT_CSV', 'report') . '" '
+$rel_actions = '<a class="me-5" title="' . Lang::t('_EXPORT_CSV', 'report') . '" '
     . 'href="javascript: UserGapAnalisys.exportCSV(this);">'
-    . '<span>' . Lang::t('_EXPORT_CSV', 'report') . '</span></a>'
-    . '<a class="ico-wt-sprite subs_xls" title="' . Lang::t('_EXPORT_XLS', 'report') . '" '
+    . '<i data-lucide="file-text" class="me-5"></i>' . Lang::t('_EXPORT_CSV', 'report') . '</a>'
+    . '<a class="me-5" title="' . Lang::t('_EXPORT_XLS', 'report') . '" '
     . 'href="javascript: UserGapAnalisys.exportXLS(this);">'
-    . '<span>' . Lang::t('_EXPORT_XLS', 'report') . '</span></a>'
+    . '<i data-lucide="file-spreadsheet" class="me-5"></i>' . Lang::t('_EXPORT_XLS', 'report') . '</a>'
 /*$rel_actions = '<a class="ico-wt-sprite subs_csv" title="'.Lang::t('_EXPORT_CSV', 'report').'" '
     .'href="index.php?r=adm/functionalroles/export_gap&id_fncrole='.(int)$id_fncrole.'&format=csv">'
     .'<span>'.Lang::t('_EXPORT_CSV', 'report').'</span></a>'

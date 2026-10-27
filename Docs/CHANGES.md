@@ -8,6 +8,19 @@ Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type
 
 ---
 
+## 2026-10-27 — Company roles and form windows in the new look
+
+**What.** (1) Company roles: the search box is one white rounded field with the magnifier inside; "Assign users", "Delete selected" and the "Export as CSV / XLS" links use the new line icons instead of the old picture icons. (2) Gap analysis chart: thicker bars, bigger percentage and competence names so they can be read. (3) Every form window of the lists (Add / Edit of Groups in Company roles, and the other windows built the same way): white card with rounded corners and shadow, light title line, round close button, the language as an underlined tab, labels above the fields, Submit and Cancel on the right.
+
+**Where.** `templates/standard/style/base.css` (blocks "Form windows" and the search box), `appCore/views/functionalroles/show_users.php`, `gap_analisys.php`, `user_gap_analisys.php`.
+
+**Database.** None. **Audit log.** None. **Texts.** None (same texts, only the icons changed).
+
+**Go-live.** Deploy the files; hard refresh (Ctrl+F5) because the style file is cached.
+
+**Tested.** Company roles users page, gap analysis page (chart, export links) and the Add window of Groups in the browser. **Not tested:** the Edit window with the Groups drop-down, other windows that use the same form-window style, phone width, the red delete icon and chart icon in the table header (still the old picture icons).
+
+---
 ## 2026-10-27 — Competences in the new look (lists)
 
 **What.** The Competences page follows the new look of the lists: the search panel (search box, Reset, "Also Show Children Node Content" check box in the green of the LMS), and the small windows that open when a cell is edited in a list (Typology and Type of a competence, the score in Competences > Users): white card with rounded corners and a shadow, a styled drop-down or input, a green **Save** and an outlined **Cancel**. The number in the green current-page square of every list pager is now in the middle of the square.

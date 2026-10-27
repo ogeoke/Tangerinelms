@@ -40,19 +40,19 @@ $rel_action_over = '';
 $rel_action_bottom = '';
 
 if ($permissions['mod']) {
-    $rel_action_over = '<a id="sel_users_over" class="ico-wt-sprite subs_add" title="' . Lang::t('_ASSIGN_USERS', 'standard') . '" '
+    $rel_action_over = '<a id="sel_users_over" class="me-5" title="' . Lang::t('_ASSIGN_USERS', 'standard') . '" '
         . 'href="index.php?r=adm/userselector/show&instance=role&id=' . (int) $id_fncrole . '&tab_filters[]=user&tab_filters[]=org&tab_filters[]=group">'
-        . '<span>' . Lang::t('_ASSIGN_USERS', 'standard') . '</span></a>'
-        . '<a id="del_users_over" class="ico-wt-sprite subs_del" '
+        . '<i data-lucide="user-plus" class="me-5"></i>' . Lang::t('_ASSIGN_USERS', 'standard') . '</a>'
+        . '<a id="del_users_over" class="me-5" '
         . 'href="ajax.adm_server.php?r=adm/functionalroles/del_users&id_fncrole=' . (int) $id_fncrole . '">'
-        . '<span>' . Lang::t('_DEL_SELECTED', 'admin_directory') . '</span></a>';
+        . '<i data-lucide="trash-2" class="me-5"></i>' . Lang::t('_DEL_SELECTED', 'admin_directory') . '</a>';
 
-    $rel_action_bottom = '<a id="sel_users_bottom" class="ico-wt-sprite subs_add" title="' . Lang::t('_ASSIGN_USERS', 'standard') . '" '
+    $rel_action_bottom = '<a id="sel_users_bottom" class="me-5" title="' . Lang::t('_ASSIGN_USERS', 'standard') . '" '
         . 'href="index.php?r=adm/userselector/show&instance=role&id=' . (int) $id_fncrole . '&tab_filters[]=user&tab_filters[]=org&tab_filters[]=group">'
-        . '<span>' . Lang::t('_ASSIGN_USERS', 'standard') . '</span></a>'
-        . '<a id="del_users_bottom" class="ico-wt-sprite subs_del" '
+        . '<i data-lucide="user-plus" class="me-5"></i>' . Lang::t('_ASSIGN_USERS', 'standard') . '</a>'
+        . '<a id="del_users_bottom" class="me-5" '
         . 'href="ajax.adm_server.php?r=adm/functionalroles/del_users&id_fncrole=' . (int) $id_fncrole . '">'
-        . '<span>' . Lang::t('_DEL_SELECTED', 'admin_directory') . '</span></a>';
+        . '<i data-lucide="trash-2" class="me-5"></i>' . Lang::t('_DEL_SELECTED', 'admin_directory') . '</a>';
 
     $rel_action_over .= '<span class="ma_selected_users">'
         . '<b id="num_users_selected_top">' . (int) (isset($num_users_selected) ? $num_users_selected : '0') . '</b> ' . Lang::t('_SELECTED', 'admin_directory')

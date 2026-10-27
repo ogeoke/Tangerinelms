@@ -5,6 +5,7 @@
 <div class="{{ helper.column_class(block.type)|trim}}">
     <div class="row">
         <div class="col-xl-5 col-12 mb-15">
+            <h4 class="dashboard-section-title">Course progress</h4>
             <div class="box h-p100">
                 <div class="box-body">
                     <p class="text-fade d-flex align-items-center">Total Courses:<span class="fs-3 fw-bold ms-3">{{ block.coursesInfo.total }} </span> </p>
@@ -13,9 +14,10 @@
             </div>
         </div>
         <div class="col-xl-7 col-12 mb-15">
+        <h4 class="dashboard-section-title">Learning time</h4>
         <div class="box h-p100">
             <div class="box-body">
-            <p class="text-fade">Hours spent</p>
+            <p class="text-fade">Hours spent this week</p>
             <h3 class="mt-0 mb-20">{{ block.coursesInfo.time_spent_data.total_time }} </h3>
             <div id="time_spent_chart"></div>
             </div>
@@ -74,6 +76,7 @@
         legend: {
           position: 'bottom',
           horizontalAlign: 'center',
+          fontSize: '13px',
           labels: {
               colors: initialChartTheme.textColor
           }
@@ -92,7 +95,7 @@
           chart: {
               foreColor: initialChartTheme.textColor,
               type: 'bar',
-              height: 200,
+              height: 240,
               stacked: true,
               toolbar: {
                   show: true
@@ -134,6 +137,7 @@
               categories: {{ block.coursesInfo.time_spent_data.categories|json_encode|raw }},
               labels: {
                   style: {
+                      fontSize: '13px',
                       colors: [initialChartTheme.textColor]
                   }
               }
@@ -144,6 +148,7 @@
               tickAmount: 5,
               labels: {
                   style: {
+                      fontSize: '13px',
                       colors: [initialChartTheme.textColor]
                   },
                   formatter: function (val) {

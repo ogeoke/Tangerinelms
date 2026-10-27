@@ -86,8 +86,8 @@ class DashboardBlockNewsLms extends DashboardBlockLms
                 if (!empty($intersect) || empty($viewer)) {
                     $news[] = [
                         'idNews' => $idNews,
-                        'title' => !empty($title) ? html_entity_decode(Layout::cleanSlashes($title)) : '',
-                        'shortDescriptions' =>!empty($shortDesc) ? html_entity_decode(Layout::cleanSlashes($shortDesc)) : '',
+                        'title' => !empty($title) ? self::cleanText(html_entity_decode(Layout::cleanSlashes($title))) : '',
+                        'shortDescriptions' =>!empty($shortDesc) ? self::cleanText(html_entity_decode(Layout::cleanSlashes($shortDesc))) : '',
                         'longDescription' => !empty($longDesc) ? html_entity_decode(Layout::cleanSlashes($longDesc)) : '',
                         'important' => $important,
                         'date' => Format::date($publishDate, 'date'),
@@ -98,5 +98,11 @@ class DashboardBlockNewsLms extends DashboardBlockLms
         }
 
         return $news;
+    }
+
+    /** Text saved twice in the wrong character set shows "Â" in front of every space; it is shown as the space it was. */
+    private static function cleanText(string $text): string
+    {
+        return str_replace("\xC3\x82\xC2\xA0", ' ', $text);
     }
 }

@@ -290,6 +290,7 @@ var Dashboard = {
 		if (el) {
 			el.innerHTML = o.body;
 			var tabView = new YAHOO.widget.TabView("profile_dialog_tabview");
+			if (window.renderLucideIcons) window.renderLucideIcons(el);
 			this.center();
 		}
 	},
@@ -325,6 +326,7 @@ var Dashboard = {
 		});
 
 		YAHOO.util.Event.onAvailable("user_status_button", function() {
+			if (window.renderLucideIcons) window.renderLucideIcons(this.parentNode || document);
 			var onButtonClick = function() {
 				oDialog.submit();
 				if (YAHOO.dialogConstants) {

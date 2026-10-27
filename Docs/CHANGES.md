@@ -10,6 +10,13 @@ Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type
 
 ## 2026-10-26
 
+### Dashboard "User profile" popup: icons were blank, new look
+- **What.** The small empty box next to *Username* in Quick actions > User profile was the **View** button: its magnifier icon (and the icons on the profile cards inside the popup: last login, forum posts, uploaded files) are Lucide placeholders that arrive after the page was loaded, and nobody drew them. Now every Lucide placeholder that is added to the page later (a dialog, a tab, an ajax list) is drawn when it appears (`templates/standard/script/base.js`), so this is fixed everywhere, not only here; the dashboard script also draws the icons of this dialog itself. The button now says **View** next to its icon. The popup is in the new look: 42 px rounded fields with a green focus ring, a green View button, and the list of suggested usernames as a white rounded card with a light-green highlight and the typed letters in green instead of the browser-blue and yellow.
+- **Where.** `appCore/views/dashboard/user_status_dialog.php`, `appCore/views/dashboard/dashboard.js`, `templates/standard/script/base.js`, `templates/standard/style/base.css`.
+- **Database / audit.** None. **Texts.** Uses the existing key `_VIEW` (standard).
+- **Tested.** Script syntax checked. **Not seen in the browser** (logged out): open Dashboard > Quick actions > User profile, type a few letters of a username, press View, and look at the Skills, Company roles and Groups tabs.
+
+
 ### Course Catalogue: new look (filter and search row, "Browse categories" card)
 - **What.** The catalogue page follows the new design: the catalogue tabs are pills in a white card (the active one in the LMS green); the green bar is replaced by a white row with the **Course filter** dropdown (All, E-learning, Classroom) on the left and, on the right, a rounded search box with a magnifier icon (*Search courses by name...*) and a green **Search** button; the category tree is in a white **Browse categories** card ("All courses" in light green with a green bar, every category with a small round bullet before its name, the categories as a collapsible list with chevrons). Nothing changes in how the filter, the search and the tree work (same fields, same requests); the tree no longer uses the orange `#C84000` for the selected category but the LMS colour variables. On a phone the rows stack and the search box takes the whole width.
 - **Where.** `appLms/views/catalog/catalog.html.twig`, `appLms/views/catalog/partials/catalog_header.html.twig`, `Migrations/Version20261027000200.php`.

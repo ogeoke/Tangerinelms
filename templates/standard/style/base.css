@@ -3795,3 +3795,17 @@ a:hover {
   background-color: unset !important;
   text-decoration: none !important;
 }
+
+/* Dashboard > Quick actions > User profile: the popup in the new look */
+#user_status_form .form-control, #user_status_form input[type="text"] { height: 42px; border: 1px solid #d1d5db; border-radius: 8px; padding: 6px 14px; font-size: 14px; background: #fff; }
+#user_status_form input[type="text"]:focus { border-color: var(--color-primary); outline: 0; box-shadow: 0 0 0 3px var(--color-primary-selected, #D6ECDC); }
+#user_status_button { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 18px; border: 0; border-radius: 8px; background: var(--color-primary); color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; }
+#user_status_button:hover { background: var(--color-primary-hover, var(--color-primary)); }
+#user_status_button svg { width: 18px; height: 18px; }
+#status_userid_container { position: relative; }
+#status_userid_container .yui-ac-content { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; box-shadow: 0 10px 28px rgba(17, 24, 39, .14); padding: 6px; margin-top: 4px; width: auto !important; min-width: 280px; max-height: 260px; overflow: auto; }
+#status_userid_container .yui-ac-shadow { display: none; }
+#status_userid_container .yui-ac-content ul { margin: 0; padding: 0; list-style: none; }
+#status_userid_container .yui-ac-content li { padding: 9px 12px; border-radius: 6px; font-size: 14px !important; color: #111827; cursor: pointer; }
+#status_userid_container .yui-ac-content li.yui-ac-highlight, #status_userid_container .yui-ac-content li:hover { background: var(--color-primary-selected, #D6ECDC); color: #111827; }
+#status_userid_container .yui-ac-content li span, #status_userid_container .yui-ac-content li b, #status_userid_container .yui-ac-content li strong { background: transparent !important; color: var(--color-primary); font-weight: 700; }

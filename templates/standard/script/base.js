@@ -224,6 +224,37 @@ window.renderLucideIcons = function (root) {
     }
 };
 
+// Content that is put into the page after it was loaded (the dialogs of the dashboard, tabs, ajax lists) carries <i data-lucide="..."> placeholders that nobody
+// draws: they stayed empty boxes. Every time such a placeholder is added, its icon is drawn.
+(function () {
+    if (!window.MutationObserver) return;
+    var timer = null;
+    var pending = [];
+    var draw = function () {
+        timer = null;
+        var roots = pending;
+        pending = [];
+        if (!window.lucide || !window.lucide.createIcons) return;
+        roots.forEach(function (root) {
+            if (root.isConnected) window.lucide.createIcons({root: root});
+        });
+    };
+    var watch = function () {
+        new MutationObserver(function (mutations) {
+            mutations.forEach(function (mutation) {
+                Array.prototype.forEach.call(mutation.addedNodes, function (node) {
+                    if (node.nodeType !== 1) return;
+                    if ((node.matches && node.matches('i[data-lucide]')) || (node.querySelector && node.querySelector('i[data-lucide]'))) {
+                        pending.push(node);
+                    }
+                });
+            });
+            if (pending.length && !timer) timer = window.setTimeout(draw, 30);
+        }).observe(document.body, {childList: true, subtree: true});
+    };
+    if (document.body) watch(); else document.addEventListener('DOMContentLoaded', watch);
+})();
+
 window.replaceLegacySliderIcons = function () {
     document.querySelectorAll('.slider-menu__arrow .glyphicon-menu-left, .slider-menu__arrow .glyphicon-menu-right').forEach(function (legacyIcon) {
         var icon = document.createElement('i');

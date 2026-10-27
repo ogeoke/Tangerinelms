@@ -44,6 +44,9 @@ class SettingAdm extends Model
         'Manual_Utils' => []
     ];
 
+    // Main options sections that customise the look of a tenant: appearance, homepage, logo and favicon
+    private const CUSTOMIZATION_PACKS = ['appearace_settings', 'appearance_settings', 'homepage_settings', 'background_sett', 'logo_and_favicon', 'logo_favicon'];
+
     // User options packs that make no sense on 1Gov: password rules and self-registration
     private const ONEGOV_HIDDEN_USER_PACKS = ['password', 'register'];
 
@@ -982,7 +985,7 @@ class SettingAdm extends Model
         $auditFailed = [];
         while (list($var_name, $value_type, $extra_info, $param_value, $pack) = sql_fetch_row($reSetting)) {
             // a hidden section is not posted: leave its values untouched instead of blanking them
-            if ($this->isPackHiddenOnOneGov((int)$regroup, (string)$pack)) {
+            if ($this->isPackHidden((int)$regroup, (string)$pack)) {
                 continue;
             }
             $skip = false;
@@ -1556,6 +1559,27 @@ class SettingAdm extends Model
      * Debug options are for the base Super Administrator only; accounts and passwords are managed in Gov
      * Workspace, so the password and registration rules stay with Super Administrators (they still govern base accounts).
      */
+    /**
+     * Branding is for the base Super Administrator on 1Gov. Elsewhere a tenant admin keeps it only while
+     * ALLOW_TENANT_CUSTOMIZATION is on (when it is off the tenant values are ignored anyway).
+     */
+    private function isCustomizationPackHidden(int $groupId, string $pack): bool
+    {
+        if ((self::NAMES[$groupId] ?? '') !== 'Main_options' || !in_array($pack, self::CUSTOMIZATION_PACKS, true)) {
+            return false;
+        }
+        if (is1Gov()) {
+            return !$this->isBaseSuperAdmin();
+        }
+
+        return !empty(getCurrentTenantId()) && !allowTenantCustomization();
+    }
+
+    private function isPackHidden(int $groupId, string $pack): bool
+    {
+        return $this->isPackHiddenOnOneGov($groupId, $pack) || $this->isCustomizationPackHidden($groupId, $pack);
+    }
+
     private function isPackHiddenOnOneGov(int $groupId, string $pack): bool
     {
         if (!is1Gov()) {
@@ -1580,7 +1604,7 @@ class SettingAdm extends Model
 
     private function shouldExcludePackForTenant(int $groupId, string $pack): bool
     {
-        if ($this->isPackHiddenOnOneGov($groupId, $pack)) {
+        if ($this->isPackHidden($groupId, $pack)) {
             return true;
         }
 

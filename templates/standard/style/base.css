@@ -3822,3 +3822,75 @@ a:hover {
 #status_userid_container .yui-ac-content li { padding: 9px 12px; border-radius: 6px; font-size: 14px !important; color: #111827; cursor: pointer; }
 #status_userid_container .yui-ac-content li.yui-ac-highlight, #status_userid_container .yui-ac-content li:hover { background: var(--color-primary-selected, #D6ECDC); color: #111827; }
 #status_userid_container .yui-ac-content li span, #status_userid_container .yui-ac-content li b, #status_userid_container .yui-ac-content li strong { background: transparent !important; color: var(--color-primary); font-weight: 700; }
+
+/* Lists in the new look (the data tables of Manage Users, Incomplete Profile Users, Deleted Users and every other list that uses the same table): a card with a light heading,
+   plain rows, a clear hover, page buttons instead of text links, and a calm search box */
+.yui-dt { border: 1px solid #e5e7eb; border-radius: 10px; overflow-x: auto; background: #fff; }
+.yui-dt table { width: 100%; border-collapse: collapse; border: 0; }
+.yui-dt thead th, .yui-dt thead th.yui-dt-asc, .yui-dt thead th.yui-dt-desc, .yui-dt thead th.yui-dt-sortable:hover { background: #f9fafb !important; border: 0 !important; border-bottom: 1px solid #e5e7eb !important; padding: 0; vertical-align: middle; }
+.yui-dt thead th .yui-dt-liner { padding: 11px 14px; white-space: nowrap; }
+.yui-dt thead .yui-dt-label, .yui-dt thead .yui-dt-label a { font-size: 11px; font-weight: 600; color: #6b7280; text-transform: uppercase; letter-spacing: .03em; text-decoration: none; }
+.yui-dt thead th.yui-dt-asc .yui-dt-label a, .yui-dt thead th.yui-dt-desc .yui-dt-label a { color: var(--color-primary); }
+.yui-dt thead select { height: 28px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 12px; text-transform: none; background-color: #fff; color: #374151; }
+.yui-dt tbody td { border: 0 !important; border-bottom: 1px solid #f3f4f6 !important; background: #fff !important; padding: 0; font-size: 13px; color: #111827; vertical-align: middle; }
+.yui-dt tbody td .yui-dt-liner { padding: 10px 14px; }
+.yui-dt tbody tr.yui-dt-even td, .yui-dt tbody tr.yui-dt-odd td { background: #fff !important; }
+.yui-dt tbody td.yui-dt-asc, .yui-dt tbody td.yui-dt-desc, .yui-dt tbody tr.yui-dt-even td.yui-dt-asc, .yui-dt tbody tr.yui-dt-odd td.yui-dt-asc { background: #fff !important; }
+.yui-dt tbody td label { margin: 0; font-weight: inherit; cursor: pointer; }
+.yui-dt tbody tr.yui-dt-rec:hover td { background: #f0f7f2 !important; }
+.yui-dt tbody tr.yui-dt-selected td { background: #e4f1e8 !important; }
+.yui-dt tbody tr:last-child td { border-bottom: 0 !important; }
+.yui-dt input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--color-primary); cursor: pointer; }
+.yui-dt .img-cell { width: 44px; text-align: center; }
+.yui-dt tbody td svg, .yui-dt tbody td img { max-width: 22px; max-height: 22px; }
+.yui-dt tbody td[class*="col-_"] a, .yui-dt tbody td .yui-dt-liner > a { color: #374151; }
+.yui-dt tbody td .yui-dt-liner > a:hover { color: var(--color-primary); }
+
+.yui-pg-container { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 6px; padding: 6px 0; font-size: 13px; color: #374151; }
+.yui-pg-container span.yui-pg-first, .yui-pg-container span.yui-pg-previous, .yui-pg-container span.yui-pg-next, .yui-pg-container span.yui-pg-last { padding: 6px 8px; color: #9ca3af; }
+.yui-pg-container a.yui-pg-first, .yui-pg-container a.yui-pg-previous, .yui-pg-container a.yui-pg-next, .yui-pg-container a.yui-pg-last { padding: 6px 10px; border-radius: 6px; color: #111827; text-decoration: none; }
+.yui-pg-container a.yui-pg-first:hover, .yui-pg-container a.yui-pg-previous:hover, .yui-pg-container a.yui-pg-next:hover, .yui-pg-container a.yui-pg-last:hover { background: #f3f4f6; color: var(--color-primary); }
+.yui-pg-container .yui-pg-pages { display: inline-flex; gap: 4px; }
+.yui-pg-container .yui-pg-page { display: inline-flex; align-items: center; justify-content: center; min-width: 32px; height: 32px; padding: 0 8px; border: 1px solid #e5e7eb; border-radius: 6px; background: #fff; color: #111827; text-decoration: none; }
+.yui-pg-container a.yui-pg-page:hover { border-color: var(--color-primary); color: var(--color-primary); }
+.yui-skin-sam .yui-pg-container .yui-pg-current-page, .yui-pg-container .yui-pg-current-page { background: var(--color-primary) !important; border-color: var(--color-primary) !important; color: #fff !important; font-weight: 600; }
+.yui-pg-container .yui-pg-rpp-options { height: 32px; padding: 0 24px 0 10px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 13px; background-color: #fff; }
+
+.table-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; font-size: 13px; color: #374151; margin: 0 0 6px; }
+.table-actions > a { display: inline-flex; align-items: center; gap: 6px; color: var(--color-primary); font-weight: 600; text-decoration: none; }
+.table-actions > a svg { width: 18px; height: 18px; }
+.table-actions .table_selection { margin: 0; font-size: 12.25px; color: #6b7280; flex-basis: 100%; }
+.table-actions .table_selection a { color: var(--color-primary); }
+
+.quick_search_form { background-color: #f9fafb !important; border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px 18px !important; margin: 14px 0 !important; min-height: 0 !important; }
+.quick_search_form a:hover { background-color: transparent !important; color: var(--color-primary) !important; }
+.quick_search_form .search_t { float: none; }
+.quick_search_form .advanced_search { display: block; margin: 0 0 8px; font-size: 15px; font-weight: 600; color: #111827; text-decoration: none; }
+.quick_search_form .input-group { margin: 0 !important; gap: 8px; flex-wrap: nowrap; }
+.quick_search_form input.search_t { height: 42px; border: 1px solid #d1d5db !important; border-radius: 8px !important; padding: 6px 14px; font-size: 14px; background: #fff; }
+.quick_search_form input.search_t:focus { border-color: var(--color-primary) !important; outline: 0; box-shadow: 0 0 0 3px var(--color-primary-selected, #D6ECDC); }
+.quick_search_form #filter_reset { height: 42px; padding: 0 22px; border-radius: 8px !important; }
+.quick_search_form .common_options { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 8px; font-size: 13px; }
+.quick_search_form .common_options input[type="checkbox"] { accent-color: var(--color-primary); }
+
+@media (max-width: 767px) {
+    .yui-pg-container { justify-content: center; }
+    .quick_search_form { padding: 12px; }
+}
+
+/* Manage Users > Details popup (the profile of a user, with its tabs): the window fits the screen and scrolls inside, the repeated page header is hidden, the tables are in the new look */
+#usertable_profiledialog_c.yui-panel-container { position: fixed !important; top: 3vh !important; left: 50% !important; transform: translateX(-50%); width: min(980px, 94vw) !important; max-height: 94vh; display: flex; flex-direction: column; }
+#usertable_profiledialog_c .yui-panel, #usertable_profiledialog { display: flex; flex-direction: column; width: 100% !important; max-height: 94vh; }
+#usertable_profiledialog .bd { overflow-y: auto; flex: 1 1 auto; min-height: 0; }
+#usertable_profiledialog .content-header { display: none; }
+#usertable_profiledialog .panel.panel-default { border: 1px solid #e5e7eb; border-radius: 10px; box-shadow: none; overflow: hidden; margin: 0; background: #fff; }
+#usertable_profiledialog .panel-heading { background: #f9fafb !important; color: #111827 !important; font-size: 14px; font-weight: 600; padding: 12px 16px; border: 0; border-bottom: 1px solid #e5e7eb; }
+#usertable_profiledialog .table-responsive { overflow-x: auto; border: 0; }
+#usertable_profiledialog table.table-view { width: 100%; border-collapse: collapse; margin: 0; border: 0; }
+#usertable_profiledialog table.table-view th { background: #fff !important; border: 0 !important; border-bottom: 1px solid #e5e7eb !important; padding: 10px 12px; font-size: 11px; font-weight: 600; color: #6b7280 !important; text-transform: uppercase; letter-spacing: .03em; white-space: nowrap; text-align: left; vertical-align: middle; }
+#usertable_profiledialog table.table-view td { border: 0 !important; border-bottom: 1px solid #f3f4f6 !important; padding: 10px 12px; font-size: 13px; color: #111827; vertical-align: middle; white-space: nowrap; background: #fff !important; }
+#usertable_profiledialog table.table-view tbody tr:hover td { background: #f0f7f2 !important; }
+#usertable_profiledialog table.table-view td:nth-child(2) { white-space: normal; min-width: 200px; }
+#usertable_profiledialog table.table-view td[colspan] { text-align: center; color: #6b7280; padding: 26px 12px; white-space: normal; }
+#usertable_profiledialog table.table-view tbody tr:last-child td { border-bottom: 0 !important; }
+@media (max-width: 767px) { #usertable_profiledialog_c.yui-panel-container { top: 1vh !important; width: 98vw !important; max-height: 98vh; } }

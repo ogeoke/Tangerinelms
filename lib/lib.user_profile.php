@@ -14,6 +14,7 @@
 defined('IN_FORMA') or exit('Direct access is forbidden.');
 
 use FormaLms\lib\Helpers\HelperTool;
+use FormaLms\lib\Helpers\ProfileCards;
 
 const UP_FILE_LIMIT = 8;    // when display shared file limit the number showed in the first page of the profile
 const UP_FRIEND_LIMIT = 6; //*DEPRECATED*
@@ -418,6 +419,21 @@ class UserProfile
     $ap = FormaLms\lib\Get::req($this->_varname_action, DOTY_MIXED, $start_action);
     if (isset($_POST['undo'])) {
       $ap = 'profileview';
+    }
+
+    // CV import: upload, review, save, delete
+    if (in_array($ap, \FormaLms\lib\CvImport\CvImportController::ACTIONS, true)) {
+      $cv = \FormaLms\lib\CvImport\CvImportController::handle(
+        $ap,
+        (int) $this->_id_user,
+        function ($action) {
+          return $this->_url_man->getUrl($this->_varname_action . '=' . $action);
+        },
+        'index.php?r=lms/profile/show'
+      );
+      if ($cv !== null) {
+        return $cv['html'] . ($cv['show_profile'] ? $this->getProfile() : '');
+      }
     }
 
     switch ($ap) {
@@ -1497,44 +1513,54 @@ class UserProfileViewer
   private function getNewProfileView()
   {
       $username = $this->resolveUsername();
-      // $profile_label = $this->_lang->def('_PROFILE') ?? 'User Profile';
-  
+
+      $styles = ProfileCards::styles();
       $header = $this->renderProfileHeader($username);
-      $stats = $this->renderStats();
       $tabs = $this->renderTabs();
       $contentHeader = getContentHeader('User Profile',
       [
         ['label' => 'User Profile'],
-      ]);;
-  
+      ]);
+
       return <<<HTML
+        {$styles}
         {$contentHeader}
-        <div class="box shadow-xl">
+        <div class="box shadow-xl pf-hero">
         {$header}
-        <!--{$stats}-->
         {$tabs}
         </div>
       HTML;
   }
-  
+
+  /** Banner, photo, name and department, and the account buttons. Only the department is shown under the name. */
   private function renderProfileHeader($username)
   {
       $avatar = $this->renderAvatar();
       $actions = $this->renderProfileActions();
-  
+      $detail = is_array($this->user_profiledetail) ? $this->user_profiledetail : [];
+      $department = trim((string) HelperTool::getItemDesc((string) ($detail['department'] ?? ''), 'dept'));
+      $departmentHtml = ($department !== '' && strtoupper($department) !== 'NONE')
+          ? '<div class="pf-hero-dept"><i data-lucide="building-2"></i><span>' . ProfileCards::e($department) . '</span></div>'
+          : '';
+      $name = ProfileCards::e($username);
+
       return <<<HTML
-        <div class="box-header profile-header-section">
+        <div class="pf-banner"></div>
+        <div class="pf-hero-main">
             <div class="profile-avatar-container">
                 {$avatar}
             </div>
-            <div class="profile-name-section">
-                <h2 class="profile-name">{$username}</h2>
+            <div class="pf-hero-name">
+                <h2 class="profile-name">{$name}</h2>
+                {$departmentHtml}
+            </div>
+            <div class="pf-hero-actions">
                 {$actions}
             </div>
         </div>
       HTML;
   }
-  
+
   private function renderAvatar()
   {
       $edit_mode = $this->_user_profile->editMode();
@@ -1969,27 +1995,188 @@ class UserProfileViewer
   
   private function renderProfileTab()
   {
-      $personal = $this->renderPersonalInfo();
-      $contacts = $this->renderContacts();
-      $other = $this->getOtherUserInfo();
-      $admin = $this->renderAdminPanel();
-      $community = $this->getCommunityInfo();
-  
-      return <<<HTML
-        <div class="row g-3">
-            <div class="col-lg-6">
-                {$personal}
-                {$contacts}
-                {$other}
-            </div>
-            <div class="col-lg-6">
-                {$admin}
-                {$community}
-            </div>
-        </div>
-      HTML;
+      $idUser = (int) $this->_user_profile->getIdUser();
+      $isOwner = $this->_user_profile->editMode()
+          && $idUser === (int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+      $skills = \FormaLms\lib\CvImport\CvImportView::profileSection(
+          $idUser,
+          $isOwner,
+          function ($action) {
+              return $this->_url_man->getUrl($this->_varname_action . '=' . $action);
+          }
+      );
+
+      // tiles, then the person, their work and education, interests, skills, community, and who handles them
+      return '<div class="pf-tab">'
+          . $this->profileStats($idUser)
+          . $this->personalCard()
+          . $this->workCard()
+          . $this->interestsCard()
+          . $skills
+          . $this->communityCard($idUser)
+          . $this->accountCard()
+          . '</div>';
   }
-  
+
+  /** "March 3, 2026", or '' when the stored date is empty or zero. */
+  private function profileDate($value, $format = 'F j, Y')
+  {
+      $time = strtotime((string) $value);
+
+      return ($time === false || $time <= 0 || strpos((string) $value, '0000') === 0) ? '' : date($format, $time);
+  }
+
+  private function profileStats($idUser)
+  {
+      $stat = $this->_up_data_man->getUserStats($idUser);
+      $lastLogin = $this->profileDate($this->user_info[ACL_INFO_LASTENTER], 'M j, Y g:i A');
+      $registered = Format::date($this->user_info[ACL_INFO_REGISTER_DATE], 'date');
+      $registered = (strpos((string) $registered, '00-00') === 0 || strpos((string) $registered, '0000') === 0) ? '' : $registered;
+
+      $tiles = ProfileCards::stat('log-in', $lastLogin !== '' ? $lastLogin : '-', 'Last login')
+          . ProfileCards::stat('message-square', (int) ($stat['forum_post'] ?? 0), $this->_lang->def('_FORUM_MESSAGE'))
+          . ProfileCards::stat('upload', (int) ($stat['loaded_file'] ?? 0), $this->_lang->def('_LOADED_FILE'));
+      // a registration date that was never recorded is not shown as zeros
+      if ($registered !== '') {
+          $tiles .= ProfileCards::stat('calendar', $registered, $this->_lang->def('_REGISTER_DATE'));
+      }
+
+      // disk space is private to the user
+      if ($this->getViewer() == $this->_id_user) {
+          $max = $this->_up_data_man->getQuotaLimit($idUser);
+          $used = (float) $this->_up_data_man->getUsedQuota($idUser) / (1024 * 1024);
+          if ($max == USER_QUOTA_UNLIMIT) {
+              $tiles .= ProfileCards::stat('hard-drive', number_format($used, 2) . ' MB', $this->_lang->def('_USER_QUOTA') . ' - ' . $this->_lang->def('_UNLIMITED_QUOTA'));
+          } else {
+              $percent = $max > 0 ? $used / $max * 100 : 0;
+              $tiles .= ProfileCards::stat('hard-drive', number_format($used, 2) . ' / ' . $max . ' MB', $this->_lang->def('_USER_QUOTA'),
+                  '<div class="pf-stat-bar">' . ProfileCards::bar($percent) . '</div>');
+          }
+      }
+
+      return '<div class="pf-stats">' . $tiles . '</div>';
+  }
+
+  private function profileEditButton()
+  {
+      if (!$this->_user_profile->editMode()) {
+          return '';
+      }
+
+      return '<a href="' . $this->_url_man->getUrl($this->_varname_action . '=mod_profiledetail') . '" class="forma-button forma-button-v1 btn-sm" title="'
+          . ProfileCards::e($this->_lang->def('_MOD')) . '"><i data-lucide="pencil"></i> ' . ProfileCards::e($this->_lang->def('_MOD')) . '</a>';
+  }
+
+  /** May the viewer see the private details (date of birth, marital status)? */
+  private function canSeePrivateDetails()
+  {
+      return $this->getViewer() == $this->_id_user || $this->_user_profile->godMode();
+  }
+
+  private function personalCard()
+  {
+      $detail = is_array($this->user_profiledetail) ? $this->user_profiledetail : [];
+      $private = $this->canSeePrivateDetails();
+      $dob = !empty($detail['date_of_birth']) ? \Format::date($detail['date_of_birth'], 'date') : '';
+
+      $fields = ProfileCards::field('First name', ProfileCards::text($this->user_info[ACL_INFO_FIRSTNAME]))
+          . ProfileCards::field('Last name', ProfileCards::text($this->user_info[ACL_INFO_LASTNAME]))
+          . ProfileCards::field('Username', ProfileCards::text($this->acl_man->relativeId($this->user_info[ACL_INFO_USERID])))
+          . ProfileCards::field('Email', ProfileCards::text($this->user_info[ACL_INFO_EMAIL]), true)
+          . ProfileCards::field('Date of birth', $private ? ProfileCards::text($dob) : ProfileCards::hidden())
+          . ProfileCards::field('Marital status', $private ? ProfileCards::text($detail['marital_status'] ?? '') : ProfileCards::hidden());
+
+      // contact fields (social accounts and the like) that the user chose to show
+      foreach ((array) $this->loadUserContact() as $contact) {
+          $label = ProfileCards::e($contact['name']);
+          if (!empty($contact['href'])) {
+              $label = '<a href="' . ProfileCards::e($contact['href']) . '">' . $label . '</a>';
+          }
+          $fields .= '<div class="pf-field"><div class="pf-field-label">' . $label . '</div><div class="pf-field-value">' . ProfileCards::text($contact['value']) . '</div></div>';
+      }
+
+      return ProfileCards::card('user-round', 'Personal Information', ProfileCards::fields($fields), $this->profileEditButton());
+  }
+
+  /** Grade, tenure, education and certifications. The department is in the header, so it is not repeated here. */
+  private function workCard()
+  {
+      $detail = is_array($this->user_profiledetail) ? $this->user_profiledetail : [];
+
+      // the chosen certifications are stored as codes joined by '#': show each one's name
+      $certificates = [];
+      foreach (array_filter(explode('#', (string) ($detail['professional_cert'] ?? ''))) as $code) {
+          $certificates[] = HelperTool::getItemDesc($code, 'profcert');
+      }
+
+      $fields = ProfileCards::field('Organization grade', ProfileCards::text(HelperTool::getItemDesc((string) ($detail['organization_grade'] ?? ''), 'orggrade')))
+          . ProfileCards::field('Years in organization', ProfileCards::text($detail['years_in_org'] ?? ''))
+          . ProfileCards::field('Education level', ProfileCards::text(HelperTool::getItemDesc((string) ($detail['education_level'] ?? ''), 'edulevel')))
+          . ProfileCards::field('Discipline', ProfileCards::text(HelperTool::getItemDesc((string) ($detail['discipline'] ?? ''), 'discipline')))
+          . ProfileCards::field('Professional certifications', ProfileCards::chips($certificates, 'accent'), true)
+          . ProfileCards::field('Other certifications', ProfileCards::chips(ProfileCards::splitList($detail['other_certifications'] ?? '', ';')), true);
+
+      return ProfileCards::card('briefcase', 'Work and Education', ProfileCards::fields($fields), $this->profileEditButton());
+  }
+
+  private function interestsCard()
+  {
+      $detail = is_array($this->user_profiledetail) ? $this->user_profiledetail : [];
+
+      $fields = ProfileCards::field('Learning interests', ProfileCards::chips(ProfileCards::splitList($detail['learning_interest'] ?? '', ',;')))
+          . ProfileCards::field('Hobbies', ProfileCards::chips(ProfileCards::splitList($detail['hobby'] ?? '', ',;')));
+
+      return ProfileCards::card('heart', 'Interests', ProfileCards::fields($fields), $this->profileEditButton());
+  }
+
+  /** Who manages the user, and (on one's own profile) the disk space used. Empty when there is nothing to show. */
+  /** Who manages the user. Empty when nobody does (the disk space is a tile at the top). */
+  private function accountCard()
+  {
+      $idUser = $this->_user_profile->getIdUser();
+      $rows = '';
+      foreach ([
+          ['network', 'Org chart', $this->getManagerOrgBy($idUser)],
+          ['shield', 'Role', $this->getMaganerRoleBy($idUser)],
+          ['users', 'Groups', $this->getManagerGroupBy($idUser)],
+      ] as [$icon, $label, $managed]) {
+          if ($managed['cont'] > 0) {
+              // names come from the directory and are already formatted as a list
+              $rows .= ProfileCards::row($icon, $label, $managed['content']);
+          }
+      }
+
+      return $rows === '' ? '' : ProfileCards::card('settings-2', 'Handled by', $rows);
+  }
+
+  private function communityCard($idUser)
+  {
+      $friends = $this->_up_data_man->getUserFriend($idUser);
+      $visitors = $this->_up_data_man->getUserProfileViewList($idUser, 15);
+      $acl = \FormaLms\lib\Forma::getAclManager();
+
+      $visitorChips = '';
+      foreach ((array) $visitors as $id => $info) {
+          // a name, not a link: the page it led to was empty
+          $visitorChips .= '<span class="pf-chip' . (($info['days_ago'] ?? 99) <= 15 ? ' pf-chip--accent' : '') . '">' . ProfileCards::e($info['username']) . '</span>';
+      }
+      $rows = ProfileCards::row('eye', $this->_lang->def('_LAST_PROFILE_VIEW'), $visitorChips !== '' ? '<span class="pf-chips">' . $visitorChips . '</span>' : '<span class="pf-muted">'
+          . ProfileCards::e($this->_lang->def('_NO_PROFILE_VIEW')) . '</span>');
+
+      if (!empty($friends) && is_array($friends)) {
+          $friendChips = '';
+          $shown = 0;
+          foreach ($friends as $id => $info) {
+              if (++$shown > 7) {
+                  break;
+              }
+              $friendChips .= '<span class="pf-chip">' . ProfileCards::e($acl->getConvertedUserName($info)) . '</span>';
+          }
+          $rows .= ProfileCards::row('users', str_replace('[firstname]', $this->resolveUsername(true), $this->_lang->def('_FRIENDS_OF')), '<span class="pf-chips">' . $friendChips . '</span>');
+      }
+
+      return ProfileCards::card('message-circle', 'Community', $rows);
+  }
   private function renderAdminPanel()
   {
       $handled = $this->renderHandledBy();
@@ -2063,6 +2250,10 @@ class UserProfileViewer
               <div class="col-5 text-muted">Professional Cert</div>
               <div class="col-7">'.$professional_cert.'</div>
           </div>
+  '.(!empty($this->user_profiledetail['other_certifications'])
+      ? '<div class="row mb-2"><div class="col-5 text-muted">Other Certifications</div><div class="col-7">'
+        .htmlspecialchars((string) $this->user_profiledetail['other_certifications'], ENT_QUOTES, 'UTF-8').'</div></div>'
+      : '').'
   
           <div class="row mb-2">
               <div class="col-5 text-muted">Learning Interest</div>
@@ -4240,7 +4431,7 @@ class UserProfileViewer
       }
     } else {
       $line = [
-        ['colspan' => 5, 'value' => Lang::t('_NO_CONTENT', 'competences')],
+        ['colspan' => 7, 'value' => Lang::t('_NO_CONTENT', 'competences')],
       ];
       $tb->addBody($line);
     }
@@ -5053,21 +5244,27 @@ class UserProfileData
       return false;
     }
 
-    //Extract the data
-    $department         = $data['department'];
-    $education_level    = $data['education_level'];
-    $discipline         = $data['discipline'];
-    $professional_cert  = (isset($data['professional_cert']) && is_array($data['professional_cert'])) ? implode("#", $data['professional_cert']) : '';
-    $learning_interest  = $data['learning_interest'];
-    $hobby              = $data['hobby'];
-    $organization_grade = $data['organization_grade'];
-    $years_in_org       = $data['years_in_org'];
-    $date_of_birth      = substr(\Format::dateDb($data['date_of_birth'], 'date'), 0, 10);
-    $marital_status     = $data['marital_status'];
+    // every value is escaped (and the id cast) before it is placed in a query
+    $esc = function ($value) {
+      return sql_escape_string((string) $value);
+    };
+    $id_user = (int) $id_user;
 
-    //check if user profile already exist
+    //Extract the data
+    $department         = $esc($data['department']);
+    $education_level    = $esc($data['education_level']);
+    $discipline         = $esc($data['discipline']);
+    $professional_cert  = (isset($data['professional_cert']) && is_array($data['professional_cert'])) ? $esc(implode("#", $data['professional_cert'])) : '';
+    $learning_interest  = $esc($data['learning_interest']);
+    $hobby              = $esc($data['hobby']);
+    $organization_grade = $esc($data['organization_grade']);
+    $years_in_org       = $esc($data['years_in_org']);
+    $date_of_birth      = $esc(substr(\Format::dateDb($data['date_of_birth'], 'date'), 0, 10));
+    $marital_status     = $esc($data['marital_status']);
+
+    //check if user profile already exist (no LIMIT: it is not valid on MSSQL)
     $profileExist = false;
-    $existQuery = "SELECT 1 FROM core_user_profiledetail WHERE user_idst='$id_user' LIMIT 1";
+    $existQuery = "SELECT 1 FROM core_user_profiledetail WHERE user_idst='$id_user'";
     $resp = sql_query($existQuery);
     if ($resp && sql_num_rows($resp) > 0) {
       $profileExist = true;

@@ -285,7 +285,7 @@ $titles = [
       . '<b id="num_users_selected_bottom">' . (int) (isset($num_users_selected) ? $num_users_selected : '0') . '</b> ' . Lang::t('_SELECTED', 'admin_directory')
       . '</span>';
 
-    $arr_fields = ['id', 'userid', 'firstname', 'lastname','is_ldap', 'profile', 'unassoc', 'valid', 'mod', 'del'];
+    $arr_fields = ['id', 'userid', 'firstname', 'lastname','is_ldap', 'profile', 'unassoc', 'valid', 'suspend_locked', 'mod', 'del'];
     if (isCloudInstance() && isSuperAdmin()) {
         $arr_fields[] = 'tenant_name';
     }

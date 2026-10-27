@@ -1196,6 +1196,36 @@ if(!function_exists('is1Gov')){
     }
 }
 
+if (!function_exists('is1GovImportedUsers')) {
+    /**
+     * The idsts, among the given ones, of users imported from 1Gov (core_user.onegov_id set), keyed by idst.
+     * Always empty outside the 1Gov instance.
+     */
+    function is1GovImportedUsers(array $idsts): array
+    {
+        static $hasColumn = null;
+        $idsts = array_values(array_unique(array_filter(array_map('intval', $idsts))));
+        if (empty($idsts) || !is1Gov()) {
+            return [];
+        }
+        // the column check reads INFORMATION_SCHEMA: do it once per request
+        $hasColumn = $hasColumn ?? sql_column_exists('core_user', 'onegov_id');
+        if (!$hasColumn) {
+            return [];
+        }
+        $imported = [];
+        // chunked so a "select all pages" bulk action never builds a huge IN list
+        foreach (array_chunk($idsts, 1000) as $chunk) {
+            $res = sql_query("SELECT idst FROM core_user WHERE onegov_id IS NOT NULL AND onegov_id <> '' AND idst IN (" . implode(',', $chunk) . ')');
+            while ($res && ($row = sql_fetch_assoc($res))) {
+                $imported[(int)$row['idst']] = true;
+            }
+        }
+
+        return $imported;
+    }
+}
+
 if (!function_exists('is1GovAccountLocked')) {
     /**
      * On 1Gov, accounts and passwords are managed in Gov Workspace. Only a Super Administrator may still create
@@ -1210,13 +1240,7 @@ if (!function_exists('is1GovAccountLocked')) {
         if (!isSuperAdmin()) {
             return true;
         }
-        if ($idst === null || $idst <= 0 || !sql_column_exists('core_user', 'onegov_id')) {
-            return false;
-        }
-        $res = sql_query('SELECT onegov_id FROM core_user WHERE idst = ' . (int)$idst);
-        $row = $res ? sql_fetch_assoc($res) : null;
-
-        return !empty($row['onegov_id']);
+        return $idst !== null && $idst > 0 && !empty(is1GovImportedUsers([$idst]));
     }
 }
 

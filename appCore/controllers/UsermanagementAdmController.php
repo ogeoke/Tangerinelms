@@ -340,6 +340,7 @@ class UsermanagementAdmController extends AdmController
         if (is_array($list) && count($list) > 0) {
             $current_user = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
             $user_entry_data = $fman->getUsersFieldEntryData(array_keys($list));
+            $importedUsers = is1GovImportedUsers(array_keys($list));
             foreach ($list as $idst => $record) {
                 $userId = $acl_man->relativeId($record['userid']);
                 $record_row = [
@@ -353,7 +354,8 @@ class UsermanagementAdmController extends AdmController
                     'unassoc' => $idOrg > 0 ? (!empty($record['is_descendant']) ? 0 : 1) : -1,
                     'valid' => (int)$record['valid'] > 0 ? 1 : 0,
                     'mod' => (!isSpecialUser($userId)) ? 'ajax.adm_server.php?r=' . $this->link . '/moduser&id=' . (int)$idst : (isSpecialUser($userId) && isSpecialUser() ? 'ajax.adm_server.php?r=' . $this->link . '/moduser&id=' . (int)$idst : false),
-                    'del' => ($idst != $current_user && !isSpecialUser($userId)) ? 'ajax.adm_server.php?r=' . $this->link . '/deluser&id=' . (int)$idst : false,
+                    'suspend_locked' => isset($importedUsers[(int)$idst]) ? 1 : 0,
+                    'del' => ($idst != $current_user && !isSpecialUser($userId) && !(isset($importedUsers[(int)$idst]) && !isSuperAdmin())) ? 'ajax.adm_server.php?r=' . $this->link . '/deluser&id=' . (int)$idst : false,
                     'is_ldap' => Layout::highlight((int)$record['is_ldap'] > 0 ? 'LDAP' : 'Manual', $filter_text)
                 ];
 
@@ -969,6 +971,13 @@ class UsermanagementAdmController extends AdmController
                 return;
             }
 
+            // 1Gov users are managed in Gov Workspace: only a Super Administrator may delete them
+            if (!isSuperAdmin() && is1GovImportedUsers([$id_user])) {
+                echo $this->json->encode(['success' => false, 'message' => $this->_getErrorMessage('no permission')]);
+
+                return;
+            }
+
             if ($acl_man->deleteUser($id_user)) {
                 $output = ['success' => true];
                 if (FormaLms\lib\Get::sett('register_deleted_user', 'off') == 'on') {
@@ -1031,6 +1040,13 @@ class UsermanagementAdmController extends AdmController
             $users = str_replace(',,', ',', $users); //adjust commas
             $users_arr = explode(',', $users);
             $count_users = count($users_arr);
+
+            // 1Gov users are managed in Gov Workspace: only a Super Administrator may delete them
+            if (!isSuperAdmin() && is1GovImportedUsers($users_arr)) {
+                echo $this->json->encode(['success' => false, 'message' => $this->_getErrorMessage('no permission')]);
+
+                return;
+            }
 
             $users = [];
             foreach ($users_arr as $idst) {
@@ -1095,6 +1111,13 @@ class UsermanagementAdmController extends AdmController
         $idst = FormaLms\lib\Get::req('id', DOTY_INT, -1);
         $output = [];
         $action = FormaLms\lib\Get::req('action', DOTY_INT, -1);
+
+        if ($idst > 0 && is1GovImportedUsers([$idst])) {
+            // 1Gov users are suspended and reactivated in Gov Workspace
+            echo $this->json->encode(['success' => false, 'message' => $this->_getErrorMessage('no permission')]);
+
+            return;
+        }
 
         if ($idst > 0 && ($action == 0 || $action == 1)) {
             $model = new UsermanagementAdm();
@@ -1205,6 +1228,13 @@ class UsermanagementAdmController extends AdmController
         $output = [];
         $action = FormaLms\lib\Get::req('action', DOTY_INT, -1);
         $acl_manager = \FormaLms\lib\Forma::getAclManager();
+        if ($users != '' && is1GovImportedUsers(explode(',', $users))) {
+            // 1Gov users are suspended and reactivated in Gov Workspace
+            echo $this->json->encode(['success' => false, 'message' => $this->_getErrorMessage('no permission')]);
+
+            return;
+        }
+
         if ($users != '' && ($action == 0 || $action == 1)) {
             $arr_users = explode(',', $users);
 

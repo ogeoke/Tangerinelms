@@ -690,7 +690,7 @@ var UserManagement = {
 
 
     suspendFormatter: function (elLiner, oRecord, oColumn, oData) {
-        if (!UserManagement.specialUsersList.includes(oRecord.getData("userid"))) {
+        if (!UserManagement.specialUsersList.includes(oRecord.getData("userid")) && !oRecord.getData("suspend_locked")) {
             var isSuspended = oData > 0;
             var iconName = isSuspended ? 'user-round-x' : 'user-check';
             var tooltip = UserManagement.oLangs.get(isSuspended ? '_SUSPEND' : '_REACTIVATE');

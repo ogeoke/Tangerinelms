@@ -20,7 +20,7 @@ final class Version20260227000001 extends AbstractMigration
     public function up(Schema $schema): void
     {
         if (isMssql()) {
-            $this->addSql("ALTER TABLE learning_course ADD enable_recommendation BIT NOT NULL DEFAULT 1");
+            $this->addSql("IF COL_LENGTH('learning_course', 'enable_recommendation') IS NULL ALTER TABLE learning_course ADD enable_recommendation BIT NOT NULL DEFAULT 1");
         } else {
             $this->addSql("ALTER TABLE learning_course ADD COLUMN enable_recommendation TINYINT(1) NOT NULL DEFAULT 1");
         }

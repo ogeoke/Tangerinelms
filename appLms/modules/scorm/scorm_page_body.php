@@ -25,7 +25,7 @@ Boot::init(BOOT_DATETIME);
 	
 	<!-- <link href="<?php echo getPathTemplate(); ?>style/style.css" rel="stylesheet" type="text/css" /> -->
 	<link href="<?php echo getPathTemplate(); ?>style/lms-scormplayer.css" rel="stylesheet" type="text/css" />
-	<?php if (!isset($playertemplate) || trim($playertemplate) == '') {
+	<?php if (!isset($playertemplate) || !preg_match('/^[A-Za-z0-9_-]+$/', $playertemplate)) {
     $playertemplate = 'default';
 } ?>
 	<link href="<?php echo getPathTemplate() . 'player_scorm/' . $playertemplate; ?>/def_style.css" rel="stylesheet" type="text/css" />

@@ -72,11 +72,11 @@ class Layout
         }
 
 
-        if (\FormaLms\lib\OneGov\OneGovAuthService::is1Gov() && !is1GovSource()) {
-            return 'Tangerine365 | ' . $pageName;
+        if (\FormaLms\lib\OneGov\OneGovAuthService::is1Gov()) {
+            return (is1GovSource() ? 'Gov Knowledge' : 'Tangerine365') . ' | ' . $pageName;
         }
 
-        return FormaLms\lib\Get::sett('page_title', 'Tangerine365') . ' > ' . $pageName;
+        return FormaLms\lib\Get::sett('page_title', 'Tangerine365') . ' | ' . $pageName;
     }
 
     public static function description()

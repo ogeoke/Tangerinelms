@@ -305,6 +305,153 @@ class SettingAdmController extends AdmController
         recursiveRmdir($dir);
     }
 
+    /**
+     * Logs hold diagnostics from every tenant: only base (non-tenant) Super Administrators may read or clear them.
+     */
+    private function canManageApplicationLogs(): bool
+    {
+        $user = \FormaLms\lib\FormaUser::getCurrentUser();
+
+        return $user->getUserLevelId() === ADMIN_GROUP_GODADMIN && !$user->isTenantUser();
+    }
+
+    private function logsJson(array $payload, int $status = 200): void
+    {
+        http_response_code($status);
+        header('Content-Type: application/json');
+        echo json_encode($payload, JSON_INVALID_UTF8_SUBSTITUTE | JSON_PARTIAL_OUTPUT_ON_ERROR);
+    }
+
+    public function applicationLogs()
+    {
+        if (!$this->canManageApplicationLogs()) {
+            Util::jump_to('index.php?r=adm/setting/show');
+        }
+
+        $this->render('applicationlogs', []);
+    }
+
+    /** JSON feed for the log viewer (ajax.adm_server.php?r=adm/setting/applicationLogsData). */
+    public function applicationLogsData()
+    {
+        if (!$this->canManageApplicationLogs()) {
+            $this->logsJson(['success' => false, 'message' => 'Not allowed'], 403);
+
+            return;
+        }
+
+        require_once _base_ . '/lib/logging/ApplicationLogger.php';
+
+        $type = FormaLms\lib\Get::req('type', DOTY_ALPHANUM, 'all');
+        $type = in_array($type, ['all', 'errors', 'requests'], true) ? $type : 'all';
+        $dateOrToday = static function (string $name): string {
+            $value = (string) FormaLms\lib\Get::req($name, DOTY_MIXED, '');
+
+            return preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) ? $value : date('Y-m-d');
+        };
+        $from = $dateOrToday('from');
+        $to = $dateOrToday('to');
+        $filter = mb_substr(trim((string) FormaLms\lib\Get::req('q', DOTY_MIXED, '')), 0, 200);
+        $limit = (int) FormaLms\lib\Get::req('limit', DOTY_INT, 200);
+        if (!in_array($limit, [50, 100, 200, 500, 1000], true)) {
+            $limit = 200;
+        }
+
+        try {
+            $entries = $type === 'all'
+                ? ApplicationLogger::readCombinedRange($from, $to, $filter, $limit)
+                : ApplicationLogger::readLogRange($type, $from, $to, $filter, $limit);
+        } catch (\Throwable $exception) {
+            $this->logsJson(['success' => false, 'message' => 'The logs could not be read'], 500);
+
+            return;
+        }
+
+        $this->logsJson(['success' => true, 'entries' => $entries, 'count' => count($entries)]);
+    }
+
+    /**
+     * Everything matching the viewer's filters, for "Download Filtered". Bounded: it answers 422 with a message
+     * when the match is too large instead of returning a truncated set.
+     */
+    public function applicationLogsExport()
+    {
+        if (!$this->canManageApplicationLogs()) {
+            $this->logsJson(['success' => false, 'message' => 'Not allowed'], 403);
+
+            return;
+        }
+
+        require_once _base_ . '/lib/logging/ApplicationLogger.php';
+
+        $type = FormaLms\lib\Get::req('type', DOTY_ALPHANUM, 'all');
+        $type = in_array($type, ['all', 'errors', 'requests'], true) ? $type : 'all';
+        $dateOrToday = static function (string $name): string {
+            $value = (string) FormaLms\lib\Get::req($name, DOTY_MIXED, '');
+
+            return preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) ? $value : date('Y-m-d');
+        };
+        $filter = mb_substr(trim((string) FormaLms\lib\Get::req('q', DOTY_MIXED, '')), 0, 200);
+
+        try {
+            $export = ApplicationLogger::exportLogRange($type, $dateOrToday('from'), $dateOrToday('to'), $filter);
+        } catch (\Throwable $exception) {
+            $this->logsJson(['success' => false, 'message' => 'The logs could not be exported'], 500);
+
+            return;
+        }
+
+        if ($export['exceeded']) {
+            $this->logsJson([
+                'success' => false,
+                'message' => 'This export is too large (over ' . number_format($export['limit']) . ' entries or 25 MB). Narrow the date range or search and try again.',
+            ], 422);
+
+            return;
+        }
+
+        $this->logsJson(['success' => true, 'entries' => $export['entries'], 'count' => count($export['entries'])]);
+    }
+
+    /**
+     * Clears only the chosen application log category (errors, requests or both). Unlike clearApplicationLogs(),
+     * it never touches the legacy SQL error logs. POST only; the framework checks the request signature.
+     */
+    public function clearApplicationLogsSelection()
+    {
+        if (!$this->canManageApplicationLogs()) {
+            $this->logsJson(['success' => false, 'message' => 'Not allowed'], 403);
+
+            return;
+        }
+        if (!$this->request->isMethod('POST')) {
+            $this->logsJson(['success' => false, 'message' => 'Invalid request'], 405);
+
+            return;
+        }
+
+        $scope = (string) FormaLms\lib\Get::req('scope', DOTY_ALPHANUM, '');
+        if (!in_array($scope, ['errors', 'requests', 'all'], true)) {
+            $this->logsJson(['success' => false, 'message' => 'Choose which logs to clear'], 422);
+
+            return;
+        }
+
+        require_once _base_ . '/lib/logging/ApplicationLogger.php';
+        $success = ApplicationLogger::clearLogs($scope);
+
+        \FormaLms\lib\Audit\AuditLog::record('Application Logs Cleared', [
+            'summary' => $success ? 'Application log files cleared (' . $scope . ')' : 'Clearing application log files failed (' . $scope . ')',
+            'event_type' => 'system.logs_cleared',
+            'category' => 'security',
+            'resource' => \FormaLms\lib\Audit\AuditLog::resource('system', null, 'Application logs', ['label' => 'System']),
+            'context' => ['Scope' => $scope],
+            'result' => $success ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+        ]);
+
+        $this->logsJson(['success' => $success, 'message' => $success ? 'Logs cleared' : 'Some log files could not be deleted'], $success ? 200 : 500);
+    }
+
     public function clearApplicationLogs()
     {
         $success = true;

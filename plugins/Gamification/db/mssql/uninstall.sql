@@ -1,0 +1,6 @@
+-- Uninstall intentionally preserves all LMS Gamification data.
+-- Learner XP history, the reward ledger, badges, achievements, rules,
+-- settings and every other learning_gamification_* table are kept, so
+-- reinstalling the plugin picks up exactly where it left off (install.sql
+-- is idempotent and only seeds missing rows). A destructive purge is a
+-- separate, explicit administrative operation and is not part of uninstall.

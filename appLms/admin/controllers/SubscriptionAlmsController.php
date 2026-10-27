@@ -2288,7 +2288,7 @@ class SubscriptionAlmsController extends AlmsController
         }
         else {
           $path = '/appCore/';
-          $savefile = mt_rand(0, 100) . '_' . time() . '_' . $_FILES['file_import']['name'];
+          $savefile = mt_rand(0, 100) . '_' . time() . '_' . sanitize_filename($_FILES['file_import']['name']);
 
           if (!file_exists(_files_ . $path . $savefile)) {
             sl_open_fileoperations();
@@ -4367,12 +4367,6 @@ class SubscriptionAlmsController extends AlmsController
 
             if ($action === 0) {
                 // approved -----------------------------------------------
-                Events::trigger('lms.course_user.approved', [
-                    'id_user' => $id_user,
-                    'id_course' => $id_course,
-                    'approved_by' => \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(),
-                ]);
-
                 $params = [
                     'id_course' => (int)$id_course,
                     'id_user' => $id_user,
@@ -4383,6 +4377,12 @@ class SubscriptionAlmsController extends AlmsController
                 $result = sql_query($text_query);
                 if ($result) {
                     $approve_user[] = $id_user;
+                    // after the approval is saved, like the other lms.course_user.* "-ed" events
+                    Events::trigger('lms.course_user.approved', [
+                        'id_user' => $id_user,
+                        'id_course' => $id_course,
+                        'approved_by' => \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(),
+                    ]);
                 }
                 $re = $re && $result;
 

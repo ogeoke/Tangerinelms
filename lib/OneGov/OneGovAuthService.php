@@ -203,7 +203,6 @@ class OneGovAuthService
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Authentication Error - 1Gov LMS</title>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&display=swap">
     <link rel="stylesheet" href="<?= $basePath ?>/templates/standard/static/main.min.css">
     <link rel="stylesheet" href="<?= $basePath ?>/templates/standard/static/style_override.css">
     <link rel="stylesheet" href="<?= $basePath ?>/templates/standard/custom/1gov.css">
@@ -703,7 +702,7 @@ class OneGovAuthService
             false, // twitter_id
             false, // linkedin_id
             false, // google_id
-            null,  // tenant_id
+            $orgId, // tenant_id: the duplicate-email check must look in the tenant, not in the main site
             1      // email_verified
         );
 
@@ -729,11 +728,56 @@ class OneGovAuthService
             date('Y-m-d H:i:s')
         );
 
-        // Subscribe to groups based on permission level and tenant org chart
-        $this->addToGroups($idst, $level, $userData);
+        // Tenant admins are set up exactly like TenantHelper::createTenant() does: admin and org chart
+        // groups, registration code, then the admin profile bound to the tenant's node and courses.
+        // Everyone else is subscribed to the groups for their level and tenant org chart.
+        $org = sql_fetch_assoc(sql_query('SELECT path, code FROM core_org_chart_tree WHERE idOrg = ' . (int) $orgId)) ?: [];
+        if ($level !== 'admin' || empty($org['code'])) {
+            // no org code to resolve the node from (or not an admin): subscribe by level and org chart ids
+            $this->addToGroups($idst, $level, $userData);
+        }
+        if ($level === 'admin') {
+            $setup = \TenantHelper::setupAdminProfile($aclManager, $idst, [
+                'orgchart' => $org['path'] ?? '',
+                'reg_code' => $org['code'] ?? '',
+                'reg_code_type' => 'tree_man',
+                'language' => self::DEFAULT_LANGUAGE,
+            ]);
+            $assign = !empty($setup['success'])
+                ? \TenantHelper::assignAdminProfile($username, $email, $orgId, $idst)
+                : $setup;
+            if (empty($assign['success'])) {
+                self::logSsoError('Failed to assign tenant admin profile to 1Gov user', [
+                    'username' => $username,
+                    'orgId' => $orgId,
+                    'message' => $assign['message'] ?? '',
+                ]);
+            }
+        }
 
         // Accept privacy policy if configured
         $this->acceptPrivacyPolicy($idst);
+
+        try {
+            \FormaLms\lib\Audit\AuditLog::record('User Created', [
+                'summary' => 'User imported via 1Gov SSO',
+                'event_type' => 'user.created',
+                'category' => 'user',
+                'result' => \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS,
+                'resource' => \FormaLms\lib\Audit\AuditLog::resource('user', $idst, $username),
+                'context' => [
+                    'Authentication Method' => '1Gov SSO',
+                    'Email' => $email,
+                    'Permissions' => $userData['permissions'] ?? '',
+                    'Level' => $level,
+                    'Tenant' => $tenantId,
+                    'Org ID' => $orgId,
+                ],
+                'userid' => $username,
+            ]);
+        } catch (\Throwable $e) {
+            self::logSsoError('Failed to write 1Gov user import audit entry', ['error' => $e->getMessage()]);
+        }
 
         return $idst;
     }
@@ -1042,11 +1086,32 @@ class OneGovAuthService
         // Validate token with 1Gov API
         $userData = $this->validateToken();
         if ($userData === null) {
-            return false;
+            self::logSsoError('Authentication failed: 1Gov token validation returned no user', [
+                'host' => $_SERVER['HTTP_HOST'] ?? '',
+                'token_source' => self::hasToken() ? 'cookie' : 'session',
+                'token_length' => strlen((string) self::getToken()),
+            ]);
+            $this->auditSso(false, 'Token validation failed');
+
+return false;
         }
 
         // Find or create the user
         $userInfo = $this->findUser($userData);
+
+        if (class_exists('ApplicationLogger')) {
+            \ApplicationLogger::logInfo('[1GOV SSO] login attempt', [
+                'email' => $userData['email'] ?? '',
+                'permissions' => $userData['permissions'] ?? '',
+                'tenantId' => $userData['tenantId'] ?? '',
+                'host' => $_SERVER['HTTP_HOST'] ?? '',
+                'existingUser' => $userInfo ? [
+                    'idst' => $userInfo[ACL_INFO_IDST] ?? null,
+                    'userid' => $userInfo[ACL_INFO_USERID] ?? null,
+                    'tenant_id' => $userInfo['tenant_id'] ?? null,
+                ] : null,
+            ]);
+        }
 
         if ($userInfo === null) {
             // User does not exist — import
@@ -1055,6 +1120,7 @@ class OneGovAuthService
                 self::logSsoError('Failed to import 1Gov user', [
                     'email' => $userData['email'] ?? '',
                 ]);
+                $this->auditSso(false, $this->lastAuthenticationError ?? 'User import failed', $userData);
 
                 return false;
             }
@@ -1080,6 +1146,7 @@ class OneGovAuthService
             self::logSsoError('1Gov SSO: user account is suspended', [
                 'idst' => $userInfo[ACL_INFO_IDST] ?? 0,
             ]);
+            $this->auditSso(false, 'Account suspended', $userData, $userInfo);
 
             return false;
         }
@@ -1090,6 +1157,7 @@ class OneGovAuthService
         if ($result === USER_SAVED) {
             $this->persistTokenToSession($userData);
             $this->logSsoSuccess($userInfo);
+            $this->auditSso(true, '', $userData, $userInfo);
 
             return true;
         }
@@ -1099,6 +1167,7 @@ class OneGovAuthService
         if (in_array($result, [PWD_ELAPSED, MANDATORY_FIELDS], true)) {
             $this->persistTokenToSession($userData);
             $this->logSsoSuccess($userInfo);
+            $this->auditSso(true, '', $userData, $userInfo);
 
             return true;
         }
@@ -1106,6 +1175,7 @@ class OneGovAuthService
         self::logSsoError('AuthenticationManager::saveUser() returned unexpected code', [
             'result_code' => $result,
         ]);
+        $this->auditSso(false, 'Unexpected login result code ' . $result, $userData, $userInfo);
 
         return false;
     }
@@ -1282,6 +1352,41 @@ class OneGovAuthService
     }
 
     /**
+     * Record a 1Gov sign-in in the audit log. 1Gov logs in through saveUser() directly, bypassing
+     * AuthenticationManager::login() where the regular "User Logged in" entry is written.
+     */
+    private function auditSso(bool $ok, string $reason, array $userData = [], ?array $userInfo = null): void
+    {
+        try {
+            $userid = $userInfo
+                ? $this->getAclManager()->relativeId($userInfo[ACL_INFO_USERID] ?? '')
+                : (string) ($userData['email'] ?? 'unknown');
+            $context = [
+                'Authentication Method' => '1Gov SSO',
+                'Email' => $userData['email'] ?? '',
+                'Permissions' => $userData['permissions'] ?? '',
+                'Tenant' => $userData['tenantId'] ?? '',
+            ];
+            if (!$ok) {
+                $context['Reason'] = $reason;
+            }
+
+            \FormaLms\lib\Audit\AuditLog::record($ok ? 'User Logged in' : 'User Login Failed', array_filter([
+                'summary' => $ok ? 'User signed in via 1Gov SSO' : '1Gov SSO sign-in failed: ' . $reason,
+                'event_type' => $ok ? 'auth.login' : 'auth.login_failed',
+                'category' => 'security',
+                'result' => $ok ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+                'severity' => $ok ? null : 'warning',
+                'resource' => $userInfo ? \FormaLms\lib\Audit\AuditLog::resource('user', $userInfo[ACL_INFO_IDST] ?? null, $userid) : null,
+                'context' => $context,
+                'userid' => $userid !== '' ? $userid : 'unknown',
+            ], static fn ($v) => $v !== null));
+        } catch (\Throwable $e) {
+            self::logSsoError('Failed to write 1Gov SSO audit entry', ['error' => $e->getMessage()]);
+        }
+    }
+
+    /**
      * Log a successful 1Gov SSO authentication.
      */
     private function logSsoSuccess(array $userInfo): void
@@ -1291,8 +1396,8 @@ class OneGovAuthService
         $email = $userInfo[ACL_INFO_EMAIL] ?? '';
         $relativeUserId = $this->getAclManager()->relativeId($userId);
 
-        if (function_exists('logError')) {
-            logError('[1GOV SSO] Authentication successful for user: ' . $relativeUserId . ' (ID: ' . $userIdst . ')');
+        if (class_exists('ApplicationLogger')) {
+            \ApplicationLogger::logInfo('[1GOV SSO] Authentication successful for user: ' . $relativeUserId . ' (ID: ' . $userIdst . ')');
         }
     }
 }

@@ -237,7 +237,7 @@ function forum()
 
                 // NOTES: other content
                 $content = [
-                    '<a class="primary-color" ' . $c_css . ' href="index.php?modname=public_forum&amp;op=thread&amp;idForum=' . $idF . '"><i class="mdi mdi-message-text-outline me-2"></i>' . $status . ' ' . $title . '</a>
+                    '<a class="primary-color" ' . $c_css . ' href="index.php?modname=public_forum&amp;op=thread&amp;idForum=' . $idF . '"><i data-lucide="message-square-text" class="me-2"></i>' . $status . ' ' . $title . '</a>
                     <div class="text-muted forum_desc text-truncate-2">'.$descr.'</div>
                     ',
                     $num_thread . ($thread_notread ? '<div class="forum_notread">' . $thread_notread . ' ' . $lang->def('_ADD') . '</div>' : ''),
@@ -1813,7 +1813,7 @@ function save_file($file)
     $path = '/appLms/' . FormaLms\lib\Get::sett('pathforum');
 
     if ($file['name'] != '') {
-        $savefile = PUBLIC_FORUM_COURSE_ID . '_' . rand(0, 100) . '_' . time() . '_' . $file['name'];
+        $savefile = PUBLIC_FORUM_COURSE_ID . '_' . rand(0, 100) . '_' . time() . '_' . sanitize_filename($file['name']);
         if (!file_exists(_files_ . $path . $savefile)) {
             sl_open_fileoperations();
             if (!sl_upload($file['tmp_name'], $path . $savefile)) {
@@ -3533,7 +3533,7 @@ function viewprofile()
     require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.usermanager.php');
     $lang = FormaLanguage::createInstance('forum');
 
-    $id_message = importVar('idMessage');
+    $id_message = importVar('idMessage', true, 0);
     $ini = importVar('ini', true, 1);
     $idThread = importVar('idThread', true, 1);
 

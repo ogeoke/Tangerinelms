@@ -1,0 +1,388 @@
+<?php
+
+defined('IN_FORMA') or exit('Direct access is forbidden.');
+
+use Plugin\Gamification\Admin\BadgePresenter;
+use Plugin\Gamification\Infrastructure\Db;
+use Plugin\Gamification\Infrastructure\TenantScopeException;
+use Plugin\Gamification\Services\BadgeCatalogService;
+use Plugin\Gamification\Services\LearnerCatalogService;
+use Plugin\Gamification\Services\LevelCatalogService;
+use Plugin\Gamification\Services\TerminologyService;
+use Plugin\Gamification\Services\SettingsService;
+use Plugin\Gamification\Support\GamificationMockData;
+
+class GamificationLmsController extends LmsController
+{
+    public $name = 'gamification';
+
+    /** How often (per session) a notifications poll also looks for newly available items. */
+    private const ANNOUNCE_EVERY_SECONDS = 300;
+
+    public function init()
+    {
+        $user = \FormaLms\lib\FormaUser::getCurrentUser();
+        // The public Gamification role, also while a course is open (checkPerm would otherwise ask for the course's private role),
+        // so the notifications endpoint answers on course pages too.
+        if (!$user->isLoggedIn() || $user->isAnonymous() || !checkPerm('view', true, 'gamification', true)) {
+            http_response_code(403);
+            exit('Access denied.');
+        }
+        if (!\Plugin\Gamification\Install\SchemaGuard::readyForLms()) {
+            http_response_code(503);
+            exit('Gamification is not available at the moment.');
+        }
+        // The tenant's own Settings -> "Enable Gamification" switch (M3);
+        // a request whose tenant context does not match the user is refused.
+        try {
+            $enabled = SettingsService::current()->isEnabled();
+        } catch (TenantScopeException $e) {
+            $enabled = false;
+        }
+        if (!$enabled) {
+            http_response_code(403);
+            exit('Access denied.');
+        }
+        $base = \FormaLms\lib\Get::rel_path('base') . '/plugins/Gamification/assets/';
+        $dir = _plugins_ . '/Gamification/assets/';
+        Util::get_css($base . 'css/gamification.css?v=' . (int)@filemtime($dir . 'css/gamification.css'), true, true);
+        Util::get_css($base . 'css/gamification-toast.css?v=' . (int)@filemtime($dir . 'css/gamification-toast.css'), true, true);
+        Util::get_js($base . 'js/gamification-core.js?v=' . (int)@filemtime($dir . 'js/gamification-core.js'), true, true, 'text/javascript', 'defer');
+        Util::get_js($base . 'js/gamification-learner.js?v=' . (int)@filemtime($dir . 'js/gamification-learner.js'), true, true, 'text/javascript', 'defer');
+        Util::get_js($base . 'js/gamification-notify.js?v=' . (int)@filemtime($dir . 'js/gamification-notify.js'), true, true, 'text/javascript', 'defer');
+    }
+
+    public function viewPath()
+    {
+        return _plugins_ . '/Gamification/Features/appLms/views';
+    }
+
+    /**
+     * Hub. Level, balance, level progress, badges and achievements are the
+     * learner's stored data (M5); challenges (Phase 5A); rank and the mini
+     * leaderboard (M7); recent activity (M8a); the streak tile and Seven-Day
+     * Streak card (Streak Tracking S4: StreakService, the signed-in
+     * learner's own day records in this tenant, LMS time zone, current
+     * qualifying-activity mode; absent while the Streaks module is off).
+     */
+    public function hub()
+    {
+        $userId = $this->userId();
+        LevelCatalogService::current()->ensureDefaults();
+        $learner = $this->learnerCatalog();
+        $hub = GamificationMockData::learnerHub();
+        $progress = $learner->level($userId);
+        $counts = $learner->counts($userId);
+        $hub['learner']['xp'] = $progress['xp'];
+        $hub['level'] = $progress['level'];
+        $hub['nextLevel'] = $progress['next'];
+        $hub['levelProgress'] = $progress['percent'];
+        $hub['badgeCount'] = $counts['badges'];
+        $hub['badgesThisMonth'] = $counts['badges_this_month'];
+        $hub['recentBadges'] = $learner->recentBadges($userId, 4, TerminologyService::current());
+        if ($hub['achievementCount'] !== null) {
+            $hub['achievementCount'] = $counts['achievements'];
+            $hub['achievementsThisMonth'] = $counts['achievements_this_month'];
+        }
+        // Rank and the mini leaderboard are real (M7): the same service as the Leaderboard page.
+        $board = $this->leaderboards()->hub($userId);
+        $hub['rank'] = $board['rank'];
+        $hub['rankedTotal'] = $board['rankedTotal'];
+        $hub['leaders'] = $board['leaders'];
+        $hub['you'] = $board['you'];
+        // Recent activity is real (M8a): the same service as the Activity page.
+        $hub['activity'] = (new \Plugin\Gamification\Services\ActivityService(Db::current(), TerminologyService::current()))->forLearner($userId, 5);
+        // The streak is real (S4): derived from the learner's qualifying days, read-only.
+        $settings = SettingsService::current();
+        if ($settings->get('module_streaks')) {
+            $streaks = new \Plugin\Gamification\Services\StreakService(Db::current());
+            $today = \Plugin\Gamification\Streaks\StreakCalculator::dayOf(new \DateTimeImmutable('now'), new \DateTimeZone(date_default_timezone_get()));
+            $hub['streak'] = \Plugin\Gamification\Streaks\StreakPresenter::hub($streaks->learnerView($userId, $today, $streaks->mask()), (string)$settings->get('streak_qualifying_activity'));
+        }
+        // Challenges are real (Phase 5A): the same service as the Challenges page.
+        if ($hub['featuredChallenge'] !== false) {
+            $cards = $this->challengeService()->hub($userId);
+            $hub['featuredChallenge'] = $cards['featured'];
+            $hub['resumeChallenge'] = $cards['resume'];
+        } else {
+            $hub['resumeChallenge'] = null;
+        }
+        $this->render('hub', $this->learnerContext('hub') + $hub);
+    }
+
+    public function achievements()
+    {
+        $this->render('achievements', $this->learnerContext('achievements') + ['achievements' => $this->learnerCatalog()->achievements($this->userId())]);
+    }
+
+    public function badges()
+    {
+        $this->render('badges', $this->learnerContext('badges') + $this->learnerCatalog()->badgeGallery($this->userId(), TerminologyService::current()));
+    }
+
+    private function learnerCatalog(): LearnerCatalogService
+    {
+        return new LearnerCatalogService(Db::current(), BadgeCatalogService::current(), BadgePresenter::filesBaseUrl());
+    }
+
+    /** The signed-in learner (init() already refused anonymous users). */
+    private function userId(): int
+    {
+        return (int)\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+    }
+
+    /**
+     * Challenges (Phase 5A): the learner's real challenges, grouped and
+     * decided server-side (ChallengeLearnerService). POST op=join joins an
+     * opt-in challenge for the signed-in learner only, and answers JSON with
+     * the updated card. Progress and completion never come from here.
+     */
+    public function challenges()
+    {
+        if (strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET')) === 'POST') {
+            try {
+                $input = \Plugin\Gamification\Infrastructure\RequestGuard::current()->learnerWrite();
+                $input->enum('op', ['join']);
+                $card = $this->challengeService()->join($input->int('id', 1), $this->userId());
+                $this->json(200, ['ok' => true, 'message' => 'Challenge joined', 'card' => $card]);
+            } catch (\Plugin\Gamification\Infrastructure\GuardException $e) {
+                $this->json($e->status(), $e->toArray());
+            } catch (\Plugin\Gamification\Catalog\CatalogException $e) {
+                $this->json($e->status(), $e->toArray());
+            } catch (\Throwable $e) {
+                error_log('[Gamification] Challenge join failed: ' . $e->getMessage());
+                $this->json(500, ['ok' => false, 'error' => 'You could not join right now. Please try again.']);
+            }
+        }
+        $this->render('challenges', $this->learnerContext('challenges') + $this->challengeService()->board($this->userId()) + ['csrfToken' => (string)\Util::getSignature()]);
+    }
+
+    private function challengeService(): \Plugin\Gamification\Services\ChallengeLearnerService
+    {
+        return new \Plugin\Gamification\Services\ChallengeLearnerService(Db::current(), TerminologyService::current());
+    }
+
+    private function json(int $status, array $payload): void
+    {
+        http_response_code($status);
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: no-store');
+        echo json_encode($payload, JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    /**
+     * Leaderboard (M7): the tenant's real standings, ranked and paged in the
+     * database (LeaderboardService); the learner's own row is matched by the
+     * signed-in user. period / q / page come from the URL; invalid values
+     * fall back to the defaults.
+     */
+    public function leaderboard()
+    {
+        $query = [
+            'period' => \FormaLms\lib\Get::req('period', DOTY_ALPHANUM, ''),
+            'q' => \FormaLms\lib\Get::req('q', DOTY_STRING, ''),
+            'page' => \FormaLms\lib\Get::req('page', DOTY_INT, 1),
+        ];
+        $this->render('leaderboard', $this->learnerContext('leaderboard') + $this->leaderboards()->standings($this->userId(), $query));
+    }
+
+    private function leaderboards(): \Plugin\Gamification\Services\LeaderboardService
+    {
+        return new \Plugin\Gamification\Services\LeaderboardService(Db::current(), SettingsService::current(), TerminologyService::current());
+    }
+
+    /**
+     * Polls (Phase 5B): the learner's real polls (PollResponseService). POST
+     * op=vote records the signed-in learner's response - CSRF-checked, one
+     * per poll, validated against the poll's own options / scale - and
+     * answers JSON with the card re-rendered. Rewards are never paid here:
+     * the stored response's poll.completed goes through the event outbox.
+     */
+    public function polls()
+    {
+        if (strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET')) === 'POST') {
+            try {
+                $input = \Plugin\Gamification\Infrastructure\RequestGuard::current()->learnerWrite();
+                $input->enum('op', ['vote']);
+                $raw = $input->raw();
+                $result = $this->pollService()->respond($input->int('id', 1), $this->userId(), ['options' => $raw['options'] ?? null, 'rating' => $raw['rating'] ?? null]);
+                $this->json(200, [
+                    'ok' => true,
+                    'status' => $result['status'],
+                    'message' => $result['status'] === 'recorded' ? 'Vote submitted' : 'You already voted in this poll.',
+                    'card' => ['xp_reward' => $result['card']['xp_reward'], 'reward_label' => $result['card']['reward_label']],
+                    'html' => self::pollCard($result['card']),
+                ]);
+            } catch (\Plugin\Gamification\Infrastructure\GuardException $e) {
+                $this->json($e->status(), $e->toArray());
+            } catch (\Plugin\Gamification\Catalog\CatalogException $e) {
+                $this->json($e->status(), $e->toArray());
+            } catch (\Throwable $e) {
+                error_log('[Gamification] Poll vote failed: ' . $e->getMessage());
+                $this->json(500, ['ok' => false, 'error' => 'Your vote could not be saved. Please try again.']);
+            }
+        }
+        $this->render('polls', $this->learnerContext('polls') + $this->pollService()->board($this->userId()) + ['csrfToken' => (string)\Util::getSignature()]);
+    }
+
+    private function pollService(): \Plugin\Gamification\Services\PollResponseService
+    {
+        return new \Plugin\Gamification\Services\PollResponseService(Db::current(), TerminologyService::current());
+    }
+
+    /** One poll card, rendered by the same partial as the page. */
+    private static function pollCard(array $card): string
+    {
+        require_once _plugins_ . '/Gamification/Features/appLms/views/gamification/partials/_poll-card.php';
+        ob_start();
+        try {
+            gmf_poll_card($card);
+        } finally {
+            $html = (string)ob_get_clean();
+        }
+        return $html;
+    }
+
+    /**
+     * Quizzes (Phase 5C): the learner's real quizzes, decided server-side
+     * (QuizAttemptService). POST op=start (the runner's Start Quiz) answers
+     * the questions WITHOUT the answer key and keeps the run (QuizRun: learner,
+     * tenant, quiz, attempt number, trusted start time) in the learner's
+     * session; op=submit sends the chosen option per question and answers the
+     * server's score with the updated card. The attempt number, start time,
+     * deadline, score and result never come from the request; a run whose
+     * time is up is refused (expired: true) and dropped.
+     */
+    public function quizzes()
+    {
+        if (strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET')) === 'POST') {
+            try {
+                $input = \Plugin\Gamification\Infrastructure\RequestGuard::current()->learnerWrite();
+                $op = $input->enum('op', ['start', 'submit']);
+                $quizId = $input->int('id', 1);
+                $service = $this->quizService();
+                if ($op === 'start') {
+                    $started = $service->start($quizId, $this->userId());
+                    $this->quizRun($quizId, $started['run']->toArray());
+                    $this->json(200, ['ok' => true, 'quiz' => $started['quiz']]);
+                }
+                try {
+                    $result = $service->submit($quizId, $this->userId(), \Plugin\Gamification\Quizzes\QuizRun::fromArray($this->quizRun($quizId)), $input->raw()['answers'] ?? null, \Plugin\Gamification\Infrastructure\FormaActor::current());
+                } catch (\Plugin\Gamification\Catalog\CatalogException $e) {
+                    if ($e->getMessage() !== \Plugin\Gamification\Services\QuizAttemptService::EXPIRED) {
+                        throw $e;
+                    }
+                    $this->quizRun($quizId, []); // the expired run is dropped: Start again (no attempt was used)
+                    $this->json(409, $e->toArray() + ['expired' => true]);
+                }
+                $this->json(200, [
+                    'ok' => true,
+                    'status' => $result['status'],
+                    'message' => $result['status'] === 'recorded' ? 'Quiz submitted' : 'This attempt was already submitted.',
+                    'result' => $result['result'],
+                    'html' => self::quizCard($result['card']),
+                ]);
+            } catch (\Plugin\Gamification\Infrastructure\GuardException $e) {
+                $this->json($e->status(), $e->toArray());
+            } catch (\Plugin\Gamification\Catalog\CatalogException $e) {
+                $this->json($e->status(), $e->toArray());
+            } catch (\Throwable $e) {
+                error_log('[Gamification] Quiz request failed: ' . $e->getMessage());
+                $this->json(500, ['ok' => false, 'error' => 'Your quiz could not be saved. Please try again.']);
+            }
+        }
+        $this->render('quizzes', $this->learnerContext('quizzes') + $this->quizService()->board($this->userId()) + ['csrfToken' => (string)\Util::getSignature()]);
+    }
+
+    private function quizService(): \Plugin\Gamification\Services\QuizAttemptService
+    {
+        return new \Plugin\Gamification\Services\QuizAttemptService(Db::current(), TerminologyService::current());
+    }
+
+    /**
+     * The learner's current run of a quiz, kept in the session (server-side,
+     * per learner): reads it, or stores $run when given ([] drops it). The
+     * service checks the run is this learner's, tenant's and quiz's.
+     */
+    private function quizRun(int $quizId, ?array $run = null): ?array
+    {
+        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $runs = $session->get('gmf_quiz_runs');
+        $runs = is_array($runs) ? $runs : [];
+        $key = $this->userId() . ':' . $quizId;
+        if ($run !== null) {
+            $runs[$key] = $run;
+            $session->set('gmf_quiz_runs', array_slice($runs, -20, null, true));
+            $session->save();
+            return $run;
+        }
+        return is_array($runs[$key] ?? null) ? $runs[$key] : null;
+    }
+
+    /** One quiz card, rendered by the same partial as the page. */
+    private static function quizCard(array $card): string
+    {
+        require_once _plugins_ . '/Gamification/Features/appLms/views/gamification/partials/_quiz-card.php';
+        ob_start();
+        try {
+            gmf_quiz_card($card);
+        } finally {
+            $html = (string)ob_get_clean();
+        }
+        return $html;
+    }
+
+    public function activity()
+    {
+        // The signed-in learner's own activity (M8a), filtered, searched and paged in the database.
+        $query = [
+            'filter' => \FormaLms\lib\Get::req('filter', DOTY_ALPHANUM, 'all'),
+            'q' => \FormaLms\lib\Get::req('q', DOTY_STRING, ''),
+            'limit' => \FormaLms\lib\Get::req('limit', DOTY_INT, \Plugin\Gamification\Services\ActivityService::PAGE_SIZE),
+        ];
+        $this->render('activity', $this->learnerContext('activity') + (new \Plugin\Gamification\Services\ActivityService(Db::current(), TerminologyService::current()))->page($this->userId(), $query));
+    }
+
+    /**
+     * Notifications (plan §14): POST only, CSRF-checked, for the signed-in
+     * learner's own queued celebrations in this tenant (NotificationService).
+     * Each call claims what it returns, so a toast is delivered once even
+     * with several tabs open. Polled by gamification-learner.js.
+     */
+    public function notifications()
+    {
+        try {
+            \Plugin\Gamification\Infrastructure\RequestGuard::current()->learnerWrite();
+            $toasts = (new \Plugin\Gamification\Services\NotificationService(Db::current(), SettingsService::current(), TerminologyService::current()))->deliver($this->userId(), null, $this->announceDue());
+            $this->json(200, ['ok' => true, 'toasts' => $toasts]);
+        } catch (\Plugin\Gamification\Infrastructure\GuardException $e) {
+            $this->json($e->status(), $e->toArray());
+        } catch (\Throwable $e) {
+            error_log('[Gamification] Notification delivery failed: ' . get_class($e) . ': ' . $e->getMessage());
+            $this->json(500, ['ok' => false, 'toasts' => []]);
+        }
+    }
+
+    /**
+     * Whether this poll should also look for new challenges, polls, quizzes and
+     * achievements: at most once every ANNOUNCE_EVERY_SECONDS per session (the
+     * check reads the learner's boards, so it is not run on every 30 s poll).
+     */
+    private function announceDue(): bool
+    {
+        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $last = (int)$session->get('gmf_announce_at');
+        if (time() - $last < self::ANNOUNCE_EVERY_SECONDS) {
+            return false;
+        }
+        $session->set('gmf_announce_at', time());
+        $session->save();
+        return true;
+    }
+
+    private function learnerContext(string $active): array
+    {
+        return ['active' => $active];
+    }
+}

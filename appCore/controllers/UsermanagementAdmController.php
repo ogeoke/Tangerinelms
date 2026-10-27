@@ -2721,7 +2721,7 @@ class UsermanagementAdmController extends AdmController
                         if (!$hasData) Util::jump_to($base_url . '&res=no_data');
                     }
                     $path = '/appCore/';
-                    $savefile = mt_rand(0, 100) . '_' . time() . '_' . $_FILES['file_import']['name'];
+                    $savefile = mt_rand(0, 100) . '_' . time() . '_' . sanitize_filename($_FILES['file_import']['name']);
                     if (!file_exists(_files_ . $path . $savefile)) {
                         sl_open_fileoperations();
                         if (!sl_upload($_FILES['file_import']['tmp_name'], $path . $savefile)) {

@@ -16,7 +16,7 @@
                             <i data-lucide="plus"></i> Create New Package
                         </a>
                         <button type="button" class="forma-button" data-bs-toggle="modal" data-bs-target="#courseLibraryModal" title="Manage Course Library">
-                            <i class="fas fa-book"></i> Course Library
+                            <i data-lucide="book-open"></i> Course Library
                         </button>
                     </div>
                 </div>
@@ -59,7 +59,7 @@
                                 <a href="index.php?r=adm/multitenancy/edit_package&id=<?php echo $package['id']; ?>" class="btn-sm forma-button"><i data-lucide="pencil"></i> Edit</a>
 
                                 <?php if (!$package['is_trial']): ?>
-                                    <a href="index.php?r=adm/multitenancy/delete_package&id=<?php echo $package['id']; ?>" class="btn btn-sm btn-danger" onclick="return confirm('Delete this package?')"><i data-lucide="trash-2"></i> Delete</a>
+                                    <a href="index.php?r=adm/multitenancy/delete_package&id=<?php echo $package['id']; ?>" class="forma-button__action forma-delete btn-sm" onclick="return confirm('Delete this package?')"><i data-lucide="trash-2"></i> Delete</a>
                                 <?php endif; ?>
 
                             </td>
@@ -125,9 +125,9 @@
                 </div>
 
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"> Cancel </button>
+                    <button type="button" class="forma-button__action forma-delete" data-bs-dismiss="modal"> Cancel </button>
                     <button type="submit" class="forma-button">
-                        <i class="fa fa-save me-1"></i>  Save
+                        <i data-lucide="save" class="me-1"></i>  Save
                     </button>
                 </div>
             <?php echo Form::closeForm(); ?>

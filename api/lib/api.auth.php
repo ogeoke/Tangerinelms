@@ -91,7 +91,7 @@ class Auth_API extends API
                 $timenow = time();
                 $now = date('Y-m-d H:i:s', $timenow);
                 $level = $this->aclManager->getUserLevelId($row->idst);
-                $token = md5(uniqid(rand(), true) . $username);
+                $token = bin2hex(random_bytes(16));
 
                 // Determine whether the globally configured 2FA applies to this user,
                 // but only enforce it on the mobile API login when the ENABLE_API_2FA

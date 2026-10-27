@@ -297,7 +297,7 @@ abstract class CallExpression extends AbstractExpression
         }
         $r = new \ReflectionFunction($closure);
 
-        if (false !== strpos($r->name, '{closure}')) {
+        if (false !== strpos($r->name, '{closure')) {
             return $this->reflector = [$r, $callable, 'Closure'];
         }
 

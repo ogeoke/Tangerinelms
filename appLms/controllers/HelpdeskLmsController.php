@@ -118,7 +118,7 @@ class HelpdeskLmsController extends LmsController
         // Clean up temporary files
         foreach ($temp_files as $file) {
             if (is_file($file)) {
-                @unlink($file);
+                \FormaLms\lib\Helpers\SafeFile::delete($file);
             }
         }
 

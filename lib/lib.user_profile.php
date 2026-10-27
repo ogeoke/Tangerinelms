@@ -1502,7 +1502,9 @@ class UserProfileViewer
    */
   public function getUserInfo()
   {
-    Util::get_css(FormaLms\lib\Get::rel_path('base') . '/plugins/Tiga/Features/appLms/admin/views/tiga/tigacss.css?v=' . time(), true, true);
+    if (\PluginManager::is_plugin_active('Tiga')) {
+        Util::get_css(FormaLms\lib\Get::rel_path('base') . '/plugins/Tiga/Features/appLms/admin/views/tiga/tigacss.css?v=' . time(), true, true);
+    }
 
     $viewer = $this->getViewer();
     $this->loadUserData($viewer);

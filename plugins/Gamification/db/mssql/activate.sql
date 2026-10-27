@@ -1,0 +1,2 @@
+-- Activation needs no schema changes: tables are created by install.sql
+-- and brought up to date by update.sql.

@@ -40,11 +40,13 @@ $titles = [
       . '<span style="padding-left:5px;">' . Lang::t('_DELETED_USER_LIST', 'profile') . ' (' . $num_deleted_users . ')</span>'
       . '</a>';
   }
-  $_other_links .= '<a class=" me-20" href="index.php?r=' . $this->link . '/show_incompleteprofiles" '
-    . ' title="View Incompelete profile Users" id="incomplete_users_action">'
-    . '<i data-lucide="user-round-pen"></i>'
-    . '<span style="padding-left:5px;">Incomplete Profile Users (' . $num_incompleteprofile_users . ')</span>'
-    . '</a>';
+  if (!isCloudInstance()) {
+    $_other_links .= '<a class=" me-20" href="index.php?r=' . $this->link . '/show_incompleteprofiles" '
+      . ' title="View Incompelete profile Users" id="incomplete_users_action">'
+      . '<i data-lucide="user-round-pen"></i>'
+      . '<span style="padding-left:5px;">Incomplete Profile Users (' . $num_incompleteprofile_users . ')</span>'
+      . '</a>';
+  }
 
   if(isSuperAdmin()) {
       $_other_links .= '<a class="me-20" '

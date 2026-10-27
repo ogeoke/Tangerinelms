@@ -1,0 +1,2 @@
+-- Deactivation changes no data: the learning_gamification_* tables and
+-- their contents are kept while the plugin is inactive.

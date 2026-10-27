@@ -51,7 +51,7 @@ if ($timezoneAbbreviation !== '') {
             <?php if ($permissions['view_user']) { ?><a id="quicklinks_users_status"
                                                         href="ajax.adm_server.php?r=adm/dashboard/user_status_dialog"><i
                         data-lucide="user-round"></i><span>User profile</span></a><?php }
-            if ($permissions['add_user']) { ?><a id="quicklinks_users_create"
+            if ($permissions['add_user'] && !is1GovAccountLocked()) { ?><a id="quicklinks_users_create"
                                                  href="ajax.adm_server.php?r=adm/usermanagement/create"><i
                         data-lucide="user-round-plus"></i><span><?php echo Lang::t('_NEW_USER', 'admin_directory'); ?></span>
                 </a><a href="index.php?r=adm/usermanagement/importusers&id=0"><i data-lucide="upload"></i><span>Import users</span></a><?php }

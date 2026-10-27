@@ -146,9 +146,12 @@ class DashboardBlockRecommendedLms extends DashboardBlockLms
                 $rows[(int) $row['idCourse']] = $row;
             }
         }
+        $path = $GLOBALS['where_files_relative'] . '/appLms/' . \FormaLms\lib\Get::sett('pathcourse') . '/';
         foreach ($items as &$item) {
             $row = $rows[$item['id']] ?? [];
-            $item['img'] = !empty($row['img_course']) ? \FormaLms\lib\Get::site_url() . _folder_files_ . '/' . _folder_lms_ . '/' . \FormaLms\lib\Get::sett('pathcourse') . $row['img_course'] : '';
+            // the same picture as the course boxes of the site: the course picture when its file exists, else the "no logo" picture of the theme
+            $file = (string) ($row['img_course'] ?? '');
+            $item['img'] = $file !== '' && is_file($path . $file) ? $path . $file : \FormaLms\lib\Get::tmpl_path() . 'images/course/course_nologo.png';
             $text = trim(strip_tags((string) (!empty($row['box_description']) ? $row['box_description'] : ($row['description'] ?? ''))));
             $item['summary'] = mb_strlen($text) > 110 ? mb_substr($text, 0, 107) . '...' : $text;
         }

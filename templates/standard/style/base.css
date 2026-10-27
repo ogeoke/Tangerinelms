@@ -4345,3 +4345,4 @@ a.dash-due__row:hover { background: color-mix(in srgb, var(--color-primary) 7%, 
 .dash-level__badges { justify-self: end; width: fit-content; min-width: 232px; max-width: 100%; }
 .dash-level__count { gap: 16px; font-size: 14px; }
 @media (max-width: 767px) { .dash-level__badges { justify-self: stretch; width: auto; } }
+.dash-rec__pic img { display: block; width: 100%; height: 100%; object-fit: cover; }

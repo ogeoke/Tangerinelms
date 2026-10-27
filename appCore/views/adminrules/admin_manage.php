@@ -13,7 +13,7 @@
 
     $add_url = 'index.php?r=adm/adminrules/add_admin&amp;idst=' . $idst . '&amp;load=1';
 
-    $rel_action = '<a class="ico-wt-sprite subs_add" href="' . $add_url . '"><span>' . Lang::t('_ADD', 'adminrules') . '</span></a>';
+    $rel_action = '<a class="me-5" href="' . $add_url . '"><i data-lucide="file-plus-2" class="me-5"></i>' . Lang::t('_ADD', 'adminrules') . '</a>';
 
         echo $back_link;
 

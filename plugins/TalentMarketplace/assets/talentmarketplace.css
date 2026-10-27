@@ -334,3 +334,22 @@
 .tm-pager-nav button:disabled { opacity: .45; cursor: not-allowed; }
 .tm-pager-gap { padding: 0 4px; color: #6b7280; }
 @media (max-width: 767px) { .tm-listfoot { padding: 8px 4px; } .tm-pager { width: 100%; justify-content: space-between; } }
+
+/* Development plans (HR) */
+.tm-info--rich { align-items: center; gap: 16px; padding: 14px 20px; background: #eef5ea; border: 1px solid #dbe9d3; }
+.tm-info--rich > div { display: flex; flex-direction: column; gap: 2px; flex: 1 1 260px; }
+.tm-info--rich strong { font-size: 15px; color: #111827; }
+.tm-info--rich span { font-size: 14px; color: #374151; flex: none; }
+.tm-info--rich svg { color: var(--color-primary, #006D43); }
+.tm-mailnote { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 0 0 14px; padding: 0 4px; font-size: 14px; color: #374151; }
+.tm-mailnote svg { color: #374151; flex: 0 0 auto; }
+.tm-mailnote-sep { width: 1px; height: 18px; background: #d1d5db; }
+.tm-mailnote a { color: var(--color-primary, #006D43); text-decoration: underline; }
+.tm-listbar--plans { justify-content: space-between; }
+.tm-searchbox--right { flex: 0 1 380px; margin-left: auto; }
+.tm-sub { display: block; font-size: 13px; color: #6b7280; font-weight: 400; margin-top: 2px; }
+.tm-rolelink { color: var(--color-primary, #006D43); text-decoration: none; font-weight: 500; }
+a.tm-rolelink:hover { text-decoration: underline; }
+.tm-status--none { background: #eceff2; color: #374151; }
+.tm-status--progress { background: #fff; color: var(--color-primary, #006D43); border: 1.5px solid var(--color-primary, #006D43); }
+@media (max-width: 767px) { .tm-searchbox--right { flex: 1 1 100%; } }

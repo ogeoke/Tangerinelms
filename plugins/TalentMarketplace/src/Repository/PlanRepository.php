@@ -42,7 +42,7 @@ class PlanRepository extends SqlRepository
 
         return $this->rows(
             'SELECT p.id, p.id_user, p.id_course, p.added_at, c.name AS course_name, c.code AS course_code, cu.status AS enrolment_status,'
-            . ' u.userid, u.firstname, u.lastname, cl.name AS competence_name, o.id AS vacancy_id, o.title AS vacancy_title'
+            . ' u.userid, u.firstname, u.lastname, cl.name AS competence_name, o.id AS vacancy_id, o.title AS vacancy_title, o.role_name AS vacancy_role'
             . ' FROM tm_plan_item p'
             . ' JOIN learning_course c ON c.idCourse = p.id_course'
             . ' JOIN core_user u ON u.idst = p.id_user'

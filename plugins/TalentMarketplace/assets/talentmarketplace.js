@@ -5,6 +5,7 @@
         // tables marked tm-paged show their rows in pages: rows per page (remembered), Previous, page numbers, Next, and "Showing x - y of z"
         Array.prototype.forEach.call(document.querySelectorAll('table.tm-paged'), function (table) {
             var rows = Array.prototype.slice.call(table.tBodies[0].rows);
+            var searchBox = table.getAttribute('data-search') ? document.getElementById(table.getAttribute('data-search')) : null;
             var wrap = table.closest('.tm-table-wrap') || table.parentNode;
             var foot = document.createElement('div');
             foot.className = 'tm-listfoot';
@@ -18,12 +19,15 @@
             var page = 1;
             var sizes = [5, 10, 25, 50];
             var render = function () {
-                var pages = Math.max(1, Math.ceil(rows.length / size));
+                var q = searchBox ? searchBox.value.trim().toLowerCase() : '';
+                var hit = rows.filter(function (row) { return q === '' || row.textContent.toLowerCase().indexOf(q) !== -1; });
+                var pages = Math.max(1, Math.ceil(hit.length / size));
                 page = Math.min(Math.max(page, 1), pages);
                 var from = (page - 1) * size;
-                var to = Math.min(from + size, rows.length);
-                rows.forEach(function (row, i) { row.style.display = i >= from && i < to ? '' : 'none'; });
-                showing.textContent = table.getAttribute('data-template').replace('{from}', rows.length ? from + 1 : 0).replace('{to}', to).replace('{total}', rows.length);
+                var to = Math.min(from + size, hit.length);
+                rows.forEach(function (row) { row.style.display = 'none'; });
+                hit.slice(from, to).forEach(function (row) { row.style.display = ''; });
+                showing.textContent = table.getAttribute('data-template').replace('{from}', hit.length ? from + 1 : 0).replace('{to}', to).replace('{total}', hit.length);
                 var label = table.getAttribute('data-rows');
                 var html = '<label class="tm-pager-size">' + label + ' <select aria-label="' + label + '">';
                 sizes.forEach(function (n) { html += '<option value="' + n + '"' + (n === size ? ' selected' : '') + '>' + n + '</option>'; });
@@ -55,8 +59,31 @@
                     render();
                 }
             });
+            if (searchBox) { searchBox.addEventListener('input', function () { page = 1; render(); }); }
+            var heads = table.tHead ? Array.prototype.slice.call(table.tHead.rows[0].cells) : [];
+            heads.forEach(function (th, col) {
+                var kind = th.getAttribute('data-sort');
+                if (!kind) { return; }
+                th.style.cursor = 'pointer';
+                th.setAttribute('aria-sort', 'none');
+                th.addEventListener('click', function () {
+                    var asc = th.getAttribute('aria-sort') !== 'ascending';
+                    heads.forEach(function (h) { h.setAttribute('aria-sort', 'none'); });
+                    th.setAttribute('aria-sort', asc ? 'ascending' : 'descending');
+                    rows.sort(function (a, b) {
+                        var x = a.cells[col].getAttribute('data-value') || '';
+                        var y = b.cells[col].getAttribute('data-value') || '';
+                        var r = kind === 'num' ? (parseFloat(x) || 0) - (parseFloat(y) || 0) : x.localeCompare(y);
+                        return asc ? r : -r;
+                    });
+                    rows.forEach(function (row) { table.tBodies[0].appendChild(row); });
+                    page = 1;
+                    render();
+                });
+            });
             render();
-        });        // the vacancy list of HR: search, sort by a heading, pages, the menu of a row (everything else works without this script)
+        });
+        // the vacancy list of HR: search, sort by a heading, pages, the menu of a row (everything else works without this script)
         var list = document.getElementById('tm-vacancies');
         if (list) {
             var rows = Array.prototype.slice.call(list.tBodies[0].rows);

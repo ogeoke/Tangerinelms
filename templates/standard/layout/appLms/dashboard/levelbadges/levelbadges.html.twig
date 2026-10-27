@@ -1,0 +1,42 @@
+{% extends "base/base.html.twig" %}
+
+{% block content %}
+    {% import "helper/helper.html.twig" as helper %}
+
+    {% if block.level.available %}
+        <div class="{{ helper.column_class(block.type)|trim }}">
+            <h4 class="dashboard-section-title">{% if block.data.title is empty %}{{ Lang_translate('_DASHBOARDBLOCKLEVELBADGESLMS', 'dashboard') }}{% else %}{{ block.data.title }}{% endif %}</h4>
+            <div class="box dash-level">
+                <div class="dash-level__main">
+                    <svg class="dash-level__ring" viewBox="0 0 42 42" role="img" aria-label="{{ Lang_translate('_DASHBOARD_LEVEL', 'dashboard') }} {{ block.level.number }}, {{ block.level.percent }}%">
+                        <circle cx="21" cy="21" r="16" class="dash-level__track"/>
+                        <circle cx="21" cy="21" r="16" class="dash-level__bar" stroke-dasharray="{{ (block.level.percent * 100.53 / 100)|round(1) }} 100.53" transform="rotate(-90 21 21)"/>
+                        <text x="21" y="19.5" text-anchor="middle" class="dash-level__label">{{ Lang_translate('_DASHBOARD_LEVEL', 'dashboard') }}</text>
+                        <text x="21" y="27" text-anchor="middle" class="dash-level__number">{{ block.level.number }}</text>
+                    </svg>
+                    <div class="dash-level__text">
+                        <div class="dash-level__name">{{ block.level.name }}</div>
+                        <div class="dash-level__xp">{{ block.level.xp }} XP</div>
+                        <div class="dash-level__next">{{ block.level.toNext }}</div>
+                        {% if block.level.rank %}<span class="dash-chip dash-chip--warning"><i data-lucide="medal"></i> {{ block.level.rank }}</span>{% endif %}
+                    </div>
+                </div>
+                <div class="dash-level__badges">
+                    {% if block.level.badges|length %}
+                        <div class="dash-badges">
+                            {% for badge in block.level.badges %}
+                                <div class="dash-badge dash-badge--c{{ (loop.index0 % 5) + 1 }}" title="{{ badge.name }}{% if badge.earned %} - {{ badge.earned }}{% endif %}">
+                                    <span class="dash-badge__icon">{% if badge.artwork %}<img src="{{ badge.artwork }}" alt="">{% else %}<i data-lucide="{{ badge.icon }}"></i>{% endif %}</span>
+                                    <span class="dash-badge__name">{{ badge.name }}</span>
+                                </div>
+                            {% endfor %}
+                        </div>
+                        <div class="dash-level__count">{{ Lang_translate('_DASHBOARD_BADGES_EARNED', 'dashboard')|replace({'[count]': block.level.badgeCount}) }} <a href="index.php?r=lms/gamification/badges">{{ Lang_translate('_DASHBOARD_VIEW_BADGES', 'dashboard') }}</a></div>
+                    {% else %}
+                        <div class="dashboard-empty-state">{{ Lang_translate('_DASHBOARD_NO_BADGES', 'dashboard') }}</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}

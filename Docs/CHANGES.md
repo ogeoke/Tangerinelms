@@ -8,6 +8,20 @@ Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type
 
 ---
 
+## 2026-10-27 — Learner dashboard: new block "My level and badges"
+
+**What.** A second new block, offered in the **Add block** list of the Dashboard settings (nothing existing changes; it only shows on a dashboard when an administrator adds it): the learner's **level** (a progress ring with the level number and name), the **XP** and what is left to the next level, the **rank**, and the **badges the learner has earned** (earned ones only, no locked ones; newest first, 4 by default, 1 to 12 in the block's settings), each badge in the next colour of the theme, with the count and a link "View all badges". The figures come from the Gamification plugin through its own services (the same as its Hub page); when the plugin is not active, not installed, switched off, or the learner may not see it, the block shows nothing. Also: the missing field labels ("Title") of the block **My progress** in the settings screen are added (Language management).
+
+**Where.** `appLms/models/DashboardBlockLevelbadgesLms.php`, `templates/standard/layout/appLms/dashboard/levelbadges/levelbadges.html.twig`, `Migrations/Version20261027000400.php`, `templates/standard/style/base.css` (block "level and badges").
+
+**Database.** The migration adds one line to `dashboard_blocks` and 14 English texts to the Language management (modules `dashboardsetting` and `dashboard`); it changes nothing when they exist. No data of the Gamification plugin is changed (read only). **Audit log.** None. **Texts.** The block's name, description, the field labels, "Level", "[xp] XP to reach [level]", "You have reached the highest level", "Rank [rank] of [total]", "[count] badges earned", "View all badges", "No badges yet. Finish a course to earn your first one."
+
+**Go-live.** Run the migrator as usual; the Gamification plugin must be active for the block to show anything.
+
+**Tested.** On this machine (the migration was applied with its SQL): the block is in the Add block list with its name, description and fields; added to a copy of a dashboard through the settings screen and saved; the copy, assigned to the admin only, showed Level 1 Beginner, 290 XP, "210 XP to reach Explorer", "Rank 1 of 1", the two badges the admin has earned in different colours, "2 badges earned"; the copy was deleted. **Not tested:** the block with the Gamification plugin switched off, a learner with no badges (the empty message), a learner at the highest level, phone width, more than 5 badges.
+
+---
+
 ## 2026-10-27 — Learner dashboard: new block "My progress" (first of the new blocks), offered in the Dashboard settings
 
 **What.** The way new learner dashboard blocks are added is proven end to end with a first block, **My progress**: four coloured tiles (courses in progress, completed, subscribed, and the hours of this week). The existing blocks are unchanged and every existing dashboard looks as before: the new block appears in the **Add block** list of the Dashboard settings and only shows on a dashboard when an administrator adds it. The tiles take their colours from the theme variables (primary, secondary, info, warning), so they follow the brand colours of the site.

@@ -1196,6 +1196,30 @@ if(!function_exists('is1Gov')){
     }
 }
 
+if (!function_exists('is1GovAccountLocked')) {
+    /**
+     * On 1Gov, accounts and passwords are managed in Gov Workspace. Only a Super Administrator may still create
+     * users or reset passwords, and only for base users: never for a user imported from 1Gov (onegov_id set).
+     * Without $idst it answers for the current user (creating users, own-context screens).
+     */
+    function is1GovAccountLocked(?int $idst = null): bool
+    {
+        if (!is1Gov()) {
+            return false;
+        }
+        if (!isSuperAdmin()) {
+            return true;
+        }
+        if ($idst === null || $idst <= 0 || !sql_column_exists('core_user', 'onegov_id')) {
+            return false;
+        }
+        $res = sql_query('SELECT onegov_id FROM core_user WHERE idst = ' . (int)$idst);
+        $row = $res ? sql_fetch_assoc($res) : null;
+
+        return !empty($row['onegov_id']);
+    }
+}
+
 if (!function_exists('is1GovSource')) {
     /**
      * Determine whether the current request was sent by the 1Gov source system.

@@ -66,6 +66,11 @@ class UsermanagementAdmController extends AdmController
             }
         }
 
+        // 1Gov users are imported from Gov Workspace: no local creation or file import, except for a Super Administrator
+        if (is1GovAccountLocked()) {
+            $this->permissions['add_user'] = false;
+        }
+
         // Check if the client license has reached the max number of users it can create
         if (!isSpecialUser()) {
             $pg = new PluginManager('licmgr');
@@ -801,6 +806,9 @@ class UsermanagementAdmController extends AdmController
         $userid = FormaLms\lib\Get::req('username', DOTY_STRING, '');
         $new_password = FormaLms\lib\Get::Req('new_password', DOTY_STRING, '');
         $new_password_confirm = FormaLms\lib\Get::req('new_password_confirm', DOTY_STRING, '');
+        if (is1GovAccountLocked($idst)) {
+            $new_password = $new_password_confirm = '';
+        }
 
         //handle user id by tenant admin
         if (isCloudInstance()) {
@@ -2541,7 +2549,7 @@ class UsermanagementAdmController extends AdmController
     public function changepwdTask()
     {
         //check permissions
-        if (!$this->permissions['mod_user']) {
+        if (!$this->permissions['mod_user'] || is1GovAccountLocked()) {
             $output = ['success' => false, 'message' => $this->_getErrorMessage('no permission')];
             echo $this->json->encode($output);
 
@@ -2582,6 +2590,11 @@ class UsermanagementAdmController extends AdmController
 
         $userid = FormaLms\lib\Get::req('userid', DOTY_STRING, '');
         $idst = FormaLms\lib\Get::req('idst', DOTY_INT, 0);
+        if (is1GovAccountLocked($idst)) {
+            echo $this->json->encode(['success' => false, 'message' => $this->_getErrorMessage('no permission')]);
+
+            return;
+        }
         $new_password = FormaLms\lib\Get::req('new_password', DOTY_STRING, '');
         $confirm_password = FormaLms\lib\Get::req('confirm_password', DOTY_STRING, '');
         $force_changepwd = FormaLms\lib\Get::req('force_changepwd', DOTY_INT, 0);
@@ -3512,6 +3525,16 @@ class UsermanagementAdmController extends AdmController
 
         //read input data
         $sel_properties = FormaLms\lib\Get::req('multimod_sel', DOTY_MIXED, []);
+        if (array_intersect_key($sel_properties, array_flip(['password', 'send_alert', 'force_change', 'link_reset_password']))) {
+            foreach (array_filter(array_map('intval', explode(',', FormaLms\lib\Get::req('users', DOTY_STRING, '')))) as $selectedIdst) {
+                if (is1GovAccountLocked($selectedIdst)) {
+                    // passwords and sign-in of 1Gov users are managed by Gov Workspace
+                    echo $this->json->encode(['success' => false, 'message' => $this->_getErrorMessage('no permission')]);
+
+                    return;
+                }
+            }
+        }
         $pref_properties = FormaLms\lib\Get::req('multimod_selpref', DOTY_MIXED, []);
         $field_properties = FormaLms\lib\Get::req('multimod_selfield', DOTY_MIXED, []);
 

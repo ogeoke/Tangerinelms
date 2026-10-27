@@ -3828,12 +3828,17 @@ a:hover {
 .yui-dt { border: 1px solid #e5e7eb; border-radius: 10px; overflow-x: auto; background: #fff; }
 .yui-dt table { width: 100%; border-collapse: collapse; border: 0; }
 .yui-dt thead th, .yui-dt thead th.yui-dt-asc, .yui-dt thead th.yui-dt-desc, .yui-dt thead th.yui-dt-sortable:hover { background: #f9fafb !important; border: 0 !important; border-bottom: 1px solid #e5e7eb !important; padding: 0; vertical-align: middle; }
-.yui-dt thead th .yui-dt-liner { padding: 11px 14px; white-space: nowrap; }
+.yui-dt thead th .yui-dt-liner, .yui-dt thead th .yui-dt-label { white-space: normal !important; }
+.yui-dt thead th .yui-dt-liner { padding: 10px 7px; line-height: 1.25; }
+.yui-dt thead .yui-dt-label { overflow-wrap: break-word; }
+.yui-dt thead .yui-dt-label { display: inline-block; max-width: 124px; vertical-align: middle; }
+.yui-dt thead .yui-dt-label:has(select) { max-width: none; }
 .yui-dt thead .yui-dt-label, .yui-dt thead .yui-dt-label a { font-size: 11px; font-weight: 600; color: #6b7280; text-transform: uppercase; letter-spacing: .03em; text-decoration: none; }
 .yui-dt thead th.yui-dt-asc .yui-dt-label a, .yui-dt thead th.yui-dt-desc .yui-dt-label a { color: var(--color-primary); }
 .yui-dt thead select { height: 28px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 12px; text-transform: none; background-color: #fff; color: #374151; }
 .yui-dt tbody td { border: 0 !important; border-bottom: 1px solid #f3f4f6 !important; background: #fff !important; padding: 0; font-size: 13px; color: #111827; vertical-align: middle; }
-.yui-dt tbody td .yui-dt-liner { padding: 10px 14px; }
+.yui-dt tbody td .yui-dt-liner { padding: 9px 7px; overflow-wrap: break-word; }
+.yui-dt td.yui-dt-col-email, .yui-dt td.yui-dt-col-userid, .yui-dt td.yui-dt-col-username { white-space: nowrap; }
 .yui-dt tbody tr.yui-dt-even td, .yui-dt tbody tr.yui-dt-odd td { background: #fff !important; }
 .yui-dt tbody td.yui-dt-asc, .yui-dt tbody td.yui-dt-desc, .yui-dt tbody tr.yui-dt-even td.yui-dt-asc, .yui-dt tbody tr.yui-dt-odd td.yui-dt-asc { background: #fff !important; }
 .yui-dt tbody td label { margin: 0; font-weight: inherit; cursor: pointer; }
@@ -3846,7 +3851,8 @@ a:hover {
 .yui-dt tbody td[class*="col-_"] a, .yui-dt tbody td .yui-dt-liner > a { color: #374151; }
 .yui-dt tbody td .yui-dt-liner > a:hover { color: var(--color-primary); }
 
-.yui-pg-container { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 6px; padding: 6px 0; font-size: 13px; color: #374151; }
+.yui-skin-sam .yui-pg-container, .yui-pg-container { display: flex !important; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 6px; padding: 6px 0; font-size: 13px; line-height: 1.2; white-space: normal !important; color: #374151; }
+.yui-pg-container > * { margin: 0 !important; }
 .yui-pg-container span.yui-pg-first, .yui-pg-container span.yui-pg-previous, .yui-pg-container span.yui-pg-next, .yui-pg-container span.yui-pg-last { padding: 6px 8px; color: #9ca3af; }
 .yui-pg-container a.yui-pg-first, .yui-pg-container a.yui-pg-previous, .yui-pg-container a.yui-pg-next, .yui-pg-container a.yui-pg-last { padding: 6px 10px; border-radius: 6px; color: #111827; text-decoration: none; }
 .yui-pg-container a.yui-pg-first:hover, .yui-pg-container a.yui-pg-previous:hover, .yui-pg-container a.yui-pg-next:hover, .yui-pg-container a.yui-pg-last:hover { background: #f3f4f6; color: var(--color-primary); }

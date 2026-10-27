@@ -8,6 +8,22 @@ Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type
 
 ---
 
+## 2026-10-27 — Learner dashboard: new block "My progress" (first of the new blocks), offered in the Dashboard settings
+
+**What.** The way new learner dashboard blocks are added is proven end to end with a first block, **My progress**: four coloured tiles (courses in progress, completed, subscribed, and the hours of this week). The existing blocks are unchanged and every existing dashboard looks as before: the new block appears in the **Add block** list of the Dashboard settings and only shows on a dashboard when an administrator adds it. The tiles take their colours from the theme variables (primary, secondary, info, warning), so they follow the brand colours of the site.
+
+**How a new block is added (for the next blocks).** A class `appLms/models/DashboardBlock<Name>Lms.php` (a plugin can supply it under `Features/appLms/models`), a template `templates/standard/layout/appLms/dashboard/<name>/<name>.html.twig`, a migration that adds the line to `dashboard_blocks` and its texts to the Language management (modules `dashboardsetting` and `dashboard`), and the style. Nothing else.
+
+**Where.** `appLms/models/DashboardBlockProgressLms.php`, `templates/standard/layout/appLms/dashboard/progress/progress.html.twig`, `Migrations/Version20261027000300.php`, `templates/standard/style/base.css` (block "coloured tiles").
+
+**Database.** The migration adds one line to `dashboard_blocks` and 7 texts (English) to the Language management; it changes nothing when they exist. **Audit log.** None. **Texts.** "My progress" and its description (module dashboardsetting), the four tile labels (module dashboard).
+
+**Go-live.** Run the migrator as usual; then the block is in the Add block list.
+
+**Tested.** On this machine (the migration was applied with its SQL, the migrator command line did not run here): the block is in the Add block list, with its name, description and the four widths; added to a copy of a dashboard through the settings screen and saved; the copy, assigned to the admin only, showed the four tiles with the right figures (9 in progress, 7 completed, 7 subscribed, 10 h 10 min this week = 23 courses, as the chart block counts); the copy was deleted afterwards. **Not tested:** the migrator itself, phone width of the tiles, a learner with no courses.
+
+---
+
 ## 2026-10-27 — Dashboard settings: the edit screen of a dashboard in the new look
 
 **What.** Settings > Dashboard > Edit (a dashboard's layout): a header with the way back to the list; a bar (kept in view while scrolling) with "Add block", the width of the new block and **Save changes**; the blocks drawn in the width they take on the learner dashboard (full, three quarters, half, a quarter), so the page shows the layout; each block is a small card with a drag handle, its name and description, a **Settings** button that opens its fields (folded by default, before: all forms open in one long list), and a remove button. "Type: 4-col" is now **Width on the dashboard: Full width / Three quarters / Half width / A quarter**. A block that is just added opens its settings. Everything is saved the same way as before (same fields, same request): a layout saved in the new view opens in the old one and the other way round. **The old view stays:** `...&legacy=1` (link "Use the old view" on the new page, "Use the new view" on the old one). Also: the list page shows the badge "Published" (the language text of the status reads "Pubblished"; the badge now uses its own word).

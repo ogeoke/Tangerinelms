@@ -86,8 +86,8 @@ class DashboardsettingsAdmController extends AdmController
             'templatePath' => getPathTemplate(),
         ];
 
-        //render view
-        $this->render('show', $data);
+        // the old view of the list stays available: index.php?r=adm/dashboardsettings/show&legacy=1
+        $this->render(FormaLms\lib\Get::req('legacy', DOTY_INT, 0) ? 'show_old' : 'show', $data);
     }
 
     public function edit()

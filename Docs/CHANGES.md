@@ -10,6 +10,14 @@ Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type
 
 ## 2026-10-26
 
+### Course Catalogue: new look (filter and search row, "Browse categories" card)
+- **What.** The catalogue page follows the new design: the catalogue tabs are pills in a white card (the active one in the LMS green); the green bar is replaced by a white row with the **Course filter** dropdown (All, E-learning, Classroom) on the left and, on the right, a rounded search box with a magnifier icon (*Search courses by name...*) and a green **Search** button; the category tree is in a white **Browse categories** card ("All courses" in light green with a green bar and a check mark, the other categories as a collapsible list with chevrons). Nothing changes in how the filter, the search and the tree work (same fields, same requests); the tree no longer uses the orange `#C84000` for the selected category but the LMS colour variables. On a phone the rows stack and the search box takes the whole width.
+- **Where.** `appLms/views/catalog/catalog.html.twig`, `appLms/views/catalog/partials/catalog_header.html.twig`, `Migrations/Version20261027000200.php`.
+- **Database.** Four texts in Language management (module *catalogue*): `_BROWSE_CATEGORIES`, `_COURSE_FILTER`, `_SEARCH_COURSES_BY_NAME`, `_SEARCH_BUTTON`.
+- **Audit log.** None. **Go-live.** Run the Migrations.
+- **Tested.** PHP and migration run locally. Looked at by the owner on screen and approved; the filter, the search and the tree were not changed in how they work.
+
+
 ### Event Manager: every event is in Manage Templates for every client, and the table is in the new look
 - **What.** (1) The 8 Proctoring and AI templates existed only for the platform, so a client's administrator did not see them in *Manage Templates*; they are now copied to every client. (2) The other events of the Event Manager were checked one by one: each has its template for the platform, but **14** (user created, modified, deleted, refused, password changed, node changed, course unsubscribe events …) were missing from the older clients; they are copied too. Templates a client already has are never touched. A client created later gets all of them as before. (3) The Event Manager table is in the new look: the *Platform* column no longer breaks "appLMS-A" over two lines (it is a green label that stays on one line), green header, hover line, green radio buttons and ticks, and it scrolls sideways on a phone.
 - **Where.** `lib/lib.plugineventnotifier.php` (registration also copies the template to the clients), `Migrations/Version20261026000500.php` (new, copies the missing templates), `appCore/modules/event_manager/event_manager.php` (look of the table).

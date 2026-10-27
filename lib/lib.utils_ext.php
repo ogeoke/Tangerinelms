@@ -1228,19 +1228,21 @@ if (!function_exists('is1GovImportedUsers')) {
 
 if (!function_exists('is1GovAccountLocked')) {
     /**
-     * On 1Gov, accounts and passwords are managed in Gov Workspace. Only a Super Administrator may still create
-     * users or reset passwords, and only for base users: never for a user imported from 1Gov (onegov_id set).
-     * Without $idst it answers for the current user (creating users, own-context screens).
+     * On 1Gov, accounts are managed in Gov Workspace.
+     * - With $idst: the user's password and sign-in details are locked when that user was imported from 1Gov
+     *   (core_user.onegov_id set), for everyone; any other user's password stays manageable by the admin.
+     * - Without $idst (creating or importing users): only a Super Administrator may do it.
      */
     function is1GovAccountLocked(?int $idst = null): bool
     {
         if (!is1Gov()) {
             return false;
         }
-        if (!isSuperAdmin()) {
-            return true;
+        if ($idst === null) {
+            return !isSuperAdmin();
         }
-        return $idst !== null && $idst > 0 && !empty(is1GovImportedUsers([$idst]));
+
+        return $idst > 0 && !empty(is1GovImportedUsers([$idst]));
     }
 }
 

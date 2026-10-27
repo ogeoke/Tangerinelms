@@ -33,7 +33,7 @@ $mask .= Lang::t('_USERS', 'standard') . ': <b>' . (int) $users_count . '</b>';
 
 $mask .= $_open_table;
 
-if (!is1GovAccountLocked()) { // passwords and sign-in are managed by Gov Workspace
+// passwords of users imported from 1Gov are refused server-side (multimod_action)
 $mask .= $_open_row . $_open_cell;
 $mask .= Form::getInputCheckbox('multimod_sel_password', 'multimod_sel[password]', 1, false, '');
 $mask .= $_close_cell . $_open_cell;
@@ -72,8 +72,6 @@ $mask .= Form::getInputCheckbox('multimod_sel_link_reset_password', 'multimod_se
 $mask .= $_close_cell . $_open_cell;
 $mask .= '&nbsp;' . '<b>' . Lang::t('_SEND_LINK_RESET_PASSWORD', 'register') . '</b>';
 $mask .= $_close_cell . $_close_row;
-
-}
 
 $mask .= $_open_row . $_open_cell;
 $mask .= Form::getInputCheckbox('multimod_sel_level', 'multimod_sel[level]', 1, false, '');

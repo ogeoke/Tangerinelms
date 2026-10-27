@@ -2651,7 +2651,7 @@ class UsermanagementAdmController extends AdmController
     public function changepwdTask()
     {
         //check permissions
-        if (!$this->permissions['mod_user'] || is1GovAccountLocked()) {
+        if (!$this->permissions['mod_user']) {
             $output = ['success' => false, 'message' => $this->_getErrorMessage('no permission')];
             echo $this->json->encode($output);
 

@@ -10,6 +10,18 @@ Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type
 
 ## 2026-10-26
 
+### New user popup (Organization chart tab): no more empty space under the tree
+- **What.** The tabs of the New user popup (Details, Organization chart) had a fixed minimum height of 500 px, so the Organization chart tab, whose tree needs about 300 px, showed a large empty area under it. The tabs now take the height of their content; the tree box has a height of 260 to 380 px with rounded corners and a light border; on a phone the popup no longer has a minimum width of 700 px.
+- **Where.** `templates/standard/style/base.css` (`.user-tab-container`, `#create_user_tab2 .folder_tree`).
+- **Database / audit / texts.** None. **Tested.** Not seen in the browser: open Dashboard > Quick actions > New user and switch between the tabs.
+
+### Add and Edit communication: new look
+- **What.** The two forms follow the new design: the page header (*Add communication* / *Edit communication* with a one-line explanation), one white **Communication settings** card, labels above fields, 42 px rounded fields (also the Category and Course dropdowns), the **Type** as three cards (*None*, *Upload file*, *SCORM*, each with its icon, the chosen one in light green), the language tab as a green underlined tab, the description editor with a single toolbar and no menu bar (the rest behind the "more" button; placeholder *Write your communication...*), **Date** and **Course** side by side, and the buttons under a thin line. Nothing changes in the fields, their names or what is saved. On a phone everything is one column.
+- **Where.** `appLms/admin/views/communication/add.html.twig`, `edit.html.twig`, `partials/comm_form_style.html.twig` (new: the styles and the editor settings of these two forms), `addons/tiny_mce/forma.js` (the same editor settings, used where that file is loaded).
+- **Database / audit / texts.** None (the page titles are plain English like the Mail Templates page).
+- **Tested.** Add communication looked at in the browser (phone width). **Not seen:** Edit communication and the wide-screen layout; saving a communication was not tried.
+
+
 ### Dashboard "User profile" popup: icons were blank, new look
 - **What.** The small empty box next to *Username* in Quick actions > User profile was the **View** button: its magnifier icon (and the icons on the profile cards inside the popup: last login, forum posts, uploaded files) are Lucide placeholders that arrive after the page was loaded, and nobody drew them. Now every Lucide placeholder that is added to the page later (a dialog, a tab, an ajax list) is drawn when it appears (`templates/standard/script/base.js`), so this is fixed everywhere, not only here; the dashboard script also draws the icons of this dialog itself. The button now says **View** next to its icon. The popup is in the new look: 42 px rounded fields with a green focus ring, a green View button, and the list of suggested usernames as a white rounded card with a light-green highlight and the typed letters in green instead of the browser-blue and yellow.
 - **Where.** `appCore/views/dashboard/user_status_dialog.php`, `appCore/views/dashboard/dashboard.js`, `templates/standard/script/base.js`, `templates/standard/style/base.css`.

@@ -266,3 +266,10 @@
     .tm-table--compact td:last-child { border-bottom: 1px solid #f3f4f6; }
     .tm-table--compact tbody tr:last-child td { border-bottom: 0; }
 }
+
+/* Skills without a competence */
+.tm-sub-h { font-size: 16px; font-weight: 600; margin: 28px 0 6px; color: #111827; }
+.tm-linkform { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 0; }
+.tm-linkform select { min-width: 220px; max-width: 360px; flex: 1 1 220px; padding: 6px 28px 6px 10px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 12.25px; background-color: #fff; }
+.tm-linkform .forma-button { padding: 5px 16px; font-size: 12px; }
+@media (max-width: 767px) { .tm-linkform { width: 100%; } .tm-linkform select { max-width: none; } .tm-linkform .forma-button { flex: 1 1 100%; } }

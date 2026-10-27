@@ -56,4 +56,37 @@ include __DIR__ . '/_nav.php';
         </table></div>
         </form>
     <?php endif; ?>
+
+    <h3 class="tm-sub-h"><?= $e($t('Skills without a competence')) ?></h3>
+    <p class="tm-hint"><?= $e($t('These skills were typed or imported from a CV by your employees, but no competence of your company stands for them (AI found none, or a suggestion was rejected). They do not count when employees are matched. If one of them matters, link it to a competence, or create the competence first.')) ?>
+        <a href="index.php?r=adm/competences/show"><?= $e($t('Open Competences to create one')) ?></a></p>
+    <?php if (!$unlinked): ?>
+        <p class="tm-empty"><?= $e($t('Every skill your employees have is linked to a competence.')) ?></p>
+    <?php else: ?>
+        <div class="tm-table-wrap"><table class="tm-table">
+            <thead><tr><th><?= $e($t('Skill')) ?></th><th><?= $e($t('Employees')) ?></th><th><?= $e($t('Link to a competence')) ?></th></tr></thead>
+            <tbody>
+            <?php foreach ($unlinked as $key => $u): ?>
+                <tr>
+                    <td><strong><?= $e($u['name']) ?></strong></td>
+                    <td><?= (int)$u['employees'] ?></td>
+                    <td class="tm-actions">
+                        <form method="post" action="index.php?r=adm/talentmarketplace/linkskill" class="tm-linkform">
+                            <input type="hidden" name="token" value="<?= $e($token) ?>"><?= \Plugin\TalentMarketplace\Support\Csrf::signatureField() ?>
+                            <input type="hidden" name="skill_key" value="<?= $e($key) ?>">
+                            <label class="tm-sr" for="tm-link-<?= $e(md5($key)) ?>"><?= $e($t('Competence for {skill}', ['{skill}' => $u['name']])) ?></label>
+                            <select id="tm-link-<?= $e(md5($key)) ?>" name="competence_id" required>
+                                <option value=""><?= $e($t('Choose a competence')) ?></option>
+                                <?php foreach ($competences as $c): ?>
+                                    <option value="<?= (int)$c['id'] ?>"><?= $e($c['name']) ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                            <button type="submit" class="forma-button forma-button--active"><?= $e($t('Link')) ?></button>
+                        </form>
+                    </td>
+                </tr>
+            <?php endforeach; ?>
+            </tbody>
+        </table></div>
+    <?php endif; ?>
 </div>

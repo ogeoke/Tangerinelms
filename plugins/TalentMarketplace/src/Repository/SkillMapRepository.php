@@ -54,6 +54,36 @@ class SkillMapRepository extends SqlRepository
         );
     }
 
+    /** @return array [skill_key => status] of the rows that exist for the given keys */
+    public function statuses(array $skillKeys): array
+    {
+        $keys = array_values(array_unique(array_filter($skillKeys, 'strlen')));
+        if (!$keys) {
+            return [];
+        }
+        $out = [];
+        foreach ($this->rows('SELECT skill_key, status, id_competence FROM tm_skill_map WHERE skill_key IN (' . implode(',', array_map([$this, 'q'], $keys)) . ')' . TenantScope::andWhere()) as $row) {
+            $out[(string)$row['skill_key']] = ['status' => (string)$row['status'], 'competence' => $row['id_competence'] === null ? 0 : (int)$row['id_competence']];
+        }
+
+        return $out;
+    }
+
+    /** An administrator links a skill to a competence by hand: it counts for matching at once. An earlier row (a guess of AI, a "no competence") is replaced. */
+    public function link(string $skillKey, int $competenceId, int $by): void
+    {
+        if ($skillKey === '' || $competenceId <= 0) {
+            return;
+        }
+        if (in_array($skillKey, $this->known([$skillKey]), true)) {
+            $this->exec('UPDATE tm_skill_map SET id_competence = ' . $competenceId . ", status = 'approved', source = 'manual', confidence = 1, approved_by = " . $by
+                . ' WHERE skill_key = ' . $this->q($skillKey) . TenantScope::andWhere());
+
+            return;
+        }
+        $this->add($skillKey, $competenceId, 1.0, 'manual', 'approved', $by);
+    }
+
     /** @return array the AI suggestions waiting for an HR administrator */
     public function suggestions(int $limit = 100): array
     {

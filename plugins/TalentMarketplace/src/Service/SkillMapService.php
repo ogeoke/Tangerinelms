@@ -64,6 +64,44 @@ class SkillMapService
     }
 
     /**
+     * The skills of this tenant's employees that stand for NO competence of the LMS: no competence has that name, no approved link points to one (AI found none,
+     * or an administrator rejected the suggestion). They are listed for HR, who can link one to a competence or create the competence first. A suggestion that
+     * waits for approval is not listed here (it is in the suggestions).
+     *
+     * @return array [skill_key => ['name' => the skill as typed (the most common spelling), 'employees' => how many employees have it]], the most common first
+     */
+    public function unlinked(int $limit = 300): array
+    {
+        $exact = $this->competences->idsByNormalisedName();
+        $spellings = [];
+        $people = [];
+        $result = sql_query('SELECT s.skill_name, s.user_idst FROM core_user_skill s JOIN core_user u ON u.idst = s.user_idst WHERE 1 = 1' . TenantScope::lmsAnd('core_user', 'u'));
+        while ($result && ($row = sql_fetch_assoc($result))) {
+            $key = SkillKey::normalize((string)$row['skill_name']);
+            if ($key === '' || isset($exact[$key])) {
+                continue;
+            }
+            $spellings[$key][(string)$row['skill_name']] = ($spellings[$key][(string)$row['skill_name']] ?? 0) + 1;
+            $people[$key][(int)$row['user_idst']] = true;
+        }
+        $rows = $this->map->statuses(array_keys($spellings));
+        $out = [];
+        foreach ($spellings as $key => $names) {
+            $row = $rows[$key] ?? null;
+            if ($row !== null && ($row['status'] === 'suggested' || ($row['status'] === 'approved' && $row['competence'] > 0))) {
+                continue;
+            }
+            arsort($names);
+            $out[$key] = ['name' => (string)array_key_first($names), 'employees' => count($people[$key])];
+        }
+        uasort($out, static function (array $a, array $b): int {
+            return [$b['employees'], strtolower($a['name'])] <=> [$a['employees'], strtolower($b['name'])];
+        });
+
+        return array_slice($out, 0, $limit, true);
+    }
+
+    /**
      * The skills of this tenant's employees that have no competence yet (no exact name, no row), for HR's "Match skills" button.
      *
      * @return array [skill_key => the skill as typed]

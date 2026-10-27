@@ -233,6 +233,8 @@ class TalentmarketplaceAdmController extends AdmController
         $this->render('skills', [
             'suggestions' => $suggestions,
             'pending' => count($service->pendingSkills()),
+            'unlinked' => $service->unlinked(),
+            'competences' => (new CompetenceRepository())->all(),
             'aiAvailable' => (new AiAssist())->available(),
             'token' => Csrf::token(),
             'message' => $this->message(),
@@ -245,7 +247,22 @@ class TalentmarketplaceAdmController extends AdmController
         $this->need('manage', true);
         $service = new SkillMapService();
         $stored = $service->suggest($service->pendingSkills(AiAssist::BATCH * 3), $this->userId());
-        \Util::jump_to('index.php?r=adm/talentmarketplace/skills&msg=' . ($stored === null ? 'noai' : 'suggested'));
+        \Util::jump_to('index.php?r=adm/talentmarketplace/skills&msg=' . ($stored === null ? 'noai' : ($stored > 0 ? 'suggested' : 'nosuggestion')));
+    }
+
+    /** an administrator links a skill that no competence stands for to one competence of the LMS */
+    public function linkskill()
+    {
+        $this->need('manage', true);
+        $key = (string)($_POST['skill_key'] ?? '');
+        $competenceId = (int)($_POST['competence_id'] ?? 0);
+        $service = new SkillMapService();
+        if ($competenceId <= 0 || !(new CompetenceRepository())->exists($competenceId) || !isset($service->unlinked()[$key])) {
+            \Util::jump_to('index.php?r=adm/talentmarketplace/skills&msg=notlinked');
+        }
+        (new SkillMapRepository())->link($key, $competenceId, $this->userId());
+        Audit::record('talent.skill_linked', 'A skill was linked to a competence', 'talent.skill_link', 'skill_map', $competenceId, ['Competence id' => (string)$competenceId]);
+        \Util::jump_to('index.php?r=adm/talentmarketplace/skills&msg=skilllinked');
     }
 
     public function decideskill()
@@ -449,6 +466,9 @@ class TalentmarketplaceAdmController extends AdmController
             'decided' => Text::t('The decision was saved and the employee was notified.'),
             'notdecided' => Text::t('The decision could not be saved.'),
             'suggested' => Text::t('The suggestions are below. Approve the ones that are right.'),
+            'nosuggestion' => Text::t('AI found no competence in your company for these skills. They are listed below under "Skills without a competence": link one to a competence, or create the competence first in Competences.'),
+            'skilllinked' => Text::t('The skill is linked to the competence. It now counts when employees are matched.'),
+            'notlinked' => Text::t('The skill could not be linked. Choose a competence and try again.'),
             'noai' => AiAssist::unavailableMessage(),
             'skilldone' => Text::t('Saved.'),
             'settingsaved' => Text::t('The settings were saved.'),

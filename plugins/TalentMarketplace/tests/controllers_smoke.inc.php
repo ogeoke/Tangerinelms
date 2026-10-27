@@ -226,3 +226,17 @@ while ($rs && ($row = sql_fetch_row($rs))) { $statuses[] = $row[0]; }
 check('skills: two ticked suggestions are approved together, and it is audited once', $statuses === ['approved', 'approved'] && array_slice($audit, $beforeAudit) === ['talent.skill_links_decided']);
 $run($adm, 'savesettings', [], ['talentmarketplace_enabled' => 'on', 'talentmarketplace_ai_wording' => 'on', 'talentmarketplace_self_threshold' => '60', 'talentmarketplace_weight_self' => '50', 'talentmarketplace_weight_unknown' => '50', 'talentmarketplace_explain_per_hour' => '20', 'talentmarketplace_explain_days' => '60']);
 check('settings: saving is audited', in_array('talent.settings_updated', $audit, true));
+
+// ---- skills that no competence stands for: listed for HR, who can link one by hand
+sql_query("INSERT INTO core_user_skill (user_idst, skill_name, skill_level, source) VALUES (2, 'Zig lang', 'novice', 'manual'), (3, 'Zig lang', 'intermediate', 'manual')");
+[$out] = $run($adm, 'skills');
+check('skills: a skill no competence stands for is listed with its number of employees', strpos($out, 'Skills without a competence') !== false && strpos($out, 'Zig lang') !== false && preg_match('/Zig lang.*?<td>2<\/td>/s', $out) === 1);
+[, $url] = $run($adm, 'linkskill', [], ['skill_key' => 'zig lang', 'competence_id' => 999]);
+check('skills: a competence that is not the tenant\'s cannot be chosen', strpos((string)$url, 'notlinked') !== false);
+$beforeAudit = count($audit);
+[, $url] = $run($adm, 'linkskill', [], ['skill_key' => 'zig lang', 'competence_id' => 1]);
+check('skills: HR links it to a competence, and it is audited', strpos((string)$url, 'skilllinked') !== false && in_array('talent.skill_linked', array_slice($audit, $beforeAudit), true));
+[$out] = $run($adm, 'skills');
+check('skills: once linked it is no longer listed as without a competence', strpos($out, 'value="zig lang"') === false);
+[, $url] = $run($adm, 'linkskill', [], ['skill_key' => 'not a skill of anybody', 'competence_id' => 1]);
+check('skills: a skill nobody has cannot be linked', strpos((string)$url, 'notlinked') !== false);

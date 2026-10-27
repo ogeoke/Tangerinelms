@@ -8,6 +8,20 @@ Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type
 
 ---
 
+## 2026-10-27 — Learner dashboard: new block "Due soon"
+
+**What.** A fourth new block, offered in the **Add block** list of the Dashboard settings (nothing existing changes; it only shows on a dashboard when an administrator adds it): what is coming up for the learner in the **next 30 days**, soonest first, 5 lines by default (1 to 10 in the block's settings): the **end date of the e-learning courses** the learner is subscribed to or taking, the **days of the classroom sessions** the learner is enrolled in, and the **skills (competences) that expire** (date of the last assignment plus the validity of the competence). Each line has an icon, the name, the kind and date, and a coloured label: red for today and tomorrow, amber up to a week ("In 3 days"), blue later (the date). Courses and sessions open the course. With nothing due: "Nothing is due in the next 30 days." Certificates that expire are not in this block: the platform keeps no expiry date for certificates.
+
+**Where.** `appLms/models/DashboardBlockDuesoonLms.php`, `templates/standard/layout/appLms/dashboard/duesoon/duesoon.html.twig`, `Migrations/Version20261027000600.php`, `templates/standard/style/base.css` (block "due soon").
+
+**Database.** The migration adds one line to `dashboard_blocks` and 12 English texts to the Language management (modules `dashboardsetting` and `dashboard`); it changes nothing when they exist. The block only reads. **Audit log.** None. **Texts.** The block's name, description, the field labels, "Today", "Tomorrow", "In [days] days", "Course ends", "Classroom session", "Skill expires", "Nothing is due in the next 30 days."
+
+**Go-live.** Run the migrator as usual.
+
+**Tested.** On this machine (the migration was applied with its SQL): the block is in the Add block list with its name, description and fields; added to a copy of a dashboard through the settings screen and saved; with three temporary test records (a classroom session tomorrow, a course ending in 3 days, a skill expiring in 7 days) the copy, assigned to the admin only, showed the three lines in the right order with red and amber labels and links to the right courses; after the test records were removed (a session day that I added, and the end date and expiry that I had set and put back to empty) it showed "Nothing is due in the next 30 days."; the copy was deleted. **Not tested:** a line with a long course name on a phone, more than 5 lines, the dates in another language.
+
+---
+
 ## 2026-10-27 — Learner dashboard: new block "Continue learning"
 
 **What.** A third new block, offered in the **Add block** list of the Dashboard settings (nothing existing changes; it only shows on a dashboard when an administrator adds it): one large card for the **e-learning course in progress the learner was in last** (the latest session, else the first access), with the course name, "Last visit 33 hours ago", a progress bar with "x% complete" (the figure of the My Courses page) and a **Continue** button that opens the course. A learner without a course in progress sees a short invitation and a button "Browse the catalogue". The card is a row on a wide screen and wraps on a phone.

@@ -31,7 +31,7 @@ class MiddleareaAdmController extends AdmController
         $elements = explode(',', $list);
         $order = 1;
         foreach ($elements as $element) {
-            if (!sql_query('UPDATE ' . $this->table . " SET sequence = '$order' WHERE obj_index = '$element'")) {
+            if (!sql_query('UPDATE ' . $this->table . " SET sequence = '$order' WHERE obj_index = '" . sanitizeData($element) . "'")) {
                 echo 'false';
             }
             $order = $order + 1;

@@ -88,7 +88,12 @@ class AuthenticationManager
         $lastEnter = $user->getLastEnter();
         $saveUser = $this->saveUser($user);
 
-        Events::trigger('core.user.logged_in', ['user' => $user]);
+        Events::trigger('core.user.logged_in', [
+            'user' => $user,
+            // false while a second factor is still required (the OTP step raises the event again once verified)
+            'authenticated' => !$user->required2FA(),
+            'method' => is_string($plugin) && $plugin !== '' ? $plugin : 'password',
+        ]);
         Events::trigger('core.tiga.user_login', ['userIdst' => $user->getIdSt(),'lastEnter' => $lastEnter]);
 
         // User Login
@@ -125,7 +130,7 @@ class AuthenticationManager
         TrackUser::logoutSessionCourseTrack();
 
         \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->invalidate();
-        setcookie('tenant_data', '', time() - 3600, '/');
+        setcookie('tenant_data', '', ['expires' => time() - 3600, 'path' => '/', 'secure' => true, 'httponly' => true, 'samesite' => 'Lax']);
 
         if (!$isAnonymous) {
             \FormaLms\lib\Audit\AuditLog::record('User LogOut', [

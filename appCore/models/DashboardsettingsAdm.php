@@ -306,7 +306,7 @@ class DashboardsettingsAdm extends Model implements Accessible
         list($idst_list) = sql_fetch_row($re_query);
 
         if ($idst_list && is_string($idst_list)) {
-            return unserialize(($idst_list));
+            return unserialize($idst_list, ['allowed_classes' => false]);
         }
 
         return [];

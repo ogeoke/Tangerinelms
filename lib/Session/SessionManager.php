@@ -95,7 +95,7 @@ class SessionManager
                     break;
             }
 
-            $sessionStorage = new NativeSessionStorage([], $this->sessionHandler);
+            $sessionStorage = new NativeSessionStorage(['name' => 'TGSESSID'], $this->sessionHandler);
             $this->session = new Session($sessionStorage);
             if (!$this->session->isStarted()) {
                 $this->session->start();

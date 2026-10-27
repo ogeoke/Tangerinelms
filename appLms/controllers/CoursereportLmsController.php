@@ -1308,6 +1308,14 @@ class CoursereportLmsController extends LmsController
         echo $this->json->encode(['status' => $ok ? 200 : 500]);
     }
 
+    /**
+     * Per-session token authorising a test-track deletion link (HMAC, so it cannot be computed from the visible ids).
+     */
+    private function deleteTrackToken($idTest, $idUser, $numberTime): string
+    {
+        return hash_hmac('sha256', $idTest . '_' . $idUser . '_' . $numberTime, session_id());
+    }
+
     public function testreport()
     {
         // who may see the attempts of the learners: the people who may see the grade book (there was no check, and the numbers went into the query as sent)
@@ -1364,7 +1372,7 @@ class CoursereportLmsController extends LmsController
                 $date_attempt,
                 $score,
                 $retainAnswersHistory ? '<a class="ico-sprite subs_chart" href="index.php?r=lms/coursereport/testreview&id_test=' . $idTest . '&id_user=' . $idUser . '&number_time=' . $number_time . '&idTrack=' . $idTrack . '"><span>' . $lang->def('_STATISTICS') . '</span></a>' : '',
-                '<a class="ico-sprite subs_del" href="index.php?r=lms/coursereport/testreview&delete_track=' . md5($idTest . '_' . $idUser . '_' . $number_time) . '&id_test=' . $idTest . '&id_user=' . $idUser . '&number_time=' . $number_time . '&idTrack=' . $idTrack . '"><span>' . $lang->def('_DELETE') . '</span></a>',
+                '<a class="ico-sprite subs_del" href="index.php?r=lms/coursereport/testreview&delete_track=' . $this->deleteTrackToken($idTest, $idUser, $number_time) . '&id_test=' . $idTest . '&id_user=' . $idUser . '&number_time=' . $number_time . '&idTrack=' . $idTrack . '"><span>' . $lang->def('_DELETE') . '</span></a>',
             ];
 
             $tb->addBody($tableBodyArray);
@@ -1959,7 +1967,7 @@ class CoursereportLmsController extends LmsController
                 . Form::getButton('go_back', 'go_back', $lang->def('_UNDO'))
             );
 
-            $expected = md5($id_test . '_' . $id_user . '_' . $number_time);
+            $expected = $this->deleteTrackToken($id_test, $id_user, $number_time);
 
             if (hash_equals($expected, $delete)) {
                 $out->add(Form::getButton('delete_track_button', $lang->def('_DELETE_TEST_TRACK'), $lang->def('_DELETE_TEST_TRACK'), 'btn btn-default', 'data-toggle="modal" data-target="#delete_test_track_modal"', false, false)
@@ -1991,7 +1999,7 @@ class CoursereportLmsController extends LmsController
 
                                    event.preventDefault();
 
-                                   window.location.href = "index.php?r=lms/coursereport/testdelete&delete_track=' . md5($id_test . '_' . $id_user . '_' . $number_time) . '&id_test=' . $id_test . '&id_user=' . $id_user . '&number_time=' . $number_time . '&idTrack=' . $id_track . '";
+                                   window.location.href = "index.php?r=lms/coursereport/testdelete&delete_track=' . $this->deleteTrackToken($id_test, $id_user, $number_time) . '&id_test=' . $id_test . '&id_user=' . $id_user . '&number_time=' . $number_time . '&idTrack=' . $id_track . '";
                                });
 
 
@@ -2030,7 +2038,7 @@ class CoursereportLmsController extends LmsController
         $out = &$GLOBALS['page'];
         $out->setWorkingZone('content');
 
-        $expected = md5($id_test . '_' . $id_user . '_' . $number_time);
+        $expected = $this->deleteTrackToken($id_test, $id_user, $number_time);
 
         if (hash_equals($expected, $delete)) {
             $test_man = new GroupTestManagement();
@@ -2547,8 +2555,6 @@ class CoursereportLmsController extends LmsController
                         'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
                         'other_info' => ''
                     ]);
-                    echo $query_ins_report;
-
                     $re = sql_query($query_ins_report);
                 } else {
                     $query_upd_report = "

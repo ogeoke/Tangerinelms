@@ -609,7 +609,7 @@ function importCode_step2()
     } else {
         $path = '/appCore/';
 
-        $savefile = mt_rand(0, 100) . '_' . time() . '_' . $_FILES['file_import']['name'];
+        $savefile = mt_rand(0, 100) . '_' . time() . '_' . sanitize_filename($_FILES['file_import']['name']);
 
         if (!file_exists(_files_ . $path . $savefile)) {
             sl_open_fileoperations();

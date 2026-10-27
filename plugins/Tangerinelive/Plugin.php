@@ -42,7 +42,7 @@ class Plugin extends \FormaPlugin
             'name' => '_TANGERINELIVE',
             'idParent' => 'NULL',
             'ofPlatform' => 'alms',
-            'image' => '<i class="fa fa-video fa-fw"></i>'
+            'image' => '<i data-lucide="video"></i>'
         ];
         $menu_under = [
             'moduleName' => 'tangerinelive',

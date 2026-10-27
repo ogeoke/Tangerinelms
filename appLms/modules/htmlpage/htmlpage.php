@@ -263,7 +263,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         $path = '/appLms/htmlpages/';
         $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
         if ($file['name'] != '') {
-            $savefile = $idCourse . '_' . rand(0, 100) . '_' . time() . '_' . $file['name'];
+            $savefile = $idCourse . '_' . rand(0, 100) . '_' . time() . '_' . sanitize_filename($file['name']);
             if (!file_exists(_files_ . $path . $savefile)) {
                 sl_open_fileoperations();
                 if (!sl_upload($file['tmp_name'], $path . $savefile)) {

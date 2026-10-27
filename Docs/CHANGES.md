@@ -8,6 +8,25 @@ Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type
 
 ---
 
+## 2026-10-27 — Synchronised with tangerine-mssql (branch sync/tangerine-mssql)
+
+**What.** The branch `lms-prod` of `Zercom-Tech-Team/tangerine-mssql` (252 commits that this repository did not have) is merged into this repository. Our own UI work is kept. Main arrivals: the **Gamification** plugin, the tour system (driver and EnjoyHint files, `tours.js`), self-hosted Google fonts, `SafeFile` and the secret-config tools (`bin/config-secret`), security fixes (safe delete-track token in the grade book, safer postMessage origin, `sanitizeData` on the bonus score, template name check in SCORM), the application-logs screen, tenant scope for the Knowledge Repository, a cleaned-up repository (the unused `templates/modern` theme, QR/PDF examples and documentation folders are gone).
+
+**Kept as ours (conflicts decided).** Catalogue tree and its levels (`catalog.html.twig`: only the old tour lines of mssql were taken out), `style_override.css` (our 2,000+ lines kept; the real mssql changes and the settings "Utility tab" styles added on top), `base.js`, the grade-book drag order plus mssql's delete token, the certificate date format, the proctoring message listener, the whole **Knowledge AI Assistant plugin (version 2.0.2)**: mssql has a different, older line of it (1.5.2) with tenant scope, so none of its changes to this plugin were taken.
+
+**Where.** About 9,400 files; real changes outside `vendor`, `templates/modern` and `plugins/Gamification` are listed by `git diff --stat origin/master`.
+
+**Database.** mssql adds `Migrations/Version20261021000001.php` (adds a nullable `tenant_id` to `core_deleted_user` and `learning_courseuser_deleted`, skipped when the column exists). Tested on a copy of the two tables: it works, the 778 and 40 archived rows keep an empty tenant. This site already had the column in `learning_courseuser_deleted`. Run the migrator on the live server as usual.
+
+**Audit log.** Reviewed: all 217 audit events of this repository are still there; two come from mssql: `User Created` (a user created by 1Gov single sign-on, `lib/OneGov/OneGovAuthService.php`) and `Deleted Data Purged` (`bin/purge_deleted.php`). `AuditLog.php` was not changed by mssql. The AI audit document check (`plugins/KnowledgeAssistant/tests/core/aicore.php`) passes. **Texts.** The AI texts check (`tests/texts.php`) passes: 484 + 802 + 247 texts.
+
+**Go-live.** Do not deploy before the points in the pull request description are checked.
+
+**Decisions.** Knowledge AI Assistant: ours kept. Gamification: the `lms-prod` copy is kept (branch `feature/gamification` merged with this one). `dev.php`: mssql's `.htaccess` and `web.config` taken (no `dev.php`).
+
+**Tested.** Syntax of 420 changed PHP files; logged in as the admin: 11 admin pages and 5 learner pages open without errors (dashboard, Manage Users, Competences, Company roles, plugin manager, Administrator profile, Gamification, settings, Dashboard settings, catalogue with our tree, certificates, communications); no missing style or script on the catalogue page. **Not tested:** MSSQL parts, the new tours, saving in each form.
+
+---
 ## 2026-10-27 — Administrators: Admin Insights permission shown; Courses, Locations and Add in the new look
 
 **What.** (1) **Fix:** on Administrator Profile > Edit the **Admin Insights (AI)** tab was empty, so the permission to see Admin Insights could not be given to a profile. It now lists the "View" permission (the plugin model had no permission list, and the page did not look for the model inside a plugin folder). (2) Administrators management > **Courses**: the three choices (All courses / all courses in catalogue / Select) are choice cards; the tabs (Courses, Curricula, Course Catalogue), the category tree, the search row (with a Search button) and the lists are in the new look; Cancel is outlined like on the other pages. (3) **Search boxes** above lists (Locations and the same widget elsewhere) are full width with the magnifier inside. (4) Administrator Profile > users: **Add** with the new icon.

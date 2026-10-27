@@ -47,12 +47,10 @@ class CartLmsController extends LmsController
 
     protected function checkCartTransaction($id_trans, $cart_id)
     {
-        $req_code = md5($id_trans . $cart_id);
-        $ses_code = md5($this->session->get('cart_transaction') . $this->session->get('cart_id'));
+        $req_code = hash('sha256', $id_trans . '|' . $cart_id);
+        $ses_code = hash('sha256', $this->session->get('cart_transaction') . '|' . $this->session->get('cart_id'));
 
-        $res = ($req_code === $ses_code ? true : false);
-
-        return $res;
+        return hash_equals($ses_code, $req_code);
     }
 
     public function getPaypalUrl()
@@ -105,10 +103,6 @@ class CartLmsController extends LmsController
 
         if (!isset($GLOBALS['orig_post'])) {
             return false;
-        }
-
-        if ($debug) {
-            file_put_contents('paypal.txt', print_r($_POST, true) . print_r($_GET, true), FILE_APPEND);
         }
 
         $url_parsed = parse_url($this->getPaypalUrl());

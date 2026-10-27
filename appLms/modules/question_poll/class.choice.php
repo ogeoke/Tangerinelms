@@ -144,7 +144,7 @@ class Choice_QuestionPoll extends QuestionPoll
             $ins_query = '
 			INSERT INTO ' . $GLOBALS['prefix_lms'] . "_pollquest
 			( id_poll, id_category, type_quest, title_quest, sequence, page ) VALUES
-			( 	'" . $id_poll . "',
+			( 	'" . (int) $id_poll . "',
 				'" . $id_category . "',
 				'" . $this->getQuestionType() . "',
 				'" . $title_quest . "',

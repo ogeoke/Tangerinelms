@@ -8,6 +8,20 @@ Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type
 
 ---
 
+## 2026-10-27 — Learner dashboard: new block "My skills"
+
+**What.** A fifth new block, offered in the **Add block** list of the Dashboard settings (nothing existing changes; it only shows on a dashboard when an administrator adds it): the learner's **skills (competences)**, 5 by default (1 to 12 in the block's settings). A skill that a **company role of the learner asks for** is shown with a bar and "75 of 80 required", green when the asked score is reached, blue from 70%, amber below, and the **biggest gaps come first** (a skill the role asks for and the learner does not have yet shows "0 of 80 required"). A skill without a requirement shows its score only ("Score 75", no bar: the scale of such a score is not known) and a skill of the kind "obtained or not" shows "Achieved". With no skills: "Your skills will appear here once you earn them." The new draft dashboard "Modern dashboard (draft)" of this machine got the block after Due soon.
+
+**Where.** `appLms/models/DashboardBlockMyskillsLms.php`, `templates/standard/layout/appLms/dashboard/myskills/myskills.html.twig`, `Migrations/Version20261027000700.php`, `templates/standard/style/base.css` (block "my skills").
+
+**Database.** The migration adds one line to `dashboard_blocks` and 9 English texts to the Language management (modules `dashboardsetting` and `dashboard`); it changes nothing when they exist. The block only reads (competences of the learner, and the requirements of the roles the learner belongs to). **Audit log.** None. **Texts.** The block's name, description, the field labels, "[got] of [required] required", "Score [got]", "Achieved", "Your skills will appear here once you earn them."
+
+**Go-live.** Run the migrator as usual.
+
+**Tested.** On this machine (the migration was applied with its SQL): the block is in the Add block list with its name, description and fields; added to the draft dashboard through the settings screen and saved; the draft, shown to the admin only for a few minutes and then put back to draft with no assignment, showed two skills asked by the admin's role ("Backend Dev 0 of 80 required", "Software Testing 0 of 50 required", amber bars) and two without requirement ("Score 75", "Score 65"). **Not tested:** a skill whose requirement is reached (green) or at 70% to 99% (blue), a skill of the kind "obtained or not", phone width, a learner with no skills.
+
+---
+
 ## 2026-10-27 — Learner dashboard: a draft "Modern dashboard" made in the Dashboard settings; level card fix
 
 **What.** In the Dashboard settings (not in the code) a new dashboard **"Modern dashboard (draft)"** was made with Clone from the current default and the four new blocks were added beside all the existing ones, in this order: Welcome, **My level and badges**, **My progress**, **Continue learning** and **Due soon** (half width each, side by side), Courses, the course charts, Certificates and Messages, Calendar and News, Communications and Announcements. It is a **draft assigned to nobody**: learners and the current default dashboard are unchanged. To look at it, open Settings > Dashboard, press the user icon of that dashboard, choose yourself, and open the learner view; to put it live, set it as default (to go back, set the previous one as default again). Because it is data, it exists in the database of this machine only; on another site it is made the same way (Clone, Add block, order). Also fixed: the card "My level and badges" showed its level and its badges one below the other on a wide screen (the theme's box rule won over its grid); it is two columns again.

@@ -1801,14 +1801,21 @@ class UserProfileViewer
       return '<div class="p-3"><h4>Your Courses</h4><p>Courses content goes here...</p></div>';
   }
   
+  /**
+   * A user who never signed in has no last access date (empty or a zero date): say so instead of showing 1 January 1970.
+   */
+  private function formatLastEnter($value)
+  {
+      $time = empty($value) || strpos((string)$value, '0000-00-00') === 0 ? false : strtotime($value);
+
+      return $time > 0 ? date('F j, Y g:i A', $time) : 'Never';
+  }
+
   private function renderPersonalInfo()
   {
       $viewer = $this->getViewer();
       $edit_mode = $this->_user_profile->editMode();
-      $lastenter = date(
-          'F j, Y g:i A',
-          strtotime($this->user_info[ACL_INFO_LASTENTER])
-      );
+      $lastenter = $this->formatLastEnter($this->user_info[ACL_INFO_LASTENTER]);
       
     $edit_html = '';
     if ($edit_mode) {
@@ -2743,7 +2750,7 @@ class UserProfileViewer
           ? getLastEnter()
           : $this->user_info[ACL_INFO_LASTENTER];
 
-    $lastenter = date('F j, Y g:i A', strtotime($lastenter));
+    $lastenter = $this->formatLastEnter($lastenter);
 
     $html .= '</div></div>'; // /row
 

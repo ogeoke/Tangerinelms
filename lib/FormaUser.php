@@ -973,8 +973,8 @@ class FormaUser
             $lastLoginIp = $du->getLastLoginIp();
 
             if ($lastLoginIp !== $currentIp) {
+                // only recorded here: the new-device notice is sent once the sign-in is complete (see LoginDeviceNotifier)
                 $du->setLastLoginIp($currentIp);
-                sendLoginNotification($du->getIdSt(), $currentIp);
             }
         }
 

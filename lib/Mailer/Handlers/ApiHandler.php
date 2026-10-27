@@ -9,6 +9,10 @@ namespace FormaLms\lib\Mailer\Handlers;
  */
 class ApiHandler
 {
+    /** Used when mail_api_url / mail_api_sender are missing or empty in config.php, so 1Gov mail never depends on them. */
+    public const DEFAULT_URL = 'https://email-sender-api.1gov.ng/send/withAttachment';
+    public const DEFAULT_SENDER = '1govng';
+
     private $url;
     private $sender;
     /** @var callable fn(string $url, array $fields): array{0:int,1:string} => [http status, transport error] */
@@ -16,8 +20,8 @@ class ApiHandler
 
     public function __construct(?string $url, ?string $sender, ?callable $transport = null)
     {
-        $this->url = trim((string) $url);
-        $this->sender = $sender;
+        $this->url = trim((string) $url) ?: self::DEFAULT_URL;
+        $this->sender = $sender ?: self::DEFAULT_SENDER;
         $this->transport = $transport ?: [self::class, 'curlPost'];
     }
 

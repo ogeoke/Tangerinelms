@@ -628,7 +628,7 @@ class FormaMailer extends PHPMailer
     {
         $api = new ApiHandler(
             \FormaLms\lib\Get::cfg('mail_api_url', ''),
-            \FormaLms\lib\Get::cfg('mail_api_sender', $sender)
+            \FormaLms\lib\Get::cfg('mail_api_sender', '')
         );
         // send the rendered message (template + footer), same content SMTP delivers
         $error = $api->send($recipient, $subject, $this->Body ?: $body, $attachments);

@@ -2,7 +2,61 @@
 (function () {
     'use strict';
     document.addEventListener('DOMContentLoaded', function () {
-        // the vacancy list of HR: search, sort by a heading, pages, the menu of a row (everything else works without this script)
+        // tables marked tm-paged show their rows in pages: rows per page (remembered), Previous, page numbers, Next, and "Showing x - y of z"
+        Array.prototype.forEach.call(document.querySelectorAll('table.tm-paged'), function (table) {
+            var rows = Array.prototype.slice.call(table.tBodies[0].rows);
+            var wrap = table.closest('.tm-table-wrap') || table.parentNode;
+            var foot = document.createElement('div');
+            foot.className = 'tm-listfoot';
+            foot.innerHTML = '<p class="tm-showing"></p><div class="tm-pager"></div>';
+            wrap.parentNode.insertBefore(foot, wrap.nextSibling);
+            var showing = foot.querySelector('.tm-showing');
+            var pager = foot.querySelector('.tm-pager');
+            var key = 'tmSize_' + (table.id || 'table');
+            var size = 10;
+            try { size = parseInt(window.localStorage.getItem(key), 10) || 10; } catch (err) { size = 10; }
+            var page = 1;
+            var sizes = [5, 10, 25, 50];
+            var render = function () {
+                var pages = Math.max(1, Math.ceil(rows.length / size));
+                page = Math.min(Math.max(page, 1), pages);
+                var from = (page - 1) * size;
+                var to = Math.min(from + size, rows.length);
+                rows.forEach(function (row, i) { row.style.display = i >= from && i < to ? '' : 'none'; });
+                showing.textContent = table.getAttribute('data-template').replace('{from}', rows.length ? from + 1 : 0).replace('{to}', to).replace('{total}', rows.length);
+                var label = table.getAttribute('data-rows');
+                var html = '<label class="tm-pager-size">' + label + ' <select aria-label="' + label + '">';
+                sizes.forEach(function (n) { html += '<option value="' + n + '"' + (n === size ? ' selected' : '') + '>' + n + '</option>'; });
+                html += '</select></label><nav class="tm-pager-nav" aria-label="' + table.getAttribute('data-label') + '">';
+                html += '<button type="button" data-go="' + (page - 1) + '"' + (page <= 1 ? ' disabled' : '') + ' aria-label="' + table.getAttribute('data-prev') + '">&lsaquo;</button>';
+                var shown = [];
+                for (var i = 1; i <= pages; i++) {
+                    if (i === 1 || i === pages || Math.abs(i - page) <= 1) { shown.push(i); }
+                }
+                var last = 0;
+                shown.forEach(function (n) {
+                    if (n - last > 1) { html += '<span class="tm-pager-gap" aria-hidden="true">&hellip;</span>'; }
+                    html += '<button type="button" data-go="' + n + '"' + (n === page ? ' class="is-current" aria-current="page"' : '') + '>' + n + '</button>';
+                    last = n;
+                });
+                html += '<button type="button" data-go="' + (page + 1) + '"' + (page >= pages ? ' disabled' : '') + ' aria-label="' + table.getAttribute('data-next') + '">&rsaquo;</button></nav>';
+                pager.innerHTML = html;
+                table.dispatchEvent(new CustomEvent('tm-page', { bubbles: true }));
+            };
+            pager.addEventListener('click', function (event) {
+                var go = event.target.closest('button[data-go]');
+                if (go && !go.disabled) { page = parseInt(go.getAttribute('data-go'), 10); render(); }
+            });
+            pager.addEventListener('change', function (event) {
+                if (event.target.tagName === 'SELECT') {
+                    size = parseInt(event.target.value, 10) || 10;
+                    try { window.localStorage.setItem(key, String(size)); } catch (err) { /* a private window: the choice is not kept */ }
+                    page = 1;
+                    render();
+                }
+            });
+            render();
+        });        // the vacancy list of HR: search, sort by a heading, pages, the menu of a row (everything else works without this script)
         var list = document.getElementById('tm-vacancies');
         if (list) {
             var rows = Array.prototype.slice.call(list.tBodies[0].rows);
@@ -104,7 +158,9 @@
                 Array.prototype.forEach.call(bulk.querySelectorAll('[data-needs-selection]'), function (b) { b.disabled = n === 0; });
                 if (all) { all.checked = n > 0 && n === picks.length; all.indeterminate = n > 0 && n < picks.length; }
             };
-            if (all) { all.addEventListener('change', function () { picks.forEach(function (p) { p.checked = all.checked; }); refresh(); }); }
+            // "select all" means the rows on the page that is shown
+            if (all) { all.addEventListener('change', function () { picks.forEach(function (p) { if (p.closest('tr').style.display !== 'none') { p.checked = all.checked; } }); refresh(); }); }
+            bulk.addEventListener('tm-page', function () { if (all) { all.checked = false; all.indeterminate = false; } });
             picks.forEach(function (p) { p.addEventListener('change', refresh); });
             refresh();
         }

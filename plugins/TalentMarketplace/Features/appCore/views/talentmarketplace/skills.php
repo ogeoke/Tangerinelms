@@ -36,7 +36,7 @@ include __DIR__ . '/_nav.php';
             <button type="submit" name="decision" value="approve" class="forma-button forma-button--active" data-needs-selection disabled><?= $e($t('Approve selected')) ?></button>
             <button type="submit" name="decision" value="reject" class="forma-button forma-button--border" data-needs-selection disabled><?= $e($t('Reject selected')) ?></button>
         </div>
-        <div class="tm-table-wrap"><table class="tm-table">
+        <div class="tm-table-wrap"><table class="tm-table tm-paged" id="tm-suggestions"<?= Text::pagerAttrs('Showing {from} - {to} of {total} suggestions.') ?>>
             <thead><tr><th class="tm-check"><input type="checkbox" id="tm-select-all" aria-label="<?= $e($t('Select all')) ?>" title="<?= $e($t('Select all')) ?>"></th><th><?= $e($t('Skill')) ?></th><th><?= $e($t('Suggested competence')) ?></th><th><?= $e($t('Confidence')) ?></th><th></th></tr></thead>
             <tbody>
             <?php foreach ($suggestions as $s): ?>
@@ -63,7 +63,7 @@ include __DIR__ . '/_nav.php';
     <?php if (!$unlinked): ?>
         <p class="tm-empty"><?= $e($t('Every skill your employees have is linked to a competence.')) ?></p>
     <?php else: ?>
-        <div class="tm-table-wrap"><table class="tm-table">
+        <div class="tm-table-wrap"><table class="tm-table tm-paged" id="tm-unlinked"<?= Text::pagerAttrs('Showing {from} - {to} of {total} skills.') ?>>
             <thead><tr><th><?= $e($t('Skill')) ?></th><th><?= $e($t('Employees')) ?></th><th><?= $e($t('Link to a competence')) ?></th></tr></thead>
             <tbody>
             <?php foreach ($unlinked as $key => $u): ?>

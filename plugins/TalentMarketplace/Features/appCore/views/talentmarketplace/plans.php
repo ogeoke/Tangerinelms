@@ -33,7 +33,7 @@ include __DIR__ . '/_nav.php';
     <?php if (!$items): ?>
         <p class="tm-empty"><?= $e($t('Nobody has chosen a course yet.')) ?></p>
     <?php else: ?>
-        <div class="tm-table-wrap"><table class="tm-table">
+        <div class="tm-table-wrap"><table class="tm-table tm-paged" id="tm-plans"<?= Text::pagerAttrs('Showing {from} - {to} of {total} courses chosen.') ?>>
             <thead><tr>
                 <th><?= $e($t('Employee')) ?></th>
                 <th><?= $e($t('Course')) ?></th>
@@ -54,7 +54,7 @@ include __DIR__ . '/_nav.php';
                             <?= $e($i['competence_name']) ?>
                         <?php else: ?>-<?php endif; ?>
                     </td>
-                    <td><?= $e(substr((string)$i['added_at'], 0, 10)) ?></td>
+                    <td><?= $e(strtotime((string)$i['added_at']) ? date('j M Y', strtotime((string)$i['added_at'])) : '') ?></td>
                     <td>
                         <?php if ($i['enrolment_status'] === null): ?>
                             <span class="tm-badge tm-badge--submitted"><?= $e($t('Not enrolled yet')) ?></span>

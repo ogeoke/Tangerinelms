@@ -83,6 +83,16 @@ final class Text
         return trim($html);
     }
 
+    /** the attributes that make a table (class tm-paged) show its rows in pages: the sentence "Showing {from} - {to} of {total} ...", and the words of the buttons */
+    public static function pagerAttrs(string $template): string
+    {
+        $attr = static function (string $name, string $english): string {
+            return ' ' . $name . '="' . self::h(self::t($english)) . '"';
+        };
+
+        return $attr('data-template', $template) . $attr('data-rows', 'Rows per page') . $attr('data-label', 'Pages') . $attr('data-prev', 'Previous page') . $attr('data-next', 'Next page');
+    }
+
     /** an HTML-safe text */
     public static function h($value): string
     {

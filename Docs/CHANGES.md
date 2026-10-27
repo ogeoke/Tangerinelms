@@ -8,6 +8,22 @@ Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type
 
 ---
 
+## 2026-10-27 — Dashboard settings: the edit screen of a dashboard in the new look
+
+**What.** Settings > Dashboard > Edit (a dashboard's layout): a header with the way back to the list; a bar (kept in view while scrolling) with "Add block", the width of the new block and **Save changes**; the blocks drawn in the width they take on the learner dashboard (full, three quarters, half, a quarter), so the page shows the layout; each block is a small card with a drag handle, its name and description, a **Settings** button that opens its fields (folded by default, before: all forms open in one long list), and a remove button. "Type: 4-col" is now **Width on the dashboard: Full width / Three quarters / Half width / A quarter**. A block that is just added opens its settings. Everything is saved the same way as before (same fields, same request): a layout saved in the new view opens in the old one and the other way round. **The old view stays:** `...&legacy=1` (link "Use the old view" on the new page, "Use the new view" on the old one). Also: the list page shows the badge "Published" (the language text of the status reads "Pubblished"; the badge now uses its own word).
+
+**Where.** `appCore/views/dashboardsettings/edit.html.twig`, `new-block-form.html.twig`, `block-form.html.twig` (new look); `edit_old.html.twig`, `new-block-form_old.html.twig`, `block-form_old.html.twig` (the previous pages, new files, unchanged apart from asking the old form for a new block); `appCore/controllers/DashboardsettingsAdmController.php` (`edit()` and `getBlockTypeForm()` pick the view from `legacy`); `show.html.twig` (badge word); `templates/standard/style/base.css` (block "Dashboard settings: the edit screen").
+
+**To go back for good:** revert the commit of this entry.
+
+**Database.** None. **Audit log.** None (same save request as before). **Texts.** English texts in the template: "Dashboard layout", the explanation, "Add block", "Save changes", "Back to the list", "Settings", "Width on the dashboard", the four width names. The field labels (for example "Welcome message (translation key)") are still the language texts of the Language management.
+
+**Go-live.** Deploy; hard refresh (Ctrl+F5).
+
+**Tested.** In the browser as the admin, on a copy of a dashboard (made with Clone, deleted afterwards; your four dashboards were not touched): the page shows the saved layout, a block opens its settings, the width choice, adding three blocks (full, half, a quarter), typing a title, **Save changes**, reload (everything kept, and the same in the old view), removing a block and changing a width, save and reload; 375 px width. **Not tested:** moving a block by dragging (my test tool cannot drag in small steps; the sortable is set up with the handle), uploading an image in a block's settings, a dashboard with every block type filled in.
+
+---
+
 ## 2026-10-27 — Dashboard settings: the list of dashboards in the new look
 
 **What.** Settings > Dashboard (the list of learner dashboards): page header with a short explanation, a "Create a new dashboard" button with an icon, the table in a white card with a calm search box, the status as a **Published / Draft** badge, the default dashboard with a star and "Set as default" for the others, and Clone, Edit, User assignment and Delete as four small icon buttons in one **Actions** column (before: four wide columns). The small window of the inline edit (click a name, description or status) has the new look. On a phone every dashboard is a small card with its buttons. **The old view stays:** `index.php?r=adm/dashboardsettings/show&legacy=1`, with a "Use the old view" link on the new page and a "Use the new view" link on the old one. To go back for good: revert the commit of this entry (the old view file `show_old.html.twig` is the previous page unchanged).

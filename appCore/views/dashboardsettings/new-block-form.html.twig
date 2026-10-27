@@ -6,17 +6,15 @@
      data-type="{{ block.type }}"
      data-action="{{ block.registeredActions | join(',') }}" data-first-insert="true">
     <div class="dashboard__content">
-        <button class="dashboard__remove js-remove-block" data-block="{{ block.postData.block }}-{{ index }}"></button>
+        <div class="db-head">
+    <span class="db-handle" title="Drag to move" aria-hidden="true"><i data-lucide="grip-vertical"></i></span>
+    <div class="db-titles">
         <div class="dashboard__title">{{ Lang_translate('_'~block.postData.block|upper,'dashboardsetting') }}</div>
-        {#
-            <div class="dashboard__image">
-            <img src="{{ block.templatePath }}static/images/dashboard-placeholder/{{ block.postData.block }}-placeholder.jpg"
-                 class="dashboard__image">
-            </div>
-        #}
-
-        <div class="dashboard__description">{{ Lang_translate('_'~block.postData.block|upper,'dashboardsetting') }}</div>
-
+        <div class="dashboard__description">{{ Lang_translate('_'~block.postData.block|upper~'_DESCRIPTION','dashboardsetting') }}</div>
+    </div>
+    <button type="button" class="db-toggle js-toggle-settings" aria-expanded="false"><i data-lucide="sliders-horizontal"></i> Settings</button>
+    <button type="button" class="dashboard__remove js-remove-block" data-block="{{ block.postData.block }}-{{ index }}" title="Remove this block" aria-label="Remove this block"><i data-lucide="x"></i></button>
+</div>
         <div class="dashboard__info">
             {% if block.registeredActions | length > 0 %}
                 <div class="dashboard__infoBlock">
@@ -24,10 +22,8 @@
                     <div class="dashboard__infoContainer dashboard__enabledActions">
                         <div class="dashboard__elx">
                             {% for action in block.registeredActions %}
-                                <label class="d-block" style="display:block;">
-                                    <input name="enabledActions[{{ loop.index0 }}]"
-                                        type="checkbox" value="{{ action }}"
-                                        {% if action in block.enabledActions %}checked{% endif %} />{{ Lang_translate('_'~block.postData.block|upper~'_'~action|upper,'dashboardsetting') }}
+                                <label class="d-block">
+                                    <input name="enabledActions[{{ loop.index0 }}]" type="checkbox" value="{{ action }}" {% if action in block.enabledActions %}checked{% endif %} /> {{ Lang_translate('_'~block.postData.block|upper~'_'~action|upper,'dashboardsetting') }}
                                 </label>
                             {% endfor %}
                         </div>

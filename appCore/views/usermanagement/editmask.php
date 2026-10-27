@@ -35,6 +35,7 @@ if (!$is_editing) {
 
 if (is1GovAccountLocked($is_editing ? (int)$idst : null)) {
     // passwords and sign-in are managed by Gov Workspace
+    echo '<div class="alert alert-info py-2 mb-2" role="note">This user is managed in Gov Workspace. Their password and sign-in details cannot be changed here.</div>';
 } elseif ($is_editing) {
     echo Form::getPassword(Lang::t('_NEW_PASSWORD', 'register'), 'new_password', 'new_password', 255, '');
     echo Form::getPassword(Lang::t('_RETYPE_PASSWORD', 'register'), 'new_password_confirm', 'new_password_confirm', 255, '');

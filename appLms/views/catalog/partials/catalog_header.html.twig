@@ -88,9 +88,19 @@
     /* a small round bullet before every category (the indent of a child comes first) */
     .cat-card .treeview .list-group-item::before { content: ""; flex: 0 0 auto; width: 7px; height: 7px; margin-right: 10px; border-radius: 50%; background: var(--color-primary); opacity: .75; }
     .cat-card .treeview .list-group-item.node-selected::before { background: currentColor; opacity: 1; }
-    .cat-card .treeview .indent { order: -1; }
-    .cat-card .treeview .expand-icon, .cat-card .treeview .node-icon { order: 3; margin-left: auto; color: #374151; }
-    .cat-card .treeview .indent { padding-left: 14px; }
+    /* the empty placeholder icons of the tree took 24 px on the rows without sub categories, so their text did not line up with the others: only the arrow of a row that has sub categories is kept, at the right */
+    #treeview1 .list-group-item > span.icon, #treeview1 .list-group-item > span.indent { display: none !important; }
+    .cat-card .treeview .list-group-item > svg { order: 3; margin-left: auto; flex: 0 0 auto; width: 16px; height: 16px; color: #374151; stroke: currentColor; }
+    .cat-card .treeview .list-group-item.node-selected > svg { color: currentColor; }
+    /* the hierarchy: a category, a sub category and a sub sub category differ in indent, weight, size and bullet */
+
+    #treeview1 .list-group-item[data-level="0"] { padding-left: 12px !important; }
+    #treeview1 .list-group-item[data-level="1"] { padding-left: 26px !important; font-weight: 600; color: #111827; }
+    #treeview1 .list-group-item[data-level="2"] { padding-left: 50px !important; font-weight: 400; font-size: 13.5px !important; }
+    #treeview1 .list-group-item[data-level="3"] { padding-left: 74px !important; font-weight: 400; font-size: 13px !important; color: #6b7280; }
+    .cat-card .treeview .list-group-item[data-level="2"]::before { width: 6px; height: 6px; background: transparent; border: 1.5px solid var(--color-primary); box-sizing: border-box; opacity: 1; }
+    .cat-card .treeview .list-group-item[data-level="3"]::before { width: 9px; height: 2px; border-radius: 1px; margin-right: 8px; opacity: .6; }
+    .cat-card .treeview .list-group-item.node-selected::before { background: currentColor; border-color: currentColor; }
     @media only screen and (max-width: 767px) {
         .cat-filter-type { flex: 1 1 100%; }
         .cat-filter-type select { flex: 1 1 auto; }

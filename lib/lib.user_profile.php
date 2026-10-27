@@ -3947,12 +3947,11 @@ class UserProfileViewer
         } else {
           $first = false;
         }
-        $html .= '<a ' . ($info['days_ago'] <= 15 ? ' class="last_visit"' : '')
-          . 'href="' . $this->_url_man->getUrl($this->_varname_action . '=goprofile&id_user=' . $id) . '"'
-          . ' title="' . str_replace('[firstname]', $info['username'], $this->_lang->def('_GO_TO_PROFILE')) . ' '
-          . ($info['days_ago'] <= 15 ? str_replace('[days]', '15', $this->_lang->def('_NEW_VISIT')) : '') . '"><i>'
+        // a name, not a link: the page it led to was empty
+        $html .= '<span ' . ($info['days_ago'] <= 15 ? ' class="last_visit"' : '')
+          . ' title="' . ($info['days_ago'] <= 15 ? str_replace('[days]', '15', $this->_lang->def('_NEW_VISIT')) : '') . '"><i>'
           . $info['username']
-          . '</i></a>';
+          . '</i></span>';
       }
     } else {
       $html .= '<i class="text-muted">' . $this->_lang->def('_NO_PROFILE_VIEW') . '</i>';
@@ -4432,7 +4431,7 @@ class UserProfileViewer
       }
     } else {
       $line = [
-        ['colspan' => 5, 'value' => Lang::t('_NO_CONTENT', 'competences')],
+        ['colspan' => 7, 'value' => Lang::t('_NO_CONTENT', 'competences')],
       ];
       $tb->addBody($line);
     }

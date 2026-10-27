@@ -8,6 +8,19 @@ Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type
 
 ---
 
+## 2026-10-27 — Competences in the new look (lists)
+
+**What.** The Competences page follows the new look of the lists: the search panel (search box, Reset, "Also Show Children Node Content" check box in the green of the LMS), and the small windows that open when a cell is edited in a list (Typology and Type of a competence, the score in Competences > Users): white card with rounded corners and a shadow, a styled drop-down or input, a green **Save** and an outlined **Cancel**. The number in the green current-page square of every list pager is now in the middle of the square.
+
+**Where.** `templates/standard/style/base.css` only (new block "Competences" at the end, and the page-button rule of the pager). The same editor window is used by every list with editable cells, so they all get the new look.
+
+**Database.** None. **Audit log.** None (no behaviour change). **Texts.** None.
+
+**Go-live.** Deploy the file; if the old style shows, hard refresh (Ctrl+F5) because the file is cached.
+
+**Tested.** Competences list in the browser: pager number centred, search panel, Typology editor opens with the new look. **Not tested:** the Type editor and the score editor in Competences > Users (same style rules), phone width.
+
+---
 ## 2026-10-26
 
 ### Talent Marketplace: new look of the vacancy list (HR); wider "Develop" column on the Edit skills page
@@ -52,6 +65,24 @@ Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type
 - **Database.** None. **Audit log.** None. **Texts.** None.
 - **Go-live.** Install or update the plugin in the Plugin Manager (activation adds the learner menu members); run the Migrations of the CV import first (`Version20261008000001`, `20261009000001`, `20261010000001`, `20261010000002`).
 - **Tested.** In the browser as the god admin (acting as the employee too): settings, vacancy create/publish, role-changed notice, match, apply, shortlist/select/decline with e-mail in Mailpit, places, AI draft and explanation with a pretend AI and the allowance fallback, phone layout. Unit and integration tests pass. **Not tested:** a second company, the AI Usage screen, dark mode, a non-admin account, MSSQL.
+
+### Manage Users: lists and profile popup in the new look
+- **What.** (1) **The three lists** (Manage Users, Incomplete Profile Users, Deleted Users, and every other list that uses the same data table) follow the new list design: the table in a bordered card with a light grey heading in small capitals, plain rows with a light divider and a light-green row under the pointer, no more alternate grey rows and no coloured sorted column, the sort arrow and the heading of the sorted column in the LMS green; the page buttons (*« Start ‹ Previous 1 2 Next › End »*) are small bordered buttons with the current page in green and the rows-per-page choice as a small dropdown; the *New user / More Actions / Select all pages, None* line is tidier; the **Advanced search** panel is a light grey card (it was a green block), with a 42 px search box and the Reset button. (2) **The Details popup of a user**: it fits the screen (at most 94% of its height, 980 px wide, with its own scroll inside, so the Close button is always visible and the dark layer no longer ends above a white band); the repeated *Dashboard > User Profile / User Profile* header inside it is hidden; **User statistics, Skills and Company roles** have light tables with a title bar, the long statistics table scrolls sideways inside the popup, and the *No content available* row of **Skills** spans all seven columns (it spanned five, so the headings Mandatory and Gap hung outside the table). (3) In *Community > Who have seen this profile* the names are plain labels, not links: the link led to an empty page.
+- **Fit and alignment (second pass).** On a window of about 1230 px the Incomplete Profile table was wider than its card, so the last columns (Registration date and the envelope) were outside it, with the scrollbar only at the bottom of the 25 rows. The cells are tighter, long headings wrap between words (*Profile completion (%)*, *Registeration date*), e-mail addresses and usernames stay on one line, and all columns now show at that width (Manage Users too, with its four action icons). The page buttons were not on one line with the texts next to them (the skin forced `display: block` on the pager); they are now one row, centred.
+- **Where.** `templates/standard/style/base.css` (end of the file: *Lists in the new look*, *Manage Users > Details popup*), `lib/lib.user_profile.php` (`colspan`, the chips of the community card).
+- **Database / audit / texts.** None.
+- **Tested.** In the browser: Manage Users (toolbar, search panel, table, pages), Incomplete Profile Users, Deleted Users, and the Details popup of Admin2 (profile tab, User statistics, Skills, Company roles; the visitor name is a span without link). Not tried: a phone, the Level/Email/Last access header filters, Reset, and the other pages that use the same table.
+- **Note for a browser that shows the old look.** `base.css` is loaded with a version number that did not change (`?v=4.0.2`); a browser that kept the old file needs a hard refresh (Ctrl+F5) once.
+
+
+### Course Catalogue: the levels of the categories are visible, and the arrows of the tree stay
+- **What.** (1) In *Browse categories* a category, a sub category and a sub sub category look different: each level is indented further (12, 26, 50 and 74 px), a category is in bold, the deeper levels are lighter and smaller, and the bullet changes with the level (a filled dot, a ring, a short dash). The page puts the level of every row on it (`data-level`, counted from the indents the tree draws, again whenever the tree changes). (2) The arrows of the tree (down for an open branch, right for a closed one) no longer disappear after the first click: the tree draws its arrows again at every click, as empty placeholders, and only the first drawing was turned into icons; now they are turned into icons again after each drawing. The arrow of the selected row is white on the green bar. (3) The rows without sub categories carried two empty icon placeholders of 12 px, so their text did not line up with the other rows; they are hidden. The theme file `templates/standard/static/style_override.css` forces `padding: 10px 15px !important` on every row of the tree (`#treeview1 .list-group-item`), so the new rules use the same selector and `!important`.
+- **Open and close by clicking the name.** A click anywhere on a category that has sub categories now opens or closes it (before, only the small 16 px arrow did, and clicking the name of the open category did nothing, so "All courses" could not be opened again by its name). The click presses the arrow of the row once the tree has redrawn itself. Tested end to end with real mouse clicks: All courses closed and opened by its name and by its arrow; General, Gen Cat3 and "testing" (three levels) selected with their courses loaded and opened; General closed; Health opened (its sub category appears); the Course filter (Classroom: 3 courses; All: back) and the search (asset: Asset Liability Management).
+- **Guide lines removed.** A first version drew thin vertical guide lines on the sub levels; they were painted inside each row at fixed places, so they jumped whenever the tree drew a row at another level (open, close, click). The indent and the bullets already show the level, so the lines are gone.
+- **Where.** `appLms/views/catalog/catalog.html.twig`, `appLms/views/catalog/partials/catalog_header.html.twig`.
+- **Database / audit / texts.** None.
+- **Tested.** In the browser: the tree with General opened (levels, indents, arrows kept, selected row). A first version that redrew the icons from the observer looped forever and froze the page; it was found at once and replaced (icons are redrawn only after the tree's own events). Not tried: a sub sub category (three levels) on this data, and a phone.
+
 
 ### New user popup (Organization chart tab): no more empty space under the tree
 - **What.** The tabs of the New user popup (Details, Organization chart) had a fixed minimum height of 500 px, so the Organization chart tab, whose tree needs about 300 px, showed a large empty area under it. The tabs now take the height of their content; the tree box has a height of 260 to 380 px with rounded corners and a light border; on a phone the popup no longer has a minimum width of 700 px.

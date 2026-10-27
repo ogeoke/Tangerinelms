@@ -206,3 +206,49 @@
 @media (min-width: 768px) {
     .tm-applicant-body { grid-template-columns: 1.8fr 1fr; }
 }
+
+/* Vacancy page of the employee: description and facts on top, match and courses on the left, the application on the right */
+.tm-vhead { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 2fr); gap: 20px; align-items: center; padding: 18px 24px; }
+.tm-vhead .tm-rich { font-size: 14px; }
+.tm-vhead .tm-rich p { margin: 0 0 6px; }
+.tm-vmeta { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; margin: 0; }
+.tm-vmeta-item { display: flex; align-items: center; gap: 12px; padding: 4px 18px; border-left: 1px solid #e5e7eb; color: #374151; }
+.tm-vmeta-item svg { flex: 0 0 auto; }
+.tm-vmeta-item dt { font-size: 12.25px; color: #6b7280; font-weight: 400; }
+.tm-vmeta-item dd { margin: 2px 0 0; font-size: 15px; color: #111827; font-weight: 500; }
+.tm-dgrid { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.tm-dmain, .tm-dside { min-width: 0; }
+.tm-explain h3, .tm-requirements-list h3, .tm-courses h3, .tm-apply h3 { font-size: 16px; font-weight: 600; margin: 0 0 12px; color: #111827; }
+.tm-match-big { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 14px; margin: 0 0 6px; }
+.tm-match-pct { font-size: 28px; font-weight: 700; color: var(--color-primary, #006D43); line-height: 1; }
+.tm-match-label { font-size: 16px; font-weight: 600; color: #111827; }
+.tm-meter { height: 12px; margin: 8px 0 14px; }
+.tm-explain-text { font-size: 13px; line-height: 1.55; color: #374151; margin: 0 0 6px; }
+.tm-requirements-list .tm-table-wrap { border: 1px solid #e5e7eb; border-radius: 8px; background: #fff; }
+.tm-requirements-list .tm-table--compact th, .tm-requirements-list .tm-table--compact td { border-right: 1px solid #f3f4f6; }
+.tm-requirements-list .tm-table--compact th:last-child, .tm-requirements-list .tm-table--compact td:last-child { border-right: 0; }
+.tm-courses h4 { font-size: 15px; font-weight: 500; margin: 8px 0 6px; color: #111827; }
+.tm-courselist li { justify-content: flex-start; gap: 12px; padding: 8px 0; border-bottom: 0; }
+.tm-courselist .tm-course-name { flex: 0 1 auto; }
+.tm-courselist .tm-course-add { margin-left: auto; }
+.tm-apply-box { border: 1px solid #e5e7eb; border-radius: 8px; padding: 16px; margin-bottom: 18px; }
+.tm-apply-label { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 13px; margin-bottom: 10px; }
+.tm-apply-box textarea { width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 8px; font: inherit; font-size: 13px; resize: vertical; }
+.tm-check-row { display: flex; align-items: center; gap: 10px; font-size: 13px; margin: 18px 0 14px; padding-bottom: 16px; border-bottom: 1px solid #e5e7eb; }
+.tm-check-row input { accent-color: var(--color-primary, #006D43); width: 18px; height: 18px; }
+.tm-privacy { display: flex; gap: 12px; align-items: flex-start; font-size: 12.25px; color: #6b7280; }
+.tm-privacy svg { flex: 0 0 auto; color: #374151; }
+.tm-apply .forma-button--active { min-width: 120px; }
+@media (max-width: 1100px) {
+    .tm-vhead { grid-template-columns: 1fr; }
+    .tm-vmeta { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 0; }
+    .tm-vmeta-item:nth-child(odd) { border-left: 0; padding-left: 0; }
+}
+@media (max-width: 900px) {
+    .tm-dgrid { grid-template-columns: 1fr; }
+}
+@media (max-width: 767px) {
+    .tm-vhead { padding: 14px; }
+    .tm-courselist .tm-course-add { margin-left: 0; width: 100%; }
+    .tm-courselist .tm-course-add button { width: 100%; }
+}

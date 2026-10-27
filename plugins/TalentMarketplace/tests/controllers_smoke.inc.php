@@ -136,7 +136,7 @@ check('detail without consent: requirements shown, no pills, no apply form', str
 AiAssist::$generate = static function () { return 'You have none of the requirements confirmed yet, but nothing here counts against you.'; };
 [$out] = $run($lms, 'detail', ['id' => $sid], null, 4);
 check('detail for Cy: explanation, unknown items, courses that can help, an apply form', strpos($out, 'nothing here counts against you') !== false && strpos($out, 'Not known yet') !== false && strpos($out, 'SQL Basics') !== false && strpos($out, 'Power BI Intro') !== false && strpos($out, 'name="motivation"') !== false);
-check('detail: the AI note is shown when AI wrote the text', strpos($out, 'written by AI') !== false);
+check('detail: the AI note is shown when AI wrote the text', strpos($out, 'AI-written summary') !== false);
 check('detail: a course of tenant 7 and the closed course are not offered', strpos($out, 'Seven SQL') === false && strpos($out, 'Old SQL') === false);
 AiAssist::$generate = null;
 Settings::$override['talentmarketplace_ai_wording'] = 'off';
@@ -151,7 +151,7 @@ check('an unknown vacancy is "not found"', strpos((string)$url, 'notfound') !== 
 [$out, $url] = $run($lms, 'apply', [], ['id' => $sid, 'motivation' => '<b>please</b>', 'share_interests' => '1'], 4);
 check('Cy applies', strpos((string)$url, 'msg=applied') !== false);
 [$out] = $run($lms, 'detail', ['id' => $sid], null, 4);
-check('detail after applying: the status and the withdraw button, not the form', strpos($out, 'Withdraw my application') !== false && strpos($out, 'name="motivation"') === false);
+check('detail after applying: the status and the withdraw button, not the form', strpos($out, 'Withdraw application') !== false && strpos($out, 'name="motivation"') === false);
 [$out] = $run($lms, 'applications', [], null, 4);
 check('my applications: the status, the history, escaped', strpos($out, 'Received') !== false && strpos($out, '&lt;script&gt;') !== false && strpos($out, '<script>alert(1)') === false);
 [$out, $url] = $run($lms, 'apply', [], ['id' => $sid], 4);

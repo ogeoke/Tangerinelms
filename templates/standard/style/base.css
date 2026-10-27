@@ -4211,3 +4211,19 @@ form.ft-edit-popup button:first-of-type, form.ft-edit-popup button[type="submit"
 .dash-continue__percent { margin-top: 4px; font-size: 12px; font-weight: 600; color: var(--color-primary); }
 .dash-continue__button { display: inline-flex; align-items: center; gap: 6px; height: 42px; padding: 0 20px; border-radius: 10px; font-weight: 600; }
 .dash-continue__button svg { width: 18px; height: 18px; }
+
+/* Learner dashboard: due soon (block "Due soon"). A line is red from today to tomorrow, amber within a week, blue later; colours come from the theme variables */
+.dash-due { padding: 6px 8px; }
+.dash-due__row { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 10px; color: inherit; text-decoration: none; }
+a.dash-due__row:hover { background: color-mix(in srgb, var(--color-primary) 7%, #fff); }
+.dash-due__row + .dash-due__row { border-top: 1px solid #f3f4f6; }
+.dash-due__icon { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; flex: 0 0 auto; border-radius: 10px; background: color-mix(in srgb, var(--color-primary) 14%, #fff); color: color-mix(in srgb, var(--color-primary) 80%, #000); }
+.dash-due__icon--session { background: color-mix(in srgb, var(--color-info) 16%, #fff); color: color-mix(in srgb, var(--color-info) 70%, #000); }
+.dash-due__icon--skill { background: color-mix(in srgb, var(--color-warning) 20%, #fff); color: color-mix(in srgb, var(--color-warning) 45%, #000); }
+.dash-due__icon svg { width: 20px; height: 20px; }
+.dash-due__text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.dash-due__title { font-size: 14px; font-weight: 600; color: #111827; overflow-wrap: anywhere; }
+.dash-due__sub { font-size: 12px; color: #6b7280; }
+.dash-chip--danger { background: color-mix(in srgb, var(--color-error) 16%, #fff); color: color-mix(in srgb, var(--color-error) 70%, #000); }
+.dash-chip--info { background: color-mix(in srgb, var(--color-info) 16%, #fff); color: color-mix(in srgb, var(--color-info) 70%, #000); }
+.dash-due__row .dash-chip { flex: 0 0 auto; white-space: nowrap; }

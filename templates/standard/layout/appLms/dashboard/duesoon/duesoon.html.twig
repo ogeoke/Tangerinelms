@@ -1,0 +1,23 @@
+{% extends "base/base.html.twig" %}
+
+{% block content %}
+    {% import "helper/helper.html.twig" as helper %}
+
+    <div class="{{ helper.column_class(block.type)|trim }}">
+        <h4 class="dashboard-section-title">{% if block.data.title is empty %}{{ Lang_translate('_DASHBOARDBLOCKDUESOONLMS', 'dashboard') }}{% else %}{{ block.data.title }}{% endif %}</h4>
+        <div class="box dash-due">
+            {% if block.due.items|length %}
+                {% for item in block.due.items %}
+                    {% set tag = item.url ? 'a' : 'div' %}
+                    <{{ tag }} class="dash-due__row" {% if item.url %}href="{{ item.url }}"{% endif %}>
+                        <span class="dash-due__icon dash-due__icon--{{ item.kind }}"><i data-lucide="{{ item.icon }}"></i></span>
+                        <span class="dash-due__text"><span class="dash-due__title">{{ item.title }}</span><span class="dash-due__sub">{{ item.sub }} - {{ item.date }}</span></span>
+                        <span class="dash-chip dash-chip--{{ item.tone }}">{{ item.label }}</span>
+                    </{{ tag }}>
+                {% endfor %}
+            {% else %}
+                <div class="dashboard-empty-state">{{ Lang_translate('_DASHBOARD_NOTHING_DUE', 'dashboard') }}</div>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

@@ -4,7 +4,8 @@
 {% block content %}
     {% import "helper/helper.html.twig" as helper %}
     <div class="{{ helper.column_class(block.type)|trim }}">
-        <div class="box dashboard-calendar-card mt-5">
+        <h4 class="dashboard-section-title">{% if block.data.title is empty %}{{ Lang_translate('_DASHBOARDBLOCKCALENDARLMS','dashboard') }}{% else %}{{ block.data.title }}{% endif %}</h4>
+        <div class="box dashboard-calendar-card">
             <div class="box-body">
                 <!-- Modern Calendar Header -->
                 <div class="course-calendar-header">

@@ -28,7 +28,7 @@
 			</div>
 		{% else %}
 			{% if block.certificates and block.certificates|length > 0 %}
-				{% for certificate in block.certificates %}
+				{% for certificate in block.certificates|slice(0, 3) %}
 					<div class="box mb-15 pull-up">
 						<div class="box-body">
 							<div class="d-flex align-items-center justify-content-between">

@@ -6,17 +6,16 @@
 
 	<div class="{{ helper.column_class(block.type)|trim }}">
         <section class="dashboard-welcome">
-            <p class="dashboard-welcome__eyebrow">Hi {{ user.firstname ?? '' }}!</p>
             <h2>
                 {% if block.title is empty %}
-                    What do you want to Learn Today ?
+                    What do you want to learn today?
                 {% else %}
                     {{ block.title }}
                 {% endif %}
             </h2>
             <p>
                 {% if block.msg is empty %}
-                    Discover courses, track progress, and achieve your learning goals searmiessly.
+                    Discover courses, track progress, and achieve your learning goals seamlessly.
                 {% else %}
                     {{ block.msg | raw }}
                 {% endif %}

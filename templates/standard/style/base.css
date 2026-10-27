@@ -3988,3 +3988,41 @@ a:hover {
 .quick_search_form.navbar { justify-content: stretch; }
 .quick_search_form.navbar > nav.navbar { flex: 1 1 100%; width: 100%; max-width: 100%; padding: 0; }
 .navbar-form .input-group { display: flex !important; }
+.yui-dialog:not(.ev-dialog) .form_line_l:has(> input[type="checkbox"]) { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; }
+.yui-dialog:not(.ev-dialog) .form_line_l:has(> input[type="checkbox"]) input[type="checkbox"] { flex: 0 0 auto; width: 18px; height: 18px; margin: 0; accent-color: var(--color-primary); cursor: pointer; }
+.yui-dialog:not(.ev-dialog) .form_line_l:has(> input[type="checkbox"]) label { margin: 0; font-weight: 500; cursor: pointer; }
+/* the tabs of a page (Users / Company roles ...): on hover only the text turns green and a light line shows, no coloured box */
+.nav.nav-pills > li > a.nav-link:hover:not(.active), .nav.nav-pills > li:not(.active) > a.nav-link:hover { background: transparent !important; color: var(--color-primary) !important; border-bottom-color: #d1d5db !important; }
+.nav.nav-pills > li.active > a.nav-link:hover, .nav.nav-pills > li > a.nav-link.active:hover { background: transparent !important; color: var(--color-primary) !important; border-bottom-color: var(--color-primary) !important; }
+
+/* Learner dashboard: every block is a white card with the same corners, section titles in a readable size, "View all" as a plain green link, course cards whose text never runs under the picture,
+   no fixed empty heights */
+.dashboard-grid .box { border-radius: 12px; border: 1px solid #e5e7eb; box-shadow: none; }
+.dashboard-grid .box.bg-transparent, .dashboard-grid .box.no-shadow.bg-transparent { border: 0; }
+.dashboard-grid .box.bg-transparent .box-title { margin: 0; font-size: 16px; font-weight: 600; text-transform: none; letter-spacing: 0; color: #111827; }
+.dashboard-grid .box-controls .btn.btn-primary-light { padding: 0; border: 0; background: transparent !important; color: var(--color-primary) !important; font-size: 13px; font-weight: 600; box-shadow: none; }
+.dashboard-grid .box-controls .btn.btn-primary-light:hover { text-decoration: underline; }
+.dashboard-grid .dashboard-course-card { background-size: auto 78%; background-position: right 4px bottom; }
+.dashboard-grid .dashboard-course-card .box-body { padding-right: 92px; }
+.dashboard-grid .dashboard-course-card h4 { font-size: 15px; line-height: 1.35; }
+.dashboard-grid .dashboard-empty-state { margin: 0 !important; padding: 18px 12px; border: 0; background: #f9fafb !important; color: #6b7280; font-size: 13px; }
+.dashboard-grid .dashboard-welcome h2 { margin-top: 0; }
+@media (max-width: 767px) { .dashboard-grid .dashboard-course-card .box-body { padding-right: 84px; } }
+.dashboard-grid .box-controls .btn.btn-primary-light { font-family: inherit; line-height: 1.2; }
+.dashboard-grid #certificates-block .box.pull-up .box-body { padding: 12px 16px; }
+.dashboard-grid #certificates-block .box.pull-up .bg-primary { width: 56px !important; height: 56px !important; line-height: 56px; flex: 0 0 56px; }
+.dashboard-grid #certificates-block .box.pull-up .bg-primary [class^="icon-"] { font-size: 30px !important; line-height: 1; }
+.dashboard-grid #certificates-block .box.pull-up { margin-bottom: 10px !important; }
+/* Learner dashboard: every block has its title above the card, on the card's left edge (charts and calendar too) */
+.dashboard-grid .box.bg-transparent .box-header { padding-left: 0; padding-right: 0; }
+.dashboard-grid .dashboard-section-title { margin: 0 0 12px; font-size: 16px; font-weight: 600; text-transform: none; letter-spacing: 0; color: #111827; line-height: 1.5; }
+.dashboard-grid .dashboard-section-title + .box.h-p100 { height: calc(100% - 40px); }
+.dashboard-grid .dashboard-calendar-card .course-calendar-header__info { display: none; }
+.dashboard-grid .dashboard-calendar-card .course-calendar-header { justify-content: flex-start; margin-bottom: 12px; }
+.dashboard-grid .col-xl-5.mb-15, .dashboard-grid .col-xl-7.mb-15 { margin-bottom: 28px !important; }
+/* spacing: the same room between all blocks of the learner dashboard, title to card and card to the next title */
+.dashboard-grid > [class*="col-"] { margin-bottom: 28px; }
+.dashboard-grid > [class*="col-"] > .row { margin-bottom: 0; }
+.dashboard-grid .col-xl-5.mb-15, .dashboard-grid .col-xl-7.mb-15 { margin-bottom: 0 !important; }
+.dashboard-grid .box.bg-transparent.mb-20 { margin-bottom: 8px !important; }
+.dashboard-grid #certificates-block .box.pull-up:last-child { margin-bottom: 0 !important; }

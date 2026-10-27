@@ -1,4 +1,4 @@
-<div class="row">
+<div class="row dashboard-grid">
 {# {% if blocks.welcome %}
         {% include blocks.welcome.view with {'block': blocks.welcome } %}
     {% endif %}
@@ -29,11 +29,7 @@
 		</div>
 	{% endif %}
 
-    <div class="col-12 mt-100">
-        {% if tigaEnabled %}
-            {% include gamificationData.tigaView with {'gamificationData': gamificationData } %}
-        {% endif %}
-    </div>
+    {# the Tiga gamification block (points banner and leaderboard) is no longer shown on the dashboard; the Gamification pages of the menu stay #}
 
     {# <div class="col-12">
         {% if blocks.calendar %}

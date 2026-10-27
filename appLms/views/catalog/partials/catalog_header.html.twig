@@ -85,7 +85,10 @@
     .cat-card .treeview .list-group-item { border: 0; border-bottom: 1px solid #f3f4f6; border-radius: 0; padding: 10px 12px; font-size: 14px; color: #374151; background: transparent; cursor: pointer; position: relative; display: flex; align-items: center; }
     .cat-card .treeview .list-group-item:hover { background: #f9fafb !important; }
     .cat-card .treeview .list-group-item.node-selected { background: var(--color-primary-selected, #D6ECDC) !important; color: #111827 !important; font-weight: 600; border-bottom: 0; border-left: 4px solid var(--color-primary); border-radius: 4px; }
-    .cat-card .treeview .list-group-item.node-selected::after { content: ""; margin-left: auto; width: 18px; height: 18px; background: no-repeat center / contain url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23111827' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='M5 12.5l4.5 4.5L19 7.5'/></svg>"); }
+    /* a small round bullet before every category (the indent of a child comes first) */
+    .cat-card .treeview .list-group-item::before { content: ""; flex: 0 0 auto; width: 7px; height: 7px; margin-right: 10px; border-radius: 50%; background: var(--color-primary); opacity: .75; }
+    .cat-card .treeview .list-group-item.node-selected::before { background: currentColor; opacity: 1; }
+    .cat-card .treeview .indent { order: -1; }
     .cat-card .treeview .expand-icon, .cat-card .treeview .node-icon { order: 3; margin-left: auto; color: #374151; }
     .cat-card .treeview .indent { padding-left: 14px; }
     @media only screen and (max-width: 767px) {

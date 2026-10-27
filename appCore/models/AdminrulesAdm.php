@@ -395,8 +395,10 @@ class AdminrulesAdm extends Model
 
             $p = $folder_abspath . '/models/' . $mvc_name . 'Adm.php';
 
-            if (file_exists($folder_abspath . '/models/' . $mvc_name . $suffix . '.php')) {
-            require_once \FormaLms\lib\Forma::inc($folder_abspath . '/models/' . $mvc_name . $suffix . '.php');
+            // the model of a plugin lives in the plugin folder: Forma::inc gives the path of the file that is really used
+            $model_file = \FormaLms\lib\Forma::inc($folder_abspath . '/models/' . $mvc_name . $suffix . '.php');
+            if (file_exists($model_file)) {
+            require_once $model_file;
             }
 
             $class_name = $mvc_name . $suffix;

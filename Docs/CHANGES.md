@@ -8,6 +8,19 @@ Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type
 
 ---
 
+## 2026-10-27 — Administrators: Admin Insights permission shown; Courses, Locations and Add in the new look
+
+**What.** (1) **Fix:** on Administrator Profile > Edit the **Admin Insights (AI)** tab was empty, so the permission to see Admin Insights could not be given to a profile. It now lists the "View" permission (the plugin model had no permission list, and the page did not look for the model inside a plugin folder). (2) Administrators management > **Courses**: the three choices (All courses / all courses in catalogue / Select) are choice cards; the tabs (Courses, Curricula, Course Catalogue), the category tree, the search row (with a Search button) and the lists are in the new look; Cancel is outlined like on the other pages. (3) **Search boxes** above lists (Locations and the same widget elsewhere) are full width with the magnifier inside. (4) Administrator Profile > users: **Add** with the new icon.
+
+**Where.** `appCore/models/AdminrulesAdm.php` (`createPerm`), `plugins/AdminInsights/Features/appLms/admin/models/AdmininsightsAlms.php` (`getPerm`), `appCore/views/adminmanager/courses.php`, `classlocations.php`, `appCore/views/adminrules/admin_manage.php`, `templates/standard/style/base.css`.
+
+**Database.** None (the role `/lms/admin/admininsights/view` already existed). **Audit log.** None. **Texts.** None.
+
+**Go-live.** Deploy; hard refresh (Ctrl+F5). Then open Administrator Profile > Edit > Admin Insights (AI) and tick **View** for the profiles that may open Admin Insights.
+
+**Tested.** In the browser: the Admin Insights tab, Courses page (choices, Courses and Curricula tabs), Locations search. **Not tested:** saving the View permission, the Course Catalogue tab, the Edit popup of the Administrator Profile list (checkboxes), phone width.
+
+---
 ## 2026-10-27 — Company roles and form windows in the new look
 
 **What.** (1) Company roles: the search box is one white rounded field with the magnifier inside; "Assign users", "Delete selected" and the "Export as CSV / XLS" links use the new line icons instead of the old picture icons. (2) Gap analysis chart: thicker bars, bigger percentage and competence names so they can be read. (3) Every form window of the lists (Add / Edit of Groups in Company roles, and the other windows built the same way): white card with rounded corners and shadow, light title line, round close button, the language as an underlined tab, labels above the fields, Submit and Cancel on the right.

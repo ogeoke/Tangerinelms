@@ -8,13 +8,13 @@
     echo '<div class="std_block">'
             . Form::openForm('courses_association_form', 'index.php?r=adm/adminmanager/courses&id_user=' . $id_user)
             . Form::openElementSpace()
-            . '<div>'
-            . '<input id="all_courses" name="all_courses" type="radio" value="1" ' . ($all_courses == 1 ? 'checked="checked"' : '') . ' />'
-            . ' <label for="all_courses">' . Lang::t('_ALL_COURSES', 'adminmanager') . '</label>'
-            . '<input id="cat_courses" name="all_courses" type="radio" value="-1" ' . ($all_courses == -1 ? 'checked="checked"' : '') . ' />'
-            . ' <label for="cat_courses">' . Lang::t('_ALL_COURSES_IN_CATALOGUE', 'adminmanager') . '</label>'
-            . '<input id="sel_courses" name="all_courses" type="radio" value="0" ' . ($all_courses == 0 ? 'checked="checked"' : '') . ' />'
-            . ' <label for="sel_courses">' . Lang::t('_SELECT', 'adminmanager') . '</label><br /><br />'
+            . '<div class="am-choices">'
+            . '<label class="am-choice" for="all_courses"><input id="all_courses" name="all_courses" type="radio" value="1" ' . ($all_courses == 1 ? 'checked="checked"' : '') . ' />'
+            . ' <span>' . Lang::t('_ALL_COURSES', 'adminmanager') . '</span></label>'
+            . '<label class="am-choice" for="cat_courses"><input id="cat_courses" name="all_courses" type="radio" value="-1" ' . ($all_courses == -1 ? 'checked="checked"' : '') . ' />'
+            . ' <span>' . Lang::t('_ALL_COURSES_IN_CATALOGUE', 'adminmanager') . '</span></label>'
+            . '<label class="am-choice" for="sel_courses"><input id="sel_courses" name="all_courses" type="radio" value="0" ' . ($all_courses == 0 ? 'checked="checked"' : '') . ' />'
+            . ' <span>' . Lang::t('_SELECT', 'adminmanager') . '</span></label>'
             . '</div>'
             . Form::closeElementSpace()
             . Form::openElementSpace()
@@ -26,7 +26,7 @@
             . Form::closeElementSpace()
             . Form::openButtonSpace()
             . Form::getButton('save', 'save', Lang::t('_SAVE', 'adminmanager'))
-            . Form::getButton('undo', 'undo', Lang::t('_UNDO', 'adminmanager'))
+            . Form::getButton('undo', 'undo', Lang::t('_UNDO', 'adminmanager'), 'forma-button forma-button-v1')
             . Form::closeButtonSpace()
             . Form::closeForm()
     . '</div>';

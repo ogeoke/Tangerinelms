@@ -8,6 +8,21 @@ Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type
 
 ---
 
+## 2026-10-27 — Gamification plugin brought in from tangerine-mssql (branch feature/gamification)
+
+**What.** The new **Gamification** plugin (points, levels, badges, achievements, challenges, polls, quizzes, leaderboards, streaks, rewards, admin pages and learner pages, reports) is copied unchanged from the repository `Zercom-Tech-Team/tangerine-mssql`, branch `feat/gamification-empty-state-cards` (the newest gamification branch there; it holds the rebuild plus the empty-state cards). Work on it continues in this branch, `feature/gamification`.
+
+**Where.** `plugins/Gamification/` (474 files: `Plugin.php`, `src/`, `Features/appCore` and `Features/appLms` views, `assets/`, `db/mysqli` and `db/mssql` scripts, `tests/`). Nothing else in the platform was touched.
+
+**Database.** Created when the plugin is activated in the Plugin Manager (`db/mysqli/install.sql`, then the plugin's own schema installer). Nothing was run on any database yet.
+
+**Audit log.** Not reviewed yet: the plugin writes its own events; they must be checked and listed before go-live. **Texts.** Not reviewed yet.
+
+**Go-live.** Do not activate on the live server before the audit events and texts are reviewed and the plugin has been tested on the local copy.
+
+**Tested.** Only that all PHP files load without syntax errors. **Not tested:** activation on MySQL, the admin and learner pages, the tests of the plugin, the look against the LMS colours.
+
+---
 ## 2026-10-27 — Administrators: Admin Insights permission shown; Courses, Locations and Add in the new look
 
 **What.** (1) **Fix:** on Administrator Profile > Edit the **Admin Insights (AI)** tab was empty, so the permission to see Admin Insights could not be given to a profile. It now lists the "View" permission (the plugin model had no permission list, and the page did not look for the model inside a plugin folder). (2) Administrators management > **Courses**: the three choices (All courses / all courses in catalogue / Select) are choice cards; the tabs (Courses, Curricula, Course Catalogue), the category tree, the search row (with a Search button) and the lists are in the new look; Cancel is outlined like on the other pages. (3) **Search boxes** above lists (Locations and the same widget elsewhere) are full width with the magnifier inside. (4) Administrator Profile > users: **Add** with the new icon.

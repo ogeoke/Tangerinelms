@@ -1023,6 +1023,9 @@ class UsermanagementAdm extends Model implements Accessible
             }
         }
 
+        // same tenant scope as getUsersList(), so "all pages" never selects users the list does not show
+        $query .= (isSuperAdmin() ? '' : getTenantQuery('%adm_user', 'u', 'tenant_id', false));
+
         switch ($learning_filter) {
             case 'course':
                 $id_course = $this->session->get('idCourse');

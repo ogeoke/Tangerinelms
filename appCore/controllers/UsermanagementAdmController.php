@@ -3481,7 +3481,10 @@ class UsermanagementAdmController extends AdmController
         $arr_levels = $acl_man->getAdminLevels(); //index = idst; value = groupid;
         $levels = [];
         foreach ($arr_levels as $groupid_level => $idst_level) {
-            $levels[$groupid_level] = Lang::t('_DIRECTORY_' . $groupid_level, 'admin_directory');
+            // same levels the single create/edit forms offer to this admin
+            if ($this->_canUseLevel($groupid_level)) {
+                $levels[$groupid_level] = Lang::t('_DIRECTORY_' . $groupid_level, 'admin_directory');
+            }
         }
 
         $info = [
@@ -3601,6 +3604,22 @@ class UsermanagementAdmController extends AdmController
 
         if (isset($sel_properties['level'])) {
             $info->level = FormaLms\lib\Get::req('level', DOTY_STRING, '');
+
+            // an admin may only grant the levels the form offers, and never touch a Super Administrator
+            $touchesSuperAdmin = false;
+            if (!isSuperAdmin()) {
+                foreach (array_filter(array_map('intval', $users)) as $selectedIdst) {
+                    if ($acl_man->getUserLevelId($selectedIdst) === ADMIN_GROUP_GODADMIN) {
+                        $touchesSuperAdmin = true;
+                        break;
+                    }
+                }
+            }
+            if (!$this->_canUseLevel($info->level) || $touchesSuperAdmin) {
+                echo $this->json->encode(['success' => false, 'message' => $this->_getErrorMessage('no permission')]);
+
+                return;
+            }
         }
 
         if (!empty($field_properties)) {

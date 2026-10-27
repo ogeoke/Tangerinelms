@@ -252,3 +252,17 @@
     .tm-courselist .tm-course-add { margin-left: 0; width: 100%; }
     .tm-courselist .tm-course-add button { width: 100%; }
 }
+@media (max-width: 767px) {
+    /* the short requirements tables stay tables on a phone (they are only two or three columns) */
+    .tm-table--compact { display: table; width: 100%; }
+    .tm-table--compact thead { position: static; width: auto; height: auto; overflow: visible; clip: auto; display: table-header-group; }
+    .tm-table--compact tbody { display: table-row-group; }
+    .tm-table--compact tr { display: table-row; border: 0; border-radius: 0; margin: 0; padding: 0; background: transparent; }
+    .tm-table--compact th, .tm-table--compact td { display: table-cell; width: auto; text-align: left; padding: 8px 10px; border-bottom: 1px solid #f3f4f6; justify-content: normal; }
+    .tm-table--compact td[data-label]::before { content: none; }
+    .tm-table--compact td > * { overflow-wrap: normal; }
+}
+@media (max-width: 767px) {
+    .tm-table--compact td:last-child { border-bottom: 1px solid #f3f4f6; }
+    .tm-table--compact tbody tr:last-child td { border-bottom: 0; }
+}

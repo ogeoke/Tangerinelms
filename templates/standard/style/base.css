@@ -3828,6 +3828,9 @@ a:hover {
 .yui-dt { border: 1px solid #e5e7eb; border-radius: 10px; overflow-x: auto; background: #fff; }
 .yui-dt table { width: 100%; border-collapse: collapse; border: 0; }
 .yui-dt thead th, .yui-dt thead th.yui-dt-asc, .yui-dt thead th.yui-dt-desc, .yui-dt thead th.yui-dt-sortable:hover { background: #f9fafb !important; border: 0 !important; border-bottom: 1px solid #e5e7eb !important; padding: 0; vertical-align: middle; }
+/* Report results: the first heading row keeps the brand colour with light text (the report page sets it; the general table heading style above made it light on light) */
+.yui-dt table.table-view thead tr:first-child th { background: var(--color-primary) !important; color: var(--color-primary-text, #fff) !important; }
+.yui-dt table.table-view thead tr:first-child th .yui-dt-liner { color: inherit; }
 .yui-dt thead th .yui-dt-liner, .yui-dt thead th .yui-dt-label { white-space: normal !important; }
 .yui-dt thead th .yui-dt-liner { padding: 10px 7px; line-height: 1.25; }
 .yui-dt thead .yui-dt-label { overflow-wrap: break-word; }

@@ -239,6 +239,7 @@ class Report
 }
 
 //little class for filter box management
+if (!class_exists('ReportBox', false)) { // the other report class file may have declared it already (a plugin report loads both)
 class ReportBox
 {
     public $id = '';
@@ -292,7 +293,9 @@ class ReportBox
         return $output;
     }
 }
+}
 
+if (!class_exists('ReportSessionManager', false)) { // the other report class file may have declared it already (a plugin report loads both)
 class ReportSessionManager
 {
     public $data = null;
@@ -377,4 +380,5 @@ class ReportSessionManager
     private function initialize()
     {
     }
+}
 }

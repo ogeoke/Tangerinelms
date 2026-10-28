@@ -82,7 +82,7 @@ function check(string $what, bool $ok, $detail = ''): void
 // ---- the tables of the LMS the plugin reads, and the plugin's own (its real install script) ------
 
 $schema = <<<'SQL'
-DROP TABLE IF EXISTS tm_consent, tm_explanation, tm_plan_item, tm_skill_map, tm_application_event, tm_application, tm_opportunity_competence, tm_opportunity,
+DROP TABLE IF EXISTS tm_invitation, tm_key_role, tm_readiness, tm_consent, tm_explanation, tm_plan_item, tm_skill_map, tm_application_event, tm_application, tm_opportunity_competence, tm_opportunity,
   core_user, core_group, core_fncrole, core_fncrole_lang, core_fncrole_competence, core_group_members, learning_competence, learning_competence_lang,
   learning_competence_user, learning_competence_course, learning_course, learning_courseuser, core_user_skill, core_user_career_pref;
 CREATE TABLE core_user (idst INT PRIMARY KEY, userid VARCHAR(255), firstname VARCHAR(255), lastname VARCHAR(255), email VARCHAR(255), tenant_id INT NULL, valid TINYINT DEFAULT 1);
@@ -413,17 +413,6 @@ $vacancy = $opps->find($vid);
 $tenant(7);
 check('recommended: tenant 7 asking about a vacancy of the main site is shown nobody of the main site', array_intersect(array_column(array_column($rec->forVacancy($vacancy), 'person'), 'id'), [1, 2, 3, 4, 5, 6]) === []);
 $tenant(0);
-check('recommended: the invitation e-mail goes to the employee', (function () {
-    $sent = [];
-    \Plugin\TalentMarketplace\Service\Notifier::$mailer = static function ($to, $subject, $body) use (&$sent) {
-        $sent[] = $to;
-    };
-    $ok = (new \Plugin\TalentMarketplace\Service\Notifier())->invited(['name' => 'Eve Ito', 'email' => 'eve@example.com'], 'Analyst');
-    $bad = (new \Plugin\TalentMarketplace\Service\Notifier())->invited(['name' => 'No Mail', 'email' => ''], 'Analyst');
-    \Plugin\TalentMarketplace\Service\Notifier::$mailer = null;
-
-    return $ok && !$bad && $sent === ['eve@example.com'];
-})());
 
 // ---- the plugin's tables, scoped ---------------------------------------------------------------------------------------
 

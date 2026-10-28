@@ -24,7 +24,8 @@ class TalentPlanSummaryTask extends AbstractTask {
             try {
                 \Plugin\TalentMarketplace\Plugin::bootstrap();
                 $result = \Plugin\TalentMarketplace\Service\PlanSummary::run();
-                $response['message'] = 'Summaries sent: ' . $result['emails'] . ', courses: ' . $result['items'];
+                $roles = (new \Plugin\TalentMarketplace\Service\SuccessionService())->refreshAll();
+                $response['message'] = 'Summaries sent: ' . $result['emails'] . ', courses: ' . $result['items'] . ', key roles checked: ' . $roles;
             } catch (\Throwable $e) {
                 $response['success'] = false;
                 $response['message'] = 'Summary failed: ' . $e->getMessage();

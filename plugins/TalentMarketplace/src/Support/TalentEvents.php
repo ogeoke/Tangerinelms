@@ -12,6 +12,9 @@ require_once dirname(__DIR__, 4) . '/lib/lib.plugineventnotifier.php';
 final class TalentEvents
 {
     public const PLAN_SUMMARY = 'TalentPlanSummary';
+    public const INVITED = 'TalentInvited';
+    public const SUCCESSION_CHANGED = 'TalentSuccessionChanged';
+    public const NO_SUCCESSOR = 'TalentNoSuccessor';
 
     private const H2 = '<h2 style="margin:0 0 14px;font-size:20px;color:#1f2933;">';
     private const BODY = self::H2 . '[headline]</h2>[detail][facts][button_block]';
@@ -29,6 +32,41 @@ final class TalentEvents
                 'show_level' => 'godadmin,admin',
                 'code' => '_TALENT_PLAN_SUMMARY_TEXT',
                 'title' => 'Talent Marketplace: development plan summary',
+                'subject' => '[headline]',
+                'body' => self::BODY,
+            ],
+            self::INVITED => [
+                'class' => self::INVITED,
+                'name' => 'Talent Marketplace: an employee is invited to apply for a vacancy (to that employee)',
+                'platform' => 'lms-a', 'module' => 'talentmarketplace', 'section' => 'notify',
+                'recipients' => '_EVENT_RECIPIENTS_USER',
+                'show_level' => 'godadmin,admin,user',
+                'code' => '_TALENT_INVITED_TEXT',
+                'title' => 'Talent Marketplace: invitation to apply',
+                'subject' => '[headline]',
+                'body' => self::BODY,
+            ],
+            self::SUCCESSION_CHANGED => [
+                'class' => self::SUCCESSION_CHANGED,
+                'name' => 'Talent Marketplace: employees became ready (or less ready) for a key role (to the administrators)',
+                'platform' => 'lms-a', 'module' => 'talentmarketplace', 'section' => 'notify',
+                'recipients' => '_EVENT_RECIPIENTS_ADMINS',
+                'recipients_label' => ['_EVENT_RECIPIENTS_ADMINS', 'Administrators and Super-Administrators'],
+                'show_level' => 'godadmin,admin',
+                'code' => '_TALENT_SUCCESSION_CHANGED_TEXT',
+                'title' => 'Talent Marketplace: succession readiness changed',
+                'subject' => '[headline]',
+                'body' => self::BODY,
+            ],
+            self::NO_SUCCESSOR => [
+                'class' => self::NO_SUCCESSOR,
+                'name' => 'Talent Marketplace: a key role has nobody ready now (to the administrators)',
+                'platform' => 'lms-a', 'module' => 'talentmarketplace', 'section' => 'notify',
+                'recipients' => '_EVENT_RECIPIENTS_ADMINS',
+                'recipients_label' => ['_EVENT_RECIPIENTS_ADMINS', 'Administrators and Super-Administrators'],
+                'show_level' => 'godadmin,admin',
+                'code' => '_TALENT_NO_SUCCESSOR_TEXT',
+                'title' => 'Talent Marketplace: key role without a successor',
                 'subject' => '[headline]',
                 'body' => self::BODY,
             ],

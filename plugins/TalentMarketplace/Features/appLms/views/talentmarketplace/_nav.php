@@ -3,6 +3,7 @@ defined('IN_FORMA') or exit('Direct access is forbidden');
 $tmTabs = [
     'show' => [Plugin\TalentMarketplace\Support\Text::t('Vacancies'), 'index.php?r=lms/talentmarketplace/show'],
     'applications' => [Plugin\TalentMarketplace\Support\Text::t('My applications'), 'index.php?r=lms/talentmarketplace/applications'],
+    'path' => [Plugin\TalentMarketplace\Support\Text::t('Path to a role'), 'index.php?r=lms/talentmarketplace/path'],
     'plan' => [Plugin\TalentMarketplace\Support\Text::t('My development plan'), 'index.php?r=lms/talentmarketplace/plan'],
 ];
 ?>

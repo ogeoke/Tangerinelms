@@ -360,3 +360,25 @@ a.tm-rolelink:hover { text-decoration: underline; }
 .tm-recommended-row .tm-match-figure { margin: 0; white-space: nowrap; }
 .tm-recommended-skills { display: flex; flex-wrap: wrap; gap: 6px; }
 @media (max-width: 767px) { .tm-recommended-row { grid-template-columns: auto 1fr; } .tm-recommended-skills, .tm-recommended-row form, .tm-recommended-row .tm-match-figure { grid-column: 1 / -1; } }
+
+/* filters of the recommended list, invited marker, export bar, talent pool */
+.tm-recommended-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 8px 0 4px; }
+.tm-recommended-filter .tm-check { display: flex; flex: 1 1 100%; align-items: center; gap: 6px; white-space: normal; width: auto; }
+.tm-recommended-filter .tm-check input { width: auto; flex: none; margin: 0; }
+.tm-badge--invited { background: #e8f0fe; color: #1a4fa3; padding: 4px 10px; border-radius: 999px; font-size: 12px; white-space: nowrap; }
+.tm-exportbar { margin: 0 0 12px; text-align: right; }
+.tm-pool-role { margin-bottom: 20px; }
+.tm-pool-groups { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 12px; }
+.tm-pool-group h4 { margin: 0 0 8px; font-size: 14px; }
+.tm-pool-group--ready_now h4 { color: #1c6b34; }
+.tm-pool-group--ready_soon h4 { color: #8a5a00; }
+.tm-pool-group--developing h4 { color: #555; }
+.tm-pool-person { display: flex; justify-content: space-between; gap: 8px; padding: 8px 0; border-top: 1px solid #e5e7eb; }
+.tm-pool-add { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0; }
+@media (max-width: 767px) { .tm-pool-groups { grid-template-columns: 1fr; } .tm-exportbar { text-align: left; } }
+
+/* learning path to a role */
+.tm-path { list-style: none; margin: 12px 0; padding: 0; }
+.tm-path-step { padding: 12px 0; border-top: 1px solid #e5e7eb; }
+.tm-path-courses { margin: 8px 0 0 18px; padding: 0; }
+.tm-path-courses li { margin: 6px 0; }

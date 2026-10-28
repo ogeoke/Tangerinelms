@@ -96,13 +96,13 @@ class MatchService
     }
 
     /**
-     * The match of one employee with one vacancy.
+     * The match of one employee with one vacancy (or, with $requirements, with the competences of a company role).
      *
      * @return array opportunity, resolved, match, facts, summary, interest, rank, gaps (competence ids to close)
      */
-    public function evaluate(array $profile, array $opportunity, ?int $today = null): array
+    public function evaluate(array $profile, array $opportunity, ?int $today = null, ?array $requirements = null): array
     {
-        $reqs = $this->opportunities->requirements($opportunity['id']);
+        $reqs = $requirements ?? $this->opportunities->requirements($opportunity['id']);
         $names = $this->competences->names(array_column($reqs, 'id_competence'));
         $rows = [];
         foreach ($reqs as $r) {

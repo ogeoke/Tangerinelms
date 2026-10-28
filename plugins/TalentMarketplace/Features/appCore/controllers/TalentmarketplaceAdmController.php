@@ -6,6 +6,9 @@ use Plugin\TalentMarketplace\Ai\AiAssist;
 use Plugin\TalentMarketplace\Repository\ApplicationRepository;
 use Plugin\TalentMarketplace\Repository\CompanyRoleRepository;
 use Plugin\TalentMarketplace\Repository\CompetenceRepository;
+use Plugin\TalentMarketplace\Repository\DepartmentRepository;
+use Plugin\TalentMarketplace\Repository\InvitationRepository;
+use Plugin\TalentMarketplace\Repository\KeyRoleRepository;
 use Plugin\TalentMarketplace\Repository\OpportunityRepository;
 use Plugin\TalentMarketplace\Repository\ProfileRepository;
 use Plugin\TalentMarketplace\Repository\SkillMapRepository;
@@ -15,8 +18,11 @@ use Plugin\TalentMarketplace\Service\Notifier;
 use Plugin\TalentMarketplace\Service\OpportunityService;
 use Plugin\TalentMarketplace\Service\RecommendationService;
 use Plugin\TalentMarketplace\Service\SkillMapService;
+use Plugin\TalentMarketplace\Service\SuccessionService;
+use Plugin\TalentMarketplace\Support\TalentEvents;
 use Plugin\TalentMarketplace\Support\Audit;
 use Plugin\TalentMarketplace\Support\Csrf;
+use Plugin\TalentMarketplace\Support\Settings;
 use Plugin\TalentMarketplace\Support\Text;
 
 /**
@@ -34,6 +40,8 @@ class TalentmarketplaceAdmController extends AdmController
         'talentmarketplace_self_threshold' => 'pct',
         'talentmarketplace_weight_self' => 'pct',
         'talentmarketplace_weight_unknown' => 'pct',
+        'talentmarketplace_ready_now' => 'pct',
+        'talentmarketplace_ready_soon' => 'pct',
         'talentmarketplace_explain_per_hour' => 'hours',
         'talentmarketplace_explain_days' => 'days',
     ];
@@ -65,8 +73,10 @@ class TalentmarketplaceAdmController extends AdmController
         $filter = (string)($_GET['status'] ?? '');
         $service = new OpportunityService();
         $vacancies = (new OpportunityRepository())->listForHr($filter);
+        $recommend = checkPerm('review', true, 'talentmarketplace', 'framework') ? new RecommendationService() : null;
         foreach ($vacancies as &$v) {
             $v['role_changed'] = $v['status'] !== 'cancelled' && $service->roleChanged($v);
+            $v['recommended'] = $recommend !== null && in_array($v['status'], ['draft', 'published'], true) ? $recommend->count($v) : null;
         }
         unset($v);
         $this->render('show', [
@@ -95,7 +105,7 @@ class TalentmarketplaceAdmController extends AdmController
             }
             $requirements = $repo->requirements($id);
         }
-        $this->renderForm($vacancy, $requirements, []);
+        $this->renderForm($vacancy, $requirements, [], false, $this->recommendedPanel($vacancy));
     }
 
     /** Saves the form, or (do=prefill / do=draft) fills it in from the company role or from AI and shows it again for the administrator to check. */
@@ -202,9 +212,9 @@ class TalentmarketplaceAdmController extends AdmController
             $rows[] = $a;
         }
         // people the LMS data says fit this vacancy, for HR to choose from (only while the vacancy is open for applications)
-        $recommended = $vacancy['status'] === 'published' ? (new RecommendationService())->forVacancy($vacancy) : [];
-        $this->render('applicants', [
-            'recommended' => $recommended,
+        $panel = $this->recommendedPanel($vacancy);
+        $this->render('applicants', $panel + [
+            'recommended' => [], 'invited' => [], 'filters' => [], 'departments' => [],
             'vacancy' => $vacancy,
             'applications' => $rows,
             'counts' => $applications->counts($id),
@@ -223,18 +233,110 @@ class TalentmarketplaceAdmController extends AdmController
         \Util::jump_to($target . '&msg=' . ($result['ok'] ? 'decided' : 'notdecided') . ($result['ok'] ? '' : '&why=' . rawurlencode($result['error'])));
     }
 
-    /** HR invites a recommended employee to apply: an e-mail only, no application is made on their behalf */
+    /** HR invites a recommended employee to apply: one e-mail (an event of the Event manager), once per employee and vacancy; no application is made on their behalf */
     public function invite()
     {
         $this->need('review', true);
         $id = (int)($_POST['id'] ?? 0);
         $vacancy = (new OpportunityRepository())->find($id);
         $person = (new ProfileRepository())->person((int)($_POST['user_id'] ?? 0));
-        $ok = $vacancy !== null && $vacancy['status'] === 'published' && $person !== null && (new Notifier())->invited($person, $vacancy['title']);
-        if ($ok) {
-            Audit::record('talent.candidate_invited', 'An employee was invited to apply for a vacancy', 'talent.candidate_invited', 'opportunity', $id, ['Vacancy id' => (string)$id]);
+        $msg = 'notinvited';
+        if ($vacancy !== null && $vacancy['status'] === 'published' && $person !== null) {
+            $invitations = new InvitationRepository();
+            if ($invitations->has($id, $person['id'])) {
+                $msg = 'alreadyinvited';
+            } elseif ($invitations->record($id, $person['id'], $this->userId())) {
+                TalentEvents::send(
+                    TalentEvents::INVITED,
+                    [$person['id']],
+                    Text::t('You are invited to apply for "{title}"', ['{title}' => $vacancy['title']]),
+                    [Text::t('Hello {name},', ['{name}' => $person['name']]), Text::t('Based on your skills, HR thinks you could be a good fit for the vacancy "{title}". You are welcome to look at it and apply in the Talent Marketplace.', ['{title}' => $vacancy['title']])],
+                    [],
+                    rtrim((string)\FormaLms\lib\Get::site_url(), '/') . '/appLms/index.php?r=talentmarketplace/show',
+                    Text::t('Open the Talent Marketplace')
+                );
+                Audit::record('talent.candidate_invited', 'An employee was invited to apply for a vacancy', 'talent.candidate_invited', 'opportunity', $id, ['Vacancy id' => (string)$id]);
+                $msg = 'invited';
+            }
         }
-        \Util::jump_to('index.php?r=adm/talentmarketplace/applicants&id=' . $id . '&msg=' . ($ok ? 'invited' : 'notinvited'));
+        \Util::jump_to('index.php?r=adm/talentmarketplace/applicants&id=' . $id . '&msg=' . $msg);
+    }
+
+    /** the applicants of a vacancy as a CSV file for a spreadsheet: names and match only (no e-mail, no CV) */
+    public function export()
+    {
+        $this->need('review');
+        $id = (int)($_GET['id'] ?? 0);
+        $vacancy = (new OpportunityRepository())->find($id);
+        if ($vacancy === null) {
+            $this->back('notfound');
+        }
+        $rows = (new \Plugin\TalentMarketplace\Service\ApplicantExport())->rows($vacancy);
+        Audit::record('talent.applicants_exported', 'The applicants of a vacancy were exported', 'talent.applicants_exported', 'opportunity', $id, ['Vacancy id' => (string)$id, 'Rows' => (string)(count($rows) - 1)]);
+        $name = trim((string)preg_replace('/[^A-Za-z0-9]+/', '-', $vacancy['title']), '-') ?: 'vacancy';
+        header('Content-Type: text/csv; charset=utf-8');
+        header('Content-Disposition: attachment; filename="applicants-' . $name . '-' . date('Y-m-d') . '.csv"');
+        echo \Plugin\TalentMarketplace\Service\ApplicantExport::csv($rows);
+        exit;
+    }
+
+    // ---- the talent pool: key roles and who is ready for them --------------------------------------
+
+    public function pool()
+    {
+        $this->need('review');
+        $keys = new KeyRoleRepository();
+        $succession = new SuccessionService();
+        $roles = new CompanyRoleRepository();
+        $marked = [];
+        $data = [];
+        foreach ($keys->all() as $k) {
+            $r = $succession->forRole($k['id_fncrole']);
+            if ($r !== null) {
+                $data[] = $r;
+                $marked[$k['id_fncrole']] = true;
+            }
+        }
+        $this->render('pool', [
+            'keyRoles' => $data,
+            'options' => array_values(array_filter($roles->all(), static function (array $r) use ($marked): bool {
+                return !isset($marked[$r['id']]);
+            })),
+            'canManage' => checkPerm('manage', true, 'talentmarketplace', 'framework'),
+            'ready' => [Settings::readyNow(), Settings::readySoon()],
+            'token' => Csrf::token(),
+            'message' => $this->message(),
+        ]);
+    }
+
+    public function markkey()
+    {
+        $this->need('manage', true);
+        $roleId = (int)($_POST['id_fncrole'] ?? 0);
+        $ok = (new CompanyRoleRepository())->find($roleId) !== null && (new KeyRoleRepository())->mark($roleId, $this->userId());
+        if ($ok) {
+            Audit::record('talent.key_role_marked', 'A company role was marked as a key role', 'talent.key_role', 'key_role', $roleId, ['Role id' => (string)$roleId]);
+        }
+        \Util::jump_to('index.php?r=adm/talentmarketplace/pool&msg=' . ($ok ? 'keymarked' : 'keynotmarked'));
+    }
+
+    public function unmarkkey()
+    {
+        $this->need('manage', true);
+        $roleId = (int)($_POST['id_fncrole'] ?? 0);
+        $ok = (new KeyRoleRepository())->isKey($roleId) && (new KeyRoleRepository())->unmark($roleId);
+        if ($ok) {
+            Audit::record('talent.key_role_unmarked', 'A company role is no longer a key role', 'talent.key_role', 'key_role', $roleId, ['Role id' => (string)$roleId]);
+        }
+        \Util::jump_to('index.php?r=adm/talentmarketplace/pool&msg=' . ($ok ? 'keyunmarked' : 'keynotmarked'));
+    }
+
+    /** looks at the key roles now (the scheduled check does it every day) and tells HR what changed */
+    public function refreshpool()
+    {
+        $this->need('review', true);
+        (new SuccessionService())->refresh();
+        \Util::jump_to('index.php?r=adm/talentmarketplace/pool&msg=poolrefreshed');
     }
 
     // ---- skills: typed skill names and the competences they stand for ------------------------------
@@ -353,6 +455,9 @@ class TalentmarketplaceAdmController extends AdmController
         $this->need('manage', true);
         $clean = [];
         foreach (self::SETTINGS as $name => $kind) {
+            if (!array_key_exists($name, $_POST) && in_array($name, ['talentmarketplace_ready_now', 'talentmarketplace_ready_soon'], true)) {
+                continue;   // a form opened before these two existed
+            }
             $raw = trim((string)($_POST[$name] ?? ''));
             switch ($kind) {
                 case 'enum':
@@ -389,10 +494,32 @@ class TalentmarketplaceAdmController extends AdmController
 
     // ---- helpers ---------------------------------------------------------------------------------
 
-    private function renderForm(?array $vacancy, array $requirements, array $notes, bool $failed = false): void
+    /** @return array the data of the panel of recommended employees (empty when the vacancy is new or the administrator may not review) */
+    private function recommendedPanel(?array $vacancy): array
+    {
+        if ($vacancy === null || $vacancy['id'] <= 0 || !in_array($vacancy['status'], ['draft', 'published'], true) || !checkPerm('review', true, 'talentmarketplace', 'framework')) {
+            return [];
+        }
+        $filters = [
+            'min_confirmed' => max(0, min(100, (int)($_GET['min_confirmed'] ?? 0))),
+            'only_verified' => !empty($_GET['only_verified']) ? 1 : 0,
+            'department' => max(0, (int)($_GET['department'] ?? 0)),
+        ];
+        $departments = new DepartmentRepository();
+
+        return [
+            'showRecommended' => true,
+            'recommended' => (new RecommendationService())->forVacancy($vacancy, 10, $filters),
+            'invited' => (new InvitationRepository())->ofOpportunity($vacancy['id']),
+            'filters' => $filters,
+            'departments' => $departments->all(),
+        ];
+    }
+
+    private function renderForm(?array $vacancy, array $requirements, array $notes, bool $failed = false, array $panel = []): void
     {
         $roles = (new CompanyRoleRepository())->all();
-        $this->render('edit', [
+        $this->render('edit', $panel + [
             'vacancy' => $vacancy,
             'requirements' => $requirements,
             'roles' => $roles,
@@ -482,6 +609,11 @@ class TalentmarketplaceAdmController extends AdmController
             'notfound' => Text::t('That vacancy was not found.'),
             'cannotpublish' => Text::t('The vacancy could not be published.'),
             'invited' => Text::t('The invitation was sent by e-mail.'),
+            'alreadyinvited' => Text::t('This employee was already invited to this vacancy. Nothing was sent again.'),
+            'keymarked' => Text::t('The role is now a key role. Its talent pool is below.'),
+            'keyunmarked' => Text::t('The role is no longer a key role.'),
+            'keynotmarked' => Text::t('Nothing was changed.'),
+            'poolrefreshed' => Text::t('The talent pool was checked. HR was told of any change by e-mail (Event manager).'),
             'notinvited' => Text::t('The invitation could not be sent (the employee has no valid e-mail address, or the vacancy is not open).'),
             'decided' => Text::t('The decision was saved and the employee was notified.'),
             'notdecided' => Text::t('The decision could not be saved.'),
@@ -502,7 +634,7 @@ class TalentmarketplaceAdmController extends AdmController
 
         return [
             'text' => $texts[$key] . ($why !== '' ? ' ' . mb_substr($why, 0, 300) : ''),
-            'failed' => in_array($key, ['notchanged', 'notfound', 'cannotpublish', 'notdecided', 'notinvited', 'noai', 'badsetting'], true),
+            'failed' => in_array($key, ['notchanged', 'notfound', 'cannotpublish', 'notdecided', 'notinvited', 'keynotmarked', 'noai', 'badsetting'], true),
         ];
     }
 }

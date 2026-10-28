@@ -57,6 +57,15 @@ include __DIR__ . '/_nav.php';
                 <input id="s-wunk" type="number" name="talentmarketplace_weight_unknown" min="0" max="100" value="<?= $e($val('talentmarketplace_weight_unknown', '50')) ?>">
             </div>
             <div class="tm-field">
+                <label for="s-rnow"><?= $e($t('Succession: confirmed match from which someone is ready now (%)')) ?></label>
+                <input id="s-rnow" type="number" name="talentmarketplace_ready_now" min="0" max="100" value="<?= $e($val('talentmarketplace_ready_now', '80')) ?>">
+            </div>
+            <div class="tm-field">
+                <label for="s-rsoon"><?= $e($t('Succession: confirmed match from which someone is ready in about a year (%)')) ?></label>
+                <input id="s-rsoon" type="number" name="talentmarketplace_ready_soon" min="0" max="100" value="<?= $e($val('talentmarketplace_ready_soon', '40')) ?>">
+                <p class="tm-hint"><?= $e($t('Below this, someone with some of the skills is listed as needing development.')) ?></p>
+            </div>
+            <div class="tm-field">
                 <label for="s-hour"><?= $e($t('AI explanations an employee may ask for per hour')) ?></label>
                 <input id="s-hour" type="number" name="talentmarketplace_explain_per_hour" min="1" max="999" value="<?= $e($val('talentmarketplace_explain_per_hour', '20')) ?>">
             </div>

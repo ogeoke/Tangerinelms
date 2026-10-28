@@ -139,3 +139,43 @@ BEGIN
     )
     CREATE UNIQUE INDEX tm_consent_once ON tm_consent (id_user)
 END;
+
+IF OBJECT_ID('tm_invitation', 'U') IS NULL
+BEGIN
+    CREATE TABLE tm_invitation (
+        id BIGINT IDENTITY(1,1) PRIMARY KEY,
+        tenant_id INT NOT NULL DEFAULT 0,
+        id_opportunity BIGINT NOT NULL,
+        id_user INT NOT NULL,
+        invited_by INT NOT NULL DEFAULT 0,
+        invited_at DATETIME DEFAULT GETDATE()
+    )
+    CREATE UNIQUE INDEX tm_invitation_once ON tm_invitation (id_opportunity, id_user)
+END;
+
+IF OBJECT_ID('tm_key_role', 'U') IS NULL
+BEGIN
+    CREATE TABLE tm_key_role (
+        id BIGINT IDENTITY(1,1) PRIMARY KEY,
+        tenant_id INT NOT NULL DEFAULT 0,
+        id_fncrole BIGINT NOT NULL,
+        marked_by INT NOT NULL DEFAULT 0,
+        marked_at DATETIME DEFAULT GETDATE(),
+        no_successor_told TINYINT NOT NULL DEFAULT 0
+    )
+    CREATE UNIQUE INDEX tm_key_role_once ON tm_key_role (tenant_id, id_fncrole)
+END;
+
+IF OBJECT_ID('tm_readiness', 'U') IS NULL
+BEGIN
+    CREATE TABLE tm_readiness (
+        id BIGINT IDENTITY(1,1) PRIMARY KEY,
+        tenant_id INT NOT NULL DEFAULT 0,
+        id_fncrole BIGINT NOT NULL,
+        id_user INT NOT NULL,
+        level VARCHAR(20) NOT NULL,
+        confirmed INT NULL,
+        computed_at DATETIME DEFAULT GETDATE()
+    )
+    CREATE UNIQUE INDEX tm_readiness_once ON tm_readiness (tenant_id, id_fncrole, id_user)
+END;

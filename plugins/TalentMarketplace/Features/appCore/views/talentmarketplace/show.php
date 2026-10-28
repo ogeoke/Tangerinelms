@@ -71,6 +71,7 @@ include __DIR__ . '/_nav.php';
                         <th data-sort="num"><?= $e($t('Places')) ?> <?= $sortIcon ?></th>
                         <th data-sort="num"><?= $e($t('Apply by')) ?> <?= $sortIcon ?></th>
                         <th data-sort="num"><?= $e($t('Applications')) ?> <?= $sortIcon ?></th>
+                        <?php if ($canReview): ?><th data-sort="num"><?= $e($t('Recommended')) ?> <?= $sortIcon ?></th><?php endif; ?>
                         <th><?= $e($t('Actions')) ?></th>
                     </tr>
                 </thead>
@@ -117,6 +118,15 @@ include __DIR__ . '/_nav.php';
                                 <span class="<?= (int)$v['applications'] === 0 ? 'tm-muted' : '' ?>"><?= (int)$v['applications'] ?></span>
                             <?php endif; ?>
                         </td>
+                        <?php if ($canReview): ?>
+                            <td data-value="<?= (int)($v['recommended'] ?? -1) ?>">
+                                <?php if (($v['recommended'] ?? null) === null): ?>
+                                    <span class="tm-muted">-</span>
+                                <?php else: ?>
+                                    <a class="tm-applink" href="index.php?r=adm/talentmarketplace/<?= $v['status'] === 'published' ? 'applicants' : 'edit' ?>&amp;id=<?= (int)$v['id'] ?>" title="<?= $e($t('Open the recommended employees')) ?>"><?= (int)$v['recommended'] ?><?= (int)$v['recommended'] >= 99 ? '+' : '' ?></a>
+                                <?php endif; ?>
+                            </td>
+                        <?php endif; ?>
                         <td class="tm-actions">
                             <div class="tm-rowactions">
                                 <?php if ($canEdit): ?>

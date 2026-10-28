@@ -187,6 +187,9 @@ class Plugin extends \FormaPlugin
             // credit of a self-declared skill, and of an unknown one in the "could reach" figure, in percent of a verified one
             'talentmarketplace_weight_self' => ['int', 3, '50', 40],
             'talentmarketplace_weight_unknown' => ['int', 3, '50', 50],
+            // succession: the confirmed match (percent) from which somebody is ready now, and ready in about a year, for a key role
+            'talentmarketplace_ready_now' => ['int', 3, '80', 52],
+            'talentmarketplace_ready_soon' => ['int', 3, '40', 54],
             // AI explanations an employee may ask for per hour
             'talentmarketplace_explain_per_hour' => ['int', 3, '20', 60],
             // days a stored AI explanation is kept

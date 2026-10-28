@@ -186,6 +186,29 @@ class TalentmarketplaceLmsController extends LmsController
         $this->go('plan', 'planremoved');
     }
 
+    // ---- path to a role --------------------------------------------------------------------------
+
+    /** the courses that lead from where the employee is to a company role of their own company */
+    public function path()
+    {
+        $userId = $this->userId();
+        $roleId = (int)($_GET['role'] ?? 0);
+        $this->render('path', [
+            'roles' => (new \Plugin\TalentMarketplace\Repository\CompanyRoleRepository())->all(),
+            'lpath' => $roleId > 0 ? (new \Plugin\TalentMarketplace\Service\LearningPathService())->forRole($userId, $roleId) : null,
+            'token' => Csrf::token(),
+            'message' => $this->message(),
+        ]);
+    }
+
+    public function addpath()
+    {
+        $this->change();
+        $roleId = (int)($_POST['role'] ?? 0);
+        $added = (new \Plugin\TalentMarketplace\Service\LearningPathService())->addToPlan($this->userId(), $roleId);
+        \Util::jump_to('index.php?r=lms/talentmarketplace/path&role=' . $roleId . '&msg=' . ($added > 0 ? 'pathadded' : 'pathnothing'));
+    }
+
     // ---- helpers ---------------------------------------------------------------------------------
 
     private function userId(): int
@@ -219,6 +242,8 @@ class TalentmarketplaceLmsController extends LmsController
             'notwithdrawn' => Text::t('The application could not be withdrawn.'),
             'planadded' => Text::t('The course was added to your development plan.'),
             'notplanadded' => Text::t('The course could not be added.'),
+            'pathadded' => Text::t('The courses of the path were added to your development plan.'),
+            'pathnothing' => Text::t('Nothing new to add: the courses are already in your plan or completed.'),
             'planremoved' => Text::t('The course was removed from your plan.'),
         ];
         $key = (string)($_GET['msg'] ?? '');

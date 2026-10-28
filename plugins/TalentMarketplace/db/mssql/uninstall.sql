@@ -1,3 +1,6 @@
+IF OBJECT_ID('tm_readiness', 'U') IS NOT NULL DROP TABLE tm_readiness;
+IF OBJECT_ID('tm_key_role', 'U') IS NOT NULL DROP TABLE tm_key_role;
+IF OBJECT_ID('tm_invitation', 'U') IS NOT NULL DROP TABLE tm_invitation;
 IF OBJECT_ID('tm_consent', 'U') IS NOT NULL DROP TABLE tm_consent;
 IF OBJECT_ID('tm_explanation', 'U') IS NOT NULL DROP TABLE tm_explanation;
 IF OBJECT_ID('tm_plan_item', 'U') IS NOT NULL DROP TABLE tm_plan_item;

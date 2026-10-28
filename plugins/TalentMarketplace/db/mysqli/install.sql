@@ -123,3 +123,37 @@ CREATE TABLE IF NOT EXISTS tm_consent (
     PRIMARY KEY (id),
     UNIQUE KEY tm_consent_once (id_user)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS tm_invitation (
+    id BIGINT NOT NULL AUTO_INCREMENT,
+    tenant_id INT NOT NULL DEFAULT 0,
+    id_opportunity BIGINT NOT NULL,
+    id_user INT NOT NULL,
+    invited_by INT NOT NULL DEFAULT 0,
+    invited_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY tm_invitation_once (id_opportunity, id_user)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS tm_key_role (
+    id BIGINT NOT NULL AUTO_INCREMENT,
+    tenant_id INT NOT NULL DEFAULT 0,
+    id_fncrole BIGINT NOT NULL,
+    marked_by INT NOT NULL DEFAULT 0,
+    marked_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    no_successor_told TINYINT NOT NULL DEFAULT 0,
+    PRIMARY KEY (id),
+    UNIQUE KEY tm_key_role_once (tenant_id, id_fncrole)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS tm_readiness (
+    id BIGINT NOT NULL AUTO_INCREMENT,
+    tenant_id INT NOT NULL DEFAULT 0,
+    id_fncrole BIGINT NOT NULL,
+    id_user INT NOT NULL,
+    level VARCHAR(20) NOT NULL,
+    confirmed INT NULL,
+    computed_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY tm_readiness_once (tenant_id, id_fncrole, id_user)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

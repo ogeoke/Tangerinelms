@@ -24,6 +24,18 @@ final class Settings
         return preg_match('/^\d{1,3}$/', $value) && (int)$value <= 100 ? (int)$value : $default;
     }
 
+    /** a confirmed match (percent) from which an employee is ready now for a key role */
+    public static function readyNow(): int
+    {
+        return self::percent('talentmarketplace_ready_now', 80);
+    }
+
+    /** a confirmed match (percent) from which an employee is ready in about a year (below it: needs development) */
+    public static function readySoon(): int
+    {
+        return min(self::percent('talentmarketplace_ready_soon', 40), self::readyNow());
+    }
+
     public static function enabled(): bool
     {
         return self::get('talentmarketplace_enabled', 'off') === 'on';

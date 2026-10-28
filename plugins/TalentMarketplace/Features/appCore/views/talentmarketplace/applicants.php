@@ -36,37 +36,13 @@ include __DIR__ . '/_nav.php';
         <a href="index.php?r=adm/functionalroles/show"><?= $e($t('Go to Company Roles')) ?> &rsaquo;</a>
     </div>
 
-    <?php if ($vacancy['status'] === 'published'): ?>
-        <section class="tm-card tm-recommended">
-            <h3><?= $e($t('Recommended employees')) ?></h3>
-            <p class="tm-hint"><?= $e($t('Employees of your company who have the skills this vacancy asks for. The match uses what the LMS holds and, only for employees who allowed it, their own skills. Nobody who holds the role or has applied is listed.')) ?></p>
-            <?php if (!$recommended): ?>
-                <p class="tm-empty"><?= $e($t('No employee with a matching skill was found.')) ?></p>
-            <?php endif; ?>
-            <?php foreach ($recommended as $r): ?>
-                <div class="tm-recommended-row">
-                    <span class="tm-avatar" aria-hidden="true"><?= $e($initials($r['person']['name'])) ?></span>
-                    <div class="tm-applicant-who">
-                        <strong><?= $e($r['person']['name']) ?></strong>
-                        <span class="tm-muted"><?= $e($r['person']['userid']) ?></span>
-                    </div>
-                    <p class="tm-match-figure"><strong><?= (int)$r['match']['confirmed'] ?>% <?= $e($t('confirmed')) ?></strong>, <?= $e($t('up to')) ?> <strong><?= (int)$r['match']['potential'] ?>%</strong></p>
-                    <div class="tm-recommended-skills">
-                        <?php foreach ($r['resolved'] as $q): ?>
-                            <span class="tm-pill tm-pill--<?= $e($q['status']) ?>"><?= $e($q['name']) ?>: <?= $e($evidence[$q['status']] ?? $q['status']) ?></span>
-                        <?php endforeach; ?>
-                    </div>
-                    <form method="post" action="index.php?r=adm/talentmarketplace/invite">
-                        <input type="hidden" name="token" value="<?= $e($token) ?>"><?= \Plugin\TalentMarketplace\Support\Csrf::signatureField() ?>
-                        <input type="hidden" name="id" value="<?= (int)$vacancy['id'] ?>">
-                        <input type="hidden" name="user_id" value="<?= (int)$r['person']['id'] ?>">
-                        <button type="submit" class="forma-button forma-button--border"><?= $e($t('Invite to apply')) ?></button>
-                    </form>
-                </div>
-            <?php endforeach; ?>
-        </section>
+    <?php if (in_array($vacancy['status'], ['draft', 'published'], true)): ?>
+        <?php $panelRoute = 'applicants'; include __DIR__ . '/_recommended.php'; ?>
     <?php endif; ?>
 
+    <?php if ($applications): ?>
+        <p class="tm-exportbar"><a class="forma-button forma-button--border" href="index.php?r=adm/talentmarketplace/export&amp;id=<?= (int)$vacancy['id'] ?>"><?= $e($t('Export applicants (spreadsheet)')) ?></a></p>
+    <?php endif; ?>
     <?php if (!$applications): ?>
         <p class="tm-empty"><?= $e($t('Nobody has applied yet.')) ?></p>
     <?php endif; ?>

@@ -3,7 +3,7 @@
     <title>Talent Marketplace</title>
     <author>Zercom Systems</author>
     <name>TalentMarketplace</name>
-    <version>1.0.0</version>
+    <version>1.1.0</version>
     <description>Internal vacancies for employees: HR publishes vacancies for existing company roles, employees see how well they match (verified, self-declared or unknown skills), close gaps with existing courses, apply and track their application. Everything stays inside the employee's own company. AI only words the explanations and helps with skill matching, through the Knowledge AI Assistant.</description>
     <category>knowledge</category>
     <icon>briefcase</icon>

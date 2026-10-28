@@ -240,3 +240,87 @@ check('skills: HR links it to a competence, and it is audited', strpos((string)$
 check('skills: once linked it is no longer listed as without a competence', strpos($out, 'value="zig lang"') === false);
 [, $url] = $run($adm, 'linkskill', [], ['skill_key' => 'not a skill of anybody', 'competence_id' => 1]);
 check('skills: a skill nobody has cannot be linked', strpos((string)$url, 'notlinked') !== false);
+
+// ---- invitations, export, list column, recommendations on the form, filters ------------------------------------------------------------
+
+$sql("INSERT INTO core_user (idst,userid,firstname,lastname,email,tenant_id) VALUES (7,'/finn','Finn','Okoro','finn@example.com',NULL)");
+$sql("INSERT INTO learning_competence_user (id_competence,id_user,score_got,last_assign_date) VALUES (1,7,70,NOW())");
+$sent = [];
+PluginEventNotifier::$dispatcher = static function (array $def, array $recipients, string $subject, string $body, array $att) use (&$sent): string { $sent[] = [$def['class'], $recipients, $subject, $body]; return 'sent'; };
+PluginEventNotifier::$adminIdsHook = static function (?int $tenant): array { return [1]; };
+[$out] = $run($adm, 'applicants', ['id' => $sid]);
+check('applicants: the panel of recommended employees has the filters and the export button', strpos($out, 'Recommended employees') !== false && strpos($out, 'name="min_confirmed"') !== false && strpos($out, 'Only people whose skills are all confirmed') !== false && strpos($out, 'Export applicants') !== false);
+check('recommended: Eve is offered with an Invite button', strpos($out, 'Eve Ito') !== false && strpos($out, 'Invite to apply') !== false);
+[, $url] = $run($adm, 'invite', [], ['id' => $sid, 'user_id' => 5]);
+check('invite: Eve is told through the Event manager event, once', strpos((string)$url, 'msg=invited') !== false && count($sent) === 1 && $sent[0][0] === 'TalentInvited' && $sent[0][1] === [5] && in_array('talent.candidate_invited', $audit, true), [$url, count($sent), $sent ? $sent[0][0] : null]);
+[, $url] = $run($adm, 'invite', [], ['id' => $sid, 'user_id' => 5]);
+check('invite: a second invitation sends nothing', strpos((string)$url, 'msg=alreadyinvited') !== false && count($sent) === 1);
+[$out] = $run($adm, 'applicants', ['id' => $sid]);
+check('invited marker: the panel says when Eve was invited and has no button for her', strpos($out, 'Invited on') !== false);
+[, $url] = $run($adm, 'invite', [], ['id' => $sid, 'user_id' => 11]);
+check('invite: an employee of another tenant is refused', strpos((string)$url, 'msg=notinvited') !== false && count($sent) === 1);
+
+[$out] = $run($adm, 'applicants', ['id' => $sid, 'min_confirmed' => 90]);
+check('filters: a high minimum keeps only the strongest match', strpos($out, 'Eve Ito') !== false && strpos($out, 'Finn Okoro') === false);
+[$out] = $run($adm, 'applicants', ['id' => $sid, 'only_verified' => 1]);
+check('filters: "all confirmed" keeps Eve and drops Finn (one skill unknown)', strpos($out, 'Eve Ito') !== false && strpos($out, 'Finn Okoro') === false);
+[$out] = $run($adm, 'applicants', ['id' => $sid]);
+check('filters: without a filter Finn is listed too', strpos($out, 'Finn Okoro') !== false);
+
+[$out] = $run($adm, 'edit', ['id' => $sid]);
+check('vacancy form: shows the recommended employees before publishing', strpos($out, 'Recommended employees') !== false && strpos($out, 'Eve Ito') !== false);
+[$out] = $run($adm, 'edit');
+check('vacancy form: a new vacancy has no panel', strpos($out, 'Recommended employees') === false);
+[$out] = $run($adm, 'edit', ['id' => $sid], null, 1, ['view' => true, 'manage' => true]);
+check('vacancy form: no panel for an administrator who may not review', strpos($out, 'Recommended employees') === false);
+
+[$out] = $run($adm, 'show');
+check('vacancy list: a Recommended column with a number', strpos($out, 'Recommended') !== false);
+[$out] = $run($adm, 'show', [], null, 1, ['view' => true, 'manage' => true]);
+check('vacancy list: no Recommended column without the review permission', strpos($out, '>Recommended') === false);
+
+$exp = new Plugin\TalentMarketplace\Service\ApplicantExport();
+$rows = $exp->rows($opps->find($vid));
+$csv = Plugin\TalentMarketplace\Service\ApplicantExport::csv($rows);
+check('export: a header and one row for each application, with a byte order mark', strpos($csv, "\xEF\xBB\xBFVacancy,Employee") === 0 && count($rows) === 1 + count($appRepo->ofOpportunity($vid)) && strpos($csv, 'Ada Obi') !== false);
+check('export: no e-mail address of anybody', strpos($csv, '@example.com') === false);
+check('export: a cell that starts like a formula is made harmless', strpos(Plugin\TalentMarketplace\Service\ApplicantExport::csv([['=HYPERLINK("x")', '+1', 'ok']]), "'=HYPERLINK") !== false && strpos(Plugin\TalentMarketplace\Service\ApplicantExport::csv([['=1', '+1']]), "'+1") !== false);
+
+// ---- the talent pool --------------------------------------------------------------------------------------------------------------------
+[$out] = $run($adm, 'pool');
+check('pool: empty at first, offers the key role form', strpos($out, 'No key roles yet') !== false && strpos($out, 'Mark a company role as a key role') !== false);
+[, $url] = $run($adm, 'markkey', [], ['id_fncrole' => 200]);
+check('pool: a role of another tenant cannot be marked', strpos((string)$url, 'keynotmarked') !== false);
+[, $url] = $run($adm, 'markkey', [], ['id_fncrole' => 100]);
+check('pool: a company role is marked as a key role and audited', strpos((string)$url, 'keymarked') !== false && in_array('talent.key_role_marked', $audit, true));
+[$out] = $run($adm, 'pool');
+check('pool: Eve is ready now, Finn is further away, the holder is not listed', strpos($out, 'Ready now (') !== false && strpos($out, 'Eve Ito') !== false && strpos($out, 'Finn Okoro') !== false && strpos($out, 'Hal Holder') !== false);
+$ready = (new Plugin\TalentMarketplace\Service\SuccessionService())->forRole(100);
+$names = static function (array $list): array { return array_column(array_column($list, 'person'), 'name'); };
+check('succession: Eve (all confirmed) is ready now; Finn (one of two) needs a closer look; the holder is only a holder', in_array('Eve Ito', $names($ready['groups']['ready_now']), true) && !in_array('Hal Holder', $names($ready['groups']['ready_now']), true) && count($ready['holders']) === 1);
+check('succession: the levels follow the settings', Plugin\TalentMarketplace\Service\SuccessionService::level(80, 80, 40) === 'ready_now' && Plugin\TalentMarketplace\Service\SuccessionService::level(79, 80, 40) === 'ready_soon' && Plugin\TalentMarketplace\Service\SuccessionService::level(39, 80, 40) === 'developing' && Plugin\TalentMarketplace\Service\SuccessionService::level(null, 80, 40) === 'developing');
+$sent = [];
+[, $url] = $run($adm, 'refreshpool', [], []);
+check('pool: the first look only records the starting point (nobody is told)', strpos((string)$url, 'poolrefreshed') !== false && count($sent) === 0);
+sql_query('DELETE FROM learning_competence_user WHERE id_user = 5 AND id_competence = 2');
+[, $url] = $run($adm, 'refreshpool', [], []);
+$classes = array_column($sent, 0);
+check('pool: when Eve slips from ready now, HR is told through the Event manager, and that the key role has nobody ready now (once)', in_array('TalentSuccessionChanged', $classes, true) && in_array('TalentNoSuccessor', $classes, true) && count(array_keys($classes, 'TalentNoSuccessor', true)) === 1, $classes);
+$sent = [];
+[, $url] = $run($adm, 'refreshpool', [], []);
+check('pool: and not again on the next look', !in_array('TalentNoSuccessor', array_column($sent, 0), true));
+[, $url] = $run($adm, 'unmarkkey', [], ['id_fncrole' => 100]);
+check('pool: a key role can be removed, and it is audited', strpos((string)$url, 'keyunmarked') !== false && in_array('talent.key_role_unmarked', $audit, true));
+PluginEventNotifier::$dispatcher = null;
+PluginEventNotifier::$adminIdsHook = null;
+
+// ---- the learning path to a role (employee) ----------------------------------------------------------------------------------------------
+$sql("INSERT INTO learning_competence_user (id_competence,id_user,score_got,last_assign_date) VALUES (1,3,30,NOW())");
+[$out] = $run($lms, 'path', ['role' => 100], null, 3);
+check('path: the employee sees the courses that lead to the role', strpos($out, 'Data Analyst') !== false && strpos($out, 'SQL Basics') !== false && strpos($out, 'Power BI Intro') !== false && strpos($out, 'Add the whole path to my plan') !== false);
+[$out] = $run($lms, 'path', ['role' => 200], null, 3);
+check('path: a role of another tenant gives no path', strpos($out, 'Seven Engineer') === false && strpos($out, 'Choose a role to see the courses') !== false);
+[, $url] = $run($lms, 'addpath', [], ['role' => 100], 3);
+check('path: the whole path goes into the plan, nobody is enrolled', strpos((string)$url, 'msg=pathadded') !== false && (int)sql_fetch_row(sql_query('SELECT COUNT(*) FROM tm_plan_item WHERE id_user = 3 AND id_course IN (50, 51)'))[0] >= 1);
+[, $url] = $run($lms, 'addpath', [], ['role' => 100], 3);
+check('path: adding again adds nothing new', strpos((string)$url, 'msg=pathnothing') !== false);

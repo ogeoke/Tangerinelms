@@ -128,4 +128,7 @@ $competenceOptions = static function (int $selected) use ($competences, $e): str
             <a class="forma-button forma-button--border" href="index.php?r=adm/talentmarketplace/show"><?= $e($t('Back')) ?></a>
         </div>
     </form>
+    <?php if (!empty($vacancy) && $vacancy['id'] > 0 && !empty($showRecommended)): ?>
+        <?php $panelRoute = 'edit'; include __DIR__ . '/_recommended.php'; ?>
+    <?php endif; ?>
 </div>

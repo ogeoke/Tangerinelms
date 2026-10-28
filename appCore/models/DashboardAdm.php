@@ -485,12 +485,22 @@ class DashboardAdm extends Model
         $activeTenants = null;
         if ($cloud) {
             $now = date('Y-m-d H:i:s');
-            $query = "SELECT COUNT(DISTINCT s.tenant_id)
-                FROM core_tenant_subscriptions s
-                JOIN core_domain_configs d ON d.orgId = s.tenant_id
-                WHERE s.status = 'active'
-                    AND d.is_active = 1
-                    AND (s.end_date IS NULL OR s.end_date > '" . $now . "')";
+            // A tenant is active when its domain is active and it either has a live subscription or none at all:
+            // tenants provisioned through the API (1Gov) never get a subscription row, so requiring one counted none of them.
+            // A tenant whose subscriptions are all expired or not active is not counted.
+            $query = "SELECT COUNT(DISTINCT d.orgId)
+                FROM core_domain_configs d
+                WHERE d.is_active = 1
+                    AND d.orgId IS NOT NULL AND d.orgId <> 0
+                    AND (
+                        NOT EXISTS (SELECT 1 FROM core_tenant_subscriptions s WHERE s.tenant_id = d.orgId)
+                        OR EXISTS (
+                            SELECT 1 FROM core_tenant_subscriptions s
+                            WHERE s.tenant_id = d.orgId
+                                AND s.status = 'active'
+                                AND (s.end_date IS NULL OR s.end_date > '" . $now . "')
+                        )
+                    )";
             list($activeTenants) = $this->db->fetch_row(sql_query($query));
             $activeTenants = (int) $activeTenants;
         }

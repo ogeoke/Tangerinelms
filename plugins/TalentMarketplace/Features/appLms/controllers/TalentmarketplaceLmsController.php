@@ -206,6 +206,9 @@ class TalentmarketplaceLmsController extends LmsController
         $this->change();
         $roleId = (int)($_POST['role'] ?? 0);
         $added = (new \Plugin\TalentMarketplace\Service\LearningPathService())->addToPlan($this->userId(), $roleId);
+        if ($added > 0) {
+            \Plugin\TalentMarketplace\Support\Audit::record('talent.path_added', 'An employee added the courses of a path to a role to their development plan', 'talent.path_added', 'key_role', $roleId, ['Role id' => (string)$roleId, 'Courses' => (string)$added]);
+        }
         \Util::jump_to('index.php?r=lms/talentmarketplace/path&role=' . $roleId . '&msg=' . ($added > 0 ? 'pathadded' : 'pathnothing'));
     }
 

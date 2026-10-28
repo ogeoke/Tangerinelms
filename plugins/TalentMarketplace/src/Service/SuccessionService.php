@@ -151,6 +151,7 @@ class SuccessionService
                 $this->keys->setNoSuccessorTold($key['id_fncrole'], false);
             }
         }
+        \Plugin\TalentMarketplace\Support\Audit::record('talent.pool_checked', 'The key roles were checked for readiness', 'talent.pool_checked', 'key_role', null, ['Key roles' => (string)$out['roles'], 'Changes' => (string)count($changes), 'Roles without a successor' => (string)count($empty)]);
         $url = rtrim((string)\FormaLms\lib\Get::site_url(), '/') . '/appCore/index.php?r=adm/talentmarketplace/pool';
         if ($changes) {
             $out['changes'] = count($changes);

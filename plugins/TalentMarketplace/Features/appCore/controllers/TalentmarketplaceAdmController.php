@@ -297,6 +297,7 @@ class TalentmarketplaceAdmController extends AdmController
                 $marked[$k['id_fncrole']] = true;
             }
         }
+        Audit::record('talent.pool_viewed', 'HR looked at the talent pool', 'talent.pool_viewed', 'key_role', null, ['Key roles' => (string)count($data)]);
         $this->render('pool', [
             'keyRoles' => $data,
             'options' => array_values(array_filter($roles->all(), static function (array $r) use ($marked): bool {
@@ -506,10 +507,12 @@ class TalentmarketplaceAdmController extends AdmController
             'department' => max(0, (int)($_GET['department'] ?? 0)),
         ];
         $departments = new DepartmentRepository();
+        $recommended = (new RecommendationService())->forVacancy($vacancy, 10, $filters);
+        Audit::record('talent.recommendations_viewed', 'HR looked at the recommended employees of a vacancy', 'talent.recommendations_viewed', 'opportunity', $vacancy['id'], ['Vacancy id' => (string)$vacancy['id'], 'People shown' => (string)count($recommended)]);
 
         return [
             'showRecommended' => true,
-            'recommended' => (new RecommendationService())->forVacancy($vacancy, 10, $filters),
+            'recommended' => $recommended,
             'invited' => (new InvitationRepository())->ofOpportunity($vacancy['id']),
             'filters' => $filters,
             'departments' => $departments->all(),

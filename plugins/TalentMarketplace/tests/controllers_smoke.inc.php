@@ -324,3 +324,22 @@ check('path: a role of another tenant gives no path', strpos($out, 'Seven Engine
 check('path: the whole path goes into the plan, nobody is enrolled', strpos((string)$url, 'msg=pathadded') !== false && (int)sql_fetch_row(sql_query('SELECT COUNT(*) FROM tm_plan_item WHERE id_user = 3 AND id_course IN (50, 51)'))[0] >= 1);
 [, $url] = $run($lms, 'addpath', [], ['role' => 100], 3);
 check('path: adding again adds nothing new', strpos((string)$url, 'msg=pathnothing') !== false);
+
+// ---- every new action is in the audit log ---------------------------------------------------------------------------------------------
+PluginEventNotifier::$dispatcher = static function (array $def, array $recipients, string $subject, string $body, array $att): string { return 'sent'; };
+PluginEventNotifier::$adminIdsHook = static function (?int $tenant): array { return [1]; };
+$a0 = count($audit);
+$run($adm, 'applicants', ['id' => $sid]);
+$run($adm, 'pool');
+check('audit: opening the recommended employees and the talent pool is recorded', in_array('talent.recommendations_viewed', array_slice($audit, $a0), true) && in_array('talent.pool_viewed', array_slice($audit, $a0), true));
+$run($adm, 'markkey', [], ['id_fncrole' => 100]);
+$a0 = count($audit);
+$run($adm, 'refreshpool', [], []);
+check('audit: checking the key roles is recorded', in_array('talent.pool_checked', array_slice($audit, $a0), true));
+$run($adm, 'unmarkkey', [], ['id_fncrole' => 100]);
+sql_query('DELETE FROM tm_plan_item WHERE id_user = 4');
+$a0 = count($audit);
+$run($lms, 'addpath', [], ['role' => 100], 4);
+check('audit: adding a whole path to the plan is recorded', in_array('talent.path_added', array_slice($audit, $a0), true));
+PluginEventNotifier::$dispatcher = null;
+PluginEventNotifier::$adminIdsHook = null;

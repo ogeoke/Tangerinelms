@@ -22,3 +22,7 @@ Every event is written to the LMS audit log (Admin > Audit log) with the categor
 | `talent.candidate_invited` | HR invites a recommended employee to apply (an event e-mail, once per employee and vacancy; no application is made) | the vacancy id |
 | `talent.applicants_exported` | HR exports the applicants of a vacancy to a spreadsheet (CSV) | the vacancy id, number of rows |
 | `talent.key_role` | HR marks (`talent.key_role_marked`) or unmarks (`talent.key_role_unmarked`) a company role as a key role | the role id |
+| `talent.recommendations_viewed` | HR opens the recommended employees of a vacancy (Applications page or vacancy form) | the vacancy id, number of people shown |
+| `talent.pool_viewed` | HR opens the Talent pool | number of key roles |
+| `talent.pool_checked` | the key roles were checked for readiness (HR pressed *Check now*, or the daily task) | key roles, changes, roles without a successor |
+| `talent.path_added` | an employee adds the courses of a path to a role to their plan (each course is also `talent.plan_course_added`) | the role id, number of courses |

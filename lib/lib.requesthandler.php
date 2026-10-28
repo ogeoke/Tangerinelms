@@ -49,6 +49,17 @@ class RequestHandler
         return !$user->isLoggedIn() || $user->isAnonymous();
     }
 
+    /** admin LMS actions that target a course (edit, subscriptions, editions...) only work on the current tenant's courses. */
+    private function guardTenantCourse(): void
+    {
+        if (strtolower($this->mvc_app) !== 'alms') {
+            return;
+        }
+        foreach (['id_course', 'idCourse'] as $key) {
+            requireTenantAccess('%lms_course', 'idCourse', \FormaLms\lib\Get::req($key, DOTY_INT, 0));
+        }
+    }
+
     private function valid()
     {
         if (isset($this->mvc_app) && isset($this->mvc_name) && isset($this->task)) {
@@ -70,6 +81,8 @@ class RequestHandler
                     http_response_code(403);
                     exit("You can't access");
                 }
+
+                $this->guardTenantCourse();
 
                 $user = \FormaLms\lib\FormaUser::getCurrentUser();
                 if ($user->isLoggedIn() && !$user->isAnonymous() && !in_array($task, ['check_inactivity', 'network_status'])) {

@@ -1765,7 +1765,7 @@ class User_API extends API
     private function getCoursePathID($coursepath_name)
     {
         $cat_str = implode("','", $coursepath_name);
-        $q = "select id_path from learning_coursepath where path_name in ('" . $cat_str . "')";
+        $q = "select id_path from learning_coursepath where path_name in ('" . $cat_str . "')" . getTenantQuery('learning_coursepath');
         $r = sql_query($q);
         if ($r) {
             while ($row = $this->db->fetch_array($r)) {

@@ -727,6 +727,16 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             $initial_selection = $path_man->getSlotElem($id_path, $id_slot);
             $selected_courses = $selector->getSelection();
 
+            // posted ids can only be courses the current tenant can see
+            if (!empty($selected_courses)) {
+                $allowed = $initial_selection; // already in the slot, so keeping them is not a new assignment
+                $re_allowed = sql_query('SELECT idCourse FROM %lms_course WHERE idCourse IN (' . implode(',', array_map('intval', $selected_courses)) . ')' . getTenantQuery('%lms_course'));
+                while (list($id_allowed) = sql_fetch_row($re_allowed)) {
+                    $allowed[$id_allowed] = $id_allowed;
+                }
+                $selected_courses = array_intersect($selected_courses, $allowed);
+            }
+
             $to_add = array_diff($selected_courses, $initial_selection);
             $to_del = array_diff($initial_selection, $selected_courses);
 
@@ -1535,6 +1545,8 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         if (isset($_POST['undoelem'])) {
             $op = 'pathelem';
         }
+        // every action that targets a curriculum must belong to the current tenant
+        requireTenantAccess('%lms_coursepath', 'id_path', importVar('id_path', true, 0));
         switch ($op) {
             case 'pathlist':
                 pathlist();

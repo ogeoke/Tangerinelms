@@ -1199,6 +1199,9 @@ function checkRoomPerm($perm_arr, $user_idst)
 
 function reservationDispatch($op)
 {
+    // events and categories can only be opened by the tenant that owns them
+    requireTenantAccess('%lms_reservation_events', 'idEvent', importVar('id_event', true, 0));
+    requireTenantAccess('%lms_reservation_category', 'idCategory', importVar('id_category', true, 0));
     if (isset($_POST['undo'])) {
         $op = 'view_event';
     }

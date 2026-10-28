@@ -19,6 +19,7 @@ $op = FormaLms\lib\Get::req('op', DOTY_ALPHANUM, '');
 function duplicateCourse()
 {
     $id_dupcourse = FormaLms\lib\Get::req('id_course', DOTY_INT, 0);
+    requireTenantAccess('%lms_course', 'idCourse', $id_dupcourse);
 
     // read the old course info
     $query_sel = 'SELECT *

@@ -111,7 +111,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                         $count[] = '<a href="index.php?modname=reservation&amp;op=set_room_view_perm&amp;id_event=' . $event[EVENT_ID] . '"><i data-lucide="eye" title="' . $lang->def('_SET_ROOM_VIEW_PERM') . '"></i></a>';
                         $count[] = '<a href="index.php?modname=reservation&amp;op=add_registration&amp;id_event='.$event[EVENT_ID].'&amp;id_course='.$event[EVENT_ID_COURSE].'"><i data-lucide="user-plus" title="'.$lang->def('_ADD_USER').'" alt="'.$lang->def('_ALT_ADD_USER').'"></i></a>';
                         $count[] = '<a href="index.php?modname=reservation&amp;op=mod_event&amp;id_event=' . $event[EVENT_ID] . '"><i data-lucide="pencil" title="' . $lang->def('_MOD') . '" alt="' . $lang->def('_MOD') . '"></i></a>';
-                        $count[] = '<a href="index.php?modname=reservation&amp;op=del_event&amp;id_event=' . $event[EVENT_ID] . '"><i data-lucide="trash-2" title="' . $lang->def('_DEL') . '" alt="' . $lang->def('_DEL') . '"></i></a>';
+                        $count[] = '<a href="index.php?modname=reservation&amp;op=del_event&amp;id_event=' . $event[EVENT_ID] . '" title="' . $lang->def('_DEL') . ' : ' . $event[EVENT_TITLE] . '"><i data-lucide="trash-2" title="' . $lang->def('_DEL') . '" alt="' . $lang->def('_DEL') . '"></i></a>';
                     }
                     $tb->addBody($count);
                 }
@@ -488,7 +488,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
                 if ($mod_perm && ($categ[CATEGORY_ID] > 0)) {
                     $count[] = '<a href="index.php?modname=reservation&amp;op=mod_category&amp;id_category=' . $categ[CATEGORY_ID] . '"><i data-lucide="pencil" title="' . $lang->def('_MOD') . '"></i></a>';
-                    $count[] = '<a href="index.php?modname=reservation&amp;op=del_category&amp;id_category=' . $categ[CATEGORY_ID] . '"><i data-lucide="trash-2" title="' . $lang->def('_DEL') . '"></i></a>';
+                    $count[] = '<a href="index.php?modname=reservation&amp;op=del_category&amp;id_category=' . $categ[CATEGORY_ID] . '" title="' . $lang->def('_DEL') . ' : ' . $categ[CATEGORY_NAME] . '"><i data-lucide="trash-2" title="' . $lang->def('_DEL') . '"></i></a>';
                 }else{
                     $count[]='';
                     $count[]='';
@@ -775,11 +775,13 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                         $count[] = '<a href="index.php?modname=reservation&amp;op=view_user_event&amp;id_event=' . $event[EVENT_ID] . '"><i data-lucide="users" title="' . $lang->def('_VIEW_USER_SUBSCRIBED') . '"></i></a>';
                         $count[] = '<a href="index.php?modname=reservation&amp;op=add_registration&amp;id_event=' . $event[EVENT_ID] . '&amp;id_course=' . $event[EVENT_ID_COURSE] . '"><i data-lucide="user-plus" title="' . $lang->def('_ADD_USER') . '"></i></a>';
                         $count[] = '<a href="index.php?modname=reservation&amp;op=mod_event&amp;id_event=' . $event[EVENT_ID] . '"><i data-lucide="pencil" title="' . $lang->def('_MOD') . '"></i></a>';
-                        $count[] = '<a href="index.php?modname=reservation&amp;op=del_event&amp;id_event=' . $event[EVENT_ID] . '"><i data-lucide="trash-2" title="' . $lang->def('_DEL') . '"></i></a>';
+                        $count[] = '<a href="index.php?modname=reservation&amp;op=del_event&amp;id_event=' . $event[EVENT_ID] . '" title="' . $lang->def('_DEL') . ' : ' . $event[EVENT_TITLE] . '"><i data-lucide="trash-2" title="' . $lang->def('_DEL') . '"></i></a>';
                     }
                     $tb->addBody($count);
                 }
             }
+            require_once _base_ . '/lib/lib.dialog.php';
+            setupHrefDialogBox('a[href*=del_event]');
             if ($mod_perm) {
                 $tb->addActionAdd('<a href="index.php?modname=reservation&amp;op=add_event">
 					<i data-lucide="file-plus-2"></i> ' . $lang->def('_NEW_EVENT') . '</a>');
@@ -885,7 +887,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                     $count[] = $info_user[ACL_INFO_FIRSTNAME];
                     $count[] = $info_user[ACL_INFO_LASTNAME];
                     $count[] = $info_user[ACL_INFO_EMAIL];
-                    $count[] = '<a href="index.php?modname=reservation&amp;op=del_registration&amp;id_user=' . $info_user[ACL_INFO_IDST] . '&amp;id_event=' . $id_event . '"><i data-lucide="trash-2" title="' . $lang->def('_REM_USER') . '"></i></a>';
+                    $count[] = '<a href="index.php?modname=reservation&amp;op=del_registration&amp;id_user=' . $info_user[ACL_INFO_IDST] . '&amp;id_event=' . $id_event . '" title="' . $lang->def('_DEL') . ' : ' . $acl_man->relativeId($info_user[ACL_INFO_USERID]) . '"><i data-lucide="trash-2" title="' . $lang->def('_REM_USER') . '"></i></a>';
 
                     $tb->addBody($count);
                 }
@@ -894,6 +896,8 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                 $tb->addActionAdd('<a href="index.php?modname=reservation&amp;op=add_event">
 					<i data-lucide="file-plus-2"></i> ' . $lang->def('_NEW_EVENT') . '</a>');
             }
+            require_once _base_ . '/lib/lib.dialog.php';
+            setupHrefDialogBox('a[href*=del_registration]');
             $out->add($tb->getTable()
             . $tb->getNavBar($ini, count($user_info))
             );

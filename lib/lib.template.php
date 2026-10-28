@@ -490,6 +490,28 @@ function getBackUi($link, $name, $type = 'link')
  *
  * @return string the html code for the requested interface
  */
+/**
+ * Attributes that make a link/button ask in a dialog (confirmAction in base.js) instead of opening a confirmation page.
+ * Without $post_fields the element's href is followed with $get_query appended; with them they are POSTed
+ * (together with the CSRF signature) to $post_url, or to the href when no url is given.
+ */
+function getConfirmDialogAttrs($message, $post_fields = null, $post_url = null, $title = false, $get_query = 'confirm=1')
+{
+  $attrs = ' data-confirm-dialog="1"'
+    . ' data-confirm-title="' . htmlspecialchars($title === false ? Lang::t('_DEL', 'standard') : $title, ENT_QUOTES, 'UTF-8', false) . '"'
+    . ' data-confirm-message="' . htmlspecialchars($message, ENT_QUOTES, 'UTF-8', false) . '"';
+  if ($post_fields === null) {
+    return $attrs . ' data-confirm-query="' . htmlspecialchars($get_query, ENT_QUOTES, 'UTF-8') . '"';
+  }
+  $post_fields['authentic_request'] = Util::getSignature();
+  $attrs .= ' data-confirm-fields="' . htmlspecialchars(json_encode($post_fields), ENT_QUOTES, 'UTF-8') . '"';
+  if ($post_url !== null) {
+    $attrs .= ' data-confirm-url="' . htmlspecialchars($post_url, ENT_QUOTES, 'UTF-8', false) . '"';
+  }
+
+  return $attrs;
+}
+
 function getDeleteUi(
   $are_you_sure,
   $central_text,

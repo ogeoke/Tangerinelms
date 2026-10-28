@@ -93,37 +93,18 @@ function setupHrefDialogBox(
     $cancelButton = false,
     $composeBody = false)
 {
-    addDialogLibraries();
+    // The links matching $elementsFilter ask in the shared SweetAlert dialog (confirmAction in base.js) and, once
+    // confirmed, are followed with &confirm=1. The dialog text is the link's title attribute; $composeBody is no longer used.
+    $selector = preg_replace('/\[([\w-]+)([*^$~|]?=)([^\]"\']+)\]/', '[$1$2"$3"]', $elementsFilter);
 
-    if ($title == false) {
-        $title = Lang::t('_AREYOUSURE');
-    }
-    if ($okButton == false) {
-        $okButton = Lang::t('_CONFIRM');
-    }
-    if ($cancelButton == false) {
-        $cancelButton = Lang::t('_UNDO');
-    }
-    if ($composeBody == false) {
-        $composeBody = "
-		function (o) {
-			if((o.title).match(':')) return (o.title).replace(/:/, ':<b>') + '<b>'
-			return o.title;
-		 } ";
-    }
-
-    $params = '{' .
-        'elementsFilter: "' . $elementsFilter . '", ' . "\n" .
-        'title: "' . $title . '", ' . "\n" .
-        'okButton: "' . $okButton . '", ' . "\n" .
-        'cancelButton: "' . $cancelButton . '", ' . "\n" .
-        'composeBody: ' . $composeBody . ', ' . "\n" .
-        'authentication: "' . Util::getSignature() . '" ' . "\n" .
-    '}';
-
-    $script = 'YAHOO.util.Event.onDOMReady(initDialogHref, ' . $params . ', true);';
-
-    cout('<script type="text/javascript">' . $script . '</script>', 'page_head');
+    cout('<script type="text/javascript">(window.hrefConfirmRules = window.hrefConfirmRules || []).push('
+        . json_encode([
+            'selector' => $selector,
+            'title' => $title ?: Lang::t('_AREYOUSURE'),
+            'okButton' => $okButton ?: null,
+            'cancelButton' => $cancelButton ?: Lang::t('_UNDO'),
+        ])
+        . ');</script>', 'page_head');
 }
 
 function setupSimpleFormDialogBox(

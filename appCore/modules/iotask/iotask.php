@@ -225,6 +225,12 @@ function ioTask_UIConnectionsList(&$module)
         $cont[] = '<input type="image" '
                  . 'id="delete_' . $conn[CONNMGR_CONN_NAME] . '" '
                  . 'name="action[delete_connection][' . $conn[CONNMGR_CONN_NAME] . ']" '
+                 . getConfirmDialogAttrs(
+                     str_replace('%name%', $conn[CONNMGR_CONN_NAME], $lang->def('_AREYOUSURE')),
+                     ['action[delete_connection][--confirm--]' => 1, 'connection_name' => $conn[CONNMGR_CONN_NAME]],
+                     'index.php?modname=iotask&op=display&gotab=connections',
+                     $lang->def('_CONFIRM_DELETION')
+                 ) . ' '
                  . 'src="' . getPathImage() . '/standard/cancel.png"'
                  . 'alt="' . $lang->def('_DEL') . '"'
                  . 'title="' . $lang->def('_DEL') . ': ' . $conn[CONNMGR_CONN_NAME] . '" />';
@@ -449,6 +455,12 @@ function ioTask_UITaskList(&$module)
         $cont[] = '<input type="image" '
                  . 'id="delete_' . $conn[CONNMGR_TASK_NAME] . '" '
                  . 'name="action[delete_task][' . $conn[CONNMGR_TASK_SEQUENCE] . ']" '
+                 . getConfirmDialogAttrs(
+                     str_replace('%name%', $conn[CONNMGR_TASK_NAME], $lang->def('_AREYOUSURE')),
+                     ['action[delete_task][--confirm--]' => 1, 'task_id' => $conn[CONNMGR_TASK_SEQUENCE]],
+                     'index.php?modname=iotask&op=display&gotab=tasks',
+                     $lang->def('_CONFIRM_DELETION')
+                 ) . ' '
                  . 'src="' . getPathImage() . '/standard/cancel.png"'
                  . 'alt="' . $lang->def('_TASK_DEL') . '"'
                  . 'title="' . $lang->def('_TASK_DEL') . ': ' . $conn[CONNMGR_TASK_NAME] . '" />';
@@ -832,6 +844,12 @@ function ioTask_UITemplateList(&$module)
                     $cont[] = '<input type="image" '
                             . 'id="delete_' . substr($file, 0, strlen($file) - strlen($file_extension) - 1) . '" '
                             . 'name="action[delete_template][' . $file . ']" '
+                            . getConfirmDialogAttrs(
+                                'Are you sure you want to delete template : ' . $file,
+                                ['action[delete_template][--confirm--]' => 1, 'template_name' => $file],
+                                'index.php?modname=iotask&op=display&gotab=templates',
+                                $lang->def('_CONFIRM_DELETION')
+                            ) . ' '
                             . 'src="' . getPathImage() . '/standard/cancel.png"'
                             . 'alt="Delete Template"'
                             . 'title="Delete : ' . $file . '" />';

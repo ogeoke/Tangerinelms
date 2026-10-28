@@ -1300,6 +1300,12 @@ return false;
             return;
         }
 
+        // Platform accounts (1Gov staff, no tenant) can sign in through any tenant but do not belong to it:
+        // adding them to the node would list them in that tenant's user management and counts.
+        if ($this->isPlatformAccount((int) $idst)) {
+            return;
+        }
+
         $idOrg = $this->getOrgIdByTenantId($tenantId);
         if ($idOrg === false) {
             return;
@@ -1319,6 +1325,26 @@ return false;
         $ocdGroup = $aclManager->getGroupST('/ocd_' . $idOrg);
         $aclManager->addToGroup($ocGroup, $idst);
         $aclManager->addToGroup($ocdGroup, $idst);
+    }
+
+    /**
+     * A platform account is a base-site user: no tenant, and a plain "/username" userid. Tenant accounts carry
+     * their org code in the userid ("/TAN000002/username"), so a tenant user whose tenant_id was never stamped is
+     * not mistaken for one.
+     */
+    private function isPlatformAccount(int $idst): bool
+    {
+        if (!sql_column_exists('core_user', 'tenant_id')) {
+            return false;
+        }
+
+        $res = sql_query('SELECT tenant_id, userid FROM core_user WHERE idst = ' . $idst);
+        $row = $res ? sql_fetch_row($res) : false;
+        if (!$row) {
+            return false;
+        }
+
+        return empty($row[0]) && substr_count((string) $row[1], '/') === 1;
     }
 
     // =========================================================================

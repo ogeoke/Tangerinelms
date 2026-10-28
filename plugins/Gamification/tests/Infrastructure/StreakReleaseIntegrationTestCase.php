@@ -311,7 +311,7 @@ abstract class StreakReleaseIntegrationTestCase extends M7IntegrationTestCase
             'enable_gamification' => 'on', 'xp_singular' => 'XP', 'xp_plural' => 'XP', 'xp_symbol' => '', 'show_on_dashboard' => 'on', 'show_popups' => 'on',
             'modules' => array_fill_keys(['leaderboards', 'challenges', 'achievements', 'polls', 'quizzes', 'notifications'], 'on'), // streaks: off
             'notifications' => ['position' => 'top-right', 'celebration' => 'standard', 'xp' => 'on', 'badge' => 'on', 'achievement' => 'on', 'level_up' => 'on', 'expiry_hours' => '48'],
-            'leaderboard' => ['default_period' => 'all-time', 'default_scope' => 'global', 'show_department' => 'on'],
+            'leaderboard' => ['default_period' => 'all-time'],
             'streak' => ['qualifying_activity' => 'login'], 'privacy' => ['leaderboard_visibility' => 'everyone'], 'authentic_request' => 'tok-123',
         ];
         $save = static function (callable $mutate) use ($t, $body): int {

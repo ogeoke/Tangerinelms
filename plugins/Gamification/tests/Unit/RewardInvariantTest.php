@@ -18,12 +18,16 @@ final class RewardInvariantTest extends TestCase
     /** Writes the cached streak summary (Streak Tracking); checked by testStreakSummaryOnlyWritesTheStreakColumns. */
     private const STREAK = 'src/Repositories/StreakRepository.php';
 
+    /** Writes only user_state.xp_spent_total (reward redemptions); checked by testReservedPointsOnlyWriteTheSpentColumn. */
+    private const RESERVED = 'src/Repositories/ReservedPointsRepository.php';
+
     private const ALLOWED = [
         self::PROJECTION,
         self::STREAK,
         'src/Services/RewardEngine.php',
         'src/Repositories/XpLedgerRepository.php',
         'src/Repositories/UserStateRepository.php',
+        self::RESERVED,
     ];
 
     public function testOnlyRewardEngineWritesXp(): void
@@ -100,5 +104,15 @@ final class RewardInvariantTest extends TestCase
             }
         }
         $this->assertSame(['streak_log', 'user_state'], array_values(array_unique($tables)));
+    }
+
+    /** Redemptions hold points in xp_spent_total only: never XP, earned, level or the ledger. */
+    public function testReservedPointsOnlyWriteTheSpentColumn(): void
+    {
+        $code = (string)file_get_contents(dirname(__DIR__, 2) . '/' . self::RESERVED);
+        $this->assertDoesNotMatchRegularExpression('/xp_ledger|XpLedgerRepository|DELETE\s+FROM|INSERT\s+INTO|->insert\(|->update\(|xp_total\s*=|xp_earned_total\s*=|level_id\s*=/i', $code);
+        preg_match_all('/UPDATE \{(\w+)\} SET (.*?) WHERE/', $code, $m, PREG_SET_ORDER);
+        $this->assertCount(1, $m);
+        $this->assertSame(['user_state', 'xp_spent_total = xp_spent_total + :d'], [$m[0][1], trim($m[0][2])]);
     }
 }

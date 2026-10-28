@@ -19,6 +19,16 @@ use Plugin\Gamification\Services\QuizCatalogService;
 use Plugin\Gamification\Admin\RuleActionHandler;
 use Plugin\Gamification\Admin\RulePresenter;
 use Plugin\Gamification\Admin\LevelActionHandler;
+use Plugin\Gamification\Admin\RewardActionHandler;
+use Plugin\Gamification\Infrastructure\Db;
+use Plugin\Gamification\Repositories\LmsSourceRepository;
+use Plugin\Gamification\Repositories\RedemptionRepository;
+use Plugin\Gamification\Repositories\RewardRepository;
+use Plugin\Gamification\Services\RewardCatalogService;
+use Plugin\Gamification\Services\RewardImageResponder;
+use Plugin\Gamification\Services\RewardImageRoute;
+use Plugin\Gamification\Services\RewardImageStorage;
+use Plugin\Gamification\Services\RewardStatus;
 use Plugin\Gamification\Infrastructure\RequestGuard;
 use Plugin\Gamification\Infrastructure\TenantScope;
 use Plugin\Gamification\Infrastructure\TenantScopeException;
@@ -198,6 +208,193 @@ class GamificationAdmController extends AdmController
     }
 
     /**
+     * Rewards catalogue (shared by points redemption and challenge gifts): a plain
+     * multipart form. A POST goes through RewardActionHandler (manage + CSRF); success
+     * redirects with a flash message, a refusal re-renders the page with the
+     * field errors and what was typed.
+     */
+    public function rewards()
+    {
+        $db = Db::current();
+        $errors = [];
+        $old = null;
+        $error = null;
+        if ($this->isPost()) {
+            $upload = isset($_FILES['image']) && is_array($_FILES['image']) ? $_FILES['image'] : null;
+            [$status, $payload] = $this->runRewardWrite($db, $upload);
+            if (($_SERVER['HTTP_X_GMF_AJAX'] ?? '') === '1') {
+                // The create / edit dialog posts with fetch: it keeps its state (and the chosen file) on an error and refreshes the catalogue itself.
+                $this->json($status, $payload);
+            }
+            if ($status === 200) {
+                $this->flash('success', (string)$payload['message']);
+                Util::jump_to('index.php?r=adm/gamification/rewards');
+            }
+            $errors = (array)($payload['fields'] ?? []);
+            $error = (string)($payload['error'] ?? $payload['message'] ?? 'Your change could not be saved.');
+            $old = array_map(static fn($v) => is_string($v) ? $v : '', $_POST);
+        }
+        $repo = new RewardRepository($db);
+        $editId = (int)\FormaLms\lib\Get::req('edit', DOTY_INT, 0);
+        $edit = $old !== null && isset($old['id']) && ctype_digit($old['id']) ? $repo->find((int)$old['id']) : ($editId > 0 ? $repo->find($editId) : null);
+        $rows = [];
+        $now = date('Y-m-d H:i:s');
+        foreach ($repo->all(true) as $r) { // archived rewards stay listed for administrators (history); learners never see them
+            $r['image_url'] = RewardImageRoute::reward('adm', (int)$r['id'], $r['image_hash'], $r['image_path'] !== null);
+            $r['held'] = (int)$db->scalar('SELECT COUNT(*) FROM {reward_redemptions} d WHERE {tenant:d} AND d.reward_id = :r AND d.refunded_at IS NULL', ['r' => (int)$r['id']]);
+            $r['waiting'] = (int)$db->scalar('SELECT COUNT(*) FROM {challenge_gift_awards} g WHERE {tenant:g} AND g.reward_id = :r AND g.status = :s', ['r' => (int)$r['id'], 's' => 'awaiting_stock']);
+            $elig = $r['eligibility_json'] === null ? [] : (json_decode((string)$r['eligibility_json'], true) ?: []);
+            $r['config'] = [
+                'id' => (int)$r['id'], 'name' => (string)$r['name'], 'description' => (string)($r['description'] ?? ''), 'reward_type' => (string)$r['reward_type'],
+                'points_cost' => $r['points_cost'] === null ? '' : (string)$r['points_cost'], 'challenge_only' => $r['points_cost'] === null, 'course_id' => $r['course_id'] === null ? '' : (string)$r['course_id'],
+                'stock_remaining' => $r['stock_remaining'] === null ? '' : (string)$r['stock_remaining'], 'max_per_learner' => $r['max_per_learner'] === null ? '' : (string)$r['max_per_learner'],
+                'min_level' => isset($elig['min_level']) ? (string)$elig['min_level'] : '', 'available_from' => $r['available_from'] === null ? '' : substr((string)$r['available_from'], 0, 10),
+                'available_until' => $r['available_until'] === null ? '' : substr((string)$r['available_until'], 0, 10), 'instructions' => (string)($r['instructions'] ?? ''),
+                'active' => (bool)(int)$r['is_active'], 'auto_approve' => (bool)(int)$r['auto_approve'], 'image_url' => $r['image_url'],
+            ];
+            $r['status_label'] = $r['archived_at'] !== null ? 'Archived' : ((int)$r['is_active'] ? 'Active' : 'Inactive');
+            $from = $r['available_from'] === null ? null : substr((string)$r['available_from'], 0, 19);
+            $until = $r['available_until'] === null ? null : substr((string)$r['available_until'], 0, 19);
+            $r['availability'] = $r['archived_at'] !== null || !(int)$r['is_active'] ? 'unavailable'
+                : ($from !== null && $from > $now ? 'scheduled' : ($until !== null && $until < $now ? 'ended' : ($r['stock_remaining'] !== null && (int)$r['stock_remaining'] <= 0 ? 'out_of_stock' : 'available')));
+            $rows[] = $r;
+        }
+        $this->render('rewards', [
+            'gmfTitle' => 'Rewards', 'gmfSubtitle' => 'Create and manage rewards that learners can redeem with points or earn through challenges.', 'active' => 'rewards',
+            'rewards' => $rows, 'edit' => $edit, 'old' => $old, 'errors' => $errors, 'error' => $error, 'flash' => $this->takeFlash(),
+            'courses' => (new LmsSourceRepository($db))->courses(), 'types' => RewardCatalogService::TYPES, 'csrfToken' => (string)Util::getSignature(),
+            'imageMaxMb' => RewardImageStorage::MAX_BYTES / 1048576,
+        ]);
+    }
+
+    /** Allowed list parameters of the Redemptions page: section prefix r = points redemptions, g = challenge gifts. */
+    private const REDEMPTION_PARAMS = ['tab', 'rq', 'rs', 'rt', 'rf', 'rto', 'ro', 'rp', 'rn', 'gq', 'gs', 'gc', 'gf', 'gto', 'go', 'gp', 'gn'];
+
+    /**
+     * Redemption requests and challenge gift awards: two filtered, sorted, server-paged lists, their
+     * fulfilment actions (POST through RewardActionHandler: manage + CSRF + server-side transitions) and a
+     * details view with the audit history (?view=redemption|gift&id=).
+     */
+    public function redemptions()
+    {
+        $db = Db::current();
+        if ($this->isPost()) {
+            [$status, $payload] = $this->runRewardWrite($db, null);
+            $this->flash($status === 200 ? 'success' : 'error', (string)($status === 200 ? $payload['message'] : ($payload['error'] ?? $payload['message'] ?? 'That could not be done.')));
+            Util::jump_to('index.php?r=adm/gamification/redemptions' . self::listQuery((string)($_POST['back'] ?? '')) . (isset($_POST['view']) && in_array($_POST['view'], ['redemption', 'gift'], true) ? '&view=' . $_POST['view'] . '&id=' . (int)($_POST['view_id'] ?? 0) : ''));
+        }
+        $repo = new RedemptionRepository($db);
+        $view = (string)\FormaLms\lib\Get::req('view', DOTY_ALPHANUM, '');
+        if ($view === 'redemption' || $view === 'gift') {
+            $this->redemptionDetail($db, $repo, $view, (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0));
+            return;
+        }
+        $g = static fn(string $k, string $d = ''): string => (string)\FormaLms\lib\Get::req($k, DOTY_STRING, $d);
+        $date = static fn(string $v): string => preg_match('/^\d{4}-\d{2}-\d{2}$/', $v) && strtotime($v) !== false ? $v : '';
+        $in = static fn(string $v, array $allowed): string => in_array($v, $allowed, true) ? $v : '';
+        $perPage = static fn(string $v): int => in_array((int)$v, [10, 25, 50], true) ? (int)$v : 10;
+        $redemptionStatuses = [RewardStatus::PENDING, RewardStatus::APPROVED, RewardStatus::READY, RewardStatus::FULFILLED, RewardStatus::REJECTED, RewardStatus::CANCELLED];
+        $giftStatuses = [RewardStatus::QUALIFIED, RewardStatus::AWAITING_STOCK, RewardStatus::READY, RewardStatus::FULFILLED, RewardStatus::CANCELLED];
+        $types = array_keys(RewardCatalogService::TYPES);
+        $rf = ['q' => mb_substr(trim($g('rq')), 0, 100), 'status' => $in($g('rs'), $redemptionStatuses), 'type' => $in($g('rt'), $types), 'from' => $date($g('rf')), 'to' => $date($g('rto'))];
+        $gf = ['q' => mb_substr(trim($g('gq')), 0, 100), 'status' => $in($g('gs'), $giftStatuses), 'challenge' => ctype_digit($g('gc')) ? $g('gc') : '', 'from' => $date($g('gf')), 'to' => $date($g('gto'))];
+        $rNew = $g('ro') !== 'asc';
+        $gNew = $g('go') !== 'asc';
+        $rn = $perPage($g('rn'));
+        $gn = $perPage($g('gn'));
+        $tab = $g('tab') === 'gifts' ? 'gifts' : 'redemptions';
+        $rTotal = $repo->countRedemptions($rf);
+        $gTotal = $repo->countGifts($gf);
+        // Small badges on the tabs: requests waiting for a decision, and gifts not yet handed over (real counts, whatever the filters).
+        $pendingRedemptions = $repo->countRedemptions(['status' => RewardStatus::PENDING]);
+        $outstandingGifts = $repo->countGifts(['status' => RewardStatus::QUALIFIED]) + $repo->countGifts(['status' => RewardStatus::AWAITING_STOCK]) + $repo->countGifts(['status' => RewardStatus::READY]);
+        $rPage = max(1, min((int)$g('rp', '1'), max(1, (int)ceil($rTotal / $rn))));
+        $gPage = max(1, min((int)$g('gp', '1'), max(1, (int)ceil($gTotal / $gn))));
+        $this->render('redemptions', [
+            'gmfTitle' => 'Redemptions', 'gmfSubtitle' => 'Approve and fulfil points redemptions, and manage gifts awarded through challenges.', 'active' => 'redemptions',
+            'tab' => $tab, 'pendingRedemptions' => $pendingRedemptions, 'outstandingGifts' => $outstandingGifts,
+            'redemptions' => $tab === 'redemptions' ? $repo->adminRedemptions($rf, $rNew, $rn, ($rPage - 1) * $rn) : [], 'gifts' => $tab === 'gifts' ? $repo->adminGifts($gf, $gNew, $gn, ($gPage - 1) * $gn) : [],
+            'rf' => $rf, 'gf' => $gf, 'rNew' => $rNew, 'gNew' => $gNew, 'rn' => $rn, 'gn' => $gn, 'rPage' => $rPage, 'gPage' => $gPage, 'rTotal' => $rTotal, 'gTotal' => $gTotal,
+            'rAny' => $repo->countRedemptions([]) > 0, 'gAny' => $repo->countGifts([]) > 0,
+            'giftChallenges' => $repo->giftChallenges(), 'types' => RewardCatalogService::TYPES,
+            'redemptionStatuses' => $redemptionStatuses, 'giftStatuses' => $giftStatuses,
+            'failedOperations' => $repo->failedOperations(), 'flash' => $this->takeFlash(), 'csrfToken' => (string)Util::getSignature(),
+            'listQuery' => self::listQuery((string)($_SERVER['QUERY_STRING'] ?? '')),
+        ]);
+    }
+
+    /** Only the page's own list parameters are carried through a redirect or a link, never anything else. */
+    private static function listQuery(string $query): string
+    {
+        parse_str($query, $params);
+        $keep = array_filter(array_intersect_key($params, array_flip(self::REDEMPTION_PARAMS)), static fn($v) => is_string($v) && $v !== '');
+        return $keep ? '&' . http_build_query($keep, '', '&') /* Forma's arg_separator.output is &amp; */ : '';
+    }
+
+    private function redemptionDetail(Db $db, RedemptionRepository $repo, string $kind, int $id): void
+    {
+        $row = $kind === 'redemption' ? $repo->adminRedemption($id) : $repo->adminGift($id);
+        if ($row === null) {
+            $this->flash('error', 'That record no longer exists in this tenant.');
+            Util::jump_to('index.php?r=adm/gamification/redemptions');
+        }
+        $events = (new RewardRepository($db))->events($kind === 'redemption' ? 'redemption' : 'gift_award', $id);
+        $ids = array_values(array_unique(array_filter(array_map(static fn($e) => $e['actor_id'] === null ? null : (int)$e['actor_id'], $events))));
+        $names = $repo->userNames($ids);
+        $operation = $kind === 'redemption' ? $repo->operationFor($id) : null;
+        $this->render('redemption-detail', [
+            'gmfTitle' => $kind === 'redemption' ? 'Redemption details' : 'Challenge gift details', 'gmfSubtitle' => 'Review the request, its status history and what can be done next.', 'active' => 'redemptions',
+            'kind' => $kind, 'row' => $row, 'events' => $events, 'actorNames' => $names, 'operation' => $operation, 'types' => RewardCatalogService::TYPES,
+            'flash' => $this->takeFlash(), 'csrfToken' => (string)Util::getSignature(), 'listQuery' => self::listQuery((string)($_SERVER['QUERY_STRING'] ?? '')),
+        ]);
+    }
+
+    /** The protected reward image route (admin side): see RewardImageResponder. */
+    public function rewardimage()
+    {
+        $db = Db::current();
+        $answer = (new RewardImageResponder($db, RewardImageStorage::forTenant($db->scope()->tenantId())))->resolve('adm', null, $_GET, $_SERVER['HTTP_IF_NONE_MATCH'] ?? null);
+        http_response_code($answer['status']);
+        foreach ($answer['headers'] as $name => $value) {
+            header($name . ': ' . $value);
+        }
+        if ($answer['file'] !== null) {
+            readfile($answer['file']);
+        }
+        exit;
+    }
+
+    /** @return array{0: int, 1: array} */
+    private function runRewardWrite(Db $db, ?array $upload): array
+    {
+        try {
+            return (new RewardActionHandler(RequestGuard::current(), $db, $upload))->handle();
+        } catch (\Throwable $e) {
+            error_log('[Gamification] Reward change failed: ' . $e->getMessage());
+            return [500, ['ok' => false, 'error' => 'Your change could not be saved. Please try again, or contact your administrator if it keeps happening.']];
+        }
+    }
+
+    private function flash(string $type, string $message): void
+    {
+        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session->set('gmf_flash', ['type' => $type, 'message' => $message]);
+        $session->save();
+    }
+
+    /** @return array{type: string, message: string}|null */
+    private function takeFlash(): ?array
+    {
+        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $flash = $session->get('gmf_flash');
+        if ($flash !== null) {
+            $session->remove('gmf_flash');
+            $session->save();
+        }
+        return is_array($flash) ? $flash : null;
+    }
+
+    /**
      * Achievements: GET renders the tenant's catalog; POST (op = save /
      * toggle / delete) goes through AchievementActionHandler and answers JSON
      * with the rows re-rendered by the row partial.
@@ -258,7 +455,7 @@ class GamificationAdmController extends AdmController
             }
         }
         $rows = $presenter->rows();
-        $this->render('challenges', ['gmfTitle' => 'Challenges', 'gmfSubtitle' => 'Individual, time-boxed challenges — no team challenges.', 'active' => 'challenges', 'gmfIconPicker' => true, 'challenges' => $rows, 'challengeSummary' => $presenter->summary($rows), 'challengeTypes' => ChallengePresenter::typeLabels(), 'challengeStatuses' => ChallengePresenter::statusLabels(), 'challengesPerPage' => 6, 'challengeBuilder' => $presenter->builder(), 'csrfToken' => (string)Util::getSignature()]);
+        $this->render('challenges', ['gmfTitle' => 'Challenges', 'gmfSubtitle' => 'Individual, time-boxed challenges.', 'active' => 'challenges', 'gmfIconPicker' => true, 'challenges' => $rows, 'challengeSummary' => $presenter->summary($rows), 'challengeTypes' => ChallengePresenter::typeLabels(), 'challengeStatuses' => ChallengePresenter::statusLabels(), 'challengesPerPage' => 6, 'challengeBuilder' => $presenter->builder(), 'csrfToken' => (string)Util::getSignature()]);
     }
 
     /**

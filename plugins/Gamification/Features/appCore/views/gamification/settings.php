@@ -34,7 +34,6 @@ $options = [
     'position' => ['top-right' => 'Top Right', 'top-left' => 'Top Left', 'bottom-right' => 'Bottom Right', 'bottom-left' => 'Bottom Left'],
     'celebration' => ['none' => 'None', 'subtle' => 'Subtle', 'standard' => 'Standard'],
     'period' => ['all-time' => 'All Time', 'month' => 'Month', 'week' => 'Week'],
-    'scope' => ['global' => 'Global', 'department' => 'Department', 'course' => 'Course'],
     'streak' => ['login' => 'Login', 'course_progress' => 'Course / learning object progress', 'quiz_attempt' => 'Quiz or test attempt', 'any' => 'Any tracked activity'],
     'visibility' => ['everyone' => 'Everyone', 'admins' => 'Admins only', 'own_row' => 'Learner and their own row only'],
 ];
@@ -121,11 +120,9 @@ $row = static function (string $id, string $name, bool $checked, string $title, 
                 <h4 id="gmf-set-lb-defaults">Leaderboard defaults</h4>
                 <div class="gmf-settings__row">
                     <div class="gmf-field"><label for="gmf-set-period">Default period</label><?php $select('gmf-set-period', 'leaderboard[default_period]', $options['period'], $leaderboard['default_period']); ?></div>
-                    <div class="gmf-field"><label for="gmf-set-scope">Default scope</label><?php $select('gmf-set-scope', 'leaderboard[default_scope]', $options['scope'], $leaderboard['default_scope']); ?></div>
                 </div>
                 <div class="gmf-setting-list">
                     <?php $row('gmf-set-anonymize', 'leaderboard[anonymize]', !empty($leaderboard['anonymize']), 'Anonymize leaderboard', 'Hide learner names and show ranks only.', 'eye-off'); ?>
-                    <?php $row('gmf-set-department', 'leaderboard[show_department]', !empty($leaderboard['show_department']), 'Show department', 'Display learner department on leaderboards.', 'users'); ?>
                 </div>
             </div>
             <div class="gmf-settings__panel" role="group" aria-labelledby="gmf-set-streak">

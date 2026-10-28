@@ -1079,6 +1079,7 @@ class Layout
       }
 
       $courseApprovalNotification = '';
+      $adminPath = \FormaLms\lib\Get::rel_path('adm');
 
       $courseApprovalNotification .= '
           <li class="px-3 py-2 bg-light text-muted"
@@ -1094,7 +1095,7 @@ class Layout
 
           $courseApprovalNotification .= '
               <li style="border: 0 !important;">
-                  <a href="/appCore/index.php?r=alms/subscription/waitinguser&id_course=' . $courseId . '"
+                  <a href="' . $adminPath . '/index.php?r=alms/subscription/waitinguser&id_course=' . $courseId . '"
                     class="d-flex align-items-center gap-2 px-3 py-2"
                     style="border: 0 !important; box-shadow: none !important;">
 
@@ -1119,7 +1120,7 @@ class Layout
       }
       $courseApprovalNotification .= '
         <li>
-            <a href="/appCore/index.php?r=alms/course/show&view=waiting"
+            <a href="' . $adminPath . '/index.php?r=alms/course/show&view=waiting"
               class="d-block text-end px-3 py-2 text-primary"
               style="font-weight: 600; font-size: 0.9em;">
                 View all requests

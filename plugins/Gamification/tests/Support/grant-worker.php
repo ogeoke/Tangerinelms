@@ -26,6 +26,10 @@ try {
     while (microtime(true) < (float)$start) {
         usleep(1000);
     }
+    if ($op['type'] === 'allocate') {
+        echo json_encode(['ok' => true, 'allocated' => (new \Plugin\Gamification\Services\GiftAwardService($db))->allocateWaiting((int)$op['reward'])]);
+        exit;
+    }
     if ($op['type'] === 'forma') {
         // One Forma event through the whole Phase 4A pipeline (adapter -> dispatcher -> RuleEngine).
         $lms = new \Plugin\Gamification\Tests\Support\LmsBridge($db, $tenant === 'enterprise' ? null : (int)$tenant);

@@ -171,6 +171,46 @@ class AdminmanagerAdm extends Model implements Accessible
         return $res;
     }
 
+    /**
+     * Cloud instances: give a user who just became an administrator what a tenant admin gets at tenant creation
+     * (TenantHelper): the base "administrator" profile, their tenant's org node and every course.
+     * A user who already has a profile keeps it, and an existing admin scope is not overwritten.
+     */
+    public function assignDefaultAdminProfile($idst)
+    {
+        $idst = (int) $idst;
+        if ($idst <= 0 || !isCloudInstance()) {
+            return false;
+        }
+
+        if ($this->model_adminrules->getProfileAssociatedToAdmin($idst)) {
+            return true;
+        }
+
+        $res = sql_query("SELECT idst FROM %adm_group WHERE groupid = '/framework/adminrules/" . AdminrulesAdm::PROTECTED_PROFILE . "'");
+        $row = $res ? sql_fetch_row($res) : false;
+        if (!$row || !$row[0]) {
+            return false;
+        }
+
+        $assigned = $this->saveSingleAdminAssociation((int) $row[0], $idst);
+
+        $res = sql_query('SELECT tenant_id FROM core_user WHERE idst = ' . $idst);
+        $user = $res ? sql_fetch_row($res) : false;
+        $tenantId = $user ? (int) $user[0] : 0;
+
+        if ($tenantId > 0 && empty($this->preference->getAdminTree($idst))) {
+            $res = sql_query('SELECT idst_ocd FROM core_org_chart_tree WHERE idOrg = ' . $tenantId);
+            $node = $res ? sql_fetch_row($res) : false;
+            if ($node && $node[0]) {
+                $this->preference->saveAdminTree($idst, [$node[0]]);
+                $this->preference->saveAdminCourse($idst, [-1], [], []);
+            }
+        }
+
+        return (bool) $assigned;
+    }
+
     public function removeAdminAssociation($id_user)
     {
         $res = $this->model_adminrules->clearAdminAssociation(false, (int) $id_user);

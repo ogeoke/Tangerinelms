@@ -717,6 +717,7 @@ class OneGovAuthService
 
         // Store onegov_id (token from 1Gov API)
         $this->associateOneGovId($idst, $onegovId);
+        $this->rememberPermission((int) $idst, (string) ($userData['permissions'] ?? ''));
 
         // Set tenant_id to the orgId from core_domain_configs
         $this->setTenantId($idst, $orgId);
@@ -1190,10 +1191,13 @@ return false;
     }
 
     /**
-     * Sync the user's permission level on each login.
+     * Apply the 1Gov permission to the user's LMS level, without undoing what a tenant admin set in the LMS.
      *
-     * If the permission from 1Gov differs from the current level,
-     * move the user to the correct group.
+     * 1Gov is the source of truth for its own role changes, so the level follows 1Gov when the permission 1Gov
+     * reports differs from the one we saw at the previous login (core_user.onegov_permission). While 1Gov keeps
+     * reporting the same permission, a level changed in the LMS (e.g. a user promoted to administrator by the tenant
+     * admin) is left alone; resetting it on every login is what used to demote those users. The first time a user is
+     * seen (nothing stored yet) 1Gov can only raise the level, so accounts that predate this check are not demoted.
      *
      * @param array $userInfo The existing Forma LMS user info
      * @param array $userData The 1Gov API user data
@@ -1205,7 +1209,8 @@ return false;
             return;
         }
 
-        $newLevel = $this->mapPermissionLevel($userData['permissions'] ?? '');
+        $permission = (string) ($userData['permissions'] ?? '');
+        $newLevel = $this->mapPermissionLevel($permission);
         $newGroupPath = $newLevel === 'godadmin' ? ADMIN_GROUP_GODADMIN
             : ($newLevel === 'admin' ? ADMIN_GROUP_ADMIN : ADMIN_GROUP_USER);
 
@@ -1214,26 +1219,64 @@ return false;
         $levelGroups = array_map('intval', array_values($aclManager->getAdminLevels()));
         $res = sql_query('SELECT COUNT(*) FROM core_group_members WHERE idstMember = ' . (int)$idst . ' AND idst IN (' . implode(',', $levelGroups) . ')');
         [$levelCount] = $res ? sql_fetch_row($res) : [0];
-        // already in the right level group and no other (accounts hit by the old sync can sit in two)
-        if ((int)$levelCount === 1 && $aclManager->getUserLevelId($idst) === $newGroupPath) {
+        $currentLevel = $aclManager->getUserLevelId($idst);
+
+        $lastSeen = $this->getLastSeenPermission((int) $idst);
+        $rank = [ADMIN_GROUP_USER => 0, ADMIN_GROUP_ADMIN => 1, ADMIN_GROUP_GODADMIN => 2];
+        $changedIn1Gov = $lastSeen !== null && $lastSeen !== $permission;
+        $firstSightUpgrade = $lastSeen === null && ($rank[$newGroupPath] ?? 0) > ($rank[$currentLevel] ?? 0);
+        // accounts hit by the old sync can sit in two level groups: always repair that
+        $needsRepair = (int) $levelCount !== 1;
+
+        if ($changedIn1Gov || $firstSightUpgrade || $needsRepair) {
+            // leave every other level group so a demotion really takes effect, then join the new one
+            foreach ([ADMIN_GROUP_GODADMIN, ADMIN_GROUP_ADMIN, ADMIN_GROUP_USER] as $levelPath) {
+                if ($levelPath === $newGroupPath) {
+                    continue;
+                }
+                $group = $aclManager->getGroupST($levelPath);
+                if (!empty($group)) {
+                    $aclManager->removeFromGroup($group, $idst);
+                }
+            }
+
+            $newGroup = $aclManager->getGroupST($newGroupPath);
+            if (!empty($newGroup)) {
+                $aclManager->addToGroup($newGroup, $idst);
+            }
+        }
+
+        // an administrator always has the base profile, however they got the level (1Gov or the LMS)
+        if ($aclManager->getUserLevelId($idst) === ADMIN_GROUP_ADMIN) {
+            (new \AdminmanagerAdm())->assignDefaultAdminProfile((int) $idst);
+        }
+
+        $this->rememberPermission((int) $idst, $permission);
+    }
+
+    /**
+     * The permission 1Gov reported at the user's previous login, or null when none is stored
+     * (never seen before, or the onegov_permission column does not exist yet).
+     */
+    private function getLastSeenPermission(int $idst): ?string
+    {
+        if (!sql_column_exists('core_user', 'onegov_permission')) {
+            return null;
+        }
+
+        $res = sql_query('SELECT onegov_permission FROM core_user WHERE idst = ' . $idst);
+        $row = $res ? sql_fetch_row($res) : false;
+
+        return $row && $row[0] !== null && $row[0] !== '' ? (string) $row[0] : null;
+    }
+
+    private function rememberPermission(int $idst, string $permission): void
+    {
+        if (!sql_column_exists('core_user', 'onegov_permission')) {
             return;
         }
 
-        // leave every other level group so a demotion really takes effect, then join the new one
-        foreach ([ADMIN_GROUP_GODADMIN, ADMIN_GROUP_ADMIN, ADMIN_GROUP_USER] as $levelPath) {
-            if ($levelPath === $newGroupPath) {
-                continue;
-            }
-            $group = $aclManager->getGroupST($levelPath);
-            if (!empty($group)) {
-                $aclManager->removeFromGroup($group, $idst);
-            }
-        }
-
-        $newGroup = $aclManager->getGroupST($newGroupPath);
-        if (!empty($newGroup)) {
-            $aclManager->addToGroup($newGroup, $idst);
-        }
+        sql_query("UPDATE core_user SET onegov_permission = '" . sql_escape_string($permission) . "' WHERE idst = " . $idst);
     }
 
     /**

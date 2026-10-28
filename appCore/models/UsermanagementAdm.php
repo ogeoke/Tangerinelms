@@ -1325,6 +1325,10 @@ class UsermanagementAdm extends Model implements Accessible
                 //subscribe user to level group
                 $lev_group = $acl_man->getGroupST($acl_man->relativeId($level));
                 $acl_man->addToGroup($lev_group, $user_idst);
+                if ($level === ADMIN_GROUP_ADMIN) {
+                    // cloud instances: a new administrator gets the base profile, like a tenant admin
+                    (new AdminmanagerAdm())->assignDefaultAdminProfile($user_idst);
+                }
 
                 //set preferences
                 if (property_exists($userdata, 'preferences')) {
@@ -1394,6 +1398,10 @@ class UsermanagementAdm extends Model implements Accessible
                     //subscribe user to level group
                     $lev_group = $acl_man->getGroupST($level);
                     $acl_man->addToGroup($lev_group, $idst);
+                    if ($level === ADMIN_GROUP_ADMIN) {
+                        // cloud instances: promoting a user to administrator gives them the base profile, like a tenant admin
+                        (new AdminmanagerAdm())->assignDefaultAdminProfile($idst);
+                    }
 
                     // level groups live outside the user row, so updateUser()'s profile audit cannot see this change
                     if ($old_level !== $level) {
@@ -3239,6 +3247,12 @@ class UsermanagementAdm extends Model implements Accessible
 
                 //subscribe users to level group
                 $this->aclManager->addToGroup($arr_levels_id[$level], $users);
+                if ($level === ADMIN_GROUP_ADMIN) {
+                    $adminManager = new AdminmanagerAdm();
+                    foreach ((array) $users as $idstUser) {
+                        $adminManager->assignDefaultAdminProfile($idstUser);
+                    }
+                }
             }
         }
 

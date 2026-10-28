@@ -3999,7 +3999,7 @@ a:hover {
    no fixed empty heights */
 .dashboard-grid .box { border-radius: 12px; border: 1px solid var(--dash-border); box-shadow: none; }
 .dashboard-grid .box.bg-transparent, .dashboard-grid .box.no-shadow.bg-transparent { border: 0; }
-.dashboard-grid .box.bg-transparent .box-title { margin: 0; font-size: 16px; font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--dash-text); }
+.dashboard-grid .box.bg-transparent .box-title { margin: 0; font-family: Rubik, sans-serif; font-size: 16px; font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--dash-text); }
 .dashboard-grid .box-controls .btn.btn-primary-light { padding: 0; border: 0; background: transparent !important; color: var(--color-primary) !important; font-size: 13px; font-weight: 600; box-shadow: none; }
 .dashboard-grid .box-controls .btn.btn-primary-light:hover { text-decoration: underline; }
 .dashboard-grid .dashboard-course-card { background-size: auto 78%; background-position: right 4px bottom; }
@@ -4015,7 +4015,7 @@ a:hover {
 .dashboard-grid #certificates-block .box.pull-up { margin-bottom: 10px !important; }
 /* Learner dashboard: every block has its title above the card, on the card's left edge (charts and calendar too) */
 .dashboard-grid .box.bg-transparent .box-header { padding-left: 0; padding-right: 0; }
-.dashboard-grid .dashboard-section-title { margin: 0 0 12px; font-size: 16px; font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--dash-text); line-height: 1.5; }
+.dashboard-grid .dashboard-section-title { margin: 0 0 12px; font-family: Rubik, sans-serif; font-size: 16px; font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--dash-text); line-height: 1.5; }
 .dashboard-grid .dashboard-section-title + .box.h-p100 { height: calc(100% - 40px); }
 .dashboard-grid .dashboard-calendar-card .course-calendar-header__info { display: none; }
 .dashboard-grid .dashboard-calendar-card .course-calendar-header { justify-content: flex-start; margin-bottom: 12px; }

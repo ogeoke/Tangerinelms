@@ -220,6 +220,7 @@ if ($timezoneAbbreviation !== '') {
                 </table>
             </div>
         </section>
+        <?php if (!$is_tenant_view) { ?>
         <section class="dashboard-card dashboard-panel">
             <header class="dashboard-panel__header">
                 <div class="dashboard-title-group"><span class="dashboard-icon"><i data-lucide="settings"></i></span>
@@ -257,6 +258,51 @@ if ($timezoneAbbreviation !== '') {
             <?php $pg = new PluginManager('licmgr');
             if ($pg::is_plugin_active('LicenseManager')) $pg->run('renderLicenseDetails'); ?>
         </section>
+        <?php } elseif (!empty($tenant_info)) { ?>
+        <section class="dashboard-card dashboard-panel">
+            <header class="dashboard-panel__header">
+                <div class="dashboard-title-group"><span class="dashboard-icon"><i data-lucide="building-2"></i></span>
+                    <div><h2>Tenant Information</h2>
+                        <p>Your organization on the platform</p></div>
+                </div>
+            </header>
+            <dl class="system-info">
+                <div>
+                    <dt>Organization</dt>
+                    <dd><span><?php echo $escape($tenant_info['name']); ?></span><span
+                                class="status-badge status-badge--<?php echo $tenant_info['active'] ? 'active' : 'suspended'; ?>"><?php echo $tenant_info['active'] ? 'Active' : 'Inactive'; ?></span>
+                    </dd>
+                </div>
+                <?php if (!empty($tenant_info['code'])) { ?>
+                    <div>
+                        <dt>Organization Code</dt>
+                        <dd><span><?php echo $escape($tenant_info['code']); ?></span></dd>
+                    </div>
+                <?php } ?>
+                <div>
+                    <dt>Domain</dt>
+                    <dd><span><?php echo $escape($tenant_info['domain']); ?></span></dd>
+                </div>
+                <?php if (!empty($tenant_info['plan'])) { ?>
+                    <div>
+                        <dt>Plan</dt>
+                        <dd><span><?php echo $escape($tenant_info['plan']['name'] . ($tenant_info['plan']['trial'] ? ' (trial)' : '')); ?></span><?php if (!empty($tenant_info['plan']['ends'])) { ?><span
+                                    class="status-badge status-badge--active">Until <?php echo $escape(Format::date($tenant_info['plan']['ends'], 'date')); ?></span><?php } ?></dd>
+                    </div>
+                <?php } ?>
+                <div>
+                    <dt>Active Users</dt>
+                    <dd><span><?php echo number_format($tenant_info['users']); ?><?php echo $tenant_info['users_limit'] !== null ? ' of ' . number_format($tenant_info['users_limit']) : ''; ?></span></dd>
+                </div>
+                <?php if (!empty($tenant_info['since'])) { ?>
+                    <div>
+                        <dt>Member Since</dt>
+                        <dd><span><?php echo $escape(Format::date($tenant_info['since'], 'date')); ?></span></dd>
+                    </div>
+                <?php } ?>
+            </dl>
+        </section>
+        <?php } ?>
     </div>
 
     <div class="dashboard-reports">

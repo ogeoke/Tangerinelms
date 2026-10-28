@@ -272,7 +272,40 @@ class VersionChecker
     public static function getUpgradeFileVersion(): int
     {
 
-        return version_compare(static::getInstalledVersionArray()['subVersion'], static::getCurrentVersionArray()['subVersion']);
+        $byDate = version_compare(static::getInstalledVersionArray()['subVersion'], static::getCurrentVersionArray()['subVersion']);
+
+        // The sub-version is only the migration's date (YY.MM.DD), so a migration added the same day as one that already
+        // ran compares as equal. In that case compare the full migration ids (date and sequence).
+        if ($byDate === 0) {
+            return static::getInstalledMigrationId() <=> static::getFileMigrationId();
+        }
+
+        return $byDate;
+
+    }
+
+    /**
+     * Full id (date and sequence, e.g. 20261028000002) of the latest migration already run on the database.
+     */
+    public static function getInstalledMigrationId(): string
+    {
+
+        $current = trim(\FormaLms\lib\Database\FormaMigrator::getInstance()->executeCommand('current'));
+
+        return preg_match('/Version(\d+)/', $current, $matches) ? $matches[1] : '';
+
+    }
+
+    /**
+     * Full id of the latest migration file.
+     */
+    public static function getFileMigrationId(): string
+    {
+
+        $directories = \FormaLms\lib\Database\FormaMigrator::getInstance()->getConfiguration()->getMigrationDirectories();
+        $migrations = scandir(array_pop($directories), SCANDIR_SORT_DESCENDING);
+
+        return preg_match('/Version(\d+)/', (string) $migrations[0], $matches) ? $matches[1] : '';
 
     }
 

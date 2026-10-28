@@ -96,7 +96,7 @@ class DashboardBlockContinuelearningLms extends DashboardBlockLms
         }
 
         return [
-            'name' => (string) $row['name'],
+            'name' => stripslashes((string) $row['name']),
             'percent' => max(0, min(100, $percent)),
             'lastVisit' => $lastVisit,
             'url' => 'index.php?modname=course&op=aula&idCourse=' . (int) $row['id_course'],

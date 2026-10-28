@@ -7,6 +7,11 @@ One entry for every change made to the platform, **newest first**. It says what 
 Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type of the AI plugins, checked by a test), `plugins/KnowledgeAssistant/PRIVACY.md`, the README of each plugin.
 
 ---
+## 2026-10-28 — Learner dashboard: course names with an apostrophe
+
+**What.** A course called "English Learning's" showed as `English Learning's` in the welcome card (the name is stored with a backslash in the database). The backslash is now removed wherever the dashboard shows a course name. **Where.** `appLms/models/DashboardBlockContinuelearningLms.php` (also feeds the welcome card), `DashboardBlockRecommendedLms.php`, `DashboardBlockDuesoonLms.php`. **Database / audit / texts.** None. **Go-live.** None. **Tested.** PHP syntax only; not viewed in the browser (logged out).
+
+---
 ## 2026-10-28 — Learner dashboard: one font for all block titles
 
 **What.** The block titles (My skills, Certificates, Your Messages, News, Communications, Announcements) used two different fonts (Rubik and Open-sans). All titles now use the theme's heading font (Rubik, as set for h1-h6 in `templates/modern/assets/css/style.css`), with the same size and weight. Nothing else in the dashboard CSS sets a font, so all other text inherits the LMS font. **Where.** `templates/standard/style/base.css` (two rules, `.box-title` and `.dashboard-section-title`). **Database / audit / texts.** None. **Go-live.** Clear the browser cache. **Tested.** Cause confirmed in the browser (same size/weight, different font family); the fix itself could not be viewed because the browser pane was logged out.

@@ -91,7 +91,7 @@ class DashboardBlockRecommendedLms extends DashboardBlockLms
                 $seen[$nameKey] = true;
                 $items[] = [
                     'id' => $id,
-                    'name' => (string) ($course['name'] ?? ''),
+                    'name' => stripslashes((string) ($course['name'] ?? '')),
                     'type' => (string) ($course['course_type'] ?? ''),
                     'kind' => $kind,
                     'reason' => (string) ($course['recommend_reason'] ?? $reason),

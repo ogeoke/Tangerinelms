@@ -49,4 +49,27 @@ class Notifier
             // the status change stands even when the e-mail could not be sent
         }
     }
+
+    /** HR invites an employee to apply for a vacancy the match recommended them for */
+    public function invited(array $person, string $title): bool
+    {
+        if (empty($person['email']) || !filter_var($person['email'], FILTER_VALIDATE_EMAIL)) {
+            return false;
+        }
+        $subject = Text::t('You are invited to apply for "{title}"', ['{title}' => $title]);
+        $body = '<p>' . Text::h(Text::t('Hello {name},', ['{name}' => $person['name']])) . '</p>'
+            . '<p>' . Text::h(Text::t('Based on your skills, HR thinks you could be a good fit for the vacancy "{title}". You are welcome to look at it and apply in the Talent Marketplace.', ['{title}' => $title])) . '</p>';
+        try {
+            if (self::$mailer !== null) {
+                (self::$mailer)($person['email'], $subject, $body);
+
+                return true;
+            }
+            \FormaLms\lib\Mailer\FormaMailer::getInstance()->SendMail([$person['email']], $subject, $body);
+
+            return true;
+        } catch (\Throwable $e) {
+            return false;
+        }
+    }
 }

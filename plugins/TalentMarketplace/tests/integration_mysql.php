@@ -85,7 +85,7 @@ $schema = <<<'SQL'
 DROP TABLE IF EXISTS tm_consent, tm_explanation, tm_plan_item, tm_skill_map, tm_application_event, tm_application, tm_opportunity_competence, tm_opportunity,
   core_user, core_group, core_fncrole, core_fncrole_lang, core_fncrole_competence, core_group_members, learning_competence, learning_competence_lang,
   learning_competence_user, learning_competence_course, learning_course, learning_courseuser, core_user_skill, core_user_career_pref;
-CREATE TABLE core_user (idst INT PRIMARY KEY, userid VARCHAR(255), firstname VARCHAR(255), lastname VARCHAR(255), email VARCHAR(255), tenant_id INT NULL);
+CREATE TABLE core_user (idst INT PRIMARY KEY, userid VARCHAR(255), firstname VARCHAR(255), lastname VARCHAR(255), email VARCHAR(255), tenant_id INT NULL, valid TINYINT DEFAULT 1);
 CREATE TABLE core_group (idst INT PRIMARY KEY, groupid VARCHAR(255));
 CREATE TABLE core_fncrole (id INT AUTO_INCREMENT PRIMARY KEY, id_fncrole INT, id_group INT);
 CREATE TABLE core_fncrole_lang (id INT AUTO_INCREMENT PRIMARY KEY, id_fncrole INT, lang_code VARCHAR(50), name VARCHAR(255), description TEXT, tenant_id INT NULL);
@@ -118,11 +118,11 @@ foreach (['tm_opportunity', 'tm_opportunity_competence', 'tm_application', 'tm_a
 // ---- data: two companies. The main site (tenant 0, rows with NULL) and tenant 7 --------------------------
 
 $sql = static function (string $s): void { sql_query($s); };
-$sql("INSERT INTO core_user VALUES (1,'/hr','Hana','Reed','hana@example.com',NULL),(2,'/ada','Ada','Obi','ada@example.com',NULL),(3,'/bob','Bob','Eze','bob@example.com',NULL),(4,'/cy','Cy','Dan','cy@example.com',NULL),
+$sql("INSERT INTO core_user (idst,userid,firstname,lastname,email,tenant_id) VALUES (1,'/hr','Hana','Reed','hana@example.com',NULL),(2,'/ada','Ada','Obi','ada@example.com',NULL),(3,'/bob','Bob','Eze','bob@example.com',NULL),(4,'/cy','Cy','Dan','cy@example.com',NULL),
   (10,'/hr7','Hal','Seven','hal@example.com',7),(11,'/zed','Zed','Seven','zed@example.com',7)");
-$sql("INSERT INTO core_group VALUES (100,'/fncroles/100'),(101,'/fncroles/101'),(200,'/fncroles/200'),(900,'/framework/level/admin')");
+$sql("INSERT INTO core_group VALUES (100,'/fncroles/100'),(101,'/fncroles/101'),(200,'/fncroles/200'),(102,'/fncroles/102'),(900,'/framework/level/admin')");
 $sql("INSERT INTO core_fncrole (id_fncrole,id_group) VALUES (100,1),(101,1),(200,1)");
-$sql("INSERT INTO core_fncrole_lang (id_fncrole,lang_code,name,description,tenant_id) VALUES (100,'english','Data Analyst','',NULL),(101,'english','Accountant','',NULL),(200,'english','Seven Engineer','',7)");
+$sql("INSERT INTO core_fncrole_lang (id_fncrole,lang_code,name,description,tenant_id) VALUES (100,'english','Data Analyst','',NULL),(101,'english','Accountant','',NULL),(200,'english','Seven Engineer','',7),(102,'english','Floating Role','',NULL)");
 $sql("INSERT INTO learning_competence (id_competence,type,score,expiration,tenant_id) VALUES (1,'score',100,0,NULL),(2,'score',100,0,NULL),(3,'score',100,365,NULL),(9,'score',100,0,7)");
 $sql("INSERT INTO learning_competence_lang (id_competence,lang_code,name) VALUES (1,'english','SQL'),(2,'english','Power BI'),(3,'english','Python'),(9,'english','Kafka')");
 $sql("INSERT INTO core_fncrole_competence (id_fncrole,id_competence,score) VALUES (100,1,60),(100,2,0),(200,9,50)");
@@ -164,7 +164,8 @@ $tenant = static function (int $t): void { TenantScope::$override = $t; };
 $tenant(0);
 $roles = new CompanyRoleRepository();
 $names = array_column($roles->all(), 'name');
-check('main site: sees its own company roles only', $names === ['Accountant', 'Data Analyst'], $names);
+check('main site: sees its own company roles only', $names === ['Accountant', 'Data Analyst', 'Floating Role'], $names);
+check('a role created without a role group is listed too', $roles->find(102) !== null && $roles->find(102)['name'] === 'Floating Role');
 check('main site: a role of tenant 7 is not found by id', $roles->find(200) === null);
 $tenant(7);
 check('tenant 7: sees its own role only', array_column($roles->all(), 'name') === ['Seven Engineer']);
@@ -394,6 +395,35 @@ $profiles->withdrawConsent(3);
 (new ExplanationRepository())->forget(3);
 check('withdrawing consent stops the use of the data and forgets the explanations', !$profiles->hasConsent(3) && (int)sql_fetch_row(sql_query('SELECT COUNT(*) FROM tm_explanation WHERE id_user = 3'))[0] === 0);
 check('applications stay after consent is withdrawn', $appRepo->find($a2['id']) !== null);
+
+// ---- recommended employees for a vacancy ----------------------------------------------------------------------------
+
+$sql("INSERT INTO core_user (idst,userid,firstname,lastname,email,tenant_id) VALUES (5,'/eve','Eve','Ito','eve@example.com',NULL),(6,'/hal','Hal','Holder','holder@example.com',NULL),(12,'/tess','Tess','Seven','tess@example.com',7)");
+$sql("INSERT INTO learning_competence_user (id_competence,id_user,score_got,last_assign_date) VALUES (1,5,90,NOW()),(2,5,70,NOW()),(1,6,95,NOW()),(2,6,95,NOW()),(1,12,99,NOW())");
+$sql("INSERT INTO core_group_members (idst,idstMember) VALUES (100,6)");
+$tenant(0);
+$rec = new \Plugin\TalentMarketplace\Service\RecommendationService();
+$picked = array_column(array_column($rec->forVacancy($opps->find($vid)), 'person'), 'id');
+check('recommended: an employee who holds the competences of the role is recommended', in_array(5, $picked, true), $picked);
+check('recommended: someone who already holds the role is not', !in_array(6, $picked, true));
+check('recommended: people who applied are not', !in_array(2, $picked, true) && !in_array(3, $picked, true));
+check('recommended: an employee with no evidence is not', !in_array(4, $picked, true));
+check('recommended: an employee of another tenant is never listed', !in_array(12, $picked, true) && !in_array(11, $picked, true));
+$vacancy = $opps->find($vid);
+$tenant(7);
+check('recommended: tenant 7 asking about a vacancy of the main site is shown nobody of the main site', array_intersect(array_column(array_column($rec->forVacancy($vacancy), 'person'), 'id'), [1, 2, 3, 4, 5, 6]) === []);
+$tenant(0);
+check('recommended: the invitation e-mail goes to the employee', (function () {
+    $sent = [];
+    \Plugin\TalentMarketplace\Service\Notifier::$mailer = static function ($to, $subject, $body) use (&$sent) {
+        $sent[] = $to;
+    };
+    $ok = (new \Plugin\TalentMarketplace\Service\Notifier())->invited(['name' => 'Eve Ito', 'email' => 'eve@example.com'], 'Analyst');
+    $bad = (new \Plugin\TalentMarketplace\Service\Notifier())->invited(['name' => 'No Mail', 'email' => ''], 'Analyst');
+    \Plugin\TalentMarketplace\Service\Notifier::$mailer = null;
+
+    return $ok && !$bad && $sent === ['eve@example.com'];
+})());
 
 // ---- the plugin's tables, scoped ---------------------------------------------------------------------------------------
 

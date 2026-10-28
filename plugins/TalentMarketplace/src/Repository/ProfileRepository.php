@@ -55,6 +55,36 @@ class ProfileRepository extends SqlRepository
         ];
     }
 
+    /**
+     * Employees of this tenant worth looking at for a vacancy: those the LMS holds one of the competences for, and those who allowed the marketplace to use
+     * their own skills. Nobody else could show any evidence.
+     *
+     * @param int[] $competenceIds
+     * @return int[]
+     */
+    public function candidateIds(array $competenceIds, int $limit = 300): array
+    {
+        $ids = array_values(array_unique(array_filter(array_map('intval', $competenceIds), static function ($i) {
+            return $i > 0;
+        })));
+        $tenant = TenantScope::id();
+        $where = !sql_column_exists('core_user', 'tenant_id')
+            ? ''
+            : ($tenant === 0 ? ' AND (u.tenant_id IS NULL OR u.tenant_id = 0)' : ' AND u.tenant_id = ' . $tenant);
+        $sources = [];
+        if ($ids) {
+            $sources[] = 'u.idst IN (SELECT cu.id_user FROM learning_competence_user cu WHERE cu.id_competence IN (' . implode(',', $ids) . '))';
+        }
+        $sources[] = 'u.idst IN (SELECT c.id_user FROM tm_consent c WHERE c.withdrawn_at IS NULL' . TenantScope::andWhere('c') . ')';
+        $rows = $this->rows(
+            'SELECT u.idst FROM core_user u WHERE u.valid = 1' . $where . " AND u.userid <> '/Anonymous' AND (" . implode(' OR ', $sources) . ') ORDER BY u.idst LIMIT ' . max(1, $limit)
+        );
+
+        return array_map(static function (array $r): int {
+            return (int)$r['idst'];
+        }, $rows);
+    }
+
     // ---- consent: the employee decides whether the marketplace uses their data
 
     public function hasConsent(int $userId): bool

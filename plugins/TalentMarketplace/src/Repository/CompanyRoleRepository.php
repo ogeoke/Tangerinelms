@@ -6,7 +6,7 @@ use Plugin\TalentMarketplace\Support\SqlRepository;
 use Plugin\TalentMarketplace\Support\TenantScope;
 
 /**
- * Reads the LMS company roles (Admin > Users > Company Roles; functional roles in the code). READ ONLY: the marketplace never creates, changes,
+ * Reads the LMS company roles (Admin > Users > Company Roles; functional roles in the code). A role created without a role group has no core_fncrole row, so the role tables are not joined (the list would drop it). READ ONLY: the marketplace never creates, changes,
  * deletes or assigns a company role. The tenant rule is the LMS's own (getTenantQuery on the role names), the same the Company Roles page uses,
  * so HR sees here exactly the roles they see there.
  */
@@ -21,7 +21,6 @@ class CompanyRoleRepository extends SqlRepository
     {
         return 'SELECT g.idst AS id, fl.name, fl.description'
             . ' FROM core_group g'
-            . ' JOIN core_fncrole f ON f.id_fncrole = g.idst'
             . ' JOIN core_fncrole_lang fl ON fl.id_fncrole = g.idst AND fl.lang_code = ' . $this->q($this->language())
             . " WHERE g.groupid LIKE '/fncroles/%'" . TenantScope::lmsAnd('core_fncrole_lang', 'fl');
     }
@@ -63,6 +62,18 @@ class CompanyRoleRepository extends SqlRepository
         }, $rows);
     }
 
+    /** @return int[] the employees who hold the role now (they do not need to be recommended for it) */
+    public function holders(int $roleId): array
+    {
+        if ($this->find($roleId) === null) {
+            return [];
+        }
+
+        return array_map(static function (array $r): int {
+            return (int)$r['idstMember'];
+        }, $this->rows('SELECT idstMember FROM core_group_members WHERE idst = ' . $roleId));
+    }
+
     /** @return string[] the names of the company roles a user holds */
     public function namesOfUser(int $userId): array
     {
@@ -71,7 +82,6 @@ class CompanyRoleRepository extends SqlRepository
         }
         $rows = $this->rows(
             'SELECT fl.name FROM core_group_members gm'
-            . ' JOIN core_fncrole f ON f.id_fncrole = gm.idst'
             . ' JOIN core_fncrole_lang fl ON fl.id_fncrole = gm.idst AND fl.lang_code = ' . $this->q($this->language())
             . ' WHERE gm.idstMember = ' . $userId . TenantScope::lmsAnd('core_fncrole_lang', 'fl')
         );

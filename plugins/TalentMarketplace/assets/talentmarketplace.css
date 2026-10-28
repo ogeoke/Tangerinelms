@@ -353,3 +353,10 @@ a.tm-rolelink:hover { text-decoration: underline; }
 .tm-status--none { background: #eceff2; color: #374151; }
 .tm-status--progress { background: #fff; color: var(--color-primary, #006D43); border: 1.5px solid var(--color-primary, #006D43); }
 @media (max-width: 767px) { .tm-searchbox--right { flex: 1 1 100%; } }
+
+/* recommended employees (applicants page) */
+.tm-recommended h3 { margin: 0 0 4px; }
+.tm-recommended-row { display: grid; grid-template-columns: auto minmax(140px, 1fr) auto minmax(0, 2fr) auto; align-items: center; gap: 12px 16px; padding: 12px 0; border-top: 1px solid #e5e7eb; }
+.tm-recommended-row .tm-match-figure { margin: 0; white-space: nowrap; }
+.tm-recommended-skills { display: flex; flex-wrap: wrap; gap: 6px; }
+@media (max-width: 767px) { .tm-recommended-row { grid-template-columns: auto 1fr; } .tm-recommended-skills, .tm-recommended-row form, .tm-recommended-row .tm-match-figure { grid-column: 1 / -1; } }

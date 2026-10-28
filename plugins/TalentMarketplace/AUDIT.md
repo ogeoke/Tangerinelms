@@ -19,3 +19,4 @@ Every event is written to the LMS audit log (Admin > Audit log) with the categor
 | `talent.plan_course` | an employee adds a course to (`talent.plan_course_added`) or removes it from (`talent.plan_course_removed`) their development plan | course, competence and vacancy ids |
 | `talent.plan_summary` | the daily summary of the development plans was handled for a client (`talent.plan_summary_sent`) | number of courses, result (sent, disabled, nobody, failed) |
 | `talent.skill_link` | an administrator links a skill that no competence stood for to a competence (`talent.skill_linked`) | competence id |
+| `talent.candidate_invited` | HR invites a recommended employee to apply (an e-mail; no application is made) | the vacancy id |

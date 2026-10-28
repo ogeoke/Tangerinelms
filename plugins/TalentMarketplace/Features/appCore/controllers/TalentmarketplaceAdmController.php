@@ -13,6 +13,7 @@ use Plugin\TalentMarketplace\Service\ApplicationService;
 use Plugin\TalentMarketplace\Service\MatchService;
 use Plugin\TalentMarketplace\Service\Notifier;
 use Plugin\TalentMarketplace\Service\OpportunityService;
+use Plugin\TalentMarketplace\Service\RecommendationService;
 use Plugin\TalentMarketplace\Service\SkillMapService;
 use Plugin\TalentMarketplace\Support\Audit;
 use Plugin\TalentMarketplace\Support\Csrf;
@@ -200,7 +201,10 @@ class TalentmarketplaceAdmController extends AdmController
             $a['moves'] = ApplicationService::REVIEW_FLOW[$a['status']] ?? [];
             $rows[] = $a;
         }
+        // people the LMS data says fit this vacancy, for HR to choose from (only while the vacancy is open for applications)
+        $recommended = $vacancy['status'] === 'published' ? (new RecommendationService())->forVacancy($vacancy) : [];
         $this->render('applicants', [
+            'recommended' => $recommended,
             'vacancy' => $vacancy,
             'applications' => $rows,
             'counts' => $applications->counts($id),
@@ -217,6 +221,20 @@ class TalentmarketplaceAdmController extends AdmController
         $result = (new ApplicationService())->review($this->userId(), $applicationId, (string)($_POST['to'] ?? ''), (string)($_POST['note'] ?? ''));
         $target = $application ? 'index.php?r=adm/talentmarketplace/applicants&id=' . (int)$application['id_opportunity'] : 'index.php?r=adm/talentmarketplace/show';
         \Util::jump_to($target . '&msg=' . ($result['ok'] ? 'decided' : 'notdecided') . ($result['ok'] ? '' : '&why=' . rawurlencode($result['error'])));
+    }
+
+    /** HR invites a recommended employee to apply: an e-mail only, no application is made on their behalf */
+    public function invite()
+    {
+        $this->need('review', true);
+        $id = (int)($_POST['id'] ?? 0);
+        $vacancy = (new OpportunityRepository())->find($id);
+        $person = (new ProfileRepository())->person((int)($_POST['user_id'] ?? 0));
+        $ok = $vacancy !== null && $vacancy['status'] === 'published' && $person !== null && (new Notifier())->invited($person, $vacancy['title']);
+        if ($ok) {
+            Audit::record('talent.candidate_invited', 'An employee was invited to apply for a vacancy', 'talent.candidate_invited', 'opportunity', $id, ['Vacancy id' => (string)$id]);
+        }
+        \Util::jump_to('index.php?r=adm/talentmarketplace/applicants&id=' . $id . '&msg=' . ($ok ? 'invited' : 'notinvited'));
     }
 
     // ---- skills: typed skill names and the competences they stand for ------------------------------
@@ -463,6 +481,8 @@ class TalentmarketplaceAdmController extends AdmController
             'notchanged' => Text::t('Nothing was changed: the vacancy is not in a state where this is possible.'),
             'notfound' => Text::t('That vacancy was not found.'),
             'cannotpublish' => Text::t('The vacancy could not be published.'),
+            'invited' => Text::t('The invitation was sent by e-mail.'),
+            'notinvited' => Text::t('The invitation could not be sent (the employee has no valid e-mail address, or the vacancy is not open).'),
             'decided' => Text::t('The decision was saved and the employee was notified.'),
             'notdecided' => Text::t('The decision could not be saved.'),
             'suggested' => Text::t('The suggestions are below. Approve the ones that are right.'),
@@ -482,7 +502,7 @@ class TalentmarketplaceAdmController extends AdmController
 
         return [
             'text' => $texts[$key] . ($why !== '' ? ' ' . mb_substr($why, 0, 300) : ''),
-            'failed' => in_array($key, ['notchanged', 'notfound', 'cannotpublish', 'notdecided', 'noai', 'badsetting'], true),
+            'failed' => in_array($key, ['notchanged', 'notfound', 'cannotpublish', 'notdecided', 'notinvited', 'noai', 'badsetting'], true),
         ];
     }
 }

@@ -7,6 +7,15 @@ One entry for every change made to the platform, **newest first**. It says what 
 Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type of the AI plugins, checked by a test), `plugins/KnowledgeAssistant/PRIVACY.md`, the README of each plugin.
 
 ---
+## 2026-10-28 — New look of the e-mails (layout of every system e-mail)
+
+**What.** The frame around every e-mail the LMS sends (the logo, the message and the footer) was redone: a band in the brand colour on a white rounded card, the logo centred, a clean system font, left-aligned headings, readable lists and tables, a full-width button on a phone, links and buttons in the brand colour (with a plain colour behind it for mail programs that ignore CSS variables, such as Gmail on the web), and a dark version for mail programs that use a dark mode. The wording of each e-mail is unchanged (it comes from E-mail templates and Language management).
+**Where.** `templates/standard/layout/mail/mail.html.twig` only (the same inputs: subject, logo, body, footer). A site template can still override it with its own `layout/mail/mail.html.twig`.
+**Database / audit log / texts.** None.
+**Go-live.** Nothing to run.
+**Tested.** A test e-mail through the active Mailpit mail configuration, opened in Mailpit: light and dark; the same layout with a sample body (heading, text, list, table, button) at phone width. **Not tested:** real mail programs (Gmail, Outlook, Apple Mail, a phone), a changed brand colour, the e-mails of each template one by one (the body of some of the 731 templates may carry its own colours or widths).
+
+---
 ## 2026-10-28 — Talent Marketplace: all colours from the theme variables
 
 **What.** The stylesheet of the Talent Marketplace no longer has fixed colours: greys, borders, card backgrounds, text, and the warning/error/info/success messages now come from the LMS theme variables (`--theme-*`, `--color-primary`, `--color-warning`, `--color-error`, `--color-info`, `--color-success`), so a brand colour changed per site also changes these screens. Short names (`--tm-*`) are defined once at the top of the file.

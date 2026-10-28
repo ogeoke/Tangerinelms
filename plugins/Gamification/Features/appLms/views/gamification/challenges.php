@@ -96,7 +96,7 @@ $card = static function (array $c, bool $hidden): void {
                     } ?>
                 </ul>
             <?php else: ?>
-                <?php gmf_empty_state($empty[0], $empty[1], $empty[2]); ?>
+                <div class="gmf-card"><?php gmf_empty_state($empty[0], $empty[1], $empty[2]); ?></div>
             <?php endif; ?>
         </section>
     <?php endforeach; ?>

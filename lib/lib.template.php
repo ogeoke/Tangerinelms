@@ -746,7 +746,8 @@ function getContentHeader(
                             </li>';
 
         foreach ($breadcrumbs as $index => $crumb) {
-            $label = htmlspecialchars($crumb['label']);
+            // names are stored already entity-encoded (sanitizeData), so don't encode the '&' again
+            $label = htmlspecialchars($crumb['label'], ENT_QUOTES, 'UTF-8', false);
             $url = $crumb['url'] ?? null;
 
             $isLast = ($index === array_key_last($breadcrumbs));

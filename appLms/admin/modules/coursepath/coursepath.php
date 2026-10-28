@@ -554,15 +554,15 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
                         $user_catalogue = $cat_man->getUserAllCatalogueId(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
                         if (count($user_catalogue) > 0) {
-                            $courses = [0];
+                            $catalogue_courses = [0];
 
                             foreach ($user_catalogue as $id_cat) {
                                 $catalogue_course = &$cat_man->getCatalogueCourse($id_cat, true);
 
-                                $courses = array_merge($courses, $catalogue_course);
+                                $catalogue_courses = array_merge($catalogue_courses, $catalogue_course);
                             }
 
-                            foreach ($courses as $id_course) {
+                            foreach ($catalogue_courses as $id_course) {
                                 if ($id_course != 0) {
                                     $admin_courses['course'][$id_course] = $id_course;
                                 }

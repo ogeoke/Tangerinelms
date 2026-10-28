@@ -51,6 +51,10 @@ final class ChallengePresenter
         $now = $this->service->now();
         $badges = array_column((new BadgeRepository($this->db))->all(), 'name', 'id');
         $courses = array_column((new LmsSourceRepository($this->db))->courses(), 'name', 'id');
+        $gifts = [];
+        foreach ((new \Plugin\Gamification\Repositories\RewardRepository($this->db))->all(true) as $r) {
+            $gifts[(int)$r['id']] = ['name' => $r['name'], 'image' => \Plugin\Gamification\Services\RewardImageRoute::reward('adm', (int)$r['id'], $r['image_hash'], $r['image_path'] !== null)];
+        }
         $out = [];
         foreach ($this->service->catalog() as $c) {
             $type = ChallengeTypes::TYPES[$c['type']] ?? ['label' => $c['type'], 'icon' => 'flag', 'tone' => 'green'];
@@ -66,6 +70,7 @@ final class ChallengePresenter
                 'reward_xp' => $c['reward_xp'],
                 'reward_label' => '+' . $this->terms->formatXp($c['reward_xp']),
                 'reward_badge' => $c['reward_badge_id'] !== null ? ($badges[$c['reward_badge_id']] ?? null) : null,
+                'reward_gift' => $c['reward_id'] !== null ? ($gifts[$c['reward_id']] ?? null) : null,
                 'max_winners' => $c['max_winners'],
                 'winners_label' => $c['max_winners'] ? 'First ' . number_format($c['max_winners']) : 'Unlimited',
                 'start_date' => substr((string)$c['start_at'], 0, 10),
@@ -76,7 +81,7 @@ final class ChallengePresenter
                 'config' => [
                     'id' => $c['id'], 'type' => $c['type'], 'title' => $c['title'], 'icon' => $c['icon'], 'description' => $c['description'],
                     'trigger' => $c['trigger'], 'conditions' => $c['conditions'], 'target' => $c['target'], 'xp' => $c['reward_xp'],
-                    'badge' => $c['reward_badge_id'] !== null ? (string)$c['reward_badge_id'] : '', 'max_winners' => $c['max_winners'],
+                    'badge' => $c['reward_badge_id'] !== null ? (string)$c['reward_badge_id'] : '', 'gift' => $c['reward_id'] !== null ? (string)$c['reward_id'] : '', 'gift_instructions' => (string)($c['gift_instructions'] ?? ''), 'max_winners' => $c['max_winners'],
                     'eligibility' => $c['eligibility'], 'opt_in' => $c['opt_in'],
                     'start_date' => substr((string)$c['start_at'], 0, 10), 'end_date' => substr((string)$c['end_at'], 0, 10),
                     'locked' => $locked,
@@ -167,6 +172,12 @@ final class ChallengePresenter
                 $badges[] = ['id' => (string)$b['id'], 'name' => $b['name'], 'icon' => $b['icon'] ?: 'award', 'tone' => 'purple', 'description' => (string)$b['description'], 'category' => (string)($b['category'] ?? ''), 'rarity' => (string)($b['rarity'] ?? '')];
             }
         }
+        $gifts = [];
+        foreach ((new \Plugin\Gamification\Repositories\RewardRepository($this->db))->all() as $r) {
+            if ((int)$r['is_active']) {
+                $gifts[] = ['id' => (string)$r['id'], 'name' => $r['name'], 'image' => \Plugin\Gamification\Services\RewardImageRoute::reward('adm', (int)$r['id'], $r['image_hash'], $r['image_path'] !== null)];
+            }
+        }
         $types = [];
         foreach (ChallengeTypes::TYPES as $code => $t) {
             $types[] = ['value' => $code, 'label' => $t['label'], 'icon' => $t['icon'], 'help' => $t['help'], 'target_label' => $t['target'], 'triggers' => $code === ChallengeTypes::SCORE ? ChallengeTypes::SCORE_TRIGGERS : ChallengeTypes::TRIGGERS];
@@ -183,11 +194,12 @@ final class ChallengePresenter
             'operators' => EventRegistry::OPERATOR_LABELS,
             'sources' => $sources,
             'badges' => $badges,
+            'gifts' => $gifts,
             'eligibility' => [['value' => 'all', 'label' => 'All learners', 'icon' => 'users', 'help' => 'All active learners can participate.']],
             'defaults' => [
                 'type' => ChallengeTypes::FIRST, 'title' => '', 'icon' => 'trophy', 'description' => '',
                 'trigger' => EventRegistry::DEFAULT_RULE_EVENT, 'conditions' => [], 'target' => 1,
-                'xp' => 500, 'badge' => '', 'max_winners' => 1, 'eligibility' => 'all', 'opt_in' => false,
+                'xp' => 500, 'badge' => '', 'gift' => '', 'gift_instructions' => '', 'max_winners' => 1, 'eligibility' => 'all', 'opt_in' => false,
                 'start_date' => $today, 'end_date' => (new \DateTimeImmutable($today))->modify('+30 days')->format('Y-m-d'),
                 'locked' => [],
             ],

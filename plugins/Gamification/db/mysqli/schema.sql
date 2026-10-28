@@ -153,13 +153,14 @@ CREATE TABLE IF NOT EXISTS learning_gamification_achievements (
     KEY gmf_achievements_tenant (tenant_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- learning_gamification_user_state: Cached per-learner aggregate. Authoritative source is xp_ledger; xp_total is the effective balance and is never negative.
+-- learning_gamification_user_state: Cached per-learner aggregate. Authoritative source is xp_ledger; xp_total is the effective balance and is never negative. xp_spent_total: points reserved or consumed by reward redemptions (reward_redemptions with refunded_at IS NULL); spendable = xp_total - xp_spent_total; it never changes xp_total, level or rank.
 CREATE TABLE IF NOT EXISTS learning_gamification_user_state (
     id INT AUTO_INCREMENT PRIMARY KEY,
     tenant_id INT NULL,
     user_id INT NOT NULL,
     xp_total INT NOT NULL DEFAULT 0,
     xp_earned_total INT NOT NULL DEFAULT 0,
+    xp_spent_total INT NOT NULL DEFAULT 0,
     level_id INT NULL,
     current_streak INT NOT NULL DEFAULT 0,
     longest_streak INT NOT NULL DEFAULT 0,
@@ -381,6 +382,7 @@ CREATE TABLE IF NOT EXISTS learning_gamification_challenges (
     status VARCHAR(16) NOT NULL DEFAULT 'draft',
     ended_at DATETIME NULL,
     ended_by INT NULL,
+    reward_id INT NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     created_by INT NULL,
     updated_at DATETIME NULL,
@@ -426,6 +428,138 @@ CREATE TABLE IF NOT EXISTS learning_gamification_challenge_progress (
     KEY gmf_challenge_progress_learner (challenge_id, user_id, activity_date),
     KEY gmf_challenge_progress_tenant (tenant_id),
     CONSTRAINT gmf_fk_challenge_progress_challenge FOREIGN KEY (challenge_id) REFERENCES learning_gamification_challenges (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- learning_gamification_rewards: Shared reward catalogue (points redemption and challenge gifts). reward_type: physical | course | custom. points_cost NULL = not purchasable with points (challenge-only). stock_remaining NULL = unlimited. image_path is relative to the private reward image root and is never sent to a browser. Archived, never deleted.
+CREATE TABLE IF NOT EXISTS learning_gamification_rewards (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    tenant_id INT NULL,
+    name VARCHAR(150) NOT NULL,
+    description VARCHAR(1000) NULL,
+    reward_type VARCHAR(16) NOT NULL DEFAULT 'physical',
+    points_cost INT NULL,
+    image_path VARCHAR(255) NULL,
+    image_hash CHAR(16) NULL,
+    instructions VARCHAR(1000) NULL,
+    course_id INT NULL,
+    stock_remaining INT NULL,
+    max_per_learner INT NULL,
+    available_from DATETIME NULL,
+    available_until DATETIME NULL,
+    eligibility_json TEXT NULL,
+    is_active SMALLINT NOT NULL DEFAULT 1,
+    auto_approve SMALLINT NOT NULL DEFAULT 0,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    created_by INT NULL,
+    updated_at DATETIME NULL,
+    updated_by INT NULL,
+    archived_at DATETIME NULL,
+    archived_by INT NULL,
+    KEY gmf_rewards_active (tenant_id, is_active, archived_at),
+    KEY gmf_rewards_tenant (tenant_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- learning_gamification_reward_redemptions: Points redemption requests. request_uuid is globally unique (idempotency). points_cost and snap_* are copied at creation so history survives catalogue edits. refunded_at NULL = the points are still reserved or consumed (counts in user_state.xp_spent_total, fulfilled included).
+CREATE TABLE IF NOT EXISTS learning_gamification_reward_redemptions (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    tenant_id INT NULL,
+    request_uuid CHAR(36) NOT NULL,
+    reward_id INT NOT NULL,
+    user_id INT NOT NULL,
+    status VARCHAR(24) NOT NULL DEFAULT 'pending',
+    points_cost INT NOT NULL DEFAULT 0,
+    refunded_at DATETIME NULL,
+    enrolled_at DATETIME NULL,
+    requested_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    decided_at DATETIME NULL,
+    decided_by INT NULL,
+    fulfilled_at DATETIME NULL,
+    fulfilled_by INT NULL,
+    learner_note VARCHAR(255) NULL,
+    admin_note VARCHAR(500) NULL,
+    snap_type VARCHAR(16) NOT NULL DEFAULT 'physical',
+    snap_name VARCHAR(150) NOT NULL,
+    snap_description VARCHAR(1000) NULL,
+    snap_image_path VARCHAR(255) NULL,
+    snap_image_hash CHAR(16) NULL,
+    snap_instructions VARCHAR(1000) NULL,
+    snap_course_id INT NULL,
+    UNIQUE KEY gmf_redemptions_uuid (request_uuid),
+    KEY gmf_redemptions_user (tenant_id, user_id, reward_id),
+    KEY gmf_redemptions_status (tenant_id, status),
+    KEY gmf_reward_redemptions_tenant (tenant_id),
+    CONSTRAINT gmf_fk_redemptions_reward FOREIGN KEY (reward_id) REFERENCES learning_gamification_rewards (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- learning_gamification_challenge_gift_awards: Challenge-earned gifts (no points involved). One per learner and challenge. status: awaiting_stock | qualified | ready_for_collection | fulfilled | cancelled. winner_rank is copied from challenge_participants and fixes the allocation order. stock_held: 1 once a unit of stock is allocated to this award.
+CREATE TABLE IF NOT EXISTS learning_gamification_challenge_gift_awards (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    tenant_id INT NULL,
+    challenge_id INT NOT NULL,
+    user_id INT NOT NULL,
+    reward_id INT NOT NULL,
+    status VARCHAR(24) NOT NULL DEFAULT 'awaiting_stock',
+    winner_rank INT NULL,
+    stock_held SMALLINT NOT NULL DEFAULT 0,
+    qualified_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    allocated_at DATETIME NULL,
+    fulfilled_at DATETIME NULL,
+    fulfilled_by INT NULL,
+    admin_note VARCHAR(500) NULL,
+    snap_challenge_title VARCHAR(150) NULL,
+    snap_type VARCHAR(16) NOT NULL DEFAULT 'physical',
+    snap_name VARCHAR(150) NOT NULL,
+    snap_description VARCHAR(1000) NULL,
+    snap_image_path VARCHAR(255) NULL,
+    snap_image_hash CHAR(16) NULL,
+    snap_instructions VARCHAR(1000) NULL,
+    snap_course_id INT NULL,
+    UNIQUE KEY gmf_gift_awards_unique (challenge_id, user_id),
+    KEY gmf_gift_awards_alloc (reward_id, status, qualified_at),
+    KEY gmf_gift_awards_user (tenant_id, user_id),
+    KEY gmf_challenge_gift_awards_tenant (tenant_id),
+    CONSTRAINT gmf_fk_gift_awards_challenge FOREIGN KEY (challenge_id) REFERENCES learning_gamification_challenges (id),
+    CONSTRAINT gmf_fk_gift_awards_reward FOREIGN KEY (reward_id) REFERENCES learning_gamification_rewards (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- learning_gamification_reward_events: Immutable audit of reward status changes, stock changes, refunds, allocations and enrolment attempts. Rows are never updated or deleted. subject_type: redemption | gift_award | reward | operation.
+CREATE TABLE IF NOT EXISTS learning_gamification_reward_events (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    tenant_id INT NULL,
+    subject_type VARCHAR(16) NOT NULL,
+    subject_id INT NOT NULL,
+    from_status VARCHAR(24) NULL,
+    to_status VARCHAR(24) NULL,
+    actor_kind VARCHAR(16) NULL,
+    actor_id INT NULL,
+    note VARCHAR(500) NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    KEY gmf_reward_events_subject (subject_type, subject_id),
+    KEY gmf_reward_events_created (tenant_id, created_at),
+    KEY gmf_reward_events_tenant (tenant_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- learning_gamification_reward_operations: Durable outbox for after-commit work on a redemption (course enrolment). op_key is globally unique. status: pending | processing (leased until available_at) | done | failed. attempts counts automatic attempts since the start or the last manual retry.
+CREATE TABLE IF NOT EXISTS learning_gamification_reward_operations (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    tenant_id INT NULL,
+    op_key VARCHAR(80) NOT NULL,
+    kind VARCHAR(16) NOT NULL DEFAULT 'course_enroll',
+    redemption_id INT NOT NULL,
+    status VARCHAR(16) NOT NULL DEFAULT 'pending',
+    attempts INT NOT NULL DEFAULT 0,
+    manual_retries INT NOT NULL DEFAULT 0,
+    available_at DATETIME NOT NULL,
+    lock_token VARCHAR(32) NULL,
+    last_attempt_at DATETIME NULL,
+    done_at DATETIME NULL,
+    failed_at DATETIME NULL,
+    last_error VARCHAR(500) NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY gmf_reward_ops_key (op_key),
+    KEY gmf_reward_ops_queue (status, available_at),
+    KEY gmf_reward_operations_tenant (tenant_id),
+    CONSTRAINT gmf_fk_reward_ops_redemption FOREIGN KEY (redemption_id) REFERENCES learning_gamification_reward_redemptions (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- learning_gamification_streak_log: Authoritative qualifying learning days (Streak Tracking): one row per tenant, learner and LMS-timezone calendar day. categories is a bit set of the qualifying activity kinds seen that day (Streaks\StreakCategory); streak summaries on user_state are rebuilt from these rows. Rows are kept (never purged).
@@ -681,6 +815,14 @@ PREPARE gmf_stmt FROM @gmf_sql;
 EXECUTE gmf_stmt;
 DEALLOCATE PREPARE gmf_stmt;
 SET @gmf_sql = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE learning_gamification_achievements ADD COLUMN active_since DATETIME NULL', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'learning_gamification_achievements' AND column_name = 'active_since');
+PREPARE gmf_stmt FROM @gmf_sql;
+EXECUTE gmf_stmt;
+DEALLOCATE PREPARE gmf_stmt;
+SET @gmf_sql = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE learning_gamification_user_state ADD COLUMN xp_spent_total INT NOT NULL DEFAULT 0', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'learning_gamification_user_state' AND column_name = 'xp_spent_total');
+PREPARE gmf_stmt FROM @gmf_sql;
+EXECUTE gmf_stmt;
+DEALLOCATE PREPARE gmf_stmt;
+SET @gmf_sql = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE learning_gamification_challenges ADD COLUMN reward_id INT NULL', 'DO 0') FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'learning_gamification_challenges' AND column_name = 'reward_id');
 PREPARE gmf_stmt FROM @gmf_sql;
 EXECUTE gmf_stmt;
 DEALLOCATE PREPARE gmf_stmt;

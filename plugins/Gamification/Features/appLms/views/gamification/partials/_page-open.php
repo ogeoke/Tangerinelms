@@ -1,6 +1,6 @@
 <?php
 defined('IN_FORMA') or exit('Direct access is forbidden.');
-$gmfTitle = $gmfTitle ?? 'LMS Gamification';
+$gmfTitle = $gmfTitle ?? 'Gamification';
 $gmfSubtitle = $gmfSubtitle ?? '';
 ?>
 <div id="gmf-app">

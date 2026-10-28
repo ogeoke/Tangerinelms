@@ -16,7 +16,9 @@ $gmfLearnerNav = [
     'leaderboard' => ['Leaderboard', 'trophy', 'leaderboards'],
     'polls' => ['Polls', 'vote', 'polls'],
     'quizzes' => ['Quizzes', 'circle-help', 'quizzes'],
+    'rewards' => ['Rewards', 'gift'],
+    'guide' => ['How it works', 'circle-help'],
     'activity' => ['Activity', 'history'],
 ];
 $gmfLearnerNav = array_filter($gmfLearnerNav, static fn(array $item): bool => !isset($item[2]) || !empty($gmfModules[$item[2]]));
-gmf_section_nav($gmfLearnerNav, $active ?? 'hub', 'lms/gamification', 'LMS Gamification', 'tabs');
+gmf_section_nav($gmfLearnerNav, $active ?? 'hub', 'lms/gamification', 'Gamification', 'tabs');

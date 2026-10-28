@@ -11,8 +11,9 @@ use Plugin\Gamification\Rewards\IdempotencyKey;
 use Plugin\Gamification\Rewards\RewardRequest;
 
 /**
- * Pays a challenge's own reward - the points and optional badge set in the
- * Challenge Builder - when its challenge.completed is delivered by the event
+ * Pays a challenge's own reward - the points, optional badge and optional catalogue gift
+ * set in the Challenge Builder (a gift becomes a challenge_gift_awards record,
+ * GiftAwardService; it never touches points) - when its challenge.completed is delivered by the event
  * outbox (after the rules on challenge.completed have run). Through
  * RewardEngine and BadgeService only, with the deterministic identity
  * "challenge.completed | learner | challenge:<id>": a redelivered, retried
@@ -56,6 +57,10 @@ final class ChallengeRewardService implements EventSubscriber
         }
         if ($challenge['reward_badge_id'] !== null) {
             (new BadgeService($this->db, $this->rewards))->grantAutomatic($event->userId(), $challenge['reward_badge_id'], 'challenge', $ref);
+        }
+        if ($challenge['reward_id'] !== null) {
+            // A catalogue gift: its own award record (no points, stock-checked, once per learner); an out-of-stock gift waits for stock.
+            (new GiftAwardService($this->db))->award($challengeId, $event->userId(), $participant['winner_rank'] ?? null);
         }
         return [];
     }

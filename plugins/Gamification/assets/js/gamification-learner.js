@@ -749,15 +749,6 @@
         });
     }
 
-    // ---------------------------------------------------------- Leaderboard
-    // The toolbar is a plain GET form (ranking and paging are server side);
-    // changing the scope applies it straight away.
-    function initLeaderboard() {
-        document.querySelectorAll('[data-gmf-lb-autosubmit]').forEach(function (select) {
-            select.addEventListener('change', function () { select.form.submit(); });
-        });
-    }
-
     // ------------------------------------------------------- Badge gallery
     // The grid and the list are two presentations of the same server-rendered
     // badges (LearnerCatalogService::badgeGallery - the learner's real grants). This only filters,
@@ -894,12 +885,253 @@
         setView(saved || 'grid', false);
     }
 
+    // -------------------------------------------------------------- Rewards
+    // Learner Rewards page: search / type filter over the reward cards, status filter + paging over the learner's
+    // own requests and gifts, and the dialogs (reward details, redeem confirmation, request / gift details with the
+    // status history). It presents what the server decided: eligibility, the "why not" text, the balance and the
+    // statuses all come from the page data, and the redeem / cancel forms are normal CSRF-checked posts that the
+    // server validates again (a repeated submit reuses the same request id and charges once).
+    function initRewards() {
+        var root = document.querySelector('[data-gmf-rwl]');
+        if (!root) return;
+        var dialog = root.querySelector('[data-gmf-rwl-dialog]');
+        var titleEl = dialog.querySelector('[data-gmf-rwl-dialog-title]');
+        var bodyEl = dialog.querySelector('[data-gmf-rwl-dialog-body]');
+        var footEl = dialog.querySelector('[data-gmf-rwl-dialog-foot]');
+        var csrf = root.getAttribute('data-csrf');
+        var action = root.getAttribute('data-action');
+        var points = root.getAttribute('data-points');
+        var available = parseInt(root.getAttribute('data-available'), 10) || 0;
+
+        function el(tag, cls, text) {
+            var n = document.createElement(tag);
+            if (cls) n.className = cls;
+            if (text !== undefined && text !== null) n.textContent = text;
+            return n;
+        }
+        function fact(label, value) {
+            var row = el('div', 'gmf-rwl-fact');
+            row.appendChild(el('dt', null, label));
+            var dd = el('dd', null, value);
+            row.appendChild(dd);
+            return row;
+        }
+        function image(item) {
+            var box = el('div', 'gmf-rwl-dialog__media');
+            if (item.image) { var img = el('img'); img.src = item.image; img.alt = item.name; box.appendChild(img); }
+            else { var ph = el('span', 'gmf-rwl-reward__noimg'); var ic = el('i'); ic.setAttribute('data-lucide', 'gift'); ph.appendChild(ic); box.appendChild(ph); }
+            return box;
+        }
+        function form(fields) {
+            var f = el('form'); f.method = 'post'; f.action = action;
+            var all = Object.assign({ authentic_request: csrf }, fields);
+            Object.keys(all).forEach(function (k) { var i = el('input'); i.type = 'hidden'; i.name = k; i.value = all[k]; f.appendChild(i); });
+            return f;
+        }
+        function open(title, body, foot) {
+            titleEl.textContent = title;
+            bodyEl.textContent = '';
+            footEl.textContent = '';
+            bodyEl.appendChild(body);
+            foot.forEach(function (n) { footEl.appendChild(n); });
+            if (!dialog.open) dialog.showModal();
+            window.Gamification.refreshIcons();
+        }
+        function closeBtn(label) {
+            var b = el('button', 'gmf-btn gmf-btn--ghost', label || 'Close');
+            b.type = 'button';
+            b.addEventListener('click', function () { dialog.close(); });
+            return b;
+        }
+        function badge(status, label) { return el('span', 'gmf-rwl-badge gmf-rwl-badge--' + status, label); }
+        function timeline(items) {
+            var ol = el('ol', 'gmf-rwl-timeline');
+            items.forEach(function (t) {
+                var li = el('li');
+                li.appendChild(el('strong', null, t.label));
+                li.appendChild(el('span', 'gmf-rwl-sub', t.when));
+                if (t.note) li.appendChild(el('span', 'gmf-rwl-note', t.note));
+                ol.appendChild(li);
+            });
+            return ol;
+        }
+        dialog.addEventListener('click', function (event) { if (event.target === dialog) dialog.close(); });
+        dialog.querySelector('[data-gmf-rwl-close]').addEventListener('click', function () { dialog.close(); });
+
+        // ---- reward details + redeem confirmation
+        function details(item) {
+            var wrap = el('div', 'gmf-rwl-dialog__grid');
+            wrap.appendChild(image(item));
+            var dl = el('dl', 'gmf-rwl-facts');
+            dl.appendChild(fact('Type', item.type_label));
+            dl.appendChild(fact('Points required', item.points_short));
+            dl.appendChild(fact('Stock', item.stock_label));
+            if (item.min_level) dl.appendChild(fact('Minimum level', 'Level ' + item.min_level));
+            if (item.from) dl.appendChild(fact('Available from', item.from));
+            if (item.until) dl.appendChild(fact('Available until', item.until));
+            dl.appendChild(fact('Limit per learner', item.limit ? String(item.limit) : 'No limit'));
+            if (item.description) dl.appendChild(fact('About', item.description));
+            dl.appendChild(fact('How you get it', item.instructions || 'You will be told how to collect it.'));
+            if (item.criteria.length) dl.appendChild(fact('Requirements', item.criteria.join(' · ')));
+            wrap.appendChild(dl);
+            var note = item.can_redeem ? null : el('p', 'gmf-rwl-reason', item.reason);
+            var box = el('div'); box.appendChild(wrap); if (note) box.appendChild(note);
+            var redeem = el('button', 'gmf-btn', item.can_redeem ? 'Redeem reward' : 'Not available');
+            redeem.type = 'button'; redeem.disabled = !item.can_redeem;
+            redeem.addEventListener('click', function () { confirmRedeem(item); });
+            open(item.name, box, [closeBtn(), redeem]);
+        }
+        function confirmRedeem(item) {
+            var wrap = el('div', 'gmf-rwl-dialog__grid');
+            wrap.appendChild(image(item));
+            var dl = el('dl', 'gmf-rwl-facts');
+            dl.appendChild(fact('Points required', item.points_short));
+            dl.appendChild(fact('You have', available.toLocaleString() + ' ' + points));
+            dl.appendChild(fact('After redeeming', item.after_label));
+            dl.appendChild(fact('Stock', item.stock_label));
+            dl.appendChild(fact('How you get it', item.instructions || 'You will be told how to collect it.'));
+            if (item.criteria.length) dl.appendChild(fact('Conditions', item.criteria.join(' · ')));
+            wrap.appendChild(dl);
+            var box = el('div'); box.appendChild(wrap);
+            box.appendChild(el('p', 'gmf-rwl-explain', item.confirm_note));
+            var f = form({ op: 'redeem', id: item.id, request: item.uuid });
+            var back = closeBtn('Back'); back.addEventListener('click', function () { details(item); });
+            var submit = el('button', 'gmf-btn', 'Confirm and redeem'); submit.type = 'submit';
+            f.appendChild(el('span', 'gmf-sr-only', 'Redeem ' + item.name));
+            var actions = el('div', 'gmf-rwl-dialog__actions');
+            actions.appendChild(back); actions.appendChild(submit); f.appendChild(actions);
+            // One submit only: the button locks at once (the server also treats a repeated request id as the same request).
+            f.addEventListener('submit', function () { submit.disabled = true; submit.textContent = 'Sending...'; });
+            box.appendChild(f);
+            open('Redeem ' + item.name + '?', box, []);
+        }
+        // ---- request / gift details
+        function requestDetails(h) {
+            var wrap = el('div', 'gmf-rwl-dialog__grid');
+            wrap.appendChild(image(h));
+            var dl = el('dl', 'gmf-rwl-facts');
+            var status = el('dd'); status.appendChild(badge(h.status, h.status_label));
+            var st = el('div', 'gmf-rwl-fact'); st.appendChild(el('dt', null, 'Status')); st.appendChild(status); dl.appendChild(st);
+            if (h.status_help) dl.appendChild(fact('What happens next', h.status_help));
+            dl.appendChild(fact('Type', h.type_label));
+            dl.appendChild(fact('Points', h.points_label + ' · ' + h.points_state));
+            dl.appendChild(fact('Requested', h.requested + ', ' + h.requested_time));
+            if (h.instructions) dl.appendChild(fact('How you get it', h.instructions));
+            if (h.learner_note) dl.appendChild(fact('Your note', h.learner_note));
+            if (h.message) dl.appendChild(fact('Note from the administrator', h.message));
+            wrap.appendChild(dl);
+            var box = el('div'); box.appendChild(wrap);
+            if (h.timeline.length) { box.appendChild(el('h3', 'gmf-rwl-dialog__sub', 'History')); box.appendChild(timeline(h.timeline)); }
+            var foot = [closeBtn()];
+            if (h.can_cancel) {
+                var f = form({ op: 'cancel', id: h.id });
+                var c = el('button', 'gmf-btn gmf-btn--danger', 'Cancel request'); c.type = 'submit';
+                f.addEventListener('submit', function () { c.disabled = true; });
+                f.appendChild(c); foot.push(f);
+            }
+            open(h.name, box, foot);
+        }
+        function giftDetails(g) {
+            var wrap = el('div', 'gmf-rwl-dialog__grid');
+            wrap.appendChild(image(g));
+            var dl = el('dl', 'gmf-rwl-facts');
+            var status = el('dd'); status.appendChild(badge(g.status, g.status_label));
+            var st = el('div', 'gmf-rwl-fact'); st.appendChild(el('dt', null, 'Status')); st.appendChild(status); dl.appendChild(st);
+            if (g.status_help) dl.appendChild(fact('What happens next', g.status_help));
+            dl.appendChild(fact('Challenge', g.challenge));
+            dl.appendChild(fact('Type', g.type_label));
+            dl.appendChild(fact('Awarded', g.awarded + ', ' + g.awarded_time));
+            dl.appendChild(fact('Points', 'None. A challenge gift is earned, not bought, and never changes your points.'));
+            if (g.instructions) dl.appendChild(fact('How you get it', g.instructions));
+            wrap.appendChild(dl);
+            var box = el('div'); box.appendChild(wrap);
+            if (g.timeline.length) { box.appendChild(el('h3', 'gmf-rwl-dialog__sub', 'History')); box.appendChild(timeline(g.timeline)); }
+            open(g.name, box, [closeBtn()]);
+        }
+        function data(node, attr) { return JSON.parse(node.getAttribute(attr)); }
+
+        // ---- marketplace: search + type
+        var cards = [].slice.call(root.querySelectorAll('[data-gmf-rwl-item]'));
+        var search = root.querySelector('[data-gmf-rwl-search]');
+        var type = root.querySelector('[data-gmf-rwl-type]');
+        var none = root.querySelector('[data-gmf-rwl-grid] ~ [data-gmf-rwl-none]');
+        function filterCards() {
+            var q = search.value.trim().toLowerCase();
+            var shown = 0;
+            cards.forEach(function (c) {
+                var ok = (!q || c.getAttribute('data-search').indexOf(q) !== -1) && (!type.value || c.getAttribute('data-type') === type.value);
+                c.hidden = !ok;
+                if (ok) shown++;
+            });
+            if (none) none.hidden = shown !== 0;
+        }
+        if (search) { search.addEventListener('input', filterCards); type.addEventListener('change', filterCards); }
+        cards.forEach(function (card) {
+            var item = data(card, 'data-gmf-rwl-item');
+            card.querySelectorAll('[data-gmf-rwl-details]').forEach(function (b) { b.addEventListener('click', function () { details(item); }); });
+            var redeem = card.querySelector('[data-gmf-rwl-redeem]');
+            if (redeem && item.can_redeem) redeem.addEventListener('click', function () { confirmRedeem(item); });
+        });
+
+        // ---- requests and gifts tables: status filter + paging
+        root.querySelectorAll('[data-gmf-rwl-table]').forEach(function (section) {
+            var rows = [].slice.call(section.querySelectorAll('[data-gmf-rwl-row]'));
+            if (!rows.length) return;
+            var status = section.querySelector('[data-gmf-rwl-status]');
+            var per = section.querySelector('[data-gmf-rwl-per]');
+            var pager = section.querySelector('[data-gmf-rwl-pager]');
+            var count = section.querySelector('[data-gmf-rwl-count]');
+            var wrap = section.querySelector('.gmf-rwl-tablewrap');
+            var empty = section.querySelector('[data-gmf-rwl-none]');
+            var page = 1;
+            function render() {
+                var hit = rows.filter(function (r) { return !status.value || r.getAttribute('data-status') === status.value; });
+                var n = parseInt(per.value, 10) || 10;
+                var pages = Math.max(1, Math.ceil(hit.length / n));
+                page = Math.min(page, pages);
+                var from = (page - 1) * n;
+                rows.forEach(function (r) { r.hidden = true; });
+                hit.slice(from, from + n).forEach(function (r) { r.hidden = false; });
+                wrap.hidden = hit.length === 0;
+                empty.hidden = hit.length !== 0;
+                count.textContent = hit.length ? 'Showing ' + (from + 1) + ' to ' + Math.min(hit.length, from + n) + ' of ' + hit.length + ' entries' : 'No entries';
+                pager.hidden = pages <= 1;
+                if (pages > 1) renderRewardPager(pager, page, pages);
+            }
+            status.addEventListener('change', function () { page = 1; render(); });
+            per.addEventListener('change', function () { page = 1; render(); });
+            pager.addEventListener('click', function (event) {
+                var b = event.target.closest('button[data-page]');
+                if (!b || b.disabled) return;
+                page = parseInt(b.getAttribute('data-page'), 10);
+                render();
+            });
+            rows.forEach(function (row) {
+                var r = row.querySelector('[data-gmf-rwl-view-request]');
+                var g = row.querySelector('[data-gmf-rwl-view-gift]');
+                if (r) r.addEventListener('click', function () { requestDetails(data(row, 'data-gmf-rwl-request')); });
+                if (g) g.addEventListener('click', function () { giftDetails(data(row, 'data-gmf-rwl-gift')); });
+            });
+            render();
+        });
+    }
+
+    function renderRewardPager(nav, page, pages) {
+        var html = '<button type="button" data-page="' + (page - 1) + '" aria-label="Previous page"' + (page === 1 ? ' disabled' : '') + '><i data-lucide="chevron-left" aria-hidden="true"></i></button>';
+        for (var p = 1; p <= pages; p++) {
+            html += '<button type="button" data-page="' + p + '"' + (p === page ? ' class="is-active" aria-current="page"' : '') + ' aria-label="Page ' + p + '">' + p + '</button>';
+        }
+        html += '<button type="button" data-page="' + (page + 1) + '" aria-label="Next page"' + (page === pages ? ' disabled' : '') + '><i data-lucide="chevron-right" aria-hidden="true"></i></button>';
+        nav.innerHTML = html;
+        window.Gamification.refreshIcons();
+    }
+
     document.addEventListener('DOMContentLoaded', function () {
         initBadgeGallery();
         initPolls();
         initQuizzes();
         initChallenges();
-        initLeaderboard();
         initActivity();
+        initRewards();
     });
 })();

@@ -1,6 +1,6 @@
 <?php
 defined('IN_FORMA') or exit('Direct access is forbidden.');
-$gmfTitle = $gmfTitle ?? 'LMS Gamification';
+$gmfTitle = $gmfTitle ?? 'Gamification';
 $gmfSubtitle = $gmfSubtitle ?? null;
 // Real getContentHeader() actions: an array of ['label','url','class','icon','type','attributes']
 // items, each rendered as a native <a> or <button> — see lib/lib.template.php.
@@ -13,7 +13,7 @@ $gmfSubtitle = $gmfSubtitle ?? null;
 // period-filter dropdown button (see overview.php); it defaults to none.
 $gmfActions = $gmfActions ?? [];
 $gmfBreadcrumbs = $gmfBreadcrumbs ?? [
-    ['label' => 'LMS Gamification', 'url' => 'index.php?r=adm/gamification/overview'],
+    ['label' => 'Gamification', 'url' => 'index.php?r=adm/gamification/overview'],
     ['label' => $gmfTitle, 'url' => '#'],
 ];
 

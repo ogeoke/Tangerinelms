@@ -39,6 +39,9 @@
  *       older than --failed-days (0 keeps failed rows), in batches. Pending
  *       and processing rows are never deleted.
  *
+ * run also retries due reward enrolments (RewardOperationService) and allocates waiting
+ * challenge gifts when stock allows (GiftAwardService), each under its own tenant.
+ *
  * run also completes owed default configurations first (fresh installation,
  * new Cloud tenant: src/Install/DefaultsBootstrap.php) - never one that is
  * not explicitly pending.
@@ -120,6 +123,16 @@ try {
             // S6: then reconcile streak achievements against the summaries that became current (same budget).
             $out['streak_summaries'] = \Plugin\Gamification\Services\StreakSummaryStatus::advanceAll($db,
                 max(1, min(100000, $opts['streak-learners'] ?? 5000)), (float)max(1, min(3600, $opts['streak-seconds'] ?? 20)));
+            // Rewards: due course-enrolment operations (retried with backoff, then failed for an admin) and waiting
+            // challenge gifts that stock now covers (original winner order). Each runs under its row's own tenant; neither blocks the rest.
+            foreach (['reward_enrolments' => static fn() => \Plugin\Gamification\Services\RewardOperationService::runDue($db), 'gift_allocations' => static fn() => \Plugin\Gamification\Services\GiftAwardService::allocateDue($db)] as $key => $job) {
+                try {
+                    $out[$key] = $job();
+                } catch (\Throwable $e) {
+                    error_log('[Gamification] Reward worker ' . $key . ' failed: ' . get_class($e) . ': ' . mb_substr($e->getMessage(), 0, 300));
+                    $out[$key] = ['error' => get_class($e)];
+                }
+            }
             break;
         case 'status':
             $out = $outbox->health($now(), $only);

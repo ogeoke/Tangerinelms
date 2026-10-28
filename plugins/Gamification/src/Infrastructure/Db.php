@@ -42,6 +42,7 @@ final class Db
         'challenge_participants', 'streak_log', 'leaderboard_cache', 'polls', 'poll_options', 'poll_responses',
         'poll_response_options', 'quizzes', 'quiz_questions', 'quiz_options', 'quiz_attempts', 'quiz_answers',
         'event_outbox', 'challenge_progress',
+        'rewards', 'reward_redemptions', 'challenge_gift_awards', 'reward_events', 'reward_operations',
     ];
     public const TABLE_PREFIX = 'learning_gamification_';
 
@@ -72,7 +73,7 @@ final class Db
      * TenantScope it processes the row under. Nothing else may be written
      * across tenants.
      */
-    public const MAINTENANCE_TABLES = ['event_outbox'];
+    public const MAINTENANCE_TABLES = ['event_outbox', 'reward_operations', 'challenge_gift_awards', 'rewards'];
 
     /**
      * Append-only tables: no UPDATE or DELETE through Db, ever. Corrections
@@ -80,7 +81,7 @@ final class Db
      * attempt is stored complete and scored in one transaction (Phase 5C):
      * neither it nor its answers ever change afterwards.
      */
-    public const IMMUTABLE_TABLES = ['xp_ledger', 'quiz_attempts', 'quiz_answers'];
+    public const IMMUTABLE_TABLES = ['xp_ledger', 'quiz_attempts', 'quiz_answers', 'reward_events'];
 
     /**
      * Constructs a template may not contain: quoting and comments (no string

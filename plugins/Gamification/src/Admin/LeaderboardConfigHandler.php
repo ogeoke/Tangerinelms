@@ -17,8 +17,8 @@ final class LeaderboardConfigHandler
 {
     /** form field => setting key */
     public const FIELDS = [
-        'enabled' => 'module_leaderboards', 'show_department' => 'leaderboard_show_department', 'anonymize' => 'leaderboard_anonymize',
-        'period' => 'leaderboard_default_period', 'scope' => 'leaderboard_default_scope',
+        'enabled' => 'module_leaderboards', 'anonymize' => 'leaderboard_anonymize',
+        'period' => 'leaderboard_default_period',
     ];
 
     private RequestGuard $guard;
@@ -38,10 +38,8 @@ final class LeaderboardConfigHandler
             $input->enum('op', ['config']);
             $values = [
                 'module_leaderboards' => $input->bool('enabled'),
-                'leaderboard_show_department' => $input->bool('show_department'),
                 'leaderboard_anonymize' => $input->bool('anonymize'),
                 'leaderboard_default_period' => $input->enum('period', ['all-time', 'month', 'week']),
-                'leaderboard_default_scope' => $input->enum('scope', ['global', 'department', 'course']),
             ];
             try {
                 $saved = $this->settings->save($values, $this->guard->actorId());
@@ -62,10 +60,9 @@ final class LeaderboardConfigHandler
     public static function config(array $s): array
     {
         return [
-            'enabled' => (bool)$s['module_leaderboards'], 'show_department' => (bool)$s['leaderboard_show_department'], 'anonymize' => (bool)$s['leaderboard_anonymize'],
-            'period' => (string)$s['leaderboard_default_period'], 'scope' => (string)$s['leaderboard_default_scope'],
+            'enabled' => (bool)$s['module_leaderboards'], 'anonymize' => (bool)$s['leaderboard_anonymize'],
+            'period' => (string)$s['leaderboard_default_period'],
             'periods' => ['all-time' => 'All Time', 'month' => 'This Month', 'week' => 'This Week'],
-            'scopes' => ['global' => 'Global', 'department' => 'Department', 'course' => 'Course'],
         ];
     }
 }

@@ -69,9 +69,9 @@ table('achievements', 'Progress-based achievement catalog, owned by the tenant. 
     idx=[('gmf_achievements_type', ['tenant_id', 'progress_type', 'is_active'], False, None)])
 
 # ---------------------------------------------------------------- learner state + ledger
-table('user_state', 'Cached per-learner aggregate. Authoritative source is xp_ledger; xp_total is the effective balance and is never negative.', [
+table('user_state', 'Cached per-learner aggregate. Authoritative source is xp_ledger; xp_total is the effective balance and is never negative. xp_spent_total: points reserved or consumed by reward redemptions (reward_redemptions with refunded_at IS NULL); spendable = xp_total - xp_spent_total; it never changes xp_total, level or rank.', [
     col('id', 'pk'), T(), col('user_id', 'int', False), col('xp_total', 'int', False, 0),
-    col('xp_earned_total', 'int', False, 0), col('level_id', 'int'), col('current_streak', 'int', False, 0),
+    col('xp_earned_total', 'int', False, 0), col('xp_spent_total', 'int', False, 0), col('level_id', 'int'), col('current_streak', 'int', False, 0),
     col('longest_streak', 'int', False, 0), col('last_activity_date', 'date'),
     col('created_at', 'datetime', False, NOW), col('updated_at', 'datetime')],
     idx=[('gmf_user_state_user', ['user_id'], True, None),
@@ -161,7 +161,7 @@ table('challenges', 'Individual challenges (no team challenges).', [
     col('target', 'int', False, 1), col('participation', 'str16', False, "'open'"), col('max_winners', 'int'),
     col('start_at', 'datetime'), col('end_at', 'datetime'), col('reward_xp', 'int', False, 0), col('reward_badge_id', 'int'),
     col('eligibility_json', 'text'), col('config_json', 'text'), col('status', 'str16', False, "'draft'"),
-    col('ended_at', 'datetime'), col('ended_by', 'int')] + audit_cols(),
+    col('ended_at', 'datetime'), col('ended_by', 'int'), col('reward_id', 'int')] + audit_cols(),
     idx=[('gmf_challenges_status', ['tenant_id', 'status', 'start_at'], False, None)])
 
 table('challenge_participants', 'Per-learner challenge progress. Winner ranks are unique per challenge (race-safe first-to-complete).', [
@@ -180,6 +180,54 @@ table('challenge_progress', 'Qualifying events counted towards a learner\'s chal
     idx=[('gmf_challenge_progress_key', ['progress_key'], True, None),
          ('gmf_challenge_progress_learner', ['challenge_id', 'user_id', 'activity_date'], False, None)],
     fks=[('gmf_fk_challenge_progress_challenge', 'challenge_id', 'challenges')])
+
+# ---------------------------------------------------------------- rewards catalogue, redemptions, challenge gifts
+table('rewards', 'Shared reward catalogue (points redemption and challenge gifts). reward_type: physical | course | custom. points_cost NULL = not purchasable with points (challenge-only). stock_remaining NULL = unlimited. image_path is relative to the private reward image root and is never sent to a browser. Archived, never deleted.', [
+    col('id', 'pk'), T(), col('name', 'str150', False), col('description', 'str1000'), col('reward_type', 'str16', False, "'physical'"),
+    col('points_cost', 'int'), col('image_path', 'str255'), col('image_hash', 'char16'), col('instructions', 'str1000'),
+    col('course_id', 'int'), col('stock_remaining', 'int'), col('max_per_learner', 'int'),
+    col('available_from', 'datetime'), col('available_until', 'datetime'), col('eligibility_json', 'text'),
+    col('is_active', 'smallint', False, 1), col('auto_approve', 'smallint', False, 0)] + audit_cols(),
+    idx=[('gmf_rewards_active', ['tenant_id', 'is_active', 'archived_at'], False, None)])
+
+table('reward_redemptions', 'Points redemption requests. request_uuid is globally unique (idempotency). points_cost and snap_* are copied at creation so history survives catalogue edits. refunded_at NULL = the points are still reserved or consumed (counts in user_state.xp_spent_total, fulfilled included).', [
+    col('id', 'pk'), T(), col('request_uuid', 'char36', False), col('reward_id', 'int', False), col('user_id', 'int', False),
+    col('status', 'str24', False, "'pending'"), col('points_cost', 'int', False, 0), col('refunded_at', 'datetime'),
+    col('enrolled_at', 'datetime'), col('requested_at', 'datetime', False, NOW), col('decided_at', 'datetime'), col('decided_by', 'int'),
+    col('fulfilled_at', 'datetime'), col('fulfilled_by', 'int'), col('learner_note', 'str255'), col('admin_note', 'str500'),
+    col('snap_type', 'str16', False, "'physical'"), col('snap_name', 'str150', False), col('snap_description', 'str1000'),
+    col('snap_image_path', 'str255'), col('snap_image_hash', 'char16'), col('snap_instructions', 'str1000'), col('snap_course_id', 'int')],
+    idx=[('gmf_redemptions_uuid', ['request_uuid'], True, None),
+         ('gmf_redemptions_user', ['tenant_id', 'user_id', 'reward_id'], False, None),
+         ('gmf_redemptions_status', ['tenant_id', 'status'], False, None)],
+    fks=[('gmf_fk_redemptions_reward', 'reward_id', 'rewards')])
+
+table('challenge_gift_awards', 'Challenge-earned gifts (no points involved). One per learner and challenge. status: awaiting_stock | qualified | ready_for_collection | fulfilled | cancelled. winner_rank is copied from challenge_participants and fixes the allocation order. stock_held: 1 once a unit of stock is allocated to this award.', [
+    col('id', 'pk'), T(), col('challenge_id', 'int', False), col('user_id', 'int', False), col('reward_id', 'int', False),
+    col('status', 'str24', False, "'awaiting_stock'"), col('winner_rank', 'int'), col('stock_held', 'smallint', False, 0),
+    col('qualified_at', 'datetime', False, NOW), col('allocated_at', 'datetime'), col('fulfilled_at', 'datetime'), col('fulfilled_by', 'int'),
+    col('admin_note', 'str500'), col('snap_challenge_title', 'str150'), col('snap_type', 'str16', False, "'physical'"),
+    col('snap_name', 'str150', False), col('snap_description', 'str1000'), col('snap_image_path', 'str255'),
+    col('snap_image_hash', 'char16'), col('snap_instructions', 'str1000'), col('snap_course_id', 'int')],
+    idx=[('gmf_gift_awards_unique', ['challenge_id', 'user_id'], True, None),
+         ('gmf_gift_awards_alloc', ['reward_id', 'status', 'qualified_at'], False, None),
+         ('gmf_gift_awards_user', ['tenant_id', 'user_id'], False, None)],
+    fks=[('gmf_fk_gift_awards_challenge', 'challenge_id', 'challenges'), ('gmf_fk_gift_awards_reward', 'reward_id', 'rewards')])
+
+table('reward_events', 'Immutable audit of reward status changes, stock changes, refunds, allocations and enrolment attempts. Rows are never updated or deleted. subject_type: redemption | gift_award | reward | operation.', [
+    col('id', 'bigpk'), T(), col('subject_type', 'str16', False), col('subject_id', 'int', False), col('from_status', 'str24'),
+    col('to_status', 'str24'), col('actor_kind', 'str16'), col('actor_id', 'int'), col('note', 'str500'), created()],
+    idx=[('gmf_reward_events_subject', ['subject_type', 'subject_id'], False, None),
+         ('gmf_reward_events_created', ['tenant_id', 'created_at'], False, None)])
+
+table('reward_operations', 'Durable outbox for after-commit work on a redemption (course enrolment). op_key is globally unique. status: pending | processing (leased until available_at) | done | failed. attempts counts automatic attempts since the start or the last manual retry.', [
+    col('id', 'pk'), T(), col('op_key', 'str80', False), col('kind', 'str16', False, "'course_enroll'"), col('redemption_id', 'int', False),
+    col('status', 'str16', False, "'pending'"), col('attempts', 'int', False, 0), col('manual_retries', 'int', False, 0),
+    col('available_at', 'datetime', False), col('lock_token', 'str32'), col('last_attempt_at', 'datetime'), col('done_at', 'datetime'),
+    col('failed_at', 'datetime'), col('last_error', 'str500'), created()],
+    idx=[('gmf_reward_ops_key', ['op_key'], True, None),
+         ('gmf_reward_ops_queue', ['status', 'available_at'], False, None)],
+    fks=[('gmf_fk_reward_ops_redemption', 'redemption_id', 'reward_redemptions')])
 
 table('streak_log', 'Authoritative qualifying learning days (Streak Tracking): one row per tenant, learner and LMS-timezone calendar day. categories is a bit set of the qualifying activity kinds seen that day (Streaks\\StreakCategory); streak summaries on user_state are rebuilt from these rows. Rows are kept (never purged).', [
     col('id', 'bigpk'), T(), col('user_id', 'int', False), col('activity_date', 'date', False),
@@ -351,7 +399,9 @@ ADDED_COLUMNS = [('user_badges', [('grant_seq', 'int', False, 1), ('grant_key', 
                  ('streak_log', [('categories', 'int', False, 0)]),
                  ('event_outbox', [('actor_kind', 'str16', True, None), ('actor_id', 'int', True, None), ('completed_at', 'datetime', True, None)]),
                  ('rules', [('active_since', 'datetime', True, None)]),
-                 ('achievements', [('active_since', 'datetime', True, None)])]
+                 ('achievements', [('active_since', 'datetime', True, None)]),
+                 ('user_state', [('xp_spent_total', 'int', False, 0)]),
+                 ('challenges', [('reward_id', 'int', True, None)])]
 ADDED_INDEXES = [('levels', 'gmf_levels_threshold'), ('user_badges', 'gmf_user_badges_key'),
                  ('processed_events', 'gmf_processed_rule_time'), ('poll_responses', 'gmf_poll_responses_rating'),
                  ('quiz_attempts', 'gmf_quiz_attempts_score')]

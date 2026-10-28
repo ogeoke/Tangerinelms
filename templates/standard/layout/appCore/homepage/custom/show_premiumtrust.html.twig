@@ -25,6 +25,7 @@
 				{% else %}
 					<h3>{{ Lang_translate('_ACCESS_LOCK', 'login') }}</h3>
 					<p>{{ block_attempts }}</p>
+					{% include 'landing_partials/lock_countdown.html.twig' %}
 				{% endif %}
 			{% endif %}
 			{% if socialLogin is defined %}

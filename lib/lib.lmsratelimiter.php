@@ -2,6 +2,9 @@
 
 class LMSRateLimiter
 {
+    /** how long a login stays locked after the last failed attempt (and the window failed attempts are counted in) */
+    public const LOGIN_LOCK_MINUTES = 10;
+
     protected int $minutes;
     protected int $maxAttempts;
 
@@ -17,13 +20,46 @@ class LMSRateLimiter
             return $this->allowedResponse();
         }
 
-        $row = $this->getRateLimitRecord($scope);
+        $row = $this->getRecentRateLimit($scope);
 
-        if (!$row) {
+        if (!$row || empty($row['last_attempt_at'])) {
             return $this->allowedResponse();
         }
 
-        return $this->validateRateLimit((array)$row);
+        return $this->validateRateLimit($row);
+    }
+
+    /** Forget the attempts of this client (ip or fingerprint), e.g. after a successful login. */
+    public function resetRateLimit(string $scope): void
+    {
+        if (!$this->tableExists()) {
+            return;
+        }
+
+        $rateLimitData = $this->computeRateLimitData();
+        sql_query(getQuery('RateLimit', 'deleteRateLimit', [
+            'ip' => $rateLimitData['ip'],
+            'fingerprint' => $rateLimitData['fingerprint'],
+            'scope' => $scope,
+        ]));
+    }
+
+    /**
+     * Failed attempts of the last $minutes minutes, summed over the clock windows they fell in: a lock lasts from the
+     * last attempt, not until the next 10-minute clock boundary, and attempts straddling a boundary still add up.
+     */
+    protected function getRecentRateLimit(string $scope): ?array
+    {
+        $rateLimitData = $this->computeRateLimitData();
+
+        $row = sql_fetch_assoc(sql_query(getQuery('RateLimit', 'selectRecentRateLimit', [
+            'ip' => $rateLimitData['ip'],
+            'fingerprint' => $rateLimitData['fingerprint'],
+            'since' => date('Y-m-d H:i:s', time() - $this->minutes * 60),
+            'scope' => $scope,
+        ])));
+
+        return $row ?: null;
     }
 
     public function createRateLimitRecord(string $scope): void
@@ -58,52 +94,33 @@ class LMSRateLimiter
         return !empty($result) && (int)$result['cnt'] > 0;
     }
 
-    protected function getRateLimitRecord(string $scope): array|null|false
-    {
-        $rateLimitData = $this->computeRateLimitData();
-
-        $query = getQuery("RateLimit", "selectRateLimit", [
-            'ip' => $rateLimitData['ip'],
-            'fingerprint' => $rateLimitData['fingerprint'],
-            'windowStart' => $rateLimitData['windowStart'],
-            'scope' => $scope,
-        ]);
-
-        return sql_fetch_assoc(sql_query($query));
-    }
-
     protected function validateRateLimit(array $row): array
     {
         $allowed = true;
         $reasons = [];
         $waitSeconds = 0;
         $waitMinutes = 0;
+        $lastAttemptTime = isset($row['last_attempt_at']) ? strtotime($row['last_attempt_at']) : false;
+        $lockEndTime = $lastAttemptTime ? $lastAttemptTime + ($this->minutes * 60) : null;
 
-        if (isset($row['window_start'])) {
-            $windowStartTime = strtotime($row['window_start']);
-            $currentTime = time();
-            $windowExpired = ($currentTime - $windowStartTime) >= ($this->minutes * 60);
+        if ($lockEndTime !== null && $lockEndTime > time()) {
+            $ipAttempts = (int)($row['ip_count'] ?? 0);
+            $fpAttempts = (int)($row['fingerprint_count'] ?? 0);
 
-            if (!$windowExpired) {
-                $ipAttempts = (int)($row['ip_count'] ?? 0);
-                $fpAttempts = (int)($row['fingerprint_count'] ?? 0);
+            // Check if limit exceeded
+            if ($ipAttempts >= $this->maxAttempts || $fpAttempts >= $this->maxAttempts) {
+                $allowed = false;
 
-                // Check if limit exceeded
-                if ($ipAttempts >= $this->maxAttempts || $fpAttempts >= $this->maxAttempts) {
-                    $allowed = false;
-
-                    if ($ipAttempts >= $this->maxAttempts) {
-                        $reasons[] = 'ip_rate_limit_exceeded';
-                    }
-                    if ($fpAttempts >= $this->maxAttempts) {
-                        $reasons[] = 'fingerprint_rate_limit_exceeded';
-                    }
-
-                    // Calculate wait time - user must wait for the FULL window duration
-                    $windowEndTime = $windowStartTime + ($this->minutes * 60);
-                    $waitSeconds = $windowEndTime - $currentTime;
-                    $waitMinutes = ceil($waitSeconds / 60);
+                if ($ipAttempts >= $this->maxAttempts) {
+                    $reasons[] = 'ip_rate_limit_exceeded';
                 }
+                if ($fpAttempts >= $this->maxAttempts) {
+                    $reasons[] = 'fingerprint_rate_limit_exceeded';
+                }
+
+                // the full lock duration counts from the last failed attempt
+                $waitSeconds = $lockEndTime - time();
+                $waitMinutes = ceil($waitSeconds / 60);
             }
         }
 
@@ -120,9 +137,8 @@ class LMSRateLimiter
             'wait_minutes' => $waitMinutes,
             'wait_for' => $waitMinutes,
             'window_duration' => $this->minutes,
-            'window_started_at' => $row['window_start'] ?? null,
-            'window_ends_at' => isset($windowStartTime) ?
-                date('Y-m-d H:i:s', $windowStartTime + ($this->minutes * 60)) : null,
+            'window_started_at' => $lastAttemptTime ? date('Y-m-d H:i:s', $lastAttemptTime) : null,
+            'window_ends_at' => $lockEndTime ? date('Y-m-d H:i:s', $lockEndTime) : null,
             'current_time' => date('Y-m-d H:i:s'),
         ];
     }

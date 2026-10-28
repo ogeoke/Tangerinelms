@@ -357,7 +357,7 @@ class UsermanagementAdmController extends AdmController
                     'mod' => (!isSpecialUser($userId)) ? 'ajax.adm_server.php?r=' . $this->link . '/moduser&id=' . (int)$idst : (isSpecialUser($userId) && isSpecialUser() ? 'ajax.adm_server.php?r=' . $this->link . '/moduser&id=' . (int)$idst : false),
                     'suspend_locked' => isset($importedUsers[(int)$idst]) ? 1 : 0,
                     'del' => ($idst != $current_user && !isSpecialUser($userId) && !(isset($importedUsers[(int)$idst]) && !isSuperAdmin())) ? 'ajax.adm_server.php?r=' . $this->link . '/deluser&id=' . (int)$idst : false,
-                    'is_ldap' => Layout::highlight((int)$record['is_ldap'] > 0 ? 'LDAP' : 'Manual', $filter_text)
+                    'is_ldap' => Layout::highlight($this->userTypeLabel((int)$record['is_ldap'] > 0, isset($importedUsers[(int)$idst])), $filter_text)
                 ];
 
                 if ($includeTenantName) {
@@ -761,6 +761,16 @@ class UsermanagementAdmController extends AdmController
             'total_users' => $this->model->getUsersCount(),
             'message' => Lang::t('_OPERATION_SUCCESSFUL', 'standard') . ': ' . $rawUserId
         ]);
+    }
+
+    /** User Type column: on the 1Gov instance 1Gov (imported from 1Gov) or Manual; elsewhere LDAP or Manual. */
+    private function userTypeLabel(bool $isLdap, bool $isOneGovUser): string
+    {
+        if (is1Gov()) {
+            return $isOneGovUser ? '1Gov' : 'Manual';
+        }
+
+        return $isLdap ? 'LDAP' : 'Manual';
     }
 
     /** the target user (or pending user) must belong to the current tenant, like the user lists */
@@ -4058,6 +4068,7 @@ class UsermanagementAdmController extends AdmController
         $records = [];
         $acl_man = \FormaLms\lib\Forma::getAclManager();
         if (is_array($list)) {
+            $importedUsers = is1GovImportedUsers(array_map(static fn ($record) => (int) $record->idst, $list));
             foreach ($list as $record) {
                 $_userid = $acl_man->relativeId($record->userid);
                 $records[] = [
@@ -4068,7 +4079,7 @@ class UsermanagementAdmController extends AdmController
                     'email' => Layout::highlight($record->email, $filter),
                     'profile_completion' => Layout::highlight($record->profile_completion, $filter),
                     'register_date' => Format::date($record->register_date, 'date'),
-                    'is_ldap' => Layout::highlight((int)$record->is_ldap > 0 ? 'LDAP' : 'Manual', $filter),
+                    'is_ldap' => Layout::highlight($this->userTypeLabel((int)$record->is_ldap > 0, isset($importedUsers[(int)$record->idst])), $filter),
                 ];
             }
         }

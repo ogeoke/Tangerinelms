@@ -96,6 +96,11 @@ class AuthenticationManager
         ]);
         Events::trigger('core.tiga.user_login', ['userIdst' => $user->getIdSt(),'lastEnter' => $lastEnter]);
 
+        // tell the user about a new device or network, but only once the sign-in is really complete
+        if (!$user->required2FA() && !in_array($saveUser, [REQUIRE_OPERATOR_CODE, FIRST_TIME_LDAP_USER], true)) {
+            \FormaLms\lib\Auth\LoginDeviceNotifier::onSignIn((int)$user->getIdSt());
+        }
+
         // User Login
         $userIdst = $user->getIdSt();
         $userid = \FormaLms\lib\Forma::getAclManager()->relativeId($user->getUserId());

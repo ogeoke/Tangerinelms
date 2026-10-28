@@ -1206,34 +1206,28 @@ return false;
         }
 
         $newLevel = $this->mapPermissionLevel($userData['permissions'] ?? '');
-
-        // Determine the current level from the user info
-        $currentLevel = $userInfo['level'] ?? '';
-        $currentPermissionKey = '';
-        foreach (self::PERMISSION_MAP as $apiPerm => $internalPerm) {
-            if ($currentLevel === constant($internalPerm === 'godadmin' ? 'ADMIN_GROUP_GODADMIN' : ($internalPerm === 'admin' ? 'ADMIN_GROUP_ADMIN' : 'ADMIN_GROUP_USER'))) {
-                $currentPermissionKey = $internalPerm;
-                break;
-            }
-        }
-
-        // If level hasn't changed, nothing to do
-        if ($currentPermissionKey === $newLevel) {
-            return;
-        }
-
-        // Remove from old level group, add to new
-        $aclManager = $this->getAclManager();
-
-        $oldGroupPath = $currentPermissionKey === 'godadmin' ? ADMIN_GROUP_GODADMIN
-            : ($currentPermissionKey === 'admin' ? ADMIN_GROUP_ADMIN : ADMIN_GROUP_USER);
-
         $newGroupPath = $newLevel === 'godadmin' ? ADMIN_GROUP_GODADMIN
             : ($newLevel === 'admin' ? ADMIN_GROUP_ADMIN : ADMIN_GROUP_USER);
 
-        $oldGroup = $aclManager->getGroupST($oldGroupPath);
-        if (!empty($oldGroup)) {
-            $aclManager->removeFromGroup($oldGroup, $idst);
+        // A user's level is the level group they belong to (core_user.level is not used)
+        $aclManager = $this->getAclManager();
+        $levelGroups = array_map('intval', array_values($aclManager->getAdminLevels()));
+        $res = sql_query('SELECT COUNT(*) FROM core_group_members WHERE idstMember = ' . (int)$idst . ' AND idst IN (' . implode(',', $levelGroups) . ')');
+        [$levelCount] = $res ? sql_fetch_row($res) : [0];
+        // already in the right level group and no other (accounts hit by the old sync can sit in two)
+        if ((int)$levelCount === 1 && $aclManager->getUserLevelId($idst) === $newGroupPath) {
+            return;
+        }
+
+        // leave every other level group so a demotion really takes effect, then join the new one
+        foreach ([ADMIN_GROUP_GODADMIN, ADMIN_GROUP_ADMIN, ADMIN_GROUP_USER] as $levelPath) {
+            if ($levelPath === $newGroupPath) {
+                continue;
+            }
+            $group = $aclManager->getGroupST($levelPath);
+            if (!empty($group)) {
+                $aclManager->removeFromGroup($group, $idst);
+            }
         }
 
         $newGroup = $aclManager->getGroupST($newGroupPath);

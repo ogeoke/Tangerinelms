@@ -326,6 +326,7 @@ class HomepageAdmController extends AdmController
                 if ($setupRes['success']) {
                     // the sign-in is complete only now that the second factor is verified
                     Events::trigger('core.user.logged_in', ['user' => $curUser, 'authenticated' => true, 'method' => 'otp']);
+                    \FormaLms\lib\Auth\LoginDeviceNotifier::onSignIn((int)$curUser->getIdSt());
                     $pcm = new PrecompileLms();
 
                     $this->session->remove('validateotp');
@@ -359,6 +360,7 @@ class HomepageAdmController extends AdmController
                     Tangerine2FA::deleteOtp($useridst, $useremail);
                     // the sign-in is complete only now that the second factor is verified
                     Events::trigger('core.user.logged_in', ['user' => $curUser, 'authenticated' => true, 'method' => 'otp']);
+                    \FormaLms\lib\Auth\LoginDeviceNotifier::onSignIn((int)$curUser->getIdSt());
                     $pcm = new PrecompileLms();
 
                     $this->session->remove('validateotp');

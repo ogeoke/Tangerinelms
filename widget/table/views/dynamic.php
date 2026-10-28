@@ -249,23 +249,26 @@ var initDataTable = function(oConfig) {
 			<?php } ?>
 			YAHOO.util.Connect.asyncRequest("POST", "<?php echo $ajaxUrl; ?>&op=selectall", {
 				success: function(o) {
-					var i, users = YAHOO.lang.JSON.parse(o.responseText);
-					//for (i=0; i<users.length; i++) TableSelector.addsel(users[i]);
-					TableSelector.addElements(users);
+					try {
+						var i, users = YAHOO.lang.JSON.parse(o.responseText);
+						TableSelector.addElements(users);
 
-					var elList = YAHOO.util.Selector.query('input[id^=<?php echo $id; ?>_sel_]');
-					for (i=0; i<elList.length; i++) {
-						elList[i].checked = true;
-						TableSelector.addsel(elList[i].value);
+						var elList = YAHOO.util.Selector.query('input[id^=<?php echo $id; ?>_sel_]');
+						for (i=0; i<elList.length; i++) {
+							elList[i].checked = true;
+							TableSelector.addsel(elList[i].value);
+						}
+
+						YAHOO.util.Dom.get("<?php echo $id; ?>_head_select").checked = true;
+					} catch (err) {
+						// an unreadable answer must not leave the table stuck on Loading
 					}
-
-					YAHOO.util.Dom.get("<?php echo $id; ?>_head_select").checked = true;
-
 					oDt.hideTableMessage();
 				},
 				failure: function() {
 					oDt.hideTableMessage();
-				}
+				},
+				timeout: 120000
 			}, postdata);
 		});
 

@@ -131,7 +131,7 @@ class DashboardBlockDuesoonLms extends DashboardBlockLms
             $items[] = [
                 'kind' => 'course',
                 'icon' => 'calendar-clock',
-                'title' => (string) $row['name'],
+                'title' => stripslashes((string) $row['name']),
                 'sub' => Lang::t('_DASHBOARD_DUE_COURSE', 'dashboard'),
                 'when' => substr((string) $row['date_end'], 0, 10),
                 'time' => false,
@@ -158,7 +158,7 @@ class DashboardBlockDuesoonLms extends DashboardBlockLms
             $items[] = [
                 'kind' => 'session',
                 'icon' => 'users',
-                'title' => (string) $row['name'],
+                'title' => stripslashes((string) $row['name']),
                 'sub' => Lang::t('_DASHBOARD_DUE_SESSION', 'dashboard'),
                 'when' => (string) $row['date_begin'],
                 'time' => true,
@@ -190,7 +190,7 @@ class DashboardBlockDuesoonLms extends DashboardBlockLms
             $items[] = [
                 'kind' => 'skill',
                 'icon' => 'award',
-                'title' => (string) $row['name'],
+                'title' => stripslashes((string) $row['name']),
                 'sub' => Lang::t('_DASHBOARD_DUE_SKILL', 'dashboard'),
                 'when' => $expires->format('Y-m-d'),
                 'time' => false,

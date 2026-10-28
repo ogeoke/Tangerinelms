@@ -223,12 +223,11 @@ class HomepageAdmController extends AdmController
         }
 
         $params['block_attempts'] = false;
+        $params['lock_seconds'] = 0;
 
-        $maxAttempt = \FormaLms\lib\Get::sett('max_log_attempt', 3);
-        $rateLimiter = new LMSRateLimiter(10, $maxAttempt);
-
-        $block_attempts = $rateLimiter->check('login');//$this->model->checkBrute();
+        $block_attempts = $this->loginLockStatus();
         if (!$block_attempts['allowed']) {
+            $params['lock_seconds'] = (int) $block_attempts['wait_seconds'];
             $wait = $block_attempts['wait_for'] >= 1 ? (string)$block_attempts['wait_for'] : ' < 1';
 
             $params['block_attempts'] = Lang::t('_REACH_NUMBERS_OF_ATTEMPT', 'user_managment', [
@@ -1041,6 +1040,17 @@ class HomepageAdmController extends AdmController
         $this->render('signup');
     }
 
+    /** Whether the login is locked for this client; max_log_attempt = 0 turns the lock off. */
+    private function loginLockStatus(): array
+    {
+        $maxAttempt = (int) \FormaLms\lib\Get::sett('max_log_attempt', 3);
+        if ($maxAttempt <= 0) {
+            return ['allowed' => true, 'wait_seconds' => 0, 'wait_for' => 0, 'max_attempt' => $maxAttempt];
+        }
+
+        return (new LMSRateLimiter(LMSRateLimiter::LOGIN_LOCK_MINUTES, $maxAttempt))->check('login');
+    }
+
     public function login()
     {
         if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
@@ -1060,7 +1070,19 @@ class HomepageAdmController extends AdmController
             $this->session->set('auto_redirect_admin', $autoRedirectAdmin);
         }
 
+        // the lock applies to the login request itself, not just to the page: hiding the form alone does not stop a direct POST
+        if (!$this->loginLockStatus()['allowed']) {
+            self::redirect(['req' => _homepage_]);
+
+            return;
+        }
+
         $res = $this->model->login($plugin);
+
+        // a successful sign-in clears the failed attempts, so earlier typos do not count towards the next lock
+        if (in_array($res, [USER_SAVED, PWD_ELAPSED, MANDATORY_FIELDS, FIRST_TIME_LDAP_USER, REQUIRE_OPERATOR_CODE, REQUIRE_2FA], true)) {
+            (new LMSRateLimiter(LMSRateLimiter::LOGIN_LOCK_MINUTES))->resetRateLimit('login');
+        }
 
         if (!empty($loginRedirect)) {
             $this->session->set('login_redirect', $loginRedirect);

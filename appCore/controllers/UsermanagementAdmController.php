@@ -357,7 +357,7 @@ class UsermanagementAdmController extends AdmController
                     'mod' => (!isSpecialUser($userId)) ? 'ajax.adm_server.php?r=' . $this->link . '/moduser&id=' . (int)$idst : (isSpecialUser($userId) && isSpecialUser() ? 'ajax.adm_server.php?r=' . $this->link . '/moduser&id=' . (int)$idst : false),
                     'suspend_locked' => isset($importedUsers[(int)$idst]) ? 1 : 0,
                     'del' => ($idst != $current_user && !isSpecialUser($userId) && !(isset($importedUsers[(int)$idst]) && !isSuperAdmin())) ? 'ajax.adm_server.php?r=' . $this->link . '/deluser&id=' . (int)$idst : false,
-                    'is_ldap' => Layout::highlight((int)$record['is_ldap'] > 0 ? 'LDAP' : 'Manual', $filter_text)
+                    'is_ldap' => Layout::highlight($this->userTypeLabel((int)$record['is_ldap'] > 0, isset($importedUsers[(int)$idst])), $filter_text)
                 ];
 
                 if ($includeTenantName) {
@@ -763,6 +763,22 @@ class UsermanagementAdmController extends AdmController
         ]);
     }
 
+    /** User Type column: on the 1Gov instance 1Gov (imported from 1Gov) or Manual; elsewhere LDAP or Manual. */
+    private function userTypeLabel(bool $isLdap, bool $isOneGovUser): string
+    {
+        if (is1Gov()) {
+            return $isOneGovUser ? '1Gov' : 'Manual';
+        }
+
+        return $isLdap ? 'LDAP' : 'Manual';
+    }
+
+    /** the target user (or pending user) must belong to the current tenant, like the user lists */
+    private function userInTenantScope($idst, string $table = '%adm_user'): bool
+    {
+        return isTenantAccessible($table, 'idst', $idst);
+    }
+
     public function moduser()
     {
         //check permissions
@@ -774,6 +790,11 @@ class UsermanagementAdmController extends AdmController
         }
 
         $idst = FormaLms\lib\Get::req('id', DOTY_INT, -1);
+        if (!$this->userInTenantScope($idst, '%adm_user')) {
+            echo $this->json->encode(['success' => false, 'message' => $this->_getErrorMessage('no permission')]);
+
+            return;
+        }
         if ($idst > 0) {
             $output = [
                 'success' => true,
@@ -800,6 +821,11 @@ class UsermanagementAdmController extends AdmController
         }
 
         $idst = FormaLms\lib\Get::req('idst', DOTY_INT, -1);
+        if (!$this->userInTenantScope($idst, '%adm_user')) {
+            echo $this->json->encode(['success' => false, 'message' => $this->_getErrorMessage('no permission')]);
+
+            return;
+        }
         if ($idst <= 0) {
             echo $this->json->encode(['success' => false, 'message' => 'invalid user id']);
 
@@ -955,6 +981,11 @@ class UsermanagementAdmController extends AdmController
 
         $acl_man = \FormaLms\lib\Forma::getAclManager();
         $id_user = FormaLms\lib\Get::req('id', DOTY_INT, -1);
+        if (!$this->userInTenantScope($id_user, '%adm_user')) {
+            echo $this->json->encode(['success' => false, 'message' => $this->_getErrorMessage('no permission')]);
+
+            return;
+        }
         if ($id_user > 0) {
             if ($id_user == \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()) {
                 $output = ['success' => false, 'message' => $this->_getErrorMessage('cannot self delete')];
@@ -1110,6 +1141,11 @@ class UsermanagementAdmController extends AdmController
         }
 
         $idst = FormaLms\lib\Get::req('id', DOTY_INT, -1);
+        if (!$this->userInTenantScope($idst, '%adm_user')) {
+            echo $this->json->encode(['success' => false, 'message' => $this->_getErrorMessage('no permission')]);
+
+            return;
+        }
         $output = [];
         $action = FormaLms\lib\Get::req('action', DOTY_INT, -1);
 
@@ -2331,6 +2367,11 @@ class UsermanagementAdmController extends AdmController
         }
 
         $id_user = FormaLms\lib\Get::req('id_user', DOTY_INT, -1);
+        if (!$this->userInTenantScope($id_user, '%adm_user')) {
+            echo $this->json->encode(['success' => false, 'message' => $this->_getErrorMessage('no permission')]);
+
+            return;
+        }
         $id_org = FormaLms\lib\Get::req('id_org', DOTY_INT, -1);
         $success = false;
         if ($id_user > 0 && $id_org > 0) { //idst of the user must be valid and the orgbranch must not be the root
@@ -2430,6 +2471,11 @@ class UsermanagementAdmController extends AdmController
         }
 
         $id_user = FormaLms\lib\Get::req('id_user', DOTY_INT, -1);
+        if (!$this->userInTenantScope($id_user, '%adm_user')) {
+            echo $this->json->encode(['success' => false, 'message' => $this->_getErrorMessage('no permission')]);
+
+            return;
+        }
         $id_org = FormaLms\lib\Get::req('id_org', DOTY_INT, -1);
         $success = false;
         if ($id_org == 0) {
@@ -2692,6 +2738,11 @@ class UsermanagementAdmController extends AdmController
 
         $userid = FormaLms\lib\Get::req('userid', DOTY_STRING, '');
         $idst = FormaLms\lib\Get::req('idst', DOTY_INT, 0);
+        if (!$this->userInTenantScope($idst, '%adm_user')) {
+            echo $this->json->encode(['success' => false, 'message' => $this->_getErrorMessage('no permission')]);
+
+            return;
+        }
         if (is1GovAccountLocked($idst)) {
             echo $this->json->encode(['success' => false, 'message' => $this->_getErrorMessage('no permission')]);
 
@@ -3172,6 +3223,11 @@ class UsermanagementAdmController extends AdmController
         require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.user_profile.php');
 
         $id_user = FormaLms\lib\Get::req('id', DOTY_INT, -1);
+        if (!$this->userInTenantScope($id_user)) {
+            echo $this->json->encode(['success' => false, 'message' => $this->_getErrorMessage('no permission')]);
+
+            return;
+        }
         if ($id_user <= 0) {
             //no luck with idst? then try with userid
             $userid = FormaLms\lib\Get::req('userid', DOTY_STRING, '');
@@ -3230,6 +3286,11 @@ class UsermanagementAdmController extends AdmController
         require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.user_profile.php');
 
         $id_user = FormaLms\lib\Get::req('id_user', DOTY_INT, -1);
+        if (!$this->userInTenantScope($id_user, '%adm_user')) {
+            echo $this->json->encode(['success' => false, 'message' => $this->_getErrorMessage('no permission')]);
+
+            return;
+        }
         if ($id_user > 0) {
             $profile = new UserProfile($id_user);
             $profile->init('profile', 'framework', 'r=' . $this->link . '/editprofile&id_user=' . (int)$id_user, 'ap');
@@ -3294,6 +3355,11 @@ class UsermanagementAdmController extends AdmController
 
         $acl_man = \FormaLms\lib\Forma::getAclManager();;
         $id_user = FormaLms\lib\Get::req('id_user', DOTY_INT, 0);
+        if (!$this->userInTenantScope($id_user, '%adm_user_temp')) {
+            echo $this->json->encode(['success' => false, 'message' => $this->_getErrorMessage('no permission')]);
+
+            return;
+        }
         $userid = $acl_man->relativeId($acl_man->getUserid($id_user));
 
         $this->render('waiting_user_details', [
@@ -3461,6 +3527,11 @@ class UsermanagementAdmController extends AdmController
 
         $arr_users = [];
         $id_user = FormaLms\lib\Get::req('id_user', DOTY_INT, -1);
+        if (!$this->userInTenantScope($id_user, '%adm_user_temp')) {
+            echo $this->json->encode(['success' => false, 'message' => $this->_getErrorMessage('no permission')]);
+
+            return;
+        }
         if ($id_user > 0) {
             $arr_users = [$id_user];
         } else {
@@ -3499,6 +3570,11 @@ class UsermanagementAdmController extends AdmController
 
         $arr_users = [];
         $id_user = FormaLms\lib\Get::req('id_user', DOTY_INT, -1);
+        if (!$this->userInTenantScope($id_user, '%adm_user_temp')) {
+            echo $this->json->encode(['success' => false, 'message' => $this->_getErrorMessage('no permission')]);
+
+            return;
+        }
         if ($id_user > 0) {
             $arr_users = [$id_user];
         } else {
@@ -3992,6 +4068,7 @@ class UsermanagementAdmController extends AdmController
         $records = [];
         $acl_man = \FormaLms\lib\Forma::getAclManager();
         if (is_array($list)) {
+            $importedUsers = is1GovImportedUsers(array_map(static fn ($record) => (int) $record->idst, $list));
             foreach ($list as $record) {
                 $_userid = $acl_man->relativeId($record->userid);
                 $records[] = [
@@ -4002,7 +4079,7 @@ class UsermanagementAdmController extends AdmController
                     'email' => Layout::highlight($record->email, $filter),
                     'profile_completion' => Layout::highlight($record->profile_completion, $filter),
                     'register_date' => Format::date($record->register_date, 'date'),
-                    'is_ldap' => Layout::highlight((int)$record->is_ldap > 0 ? 'LDAP' : 'Manual', $filter),
+                    'is_ldap' => Layout::highlight($this->userTypeLabel((int)$record->is_ldap > 0, isset($importedUsers[(int)$record->idst])), $filter),
                 ];
             }
         }

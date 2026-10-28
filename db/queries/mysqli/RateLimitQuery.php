@@ -35,12 +35,41 @@ class RateLimitQuery
     {
         extract($params, EXTR_SKIP);
         return sprintf(
-            "INSERT INTO core_rate_limit (scope, ip, fingerprint, window_start, ip_count, fingerprint_count, created_at, updated_at) VALUES ('%s', '%s', '%s', '%s', 1, 1, NOW(), NOW())
-                ON DUPLICATE KEY UPDATE ip_count = ip_count + 1, fingerprint_count = fingerprint_count + 1, updated_at = NOW()",
+            "INSERT INTO core_rate_limit (scope, ip, fingerprint, window_start, ip_count, fingerprint_count, created_at, updated_at) VALUES ('%s', '%s', '%s', '%s', 1, 1, '%s', '%s')
+                ON DUPLICATE KEY UPDATE ip_count = ip_count + 1, fingerprint_count = fingerprint_count + 1, updated_at = '%s'",
             sanitizeData($scope),
             sanitizeData($ip),
             sanitizeData($fingerprint),
             sanitizeData($windowStart),
+            $now = date('Y-m-d H:i:s'),
+            $now,
+            $now,
+        );
+    }
+
+    /** attempts of the last window, whatever clock window they fell in, and when the last one happened (PHP time, like insertRateLimit) */
+    public static function selectRecentRateLimit($params = []): string
+    {
+        extract($params, EXTR_SKIP);
+        return sprintf(
+            "SELECT SUM(ip_count) AS ip_count, SUM(fingerprint_count) AS fingerprint_count, MAX(updated_at) AS last_attempt_at
+                FROM core_rate_limit
+                WHERE scope = '%s' AND updated_at >= '%s' AND (ip = '%s' OR fingerprint = '%s')",
+            sanitizeData($scope),
+            sanitizeData($since),
+            sanitizeData($ip),
+            sanitizeData($fingerprint)
+        );
+    }
+
+    public static function deleteRateLimit($params = []): string
+    {
+        extract($params, EXTR_SKIP);
+        return sprintf(
+            "DELETE FROM core_rate_limit WHERE scope = '%s' AND (ip = '%s' OR fingerprint = '%s')",
+            sanitizeData($scope),
+            sanitizeData($ip),
+            sanitizeData($fingerprint)
         );
     }
 

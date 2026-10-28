@@ -91,6 +91,10 @@ class DashboardAdmController extends AdmController
         //load date script for user creation and editing mask
         Form::loadDatefieldScript();
 
+        $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+        $isTenantView = isCloudInstance() && (isTenantInstance() || $currentUser->isTenantUser());
+        $tenantId = (int) (getCurrentTenantId() ?: $currentUser->getTenantId());
+
         //render view
         $this->render('show', [
             'diagnostic_problem' => $problem,
@@ -110,7 +114,10 @@ class DashboardAdmController extends AdmController
             'course_months_stats' => $this->model->getCoursesMonthsStats(),
             'course_completions' => $this->model->getCourseCompletionCount(),
             'top_courses' => $this->model->getTopCourses(5),
-            'system_info' => $this->model->getSystemInformation(),
+            // on a tenant the admin sees their own organization, never the platform's system information
+            'is_tenant_view' => $isTenantView,
+            'tenant_info' => $isTenantView && $tenantId ? $this->model->getTenantInformation($tenantId) : null,
+            'system_info' => $isTenantView ? null : $this->model->getSystemInformation(),
 
             'userdata_registrations_js' => $this->model->getUsersChartRegisterDataJS($charts_num_days),
 

@@ -241,7 +241,7 @@ class UsermanagementAdm extends Model implements Accessible
                         $sort = 'u.register_date';
                         break;
                     case 'is_ldap':
-                        $sort = 'u.is_ldap';
+                        $sort = $this->userTypeSortSql('u');
                         break;
                     case 'tenant_name':
                         if ($includeTenantName) {
@@ -398,7 +398,7 @@ class UsermanagementAdm extends Model implements Accessible
         switch ($query_type) {
             //query with sorting on standard %adm_user field
             case 'standard':
-                $query = 'SELECT DISTINCT u.idst, u.userid, u.lastname, u.firstname, u.email, u.register_date, u.lastenter, u.valid, u.is_ldap '
+                $query = 'SELECT DISTINCT u.idst, u.userid, u.lastname, u.firstname, u.email, u.register_date, u.lastenter, u.valid, u.is_ldap' . $this->userTypeColumn('u') . ' '
                     . $tenantSelect 
                     . ' FROM %adm_user as u ' . $tenantJoin;
                 if ($idOrg || $is_subadmin) {
@@ -415,8 +415,8 @@ class UsermanagementAdm extends Model implements Accessible
                 $query .= $this->getuserStatusFilter($userStatus);
 
                 if ($searchFilter) {
-                    if(strtolower($searchFilter) === 'ldap'){
-                        $query .= " AND u.is_ldap = 1 ";
+                    if (($typeSql = $this->userTypeFilterSql($searchFilter, 'u')) !== null) {
+                        $query .= $typeSql;
                     }else{
                         $query .= " AND (
                             u.userid LIKE '%" . $searchFilter . "%' OR
@@ -453,8 +453,8 @@ class UsermanagementAdm extends Model implements Accessible
                     . ($useAnonymous ? '' : " AND u.userid <> '/Anonymous' ") . ' ';
 
                 if ($searchFilter) {
-                    if(strtolower($searchFilter) === 'ldap'){
-                        $query .= " AND u.is_ldap = 1 ";
+                    if (($typeSql = $this->userTypeFilterSql($searchFilter, 'u')) !== null) {
+                        $query .= $typeSql;
                     }else{
                         $query .= " AND (
                             u.userid LIKE '%" . $searchFilter . "%' OR
@@ -480,7 +480,7 @@ class UsermanagementAdm extends Model implements Accessible
 
             //query with sorting on a custom field with sons (like dropdowns)
             case 'custom_sons':
-                $query = 'SELECT DISTINCT u.idst, u.userid, u.lastname, u.firstname, u.email, u.register_date, u.lastenter, u.valid, u.is_ldap ';
+                $query = 'SELECT DISTINCT u.idst, u.userid, u.lastname, u.firstname, u.email, u.register_date, u.lastenter, u.valid, u.is_ldap' . $this->userTypeColumn('u') . ' ';
 
                 $query .= ' FROM %adm_user as u JOIN %adm_group_members as gm ON  u.idst = gm.idstMember  '
                     . ' LEFT JOIN %adm_field_userentry as f '
@@ -498,8 +498,8 @@ class UsermanagementAdm extends Model implements Accessible
                 $query .= ' )';
 
                 if ($searchFilter) {
-                     if(strtolower($searchFilter) === 'ldap'){
-                        $query .= " AND u.is_ldap = 1 ";
+                     if (($typeSql = $this->userTypeFilterSql($searchFilter, 'u')) !== null) {
+                        $query .= $typeSql;
                     }else{
                         $query .= " AND (
                             u.userid LIKE '%" . $searchFilter . "%' OR
@@ -525,7 +525,7 @@ class UsermanagementAdm extends Model implements Accessible
 
             //query with sorting on user level
             case 'level':
-                $query = 'SELECT DISTINCT u.idst, u.userid, u.lastname, u.firstname, u.email, u.register_date, u.lastenter, u.valid, u.is_ldap, gm.idst AS group_idst '
+                $query = 'SELECT DISTINCT u.idst, u.userid, u.lastname, u.firstname, u.email, u.register_date, u.lastenter, u.valid, u.is_ldap' . $this->userTypeColumn('u') . ', gm.idst AS group_idst '
                     . ' FROM %adm_user as u JOIN %adm_group_members AS gm '
                     . ' ON (u.idst = gm.idstMember AND gm.idst IN (' . implode(',', array_values($levels_idst)) . ')) ';
                 if ($idOrg || $is_subadmin) {
@@ -538,8 +538,8 @@ class UsermanagementAdm extends Model implements Accessible
                     . ($useAnonymous ? '' : " AND u.userid <> '/Anonymous' ") . ' ';
 
                 if ($searchFilter) {
-                    if(strtolower($searchFilter) === 'ldap'){
-                        $query .= " AND u.is_ldap = 1 ";
+                    if (($typeSql = $this->userTypeFilterSql($searchFilter, 'u')) !== null) {
+                        $query .= $typeSql;
                     }else{
                         $query .= " AND (
                             u.userid LIKE '%" . $searchFilter . "%' OR
@@ -565,7 +565,7 @@ class UsermanagementAdm extends Model implements Accessible
             //query with sorting on user language
             case 'language':
                 $levels_idst = array_values($this->aclManager->getAdminLevels());
-                $query = 'SELECT u.idst, u.userid, u.lastname, u.firstname, u.email, u.register_date, u.lastenter, u.valid, u.is_ldap '
+                $query = 'SELECT u.idst, u.userid, u.lastname, u.firstname, u.email, u.register_date, u.lastenter, u.valid, u.is_ldap' . $this->userTypeColumn('u') . ' '
                     . ' FROM %adm_user as u LEFT JOIN %adm_setting_user AS su '
                     . " ON (u.idst = su.id_user AND su.path_name = 'ui.language') ";
                 if ($idOrg || $is_subadmin) {
@@ -578,8 +578,8 @@ class UsermanagementAdm extends Model implements Accessible
                     . ($useAnonymous ? '' : " AND u.userid <> '/Anonymous' ") . ' ';
 
                 if ($searchFilter) {
-                    if(strtolower($searchFilter) === 'ldap'){
-                        $query .= " AND u.is_ldap = 1 ";
+                    if (($typeSql = $this->userTypeFilterSql($searchFilter, 'u')) !== null) {
+                        $query .= $typeSql;
                     }else{
                         $query .= " AND (
                             u.userid LIKE '%" . $searchFilter . "%' OR
@@ -848,8 +848,8 @@ class UsermanagementAdm extends Model implements Accessible
             . ($useAnonymous ? '' : " AND u.userid <> '/Anonymous' ");
 
         if ($searchFilter) {
-            if(strtolower($searchFilter) === 'ldap'){
-                $filtered_query .= " AND u.is_ldap = 1 ";
+            if (($typeSql = $this->userTypeFilterSql($searchFilter, 'u')) !== null) {
+                        $filtered_query .= $typeSql;
             }else{
                 $filtered_query .= ' AND ( ' .
                     "	u.userid LIKE '%" . $searchFilter . "%' OR " .
@@ -1011,8 +1011,8 @@ class UsermanagementAdm extends Model implements Accessible
             . ($useSuspended ? '' : ' AND u.valid = 1 ') . ' '
             . ($useAnonymous ? '' : " AND u.userid <> '/Anonymous' ") . ' ';
         if ($searchFilter) {
-            if(strtolower($searchFilter) === 'ldap'){
-                $query .= " AND u.is_ldap = 1 ";
+            if (($typeSql = $this->userTypeFilterSql($searchFilter, 'u')) !== null) {
+                        $query .= $typeSql;
             }else{
                 $query .= " AND (
                     u.userid LIKE '%" . $searchFilter . "%' OR
@@ -1124,6 +1124,44 @@ class UsermanagementAdm extends Model implements Accessible
         $labels = [ADMIN_GROUP_GODADMIN => 'Super Administrator', ADMIN_GROUP_ADMIN => 'Administrator', ADMIN_GROUP_USER => 'User'];
 
         return $labels[$level] ?? (string)$level;
+    }
+
+    /** On the 1Gov instance the user type is 1Gov (imported from 1Gov, core_user.onegov_id set) or Manual; elsewhere LDAP or Manual. */
+    private function userTypeUsesOneGov(): bool
+    {
+        static $uses = null;
+
+        return $uses ?? ($uses = is1Gov() && sql_column_exists('core_user', 'onegov_id'));
+    }
+
+    /** SQL for a search that is a user type ("ldap"; on 1Gov also "1gov" and "manual"), or null for a plain text search. */
+    private function userTypeFilterSql($term, $alias)
+    {
+        $term = strtolower(trim((string) $term));
+        if ($term === 'ldap') {
+            return " AND {$alias}.is_ldap = 1 ";
+        }
+        if ($this->userTypeUsesOneGov()) {
+            if ($term === '1gov') {
+                return " AND {$alias}.onegov_id IS NOT NULL AND {$alias}.onegov_id <> '' ";
+            }
+            if ($term === 'manual') {
+                return " AND ({$alias}.onegov_id IS NULL OR {$alias}.onegov_id = '') ";
+            }
+        }
+
+        return null;
+    }
+
+    private function userTypeSortSql($alias)
+    {
+        return $this->userTypeUsesOneGov() ? $alias . '.onegov_id' : $alias . '.is_ldap';
+    }
+
+    /** extra select column so the sort expression is in the select list (SELECT DISTINCT on MSSQL requires it) */
+    private function userTypeColumn($alias)
+    {
+        return $this->userTypeUsesOneGov() ? ', ' . $alias . '.onegov_id' : '';
     }
 
     public function getUserLevel($idst = false)
@@ -1325,6 +1363,10 @@ class UsermanagementAdm extends Model implements Accessible
                 //subscribe user to level group
                 $lev_group = $acl_man->getGroupST($acl_man->relativeId($level));
                 $acl_man->addToGroup($lev_group, $user_idst);
+                if ($level === ADMIN_GROUP_ADMIN) {
+                    // cloud instances: a new administrator gets the base profile, like a tenant admin
+                    (new AdminmanagerAdm())->assignDefaultAdminProfile($user_idst);
+                }
 
                 //set preferences
                 if (property_exists($userdata, 'preferences')) {
@@ -1394,6 +1436,10 @@ class UsermanagementAdm extends Model implements Accessible
                     //subscribe user to level group
                     $lev_group = $acl_man->getGroupST($level);
                     $acl_man->addToGroup($lev_group, $idst);
+                    if ($level === ADMIN_GROUP_ADMIN) {
+                        // cloud instances: promoting a user to administrator gives them the base profile, like a tenant admin
+                        (new AdminmanagerAdm())->assignDefaultAdminProfile($idst);
+                    }
 
                     // level groups live outside the user row, so updateUser()'s profile audit cannot see this change
                     if ($old_level !== $level) {
@@ -3239,6 +3285,12 @@ class UsermanagementAdm extends Model implements Accessible
 
                 //subscribe users to level group
                 $this->aclManager->addToGroup($arr_levels_id[$level], $users);
+                if ($level === ADMIN_GROUP_ADMIN) {
+                    $adminManager = new AdminmanagerAdm();
+                    foreach ((array) $users as $idstUser) {
+                        $adminManager->assignDefaultAdminProfile($idstUser);
+                    }
+                }
             }
         }
 
@@ -3775,8 +3827,8 @@ class UsermanagementAdm extends Model implements Accessible
         if ($filter) {
             // Prevent SQL injection by using prepared statements or proper escaping
             $escapedFilter = $this->db->real_escape_string($filter);
-            if(strtolower($escapedFilter) === 'ldap'){
-                $query .= " AND cu.is_ldap = 1 ";
+            if (($typeSql = $this->userTypeFilterSql($escapedFilter, 'cu')) !== null) {
+                        $query .= $typeSql;
             }else{
                 $query .= " AND (cu.userid LIKE '%$escapedFilter%' "
                     . " OR cu.firstname LIKE '%$escapedFilter%' "
@@ -3840,8 +3892,8 @@ class UsermanagementAdm extends Model implements Accessible
         if ($filter) {
             // Prevent SQL injection by using prepared statements or proper escaping
             $escapedFilter = $this->db->real_escape_string($filter);
-            if(strtolower($escapedFilter) === 'ldap'){
-                $query .= " AND cu.is_ldap = 1 ";
+            if (($typeSql = $this->userTypeFilterSql($escapedFilter, 'cu')) !== null) {
+                        $query .= $typeSql;
             }else{
                 $query .= " AND (cu.userid LIKE '%$escapedFilter%' "
                     . " OR cu.firstname LIKE '%$escapedFilter%' "
@@ -3902,7 +3954,7 @@ class UsermanagementAdm extends Model implements Accessible
                     $sort = 'cu.register_date';
                     break;
                 case 'is_ldap':
-                    $sort = 'cu.is_ldap';
+                    $sort = $this->userTypeSortSql('cu');
                     break;
             }
         }
@@ -3956,7 +4008,7 @@ class UsermanagementAdm extends Model implements Accessible
         $tenant_query = getTenantQuery('core_user','cu','tenant_id',false);
 
         $query = "
-            SELECT cu.idst, cu.userid, cu.firstname, cu.lastname, cu.email, cu.register_date, cu.is_ldap, $profileCompletionExpression
+            SELECT cu.idst, cu.userid, cu.firstname, cu.lastname, cu.email, cu.register_date, cu.is_ldap{$this->userTypeColumn('cu')}, $profileCompletionExpression
             FROM core_user cu
             LEFT JOIN core_user_profiledetail cupd ON cu.idst = cupd.user_idst
             WHERE $excludeClause ($whereClause) $tenant_query
@@ -3965,8 +4017,8 @@ class UsermanagementAdm extends Model implements Accessible
         if ($filter) {
             // Prevent SQL injection by using prepared statements or proper escaping
             $escapedFilter = $this->db->real_escape_string($filter);
-             if(strtolower($escapedFilter) === 'ldap'){
-                $query .= " AND cu.is_ldap = 1 ";
+             if (($typeSql = $this->userTypeFilterSql($escapedFilter, 'cu')) !== null) {
+                        $query .= $typeSql;
             }else{
                 $query .= " AND (cu.userid LIKE '%$escapedFilter%' "
                     . " OR cu.firstname LIKE '%$escapedFilter%' "

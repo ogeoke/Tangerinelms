@@ -1133,3 +1133,70 @@ $(document).on('show.bs.modal', '.modal', function () {
         document.body.appendChild(this);
     }
 });
+
+// Any element with data-confirm-dialog asks in a dialog first (see getConfirmDialogAttrs() in lib.template.php).
+// With data-confirm-fields it POSTs them; otherwise it follows the href with data-confirm-query appended.
+document.addEventListener('click', function (e) {
+    var el = e.target.closest('[data-confirm-dialog]');
+    if (!el || typeof confirmAction !== 'function') {
+        return;
+    }
+    e.preventDefault();
+    confirmAction({
+        isDelete: true,
+        title: el.dataset.confirmTitle || undefined,
+        message: el.dataset.confirmMessage || undefined,
+        onConfirm: function () {
+            var url = el.dataset.confirmUrl || el.getAttribute('href') || window.location.href;
+            if (el.dataset.confirmFields) {
+                var fields = JSON.parse(el.dataset.confirmFields);
+                var form = document.createElement('form');
+                form.method = 'post';
+                form.action = url;
+                Object.keys(fields).forEach(function (name) {
+                    var input = document.createElement('input');
+                    input.type = 'hidden';
+                    input.name = name;
+                    input.value = fields[name];
+                    form.appendChild(input);
+                });
+                document.body.appendChild(form);
+                form.submit();
+            } else {
+                window.location.href = url + (url.indexOf('?') === -1 ? '?' : '&') + (el.dataset.confirmQuery || 'confirm=1');
+            }
+        }
+    });
+});
+
+// Links registered through setupHrefDialogBox() (lib.dialog.php): ask in the dialog, then follow the link with &confirm=1.
+window.hrefConfirmRules = window.hrefConfirmRules || [];
+document.addEventListener('click', function (e) {
+    if (!window.hrefConfirmRules.length || typeof confirmAction !== 'function' || !e.target.closest) {
+        return;
+    }
+    var link = null;
+    var rule = null;
+    for (var i = 0; i < window.hrefConfirmRules.length && !link; i++) {
+        try {
+            link = e.target.closest(window.hrefConfirmRules[i].selector);
+        } catch (err) {
+            link = null;
+        }
+        rule = window.hrefConfirmRules[i];
+    }
+    if (!link) {
+        return;
+    }
+    e.preventDefault();
+    confirmAction({
+        isDelete: true,
+        title: rule.title,
+        message: (link.getAttribute('title') || '').trim(),
+        confirmText: rule.okButton || undefined,
+        cancelText: rule.cancelButton,
+        onConfirm: function () {
+            window.location.href = link.href + '&confirm=1';
+        }
+    });
+});

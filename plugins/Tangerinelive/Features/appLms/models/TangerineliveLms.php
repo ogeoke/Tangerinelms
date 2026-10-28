@@ -1123,6 +1123,12 @@ class TangerineliveLms extends Model implements Accessible
             $where[] = 'LOWER(m.status) = ' . $this->sqlValue(strtolower($status));
         }
 
+        // only the current tenant's meetings (main site: untenanted ones)
+        $tenantScope = getTenantQuery('%lms_tangerinelive_meeting', 'm');
+        if ($tenantScope !== '') {
+            $where[] = '1 = 1' . $tenantScope;
+        }
+
         $whereSql = '';
         if (!empty($where)) {
             $whereSql = ' WHERE ' . implode(' AND ', $where);
@@ -1330,14 +1336,11 @@ class TangerineliveLms extends Model implements Accessible
             return true;
         }
 
+        // a meeting belongs to the tenant that created it; main-site meetings (no tenant) only to main-site users
         $meetingTenantId = isset($meeting['tenant_id']) ? (int)$meeting['tenant_id'] : 0;
-        if ($meetingTenantId <= 0) {
-            return true;
-        }
+        $userTenantId = (int)\TenantContext::getTenantIdForUser($userId);
 
-        $userTenantId = \TenantContext::getTenantIdForUser($userId);
-
-        return $userTenantId !== null && (int)$userTenantId === $meetingTenantId;
+        return $userTenantId === $meetingTenantId;
     }
 
     public function canManageMeeting(int $meetingId, ?int $userId = null): bool
@@ -1587,22 +1590,25 @@ class TangerineliveLms extends Model implements Accessible
             'participants' => 0,
         ];
 
-        $totals = sql_query('SELECT COUNT(*) AS cnt FROM %lms_tangerinelive_meeting');
+        $scope = getTenantQuery('%lms_tangerinelive_meeting', 'm');
+
+        $totals = sql_query('SELECT COUNT(*) AS cnt FROM %lms_tangerinelive_meeting AS m WHERE 1 = 1' . $scope);
         if ($totals && ($row = sql_fetch_assoc($totals))) {
             $summary['totalMeetings'] = (int)$row['cnt'];
         }
 
-        $live = sql_query("SELECT COUNT(*) AS cnt FROM %lms_tangerinelive_meeting WHERE status = 'live'");
+        $live = sql_query("SELECT COUNT(*) AS cnt FROM %lms_tangerinelive_meeting AS m WHERE m.status = 'live'" . $scope);
         if ($live && ($row = sql_fetch_assoc($live))) {
             $summary['liveSessions'] = (int)$row['cnt'];
         }
 
-        $upcoming = sql_query("SELECT COUNT(*) AS cnt FROM %lms_tangerinelive_meeting WHERE status = 'scheduled'");
+        $upcoming = sql_query("SELECT COUNT(*) AS cnt FROM %lms_tangerinelive_meeting AS m WHERE m.status = 'scheduled'" . $scope);
         if ($upcoming && ($row = sql_fetch_assoc($upcoming))) {
             $summary['upcoming'] = (int)$row['cnt'];
         }
 
-        $participants = sql_query('SELECT COUNT(DISTINCT user_id) AS cnt FROM %lms_tangerinelive_meeting_attendance');
+        $participants = sql_query('SELECT COUNT(DISTINCT a.user_id) AS cnt FROM %lms_tangerinelive_meeting_attendance AS a'
+            . ' JOIN %lms_tangerinelive_meeting AS m ON m.id = a.meeting_id WHERE 1 = 1' . $scope);
         if ($participants && ($row = sql_fetch_assoc($participants))) {
             $summary['participants'] = (int)$row['cnt'];
         }

@@ -53,6 +53,7 @@ class RateLimitQuery
     public static function insertRateLimit($params = []): string
     {
         extract($params, EXTR_SKIP);
+        $now = date('Y-m-d H:i:s');
         return sprintf(
             "IF EXISTS (
                     SELECT 1 FROM core_rate_limit
@@ -62,17 +63,18 @@ class RateLimitQuery
                     UPDATE core_rate_limit
                     SET ip_count = ip_count + 1,
                         fingerprint_count = fingerprint_count + 1,
-                        updated_at = GETDATE()
+                        updated_at = '%s'
                     WHERE scope = '%s' AND ip = '%s' AND fingerprint = '%s' AND window_start = '%s'
                 END
                 ELSE
                 BEGIN
-                    INSERT INTO core_rate_limit (scope, ip, fingerprint, window_start, ip_count, fingerprint_count, created_at, updated_at) VALUES ('%s', '%s', '%s', '%s', 1, 1, GETDATE(), GETDATE())
+                    INSERT INTO core_rate_limit (scope, ip, fingerprint, window_start, ip_count, fingerprint_count, created_at, updated_at) VALUES ('%s', '%s', '%s', '%s', 1, 1, '%s', '%s')
                 END",
             sanitizeData($scope),
             sanitizeData($ip),
             sanitizeData($fingerprint),
             sanitizeData($windowStart),
+            $now,
             sanitizeData($scope),
             sanitizeData($ip),
             sanitizeData($fingerprint),
@@ -80,7 +82,35 @@ class RateLimitQuery
             sanitizeData($scope),
             sanitizeData($ip),
             sanitizeData($fingerprint),
-            sanitizeData($windowStart)
+            sanitizeData($windowStart),
+            $now,
+            $now
+        );
+    }
+
+    /** attempts of the last window, whatever clock window they fell in, and when the last one happened (PHP time, like insertRateLimit) */
+    public static function selectRecentRateLimit($params = []): string
+    {
+        extract($params, EXTR_SKIP);
+        return sprintf(
+            "SELECT SUM(ip_count) AS ip_count, SUM(fingerprint_count) AS fingerprint_count, MAX(updated_at) AS last_attempt_at
+                FROM core_rate_limit
+                WHERE scope = '%s' AND updated_at >= '%s' AND (ip = '%s' OR fingerprint = '%s')",
+            sanitizeData($scope),
+            sanitizeData($since),
+            sanitizeData($ip),
+            sanitizeData($fingerprint)
+        );
+    }
+
+    public static function deleteRateLimit($params = []): string
+    {
+        extract($params, EXTR_SKIP);
+        return sprintf(
+            "DELETE FROM core_rate_limit WHERE scope = '%s' AND (ip = '%s' OR fingerprint = '%s')",
+            sanitizeData($scope),
+            sanitizeData($ip),
+            sanitizeData($fingerprint)
         );
     }
 

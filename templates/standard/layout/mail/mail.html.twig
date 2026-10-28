@@ -1,327 +1,112 @@
 <!doctype html>
-<html>
+<html lang="en">
 <head>
-    <meta name="viewport" content="width=device-width"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
+    <meta name="color-scheme" content="light dark"/>
+    <meta name="supported-color-schemes" content="light dark"/>
     <title>{{ subject }}</title>
     <style>
         {{ Layout_getCssVariables(false) }}
-        /* -------------------------------------
-            GLOBAL RESETS
-        ------------------------------------- */
-
-        /*All the styling goes here*/
-        img {
-            border: none;
-            -ms-interpolation-mode: bicubic;
-            max-width: 100%;
-        }
-
+        /* Colours: the brand colour of the site (CSS variables, set above) with a plain colour behind it for the mail programs that ignore variables (Gmail on the web, Outlook) */
+        img { border: 0; -ms-interpolation-mode: bicubic; max-width: 100%; height: auto; }
         body {
-            background-color: #eee;
-            font-family: sans-serif;
-            -webkit-font-smoothing: antialiased;
-            font-size: 14px;
-            line-height: 1.4;
-            margin: 0;
-            padding: 0;
-            -ms-text-size-adjust: 100%;
-            -webkit-text-size-adjust: 100%;
+            margin: 0; padding: 0; width: 100%;
+            background-color: #f3f5f4;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%;
+            font-size: 15px; line-height: 1.6; color: #1f2937;
         }
+        table { border-collapse: separate; mso-table-lspace: 0pt; mso-table-rspace: 0pt; width: 100%; }
+        table td { font-family: inherit; font-size: 15px; vertical-align: top; }
 
-        table {
-            border-collapse: separate;
-            mso-table-lspace: 0pt;
-            mso-table-rspace: 0pt;
-            width: 100%;
-        }
+        .wrapper { background-color: #f3f5f4; padding: 24px 12px; }
+        .content { width: 100%; max-width: 640px; margin: 0 auto; }
 
-        table td {
-            font-family: sans-serif;
-            font-size: 14px;
-            vertical-align: top;
-        }
+        /* the card: a band of the brand colour, the logo, the message */
+        .card { background-color: #ffffff; border: 1px solid #e5e7eb; border-radius: 14px; overflow: hidden; }
+        .band { height: 6px; line-height: 6px; font-size: 0; background-color: #41652f; background-color: var(--color-primary, #41652f); }
+        .header { text-align: center; padding: 28px 32px 8px; }
+        .logo-img { width: auto; height: 64px; max-width: 100%; }
+        .message { padding: 8px 32px 32px; color: #1f2937; }
 
-        /* -------------------------------------
-            BODY & CONTAINER
-        ------------------------------------- */
+        h1, h2, h3, h4 { color: #111827; font-weight: 700; line-height: 1.3; margin: 0 0 16px; }
+        h1 { font-size: 24px; text-align: left; text-transform: none; }
+        h2 { font-size: 20px; }
+        h3, h4 { font-size: 16px; }
+        p, ul, ol { font-size: 15px; font-weight: normal; margin: 0 0 16px; }
+        ul, ol { padding-left: 22px; }
+        li { margin-bottom: 6px; }
+        p li, ul li, ol li { list-style-position: outside; margin-left: 0; }
+        hr { border: 0; border-bottom: 1px solid #e5e7eb; margin: 24px 0; }
+        a { color: #41652f; color: var(--color-primary, #41652f); text-decoration: underline; }
+        table.data, .message table { width: 100%; }
+        .message table td, .message table th { padding: 8px 10px; border-bottom: 1px solid #eef0f2; text-align: left; }
 
-        .body {
-            background-color: #eee;
-            width: 100%;
+        /* buttons (the templates use class="button") */
+        .button, a.button, .button__action {
+            display: inline-block; padding: 12px 22px; font-size: 14px; font-weight: 600; line-height: 1.2;
+            text-align: center; text-decoration: none; border-radius: 8px;
+            color: #ffffff; background-color: #41652f; border: 1px solid #41652f;
+            color: var(--color-primary-text, #ffffff); background-color: var(--color-primary, #41652f); border-color: var(--color-primary, #41652f);
         }
+        .button-v1, a.button-v1 { background-color: transparent; color: #41652f !important; color: var(--color-primary, #41652f) !important; }
 
-        /* Set a max-width, and make it display as block so it will automatically stretch to that width, but will also shrink down on a phone or something */
-        .container {
-            margin: 0 auto !important;
-            /* makes it centered */
-            padding: 10px;
-            width: 100%;
-            height:100%;
-            background-color: #eee;
-        }
+        .footer { text-align: center; padding: 22px 16px 8px; color: #6b7280; font-size: 12px; line-height: 1.6; }
+        .footer p, .footer td { font-size: 12px; color: #6b7280; margin: 0 0 10px; }
+        .footer a { color: #6b7280; }
 
-        /* This should also be a block element, so that it will fill 100% of the .container */
-        .content {
-            width:100%;
-            box-sizing: border-box;
-            margin: 15px auto;
-            max-width: 750px;
-            background-color: #eee;
-        }
+        .preheader { color: transparent; display: none; height: 0; max-height: 0; max-width: 0; opacity: 0; overflow: hidden; mso-hide: all; visibility: hidden; width: 0; }
 
-        .inner-content {
-            background-color: #fff;
-            padding: 30px 30px 25px;
-        }
-
-        /* -------------------------------------
-            HEADER, FOOTER, MAIN
-        ------------------------------------- */
-        .main {
-            background: #ffffff;
-            border-radius: 3px;
-            width: 100%;
-        }
-
-        .footer {
-            color: #545e6b;
-            line-height: 18px;
-            padding-top: 25px;
-            text-align: center;
-            font-family: 'Fira Sans', sans-serif;
-            font-weight: 300;
-            font-size: 12px;
-            padding: 20px 30px;
-            background-color: #eee;
-        }
-        .header{
-            display:flex;
-            justify-content:center;
-            align-items:center;
-            text-align:center;
-            margin-bottom:20px;
-        }
-
-        .logo-img{
-            width:auto;
-            height:80px;
-        }
-
-        /* --------------- BUTTON CSS --------------- */
-        .button,
-        .button__action {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 5px;
-            width: max-content;
-            padding: 0.75rem 1rem;
-            font-size: 13px;
-            text-align: center;
-            outline: none;
-            border-radius: 6px;
-            transition: all 0.3s ease 0s;
-        }
-        .button__action > *,
-        .button > * {
-            font-size: 13px;
-        }
-        .button,
-        a.button {
-            color: var(--color-primary-text);
-            background: var(--color-primary);
-            border: 1px solid var(--color-primary);
-        }
-        .button-v1,
-        a.button-v1 {
-            background: transparent;
-            color: var(--color-primary) !important;
-        }
-        .button:not([data-hover-effect="none"]):hover {
-            cursor: pointer;
-        }
-        .button-v1:not([data-hover-effect="none"]):hover {
-            background: var(--color-primary);
-            color: var(--color-primary-text) !important;
-        }
-
-        /* -------------------------------------
-            TYPOGRAPHY
-        ------------------------------------- */
-        h1,
-        h2,
-        h3,
-        h4 {
-            color: #000000;
-            font-family: sans-serif;
-            font-weight: 400;
-            line-height: 1.4;
-            margin: 0;
-            margin-bottom: 30px;
-        }
-
-        h1 {
-            font-size: 35px;
-            font-weight: 300;
-            text-align: center;
-            text-transform: capitalize;
-        }
-
-        p,
-        ul,
-        ol {
-            font-family: sans-serif;
-            font-size: 14px;
-            font-weight: normal;
-            margin: 0;
-            margin-bottom: 15px;
-        }
-
-        p li,
-        ul li,
-        ol li {
-            list-style-position: inside;
-            margin-left: 5px;
-        }
-
-        a {
-            color: #3498db;
-            text-decoration: underline;
-        }
-
-        hr {
-            border: 0;
-            border-bottom: 1px solid #f6f6f6;
-            margin: 20px 0;
-        }
-
-        .preheader {
-            color: transparent;
-            display: none;
-            height: 0;
-            max-height: 0;
-            max-width: 0;
-            opacity: 0;
-            overflow: hidden;
-            mso-hide: all;
-            visibility: hidden;
-            width: 0;
-        }
-        /* -------------------------------------
-            RESPONSIVE AND MOBILE FRIENDLY STYLES
-        ------------------------------------- */
         @media only screen and (max-width: 620px) {
-            table[class=body] h1 {
-                font-size: 28px !important;
-                margin-bottom: 10px !important;
-            }
-
-            table[class=body] p,
-            table[class=body] ul,
-            table[class=body] ol,
-            table[class=body] td,
-            table[class=body] span,
-            table[class=body] a {
-                font-size: 16px !important;
-            }
-
-            table[class=body] .wrapper,
-            table[class=body] .article {
-                padding: 10px !important;
-            }
-
-            table[class=body] .content {
-                padding: 0 !important;
-            }
-
-            table[class=body] .container {
-                padding: 0 !important;
-                width: 100% !important;
-            }
-
-            table[class=body] .main {
-                border-left-width: 0 !important;
-                border-radius: 0 !important;
-                border-right-width: 0 !important;
-            }
-
-            table[class=body] .btn table {
-                width: 100% !important;
-            }
-
-            table[class=body] .btn a {
-                width: 100% !important;
-            }
-
-            table[class=body] .img-responsive {
-                height: auto !important;
-                max-width: 100% !important;
-                width: auto !important;
-            }
+            .wrapper { padding: 0 !important; }
+            .card { border-radius: 0 !important; border-left: 0 !important; border-right: 0 !important; }
+            .header { padding: 22px 20px 4px !important; }
+            .message { padding: 8px 20px 24px !important; }
+            .button, a.button { display: block !important; }
+            h1 { font-size: 22px !important; }
         }
 
-        /* -------------------------------------
-            PRESERVE THESE STYLES IN THE HEAD
-        ------------------------------------- */
-        @media all {
-
-            .apple-link a {
-                color: inherit !important;
-                font-family: inherit !important;
-                font-size: inherit !important;
-                font-weight: inherit !important;
-                line-height: inherit !important;
-                text-decoration: none !important;
-            }
-
-            #MessageViewBody a {
-                color: inherit;
-                text-decoration: none;
-                font-size: inherit;
-                font-family: inherit;
-                font-weight: inherit;
-                line-height: inherit;
-            }
-
-            .btn-primary table td:hover {
-                background-color: #34495e !important;
-            }
-
-            .btn-primary a:hover {
-                background-color: #34495e !important;
-                border-color: #34495e !important;
-            }
+        @media (prefers-color-scheme: dark) {
+            body, .wrapper { background-color: #111315 !important; color: #e5e7eb !important; }
+            .card { background-color: #1b1e21 !important; border-color: #2d3135 !important; }
+            .message, .message p, .message li, .message td { color: #e5e7eb !important; }
+            h1, h2, h3, h4 { color: #f9fafb !important; }
+            .logo-img { background-color: #ffffff; padding: 8px 12px; border-radius: 10px; }
+            .footer, .footer p, .footer td, .footer a { color: #9ca3af !important; }
+            hr, .message table td, .message table th { border-color: #2d3135 !important; }
+            a { color: #8fc27a !important; }
+            .button, a.button { color: #ffffff !important; }
         }
-
     </style>
 </head>
-<body class="">
+<body>
 <span class="preheader">{{ subject }}</span>
-<table class="container" role="presentation" border="0" cellpadding="0" cellspacing="0" class="body">
+<table class="wrapper" role="presentation" border="0" cellpadding="0" cellspacing="0">
     <tr>
-        <td>
-            <table class="content">
+        <td align="center" class="wrapper">
+            <table class="content" role="presentation" border="0" cellpadding="0" cellspacing="0">
                 <tr>
                     <td>
-                        <table class="inner-content">
-                            <tr class="header">
-                                <td>
+                        <table class="card" role="presentation" border="0" cellpadding="0" cellspacing="0">
+                            <tr><td class="band">&nbsp;</td></tr>
+                            <tr>
+                                <td class="header" align="center">
                                     <a href="{{ site_url }}" target="_blank">
-                                    <img class="logo-img" src="{{ Layout_getAppLogo() }}" alt="{{ Lang_translate('_COMPANY_LOGO', 'standard') }}" title="{{ Lang_translate('_COMPANY_LOGO', 'standard') }}" >
+                                        <img class="logo-img" src="{{ Layout_getAppLogo() }}" alt="{{ Lang_translate('_COMPANY_LOGO', 'standard') }}" title="{{ Lang_translate('_COMPANY_LOGO', 'standard') }}">
                                     </a>
                                 </td>
                             </tr>
                             <tr>
-                                <td>
+                                <td class="message">
                                     {{ body|raw }}
                                 </td>
                             </tr>
                         </table>
                     </td>
                 </tr>
-                <tr class="footer">
-                    <td style="padding-top:15px;">
+                <tr>
+                    <td class="footer">
                         {{ footer|raw }}
                     </td>
                 </tr>

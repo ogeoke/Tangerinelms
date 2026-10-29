@@ -1027,6 +1027,15 @@ foreach ([['https://example.com/privacy', 'https://example.com/privacy'], ['http
     $check(Settings::privacyUrl() === $out, 'privacy: the address "' . substr($in, 0, 40) . '" gives "' . substr($out, 0, 40) . '"');
 }
 Get::$settings = [];
+// the privacy notice written by the customer: plain text, line breaks kept, nothing else that is invisible, a limit
+Get::$settings = ['knowledgeassistant_privacy_text' => "  Line one\r\n\r\nLine two\x07 x  "];
+$check(Settings::privacyText() === "Line one\n\nLine two x", 'privacy text: line breaks are kept, other control characters are removed, the ends are trimmed');
+Get::$settings = ['knowledgeassistant_privacy_text' => str_repeat('a', 5000)];
+$check(mb_strlen(Settings::privacyText()) === 4000, 'privacy text: at most 4000 characters are shown');
+Get::$settings = [];
+$check(Settings::privacyText() === '', 'privacy text: empty when not set');
+$schema = \Plugin\KnowledgeAssistant\Core\Support\SettingsSchema::class;
+$check($schema::sanitize('privacy_text', "a\r\nb") === "a\nb" && $schema::sanitize('privacy_text', '') === '' && $schema::sanitize('privacy_text', "a\x07b") === null && $schema::sanitize('privacy_text', str_repeat('a', 4001)) === null && $schema::sanitize('privacy_text', '<b>x</b> & y') === '<b>x</b> & y', 'privacy text: the setting keeps line breaks, refuses control characters and too long a text; markup stays text (it is escaped when shown)');
 $check(strpos((string)file_get_contents(__DIR__ . '/../../PRIVACY.md'), 'knowledge_chat_messages') !== false && strpos((string)file_get_contents(__DIR__ . '/../../PRIVACY.md'), 'knowledgeassistant_privacy_url') !== false, 'privacy: the privacy page names the tables and the setting');
 
 // ---- JSON in a text column: line breaks and quotes must survive

@@ -6,6 +6,12 @@ $ta = static function (string $s) use ($tr): string {
     return htmlspecialchars($tr($s), ENT_QUOTES, 'UTF-8');
 };
 /** the name of a field with its badge (Required, Optional, Sometimes required) and a tip that says what the field is for and what to enter; a field without a tip is just its name */
+/** a starting point for the privacy notice: what the software does, in plain words (the customer checks and completes it) */
+$privacySuggestion = implode("\n\n", [
+    $tr('When you ask the course help a question, the question and the parts of the course it needs to answer it are sent to an AI service. The AI service is run by an AI company chosen by this organisation, and it writes the answer.'),
+    $tr('Your name, e-mail address, user number and password are never sent. Please do not type personal or confidential information into your questions.'),
+    $tr('[Add here how long this organisation keeps the conversations, and who to contact with questions about your data.]'),
+]);
 $title = static function (string $label, string $field) use ($tr): string {
     $e = static function (string $s): string {
         return htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
@@ -86,11 +92,16 @@ include __DIR__ . '/_tabs.php'; ?>
                         <input type="password" name="<?= $fieldName ?>" value="" autocomplete="new-password" placeholder="<?= $ta('Leave blank to keep the current key') ?>">
                     <?php elseif ($field['type'] === 'int'): ?>
                         <input type="number" name="<?= $fieldName ?>" min="<?= (int)$field['min'] ?>" max="<?= (int)$field['max'] ?>" value="<?= htmlspecialchars($value, ENT_QUOTES, 'UTF-8') ?>"<?= isset($field['default']) ? ' placeholder="' . (int)$field['default'] . '"' : '' ?>>
+                    <?php elseif ($field['type'] === 'textarea'): ?>
+                        <textarea name="<?= $fieldName ?>" rows="8" maxlength="<?= (int)($field['max_length'] ?? 4000) ?>"><?= htmlspecialchars($value, ENT_QUOTES, 'UTF-8') ?></textarea>
                     <?php else: ?>
                         <input type="<?= $field['type'] === 'url' ? 'url' : 'text' ?>" name="<?= $fieldName ?>" value="<?= htmlspecialchars($value, ENT_QUOTES, 'UTF-8') ?>" maxlength="<?= (int)($field['max_length'] ?? 255) ?>">
                     <?php endif; ?>
                     <?php if (!empty($field['help'])): ?><small><?= htmlspecialchars($field['help'], ENT_QUOTES, 'UTF-8') ?></small><?php endif; ?>
                 </label>
+                <?php if ($fieldName === 'privacy_text'): ?>
+                    <p class="ka-suggest"><button type="button" class="forma-button forma-button-v1" data-ka-suggest-for="privacy_text" data-text="<?= htmlspecialchars($privacySuggestion, ENT_QUOTES, 'UTF-8') ?>" data-ka-confirm="<?= $ta('Replace the text in the box with the suggested text?') ?>"><?= $tr('Insert suggested text') ?></button></p>
+                <?php endif; ?>
             <?php endforeach; ?>
         </fieldset>
     <?php endforeach; ?>
@@ -192,6 +203,20 @@ include __DIR__ . '/_tabs.php'; ?>
             });
             tip.addEventListener('keydown', function (e) {
                 if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tip.click(); } else if (e.key === 'Escape') { closeTips(); }
+            });
+        });
+    }());
+</script>
+<script>
+    // "Insert suggested text": puts the starting text in the privacy notice box (it asks first when the box already holds a text)
+    (function () {
+        document.querySelectorAll('[data-ka-suggest-for]').forEach(function (button) {
+            button.addEventListener('click', function () {
+                var box = document.querySelector('textarea[name="' + button.getAttribute('data-ka-suggest-for') + '"]');
+                if (!box) return;
+                if (box.value.trim() !== '' && !window.confirm(button.getAttribute('data-ka-confirm'))) return;
+                box.value = button.getAttribute('data-text');
+                box.focus();
             });
         });
     }());

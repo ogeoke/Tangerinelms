@@ -231,6 +231,7 @@ class Plugin extends \FormaPlugin
             'knowledgeassistant_price_embedding' => ['string', 10, '', 353],
             'knowledgeassistant_currency' => ['string', 4, '$', 354],
             'knowledgeassistant_privacy_url' => ['string', 255, '', 360],
+            'knowledgeassistant_privacy_text' => ['string', 4000, '', 362],
             'knowledgeassistant_usage_keep_months' => ['int', 3, '13', 361],
             // the help inside a course
             'knowledgeassistant_course_enabled' => ['enum', 3, 'on', 400],

@@ -54,6 +54,7 @@ final class SettingsHints
             'image_quality' => [$o, Text::t('Low costs the least and is enough for a lesson banner. Medium and High look sharper but cost more for each picture. Choose one.')],
             'image_base_url' => [$o, Text::t('The web address of an OpenAI-compatible picture service. Leave it empty to use OpenAI itself.')],
             // privacy
+            'privacy_text' => [$o, Text::t('The notice learners read when they choose "How your questions are used" next to the course help. Write it in plain words: what is sent to the AI company and what is not, and who to ask. Plain text only; up to 4000 characters. Leave it empty to show no notice (a link below is then used, if there is one).')],
             'privacy_url' => [$o, Text::t('A link to your privacy page, shown to learners next to the course help. Enter a full address starting with https://. Leave it empty to show no link.')],
             // answers
             'max_sources' => [$o, Text::t('The most knowledge items the AI reads for one answer, from 1 to 12. The usual value is 8. More gives richer answers but costs more.')],

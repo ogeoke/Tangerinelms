@@ -212,6 +212,18 @@ final class Settings
         return $url !== '' && mb_strlen($url) <= 255 && preg_match('~^https?://[^\s<>"\'\\\\]+$~i', $url) === 1 && filter_var($url, FILTER_VALIDATE_URL) !== false ? $url : '';
     }
 
+    /**
+     * The privacy notice the customer wrote for learners (shown in a window next to the course help). Plain text: line breaks kept, control characters removed,
+     * at most 4000 characters. It is escaped wherever it is shown, never used as HTML.
+     */
+    public static function privacyText(): string
+    {
+        $text = str_replace(["\r\n", "\r"], "\n", (string)self::get('privacy_text', ''));
+        $text = (string)preg_replace('/[^\P{C}\n\t]/u', '', $text);
+
+        return mb_substr(trim($text), 0, 4000);
+    }
+
     /** the key of the embeddings provider; empty = the chat key, when both are the same provider */
     public static function embeddingApiKey(): string
     {

@@ -60,6 +60,7 @@ final class SettingsSchema
             Text::t('Privacy') => [
                 'help' => Text::t('Shown to learners next to the course help.'),
                 'fields' => [
+                    'privacy_text' => ['type' => 'textarea', 'label' => Text::t('Privacy notice for learners'), 'max_length' => 4000],
                     'privacy_url' => ['type' => 'url', 'label' => Text::t('Link to your privacy page')],
                 ],
             ],
@@ -88,7 +89,7 @@ final class SettingsSchema
         if ($field === null || !is_scalar($value)) {
             return null;
         }
-        $value = trim((string)$value);
+        $value = trim((string)$value);   // a text area keeps its inner line breaks: only its ends are trimmed
         switch ($field['type']) {
             case 'onoff':
                 return in_array($value, ['on', 'off'], true) ? $value : null;
@@ -98,6 +99,11 @@ final class SettingsSchema
                 }
 
                 return preg_match('/^\d{1,9}$/', $value) && (int)$value >= $field['min'] && (int)$value <= $field['max'] ? $value : null;
+            case 'textarea':
+                // plain text with line breaks; no other control characters, and a limit
+                $value = trim(str_replace(["\r\n", "\r"], "\n", $value));
+
+                return mb_strlen($value) <= (int)($field['max_length'] ?? 4000) && !preg_match('/[^\P{C}\n\t]/u', $value) ? $value : null;
             case 'url':
                 if ($value === '') {
                     return '';

@@ -366,6 +366,11 @@ class KnowledgeassistantAdmController extends AdmController
             }
             $auditOld[$name] = (string)\FormaLms\lib\Get::sett(AiSettings::key($name), '');
             $auditNew[$name] = $value;
+            if ($name === 'privacy_text') {
+                // a long text of the customer: the log says it changed and how long it is
+                $auditOld[$name] = mb_strlen($auditOld[$name]) . ' characters';
+                $auditNew[$name] = mb_strlen($value) . ' characters';
+            }
             $this->saveSetting(AiSettings::key($name), $value);
         }
     }

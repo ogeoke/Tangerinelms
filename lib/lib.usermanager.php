@@ -1071,7 +1071,8 @@ class UserManagerRenderer
         try {
             $pwd_plain = decryptBrowserAESGCM($encryptedPswd, $token);
         } catch (Exception $e) {
-            $pwd_plain = $encryptedPswd;
+            // Never accept a cleartext password; the login form must encrypt it.
+            $pwd_plain = '';
         }
 
         $userid = FormaLms\lib\Get::req('login_userid', DOTY_STRING);

@@ -67,9 +67,11 @@
             return true;
         } catch (err) {
             console.error("encrypt-on-submit error:", err);
-            return true;
+            return false;
         }
     }
+
+    const INSECURE_MSG = "Secure sign-in is unavailable. Open this site over HTTPS to sign in.";
 
     function init() {
         document.querySelectorAll('form[data-encrypt="true"]').forEach(form => {
@@ -77,12 +79,16 @@
             form.__encryptOnSubmitBound = true;
 
             form.addEventListener("submit", evt => {
-                if (!window.crypto || !window.crypto.subtle) return;
                 evt.preventDefault();
+                // crypto.subtle only exists on HTTPS; never fall back to sending the password in cleartext
+                if (!window.crypto || !window.crypto.subtle) {
+                    alert(INSECURE_MSG);
+                    return;
+                }
 
                 handleFormSubmit(form)
-                    .then(() => form.submit())
-                    .catch(() => form.submit());
+                    .then(ok => ok ? form.submit() : alert(INSECURE_MSG))
+                    .catch(() => alert(INSECURE_MSG));
             }, {passive: false});
         });
     }

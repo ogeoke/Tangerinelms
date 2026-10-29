@@ -12,6 +12,12 @@
  */
 
     $elementGroups = [
+        'Design' => [
+            ['tag' => '[text]', 'icon' => 'mdi-textbox', 'title' => 'Text',],
+            ['tag' => '[image]', 'icon' => 'mdi-image', 'title' => 'Image',],
+            ['tag' => '[shape]', 'icon' => 'mdi-shape-plus', 'title' => 'Shape',],
+        ],
+
         'Date' => [
             ['tag' => '[today]', 'icon' => 'mdi-calendar-clock', 'title' => 'Certificate date',],
             ['tag' => '[year]', 'icon' => 'mdi-calendar-clock', 'title' => 'Certificate year',],

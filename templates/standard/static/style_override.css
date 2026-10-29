@@ -10091,6 +10091,8 @@ body.light-skin table.dataTable tbody td:last-child, body.light-skin table.table
 body.light-skin table.dataTable tbody tr:last-child td { border-bottom: 0 !important; }
 body.light-skin table.dataTable tbody tr:hover td { background: #f9fbf9 !important; }
 body.light-skin table.dataTable tbody td a { color: var(--color-primary); }
+/* a button inside a table cell keeps the button text colour (the rule above made its label the same green as the button, so it looked empty) */
+body.light-skin table.dataTable tbody td a.forma-button, body.light-skin table.dataTable tbody td a.forma-button:hover, body.light-skin table.dataTable tbody td a.forma-button:focus { color: var(--color-primary-text, #fff); }
 body.light-skin .dataTables_wrapper .dataTables_filter, body.light-skin .dataTables_wrapper .dataTables_length { font-size: 15px; color: #111827; }
 body.light-skin .dataTables_wrapper .dataTables_filter input, body.light-skin .dataTables_wrapper .dataTables_length select { height: 38px; padding: 0 12px; border: 1px solid #d1d5db; border-radius: 8px; background: #fff; font-size: 15px; box-shadow: none; }
 body.light-skin .dataTables_wrapper .dataTables_filter input:focus { outline: 0; border-color: var(--color-primary); box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary) 18%, #fff); }

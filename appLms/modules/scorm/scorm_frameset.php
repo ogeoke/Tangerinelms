@@ -113,6 +113,17 @@ if (\FormaLms\lib\FormaUser::getCurrentUser()->isLoggedIn()) {
         $class_extension = $nItem > 1 ? '' : '_hiddentree';
     }
 
+    // The course menu (the list of lessons, and the button that opens it) belongs to courses made with the SCORM Builder: those packages have the id MANIFEST-... and
+    // the organization ORG-1. A package made elsewhere (Storyline, Captivate ...) brings its own navigation, so for it the menu and its button are left out. The one
+    // exception is a package with several separate lessons: there this menu is the only way to move from one lesson to the next.
+    $builderPackage = sql_fetch_row(sql_query('SELECT p.idpackage, p.defaultOrg FROM %lms_scorm_organizations o JOIN %lms_scorm_package p ON p.idscorm_package = o.idscorm_package WHERE o.idscorm_organization = ' . (int)$idscorm_organization));
+    $isBuilderPackage = $builderPackage && strpos((string)$builderPackage[0], 'MANIFEST-') === 0 && (string)$builderPackage[1] === 'ORG-1';
+    $hasCourseMenu = $isBuilderPackage || $nItem > 1;
+    if (!$hasCourseMenu) {
+        $isshow_tree = 'false';
+        $class_extension = '_hiddentree';
+    }
+
     $lms_base_url = FormaLms\lib\Get::abs_path();
 
     $lms_url = $lms_base_url . $scormws;
@@ -207,7 +218,7 @@ if ($cfg_keepalivetmo > 0) {
 
     echo '</head>' . "\n";
 
-    echo '<body class="yui-skin-sam" id="page_head" class="' . $playertemplate . '" onunload="trackUnloadOnLms()">
+    echo '<body class="yui-skin-sam' . ($hasCourseMenu ? '' : ' no-course-menu') . '" id="page_head" onunload="trackUnloadOnLms()">
 	<div id="treecontent" class="treecontent' . $class_extension . ' ' . $playertemplate . '_menu" style="z-index: 4000;">
 		<div class="menubox">Course contents</div>
 		<br />

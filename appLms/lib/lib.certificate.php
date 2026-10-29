@@ -1131,11 +1131,15 @@ class Certificate
         $cert_structure = fillSiteBaseUrlTag($cert_structure);
         $cert_structure = $this->injectQrCodeBase64IntoTemplate($cert_structure);
 
+        // The template is JSON, so it is escaped for SQL as it is. sanitizeData() must not be used for it: it runs stripslashes() first, which removes every
+        // backslash of the JSON (an escaped quote, a line break or an accented letter written as \u00e9) and saves a template that can no longer be read.
+        $cert_structure_sql = sql_escape_string(normalize_utf8($cert_structure));
+
         $the_date = date('Y-m-d H:i:s');
         if (!$isAggregatedCert) {
             if ($certificate_exists) { 
                 $query = 'UPDATE ' . $GLOBALS['prefix_lms'] . "_certificate_assign " 
-                    . " SET cert_template = '" . sanitizeData($cert_structure) . "', " 
+                    . " SET cert_template = '" . $cert_structure_sql . "', " 
                     . " on_date = '" . $the_date . "' " . " 
                     WHERE id_certificate = '" . $id_certificate . "' " . " AND id_course = '" . $id_course . "' " . " 
                     AND id_user = '" . $id_user . "' ";
@@ -1143,11 +1147,11 @@ class Certificate
                 $query = 'INSERT INTO ' . $GLOBALS['prefix_lms'] . "_certificate_assign "
                     . " (id_certificate, id_course, id_user, on_date, cert_template) "
                     . " VALUES "
-                    . " ('" . $id_certificate . "', '" . $id_course . "', '" . $id_user . "', '" . $the_date . "', '" . sanitizeData($cert_structure) . "') ";
+                    . " ('" . $id_certificate . "', '" . $id_course . "', '" . $id_user . "', '" . $the_date . "', '" . $cert_structure_sql . "') ";
             }
         } else {
             $query = 'UPDATE ' . $aggCertLib->table_assign_agg_cert
-                . " SET cert_template = '" . sanitizeData($cert_structure) . "', on_date = '" . $the_date . "' "
+                . " SET cert_template = '" . $cert_structure_sql . "', on_date = '" . $the_date . "' "
                 . " WHERE idUser = " . intval($id_user)
                 . ' AND idCertificate = ' . intval($id_certificate)
                 . ' AND idAssociation = ' . intval($id_association);

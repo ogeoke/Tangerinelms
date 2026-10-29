@@ -2099,6 +2099,10 @@ a.ka-admin-source-card:hover, a.ka-admin-source-card:focus-visible {
     box-shadow: 0 6px 18px rgba(16, 24, 40, .25)
 }
 
-.ka-tip:hover + .ka-tip__bubble, .ka-tip:focus + .ka-tip__bubble, .ka-tip:focus-visible + .ka-tip__bubble {
+.ka-tip:hover + .ka-tip__bubble, .ka-tip.is-open + .ka-tip__bubble, .ka-tip:focus-visible + .ka-tip__bubble {
     display: block
+}
+
+.ka-tip__bubble {
+    pointer-events: none
 }

@@ -223,6 +223,17 @@ class CoursecreatorAlmsController extends AlmsController
         });
     }
 
+    /** A picture made with AI from the author's description, added to a lesson of the draft like an uploaded one. */
+    public function editorpicture()
+    {
+        $this->post();
+        $this->mustCreate();
+        @set_time_limit(180);
+        $this->editorCall(function (): array {
+            return ['media' => (new LessonEditor())->generatePicture($this->userId(), (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0), (string)($_POST['lid'] ?? ''), (string)($_POST['subject'] ?? ''))];
+        });
+    }
+
     /** A picture, video or file of the author's own draft, for the editor (never at a public address). A video can be played and skipped through. */
     public function editormedia()
     {

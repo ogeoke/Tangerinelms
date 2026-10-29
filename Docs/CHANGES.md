@@ -7,6 +7,25 @@ One entry for every change made to the platform, **newest first**. It says what 
 Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type of the AI plugins, checked by a test), `plugins/KnowledgeAssistant/PRIVACY.md`, the README of each plugin.
 
 ---
+## 2026-10-29 — SCORM Builder: make a picture with AI in the lesson editor
+
+**What.** The SCORM Builder lesson editor (blocks) had no way to make a picture with AI: the code to make pictures existed (service and an endpoint) but no screen called it, so no picture was ever made. Every picture area (Image, Image and text, a heading with a picture) now has, under the upload box, a **Make a picture with AI** box: the author describes the picture, presses the button, and after up to a minute the picture is added to the lesson like an uploaded one (same limits, "AI Generated" label on the picture, alt text filled from the description and editable). The box shows only when the site can make pictures (a picture key is set in Knowledge Assistant > Settings > Pictures) and pictures are on for the SCORM Builder; otherwise the editor looks as before. Limit: the existing hourly picture limit per person (default 20).
+**Picture model.** The built-in default model `gpt-image-1` does not exist for some OpenAI accounts ("The model 'gpt-image-1' does not exist"). On this site Picture model was set to `gpt-image-2` (also working: `gpt-image-1-mini`, `gpt-image-1.5`). The code default was not changed.
+**Also in this change.** Knowledge Assistant settings: the "i" tips opened when the field was hovered (details in the entry below; the same fix is also on master).
+**Where.** `plugins/CourseCreator/src/Service/LessonEditor.php` (`generatePicture`, `aiImagesAvailable`, `ai_images` in the limits), `Features/appLms/admin/controllers/CoursecreatorAlmsController.php` (new action `editorpicture`), `assets/cce-blocks.js` and `assets/cce.css` (the box), `translations/lang[english].xml` (7 new texts, regenerated).
+**Database.** None. **Audit log.** The existing `course_creator.image_made` (draft, lesson number); the description of the picture is never recorded. **Go-live.** Set the Picture key (and, if `gpt-image-1` is refused, the Picture model) in Knowledge Assistant > Settings.
+**Tested.** In the browser (local, real OpenAI key): the box appears, a picture was made from a description in about 30 seconds, shown with the AI label, alt text filled, draft saved; the existing editor tests pass (lesson editor 48, editor model 49, media 32); texts check passes. **Not tested:** a phone, a site without a picture key (box hidden), the hourly limit, the error messages, the lesson preview and the SCORM export with an AI picture, and no automated test covers `generatePicture` (it needs the real picture service).
+
+---
+
+## 2026-10-29 — Knowledge Assistant settings: the "i" tips opened when the field was hovered
+
+**What.** On Knowledge Assistant > Settings the explanation next to a field name opened when the mouse was over the field (or the field name), not only over the small "i". Cause: each field sits inside a label and the "i" was a button; a browser makes the first button of a label the label's control, so hovering or clicking anywhere in the label acted on the "i". The "i" is now a span (as in Course Creator), so the field is the label's control. The tip opens only when the "i" is hovered, focused with the keyboard, or tapped; a tap elsewhere or Escape closes it. Clicking the field name now focuses the field. The other tips on the site (Course Creator form and block editor) already used a span and were not changed.
+**Where.** `plugins/KnowledgeAssistant/Features/appCore/views/knowledgeassistant/settings.php` (the span, and a small script for tap/Escape), `plugins/KnowledgeAssistant/assets/knowledgeassistant.css`.
+**Database.** None. **Audit log.** None. **Texts.** None new. **Go-live.** None (clear the browser cache for the stylesheet).
+**Tested.** In the browser: hovering a field does not open its tip; clicking the "i" opens it, a click elsewhere or Escape closes it, and the field is the label's control. **Not tested:** hover over the "i" itself (the test tab was in the background), a phone.
+
+---
 
 ## 2026-10-26
 

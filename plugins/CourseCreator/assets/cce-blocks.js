@@ -253,6 +253,19 @@
             }))]);
     }
 
+    // a picture made with AI from the author's description (only when the site has a picture key); it is added to the lesson like an uploaded one
+    CCE.makePicture = function (lid, subject) {
+        return CCE.send('editorpicture', {lid: lid, subject: subject}).then(function (json) {
+            var lesson = CCE.S.lessons[lid];
+            var row = json.media;
+            if (lesson) {
+                lesson.media = lesson.media || {image: [], video: [], file: []};
+                lesson.media.image.push({key: row.key, alt: row.alt || ''});
+            }
+            return row;
+        }).catch(function (err) { CCE.lockOnConflict(err); throw err; });
+    };
+
     // ---- the editors, one for each kind of block
     var T = CCE.types = {};
     function imagePart(b, ctx) {
@@ -274,7 +287,30 @@
         } else {
             holder.appendChild(dropzone('image', 'image/png,image/jpeg,image/webp', {title: tr('Add a picture'), hint: tr('Drop a file here or choose one (PNG, JPEG or WebP)'), browse: tr('Choose a picture')}, send));
         }
-        return [holder, bar, err, library('image', b, ctx, b.key)];
+        var parts = [holder, bar, err];
+        if (limits.ai_images) parts.push(aiPicture(b, ctx, err));
+        parts.push(library('image', b, ctx, b.key));
+        return parts;
+    }
+    // "Make a picture with AI": the author describes the picture, the site makes it
+    function aiPicture(b, ctx, err) {
+        var subject = '';
+        var input = textInput('', function (v) { subject = v; }, {max: 300, placeholder: tr('Describe the picture you want, for example: a team talking around a table'), label: tr('Describe the picture to make with AI')});
+        var status = el('p', {class: 'ccx-hint', role: 'status', text: ''});
+        var go = button(b.key ? tr('Make a new picture with AI') : tr('Make a picture with AI'), function () {
+            err.show('');
+            if (!subject.trim()) { err.show(tr('Describe the picture first.')); input.focus(); return; }
+            go.disabled = true; input.disabled = true;
+            status.textContent = tr('Making the picture. This can take up to a minute.');
+            CCE.makePicture(ctx.lid, subject).then(function (row) {
+                b.key = row.key;
+                if (!b.alt) b.alt = row.alt || '';
+                ctx.changed(); ctx.rerender();
+            }).catch(function (e) {
+                go.disabled = false; input.disabled = false; status.textContent = ''; err.show(e.message);
+            });
+        }, '');
+        return el('div', {class: 'ccx-aipic'}, [el('div', {class: 'ccx-row'}, [input, go]), status, el('p', {class: 'ccx-hint', text: tr('The picture is made by AI and carries an AI label. Check it before you use it.')})]);
     }
     T.heading = {label: tr('Heading'), icon: 'heading', group: 'text', make: function () { return {type: 'heading', text: '', level: 2}; },
         edit: function (b, ctx) {

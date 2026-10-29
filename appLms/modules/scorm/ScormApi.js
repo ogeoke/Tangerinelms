@@ -438,18 +438,12 @@ ScormApi.prototype.commonLMSInitialize = function() {
 				}   
 				this.scoStatus = ScormApi.INITIALIZED;
 			} catch (ex) {
-				w = window.open('#', 'debug');
-				w.document.open();
-				w.document.write( ajxreq.transport.responseText );
-				w.document.close();
-				   alert( "XML exception: "+ex );
-				alert( "XML error: "+ajxreq.transport.responseText );
+				this.reportProblem('Initialize', ex, ajxreq.transport.responseText);
 			}
 		} else {
-			alert( "Server failure: "+ajxreq.transport.status );
 			this.setError("101");
 			this.diagnostic = ajxreq.transport.responseText;
-			alert( "Failure diagnostic: "+this.diagnostic );
+			this.reportProblem('Initialize', 'HTTP status ' + ajxreq.transport.status, ajxreq.transport.responseText);
 		}
 		return new String("true");
 	}.bind(this));
@@ -475,11 +469,7 @@ ScormApi.prototype.commonLMSFinish = function() {
 				}
 				this.scoStatus = ScormApi.UNINITIALIZED;
 			} catch (ex) {
-				w = window.open('#', 'debug');
-				w.document.open();
-				w.document.write( ajxreq.transport.responseText );
-				w.document.close();
-				   alert( " Finish: "+ex );
+				this.reportProblem('Finish', ex, ajxreq.transport.responseText);
 				return "false"
 			}
 		} else {
@@ -553,11 +543,7 @@ ScormApi.prototype.commonLMSCommit = function( param , /*FIX 17052016*/ callback
 					return "false";
 				}
 			} catch (ex) {
-				w = window.open('#', 'debug');
-				w.document.open();
-				w.document.write( ajxreq.transport.responseText );
-				w.document.close();
-				   alert( " Commit failure: "+ex );
+				this.reportProblem('Commit', ex, ajxreq.transport.responseText);
 				return "false"
 			}
 		} else {
@@ -567,6 +553,22 @@ ScormApi.prototype.commonLMSCommit = function( param , /*FIX 17052016*/ callback
 		}
 		return new String("true");
 	}.bind(this));	
+}
+
+/**
+ * A reply of the server that the player could not read (usually an error page where the XML should be). The details go to the browser console, for an administrator;
+ * the learner reads one plain sentence, once for each page, not the error text and not a window with the server's page.
+ */
+ScormApi.prototype.reportProblem = function(where, error, reply) {
+	try {
+		if (window.console && console.error) {
+			console.error('[SCORM ' + where + '] ' + error + (reply ? ' | server reply: ' + String(reply).substring(0, 500) : ''));
+		}
+	} catch (e) {}
+	if (!ScormApi.problemShown) {
+		ScormApi.problemShown = true;
+		alert('Your progress could not be saved just now. Please close this lesson and open it again. If it happens again, tell your administrator.');
+	}
 }
 
 ScormApi.prototype.CreateXmlHttpRequest = function() {

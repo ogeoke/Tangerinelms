@@ -165,7 +165,7 @@ if ($cfg_keepalivetmo > 0) {
     // the course menu of the Tangerine365 look (loaded after the player styles, so older template styles cannot bring the striped rows back)
     echo '<link href="' . FormaLms\lib\Get::tmpl_path() . '/style/scorm-player.css" rel="stylesheet" type="text/css" />';
 
-    $rnd = 2026102901;
+    $rnd = 2026102902;
     echo '<SCRIPT type="text/javascript" src="' . FormaLms\lib\Get::rel_path('lms') . '/modules/scorm/prototype.js' . "?v=$rnd" . '"></SCRIPT>' . "\n";
     echo '<SCRIPT type="text/javascript" src="' . FormaLms\lib\Get::rel_path('lms') . '/modules/scorm/ScormTypes.js' . "?v=$rnd" . '"></SCRIPT>' . "\n";
     echo '<SCRIPT type="text/javascript" src="' . FormaLms\lib\Get::rel_path('lms') . '/modules/scorm/ScormCache.js' . "?v=$rnd" . '"></SCRIPT>' . "\n";

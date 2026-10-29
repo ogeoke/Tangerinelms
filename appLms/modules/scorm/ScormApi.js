@@ -951,7 +951,7 @@ function loadFromXml(xml_file, renderer, obj_ref) {
 			// Check for parse errors
 			if (xmlDoc.getElementsByTagName("parsererror").length > 0) {
 				const errorText = xmlDoc.getElementsByTagName("parsererror")[0].textContent;
-				alert("XML Parse Error:\n" + errorText);
+				ScormApi.prototype.reportProblem.call(null, 'Lesson list', errorText, xmlhttp.transport.responseText);
 				//console.error("XML response:", xmlhttp.transport.responseText);
 				return false;
 			}
@@ -961,8 +961,7 @@ function loadFromXml(xml_file, renderer, obj_ref) {
 
 			return true;
 		} else {
-			alert("Failed to load XML:\nStatus: " +
-				(xmlhttp.transport ? xmlhttp.transport.status : 'unknown'));
+			ScormApi.prototype.reportProblem.call(null, 'Lesson list', 'HTTP status ' + (xmlhttp.transport ? xmlhttp.transport.status : 'unknown'), xmlhttp.transport ? xmlhttp.transport.responseText : '');
 			//console.error("XML response:", xmlhttp.transport ? xmlhttp.transport.responseText : '[no response]');
 		}
 	}

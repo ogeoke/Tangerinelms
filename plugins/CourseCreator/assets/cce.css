@@ -307,3 +307,7 @@
 .ccx-field { min-width: 0; }
 .ccx-field .ccx-input, .ccx-field .ccx-select { max-width: 100%; box-sizing: border-box; }
 .ccx-row .ccx-select { flex: 1 1 10rem; min-width: 0; }
+/* make a picture with AI, under the picture area of a block */
+.ccx-aipic { margin: 8px 0 12px; padding: 10px 12px; border: 1px dashed var(--ccx-line); border-radius: 10px; }
+.ccx-aipic .ccx-row { margin-bottom: 4px; }
+.ccx-aipic .ccx-btn { flex: 0 0 auto; }

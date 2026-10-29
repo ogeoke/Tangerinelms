@@ -10,10 +10,13 @@ use Plugin\CourseCreator\Blocks\Words;
 use Plugin\CourseCreator\Draft\CourseDraft;
 use Plugin\CourseCreator\Draft\DraftRepository;
 use Plugin\CourseCreator\Draft\Editor;
+use Plugin\CourseCreator\Image\ImagePrompt;
 use Plugin\CourseCreator\Image\ImageProcessor;
 use Plugin\CourseCreator\Image\ImageStore;
 use Plugin\CourseCreator\Support\Settings;
+use Plugin\KnowledgeAssistant\Core\Ai\ProviderFactory;
 use Plugin\KnowledgeAssistant\Core\Audit\AiAudit;
+use Plugin\KnowledgeAssistant\Core\Limit\RateLimiter;
 
 /**
  * What the lesson editor asks of the server: the draft with its lessons and blocks, the saving of one lesson or of the outline, and the uploads of pictures,
@@ -78,8 +81,73 @@ class LessonEditor
         return [
             'image_bytes' => ImageProcessor::MAX_INPUT_BYTES, 'video_bytes' => self::maxVideoBytes(), 'video_server_limit' => self::serverUploadLimit(),
             'file_bytes' => $fileMax, 'files' => Settings::int('max_files', 5, 1, AttachmentPolicy::MAX_FILES), 'images' => self::MAX_IMAGES, 'videos' => self::MAX_VIDEOS,
-            'file_kinds' => AttachmentPolicy::kinds(),
+            'file_kinds' => AttachmentPolicy::kinds(), 'ai_images' => $this->aiImagesAvailable(),
         ];
+    }
+
+    /** true when the site can make pictures with AI (a picture key is set) and pictures are not switched off for the SCORM Builder */
+    public function aiImagesAvailable(): bool
+    {
+        if (Settings::get('images', 'on') === 'off') {
+            return false;
+        }
+        try {
+            return (new ProviderFactory('coursecreator'))->createImages() !== null;
+        } catch (\Throwable $e) {
+            return false;
+        }
+    }
+
+    /**
+     * Makes a picture with AI from the author's description and adds it to the lesson, like an uploaded picture (same limits, same place in the draft).
+     * The description is sent to the picture service; it is never written to the audit log.
+     *
+     * @throws \InvalidArgumentException|\RuntimeException with a plain sentence the author can read
+     */
+    public function generatePicture(int $userId, int $draftId, string $lid, string $subject, ?RateLimiter $limiter = null): array
+    {
+        if (Settings::get('images', 'on') === 'off') {
+            throw new \RuntimeException('Pictures are switched off for the SCORM Builder.');
+        }
+        $draft = $this->draft($userId, $draftId);
+        [$m, $l] = $this->place($draft['content'], $lid);
+        $lesson = $draft['content']['modules'][$m]['lessons'][$l];
+        if (count(CourseDraft::pictures($lesson)) >= self::MAX_IMAGES) {
+            throw new \InvalidArgumentException('A lesson can have up to ' . self::MAX_IMAGES . ' pictures.');
+        }
+        $subject = ImagePrompt::subject($subject);
+        if ($subject === '') {
+            throw new \InvalidArgumentException('Describe the picture first.');
+        }
+        $generator = (new ProviderFactory('coursecreator'))->createImages();
+        if ($generator === null) {
+            throw new \RuntimeException('Pictures cannot be made yet. Ask an administrator to set a picture key in AI Core (OpenAI).');
+        }
+        $limiter = $limiter ?: new RateLimiter('coursecreator_images');
+        if (!$limiter->consume($userId, Settings::int('hourly_image_limit', 20, 1, 500), 3600)) {
+            throw new \RuntimeException('Too many pictures were requested. Please try again later.');
+        }
+        $title = (string)($lesson['title'] ?? '');
+        $made = $generator->generate(ImagePrompt::build($title, $subject), 'wide');
+        $prepared = ImageProcessor::normalize($made->bytes);
+        $marked = ImageProcessor::watermark($prepared['bytes']);
+        $key = ImageStore::newKey();
+        $this->images->put($draftId, $key, $marked);
+        $row = ['key' => $key, 'name' => 'AI picture', 'size' => strlen($marked), 'ext' => 'jpg', 'alt' => ImagePrompt::alt('', $subject, $title)];
+        // read the draft again: the picture took time to make and the author may have saved other changes meanwhile
+        $content = $this->draft($userId, $draftId)['content'];
+        $at = Editor::find($content, $lid);
+        if ($at === null) {
+            $this->sweep($draftId, ['image' => [$key]]);
+
+            throw new \InvalidArgumentException('That lesson is not in the draft any more.');
+        }
+        $content['modules'][$at[0]]['lessons'][$at[1]] = Editor::addMedia($content['modules'][$at[0]]['lessons'][$at[1]], 'image', $row);
+        $content = Editor::bump($content);
+        $this->drafts->updateContent($draftId, $content);
+        AiAudit::record('Course Creator Image Made', 'Picture made with AI for a lesson', 'course_creator.image_made', 'course', ['course', null, (string)$content['title'], 'Course'], ['Draft' => (string)$draftId, 'Lesson' => ($at[0] + 1) . '.' . ($at[1] + 1), 'Replaced a picture' => 'no'], AiAudit::SUCCESS);
+
+        return $row + ['kind' => 'image', 'rev' => Editor::rev($content)];
     }
 
     /** One lesson, with its blocks, the media it has, and what its blocks still need. */

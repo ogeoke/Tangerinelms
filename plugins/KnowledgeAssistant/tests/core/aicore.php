@@ -155,6 +155,8 @@ Get::$settings = ['knowledgeassistant_ai_enabled' => 'off'];
 $check(!Settings::enabled(), 'the master switch');
 Get::$settings = ['knowledgeassistant_embedding_dimensions' => '9999', 'knowledgeassistant_monthly_token_limit' => '-5', 'knowledgeassistant_semantic_floor' => '40'];
 $check(Settings::embeddingDimensions() === 1536 && Settings::monthlyTokenLimit() === 0 && Settings::int('semantic_floor', 25, 0, 90) === 40, 'numbers are kept within their limits');
+Get::$settings = ['knowledgeassistant_semantic_floor' => '', 'knowledgeassistant_semantic_ceiling' => ' ', 'knowledgeassistant_semantic_max_chunks' => ''];
+$check(Settings::int('semantic_floor', 25, 0, 90) === 25 && Settings::int('semantic_ceiling', 60, 10, 100) === 60 && Settings::int('semantic_max_chunks', 20000, 100, 100000) === 20000, 'a number left empty uses its default, not the minimum');
 Get::$settings = ['knowledgeassistant_semantic_enabled' => 'off'];
 $check(!Settings::semanticEnabled(), 'search by meaning can be switched off');
 Get::$settings = ['knowledgeassistant_password' => 'x'];
@@ -1129,7 +1131,7 @@ $generator = new OpenAiImageGenerator('sk-test', '', 'low');
 $image = $generator->generate('A calm office');
 $call = $GLOBALS['http']['calls'][0];
 $check($image->mime === 'image/jpeg' && $image->bytes === $jpeg && $image->tokens === 1500, 'pictures: the picture comes back as bytes with its type and the tokens the service said');
-$check($call['url'] === 'https://api.openai.com/v1/images/generations' && $call['headers'] === ['Authorization: Bearer sk-test'] && $call['body']['model'] === 'gpt-image-1' && $call['body']['size'] === '1536x1024' && $call['body']['quality'] === 'low' && $call['body']['n'] === 1, 'pictures: OpenAI gets a wide, low quality, single picture by default');
+$check($call['url'] === 'https://api.openai.com/v1/images/generations' && $call['headers'] === ['Authorization: Bearer sk-test'] && $call['body']['model'] === 'gpt-image-1-mini' && $call['body']['size'] === '1536x1024' && $call['body']['quality'] === 'low' && $call['body']['n'] === 1, 'pictures: OpenAI gets a wide, low quality, single picture by default');
 $generator->generate('A calm office', 'square');
 $check($GLOBALS['http']['calls'][1]['body']['size'] === '1024x1024', 'pictures: a square one can be asked for');
 $check((new OpenAiImageGenerator('k', 'dall-e-3'))->payload('x', 'wide')['response_format'] === 'b64_json' && (new OpenAiImageGenerator('k', 'dall-e-2'))->payload('x', 'wide')['size'] === '1024x1024', 'pictures: dall-e models are asked for the picture inside the answer');
@@ -1177,7 +1179,7 @@ $check($fails(function () use ($metered) { $metered->generate('x'); }, 'allowanc
 Get::$settings = [];
 // the settings and the factory
 Get::$settings = ['knowledgeassistant_provider' => 'openai', 'knowledgeassistant_api_key' => 'sk-chat'];
-$check(Settings::imageApiKey() === 'sk-chat' && Settings::imageModel() === 'gpt-image-1' && Settings::imageQuality() === 'low', 'pictures: with OpenAI for chat its key is used, and the model and quality have defaults');
+$check(Settings::imageApiKey() === 'sk-chat' && Settings::imageModel() === 'gpt-image-1-mini' && Settings::imageQuality() === 'low', 'pictures: with OpenAI for chat its key is used, and the model and quality have defaults');
 Get::$settings = ['knowledgeassistant_provider' => 'anthropic', 'knowledgeassistant_api_key' => 'sk-claude'];
 $check(Settings::imageApiKey() === '', 'pictures: the key of another provider is never used for pictures');
 Get::$settings = ['knowledgeassistant_provider' => 'anthropic', 'knowledgeassistant_api_key' => 'sk-claude', 'knowledgeassistant_image_api_key' => 'sk-img', 'knowledgeassistant_image_quality' => 'extreme'];

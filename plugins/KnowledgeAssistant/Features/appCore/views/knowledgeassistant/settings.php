@@ -85,7 +85,7 @@ include __DIR__ . '/_tabs.php'; ?>
                     <?php elseif ($field['type'] === 'password'): ?>
                         <input type="password" name="<?= $fieldName ?>" value="" autocomplete="new-password" placeholder="<?= $ta('Leave blank to keep the current key') ?>">
                     <?php elseif ($field['type'] === 'int'): ?>
-                        <input type="number" name="<?= $fieldName ?>" min="<?= (int)$field['min'] ?>" max="<?= (int)$field['max'] ?>" value="<?= htmlspecialchars($value, ENT_QUOTES, 'UTF-8') ?>">
+                        <input type="number" name="<?= $fieldName ?>" min="<?= (int)$field['min'] ?>" max="<?= (int)$field['max'] ?>" value="<?= htmlspecialchars($value, ENT_QUOTES, 'UTF-8') ?>"<?= isset($field['default']) ? ' placeholder="' . (int)$field['default'] . '"' : '' ?>>
                     <?php else: ?>
                         <input type="<?= $field['type'] === 'url' ? 'url' : 'text' ?>" name="<?= $fieldName ?>" value="<?= htmlspecialchars($value, ENT_QUOTES, 'UTF-8') ?>" maxlength="<?= (int)($field['max_length'] ?? 255) ?>">
                     <?php endif; ?>

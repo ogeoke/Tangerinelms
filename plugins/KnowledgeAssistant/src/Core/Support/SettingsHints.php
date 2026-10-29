@@ -50,7 +50,7 @@ final class SettingsHints
             'semantic_max_chunks' => [$o, Text::t('The most passages the search compares for each question, from 100 to 100000. The usual value is 20000. Lower is faster on a big library, higher is more thorough.')],
             // pictures
             'image_api_key' => [$o, Text::t('The OpenAI key used to make pictures for course lessons. Leave it blank to keep the current key; when no key is stored here, the main key is used if the provider is OpenAI. Without an OpenAI key, lessons get no AI pictures.')],
-            'image_model' => [$o, Text::t('The name of the picture model. Leave it empty to use the usual one, gpt-image-1.')],
+            'image_model' => [$o, Text::t('The name of the picture model. Leave it empty to use the usual one, gpt-image-1-mini (the cheapest). Other names that work on many accounts: gpt-image-1.5, gpt-image-2.')],
             'image_quality' => [$o, Text::t('Low costs the least and is enough for a lesson banner. Medium and High look sharper but cost more for each picture. Choose one.')],
             'image_base_url' => [$o, Text::t('The web address of an OpenAI-compatible picture service. Leave it empty to use OpenAI itself.')],
             // privacy

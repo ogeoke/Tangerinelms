@@ -138,10 +138,10 @@ final class Settings
         return strtolower(trim((string)self::get('allow_private_endpoints', 'off'))) === 'on';
     }
 
-    /** the model that makes pictures; OpenAI's gpt-image-1 unless the site names another */
+    /** the model that makes pictures; OpenAI's gpt-image-1-mini (the cheapest, and open to every account that can make pictures) unless the site names another. gpt-image-1 itself is refused by some accounts ("does not exist"). */
     public static function imageModel(): string
     {
-        return trim((string)self::get('image_model', '')) ?: 'gpt-image-1';
+        return trim((string)self::get('image_model', '')) ?: 'gpt-image-1-mini';
     }
 
     /** low, medium or high: higher costs more; low is enough for a lesson banner */
@@ -212,6 +212,18 @@ final class Settings
         return $url !== '' && mb_strlen($url) <= 255 && preg_match('~^https?://[^\s<>"\'\\\\]+$~i', $url) === 1 && filter_var($url, FILTER_VALIDATE_URL) !== false ? $url : '';
     }
 
+    /**
+     * The privacy notice the customer wrote for learners (shown in a window next to the course help). Plain text: line breaks kept, control characters removed,
+     * at most 4000 characters. It is escaped wherever it is shown, never used as HTML.
+     */
+    public static function privacyText(): string
+    {
+        $text = str_replace(["\r\n", "\r"], "\n", (string)self::get('privacy_text', ''));
+        $text = (string)preg_replace('/[^\P{C}\n\t]/u', '', $text);
+
+        return mb_substr(trim($text), 0, 4000);
+    }
+
     /** the key of the embeddings provider; empty = the chat key, when both are the same provider */
     public static function embeddingApiKey(): string
     {
@@ -267,6 +279,9 @@ final class Settings
 
     public static function int(string $name, int $default, int $min, int $max): int
     {
-        return max($min, min($max, (int)self::get($name, $default)));
+        // a setting left empty is a setting not set: the default applies (not 0, which would then be raised to the minimum)
+        $raw = trim((string)self::get($name, $default));
+
+        return max($min, min($max, $raw === '' ? $default : (int)$raw));
     }
 }

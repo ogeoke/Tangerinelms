@@ -585,6 +585,18 @@
         });
         renameDialog.querySelector('.ka-widget__rename-cancel').addEventListener('click', function () { renameDialog.hidden = true; pendingRenameRow = null; });
 
+        // the privacy notice the customer wrote (only when there is one): opens from the line under the composer, closes with its button, a tap outside or Escape
+        var privacyOpen = root.querySelector('.ka-widget__privacy-open');
+        var privacyDialog = root.querySelector('.ka-widget__privacy-dialog');
+        if (privacyOpen && privacyDialog) {
+            var privacyClose = privacyDialog.querySelector('.ka-widget__privacy-close');
+            var closePrivacy = function () { privacyDialog.hidden = true; privacyOpen.focus(); };
+            privacyOpen.addEventListener('click', function () { privacyDialog.hidden = false; privacyClose.focus(); });
+            privacyClose.addEventListener('click', closePrivacy);
+            privacyDialog.addEventListener('click', function (event) { if (event.target === privacyDialog) closePrivacy(); });
+            privacyDialog.addEventListener('keydown', function (event) { if (event.key === 'Escape') { event.stopPropagation(); closePrivacy(); } });
+        }
+
         if (window.KnowledgeAssistantSuggestions) window.KnowledgeAssistantSuggestions.bind(root, form, input, '.ka-starter', function () {
             return send.disabled || loadingConversation;
         });

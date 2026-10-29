@@ -69,10 +69,24 @@ $kaWidgetEscape = static function ($value): string {
                     <textarea id="ka-widget-question" maxlength="2000" rows="1" placeholder="<?= $ta('Ask a question…') ?>" required></textarea>
                     <button type="submit" aria-label="<?= $ta('Send question') ?>"><i data-lucide="send" aria-hidden="true"></i></button>
                 </form>
-                <?php if (!empty($widget['course']) && preg_match('#^https?://#i', (string)($widget['course']['privacyUrl'] ?? ''))): ?>
-                    <p class="ka-widget__privacy"><?= $tr('Your questions are sent to an AI service to be answered.') ?> <a href="<?= $kaWidgetEscape($widget['course']['privacyUrl']) ?>" target="_blank" rel="noopener noreferrer"><?= $tr('How your questions are used') ?></a></p>
+                <?php
+                $kaPrivacyUrl = !empty($widget['course']) && preg_match('#^https?://#i', (string)($widget['course']['privacyUrl'] ?? '')) ? (string)$widget['course']['privacyUrl'] : '';
+                $kaPrivacyText = !empty($widget['course']) ? trim((string)($widget['course']['privacyText'] ?? '')) : '';
+                ?>
+                <?php if ($kaPrivacyText !== ''): ?>
+                    <p class="ka-widget__privacy"><?= $tr('Your questions are sent to an AI service to be answered.') ?> <button type="button" class="ka-widget__privacy-open" aria-haspopup="dialog"><?= $tr('How your questions are used') ?></button></p>
+                <?php elseif ($kaPrivacyUrl !== ''): ?>
+                    <p class="ka-widget__privacy"><?= $tr('Your questions are sent to an AI service to be answered.') ?> <a href="<?= $kaWidgetEscape($kaPrivacyUrl) ?>" target="_blank" rel="noopener noreferrer"><?= $tr('How your questions are used') ?></a></p>
                 <?php endif; ?>
             </main>
+            <?php if ($kaPrivacyText !== ''): ?>
+                <div class="ka-widget__privacy-dialog" hidden role="dialog" aria-modal="true" aria-labelledby="ka-widget-privacy-title"><div>
+                    <strong id="ka-widget-privacy-title"><?= $tr('How your questions are used') ?></strong>
+                    <div class="ka-widget__privacy-text"><?php foreach (preg_split('/\n{2,}/', $kaPrivacyText) as $kaParagraph): ?><p><?= nl2br($kaWidgetEscape(trim($kaParagraph)), false) ?></p><?php endforeach; ?></div>
+                    <?php if ($kaPrivacyUrl !== ''): ?><p><a href="<?= $kaWidgetEscape($kaPrivacyUrl) ?>" target="_blank" rel="noopener noreferrer"><?= $tr('Read the full privacy page') ?></a></p><?php endif; ?>
+                    <span><button type="button" class="ka-widget__privacy-close"><?= $tr('Close') ?></button></span>
+                </div></div>
+            <?php endif; ?>
             <div class="ka-widget__confirm" hidden role="dialog" aria-modal="true" aria-labelledby="ka-widget-confirm-title"><div><strong id="ka-widget-confirm-title"><?= $tr('Archive this chat?') ?></strong><p><?= $tr('You can restore it later from Archived Chats.') ?></p><span><button type="button" class="ka-widget__confirm-archive"><?= $tr('Archive') ?></button><button type="button" class="ka-widget__confirm-cancel"><?= $tr('Cancel') ?></button></span></div></div>
             <div class="ka-widget__rename" hidden role="dialog" aria-modal="true" aria-labelledby="ka-widget-rename-title"><form><strong id="ka-widget-rename-title"><?= $tr('Rename chat') ?></strong><label for="ka-widget-rename-input"><?= $tr('Chat title') ?></label><input id="ka-widget-rename-input" maxlength="150" required><p class="ka-widget__rename-error" role="alert"></p><span><button type="submit" class="ka-widget__rename-save"><?= $tr('Save') ?></button><button type="button" class="ka-widget__rename-cancel"><?= $tr('Cancel') ?></button></span></form></div>
         </div>

@@ -7,7 +7,7 @@ use Plugin\KnowledgeAssistant\Core\Ai\EndpointGuard;
 use Plugin\KnowledgeAssistant\Core\Ai\Http;
 
 /**
- * Pictures from OpenAI (gpt-image-1, dall-e-3 ...) or from any service that speaks the same /images/generations format. With no address
+ * Pictures from OpenAI (gpt-image-1-mini, gpt-image-1, dall-e-3 ...) or from any service that speaks the same /images/generations format. With no address
  * set the call goes to OpenAI; an address set by the platform administrator is checked by EndpointGuard first, as for local models.
  * Only a picture sent back inside the answer (base64) is used: an address in the answer is never followed.
  */
@@ -27,7 +27,7 @@ final class OpenAiImageGenerator implements ImageGeneratorInterface
     public function __construct(string $apiKey, string $model, string $quality = 'low', string $baseUrl = '', bool $allowPrivate = false, int $timeout = 120)
     {
         $this->apiKey = trim($apiKey);
-        $this->model = trim($model) ?: 'gpt-image-1';
+        $this->model = trim($model) ?: 'gpt-image-1-mini';
         $this->quality = in_array($quality, self::QUALITIES, true) ? $quality : 'low';
         $this->baseUrl = trim($baseUrl);
         $this->allowPrivate = $allowPrivate;

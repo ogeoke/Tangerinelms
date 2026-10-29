@@ -42,10 +42,10 @@ final class SettingsSchema
                     'embedding_api_key' => ['type' => 'password', 'label' => Text::t('Embeddings key'), 'help' => Text::t('Empty = the key above, when it is for the same company.')],
                     'embedding_model' => ['type' => 'text', 'label' => Text::t('Embeddings model'), 'max_length' => 80],
                     'embedding_base_url' => ['type' => 'url', 'label' => Text::t('Embeddings address')],
-                    'embedding_dimensions' => ['type' => 'int', 'label' => Text::t('Size of the vectors'), 'min' => 64, 'max' => 1536],
-                    'semantic_floor' => ['type' => 'int', 'label' => Text::t('Lowest match kept (0-100)'), 'min' => 0, 'max' => 90],
-                    'semantic_ceiling' => ['type' => 'int', 'label' => Text::t('Match that counts as certain (0-100)'), 'min' => 0, 'max' => 100],
-                    'semantic_max_chunks' => ['type' => 'int', 'label' => Text::t('Most passages compared'), 'min' => 50, 'max' => 200000],
+                    'embedding_dimensions' => ['type' => 'int', 'label' => Text::t('Size of the vectors'), 'min' => 64, 'max' => 1536, 'default' => 256],
+                    'semantic_floor' => ['type' => 'int', 'label' => Text::t('Lowest match kept (0-100)'), 'min' => 0, 'max' => 90, 'default' => 25],
+                    'semantic_ceiling' => ['type' => 'int', 'label' => Text::t('Match that counts as certain (0-100)'), 'min' => 10, 'max' => 100, 'default' => 60],
+                    'semantic_max_chunks' => ['type' => 'int', 'label' => Text::t('Most passages compared'), 'min' => 100, 'max' => 100000, 'default' => 20000],
                 ],
             ],
             Text::t('Pictures') => [
@@ -60,6 +60,7 @@ final class SettingsSchema
             Text::t('Privacy') => [
                 'help' => Text::t('Shown to learners next to the course help.'),
                 'fields' => [
+                    'privacy_text' => ['type' => 'textarea', 'label' => Text::t('Privacy notice for learners'), 'max_length' => 4000],
                     'privacy_url' => ['type' => 'url', 'label' => Text::t('Link to your privacy page')],
                 ],
             ],
@@ -88,7 +89,7 @@ final class SettingsSchema
         if ($field === null || !is_scalar($value)) {
             return null;
         }
-        $value = trim((string)$value);
+        $value = trim((string)$value);   // a text area keeps its inner line breaks: only its ends are trimmed
         switch ($field['type']) {
             case 'onoff':
                 return in_array($value, ['on', 'off'], true) ? $value : null;
@@ -98,6 +99,11 @@ final class SettingsSchema
                 }
 
                 return preg_match('/^\d{1,9}$/', $value) && (int)$value >= $field['min'] && (int)$value <= $field['max'] ? $value : null;
+            case 'textarea':
+                // plain text with line breaks; no other control characters, and a limit
+                $value = trim(str_replace(["\r\n", "\r"], "\n", $value));
+
+                return mb_strlen($value) <= (int)($field['max_length'] ?? 4000) && !preg_match('/[^\P{C}\n\t]/u', $value) ? $value : null;
             case 'url':
                 if ($value === '') {
                     return '';

@@ -48,7 +48,7 @@ The AI engine sends nothing to any address you did not set: the provider's addre
 
 > **How the course help uses what you type.** When you ask the course help a question, the question, the parts of this course needed to answer it and your last few questions in this course are sent to **[name of the AI company]** to write the answer. Your name and e-mail address are not sent. Please do not type personal details (yours or anyone else's). We keep your conversation for **[30] days** so that you can ask follow-up questions; only you can see it, and **New conversation** deletes it. We do not use it to assess you, and the course help never answers questions of tests. **[Optional: When the course help cannot answer, the question may be kept without your name, so that the course author can write an answer.]** Questions: **[contact]**.
 
-The platform can show a link to your privacy page next to the course help (Knowledge AI Assistant setting `knowledgeassistant_privacy_url`, an `http` or `https` address); the mobile app is given it as `privacy_url`.
+The platform can show a privacy notice next to the course help. You can write the notice in the settings (Knowledge AI Assistant > Settings > Privacy, `knowledgeassistant_privacy_text`, plain text up to 4000 characters, with a button that inserts a starting text); learners read it in a window when they choose "How your questions are used". You can also give a link to a longer privacy page (`knowledgeassistant_privacy_url`, an `http` or `https` address), shown in the same window, or alone when no text is written. The mobile app is given the link as `privacy_url` (it does not show the written notice yet).
 
 ## A text for your customers (adapt it)
 
@@ -66,7 +66,7 @@ The platform can show a link to your privacy page next to the course help (Knowl
 ## Before you switch a feature on
 
 - [ ] A data processing agreement is signed with the AI company, and the answers to the list above are written down.
-- [ ] The privacy notice of the platform names the AI company and the purposes, and the page address is set in `knowledgeassistant_privacy_url`.
+- [ ] The privacy notice of the platform names the AI company and the purposes, and it is written in `knowledgeassistant_privacy_text` or the page address is set in `knowledgeassistant_privacy_url`.
 - [ ] You chose the number of days for the learners' conversations (`knowledgeassistant_course_memory_days`) and whether unanswered questions are kept (`knowledgeassistant_unanswered_days`; off by default).
 - [ ] You decided who may use the Course Creator and Admin Insights (their permissions), and told them not to paste personal data of learners into the AI.
 - [ ] If a customer's rules forbid sending data outside a region, you use a provider in that region or a local model.

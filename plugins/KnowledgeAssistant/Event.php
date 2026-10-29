@@ -170,6 +170,7 @@ Events::listen('knowledge.repository.widget', static function (): void {
             'askUrl' => 'index.php?r=lms/knowledgecourse/ask',
             'statusUrl' => 'index.php?r=lms/knowledgecourse/status',
             'privacyUrl' => \Plugin\KnowledgeAssistant\Core\Support\Settings::privacyUrl(),
+            'privacyText' => \Plugin\KnowledgeAssistant\Core\Support\Settings::privacyText(),
         ],
     ];
 

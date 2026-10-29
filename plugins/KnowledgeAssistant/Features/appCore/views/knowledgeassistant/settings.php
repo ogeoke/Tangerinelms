@@ -15,7 +15,8 @@ $title = static function (string $label, string $field) use ($tr): string {
     if ($hint !== null) {
         $id = 'ka-tip-' . preg_replace('/[^a-z0-9_]/i', '', $field);
         $html .= ($hint[0] === \Plugin\KnowledgeAssistant\Core\Support\SettingsHints::FIXED ? '' : '<span class="ka-badge ka-badge--' . $e($hint[0]) . '">' . $e(\Plugin\KnowledgeAssistant\Core\Support\SettingsHints::badge($hint[0])) . '</span>')
-            . '<button type="button" class="ka-tip" aria-describedby="' . $id . '" aria-label="' . $e($tr('What is this field for?') . ' ' . $label) . '"><span aria-hidden="true">i</span></button>'
+            // a span, not a button: a button inside a label becomes the control of the whole label, so the tip opened when the field was hovered or clicked
+            . '<span role="button" tabindex="0" class="ka-tip" aria-describedby="' . $id . '" aria-label="' . $e($tr('What is this field for?') . ' ' . $label) . '"><span aria-hidden="true">i</span></span>'
             . '<span role="tooltip" id="' . $id . '" class="ka-tip__bubble">' . $e($hint[1]) . '</span>';
     }
 
@@ -171,6 +172,27 @@ include __DIR__ . '/_tabs.php'; ?>
                 this.dataset.testing = 'false';
                 this.disabled = false;
             }
+        });
+    }());
+</script>
+<script>
+    // the small i next to a field: hover or keyboard focus shows it (CSS), a tap opens it (a phone has no hover), a tap elsewhere or Escape closes it; clicking it never reaches the field
+    (function () {
+        function closeTips() {
+            document.querySelectorAll('.ka-tip.is-open').forEach(function (n) { n.classList.remove('is-open'); });
+        }
+        document.addEventListener('click', closeTips);
+        document.querySelectorAll('.ka-tip').forEach(function (tip) {
+            tip.addEventListener('click', function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                var open = tip.classList.contains('is-open');
+                closeTips();
+                if (!open) { tip.classList.add('is-open'); }
+            });
+            tip.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tip.click(); } else if (e.key === 'Escape') { closeTips(); }
+            });
         });
     }());
 </script>

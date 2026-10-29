@@ -7,6 +7,23 @@ One entry for every change made to the platform, **newest first**. It says what 
 Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type of the AI plugins, checked by a test), `plugins/KnowledgeAssistant/PRIVACY.md`, the README of each plugin.
 
 ---
+## 2026-10-29 — Knowledge Assistant settings: the "i" tips opened when the field was hovered
+
+**What.** On Knowledge Assistant > Settings the explanation next to a field name opened when the mouse was over the field (or the field name), not only over the small "i". Cause: each field sits inside a label and the "i" was a button; a browser makes the first button of a label the label's control, so hovering or clicking anywhere in the label acted on the "i". The "i" is now a span (as in Course Creator), so the field is the label's control. The tip opens only when the "i" is hovered, focused with the keyboard, or tapped; a tap elsewhere or Escape closes it. Clicking the field name now focuses the field. The other tips on the site (Course Creator form and block editor) already used a span and were not changed.
+**Where.** `plugins/KnowledgeAssistant/Features/appCore/views/knowledgeassistant/settings.php` (the span, and a small script for tap/Escape), `plugins/KnowledgeAssistant/assets/knowledgeassistant.css`.
+**Database.** None. **Audit log.** None. **Texts.** None new. **Go-live.** None (clear the browser cache for the stylesheet).
+**Tested.** In the browser: hovering a field does not open its tip; clicking the "i" opens it, a click elsewhere or Escape closes it, and the field is the label's control. **Not tested:** hover over the "i" itself (the test tab was in the background), a phone.
+
+---
+## 2026-10-29 — Meta certificate builder: Text, Image and Shape elements
+
+**What.** The meta certificate builder offered only data fields. It now also has the free design elements the normal certificate builder has: **Text**, **Image** and **Shape** (new group "Design" at the top of the Elements list). QR code and Certificate number are left out on purpose: they need the verification link and number that exist only for course certificates, so on a meta certificate they would print empty.
+**Where.** `appLms/admin/views/aggregatedcertificate/metadata.php` (list of elements only; the builder script already handled these three).
+**Database.** None. **Audit log.** None new. **Texts.** English, like the rest of the builder.
+**Go-live.** None.
+**Tested.** PHP syntax check only. **Not tested:** adding the elements in the browser, saving and previewing a meta certificate with them.
+
+---
 ## 2026-10-28 — New look of the e-mails (layout of every system e-mail)
 
 **What.** The frame around every e-mail the LMS sends (the logo, the message and the footer) was redone: a band in the brand colour on a white rounded card, the logo centred, a clean system font, left-aligned headings, readable lists and tables, a full-width button on a phone, links and buttons in the brand colour (with a plain colour behind it for mail programs that ignore CSS variables, such as Gmail on the web), and a dark version for mail programs that use a dark mode. The wording of each e-mail is unchanged (it comes from E-mail templates and Language management).

@@ -80,15 +80,19 @@ class RendererXML extends RendererAbstract
 
         // start a new level
         // one block for any deep
-        $this->out .= '<item id="' . $itemInfo['identifier'] . '"'
-                . ' isLeaf="' . $itemInfo['isLeaf'] . '"'
-                . (isset($itemInfo['idscorm_package']) ? (' package="' . $itemInfo['idscorm_package'] . '"') : '')
-                . (($itemInfo['identifierref']) ? (' identifierref="' . $itemInfo['identifierref'] . '"') : '')
-                . ' prerequisites="' . $itemInfo['prerequisites'] . '"'
-                . ' status="' . $status . '"'
-                . ' uniqueid="' . $itemInfo['uniqueid'] . '"'
-                . ' resource="' . $resInfo['uniqueid'] . '"'
-                . '><title>' . htmlspecialchars($itemInfo['title'], ENT_QUOTES, 'UTF-8') . '</title>' . "\n";
+        // every value is escaped for XML: the identifiers come from the package (a package may call an item "Customer_Trust,_PII_&_Regulatory..."), and a bare & made the whole list unreadable
+        $x = static function ($value) {
+            return htmlspecialchars((string)$value, ENT_QUOTES | ENT_XML1, 'UTF-8');
+        };
+        $this->out .= '<item id="' . $x($itemInfo['identifier']) . '"'
+                . ' isLeaf="' . $x($itemInfo['isLeaf']) . '"'
+                . (isset($itemInfo['idscorm_package']) ? (' package="' . $x($itemInfo['idscorm_package']) . '"') : '')
+                . (($itemInfo['identifierref']) ? (' identifierref="' . $x($itemInfo['identifierref']) . '"') : '')
+                . ' prerequisites="' . $x($itemInfo['prerequisites']) . '"'
+                . ' status="' . $x($status) . '"'
+                . ' uniqueid="' . $x($itemInfo['uniqueid']) . '"'
+                . ' resource="' . $x($resInfo['uniqueid']) . '"'
+                . '><title>' . $x($itemInfo['title']) . '</title>' . "\n";
 
         //echo '<br />'. "\n";
         // if this is the last child then the parent is ended

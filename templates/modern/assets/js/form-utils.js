@@ -30,6 +30,15 @@
         };
     }
 
+    // crypto.subtle only exists on HTTPS pages. On plain HTTP, sjcl produces the same AES-256-GCM payload.
+    function sjclEncrypt(token, plaintext) {
+        const ivHex = Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, "0")).join("");
+        const ivBits = sjcl.codec.hex.toBits(ivHex);
+        const key = new sjcl.cipher.aes(sjcl.hash.sha256.hash(sjcl.codec.utf8String.toBits(token)));
+        const ct = sjcl.mode.gcm.encrypt(key, sjcl.codec.utf8String.toBits(plaintext), ivBits, [], 128);
+        return {combined: sjcl.codec.base64.fromBits(sjcl.bitArray.concat(ivBits, ct))};
+    }
+
     function ensureHidden(form, name, value) {
         const prev = form.querySelector('input[name="' + name + '"]');
         if (prev) prev.remove();
@@ -42,34 +51,43 @@
     }
 
     async function handleFormSubmit(form) {
-        if (!window.crypto || !window.crypto.subtle) {
-            return true;
+        if (!window.crypto || !window.crypto.getRandomValues || (!window.crypto.subtle && !window.sjcl)) {
+            return false;
         }
 
         const authSelector = form.dataset.authSelector || "authentic_request_login_confirm";
         const usernameId = form.dataset.usernameId || "login_userid";
-        const passwordId = form.dataset.passwordId || "login_pwd";
+        const passwordIds = (form.dataset.passwordIds || form.dataset.passwordId || "login_pwd").split(",").map(id => id.trim());
 
         let authEl = document.getElementById(authSelector);
         if (!authEl) authEl = form.querySelector('input[name="' + authSelector + '"]');
         if (!authEl || !authEl.value) return true;
 
+        // login forms carry a username field; forms with several password fields (password change) do not
         const userEl = document.getElementById(usernameId) || form.querySelector('input[name="' + usernameId + '"]');
-        const pwdEl = document.getElementById(passwordId) || form.querySelector('input[name="' + passwordId + '"]');
-        if (!userEl || !pwdEl) return true;
+        const pwdEls = passwordIds
+            .map(id => document.getElementById(id) || form.querySelector('input[name="' + id + '"]'))
+            .filter(Boolean);
+        if (!pwdEls.length || (!userEl && !form.dataset.passwordIds)) return true;
 
         try {
-            const key = await deriveKeyFromToken(authEl.value);
-            const pwdEnc = await encryptField(key, pwdEl.value);
-            pwdEl.value = pwdEnc.combined;
+            const key = window.crypto.subtle ? await deriveKeyFromToken(authEl.value) : null;
+            for (const pwdEl of pwdEls) {
+                const pwdEnc = key
+                    ? await encryptField(key, pwdEl.value)
+                    : sjclEncrypt(authEl.value, pwdEl.value);
+                pwdEl.value = pwdEnc.combined;
+            }
             ensureHidden(form, "encrypted", "1");
 
             return true;
         } catch (err) {
             console.error("encrypt-on-submit error:", err);
-            return true;
+            return false;
         }
     }
+
+    const INSECURE_MSG = "Secure sign-in is unavailable in this browser.";
 
     function init() {
         document.querySelectorAll('form[data-encrypt="true"]').forEach(form => {
@@ -77,12 +95,13 @@
             form.__encryptOnSubmitBound = true;
 
             form.addEventListener("submit", evt => {
-                if (!window.crypto || !window.crypto.subtle) return;
                 evt.preventDefault();
-
+                // form.submit() drops the clicked button, which handlers check by name
+                if (evt.submitter && evt.submitter.name) ensureHidden(form, evt.submitter.name, evt.submitter.value);
+                // never fall back to sending the password in cleartext
                 handleFormSubmit(form)
-                    .then(() => form.submit())
-                    .catch(() => form.submit());
+                    .then(ok => ok ? form.submit() : alert(INSECURE_MSG))
+                    .catch(() => alert(INSECURE_MSG));
             }, {passive: false});
         });
     }

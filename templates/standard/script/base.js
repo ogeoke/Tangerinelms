@@ -450,9 +450,10 @@ function showLoadingModal(message = "Please wait...") {
                 <div class="lds-spinner">
                     ${"<div></div>".repeat(12)}
                 </div>
-                <p id="loadingmsg">${message}</p>
+                <p id="loadingmsg"></p>
             </div>
         `;
+        overlay.querySelector("#loadingmsg").textContent = message;
 
         document.body.appendChild(overlay);
         window.loadingOverlay = overlay;

@@ -658,7 +658,7 @@ class CourseAlmsController extends AlmsController
                     "<button
                     type='button'
                     id='default_course_{$row['idCourse']}'
-                    class='btn btn-sm btn-toggle " . ($isDefault == 1 ? "active" : "") . "'
+                    class='default-course-switch " . ($isDefault == 1 ? "active" : "") . "'
                     data-bs-toggle='button'
                     aria-pressed='" . ($isDefault == 1 ? "true" : "false") . "'
                     autocomplete='off'>

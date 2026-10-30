@@ -233,7 +233,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         }
 
         $out->add(
-            Form::openForm('form_event', 'index.php?modname=reservation&amp;op=add_event&amp;confirm=1')
+            Form::openForm('form_event', 'index.php?modname=reservation&amp;op=add_event&amp;confirm=1', 'std_form event-form')
             . Form::openElementSpace()
             . Form::getTextfield($lang->def('_TITLE'), 'title', 'title', 255)
             . Form::getTextarea($lang->def('_DESCRIPTION'), 'description', 'description')
@@ -352,7 +352,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         $to_time_m = $event[EVENT_TO_TIME][3] . $event[EVENT_TO_TIME][4];
 
         $out->add(
-            Form::openForm('form_event', 'index.php?modname=reservation&amp;op=mod_event&amp;confirm=1')
+            Form::openForm('form_event', 'index.php?modname=reservation&amp;op=mod_event&amp;confirm=1', 'std_form event-form')
             . Form::openElementSpace()
             . Form::getHidden('id_event', 'id_event', $event[EVENT_ID])
             . Form::getHidden('id_course', 'id_course', $event[EVENT_ID_COURSE])

@@ -24,7 +24,7 @@ header('Cache-Control: no-store, no-cache, must-revalidate');
 
 date_default_timezone_set('Africa/Lagos');
 
-// header('Strict-Transport-Security: max-age=31536000; includeSubDomains; preload');
+header('Strict-Transport-Security: max-age=31536000; includeSubDomains; preload');
 
 define("IN_FORMA", true);
 define("_deeppath_", "");

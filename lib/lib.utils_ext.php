@@ -668,6 +668,32 @@ if (!function_exists('decryptBrowserAESGCM')) {
     }
 }
 
+if (!function_exists('decryptPostPasswords')) {
+    /**
+     * Replaces the given password fields of an encrypt-on-submit form (see form-utils.js) with their plaintext.
+     * A field that was not sent encrypted, or does not decrypt, becomes '' so a cleartext password is never accepted.
+     */
+    function decryptPostPasswords(array $fields): void
+    {
+        static $done = [];
+        $token = $_POST['authentic_request'] ?? '';
+        $encrypted = ($_POST['encrypted'] ?? '') === '1';
+
+        foreach ($fields as $field) {
+            if (!isset($_POST[$field]) || isset($done[$field])) {
+                continue;
+            }
+            try {
+                $plain = $encrypted ? decryptBrowserAESGCM((string) $_POST[$field], $token) : '';
+            } catch (Exception $e) {
+                $plain = '';
+            }
+            $_POST[$field] = $_REQUEST[$field] = $plain;
+            $done[$field] = true;
+        }
+    }
+}
+
 if (!function_exists("isMobileAppRequest")) {
     function isMobileAppRequest(): bool
     {

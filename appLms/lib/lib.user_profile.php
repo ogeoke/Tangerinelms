@@ -2615,7 +2615,9 @@ class UserProfileViewer
         $html = '<div class="up_user_info">'
       . '<div class="up_name mb-5">' . $this->resolveUsername(false, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()) . '</div>';
         // user standard info -----------------------------------------------------------------
-        $html .= Form::openForm('mod_pwd', $this->_url_man->getUrl($this->_varname_action . '=savepwd'));
+        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/templates/modern/assets/vendor_components/sjcl/sjcl.js?v=' . filemtime(_base_ . '/templates/modern/assets/vendor_components/sjcl/sjcl.js'), true, true, 'text/javascript', 'defer');
+        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/templates/modern/assets/js/form-utils.js?v=' . filemtime(_base_ . '/templates/modern/assets/js/form-utils.js'), true, true, 'text/javascript', 'defer');
+        $html .= Form::openForm('mod_pwd', $this->_url_man->getUrl($this->_varname_action . '=savepwd'), false, false, '', ' autocomplete="off" data-encrypt="true" data-password-ids="up_old_pwd,up_new_pwd,up_repeat_pwd" data-auth-selector="authentic_request_mod_pwd" ');
 
         $html .='<ul class="mt-3">';
           foreach (PasswordPolicies::describe() as $rule) {
@@ -2658,6 +2660,7 @@ class UserProfileViewer
      */
     public function checkUserPwd()
     {
+        decryptPostPasswords(['up_old_pwd', 'up_new_pwd', 'up_repeat_pwd']);
         $acl_man = \FormaLms\lib\Forma::getAclManager();
 
         $this->loadUserData(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
@@ -2714,6 +2717,8 @@ class UserProfileViewer
      */
     public function getFilledPwd()
     {
+        decryptPostPasswords(['up_new_pwd']);
+
         return FormaLms\lib\Get::req('up_new_pwd', DOTY_MIXED, '');
     }
 

@@ -34,6 +34,7 @@ class Plugin extends \FormaPlugin
         parent::addSetting('supportdesk_supportmail', 'string', 255, 'info@tangerine365.com');
         parent::addSetting('supportdesk_supportaltmail', 'string', 255, 'info@zercomsystems.com');
         parent::addSetting('supportdesk_supportcc', 'string', 255, '');
+        self::ensureSuggestionSettings();
 
         // Other administrators get access through their Administrator Profile.
         $permission_godadmin = [$acl_manager->getGroupST(ADMIN_GROUP_GODADMIN)];
@@ -72,6 +73,7 @@ class Plugin extends \FormaPlugin
 
     public static function activate(){
         parent::addSetting('supportdesk_supportcc', 'string', 255, '');
+        self::ensureSuggestionSettings();
         self::migrateSupportEmails();
         self::addColumnIfNotExists();
         self::addRequestedByColumnIfNotExists();
@@ -82,6 +84,13 @@ class Plugin extends \FormaPlugin
         self::ensureDueDateTime();
         self::ensureIndexes();
         parent::registerAdminPermissions('/lms/admin/supportdesk/', self::ADMIN_PERMISSIONS, self::LEGACY_PERMISSIONS);
+    }
+
+    /** The settings of the answer suggestions: suggested articles on (no AI), the AI reply draft off until an administrator switches it on. */
+    public static function ensureSuggestionSettings(){
+        parent::addSetting('supportdesk_suggest_articles', 'string', 8, 'on');
+        parent::addSetting('supportdesk_ai_draft', 'string', 8, 'off');
+        parent::addSetting('supportdesk_ai_draft_per_hour', 'int', 4, 20);
     }
 
     public static function deactivate(){

@@ -275,6 +275,31 @@
                     </div>
                 </div>
 
+
+                <!-- Suggested answers (agents who may reply): knowledge base articles, and an optional AI draft -->
+                <?php if ($ticket['status'] != 'Closed' && checkPerm('reply', true, 'supportdesk', 'lms') && SupportdeskAssistant::articlesOn()) {
+                    $sdTicketId = rawurlencode((string) $ticket['ticket_id']); ?>
+                    <div class="sd-card sd-card--stack sd-suggest" id="sdSuggest"
+                         data-url="ajax.adm_server.php?r=alms/supportdesk/suggest&amp;id=<?php echo $sdTicketId; ?>"
+                         data-draft-url="ajax.adm_server.php?r=alms/supportdesk/draftreply"
+                         data-ticket="<?php echo htmlspecialchars((string) $ticket['ticket_id'], ENT_QUOTES); ?>"
+                         data-signature="<?php echo htmlspecialchars((string) Util::getSignature(), ENT_QUOTES); ?>">
+                        <div class="sd-card__header">
+                            <div class="sd-card__head-left">
+                                <div class="sd-card__header-icon"><i class="bi bi-lightbulb"></i></div>
+                                <h3 class="sd-card__title">Suggested answers</h3>
+                            </div>
+                            <button type="button" class="sd-btn sd-btn--outline sd-btn--sm" id="sdDraftBtn" hidden>
+                                <i class="bi bi-stars me-1"></i> Draft a reply with AI
+                            </button>
+                        </div>
+                        <div class="sd-card__body">
+                            <p class="sd-suggest__note" id="sdSuggestNote">Looking in the knowledge base...</p>
+                            <ul class="sd-suggest__list" id="sdSuggestList"></ul>
+                        </div>
+                    </div>
+                <?php } ?>
+
                 <!-- Attachments -->
                 <?php if (!empty($ticket['attachments'])) { ?>
                     <div class="sd-card sd-card--stack">

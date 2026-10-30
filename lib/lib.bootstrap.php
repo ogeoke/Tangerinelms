@@ -621,7 +621,6 @@ class Boot
 
         if (
             !defined("IS_API") &&
-            !defined("IS_PAYPAL") &&
             ($request->isMethod("post") || defined("IS_AJAX")) &&
             !self::$systemManager->checkSystemRoutes()
         ) {

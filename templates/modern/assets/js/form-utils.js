@@ -30,6 +30,15 @@
         };
     }
 
+    // crypto.subtle only exists on HTTPS pages. On plain HTTP, sjcl produces the same AES-256-GCM payload.
+    function sjclEncrypt(token, plaintext) {
+        const ivHex = Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, "0")).join("");
+        const ivBits = sjcl.codec.hex.toBits(ivHex);
+        const key = new sjcl.cipher.aes(sjcl.hash.sha256.hash(sjcl.codec.utf8String.toBits(token)));
+        const ct = sjcl.mode.gcm.encrypt(key, sjcl.codec.utf8String.toBits(plaintext), ivBits, [], 128);
+        return {combined: sjcl.codec.base64.fromBits(sjcl.bitArray.concat(ivBits, ct))};
+    }
+
     function ensureHidden(form, name, value) {
         const prev = form.querySelector('input[name="' + name + '"]');
         if (prev) prev.remove();
@@ -42,8 +51,8 @@
     }
 
     async function handleFormSubmit(form) {
-        if (!window.crypto || !window.crypto.subtle) {
-            return true;
+        if (!window.crypto || !window.crypto.getRandomValues || (!window.crypto.subtle && !window.sjcl)) {
+            return false;
         }
 
         const authSelector = form.dataset.authSelector || "authentic_request_login_confirm";
@@ -59,8 +68,9 @@
         if (!userEl || !pwdEl) return true;
 
         try {
-            const key = await deriveKeyFromToken(authEl.value);
-            const pwdEnc = await encryptField(key, pwdEl.value);
+            const pwdEnc = window.crypto.subtle
+                ? await encryptField(await deriveKeyFromToken(authEl.value), pwdEl.value)
+                : sjclEncrypt(authEl.value, pwdEl.value);
             pwdEl.value = pwdEnc.combined;
             ensureHidden(form, "encrypted", "1");
 
@@ -71,7 +81,7 @@
         }
     }
 
-    const INSECURE_MSG = "Secure sign-in is unavailable. Open this site over HTTPS to sign in.";
+    const INSECURE_MSG = "Secure sign-in is unavailable in this browser.";
 
     function init() {
         document.querySelectorAll('form[data-encrypt="true"]').forEach(form => {
@@ -80,12 +90,7 @@
 
             form.addEventListener("submit", evt => {
                 evt.preventDefault();
-                // crypto.subtle only exists on HTTPS; never fall back to sending the password in cleartext
-                if (!window.crypto || !window.crypto.subtle) {
-                    alert(INSECURE_MSG);
-                    return;
-                }
-
+                // never fall back to sending the password in cleartext
                 handleFormSubmit(form)
                     .then(ok => ok ? form.submit() : alert(INSECURE_MSG))
                     .catch(() => alert(INSECURE_MSG));

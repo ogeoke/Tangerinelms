@@ -315,6 +315,15 @@ class Boot
         self::log("Include configuration file.");
         require_once _base_ . "/lib/lib.utils.php";
         require_once _base_ . "/lib/lib.utils_ext.php";
+
+        // Secure by default (entry points set it to 1). SESSION_COOKIE_SECURE=0 in .env is only for HTTP test servers,
+        // where browsers drop Secure cookies and login cannot complete.
+        // Only an explicit 0 opts out; a missing or invalid value stays secure.
+        $cookieSecure = EnvUtil::getEnv('SESSION_COOKIE_SECURE');
+        if ($cookieSecure === 0 || $cookieSecure === '0') {
+            ini_set('session.cookie_secure', '0');
+        }
+
         require_once _base_ . "/lib/lib.emailhelper.php";
         require_once _base_ . "/multitenancy/lib.tenant_utils.php";
         require_once _base_ . "/lib/lib.notification.php";

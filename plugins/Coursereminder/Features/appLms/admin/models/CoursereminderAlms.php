@@ -70,19 +70,16 @@ class CoursereminderAlms extends Model
         }
 
         $res = sql_query($query);
-        if($res && sql_num_rows($res) > 0){
-            if(!empty($reminderType)){
-                $row = sql_fetch_assoc($res);
+        if(!empty($reminderType)){
+            // Intervals are saved independently of the message row, so read them even when that row is missing
+            $reminders = ($res && sql_num_rows($res) > 0) ? sql_fetch_assoc($res) : ['reminder_type' => $reminderType];
+            $reminders['intervals'] = $this->getReminderInterval($reminderType);
+        }
+        elseif($res && sql_num_rows($res) > 0){
+            while($row = sql_fetch_assoc($res)){
                 $intervals = $this->getReminderInterval($row['reminder_type']);
                 $row['intervals'] = $intervals;
-                $reminders = $row;
-            }
-            else{
-                while($row = sql_fetch_assoc($res)){
-                    $intervals = $this->getReminderInterval($row['reminder_type']);
-                    $row['intervals'] = $intervals;
-                    $reminders[] = $row;
-                }
+                $reminders[] = $row;
             }
         }
 

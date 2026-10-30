@@ -32,7 +32,8 @@ class UserselectorAdmController extends AdmController
     public $tabs = ['user' => false,
                         'group' => false,
                         'org' => false,
-                        'role' => false];
+                        'role' => false,
+                        'level' => false];
 
     public function init()
     {
@@ -54,6 +55,11 @@ class UserselectorAdmController extends AdmController
         }
 
         $tabs = array_key_exists('tab_filters', $this->requestArray) ? $this->requestArray['tab_filters'] : array_keys($this->tabs);
+
+        // wherever groups can be chosen, the three user levels (User, Administrator, Super administrator) can be chosen too
+        if (is_array($tabs) && in_array('group', $tabs, true) && !in_array('level', $tabs, true)) {
+            $tabs[] = 'level';
+        }
 
         if(count($tabs)) {
             foreach ($tabs as $tabFilter) {
@@ -162,6 +168,7 @@ class UserselectorAdmController extends AdmController
             case 'user':
             case 'group':
             case 'role':
+            case 'level':
                 $response = $this->multiUserSelector->retrieveDataselector($dataType)->getData($params);
 
                 break;

@@ -162,7 +162,9 @@ class MultiUserSelector
             'user' => "SELECT DISTINCT idst FROM core_user WHERE idst IN ($selectString)",
             'role' => "SELECT DISTINCT idst FROM core_role WHERE idst IN ($selectString)",
             'org' => "SELECT DISTINCT idst FROM core_group WHERE idst IN ($selectString) AND groupid LIKE '%/oc%'",
-            'group' => "SELECT DISTINCT idst FROM core_group WHERE idst IN ($selectString) AND groupid NOT LIKE '%/oc%'"
+            // the three user levels are groups too, but they have a tab of their own
+            'level' => "SELECT DISTINCT idst FROM core_group WHERE idst IN ($selectString) AND groupid LIKE '/framework/level/%'",
+            'group' => "SELECT DISTINCT idst FROM core_group WHERE idst IN ($selectString) AND groupid NOT LIKE '%/oc%' AND groupid NOT LIKE '/framework/level/%'"
         ];
 
         // Execute each query and collect results

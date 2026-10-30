@@ -102,7 +102,7 @@
         </label>
         <label class="mus-radio{% if selectAllValue != 1 %} is-on{% endif %}" for="not_everyone">
           <input type="radio" id="not_everyone" name="all_idst" value="0"{% if selectAllValue != 1 %} checked="checked"{% endif %}>
-          <span><strong>{{ Lang_translate('_SHOW_INSTANCE_ONLY') }}</strong><small>{{ m.t('_MUS_ONLY_HINT', 'Choose users, groups, organizational units, or roles.') }}</small></span>
+          <span><strong>{{ Lang_translate('_SHOW_INSTANCE_ONLY') }}</strong><small>{{ m.t('_MUS_ONLY_HINT', 'Choose users, groups, organizational units, roles, or levels.') }}</small></span>
         </label>
       </div>
       <p class="mus-info" id="mus-info" aria-live="polite"><span class="mus-i" aria-hidden="true">i</span><span id="mus-info-text"></span></p>
@@ -116,7 +116,7 @@
         {% for tabValue,tab in tabs %}
           {% if tab %}
             {% set tabname = '_' ~ tabValue|upper ~ '_TAB' %}
-            {% set tabtrans =  Lang_translate(tabname, 'standard') %}
+            {% set tabtrans = tabValue == 'level' ? m.t('_MUS_LEVELS_TAB', 'Levels') : Lang_translate(tabname, 'standard') %}
             <li {% if selection == tabValue %} class='active' {% endif %}>
               <a data-toggle="pill" href="#multiuser_tab_{{ tabValue }}" class="nav-link{% if selection == tabValue %} active{% endif %}" rel="{{ tabValue }}"><em>{{ tabtrans }}</em></a>
             </li>
@@ -178,7 +178,8 @@
         search: {
             user: {{ m.t('_MUS_SEARCH_USERS', 'Search name, username, or email')|json_encode|raw }},
             group: {{ m.t('_MUS_SEARCH_GROUPS', 'Search groups')|json_encode|raw }},
-            role: {{ m.t('_MUS_SEARCH_ROLES', 'Search roles')|json_encode|raw }}
+            role: {{ m.t('_MUS_SEARCH_ROLES', 'Search roles')|json_encode|raw }},
+            level: {{ m.t('_MUS_SEARCH_LEVELS', 'Search levels')|json_encode|raw }}
         },
         rows: {{ m.t('_MUS_ROWS_PER_PAGE', 'Rows per page')|json_encode|raw }},
         everyoneLead: {{ m.t('_MUS_INFO_EVERYONE_LEAD', 'Everyone is included.')|json_encode|raw }},
@@ -194,7 +195,8 @@
         nouns: {
             user: {{ m.t('_MUS_USERS', 'users')|json_encode|raw }},
             group: {{ m.t('_MUS_GROUPS', 'groups')|json_encode|raw }},
-            role: {{ m.t('_MUS_ROLES', 'roles')|json_encode|raw }}
+            role: {{ m.t('_MUS_ROLES', 'roles')|json_encode|raw }},
+            level: {{ m.t('_MUS_LEVELS', 'levels')|json_encode|raw }}
         },
         hasEveryone: {{ showSelectAll ? 'true' : 'false' }}
     };

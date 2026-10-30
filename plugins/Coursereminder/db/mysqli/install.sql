@@ -14,6 +14,7 @@ CREATE TABLE IF NOT EXISTS learning_course_reminders_interval (
     days INT DEFAULT 0,
 	hours INT DEFAULT 0,
 	mins INT DEFAULT 0,
+    course_id INT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
@@ -44,5 +45,7 @@ CREATE TABLE IF NOT EXISTS learning_course_reminders_queue (
 );
 
 ALTER TABLE learning_course ADD COLUMN reminders_enabled INT DEFAULT 1;
+
+ALTER TABLE learning_course ADD COLUMN reminders_custom INT NOT NULL DEFAULT 0;
 
 UPDATE learning_course SET reminders_enabled = 1 WHERE reminders_enabled IS NULL;

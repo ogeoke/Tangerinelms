@@ -22,3 +22,5 @@ END;
 ALTER TABLE learning_course DROP CONSTRAINT DF_reminders_enabled;
 
 ALTER TABLE learning_course DROP COLUMN reminders_enabled;
+ALTER TABLE learning_course DROP CONSTRAINT DF_reminders_custom;
+ALTER TABLE learning_course DROP COLUMN reminders_custom;

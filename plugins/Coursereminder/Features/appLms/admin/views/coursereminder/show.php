@@ -3,7 +3,7 @@
 </div>
 <hr>
 <?php
-if (empty($activeTab) || (!in_array($activeTab, ['login_reminder', 'start_reminder', 'end_reminder']))) {
+if (empty($activeTab) || (!in_array($activeTab, ['login_reminder', 'start_reminder', 'end_reminder', 'courses_reminder']))) {
     $activeTab = 'login_reminder';
 }
 ?>
@@ -23,6 +23,11 @@ if (empty($activeTab) || (!in_array($activeTab, ['login_reminder', 'start_remind
             <li class="<?php echo $activeTab == 'end_reminder' ? 'active' : '' ?>">
                 <a data-toggle="tab" href="#tab_end_reminder" class="nav-link">
                     Course End Reminder
+                </a>
+            </li>
+            <li class="<?php echo $activeTab == 'courses_reminder' ? 'active' : '' ?>">
+                <a href="index.php?r=alms/coursereminder/show&amp;activeTab=courses_reminder" class="nav-link">
+                    Courses
                 </a>
             </li>
         </ul>
@@ -267,49 +272,71 @@ if (empty($activeTab) || (!in_array($activeTab, ['login_reminder', 'start_remind
                     </div>
                 </div>
             </div>
+
+            <!-- Courses: which courses have reminders, and which intervals they use -->
+            <div class="tab-pane <?php echo $activeTab == 'courses_reminder' ? 'active' : '' ?>" id="tab_courses_reminder">
+                <?php if ($activeTab == 'courses_reminder') {
+                    $typeNames = ['course_login' => 'Login', 'course_start' => 'Start', 'course_end' => 'End'];
+                    $pages = (int) ceil(($coursesTotal ?? 0) / max(1, $perPage));
+                    $pageUrl = function ($n) use ($search) {
+                        return 'index.php?r=alms/coursereminder/show&amp;activeTab=courses_reminder&amp;page=' . (int) $n . '&amp;search=' . urlencode($search);
+                    };
+                    ?>
+                    <h2 class="mb-1">Reminders by course</h2>
+                    <h5 class="mb-3">Switch reminders on or off for a course, and give a course its own intervals. A course that has none of its own uses the default intervals set in the other tabs (login: <?php echo (int) $defaultCounts['course_login']; ?>, start: <?php echo (int) $defaultCounts['course_start']; ?>, end: <?php echo (int) $defaultCounts['course_end']; ?>).</h5>
+                    <form method="get" action="index.php" class="cr-search">
+                        <input type="hidden" name="r" value="alms/coursereminder/show">
+                        <input type="hidden" name="activeTab" value="courses_reminder">
+                        <input type="text" name="search" class="form-control" value="<?php echo htmlspecialchars($search, ENT_QUOTES); ?>" placeholder="Search courses by name or code...">
+                        <button type="submit" class="forma-button">Search</button>
+                    </form>
+                    <div class="cr-table-wrap">
+                        <table class="table table-hover cr-courses">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Course</th>
+                                    <th scope="col">Reminders</th>
+                                    <th scope="col">Intervals</th>
+                                    <th scope="col" class="dt-right"></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <?php foreach ($courses as $c) {
+                                    $own = (int) $c['reminders_custom'] === 1;
+                                    $on = (int) $c['reminders_enabled'] === 1; ?>
+                                    <tr>
+                                        <td><strong><?php echo htmlspecialchars((string) $c['name'], ENT_QUOTES); ?></strong><br><small><?php echo htmlspecialchars((string) $c['code'], ENT_QUOTES); ?></small></td>
+                                        <td><span class="cr-badge <?php echo $on ? 'on' : 'off'; ?>"><?php echo $on ? 'On' : 'Off'; ?></span></td>
+                                        <td>
+                                            <?php if ($own) {
+                                                foreach ($typeNames as $type => $label) {
+                                                    echo '<span class="cr-chip">' . $label . ': ' . (int) ($ownCounts[(int) $c['idCourse']][$type] ?? 0) . '</span> ';
+                                                }
+                                            } else { ?>
+                                                <span class="cr-chip default">Default</span>
+                                            <?php } ?>
+                                        </td>
+                                        <td class="dt-right"><a class="forma-button forma-button-v1" href="index.php?r=alms/coursereminder/course&amp;id=<?php echo (int) $c['idCourse']; ?>"><i data-lucide="bell"></i> Manage</a></td>
+                                    </tr>
+                                <?php } ?>
+                                <?php if (empty($courses)) { ?>
+                                    <tr><td colspan="4">No course found.</td></tr>
+                                <?php } ?>
+                            </tbody>
+                        </table>
+                    </div>
+                    <?php if ($pages > 1) { ?>
+                        <nav class="cr-paging" aria-label="Pages">
+                            <?php if ($page > 1) { ?><a href="<?php echo $pageUrl($page - 1); ?>">&lsaquo; Previous</a><?php } ?>
+                            <span>Page <?php echo (int) $page; ?> of <?php echo $pages; ?> (<?php echo (int) $coursesTotal; ?> courses)</span>
+                            <?php if ($page < $pages) { ?><a href="<?php echo $pageUrl($page + 1); ?>">Next &rsaquo;</a><?php } ?>
+                        </nav>
+                    <?php } ?>
+                <?php } ?>
+            </div>
         </div>
         <div class="nofloat">&nbsp;</div>
     </div>
 </div>
 
-<div class="modal fade" id="intervalModal" tabindex="-1" role="dialog" aria-labelledby="intervalModalTitle" aria-hidden="false" style="background: hsla(0, 0%, 90%, 0.584);">
-    <div class="modal-dialog modal-dialog-centered modal-md p-5" role="document">
-        <div class="modal-content">
-            <div class="modal-header primary-bg secondary-text">
-                <h3 class="modal-title text-center" id="intervalModalTitle">Add/Edit Reminder Interval</h3>
-            </div>
-            <?php echo Form::openForm('intervalForm', 'index.php?r=alms/coursereminder/saveinterval')
-                . Form::openElementSpace(); ?>
-            <div class="modal-body">
-                <input type="hidden" name="interval_id" id="interval_id" value="" />
-                <div class="form-group">
-                    <label for="badgetitle">Reminder Type</label>
-                    <input type="hidden" class="form-control" id="ireminder_type" name="ireminder_type">
-                    <input type="text" class="form-control" id="remindertype" value="" readonly>
-                </div>
-                <div class="row">
-                    <div class="form-group col">
-                        <label for="badgetitle">Days</label>
-                        <input type="text" class="form-control number" id="idays" name="days" value="0">
-                    </div>
-                    <div class="form-group col">
-                        <label for="badgetitle">Hours</label>
-                        <input type="text" class="form-control number" id="ihours" name="hours" value="0" maxlength="2">
-                    </div>
-                    <div class="form-group col">
-                        <label for="badgetitle">Minutes</label>
-                        <input type="text" class="form-control number" id="iminutes" name="minutes" value="00" maxlength="2">
-                    </div>
-                </div>
-                <div id="ierror" class="alert alert-warning hidden" role="alert">Please enter a valid interval (Days, Hours, or Minutes)</div>
-
-            </div>
-            <div class="modal-footer">
-                <button type="submit" id="saveButton" class="forma-button">Save changes</button>
-                <button type="button" class="forma-button forma-button-v1" data-dismiss="modal">Close</button>
-                <div id="loading_div" class="dialog_loading_msg hidden"><span style="float:left;">Processing please wait ...</span></div>
-            </div>
-            <?php echo Form::closeElementSpace() . Form::CloseForm(); ?>
-        </div>
-    </div>
-</div>
+<?php $courseId = 0; include __DIR__ . '/_intervalmodal.php'; ?>

@@ -2936,6 +2936,8 @@ class UserManagerRenderer
     public function getElapsedPasswordMask($platform, $options, $jump_link)
     {
         require_once _base_ . '/lib/lib.form.php';
+        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/templates/modern/assets/vendor_components/sjcl/sjcl.js?v=' . filemtime(_base_ . '/templates/modern/assets/vendor_components/sjcl/sjcl.js'), true, true, 'text/javascript', 'defer');
+        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/templates/modern/assets/js/form-utils.js?v=' . filemtime(_base_ . '/templates/modern/assets/js/form-utils.js'), true, true, 'text/javascript', 'defer');
 
         $lang = FormaLanguage::createInstance('register', $platform);
 
@@ -2963,7 +2965,7 @@ class UserManagerRenderer
         }
 
         $html .= '</ul>' . "\n"
-            . Form::openForm('update_password', $jump_link)
+            . Form::openForm('update_password', $jump_link, false, false, '', ' autocomplete="off" data-encrypt="true" data-password-ids="oldpwd,newpwd,repwd" data-auth-selector="authentic_request_update_password" ')
             . '<div class="form-group row">
           <label for="oldpwd" class="col-sm-2 col-form-label">Your Old Password</label>
           <div class="col-sm-8 col-md-6 col-lg-5">
@@ -3016,6 +3018,8 @@ class UserManagerRenderer
         $idst = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
         $acl_man = \FormaLms\lib\Forma::getAclManager();
         $user_info = $acl_man->getUser($idst, false);
+
+        decryptPostPasswords(['oldpwd', 'newpwd', 'repwd']);
 
         $password = new Password($_POST['oldpwd']);
         if (!$password->verify($user_info[ACL_INFO_PASS])) {

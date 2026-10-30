@@ -57,21 +57,27 @@
 
         const authSelector = form.dataset.authSelector || "authentic_request_login_confirm";
         const usernameId = form.dataset.usernameId || "login_userid";
-        const passwordId = form.dataset.passwordId || "login_pwd";
+        const passwordIds = (form.dataset.passwordIds || form.dataset.passwordId || "login_pwd").split(",").map(id => id.trim());
 
         let authEl = document.getElementById(authSelector);
         if (!authEl) authEl = form.querySelector('input[name="' + authSelector + '"]');
         if (!authEl || !authEl.value) return true;
 
+        // login forms carry a username field; forms with several password fields (password change) do not
         const userEl = document.getElementById(usernameId) || form.querySelector('input[name="' + usernameId + '"]');
-        const pwdEl = document.getElementById(passwordId) || form.querySelector('input[name="' + passwordId + '"]');
-        if (!userEl || !pwdEl) return true;
+        const pwdEls = passwordIds
+            .map(id => document.getElementById(id) || form.querySelector('input[name="' + id + '"]'))
+            .filter(Boolean);
+        if (!pwdEls.length || (!userEl && !form.dataset.passwordIds)) return true;
 
         try {
-            const pwdEnc = window.crypto.subtle
-                ? await encryptField(await deriveKeyFromToken(authEl.value), pwdEl.value)
-                : sjclEncrypt(authEl.value, pwdEl.value);
-            pwdEl.value = pwdEnc.combined;
+            const key = window.crypto.subtle ? await deriveKeyFromToken(authEl.value) : null;
+            for (const pwdEl of pwdEls) {
+                const pwdEnc = key
+                    ? await encryptField(key, pwdEl.value)
+                    : sjclEncrypt(authEl.value, pwdEl.value);
+                pwdEl.value = pwdEnc.combined;
+            }
             ensureHidden(form, "encrypted", "1");
 
             return true;
@@ -90,6 +96,8 @@
 
             form.addEventListener("submit", evt => {
                 evt.preventDefault();
+                // form.submit() drops the clicked button, which handlers check by name
+                if (evt.submitter && evt.submitter.name) ensureHidden(form, evt.submitter.name, evt.submitter.value);
                 // never fall back to sending the password in cleartext
                 handleFormSubmit(form)
                     .then(ok => ok ? form.submit() : alert(INSECURE_MSG))

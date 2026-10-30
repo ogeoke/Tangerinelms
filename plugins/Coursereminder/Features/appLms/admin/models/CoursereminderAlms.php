@@ -89,18 +89,35 @@ class CoursereminderAlms extends Model
         return $reminders;
     }
 
-    public function saveReminderInterval($reminderType, $intervalId, $days, $hours, $mins)
+    /**
+     * Where an interval belongs: the default list shared by the courses (no course) or the own list of one course.
+     */
+    private function courseScope($courseId): string
     {
-        $interval_exists = $this->reminderIntervalExists($reminderType, $intervalId);
+        return empty($courseId) ? ' AND course_id IS NULL ' : ' AND course_id = ' . (int) $courseId . ' ';
+    }
+
+    public function saveReminderInterval($reminderType, $intervalId, $days, $hours, $mins, $courseId = null)
+    {
+        $reminderType = sanitizeData($reminderType);
+        $intervalId = (int) $intervalId;
+        $days = max(0, (int) $days);
+        $hours = max(0, min(23, (int) $hours));
+        $mins = max(0, min(59, (int) $mins));
+        $scope = $this->courseScope($courseId);
         $tenant_query = getTenantQuery('learning_course_reminders_interval');
+
         if (empty($intervalId)) {
-            $intervalId = $this->getReminderIntervalId($reminderType, $days, $hours, $mins);
+            // the same interval is kept once
+            $intervalId = $this->getReminderIntervalId($reminderType, $days, $hours, $mins, $courseId);
         }
+        $interval_exists = $this->reminderIntervalExists($reminderType, $intervalId, $courseId);
 
         if ($interval_exists) {
-            $query = "UPDATE learning_course_reminders_interval SET days = $days, hours = $hours, mins = $mins, updated_at = ". sql_get_current_date() . " WHERE reminder_type = '$reminderType' AND id = $intervalId $tenant_query";
+            $query = "UPDATE learning_course_reminders_interval SET days = $days, hours = $hours, mins = $mins, updated_at = ". sql_get_current_date() . " WHERE reminder_type = '$reminderType' AND id = $intervalId $scope $tenant_query";
         } else {
-            $query = "INSERT INTO learning_course_reminders_interval (reminder_type, days, hours, mins) VALUES ('$reminderType', $days, $hours, $mins)";
+            $courseValue = empty($courseId) ? 'NULL' : (int) $courseId;
+            $query = "INSERT INTO learning_course_reminders_interval (reminder_type, days, hours, mins, course_id) VALUES ('$reminderType', $days, $hours, $mins, $courseValue)";
         }
         $res = sql_query($query);
         if($res && !$interval_exists)
@@ -108,12 +125,12 @@ class CoursereminderAlms extends Model
         return $res ? true : false;
     }
 
-    private function reminderIntervalExists($reminderType, $intervalId) {
+    private function reminderIntervalExists($reminderType, $intervalId, $courseId = null) {
         if (empty($reminderType) || empty($intervalId)) {
             return false;
         }
         $tenant_query = getTenantQuery('learning_course_reminders_interval');
-        $query = "SELECT id FROM learning_course_reminders_interval WHERE reminder_type = '$reminderType' AND id = $intervalId $tenant_query";
+        $query = "SELECT id FROM learning_course_reminders_interval WHERE reminder_type = '$reminderType' AND id = " . (int) $intervalId . $this->courseScope($courseId) . $tenant_query;
         $res = sql_query($query);
 
         if ($res && sql_num_rows($res) > 0) {
@@ -123,9 +140,9 @@ class CoursereminderAlms extends Model
         return false;
     }
 
-    private function getReminderIntervalId($reminderType, $days, $hours, $mins) {
+    private function getReminderIntervalId($reminderType, $days, $hours, $mins, $courseId = null) {
         $tenant_query = getTenantQuery('learning_course_reminders_interval');
-        $query = "SELECT id FROM learning_course_reminders_interval WHERE reminder_type = '$reminderType' AND days = $days AND hours = $hours AND mins = $mins $tenant_query";
+        $query = "SELECT id FROM learning_course_reminders_interval WHERE reminder_type = '$reminderType' AND days = $days AND hours = $hours AND mins = $mins " . $this->courseScope($courseId) . $tenant_query;
         $res = sql_query($query);
 
         if ($res && sql_num_rows($res) > 0) {
@@ -136,11 +153,15 @@ class CoursereminderAlms extends Model
         return 0;
     }
 
-    public function getReminderInterval($reminderType)
+    /**
+     * The intervals of the default list (no course) or the own list of one course.
+     */
+    public function getReminderInterval($reminderType, $courseId = null)
     {
         $intervals = [];
+        $reminderType = sanitizeData($reminderType);
         $tenant_query = getTenantQuery('learning_course_reminders_interval');
-        $query = "SELECT id, reminder_type, days, hours, mins, created_at, updated_at FROM learning_course_reminders_interval WHERE reminder_type = '$reminderType' $tenant_query ORDER BY days ASC, hours ASC, mins ASC";
+        $query = "SELECT id, reminder_type, days, hours, mins, created_at, updated_at FROM learning_course_reminders_interval WHERE reminder_type = '$reminderType' " . $this->courseScope($courseId) . $tenant_query . " ORDER BY days ASC, hours ASC, mins ASC";
         $res = sql_query($query);
         if($res && sql_num_rows($res) > 0){
             while($row = sql_fetch_assoc($res)){
@@ -149,6 +170,81 @@ class CoursereminderAlms extends Model
         }
 
         return $intervals;
+    }
+
+    public function getCourse($courseId)
+    {
+        $courseId = (int) $courseId;
+        if ($courseId <= 0) {
+            return null;
+        }
+        $res = sql_query("SELECT idCourse, code, name, reminders_enabled, reminders_custom FROM learning_course WHERE idCourse = $courseId " . getTenantQuery('learning_course'));
+        if ($res && sql_num_rows($res) > 0) {
+            return sql_fetch_assoc($res);
+        }
+
+        return null;
+    }
+
+    /**
+     * Courses for the overview: name or code search, one page. Returns ['rows' => [...], 'total' => n].
+     */
+    public function getCourses($search = '', $offset = 0, $limit = 25)
+    {
+        $where = ' WHERE 1 = 1 ' . getTenantQuery('learning_course');
+        $search = trim((string) $search);
+        if ($search !== '') {
+            $like = sanitizeData($search);
+            $where .= " AND (name LIKE '%$like%' OR code LIKE '%$like%') ";
+        }
+        $total = 0;
+        $res = sql_query("SELECT COUNT(*) FROM learning_course $where");
+        if ($res) {
+            list($total) = sql_fetch_row($res);
+        }
+        $rows = [];
+        $res = sql_query("SELECT idCourse, code, name, reminders_enabled, reminders_custom FROM learning_course $where ORDER BY name ASC " . sql_get_limit((int) $limit, (int) $offset, true));
+        if ($res) {
+            while ($row = sql_fetch_assoc($res)) {
+                $rows[] = $row;
+            }
+        }
+
+        return ['rows' => $rows, 'total' => (int) $total];
+    }
+
+    /**
+     * How many own intervals each of the given courses has, per type: [courseId => [type => n]].
+     */
+    public function countOwnIntervals(array $courseIds)
+    {
+        $counts = [];
+        $ids = array_filter(array_map('intval', $courseIds));
+        if (empty($ids)) {
+            return $counts;
+        }
+        $res = sql_query('SELECT course_id, reminder_type, COUNT(*) AS n FROM learning_course_reminders_interval WHERE course_id IN (' . implode(',', $ids) . ') ' . getTenantQuery('learning_course_reminders_interval') . ' GROUP BY course_id, reminder_type');
+        if ($res) {
+            while ($row = sql_fetch_assoc($res)) {
+                $counts[(int) $row['course_id']][$row['reminder_type']] = (int) $row['n'];
+            }
+        }
+
+        return $counts;
+    }
+
+    /**
+     * A course uses the default intervals (false) or its own (true).
+     */
+    public function setCourseIntervalMode($courseId, $custom)
+    {
+        $courseId = (int) $courseId;
+        if ($courseId <= 0) {
+            return false;
+        }
+        $res = sql_query('UPDATE learning_course SET reminders_custom = ' . ($custom ? 1 : 0) . " WHERE idCourse = $courseId " . getTenantQuery('learning_course'));
+
+        return $res ? true : false;
     }
 
     public function deleteReminderInterval($intervalId) {

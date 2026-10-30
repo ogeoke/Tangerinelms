@@ -74,7 +74,89 @@ class CoursereminderAlmsController extends AlmsController
             'activeTab' => $this->queryString['activeTab'] ?? 'login_reminder'
         ];
 
+        if ($params['activeTab'] === 'courses_reminder') {
+            $perPage = 25;
+            $page = max(1, (int) ($this->queryString['page'] ?? 1));
+            $search = (string) ($this->queryString['search'] ?? '');
+            $list = $this->model->getCourses($search, ($page - 1) * $perPage, $perPage);
+            $params['courses'] = $list['rows'];
+            $params['coursesTotal'] = $list['total'];
+            $params['page'] = $page;
+            $params['perPage'] = $perPage;
+            $params['search'] = $search;
+            $params['ownCounts'] = $this->model->countOwnIntervals(array_column($list['rows'], 'idCourse'));
+            $params['defaultCounts'] = [];
+            foreach (array_keys(self::REMINDERS_TAB) as $type) {
+                $params['defaultCounts'][$type] = count($this->model->getReminderInterval($type));
+            }
+        }
+
         $this->render('show', $params);
+    }
+
+    /**
+     * The reminders of one course: on or off, default or own intervals, and the own intervals of each type.
+     */
+    public function course()
+    {
+        if (!isAdmin()) {
+            http_response_code(403);
+            echo 'Access denied.';
+            exit;
+        }
+        $courseId = (int) ($this->queryString['id'] ?? 0);
+        $course = $this->model->getCourse($courseId);
+        if (!$course) {
+            Util::jump_to('index.php?r=alms/coursereminder/show&activeTab=courses_reminder&res=err');
+        }
+
+        Util::get_css($this->cssPath, true, true);
+        Util::get_js($this->jsPath, true, true);
+
+        switch (FormaLms\lib\Get::req('res', DOTY_ALPHANUM, '')) {
+            case 'ok': UIFeedback::info(Lang::t('_OPERATION_SUCCESSFUL', 'standard')); break;
+            case 'err': UIFeedback::error(Lang::t('_OPERATION_FAILURE', 'standard')); break;
+        }
+
+        $types = [];
+        foreach (array_keys(self::REMINDERS_TAB) as $type) {
+            $types[$type] = [
+                'default' => $this->model->getReminderInterval($type),
+                'own' => $this->model->getReminderInterval($type, $courseId),
+            ];
+        }
+
+        $this->render('course', ['course' => $course, 'types' => $types]);
+    }
+
+    /**
+     * Saves the choice of a course: reminders on or off, and which intervals it uses (default or own).
+     */
+    public function savecourse()
+    {
+        if (!isAdmin()) {
+            http_response_code(403);
+            echo 'Access denied.';
+            exit;
+        }
+        $courseId = (int) ($this->requestObj['course_id'] ?? 0);
+        $course = $this->model->getCourse($courseId);
+        $ok = false;
+        if ($course) {
+            $enabled = !empty($this->requestObj['reminders_enabled']) ? 1 : 0;
+            $custom = ($this->requestObj['interval_mode'] ?? 'default') === 'own';
+            $ok = $this->model->setCourseReminder($courseId, $enabled) && $this->model->setCourseIntervalMode($courseId, $custom);
+            if ($ok) {
+                \FormaLms\lib\Audit\AuditLog::record('Course Reminder Intervals Choice', [
+                    'summary' => 'Reminders of a course updated',
+                    'event_type' => 'course.reminder_updated',
+                    'category' => 'course',
+                    'resource' => \FormaLms\lib\Audit\AuditLog::course($courseId),
+                    'context' => ['Reminders' => $enabled ? 'on' : 'off', 'Intervals' => $custom ? 'own' : 'default'],
+                ]);
+            }
+        }
+        Util::jump_to('index.php?r=alms/coursereminder/course&id=' . $courseId . '&res=' . ($ok ? 'ok' : 'err'));
     }
 
     public function saveconfig(){
@@ -116,20 +198,28 @@ class CoursereminderAlmsController extends AlmsController
         $days = $this->requestObj['days'];
         $hours = $this->requestObj['hours'];
         $mins = $this->requestObj['minutes'];
+        $courseId = (int) ($this->requestObj['course_id'] ?? 0);
+        $back = $courseId > 0
+            ? 'index.php?r=alms/coursereminder/course&id=' . $courseId
+            : 'index.php?r=alms/coursereminder/show&activeTab=' . (self::REMINDERS_TAB[$reminderType] ?? 'login_reminder');
 
         $res = false;
 
-        if ($this->model->saveReminderInterval($reminderType, $intervalId, $days, $hours, $mins)) {
+        if ($courseId > 0 && !$this->model->getCourse($courseId)) {
+            Util::jump_to($back . '&res=err');
+        }
+
+        if ($this->model->saveReminderInterval($reminderType, $intervalId, $days, $hours, $mins, $courseId)) {
             \FormaLms\lib\Audit\AuditLog::record(empty($intervalId) ? 'Course Reminder Interval Creation' : 'Course Reminder Interval Edit', [
                 'summary' => empty($intervalId) ? 'Course reminder interval added' : 'Course reminder interval updated',
                 'event_type' => empty($intervalId) ? 'course_reminder.interval_created' : 'course_reminder.interval_updated',
                 'category' => 'settings',
                 'resource' => \FormaLms\lib\Audit\AuditLog::resource('course_reminder', null, (string) $reminderType, ['label' => 'Course Reminder']),
-                'context' => ['Days' => (string) $days, 'Hours' => (string) $hours, 'Minutes' => (string) $mins],
+                'context' => ['Days' => (string) $days, 'Hours' => (string) $hours, 'Minutes' => (string) $mins, 'Course' => $courseId > 0 ? (string) $courseId : 'all (default)'],
             ]);
-            Util::jump_to('index.php?r=alms/coursereminder/show&activeTab=' . self::REMINDERS_TAB[$reminderType] . '&res=ok');
+            Util::jump_to($back . '&res=ok');
         } else {
-            Util::jump_to('index.php?r=alms/coursereminder/show&activeTab=' . self::REMINDERS_TAB[$reminderType] . '&res=err');
+            Util::jump_to($back . '&res=err');
         }
     }
 
@@ -140,7 +230,8 @@ class CoursereminderAlmsController extends AlmsController
             exit;
         }
         $intervalId = $this->queryString['id'];
-        $activeTab = $this->queryString['activeTab'];
+        $activeTab = $this->queryString['activeTab'] ?? 'login_reminder';
+        $courseId = (int) ($this->queryString['course'] ?? 0);
 
         $res = false;
 
@@ -151,9 +242,9 @@ class CoursereminderAlmsController extends AlmsController
                 'category' => 'settings',
                 'resource' => \FormaLms\lib\Audit\AuditLog::resource('course_reminder', $intervalId, 'Reminder interval', ['label' => 'Course Reminder']),
             ]);
-            Util::jump_to('index.php?r=alms/coursereminder/show&activeTab=' . $activeTab . '&res=ok');
+            Util::jump_to($courseId > 0 ? 'index.php?r=alms/coursereminder/course&id=' . $courseId . '&res=ok' : 'index.php?r=alms/coursereminder/show&activeTab=' . $activeTab . '&res=ok');
         } else {
-            Util::jump_to('index.php?r=alms/coursereminder/show&activeTab=' . $activeTab . '&res=err');
+            Util::jump_to($courseId > 0 ? 'index.php?r=alms/coursereminder/course&id=' . $courseId . '&res=err' : 'index.php?r=alms/coursereminder/show&activeTab=' . $activeTab . '&res=err');
         }
     }
 

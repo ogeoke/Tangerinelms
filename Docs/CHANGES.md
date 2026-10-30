@@ -7,6 +7,18 @@ One entry for every change made to the platform, **newest first**. It says what 
 Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type of the AI plugins, checked by a test), `plugins/KnowledgeAssistant/PRIVACY.md`, the README of each plugin.
 
 ---
+## 2026-10-30 — Settings: every tab has the look of the Utilities tab
+
+**What.** The Configurations page (Settings) tabs Main Options, User, E-learning, Video Conference, Advanced and API and Authentication used a plain two-column form. Each group of settings (General settings, Password, Register, Debug options, Google, Newsletter, Security related, SSO ...) is now shown like the Utilities tab: a tinted rounded panel (green, blue, sand in turn) with an icon and a title, and the settings in a white card, two to a row on a wide screen and one under the other on a phone. Labels sit above their fields. Nothing about what is saved changed: the same fields, names and Save changes / Cancel buttons. The dark theme takes the colours of the theme.
+
+**Where.** `appCore/models/SettingAdm.php` (`printPageWithElement` writes the panels; new `settingsGroupIcon` picks the icon from the words of the group title), `templates/standard/static/style_override.css` (block "Settings tabs: the same look as the Utilities tab", at the end).
+
+**Database.** None. **Audit log.** No new event. **Texts.** None new (the group titles are the existing ones, no longer in capitals).
+
+**Go-live.** Copy the two files. The stylesheet address changes once a day, so press Ctrl+F5 once.
+
+**Tested.** In the browser (local, https): Main Options, User, Advanced, panels, icons, checkboxes, dropdowns, text areas, Save/Cancel at the bottom; the number of fields in each form is the same as in the page's own tabs (1, 3, 4, 6, 8, 9); phone width (375 px: one column, nothing runs out of the page). **Not tested:** pressing Save changes, the dark theme, the Mail, Domains and other Settings pages (separate screens, not changed), the tabs added by plugins (AI Usage and Limits keep their own look), tenants (cloud) and the SMS tab.
+
 ## 2026-10-30 — People selector: assign to user levels (User, Administrator, Super administrator)
 
 **What.** Wherever the shared people selector lets you choose Groups (for example the people of a certificate group, communications, newsletters), there is now a **Levels** tab next to Users, Groups and Organization Chart. It lists the three user levels (User, Administrator, Super administrator) with the number of people in each; choosing a level chooses all of its people, in the same way as choosing a group. A level is a hidden group of the LMS that holds every person of that level, so the screens that already expand groups into people work without further changes. A screen that offers only Users does not get the tab. A level you chose shows under Levels (not under Groups) when the screen is opened again. The count of a level includes suspended people; the list of people that follows shows only the active ones, as for a group.

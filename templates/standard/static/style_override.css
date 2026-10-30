@@ -10806,3 +10806,19 @@ html body .dataTables_scrollBody table.dataTable:not(.tbl-a):not(.tbl-b) > thead
 }
 html body .dataTables_scrollBody table.dataTable { border-top: 0 !important; border-top-left-radius: 0 !important; border-top-right-radius: 0 !important; }
 html body .dataTables_scrollHead table.dataTable { border-bottom-left-radius: 0 !important; border-bottom-right-radius: 0 !important; margin-bottom: 0 !important; }
+
+/* Settings tabs: the same look as the Utilities tab (tinted group panel, white card, icon). */
+.ut-main.settings-groups { background: transparent; }
+.ut-group.tone-0 { background: #f3f9f5; }
+.ut-group.tone-1 { background: #f1f5fa; }
+.ut-group.tone-2 { background: #fdf8ee; }
+html[data-theme="dark"] .ut-group, body.dark-skin .ut-group { background: var(--theme-surface-alt, rgba(255, 255, 255, .04)); }
+html[data-theme="dark"] .ut-card, body.dark-skin .ut-card { background: var(--theme-surface, #1d2430); border-color: var(--theme-border, rgba(255, 255, 255, .12)); }
+.ut-fields { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px 28px; align-items: start; padding: 18px 20px; }
+.ut-fields > * { min-width: 0; }
+.ut-fields > .form_line_l, .ut-fields > .form_line_l.mb-10 { margin: 0 !important; }
+.ut-fields .form_line_l > p { margin: 0 0 6px; }
+.ut-fields .form_line_l label { font-weight: 600; font-size: .9rem; }
+.ut-fields .form-control, .ut-fields select { width: 100%; max-width: 100%; }
+.ut-fields .form_line_l p, .ut-fields .form_line_l label { float: none; width: auto; display: block; }
+@media (max-width: 575px) { .ut-fields { grid-template-columns: 1fr; padding: 14px; } .ut-group { padding: 12px; } }

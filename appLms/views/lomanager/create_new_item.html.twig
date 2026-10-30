@@ -53,7 +53,7 @@
 					<i data-lucide="x" aria-hidden="true"></i> {{ Lang_translate('_CANCEL') }}
 				</button>
 				<button class="btn createFolder__btn noBorder" type="button">
-					<i data-lucide="check" aria-hidden="true"></i> {{ Lang_translate('_CREATE', 'standard') }}{% for el in lo_types if el.type == 'folder' %} {{ el.title }}{% endfor %}
+					<i data-lucide="check" aria-hidden="true"></i> {{ Lang_translate('_CREATE', 'standard') }}{% for el in lo_types|filter(el => el.type == 'folder') %} {{ el.title }}{% endfor %}
 				</button>
 			</div>
 			<div class="createFolder__input_err hidden"></div>

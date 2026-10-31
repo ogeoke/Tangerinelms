@@ -7,6 +7,7 @@
 // A tour runs on its own the first time a learner opens a page it matches, and only once it was finished or closed
 // (a tour interrupted by leaving the page is offered again). "Start Tour" in the sidebar offers the tour for the
 // current page or the full tour (sidebar tour plus the page tour). Seen flags are `<id>HintSeen_<userId>`, as the old tours stored them.
+// On admin pages (the `.admin-layout` wrapper) the admin tours further down run instead, with the same rules and their own seen flags.
 (function () {
     const cfg = window.LMS_TOUR || {};
     const registry = [];
@@ -135,6 +136,7 @@
 
     registry.push({
         id: 'sidebar',
+        sidebar: true,
         match: () => !!(document.getElementById('lms-menu') || document.querySelector('.sidebar-menu')),
         steps: () => {
             const steps = [];
@@ -272,9 +274,35 @@
     });
 
     // ---------------------------------------------------------------------------------------------------------
+    // Admin area. The admin layout (.admin-layout) runs these instead of the learner tours. Same format and rules,
+    // written for administrators.
+    // ---------------------------------------------------------------------------------------------------------
+    const adminRegistry = [];
+    const isAdminArea = () => !!document.querySelector('.admin-layout');
+    const tours = () => (isAdminArea() ? adminRegistry : registry);
+
+    adminRegistry.push({
+        id: 'adminDashboard',
+        match: () => !!document.querySelector('.admin-dashboard'),
+        steps: () => [
+            step(visible('.dashboard-welcome'), 'Welcome', 'This is the admin dashboard. It shows the whole platform: users, courses, activity and reports.'),
+            step(visible('.dashboard-quick-actions'), 'Quick actions', 'Shortcuts for common tasks, such as creating a user, subscribing a learner to a course or generating a certificate.', { side: 'bottom' }),
+            step(visible('.dashboard-kpis'), 'Totals', 'Users, courses, subscriptions and completions. Each card opens the list behind it.', { side: 'bottom' }),
+            step(lead('#registration-chart', '.dashboard-card'), 'Registrations', 'New user accounts over the period you pick. The dropdown changes the period.'),
+            step(lead('#user-status-chart', '.dashboard-card'), 'User status', 'Active, suspended, inactive and waiting-approval accounts. Online presence is shown separately.'),
+            step(lead('#course-activity-chart', '.dashboard-card'), 'Course activity', 'Enrollments, courses in progress and completions over the period you pick.'),
+            step(lead('.top-courses', 'section'), 'Top courses', 'Enrolled learners compared with the learners who have opened each course. The access rate is the share that has opened it at least once.'),
+            step(lead('.dashboard-table-wrap', 'section'), 'Recent users', 'The newest registrations and their status. View all opens the full user list.'),
+            step(lead('.system-info', 'section'), 'Platform details', 'The platform version, environment and database. In a shared setup, the organisation details appear here instead.'),
+            step(lead('.dashboard-reports .dashboard-panel'), 'Reports', 'Pick a saved report, then view or export it.'),
+            note('That is the admin dashboard', 'Use the menu on the left to manage users, courses and reports.'),
+        ],
+    });
+
+    // ---------------------------------------------------------------------------------------------------------
     // Runner
     // ---------------------------------------------------------------------------------------------------------
-    const byId = (id) => registry.find((t) => t.id === id);
+    const byId = (id) => tours().find((t) => t.id === id);
 
     // ---------------------------------------------------------------------------------------------------------
     // Adapters. Each takes the shared steps and resolves with true when the learner skipped or closed the tour,
@@ -417,25 +445,26 @@
     });
 
     const runAll = async (force, pageOnly) => {
+        const list = tours();
         // Sidebar first, then whichever page tours apply. Each waits for the one before it to end.
-        for (let i = 0; i < registry.length; i++) {
-            const tour = registry[i];
-            if (pageOnly && tour.id === 'sidebar') continue;
+        for (let i = 0; i < list.length; i++) {
+            const tour = list[i];
+            if (pageOnly && tour.sidebar) continue;
             if (!(await run(tour.id, force))) continue;
             // Skipped: the tours still queued for this page are not shown either. Replays leave seen flags alone.
-            if (!force) registry.slice(i + 1).filter((t) => t.match()).forEach((t) => markSeen(t.id));
+            if (!force) list.slice(i + 1).filter((t) => t.match()).forEach((t) => markSeen(t.id));
             break;
         }
     };
 
     // "Start Tour": a page with its own tour asks which one to run; any other page runs the menu and header tour.
     const replay = () => {
-        const hasPageTour = registry.some((t) => t.id !== 'sidebar' && t.match());
+        const hasPageTour = tours().some((t) => !t.sidebar && t.match());
         if (!hasPageTour || !window.Swal) return runAll(true);
 
         return window.Swal.fire({
             title: 'Start a tour',
-            text: 'Take a tour of this page, or of the whole platform including the menu and top bar.',
+            text: 'Take a tour of this page, or of the whole ' + (isAdminArea() ? 'admin area' : 'platform') + ' including the menu and top bar.',
             showDenyButton: true,
             showCancelButton: true,
             confirmButtonColor: getComputedStyle(document.documentElement).getPropertyValue('--color-primary').trim() || '#2e5a27',

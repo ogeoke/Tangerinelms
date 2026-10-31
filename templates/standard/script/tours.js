@@ -281,6 +281,52 @@
     const isAdminArea = () => !!document.querySelector('.admin-layout');
     const tours = () => (isAdminArea() ? adminRegistry : registry);
 
+    // Tools inside a collapsed admin group are hidden, so the step opens every group above its tool first. Groups
+    // nest (group, sub-group, tool). A group's items show when its item has `menu-open`, and `active` highlights it.
+    const openAdminGroups = (selector) => {
+        const el = document.querySelector(selector);
+        for (let li = el && el.closest('li.treeview'); li; li = li.parentElement && li.parentElement.closest('li.treeview')) {
+            li.classList.add('menu-open', 'active');
+        }
+    };
+    const adminToolStep = (selector, title, description) => {
+        const tool = menuStep(selector, title, description);
+        const highlight = tool.onHighlightStarted;
+        tool.onHighlightStarted = () => {
+            openAdminGroups(selector);
+            highlight();
+        };
+        return tool;
+    };
+
+    adminRegistry.push({
+        id: 'adminSidebar',
+        sidebar: true,
+        match: () => !!document.querySelector('.sidebar-menu'),
+        steps: () => {
+            const steps = [];
+            if (menuToggle() && !sidebarIsOpen()) steps.push(openMenuStep());
+
+            steps.push(
+                {
+                    element: menuEntry('.onegov-general-sidebar, .lms-general-sidebar'),
+                    popover: { title: 'Admin menu', description: 'Admin tools are grouped by area. Open a group to see its tools.', side: 'right' },
+                    settle: 400,
+                    onHighlightStarted: () => setTimeout(openSidebar, 0),
+                    onHighlighted: (el, s, opts) => opts.driver.refresh(),
+                },
+                adminToolStep('.sidebar-menu a[href*="adm/usermanagement/show"]', 'Users', 'Find, create and manage user accounts.'),
+                adminToolStep('.sidebar-menu a[href*="alms/course/show"]', 'Courses', 'Create, edit and manage courses.'),
+                adminToolStep('.sidebar-menu a[href*="modname=certificate"]', 'Certificates', 'Create and manage the certificates awarded to learners.'),
+                adminToolStep('.sidebar-menu a[href*="alms/communication/show"]', 'Communications', 'Send messages and announcements to learners.'),
+                adminToolStep('.sidebar-menu a[href*="modname=report"]', 'Reports', 'Build, view and export reports.')
+            );
+
+            return steps;
+        },
+        onDestroyed: closeSidebar,
+    });
+
     adminRegistry.push({
         id: 'adminDashboard',
         match: () => !!document.querySelector('.admin-dashboard'),

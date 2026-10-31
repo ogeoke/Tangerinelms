@@ -303,6 +303,7 @@
         id: 'adminSidebar',
         sidebar: true,
         match: () => !!document.querySelector('.sidebar-menu'),
+        // Walks the menu from top to bottom, then across the top bar icons, the same order as the learner tour.
         steps: () => {
             const steps = [];
             if (menuToggle() && !sidebarIsOpen()) steps.push(openMenuStep());
@@ -319,10 +320,26 @@
                 adminToolStep('.sidebar-menu a[href*="alms/course/show"]', 'Courses', 'Create, edit and manage courses.'),
                 adminToolStep('.sidebar-menu a[href*="modname=certificate"]', 'Certificates', 'Create and manage the certificates awarded to learners.'),
                 adminToolStep('.sidebar-menu a[href*="alms/communication/show"]', 'Communications', 'Send messages and announcements to learners.'),
-                adminToolStep('.sidebar-menu a[href*="modname=report"]', 'Reports', 'Build, view and export reports.')
+                adminToolStep('.sidebar-menu a[href*="modname=report"]', 'Reports', 'Build, view and export reports.'),
+                {
+                    element: visible('.navbar-custom-menu'),
+                    popover: { title: 'Top bar', description: 'Quick controls for your account and the platform sit here.', side: 'bottom', align: 'end' },
+                    onHighlightStarted: closeSidebar,
+                },
+                headerStep('.view-switch-item', 'Learner view', 'Switch to the learner view, where you take courses and see your own progress.'),
+                headerStep('.custom-language-picker', 'Language', 'Choose the language for the platform.'),
+                headerStep('.network-menu', 'Connection', 'Shows whether you are online.'),
+                headerStep('.theme-toggle-item', 'Theme', 'Choose a light, dark or system theme.'),
+                headerStep('.notifications-menu', 'Notifications', 'Alerts about users, courses and reports appear here.'),
+                headerStep('.onegov-app-switcher', 'Your apps', 'Open your 1Gov apps from here.', true),
+                headerStep('.full-screen', 'Full screen', 'Hide the browser chrome for fewer distractions.', false),
+                headerStep('.user-menu', 'Your account', 'Open your profile and sign out from here.'),
+                Object.assign(note('You are all set', 'Replay this tour or the tour for any admin page: open the menu and choose Start Tour under Help & Support.'), {
+                    onHighlightStarted: closeSidebar,
+                })
             );
 
-            return steps;
+            return steps.filter((s) => s.oneGov === undefined || s.oneGov === !!cfg.oneGov);
         },
         onDestroyed: closeSidebar,
     });

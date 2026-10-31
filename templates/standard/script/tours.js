@@ -124,22 +124,21 @@
         onHighlightStarted: closeSidebar,
     });
 
+    // With the menu closed (mobile or collapsed), the user opens it first so the menu is shown in use.
+    const menuToggle = visible('.main-header [data-toggle="push-menu"], .onegov-apps-toggle-box [data-toggle="push-menu"]');
+    const openMenuStep = () => ({
+        element: menuToggle,
+        advanceOnClick: true,
+        popover: { title: 'Open the menu', description: 'Click the menu button to open the sidebar.', showButtons: ['previous', 'close'] },
+        onHighlightStarted: closeSidebar,
+    });
+
     registry.push({
         id: 'sidebar',
         match: () => !!(document.getElementById('lms-menu') || document.querySelector('.sidebar-menu')),
         steps: () => {
             const steps = [];
-            const toggle = visible('.main-header [data-toggle="push-menu"], .onegov-apps-toggle-box [data-toggle="push-menu"]');
-
-            // With the menu closed (mobile or collapsed), the learner opens it first so the menu is shown in use.
-            if (toggle() && !sidebarIsOpen()) {
-                steps.push({
-                    element: toggle,
-                    advanceOnClick: true,
-                    popover: { title: 'Open the menu', description: 'Click the menu button to open the sidebar.', showButtons: ['previous', 'close'] },
-                    onHighlightStarted: closeSidebar,
-                });
-            }
+            if (menuToggle() && !sidebarIsOpen()) steps.push(openMenuStep());
 
             steps.push(
                 {

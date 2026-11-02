@@ -1369,7 +1369,7 @@ class Report extends \ReportPlugin
                         . ' WHERE ' . $query_show_suspended . ' '
                         . ($tenant_id !== null ? ' AND c.tenant_id = ' . $tenant_id . ' ' : '')
                         . ($tenant_id !== null ? ' AND u.tenant_id = ' . $tenant_id . ' ' : '')
-                        . (!empty($group_user) ? ' AND cu.idUser IN ( ' . implode(',', $group_user) . ' ) ' : ' AND 0 ')
+                        . (!empty($group_user) ? ' AND cu.idUser IN ( ' . implode(',', $group_user) . ' ) ' : ' AND 1 = 0 ')
                         . ($filter_allcourses ? '' : 'AND c.idCourse IN (' . implode(',', $filter_courseselection) . ') ')
                         //if($start_time != '') $query_course_user .= " AND cu.date_inscr >= '".$start_time."' ";
                         //if($end_time != '') $query_course_user .= " AND cu.date_inscr <= '".$end_time."' AND cu.level='3' ";
@@ -1383,7 +1383,7 @@ class Report extends \ReportPlugin
                         . ' WHERE ' . $query_show_suspended . ' = 1 '
                         . ($tenant_id !== null ? ' AND c.tenant_id = ' . $tenant_id . ' ' : '')
                         . ($tenant_id !== null ? ' AND u.tenant_id = ' . $tenant_id . ' ' : '')
-                        . (!empty($group_user) ? ' AND cu.idUser IN ( ' . implode(',', $group_user) . ' ) ' : ' AND 0 ')
+                        . (!empty($group_user) ? ' AND cu.idUser IN ( ' . implode(',', $group_user) . ' ) ' : ' AND 1 = 0 ')
                         . ($filter_allcourses ? '' : 'AND c.idCourse IN (' . implode(',', $filter_courseselection) . ') ')
                         . ' ORDER BY ' . $query_order_by;
                 }

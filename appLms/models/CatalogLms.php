@@ -389,7 +389,7 @@ class CatalogLms extends Model
         }
 
         if (count($user_catalogue) == 0 && FormaLms\lib\Get::sett('on_catalogue_empty', 'off') == 'off') {
-            $filter = ' AND 0 '; //query won't return any results with this setting
+            $filter = ' AND 1 = 0 '; //query won't return any results with this setting
         }
 
         $id_cat = FormaLms\lib\Get::req('id_cat', DOTY_INT, 0);

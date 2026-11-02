@@ -250,7 +250,7 @@ class Selector_Course
 
             if (!$all_courses) {
                 if (empty($admin_courses['course'])) {
-                    $query_course .= ' AND 0 ';
+                    $query_course .= ' AND 1 = 0 ';
                 } else {
                     $query_course .= ' AND c.idCourse IN (' . implode(',', $admin_courses['course']) . ') ';
                 }

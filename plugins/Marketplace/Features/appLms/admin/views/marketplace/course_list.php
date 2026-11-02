@@ -1,4 +1,5 @@
 <div id="marketplace">
+  <?php $tab = 'partner'; include __DIR__ . '/_tabs.php'; ?>
   <div class="marketplace-nav">
     <a href="index.php?r=alms/marketplace/<?php echo !is_null($parentName) ? "showSubCategories&path=" . $parentPath : "show" ?>" class="forma-button forma-button-v1" data-hover-effect="none" style="border-radius: 20px;">&#x21fd; <?php echo (!is_null($parentName) ? $parentName : $categoryName) ?></a>
   </div>

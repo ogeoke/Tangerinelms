@@ -28,6 +28,7 @@ class Plugin extends \FormaPlugin
     $permission_org_chart_root = [$acl_manager->getGroupST('/oc_0')];
 
     parent::addSetting('Marketplace', 'on_off', 10, 'on');
+    self::ensureLibrarySettings();
 
     // CORE MENU
     $menu = ['name' => '_MARKET_PLACE', 'idParent' => '2', 'ofPlatform' => 'alms'];
@@ -35,6 +36,29 @@ class Plugin extends \FormaPlugin
     $idMenu = self::addMenu($menu, $menu_under, $permission_godadmin);
 
     self::addRequest('alms', 'marketplace', 'MarketplaceAlmsController', 'MarketplaceAlms');
+  }
+
+  /**
+   * The settings of the free course library: this site publishes the library (off; only Zercom's own site turns it on), new courses are opened to learners at once
+   * (on), and the address that receives the partner invoice requests.
+   */
+  public static function ensureLibrarySettings()
+  {
+    parent::addSetting('marketplace_publisher', 'string', 8, 'off');
+    parent::addSetting('marketplace_auto_publish', 'string', 8, 'on');
+    parent::addSetting('marketplace_request_email', 'string', 255, 'admin@zercomsystems.com');
+  }
+
+  /**
+   * Update to 1.1 (free course library and orders). The tables are in db/<driver>/update.sql, which the Plugin manager imports before this runs; this
+   * adds the settings and makes sure the plugin's request is registered. Safe to run again.
+   */
+  public static function update($pluginName = null, $pluginVersion = null)
+  {
+    self::ensureLibrarySettings();
+    parent::addRequest('alms', 'marketplace', 'MarketplaceAlmsController', 'MarketplaceAlms');
+
+    return true;
   }
 
   public static function uninstall()

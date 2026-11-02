@@ -3,8 +3,8 @@
     <title>Marketplace</title>
     <author>Zercom Systems</author>
     <name>Marketplace</name>
-    <version>1.0</version>
-    <description>Course catalogue marketplace</description>
+    <version>1.1.0</version>
+    <description>Content marketplace: free courses by Tangerine365 and the partner catalogue, with requests that end in your course catalogue</description>
     <category>marketplace</category>
     <icon>store</icon>
 </plugin_manifest>

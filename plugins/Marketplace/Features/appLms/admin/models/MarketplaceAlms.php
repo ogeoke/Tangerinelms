@@ -48,13 +48,14 @@ class MarketplaceAlms extends Model
         'method'  => 'POST',
         'header'  => "Content-Type: application/json\r\n",
         'content' => $payload,
+        'timeout' => 15,
       )
     );
 
     $context  = stream_context_create($opts);
-    $result = file_get_contents($auth_url, false, $context);
-    $get_data = json_decode($result, true);
-    $_SESSION["marketplace_token"] = $get_data["token"];
+    $result = @file_get_contents($auth_url, false, $context);
+    $get_data = $result === false ? null : json_decode($result, true);
+    $_SESSION["marketplace_token"] = is_array($get_data) ? ($get_data["token"] ?? null) : null;
     $_SESSION["marketplace_start"] = time();
   }
 
@@ -82,12 +83,16 @@ class MarketplaceAlms extends Model
           'method'  => 'GET',
           'header'  => "Content-Type: application/json\r\n" .
             "Authorization: Bearer " . $_SESSION['marketplace_token'] . "\r\n",
+          'timeout' => 15,
         )
       );
 
       $context  = stream_context_create($opts);
       $url = $this->endpoint . "/catalogue/categories";
-      $result = file_get_contents($url, false, $context);
+      $result = @file_get_contents($url, false, $context);
+      if ($result === false) {
+        throw new Exception('The partner catalogue did not answer.');
+      }
       $response['result'] = json_decode($result);
     } catch (Exception $e) {
       $response['error'] = true;
@@ -108,13 +113,17 @@ class MarketplaceAlms extends Model
           'method'  => 'GET',
           'header'  => "Content-Type: application/json\r\n" .
             "Authorization: Bearer " . $_SESSION['marketplace_token'] . "\r\n",
+          'timeout' => 15,
         )
       );
 
       $context  = stream_context_create($opts);
       $url = $this->endpoint . "/catalogue/category/" . $path;
 
-      $result = file_get_contents($url, false, $context);
+      $result = @file_get_contents($url, false, $context);
+      if ($result === false) {
+        throw new Exception('The partner catalogue did not answer.');
+      }
       $response['result'] = json_decode($result);
     } catch (Exception $e) {
       $response['error'] = true;
@@ -136,12 +145,16 @@ class MarketplaceAlms extends Model
           'method'  => 'GET',
           'header'  => "Content-Type: application/json\r\n" .
             "Authorization: Bearer " . $_SESSION['marketplace_token'] . "\r\n",
+          'timeout' => 15,
         )
       );
 
       $context  = stream_context_create($opts);
       $url = $this->endpoint . "/catalogue/course/" . $courseID;
-      $result = file_get_contents($url, false, $context);
+      $result = @file_get_contents($url, false, $context);
+      if ($result === false) {
+        throw new Exception('The partner catalogue did not answer.');
+      }
       $response['result'] = json_decode($result);
     } catch (Exception $e) {
       $response['error'] = true;
@@ -152,7 +165,14 @@ class MarketplaceAlms extends Model
   public function insertCourseRequest($data)
   {
     try {
-      $query = "INSERT INTO learning_course_request (course_name, hours_training, durations, price_tag, num_of_users, total, course_id, users_name, request_status) VALUES ('" . $data['course_name'] . "', '" . $data['hours_training'] . "', '" . $data['durations'] . "', " . $data['price_tag'] . ", " . $data['num_of_users'] . ", " . $data['total'] . ", '" . $data['course_id'] . "', '" . $data['users_name'] . "', 0)";
+      $q = static function ($value): string {
+        return "'" . sql_escape_string((string) $value) . "'";
+      };
+      $query = 'INSERT INTO learning_course_request (course_name, hours_training, durations, price_tag, num_of_users, total, course_id, users_name, request_status) VALUES ('
+        . $q(mb_substr((string) ($data['course_name'] ?? ''), 0, 255, 'UTF-8')) . ', ' . $q(mb_substr((string) ($data['hours_training'] ?? ''), 0, 25, 'UTF-8')) . ', '
+        . $q(mb_substr((string) ($data['durations'] ?? ''), 0, 255, 'UTF-8')) . ', ' . (int) ($data['price_tag'] ?? 0) . ', ' . max(1, (int) ($data['num_of_users'] ?? 1)) . ', '
+        . (int) ($data['total'] ?? 0) . ', ' . $q(mb_substr((string) ($data['course_id'] ?? ''), 0, 255, 'UTF-8')) . ', ' . $q(mb_substr((string) ($data['users_name'] ?? ''), 0, 250, 'UTF-8')) . ', 0)';
+
       return sql_query($query);
     } catch (\Throwable $e) {
       return false;

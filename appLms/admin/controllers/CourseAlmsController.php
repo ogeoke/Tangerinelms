@@ -701,7 +701,7 @@ class CourseAlmsController extends AlmsController
                 $reminderActive = ($row['reminders_enabled'] == '1');
 
                 // the bell opens the reminders page of the course (on or off, default or own intervals); the icon shows whether reminders are on
-                $list[$row['idCourse']]['coursereminder'] = '<a href="index.php?r=alms/coursereminder/course&amp;id=' . $row['idCourse'] . '" id="coursereminder_' . $row['idCourse'] . '">' . ($reminderActive ? '<i data-lucide="bell" class="cr-bell-on" title="Course reminders: on. Open the reminders of this course"></i>' : '<i data-lucide="bell" class="cr-bell-off" title="Course reminders: off. Open the reminders of this course"></i>') . '</a>';
+                $list[$row['idCourse']]['coursereminder'] = '<a href="#" data-bs-toggle="modal" data-bs-target="#crCourseModal" data-cr-course="' . $row['idCourse'] . '" id="coursereminder_' . $row['idCourse'] . '">' . ($reminderActive ? '<i data-lucide="bell" class="cr-bell-on" title="Course reminders: on. Open the reminders of this course"></i>' : '<i data-lucide="bell" class="cr-bell-off" title="Course reminders: off. Open the reminders of this course"></i>') . '</a>';
             }
 
         }

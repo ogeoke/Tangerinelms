@@ -28,3 +28,4 @@ html[data-theme="dark"] .cr-warn, body.dark-skin .cr-warn { color: #fdb022; }
 .cr-tabs-card .cr-help { margin: 4px 0 10px; }
 .cr-tabs-card .tab-content { box-shadow: none !important; }
 .cr-tabs-card h3 { margin: 0 0 16px; }
+.cr-interval-form { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--theme-border, #e6ebe8); }

@@ -485,7 +485,7 @@ if ($permissions["subscribe"]) {
             : "");
 }
 
-$this->widget("table", $_table_params);
+if ($pg::is_plugin_active("Coursereminder") && $reminderColumnExists && $permissions["mod"]) { include _base_ . '/plugins/Coursereminder/Features/appLms/admin/views/coursereminder/_coursemodal.php'; } $this->widget("table", $_table_params);
 ?>
 </div>
 <script type="text/javascript">

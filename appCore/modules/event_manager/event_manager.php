@@ -310,15 +310,14 @@ function event_special_view($op)
     $out->add('<div class="std_block">');
 
     if ($op == 'special_save') {
-        $arr_platform = sanitizeData($_POST['platform']);
-        $arr_class = sanitizeData($_POST['class']);
-        $arr_description = sanitizeData($_POST['description']);
+        $arr_platform = array_map('sanitizeData', (array) $_POST['platform']);
+        $arr_class = array_map('sanitizeData', (array) $_POST['class']);
+        $arr_description = array_map('sanitizeData', (array) $_POST['description']);
 
         $arr_recipients = $_POST['recipients'];
         $arr_show_level = $_POST['show_level'];
         $idClass = 0;
         foreach ($arr_platform as $key => $platform) {
-            $platform = sanitizeData($platform);
             $recipient = sanitizeData($arr_recipients[$key]);
             if ($key == 0) {
                 if ($platform != '') {

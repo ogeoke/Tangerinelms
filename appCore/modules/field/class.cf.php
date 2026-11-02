@@ -63,7 +63,7 @@ class Field_Cf extends Field
             $show_on = '';
             if (isset($_POST['show_on_platform'])) {
                 foreach ($_POST['show_on_platform']  as $code) {
-                    $show_on .= $code . ',';
+                    $show_on .= sanitizeData($code) . ',';
                 }
             }
             //control if all is ok
@@ -220,7 +220,7 @@ class Field_Cf extends Field
             //insert other field
             if (isset($_POST['show_on_platform'])) {
                 foreach ($_POST['show_on_platform'] as $code) {
-                    $show_on .= $code . ',';
+                    $show_on .= sanitizeData($code) . ',';
                 }
             }
             //insert other field

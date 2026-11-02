@@ -48,6 +48,27 @@ final class Settings
         return in_array(strtolower(self::get('marketplace_publisher', 'off')), ['on', '1', 'true'], true);
     }
 
+    /**
+     * Whether the person looking may see and use the publishing screens (the free course library and the client sites): this site publishes and the person
+     * is not the administrator of a tenant. A tenant administrator only ever sees the catalogue and the requests.
+     */
+    public static function canPublish(): bool
+    {
+        if (!self::publisher()) {
+            return false;
+        }
+        if (self::$override !== null) {
+            return empty(self::$override['tenant_user']);
+        }
+        try {
+            $user = \FormaLms\lib\FormaUser::getCurrentUser();
+
+            return !($user && $user->isTenantUser());
+        } catch (\Throwable $e) {
+            return false;
+        }
+    }
+
     public static function autoPublish(): bool
     {
         return in_array(strtolower(self::get('marketplace_auto_publish', 'on')), ['on', '1', 'true'], true);

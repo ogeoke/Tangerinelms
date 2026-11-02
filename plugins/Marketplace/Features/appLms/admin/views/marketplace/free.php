@@ -13,11 +13,11 @@ $pageUrl = static function (int $n) use ($q, $category): string {
     <?php if (!$configured) { ?>
         <div class="mp-panel mp-empty">
             <h3>The free course library is not set up on this site yet</h3>
-            <p>Ask Zercom for the library address and your site key, and add them to <code>config.php</code>
+            <p>Ask your Tangerine365 contact for the library address and your site key, and add them to <code>config.php</code>
                 (<code>marketplace_free_endpoint</code>, <code>marketplace_free_siteID</code>, <code>marketplace_free_siteKey</code>).</p>
         </div>
     <?php } else { ?>
-        <p class="mp-note">Free courses made by Tangerine365. One click adds a course to your LMS, ready for your learners.</p>
+        <p class="mp-note">Courses that cost nothing. One click adds a course to your LMS, ready for your learners.</p>
         <form method="get" action="index.php" class="mp-search">
             <input type="hidden" name="r" value="alms/marketplace/free">
             <?php if ($category !== '') { ?><input type="hidden" name="category" value="<?php echo $e($category); ?>"><?php } ?>

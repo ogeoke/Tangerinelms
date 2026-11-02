@@ -1,5 +1,5 @@
 <div id="marketplace">
-  <?php $tab = 'partner'; include __DIR__ . '/_tabs.php'; ?>
+  <?php $tab = 'paid'; include __DIR__ . '/_tabs.php'; ?>
 
   <?php echo getTitleArea("Content Marketplace"); ?>
 

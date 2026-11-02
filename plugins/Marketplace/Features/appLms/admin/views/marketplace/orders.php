@@ -11,10 +11,10 @@ $post = static function (string $action, int $id, string $label, string $class =
 ?>
 <div id="marketplace" class="mp">
     <?php include __DIR__ . '/_tabs.php'; ?>
-    <p class="mp-note">Every course you asked for: a free course of the library goes to your catalogue by itself; a partner course waits for its payment and package.</p>
+    <p class="mp-note">Every course you asked for: a free course goes to your catalogue by itself; a paid course waits for its payment and package.</p>
 
     <?php if (!$orders) { ?>
-        <div class="mp-panel mp-empty"><h3>Nothing requested yet</h3><p>Add a <a href="index.php?r=alms/marketplace/free">free course</a> or ask for a <a href="index.php?r=alms/marketplace/show">partner course</a>.</p></div>
+        <div class="mp-panel mp-empty"><h3>Nothing requested yet</h3><p>Add a <a href="index.php?r=alms/marketplace/free">free course</a> or ask for a <a href="index.php?r=alms/marketplace/show">paid course</a>.</p></div>
     <?php } else { ?>
         <div class="mp-panel mp-table-wrap">
             <table class="mp-table">
@@ -27,7 +27,7 @@ $post = static function (string $action, int $id, string $label, string $class =
                         <td><strong><?php echo $e($o['title']); ?></strong>
                             <?php if ($o['source'] === 'partner' && $o['num_users'] !== null) { ?><br><small class="mp-note"><?php echo (int) $o['num_users']; ?> users, total $<?php echo $e(number_format((float) $o['price'], 0)); ?></small><?php } ?>
                         </td>
-                        <td><span class="mp-badge"><?php echo $o['source'] === 'free' ? 'Free course' : 'Partner course'; ?></span></td>
+                        <td><span class="mp-badge"><?php echo $o['source'] === 'free' ? 'Free course' : 'Paid course'; ?></span></td>
                         <td>
                             <?php if ($status === 'failed') { ?>
                                 <span class="mp-badge is-bad">Could not be added</span>

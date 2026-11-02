@@ -159,6 +159,10 @@ $this->widget('table', [
                                 if (FormaLms\lib\Get::sett('paypal_mail', '') !== '') {
                                     $body .= '<br/><br/>'
                                             . '<a href="javascript:;" onclick="makeOrderPaypal();">' . FormaLms\lib\Get::img('standard/PayPal.gif') . ' ' . Lang::t('_PAY_WITH_PAYPAL', 'cart') . '</a>';
+                                }
+                                foreach (($gateways ?? []) as $gateway_code => $gateway_label) {
+                                    $body .= '<br/><br/>'
+                                            . '<a href="javascript:;" onclick="makeOrderGateway(&quot;' . $gateway_code . '&quot;);">' . Lang::t('_PAY_WITH_GATEWAY', 'cart') . ' ' . $gateway_label . '</a>';
                                 }//'<a class="ico-wt-sprite subs_add" href="javascript:;" onclick="makeOrderPaypal();"><span class="order_now">'.Lang::t('_PAY_WITH_PAYPAL', 'cart').'</span></a>';
                             echo $body;
                     ?>';
@@ -214,6 +218,34 @@ $this->widget('table', [
 											{
 
 											}
+										});
+	}
+
+	function makeOrderGateway(gateway)
+	{
+		YAHOO.util.Connect.asyncRequest("POST", 'ajax.server.php?r=cart/makeOrder&',
+										{
+											success: function(o)
+											{
+												var res = YAHOO.lang.JSON.parse(o.responseText);
+												if (res.success)
+												{
+													window.location = res.link.replace('r=cart/show', 'r=cart/gatewayStart') + '&gateway=' + encodeURIComponent(gateway);
+												}
+												else
+												{
+													var div_feedback = YAHOO.util.Dom.get('feedback');
+													if(!div_feedback)
+													{
+														div_feedback = document.createElement('div');
+														div_feedback.id = 'feedback';
+														div_feedback.className = 'container-feedback';
+														document.body.appendChild(div_feedback);
+													}
+													div_feedback.innerHTML = res.message;
+												}
+											},
+											failure: function() {}
 										});
 	}
 

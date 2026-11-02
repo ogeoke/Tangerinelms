@@ -399,7 +399,7 @@ class MarketplaceAlmsController extends AlmsController
   /** The publisher screens exist only on the site that publishes the library (setting marketplace_publisher = on). */
   private function needPublisher(): void
   {
-    if (!\Plugin\Marketplace\Support\Settings::publisher()) {
+    if (!\Plugin\Marketplace\Support\Settings::canPublish()) {
       $this->flash(false, 'This site does not publish the free course library.');
       Util::jump_to('index.php?r=alms/marketplace/orders');
     }

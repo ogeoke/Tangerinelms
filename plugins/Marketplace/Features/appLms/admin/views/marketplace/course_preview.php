@@ -1,5 +1,5 @@
 <div id="marketplace">
-  <?php $tab = 'partner'; include __DIR__ . '/_tabs.php'; ?>
+  <?php $tab = 'paid'; include __DIR__ . '/_tabs.php'; ?>
 
   <div class="marketplace-nav">
     <a href="index.php?r=alms/marketplace/showCourseList&path=<?php echo $parentPath . "&parentName=$topParentName" . "&parentPath=$topParentPath" ?>" class="forma-button forma-button-v1" data-hover-effect="none">&#x21fd; <?php echo $parentName ?></a>

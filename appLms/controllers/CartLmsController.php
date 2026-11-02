@@ -93,7 +93,102 @@ class CartLmsController extends LmsController
             $this->session->save();
         }
 
-        $this->render('show', ['total_price' => $total_price, 'paypal_url' => $this->getPaypalUrl()]);
+        $this->render('show', ['total_price' => $total_price, 'paypal_url' => $this->getPaypalUrl(), 'gateways' => \FormaLms\lib\Payments\Gateway::enabled()]);
+    }
+
+    /**
+     * Pay an order (already made by makeOrder) with Paystack or Flutterwave: ask the gateway for its payment page and send the learner there. The amount is
+     * the one of the order in the database.
+     */
+    public function gatewayStart()
+    {
+        $gateway = (string) FormaLms\lib\Get::req('gateway', DOTY_STRING, '');
+        $id_trans = FormaLms\lib\Get::req('id_transaction', DOTY_INT, 0);
+        $cart_id = FormaLms\lib\Get::gReq('cart', DOTY_MIXED, 0);
+
+        if (!$this->checkCartTransaction($id_trans, $cart_id)) {
+            Util::jump_to('index.php?r=cart/show&error=1');
+        }
+        require_once _lms_ . '/admin/models/TransactionAlms.php';
+        $info = (new TransactionAlms())->getTransactionInfo($id_trans);
+        $user = $this->acl_man->getUser(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), false);
+        if (empty($info['product']) || (int) $info['id_user'] !== (int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()) {
+            Util::jump_to('index.php?r=cart/show&error=1');
+        }
+        $total = 0;
+        foreach ($info['product'] as $product) {
+            $total += $product['price'];
+        }
+
+        $return = FormaLms\lib\Get::site_url() . _folder_lms_ . '/index.php?r=cart/gatewayReturn&gateway=' . urlencode($gateway);
+        $answer = \FormaLms\lib\Payments\Gateway::start($gateway, (int) $id_trans, (float) $total, (string) ($user[5] ?? ''), trim(($user[2] ?? '') . ' ' . ($user[3] ?? '')), $return);
+        if (!$answer['ok']) {
+            \FormaLms\lib\Audit\AuditLog::record('Online payment could not start', [
+                'summary' => 'The payment page of ' . $gateway . ' could not be opened',
+                'event_type' => 'payment.gateway_failed',
+                'category' => 'payment',
+                'result' => \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+                'resource' => \FormaLms\lib\Audit\AuditLog::resource('transaction', $id_trans, null, ['label' => 'Transaction']),
+            ]);
+            Util::jump_to('index.php?r=cart/show&error=1');
+        }
+        Util::jump_to($answer['url']);
+    }
+
+    /** The learner comes back from the payment page: the gateway is asked what happened (the address of the browser proves nothing). */
+    public function gatewayReturn()
+    {
+        $gateway = (string) FormaLms\lib\Get::req('gateway', DOTY_STRING, '');
+        // Paystack sends "reference" (and "trxref"), Flutterwave "tx_ref"
+        $reference = (string) (FormaLms\lib\Get::req('reference', DOTY_STRING, '') ?: FormaLms\lib\Get::req('tx_ref', DOTY_STRING, ''));
+
+        $result = $this->confirmGatewayPayment($gateway, $reference);
+        Util::jump_to('index.php?r=cart/show' . ($result['paid'] ? '&ok=1' : '&error=1'));
+    }
+
+    /**
+     * The payment of an order was made? Ask the gateway, and when it was paid in full open the courses of the order. Safe to call twice (the return of the
+     * learner and the webhook both do): courses already opened are left alone.
+     *
+     * @return array ['paid' => bool, 'error' => string]
+     */
+    public function confirmGatewayPayment(string $gateway, string $reference): array
+    {
+        $id_trans = \FormaLms\lib\Payments\Gateway::transactionFromReference($reference);
+        if ($id_trans === null) {
+            return ['paid' => false, 'error' => 'Unknown payment.'];
+        }
+        require_once _lms_ . '/admin/models/TransactionAlms.php';
+        $trman = new TransactionAlms();
+        $info = $trman->getTransactionInfo($id_trans);
+        if (empty($info['product'])) {
+            return ['paid' => false, 'error' => 'Unknown order.'];
+        }
+        $total = 0;
+        $to_activate = [];
+        foreach ($info['product'] as $prod) {
+            $total += $prod['price'];
+            if ($prod['activated'] == 0) {
+                $to_activate[$prod['id_course'] . '_' . $prod['id_date'] . '_' . $prod['id_edition']] = '1';
+            }
+        }
+
+        $check = \FormaLms\lib\Payments\Gateway::verify($gateway, $reference, (float) $total);
+        if (!$check['paid']) {
+            return ['paid' => false, 'error' => $check['error']];
+        }
+        if (!empty($to_activate)) {
+            $trman->saveTransaction($to_activate, $id_trans, $info['id_user'], true);
+            \FormaLms\lib\Audit\AuditLog::record('Online payment confirmed', [
+                'summary' => 'Order paid with ' . $gateway . ': the courses were opened',
+                'event_type' => 'payment.gateway_confirmed',
+                'category' => 'payment',
+                'resource' => \FormaLms\lib\Audit\AuditLog::resource('transaction', $id_trans, null, ['label' => 'Transaction']),
+                'context' => ['Payment method' => $gateway, 'Total price' => $total],
+            ]);
+        }
+
+        return ['paid' => true, 'error' => ''];
     }
 
     public function paypalNotifyTask()
@@ -118,7 +213,7 @@ class CartLmsController extends LmsController
 
         // post back to PayPal system to validate
         // use of HTTP/1.1 protocol as requested by paypal since 13-10-2013
-        $header .= "POST /cgi-bin/webscr HTTP/1.1\r\n";
+        $header = "POST /cgi-bin/webscr HTTP/1.1\r\n";
         $header .= "Content-Type: application/x-www-form-urlencoded\r\n";
         $header .= 'Host: ' . $url_parsed['host'] . "\r\n";
         $header .= 'Content-Length: ' . strlen($req) . "\r\n";

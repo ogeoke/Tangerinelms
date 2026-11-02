@@ -1,15 +1,15 @@
 <?php
 /*
- * The tabs of the Content Marketplace and the message of the last action. Include it with $tab set to the open tab (free, partner, orders, library, sites)
+ * The tabs of the Content Marketplace and the message of the last action. Include it with $tab set to the open tab (free, paid, orders, library, sites)
  * and, when there is one, $flash (['ok' => bool, 'message' => string]).
  */
 $tab = $tab ?? 'free';
 $tabs = [
-    'free' => ['index.php?r=alms/marketplace/free', 'Free courses by Tangerine365'],
-    'partner' => ['index.php?r=alms/marketplace/show', 'Partner catalogue'],
+    'free' => ['index.php?r=alms/marketplace/free', 'Free courses'],
+    'paid' => ['index.php?r=alms/marketplace/show', 'Paid courses'],
     'orders' => ['index.php?r=alms/marketplace/orders', 'My requests'],
 ];
-if (\Plugin\Marketplace\Support\Settings::publisher()) {
+if (\Plugin\Marketplace\Support\Settings::canPublish()) {
     $tabs['library'] = ['index.php?r=alms/marketplace/library', 'Free course library (publish)'];
     $tabs['sites'] = ['index.php?r=alms/marketplace/sites', 'Client sites'];
 }

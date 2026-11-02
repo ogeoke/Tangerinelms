@@ -51,7 +51,8 @@
 .mp-step.is-done { background: var(--color-primary, #0a7b4f); }
 .mp-step.is-now { background: #f79009; }
 .mp-step.is-bad { background: #d92d20; }
-.mp-step-labels { display: flex; justify-content: space-between; font-size: .72rem; color: #667085; min-width: 230px; }
+.mp-step-labels { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 4px; font-size: .72rem; line-height: 1.2; color: #667085; min-width: 230px; }
+.mp-step-labels span { text-align: center; }
 
 html[data-theme="dark"] .mp-card, html[data-theme="dark"] .mp-panel, body.dark-skin .mp-card, body.dark-skin .mp-panel { background: var(--theme-surface, #1d2430); border-color: var(--theme-border, rgba(255,255,255,.12)); }
 html[data-theme="dark"] .mp-tabs a, body.dark-skin .mp-tabs a { background: transparent; }

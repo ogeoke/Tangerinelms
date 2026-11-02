@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class Module_Scorm extends LmsModule
 {
@@ -23,6 +23,6 @@ class Module_Scorm extends LmsModule
 
     public function loadBody()
     {
-        include \FormaLms\lib\Forma::inc(_lms_ . '/modules/scorm/scorm.php');
+        include \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/scorm/scorm.php');
     }
 }

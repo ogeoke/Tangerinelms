@@ -51,7 +51,7 @@
                                 $disableEdit = 'disabled'; //'disabled';
                                 $editUrl = 'index.php?r=lms/jitsimeet/show&idMeeting=' . $meetingInfo['meeting_id'];
                                 $assignUserUrl = 'index.php?r=adm/userselector/show&id=' . $meetingInfo['meeting_id'] . '&instance=jitsimeet&load=1';
-                                $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+                                $currentUser = \Tangerine365\lib\Tangerine365User::getCurrentUser();
                                 $meetingAdm = false;
                                 if (($currentUser->getUserLevelId() == ADMIN_GROUP_GODADMIN || $currentUser->getIdst() == $meetingInfo['created_by'])) {
                                     $meetingAdm = true;
@@ -116,7 +116,7 @@
                                 $deleteUrl = '#';
                                 $disableEdit = ''; //'disabled';
                                 $editUrl = '#';
-                                $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+                                $currentUser = \Tangerine365\lib\Tangerine365User::getCurrentUser();
                                 $meetingAdm = false;
                                 if (($currentUser->getUserLevelId() == ADMIN_GROUP_GODADMIN || $currentUser->getIdst() == $meetingInfo['created_by'])) {
                                     $meetingAdm = true;

@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /*
  * @package course management
@@ -22,16 +22,16 @@ defined('IN_FORMA') or exit('Direct access is forbidden.');
  *
  */
 
-if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
     exit('You can\'t access');
 }
 
 require_once _adm_ . '/lib/lib.permission.php';
 
-$op = FormaLms\lib\Get::req('op', DOTY_ALPHANUM, '');
+$op = Tangerine365\lib\Get::req('op', DOTY_ALPHANUM, '');
 switch ($op) {
     case 'getuserprofile':
-        $lang = FormaLanguage::createInstance('standard', 'framework');
+        $lang = Tangerine365Language::createInstance('standard', 'framework');
 
 
         require_once _base_ . '/lib/lib.user_profile.php';

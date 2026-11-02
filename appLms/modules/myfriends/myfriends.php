@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /*
  * @author Fabio Pirovano
@@ -21,7 +21,7 @@ defined('IN_FORMA') or exit('Direct access is forbidden.');
  * ( editor = Eclipse 3.2.0[phpeclipse,subclipse,GEF,EMF], tabwidth = 4, font = Courier New )
  */
 
-if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
     exit('You can\'t access');
 }
 
@@ -32,10 +32,10 @@ function myfriends(&$url)
     require_once _adm_ . '/lib/lib.myfriends.php';
     require_once _base_ . '/lib/lib.table.php';
 
-    $lang = FormaLanguage::createInstance('myfriends', 'lms');
-    $acl_man = \FormaLms\lib\Forma::getAclManager();
+    $lang = Tangerine365Language::createInstance('myfriends', 'lms');
+    $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
-    $my_fr = new MyFriends(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+    $my_fr = new MyFriends(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
 
     $users_info = $my_fr->getFriendsList(false, false, false);
 
@@ -93,10 +93,10 @@ function approveuser(&$url)
     require_once _adm_ . '/lib/lib.myfriends.php';
     require_once _base_ . '/lib/lib.table.php';
 
-    $lang = FormaLanguage::createInstance('myfriends', 'lms');
-    $acl_man = \FormaLms\lib\Forma::getAclManager();
+    $lang = Tangerine365Language::createInstance('myfriends', 'lms');
+    $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
-    $my_fr = new MyFriends(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+    $my_fr = new MyFriends(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
 
     if (isset($_GET['id_friend'])) {
         switch ($_GET['action']) {
@@ -108,11 +108,11 @@ function approveuser(&$url)
             case '0': $my_fr->refuseFriend($_GET['id_friend']); break;
         }
         if (in_array((string) $_GET['action'], ['0', '1', '2'], true)) {
-            \FormaLms\lib\Audit\AuditLog::record('Friend Request Answer', [
+            \Tangerine365\lib\Audit\AuditLog::record('Friend Request Answer', [
                 'summary' => (string) $_GET['action'] === '0' ? 'Friend request refused' : 'Friend request approved',
                 'event_type' => (string) $_GET['action'] === '0' ? 'friend.refused' : 'friend.approved',
                 'category' => 'friend',
-                'resource' => \FormaLms\lib\Audit\AuditLog::user((int) $_GET['id_friend']),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::user((int) $_GET['id_friend']),
             ]);
         }
     }
@@ -161,9 +161,9 @@ function searchUser(&$url)
     require_once _base_ . '/lib/lib.form.php';
     require_once _adm_ . '/lib/lib.myfriends.php';
 
-    $lang = FormaLanguage::createInstance('myfriends', 'lms');
-    $my_fr = new MyFriends(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
-    $acl_man = \FormaLms\lib\Forma::getAclManager();
+    $lang = Tangerine365Language::createInstance('myfriends', 'lms');
+    $my_fr = new MyFriends(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
+    $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
     $GLOBALS['page']->add(
         getTitleArea([$url->getUrl() => $lang->def('_MY_FRIENDS'), $lang->def('_SEARCH_USER')], 'myfriends')
@@ -171,12 +171,12 @@ function searchUser(&$url)
 
     if (isset($_POST['send'])) {
         $auditFriendAdded = $my_fr->addFriend($_POST['id_friend'], MF_WAITING, $_POST['request']);
-        \FormaLms\lib\Audit\AuditLog::record('Friend Request Sent', [
+        \Tangerine365\lib\Audit\AuditLog::record('Friend Request Sent', [
             'summary' => $auditFriendAdded ? 'Friend request sent' : 'Friend request could not be sent',
             'event_type' => 'friend.requested',
             'category' => 'friend',
-            'result' => $auditFriendAdded ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
-            'resource' => \FormaLms\lib\Audit\AuditLog::user((int) $_POST['id_friend']),
+            'result' => $auditFriendAdded ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+            'resource' => \Tangerine365\lib\Audit\AuditLog::user((int) $_POST['id_friend']),
         ]);
         if ($auditFriendAdded) {
             Util::jump_to($url->getUrl('result=ok_del'));
@@ -228,7 +228,7 @@ function searchUser(&$url)
         } else {
             require_once _base_ . '/lib/lib.user_profile.php';
 
-            if (\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() != $finded_user[ACL_INFO_IDST]) {
+            if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() != $finded_user[ACL_INFO_IDST]) {
                 $GLOBALS['page']->add('<p class="confirm_friend">'
                     . '<a href="' . $url->getUrl('op=searchuser&id_friend=' . $finded_user[ACL_INFO_IDST] . '') . '">' . $lang->def('_ADD_TO_MY_FIREND') . '</a>'
                     . '</p>', 'content');
@@ -248,8 +248,8 @@ function delfriend(&$url)
 
     require_once _adm_ . '/lib/lib.myfriends.php';
 
-    $lang = FormaLanguage::createInstance('myfriends', 'lms');
-    $my_fr = new MyFriends(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+    $lang = Tangerine365Language::createInstance('myfriends', 'lms');
+    $my_fr = new MyFriends(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
     $id_friend = importVar('id_friend', true, 0);
 
     $GLOBALS['page']->add(
@@ -258,12 +258,12 @@ function delfriend(&$url)
 
     if (isset($_GET['confirm'])) {
         $auditFriendRemoved = $my_fr->delFriend($id_friend);
-        \FormaLms\lib\Audit\AuditLog::record('Friend Removal', [
+        \Tangerine365\lib\Audit\AuditLog::record('Friend Removal', [
             'summary' => $auditFriendRemoved ? 'Friend removed' : 'Friend could not be removed',
             'event_type' => 'friend.removed',
             'category' => 'friend',
-            'result' => $auditFriendRemoved ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
-            'resource' => \FormaLms\lib\Audit\AuditLog::user((int) $id_friend),
+            'result' => $auditFriendRemoved ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+            'resource' => \Tangerine365\lib\Audit\AuditLog::user((int) $id_friend),
         ]);
         if ($auditFriendRemoved) {
             Util::jump_to($url->getUrl('result=ok_del'));
@@ -274,7 +274,7 @@ function delfriend(&$url)
     if ($ui == false) {
         $GLOBALS['page']->add(getErrorUi($lang->def('_INVALID_FRIEND')));
     } else {
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $ui = current($ui);
         $GLOBALS['page']->add(
             getDeleteUi($lang->def('_AREYOUSURE'),

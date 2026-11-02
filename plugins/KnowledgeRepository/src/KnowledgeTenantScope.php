@@ -10,7 +10,7 @@
 
 namespace Plugin\KnowledgeRepository;
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * Which knowledge the person making the request may see and change on a multi-tenant (cloud) installation.
@@ -310,7 +310,7 @@ final class KnowledgeTenantScope
             return self::$viewer;
         }
         try {
-            $user = \FormaLms\lib\FormaUser::getCurrentUser();
+            $user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
         } catch (\Throwable $e) {
             $user = null;
         }
@@ -330,7 +330,7 @@ final class KnowledgeTenantScope
         }
         $tenant = self::isCloud() ? \TenantContext::getTenantIdForUser($userId) : null;
         $tenant = $tenant !== null && (int)$tenant > 0 ? (int)$tenant : null;
-        $level = \FormaLms\lib\Forma::getAclManager()->getUserLevelId($userId);
+        $level = \Tangerine365\lib\Tangerine365::getAclManager()->getUserLevelId($userId);
 
         return ['tenant' => $tenant, 'platformAdmin' => $tenant === null && $level === ADMIN_GROUP_GODADMIN];
     }

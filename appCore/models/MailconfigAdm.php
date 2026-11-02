@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 
 class MailconfigAdm extends Model
@@ -70,7 +70,7 @@ class MailconfigAdm extends Model
     public function __construct()
     {
         parent::__construct();
-        $this->db = \FormaLms\db\DbConn::getInstance();
+        $this->db = \Tangerine365\db\DbConn::getInstance();
     }
 
 
@@ -159,7 +159,7 @@ class MailconfigAdm extends Model
                 '[fields]' => implode(',', $missingFields),
             ]);
 
-            \FormaLms\lib\Forma::addError($errorMessage);
+            \Tangerine365\lib\Tangerine365::addError($errorMessage);
             $output['error'] = true;
         }
         $blankKeys = [];
@@ -181,7 +181,7 @@ class MailconfigAdm extends Model
                 '[fields]' => implode(',', $blankFields),
             ]);
 
-            \FormaLms\lib\Forma::addError($errorMessage);
+            \Tangerine365\lib\Tangerine365::addError($errorMessage);
             $output['error'] = true;
         }
 

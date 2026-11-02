@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * @author   Giovanni Derks <virtualdarkness[AT]gmail-com>
@@ -107,7 +107,7 @@ class WikiRevisionManager extends RevisionManager
 
                 ++$data_info['data_tot'];
 
-                $acl_manager = \FormaLms\lib\Forma::getAclManager();
+                $acl_manager = \Tangerine365\lib\Tangerine365::getAclManager();
                 $user_info = $acl_manager->getUser($author);
                 $data_info['user'][$author] = $acl_manager->relativeId($user_info[$author][ACL_INFO_USERID]);
             }

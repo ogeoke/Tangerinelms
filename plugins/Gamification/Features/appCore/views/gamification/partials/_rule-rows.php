@@ -1,5 +1,5 @@
 <?php
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 // Reward rule rows, from RulePresenter::rows() (real rules of the tenant).
 // Rendered with the page and again for the JSON answer of every Rules
 // write. Needs $rules.

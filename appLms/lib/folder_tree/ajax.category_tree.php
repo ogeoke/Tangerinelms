@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once _lms_ . '/lib/category/class.categorytree.php';
 $treecat = new Categorytree();
@@ -19,19 +19,19 @@ $treecat = new Categorytree();
 require_once _base_ . '/lib/lib.json.php';
 $json = new Services_JSON();
 
-$session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+$session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
 
 //checkPerm('view', true, 'course', 'lms');
 
 require_once _lms_ . '/lib/folder_tree/lib.category_tree.php';
 
 // Resolve the requested action
-$command = FormaLms\lib\Get::req('command', DOTY_STRING, false);
+$command = Tangerine365\lib\Get::req('command', DOTY_STRING, false);
 switch ($command) {
     case 'expand':
-        $lang = &FormaLanguage::CreateInstance('course', 'lms');
-        $node_id = FormaLms\lib\Get::req('node_id', DOTY_INT, 0);
-        $initial = FormaLms\lib\Get::req('initial', DOTY_INT, 0);
+        $lang = &Tangerine365Language::CreateInstance('course', 'lms');
+        $node_id = Tangerine365\lib\Get::req('node_id', DOTY_INT, 0);
+        $initial = Tangerine365\lib\Get::req('initial', DOTY_INT, 0);
 
 //$initial = 0;
         $result = [];
@@ -96,8 +96,8 @@ switch ($command) {
      break;
 
     case 'modify':
-        $node_id = FormaLms\lib\Get::req('node_id', DOTY_INT, 0);
-        $new_name = FormaLms\lib\Get::req('name', DOTY_STRING, false);
+        $node_id = Tangerine365\lib\Get::req('node_id', DOTY_INT, 0);
+        $new_name = Tangerine365\lib\Get::req('name', DOTY_STRING, false);
 
         $result = ['success' => false];
         if ($new_name !== false) {
@@ -110,8 +110,8 @@ switch ($command) {
      break;
 
     case 'create':
-        $node_id = FormaLms\lib\Get::req('node_id', DOTY_INT, false);
-        $node_name = FormaLms\lib\Get::req('name', DOTY_STRING, false); //no multilang required for categories
+        $node_id = Tangerine365\lib\Get::req('node_id', DOTY_INT, false);
+        $node_name = Tangerine365\lib\Get::req('name', DOTY_STRING, false); //no multilang required for categories
 
         $result = [];
         if ($node_id === false) {
@@ -138,22 +138,22 @@ switch ($command) {
      break;
 
     case 'delete':
-        $node_id = FormaLms\lib\Get::req('node_id', DOTY_INT, 0);
+        $node_id = Tangerine365\lib\Get::req('node_id', DOTY_INT, 0);
 
         $result = ['success' => $treecat->deleteTreeById($node_id)];
         aout($json->encode($result));
      break;
 
     case 'movefolder':
-        $src = FormaLms\lib\Get::req('src', DOTY_INT, 0);
-        $dest = FormaLms\lib\Get::req('dest', DOTY_INT, 0);
+        $src = Tangerine365\lib\Get::req('src', DOTY_INT, 0);
+        $dest = Tangerine365\lib\Get::req('dest', DOTY_INT, 0);
 
         $result = ['success' => $treecat->move($src, $dest)];
         aout($json->encode($result));
      break;
 
     case 'options':
-        $node_id = FormaLms\lib\Get::req('node_id', DOTY_INT, 0);
+        $node_id = Tangerine365\lib\Get::req('node_id', DOTY_INT, 0);
         //get properties from DB
 
         $count = $treecat->getChildrenCount($node_id);

@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class PrivacypolicyAdm extends Model
 {
@@ -20,8 +20,8 @@ class PrivacypolicyAdm extends Model
 
     public function __construct()
     {
-        $this->db = \FormaLms\db\DbConn::getInstance();
-        $this->acl_man = \FormaLms\lib\Forma::getAclManager();;
+        $this->db = \Tangerine365\db\DbConn::getInstance();
+        $this->acl_man = \Tangerine365\lib\Tangerine365::getAclManager();;
         parent::__construct();
     }
 
@@ -42,7 +42,7 @@ class PrivacypolicyAdm extends Model
         }
 
         $startIndex = (isset($pagination['startIndex']) ? $pagination['startIndex'] : 0);
-        $results = (isset($pagination['results']) ? $pagination['results'] : FormaLms\lib\Get::sett('visuItem', 25));
+        $results = (isset($pagination['results']) ? $pagination['results'] : Tangerine365\lib\Get::sett('visuItem', 25));
 
         $sort = 'name';
         if (isset($pagination['sort'])) {
@@ -71,7 +71,7 @@ class PrivacypolicyAdm extends Model
         $query .= ' ORDER BY ' . $sort . ' ' . $dir . ' ';
 
         $startIndex = (isset($conditions['startIndex']) ? $conditions['startIndex'] : 0);
-        $results = (isset($conditions['results']) ? $conditions['results'] : FormaLms\lib\Get::sett('visuItem'));
+        $results = (isset($conditions['results']) ? $conditions['results'] : Tangerine365\lib\Get::sett('visuItem'));
         $query .= 'LIMIT ' . (int) $startIndex . ', ' . (int) $results;
 
         $res = sql_query($query);
@@ -145,7 +145,7 @@ class PrivacypolicyAdm extends Model
 
         //initialize output and variables
         $output = false;
-        $lang_codes = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+        $lang_codes = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
 
         $query = "INSERT INTO %adm_privacypolicy (name) VALUES ('" . $name . "')";
         $res = sql_query($query);
@@ -183,7 +183,7 @@ class PrivacypolicyAdm extends Model
 
         //initialize output and variables
         $output = false;
-        $lang_codes = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+        $lang_codes = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
 
         $query = "UPDATE %adm_privacypolicy SET name = '" . $name . "', lastedit_date = '" . date('Y-m-d H:i:s') . "' WHERE id_policy = " . (int) $id_policy;
         $res = sql_query($query);
@@ -245,7 +245,7 @@ class PrivacypolicyAdm extends Model
         $res = sql_query($query);
         if ($res && $this->db->num_rows($res) > 0) {
             //initialize output
-            $lang_codes = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+            $lang_codes = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
             $output = [];
             foreach ($lang_codes as $lang_code) {
                 $output[$lang_code] = '';

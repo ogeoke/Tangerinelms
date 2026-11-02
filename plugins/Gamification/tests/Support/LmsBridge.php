@@ -109,7 +109,7 @@ final class LmsBridge
     }
 }
 
-/** The parts of FormaLms\lib\FormaUser the login adapter reads. */
+/** The parts of Tangerine365\lib\Tangerine365User the login adapter reads. */
 final class FakeFormaUser
 {
     private int $id;

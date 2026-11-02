@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace Plugin\Tangerinelive\Features\Lib;
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 final class ProviderConfigResolver
 {
@@ -75,11 +75,11 @@ final class ProviderConfigResolver
                 'enabled' => self::isSettingEnabled('tangerinelive_zoom_enabled', 'on'),
                 'tenant_scope' => 0,
                 'source' => 'legacy',
-                'account_id' => trim((string)\FormaLms\lib\Get::sett('tangerinelive_zoom_account_id', '')),
-                'client_id' => trim((string)\FormaLms\lib\Get::sett('tangerinelive_zoom_client_id', '')),
-                'client_secret' => trim((string)\FormaLms\lib\Get::sett('tangerinelive_zoom_client_secret', '')),
-                'sdk_key' => trim((string)\FormaLms\lib\Get::sett('tangerinelive_zoom_sdk_key', '')),
-                'sdk_secret' => trim((string)\FormaLms\lib\Get::sett('tangerinelive_zoom_sdk_secret', '')),
+                'account_id' => trim((string)\Tangerine365\lib\Get::sett('tangerinelive_zoom_account_id', '')),
+                'client_id' => trim((string)\Tangerine365\lib\Get::sett('tangerinelive_zoom_client_id', '')),
+                'client_secret' => trim((string)\Tangerine365\lib\Get::sett('tangerinelive_zoom_client_secret', '')),
+                'sdk_key' => trim((string)\Tangerine365\lib\Get::sett('tangerinelive_zoom_sdk_key', '')),
+                'sdk_secret' => trim((string)\Tangerine365\lib\Get::sett('tangerinelive_zoom_sdk_secret', '')),
             ];
         }
 
@@ -88,10 +88,10 @@ final class ProviderConfigResolver
                 'enabled' => self::isSettingEnabled('tangerinelive_msteams_enabled', 'off'),
                 'tenant_scope' => 0,
                 'source' => 'legacy',
-                'ms_tenant_id' => trim((string)\FormaLms\lib\Get::sett('tangerinelive_msteams_tenant_id', '')),
-                'client_id' => trim((string)\FormaLms\lib\Get::sett('tangerinelive_msteams_client_id', '')),
-                'client_secret' => trim((string)\FormaLms\lib\Get::sett('tangerinelive_msteams_client_secret', '')),
-                'default_organizer' => trim((string)\FormaLms\lib\Get::sett('tangerinelive_msteams_default_organizer', '')),
+                'ms_tenant_id' => trim((string)\Tangerine365\lib\Get::sett('tangerinelive_msteams_tenant_id', '')),
+                'client_id' => trim((string)\Tangerine365\lib\Get::sett('tangerinelive_msteams_client_id', '')),
+                'client_secret' => trim((string)\Tangerine365\lib\Get::sett('tangerinelive_msteams_client_secret', '')),
+                'default_organizer' => trim((string)\Tangerine365\lib\Get::sett('tangerinelive_msteams_default_organizer', '')),
             ];
         }
 
@@ -104,7 +104,7 @@ final class ProviderConfigResolver
 
     private static function isSettingEnabled(string $settingName, string $defaultValue): bool
     {
-        $rawValue = strtolower(trim((string)\FormaLms\lib\Get::sett($settingName, $defaultValue)));
+        $rawValue = strtolower(trim((string)\Tangerine365\lib\Get::sett($settingName, $defaultValue)));
 
         return in_array($rawValue, ['1', 'on', 'true', 'yes'], true);
     }

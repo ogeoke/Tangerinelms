@@ -16,7 +16,7 @@
 require_once dirname(__DIR__) . '/src/bootstrap.php';
 
 // Forma's own safe file deletion (used by the artwork and reward image storage) is a plain class: load it for the unit tests.
-if (!class_exists('FormaLms\\lib\\Helpers\\SafeFile') && is_file(dirname(__DIR__, 3) . '/lib/Helpers/SafeFile.php')) {
+if (!class_exists('Tangerine365\\lib\\Helpers\\SafeFile') && is_file(dirname(__DIR__, 3) . '/lib/Helpers/SafeFile.php')) {
     require_once dirname(__DIR__, 3) . '/lib/Helpers/SafeFile.php';
 }
 

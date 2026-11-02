@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace Plugin\Tangerinelive\Features\Lib;
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 final class OrganizerResolver
 {
@@ -74,13 +74,13 @@ final class OrganizerResolver
         }
 
         try {
-            $aclManager = \FormaLms\lib\Forma::getAclManager();
+            $aclManager = \Tangerine365\lib\Tangerine365::getAclManager();
             $user = $aclManager->getUser($userId, null);
             if (empty($user) || empty($user['userid'])) {
                 return '';
             }
 
-            $formaUser = new \FormaLms\lib\FormaUser($user['userid']);
+            $formaUser = new \Tangerine365\lib\Tangerine365User($user['userid']);
 
             return trim((string)($formaUser->getEmail() ?? ''));
         } catch (\Throwable $e) {

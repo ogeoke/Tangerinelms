@@ -8,7 +8,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once dirname(__FILE__) . '/../../../../Plugin.php';
 
@@ -21,7 +21,7 @@ class EmailloggerAlms extends Model
 
     public function __construct()
     {
-        $this->db = \FormaLms\db\DbConn::getInstance();
+        $this->db = \Tangerine365\db\DbConn::getInstance();
         parent::__construct();
     }
 
@@ -206,7 +206,7 @@ class EmailloggerAlms extends Model
         $params = $extra_data['params'] ?? [];
         $params['mailLoggerId'] = (int)$mailRec['id'];
 
-        $mailer = \FormaLms\lib\Mailer\FormaMailer::getInstance();
+        $mailer = \Tangerine365\lib\Mailer\Tangerine365Mailer::getInstance();
 
         $resp = $mailer->SendMail([$recipient], $mailRec['subject'], $mailRec['body'], $sender, $attachments, $params);
 

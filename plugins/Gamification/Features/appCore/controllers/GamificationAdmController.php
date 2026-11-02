@@ -1,6 +1,6 @@
 <?php
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 use Plugin\Gamification\Admin\AchievementActionHandler;
 use Plugin\Gamification\Admin\AchievementPresenter;
@@ -65,7 +65,7 @@ class GamificationAdmController extends AdmController
             http_response_code(403);
             exit('Access denied.');
         }
-        $base = \FormaLms\lib\Get::rel_path('base') . '/plugins/Gamification/assets/';
+        $base = \Tangerine365\lib\Get::rel_path('base') . '/plugins/Gamification/assets/';
         $dir = _plugins_ . '/Gamification/assets/';
         Util::get_css($base . 'css/gamification.css?v=' . (int)@filemtime($dir . 'css/gamification.css'), true, true);
         Util::get_css($base . 'css/gamification-toast.css?v=' . (int)@filemtime($dir . 'css/gamification-toast.css'), true, true);
@@ -81,7 +81,7 @@ class GamificationAdmController extends AdmController
      */
     private function useIconPicker(): void
     {
-        $base = \FormaLms\lib\Get::rel_path('base') . '/plugins/Gamification/assets/';
+        $base = \Tangerine365\lib\Get::rel_path('base') . '/plugins/Gamification/assets/';
         $dir = _plugins_ . '/Gamification/assets/';
         foreach (['js/gamification-icon-registry.js', 'js/gamification-icon-picker.js'] as $file) {
             Util::get_js($base . $file . '?v=' . (int)@filemtime($dir . $file), true, true, 'text/javascript', 'defer');
@@ -95,7 +95,7 @@ class GamificationAdmController extends AdmController
 
     public function overview()
     {
-        $base = \FormaLms\lib\Get::rel_path('base') . '/plugins/Gamification/assets/';
+        $base = \Tangerine365\lib\Get::rel_path('base') . '/plugins/Gamification/assets/';
         $dir = _plugins_ . '/Gamification/assets/';
         // Chart.js is only needed on this one screen, so it's loaded here
         // rather than in init() - it never reaches the other 13 admin
@@ -235,7 +235,7 @@ class GamificationAdmController extends AdmController
             $old = array_map(static fn($v) => is_string($v) ? $v : '', $_POST);
         }
         $repo = new RewardRepository($db);
-        $editId = (int)\FormaLms\lib\Get::req('edit', DOTY_INT, 0);
+        $editId = (int)\Tangerine365\lib\Get::req('edit', DOTY_INT, 0);
         $edit = $old !== null && isset($old['id']) && ctype_digit($old['id']) ? $repo->find((int)$old['id']) : ($editId > 0 ? $repo->find($editId) : null);
         $rows = [];
         $now = date('Y-m-d H:i:s');
@@ -284,12 +284,12 @@ class GamificationAdmController extends AdmController
             Util::jump_to('index.php?r=adm/gamification/redemptions' . self::listQuery((string)($_POST['back'] ?? '')) . (isset($_POST['view']) && in_array($_POST['view'], ['redemption', 'gift'], true) ? '&view=' . $_POST['view'] . '&id=' . (int)($_POST['view_id'] ?? 0) : ''));
         }
         $repo = new RedemptionRepository($db);
-        $view = (string)\FormaLms\lib\Get::req('view', DOTY_ALPHANUM, '');
+        $view = (string)\Tangerine365\lib\Get::req('view', DOTY_ALPHANUM, '');
         if ($view === 'redemption' || $view === 'gift') {
-            $this->redemptionDetail($db, $repo, $view, (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0));
+            $this->redemptionDetail($db, $repo, $view, (int)\Tangerine365\lib\Get::req('id', DOTY_INT, 0));
             return;
         }
-        $g = static fn(string $k, string $d = ''): string => (string)\FormaLms\lib\Get::req($k, DOTY_STRING, $d);
+        $g = static fn(string $k, string $d = ''): string => (string)\Tangerine365\lib\Get::req($k, DOTY_STRING, $d);
         $date = static fn(string $v): string => preg_match('/^\d{4}-\d{2}-\d{2}$/', $v) && strtotime($v) !== false ? $v : '';
         $in = static fn(string $v, array $allowed): string => in_array($v, $allowed, true) ? $v : '';
         $perPage = static fn(string $v): int => in_array((int)$v, [10, 25, 50], true) ? (int)$v : 10;
@@ -377,7 +377,7 @@ class GamificationAdmController extends AdmController
 
     private function flash(string $type, string $message): void
     {
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         $session->set('gmf_flash', ['type' => $type, 'message' => $message]);
         $session->save();
     }
@@ -385,7 +385,7 @@ class GamificationAdmController extends AdmController
     /** @return array{type: string, message: string}|null */
     private function takeFlash(): ?array
     {
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         $flash = $session->get('gmf_flash');
         if ($flash !== null) {
             $session->remove('gmf_flash');
@@ -444,7 +444,7 @@ class GamificationAdmController extends AdmController
                 return ['html' => self::partial('_challenge-rows', ['challenges' => $rows]), 'count' => count($rows), 'summary' => $presenter->summary($rows)];
             });
         }
-        $participants = \FormaLms\lib\Get::req('participants', DOTY_INT, 0);
+        $participants = \Tangerine365\lib\Get::req('participants', DOTY_INT, 0);
         if ($participants > 0) {
             try {
                 RequestGuard::current()->adminRead();
@@ -477,7 +477,7 @@ class GamificationAdmController extends AdmController
         }
         $settings = SettingsService::current();
         $service = new \Plugin\Gamification\Services\LeaderboardService(\Plugin\Gamification\Infrastructure\Db::current(), $settings, TerminologyService::current());
-        $query = ['q' => \FormaLms\lib\Get::req('q', DOTY_STRING, ''), 'page' => \FormaLms\lib\Get::req('page', DOTY_INT, 1)];
+        $query = ['q' => \Tangerine365\lib\Get::req('q', DOTY_STRING, ''), 'page' => \Tangerine365\lib\Get::req('page', DOTY_INT, 1)];
         $this->render('leaderboards', ['gmfTitle' => 'Leaderboards', 'gmfSubtitle' => 'Configure ranking behaviour and preview current standings.', 'active' => 'leaderboards',
             'board' => $service->adminStandings($query, 10), 'showStreaks' => $service->showStreaks(), 'periodLabel' => \Plugin\Gamification\Services\LeaderboardService::PERIODS[$service->defaultPeriod()][0],
             'config' => \Plugin\Gamification\Admin\LeaderboardConfigHandler::config($settings->all()), 'csrfToken' => (string)Util::getSignature(),
@@ -540,8 +540,8 @@ class GamificationAdmController extends AdmController
         $db = \Plugin\Gamification\Infrastructure\Db::current();
         $service = new \Plugin\Gamification\Services\LearnerDirectoryService($db, TerminologyService::current(), BadgeCatalogService::current());
         $query = $service->normalize([
-            'q' => \FormaLms\lib\Get::req('q', DOTY_STRING, ''), 'level' => \FormaLms\lib\Get::req('level', DOTY_INT, 0),
-            'page' => \FormaLms\lib\Get::req('page', DOTY_INT, 1), 'id' => \FormaLms\lib\Get::req('id', DOTY_INT, 0),
+            'q' => \Tangerine365\lib\Get::req('q', DOTY_STRING, ''), 'level' => \Tangerine365\lib\Get::req('level', DOTY_INT, 0),
+            'page' => \Tangerine365\lib\Get::req('page', DOTY_INT, 1), 'id' => \Tangerine365\lib\Get::req('id', DOTY_INT, 0),
         ]);
         if ($this->isPost()) {
             // The six manual operations (M8b): POST + manage + CSRF, through LearnerActionHandler.
@@ -554,7 +554,7 @@ class GamificationAdmController extends AdmController
             }
             $this->json($status, $payload);
         }
-        if (\FormaLms\lib\Get::req('op', DOTY_ALPHANUM, '') === 'profile') {
+        if (\Tangerine365\lib\Get::req('op', DOTY_ALPHANUM, '') === 'profile') {
             $profile = $query['id'] ? $service->profile($query['id']) : null;
             $this->json($profile ? 200 : 404, $profile ? ['ok' => true, 'profile' => $profile] : ['ok' => false, 'error' => 'This learner could not be found.']);
         }
@@ -582,13 +582,13 @@ class GamificationAdmController extends AdmController
         $service = new \Plugin\Gamification\Services\TransactionService(\Plugin\Gamification\Infrastructure\Db::current(), TerminologyService::current());
         $in = [];
         foreach (['q', 'status', 'type', 'from', 'to', 'sort'] as $key) {
-            $in[$key] = \FormaLms\lib\Get::req($key, DOTY_STRING, '');
+            $in[$key] = \Tangerine365\lib\Get::req($key, DOTY_STRING, '');
         }
-        $in['page'] = \FormaLms\lib\Get::req('page', DOTY_INT, 1);
+        $in['page'] = \Tangerine365\lib\Get::req('page', DOTY_INT, 1);
         $query = \Plugin\Gamification\Services\TransactionService::normalize($in);
-        $op = \FormaLms\lib\Get::req('op', DOTY_ALPHANUM, '');
+        $op = \Tangerine365\lib\Get::req('op', DOTY_ALPHANUM, '');
         if ($op === 'inspect') {
-            $details = $service->inspect((string)\FormaLms\lib\Get::req('key', DOTY_STRING, ''));
+            $details = $service->inspect((string)\Tangerine365\lib\Get::req('key', DOTY_STRING, ''));
             $this->json($details ? 200 : 404, $details ? ['ok' => true] + $details : ['ok' => false, 'error' => 'This transaction could not be found.']);
         }
         if ($op === 'export') {
@@ -624,13 +624,13 @@ class GamificationAdmController extends AdmController
     public function reports()
     {
         $catalog = new \Plugin\Gamification\Reports\ReportCatalog(\Plugin\Gamification\Infrastructure\Db::current(), TerminologyService::current());
-        if (\FormaLms\lib\Get::req('op', DOTY_ALPHANUM, '') === 'learners') {
-            $this->json(200, ['ok' => true, 'learners' => $catalog->learnerLookup((string)\FormaLms\lib\Get::req('q', DOTY_STRING, ''))]);
+        if (\Tangerine365\lib\Get::req('op', DOTY_ALPHANUM, '') === 'learners') {
+            $this->json(200, ['ok' => true, 'learners' => $catalog->learnerLookup((string)\Tangerine365\lib\Get::req('q', DOTY_STRING, ''))]);
         }
         $params = GamificationReports::normalize($this->reportInput(), $catalog);
         $result = null;
         $error = null;
-        if (\FormaLms\lib\Get::req('generate', DOTY_INT, 0) && $params['errors'] === []) {
+        if (\Tangerine365\lib\Get::req('generate', DOTY_INT, 0) && $params['errors'] === []) {
             try {
                 $result = GamificationReports::run($params, $catalog);
             } catch (\Throwable $e) {
@@ -638,7 +638,7 @@ class GamificationAdmController extends AdmController
                 $error = 'The report could not be generated. Please try again, or contact your administrator if it keeps happening.';
             }
         }
-        if (\FormaLms\lib\Get::req('export_error', DOTY_INT, 0)) {
+        if (\Tangerine365\lib\Get::req('export_error', DOTY_INT, 0)) {
             $error = 'The export could not be created. Please try again, or contact your administrator if it keeps happening.';
         }
         $learner = $params['filters']['learner'] ?? '';
@@ -660,7 +660,7 @@ class GamificationAdmController extends AdmController
      */
     public function reportexport()
     {
-        $format = \FormaLms\lib\Get::req('format', DOTY_ALPHANUM, 'csv');
+        $format = \Tangerine365\lib\Get::req('format', DOTY_ALPHANUM, 'csv');
         $catalog = new \Plugin\Gamification\Reports\ReportCatalog(\Plugin\Gamification\Infrastructure\Db::current(), TerminologyService::current());
         $input = $this->reportInput();
         $params = GamificationReports::normalize($input, $catalog);
@@ -672,9 +672,9 @@ class GamificationAdmController extends AdmController
         }
         try {
             $result = GamificationReports::run($params, $catalog, true);
-            $user = \FormaLms\lib\FormaUser::getCurrentUser();
+            $user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
             $by = trim((string)$user->getFullName()) ?: (string)$user->getUserName();
-            $meta = GamificationReportExporter::metadata($result, (string)\FormaLms\lib\Get::sett('page_title', 'Tangerine365'), $by);
+            $meta = GamificationReportExporter::metadata($result, (string)\Tangerine365\lib\Get::sett('page_title', 'Tangerine365'), $by);
             GamificationReportExporter::send($format, $result, $meta);
         } catch (\Throwable $e) {
             error_log('[Gamification] Report export (' . $format . ') failed: ' . $e->getMessage());
@@ -690,14 +690,14 @@ class GamificationAdmController extends AdmController
     {
         $in = [];
         foreach (['report', 'range', 'sort', 'dir'] as $key) {
-            $in[$key] = \FormaLms\lib\Get::req($key, DOTY_ALPHANUM, '');
+            $in[$key] = \Tangerine365\lib\Get::req($key, DOTY_ALPHANUM, '');
         }
         foreach (['from', 'to', 'q'] as $key) {
-            $in[$key] = \FormaLms\lib\Get::req($key, DOTY_STRING, '');
+            $in[$key] = \Tangerine365\lib\Get::req($key, DOTY_STRING, '');
         }
-        $in['page'] = \FormaLms\lib\Get::req('page', DOTY_INT, 1);
+        $in['page'] = \Tangerine365\lib\Get::req('page', DOTY_INT, 1);
         foreach (array_keys(GamificationReports::filterFields()) as $key) {
-            $in[$key] = \FormaLms\lib\Get::req($key, DOTY_STRING, '');
+            $in[$key] = \Tangerine365\lib\Get::req($key, DOTY_STRING, '');
         }
         return $in;
     }
@@ -733,9 +733,9 @@ class GamificationAdmController extends AdmController
             'defaultsStatus' => \Plugin\Gamification\Install\DefaultsBootstrap::status(\Plugin\Gamification\Infrastructure\Db::current()),
             'historicalProtection' => [
                 'legacy' => (new \Plugin\Gamification\Services\HistoricalProtectionService(\Plugin\Gamification\Infrastructure\Db::current()))->legacy(),
-                'outcome' => \FormaLms\lib\Get::req('hp', DOTY_ALPHANUM, ''),
-                'rules' => (int)\FormaLms\lib\Get::req('hp_rules', DOTY_INT, 0),
-                'achievements' => (int)\FormaLms\lib\Get::req('hp_achievements', DOTY_INT, 0),
+                'outcome' => \Tangerine365\lib\Get::req('hp', DOTY_ALPHANUM, ''),
+                'rules' => (int)\Tangerine365\lib\Get::req('hp_rules', DOTY_INT, 0),
+                'achievements' => (int)\Tangerine365\lib\Get::req('hp_achievements', DOTY_INT, 0),
             ],
         ]);
     }

@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 function regional_settings()
 {
@@ -27,7 +27,7 @@ function regional_settings()
     require_once _base_ . '/lib/lib.table.php';
 
     $out = &$GLOBALS['page'];
-    $lang = FormaLanguage::createInstance('admin_regset', 'framework');
+    $lang = Tangerine365Language::createInstance('admin_regset', 'framework');
     $regset = new RegionalSettingsManager();
 
     $out->setWorkingZone('content');
@@ -39,7 +39,7 @@ function regional_settings()
 
     $arr = $regset->getAllRegions();
 
-    $table = new Table(FormaLms\lib\Get::sett('visuItem'));
+    $table = new Table(Tangerine365\lib\Get::sett('visuItem'));
     $out->add($table->OpenTable(''));
 
     $head = [$lang->def('_REGION_CODE'), $lang->def('_DESCRIPTION'),
@@ -49,7 +49,7 @@ function regional_settings()
 
     $out->add($table->WriteHeader($head, $head_type));
 
-    $tot = (count($arr) < ($ini + FormaLms\lib\Get::sett('visuItem'))) ? count($arr) : $ini + FormaLms\lib\Get::sett('visuItem');
+    $tot = (count($arr) < ($ini + Tangerine365\lib\Get::sett('visuItem'))) ? count($arr) : $ini + Tangerine365\lib\Get::sett('visuItem');
     for ($i = $ini; $i < $tot; ++$i) {
         $rowcnt = [];
         $rowcnt[] = $arr[$i];
@@ -100,7 +100,7 @@ function regset_editregion($region_id = false)
     require_once _base_ . '/lib/lib.form.php';
 
     $out = &$GLOBALS['page'];
-    $lang = FormaLanguage::createInstance('admin_regset', 'framework');
+    $lang = Tangerine365Language::createInstance('admin_regset', 'framework');
     $form = new Form();
 
     $out->setWorkingZone('content');

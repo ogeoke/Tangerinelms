@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /*
  * Encrypted secrets
@@ -149,7 +149,7 @@ $cfg['do_debug'] = false; //false || (bool)getenv('DO_DEBUG');
 //$cfg['log_path']              = '/app/logger.log';
 $cfg['demo_mode'] = false;
 
-//$cfg['session']['handler'] = \FormaLms\lib\Session\SessionManager::FILESYSTEM; //filesystem | memcached | redis | pdo | mongodb
+//$cfg['session']['handler'] = \Tangerine365\lib\Session\SessionManager::FILESYSTEM; //filesystem | memcached | redis | pdo | mongodb
 //$cfg['session']['url'] = '';
 //$cfg['session']['timeout'] = (float)'2.5';
 //$cfg['session']['lifetime'] = (int) 3600; //session lifetime

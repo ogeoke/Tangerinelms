@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class VideoconferenceLmsController extends LmsController
 {
@@ -49,7 +49,7 @@ class VideoconferenceLmsController extends LmsController
     {
         YuiLib::load('base,tabview');
         Lang::init('course');
-        $this->model = new VideoconferenceLms(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+        $this->model = new VideoconferenceLms(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
 
         $upd = new UpdatesLms();
         $this->info = $upd->videoconferenceCounterUpdates();

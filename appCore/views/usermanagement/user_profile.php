@@ -18,7 +18,7 @@ $body .= $profile->performAction();
 //$body .= $this->_profileBackUrl();
 $body .= $profile->getFooter();
 
-$active_tab = FormaLms\lib\Get::req(
+$active_tab = Tangerine365\lib\Get::req(
     'active_tab',
     DOTY_STRING,
     'profile'

@@ -1,5 +1,5 @@
 <?php
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 $gmfTitle = $gmfTitle ?? 'Gamification';
 $gmfSubtitle = $gmfSubtitle ?? null;
 // Real getContentHeader() actions: an array of ['label','url','class','icon','type','attributes']

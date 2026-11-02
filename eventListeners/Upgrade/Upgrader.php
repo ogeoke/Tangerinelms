@@ -1,5 +1,5 @@
 <?php
-namespace FormaLms\eventListeners\Upgrade;
+namespace Tangerine365\eventListeners\Upgrade;
 
 
 abstract class Upgrader {

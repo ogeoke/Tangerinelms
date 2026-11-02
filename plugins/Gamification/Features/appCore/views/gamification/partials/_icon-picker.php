@@ -1,5 +1,5 @@
 <?php
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 /**
  * The one shared Lucide icon picker for every Gamification admin screen.
  * Included once by _page-close.php when a page sets $gmfIconPicker = true;

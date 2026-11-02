@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * @category 	interaction
@@ -561,7 +561,7 @@ class Form
       $date_format = $regset->date_token;
     }
 
-    $_lang = \FormaLms\lib\FormaUser::getCurrentUser()->getPreference('ui.lang_code');
+    $_lang = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getPreference('ui.lang_code');
     $date_format = str_replace(['%d', '%m', '%Y', '-'], ['dd', 'mm', 'yyyy', '-'], $date_format);
     $date_picker_other_param = ' data-provide="datepicker"
     								 data-date-autoclose=true data-date-language="' . $_lang .
@@ -947,7 +947,7 @@ class Form
     $i = 0;
     if (is_array($all_value)) {
       foreach ($all_value as $key => $value) {
-        $img = ($value['image'] !== '' ? $GLOBALS['where_files_relative'] . '/appLms/label/' . $value['image'] : FormaLms\lib\Get::tmpl_path('base') . 'images/course/label_image.png');
+        $img = ($value['image'] !== '' ? $GLOBALS['where_files_relative'] . '/appLms/label/' . $value['image'] : Tangerine365\lib\Get::tmpl_path('base') . 'images/course/label_image.png');
         $data_content = ' data-content="<img src=' . $img . ' height=25 width=25>&nbsp;' . $value['title'] . '"';
         $s = ($selected == $key) ? ' selected ' : '';
         $html_code .= '<option' . $data_content . ' value=' . $key . $s . '></option>' . "\n";

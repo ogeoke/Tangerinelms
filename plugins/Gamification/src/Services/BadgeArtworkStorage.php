@@ -161,7 +161,7 @@ class BadgeArtworkStorage
         }
         @chmod($partial, 0644);
         if (!@rename($partial, $target)) {
-            \FormaLms\lib\Helpers\SafeFile::delete($partial);
+            \Tangerine365\lib\Helpers\SafeFile::delete($partial);
             throw new \RuntimeException('The ' . static::LABEL . ' could not be saved.');
         }
         return static::DIRECTORY . '/' . $this->tenantDir . '/' . $name;
@@ -171,7 +171,7 @@ class BadgeArtworkStorage
     public function remove(?string $path): void
     {
         if ($path !== null && $this->owns($path) && is_file($this->filesRoot . $path)) {
-            \FormaLms\lib\Helpers\SafeFile::delete($this->filesRoot . $path);
+            \Tangerine365\lib\Helpers\SafeFile::delete($this->filesRoot . $path);
         }
     }
 

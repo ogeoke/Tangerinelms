@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once __DIR__ . '/certificate.base.php';
 
@@ -42,7 +42,7 @@ class CertificateSubs_User extends CertificateSubstitution
     {
         $subs = [];
 
-        $aclman = \FormaLms\lib\Forma::getAclManager();
+        $aclman = \Tangerine365\lib\Tangerine365::getAclManager();
         $user = $aclman->getUser($this->id_user, false);
 
         if ($this->id_meta) {

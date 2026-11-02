@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-include_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/scorm/scorm_utils.php');
+include_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/scorm/scorm_utils.php');
 
 /**
  * @class CPManagerDb

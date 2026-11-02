@@ -6,7 +6,7 @@
  * the real classes/functions are not already present.
  */
 
-namespace FormaLms\lib {
+namespace Tangerine365\lib {
     if (!class_exists(Get::class, false)) {
         final class Get
         {

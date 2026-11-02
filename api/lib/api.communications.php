@@ -6,10 +6,10 @@
  * Authenticated mobile facade for the LMS Communication module.
  */
 
-use FormaLms\lib\FormaUser;
-use FormaLms\lib\Get;
+use Tangerine365\lib\Tangerine365User;
+use Tangerine365\lib\Get;
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once _base_ . '/api/lib/lib.api.php';
 
@@ -36,7 +36,7 @@ class Communications_API extends API
     public function index($params)
     {
         try {
-            $user = FormaUser::getCurrentUser();
+            $user = Tangerine365User::getCurrentUser();
             if ($user->isAnonymous()) {
                 http_response_code(401);
                 return ['success' => false, 'message' => 'User is not authenticated'];
@@ -141,7 +141,7 @@ class Communications_API extends API
                 return ['success' => false, 'message' => 'This communication is completed by opening its learning resource'];
             }
 
-            $idUser = (int)FormaUser::getCurrentUser()->getId();
+            $idUser = (int)Tangerine365User::getCurrentUser()->getId();
             $statusColumn = isMssql() ? '[status]' : '`status`';
             $track = sql_query('SELECT ' . $statusColumn . ' AS track_status FROM %lms_communication_track'
                 . ' WHERE idReference=' . $id . ' AND idUser=' . $idUser);
@@ -168,7 +168,7 @@ class Communications_API extends API
 
     public function countUnread(): int
     {
-        $user = FormaUser::getCurrentUser();
+        $user = Tangerine365User::getCurrentUser();
         $viewer = $this->accessEntities();
         if (!$viewer) {
             return 0;
@@ -270,7 +270,7 @@ class Communications_API extends API
 
     private function unreadIds(): array
     {
-        $user = FormaUser::getCurrentUser();
+        $user = Tangerine365User::getCurrentUser();
         $viewer = $this->accessEntities();
         if (!$viewer) {
             return [];
@@ -294,7 +294,7 @@ class Communications_API extends API
     {
         return array_values(array_filter(array_unique(array_map(
             'intval',
-            (array)FormaUser::getCurrentUser()->getArrSt()
+            (array)Tangerine365User::getCurrentUser()->getArrSt()
         )), static function (int $id): bool {
             return $id > 0;
         }));

@@ -11,11 +11,11 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-use FormaLms\lib\Helpers\HelperTool;
-use FormaLms\lib\Interfaces\Accessible;
-use FormaLms\lib\Mailer\Handlers\MailTemplateHandler;
+use Tangerine365\lib\Helpers\HelperTool;
+use Tangerine365\lib\Interfaces\Accessible;
+use Tangerine365\lib\Mailer\Handlers\MailTemplateHandler;
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class UsermanagementAdm extends Model implements Accessible
 {
@@ -32,13 +32,13 @@ class UsermanagementAdm extends Model implements Accessible
     public function __construct()
     {
         require_once _base_ . '/lib/lib.json.php';
-        $this->db = \FormaLms\db\DbConn::getInstance();
-        $this->aclManager = \FormaLms\lib\Forma::getAclManager();
+        $this->db = \Tangerine365\db\DbConn::getInstance();
+        $this->aclManager = \Tangerine365\lib\Tangerine365::getAclManager();
         $this->json = new Services_JSON();
         $this->orgUser = false;
         $this->orgCache = false;
         $this->sessionPrefix = 'usermanagement';
-        $this->mailer = FormaLms\lib\Mailer\FormaMailer::getInstance();
+        $this->mailer = Tangerine365\lib\Mailer\Tangerine365Mailer::getInstance();
 
         parent::__construct();
     }
@@ -81,7 +81,7 @@ class UsermanagementAdm extends Model implements Accessible
 
             return $names[$idOrg];
         } else {
-            $output .= FormaLms\lib\Get::sett('title_organigram_chart', '') . ' (root)';
+            $output .= Tangerine365\lib\Get::sett('title_organigram_chart', '') . ' (root)';
         }
 
         return $output;
@@ -133,7 +133,7 @@ class UsermanagementAdm extends Model implements Accessible
 
     public static function getOrgGroups($idOrg, $descendants)
     {
-        $db = \FormaLms\db\DbConn::getInstance();
+        $db = \Tangerine365\db\DbConn::getInstance();
         $output = [];
         if ($descendants) {
             [$left, $right] = self::_getFolderLimits($idOrg);
@@ -181,7 +181,7 @@ class UsermanagementAdm extends Model implements Accessible
     {
         require_once _adm_ . '/lib/lib.field.php';
 
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $acl_man->include_suspended = true;
         $userStatusFilter  = $this->getuserStatusFilter($userStatus);
     
@@ -204,7 +204,7 @@ class UsermanagementAdm extends Model implements Accessible
 
         //read values for pagination, or use default if a value is not set
         $startIndex = (isset($pagination['startIndex']) ? $pagination['startIndex'] : 0);
-        $results = (isset($pagination['results']) ? $pagination['results'] : FormaLms\lib\Get::sett('visuItem', 25));
+        $results = (isset($pagination['results']) ? $pagination['results'] : Tangerine365\lib\Get::sett('visuItem', 25));
 
         $sort = 'u.userid';
         $dir = 'ASC';
@@ -282,7 +282,7 @@ class UsermanagementAdm extends Model implements Accessible
             if ($userlevelid !== ADMIN_GROUP_GODADMIN && $userlevelid !== ADMIN_GROUP_USER) {
                 require_once _base_ . '/lib/lib.preference.php';
                 $adminManager = new AdminPreference();
-                $admin_info = $adminManager->getAdminAllSett(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), 'u.idst');
+                $admin_info = $adminManager->getAdminAllSett(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), 'u.idst');
                 $is_subadmin = true;
             }
         }
@@ -341,7 +341,7 @@ class UsermanagementAdm extends Model implements Accessible
                     if ($userlevelid !== ADMIN_GROUP_GODADMIN) {
                         require_once _lms_ . '/lib/lib.course.php';
                         $course_man = new Man_Course();
-                        $all_courses = $course_man->getUserCourses(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+                        $all_courses = $course_man->getUserCourses(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
                         $res = [];
                         foreach ($all_courses as $id_course => $name) {
                             $arr_idst_group = $this->aclManager->getGroupsIdstFromBasePath('/lms/course/' . $id_course . '/subscribed/');
@@ -351,11 +351,11 @@ class UsermanagementAdm extends Model implements Accessible
                 }
 
                 $queryUserFilter_1 .= ($userlevelid !== ADMIN_GROUP_GODADMIN ? ' AND u.idst IN ( SELECT idstMember FROM %adm_group_members as gm WHERE gm.idst IN (' . implode(',', $res) . ') ) ' : '')
-                    . " AND u.idst <> '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "' ";
+                    . " AND u.idst <> '" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "' ";
                 $queryUserFilter_2 .= ($userlevelid !== ADMIN_GROUP_GODADMIN ? ' AND u.idst IN ( SELECT idstMember FROM %adm_group_members as gm WHERE gm.idst IN (' . implode(',', $res) . ') ) ' : '')
-                    . " AND u.idst <> '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "' ";
+                    . " AND u.idst <> '" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "' ";
                 $queryUserFilter_3 .= ($userlevelid !== ADMIN_GROUP_GODADMIN ? ' AND u.idst IN ( SELECT idstMember FROM %adm_group_members as gm WHERE gm.idst IN (' . implode(',', $res) . ') ) ' : '')
-                    . " AND u.idst <> '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "' ";
+                    . " AND u.idst <> '" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "' ";
                 break;
             case 'course':
                 $id_course = $this->session->get('idCourse');
@@ -771,7 +771,7 @@ class UsermanagementAdm extends Model implements Accessible
         $dynFilter = isset($filter['dyn_filter']) ? $filter['dyn_filter'] : false;
         $userStatusFilter  = $this->getuserStatusFilter($userStatus);
 
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $acl_man->include_suspended = true;
 
         //list of users idst to apply in main query as a filter
@@ -784,7 +784,7 @@ class UsermanagementAdm extends Model implements Accessible
             if ($userlevelid !== ADMIN_GROUP_GODADMIN && $userlevelid !== ADMIN_GROUP_USER) {
                 require_once _base_ . '/lib/lib.preference.php';
                 $adminManager = new AdminPreference();
-                $admin_info = $adminManager->getAdminAllSett(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), 'u.idst');
+                $admin_info = $adminManager->getAdminAllSett(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), 'u.idst');
                 $is_subadmin = true;
             }
         }
@@ -870,7 +870,7 @@ class UsermanagementAdm extends Model implements Accessible
                     if ($userlevelid !== ADMIN_GROUP_GODADMIN) {
                         require_once _lms_ . '/lib/lib.course.php';
                         $course_man = new Man_Course();
-                        $all_courses = $course_man->getUserCourses(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+                        $all_courses = $course_man->getUserCourses(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
                         $res = [];
                         foreach ($all_courses as $id_course => $name) {
                             $arr_idst_group = $this->aclManager->getGroupsIdstFromBasePath('/lms/course/' . $id_course . '/subscribed/');
@@ -880,7 +880,7 @@ class UsermanagementAdm extends Model implements Accessible
                 }
 
                 $filtered_query .= ($userlevelid !== ADMIN_GROUP_GODADMIN ? ' AND u.idst IN ( SELECT idstMember FROM %adm_group_members as gm WHERE gm.idst IN (' . implode(',', $res) . ') ) ' : '')
-                    . " AND u.idst <> '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "' ";
+                    . " AND u.idst <> '" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "' ";
                 break;
             case 'course':
                 $id_course = $this->session->get('idCourse');
@@ -919,7 +919,7 @@ class UsermanagementAdm extends Model implements Accessible
         $admin_info = ['users' => []];
         $usersList = [];
 
-        $acl_man = \FormaLms\lib\Forma::getAclManager();;
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();;
         $acl_man->include_suspended = true;
 
         //detect admin level, if requested
@@ -930,7 +930,7 @@ class UsermanagementAdm extends Model implements Accessible
                 //retrieve a list of idsts of the users that the sub-admin can view
                 require_once _base_ . '/lib/lib.preference.php';
                 $adminManager = new AdminPreference();
-                $admin_info = $adminManager->getAdminAllSett(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), 'u.idst');
+                $admin_info = $adminManager->getAdminAllSett(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), 'u.idst');
                 $is_subadmin = true;
             }
         }
@@ -1169,7 +1169,7 @@ class UsermanagementAdm extends Model implements Accessible
         $level = ADMIN_GROUP_USER;
 
         if (is_numeric($idst) && $idst > 0) {
-            $this->aclManager = \FormaLms\lib\Forma::getAclManager();
+            $this->aclManager = \Tangerine365\lib\Tangerine365::getAclManager();
             $arr_levels_id = array_flip($this->aclManager->getAdminLevels());
             $arr_levels_idst = array_keys($arr_levels_id);
 
@@ -1182,7 +1182,7 @@ class UsermanagementAdm extends Model implements Accessible
                 }
             }
         } else {
-            $level = \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId();
+            $level = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId();
         }
 
         return $level;
@@ -1252,7 +1252,7 @@ class UsermanagementAdm extends Model implements Accessible
         $res = sql_query($query);
         if ($res && $this->db->num_rows($res) > 0) {
             [$user_pass] = $this->db->fetch_row($res);
-            $acl_man = \FormaLms\lib\Forma::getAclManager();
+            $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
             $check_pass = $acl_man->encrypt($password);
             $output = ($user_pass == $check_pass);
         }
@@ -1267,8 +1267,8 @@ class UsermanagementAdm extends Model implements Accessible
         $result = false;
 
         if (property_exists($userdata, 'userid') && $userdata->userid != '') {
-            $acl_man = \FormaLms\lib\Forma::getAclManager();
-            if (FormaLms\lib\Get::sett('custom_fields_mandatory_for_admin', 'off') == 'on') {
+            $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
+            if (Tangerine365\lib\Get::sett('custom_fields_mandatory_for_admin', 'off') == 'on') {
                 $fields = new FieldList();
                 $filledFieldsForUser = $fields->isFilledFieldsForUser(0);
                 if ($filledFieldsForUser !== true) {
@@ -1303,7 +1303,7 @@ class UsermanagementAdm extends Model implements Accessible
                 $acl_man->addToGroup($ocd, $user_idst);
 
                 //apply enroll rules
-                $langs = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+                $langs = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
                 $lang_code = (isset($langs[(isset($_POST['user_preference']['ui.language']) ? $_POST['user_preference']['ui.language'] : 'eng')]) ? $langs[$_POST['user_preference']['ui.language']] : false);
 
                 $enrollrules = new EnrollrulesAlms();
@@ -1321,8 +1321,8 @@ class UsermanagementAdm extends Model implements Accessible
                 }
 
                 if ($folder_count == 0) {
-                    if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
-                        $subadmin_folder = $this->getAdminFolder(\FormaLms\lib\FormaUser::getCurrentUser()->getIdst(), true);
+                    if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
+                        $subadmin_folder = $this->getAdminFolder(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst(), true);
                         if ($subadmin_folder > 0) {
                             if (!is_array($folders)) {
                                 $folders = [];
@@ -1392,7 +1392,7 @@ class UsermanagementAdm extends Model implements Accessible
         $result = 'unable to edit user properties';
 
         if (is_numeric($idst) && $idst > 0) {
-            $acl_man = \FormaLms\lib\Forma::getAclManager();
+            $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
             $res = $acl_man->updateUser(
                 $idst,
                 (property_exists($userdata, 'userid') ? $userdata->userid : false),
@@ -1443,11 +1443,11 @@ class UsermanagementAdm extends Model implements Accessible
 
                     // level groups live outside the user row, so updateUser()'s profile audit cannot see this change
                     if ($old_level !== $level) {
-                        \FormaLms\lib\Audit\AuditLog::record('User Level Change', [
+                        \Tangerine365\lib\Audit\AuditLog::record('User Level Change', [
                             'summary' => 'User administrator level changed',
                             'event_type' => 'user.level_changed',
                             'category' => 'security',
-                            'resource' => \FormaLms\lib\Audit\AuditLog::user($idst),
+                            'resource' => \Tangerine365\lib\Audit\AuditLog::user($idst),
                             'changes' => ['level' => ['label' => 'Level', 'old' => self::levelLabel($old_level), 'new' => self::levelLabel($level)]],
                         ]);
                     }
@@ -1462,7 +1462,7 @@ class UsermanagementAdm extends Model implements Accessible
                 //set custom fields
                 $fields = new FieldList();
                 $fields->storeFieldsForUser($idst);
-                if (FormaLms\lib\Get::sett('custom_fields_mandatory_for_admin', 'off') == 'on') {
+                if (Tangerine365\lib\Get::sett('custom_fields_mandatory_for_admin', 'off') == 'on') {
                     $result = $fields->isFilledFieldsForUser($idst);
                     if ($result !== true) {
                         $result = implode('<br/>', $result);
@@ -1490,8 +1490,8 @@ class UsermanagementAdm extends Model implements Accessible
             $users = [$users];
         }
         if (is_array($users)) {
-            $acl_man = \FormaLms\lib\Forma::getAclManager();
-            $current_user = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+            $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
+            $current_user = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
             $i = 0;
             $open_transaction = false;
             foreach ($users as $user) {
@@ -1529,8 +1529,8 @@ class UsermanagementAdm extends Model implements Accessible
 
     public function _getAdminOrgTree($idst = false)
     {
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
-        $admin_idst = (is_numeric($idst) && $idst > 0 ? $idst : \FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
+        $admin_idst = (is_numeric($idst) && $idst > 0 ? $idst : \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
         if ($this->orgCache === false || $this->orgUser != $admin_idst) {
             $this->orgUser = $admin_idst;
             require_once _base_ . '/lib/lib.preference.php';
@@ -1814,7 +1814,7 @@ class UsermanagementAdm extends Model implements Accessible
 
     protected static function _getFolderLimits($idOrg)
     {
-        $db = \FormaLms\db\DbConn::getInstance();
+        $db = \Tangerine365\db\DbConn::getInstance();
         if ($idOrg <= 0) {
             $query = 'SELECT MIN(iLeft), MAX(iRight) FROM %adm_org_chart_tree';
             $res = $db->query($query);
@@ -2176,7 +2176,7 @@ class UsermanagementAdm extends Model implements Accessible
     public function getFolderTranslations($idOrg, $array = false)
     {
         if ($idOrg == 0) {
-            $translation = FormaLms\lib\Get::sett('title_organigram_chart', Lang::t('_ORG_CHART', ''));
+            $translation = Tangerine365\lib\Get::sett('title_organigram_chart', Lang::t('_ORG_CHART', ''));
         }
 
         $query = 'SELECT * FROM %adm_org_chart WHERE id_dir=' . (int)$idOrg;
@@ -2295,7 +2295,7 @@ class UsermanagementAdm extends Model implements Accessible
             //if node has been correctly inserted then ...
             if ($id) {
                 //create group and descendants
-                $acl = \FormaLms\lib\Forma::getAclManager();
+                $acl = \Tangerine365\lib\Tangerine365::getAclManager();
                 $idst_oc = $acl->registerGroup('/oc_' . (int)$id, '', true);
                 $idst_ocd = $acl->registerGroup('/ocd_' . (int)$id, '', true);
                 $acl->addToGroup($acl->getGroupST('ocd_' . (int)$id_parent), $idst_ocd); //register the idst of the new branch's descendants into the parent node /ocd_
@@ -2306,7 +2306,7 @@ class UsermanagementAdm extends Model implements Accessible
                 if ($userlevelid != ADMIN_GROUP_GODADMIN) {
                     require_once _base_ . '/lib/lib.preference.php';
                     $adminManager = new AdminPreference();
-                    $adminManager->addAdminTree($idst_oc, \FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
+                    $adminManager->addAdminTree($idst_oc, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
                 }
 
                 // update the node inserted with the oc and ocd founded
@@ -2339,7 +2339,7 @@ class UsermanagementAdm extends Model implements Accessible
      */
     public function deleteFolder($idOrg, $onlyLeaf = false)
     {
-        $acl = \FormaLms\lib\Forma::getAclManager();;
+        $acl = \Tangerine365\lib\Tangerine365::getAclManager();;
         $folder = $this->getFolderById($idOrg);
 
         if (!$folder) {
@@ -2640,7 +2640,7 @@ class UsermanagementAdm extends Model implements Accessible
     public function getFolderUsers($idOrg, $descendants = false)
     {
         $output = false;
-        $acl = \FormaLms\lib\Forma::getAclManager();;
+        $acl = \Tangerine365\lib\Tangerine365::getAclManager();;
         $groupidst = $acl->getGroupSt('/oc_' . (int)$idOrg);
         $query = 'SELECT idstMember FROM %adm_group_members as gm JOIN %adm_user as u '
             . ' ON (gm.idstMember=u.idst) WHERE gm.idst=' . (int)$groupidst . ' ';
@@ -2665,7 +2665,7 @@ class UsermanagementAdm extends Model implements Accessible
      */
     public function assignUsers($idOrg, $users)
     {
-        $acl = \FormaLms\lib\Forma::getAclManager();;
+        $acl = \Tangerine365\lib\Tangerine365::getAclManager();;
         $acl->include_suspended = true;
         $groupidst = $acl->getGroupSt('/oc_' . (int)$idOrg); //get group idst from group table
         $groupdesc = $acl->getGroupSt('/ocd_' . (int)$idOrg); //get descendants' group idst from group table
@@ -2689,19 +2689,19 @@ class UsermanagementAdm extends Model implements Accessible
     public function searchUsersByUserid($query, $limit = false, $filter = false)
     {
         if ((int)$limit <= 0) {
-            $limit = FormaLms\lib\Get::sett('visuItem', 25);
+            $limit = Tangerine365\lib\Get::sett('visuItem', 25);
         }
         $output = [];
         $tenant_query = getTenantQuery('%lms_report_filter');
 
         $_qfilter = '';
         if ($filter) {
-            $ulevel = \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId();
+            $ulevel = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId();
             if ($ulevel != ADMIN_GROUP_GODADMIN) {
                 require_once _base_ . '/lib/lib.preference.php';
                 $adminManager = new AdminPreference();
-                //$admin_tree = $adminManager->getAdminTree(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
-                $admin_users = $adminManager->getAdminUsers(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST()); //$this->aclManager->getAllUsersFromIdst($admin_tree);
+                //$admin_tree = $adminManager->getAdminTree(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
+                $admin_users = $adminManager->getAdminUsers(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST()); //$this->aclManager->getAllUsersFromIdst($admin_tree);
                 $_qfilter .= ' AND idst IN (' . implode(',', $admin_users) . ') ';
             }
         }
@@ -2741,9 +2741,9 @@ class UsermanagementAdm extends Model implements Accessible
             }
 
             $array_subst = [
-                '[url]' => FormaLms\lib\Get::site_url(),
+                '[url]' => Tangerine365\lib\Get::site_url(),
                 '[userid]' => $this->aclManager->getUserid($userid),
-                '[dynamic_link]' => getCurrentDomain($reg_code) ?: FormaLms\lib\Get::site_url(),
+                '[dynamic_link]' => getCurrentDomain($reg_code) ?: Tangerine365\lib\Get::site_url(),
                 '[password]' => $new_password,
             ];
 
@@ -2769,11 +2769,11 @@ class UsermanagementAdm extends Model implements Accessible
                 $msg_composer
             );
 
-            $uinfo = \FormaLms\lib\Forma::getAclManager()->getUser(false, $userid);
+            $uinfo = \Tangerine365\lib\Tangerine365::getAclManager()->getUser(false, $userid);
 
             $array_subst = [
-                '[url]' => FormaLms\lib\Get::site_url(),
-                '[dynamic_link]' => getCurrentDomain($reg_code) ?: FormaLms\lib\Get::site_url(),
+                '[url]' => Tangerine365\lib\Get::site_url(),
+                '[dynamic_link]' => getCurrentDomain($reg_code) ?: Tangerine365\lib\Get::site_url(),
                 '[firstname]' => $uinfo[ACL_INFO_FIRSTNAME],
                 '[lastname]' => $uinfo[ACL_INFO_LASTNAME],
                 '[username]' => $userid,
@@ -2811,10 +2811,10 @@ class UsermanagementAdm extends Model implements Accessible
         $query = "UPDATE %adm_user SET pass='" . $this->aclManager->encrypt($new_password) . "', force_change = '" . (int)$force_changepwd . "' WHERE idst=" . (int)$idst;
         $res = sql_query($query);
 
-        // raw update outside FormaACLManager::updateUser(), which audits other password changes
+        // raw update outside Tangerine365ACLManager::updateUser(), which audits other password changes
         if ($res) {
-            $auditUser = \FormaLms\lib\Audit\AuditLog::user($idst);
-            \FormaLms\lib\Audit\AuditLog::record('User Password Reset', [
+            $auditUser = \Tangerine365\lib\Audit\AuditLog::user($idst);
+            \Tangerine365\lib\Audit\AuditLog::record('User Password Reset', [
                 'summary' => 'Password set by an administrator',
                 'event_type' => 'user.password_reset',
                 'category' => 'security',
@@ -2831,7 +2831,7 @@ class UsermanagementAdm extends Model implements Accessible
         require_once _adm_ . '/lib/lib.field.php';
         $fl = new FieldList();
 
-        return $fl->checkUserMandatoryFields((int)$user_idst > 0 ? (int)$user_idst : \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+        return $fl->checkUserMandatoryFields((int)$user_idst > 0 ? (int)$user_idst : \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
     }
 
     public function confirmWaitingUsers($arr_idst)
@@ -2887,18 +2887,18 @@ class UsermanagementAdm extends Model implements Accessible
         $this->aclManager->deleteTempUsers($approved);
 
         if (!empty($approved)) {
-            \FormaLms\lib\Audit\AuditLog::record('Pending Users Approval', [
+            \Tangerine365\lib\Audit\AuditLog::record('Pending Users Approval', [
                 'summary' => 'Pending user registrations approved',
                 'event_type' => 'user.registration_approved',
                 'category' => 'user',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('user', null, 'Pending registrations', ['label' => 'Users']),
-                'related' => \FormaLms\lib\Audit\AuditLog::users(array_map('intval', $approved)),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('user', null, 'Pending registrations', ['label' => 'Users']),
+                'related' => \Tangerine365\lib\Audit\AuditLog::users(array_map('intval', $approved)),
                 'related_total' => count($approved),
                 'related_label' => 'Approved Users',
             ]);
 
             $pl_man = &PlatformManager::createInstance();
-            $array_subst = ['[url]' => FormaLms\lib\Get::site_url()]; //$GLOBALS[$pl_man->getHomePlatform()]['url']);
+            $array_subst = ['[url]' => Tangerine365\lib\Get::site_url()]; //$GLOBALS[$pl_man->getHomePlatform()]['url']);
             $msg_composer2 = new EventMessageComposer();
             $msg_composer2->setSubjectLangText('email', '_REGISTERED_USER_SBJ', false);
             $msg_composer2->setBodyLangText('email', '_APPROVED_USER_TEXT', $array_subst);
@@ -2926,12 +2926,12 @@ class UsermanagementAdm extends Model implements Accessible
             foreach ($ids as $idst) {
                 $usernames[] = isset($auditInfo[$idst]['userid']) ? $this->aclManager->relativeId($auditInfo[$idst]['userid']) : '';
             }
-            \FormaLms\lib\Audit\AuditLog::record('Pending Users Rejection', [
+            \Tangerine365\lib\Audit\AuditLog::record('Pending Users Rejection', [
                 'summary' => 'Pending user registrations deleted',
                 'event_type' => 'user.registration_rejected',
                 'category' => 'user',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('user', null, 'Pending registrations', ['label' => 'Users']),
-                'related' => \FormaLms\lib\Audit\AuditLog::users(array_map('intval', $ids), $usernames),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('user', null, 'Pending registrations', ['label' => 'Users']),
+                'related' => \Tangerine365\lib\Audit\AuditLog::users(array_map('intval', $ids), $usernames),
                 'related_total' => count($ids),
                 'related_label' => 'Deleted Requests',
             ]);
@@ -3003,7 +3003,7 @@ class UsermanagementAdm extends Model implements Accessible
         }
 
         $startIndex = (isset($pagination['startIndex']) ? $pagination['startIndex'] : 0);
-        $results = (isset($pagination['results']) ? $pagination['results'] : FormaLms\lib\Get::sett('visuItem', 25));
+        $results = (isset($pagination['results']) ? $pagination['results'] : Tangerine365\lib\Get::sett('visuItem', 25));
         $userStatusFilter  = $this->getuserStatusFilter($userStatus);
         $dir = 'ASC';
         if (isset($pagination['dir'])) {
@@ -3106,7 +3106,7 @@ class UsermanagementAdm extends Model implements Accessible
         }
 
         $startIndex = (isset($pagination['startIndex']) ? $pagination['startIndex'] : 0);
-        $results = (isset($pagination['results']) ? $pagination['results'] : FormaLms\lib\Get::sett('visuItem', 25));
+        $results = (isset($pagination['results']) ? $pagination['results'] : Tangerine365\lib\Get::sett('visuItem', 25));
 
         $dir = 'ASC';
         if (isset($pagination['dir'])) {
@@ -3184,7 +3184,7 @@ class UsermanagementAdm extends Model implements Accessible
             [$control] = $this->db->fetch_row(sql_query($queryRoot));
             if ($control < 0) {
                 $output = ['0' => '(' . Lang::t('_ROOT', 'standard') . ')'];
-            } elseif ($control == 0 && \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() == ADMIN_GROUP_GODADMIN) { //#3725
+            } elseif ($control == 0 && \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() == ADMIN_GROUP_GODADMIN) { //#3725
                 $output = ['0' => '(' . Lang::t('_ROOT', 'standard') . ')'];
             }
         }
@@ -3448,7 +3448,7 @@ class UsermanagementAdm extends Model implements Accessible
 
     public function getAdminTree($id_admin)
     {
-        $acl_man = \FormaLms\lib\Forma::getAclManager();;
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();;
         require_once _base_ . '/lib/lib.preference.php';
         $adminManager = new AdminPreference();
         $admin_tree = $adminManager->getAdminTree($id_admin);
@@ -3501,7 +3501,7 @@ class UsermanagementAdm extends Model implements Accessible
         }
 
         //user levels
-        $levels_idst = \FormaLms\lib\Forma::getAclManager()->getAdminLevels();
+        $levels_idst = \Tangerine365\lib\Tangerine365::getAclManager()->getAdminLevels();
         $levels_flip = array_flip($levels_idst);
 
         //retrieve language and level for given users
@@ -3919,7 +3919,7 @@ class UsermanagementAdm extends Model implements Accessible
         }
 
         $startIndex = (isset($pagination['startIndex']) ? $pagination['startIndex'] : 0);
-        $results = (isset($pagination['results']) ? $pagination['results'] : FormaLms\lib\Get::sett('visuItem', 25));
+        $results = (isset($pagination['results']) ? $pagination['results'] : Tangerine365\lib\Get::sett('visuItem', 25));
 
         $dir = 'ASC';
         if (isset($pagination['dir'])) {
@@ -4082,8 +4082,8 @@ class UsermanagementAdm extends Model implements Accessible
                     'firstname' => $uinfo[$idst]['firstname'],
                     'lastname' => $uinfo[$idst]['lastname'],
                     'email' => $uinfo[$idst]['email'],
-                    'dynamic_link' => FormaLms\lib\Get::site_url() . _folder_adm_ . '/index.php?r=lms/profile/show&ap=mod_profiledetail',
-                    'url' => FormaLms\lib\Get::site_url() . _folder_adm_ . '/index.php?r=lms/profile/show&ap=mod_profiledetail'
+                    'dynamic_link' => Tangerine365\lib\Get::site_url() . _folder_adm_ . '/index.php?r=lms/profile/show&ap=mod_profiledetail',
+                    'url' => Tangerine365\lib\Get::site_url() . _folder_adm_ . '/index.php?r=lms/profile/show&ap=mod_profiledetail'
                 ];
                 $body = HelperTool::shortCodeReplacer($body, $bodyElArray);
                 $recipients[$idst] = $uinfo[$idst]['email'];
@@ -4213,12 +4213,12 @@ class UsermanagementAdm extends Model implements Accessible
             sql_query("DELETE FROM core_deleted_user WHERE idst IN ($restoredList)");
             sql_query("DELETE FROM learning_courseuser_deleted WHERE idUser IN ($restoredList)");
 
-            \FormaLms\lib\Audit\AuditLog::record('Deleted Users Restore', [
+            \Tangerine365\lib\Audit\AuditLog::record('Deleted Users Restore', [
                 'summary' => 'Deleted users restored',
                 'event_type' => 'user.restored',
                 'category' => 'user',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('user', null, 'Restored users', ['label' => 'Users']),
-                'related' => \FormaLms\lib\Audit\AuditLog::users(array_map('intval', $restored)),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('user', null, 'Restored users', ['label' => 'Users']),
+                'related' => \Tangerine365\lib\Audit\AuditLog::users(array_map('intval', $restored)),
                 'related_total' => count($restored),
                 'related_label' => 'Restored Users',
             ]);
@@ -4232,8 +4232,8 @@ class UsermanagementAdm extends Model implements Accessible
             case 'online':
                 return sprintf(
                     " AND u.%s >= '%s' ",
-                    \FormaLms\lib\FormaUser::getOnlineUserField(),
-                    \FormaLms\lib\FormaUser::getOnlineUserCutoff()
+                    \Tangerine365\lib\Tangerine365User::getOnlineUserField(),
+                    \Tangerine365\lib\Tangerine365User::getOnlineUserCutoff()
                 );
 
             case 'inactive':

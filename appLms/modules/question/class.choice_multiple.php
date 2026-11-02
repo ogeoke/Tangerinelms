@@ -11,9 +11,9 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
-require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/class.question.php');
+require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/question/class.question.php');
 
 class ChoiceMultiple_Question extends Question
 {
@@ -40,7 +40,7 @@ class ChoiceMultiple_Question extends Question
      */
     public function _lineAnswer($i)
     {
-        $lang = FormaLanguage::createInstance('test');
+        $lang = Tangerine365Language::createInstance('test');
         $template = '<tr class="line_answer">'
             . '<td rowspan="2" class=" valign_top align_center">'
             . '<label for="is_correct_' . $i . '">' . $lang->def('_TEST_CORRECT') . '</label><br /><br />'
@@ -107,7 +107,7 @@ class ChoiceMultiple_Question extends Question
      */
     public function _lineModAnswer($i)
     {
-        $lang = FormaLanguage::createInstance('test');
+        $lang = Tangerine365Language::createInstance('test');
         $template = '<tr class="line_answer">'
             . '<td rowspan="2" class=" valign_top align_center">'
             . '<label for="is_correct_' . $i . '">' . $lang->def('_TEST_CORRECT') . '</label><br /><br />';
@@ -179,8 +179,8 @@ class ChoiceMultiple_Question extends Question
     public function create($idTest, $back_test)
     {
         $idTest = sanitizeInt($idTest);
-        $lang = FormaLanguage::createInstance('test');
-        $db = \FormaLms\db\Dbconn::getInstance();
+        $lang = Tangerine365Language::createInstance('test');
+        $db = \Tangerine365\db\Dbconn::getInstance();
 
         require_once _base_ . '/lib/lib.form.php';
         $url_encode = htmlentities(urlencode($back_test));
@@ -271,8 +271,8 @@ class ChoiceMultiple_Question extends Question
             }
         }
 
-        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/addons/tiny_mce/forma.js', true, true);
-        Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/modules/question/question_form.js', true, true);
+        Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/addons/tiny_mce/forma.js', true, true);
+        Util::get_js(Tangerine365\lib\Get::rel_path('lms') . '/modules/question/question_form.js', true, true);
 
         // Populate categories
         require_once _lms_ . '/lib/lib.questcategory.php';
@@ -331,7 +331,7 @@ class ChoiceMultiple_Question extends Question
             'custom_fields' => $fields_mask,
         ];
 
-        $rendered_html = \FormaLms\appCore\Template\TwigManager::getInstance()->render(
+        $rendered_html = \Tangerine365\appCore\Template\TwigManager::getInstance()->render(
             'question_form.html.twig',
             $template_data,
             _templates_ . '/standard/layout/appLms/question'
@@ -358,8 +358,8 @@ class ChoiceMultiple_Question extends Question
      */
     public function edit($back_test)
     {
-        $lang = FormaLanguage::createInstance('test');
-        $db = \FormaLms\db\Dbconn::getInstance();
+        $lang = Tangerine365Language::createInstance('test');
+        $db = \Tangerine365\db\Dbconn::getInstance();
 
         require_once _base_ . '/lib/lib.form.php';
         $url_encode = htmlentities(urlencode($back_test));
@@ -494,8 +494,8 @@ class ChoiceMultiple_Question extends Question
             }
         }
 
-        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/addons/tiny_mce/forma.js', true, true);
-        Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/modules/question/question_form.js', true, true);
+        Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/addons/tiny_mce/forma.js', true, true);
+        Util::get_js(Tangerine365\lib\Get::rel_path('lms') . '/modules/question/question_form.js', true, true);
 
         // Populate categories
         require_once _lms_ . '/lib/lib.questcategory.php';
@@ -596,7 +596,7 @@ class ChoiceMultiple_Question extends Question
             'custom_fields' => $fields_mask,
         ];
 
-        $rendered_html = \FormaLms\appCore\Template\TwigManager::getInstance()->render(
+        $rendered_html = \Tangerine365\appCore\Template\TwigManager::getInstance()->render(
             'question_form.html.twig',
             $template_data,
             _templates_ . '/standard/layout/appLms/question'
@@ -715,7 +715,7 @@ class ChoiceMultiple_Question extends Question
      */
     public function play($num_quest, $shuffle_answer = false, $id_track = 0, $freeze = false, $number_time = null)
     {
-        $lang = FormaLanguage::createInstance('test');
+        $lang = Tangerine365Language::createInstance('test');
 
         $shuffle_answer = (bool) $shuffle_answer;
         $freeze = (bool) $freeze;
@@ -904,7 +904,7 @@ class ChoiceMultiple_Question extends Question
      */
     public function displayUserResult($id_track, $num_quest, $show_solution, $number_time = null)
     {
-        $lang = FormaLanguage::createInstance('test');
+        $lang = Tangerine365Language::createInstance('test');
 
         $quest = '';
         $comment = '';
@@ -937,7 +937,7 @@ class ChoiceMultiple_Question extends Question
         }
 
         //**  recorver status test ** #11961 - Errata visualizzazione risposte corrette nei test
-        $sql = 'SELECT status from %lms_commontrack where idUser=' . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . ' AND idTrack=' . $id_track;
+        $sql = 'SELECT status from %lms_commontrack where idUser=' . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . ' AND idTrack=' . $id_track;
         list($status_test) = sql_fetch_row(sql_query($sql));
 
         $re_answer_do = sql_query($recover_answer);

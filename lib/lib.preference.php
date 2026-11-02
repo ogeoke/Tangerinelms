@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * @author        Fabio Pirovano <fabio@docebo.com>
@@ -488,7 +488,7 @@ class UserPreferences
      */
     public function __construct($id_user, $db_conn = null)
     {
-        $acl_man = new FormaACLManager();
+        $acl_man = new Tangerine365ACLManager();
 
         $this->id_user = $id_user;
 
@@ -581,7 +581,7 @@ class UserPreferences
     public function setTemplate($new_template)
     {
         $this->setPreference('ui.template', $new_template);
-        if ($this->id_user == \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() || FormaLms\lib\Get::sett('templ_use_field') == 0) {
+        if ($this->id_user == \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() || Tangerine365\lib\Get::sett('templ_use_field') == 0) {
             setTemplate($new_template);
         }
 
@@ -653,7 +653,7 @@ class UserPreferences
     public function getFreezeMask($base_path = false, $only_visible = true)
     {
         require_once _base_ . '/lib/lib.form.php';
-        $lang = FormaLanguage::createInstance('preferences', 'framework');
+        $lang = Tangerine365Language::createInstance('preferences', 'framework');
 
         $preferences = $this->_up_db->getFullPreferences($this->id_user, $only_visible, false, $base_path);
 
@@ -720,7 +720,7 @@ class UserPreferences
     public function getModifyMask($base_path = false, $only_visible = true, $separate_output = false)
     {
         require_once _base_ . '/lib/lib.form.php';
-        $lang = FormaLanguage::createInstance('preferences', 'framework');
+        $lang = Tangerine365Language::createInstance('preferences', 'framework');
 
         $preferences = $this->_up_db->getFullPreferences($this->id_user, $only_visible, false, $base_path);
 
@@ -733,7 +733,7 @@ class UserPreferences
                     //drop down language
                     $lang_sel = $this->getLanguage();
 
-                    $langs_var = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+                    $langs_var = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
                     $langs = [];
                     foreach ($langs_var as $k => $v) {
                         $langs[$k] = ucfirst($v);
@@ -828,7 +828,7 @@ class UserPreferences
             }
             switch ($pref['type']) {
                 case 'language':
-                    $langs = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+                    $langs = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
                     $re = $re && $this->setLanguage($langs[$new_value]);
                     break;
                 case 'template':
@@ -1024,7 +1024,7 @@ class AdminPreference
     public function getLangModifyMask($idst)
     {
         $old_rules = $this->getProfileRules($idst);
-        $all_languages = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+        $all_languages = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
 
         $res = '';
         if (isset($old_rules[_RULES_LANG])) {
@@ -1212,7 +1212,7 @@ class AdminPreference
 
     public function getAdminUsers($id_admin, $includeSuspended = false)
     {
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $acl_man->include_suspended = $includeSuspended;
         $admin_tree = $this->getAdminTree($id_admin);
         // separate the users and the groups
@@ -1226,7 +1226,7 @@ class AdminPreference
 
     public function getAdminUsersQuery($id_admin, $idst_field_name)
     {
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $admin_tree = $this->getAdminTree($id_admin);
         // separate the users and the groups
         $admin_users = $acl_man->getUsersFromMixedIdst($admin_tree);
@@ -1258,7 +1258,7 @@ class AdminPreference
 
     public function getAdminAllSett($id_admin, $idst_field_name)
     {
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $admin_tree = $this->getAdminTree($id_admin);
         // separate the users and the groups
         $admin_users = $acl_man->getUsersFromMixedIdst($admin_tree);

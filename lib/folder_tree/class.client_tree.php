@@ -11,9 +11,9 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
-Util::get_js(FormaLms\lib\Get::rel_path('base') . '/lib/lib.elem_selector.js', true, true);
+Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/lib/lib.elem_selector.js', true, true);
 
 class ClientTree
 {
@@ -35,7 +35,7 @@ class ClientTree
     public function __construct($id)
     {
         $this->id = $id;
-        $this->session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $this->session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
     }
 
     //libraries
@@ -57,10 +57,10 @@ class ClientTree
             'resize' => 'resize-beta-min.js',
             'selector' => 'selector-beta-min.js']
             );
-        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/lib/lib.elem_selector.js', true, true);
-        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/lib/js_utils.js', true, true);
+        Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/lib/lib.elem_selector.js', true, true);
+        Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/lib/js_utils.js', true, true);
 
-        $js_path = FormaLms\lib\Get::rel_path('base') . '/lib/folder_tree/';
+        $js_path = Tangerine365\lib\Get::rel_path('base') . '/lib/folder_tree/';
 
         Util::get_js($js_path . 'ddnode.js', true, true);
         Util::get_js($js_path . 'foldernode.js', true, true);

@@ -3,10 +3,10 @@
 // Checks that the audit log keeps tenants apart, with a small in-memory stand-in for core_auditlogs (no database):
 // who sees which entries, which tenant a new entry is written with, what "clear system logs" and the data cleanup remove.
 
-define('IN_FORMA', 1);
+define('IN_TANGERINE365', 1);
 require_once __DIR__ . '/../../../lib/Audit/AuditTenantScope.php';
 
-use FormaLms\lib\Audit\AuditTenantScope;
+use Tangerine365\lib\Audit\AuditTenantScope;
 
 // ---- the environment the code asks about ------------------------------------------------------------
 $env = ['cloud' => true, 'tenantSite' => false, 'tenantId' => null, 'column' => true, 'user' => 'platform_admin'];
@@ -18,7 +18,7 @@ function sql_column_exists($table, $column) { return $GLOBALS['env']['column']; 
 function sql_escape_string($s) { return addslashes($s); }
 function sql_get_limit($n, $o = 0, $p = false) { return ''; }
 
-file_put_contents(sys_get_temp_dir() . '/ka_forma_user_' . getmypid() . '.php', '<?php namespace FormaLms\lib; class FormaUser { public static function getCurrentUser() { $u = $GLOBALS["env"]["user"]; return new class($u) { private $u; public function __construct($u) { $this->u = $u; } public function isTenantUser() { return strpos($this->u, "tenant") === 0; } public function getTenantId() { return strpos($this->u, "tenant") === 0 ? (int)substr($this->u, 6) : null; } }; } }');
+file_put_contents(sys_get_temp_dir() . '/ka_forma_user_' . getmypid() . '.php', '<?php namespace Tangerine365\lib; class Tangerine365User { public static function getCurrentUser() { $u = $GLOBALS["env"]["user"]; return new class($u) { private $u; public function __construct($u) { $this->u = $u; } public function isTenantUser() { return strpos($this->u, "tenant") === 0; } public function getTenantId() { return strpos($this->u, "tenant") === 0 ? (int)substr($this->u, 6) : null; } }; } }');
 require_once sys_get_temp_dir() . '/ka_forma_user_' . getmypid() . '.php';
 class Model { public function __construct() {} }
 

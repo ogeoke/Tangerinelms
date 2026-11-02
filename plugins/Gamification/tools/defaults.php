@@ -58,7 +58,7 @@ if (PHP_SAPI !== 'cli') {
     exit('Command line only.');
 }
 
-define('IN_FORMA', true);
+define('IN_TANGERINE365', true);
 define('_deeppath_', '');
 require dirname(__DIR__, 3) . '/base.php';
 require _lib_ . '/lib.bootstrap.php';

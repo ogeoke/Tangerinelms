@@ -17,13 +17,13 @@ class TigaEventListeners {
 
     public static function incompleteProfile($event) {
         // Skip incomplete profile notification for 1Gov instances
-        if (\FormaLms\lib\OneGov\OneGovAuthService::is1Gov() || is1GovSource()) {
+        if (\Tangerine365\lib\OneGov\OneGovAuthService::is1Gov() || is1GovSource()) {
             return;
         }
         
         $data = $event->getArguments();
         $eventName = "tiga_incomplete_profile";
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         $userId = $session->get('user')->getIdSt();
 
         if(!empty($userId) && self::isProfileIncomplete($userId)){
@@ -81,7 +81,7 @@ class TigaEventListeners {
     }
 
     private static function isProfileIncomplete($userId){
-        $db = \FormaLms\db\DbConn::getInstance();
+        $db = \Tangerine365\db\DbConn::getInstance();
 
         // Check if the user record exists in the profile detail table
         $sqlUserExists = "SELECT COUNT(*) AS user_exists FROM core_user_profiledetail WHERE user_idst = '$userId'";

@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /*
  * @package  FormaLms
@@ -19,7 +19,7 @@ defined('IN_FORMA') or exit('Direct access is forbidden.');
  * @author	 Fabio Pirovano <fabio [at] docebo [dot] com>
  */
 
-if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
     exit("You can't access");
 }
 
@@ -31,12 +31,12 @@ function webpages()
 
     $mod_perm = checkPerm('mod', true);
 
-    $lang = FormaLanguage::createInstance('admin_webpages', 'lms');
+    $lang = Tangerine365Language::createInstance('admin_webpages', 'lms');
     $out = &$GLOBALS['page'];
     $out->setWorkingZone('content');
 
     $tb = new Table(0, $lang->def('_WEBPAGES_CAPTION'));
-    $nav_bar = new NavBar('ini', FormaLms\lib\Get::sett('visuItem'), 0, 'button');
+    $nav_bar = new NavBar('ini', Tangerine365\lib\Get::sett('visuItem'), 0, 'button');
     $ini = $nav_bar->getSelectedElement();
     $tenant_query = " WHERE 1 " . getTenantQuery('%lms_webpages');
 
@@ -45,7 +45,7 @@ function webpages()
 	SELECT idPages, title, publish, in_home, sequence
 	FROM %lms_webpages ' . $tenant_query . '
 	ORDER BY sequence
-	LIMIT ' . $ini . ',' . FormaLms\lib\Get::sett('visuItem');
+	LIMIT ' . $ini . ',' . Tangerine365\lib\Get::sett('visuItem');
 
     $num_query_pages = '
 	SELECT COUNT(*)
@@ -90,7 +90,7 @@ function webpages()
                         . '<i data-lucide="eye-off" title="' . $lang->def('_UNPUBLISH') . ' : ' . $title . '"></i></a>';
         }
         if ($mod_perm) {
-            if ($i != $tot_pages - ($ini * FormaLms\lib\Get::sett('visuItem'))) {
+            if ($i != $tot_pages - ($ini * Tangerine365\lib\Get::sett('visuItem'))) {
                 $cont[] = '<a href="index.php?modname=webpages&amp;op=movedown&of_platform=lms&amp;id_page=' . $id . '" title="' . $lang->def('_MOVE_DOWN') . ' : ' . $title . '">'
                         . '<i data-lucide="arrow-down" title="' . $lang->def('_MOVE_DOWN') . ' : ' . $title . '"></i></a>';
             } else {
@@ -146,10 +146,10 @@ function editpages($load = false)
     checkPerm('mod');
     require_once _base_ . '/lib/lib.form.php';
 
-    $lang = FormaLanguage::createInstance('admin_webpages', 'lms');
+    $lang = Tangerine365Language::createInstance('admin_webpages', 'lms');
     $out = &$GLOBALS['page'];
     $out->setWorkingZone('content');
-    $all_languages = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+    $all_languages = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
 
     $id_page = importVar('id_page', true, 0);
 
@@ -234,8 +234,8 @@ function savepages()
 {
     checkPerm('mod');
 
-    $lang = FormaLanguage::createInstance('admin_webpages', 'lms');
-    $all_languages = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+    $lang = Tangerine365Language::createInstance('admin_webpages', 'lms');
+    $all_languages = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
 
     $id_page = importVar('id_page', true, 0);
 
@@ -342,7 +342,7 @@ function delpages()
     checkPerm('mod');
     require_once _base_ . '/lib/lib.form.php';
 
-    $lang = FormaLanguage::createInstance('admin_webpages', 'lms');
+    $lang = Tangerine365Language::createInstance('admin_webpages', 'lms');
     $id_page = importVar('id_page', true, 0);
     $tenant_query = getTenantQuery($GLOBALS['prefix_lms'] . "_webpages");
 
@@ -351,7 +351,7 @@ function delpages()
 	FROM ' . $GLOBALS['prefix_lms'] . "_webpages
 	WHERE idPages = '" . $id_page . "'" . $tenant_query));
 
-    if (FormaLms\lib\Get::req('confirm', DOTY_INT, 0) == 1) {
+    if (Tangerine365\lib\Get::req('confirm', DOTY_INT, 0) == 1) {
         $query_delete = '
 		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_webpages
 		WHERE idPages = '" . $id_page . "'" . $tenant_query;
@@ -418,12 +418,12 @@ function publish($id_page, $publish)
     }
     $re_publish = sql_query($query_publish);
     list($page_title) = sql_fetch_row(sql_query('SELECT title FROM ' . $GLOBALS['prefix_lms'] . "_webpages WHERE idPages = '" . $id_page . "'"));
-    \FormaLms\lib\Audit\AuditLog::record('Web Page Publication Change', [
+    \Tangerine365\lib\Audit\AuditLog::record('Web Page Publication Change', [
         'summary' => $publish ? ($re_publish ? 'Web page published' : 'Web page published (operation failed)') : ($re_publish ? 'Web page unpublished' : 'Web page unpublished (operation failed)'),
         'event_type' => 'webpage.publication_changed',
         'category' => 'course',
-        'result' => $re_publish ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
-        'resource' => \FormaLms\lib\Audit\AuditLog::resource('webpage', $id_page, $page_title),
+        'result' => $re_publish ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+        'resource' => \Tangerine365\lib\Audit\AuditLog::resource('webpage', $id_page, $page_title),
         'context' => ['Published' => $publish ? 'Yes' : 'No'],
     ]);
     if (!$re_publish) {
@@ -468,11 +468,11 @@ function movepages($direction)
 		WHERE idPages = '" . $id_page . "'");
     }
     list($page_title) = sql_fetch_row(sql_query('SELECT title FROM ' . $GLOBALS['prefix_lms'] . "_webpages WHERE idPages = '" . $id_page . "'"));
-    \FormaLms\lib\Audit\AuditLog::record('Web Page Order Change', [
+    \Tangerine365\lib\Audit\AuditLog::record('Web Page Order Change', [
         'summary' => 'Web page moved ' . ($direction == 'up' ? 'up' : 'down'),
         'event_type' => 'webpage.reordered',
         'category' => 'course',
-        'resource' => \FormaLms\lib\Audit\AuditLog::resource('webpage', $id_page, $page_title),
+        'resource' => \Tangerine365\lib\Audit\AuditLog::resource('webpage', $id_page, $page_title),
     ]);
     Util::jump_to('index.php?modname=webpages&op=webpages');
 }

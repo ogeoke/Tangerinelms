@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class DashboardAdm extends Model
 {
@@ -25,21 +25,21 @@ class DashboardAdm extends Model
 
     public function __construct()
     {
-        $this->db = \FormaLms\db\DbConn::getInstance();
+        $this->db = \Tangerine365\db\DbConn::getInstance();
 
         $this->users_filter = false;
         $this->courses_filter = false;
 
-        $this->user_level = \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId();
+        $this->user_level = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId();
         if ($this->user_level != ADMIN_GROUP_GODADMIN) {
             require_once _base_ . '/lib/lib.preference.php';
 
             $adminManager = new AdminPreference();
-            $this->users_filter = $adminManager->getAdminUsers(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST(), true);
+            $this->users_filter = $adminManager->getAdminUsers(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST(), true);
 
             $all_courses = false;
             $array_courses = [];
-            $admin_courses = $adminManager->getAdminCourse(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
+            $admin_courses = $adminManager->getAdminCourse(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
             foreach ($admin_courses['course'] as $key => $id_course) {
                 if ($key > 0) {
                     $array_courses[$key] = $id_course;
@@ -50,7 +50,7 @@ class DashboardAdm extends Model
             } elseif (isset($admin_courses['course'][-1])) {
                 require_once _lms_ . '/lib/lib.catalogue.php';
                 $cat_man = new Catalogue_Manager();
-                $user_catalogue = $cat_man->getUserAllCatalogueId(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+                $user_catalogue = $cat_man->getUserAllCatalogueId(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
                 if (count($user_catalogue) > 0) {
                     $courses = [];
                     foreach ($user_catalogue as $id_cat) {
@@ -66,7 +66,7 @@ class DashboardAdm extends Model
                             $array_courses[$id_course] = $id_course;
                         }
                     }
-                } elseif (FormaLms\lib\Get::sett('on_catalogue_empty', 'off') == 'on') {
+                } elseif (Tangerine365\lib\Get::sett('on_catalogue_empty', 'off') == 'on') {
                     $all_courses = true;
                 }
             } else {
@@ -162,13 +162,13 @@ class DashboardAdm extends Model
     public function getVersionExternalInfo()
     {
         $version = [
-            'db_version' => FormaLms\lib\Get::sett('core_version'),
-            'file_version' => \FormaLms\lib\Version\VersionChecker::getFileVersion(),
+            'db_version' => Tangerine365\lib\Get::sett('core_version'),
+            'file_version' => \Tangerine365\lib\Version\VersionChecker::getFileVersion(),
             'online_version' => '',
         ];
 
         // check for differences beetween files and database version
-        if (\FormaLms\lib\Version\VersionChecker::compareDbVersions($version['db_version']) == 1) {
+        if (\Tangerine365\lib\Version\VersionChecker::compareDbVersions($version['db_version']) == 1) {
             switch ($version['db_version']) {
                 // handling old docebo ce version
                 case '3.6.0.3':
@@ -190,7 +190,7 @@ class DashboardAdm extends Model
             }
         }
 
-        if (FormaLms\lib\Get::sett('welcome_use_feed') == 'on') {
+        if (Tangerine365\lib\Get::sett('welcome_use_feed') == 'on') {
             require_once _base_ . '/lib/lib.fsock_wrapper.php';
             $fp = new Fsock();
             $versions_raw = $fp->send_request('http://www.formalms.org/versions/list');
@@ -227,7 +227,7 @@ class DashboardAdm extends Model
 
     public function getUsersStats($stats_required = false, $arr_users = false)
     {
-        $aclManager = \FormaLms\lib\Forma::getAclManager();;
+        $aclManager = \Tangerine365\lib\Tangerine365::getAclManager();;
         $users = [];
         if ($stats_required == false || empty($stats_required) || !is_array($stats_required)) {
             $stats_required = ['all', 'suspended', 'register_today', 'register_yesterday', 'register_7d',
@@ -248,7 +248,7 @@ class DashboardAdm extends Model
         }
         if (isset($stats_required['suspended'])) {
             $data->addFieldFilter('valid', 0);
-            $data->addFieldFilter('userid', 'Anonymous', '<>'); //or idst <> \FormaLms\lib\FormaUser::getCurrentUser()->getAnonymousId() ...
+            $data->addFieldFilter('userid', 'Anonymous', '<>'); //or idst <> \Tangerine365\lib\Tangerine365User::getCurrentUser()->getAnonymousId() ...
             $users['suspended'] = $data->getTotalRows();
         }
         if (isset($stats_required['register_today'])) {
@@ -271,7 +271,7 @@ class DashboardAdm extends Model
         }
         if (isset($stats_required['now_online'])) {
             $data->resetFieldFilter();
-            $data->addFieldFilter(\FormaLms\lib\FormaUser::getOnlineUserField(), \FormaLms\lib\FormaUser::getOnlineUserCutoff(), '>=');
+            $data->addFieldFilter(\Tangerine365\lib\Tangerine365User::getOnlineUserField(), \Tangerine365\lib\Tangerine365User::getOnlineUserCutoff(), '>=');
             $users['now_online'] = $data->getTotalRows();
             if (($arr_users !== false) && (is_array($arr_users)) && (count($arr_users) > 0)) {
                 $data->setUserFilter($arr_users);
@@ -283,7 +283,7 @@ class DashboardAdm extends Model
         if (isset($stats_required['inactive_30d'])) {
             $data->resetFieldFilter();
             $data->addFieldFilter('lastenter', date('Y-m-d', time() - 30 * 86400) . ' 00:00:00', '<');
-            $data->addFieldFilter('userid', 'Anonymous', '<>'); //or idst <> \FormaLms\lib\FormaUser::getCurrentUser()->getAnonymousId() ...
+            $data->addFieldFilter('userid', 'Anonymous', '<>'); //or idst <> \Tangerine365\lib\Tangerine365User::getCurrentUser()->getAnonymousId() ...
             $users['inactive_30d'] = $data->getTotalRows();
         }
         if (isset($stats_required['waiting'])) {
@@ -339,11 +339,11 @@ class DashboardAdm extends Model
         if ($this->users_filter !== false) {
             // Restricted administrators are not always included in their managed-user list.
             // Their own authenticated account still represents an online user in this tenant.
-            $data->setUserFilter([\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()]);
+            $data->setUserFilter([\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt()]);
         }
         $data->addFieldFilter('userid', 'Anonymous', '<>');
         $data->addFieldFilter('valid', 1);
-        $data->addFieldFilter(\FormaLms\lib\FormaUser::getOnlineUserField(), \FormaLms\lib\FormaUser::getOnlineUserCutoff(), '>=');
+        $data->addFieldFilter(\Tangerine365\lib\Tangerine365User::getOnlineUserField(), \Tangerine365\lib\Tangerine365User::getOnlineUserCutoff(), '>=');
         $online = (int)$data->getTotalRows();
 
         return [
@@ -351,7 +351,7 @@ class DashboardAdm extends Model
             'active' => $active,
             'suspended' => $suspended,
             'inactive' => max(0, $total - $suspended - $active),
-            'waiting' => (int)\FormaLms\lib\Forma::getAclManager()->getTempUserNumber(),
+            'waiting' => (int)\Tangerine365\lib\Tangerine365::getAclManager()->getTempUserNumber(),
             'online' => $online,
         ];
     }
@@ -1091,8 +1091,8 @@ class DashboardAdm extends Model
     {
         $report_list = [];
         $where_cond = '';
-        $user_idst = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
-        $user_level = \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId();
+        $user_idst = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
+        $user_level = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId();
         $tenant_query = getTenantQuery('%lms_report_filter');
         if ($user_level != ADMIN_GROUP_GODADMIN) {
             $where_cond .= "AND (author='" . $user_idst . "' OR is_public>0)";

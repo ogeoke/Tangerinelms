@@ -1,6 +1,6 @@
 <?php
 
-namespace FormaLms\lib\Mailer;
+namespace Tangerine365\lib\Mailer;
 /*
  * FORMA - The E-Learning Suite
  *
@@ -12,15 +12,15 @@ namespace FormaLms\lib\Mailer;
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-use FormaLms\lib\Helpers\HelperTool;
-use FormaLms\lib\Mailer\Handlers\MailTemplateHandler;
+use Tangerine365\lib\Helpers\HelperTool;
+use Tangerine365\lib\Mailer\Handlers\MailTemplateHandler;
 use \PHPMailer\PHPMailer\PHPMailer;
-use FormaLms\lib\Mailer\Handlers\SmtpHandler;
-use FormaLms\lib\Mailer\Handlers\ApiHandler;
-use FormaLms\lib\Get;
+use Tangerine365\lib\Mailer\Handlers\SmtpHandler;
+use Tangerine365\lib\Mailer\Handlers\ApiHandler;
+use Tangerine365\lib\Get;
 
 require_once _base_ . '/lib/lib.aclmanager.php';
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 //require_once(_base_.'/addons/phpmailer/language/phpmailer.lang-en.php'); // not need for phpmailer 5.2.
 
@@ -51,13 +51,13 @@ define('MAIL_HEADERS', 'headers');
 //specify if class properties should be reset after sending
 define('MAIL_RESET', 'reset');
 
-class FormaMailer extends PHPMailer
+class Tangerine365Mailer extends PHPMailer
 {
-    /** @var FormaMailer */
+    /** @var Tangerine365Mailer */
 
     private static $instance = null;
 
-    private \FormaACLManager $aclManager;
+    private \Tangerine365ACLManager $aclManager;
 
     //default config for phpmailer, to set any time we send a mail, except for user-defined params
     private array $config;
@@ -71,7 +71,7 @@ class FormaMailer extends PHPMailer
     //the constructor
     public function __construct($mailConfigId = null, $templateName = null)
     {
-        $this->aclManager = new \FormaACLManager();
+        $this->aclManager = new \Tangerine365ACLManager();
         $this->mailConfigId = $mailConfigId;
 
         $this->config = [
@@ -90,12 +90,12 @@ class FormaMailer extends PHPMailer
     }
 
     /**
-     * @return FormaMailer|mixed
+     * @return Tangerine365Mailer|mixed
      */
     public static function getInstance()
     {
         if (self::$instance === null) {
-            self::$instance = new FormaMailer();
+            self::$instance = new Tangerine365Mailer();
         }
 
         return self::$instance;
@@ -148,7 +148,7 @@ class FormaMailer extends PHPMailer
 
         foreach ($defaultPaths as $path) {
             if (file_exists($path)) {
-                \FormaLms\appCore\Template\TwigManager::getInstance()->addPathInLoader($path);
+                \Tangerine365\appCore\Template\TwigManager::getInstance()->addPathInLoader($path);
             }
         }
     }
@@ -224,7 +224,7 @@ class FormaMailer extends PHPMailer
         }
 
 
-        if (\FormaLms\lib\Get::cfg('demo_mode')) {
+        if (\Tangerine365\lib\Get::cfg('demo_mode')) {
             $this->ResetToDefault();
 
             return false;
@@ -361,10 +361,10 @@ class FormaMailer extends PHPMailer
 
             try {
                 if (!empty($eventResponse['path'])) {
-                    \FormaLms\appCore\Template\TwigManager::getInstance()->addPathInLoader($eventResponse['layoutPath']);
+                    \Tangerine365\appCore\Template\TwigManager::getInstance()->addPathInLoader($eventResponse['layoutPath']);
                 }
 
-                $html = \FormaLms\appCore\Template\TwigManager::getInstance()->render(
+                $html = \Tangerine365\appCore\Template\TwigManager::getInstance()->render(
                     $eventResponse['layout'],
                     [
                         'subject' => $eventResponse['subject'],
@@ -418,9 +418,9 @@ class FormaMailer extends PHPMailer
             }
         }
 
-        // if(FormaLms\lib\Get::sett('send_cc_for_system_emails', '') !== '' && filter_var(FormaLms\lib\Get::sett('send_cc_for_system_emails'), FILTER_VALIDATE_EMAIL) !== false){
-        if (\FormaLms\lib\Get::sett('send_cc_for_system_emails', '') !== '') {
-            $arr_cc_for_system_emails = $this->getEmailListFromString(\FormaLms\lib\Get::sett('send_cc_for_system_emails'));
+        // if(Tangerine365\lib\Get::sett('send_cc_for_system_emails', '') !== '' && filter_var(Tangerine365\lib\Get::sett('send_cc_for_system_emails'), FILTER_VALIDATE_EMAIL) !== false){
+        if (\Tangerine365\lib\Get::sett('send_cc_for_system_emails', '') !== '') {
+            $arr_cc_for_system_emails = $this->getEmailListFromString(\Tangerine365\lib\Get::sett('send_cc_for_system_emails'));
             foreach ($arr_cc_for_system_emails as $user_cc_for_system_emails) {
                 try {
                     $this->addCC($user_cc_for_system_emails);
@@ -429,8 +429,8 @@ class FormaMailer extends PHPMailer
             }
         }
 
-        if (\FormaLms\lib\Get::sett('send_ccn_for_system_emails', '') !== '') {
-            $arr_ccn_for_system_emails = $this->getEmailListFromString(\FormaLms\lib\Get::sett('send_ccn_for_system_emails'));
+        if (\Tangerine365\lib\Get::sett('send_ccn_for_system_emails', '') !== '') {
+            $arr_ccn_for_system_emails = $this->getEmailListFromString(\Tangerine365\lib\Get::sett('send_ccn_for_system_emails'));
             foreach ($arr_ccn_for_system_emails as $user_ccn_for_system_emails) {
                 try {
                     $this->addBCC($user_ccn_for_system_emails);
@@ -621,14 +621,14 @@ class FormaMailer extends PHPMailer
 
     private function getMailDriver()
     {
-        return ApiHandler::resolveDriver(function_exists('is1Gov') && is1Gov(), \FormaLms\lib\Get::cfg('mail_driver', 'smtp'));
+        return ApiHandler::resolveDriver(function_exists('is1Gov') && is1Gov(), \Tangerine365\lib\Get::cfg('mail_driver', 'smtp'));
     }
 
     private function sendViaApi($recipient, $subject, $body, $sender = null, $attachments = [])
     {
         $api = new ApiHandler(
-            \FormaLms\lib\Get::cfg('mail_api_url', ''),
-            \FormaLms\lib\Get::cfg('mail_api_sender', '')
+            \Tangerine365\lib\Get::cfg('mail_api_url', ''),
+            \Tangerine365\lib\Get::cfg('mail_api_sender', '')
         );
         // send the rendered message (template + footer), same content SMTP delivers
         $error = $api->send($recipient, $subject, $this->Body ?: $body, $attachments);

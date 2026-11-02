@@ -1,8 +1,8 @@
-<?php FormaLms\lib\Get::title([
+<?php Tangerine365\lib\Get::title([
   'index.php?r=adm/lang/show' => Lang::t('_LANGUAGE', 'admin_lang'),
   Lang::t('_TRANSLATELANG', 'admin_lang'),
 ]); ?>
-<?php include \FormaLms\lib\Forma::inc(_lib_ . '/formatable/include.php'); ?>
+<?php include \Tangerine365\lib\Tangerine365::inc(_lib_ . '/formatable/include.php'); ?>
 
 <div class="std_block">
   <div class="container-back"><a class="forma-button" href="index.php?r=adm/lang/show"><span><?php echo Lang::t('_BACK', 'standard'); ?></span></a></div>
@@ -204,7 +204,7 @@
         'rowsPerPage'	=> 200,
         'row_per_page_select' => '[50,100,250,500,1000]',
         'startIndex'	=> 0,
-        'results'		=> FormaLms\lib\Get::sett('visuItem', 250),
+        'results'		=> Tangerine365\lib\Get::sett('visuItem', 250),
         'sort'			=> 'text_module',
         'dir'			=> 'asc',
         'generateRequest' => 'requestBuilder',

@@ -4,7 +4,7 @@ namespace Plugin\Gamification\Tests\Support;
 
 /**
  * A throwaway database on a test server, opened through Forma's own driver
- * (FormaLms\db\DbConn::getConnection). Configuration:
+ * (Tangerine365\db\DbConn::getConnection). Configuration:
  *
  *   GMF_TEST_MYSQL = "host=127.0.0.1;port=3306;user=root;password=..."   (mysqli)
  *   GMF_TEST_MSSQL = "host=mssql,1433;user=sa;password=..."               (pdo_sqlsrv)
@@ -14,7 +14,7 @@ namespace Plugin\Gamification\Tests\Support;
  */
 final class TestConnection
 {
-    /** @var object FormaLms\db\drivers\Mysqli|Mssql */
+    /** @var object Tangerine365\db\drivers\Mysqli|Mssql */
     public $driver;
     public string $kind;
     public string $name;
@@ -45,8 +45,8 @@ final class TestConnection
         $admin->query('CREATE DATABASE ' . $name . ' CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci');
         // Forma's Mysqli driver connects without a port argument.
         ini_set('mysqli.default_port', (string)$cfg['port']);
-        $driver = \FormaLms\db\DbConn::getConnection('mysqli', $cfg['host'], $cfg['user'], $cfg['password'], $name, false);
-        if (!\FormaLms\db\DbConn::$connected) {
+        $driver = \Tangerine365\db\DbConn::getConnection('mysqli', $cfg['host'], $cfg['user'], $cfg['password'], $name, false);
+        if (!\Tangerine365\db\DbConn::$connected) {
             throw new \RuntimeException('Forma Mysqli driver could not connect.');
         }
         return new self($driver, 'mysqli', $name, static function () use ($admin, $name, $driver): void {
@@ -66,8 +66,8 @@ final class TestConnection
         $name = 'gmf_test_' . bin2hex(random_bytes(4));
         $admin = new \PDO('sqlsrv:Server=' . $cfg['host'] . ';TrustServerCertificate=true', $cfg['user'], $cfg['password'], [\PDO::ATTR_ERRMODE => \PDO::ERRMODE_EXCEPTION]);
         $admin->exec('CREATE DATABASE ' . $name);
-        $driver = \FormaLms\db\DbConn::getConnection('mssql', $cfg['host'], $cfg['user'], $cfg['password'], $name, false);
-        if (!\FormaLms\db\DbConn::$connected) {
+        $driver = \Tangerine365\db\DbConn::getConnection('mssql', $cfg['host'], $cfg['user'], $cfg['password'], $name, false);
+        if (!\Tangerine365\db\DbConn::$connected) {
             throw new \RuntimeException('Forma Mssql driver could not connect.');
         }
         return new self($driver, 'mssql', $name, static function () use ($admin, $name, $driver): void {
@@ -108,8 +108,8 @@ final class TestConnection
         if ($kind === 'mysqli') {
             ini_set('mysqli.default_port', (string)$cfg['port']);
         }
-        $driver = \FormaLms\db\DbConn::getConnection($kind, $cfg['host'], $cfg['user'], $cfg['password'], $name, false);
-        if (!\FormaLms\db\DbConn::$connected) {
+        $driver = \Tangerine365\db\DbConn::getConnection($kind, $cfg['host'], $cfg['user'], $cfg['password'], $name, false);
+        if (!\Tangerine365\db\DbConn::$connected) {
             throw new \RuntimeException('Forma driver could not connect.');
         }
         return new self($driver, $kind, $name, static function () use ($driver): void {

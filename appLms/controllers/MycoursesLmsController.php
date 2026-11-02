@@ -11,8 +11,8 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
-require_once \FormaLms\lib\Forma::inc(_lib_ . '/Helpers/Filters/Course/FilterCourseManager.php');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
+require_once \Tangerine365\lib\Tangerine365::inc(_lib_ . '/Helpers/Filters/Course/FilterCourseManager.php');
 
 class MycoursesLmsController extends LmsController
 {
@@ -30,13 +30,13 @@ class MycoursesLmsController extends LmsController
 
     public function show()
     {
-        if (!$tab = FormaLms\lib\Get::req('mycourses_tab', DOTY_STRING, null)) {
+        if (!$tab = Tangerine365\lib\Get::req('mycourses_tab', DOTY_STRING, null)) {
             $tab = $this->model->getDefaultTab();
         }
 
-        if (count($filters = FormaLms\lib\Get::getRegexUrlMatches('filterCourse'))) {
+        if (count($filters = Tangerine365\lib\Get::getRegexUrlMatches('filterCourse'))) {
             foreach ($filters as $filter) {
-                $this->filterManager->setFilterByCookie($this->filterManager->getCookieIndex($filter, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()), FormaLms\lib\Get::req($filter));
+                $this->filterManager->setFilterByCookie($this->filterManager->getCookieIndex($filter, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt()), Tangerine365\lib\Get::req($filter));
             }
         }
 

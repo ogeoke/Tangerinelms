@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once __DIR__ . '/learning.object.php';
 
@@ -59,7 +59,7 @@ class Learning_Item extends Learning_Object
     {
         $this->back_url = $back_url;
 
-        \FormaLms\lib\Forma::removeErrors();
+        \Tangerine365\lib\Tangerine365::removeErrors();
 
         require_once _lms_ . '/modules/item/item.php';
         additem($this);
@@ -76,7 +76,7 @@ class Learning_Item extends Learning_Object
         $this->id = $id;
         $this->back_url = $back_url;
 
-        \FormaLms\lib\Forma::removeErrors();
+        \Tangerine365\lib\Tangerine365::removeErrors();
 
         require_once _lms_ . '/modules/item/item.php';
         moditem($this);
@@ -90,28 +90,28 @@ class Learning_Item extends Learning_Object
     {
         //checkPerm('view', false, 'storage');
 
-        \FormaLms\lib\Forma::removeErrors();
+        \Tangerine365\lib\Tangerine365::removeErrors();
 
         require_once _base_ . '/lib/lib.upload.php';
 
-        $path_to_file = '/appLms/' . FormaLms\lib\Get::sett('pathlesson');
+        $path_to_file = '/appLms/' . Tangerine365\lib\Get::sett('pathlesson');
 
         list($old_file) = sql_fetch_row(sql_query('
 		SELECT path 
 		FROM ' . $GLOBALS['prefix_lms'] . "_materials_lesson 
 		WHERE idLesson = '" . $id . "'"));
 
-        $size = FormaLms\lib\Get::file_size(_files_ . $path_to_file . $old_file);
+        $size = Tangerine365\lib\Get::file_size(_files_ . $path_to_file . $old_file);
         if ($old_file != '') {
             sl_open_fileoperations();
             if (!sl_unlink($path_to_file . $old_file)) {
                 sl_close_fileoperations();
-                \FormaLms\lib\Forma::addError(Lang::t('_OPERATION_FAILURE', 'item'));
+                \Tangerine365\lib\Tangerine365::addError(Lang::t('_OPERATION_FAILURE', 'item'));
 
                 return false;
             }
             sl_close_fileoperations();
-            $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
+            $idCourse = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
             if (isset($idCourse) && defined('LMS')) {
                 $GLOBALS['course_descriptor']->subFileToUsedSpace(false, $size);
             }
@@ -121,7 +121,7 @@ class Learning_Item extends Learning_Object
 		WHERE idLesson = '" . $id . "'";
 
         if (!sql_query($delete_query)) {
-            \FormaLms\lib\Forma::addError(Lang::t('_OPERATION_FAILURE', 'item'));
+            \Tangerine365\lib\Tangerine365::addError(Lang::t('_OPERATION_FAILURE', 'item'));
 
             return false;
         }
@@ -144,7 +144,7 @@ class Learning_Item extends Learning_Object
 		WHERE idLesson = '" . (int) $id . "'"));
 
         //create the copy filename
-        $path_to_file = '/appLms/' . FormaLms\lib\Get::sett('pathlesson');
+        $path_to_file = '/appLms/' . Tangerine365\lib\Get::sett('pathlesson');
         $savefile = $this->session->get('idCourse') . '_' . mt_rand(0, 100) . '_' . time() . '_'
             . implode('_', array_slice(explode('_', $file), 3));
 
@@ -159,7 +159,7 @@ class Learning_Item extends Learning_Object
         //insert new item
         $insertQuery = '
 		INSERT INTO ' . $GLOBALS['prefix_lms'] . "_materials_lesson 
-		SET author = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "',
+		SET author = '" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "',
 			title = '" . sql_escape_string($title) . "',
 			description = '" . sql_escape_string($descr) . "',
 			path = '" . sql_escape_string($savefile) . "'";
@@ -210,14 +210,14 @@ class Learning_Item extends Learning_Object
         if ($idReference !== false) {
 
           require_once _lms_ . '/class.module/track.item.php';
-          list($exist, $idTrack) = Track_Item::getIdTrack($idReference, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $idResource, true);
+          list($exist, $idTrack) = Track_Item::getIdTrack($idReference, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $idResource, true);
           if ($exist) {
-            $ti = new Track_Item((int) $idTrack, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+            $ti = new Track_Item((int) $idTrack, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
             $ti->status = 'completed';
             $ti->update();
           } else {
-            $ti = new Track_Item(false, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
-            $ti->createTrack($idReference, $idTrack, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), date('Y-m-d H:i:s'), 'completed', 'item');
+            $ti = new Track_Item(false, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
+            $ti->createTrack($idReference, $idTrack, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), date('Y-m-d H:i:s'), 'completed', 'item');
           }
         }
         Util::jump_to($back_url);

@@ -8,7 +8,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class EmailqueueAlms extends Model
 {
@@ -16,7 +16,7 @@ class EmailqueueAlms extends Model
 
     public function __construct()
     {
-        $this->db = \FormaLms\db\DbConn::getInstance();
+        $this->db = \Tangerine365\db\DbConn::getInstance();
         parent::__construct();
     }
 
@@ -138,7 +138,7 @@ class EmailqueueAlms extends Model
         $params      = json_decode($data['params'] ?? '[]', true);
         $now         = date('Y-m-d H:i:s');
 
-        $mailer = \FormaLms\lib\Mailer\FormaMailer::getInstance();
+        $mailer = \Tangerine365\lib\Mailer\Tangerine365Mailer::getInstance();
         $result = $mailer->SendMail([$recipient], $subject, $body, $sender, $attachments, $params,false);
 
         $sent = $result[$recipient] ?? false;

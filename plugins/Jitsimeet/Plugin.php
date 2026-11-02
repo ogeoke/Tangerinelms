@@ -13,7 +13,7 @@ namespace Plugin\Jitsimeet;
 require_once _lms_ . '/lib/lib.levels.php';
 require_once _base_ . '/lib/lib.modulemanager.php';
 
-class Plugin extends \FormaPlugin
+class Plugin extends \Tangerine365Plugin
 {
     public static function getModule() {
         return "jitsimeet";

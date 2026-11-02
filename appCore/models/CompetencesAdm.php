@@ -11,9 +11,9 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-use FormaLms\lib\Interfaces\Accessible;
+use Tangerine365\lib\Interfaces\Accessible;
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class CompetencesAdm extends Model implements Accessible
 {
@@ -31,7 +31,7 @@ class CompetencesAdm extends Model implements Accessible
 
     public function __construct()
     {
-        $this->db = \FormaLms\db\DbConn::getInstance();
+        $this->db = \Tangerine365\db\DbConn::getInstance();
         parent::__construct();
     }
 
@@ -374,7 +374,7 @@ class CompetencesAdm extends Model implements Accessible
             $pagination = [];
         }
         $_startIndex = (isset($pagination['startIndex']) ? (int) $pagination['startIndex'] : 0);
-        $_results = (isset($pagination['results']) ? (int) $pagination['results'] : FormaLms\lib\Get::sett('visuItem', 25));
+        $_results = (isset($pagination['results']) ? (int) $pagination['results'] : Tangerine365\lib\Get::sett('visuItem', 25));
         $_sort = 't2.name';
         $_dir = 'ASC';
 
@@ -554,7 +554,7 @@ class CompetencesAdm extends Model implements Accessible
         $output = $this->db->fetch_obj($res);
 
         //initialize languages array
-        $lang_codes = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+        $lang_codes = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
         $langs = [];
         for ($i = 0; $i < count($lang_codes); ++$i) {
             $langs[$lang_codes[$i]] = [
@@ -617,7 +617,7 @@ class CompetencesAdm extends Model implements Accessible
         $output = $this->db->fetch_obj($res);
 
         //initialize languages array
-        $lang_codes = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+        $lang_codes = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
         $langs = [];
         for ($i = 0; $i < count($lang_codes); ++$i) {
             $langs[$lang_codes[$i]] = [
@@ -671,7 +671,7 @@ class CompetencesAdm extends Model implements Accessible
         }
 
         //initialize languages array
-        $lang_codes = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+        $lang_codes = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
         $_void_lang_arr = [];
         for ($i = 0; $i < count($lang_codes); ++$i) {
             $_void_lang_arr[$lang_codes[$i]] = [
@@ -1005,7 +1005,7 @@ class CompetencesAdm extends Model implements Accessible
         if ($output) {
             //insert languages in database
             if (property_exists($params, 'langs')) {
-                $langs = \FormaLms\lib\Forma::langManager()->getAllLangcode();
+                $langs = \Tangerine365\lib\Tangerine365::langManager()->getAllLangcode();
                 $arr_langs = [];
                 foreach ($langs as $lang_code) {
                     if (isset($params->langs[$lang_code])) {
@@ -1147,7 +1147,7 @@ class CompetencesAdm extends Model implements Accessible
 
         //retrive users list from idst list
         if (count($list) > 0) {
-            $acl_man = \FormaLms\lib\Forma::getAclManager();
+            $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
             $output = $acl_man->getAllUsersFromIdst($list);
         }
 
@@ -1163,7 +1163,7 @@ class CompetencesAdm extends Model implements Accessible
             $pagination = [];
         }
         $_startIndex = (isset($pagination['startIndex']) ? (int) $pagination['startIndex'] : 0);
-        $_results = (isset($pagination['results']) ? (int) $pagination['results'] : FormaLms\lib\Get::sett('visuItem', 25));
+        $_results = (isset($pagination['results']) ? (int) $pagination['results'] : Tangerine365\lib\Get::sett('visuItem', 25));
         $_sort = 'u.userid';
         $_dir = 'ASC';
 
@@ -1283,8 +1283,8 @@ class CompetencesAdm extends Model implements Accessible
         $userIdsts = $userIds = [];
         foreach ($users as $id_user => $score) {
             $userIdsts[]=$id_user;
-            $userRec = \FormaLms\lib\Forma::getAclManager()->getUser($id_user, false);
-            $userIds[] = \FormaLms\lib\Forma::getAclManager()->relativeId($userRec[ACL_INFO_USERID]);
+            $userRec = \Tangerine365\lib\Tangerine365::getAclManager()->getUser($id_user, false);
+            $userIds[] = \Tangerine365\lib\Tangerine365::getAclManager()->relativeId($userRec[ACL_INFO_USERID]);
             if ($score > 0) {
                 $values[] = '('
                     . (int) $id_competence . ', '
@@ -1312,7 +1312,7 @@ class CompetencesAdm extends Model implements Accessible
             $params = new stdClass();
             $params->operation = 'manual_assign'; //the type of operation (manual, course etc.)
             $params->id_course = 0; //the id of the course which has assigned the score
-            $params->assigned_by = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(); //user/administrator who has assigned the score to the user
+            $params->assigned_by = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(); //user/administrator who has assigned the score to the user
             $params->date_assignment = date('Y-m-d H:i:s'); //the date of the operation
             $params->score_assigned = $score; //the score assigned
             $params->score_total = $score;
@@ -1330,7 +1330,7 @@ class CompetencesAdm extends Model implements Accessible
                         implode("<br>", array_map(function($u_idst, $u_userid) {
                             return "Userid: $u_idst, Username: $u_userid";
                         }, $userIdsts, $userIds))  . "<br>".
-                        "Assigned By: Userid:". \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . ", Username: " . \FormaLms\lib\FormaUser::getCurrentUser()->getUserId(),
+                        "Assigned By: Userid:". \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . ", Username: " . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserId(),
             'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
             'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
         'other_info' => ''
@@ -1373,7 +1373,7 @@ class CompetencesAdm extends Model implements Accessible
             $_params = new stdClass();
             $_params->operation = 'manual_update'; //the type of operation (manual, course etc.)
             $_params->id_course = 0; //the id of the course which has assigned the score
-            $_params->assigned_by = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(); //user/administrator who has assigned the score to the user
+            $_params->assigned_by = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(); //user/administrator who has assigned the score to the user
             $_params->date_assignment = date('Y-m-d H:i:s'); //the date of the operation
             $_params->score_assigned = $params->score_got; //the score assigned
             $_params->score_total = $params->score_got;
@@ -1406,7 +1406,7 @@ class CompetencesAdm extends Model implements Accessible
             $params = new stdClass();
             $params->operation = 'manual_remove'; //the type of operation (manual, course etc.)
             $params->id_course = 0; //the id of the course which has assigned the score
-            $params->assigned_by = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(); //user/administrator who has assigned the score to the user
+            $params->assigned_by = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(); //user/administrator who has assigned the score to the user
             $params->date_assignment = date('Y-m-d H:i:s'); //the date of the operation
             $params->score_assigned = 0; //the score assigned
             $params->score_total = 0;
@@ -1417,8 +1417,8 @@ class CompetencesAdm extends Model implements Accessible
         $userIdsts=$userIds=[];
         foreach($users as $useridst){
             $userIdsts[]=$useridst;
-            $userRec = \FormaLms\lib\Forma::getAclManager()->getUser($useridst, false);
-            $userIds[] = \FormaLms\lib\Forma::getAclManager()->relativeId($userRec[ACL_INFO_USERID]);
+            $userRec = \Tangerine365\lib\Tangerine365::getAclManager()->getUser($useridst, false);
+            $userIds[] = \Tangerine365\lib\Tangerine365::getAclManager()->relativeId($userRec[ACL_INFO_USERID]);
         }
         if($res){
             // User Removed from Competence
@@ -1430,7 +1430,7 @@ class CompetencesAdm extends Model implements Accessible
                             implode("<br>", array_map(function($u_idst, $u_userid) {
                                 return "Userid: $u_idst, Username: $u_userid";
                             }, $userIdsts, $userIds))  . "<br>".
-                            "Removed By: Userid:". \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . ", Username: " . \FormaLms\lib\FormaUser::getCurrentUser()->getUserId(),
+                            "Removed By: Userid:". \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . ", Username: " . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserId(),
                 'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
                 'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
             'other_info' => ''
@@ -1489,7 +1489,7 @@ class CompetencesAdm extends Model implements Accessible
             $params = new stdClass();
             $params->operation = 'manual_addscore'; //the type of operation (manual, course etc.)
             $params->id_course = 0; //the id of the course which has assigned the score
-            $params->assigned_by = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(); //user/administrator who has assigned the score to the user
+            $params->assigned_by = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(); //user/administrator who has assigned the score to the user
             $params->date_assignment = date('Y-m-d H:i:s'); //the date of the operation
             $params->score_assigned = $score; //the score assigned
             $params->score_total = 0;
@@ -1499,8 +1499,8 @@ class CompetencesAdm extends Model implements Accessible
         $userIdsts=$userIds=[];
         foreach($users as $useridst){
             $userIdsts[]=$useridst;
-            $userRec = \FormaLms\lib\Forma::getAclManager()->getUser($useridst, false);
-            $userIds[] = \FormaLms\lib\Forma::getAclManager()->relativeId($userRec[ACL_INFO_USERID]);
+            $userRec = \Tangerine365\lib\Tangerine365::getAclManager()->getUser($useridst, false);
+            $userIds[] = \Tangerine365\lib\Tangerine365::getAclManager()->relativeId($userRec[ACL_INFO_USERID]);
         }
         if($res){
             // Asign Scores to Users Competence
@@ -1512,7 +1512,7 @@ class CompetencesAdm extends Model implements Accessible
                             implode("<br>", array_map(function($u_idst, $u_userid) {
                                 return "Userid: $u_idst, Username: $u_userid";
                             }, $userIdsts, $userIds)) . "<br>".
-                            "Assigned By: ". \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(),
+                            "Assigned By: ". \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(),
                 'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
                 'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
             'other_info' => ''
@@ -1533,7 +1533,7 @@ class CompetencesAdm extends Model implements Accessible
             $pagination = [];
         }
         $_startIndex = (isset($pagination['startIndex']) ? (int) $pagination['startIndex'] : 0);
-        $_results = (isset($pagination['results']) ? (int) $pagination['results'] : FormaLms\lib\Get::sett('visuItem', 25));
+        $_results = (isset($pagination['results']) ? (int) $pagination['results'] : Tangerine365\lib\Get::sett('visuItem', 25));
         $_sort = 'cl.name';
         $_dir = 'ASC';
 
@@ -1801,7 +1801,7 @@ class CompetencesAdm extends Model implements Accessible
     {
         //initialize output
         $output = [];
-        $lang_codes = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+        $lang_codes = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
         $_langs = [];
         for ($i = 0; $i < count($lang_codes); ++$i) {
             $_langs[$lang_codes[$i]] = [
@@ -1838,7 +1838,7 @@ class CompetencesAdm extends Model implements Accessible
     public function searchCompetencesByName($query, $limit)
     {
         if ((int) $limit <= 0) {
-            $limit = FormaLms\lib\Get::sett('visuItem', 25);
+            $limit = Tangerine365\lib\Get::sett('visuItem', 25);
         }
         $output = [];
 
@@ -2114,7 +2114,7 @@ class CompetencesAdm extends Model implements Accessible
 
     public function getassociationView($id_competence, array $_new_users) : array{
 
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $name = $this->getCompetenceName($id_competence);
         $back_url = 'index.php?r=' . $this->base_link_competence . '/show_users&id=' . (int) $id_competence;
         //page_title
@@ -2183,7 +2183,7 @@ class CompetencesAdm extends Model implements Accessible
     public function setAccessList($resourceId, array $selection): bool
     {
 
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $_new_users = [];
         $result = true;
         $users_selected = $acl_man->getAllUsersFromIdst($selection);

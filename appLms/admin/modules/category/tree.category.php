@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once _base_ . '/lib/lib.treedb.php';
 require_once _base_ . '/lib/lib.treeview.php';
@@ -110,7 +110,7 @@ class TreeView_CatView extends TreeView
             $this->cat_not_empty[$row[0]] = $row[1];
         }
 
-        $user_lvl = \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId();
+        $user_lvl = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId();
 
         parent::__construct($tdb, $id, $rootname);
         $this->can_add = ($user_lvl == ADMIN_GROUP_GODADMIN);
@@ -288,7 +288,7 @@ class TreeView_CatView extends TreeView
     {
         require_once _base_ . '/lib/lib.form.php';
 
-        $lang = &FormaLanguage::CreateInstance('course', 'lms');
+        $lang = &Tangerine365Language::CreateInstance('course', 'lms');
 
         return Form::openElementSpace()
             . $this->printState()
@@ -306,7 +306,7 @@ class TreeView_CatView extends TreeView
 
     public function loadRenameFolder()
     {
-        $lang = &FormaLanguage::CreateInstance('course', 'lms');
+        $lang = &Tangerine365Language::CreateInstance('course', 'lms');
 
         $tdb = $this->tdb;
         $folder = $tdb->getFolderById($this->getSelectedFolderId());
@@ -330,7 +330,7 @@ class TreeView_CatView extends TreeView
     {
         $tdb = $this->tdb;
         $folder = $tdb->getFolderById($this->getSelectedFolderId());
-        $lang = FormaLanguage::createInstance('course', 'lms');
+        $lang = Tangerine365Language::createInstance('course', 'lms');
 
         return $this->printState()
             . getDeleteUi($lang->def('_AREYOUSURE'),
@@ -358,6 +358,6 @@ class TreeView_CatView extends TreeView
 
     public function __wakeup()
     {
-        $this->lang = FormaLanguage::createInstance('treeview', 'framework');
+        $this->lang = Tangerine365Language::createInstance('treeview', 'framework');
     }
 }

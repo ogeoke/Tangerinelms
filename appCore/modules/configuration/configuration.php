@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 define('SMS_GROUP', 11);
 
@@ -23,7 +23,7 @@ function config()
     require_once _base_ . '/lib/lib.form.php';
     require_once _adm_ . '/class/class.conf.php';
 
-    $lang = FormaLanguage::createInstance('configuration', 'framework');
+    $lang = Tangerine365Language::createInstance('configuration', 'framework');
     $active_tab = importVar('active_tab', false, 1);
 
     //instance class-------------------------------------------
@@ -111,7 +111,7 @@ function config_line($param_name, $param_value)
 
 function server_info()
 {
-    $lang = FormaLanguage::createInstance('configuration', 'framework');
+    $lang = Tangerine365Language::createInstance('configuration', 'framework');
 
     $php_conf = ini_get_all();
 
@@ -159,7 +159,7 @@ function server_info()
             ? '<span class="font_red">' . $lang->def('_ON') . '</span>'
             : $lang->def('_OFF')));
     }
-    if (FormaLms\lib\Get::cfg('uploadType') == 'ftp') {
+    if (Tangerine365\lib\Get::cfg('uploadType') == 'ftp') {
         if (function_exists('ftp_connect')) {
             require_once _base_ . '/lib/lib.upload.php';
             $re_con = sl_open_fileoperations();
@@ -180,7 +180,7 @@ function server_info()
 
 function show_sms_panel(&$lang)
 {
-    $sms_credit = FormaLms\lib\Get::sett('sms_credit', 0);
+    $sms_credit = Tangerine365\lib\Get::sett('sms_credit', 0);
     if ($sms_credit == 0) {
         $credit_left = '0';
         $note = '(' . $lang->def('_SMS_CREDIT_UPDATE') . ')';

@@ -130,9 +130,9 @@ if ($type == 'scoitem') {
 $this->widget('table', [
     'id' => 'kb_table',
     'ajaxUrl' => 'ajax.adm_server.php?r=alms/kb/getuncategorized',
-    'rowsPerPage' => FormaLms\lib\Get::sett('visuItem', 25),
+    'rowsPerPage' => Tangerine365\lib\Get::sett('visuItem', 25),
     'startIndex' => 0,
-    'results' => FormaLms\lib\Get::sett('visuItem', 25),
+    'results' => Tangerine365\lib\Get::sett('visuItem', 25),
     'sort' => 'title',
     'dir' => 'asc',
     'generateRequest' => 'KbManagement.requestBuilder',

@@ -10,7 +10,7 @@ use Plugin\Gamification\Events\Actor;
  *
  *   command line (cli / phpdbg)       system: imports, scheduled tasks, the
  *                                     event worker
- *   web request, authenticated user   that user: FormaUser::getCurrentUser(),
+ *   web request, authenticated user   that user: Tangerine365User::getCurrentUser(),
  *                                     logged in and not anonymous (the same
  *                                     facts FormaRequestContext gives
  *                                     RequestGuard)
@@ -26,10 +26,10 @@ final class FormaActor
             return Actor::system();
         }
         try {
-            if (!class_exists('\\FormaLms\\lib\\FormaUser')) {
+            if (!class_exists('\\Tangerine365\\lib\\Tangerine365User')) {
                 return Actor::unknown();
             }
-            $user = \FormaLms\lib\FormaUser::getCurrentUser();
+            $user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
             if ($user === null || !$user->isLoggedIn() || $user->isAnonymous()) {
                 return Actor::unknown();
             }

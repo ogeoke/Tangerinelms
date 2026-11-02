@@ -11,9 +11,9 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
-if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
     exit("You can't access!");
 }
 
@@ -29,10 +29,10 @@ class ProfileLmsController extends LmsController
     public function init()
     {
         require_once _base_ . '/lib/lib.json.php';
-        $this->db = \FormaLms\db\DbConn::getInstance();
+        $this->db = \Tangerine365\db\DbConn::getInstance();
         $this->model = new ProfileLms();
         $this->json = new Services_JSON();
-        $this->aclManager = \FormaLms\lib\Forma::getAcl()->getACLManager();
+        $this->aclManager = \Tangerine365\lib\Tangerine365::getAcl()->getACLManager();
         $this->max_dim_avatar = 150;
 
         Events::listen('lms.layout.selecting', function($event) {
@@ -45,10 +45,10 @@ class ProfileLmsController extends LmsController
 
     protected function _profileBackUrl()
     {
-        $id_user = FormaLms\lib\Get::req('id_user', DOTY_INT, 0);
-        $type = FormaLms\lib\Get::req('type', DOTY_STRING, 'false');
-        $from = FormaLms\lib\Get::req('from', DOTY_INT, 0);
-        $back_my_friend = FormaLms\lib\Get::req('back', DOTY_INT, 0);
+        $id_user = Tangerine365\lib\Get::req('id_user', DOTY_INT, 0);
+        $type = Tangerine365\lib\Get::req('type', DOTY_STRING, 'false');
+        $from = Tangerine365\lib\Get::req('from', DOTY_INT, 0);
+        $back_my_friend = Tangerine365\lib\Get::req('back', DOTY_INT, 0);
         if ($type !== 'false') {
             if ($from == 0) {
                 return getBackUi('index.php?modname=profile&op=profile&id_user=' . $id_user . '&ap=goprofile', Lang::t('_BACK', 'standard'));
@@ -75,7 +75,7 @@ class ProfileLmsController extends LmsController
 
         require_once _lms_ . '/lib/lib.lms_user_profile.php';
 
-        $id_user = \FormaLms\lib\FormaUser::getCurrentUser()->getIdST();
+        $id_user = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST();
         $profile = new LmsUserProfile($id_user);
         $profile->init('profile', 'framework', 'r=lms/profile/show'/*&id_user'.(int)$id_user*/, 'ap'); //'modname=profile&op=profile&id_user='.$id_user
 
@@ -97,13 +97,13 @@ class ProfileLmsController extends LmsController
         //\appCore\Events\DispatcherManager::dispatch(\appLms\Events\Lms\UserProfileShowEvent::EVENT_NAME, $event);
 
         //view part
-        if (FormaLms\lib\Get::sett('profile_modify') == 'limit') {
+        if (Tangerine365\lib\Get::sett('profile_modify') == 'limit') {
             echo $profile->getTitleArea();
             echo $profile->getHead();
             echo $profile->performAction(false, 'mod_password');
             echo $this->_profileBackUrl();
             echo $profile->getFooter();
-        } elseif (FormaLms\lib\Get::sett('profile_modify') == 'allow') {
+        } elseif (Tangerine365\lib\Get::sett('profile_modify') == 'allow') {
             echo $profile->getTitleArea();
             echo $profile->getHead();
             echo $profile->performAction();
@@ -114,7 +114,7 @@ class ProfileLmsController extends LmsController
 
     public function renewalpwd()
     {
-        require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.usermanager.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.usermanager.php');
         $user_manager = new UserManager();
 
         $_title = '';
@@ -126,7 +126,7 @@ class ProfileLmsController extends LmsController
         if ($user_manager->clickSaveElapsed()) {
             $error = $user_manager->saveElapsedPassword();
             if ($error['error'] == true) {
-                $res = \FormaLms\lib\FormaUser::getCurrentUser()->isPasswordElapsed();
+                $res = \Tangerine365\lib\Tangerine365User::getCurrentUser()->isPasswordElapsed();
 
                 if ($res == 2) {
                     $_title = getTitleArea(Lang::t('_CHANGEPASSWORD', 'profile'));
@@ -140,7 +140,7 @@ class ProfileLmsController extends LmsController
                 $this->session->remove('must_renew_pwd');
                 $this->session->save();
                 //Util::jump_to('index.php?r=lms/profile/show');
-                $user = new \FormaLms\lib\FormaUser(\FormaLms\lib\FormaUser::getCurrentUser()->getUserId(), 'public_area');
+                $user = new \Tangerine365\lib\Tangerine365User(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserId(), 'public_area');
                 $homepageAdm = new HomepageAdm();
                 switch ($homepageAdm->saveUser($user)) {
                     case MANDATORY_FIELDS:
@@ -156,7 +156,7 @@ class ProfileLmsController extends LmsController
         } else {
             $this->session->set('must_renew_pwd', 1);
             $this->session->save();
-            $res = \FormaLms\lib\FormaUser::getCurrentUser()->isPasswordElapsed();
+            $res = \Tangerine365\lib\Tangerine365User::getCurrentUser()->isPasswordElapsed();
             if ($res == 2) {
                 $_title = getTitleArea(Lang::t('_CHANGEPASSWORD', 'profile'));
             } else {
@@ -180,7 +180,7 @@ class ProfileLmsController extends LmsController
         // extract checking period
         $year = date('Y');
         $p_list = [];
-        $p_selected = FormaLms\lib\Get::pReq('credits_period', DOTY_INT, 0);
+        $p_selected = Tangerine365\lib\Get::pReq('credits_period', DOTY_INT, 0);
         $p_res = sql_query('SELECT * FROM %lms_time_period ORDER BY end_date DESC, start_date DESC');
         if (sql_num_rows($p_res) > 0) {
             while ($obj = sql_fetch_object($p_res)) {
@@ -207,7 +207,7 @@ class ProfileLmsController extends LmsController
 
         // extract courses which have been completed in the considered period and the credits associated
         $course_type_trans = getCourseTypes();
-        $query = "SELECT c.idCourse, c.name, c.course_type, c.credits, cu.status " . " FROM %lms_course as c " . " JOIN %lms_courseuser as cu " . " ON (cu.idCourse = c.idCourse) WHERE cu.idUser=" . (int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . ' AND c.course_type IN ("' . implode('", "', array_keys($course_type_trans)) . '") ' . ' AND cu.status = "' . _CUS_END . '" ' . ($period_start != "" ? ' AND cu.date_complete > "' . $period_start . '" ' : "") . ($period_end != "" ? ' AND cu.date_complete < "' . $period_end . '" ' : "") . " ORDER BY c.name";
+        $query = "SELECT c.idCourse, c.name, c.course_type, c.credits, cu.status " . " FROM %lms_course as c " . " JOIN %lms_courseuser as cu " . " ON (cu.idCourse = c.idCourse) WHERE cu.idUser=" . (int) \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . ' AND c.course_type IN ("' . implode('", "', array_keys($course_type_trans)) . '") ' . ' AND cu.status = "' . _CUS_END . '" ' . ($period_start != "" ? ' AND cu.date_complete > "' . $period_start . '" ' : "") . ($period_end != "" ? ' AND cu.date_complete < "' . $period_end . '" ' : "") . " ORDER BY c.name";
         $res = sql_query($query);
 
         $course_data = [];

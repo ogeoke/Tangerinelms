@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-include_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/scorm/scorm_utils.php');
+include_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/scorm/scorm_utils.php');
 
 /**
  * @class CPManager
@@ -51,7 +51,7 @@ class CPManager
 
         if (strpos($filename, 'http') === 0) {
             // Remote manifest
-            require_once \FormaLms\lib\Forma::inc(_lib_ . '/lib.fsock_wrapper.php');
+            require_once \Tangerine365\lib\Tangerine365::inc(_lib_ . '/lib.fsock_wrapper.php');
             $fsock = new FSock();
             $contents = $fsock->send_request($filename, null, '');
             if (!$contents) {

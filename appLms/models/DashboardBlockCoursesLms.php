@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * Class DashboardBlockCoursesLms.
@@ -103,7 +103,7 @@ class DashboardBlockCoursesLms extends DashboardBlockLms
         $courses = [];
 
         $limit = array_key_exists('max_courses_number', $this->data) ? $this->data['max_courses_number'] : 0;
-        $conditions = ['ID_USER' => 'cu.iduser =' . (int)\FormaLms\lib\FormaUser::getCurrentUser()->getId()];
+        $conditions = ['ID_USER' => 'cu.iduser =' . (int)\Tangerine365\lib\Tangerine365User::getCurrentUser()->getId()];
         $conditions['COURSE_STATUS'] = '(c.status in  (1,2))'; // only available, confirmed
         $conditions['USER_ENROLLMENT_STATUS'] = '(cu.status in (0,1))'; // only enrolled and in progress
 
@@ -228,8 +228,8 @@ class DashboardBlockCoursesLms extends DashboardBlockLms
     {
         // exclude course belonging to pathcourse in which the user is enrolled as a student
         $exclude_pathcourse = '';
-        if (FormaLms\lib\Get::sett('on_path_in_mycourses') == 'off') {
-            $id_user = (int)\FormaLms\lib\FormaUser::getCurrentUser()->getId();
+        if (Tangerine365\lib\Get::sett('on_path_in_mycourses') == 'off') {
+            $id_user = (int)\Tangerine365\lib\Tangerine365User::getCurrentUser()->getId();
             $learning_path_enroll = $this->getUserCoursePathCourses($id_user);
             if (count($learning_path_enroll) >= 1) {
                 $exclude_path_course = 'select idCourse from learning_courseuser where idUser=' . $id_user . ' and level <= 3 '

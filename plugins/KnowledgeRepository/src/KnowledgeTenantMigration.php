@@ -10,7 +10,7 @@
 
 namespace Plugin\KnowledgeRepository;
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * Gives knowledge created before tenant ownership existed (1.2.0) an owner, only where the data proves it.

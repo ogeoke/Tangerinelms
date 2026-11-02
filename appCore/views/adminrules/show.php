@@ -72,7 +72,7 @@
 
 			addDialog.setHeader("<?php echo Lang::t('_LOADING', 'subscribe'); ?>");
 			addDialog.setBody('<div id="admin_rules_table_addDialog"></div>'
-				+'<div class="align_center"><img src="<?php echo FormaLms\lib\Get::tmpl_path() . 'images/standard/loadbar.gif'; ?>" /></div>');
+				+'<div class="align_center"><img src="<?php echo Tangerine365\lib\Get::tmpl_path() . 'images/standard/loadbar.gif'; ?>" /></div>');
 			addDialog.render(document.body);
 			addDialog.show();
 			var postdata = "";
@@ -208,9 +208,9 @@ $rel_action = '<a class="btn-add-group" href="' . $add_url . '" title="' . Lang:
 $this->widget('table', [
     'id' => 'admin_rules_table',
     'ajaxUrl' => 'ajax.adm_server.php?r=adm/adminrules/getGroups&',
-    'rowsPerPage' => FormaLms\lib\Get::sett('visuItem', 25),
+    'rowsPerPage' => Tangerine365\lib\Get::sett('visuItem', 25),
     'startIndex' => 0,
-    'results' => FormaLms\lib\Get::sett('visuItem', 25),
+    'results' => Tangerine365\lib\Get::sett('visuItem', 25),
     'sort' => 'groupid',
     'dir' => 'asc',
     'columns' => [

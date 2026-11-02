@@ -1,5 +1,5 @@
 <?php
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 include __DIR__ . '/partials/_page-open.php';
 // Rewards administration: the create / edit form and the reward catalogue. Everything is validated again on the
 // server (RewardCatalogService); images are stored privately and shown through the protected image route.

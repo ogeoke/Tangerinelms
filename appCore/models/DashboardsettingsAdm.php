@@ -1,6 +1,6 @@
 <?php
 
-use FormaLms\lib\Interfaces\Accessible;
+use Tangerine365\lib\Interfaces\Accessible;
 
 /*
  * FORMA - The E-Learning Suite
@@ -13,7 +13,7 @@ use FormaLms\lib\Interfaces\Accessible;
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * Class DashboardsettingsAdm.
@@ -30,7 +30,7 @@ class DashboardsettingsAdm extends Model implements Accessible
 
     public function __construct()
     {
-        $this->db = \FormaLms\db\DbConn::getInstance();
+        $this->db = \Tangerine365\db\DbConn::getInstance();
         $this->loadLayouts();
         $this->loadInstalledBlocks();
         $this->loadEnabledBlocks();
@@ -102,7 +102,7 @@ class DashboardsettingsAdm extends Model implements Accessible
         $result = sql_query($query_blocks);
 
         foreach ($result as $block) {
-            if (file_exists(\FormaLms\lib\Forma::inc(_lms_ . '/models/' . $block['block_class'] . '.php'))) {
+            if (file_exists(\Tangerine365\lib\Tangerine365::inc(_lms_ . '/models/' . $block['block_class'] . '.php'))) {
                 /** @var DashboardBlockLms $blockObj */
                 $blockObj = new $block['block_class']($block['block_config']);
                 $blockObj->setOrder($block['position']);
@@ -119,8 +119,8 @@ class DashboardsettingsAdm extends Model implements Accessible
         $result = sql_query($query_blocks);
 
         foreach ($result as $block) {
-            if (file_exists(\FormaLms\lib\Forma::inc(_lms_ . '/models/' . $block['block_class'] . '.php'))) {
-                require_once \FormaLms\lib\Forma::inc(_lms_ . '/models/' . $block['block_class'] . '.php');
+            if (file_exists(\Tangerine365\lib\Tangerine365::inc(_lms_ . '/models/' . $block['block_class'] . '.php'))) {
+                require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/models/' . $block['block_class'] . '.php');
                 /** @var DashboardBlockLms $blockObj */
                 $blockObj = new $block['block_class']('');
 
@@ -281,11 +281,11 @@ class DashboardsettingsAdm extends Model implements Accessible
                 $layoutName = null;
             }
             $selectedList = @unserialize($idst_list);
-            \FormaLms\lib\Audit\AuditLog::record('Dashboard Permission Update', [
+            \Tangerine365\lib\Audit\AuditLog::record('Dashboard Permission Update', [
                 'summary' => 'Dashboard view permissions updated',
                 'event_type' => 'dashboard.updated',
                 'category' => 'settings',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('dashboard', $dashboardId, $layoutName, ['label' => 'Dashboard']),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('dashboard', $dashboardId, $layoutName, ['label' => 'Dashboard']),
                 'context' => ['Users/Groups/Nodes Selected' => is_array($selectedList) ? count($selectedList) : 0],
             ]);
         }

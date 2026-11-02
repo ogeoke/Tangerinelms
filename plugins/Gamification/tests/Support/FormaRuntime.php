@@ -5,7 +5,7 @@ namespace Plugin\Gamification\Tests\Support;
 /**
  * Loads Forma's real database layer (db/DbConn.php with its Mysqli and Mssql
  * drivers) for integration tests, with the few framework globals those files
- * touch stubbed: FormaLms\lib\Get::cfg(), logError() and Events::trigger().
+ * touch stubbed: Tangerine365\lib\Get::cfg(), logError() and Events::trigger().
  * The drivers' own query rewriting, escaping and transaction code runs
  * unchanged, so tests see exactly what the LMS would send to the server.
  */
@@ -22,8 +22,8 @@ final class FormaRuntime
             return;
         }
         self::$loaded = true;
-        if (!defined('IN_FORMA')) {
-            define('IN_FORMA', true);
+        if (!defined('IN_TANGERINE365')) {
+            define('IN_TANGERINE365', true);
         }
         require_once __DIR__ . '/forma-stubs.php';
         $root = dirname(__DIR__, 4);

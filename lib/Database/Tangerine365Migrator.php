@@ -1,6 +1,6 @@
 <?php
 
-namespace FormaLms\lib\Database;
+namespace Tangerine365\lib\Database;
 /*
  * FORMA - The E-Learning Suite
  *
@@ -12,7 +12,7 @@ namespace FormaLms\lib\Database;
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 use Doctrine\DBAL\DriverManager;
 
@@ -32,9 +32,9 @@ use Doctrine\Migrations\Tools\Console\Command\SyncMetadataCommand;
 use Doctrine\Migrations\Configuration\Connection\ExistingConnection;
 
 
-class FormaMigrator
+class Tangerine365Migrator
 {
-    private static ?FormaMigrator $instance = null;
+    private static ?Tangerine365Migrator $instance = null;
 
     protected $connection;
 
@@ -45,9 +45,9 @@ class FormaMigrator
     public const ADMITTABLE_COMMANDS = ['list', 'migrate', 'status', 'current', 'uptodate'];
 
     /**
-     * @return FormaMigrator
+     * @return Tangerine365Migrator
      */
-    public static function getInstance(): FormaMigrator
+    public static function getInstance(): Tangerine365Migrator
     {
         if (self::$instance === null) {
             $c = __CLASS__;

@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once _lms_ . '/lib/lib.repo.php';
 
@@ -190,8 +190,8 @@ function homerepo_opfolder(&$treeView, $op)
 function homerepo_itemproperties(&$treeView, &$arrayData, $idItem)
 {
     //function loadFields( $arrayData, &$lo, $idLO ) {
-    $lang = FormaLanguage::createInstance('homerepo', 'lms');
-    $langClassification = FormaLanguage::createInstance('classification', 'lms');
+    $lang = Tangerine365Language::createInstance('homerepo', 'lms');
+    $langClassification = Tangerine365Language::createInstance('classification', 'lms');
 
     $GLOBALS['page']->add('<form id="manHomerepo" method="post"'
         . ' action="index.php?' . $_SERVER['QUERY_STRING'] . '"'
@@ -219,7 +219,7 @@ function homerepo_itemproperties(&$treeView, &$arrayData, $idItem)
         }
     closedir($langl->handle);
     sort($langArray);*/
-    $langArray = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+    $langArray = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
 
     if (!isset($_POST['idItem'])) {
         if ($idItem !== null) {

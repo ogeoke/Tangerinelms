@@ -1,5 +1,5 @@
 <?php
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 // Learner Rewards marketplace: the points summary, the reward cards (search + type filter), the learner's own requests
 // and the gifts earned in challenges. Every figure and every "can I redeem this" answer comes from the backend
 // (RedemptionService / LearnerRewardsService); this page only presents them. Redeeming and cancelling are normal form

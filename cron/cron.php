@@ -15,8 +15,8 @@ if (isset($_REQUEST['GLOBALS'])) {
     exit('GLOBALS overwrite attempt detected');
 }
 
-if (!defined('IN_FORMA')) {
-    define('IN_FORMA', true);
+if (!defined('IN_TANGERINE365')) {
+    define('IN_TANGERINE365', true);
 }
 
 $path_to_root = '..';
@@ -40,7 +40,7 @@ ob_start();
 // load regional setting --------------------------------------------------------------
 
 // load current user from session -----------------------------------------------------
-\FormaLms\lib\FormaUser::loadUserFromSession();
+\Tangerine365\lib\Tangerine365User::loadUserFromSession();
 
 //require_once(_i18n_.'/lib.lang.php');
 require_once _base_ . '/lib/lib.template.php';

@@ -38,7 +38,7 @@ final class FormaAdaptersTest extends TestCase
 
     public function testCsrfUsesFormaSessionSignatureFromFieldOrHeader(): void
     {
-        \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->data['mdsign'] = 'sig-abc';
+        \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->data['mdsign'] = 'sig-abc';
         $GLOBALS['gmf_checkPerm_allow'] = ['manage'];
         $context = new FormaRequestContext();
         $this->assertSame('sig-abc', $context->sessionCsrfToken());
@@ -77,7 +77,7 @@ final class FormaAdaptersTest extends TestCase
 
     public function testAnonymousUserIsNotAuthenticated(): void
     {
-        $user = \FormaLms\lib\FormaUser::getCurrentUser();
+        $user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
         $user->anonymous = true;
         $this->assertFalse((new FormaRequestContext())->isAuthenticated());
         $this->assertFalse((new FormaTenantEnvironment())->isAuthenticated());
@@ -87,7 +87,7 @@ final class FormaAdaptersTest extends TestCase
     {
         \TenantContext::$cloud = true;
         \TenantContext::$id = 101;
-        \FormaLms\lib\FormaUser::getCurrentUser()->tenantId = 101;
+        \Tangerine365\lib\Tangerine365User::getCurrentUser()->tenantId = 101;
         $this->assertSame(101, TenantScope::fromEnvironment(new FormaTenantEnvironment())->tenantId());
 
         \TenantContext::$id = 202; // e.g. a forged tenant_data cookie

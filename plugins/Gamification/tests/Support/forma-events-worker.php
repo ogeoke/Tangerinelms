@@ -12,7 +12,7 @@
  * returned, log.
  */
 
-define('IN_FORMA', true);
+define('IN_TANGERINE365', true);
 // Forma's vendored Symfony triggers PHP 8.4 deprecations: keep them off stdout (the JSON result).
 error_reporting(E_ALL & ~E_DEPRECATED);
 ini_set('display_errors', 'stderr');

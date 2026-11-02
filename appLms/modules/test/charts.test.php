@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-if (!defined('IN_FORMA')) {
+if (!defined('IN_TANGERINE365')) {
     exit('You cannot access this file directly');
 }
 
@@ -60,7 +60,7 @@ class Test_Charts
         $this->imagePath = $GLOBALS['where_files_relative'] . '/tmp/';
         $this->valid = true;
 
-        $this->lang = FormaLanguage::createInstance('test', 'lms');
+        $this->lang = Tangerine365Language::createInstance('test', 'lms');
         $this->_setTestInfo();
         $this->table = new TypeOne();
 

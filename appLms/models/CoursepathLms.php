@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class CoursepathLms extends Model
 {
@@ -104,7 +104,7 @@ class CoursepathLms extends Model
 
     public function getCoursepathCourseDetails($array_coursepath = [], $id_user = false)
     {
-        $id_user = isset($id_user) && $id_user ? (int) $id_user : \FormaLms\lib\FormaUser::getCurrentUser()->getIdst();
+        $id_user = isset($id_user) && $id_user ? (int) $id_user : \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst();
         $courseUserCondition = 'cu.idUser = ' . (int) $id_user;
 
         $coursePathCondition = is_array($array_coursepath) && !empty($array_coursepath)
@@ -146,7 +146,7 @@ class CoursepathLms extends Model
     public function getFilterYears($id_user)
     {
         $output = [0 => Lang::t('_ALL_YEARS', 'course')];
-        $db = \FormaLms\db\DbConn::getInstance();
+        $db = \Tangerine365\db\DbConn::getInstance();
 
         $query = 'SELECT DISTINCT YEAR(date_assign) AS inscr_year '
             . ' FROM %lms_coursepath_user AS cu '

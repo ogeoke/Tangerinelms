@@ -66,7 +66,7 @@
 
 	function frm_play(elLiner, oRecord, oColumn, oData) {
 		var msg = '<?php echo Lang::t('_PLAY', 'kb'); ?>';
-		var lms_path = '<?php echo FormaLms\lib\Get::rel_path('lms'); ?>/';
+		var lms_path = '<?php echo Tangerine365\lib\Get::rel_path('lms'); ?>/';
 		var extra = '';
 		if (oRecord.getData("r_type") === 'scoitem' || oRecord.getData("r_type") === 'scorm') {
 			extra = ' rel="lightbox"';
@@ -152,7 +152,7 @@ echo getTitleArea([Lang::t('_CONTENT_LIBRARY', 'kb')]);
          * Tree.
          */
         $languages = [
-            '_ROOT' => FormaLms\lib\Get::sett('title_kb_tree', Lang::t('_CATEGORY', 'kb')),
+            '_ROOT' => Tangerine365\lib\Get::sett('title_kb_tree', Lang::t('_CATEGORY', 'kb')),
             '_YES' => Lang::t('_CONFIRM', 'organization_chart'),
             '_NO' => Lang::t('_UNDO', 'organization_chart'),
             '_LOADING' => Lang::t('_LOADING', 'standard'),
@@ -167,7 +167,7 @@ echo getTitleArea([Lang::t('_CONTENT_LIBRARY', 'kb')]);
             'id' => 'kbtree',
             'ajaxUrl' => 'ajax.adm_server.php?r=alms/kb/gettreedata',
             'treeClass' => 'KbFolderTree',
-            'treeFile' => FormaLms\lib\Get::rel_path('lms') . '/admin/views/kb/kbfoldertree.js',
+            'treeFile' => Tangerine365\lib\Get::rel_path('lms') . '/admin/views/kb/kbfoldertree.js',
             'languages' => $languages,
             'initialSelectedNode' => (int) $selected_node,
             'rootActions' => '',
@@ -228,9 +228,9 @@ echo getTitleArea([Lang::t('_CONTENT_LIBRARY', 'kb')]);
         $this->widget('table', [
             'id' => 'kb_table',
             'ajaxUrl' => 'ajax.adm_server.php?r=alms/kb/getlist',
-            'rowsPerPage' => FormaLms\lib\Get::sett('visuItem', 25),
+            'rowsPerPage' => Tangerine365\lib\Get::sett('visuItem', 25),
             'startIndex' => 0,
-            'results' => FormaLms\lib\Get::sett('visuItem', 25),
+            'results' => Tangerine365\lib\Get::sett('visuItem', 25),
             'sort' => 'r_name',
             'dir' => 'asc',
             'generateRequest' => 'KbManagement.requestBuilder',

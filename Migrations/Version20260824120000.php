@@ -94,7 +94,7 @@ final class Version20260824120000 extends AbstractMigration
 
     private function registerAclRoles(): void
     {
-        $aclManager = \FormaLms\lib\Forma::getAclManager();
+        $aclManager = \Tangerine365\lib\Tangerine365::getAclManager();
 
         // Framework admin permissions. checkPerm() maps tokens to
         // /framework/admin/knowledgerepo/<token> roles.
@@ -142,7 +142,7 @@ final class Version20260824120000 extends AbstractMigration
 
     private function removeAclRoles(): void
     {
-        $aclManager = \FormaLms\lib\Forma::getAclManager();
+        $aclManager = \Tangerine365\lib\Tangerine365::getAclManager();
 
         $rolePaths = [
             '/framework/admin/knowledgerepo/view',

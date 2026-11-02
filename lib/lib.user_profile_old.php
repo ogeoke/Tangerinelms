@@ -11,9 +11,9 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
-use FormaLms\lib\Helpers\HelperTool;
+use Tangerine365\lib\Helpers\HelperTool;
 
 const UP_FILE_LIMIT = 8;    // when display shared file limit the number showed in the first page of the profile
 const UP_FRIEND_LIMIT = 6; //*DEPRECATED*
@@ -70,7 +70,7 @@ class UserProfile
   public $_up_data_man;
 
   /**
-   * @var FormaLanguage the instance of the language manager
+   * @var Tangerine365Language the instance of the language manager
    */
   public $_lang;
 
@@ -117,7 +117,7 @@ class UserProfile
     $this->_std_query = $std_query;
     $this->_varname_action = $varname_action;
 
-    $this->_id_viewer = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+    $this->_id_viewer = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
 
     $this->_varname_action = $varname_action;
 
@@ -129,7 +129,7 @@ class UserProfile
 
     $this->_setReference();
 
-    $options = ['user_use_avatar' => (FormaLms\lib\Get::sett('user_use_avatar', 'on') == 'on' ? true : false)];
+    $options = ['user_use_avatar' => (Tangerine365\lib\Get::sett('user_use_avatar', 'on') == 'on' ? true : false)];
 
     $this->_use_avatar = $options['user_use_avatar'];
 
@@ -174,7 +174,7 @@ class UserProfile
    */
   public function initLang($module_name, $platform)
   {
-    $this->_lang = FormaLanguage::createInstance('profile', 'framework');
+    $this->_lang = Tangerine365Language::createInstance('profile', 'framework');
   }
 
   /**
@@ -236,7 +236,7 @@ class UserProfile
    */
   public function setViewer($id_viewer)
   {
-    return $id_viewer === false ? $this->_id_viewer = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() : $this->_id_viewer = $id_viewer;
+    return $id_viewer === false ? $this->_id_viewer = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() : $this->_id_viewer = $id_viewer;
   }
 
   /**
@@ -302,7 +302,7 @@ class UserProfile
   }
 
   /**
-   * @return FormaLanguage the class used for lang
+   * @return Tangerine365Language the class used for lang
    */
   public function &getLang()
   {
@@ -397,7 +397,7 @@ class UserProfile
   public function getAction()
   {
     if (isset($_REQUEST[$this->_varname_action])) {
-      return FormaLms\lib\Get::req($this->_varname_action, DOTY_MIXED, '');
+      return Tangerine365\lib\Get::req($this->_varname_action, DOTY_MIXED, '');
     } else {
       return 'profileview';
     }
@@ -415,14 +415,14 @@ class UserProfile
     if ($start_action === false) {
       $start_action = 'profileview';
     }
-    $ap = FormaLms\lib\Get::req($this->_varname_action, DOTY_MIXED, $start_action);
+    $ap = Tangerine365\lib\Get::req($this->_varname_action, DOTY_MIXED, $start_action);
     if (isset($_POST['undo'])) {
       $ap = 'profileview';
     }
 
     switch ($ap) {
       case 'goprofile':
-        $ext_prof = new UserProfile(FormaLms\lib\Get::req('id_user', DOTY_INT, 0), false);
+        $ext_prof = new UserProfile(Tangerine365\lib\Get::req('id_user', DOTY_INT, 0), false);
         $ext_prof->init(
           $this->_module_name,
           $this->_platform,
@@ -485,9 +485,9 @@ class UserProfile
           }
           if (isset($_GET['modname']) && $_GET['modname'] == 'reservation') {
             require_once _lms_ . '/lib/lib.reservation.php';
-            $id_event = FormaLms\lib\Get::req('id_event', DOTY_INT, 0);
+            $id_event = Tangerine365\lib\Get::req('id_event', DOTY_INT, 0);
             $man_res = new Man_Reservation();
-            $result = $man_res->addSubscription(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $id_event);
+            $result = $man_res->addSubscription(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $id_event);
             Util::jump_to('index.php?modname=reservation&op=reservation');
           } else {
             //TODO: EVT_OBJECT (§)
@@ -499,9 +499,9 @@ class UserProfile
             //TODO: EVT_LAUNCH (&)
             //\appCore\Events\DispatcherManager::dispatch(\appCore\Events\Core\User\UsersManagementEditEvent::EVENT_NAME, $event);
 
-            require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.eventmanager.php');
+            require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.eventmanager.php');
 
-            $uinfo = \FormaLms\lib\Forma::getAclManager()->getUser($this->_id_user, false);
+            $uinfo = \Tangerine365\lib\Tangerine365::getAclManager()->getUser($this->_id_user, false);
 
             $reg_code = null;
             $uma = new UsermanagementAdm();
@@ -514,8 +514,8 @@ class UserProfile
             }
 
             $array_subst = [
-              '[url]' => FormaLms\lib\Get::site_url(),
-              '[dynamic_link]' => getCurrentDomain($reg_code) ?: FormaLms\lib\Get::site_url(),
+              '[url]' => Tangerine365\lib\Get::site_url(),
+              '[dynamic_link]' => getCurrentDomain($reg_code) ?: Tangerine365\lib\Get::site_url(),
               '[firstname]' => $uinfo[ACL_INFO_FIRSTNAME],
               '[lastname]' => $uinfo[ACL_INFO_LASTNAME],
               '[username]' => $this->_id_user,
@@ -529,7 +529,7 @@ class UserProfile
 
             $msg_composer->setBodyLangText('sms', '_EVENT_MOD_USER_TEXT_SMS', $array_subst);
 
-            $acl_manager = \FormaLms\lib\Forma::getAclManager();
+            $acl_manager = \Tangerine365\lib\Tangerine365::getAclManager();
 
             $permission_godadmin = $acl_manager->getGroupST(ADMIN_GROUP_GODADMIN);
             $permission_admin = $acl_manager->getGroupST(ADMIN_GROUP_ADMIN);
@@ -582,10 +582,10 @@ class UserProfile
 
           $out = getResultUi($this->_lang->def('_OPERATION_SUCCESSFULPWD'));
 
-          if (FormaLms\lib\Get::sett('profile_modify') == 'limit') {
+          if (Tangerine365\lib\Get::sett('profile_modify') == 'limit') {
             // maybe is better if we display only the confirmation message if all is ok, but if you
             // want something else add the code here
-          } elseif (FormaLms\lib\Get::sett('profile_modify') == 'allow') {
+          } elseif (Tangerine365\lib\Get::sett('profile_modify') == 'allow') {
             $out .= $this->getProfile();
           }
 
@@ -673,12 +673,12 @@ class UserProfile
         break;
         // display the profile ------------------------------------
       case 'view_files':
-        $this->_id_user = FormaLms\lib\Get::req('id_user', DOTY_INT, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+        $this->_id_user = Tangerine365\lib\Get::req('id_user', DOTY_INT, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
 
         return $this->_up_viewer->getViewUserFiles();
         break;
       case 'file_details':
-        $this->_id_user = FormaLms\lib\Get::req('id_user', DOTY_INT, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+        $this->_id_user = Tangerine365\lib\Get::req('id_user', DOTY_INT, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
 
         return $this->_up_viewer->getViewUserFileDetail();
         break;
@@ -749,12 +749,12 @@ class UserProfile
 
     // save the users view of the profile
     if ($this->_id_viewer != $this->_id_user) {
-      if ($this->_id_viewer == \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()) {
-        if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+      if ($this->_id_viewer == \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt()) {
+        if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
           $this->_up_data_man->addView($this->_id_user, $this->_id_viewer);
         }
       } else {
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $id_anonymous = $acl_man->getAnonymousId();
         if ($this->_id_viewer !== $id_anonymous) {
           $this->_up_data_man->addView($this->_id_user, $this->_id_viewer);
@@ -1051,7 +1051,7 @@ class UserProfileViewer
   public $_url_man;
 
   /**
-   * @var FormaLanguage the instance of the language manager
+   * @var Tangerine365Language the instance of the language manager
    */
   public $_lang;
 
@@ -1085,7 +1085,7 @@ class UserProfileViewer
   public function __construct(&$user_profile, $varname_action = 'ap')
   {
     $this->_user_profile = &$user_profile;
-    $this->acl_man = \FormaLms\lib\Forma::getAclManager();
+    $this->acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
     $this->_lang = &$this->_user_profile->getLang();
 
@@ -1278,7 +1278,7 @@ class UserProfileViewer
     }
     $img_size = @getimagesize($GLOBALS['where_files_relative'] . $this->_up_data_man->getPAPath() . $image);
     if(fsMethod()){
-      $img_src = \FormaLms\lib\Get::cfg("fsfilepath"). $this->_up_data_man->getPAPath() . $image;
+      $img_src = \Tangerine365\lib\Get::cfg("fsfilepath"). $this->_up_data_man->getPAPath() . $image;
     }else{
       $img_src = $GLOBALS['where_files_relative'] . $this->_up_data_man->getPAPath() . $image;
     }
@@ -1379,9 +1379,9 @@ class UserProfileViewer
 
     YuiLib::load();
     //addJs($GLOBALS['where_framework_relative'].'/lib/', 'ajax.user_profile.js');
-    Util::get_js(FormaLms\lib\Get::rel_path('base') . '/lib/ajax.user_profile.js', true, true);
+    Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/lib/ajax.user_profile.js', true, true);
 
-    $lang = FormaLanguage::createInstance($this->_user_profile->_module_name, $this->_user_profile->_platform);
+    $lang = Tangerine365Language::createInstance($this->_user_profile->_module_name, $this->_user_profile->_platform);
 
     $GLOBALS['page']->add('<script type="text/javascript">'
       . "	setup_user_profile('" . $GLOBALS['where_framework_relative'] . "/ajax.adm_server.php?file=user_profile', "
@@ -1418,7 +1418,7 @@ class UserProfileViewer
   public function getUserRelatedAction($selected, $with_file = true, $reduced = false)
   {
     $this->initAjax();
-    $from = FormaLms\lib\Get::req('from', DOTY_INT, 0);
+    $from = Tangerine365\lib\Get::req('from', DOTY_INT, 0);
     $viewer = $this->getViewer();
 
     YuiLib::load([
@@ -1442,9 +1442,9 @@ class UserProfileViewer
 
     if ($with_file) {
       $files_info = $this->_up_data_man->getFileInfo($this->_id_user, $viewer);
-      $id_thread = FormaLms\lib\Get::req('idThread', DOTY_INT, 0);
+      $id_thread = Tangerine365\lib\Get::req('idThread', DOTY_INT, 0);
       $file_type = ['image', 'video', 'audio', 'other'];
-      $id_thread = FormaLms\lib\Get::req('idThread', DOTY_INT, 0);
+      $id_thread = Tangerine365\lib\Get::req('idThread', DOTY_INT, 0);
       foreach ($file_type as $type) {
         if ($files_info[$type]) {
           $action[] = '<li>'
@@ -1588,10 +1588,10 @@ class UserProfileViewer
     $html .= '</div>';
     $html .= '</div>';
 
-    $lv_lang = FormaLanguage::createInstance('admin_directory', 'framework');
+    $lv_lang = Tangerine365Language::createInstance('admin_directory', 'framework');
     if ($this->_user_profile->godMode()) {
       // show user level
-      $acl_man = \FormaLms\lib\Forma::getAclManager();
+      $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
       switch ($acl_man->getUserLevelId($this->_user_profile->getIdUser())) {
         case ADMIN_GROUP_GODADMIN:
           $user_level_string = $lv_lang->def('_DIRECTORY_' . ADMIN_GROUP_GODADMIN);
@@ -1625,7 +1625,7 @@ class UserProfileViewer
 
     // Grifo: ticket #19467
     // view only admin profile CR: #19813
-    $level_current_user = \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId();
+    $level_current_user = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId();
     if (
       $level_current_user == ADMIN_GROUP_GODADMIN ||
       $level_current_user == ADMIN_GROUP_ADMIN
@@ -1976,7 +1976,7 @@ class UserProfileViewer
     require_once _base_ . '/lib/lib.navbar.php';
 
     $viewer = $this->getViewer();
-    $type = FormaLms\lib\Get::req('type', DOTY_MIXED, '');
+    $type = Tangerine365\lib\Get::req('type', DOTY_MIXED, '');
 
     $this->loadUserData($viewer);
 
@@ -2154,8 +2154,8 @@ class UserProfileViewer
     require_once _base_ . '/lib/lib.navbar.php';
 
     $viewer = $this->getViewer();
-    $type = FormaLms\lib\Get::req('type', DOTY_MIXED, '');
-    $id_file = FormaLms\lib\Get::req('id_file', DOTY_MIXED, '');
+    $type = Tangerine365\lib\Get::req('type', DOTY_MIXED, '');
+    $id_file = Tangerine365\lib\Get::req('id_file', DOTY_MIXED, '');
 
     $this->loadUserData($viewer);
 
@@ -2190,7 +2190,7 @@ class UserProfileViewer
         . $file[MYFILE_DESCRIPTION]
         . '</div>';
     }
-    $id_thread = FormaLms\lib\Get::req('idThread', DOTY_INT, 0);
+    $id_thread = Tangerine365\lib\Get::req('idThread', DOTY_INT, 0);
     $html .= getBackUi(
       $this->_url_man->getUrl('id_user=' . $this->_id_user . '&' . $this->_varname_action . '=view_files&type=' . $type . '&idThread=' . $id_thread . ''),
       $this->_lang->def('_BACK')
@@ -2217,7 +2217,7 @@ class UserProfileViewer
         break;
     }
     $html .= '</div>';
-    $id_thread = FormaLms\lib\Get::req('idThread', DOTY_INT, 0);
+    $id_thread = Tangerine365\lib\Get::req('idThread', DOTY_INT, 0);
     $html .= getBackUi(
       $this->_url_man->getUrl('id_user=' . $this->_id_user . '&' . $this->_varname_action . '=view_files&type=' . $type . '&idThread=' . $id_thread . ''),
       $this->_lang->def('_BACK')
@@ -2329,7 +2329,7 @@ class UserProfileViewer
         ? '<a href="mailto:' . $this->user_info[ACL_INFO_EMAIL] . '">' . $this->user_info[ACL_INFO_EMAIL] . '</a>'
         : $this->_lang->def('_HIDDEN')));
     if ($this->getViewer() != $this->_id_user) {
-      if ($this->_up_data_man->isFriend($this->_id_user, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt())) {
+      if ($this->_up_data_man->isFriend($this->_id_user, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt())) {
         $html .= $this->getUIRowCode($this->_lang->def('_IS_FRIEND'), $this->_lang->def('_YES'));
       } else {
         $html .= $this->getUIRowCode($this->_lang->def('_IS_FRIEND'), $this->_lang->def('_NO'));
@@ -2356,7 +2356,7 @@ class UserProfileViewer
   public function homePhotoProfile($picture = false, $viewer = false, $intest = false)
   {
     $this->loadUserData($this->getViewer());
-    $acl_man = \FormaLms\lib\Forma::getAclManager();
+    $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
     [$class_picture, $this->max_dim_avatar] = $this->getPhotoLimit($picture);
 
     $html = '';
@@ -2385,7 +2385,7 @@ class UserProfileViewer
       $perm_message = true;
       require_once _adm_ . '/lib/lib.message.php';
       $msg = new Man_Message();
-      $unread_num = $msg->getCountUnreaded(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), [], '', true);
+      $unread_num = $msg->getCountUnreaded(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), [], '', true);
     }
 
     if ($ma->currentCanAccessObj('mo_7')) {
@@ -2401,14 +2401,14 @@ class UserProfileViewer
       . '</div>
                    <div class="col-xs-7">';
     if (!empty($this->user_info)) {
-      if (FormaLms\lib\Get::sett('profile_modify') == 'redirect' && FormaLms\lib\Get::sett('profile_modify_url')) {
-        // $html .= '<a href="' . FormaLms\lib\Get::sett('profile_modify_url') . '" target="_blank" title="' . Lang::t('_PROFILE', 'profile') . '">
+      if (Tangerine365\lib\Get::sett('profile_modify') == 'redirect' && Tangerine365\lib\Get::sett('profile_modify_url')) {
+        // $html .= '<a href="' . Tangerine365\lib\Get::sett('profile_modify_url') . '" target="_blank" title="' . Lang::t('_PROFILE', 'profile') . '">
         //                     <i data-lucide="pencil">' . Lang::t('_PROFILE', 'profile') . '</i>
         //                 </a>';
         $html .= '<br><span><b>' . $this->acl_man->relativeId($this->user_info[ACL_INFO_LASTNAME]) . ' ' . $this->acl_man->relativeId($this->user_info[ACL_INFO_FIRSTNAME]) . '</b></span>
         <a href="mailto:' . $this->user_info[ACL_INFO_EMAIL] . '">' . $this->user_info[ACL_INFO_EMAIL] . '</a>
                     ';
-      } elseif (FormaLms\lib\Get::sett('profile_modify') != 'disallow') {
+      } elseif (Tangerine365\lib\Get::sett('profile_modify') != 'disallow') {
         // $html .= '<a href="index.php?r=lms/profile/show" title="' . Lang::t('_PROFILE', 'profile') . '">
         //                     <i data-lucide="pencil">' . Lang::t('_PROFILE', 'profile') . '</i>
         //                 </a>';
@@ -2476,7 +2476,7 @@ class UserProfileViewer
       $url = $this->_url_man;
       $course_stats = userCourseList($url, false, false);        //TODO:  review this call . use course list to compute carreer
 
-      $base_url = 'index.php?' . FormaLms\lib\Get::home_page_query() . '&amp;filter=';
+      $base_url = 'index.php?' . Tangerine365\lib\Get::home_page_query() . '&amp;filter=';
       $end = 0;
       if (isset($course_stats['with_ustatus'][_CUS_END]) && $course_stats['with_ustatus'][_CUS_END] != 0) {
         $end = $course_stats['with_ustatus'][_CUS_END];
@@ -2508,7 +2508,7 @@ class UserProfileViewer
         } //end foreach
       }
 
-      require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.certificate.php');
+      require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.certificate.php');
       $cert = new Certificate();
 
       $filter['id_user'] = $this->_id_user;
@@ -2562,7 +2562,7 @@ class UserProfileViewer
   public function userIdMailProfile($picture = false, $viewer = false, $intest = true)
   {
     $this->loadUserData($this->getViewer());
-    $acl_man = \FormaLms\lib\Forma::getAclManager();
+    $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
     $html = '<div class="user_presentation">' . "\n"
 
@@ -2606,7 +2606,7 @@ class UserProfileViewer
         'up_userid',
         'up_userid',
         '255',
-        FormaLms\lib\Get::req('up_userid', DOTY_MIXED, $this->acl_man->relativeId($this->user_info[ACL_INFO_USERID]), true)
+        Tangerine365\lib\Get::req('up_userid', DOTY_MIXED, $this->acl_man->relativeId($this->user_info[ACL_INFO_USERID]), true)
       );
     } else {
       $html .= Form::getLineBox(
@@ -2619,14 +2619,14 @@ class UserProfileViewer
       'up_lastname',
       'up_lastname',
       '255',
-      FormaLms\lib\Get::req('up_lastname', DOTY_MIXED, $this->user_info[ACL_INFO_LASTNAME], true)
+      Tangerine365\lib\Get::req('up_lastname', DOTY_MIXED, $this->user_info[ACL_INFO_LASTNAME], true)
     )
       . Form::getTextfield(
         $this->_lang->def('_FIRSTNAME'),
         'up_firstname',
         'up_firstname',
         '255',
-        FormaLms\lib\Get::req('up_firstname', DOTY_MIXED, $this->user_info[ACL_INFO_FIRSTNAME], true)
+        Tangerine365\lib\Get::req('up_firstname', DOTY_MIXED, $this->user_info[ACL_INFO_FIRSTNAME], true)
       )
 
       // . Form::getLineBox(
@@ -2636,7 +2636,7 @@ class UserProfileViewer
       . Form::getHidden(
         $this->_lang->def('_EMAIL'),
         'up_email',
-        FormaLms\lib\Get::req('up_email', DOTY_MIXED, $this->user_info[ACL_INFO_EMAIL], true),
+        Tangerine365\lib\Get::req('up_email', DOTY_MIXED, $this->user_info[ACL_INFO_EMAIL], true),
       );
     // user extra field ------------------------------------------------------------------
 
@@ -2645,7 +2645,7 @@ class UserProfileViewer
     $html .= $preference->getModifyMask('ui.');
 
     if ($this->_user_profile->godMode()) {
-      $acl_man = \FormaLms\lib\Forma::getAclManager();
+      $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
       $html .= Form::getPassword(
         Lang::t('_NEW_PASSWORD', 'register'),
@@ -2661,12 +2661,12 @@ class UserProfileViewer
         '255'
       );
 
-      if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() == ADMIN_GROUP_GODADMIN && FormaLms\lib\Get::cur_plat() === 'framework') {
+      if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() == ADMIN_GROUP_GODADMIN && Tangerine365\lib\Get::cur_plat() === 'framework') {
         $html .= Form::getCheckBox(Lang::t('_FORCE_PASSWORD_CHANGE', 'admin_directory'), 'force_changepwd', 'force_changepwd', 1, $this->user_info[ACL_INFO_FORCE_CHANGE]);
       }
 
-      $lv_lang = FormaLanguage::createInstance('admin_directory', 'framework');
-      if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() == ADMIN_GROUP_GODADMIN) {
+      $lv_lang = Tangerine365Language::createInstance('admin_directory', 'framework');
+      if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() == ADMIN_GROUP_GODADMIN) {
         $level_list = [
           ADMIN_GROUP_GODADMIN => $lv_lang->def('_DIRECTORY_' . ADMIN_GROUP_GODADMIN),
           ADMIN_GROUP_ADMIN => $lv_lang->def('_DIRECTORY_' . ADMIN_GROUP_ADMIN),
@@ -2693,7 +2693,7 @@ class UserProfileViewer
       $this->_lang->def('_SIGNATURE'),
       'up_signature',
       'up_signature',
-      FormaLms\lib\Get::req('up_signature', DOTY_MIXED, $this->user_info[ACL_INFO_SIGNATURE], true)
+      Tangerine365\lib\Get::req('up_signature', DOTY_MIXED, $this->user_info[ACL_INFO_SIGNATURE], true)
     );
 
     if (isset($_GET['modname']) && $_GET['modname'] == 'reservation') {
@@ -2890,21 +2890,21 @@ class UserProfileViewer
   public function getFilledData()
   {
     $std_filled = [
-      'lastname' => FormaLms\lib\Get::req('up_lastname', DOTY_MIXED, ''),
-      'firstname' => FormaLms\lib\Get::req('up_firstname', DOTY_MIXED, ''),
-      'email' => FormaLms\lib\Get::req('up_email', DOTY_MIXED, ''),
-      'signature' => FormaLms\lib\Get::req('up_signature', DOTY_MIXED, ''),
-      'facebook_id' => FormaLms\lib\Get::pReq('facebook_id', DOTY_MIXED, ''),
-      'twitter_id' => FormaLms\lib\Get::pReq('twitter_id', DOTY_MIXED, ''),
-      'linkedin_id' => FormaLms\lib\Get::pReq('linkedin_id', DOTY_MIXED, ''),
-      'google_id' => FormaLms\lib\Get::pReq('google_id', DOTY_MIXED, ''),
+      'lastname' => Tangerine365\lib\Get::req('up_lastname', DOTY_MIXED, ''),
+      'firstname' => Tangerine365\lib\Get::req('up_firstname', DOTY_MIXED, ''),
+      'email' => Tangerine365\lib\Get::req('up_email', DOTY_MIXED, ''),
+      'signature' => Tangerine365\lib\Get::req('up_signature', DOTY_MIXED, ''),
+      'facebook_id' => Tangerine365\lib\Get::pReq('facebook_id', DOTY_MIXED, ''),
+      'twitter_id' => Tangerine365\lib\Get::pReq('twitter_id', DOTY_MIXED, ''),
+      'linkedin_id' => Tangerine365\lib\Get::pReq('linkedin_id', DOTY_MIXED, ''),
+      'google_id' => Tangerine365\lib\Get::pReq('google_id', DOTY_MIXED, ''),
     ];
     if ($this->_user_profile->godMode()) {
-      $std_filled['userid'] = FormaLms\lib\Get::req('up_userid', DOTY_MIXED, '');
-      $std_filled['new_pwd'] = FormaLms\lib\Get::req('up_new_pwd', DOTY_MIXED, '');
-      $std_filled['repeat_pwd'] = FormaLms\lib\Get::req('up_repeat_pwd', DOTY_MIXED, '');
-      $std_filled['force_change'] = (isset($_POST['force_changepwd']) ? FormaLms\lib\Get::req('force_changepwd', DOTY_INT, 0) : 'no_mod');
-      $std_filled['level'] = FormaLms\lib\Get::req('up_level', DOTY_MIXED, '');
+      $std_filled['userid'] = Tangerine365\lib\Get::req('up_userid', DOTY_MIXED, '');
+      $std_filled['new_pwd'] = Tangerine365\lib\Get::req('up_new_pwd', DOTY_MIXED, '');
+      $std_filled['repeat_pwd'] = Tangerine365\lib\Get::req('up_repeat_pwd', DOTY_MIXED, '');
+      $std_filled['force_change'] = (isset($_POST['force_changepwd']) ? Tangerine365\lib\Get::req('force_changepwd', DOTY_INT, 0) : 'no_mod');
+      $std_filled['level'] = Tangerine365\lib\Get::req('up_level', DOTY_MIXED, '');
     }
 
     return $std_filled;
@@ -2913,16 +2913,16 @@ class UserProfileViewer
   public function getFilledProfileData()
   {
     $std_filled = [
-      'department' => FormaLms\lib\Get::req('department', DOTY_MIXED, ''),
-      'education_level' => FormaLms\lib\Get::req('edulevel', DOTY_MIXED, ''),
-      'discipline' => FormaLms\lib\Get::req('discipline', DOTY_MIXED, ''),
-      'professional_cert' => FormaLms\lib\Get::req('profcert', DOTY_MIXED, ''),
-      'learning_interest' => FormaLms\lib\Get::pReq('learn_interest', DOTY_MIXED, ''),
-      'hobby' => FormaLms\lib\Get::pReq('hobby', DOTY_MIXED, ''),
-      'organization_grade' => FormaLms\lib\Get::pReq('org_grade', DOTY_MIXED, ''),
-      'years_in_org' => FormaLms\lib\Get::pReq('yearinorg', DOTY_MIXED, ''),
-      'date_of_birth' => FormaLms\lib\Get::pReq('date_of_birth', DOTY_MIXED, ''),
-      'marital_status' => FormaLms\lib\Get::pReq('marital_status', DOTY_MIXED, ''),
+      'department' => Tangerine365\lib\Get::req('department', DOTY_MIXED, ''),
+      'education_level' => Tangerine365\lib\Get::req('edulevel', DOTY_MIXED, ''),
+      'discipline' => Tangerine365\lib\Get::req('discipline', DOTY_MIXED, ''),
+      'professional_cert' => Tangerine365\lib\Get::req('profcert', DOTY_MIXED, ''),
+      'learning_interest' => Tangerine365\lib\Get::pReq('learn_interest', DOTY_MIXED, ''),
+      'hobby' => Tangerine365\lib\Get::pReq('hobby', DOTY_MIXED, ''),
+      'organization_grade' => Tangerine365\lib\Get::pReq('org_grade', DOTY_MIXED, ''),
+      'years_in_org' => Tangerine365\lib\Get::pReq('yearinorg', DOTY_MIXED, ''),
+      'date_of_birth' => Tangerine365\lib\Get::pReq('date_of_birth', DOTY_MIXED, ''),
+      'marital_status' => Tangerine365\lib\Get::pReq('marital_status', DOTY_MIXED, ''),
     ];
 
     return $std_filled;
@@ -2937,7 +2937,7 @@ class UserProfileViewer
     require_once _base_ . '/lib/lib.password.php';
 
     $html = '<div class="up_user_info">'
-      . '<div class="up_name mb-5">' . $this->resolveUsername(false, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()) . '</div>';
+      . '<div class="up_name mb-5">' . $this->resolveUsername(false, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt()) . '</div>';
     // user standard info -----------------------------------------------------------------
     $html .= Form::openForm('mod_pwd', $this->_url_man->getUrl($this->_varname_action . '=savepwd'));
 
@@ -2970,7 +2970,7 @@ class UserProfileViewer
 
     $html .= Form::openButtonSpace()
       . Form::getButton('save', 'save', $this->_lang->def('_SAVE'));
-    if (FormaLms\lib\Get::sett('profile_modify') == 'allow') {
+    if (Tangerine365\lib\Get::sett('profile_modify') == 'allow') {
       $html .= Form::getButton('undo', 'undo', $this->_lang->def('_UNDO'));
     }
     $html .= Form::closeButtonSpace();
@@ -2988,11 +2988,11 @@ class UserProfileViewer
    */
     public function checkUserPwd()
     {
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
-        $this->loadUserData(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+        $this->loadUserData(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
         if (!$this->_user_profile->godMode()) {
-            if (!$acl_man->password_verify_update($_POST['up_old_pwd'], $this->user_info[ACL_INFO_PASS], \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt())) {
+            if (!$acl_man->password_verify_update($_POST['up_old_pwd'], $this->user_info[ACL_INFO_PASS], \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt())) {
                 return $this->_lang->def('_OLDPASSWRONG');
             }
 
@@ -3004,14 +3004,14 @@ class UserProfileViewer
             }
 
             //check password history
-            $historyLength = (int)\FormaLms\lib\Get::sett('user_pwd_history_length', 0);
+            $historyLength = (int)\Tangerine365\lib\Get::sett('user_pwd_history_length', 0);
             if ($historyLength > 0) {
                 $newPlain = $_POST['up_new_pwd'];
 
                 $pswd_query = '
                     SELECT passw
                     FROM ' . $GLOBALS['prefix_fw'] . '_password_history
-                    WHERE idst_user = ' . (int)\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . '
+                    WHERE idst_user = ' . (int)\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . '
                     ORDER BY pwd_date DESC
                     LIMIT ' . $historyLength;
 
@@ -3044,7 +3044,7 @@ class UserProfileViewer
    */
   public function getFilledPwd()
   {
-    return FormaLms\lib\Get::req('up_new_pwd', DOTY_MIXED, '');
+    return Tangerine365\lib\Get::req('up_new_pwd', DOTY_MIXED, '');
   }
 
   public function modAvatarGui()
@@ -3052,13 +3052,13 @@ class UserProfileViewer
     require_once _base_ . '/lib/lib.form.php';
     require_once _base_ . '/lib/lib.preference.php';
 
-    $this->loadUserData(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+    $this->loadUserData(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
 
     $html = '<div class="up_user_info">'
         . '<div class="alert alert-warning text-dark" role="alert">
           '.str_replace('[max_px]', $this->max_dim_avatar, $this->_lang->def('_AVATAR_PHOTO_INSTRUCTION')).'
         </div>'
-      . '<div class="up_name">' . $this->resolveUsername(false, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()) . '</div>';
+      . '<div class="up_name">' . $this->resolveUsername(false, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt()) . '</div>';
 
     // user standard info -----------------------------------------------------------------
     //$html .= getInfoUi(str_replace('[max_px]', $this->max_dim_avatar, $this->_lang->def('_AVATAR_PHOTO_INSTRUCTION')));
@@ -3284,7 +3284,7 @@ class UserProfileViewer
     $last_view = $this->_up_data_man->getUserProfileViewList($this->_user_profile->getIdUser(), 15);
     $user_stat = $this->_up_data_man->getUserStats($this->_user_profile->getIdUser());
 
-    $acl_man = \FormaLms\lib\Forma::getAclManager();
+    $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
     $html = '<div>';
     $html .= '<div id="up_type2">Community</div>';
@@ -3537,7 +3537,7 @@ class UserProfileViewer
         . '<ul>';
       foreach ($teacher_course as $id => $data) {
         if ($this->userCourseSubscrived($id)) {
-          $html .= '<li><a href="' . FormaLms\lib\Get::rel_path('lms') . '/index.php?modname=course&amp;op=aula&amp;idCourse=' . $id . '">[' . $data['code'] . '] ' . $data['name'] . '</a></li>';
+          $html .= '<li><a href="' . Tangerine365\lib\Get::rel_path('lms') . '/index.php?modname=course&amp;op=aula&amp;idCourse=' . $id . '">[' . $data['code'] . '] ' . $data['name'] . '</a></li>';
         } else {
           $html .= '<li>[' . $data['code'] . '] ' . $data['name'] . '</li>';
         }
@@ -3610,7 +3610,7 @@ class UserProfileViewer
     $query = 'SELECT COUNT(*)' .
       ' FROM %lms_courseuser' .
       " WHERE idCourse = '" . $id_course . "'" .
-      " AND idUser = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "'";
+      " AND idUser = '" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "'";
 
     $result = sql_fetch_row(sql_query($query));
 
@@ -3622,7 +3622,7 @@ class UserProfileViewer
     if (isset($_GET['confirm'])) {
       $query = 'UPDATE %lms_teacher_profile' .
         " SET curriculum = ''" .
-        " WHERE id_user = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "'";
+        " WHERE id_user = '" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "'";
 
       $result = sql_query($query);
 
@@ -3659,7 +3659,7 @@ class UserProfileViewer
       $this->_lang->def('_TEACHER_CURRICULUM'),
       'tp_curriculum',
       'tp_curriculum',
-      FormaLms\lib\Get::req('tp_curriculum', DOTY_MIXED, $this->_up_data_man->getTeacherCurriculum($this->_user_profile->getIdUser()))
+      Tangerine365\lib\Get::req('tp_curriculum', DOTY_MIXED, $this->_up_data_man->getTeacherCurriculum($this->_user_profile->getIdUser()))
     );
 
     $html .= Form::openButtonSpace()
@@ -3683,7 +3683,7 @@ class UserProfileViewer
     require_once _base_ . '/lib/lib.form.php';
 
     $html = '<div class="up_user_info">'
-      . '<div class="up_name">' . $this->resolveUsername(false, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()) . '</div>';
+      . '<div class="up_name">' . $this->resolveUsername(false, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt()) . '</div>';
 
     // user standard info -----------------------------------------------------------------
     $html .= Form::openForm('mod_publications', $this->_url_man->getUrl($this->_varname_action . '=save_teach_publ'));
@@ -3692,7 +3692,7 @@ class UserProfileViewer
       $this->_lang->def('_TEACHER_PUBLICATIONS'),
       'tp_publications',
       'tp_publications',
-      FormaLms\lib\Get::req('tp_publications', DOTY_MIXED, $this->_up_data_man->getTeacherPublications($this->_user_profile->getIdUser()))
+      Tangerine365\lib\Get::req('tp_publications', DOTY_MIXED, $this->_up_data_man->getTeacherPublications($this->_user_profile->getIdUser()))
     );
 
     $html .= Form::openButtonSpace()
@@ -3715,7 +3715,7 @@ class UserProfileViewer
 
   public function getUserCourseStatUi($stats_data)
   {
-    $lang_test = FormaLanguage::createInstance('test', 'lms');
+    $lang_test = Tangerine365Language::createInstance('test', 'lms');
 
     $tb = new Table(0, $this->_lang->def('_USERCOURSE_CAPTION'), $this->_lang->def('_USERCOURSE_STATS_SUMMARY'));
     $tb->addHead([
@@ -3853,7 +3853,7 @@ class UserProfileViewer
     $tb->addHead([
       Lang::t('_NAME', 'fncroles'),
       Lang::t('_SCORE', 'fncroles'),
-      '<img src="' . FormaLms\lib\Get::tmpl_path('base') . 'images/blank.png" />',
+      '<img src="' . Tangerine365\lib\Get::tmpl_path('base') . 'images/blank.png" />',
     ], ['', 'img-cell', 'img-cell']);
 
     $icon_flag_ok = '<span class="ico-sprite subs_actv"><span>' . Lang::t('_MEET', 'fncroles') . '</span></span>';
@@ -4024,8 +4024,8 @@ class UserProfileData
 
     $this->_db_conn = $db_conn;
 
-    $this->acl = \FormaLms\lib\Forma::getAcl();
-    $this->acl_man = \FormaLms\lib\Forma::getAclManager();
+    $this->acl = \Tangerine365\lib\Tangerine365::getAcl();
+    $this->acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
   }
 
   public function _query($query)
@@ -4062,7 +4062,7 @@ class UserProfileData
    */
   public function getPAPath()
   {
-    return '/appCore/' . FormaLms\lib\Get::sett('pathphoto');
+    return '/appCore/' . Tangerine365\lib\Get::sett('pathphoto');
   }
 
   public function setCacheForUsers($arr_user)
@@ -4207,7 +4207,7 @@ class UserProfileData
       $user_quota = $preference->getPreference('user_rules.user_quota');
     }
     if ($user_quota == USER_QUOTA_INHERIT) {
-      $user_quota = FormaLms\lib\Get::sett('user_quota');
+      $user_quota = Tangerine365\lib\Get::sett('user_quota');
     }
 
     return $user_quota;
@@ -4384,18 +4384,18 @@ class UserProfileData
 
     switch ($fal['online_satus']) {
       case PFL_POLICY_FREE:
-        $online = \FormaLms\lib\FormaUser::isUserOnline($id_user);
+        $online = \Tangerine365\lib\Tangerine365User::isUserOnline($id_user);
         break;
       case PFL_POLICY_TEACHER:
         if ($is_teacher) {
-          $online = \FormaLms\lib\FormaUser::isUserOnline($id_user);
+          $online = \Tangerine365\lib\Tangerine365User::isUserOnline($id_user);
         } else {
           $online = 'unk';
         }
         break;
       case PFL_POLICY_FRIENDS:
         if ($is_friend) {
-          $online = \FormaLms\lib\FormaUser::isUserOnline($id_user);
+          $online = \Tangerine365\lib\Tangerine365User::isUserOnline($id_user);
         } else {
           $online = 'unk';
         }
@@ -4405,7 +4405,7 @@ class UserProfileData
         break;
       case PFL_POLICY_TEACHER_AND_FRIENDS:
         if ($is_friend || $is_teacher) {
-          $online = \FormaLms\lib\FormaUser::isUserOnline($id_user);
+          $online = \Tangerine365\lib\Tangerine365User::isUserOnline($id_user);
         } else {
           $online = 'unk';
         }
@@ -4468,7 +4468,7 @@ class UserProfileData
           ];
         }
       } else {
-        if ($id_user === \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()) {
+        if ($id_user === \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt()) {
           $field[$field_id] = [
             'name' => $value[0],
             'value' => $value[1],
@@ -4612,7 +4612,7 @@ class UserProfileData
       return false;
     }
     if (isset($data['level'])) {
-      $acl_man = \FormaLms\lib\Forma::getAclManager();
+      $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
       $current_level = $acl_man->getUserLevelId($id_user);
       if ($data['level'] != $current_level) {
         $arr_levels = $acl_man->getAdminLevels();
@@ -5022,8 +5022,8 @@ class UserProfileData
 
     $stats = [];
 
-    $c_lang = FormaLanguage::CreateInstance('course', 'lms');
-    $lang = FormaLanguage::createInstance('course', 'lms');
+    $c_lang = Tangerine365Language::CreateInstance('course', 'lms');
+    $lang = Tangerine365Language::createInstance('course', 'lms');
 
     $id_courses = [];
     $query_course_user = '

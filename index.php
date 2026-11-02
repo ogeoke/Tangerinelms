@@ -26,7 +26,7 @@ date_default_timezone_set('Africa/Lagos');
 
 header('Strict-Transport-Security: max-age=31536000; includeSubDomains; preload');
 
-define("IN_FORMA", true);
+define("IN_TANGERINE365", true);
 define("_deeppath_", "");
 require __DIR__ . "/base.php";
 
@@ -50,7 +50,7 @@ if (isset($_REQUEST["notuse_template"])) {
 Boot::init(CHECK_SYSTEM_STATUS);
 
 // connect to the database
-$db = \FormaLms\db\DbConn::getInstance();
+$db = \Tangerine365\db\DbConn::getInstance();
 
 
 // Log every 4xx/5xx response with who asked, so production errors (e.g. a 404 for one user) can be traced
@@ -61,8 +61,8 @@ register_shutdown_function(function () {
     }
     try {
         require_once _base_ . '/lib/logging/ApplicationLogger.php';
-        $user = \FormaLms\lib\FormaUser::getCurrentUser();
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         ApplicationLogger::logError('HTTP ' . $status . ' response', [
             'stage' => 'response',
             'status' => $status,
@@ -89,7 +89,7 @@ subdomainMiddleware();
 // Log incoming request (structured) - best-effort, do not break app on failure
 try {
     require_once _base_ . '/lib/logging/ApplicationLogger.php';
-    $userId = \FormaLms\lib\FormaUser::getCurrentUser()->getUserId() ?? null;
+    $userId = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserId() ?? null;
     ApplicationLogger::logRequest([
         'method' => $_SERVER['REQUEST_METHOD'] ?? 'GET',
         'uri' => $_SERVER['REQUEST_URI'] ?? '',
@@ -106,13 +106,13 @@ try {
 // -----------------------------------------------------------------------------
 
 // get maintenence setting
-$maintenance = \FormaLms\lib\Get::sett("maintenance");
+$maintenance = \Tangerine365\lib\Get::sett("maintenance");
 
 if ($maintenance === "on") {
     // get maintenence password
-    $maintenancePassword = \FormaLms\lib\Get::sett("maintenance_pw");
+    $maintenancePassword = \Tangerine365\lib\Get::sett("maintenance_pw");
 
-    $password = FormaLms\lib\Get::req("passwd", DOTY_STRING, "");
+    $password = Tangerine365\lib\Get::req("passwd", DOTY_STRING, "");
 
     if ($maintenancePassword !== $password) {
         // access maintenence denied - login will not appear
@@ -128,27 +128,27 @@ if ($maintenance === "on") {
 if (file_exists(_base_ . '/lib/OneGov/OneGovAuthService.php')) {
     require_once _base_ . '/lib/OneGov/OneGovAuthService.php';
 
-    if (\FormaLms\lib\OneGov\OneGovAuthService::is1Gov()) {
-        $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+    if (\Tangerine365\lib\OneGov\OneGovAuthService::is1Gov()) {
+        $currentUser = \Tangerine365\lib\Tangerine365User::getCurrentUser();
 
         if (!$currentUser->isLoggedIn()) {
             // Not logged in on a 1Gov instance — attempt SSO or redirect back
-            if (\FormaLms\lib\OneGov\OneGovAuthService::shouldAuthenticate()) {
-                $oneGovAuth = \FormaLms\lib\OneGov\OneGovAuthService::getInstance();
+            if (\Tangerine365\lib\OneGov\OneGovAuthService::shouldAuthenticate()) {
+                $oneGovAuth = \Tangerine365\lib\OneGov\OneGovAuthService::getInstance();
 
                 if ($oneGovAuth->authenticate()) {
                     Util::jump_to('index.php?r=' . $oneGovAuth->getPostLoginRedirect());
                     exit;
                 }
 
-                \FormaLms\lib\OneGov\OneGovAuthService::renderErrorAndRedirect(
+                \Tangerine365\lib\OneGov\OneGovAuthService::renderErrorAndRedirect(
                     $oneGovAuth->getLastAuthenticationError()
                 );
             }
 
             // Requests originating from 1Gov must never fall back to local login
             if (is1GovSource()) {
-                $redirectUrl = \FormaLms\lib\OneGov\OneGovAuthService::getRedirectUrl();
+                $redirectUrl = \Tangerine365\lib\OneGov\OneGovAuthService::getRedirectUrl();
                 \Util::jump_to($redirectUrl, '', false, true);
                 exit;
             }
@@ -161,9 +161,9 @@ if (file_exists(_base_ . '/lib/OneGov/OneGovAuthService.php')) {
 
 // old SSO-URL backward compatibility
 $sso =
-    FormaLms\lib\Get::req("login_user", DOTY_MIXED, false) &&
-    FormaLms\lib\Get::req("time", DOTY_MIXED, false) &&
-    FormaLms\lib\Get::req("token", DOTY_MIXED, false);
+    Tangerine365\lib\Get::req("login_user", DOTY_MIXED, false) &&
+    Tangerine365\lib\Get::req("time", DOTY_MIXED, false) &&
+    Tangerine365\lib\Get::req("token", DOTY_MIXED, false);
 
 // get required action - default: homepage if not logged in, no action if logged in
 $instance = strtolower(\EnvUtil::getEnv('APP_INSTANCE') ?: '');
@@ -177,12 +177,12 @@ $excludedInstances = [
 $defaultUrl = (isCloudInstance() && empty(TenantContext::getSubdomain())
     && !in_array($instance, $excludedInstances, true)) ? _landingpage_ : _homepage_;
 
-$req = FormaLms\lib\Get::req(
+$req = Tangerine365\lib\Get::req(
     "r",
     DOTY_MIXED,
     $sso
         ? _sso_
-        : (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()
+        : (\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()
             ? $defaultUrl
             : false)
 );
@@ -195,29 +195,29 @@ if (count($explodedRequest) < 3) {
     if (
         isset($explodedRequest[0]) &&
         strtolower($explodedRequest[0]) === 'appcore' &&
-        FormaLms\lib\FormaUser::getCurrentUser()->isLoggedIn()
+        Tangerine365\lib\Tangerine365User::getCurrentUser()->isLoggedIn()
     ) {
-        Util::jump_to(FormaLms\lib\Get::rel_path("adm"));
+        Util::jump_to(Tangerine365\lib\Get::rel_path("adm"));
         exit;
     }
 
     // normal lms user redirects
-    if (\FormaLms\lib\FormaUser::getCurrentUser()->isLoggedIn()) {
+    if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->isLoggedIn()) {
         //if from login and user is admin
-        if (\FormaLms\lib\FormaUser::getCurrentUser()->isAdmin()) {
-            $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAdmin()) {
+            $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
             if ($session->has('auto_redirect_admin')) {
                 $session->remove('auto_redirect_admin');
-                Util::jump_to(FormaLms\lib\Get::rel_path("adm"));
+                Util::jump_to(Tangerine365\lib\Get::rel_path("adm"));
                 exit;
             }
         }
 
-        Util::jump_to(FormaLms\lib\Get::rel_path("lms"));
+        Util::jump_to(Tangerine365\lib\Get::rel_path("lms"));
         exit;
     }
 
-    Util::jump_to(FormaLms\lib\Get::rel_path("base"));
+    Util::jump_to(Tangerine365\lib\Get::rel_path("base"));
     exit;
 }
 
@@ -243,7 +243,7 @@ if ($req) {
     $templatesToRender = $eventData["templatesToRender"];
     if (!in_array($requestedRoute, $allowedControllers, true)) {
         // reload
-        Util::jump_to(FormaLms\lib\Get::rel_path("base"));
+        Util::jump_to(Tangerine365\lib\Get::rel_path("base"));
     }
 
     // instance page writer

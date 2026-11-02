@@ -11,12 +11,12 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * @version  $Id:$
  */
-class FormaCalEvent_core
+class Tangerine365CalEvent_core
 {
     public $id;
 
@@ -76,7 +76,7 @@ class FormaCalEvent_core
 
         $this->_owner = importVar('_owner');
         if (!$this->_owner) {
-            $this->_owner == \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+            $this->_owner == \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
         }
 
         $this->category = importVar('category');

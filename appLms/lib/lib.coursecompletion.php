@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once _lms_ . '/lib/lib.subscribe.php';
 
@@ -65,8 +65,8 @@ class CourseCompletion
      */
     public static function getRequiredObjects($idCourse, $idUser)
     {
-        // getUserGroupsST() is on FormaACL, not on FormaACLManager
-        $idsts = \FormaLms\lib\Forma::getAcl()->getUserGroupsST($idUser);
+        // getUserGroupsST() is on Tangerine365ACL, not on Tangerine365ACLManager
+        $idsts = \Tangerine365\lib\Tangerine365::getAcl()->getUserGroupsST($idUser);
         $idsts = is_array($idsts) ? $idsts : [];
         $idsts[] = (int) $idUser;
         $idsts = array_map('intval', $idsts);
@@ -237,7 +237,7 @@ class CourseCompletion
             return;
         }
 
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         $pending = $session->get(self::SESSION_NEW_OBJECTS, []);
         $pending[(int) $idCourse][] = (int) $idOrg;
         $session->set(self::SESSION_NEW_OBJECTS, $pending);
@@ -249,7 +249,7 @@ class CourseCompletion
      */
     public static function getRememberedNewObjects($idCourse)
     {
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         $pending = $session->get(self::SESSION_NEW_OBJECTS, []);
 
         return array_values(array_unique($pending[(int) $idCourse] ?? []));
@@ -257,7 +257,7 @@ class CourseCompletion
 
     public static function forgetNewObjects($idCourse)
     {
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         $pending = $session->get(self::SESSION_NEW_OBJECTS, []);
         unset($pending[(int) $idCourse]);
         $session->set(self::SESSION_NEW_OBJECTS, $pending);
@@ -359,12 +359,12 @@ class CourseCompletion
             'new_data' => $new_data,
         ]);
 
-        \FormaLms\lib\Audit\AuditLog::record('Course Reopened', [
+        \Tangerine365\lib\Audit\AuditLog::record('Course Reopened', [
             'summary' => 'Completed course reopened for the user (new learning objects to complete)',
             'event_type' => 'enrollment.reopened',
             'category' => 'enrollment',
-            'resource' => \FormaLms\lib\Audit\AuditLog::course((int) $idCourse),
-            'related' => [\FormaLms\lib\Audit\AuditLog::user((int) $idUser)],
+            'resource' => \Tangerine365\lib\Audit\AuditLog::course((int) $idCourse),
+            'related' => [\Tangerine365\lib\Audit\AuditLog::user((int) $idUser)],
             'related_label' => 'User',
         ]);
 

@@ -10,12 +10,12 @@
  * from docebo 4.0.5 CE 2008-2012 (c) docebo
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
-namespace FormaLms\lib;
+namespace Tangerine365\lib;
 
-use FormaLms\db\DbConn;
-use FormaLms\Exceptions\PathNotFoundException;
+use Tangerine365\db\DbConn;
+use Tangerine365\Exceptions\PathNotFoundException;
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 if (!class_exists('Model')) {
     require_once _lib_ . '/mvc/lib.model.php';
@@ -27,9 +27,9 @@ class Forma
 {
     private static ?Forma $instance = null;
 
-    private \FormaACL $acl;
+    private \Tangerine365ACL $acl;
 
-    private \FormaACLManager $aclManager;
+    private \Tangerine365ACLManager $aclManager;
 
     public static function getInstance(): Forma
     {
@@ -43,22 +43,22 @@ class Forma
 
     public function __construct()
     {
-        $this->acl = new \FormaACL();
+        $this->acl = new \Tangerine365ACL();
         $this->aclManager = $this->acl->getACLManager();
     }
 
     /**
-     * @return\FormaACL
+     * @return\Tangerine365ACL
      */
-    public function acl():\FormaACL
+    public function acl():\Tangerine365ACL
     {
         return $this->acl;
     }
 
     /**
-     * @return\FormaACLManager
+     * @return\Tangerine365ACLManager
      */
-    public function aclManager():\FormaACLManager
+    public function aclManager():\Tangerine365ACLManager
     {
         return $this->aclManager;
     }
@@ -71,7 +71,7 @@ class Forma
     /**
      * Return an object that describe the current aclmanager.
      *
-     * @return\FormaACLManager
+     * @return\Tangerine365ACLManager
      */
     public static function getAclManager()
     {
@@ -81,13 +81,13 @@ class Forma
     public static function setCourse($id_course)
     {
         require_once _lms_ . '/lib/lib.course.php';
-        $GLOBALS['course_descriptor'] = new \FormaCourse($id_course);
+        $GLOBALS['course_descriptor'] = new \Tangerine365Course($id_course);
     }
 
     /**
      * Return an object that describe the current user logged in.
      *
-     * @return bool|\FormaCourse
+     * @return bool|\Tangerine365Course
      */
     public static function course()
     {
@@ -101,23 +101,23 @@ class Forma
      */
     public static function db()
     {
-        return \FormaLms\db\DbConn::getInstance();
+        return \Tangerine365\db\DbConn::getInstance();
     }
 
     /**
      * Return an object that describe the system languages.
      *
-     * @return \FormaLangManager
+     * @return \Tangerine365LangManager
      */
     public static function langManager()
     {
-        return \FormaLangManager::getInstance();
+        return \Tangerine365LangManager::getInstance();
     }
 
 
     public static function usePlugins()
     {
-        return empty($GLOBALS['notuse_plugin']) && empty(\FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('notuse_plugin'));
+        return empty($GLOBALS['notuse_plugin']) && empty(\Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('notuse_plugin'));
     }
 
     public static function useCustomScripts()

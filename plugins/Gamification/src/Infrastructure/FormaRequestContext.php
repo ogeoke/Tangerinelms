@@ -4,7 +4,7 @@ namespace Plugin\Gamification\Infrastructure;
 
 /**
  * RequestContext backed by Forma's own facilities:
- * - user: FormaLms\lib\FormaUser::getCurrentUser()
+ * - user: Tangerine365\lib\Tangerine365User::getCurrentUser()
  * - ACL:  checkPerm($token, true, 'gamification', 'framework'), i.e. the
  *         /framework/admin/gamification/{view,manage} roles the plugin
  *         registers in Plugin::install()
@@ -25,13 +25,13 @@ final class FormaRequestContext implements RequestContext
 
     public function isAuthenticated(): bool
     {
-        $user = \FormaLms\lib\FormaUser::getCurrentUser();
+        $user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
         return $user !== null && $user->isLoggedIn() && !$user->isAnonymous();
     }
 
     public function userId(): ?int
     {
-        $user = \FormaLms\lib\FormaUser::getCurrentUser();
+        $user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
         return $user !== null ? ((int)$user->getIdSt() ?: null) : null;
     }
 
@@ -48,7 +48,7 @@ final class FormaRequestContext implements RequestContext
 
     public function sessionCsrfToken(): ?string
     {
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         $token = ($session && $session->has('mdsign')) ? $session->get('mdsign') : null;
         return is_string($token) && $token !== '' ? $token : null;
     }

@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once _base_ . '/lib/lib.event.php';
 
@@ -20,11 +20,11 @@ require_once _base_ . '/lib/lib.event.php';
  *
  * @version  $Id:$
  */
-class FormaSettingNotifier extends FormaEventConsumer
+class Tangerine365SettingNotifier extends Tangerine365EventConsumer
 {
     public function _getConsumerName()
     {
-        return 'FormaSettingNotifier';
+        return 'Tangerine365SettingNotifier';
     }
 
     public function actionEvent(&$event)

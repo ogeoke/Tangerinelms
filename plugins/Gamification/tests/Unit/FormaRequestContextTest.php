@@ -35,8 +35,8 @@ final class FormaRequestContextTest extends TestCase
         if (!is_file($file)) {
             self::markTestSkipped('Forma core (lib/lib.filterinput.php) is not available next to the plugin.');
         }
-        if (!defined('IN_FORMA')) {
-            define('IN_FORMA', true);
+        if (!defined('IN_TANGERINE365')) {
+            define('IN_TANGERINE365', true);
         }
         require_once $file;
         $saved = [$_GET, $_POST, $_COOKIE, $_SERVER];

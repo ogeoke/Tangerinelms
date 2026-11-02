@@ -17,11 +17,11 @@ function lmsLoginOperation()
     require_once _lms_ . '/lib/lib.preassessment.php';
 
     $pa_man = new AssessmentList();
-    $user_course_as_assessment = $pa_man->getUserAssessmentSubsription(\FormaLms\lib\FormaUser::getCurrentUser()->getArrSt());
+    $user_course_as_assessment = $pa_man->getUserAssessmentSubsription(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getArrSt());
 
     if (is_array($user_course_as_assessment)) {
         $subs_man = new CourseSubscribe_Management();
-        $subs_man->multipleUserSubscribe(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(),
+        $subs_man->multipleUserSubscribe(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(),
                                             $user_course_as_assessment['course_list'],
                                             $user_course_as_assessment['level_number']);
     }

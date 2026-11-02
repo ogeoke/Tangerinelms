@@ -1,6 +1,6 @@
 <?php
 
-use FormaLms\lib\Domain\DomainHandler;
+use Tangerine365\lib\Domain\DomainHandler;
 
 /*
  * FORMA - The E-Learning Suite
@@ -13,7 +13,7 @@ use FormaLms\lib\Domain\DomainHandler;
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 define('_ANY_LANG_CODE', '-any-');
 
@@ -23,12 +23,12 @@ function newsletter()
   //-TP// funAdminAccess('OP');
   checkPerm('view');
   $linkAdd = '';
-  $request = \FormaLms\lib\Request\RequestManager::getInstance()->getRequest();
+  $request = \Tangerine365\lib\Request\RequestManager::getInstance()->getRequest();
   $course = null;
   $idMainMenu = $request->query->has('id_main_sel') ? (int) $request->query->get('id_main_sel') : 0;
 
   if ($idMainMenu) {
-    $courseService = new \FormaLms\lib\Services\Courses\CourseService();
+    $courseService = new \Tangerine365\lib\Services\Courses\CourseService();
 
     $course = $courseService->getCourseFromMenu($idMainMenu);
   }
@@ -38,10 +38,10 @@ function newsletter()
 
   $out = $GLOBALS['page'];
   $out->setWorkingZone('content');
-  $lang = FormaLanguage::createInstance('admin_newsletter', 'framework');
+  $lang = Tangerine365Language::createInstance('admin_newsletter', 'framework');
 
   YuiLib::load();
-  $GLOBALS['page']->add('<script type="text/javascript" src="' . FormaLms\lib\Get::rel_path('base') . '/appCore/modules/newsletter/newsletter.js' . '"></script>' . "\n", 'page_head');
+  $GLOBALS['page']->add('<script type="text/javascript" src="' . Tangerine365\lib\Get::rel_path('base') . '/appCore/modules/newsletter/newsletter.js' . '"></script>' . "\n", 'page_head');
 
   $form = new Form();
 
@@ -61,8 +61,8 @@ function newsletter()
 
   $out->add("<div class=\"std_block\">\n");
 
-  $acl_manager = \FormaLms\lib\Forma::getAclManager();
-  $user_info = $acl_manager->getUser(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), false);
+  $acl_manager = \Tangerine365\lib\Tangerine365::getAclManager();
+  $user_info = $acl_manager->getUser(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), false);
   $myemail = $user_info[ACL_INFO_EMAIL];
 
   if ((isset($err)) && ($err != '')) {
@@ -80,7 +80,7 @@ function newsletter()
   $out->add($form->getTextfield($lang->def('_SUBJECT'), 'sub', 'sub', 255, ''));
   $out->add($form->getTextarea($lang->def('_DESCRIPTION'), 'msg', 'msg', ''));
 
-  $lang_list = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+  $lang_list = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
   //array_unshift($lang_list, $lang->def("_DEFAULT"), $lang->def("_ALL"));
   $lang_list = [_ANY_LANG_CODE => $lang->def('_ALL')] + $lang_list;
 
@@ -117,14 +117,14 @@ function send_newsletter($send_id)
   $path = '/appCore/newsletter/';
 
   //access control
-  $nl_sendpercycle = FormaLms\lib\Get::sett('nl_sendpercycle', 1);
+  $nl_sendpercycle = Tangerine365\lib\Get::sett('nl_sendpercycle', 1);
   //-TP// funAdminAccess('OP');
 
   //@set_time_limit(60*15); // 15 minutes!
 
   $out = $GLOBALS['page'];
   $out->setWorkingZone('content');
-  $lang = FormaLanguage::createInstance('admin_newsletter', 'framework');
+  $lang = Tangerine365Language::createInstance('admin_newsletter', 'framework');
 
   $out->add(getTitleArea($lang->def('_NEWSLETTER'), 'newsletter'));
 
@@ -152,7 +152,7 @@ function send_newsletter($send_id)
     $attach[] = _files_ . $path . $file;
   }
 
-  $cycle = FormaLms\lib\Get::gReq('cycle', DOTY_INT, 0);
+  $cycle = Tangerine365\lib\Get::gReq('cycle', DOTY_INT, 0);
 
   // Items per cycle
   $ipc = $nl_sendpercycle;
@@ -165,7 +165,7 @@ function send_newsletter($send_id)
 
   $limit = $cycle * $ipc . ', ' . $ipc;
   $arr_st = getSendToIdst($send_id, $limit);
-  $acl_manager = \FormaLms\lib\Forma::getAclManager();
+  $acl_manager = \Tangerine365\lib\Tangerine365::getAclManager();
   if ((!empty($sel_lang)) && ($sel_lang != _ANY_LANG_CODE)) {
     $user_info = $acl_manager->getUsersByLanguage($sel_lang, $arr_st);
   } else { // Send to all languages
@@ -205,11 +205,11 @@ function send_newsletter($send_id)
 
       require_once _adm_ . '/lib/lib.field.php';
 
-      $acl_man = \FormaLms\lib\Forma::getAclManager();;
+      $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();;
       $field_man = new FieldList();
 
       $arr_sms_recipients = [];
-      $send_to_field = FormaLms\lib\Get::sett('sms_cell_num_field');
+      $send_to_field = Tangerine365\lib\Get::sett('sms_cell_num_field');
       $users_sms = $field_man->showFieldForUserArr($arr_st, [$send_to_field]);
       $users_info = $acl_man->getUsers($arr_st);
       foreach ($users_info as $user_dett) {
@@ -286,11 +286,11 @@ function nl_pause()
 {
   checkPerm('view');
 
-  $delay = FormaLms\lib\Get::sett('nl_sendpause', 20);
+  $delay = Tangerine365\lib\Get::sett('nl_sendpause', 20);
 
   $out = &$GLOBALS['page'];
   $out->setWorkingZone('content');
-  $lang = FormaLanguage::createInstance('admin_newsletter', 'framework');
+  $lang = Tangerine365Language::createInstance('admin_newsletter', 'framework');
 
   $out->add(getTitleArea($lang->def('_NEWSLETTER'), 'newsletter'));
 
@@ -320,13 +320,13 @@ function nl_sendcomplete()
 
   $out = $GLOBALS['page'];
   $out->setWorkingZone('content');
-  $lang = FormaLanguage::createInstance('admin_newsletter', 'framework');
+  $lang = Tangerine365Language::createInstance('admin_newsletter', 'framework');
 
 
-    $request = \FormaLms\lib\Request\RequestManager::getInstance()->getRequest();
+    $request = \Tangerine365\lib\Request\RequestManager::getInstance()->getRequest();
     $idMainMenu = $request->query->has('id_main_sel') ? (int) $request->query->get('id_main_sel') : '';
     if (defined('IN_LMS')) {
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         if(empty($idMainMenu) && $session->has('current_main_menu')){
             $idMainMenu= $session->get('current_main_menu');
         }
@@ -354,12 +354,12 @@ function init_send()
 
   require_once _base_ . '/lib/lib.upload.php';
   require_once _base_ . '/lib/lib.json.php';
-  $request = \FormaLms\lib\Request\RequestManager::getInstance()->getRequest();
+  $request = \Tangerine365\lib\Request\RequestManager::getInstance()->getRequest();
   $instance = 'newsletter';
   $json = new Services_JSON();
 
   $savefile = '';
-  $max_file = FormaLms\lib\Get::req('file_number', DOTY_INT, 0);
+  $max_file = Tangerine365\lib\Get::req('file_number', DOTY_INT, 0);
 
   $savefile = [];
   for ($i = 1; $i <= $max_file; ++$i) {
@@ -377,7 +377,7 @@ function init_send()
     }
   }
 
-  $lang_list = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+  $lang_list = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
 
   $sel_lang = importVar('sel_lang');
   if ($sel_lang > 0) {
@@ -495,11 +495,11 @@ function selSendTo()
     $mdir->show_fncrole_selector = false;
   }
 
-  if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
+  if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
     require_once _base_ . '/lib/lib.preference.php';
     $adminManager = new AdminPreference();
-    $admin_tree = $adminManager->getAdminTree(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
-    $admin_users = \FormaLms\lib\Forma::getAclManager()->getAllUsersFromSelection($admin_tree);
+    $admin_tree = $adminManager->getAdminTree(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
+    $admin_users = \Tangerine365\lib\Tangerine365::getAclManager()->getAllUsersFromSelection($admin_tree);
 
     $mdir->setUserFilter('user', $admin_users);
     $mdir->setUserFilter('group', $admin_tree);
@@ -507,7 +507,7 @@ function selSendTo()
 
   $out = $GLOBALS['page'];
   $out->setWorkingZone('content');
-  $lang = FormaLanguage::createInstance('admin_newsletter', 'framework');
+  $lang = Tangerine365Language::createInstance('admin_newsletter', 'framework');
 
   $back_url = 'index.php?modname=newsletter&amp;op=selsendto&amp;id_send=' . $id_send;
 
@@ -516,7 +516,7 @@ function selSendTo()
 
 
 
-    $newsletterService = new \FormaLms\lib\Services\Newsletters\NewsletterService();
+    $newsletterService = new \Tangerine365\lib\Services\Newsletters\NewsletterService();
 
     $newsletterService->setaccessList($id_send, $arr_selection);
   } elseif (isset($_POST['cancelselector'])) {
@@ -547,9 +547,9 @@ function selSendTo()
     $mdir->show_orgchart_selector = true;
     $mdir->show_orgchart_simple_selector = false;
 
-    $acl_manager = \FormaLms\lib\Forma::getAclManager();
+    $acl_manager = \Tangerine365\lib\Tangerine365::getAclManager();
     if (defined('IN_LMS')) {
-      $id_course = (int) \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
+      $id_course = (int) \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
       $arr_idstGroup = $acl_manager->getGroupsIdstFromBasePath('/lms/course/' . $id_course . '/subscribed/');
       $mdir->setUserFilter('group', $arr_idstGroup);
       $mdir->setGroupFilter('path', '/lms/course/' . $id_course . '/group');
@@ -576,7 +576,7 @@ function newsletterSummary($id_send)
 
   $out = $GLOBALS['page'];
   $out->setWorkingZone('content');
-  $lang = FormaLanguage::createInstance('admin_newsletter', 'framework');
+  $lang = Tangerine365Language::createInstance('admin_newsletter', 'framework');
 
   $tot = (int) $_GET['tot'];
   $form = new Form();

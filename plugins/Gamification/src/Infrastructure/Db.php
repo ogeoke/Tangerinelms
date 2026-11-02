@@ -4,7 +4,7 @@ namespace Plugin\Gamification\Infrastructure;
 
 /**
  * Database access for the Gamification plugin, on top of Forma's own
- * connection (FormaLms\db\DbConn and its Mysqli / Mssql drivers): the same
+ * connection (Tangerine365\db\DbConn and its Mysqli / Mssql drivers): the same
  * connection, the same transactions, no second connection architecture.
  *
  * SQL is written as a developer-controlled template:
@@ -98,7 +98,7 @@ final class Db
         '/\bWHERE\s+(1\b|:)/i' => 'a WHERE clause starting with a number or placeholder (the MSSQL driver deletes "WHERE 1 AND" / "WHERE 1")',
     ];
 
-    /** @var object FormaLms\db\DbConn driver instance */
+    /** @var object Tangerine365\db\DbConn driver instance */
     private $conn;
     private string $driver;
     private TenantScope $scope;
@@ -107,7 +107,7 @@ final class Db
     private static ?\WeakMap $transactions = null;
 
     /**
-     * @param object $conn Forma DbConn driver (FormaLms\db\drivers\Mysqli or Mssql)
+     * @param object $conn Forma DbConn driver (Tangerine365\db\drivers\Mysqli or Mssql)
      * @param string $driver self::MYSQL or self::MSSQL
      */
     public function __construct($conn, string $driver, TenantScope $scope)
@@ -130,7 +130,7 @@ final class Db
      */
     public static function current(): self
     {
-        $conn = \FormaLms\db\DbConn::getInstance();
+        $conn = \Tangerine365\db\DbConn::getInstance();
         $driver = self::driverOf($conn);
         \Plugin\Gamification\Install\SchemaGuard::assertReady($conn, $driver === self::MSSQL ? 'mssql' : 'mysqli');
         return new self($conn, $driver, TenantScope::current());
@@ -148,7 +148,7 @@ final class Db
      */
     public static function system(): self
     {
-        $conn = \FormaLms\db\DbConn::getInstance();
+        $conn = \Tangerine365\db\DbConn::getInstance();
         $driver = self::driverOf($conn);
         \Plugin\Gamification\Install\SchemaGuard::assertReady($conn, $driver === self::MSSQL ? 'mssql' : 'mysqli');
         return new self($conn, $driver, TenantScope::forTenant(null));
@@ -162,7 +162,7 @@ final class Db
 
     public static function driverOf($conn): string
     {
-        return $conn instanceof \FormaLms\db\drivers\Mssql ? self::MSSQL : self::MYSQL;
+        return $conn instanceof \Tangerine365\db\drivers\Mssql ? self::MSSQL : self::MYSQL;
     }
 
     public function driver(): string
@@ -189,7 +189,7 @@ final class Db
         if (!isset(self::LMS_TABLES[$name])) {
             throw new \InvalidArgumentException('LMS table "' . $name . '" is not readable by Gamification.');
         }
-        $prefix = class_exists(\FormaLms\lib\Get::class) ? (string)\FormaLms\lib\Get::cfg('prefix_lms', 'learning') : 'learning';
+        $prefix = class_exists(\Tangerine365\lib\Get::class) ? (string)\Tangerine365\lib\Get::cfg('prefix_lms', 'learning') : 'learning';
         return self::identifier($prefix . '_' . self::LMS_TABLES[$name]);
     }
 
@@ -199,7 +199,7 @@ final class Db
         if (!isset(self::CORE_TABLES[$name])) {
             throw new \InvalidArgumentException('Core table "' . $name . '" is not readable by Gamification.');
         }
-        $prefix = class_exists(\FormaLms\lib\Get::class) ? (string)\FormaLms\lib\Get::cfg('prefix_fw', 'core') : 'core';
+        $prefix = class_exists(\Tangerine365\lib\Get::class) ? (string)\Tangerine365\lib\Get::cfg('prefix_fw', 'core') : 'core';
         return self::identifier($prefix . '_' . self::CORE_TABLES[$name]);
     }
 

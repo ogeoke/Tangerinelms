@@ -1,9 +1,9 @@
 <?php
-namespace FormaLms\db\queries\mysqli;
+namespace Tangerine365\db\queries\mysqli;
 
-use \FormaLms\lib\FormaUser;
-use \FormaLms\lib\Get;
-use \FormaLms\lib\Forma;
+use \Tangerine365\lib\Tangerine365User;
+use \Tangerine365\lib\Get;
+use \Tangerine365\lib\Tangerine365;
 
 class MessageModuleQuery
 {
@@ -12,8 +12,8 @@ class MessageModuleQuery
     {
         extract($params, EXTR_SKIP);
 
-        $acl_man = Forma::getAclManager();
-        $currentUser = isset($id_user) ? (int)$id_user : FormaUser::getCurrentUser()->getIdSt();
+        $acl_man = Tangerine365::getAclManager();
+        $currentUser = isset($id_user) ? (int)$id_user : Tangerine365User::getCurrentUser()->getIdSt();
 
         $query = "
             SELECT m.idMessage, m.idCourse, m.sender, m.posted, m.attach, m.title, m.priority,
@@ -66,7 +66,7 @@ class MessageModuleQuery
     public static function readmessage($params = []){
         extract($params, EXTR_SKIP);
 
-        $currentUser = FormaUser::getCurrentUser()->getIdSt();
+        $currentUser = Tangerine365User::getCurrentUser()->getIdSt();
 
         return "UPDATE %adm_message_user SET `read` = '" . _MESSAGE_READED . "' WHERE idMessage = '" . $id_message . "' AND idUser = '" . $currentUser . "' AND `read` = '" . _MESSAGE_UNREADED . "' ";
     }

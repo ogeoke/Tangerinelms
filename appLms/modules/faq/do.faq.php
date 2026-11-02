@@ -11,9 +11,9 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
-if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
     function play($object_faq, $id_param)
     {
         !checkPerm('view', true, 'organization') && !checkPerm('view', true, 'storage');
@@ -21,14 +21,14 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         require_once _base_ . '/lib/lib.form.php';
         require_once _lms_ . '/lib/lib.param.php';
 
-        $lang = FormaLanguage::createInstance('faq');
+        $lang = Tangerine365Language::createInstance('faq');
 
         $idCategory = $object_faq->getId();
         $mode = importVar('mode', false, 'faq');
         $back_coded = htmlentities(urlencode($object_faq->back_url));
 
         // Fix Vulnerability CVE-2022-41679
-        $back_filtered = FormaLms\lib\Get::filter($object_faq->back_url, DOTY_URL);
+        $back_filtered = Tangerine365\lib\Get::filter($object_faq->back_url, DOTY_URL);
 
         $search = importVar('search');
         if (isset($_POST['empty'])) {
@@ -42,7 +42,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         // NOTE: Track only if $idReference is present
         if ($idReference !== false) {
             require_once _lms_ . '/class.module/track.faq.php';
-            list($exist, $idTrack) = Track_Faq::getIdTrack($idReference, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $idCategory, true);
+            list($exist, $idTrack) = Track_Faq::getIdTrack($idReference, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $idCategory, true);
             if ($exist) {
                 $ti = new Track_Faq($idTrack);
                 $ti->setDate(date('Y-m-d H:i:s'));
@@ -50,7 +50,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                 $ti->update();
             } else {
                 $ti = new Track_Faq(false);
-                $ti->createTrack($idReference, $idTrack, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), date('Y-m-d H:i:s'), 'completed', 'faq');
+                $ti->createTrack($idReference, $idTrack, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), date('Y-m-d H:i:s'), 'completed', 'faq');
             }
         }
 

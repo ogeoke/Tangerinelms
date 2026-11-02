@@ -11,9 +11,9 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-namespace FormaLms\lib\System;
+namespace Tangerine365\lib\System;
 
-use FormaLms\lib\Request\RequestManager;
+use Tangerine365\lib\Request\RequestManager;
 
 class SystemManager
 {

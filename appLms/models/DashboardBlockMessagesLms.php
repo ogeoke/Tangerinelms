@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * Class DashboardBlockMessagesLms.
@@ -89,7 +89,7 @@ class DashboardBlockMessagesLms extends DashboardBlockLms
 
   private function getMessagesForBlock($limit = 0)
   {
-    $id_user = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+    $id_user = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
     $params = [
       'id_user' => $id_user,
       'limit' => $limit,

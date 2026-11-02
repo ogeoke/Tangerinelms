@@ -525,10 +525,10 @@ final class Version20220815000001 extends AbstractMigration
 
 
             $this->addSql("INSERT INTO core_event_consumer (idConsumer, consumer_class, consumer_file) VALUES
-                (1, 'FormaUserNotifier', '/lib/lib.usernotifier.php'),
-                (2, 'FormaCourseNotifier', '/lib/lib.coursenotifier.php'),
-                (3, 'FormaOrgchartNotifier', '/lib/lib.orgchartnotifier.php'),
-                (5, 'FormaSettingNotifier', '/lib/lib.settingnotifier.php')");
+                (1, 'Tangerine365UserNotifier', '/lib/lib.usernotifier.php'),
+                (2, 'Tangerine365CourseNotifier', '/lib/lib.coursenotifier.php'),
+                (3, 'Tangerine365OrgchartNotifier', '/lib/lib.orgchartnotifier.php'),
+                (5, 'Tangerine365SettingNotifier', '/lib/lib.settingnotifier.php')");
 
 
 
@@ -1135,7 +1135,7 @@ final class Version20220815000001 extends AbstractMigration
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
 
 
-        $this->addSql("INSERT IGNORE INTO core_plugin (name, title, category, version, author, link, priority, description, active, core) VALUES ('FormaAuth', 'Forma Auth', '', '1.0', 'Joint Technologies', '', '0', 'forma auth', '1', b'1')");
+        $this->addSql("INSERT IGNORE INTO core_plugin (name, title, category, version, author, link, priority, description, active, core) VALUES ('Tangerine365Auth', 'Forma Auth', '', '1.0', 'Joint Technologies', '', '0', 'forma auth', '1', b'1')");
 
 
 

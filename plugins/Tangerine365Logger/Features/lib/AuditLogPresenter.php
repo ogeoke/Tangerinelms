@@ -1,6 +1,6 @@
 <?php
 
-use FormaLms\lib\Audit\AuditLog;
+use Tangerine365\lib\Audit\AuditLog;
 
 /**
  * Turns a stored core_auditlogs row into display data for the Log Details

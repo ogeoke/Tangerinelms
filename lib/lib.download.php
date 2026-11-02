@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * @category 	File managment
@@ -97,7 +97,7 @@ function sendFile($path, $filename, $ext = null, $sendname = null)
 //function sendFileFromFS(\appCore\Events\Core\FileSystem\DownloadEvent $event){ //TODO: EVT_OBJECT (§)
 function sendFileFromFS($path, $filename, $ext, $sendname)
 {
-    if (FormaLms\lib\Get::cfg('uploadType') == 'fs' || FormaLms\lib\Get::cfg('uploadType') == 'ftp' || FormaLms\lib\Get::cfg('uploadType', null) == null) {
+    if (Tangerine365\lib\Get::cfg('uploadType') == 'fs' || Tangerine365\lib\Get::cfg('uploadType') == 'ftp' || Tangerine365\lib\Get::cfg('uploadType', null) == null) {
         //$path = $event->getPath(); //TODO: EVT_OBJECT (§)
         //$filename = $event->getFilename(); //TODO: EVT_OBJECT (§)
         //$ext = $event->getExt(); //TODO: EVT_OBJECT (§)
@@ -121,7 +121,7 @@ function sendFileFromFS($path, $filename, $ext, $sendname)
             $sendname .= '.' . $ext;
         }
 
-        \FormaLms\db\DbConn::getInstance()->close();
+        \Tangerine365\db\DbConn::getInstance()->close();
 
         ob_end_clean();
         ob_start();
@@ -138,7 +138,7 @@ function sendFileFromFS($path, $filename, $ext, $sendname)
         //sending creation time
         header('Expires: ' . gmdate('D, d M Y H:i:s') . ' GMT');
         //content type
-        if (FormaLms\lib\Get::scheme() === 'https') {
+        if (Tangerine365\lib\Get::scheme() === 'https') {
             header('Pragma: private');
         }
         header('Content-Disposition: attachment; filename="' . $sendname . '"');
@@ -198,7 +198,7 @@ function sendStrAsFile($string, $filename, $charset = false)
         'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
         'other_info' => ''
     ]);
-    \FormaLms\db\DbConn::getInstance()->close();
+    \Tangerine365\db\DbConn::getInstance()->close();
 
     ob_end_clean();
     session_write_close();
@@ -213,7 +213,7 @@ function sendStrAsFile($string, $filename, $charset = false)
     //sending creation time
     header('Expires: ' . gmdate('D, d M Y H:i:s') . ' GMT');
     //content type
-    if (FormaLms\lib\Get::scheme() === 'https') {
+    if (Tangerine365\lib\Get::scheme() === 'https') {
         header('Pragma: private');
     }
     header('Content-Disposition: attachment; filename="' . $filename . '"');

@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 define('GROUP_FIELD_NO', 'No');
 define('GROUP_FIELD_NORMAL', 'Normal');
@@ -53,12 +53,12 @@ class UsermanagementAdmController extends AdmController
         ];
 
         // Check if the user admin has reached the max number of users he can create
-        if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
+        if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
             $this->permissions['view_deleted_user'] = false;
             $admin_pref = new AdminPreference();
-            $pref = $admin_pref->getAdminRules(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+            $pref = $admin_pref->getAdminRules(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
             if (isset($pref['admin_rules.limit_user_insert']) && $pref['admin_rules.limit_user_insert'] == 'on') {
-                $user_pref = new UserPreferences(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+                $user_pref = new UserPreferences(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
                 if ($user_pref->getPreference('user_created_count') >= $pref['admin_rules.max_user_insert']) {
                     $this->permissions['add_user'] = false;
                     $this->reached_max_user_created = true;
@@ -136,7 +136,7 @@ class UsermanagementAdmController extends AdmController
     {
         require_once _adm_ . '/lib/lib.field.php';
 
-        $userStatus  = FormaLms\lib\Get::req('view', DOTY_STRING, '');
+        $userStatus  = Tangerine365\lib\Get::req('view', DOTY_STRING, '');
         $fman = new FieldList();
         $fields = $fman->getFlatAllFields(['framework', 'lms']);
 
@@ -148,7 +148,7 @@ class UsermanagementAdmController extends AdmController
             'language' => Lang::t('_LANGUAGE', 'standard'),
         ];
         $f_list = $f_list + $fields;
-        $f_selected = $this->json->decode(\FormaLms\lib\FormaUser::getCurrentUser()->getPreference('ui.directory.custom_columns'));
+        $f_selected = $this->json->decode(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getPreference('ui.directory.custom_columns'));
         if ($f_selected == false) {
             $f_selected = ['level', 'email', 'lastenter', 'register_date'];
         }
@@ -163,7 +163,7 @@ class UsermanagementAdmController extends AdmController
             $message = getInfoUi(Lang::t('_USER_CREATION_LIMIT_REACHED', 'admin_directory'));
         }
 
-        $res = FormaLms\lib\Get::req('res', DOTY_STRING, '');
+        $res = Tangerine365\lib\Get::req('res', DOTY_STRING, '');
         switch ($res) {
             case 'ok_assignuser':
                 $message = getResultUi(Lang::t('_OPERATION_SUCCESSFUL', 'standard'));
@@ -191,8 +191,8 @@ class UsermanagementAdmController extends AdmController
                 break;
 
             case 'err_alreadyassigned':
-                $countassigned = FormaLms\lib\Get::req('count', DOTY_STRING, '');
-                $id_first = FormaLms\lib\Get::req('id_first', DOTY_STRING, '');
+                $countassigned = Tangerine365\lib\Get::req('count', DOTY_STRING, '');
+                $id_first = Tangerine365\lib\Get::req('id_first', DOTY_STRING, '');
                 $profile_user = $this->model->getProfileData($id_first);
 
                 if ($countassigned == 1) {
@@ -215,12 +215,12 @@ class UsermanagementAdmController extends AdmController
         $dyn_filter = new DynamicUserFilter('user_dyn_filter');
         $dyn_filter->init();
 
-        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/lib/js_utils.js', true, true);
-        Util::get_js(FormaLms\lib\Get::rel_path('adm') . '/views/usermanagement/usermanagement.js', true, true);
+        Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/lib/js_utils.js', true, true);
+        Util::get_js(Tangerine365\lib\Get::rel_path('adm') . '/views/usermanagement/usermanagement.js', true, true);
 
-        if (!$this->_issetSessionValue('selected_node') && \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
+        if (!$this->_issetSessionValue('selected_node') && \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
             //select the first folder of the sub admin
-            $this->_setSessionValue('selected_node', $this->model->getAdminFolder(\FormaLms\lib\FormaUser::getCurrentUser()->getIdst(), true));
+            $this->_setSessionValue('selected_node', $this->model->getAdminFolder(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst(), true));
         }
         $selected_orgchart = $this->_getSessionValue('selected_node', 0);
 
@@ -269,7 +269,7 @@ class UsermanagementAdmController extends AdmController
             return;
         }
 
-        $op = FormaLms\lib\Get::req('op', DOTY_MIXED, false);
+        $op = Tangerine365\lib\Get::req('op', DOTY_MIXED, false);
         switch ($op) {
             case 'selectall':
                 $this->selectall();
@@ -279,34 +279,34 @@ class UsermanagementAdmController extends AdmController
                 break;
         }
 
-        $idOrg = FormaLms\lib\Get::req('id_org', DOTY_INT, 0);
-        $descendants = (FormaLms\lib\Get::req('descendants', DOTY_INT, 0) > 0 ? true : false);
-        $startIndex = FormaLms\lib\Get::req('startIndex', DOTY_INT, 0);
-        $results = FormaLms\lib\Get::req('results', DOTY_INT, FormaLms\lib\Get::sett('visuItem'));
-        $rowsPerPage = FormaLms\lib\Get::req('rowsPerPage', DOTY_INT, $results);
-        $sort = FormaLms\lib\Get::req('sort', DOTY_STRING, '');
-        $dir = FormaLms\lib\Get::req('dir', DOTY_STRING, 'asc');
+        $idOrg = Tangerine365\lib\Get::req('id_org', DOTY_INT, 0);
+        $descendants = (Tangerine365\lib\Get::req('descendants', DOTY_INT, 0) > 0 ? true : false);
+        $startIndex = Tangerine365\lib\Get::req('startIndex', DOTY_INT, 0);
+        $results = Tangerine365\lib\Get::req('results', DOTY_INT, Tangerine365\lib\Get::sett('visuItem'));
+        $rowsPerPage = Tangerine365\lib\Get::req('rowsPerPage', DOTY_INT, $results);
+        $sort = Tangerine365\lib\Get::req('sort', DOTY_STRING, '');
+        $dir = Tangerine365\lib\Get::req('dir', DOTY_STRING, 'asc');
         $includeTenantName = isCloudInstance() && isSuperAdmin();
 
-        $var_fields = FormaLms\lib\Get::req('_dyn_field', DOTY_MIXED, []);
+        $var_fields = Tangerine365\lib\Get::req('_dyn_field', DOTY_MIXED, []);
 
         if (stristr($sort, '_dyn_field_') !== false) {
             $index = str_replace('_dyn_field_', '', $sort);
             $sort = $var_fields[(int)$index];
         }
 
-        if (FormaLms\lib\Get::req('select_node', DOTY_INT, 0)) {
+        if (Tangerine365\lib\Get::req('select_node', DOTY_INT, 0)) {
             $this->_setSessionValue('selected_node', $idOrg);
         }
 
-        $filter_text = FormaLms\lib\Get::req('filter_text', DOTY_STRING, '');
-        $userStatus = FormaLms\lib\Get::req('view', DOTY_STRING, '');
+        $filter_text = Tangerine365\lib\Get::req('filter_text', DOTY_STRING, '');
+        $userStatus = Tangerine365\lib\Get::req('view', DOTY_STRING, '');
         $searchFilter = [
             'text' => $filter_text,
-            'suspended' => (FormaLms\lib\Get::req('suspended', DOTY_INT, 1) > 0 ? true : false),
+            'suspended' => (Tangerine365\lib\Get::req('suspended', DOTY_INT, 1) > 0 ? true : false),
         ];
 
-        $dyn_filter = $this->_getDynamicFilter(FormaLms\lib\Get::req('dyn_filter', DOTY_STRING, ''));
+        $dyn_filter = $this->_getDynamicFilter(Tangerine365\lib\Get::req('dyn_filter', DOTY_STRING, ''));
         if ($dyn_filter !== false) {
             $searchFilter['dyn_filter'] = $dyn_filter;
         }
@@ -330,7 +330,7 @@ class UsermanagementAdmController extends AdmController
         $list = $this->model->getUsersList($idOrg, $descendants, $pagination, $searchFilter, true, 'none', [] , $userStatus, $includeTenantName);
 
         //prepare the data for sending
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
         require_once _adm_ . '/lib/lib.field.php';
         $fman = new FieldList();
@@ -338,7 +338,7 @@ class UsermanagementAdmController extends AdmController
 
         $output_results = [];
         if (is_array($list) && count($list) > 0) {
-            $current_user = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+            $current_user = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
             $user_entry_data = $fman->getUsersFieldEntryData(array_keys($list));
             $importedUsers = is1GovImportedUsers(array_keys($list));
             [$inTenantNode] = $this->tenantNodeInfo((int)$idOrg);
@@ -361,7 +361,7 @@ class UsermanagementAdmController extends AdmController
                 ];
 
                 if ($includeTenantName) {
-                    $record_row['tenant_name'] = Layout::highlight($record['tenant_name'] ?: FormaLms\lib\Get::sett('title_organigram_chart', Lang::t('_ORG_CHART', 'organization_chart')), $filter_text);
+                    $record_row['tenant_name'] = Layout::highlight($record['tenant_name'] ?: Tangerine365\lib\Get::sett('title_organigram_chart', Lang::t('_ORG_CHART', 'organization_chart')), $filter_text);
                 }
                 foreach ($var_fields as $i => $value) {
                     if (is_numeric($value)) {
@@ -417,11 +417,11 @@ class UsermanagementAdmController extends AdmController
     protected function _getUserEditMask($idst = false)
     {
         require_once _adm_ . '/lib/lib.field.php';
-        require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.platform.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.platform.php');
 
         $mask = '';
         $model = new UsermanagementAdm();
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $level = ADMIN_GROUP_USER;
 
         $is_editing = false;
@@ -455,7 +455,7 @@ class UsermanagementAdmController extends AdmController
         }
 
         $language = Lang::getDefault();
-        $languages = \FormaLms\lib\Forma::langManager()->getAllLanguages();
+        $languages = \Tangerine365\lib\Tangerine365::langManager()->getAllLanguages();
 
         $pman = &PlatformManager::createInstance(); // = new PlatformManager();
         $platforms = $pman->getPlatformList();
@@ -472,11 +472,11 @@ class UsermanagementAdmController extends AdmController
             $arr_idst[] = $tmp[0];
             $tmp = $acl_man->getGroup(false, '/ocd_' . $this->session->get('usermanagement_selected_node'));
             $arr_idst[] = $tmp[0];
-            $acl = \FormaLms\lib\Forma::getAcl();
+            $acl = \Tangerine365\lib\Tangerine365::getAcl();
             $arr_idst = $acl->getArrSTGroupsST($arr_idst);
         }
 
-        $fields_mask = $fman->playFieldsForUser($is_editing ? $idst : -1, $arr_idst, false, true, false, false, !$is_editing ? \FormaLms\lib\FormaUser::getCurrentUser()->getIdst() : false);
+        $fields_mask = $fman->playFieldsForUser($is_editing ? $idst : -1, $arr_idst, false, true, false, false, !$is_editing ? \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst() : false);
 
         $info = new stdClass();
         $info->userid = trim($info_userid);
@@ -546,7 +546,7 @@ class UsermanagementAdmController extends AdmController
     public function createuser_action()
     {
         require_once _base_ . '/lib/lib.eventmanager.php';
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
         // Permission check
         if (!$this->permissions['add_user']) {
@@ -557,9 +557,9 @@ class UsermanagementAdmController extends AdmController
             return;
         }
 
-        $rawUserId = trim(FormaLms\lib\Get::req('username', DOTY_STRING, ''));
-        $password = FormaLms\lib\Get::req('password', DOTY_STRING, '');
-        $password_confirm = FormaLms\lib\Get::req('password_confirm', DOTY_STRING, '');
+        $rawUserId = trim(Tangerine365\lib\Get::req('username', DOTY_STRING, ''));
+        $password = Tangerine365\lib\Get::req('password', DOTY_STRING, '');
+        $password_confirm = Tangerine365\lib\Get::req('password_confirm', DOTY_STRING, '');
 
         if ($rawUserId === '') {
             echo $this->echoResult([
@@ -589,7 +589,7 @@ class UsermanagementAdmController extends AdmController
         $userOrgId = null;
         if (isCloudInstance()) {
             $selectedOrgId = null;
-            $selectedArray = FormaLms\lib\Get::req('sel', DOTY_MIXED, []);
+            $selectedArray = Tangerine365\lib\Get::req('sel', DOTY_MIXED, []);
             if (!empty($selectedArray)) {
                 $selectedOrgId = key($selectedArray);
             }
@@ -614,16 +614,16 @@ class UsermanagementAdmController extends AdmController
 
         $userdata = new stdClass();
         $userdata->userid = trim($userid);
-        $userdata->firstname = trim(FormaLms\lib\Get::req('firstname', DOTY_STRING, ''));
-        $userdata->lastname = trim(FormaLms\lib\Get::req('lastname', DOTY_STRING, ''));
-        $userdata->email = trim(FormaLms\lib\Get::req('email', DOTY_STRING, ''));
+        $userdata->firstname = trim(Tangerine365\lib\Get::req('firstname', DOTY_STRING, ''));
+        $userdata->lastname = trim(Tangerine365\lib\Get::req('lastname', DOTY_STRING, ''));
+        $userdata->email = trim(Tangerine365\lib\Get::req('email', DOTY_STRING, ''));
         $userdata->password = $password;
-        $userdata->force_change = (int)FormaLms\lib\Get::req('force_changepwd', DOTY_INT, 0);
+        $userdata->force_change = (int)Tangerine365\lib\Get::req('force_changepwd', DOTY_INT, 0);
         $userdata->email_verified = 1;
         $userdata->tenant_id = $userOrgId;
 
-        if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() === ADMIN_GROUP_GODADMIN) {
-            $userdata->level = FormaLms\lib\Get::req('level', DOTY_STRING, ADMIN_GROUP_USER);
+        if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() === ADMIN_GROUP_GODADMIN) {
+            $userdata->level = Tangerine365\lib\Get::req('level', DOTY_STRING, ADMIN_GROUP_USER);
         } else {
             $userdata->level = ADMIN_GROUP_USER;
         }
@@ -691,13 +691,13 @@ class UsermanagementAdmController extends AdmController
             return;
         }
 
-        if (FormaLms\lib\Get::sett('pass_change_first_login', 'off') === 'on') {
+        if (Tangerine365\lib\Get::sett('pass_change_first_login', 'off') === 'on') {
             $userdata->force_change = 1;
         }
 
         $userdata->preferences = &$_POST;
 
-        $folders = FormaLms\lib\Get::req('sel', DOTY_MIXED, false);
+        $folders = Tangerine365\lib\Get::req('sel', DOTY_MIXED, false);
 
         $idst = $this->model->createUser($userdata, $folders);
 
@@ -735,11 +735,11 @@ class UsermanagementAdmController extends AdmController
         ob_clean();
 
         // Increment the counter for users created by this admin:
-        if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() !== ADMIN_GROUP_GODADMIN) {
+        if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() !== ADMIN_GROUP_GODADMIN) {
             $admin_pref = new AdminPreference();
-            $pref = $admin_pref->getAdminRules(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+            $pref = $admin_pref->getAdminRules(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
             if ($pref['admin_rules.limit_user_insert'] === 'on') {
-                $user_pref = new UserPreferences(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+                $user_pref = new UserPreferences(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
                 $created_user_count = (int)$user_pref->getPreference('user_created_count');
                 $user_pref->setPreference('user_created_count', ++$created_user_count);
 
@@ -789,7 +789,7 @@ class UsermanagementAdmController extends AdmController
             return;
         }
 
-        $idst = FormaLms\lib\Get::req('id', DOTY_INT, -1);
+        $idst = Tangerine365\lib\Get::req('id', DOTY_INT, -1);
         if (!$this->userInTenantScope($idst, '%adm_user')) {
             echo $this->json->encode(['success' => false, 'message' => $this->_getErrorMessage('no permission')]);
 
@@ -820,7 +820,7 @@ class UsermanagementAdmController extends AdmController
             return;
         }
 
-        $idst = FormaLms\lib\Get::req('idst', DOTY_INT, -1);
+        $idst = Tangerine365\lib\Get::req('idst', DOTY_INT, -1);
         if (!$this->userInTenantScope($idst, '%adm_user')) {
             echo $this->json->encode(['success' => false, 'message' => $this->_getErrorMessage('no permission')]);
 
@@ -832,9 +832,9 @@ class UsermanagementAdmController extends AdmController
             return;
         }
 
-        $userid = FormaLms\lib\Get::req('username', DOTY_STRING, '');
-        $new_password = FormaLms\lib\Get::Req('new_password', DOTY_STRING, '');
-        $new_password_confirm = FormaLms\lib\Get::req('new_password_confirm', DOTY_STRING, '');
+        $userid = Tangerine365\lib\Get::req('username', DOTY_STRING, '');
+        $new_password = Tangerine365\lib\Get::Req('new_password', DOTY_STRING, '');
+        $new_password_confirm = Tangerine365\lib\Get::req('new_password_confirm', DOTY_STRING, '');
         if (is1GovAccountLocked($idst)) {
             $new_password = $new_password_confirm = '';
         }
@@ -842,7 +842,7 @@ class UsermanagementAdmController extends AdmController
         //handle user id by tenant admin
         if (isCloudInstance()) {
             $selectedOrgId = null;
-            $selectedArray = FormaLms\lib\Get::req('sel', DOTY_MIXED, []);
+            $selectedArray = Tangerine365\lib\Get::req('sel', DOTY_MIXED, []);
             if (!empty($selectedArray)) {
                 $selectedOrgId = key($selectedArray);
             }
@@ -867,25 +867,25 @@ class UsermanagementAdmController extends AdmController
 
         $userdata = new stdClass();
         $userdata->userid = $userid;
-        $userdata->firstname = FormaLms\lib\Get::req('firstname', DOTY_STRING, '');
-        $userdata->lastname = FormaLms\lib\Get::req('lastname', DOTY_STRING, '');
-        $userdata->email = FormaLms\lib\Get::req('email', DOTY_STRING, '');
-        if ($check_pwd && !FormaLms\lib\Get::cfg('demo_mode')) {
+        $userdata->firstname = Tangerine365\lib\Get::req('firstname', DOTY_STRING, '');
+        $userdata->lastname = Tangerine365\lib\Get::req('lastname', DOTY_STRING, '');
+        $userdata->email = Tangerine365\lib\Get::req('email', DOTY_STRING, '');
+        if ($check_pwd && !Tangerine365\lib\Get::cfg('demo_mode')) {
             $userdata->password = $new_password;
         }
-        if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() == ADMIN_GROUP_GODADMIN) {
-            $userdata->level = FormaLms\lib\Get::req('level', DOTY_STRING, ADMIN_GROUP_USER);
+        if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() == ADMIN_GROUP_GODADMIN) {
+            $userdata->level = Tangerine365\lib\Get::req('level', DOTY_STRING, ADMIN_GROUP_USER);
         } else {
             // the edit form offers admins the levels _canUseLevel() allows: honour it, never touch a super admin
-            $requestedLevel = FormaLms\lib\Get::req('level', DOTY_STRING, '');
-            $targetLevel = \FormaLms\lib\Forma::getAclManager()->getUserLevelId($idst);
+            $requestedLevel = Tangerine365\lib\Get::req('level', DOTY_STRING, '');
+            $targetLevel = \Tangerine365\lib\Tangerine365::getAclManager()->getUserLevelId($idst);
             $userdata->level = $requestedLevel !== '' && $targetLevel !== ADMIN_GROUP_GODADMIN && $this->_canUseLevel($requestedLevel)
                 ? $requestedLevel
                 : false;
         }
-        $userdata->force_change = FormaLms\lib\Get::req('force_changepwd', DOTY_INT, 0);
+        $userdata->force_change = Tangerine365\lib\Get::req('force_changepwd', DOTY_INT, 0);
 
-        $userdata->preferences = &$_POST; //FormaLms\lib\Get::req('user_preferences', DOTY_MIXED, array());
+        $userdata->preferences = &$_POST; //Tangerine365\lib\Get::req('user_preferences', DOTY_MIXED, array());
 
         foreach (['userid' => 35, 'firstname' => 30, 'lastname' => 30] as $field => $limit) {
             if (strlen($userdata->$field) > $limit) {
@@ -925,9 +925,9 @@ class UsermanagementAdmController extends AdmController
         //TODO: EVT_LAUNCH (&)
         //\appCore\Events\DispatcherManager::dispatch(\appCore\Events\Core\User\UsersManagementEditEvent::EVENT_NAME, $event);
 
-        require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.eventmanager.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.eventmanager.php');
 
-        $uinfo = \FormaLms\lib\Forma::getAclManager()->getUser($idst, false);
+        $uinfo = \Tangerine365\lib\Tangerine365::getAclManager()->getUser($idst, false);
 
         $array_subst = [
             '[url]' => getCurrentSiteUrl(),
@@ -944,7 +944,7 @@ class UsermanagementAdmController extends AdmController
 
         $msg_composer->setBodyLangText('sms', '_EVENT_MOD_USER_TEXT_SMS', $array_subst);
 
-        $acl_manager = \FormaLms\lib\Forma::getAclManager();
+        $acl_manager = \Tangerine365\lib\Tangerine365::getAclManager();
 
         $permission_godadmin = $acl_manager->getGroupST(ADMIN_GROUP_GODADMIN);
         $permission_admin = $acl_manager->getGroupST(ADMIN_GROUP_ADMIN);
@@ -975,19 +975,19 @@ class UsermanagementAdmController extends AdmController
             return;
         }
 
-        if (FormaLms\lib\Get::cfg('demo_mode')) {
+        if (Tangerine365\lib\Get::cfg('demo_mode')) {
             exit('Cannot del user during demo mode.');
         }
 
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
-        $id_user = FormaLms\lib\Get::req('id', DOTY_INT, -1);
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
+        $id_user = Tangerine365\lib\Get::req('id', DOTY_INT, -1);
         if (!$this->userInTenantScope($id_user, '%adm_user')) {
             echo $this->json->encode(['success' => false, 'message' => $this->_getErrorMessage('no permission')]);
 
             return;
         }
         if ($id_user > 0) {
-            if ($id_user == \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()) {
+            if ($id_user == \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt()) {
                 $output = ['success' => false, 'message' => $this->_getErrorMessage('cannot self delete')];
                 echo $this->json->encode($output);
 
@@ -996,7 +996,7 @@ class UsermanagementAdmController extends AdmController
 
             $userToDelete = $this->retrieveUserWithRoleInfo($id_user);
 
-            if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() === ADMIN_GROUP_ADMIN && $userToDelete->getUserLevelId() === ADMIN_GROUP_GODADMIN) {
+            if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() === ADMIN_GROUP_ADMIN && $userToDelete->getUserLevelId() === ADMIN_GROUP_GODADMIN) {
                 $output = ['success' => false, 'message' => $this->_getErrorMessage('no permission')];
                 echo $this->json->encode($output);
 
@@ -1012,15 +1012,15 @@ class UsermanagementAdmController extends AdmController
 
             if ($acl_man->deleteUser($id_user)) {
                 $output = ['success' => true];
-                if (FormaLms\lib\Get::sett('register_deleted_user', 'off') == 'on') {
+                if (Tangerine365\lib\Get::sett('register_deleted_user', 'off') == 'on') {
                     $output['total_deleted_users'] = $this->model->getDeletedUsersTotal();
                 }
                 // Increment the counter for users created by this admin:
-                if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
+                if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
                     $admin_pref = new AdminPreference();
-                    $pref = $admin_pref->getAdminRules(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+                    $pref = $admin_pref->getAdminRules(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
                     if ($pref['admin_rules.limit_user_insert'] == 'on') {
-                        $user_pref = new UserPreferences(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+                        $user_pref = new UserPreferences(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
                         $user_created_count = (int)$user_pref->getPreference('user_created_count');
                         $user_created_count = $user_created_count - 1;
                         $user_pref->setPreference('user_created_count', $user_created_count);
@@ -1044,8 +1044,8 @@ class UsermanagementAdmController extends AdmController
     public function retrieveUserWithRoleInfo($userId)
     {
         require_once _base_ . '/lib/lib.acl.php';
-        $userInfo = new \FormaLms\lib\FormaUser($userId);
-        $acl = new FormaACL();
+        $userInfo = new \Tangerine365\lib\Tangerine365User($userId);
+        $acl = new Tangerine365ACL();
         $arrst = $acl->getUserAllST(false, '', $userId);
 
         $userInfo->initRole($arrst, $userId);
@@ -1063,12 +1063,12 @@ class UsermanagementAdmController extends AdmController
             return;
         }
 
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $output = [];
-        $users = FormaLms\lib\Get::req('users', DOTY_STRING, '');
+        $users = Tangerine365\lib\Get::req('users', DOTY_STRING, '');
         if ($users != '') {
             //eliminates current user idst from list
-            $users = str_replace(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), '', $users);
+            $users = str_replace(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), '', $users);
             $users = str_replace(',,', ',', $users); //adjust commas
             $users_arr = explode(',', $users);
             $count_users = count($users_arr);
@@ -1084,7 +1084,7 @@ class UsermanagementAdmController extends AdmController
             foreach ($users_arr as $idst) {
                 $userToDelete = $this->retrieveUserWithRoleInfo($idst);
                 $users[] = $userToDelete;
-                if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() === ADMIN_GROUP_ADMIN && $userToDelete->getUserLevelId() === ADMIN_GROUP_GODADMIN) {
+                if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() === ADMIN_GROUP_ADMIN && $userToDelete->getUserLevelId() === ADMIN_GROUP_GODADMIN) {
                     $output = ['success' => false, 'message' => $this->_getErrorMessage('no permission')];
                     echo $this->json->encode($output);
 
@@ -1104,16 +1104,16 @@ class UsermanagementAdmController extends AdmController
                 $output['success'] = true;
                 $output['deleted'] = count($res);
                 $output['list'] = $res;
-                if (FormaLms\lib\Get::sett('register_deleted_user', 'off') == 'on') {
+                if (Tangerine365\lib\Get::sett('register_deleted_user', 'off') == 'on') {
                     $output['total_deleted_users'] = $this->model->getDeletedUsersTotal();
                 }
 
                 // Increment the counter for users created by this admin:
-                if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
+                if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
                     $admin_pref = new AdminPreference();
-                    $pref = $admin_pref->getAdminRules(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+                    $pref = $admin_pref->getAdminRules(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
                     if ($pref['admin_rules.limit_user_insert'] == 'on') {
-                        $user_pref = new UserPreferences(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+                        $user_pref = new UserPreferences(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
                         $user_created_count = (int)$user_pref->getPreference('user_created_count');
                         $user_created_count = $user_created_count - $count_users;
                         $user_pref->setPreference('user_created_count', $user_created_count);
@@ -1140,14 +1140,14 @@ class UsermanagementAdmController extends AdmController
             return;
         }
 
-        $idst = FormaLms\lib\Get::req('id', DOTY_INT, -1);
+        $idst = Tangerine365\lib\Get::req('id', DOTY_INT, -1);
         if (!$this->userInTenantScope($idst, '%adm_user')) {
             echo $this->json->encode(['success' => false, 'message' => $this->_getErrorMessage('no permission')]);
 
             return;
         }
         $output = [];
-        $action = FormaLms\lib\Get::req('action', DOTY_INT, -1);
+        $action = Tangerine365\lib\Get::req('action', DOTY_INT, -1);
 
         if ($idst > 0 && is1GovImportedUsers([$idst])) {
             // 1Gov users are suspended and reactivated in Gov Workspace
@@ -1164,11 +1164,11 @@ class UsermanagementAdmController extends AdmController
                 $output['success'] = $this->model->suspendUsers($idst);
                 $output['message'] = UIFeedback::pinfo(Lang::t('_OPERATION_SUCCESSFUL', 'standard'));
 
-                require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.eventmanager.php');
+                require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.eventmanager.php');
 
-                $uinfo = \FormaLms\lib\Forma::getAclManager()->getUser($idst, false);
+                $uinfo = \Tangerine365\lib\Tangerine365::getAclManager()->getUser($idst, false);
 
-                $userid = \FormaLms\lib\Forma::getAclManager()->relativeId($uinfo[ACL_INFO_USERID]);
+                $userid = \Tangerine365\lib\Tangerine365::getAclManager()->relativeId($uinfo[ACL_INFO_USERID]);
 
                 $array_subst = [
                     '[url]' => getCurrentSiteUrl(),
@@ -1185,7 +1185,7 @@ class UsermanagementAdmController extends AdmController
 
                 $msg_composer->setBodyLangText('sms', '_EVENT_SUSPENDED_USER_TEXT_SMS', $array_subst);
 
-                $acl_manager = \FormaLms\lib\Forma::getAclManager();
+                $acl_manager = \Tangerine365\lib\Tangerine365::getAclManager();
 
                 $permission_godadmin = $acl_manager->getGroupST(ADMIN_GROUP_GODADMIN);
                 $permission_admin = $acl_manager->getGroupST(ADMIN_GROUP_ADMIN);
@@ -1205,11 +1205,11 @@ class UsermanagementAdmController extends AdmController
 
                 // User Suspension
                 if ($output['success']) {
-                    \FormaLms\lib\Audit\AuditLog::record('User Suspension', [
+                    \Tangerine365\lib\Audit\AuditLog::record('User Suspension', [
                         'summary' => 'User account suspended',
                         'event_type' => 'user.suspended',
                         'category' => 'user',
-                        'resource' => \FormaLms\lib\Audit\AuditLog::user($idst, $uinfo ?: null),
+                        'resource' => \Tangerine365\lib\Audit\AuditLog::user($idst, $uinfo ?: null),
                         'changes' => ['valid' => ['label' => 'Status', 'old' => 'Active', 'new' => 'Suspended']],
                     ]);
                 }
@@ -1234,11 +1234,11 @@ class UsermanagementAdmController extends AdmController
 
                 // User Reactivation
                 if ($output['success']) {
-                    \FormaLms\lib\Audit\AuditLog::record('User Reactivation', [
+                    \Tangerine365\lib\Audit\AuditLog::record('User Reactivation', [
                         'summary' => 'User account reactivated',
                         'event_type' => 'user.reactivated',
                         'category' => 'user',
-                        'resource' => \FormaLms\lib\Audit\AuditLog::user($idst),
+                        'resource' => \Tangerine365\lib\Audit\AuditLog::user($idst),
                         'changes' => ['valid' => ['label' => 'Status', 'old' => 'Suspended', 'new' => 'Active']],
                     ]);
                 }
@@ -1261,10 +1261,10 @@ class UsermanagementAdmController extends AdmController
             return;
         }
 
-        $users = FormaLms\lib\Get::req('users', DOTY_STRING, '');
+        $users = Tangerine365\lib\Get::req('users', DOTY_STRING, '');
         $output = [];
-        $action = FormaLms\lib\Get::req('action', DOTY_INT, -1);
-        $acl_manager = \FormaLms\lib\Forma::getAclManager();
+        $action = Tangerine365\lib\Get::req('action', DOTY_INT, -1);
+        $acl_manager = \Tangerine365\lib\Tangerine365::getAclManager();
         if ($users != '' && is1GovImportedUsers(explode(',', $users))) {
             // 1Gov users are suspended and reactivated in Gov Workspace
             echo $this->json->encode(['success' => false, 'message' => $this->_getErrorMessage('no permission')]);
@@ -1296,7 +1296,7 @@ class UsermanagementAdmController extends AdmController
                 $recipients = array_merge($recipients, $acl_manager->getGroupAllUser($permission_admin));
 
                 foreach ($arr_users as $idst) {
-                    require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.eventmanager.php');
+                    require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.eventmanager.php');
 
                     $uinfo = $acl_manager->getUser($idst, false);
 
@@ -1347,11 +1347,11 @@ class UsermanagementAdmController extends AdmController
 
             // User Suspension/Reactivation (Multiple Users)
             if ($output['success']) {
-                \FormaLms\lib\Audit\AuditLog::record($action == 0 ? 'Users Suspension' : 'Users Reactivation', [
+                \Tangerine365\lib\Audit\AuditLog::record($action == 0 ? 'Users Suspension' : 'Users Reactivation', [
                     'summary' => $action == 0 ? 'User accounts suspended in bulk' : 'User accounts reactivated in bulk',
                     'event_type' => $action == 0 ? 'user.bulk_suspended' : 'user.bulk_reactivated',
                     'category' => 'user',
-                    'related' => \FormaLms\lib\Audit\AuditLog::users($userIdsts, $userIds),
+                    'related' => \Tangerine365\lib\Audit\AuditLog::users($userIdsts, $userIds),
                     'related_total' => count($userIdsts),
                     'related_label' => 'Users',
                     'context' => ['New Status' => $action == 0 ? 'Suspended' : 'Active'],
@@ -1376,7 +1376,7 @@ class UsermanagementAdmController extends AdmController
             return;
         }
 
-        $users = FormaLms\lib\Get::req('users', DOTY_STRING, '');
+        $users = Tangerine365\lib\Get::req('users', DOTY_STRING, '');
         $output = [];
         if ($users != '') {
             $arr_users = explode(',', $users);
@@ -1398,14 +1398,14 @@ class UsermanagementAdmController extends AdmController
 
     public function selectall()
     {
-        $idOrg = FormaLms\lib\Get::req('id_org', DOTY_INT, 0);
-        $descendants = (FormaLms\lib\Get::req('descendants', DOTY_INT, 0) > 0 ? true : false);
-        $filter_text = FormaLms\lib\Get::req('filter_text', DOTY_STRING, '');
+        $idOrg = Tangerine365\lib\Get::req('id_org', DOTY_INT, 0);
+        $descendants = (Tangerine365\lib\Get::req('descendants', DOTY_INT, 0) > 0 ? true : false);
+        $filter_text = Tangerine365\lib\Get::req('filter_text', DOTY_STRING, '');
         $searchFilter = [
             'text' => $filter_text,
-            'suspended' => (FormaLms\lib\Get::req('suspended', DOTY_INT, 1) > 0 ? true : false),
+            'suspended' => (Tangerine365\lib\Get::req('suspended', DOTY_INT, 1) > 0 ? true : false),
         ];
-        $dyn_filter = $this->_getDynamicFilter(FormaLms\lib\Get::req('dyn_filter', DOTY_STRING, ''));
+        $dyn_filter = $this->_getDynamicFilter(Tangerine365\lib\Get::req('dyn_filter', DOTY_STRING, ''));
         if ($dyn_filter !== false) {
             $searchFilter['dyn_filter'] = $dyn_filter;
         }
@@ -1428,7 +1428,7 @@ class UsermanagementAdmController extends AdmController
 
     public function gettreedata()
     {
-        $command = FormaLms\lib\Get::req('command', DOTY_ALPHANUM, '');
+        $command = Tangerine365\lib\Get::req('command', DOTY_ALPHANUM, '');
 
         switch ($command) {
             case 'expand':
@@ -1440,8 +1440,8 @@ class UsermanagementAdmController extends AdmController
                     return;
                 }
 
-                $idOrg = FormaLms\lib\Get::req('node_id', DOTY_INT, -1);
-                $initial = (FormaLms\lib\Get::req('initial', DOTY_INT, 0) > 0 ? true : false);
+                $idOrg = Tangerine365\lib\Get::req('node_id', DOTY_INT, -1);
+                $initial = (Tangerine365\lib\Get::req('initial', DOTY_INT, 0) > 0 ? true : false);
 
                 if ($initial) {
                     //get selected node from session and set the expanded tree
@@ -1478,7 +1478,7 @@ class UsermanagementAdmController extends AdmController
                 break;
 
             case 'set_selected_node':
-                $idOrg = FormaLms\lib\Get::req('node_id', DOTY_INT, -1);
+                $idOrg = Tangerine365\lib\Get::req('node_id', DOTY_INT, -1);
                 $this->_setSessionValue('selected_node', $idOrg); //_setSelectedNode($idOrg);
 
                 break;
@@ -1506,7 +1506,7 @@ class UsermanagementAdmController extends AdmController
                 }
 
                 $output = [];
-                $id = FormaLms\lib\Get::req('node_id', DOTY_INT, -1);
+                $id = Tangerine365\lib\Get::req('node_id', DOTY_INT, -1);
                 if ($id < 0) {
                     $output = [
                         'success' => false,
@@ -1514,14 +1514,14 @@ class UsermanagementAdmController extends AdmController
                     ];
                 } else {
                     if ($id == 0) {
-                        $root_name = FormaLms\lib\Get::sett('title_organigram_chart', Lang::t('_ORG_CHART', 'organization_chart'));
+                        $root_name = Tangerine365\lib\Get::sett('title_organigram_chart', Lang::t('_ORG_CHART', 'organization_chart'));
                         $body = Form::openForm('modfolder_form', 'ajax.adm_server.php?r=' . $this->link . '/modrootfolder')
                             . '<p id="addfolder_error_message"></p>'
                             . Form::getTextfield(Lang::t('_ROOT_RENAME', 'organization_chart'), 'modfolder_root', 'modfolder_root', 50, $root_name)
                             . Form::closeForm();
                     } else {
                         $folder_info = $this->model->getFolderById($id);
-                        $languages = \FormaLms\lib\Forma::langManager()->getAllLanguages(true); //getAllLangCode();
+                        $languages = \Tangerine365\lib\Tangerine365::langManager()->getAllLanguages(true); //getAllLangCode();
                         $std_lang = Lang::get();
 
                         $template = (!empty($folder_info->associated_template) ? $folder_info->associated_template : 0);
@@ -1594,7 +1594,7 @@ class UsermanagementAdmController extends AdmController
                     return;
                 }
 
-                $id = FormaLms\lib\Get::req('node_id', DOTY_INT, -1);
+                $id = Tangerine365\lib\Get::req('node_id', DOTY_INT, -1);
                 $output = [];
                 if ($id <= 0) {
                     $output['success'] = false;
@@ -1615,8 +1615,8 @@ class UsermanagementAdmController extends AdmController
                     return;
                 }
 
-                $src_folder = FormaLms\lib\Get::req('src', DOTY_INT, -1);
-                $dest_folder = FormaLms\lib\Get::req('dest', DOTY_INT, -1);
+                $src_folder = Tangerine365\lib\Get::req('src', DOTY_INT, -1);
+                $dest_folder = Tangerine365\lib\Get::req('dest', DOTY_INT, -1);
 
                 $output = [];
                 if ($this->model->moveFolder($src_folder, $dest_folder)) {
@@ -1739,7 +1739,7 @@ class UsermanagementAdmController extends AdmController
             return;
         }
 
-        $id_parent = FormaLms\lib\Get::req('id', DOTY_INT, 0);
+        $id_parent = Tangerine365\lib\Get::req('id', DOTY_INT, 0);
         if ($id_parent < 0) {
             $id_parent = 0;
         }
@@ -1780,9 +1780,9 @@ class UsermanagementAdmController extends AdmController
         }
 
         $output = [];
-        $code = FormaLms\lib\Get::req('org_code', DOTY_STRING, '');
-        $langs = FormaLms\lib\Get::req('langs', DOTY_MIXED, false);
-        $template_id = FormaLms\lib\Get::req('associated_template', DOTY_STRING, 0);
+        $code = Tangerine365\lib\Get::req('org_code', DOTY_STRING, '');
+        $langs = Tangerine365\lib\Get::req('langs', DOTY_MIXED, false);
+        $template_id = Tangerine365\lib\Get::req('associated_template', DOTY_STRING, 0);
         if ($langs == false) {
             $output['success'] = false;
             $output['message'] = Lang::t('_INVALID_INPUT');
@@ -1793,7 +1793,7 @@ class UsermanagementAdmController extends AdmController
                     $langs[$lang]['name'] = sanitizeData($translation['name']);
                 }
             }
-            $id_parent = FormaLms\lib\Get::req('id_parent', DOTY_INT, -1);
+            $id_parent = Tangerine365\lib\Get::req('id_parent', DOTY_INT, -1);
             if ($id_parent < 0) {
                 $id_parent = 0;
             }
@@ -1838,7 +1838,7 @@ class UsermanagementAdmController extends AdmController
                 $vett_custom_org = $this->model->getCustomOrg();
                 foreach ($vett_custom_org as $key => $value) {
                     $name_custom_field = 'custom_' . $key;
-                    $org_chart = FormaLms\lib\Get::req($name_custom_field, DOTY_STRING, -1);
+                    $org_chart = Tangerine365\lib\Get::req($name_custom_field, DOTY_STRING, -1);
                     $id_field = $key;
                     $res = $this->model->addCustomFieldValue($id, $id_field, $org_chart);
                 }
@@ -1862,7 +1862,7 @@ class UsermanagementAdmController extends AdmController
         }
 
         $output = ['success' => false];
-        $id = FormaLms\lib\Get::req('node_id', DOTY_INT, -1);
+        $id = Tangerine365\lib\Get::req('node_id', DOTY_INT, -1);
 
         if ($id > 0) {
             $node = $this->model->getFolderById($id);
@@ -1908,11 +1908,11 @@ class UsermanagementAdmController extends AdmController
         }
 
         $output = [];
-        $id = FormaLms\lib\Get::req('node_id', DOTY_INT, -1);
-        $code = FormaLms\lib\Get::req('org_code', DOTY_STRING, '');
-        $template_id = FormaLms\lib\Get::req('associated_template', DOTY_STRING, '0');
+        $id = Tangerine365\lib\Get::req('node_id', DOTY_INT, -1);
+        $code = Tangerine365\lib\Get::req('org_code', DOTY_STRING, '');
+        $template_id = Tangerine365\lib\Get::req('associated_template', DOTY_STRING, '0');
         $template_arr = getTemplateList(true);
-        $langs = FormaLms\lib\Get::req('modfolder', DOTY_MIXED, false);
+        $langs = Tangerine365\lib\Get::req('modfolder', DOTY_MIXED, false);
         $old_node = $this->model->getFolderById($id);
         $old_name = $this->model->getFolderTranslation($id, Lang::get());
 
@@ -1934,7 +1934,7 @@ class UsermanagementAdmController extends AdmController
         $vett_custom_org = $this->model->getCustomOrg();
         foreach ($vett_custom_org as $key => $value) {
             $name_custom_field = 'custom_' . $key;
-            $org_chart = FormaLms\lib\Get::req($name_custom_field, DOTY_STRING, -1);
+            $org_chart = Tangerine365\lib\Get::req($name_custom_field, DOTY_STRING, -1);
             $id_field = $key;
             $res = $this->model->addCustomFieldValue($id, $id_field, $org_chart);
         }
@@ -1975,14 +1975,14 @@ class UsermanagementAdmController extends AdmController
         }
 
         $output = [];
-        $root_name = FormaLms\lib\Get::req('modfolder_root', DOTY_STRING, '');
+        $root_name = Tangerine365\lib\Get::req('modfolder_root', DOTY_STRING, '');
         $res = $this->model->renameRootFolder($root_name);
         if ($res) {
-            \FormaLms\lib\Audit\AuditLog::record('Organization Chart Root Rename', [
+            \Tangerine365\lib\Audit\AuditLog::record('Organization Chart Root Rename', [
                 'summary' => 'Organization chart root name changed',
                 'event_type' => 'org_node.updated',
                 'category' => 'user',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('org_node', 0, $root_name, ['label' => 'Organization Node']),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('org_node', 0, $root_name, ['label' => 'Organization Node']),
             ]);
             $output['success'] = true;
             $output['new_name'] = $root_name;
@@ -1995,7 +1995,7 @@ class UsermanagementAdmController extends AdmController
 
     public function assignuser()
     {
-        $id = FormaLms\lib\Get::req('id', DOTY_INT, -1);
+        $id = Tangerine365\lib\Get::req('id', DOTY_INT, -1);
 
         $base_url = 'index.php?r=' . $this->link . '/';
         $back_url = $base_url . 'show';
@@ -2011,23 +2011,23 @@ class UsermanagementAdmController extends AdmController
             require_once _adm_ . '/lib/lib.directory.php';
             require_once _adm_ . '/class.module/class.directory.php';
 
-            $aclm = \FormaLms\lib\Forma::getAclManager();
+            $aclm = \Tangerine365\lib\Tangerine365::getAclManager();
             $selector = new UserSelector();
             $selector->use_suspended = true;
 
-            $cancel = FormaLms\lib\Get::req('cancelselector', DOTY_MIXED, false);
-            $save = FormaLms\lib\Get::req('okselector', DOTY_MIXED, false);
+            $cancel = Tangerine365\lib\Get::req('cancelselector', DOTY_MIXED, false);
+            $save = Tangerine365\lib\Get::req('okselector', DOTY_MIXED, false);
 
             if ($cancel) {
                 Util::jump_to($back_url);
             } elseif ($save) {
                 $selection = $selector->getSelection();
 
-                require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.user_profile.php');
+                require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.user_profile.php');
                 require_once _adm_ . '/modules/org_chart/tree.org_chart.php';
                 $treedborgdb = new TreeDb_OrgDb($GLOBALS['prefix_fw'] . '_org_chart_tree');
 
-                if (FormaLms\lib\Get::sett('orgchart_singlenode', 'off') == 'on') {
+                if (Tangerine365\lib\Get::sett('orgchart_singlenode', 'off') == 'on') {
                     $alreadyassigned = [];
                     foreach ($selection as $sel_user) {
                         $user_org = $this->model->getUserFolders($sel_user);
@@ -2056,7 +2056,7 @@ class UsermanagementAdmController extends AdmController
                 //TODO: EVT_LAUNCH (&)
                 //\appCore\Events\DispatcherManager::dispatch(\appCore\Events\Core\User\UsersManagementOrgChartAssignEditEvent::EVENT_NAME, $event);
 
-                $acl_manager = \FormaLms\lib\Forma::getAclManager();
+                $acl_manager = \Tangerine365\lib\Tangerine365::getAclManager();
 
                 $permission_godadmin = $acl_manager->getGroupST(ADMIN_GROUP_GODADMIN);
                 $permission_admin = $acl_manager->getGroupST(ADMIN_GROUP_ADMIN);
@@ -2115,7 +2115,7 @@ class UsermanagementAdmController extends AdmController
                             implode("<br>", array_map(function ($u_idst, $u_userid) {
                                 return "Userid: $u_idst, Username: $u_userid";
                             }, $userIdsts, $userIds)) . "<br>" .
-                            "Assigned By: Userid:" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . ", Username: " . \FormaLms\lib\FormaUser::getCurrentUser()->getUserId(),
+                            "Assigned By: Userid:" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . ", Username: " . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserId(),
                         'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
                         'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
                         'other_info' => ''
@@ -2129,7 +2129,7 @@ class UsermanagementAdmController extends AdmController
                 $selector->show_orgchart_selector = false;
                 $selector->show_fncrole_selector = false;
 
-                if (FormaLms\lib\Get::req('is_updating', DOTY_INT, false)) {
+                if (Tangerine365\lib\Get::req('is_updating', DOTY_INT, false)) {
                 } else {
                     $members = $this->model->getFolderUsers($id);
                     $selector->requested_tab = PEOPLEVIEW_TAB;
@@ -2164,7 +2164,7 @@ class UsermanagementAdmController extends AdmController
         require_once _base_ . '/lib/lib.table.php';
         require_once _adm_ . '/lib/lib.field.php';
 
-        $id_org = FormaLms\lib\Get::req('id_node', DOTY_INT, 0);
+        $id_org = Tangerine365\lib\Get::req('id_node', DOTY_INT, 0);
         $table = new Table();
 
         $type_h = ['', 'image', 'image', 'image', 'image', 'image'];
@@ -2180,8 +2180,8 @@ class UsermanagementAdmController extends AdmController
         $table->addHead($cont_h, $type_h);
 
         $fl = new FieldList();
-        $acl = \FormaLms\lib\Forma::getAcl();
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl = \Tangerine365\lib\Tangerine365::getAcl();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
         $body = '';
         $body .= Form::openForm('assignfieldgroup', 'ajax.adm_server.php?r=' . $this->link . '/assignfields_action');
@@ -2262,17 +2262,17 @@ class UsermanagementAdmController extends AdmController
 
         require_once _adm_ . '/lib/lib.field.php';
 
-        $id_org = FormaLms\lib\Get::req('idst_group', DOTY_INT, 0);
-        $fields_use = FormaLms\lib\Get::req('fields_use', DOTY_MIXED, []);
-        $fields_inherit = FormaLms\lib\Get::req('fields_inherit', DOTY_MIXED, []);
-        $fields_mandatory = FormaLms\lib\Get::req('fields_mandatory', DOTY_MIXED, []);
-        $fields_invisible = FormaLms\lib\Get::req('fields_invisible', DOTY_MIXED, []);
-        $fields_userinherit = FormaLms\lib\Get::req('fields_userinherit', DOTY_MIXED, []);
+        $id_org = Tangerine365\lib\Get::req('idst_group', DOTY_INT, 0);
+        $fields_use = Tangerine365\lib\Get::req('fields_use', DOTY_MIXED, []);
+        $fields_inherit = Tangerine365\lib\Get::req('fields_inherit', DOTY_MIXED, []);
+        $fields_mandatory = Tangerine365\lib\Get::req('fields_mandatory', DOTY_MIXED, []);
+        $fields_invisible = Tangerine365\lib\Get::req('fields_invisible', DOTY_MIXED, []);
+        $fields_userinherit = Tangerine365\lib\Get::req('fields_userinherit', DOTY_MIXED, []);
 
         $nodedata = $this->model->getFolderById($id_org);
 
         $fl = new FieldList();
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
         $count = 0;
         $all_fields = $fl->getAllFields();
@@ -2325,7 +2325,7 @@ class UsermanagementAdmController extends AdmController
         //TODO: EVT_LAUNCH (&)
         //\appCore\Events\DispatcherManager::dispatch(\appCore\Events\Core\User\UsersManagementOrgChartEditNodeFieldsEvent::EVENT_NAME, $event);
 
-        \FormaLms\lib\Audit\AuditLog::record('Organization Node Custom Fields Update', [
+        \Tangerine365\lib\Audit\AuditLog::record('Organization Node Custom Fields Update', [
             'summary' => 'Custom fields assigned to organization chart node changed',
             'event_type' => 'org_node.fields_updated',
             'category' => 'user',
@@ -2353,7 +2353,7 @@ class UsermanagementAdmController extends AdmController
             $name = null;
         }
 
-        return \FormaLms\lib\Audit\AuditLog::resource('org_node', (int) $idOrg, $name, ['label' => 'Organization Node']);
+        return \Tangerine365\lib\Audit\AuditLog::resource('org_node', (int) $idOrg, $name, ['label' => 'Organization Node']);
     }
 
     public function assoc()
@@ -2366,16 +2366,16 @@ class UsermanagementAdmController extends AdmController
             return;
         }
 
-        $id_user = FormaLms\lib\Get::req('id_user', DOTY_INT, -1);
+        $id_user = Tangerine365\lib\Get::req('id_user', DOTY_INT, -1);
         if (!$this->userInTenantScope($id_user, '%adm_user')) {
             echo $this->json->encode(['success' => false, 'message' => $this->_getErrorMessage('no permission')]);
 
             return;
         }
-        $id_org = FormaLms\lib\Get::req('id_org', DOTY_INT, -1);
+        $id_org = Tangerine365\lib\Get::req('id_org', DOTY_INT, -1);
         $success = false;
         if ($id_user > 0 && $id_org > 0) { //idst of the user must be valid and the orgbranch must not be the root
-            $acl_man = \FormaLms\lib\Forma::getAclManager();
+            $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
             $idst_org = $acl_man->getGroupST('oc_' . $id_org);
             $idst_orgd = $acl_man->getGroupST('ocd_' . $id_org);
             //add to group
@@ -2391,11 +2391,11 @@ class UsermanagementAdmController extends AdmController
             $enrollrules->applyRules('_USER_ASSIGNED_TO_TREE', [$id_user], $lang_code, $id_org);
             $enrollrules->applyRulesMultiLang('_USER_ASSIGNED_TO_TREE', [$id_user], $id_org);
 
-            \FormaLms\lib\Audit\AuditLog::record('User Assignment to Node', [
+            \Tangerine365\lib\Audit\AuditLog::record('User Assignment to Node', [
                 'summary' => 'User added to organization chart node',
                 'event_type' => 'user.node_assigned',
                 'category' => 'user',
-                'resource' => \FormaLms\lib\Audit\AuditLog::user($id_user),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::user($id_user),
                 'related' => [$this->auditNodeResource($id_org)],
                 'related_label' => 'Organization Node',
             ]);
@@ -2452,7 +2452,7 @@ class UsermanagementAdmController extends AdmController
             $stillInside[(int)$row['idstMember']] = true;
         }
 
-        $acl_manager = \FormaLms\lib\Forma::getAclManager();
+        $acl_manager = \Tangerine365\lib\Tangerine365::getAclManager();
         $back = array_values(array_filter($idsts, fn($idst) => !isset($stillInside[$idst])));
         if (!empty($back)) {
             $acl_manager->addToGroup((int)$tenant['idst_oc'], $back);
@@ -2470,13 +2470,13 @@ class UsermanagementAdmController extends AdmController
             return;
         }
 
-        $id_user = FormaLms\lib\Get::req('id_user', DOTY_INT, -1);
+        $id_user = Tangerine365\lib\Get::req('id_user', DOTY_INT, -1);
         if (!$this->userInTenantScope($id_user, '%adm_user')) {
             echo $this->json->encode(['success' => false, 'message' => $this->_getErrorMessage('no permission')]);
 
             return;
         }
-        $id_org = FormaLms\lib\Get::req('id_org', DOTY_INT, -1);
+        $id_org = Tangerine365\lib\Get::req('id_org', DOTY_INT, -1);
         $success = false;
         if ($id_org == 0) {
             $success = true;
@@ -2490,7 +2490,7 @@ class UsermanagementAdmController extends AdmController
             return;
         }
 
-        $acl_manager = \FormaLms\lib\Forma::getAclManager();
+        $acl_manager = \Tangerine365\lib\Tangerine365::getAclManager();
         if ($id_user > 0 && $id_org > 0) { //idst of the user must be valid and the orgbranch must not be the root
             $idst_org = $acl_manager->getGroupST('oc_' . $id_org);
             $idst_orgd = $acl_manager->getGroupST('ocd_' . $id_org);
@@ -2502,11 +2502,11 @@ class UsermanagementAdmController extends AdmController
             }
             $success = true;
 
-            \FormaLms\lib\Audit\AuditLog::record('User Removed from Node', [
+            \Tangerine365\lib\Audit\AuditLog::record('User Removed from Node', [
                 'summary' => 'User removed from organization chart node',
                 'event_type' => 'user.node_unassigned',
                 'category' => 'user',
-                'resource' => \FormaLms\lib\Audit\AuditLog::user($id_user),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::user($id_user),
                 'related' => [$this->auditNodeResource($id_org)],
                 'related_label' => 'Organization Node',
             ]);
@@ -2568,8 +2568,8 @@ class UsermanagementAdmController extends AdmController
             return;
         }
 
-        $users = FormaLms\lib\Get::req('users', DOTY_STRING, '');
-        $id_org = FormaLms\lib\Get::req('id_org', DOTY_INT, -1);
+        $users = Tangerine365\lib\Get::req('users', DOTY_STRING, '');
+        $id_org = Tangerine365\lib\Get::req('id_org', DOTY_INT, -1);
         $output = ['success' => false];
         if ($id_org == 0) {
             $output['success'] = true;
@@ -2584,7 +2584,7 @@ class UsermanagementAdmController extends AdmController
             return;
         }
 
-        $acl_manager = \FormaLms\lib\Forma::getAclManager();
+        $acl_manager = \Tangerine365\lib\Tangerine365::getAclManager();
         if ($users != '' && $id_org >= 0) {
             $idst_org = $acl_manager->getGroupST('oc_' . $id_org);
             $idst_orgd = $acl_manager->getGroupST('ocd_' . $id_org);
@@ -2603,12 +2603,12 @@ class UsermanagementAdmController extends AdmController
             $output['count'] = count($arr_removed);
             $output['list'] = $arr_removed;
 
-            \FormaLms\lib\Audit\AuditLog::record('Users Removed from Node', [
+            \Tangerine365\lib\Audit\AuditLog::record('Users Removed from Node', [
                 'summary' => 'Users removed from organization chart node',
                 'event_type' => 'user.node_unassigned',
                 'category' => 'user',
                 'resource' => $this->auditNodeResource($id_org),
-                'related' => \FormaLms\lib\Audit\AuditLog::users(array_map('intval', $arr_removed)),
+                'related' => \Tangerine365\lib\Audit\AuditLog::users(array_map('intval', $arr_removed)),
                 'related_total' => count($arr_removed),
                 'related_label' => 'Removed Users',
             ]);
@@ -2674,9 +2674,9 @@ class UsermanagementAdmController extends AdmController
             return;
         }
 
-        $src = FormaLms\lib\Get::req('src', DOTY_INT, -1);
-        $dest = FormaLms\lib\Get::req('dest', DOTY_INT, -1);
-        $acl_manager = \FormaLms\lib\Forma::getAclManager();
+        $src = Tangerine365\lib\Get::req('src', DOTY_INT, -1);
+        $dest = Tangerine365\lib\Get::req('dest', DOTY_INT, -1);
+        $acl_manager = \Tangerine365\lib\Tangerine365::getAclManager();
         //&$folder, &$parentFolder, $newfoldername = FALSE
 
         $success = false;
@@ -2704,7 +2704,7 @@ class UsermanagementAdmController extends AdmController
             return;
         }
 
-        if (FormaLms\lib\Get::cfg('demo_mode')) {
+        if (Tangerine365\lib\Get::cfg('demo_mode')) {
             $output['success'] = false;
             $output['message'] = UIFeedback::perror('Cannot mod password during demo mode.');
             echo $this->json->encode($output);
@@ -2728,7 +2728,7 @@ class UsermanagementAdmController extends AdmController
             return;
         }
 
-        if (FormaLms\lib\Get::cfg('demo_mode')) {
+        if (Tangerine365\lib\Get::cfg('demo_mode')) {
             $output['success'] = false;
             $output['message'] = UIFeedback::perror('Cannot mod password during demo mode.');
             echo $this->json->encode($output);
@@ -2736,8 +2736,8 @@ class UsermanagementAdmController extends AdmController
             return;
         }
 
-        $userid = FormaLms\lib\Get::req('userid', DOTY_STRING, '');
-        $idst = FormaLms\lib\Get::req('idst', DOTY_INT, 0);
+        $userid = Tangerine365\lib\Get::req('userid', DOTY_STRING, '');
+        $idst = Tangerine365\lib\Get::req('idst', DOTY_INT, 0);
         if (!$this->userInTenantScope($idst, '%adm_user')) {
             echo $this->json->encode(['success' => false, 'message' => $this->_getErrorMessage('no permission')]);
 
@@ -2748,11 +2748,11 @@ class UsermanagementAdmController extends AdmController
 
             return;
         }
-        $new_password = FormaLms\lib\Get::req('new_password', DOTY_STRING, '');
-        $confirm_password = FormaLms\lib\Get::req('confirm_password', DOTY_STRING, '');
-        $force_changepwd = FormaLms\lib\Get::req('force_changepwd', DOTY_INT, 0);
+        $new_password = Tangerine365\lib\Get::req('new_password', DOTY_STRING, '');
+        $confirm_password = Tangerine365\lib\Get::req('confirm_password', DOTY_STRING, '');
+        $force_changepwd = Tangerine365\lib\Get::req('force_changepwd', DOTY_INT, 0);
         $output = [];
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
         if ($new_password == '' || $confirm_password == '') {
             $output['success'] = false;
@@ -2813,12 +2813,12 @@ class UsermanagementAdmController extends AdmController
 
     public function users_autocompleteTask()
     {
-        $query = FormaLms\lib\Get::req('query', DOTY_STRING, '');
-        $results = FormaLms\lib\Get::Req('results', DOTY_INT, FormaLms\lib\Get::sett('visuItem', 25));
+        $query = Tangerine365\lib\Get::req('query', DOTY_STRING, '');
+        $results = Tangerine365\lib\Get::Req('results', DOTY_INT, Tangerine365\lib\Get::sett('visuItem', 25));
         $output = ['users' => []];
         if ($query != '') {
             $users = $this->model->searchUsersByUserid($query, $results, true);
-            $acl_man = \FormaLms\lib\Forma::getAclManager();
+            $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
             foreach ($users as $user) {
                 $_userid = $acl_man->relativeId($user->userid);
                 $output['users'][] = [
@@ -2841,11 +2841,11 @@ class UsermanagementAdmController extends AdmController
             Util::jump_to($base_url);
         }
 
-        $idOrg = FormaLms\lib\Get::req('id', DOTY_INT, -1);
+        $idOrg = Tangerine365\lib\Get::req('id', DOTY_INT, -1);
         if ($idOrg < 0) {
             return false;
         }
-        $step = FormaLms\lib\Get::req('step', DOTY_INT, 1);
+        $step = Tangerine365\lib\Get::req('step', DOTY_INT, 1);
         $params = ['id_org' => $idOrg, 'step' => $step];
         $tenant_id = null;
         if(iscloudinstance()){
@@ -2855,7 +2855,7 @@ class UsermanagementAdmController extends AdmController
             }
         }
         
-        $undo = FormaLms\lib\Get::req('import_groupcancel', DOTY_MIXED, false);
+        $undo = Tangerine365\lib\Get::req('import_groupcancel', DOTY_MIXED, false);
         if ($undo) {
             Util::jump_to($base_url);
         }
@@ -2865,9 +2865,9 @@ class UsermanagementAdmController extends AdmController
                 break;
 
             case 2:
-                $params['orgchart_list'] = $this->model->getOrgChartDropdownList(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+                $params['orgchart_list'] = $this->model->getOrgChartDropdownList(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
 
-                require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.upload.php');
+                require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.upload.php');
 
                 // ----------- file upload -----------------------------------------
                 if ($_FILES['file_import']['name'] == '') {
@@ -2875,7 +2875,7 @@ class UsermanagementAdmController extends AdmController
                 } elseif (!Validator::validateCSV($_FILES['file_import']['tmp_name'])) {
                     Util::jump_to($base_url . '&res=invalid_file_type');
                 } else {
-                    $first_row_header = (FormaLms\lib\Get::req('import_first_row_header', DOTY_STRING, 'false') == 'true');
+                    $first_row_header = (Tangerine365\lib\Get::req('import_first_row_header', DOTY_STRING, 'false') == 'true');
                     if (($handle = fopen($_FILES['file_import']['tmp_name'], 'r')) !== false) {
 
                         if ($first_row_header) fgetcsv($handle); // skip header
@@ -2908,7 +2908,7 @@ class UsermanagementAdmController extends AdmController
                 }
 
                 require_once _adm_ . '/modules/org_chart/import.org_chart.php';
-                $separator_info = FormaLms\lib\Get::req('import_separator', DOTY_STRING, ',');
+                $separator_info = Tangerine365\lib\Get::req('import_separator', DOTY_STRING, ',');
                 $separator = false;
                 switch ($separator_info) {
                     case 'comma':
@@ -2918,19 +2918,19 @@ class UsermanagementAdmController extends AdmController
                         $separator = ';';
                         break;
                     case 'manual':
-                        $separator = FormaLms\lib\Get::req('import_separator_manual', DOTY_STRING, '');
+                        $separator = Tangerine365\lib\Get::req('import_separator_manual', DOTY_STRING, '');
                         break;
                 }
-                $first_row_header = (FormaLms\lib\Get::req('import_first_row_header', DOTY_STRING, 'false') == 'true');
-                $import_charset = FormaLms\lib\Get::req('import_charset', DOTY_STRING, 'UTF-8');
+                $first_row_header = (Tangerine365\lib\Get::req('import_first_row_header', DOTY_STRING, 'false') == 'true');
+                $import_charset = Tangerine365\lib\Get::req('import_charset', DOTY_STRING, 'UTF-8');
                 if (trim($import_charset) === '') {
                     $import_charset = 'UTF-8';
                 }
 
-                $pwd_force_change_policy = FormaLms\lib\Get::req('pwd_force_change_policy', DOTY_STRING, 'do_nothing');
-                $set_password = FormaLms\lib\Get::req('set_password', DOTY_STRING, 'no_action');
-                $use_manual_password = FormaLms\lib\Get::req('use_manual_password', DOTY_BOOL, false);
-                $manual_password = FormaLms\lib\Get::req('manual_password', DOTY_STRING, '');
+                $pwd_force_change_policy = Tangerine365\lib\Get::req('pwd_force_change_policy', DOTY_STRING, 'do_nothing');
+                $set_password = Tangerine365\lib\Get::req('set_password', DOTY_STRING, 'no_action');
+                $use_manual_password = Tangerine365\lib\Get::req('use_manual_password', DOTY_BOOL, false);
+                $manual_password = Tangerine365\lib\Get::req('manual_password', DOTY_STRING, '');
 
                 $src = new DeceboImport_SourceCSV([
                     'filename' => _files_ . $path . $savefile,
@@ -2953,7 +2953,7 @@ class UsermanagementAdmController extends AdmController
                 $src->connect();
                 $dst->connect();
 
-                $importer = new FormaImport();
+                $importer = new Tangerine365Import();
                 $importer->setSource($src);
                 $importer->setDestination($dst);
 
@@ -2967,18 +2967,18 @@ class UsermanagementAdmController extends AdmController
                 break;
 
             case 3:
-                //if (!FormaLms\lib\Get::pReq('send_alert', DOTY_INT, 0) && FormaLms\lib\Get::req('set_password', DOTY_STRING, 'from_file') != 'from_file') {
+                //if (!Tangerine365\lib\Get::pReq('send_alert', DOTY_INT, 0) && Tangerine365\lib\Get::req('set_password', DOTY_STRING, 'from_file') != 'from_file') {
                 //    Util::jump_to($base_url.'&res=need_to_alert' );
                 //}
 
-                $filename = FormaLms\lib\Get::req('filename', DOTY_STRING, '');
+                $filename = Tangerine365\lib\Get::req('filename', DOTY_STRING, '');
                 if ($filename == '' || !file_exists($filename)) {
                     Notification::error(Lang::t('_IMPORT_FILE_NOT_FOUND', 'usermanagement', [], false, 'Import file not found or already processed.'));
                     Util::jump_to($base_url);
                 }
-                $separator = FormaLms\lib\Get::req('import_separator', DOTY_STRING, ',');
-                $first_row_header = FormaLms\lib\Get::req('import_first_row_header', DOTY_STRING, 'false') == 'true';
-                $import_charset = FormaLms\lib\Get::req('import_charset', DOTY_STRING, 'UTF-8');
+                $separator = Tangerine365\lib\Get::req('import_separator', DOTY_STRING, ',');
+                $first_row_header = Tangerine365\lib\Get::req('import_first_row_header', DOTY_STRING, 'false') == 'true';
+                $import_charset = Tangerine365\lib\Get::req('import_charset', DOTY_STRING, 'UTF-8');
                 if (trim($import_charset) === '') {
                     $import_charset = 'UTF-8';
                 }
@@ -2993,17 +2993,17 @@ class UsermanagementAdmController extends AdmController
                 $dst = new ImportUser([
                     'dbconn' => $GLOBALS['dbConn'],
                     'tree' => $idOrg,
-                    'pwd_force_change_policy' => FormaLms\lib\Get::req('pwd_force_change_policy', DOTY_STRING, 'do_nothing'),
-                    'set_password' => FormaLms\lib\Get::req('set_password', DOTY_STRING, 'from_file'),
-                    'manual_password' => FormaLms\lib\Get::req('password_to_insert', DOTY_STRING, 'automatic_password') == 'use_manual_password' ? FormaLms\lib\Get::req('manual_password', DOTY_STRING, null) : null,
-                    'send_alert' => FormaLms\lib\Get::pReq('send_alert', DOTY_INT, 0),
-                    'action_on_users' => FormaLms\lib\Get::pReq('action_on_users', DOTY_STRING, 'create_and_update'),
+                    'pwd_force_change_policy' => Tangerine365\lib\Get::req('pwd_force_change_policy', DOTY_STRING, 'do_nothing'),
+                    'set_password' => Tangerine365\lib\Get::req('set_password', DOTY_STRING, 'from_file'),
+                    'manual_password' => Tangerine365\lib\Get::req('password_to_insert', DOTY_STRING, 'automatic_password') == 'use_manual_password' ? Tangerine365\lib\Get::req('manual_password', DOTY_STRING, null) : null,
+                    'send_alert' => Tangerine365\lib\Get::pReq('send_alert', DOTY_INT, 0),
+                    'action_on_users' => Tangerine365\lib\Get::pReq('action_on_users', DOTY_STRING, 'create_and_update'),
                     'tenant_id' => $tenant_id,
                 ]);
                 $src->connect();
                 $dst->connect();
 
-                $importer = new FormaImport();
+                $importer = new Tangerine365Import();
                 $importer->setSource($src);
                 $importer->setDestination($dst);
 
@@ -3016,7 +3016,7 @@ class UsermanagementAdmController extends AdmController
                 }
 
                 foreach ($importer->import_map as $im) {
-                    if ($im != FORMAIMPORT_IGNORE && count(array_keys($importer->import_map, $im)) > 1) {
+                    if ($im != TANGERINE365IMPORT_IGNORE && count(array_keys($importer->import_map, $im)) > 1) {
                         Util::jump_to($base_url . '&res=field_repeated');
                     }
                 }
@@ -3027,7 +3027,7 @@ class UsermanagementAdmController extends AdmController
                 //apply enroll rules
                 if (!empty($users)) {
                     $model = new UsermanagementAdm();
-                    $acl_man = \FormaLms\lib\Forma::getAclManager();
+                    $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
                     $arr_users = [];
                     $userIdsts = $userIds = [];
                     foreach ($users as $idst) {
@@ -3067,7 +3067,7 @@ class UsermanagementAdmController extends AdmController
                     require_once _base_ . '/lib/lib.table.php';
                     $buffer .= Lang::t('_ERRORS', 'admin_directory') . ': <b>' . (count($results) - 1) . '</b><br/>';
                     $table = new Table(
-                        FormaLms\lib\Get::sett('visuItem', 25),
+                        Tangerine365\lib\Get::sett('visuItem', 25),
                         Lang::t('_ERRORS', 'admin_directory'),
                         Lang::t('_ERRORS', 'admin_directory')
                     );
@@ -3095,7 +3095,7 @@ class UsermanagementAdmController extends AdmController
                 $params['table'] = $buffer;
 
                 // remove uploaded file:
-                require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.upload.php');
+                require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.upload.php');
                 sl_open_fileoperations();
                 unlink($filename);
                 sl_close_fileoperations();
@@ -3140,7 +3140,7 @@ class UsermanagementAdmController extends AdmController
         require_once _base_ . '/lib/lib.download.php';
         require_once _adm_ . '/lib/lib.field.php';
 
-        $users = FormaLms\lib\Get::req('users', DOTY_STRING, '');
+        $users = Tangerine365\lib\Get::req('users', DOTY_STRING, '');
         $separator = ',';
         $delimiter = '"';
         $line_end = "\r\n";
@@ -3163,7 +3163,7 @@ class UsermanagementAdmController extends AdmController
         $output .= implode($separator, $head) . $line_end;
 
         if ($users != '') {
-            $acl_man = \FormaLms\lib\Forma::getAclManager();
+            $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
             $arr_users = explode(',', $users);
             $arr_users = array_map(
                 function ($value) {
@@ -3199,11 +3199,11 @@ class UsermanagementAdmController extends AdmController
             }
         }
 
-        \FormaLms\lib\Audit\AuditLog::record('User List Export', [
+        \Tangerine365\lib\Audit\AuditLog::record('User List Export', [
             'summary' => 'Users exported to CSV',
             'event_type' => 'user.exported',
             'category' => 'user',
-            'resource' => \FormaLms\lib\Audit\AuditLog::resource('user', null, 'Users export', ['label' => 'Users']),
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('user', null, 'Users export', ['label' => 'Users']),
             'context' => ['Users Exported' => isset($arr_users) ? count($arr_users) : 0, 'File' => 'users_export_' . date('Ymd') . '.csv'],
         ]);
 
@@ -3220,9 +3220,9 @@ class UsermanagementAdmController extends AdmController
             return;
         }
 
-        require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.user_profile.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.user_profile.php');
 
-        $id_user = FormaLms\lib\Get::req('id', DOTY_INT, -1);
+        $id_user = Tangerine365\lib\Get::req('id', DOTY_INT, -1);
         if (!$this->userInTenantScope($id_user)) {
             echo $this->json->encode(['success' => false, 'message' => $this->_getErrorMessage('no permission')]);
 
@@ -3230,10 +3230,10 @@ class UsermanagementAdmController extends AdmController
         }
         if ($id_user <= 0) {
             //no luck with idst? then try with userid
-            $userid = FormaLms\lib\Get::req('userid', DOTY_STRING, '');
+            $userid = Tangerine365\lib\Get::req('userid', DOTY_STRING, '');
             $userid = TenantContext::formatUserId($userid);
             if ($userid != '') {
-                $acl_man = \FormaLms\lib\Forma::getAclManager();;
+                $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();;
                 $id_user = $acl_man->getUserST($userid);
             }
 
@@ -3250,8 +3250,8 @@ class UsermanagementAdmController extends AdmController
 
         $profile = new UserProfile($id_user);
         $profile->init('profile', 'framework', 'r=' . $this->link . '/editprofile&id_user=' . (int)$id_user, 'ap');
-        $admin_can_mod = ($this->permissions['mod_user'] && \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() == ADMIN_GROUP_ADMIN);
-        if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() == ADMIN_GROUP_GODADMIN || $admin_can_mod) {
+        $admin_can_mod = ($this->permissions['mod_user'] && \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() == ADMIN_GROUP_ADMIN);
+        if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() == ADMIN_GROUP_GODADMIN || $admin_can_mod) {
             $profile->enableGodMode();
         }
         //$profile->setEndUrl('index.php?modname=directory&op=org_chart#user_row_'.$id_user);
@@ -3283,9 +3283,9 @@ class UsermanagementAdmController extends AdmController
             return;
         }
 
-        require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.user_profile.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.user_profile.php');
 
-        $id_user = FormaLms\lib\Get::req('id_user', DOTY_INT, -1);
+        $id_user = Tangerine365\lib\Get::req('id_user', DOTY_INT, -1);
         if (!$this->userInTenantScope($id_user, '%adm_user')) {
             echo $this->json->encode(['success' => false, 'message' => $this->_getErrorMessage('no permission')]);
 
@@ -3294,7 +3294,7 @@ class UsermanagementAdmController extends AdmController
         if ($id_user > 0) {
             $profile = new UserProfile($id_user);
             $profile->init('profile', 'framework', 'r=' . $this->link . '/editprofile&id_user=' . (int)$id_user, 'ap');
-            if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() == ADMIN_GROUP_GODADMIN) {
+            if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() == ADMIN_GROUP_GODADMIN) {
                 $profile->enableGodMode();
             }
 
@@ -3315,10 +3315,10 @@ class UsermanagementAdmController extends AdmController
             Util::jump_to('index.php?r=' . $this->link . '/show');
         }
 
-        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/lib/js_utils.js', true, true);
-        Util::get_js(FormaLms\lib\Get::rel_path('adm') . '/views/usermanagement/waiting_users.js', true, true);
+        Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/lib/js_utils.js', true, true);
+        Util::get_js(Tangerine365\lib\Get::rel_path('adm') . '/views/usermanagement/waiting_users.js', true, true);
 
-        $userStatus  = FormaLms\lib\Get::req('view', DOTY_STRING, '');
+        $userStatus  = Tangerine365\lib\Get::req('view', DOTY_STRING, '');
 
         $this->render('show_waiting', [
             'filter_text' => '',
@@ -3333,8 +3333,8 @@ class UsermanagementAdmController extends AdmController
             Util::jump_to('index.php?r=' . $this->link . '/show');
         }
 
-        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/lib/js_utils.js', true, true);
-        Util::get_js(FormaLms\lib\Get::rel_path('adm') . '/views/usermanagement/deleted_users.js', true, true);
+        Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/lib/js_utils.js', true, true);
+        Util::get_js(Tangerine365\lib\Get::rel_path('adm') . '/views/usermanagement/deleted_users.js', true, true);
         $this->render('show_deleted', [
             'filter_text' => '',
         ]);
@@ -3353,8 +3353,8 @@ class UsermanagementAdmController extends AdmController
         require_once _adm_ . '/lib/lib.field.php';
         $fman = new FieldList();
 
-        $acl_man = \FormaLms\lib\Forma::getAclManager();;
-        $id_user = FormaLms\lib\Get::req('id_user', DOTY_INT, 0);
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();;
+        $id_user = Tangerine365\lib\Get::req('id_user', DOTY_INT, 0);
         if (!$this->userInTenantScope($id_user, '%adm_user_temp')) {
             echo $this->json->encode(['success' => false, 'message' => $this->_getErrorMessage('no permission')]);
 
@@ -3380,12 +3380,12 @@ class UsermanagementAdmController extends AdmController
             return;
         }
 
-        $startIndex = FormaLms\lib\Get::req('startIndex', DOTY_INT, 0);
-        $results = FormaLms\lib\Get::req('results', DOTY_INT, FormaLms\lib\Get::sett('visuItem', 25));
-        $rowsPerPage = FormaLms\lib\Get::req('rowsPerPage', DOTY_INT, $results);
-        $sort = FormaLms\lib\Get::req('sort', DOTY_STRING, '');
-        $dir = FormaLms\lib\Get::req('dir', DOTY_STRING, 'asc');
-        $filter = FormaLms\lib\Get::req('filter', DOTY_STRING, '');
+        $startIndex = Tangerine365\lib\Get::req('startIndex', DOTY_INT, 0);
+        $results = Tangerine365\lib\Get::req('results', DOTY_INT, Tangerine365\lib\Get::sett('visuItem', 25));
+        $rowsPerPage = Tangerine365\lib\Get::req('rowsPerPage', DOTY_INT, $results);
+        $sort = Tangerine365\lib\Get::req('sort', DOTY_STRING, '');
+        $dir = Tangerine365\lib\Get::req('dir', DOTY_STRING, 'asc');
+        $filter = Tangerine365\lib\Get::req('filter', DOTY_STRING, '');
 
         $total = $this->model->getDeletedUsersTotal($filter);
         if ($startIndex >= $total) {
@@ -3407,7 +3407,7 @@ class UsermanagementAdmController extends AdmController
 
         //format models' data
         $records = [];
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         if (is_array($list)) {
             foreach ($list as $record) {
                 $_userid = $acl_man->relativeId($record->userid);
@@ -3446,22 +3446,22 @@ class UsermanagementAdmController extends AdmController
             return;
         }
 
-        $op = FormaLms\lib\Get::req('op', DOTY_STRING, '');
+        $op = Tangerine365\lib\Get::req('op', DOTY_STRING, '');
         if ($op == 'selectall') {
-            $filter = FormaLms\lib\Get::req('filter', DOTY_STRING, '');
+            $filter = Tangerine365\lib\Get::req('filter', DOTY_STRING, '');
             $output = $this->model->getWaitingUsersIds($filter);
             echo $this->json->encode($output);
 
             return;
         }
 
-        $startIndex = FormaLms\lib\Get::req('startIndex', DOTY_INT, 0);
-        $results = FormaLms\lib\Get::req('results', DOTY_INT, FormaLms\lib\Get::sett('visuItem', 25));
-        $rowsPerPage = FormaLms\lib\Get::req('rowsPerPage', DOTY_INT, $results);
-        $sort = FormaLms\lib\Get::req('sort', DOTY_STRING, '');
-        $dir = FormaLms\lib\Get::req('dir', DOTY_STRING, 'asc');
-        $filter = FormaLms\lib\Get::req('filter', DOTY_STRING, '');
-        $userStatus  = FormaLms\lib\Get::req('view', DOTY_STRING, '');
+        $startIndex = Tangerine365\lib\Get::req('startIndex', DOTY_INT, 0);
+        $results = Tangerine365\lib\Get::req('results', DOTY_INT, Tangerine365\lib\Get::sett('visuItem', 25));
+        $rowsPerPage = Tangerine365\lib\Get::req('rowsPerPage', DOTY_INT, $results);
+        $sort = Tangerine365\lib\Get::req('sort', DOTY_STRING, '');
+        $dir = Tangerine365\lib\Get::req('dir', DOTY_STRING, 'asc');
+        $filter = Tangerine365\lib\Get::req('filter', DOTY_STRING, '');
+        $userStatus  = Tangerine365\lib\Get::req('view', DOTY_STRING, '');
 
         $total = $this->model->getWaitingUsersTotal($filter, $userStatus);
         if ($startIndex >= $total) {
@@ -3483,7 +3483,7 @@ class UsermanagementAdmController extends AdmController
 
         //format models' data
         $records = [];
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         if (is_array($list)) {
             foreach ($list as $record) {
                 $_userid = $acl_man->relativeId($record->userid);
@@ -3526,7 +3526,7 @@ class UsermanagementAdmController extends AdmController
         }
 
         $arr_users = [];
-        $id_user = FormaLms\lib\Get::req('id_user', DOTY_INT, -1);
+        $id_user = Tangerine365\lib\Get::req('id_user', DOTY_INT, -1);
         if (!$this->userInTenantScope($id_user, '%adm_user_temp')) {
             echo $this->json->encode(['success' => false, 'message' => $this->_getErrorMessage('no permission')]);
 
@@ -3535,7 +3535,7 @@ class UsermanagementAdmController extends AdmController
         if ($id_user > 0) {
             $arr_users = [$id_user];
         } else {
-            $str_users = trim(FormaLms\lib\Get::Req('users', DOTY_STRING, ''));
+            $str_users = trim(Tangerine365\lib\Get::Req('users', DOTY_STRING, ''));
             $arr_users = $str_users != '' ? explode(',', $str_users) : [];
         }
 
@@ -3569,7 +3569,7 @@ class UsermanagementAdmController extends AdmController
         }
 
         $arr_users = [];
-        $id_user = FormaLms\lib\Get::req('id_user', DOTY_INT, -1);
+        $id_user = Tangerine365\lib\Get::req('id_user', DOTY_INT, -1);
         if (!$this->userInTenantScope($id_user, '%adm_user_temp')) {
             echo $this->json->encode(['success' => false, 'message' => $this->_getErrorMessage('no permission')]);
 
@@ -3578,7 +3578,7 @@ class UsermanagementAdmController extends AdmController
         if ($id_user > 0) {
             $arr_users = [$id_user];
         } else {
-            $str_users = trim(FormaLms\lib\Get::Req('users', DOTY_STRING, ''));
+            $str_users = trim(Tangerine365\lib\Get::Req('users', DOTY_STRING, ''));
             $arr_users = $str_users != '' ? explode(',', $str_users) : [];
         }
 
@@ -3611,7 +3611,7 @@ class UsermanagementAdmController extends AdmController
         }
 
         $title = Lang::t('_MOD', 'admin_directory');
-        $users_count = FormaLms\lib\Get::req('users_count', DOTY_INT, 0);
+        $users_count = Tangerine365\lib\Get::req('users_count', DOTY_INT, 0);
         if ($users_count <= 0) {
             $output = [
                 'success' => true,
@@ -3623,7 +3623,7 @@ class UsermanagementAdmController extends AdmController
             return;
         }
 
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $level = ADMIN_GROUP_USER;
 
         $arr_levels = $acl_man->getAdminLevels(); //index = idst; value = groupid;
@@ -3643,9 +3643,9 @@ class UsermanagementAdmController extends AdmController
         ];
 
         $language = Lang::getDefault();
-        $languages = \FormaLms\lib\Forma::langManager()->getAllLanguages();
+        $languages = \Tangerine365\lib\Tangerine365::langManager()->getAllLanguages();
 
-        require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.platform.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.platform.php');
         $pman = &PlatformManager::createInstance(); // = new PlatformManager();
         $platforms = $pman->getPlatformList();
 
@@ -3674,7 +3674,7 @@ class UsermanagementAdmController extends AdmController
 
     public function multimod_actionTask()
     {
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
         if (!$this->permissions['mod_user']) {
             $output = ['success' => false, 'message' => $this->_getErrorMessage('no permission')];
@@ -3685,7 +3685,7 @@ class UsermanagementAdmController extends AdmController
 
         $output = false;
 
-        $users_str = FormaLms\lib\Get::req('users', DOTY_STRING, '');
+        $users_str = Tangerine365\lib\Get::req('users', DOTY_STRING, '');
         if (!$users_str) {
             $output = ['success' => false, 'message' => $this->_getErrorMessage('invalid input')];
             echo $this->json->encode($output);
@@ -3701,13 +3701,13 @@ class UsermanagementAdmController extends AdmController
         }
 
         $info = new stdClass();
-        $to_update = FormaLms\lib\Get::req('to_change', DOTY_MIXED, []);
+        $to_update = Tangerine365\lib\Get::req('to_change', DOTY_MIXED, []);
         $count_updated = 0;
 
         //read input data
-        $sel_properties = FormaLms\lib\Get::req('multimod_sel', DOTY_MIXED, []);
+        $sel_properties = Tangerine365\lib\Get::req('multimod_sel', DOTY_MIXED, []);
         if (array_intersect_key($sel_properties, array_flip(['password', 'send_alert', 'force_change', 'link_reset_password']))) {
-            foreach (array_filter(array_map('intval', explode(',', FormaLms\lib\Get::req('users', DOTY_STRING, '')))) as $selectedIdst) {
+            foreach (array_filter(array_map('intval', explode(',', Tangerine365\lib\Get::req('users', DOTY_STRING, '')))) as $selectedIdst) {
                 if (is1GovAccountLocked($selectedIdst)) {
                     // passwords and sign-in of 1Gov users are managed by Gov Workspace
                     echo $this->json->encode(['success' => false, 'message' => $this->_getErrorMessage('no permission')]);
@@ -3716,23 +3716,23 @@ class UsermanagementAdmController extends AdmController
                 }
             }
         }
-        $pref_properties = FormaLms\lib\Get::req('multimod_selpref', DOTY_MIXED, []);
-        $field_properties = FormaLms\lib\Get::req('multimod_selfield', DOTY_MIXED, []);
+        $pref_properties = Tangerine365\lib\Get::req('multimod_selpref', DOTY_MIXED, []);
+        $field_properties = Tangerine365\lib\Get::req('multimod_selfield', DOTY_MIXED, []);
 
         //validate input data
         $info = new stdClass();
         if (isset($sel_properties['firstname'])) {
-            $info->firstname = FormaLms\lib\Get::req('firstname', DOTY_STRING, '');
+            $info->firstname = Tangerine365\lib\Get::req('firstname', DOTY_STRING, '');
         }
         if (isset($sel_properties['lastname'])) {
-            $info->lastname = FormaLms\lib\Get::req('lastname', DOTY_STRING, '');
+            $info->lastname = Tangerine365\lib\Get::req('lastname', DOTY_STRING, '');
         }
         if (isset($sel_properties['email'])) {
-            $info->email = FormaLms\lib\Get::req('email', DOTY_STRING, '');
+            $info->email = Tangerine365\lib\Get::req('email', DOTY_STRING, '');
         }
         if (isset($sel_properties['password'])) {
-            $pwd_1 = FormaLms\lib\Get::req('new_password', DOTY_STRING, '');
-            $pwd_2 = FormaLms\lib\Get::req('new_password_confirm', DOTY_STRING, '');
+            $pwd_1 = Tangerine365\lib\Get::req('new_password', DOTY_STRING, '');
+            $pwd_2 = Tangerine365\lib\Get::req('new_password_confirm', DOTY_STRING, '');
             if ($pwd_1 == $pwd_2) {
                 $info->password = $pwd_1;
             } else {
@@ -3751,7 +3751,7 @@ class UsermanagementAdmController extends AdmController
         }
 
         if (isset($sel_properties['level'])) {
-            $info->level = FormaLms\lib\Get::req('level', DOTY_STRING, '');
+            $info->level = Tangerine365\lib\Get::req('level', DOTY_STRING, '');
 
             // an admin may only grant the levels the form offers, and never touch a Super Administrator
             $touchesSuperAdmin = false;
@@ -3779,7 +3779,7 @@ class UsermanagementAdmController extends AdmController
 
             $field_info = [];
             foreach ($finfo as $id_field => $data) {
-                $input_data = FormaLms\lib\Get::req('field_' . $data[FIELD_INFO_TYPE], DOTY_MIXED, []);
+                $input_data = Tangerine365\lib\Get::req('field_' . $data[FIELD_INFO_TYPE], DOTY_MIXED, []);
                 if (isset($input_data[$id_field])) {
                     $value_to_set = '';
                     switch ($data[FIELD_INFO_TYPE]) {
@@ -3808,7 +3808,7 @@ class UsermanagementAdmController extends AdmController
         //\appCore\Events\DispatcherManager::dispatch(\appCore\Events\Core\User\UsersManagementEditEvent::EVENT_NAME, $event);
         //$users = $event->getUsers();
 
-        $acl_manager = \FormaLms\lib\Forma::getAclManager();
+        $acl_manager = \Tangerine365\lib\Tangerine365::getAclManager();
 
         //send email alert
         if (isset($sel_properties['send_alert']) && isset($sel_properties['password']) && !empty($info->password)) {
@@ -3909,13 +3909,13 @@ class UsermanagementAdmController extends AdmController
             $auditChanges['Sign-in Reset Link'] = 'Sent';
         }
         $auditIdsts = array_values(array_filter(array_map('intval', $users)));
-        $auditNames = (array)$acl_man->getArrUserST(array_slice($auditIdsts, 0, \FormaLms\lib\Audit\AuditLog::MAX_RELATED), true);
-        \FormaLms\lib\Audit\AuditLog::record('Bulk User Update', [
+        $auditNames = (array)$acl_man->getArrUserST(array_slice($auditIdsts, 0, \Tangerine365\lib\Audit\AuditLog::MAX_RELATED), true);
+        \Tangerine365\lib\Audit\AuditLog::record('Bulk User Update', [
             'summary' => $res ? 'Users updated in bulk' : 'Bulk user update failed',
             'event_type' => 'user.bulk_updated',
             'category' => isset($auditChanges['Sign-in']) || isset($auditChanges['Level']) || isset($auditChanges['Force Change At Next Login']) ? 'security' : 'user',
-            'result' => $res ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
-            'related' => \FormaLms\lib\Audit\AuditLog::users(array_keys($auditNames), array_values($auditNames)),
+            'result' => $res ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+            'related' => \Tangerine365\lib\Audit\AuditLog::users(array_keys($auditNames), array_values($auditNames)),
             'related_total' => count($auditIdsts),
             'related_label' => 'Users',
             'context' => $auditChanges + ['Users' => count($auditIdsts)],
@@ -3931,7 +3931,7 @@ class UsermanagementAdmController extends AdmController
 
     public function gettreedata_create()
     {
-        $command = FormaLms\lib\Get::req('command', DOTY_ALPHANUM, '');
+        $command = Tangerine365\lib\Get::req('command', DOTY_ALPHANUM, '');
 
         switch ($command) {
             case 'expand':
@@ -3943,8 +3943,8 @@ class UsermanagementAdmController extends AdmController
                     return;
                 }
 
-                $idOrg = FormaLms\lib\Get::req('node_id', DOTY_INT, -1);
-                $initial = (FormaLms\lib\Get::req('initial', DOTY_INT, 0) > 0 ? true : false);
+                $idOrg = Tangerine365\lib\Get::req('node_id', DOTY_INT, -1);
+                $initial = (Tangerine365\lib\Get::req('initial', DOTY_INT, 0) > 0 ? true : false);
 
                 if ($initial) {
                     //get selected node from session and set the expanded tree
@@ -3995,7 +3995,7 @@ class UsermanagementAdmController extends AdmController
      */
     protected function _canUseLevel($level_to_check)
     {
-        $my_level = \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId();
+        $my_level = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId();
         if ($my_level == ADMIN_GROUP_GODADMIN) {
             return true;
         }
@@ -4020,8 +4020,8 @@ class UsermanagementAdmController extends AdmController
 
     public function show_incompleteprofilesTask()
     {
-        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/lib/js_utils.js', true, true);
-        Util::get_js(FormaLms\lib\Get::rel_path('adm') . '/views/usermanagement/incompleteprofiles.js', true, true);
+        Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/lib/js_utils.js', true, true);
+        Util::get_js(Tangerine365\lib\Get::rel_path('adm') . '/views/usermanagement/incompleteprofiles.js', true, true);
         $list = $this->model->getIncompleteProfileUsersList();
         // echo"<pre>";var_dump($list);echo"</pre>";exit;
         $this->render('show_incompleteprofiles', [
@@ -4031,20 +4031,20 @@ class UsermanagementAdmController extends AdmController
 
     public function getincompleteprofileuserstabledataTask()
     {
-        $op = FormaLms\lib\Get::req('op', DOTY_STRING, '');
+        $op = Tangerine365\lib\Get::req('op', DOTY_STRING, '');
         if ($op == 'selectall') {
-            $filter = FormaLms\lib\Get::req('filter', DOTY_STRING, '');
+            $filter = Tangerine365\lib\Get::req('filter', DOTY_STRING, '');
             $output = $this->model->getIncompleteProfileUsersIds($filter);
             echo $this->json->encode($output);
             return;
         }
 
-        $startIndex = FormaLms\lib\Get::req('startIndex', DOTY_INT, 0);
-        $results = FormaLms\lib\Get::req('results', DOTY_INT, FormaLms\lib\Get::sett('visuItem', 25));
-        $rowsPerPage = FormaLms\lib\Get::req('rowsPerPage', DOTY_INT, $results);
-        $sort = FormaLms\lib\Get::req('sort', DOTY_STRING, '');
-        $dir = FormaLms\lib\Get::req('dir', DOTY_STRING, 'asc');
-        $filter = FormaLms\lib\Get::req('filter', DOTY_STRING, '');
+        $startIndex = Tangerine365\lib\Get::req('startIndex', DOTY_INT, 0);
+        $results = Tangerine365\lib\Get::req('results', DOTY_INT, Tangerine365\lib\Get::sett('visuItem', 25));
+        $rowsPerPage = Tangerine365\lib\Get::req('rowsPerPage', DOTY_INT, $results);
+        $sort = Tangerine365\lib\Get::req('sort', DOTY_STRING, '');
+        $dir = Tangerine365\lib\Get::req('dir', DOTY_STRING, 'asc');
+        $filter = Tangerine365\lib\Get::req('filter', DOTY_STRING, '');
 
         $total = $this->model->getIncompleteProfileUsersTotal($filter);
         if ($startIndex >= $total) {
@@ -4066,7 +4066,7 @@ class UsermanagementAdmController extends AdmController
 
         //format models' data
         $records = [];
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         if (is_array($list)) {
             $importedUsers = is1GovImportedUsers(array_map(static fn ($record) => (int) $record->idst, $list));
             foreach ($list as $record) {
@@ -4100,11 +4100,11 @@ class UsermanagementAdmController extends AdmController
     public function remind_incompleteuserTask()
     {
         $arr_users = [];
-        $id_user = FormaLms\lib\Get::req('id_user', DOTY_INT, -1);
+        $id_user = Tangerine365\lib\Get::req('id_user', DOTY_INT, -1);
         if ($id_user > 0) {
             $arr_users = [$id_user];
         } else {
-            $str_users = trim(FormaLms\lib\Get::Req('users', DOTY_STRING, ''));
+            $str_users = trim(Tangerine365\lib\Get::Req('users', DOTY_STRING, ''));
             $arr_users = $str_users != '' ? explode(',', $str_users) : [];
         }
 
@@ -4139,11 +4139,11 @@ class UsermanagementAdmController extends AdmController
         }
 
         $arr_users = [];
-        $id_user = FormaLms\lib\Get::req('id_user', DOTY_INT, -1);
+        $id_user = Tangerine365\lib\Get::req('id_user', DOTY_INT, -1);
         if ($id_user > 0) {
             $arr_users = [$id_user];
         } else {
-            $str_users = trim(FormaLms\lib\Get::Req('users', DOTY_STRING, ''));
+            $str_users = trim(Tangerine365\lib\Get::Req('users', DOTY_STRING, ''));
             $arr_users = $str_users != '' ? explode(',', $str_users) : [];
         }
 
@@ -4171,11 +4171,11 @@ class UsermanagementAdmController extends AdmController
         if (isSuperAdmin()) {
             $sql = "UPDATE core_user SET pass = 'ldap' WHERE is_ldap = 1 AND pass <> 'ldap'";
             $query = sql_query($sql);
-            \FormaLms\lib\Audit\AuditLog::record('LDAP Passwords Reset', [
+            \Tangerine365\lib\Audit\AuditLog::record('LDAP Passwords Reset', [
                 'summary' => $query ? 'Local passwords of LDAP users reset' : 'LDAP password reset failed',
                 'event_type' => 'user.ldap_passwords_reset',
                 'category' => 'security',
-                'result' => $query ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+                'result' => $query ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
                 'context' => $query ? ['Users Affected' => (int)sql_affected_rows()] : [],
             ]);
             Notification::success('LDAP users password reset successfully');

@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class SystemAdmController extends AdmController
 {
@@ -31,7 +31,7 @@ class SystemAdmController extends AdmController
 
     public function install()
     {
-        if (!\FormaLms\lib\FormaUser::getCurrentUser()->isLoggedIn() || !isSpecialUser()) {
+        if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isLoggedIn() || !isSpecialUser()) {
             Util::jump_to('index.php?r=adm/system/error&code=403');
         }
         $params = $this->installModel->getData($this->request);
@@ -68,7 +68,7 @@ class SystemAdmController extends AdmController
         $params = $this->request->request->all();
 
         // once the platform is installed, only administrators may generate the upgrade SQL
-        if (\FormaLms\lib\System\SystemManager::getInstance()->fileLockExistence() && !$this->isUpgradeAdmin()) {
+        if (\Tangerine365\lib\System\SystemManager::getInstance()->fileLockExistence() && !$this->isUpgradeAdmin()) {
             http_response_code(403);
             echo json_encode(['success' => false, 'messages' => ['You are not allowed to perform this operation.'], 'type' => 'error']);
             exit;
@@ -113,7 +113,7 @@ class SystemAdmController extends AdmController
 
     private function isUpgradeAdmin(): bool
     {
-        return \FormaLms\lib\FormaUser::getCurrentUser()->isLoggedIn() && isSpecialUser();
+        return \Tangerine365\lib\Tangerine365User::getCurrentUser()->isLoggedIn() && isSpecialUser();
     }
 
     public function getErrorMessages()
@@ -212,7 +212,7 @@ class SystemAdmController extends AdmController
 
     private function renderError()
     {
-        $code = (int)FormaLms\lib\Get::req('code', DOTY_INT, 403);
+        $code = (int)Tangerine365\lib\Get::req('code', DOTY_INT, 403);
 
         http_response_code($code);
 

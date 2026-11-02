@@ -29,7 +29,7 @@ $providerMeta = [
     ],
 ];
 
-$imagesBase = \FormaLms\lib\Get::rel_path('base') . '/plugins/Tangerinelive/Features/appLms/admin/views/tangerinelive/images/providers/';
+$imagesBase = \Tangerine365\lib\Get::rel_path('base') . '/plugins/Tangerinelive/Features/appLms/admin/views/tangerinelive/images/providers/';
 
 ?>
 

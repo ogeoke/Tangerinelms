@@ -1,6 +1,6 @@
 <?php
 
-namespace FormaLms\lib\Auth;
+namespace Tangerine365\lib\Auth;
 
 /**
  * Tells a user when their account is signed in from a device or network we have not seen before.
@@ -24,7 +24,7 @@ final class LoginDeviceNotifier
             }
             // on 1Gov only administrators and super administrators are notified (learners would mean a lot of mail)
             if (function_exists('is1Gov') && is1Gov()
-                && !in_array(\FormaLms\lib\Forma::getAclManager()->getUserLevelId($idst), [ADMIN_GROUP_ADMIN, ADMIN_GROUP_GODADMIN], true)) {
+                && !in_array(\Tangerine365\lib\Tangerine365::getAclManager()->getUserLevelId($idst), [ADMIN_GROUP_ADMIN, ADMIN_GROUP_GODADMIN], true)) {
                 return;
             }
             if (!self::ensureTable()) {

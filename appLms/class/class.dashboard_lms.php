@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once _adm_ . '/class/class.dashboard.php';
 
@@ -34,7 +34,7 @@ class Dashboard_Lms extends Dashboard
     $course_man = new AdminCourseManagment();
     $course_stats = $course_man->getCoursesStats();
 
-    $lang = FormaLanguage::createInstance('dashboard', 'framework');
+    $lang = Tangerine365Language::createInstance('dashboard', 'framework');
     $html = [];
     $html[] = '<h2 class="inline">' . $lang->def('_COURSES_PANEL') . '</h2>'
       . '<p>'

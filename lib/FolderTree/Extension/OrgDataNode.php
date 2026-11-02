@@ -1,8 +1,8 @@
 <?php
-namespace FormaLms\lib\FolderTree\Extension;
+namespace Tangerine365\lib\FolderTree\Extension;
 
-use FormaLms\lib\FolderTree\FolderTreeNode;
-use FormaLms\lib\FolderTree\Extension\DefaultOrgDataNodeAction;
+use Tangerine365\lib\FolderTree\FolderTreeNode;
+use Tangerine365\lib\FolderTree\Extension\DefaultOrgDataNodeAction;
 
 
 class OrgDataNode extends FolderTreeNode{ 

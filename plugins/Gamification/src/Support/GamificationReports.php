@@ -4,7 +4,7 @@ namespace Plugin\Gamification\Support;
 
 use Plugin\Gamification\Reports\ReportCatalog;
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * Admin Reports: the report definitions and the one query path that both

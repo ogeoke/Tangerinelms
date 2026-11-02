@@ -8,7 +8,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden');
 require_once _plugins_ . '/Emaillogger/lib/EmailLogRedactor.php';
 
 use Plugin\Emaillogger\EmailLogRedactor;
@@ -50,15 +50,15 @@ class EmailloggerAlmsController extends AlmsController
     private function listState(): array
     {
         $filters = EmailloggerAlms::normaliseFilters(array_map(static function ($key) {
-            return FormaLms\lib\Get::req($key, DOTY_STRING, '');
+            return Tangerine365\lib\Get::req($key, DOTY_STRING, '');
         }, array_combine(array_keys(EmailloggerAlms::FILTERS), array_keys(EmailloggerAlms::FILTERS))));
-        $sort = FormaLms\lib\Get::req('sort', DOTY_ALPHANUM, 'sent_at');
+        $sort = Tangerine365\lib\Get::req('sort', DOTY_ALPHANUM, 'sent_at');
 
         return [
             'filters' => $filters,
-            'page' => max(1, FormaLms\lib\Get::req('page', DOTY_INT, 1)),
+            'page' => max(1, Tangerine365\lib\Get::req('page', DOTY_INT, 1)),
             'sort' => in_array($sort, EmailloggerAlms::SORTABLE, true) ? $sort : 'sent_at',
-            'direction' => FormaLms\lib\Get::req('direction', DOTY_ALPHANUM, 'desc') === 'asc' ? 'asc' : 'desc',
+            'direction' => Tangerine365\lib\Get::req('direction', DOTY_ALPHANUM, 'desc') === 'asc' ? 'asc' : 'desc',
         ];
     }
 
@@ -72,7 +72,7 @@ class EmailloggerAlmsController extends AlmsController
     /** State-changing actions must be POSTed with the session signature. */
     private function isAuthenticPost(): bool
     {
-        $signature = (string)FormaLms\lib\Get::req('authentic_request', DOTY_STRING, '');
+        $signature = (string)Tangerine365\lib\Get::req('authentic_request', DOTY_STRING, '');
 
         return ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && $signature !== '' && hash_equals((string)Util::getSignature(), $signature);
     }
@@ -81,11 +81,11 @@ class EmailloggerAlmsController extends AlmsController
     {
         foreach (['css', 'js'] as $type) {
             $file = '/plugins/Emaillogger/Features/appLms/admin/views/emaillogger/lmslogger.' . $type;
-            $url = FormaLms\lib\Get::rel_path('base') . $file . '?v=' . filemtime(_base_ . $file);
+            $url = Tangerine365\lib\Get::rel_path('base') . $file . '?v=' . filemtime(_base_ . $file);
             $type === 'css' ? Util::get_css($url, true, true) : Util::get_js($url, true, true);
         }
 
-        switch (FormaLms\lib\Get::req('result', DOTY_ALPHANUM, '')) {
+        switch (Tangerine365\lib\Get::req('result', DOTY_ALPHANUM, '')) {
             case 'deleted':
                 UIFeedback::info(Lang::t('_EL_DELETED', 'emaillogger'));
                 break;
@@ -126,7 +126,7 @@ class EmailloggerAlmsController extends AlmsController
             return;
         }
 
-        $id = FormaLms\lib\Get::req('id', DOTY_INT, 0);
+        $id = Tangerine365\lib\Get::req('id', DOTY_INT, 0);
         $log = $this->model->getLogById($id); // read before deleting, for the audit trail
         $ok = $this->model->deleteLog($id);
         $this->auditEmailLog('Email Log Deleted', $ok ? 'Email log entry deleted' : 'Email log deletion failed', 'emaillog.deleted', $id, $log, $ok);
@@ -138,12 +138,12 @@ class EmailloggerAlmsController extends AlmsController
      */
     private function auditEmailLog($action, $summary, $eventType, $id, array $log, $ok, array $context = [])
     {
-        \FormaLms\lib\Audit\AuditLog::record($action, [
+        \Tangerine365\lib\Audit\AuditLog::record($action, [
             'summary' => $summary,
             'event_type' => $eventType,
             'category' => 'security',
-            'result' => $ok ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
-            'resource' => \FormaLms\lib\Audit\AuditLog::resource('email_log', (int)$id, $log['recipient'] ?? null, ['label' => 'Email Log']),
+            'result' => $ok ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('email_log', (int)$id, $log['recipient'] ?? null, ['label' => 'Email Log']),
             'context' => $context + array_filter(['Originally Sent' => $log['sent_at'] ?? $log['created_at'] ?? '']),
         ]);
     }
@@ -155,7 +155,7 @@ class EmailloggerAlmsController extends AlmsController
             return;
         }
 
-        $id = FormaLms\lib\Get::req('id', DOTY_INT, 0);
+        $id = Tangerine365\lib\Get::req('id', DOTY_INT, 0);
         $result = $this->model->resendMail($id);
         $this->auditEmailLog('Email Resent', $result === 1 ? 'Logged email resent' : 'Resending logged email failed', 'emaillog.resent', $id, $this->model->getLogById($id), $result === 1);
         switch ($result) {
@@ -179,7 +179,7 @@ class EmailloggerAlmsController extends AlmsController
         header('Content-Type: application/json; charset=UTF-8');
         header('Cache-Control: no-store, private');
 
-        $log = $this->model->getLogById(FormaLms\lib\Get::req('id', DOTY_INT, 0));
+        $log = $this->model->getLogById(Tangerine365\lib\Get::req('id', DOTY_INT, 0));
         if (!$log) {
             http_response_code(404);
             echo json_encode(['success' => false, 'message' => Lang::t('_EL_LOAD_FAILED', 'emaillogger')]);

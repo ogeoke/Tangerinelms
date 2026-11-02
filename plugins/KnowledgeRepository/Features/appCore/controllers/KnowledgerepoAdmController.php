@@ -14,7 +14,7 @@
  * Route: index.php?r=adm/knowledgerepo/<task>
  * AJAX endpoints are reached through ajax.adm_server.php?r=adm/knowledgerepo/<task>.
  */
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 class KnowledgerepoAdmController extends AdmController
 {
     /** @var KnowledgerepoAdm */
@@ -58,11 +58,11 @@ class KnowledgerepoAdmController extends AdmController
             'manage_categories' => checkPerm('manage_categories', true, 'knowledgerepo', 'framework'),
             'manage_tags' => checkPerm('manage_tags', true, 'knowledgerepo', 'framework'),
         ];
-        Util::get_css(FormaLms\lib\Get::rel_path('base') . '/plugins/KnowledgeRepository/assets/knowledgerepo.css',true,true);
-        Util::get_css(FormaLms\lib\Get::rel_path('base') . '/addons/jquery/select2/select2.min.css', true, true);
-        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/addons/jquery/select2/select2.full.min.js', true, true);
-        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/plugins/KnowledgeRepository/assets/knowledgerepo.pagination.js', true, true);
-        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/addons/tiny_mce/forma.js', true, true);
+        Util::get_css(Tangerine365\lib\Get::rel_path('base') . '/plugins/KnowledgeRepository/assets/knowledgerepo.css',true,true);
+        Util::get_css(Tangerine365\lib\Get::rel_path('base') . '/addons/jquery/select2/select2.min.css', true, true);
+        Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/addons/jquery/select2/select2.full.min.js', true, true);
+        Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/plugins/KnowledgeRepository/assets/knowledgerepo.pagination.js', true, true);
+        Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/addons/tiny_mce/forma.js', true, true);
     }
 
     // -------------------------------------------------------------------------
@@ -84,25 +84,25 @@ class KnowledgerepoAdmController extends AdmController
         }
 
         $allowedPerPage = [10, 25, 50, 100];
-        $requestedPerPage = (int)\FormaLms\lib\Get::req('per_page', DOTY_INT, (int)\FormaLms\lib\Get::sett('visuItem', 25));
+        $requestedPerPage = (int)\Tangerine365\lib\Get::req('per_page', DOTY_INT, (int)\Tangerine365\lib\Get::sett('visuItem', 25));
         $results = in_array($requestedPerPage, $allowedPerPage, true) ? $requestedPerPage : 25;
-        $page = max(1, (int)\FormaLms\lib\Get::req('page', DOTY_INT, 1));
+        $page = max(1, (int)\Tangerine365\lib\Get::req('page', DOTY_INT, 1));
         $startIndex = ($page - 1) * $results;
-        $sort = (string)\FormaLms\lib\Get::req('sort', DOTY_STRING, 'updated_at');
-        $dir = (string)\FormaLms\lib\Get::req('dir', DOTY_STRING, 'desc');
+        $sort = (string)\Tangerine365\lib\Get::req('sort', DOTY_STRING, 'updated_at');
+        $dir = (string)\Tangerine365\lib\Get::req('dir', DOTY_STRING, 'desc');
 
         $filters = [
-            'search' => trim((string)\FormaLms\lib\Get::req('filter_text', DOTY_STRING, '')),
-            'type' => (string)\FormaLms\lib\Get::req('filter_type', DOTY_ALPHANUM, ''),
-            'status' => (string)\FormaLms\lib\Get::req('filter_status', DOTY_ALPHANUM, ''),
-            'category_id' => (int)\FormaLms\lib\Get::req('filter_category', DOTY_INT, 0),
-            'tag_id' => (int)\FormaLms\lib\Get::req('filter_tag', DOTY_INT, 0),
-            'featured' => \FormaLms\lib\Get::req('filter_featured', DOTY_ALPHANUM, ''),
+            'search' => trim((string)\Tangerine365\lib\Get::req('filter_text', DOTY_STRING, '')),
+            'type' => (string)\Tangerine365\lib\Get::req('filter_type', DOTY_ALPHANUM, ''),
+            'status' => (string)\Tangerine365\lib\Get::req('filter_status', DOTY_ALPHANUM, ''),
+            'category_id' => (int)\Tangerine365\lib\Get::req('filter_category', DOTY_INT, 0),
+            'tag_id' => (int)\Tangerine365\lib\Get::req('filter_tag', DOTY_INT, 0),
+            'featured' => \Tangerine365\lib\Get::req('filter_featured', DOTY_ALPHANUM, ''),
             'scope' => '',
         ];
         $scopeOptions = $this->scopeOptions();
         if ($scopeOptions) {
-            $requestedScope = (string)\FormaLms\lib\Get::req('filter_scope', DOTY_ALPHANUM, (string)array_key_first($scopeOptions));
+            $requestedScope = (string)\Tangerine365\lib\Get::req('filter_scope', DOTY_ALPHANUM, (string)array_key_first($scopeOptions));
             $filters['scope'] = array_key_exists($requestedScope, $scopeOptions) ? $requestedScope : (string)array_key_first($scopeOptions);
         }
 
@@ -230,7 +230,7 @@ class KnowledgerepoAdmController extends AdmController
                 : 'Knowledge created successfully. The unanswered question is now Reviewing and will resolve when this item is published.');
         }
 
-        $id = (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0);
+        $id = (int)\Tangerine365\lib\Get::req('id', DOTY_INT, 0);
         if ($id <= 0) {
             Util::jump_to('index.php?r=adm/knowledgerepo/create');
         }
@@ -318,7 +318,7 @@ class KnowledgerepoAdmController extends AdmController
             return;
         }
 
-        $id = (int)\FormaLms\lib\Get::pReq('id', DOTY_INT, 0);
+        $id = (int)\Tangerine365\lib\Get::pReq('id', DOTY_INT, 0);
         if ($id <= 0 || $this->model->getItemDetail($id) === null) {
             UIFeedback::error('Knowledge item not found');
             Util::jump_to('index.php?r=adm/knowledgerepo/show&error=1');
@@ -330,11 +330,11 @@ class KnowledgerepoAdmController extends AdmController
     private function persistKnowledge(int $id, string $mode): void
     {
 
-        if (\FormaLms\lib\Get::req('undo', DOTY_MIXED, false) !== false) {
+        if (\Tangerine365\lib\Get::req('undo', DOTY_MIXED, false) !== false) {
             Util::jump_to('index.php?r=adm/knowledgerepo/show');
         }
 
-        $requestedStatus = (string)\FormaLms\lib\Get::pReq('status', DOTY_ALPHANUM, 'draft');
+        $requestedStatus = (string)\Tangerine365\lib\Get::pReq('status', DOTY_ALPHANUM, 'draft');
         if (!$this->permissions['publish'] && $requestedStatus !== 'draft') {
             $existingItem = $id > 0 ? $this->model->getItemDetail($id) : null;
             $requestedStatus = $existingItem['status'] ?? 'draft';
@@ -342,15 +342,15 @@ class KnowledgerepoAdmController extends AdmController
 
         $data = [
             'id' => $id,
-            'title' => (string)\FormaLms\lib\Get::pReq('title', DOTY_STRING, ''),
-            'slug' => (string)\FormaLms\lib\Get::pReq('slug', DOTY_STRING, ''),
-            'type' => (string)\FormaLms\lib\Get::pReq('type', DOTY_ALPHANUM, 'general'),
-            'summary' => (string)\FormaLms\lib\Get::pReq('summary', DOTY_STRING, ''),
+            'title' => (string)\Tangerine365\lib\Get::pReq('title', DOTY_STRING, ''),
+            'slug' => (string)\Tangerine365\lib\Get::pReq('slug', DOTY_STRING, ''),
+            'type' => (string)\Tangerine365\lib\Get::pReq('type', DOTY_ALPHANUM, 'general'),
+            'summary' => (string)\Tangerine365\lib\Get::pReq('summary', DOTY_STRING, ''),
             'status' => $requestedStatus,
-            'category_id' => (int)\FormaLms\lib\Get::pReq('category_id', DOTY_INT, 0),
-            'featured' => (bool)\FormaLms\lib\Get::pReq('featured', DOTY_MIXED, false),
-            'expiry_date' => (string)\FormaLms\lib\Get::pReq('expiry_date', DOTY_STRING, ''),
-            'user_id' => (int)\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(),
+            'category_id' => (int)\Tangerine365\lib\Get::pReq('category_id', DOTY_INT, 0),
+            'featured' => (bool)\Tangerine365\lib\Get::pReq('featured', DOTY_MIXED, false),
+            'expiry_date' => (string)\Tangerine365\lib\Get::pReq('expiry_date', DOTY_STRING, ''),
+            'user_id' => (int)\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(),
             // only sent by the base Super Admin's form; anyone else posting it is refused by the service
             'is_global' => array_key_exists('is_global', $_POST) ? (int)$_POST['is_global'] === 1 : null,
         ];
@@ -383,7 +383,7 @@ class KnowledgerepoAdmController extends AdmController
             ['Status' => (string)$requestedStatus, 'Type' => (string)$data['type']]
         );
 
-        $tagsRaw = (string)\FormaLms\lib\Get::pReq('tags', DOTY_STRING, '');
+        $tagsRaw = (string)\Tangerine365\lib\Get::pReq('tags', DOTY_STRING, '');
         $tags = array_values(array_unique(array_filter(array_map('trim', explode(',', $tagsRaw)), static function ($t) {
             return $t !== '';
         })));
@@ -397,7 +397,7 @@ class KnowledgerepoAdmController extends AdmController
         }
         $this->model->syncItemTags($itemId, $tags);
 
-        $relatedRaw = (string)\FormaLms\lib\Get::pReq('related', DOTY_STRING, '');
+        $relatedRaw = (string)\Tangerine365\lib\Get::pReq('related', DOTY_STRING, '');
         $related = array_filter(array_map('intval', explode(',', $relatedRaw)));
         $relationResult = $this->model->syncRelations($itemId, $related);
         foreach ($relationResult['errors'] as $errorKey) {
@@ -428,12 +428,12 @@ class KnowledgerepoAdmController extends AdmController
      */
     private function knowledgeAssistantOriginContext(): ?array
     {
-        $id = (int)\FormaLms\lib\Get::req('unanswered_question_id', DOTY_INT,
-            (int)\FormaLms\lib\Get::req('unanswered_id', DOTY_INT, 0));
+        $id = (int)\Tangerine365\lib\Get::req('unanswered_question_id', DOTY_INT,
+            (int)\Tangerine365\lib\Get::req('unanswered_id', DOTY_INT, 0));
         if ($id <= 0) return null;
         $result = Events::trigger('knowledge.repository.create_context', [
             'unanswered_question_id' => $id,
-            'admin_user_id' => (int)\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(),
+            'admin_user_id' => (int)\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(),
             'origin' => null,
         ]);
         if (isset($result['origin']) && is_array($result['origin'])) return $result['origin'];
@@ -451,8 +451,8 @@ class KnowledgerepoAdmController extends AdmController
             return $this->jsonOut(['success' => false, 'message' => Lang::t('_OPERATION_FAILURE', 'standard')]);
         }
 
-        $id = (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0);
-        $status = (string)\FormaLms\lib\Get::req('status', DOTY_ALPHANUM, '');
+        $id = (int)\Tangerine365\lib\Get::req('id', DOTY_INT, 0);
+        $status = (string)\Tangerine365\lib\Get::req('status', DOTY_ALPHANUM, '');
 
         $result = $this->model->setStatus($id, $status);
 
@@ -479,11 +479,11 @@ class KnowledgerepoAdmController extends AdmController
             return $this->jsonOut(['success' => false, 'message' => Lang::t('_OPERATION_FAILURE', 'standard')]);
         }
 
-        $id = (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0);
+        $id = (int)\Tangerine365\lib\Get::req('id', DOTY_INT, 0);
 
         $auditItem = $this->model->getItemDetail($id);
         $this->attachmentManager->deleteAllForItem($id);
-        $deleted = $this->model->deleteItem($id, (int)\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+        $deleted = $this->model->deleteItem($id, (int)\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
         if ($deleted) {
             $this->auditKnowledge('Knowledge Item Deletion', 'Knowledge item deleted', 'knowledge_item.deleted', 'knowledge_item', 'Knowledge Item', $id, $auditItem['title'] ?? null);
         }
@@ -506,13 +506,13 @@ class KnowledgerepoAdmController extends AdmController
             return; // canModify() has already sent the JSON failure response
         }
 
-        $itemId = (int)\FormaLms\lib\Get::req('knowledge_item_id', DOTY_INT, 0);
-        $contentType = (string)\FormaLms\lib\Get::req('content_type', DOTY_ALPHANUM, '');
+        $itemId = (int)\Tangerine365\lib\Get::req('knowledge_item_id', DOTY_INT, 0);
+        $contentType = (string)\Tangerine365\lib\Get::req('content_type', DOTY_ALPHANUM, '');
 
         $result = $this->model->saveContent([
             'knowledge_item_id' => $itemId,
             'content_type' => $contentType,
-            'title' => (string)\FormaLms\lib\Get::req('title', DOTY_STRING, ''),
+            'title' => (string)\Tangerine365\lib\Get::req('title', DOTY_STRING, ''),
         ]);
 
         if (!$result['ok']) {
@@ -544,11 +544,11 @@ class KnowledgerepoAdmController extends AdmController
         if (!is_array($faqItems)) {
             $faqItems = [];
         }
-        $contentId = (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0);
-        $itemId = (int)\FormaLms\lib\Get::req('knowledge_item_id', DOTY_INT, 0);
-        $contentType = (string)\FormaLms\lib\Get::req('content_type', DOTY_ALPHANUM, 'html');
+        $contentId = (int)\Tangerine365\lib\Get::req('id', DOTY_INT, 0);
+        $itemId = (int)\Tangerine365\lib\Get::req('knowledge_item_id', DOTY_INT, 0);
+        $contentType = (string)\Tangerine365\lib\Get::req('content_type', DOTY_ALPHANUM, 'html');
         $sourceType = $contentType === 'video'
-            ? (string)\FormaLms\lib\Get::req('source_type', DOTY_ALPHANUM, 'external')
+            ? (string)\Tangerine365\lib\Get::req('source_type', DOTY_ALPHANUM, 'external')
             : null;
         $existingAttachments = [];
         $fileAvailable = true;
@@ -585,8 +585,8 @@ class KnowledgerepoAdmController extends AdmController
                 'id' => $contentId,
                 'knowledge_item_id' => $itemId,
                 'content_type' => $contentType,
-                'title' => (string)\FormaLms\lib\Get::req('title', DOTY_STRING, ''),
-                'description' => (string)\FormaLms\lib\Get::req('description', DOTY_STRING, ''),
+                'title' => (string)\Tangerine365\lib\Get::req('title', DOTY_STRING, ''),
+                'description' => (string)\Tangerine365\lib\Get::req('description', DOTY_STRING, ''),
                 'source_type' => $sourceType,
                 'content' => (string)$this->rawPost('content'),
                 'faq_items' => $faqItems,
@@ -668,9 +668,9 @@ class KnowledgerepoAdmController extends AdmController
             $this->logSaveFailure(
                 'Knowledge content block save failed.',
                 $e,
-                (int)\FormaLms\lib\Get::req('knowledge_item_id', DOTY_INT, 0),
-                (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0),
-                (string)\FormaLms\lib\Get::req('content_type', DOTY_ALPHANUM, '')
+                (int)\Tangerine365\lib\Get::req('knowledge_item_id', DOTY_INT, 0),
+                (int)\Tangerine365\lib\Get::req('id', DOTY_INT, 0),
+                (string)\Tangerine365\lib\Get::req('content_type', DOTY_ALPHANUM, '')
             );
             $this->jsonOut([
                 'success' => false,
@@ -706,12 +706,12 @@ class KnowledgerepoAdmController extends AdmController
         }
 
         $ok = $this->model->moveContent(
-            (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0),
-            (string)\FormaLms\lib\Get::req('direction', DOTY_ALPHANUM, 'down') === 'up' ? 'up' : 'down'
+            (int)\Tangerine365\lib\Get::req('id', DOTY_INT, 0),
+            (string)\Tangerine365\lib\Get::req('direction', DOTY_ALPHANUM, 'down') === 'up' ? 'up' : 'down'
         );
 
         if ($ok) {
-            $this->auditKnowledge('Knowledge Content Block Order', 'Content block moved', 'knowledge_item.updated', 'knowledge_content', 'Content Block', (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0));
+            $this->auditKnowledge('Knowledge Content Block Order', 'Content block moved', 'knowledge_item.updated', 'knowledge_content', 'Content Block', (int)\Tangerine365\lib\Get::req('id', DOTY_INT, 0));
         }
 
         $this->jsonOut(['success' => $ok]);
@@ -723,7 +723,7 @@ class KnowledgerepoAdmController extends AdmController
             return; // canModify() has already sent the JSON failure response
         }
 
-        $id = (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0);
+        $id = (int)\Tangerine365\lib\Get::req('id', DOTY_INT, 0);
 
         // remove attachments bound to this block first
         $block = $this->model->getContent($id);
@@ -801,8 +801,8 @@ class KnowledgerepoAdmController extends AdmController
 
         $result = $this->attachmentManager->upload(
             $file,
-            (int)\FormaLms\lib\Get::req('knowledge_item_id', DOTY_INT, 0),
-            (int)\FormaLms\lib\Get::req('content_id', DOTY_INT, 0)
+            (int)\Tangerine365\lib\Get::req('knowledge_item_id', DOTY_INT, 0),
+            (int)\Tangerine365\lib\Get::req('content_id', DOTY_INT, 0)
         );
 
         if (!$result['ok']) {
@@ -828,7 +828,7 @@ class KnowledgerepoAdmController extends AdmController
             return; // canModify() has already sent the JSON failure response
         }
 
-        $attachmentId = (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0);
+        $attachmentId = (int)\Tangerine365\lib\Get::req('id', DOTY_INT, 0);
         $attachment = $this->model->getAttachment($attachmentId);
         $deleted = $this->attachmentManager->delete($attachmentId);
         if ($deleted && $attachment) {
@@ -840,7 +840,7 @@ class KnowledgerepoAdmController extends AdmController
 
     public function downloadattachment()
     {
-        $attachment = $this->model->getAttachment((int)\FormaLms\lib\Get::gReq('id', DOTY_INT, 0));
+        $attachment = $this->model->getAttachment((int)\Tangerine365\lib\Get::gReq('id', DOTY_INT, 0));
 
         if ($attachment === null || $this->model->getItemDetail((int)$attachment['knowledge_item_id']) === null) {
             UIFeedback::error('Attachment not found');
@@ -861,14 +861,14 @@ class KnowledgerepoAdmController extends AdmController
     public function categories()
     {
         $filters = [
-            'search' => trim((string)\FormaLms\lib\Get::req('filter_text', DOTY_STRING, '')),
-            'status' => (string)\FormaLms\lib\Get::req('filter_status', DOTY_ALPHANUM, ''),
-            'parent' => (string)\FormaLms\lib\Get::req('filter_parent', DOTY_MIXED, 'all'),
+            'search' => trim((string)\Tangerine365\lib\Get::req('filter_text', DOTY_STRING, '')),
+            'status' => (string)\Tangerine365\lib\Get::req('filter_status', DOTY_ALPHANUM, ''),
+            'parent' => (string)\Tangerine365\lib\Get::req('filter_parent', DOTY_MIXED, 'all'),
         ];
         $allowedPerPage = [10, 25, 50, 100];
-        $requestedPerPage = (int)\FormaLms\lib\Get::req('per_page', DOTY_INT, 25);
+        $requestedPerPage = (int)\Tangerine365\lib\Get::req('per_page', DOTY_INT, 25);
         $results = in_array($requestedPerPage, $allowedPerPage, true) ? $requestedPerPage : 25;
-        $page = max(1, (int)\FormaLms\lib\Get::req('page', DOTY_INT, 1));
+        $page = max(1, (int)\Tangerine365\lib\Get::req('page', DOTY_INT, 1));
 
         $counts = [];
         foreach ($this->model->getCategoriesWithCounts(false) as $catRow) {
@@ -968,19 +968,19 @@ class KnowledgerepoAdmController extends AdmController
         }
 
         $result = $this->model->saveCategory([
-            'id' => (int)\FormaLms\lib\Get::pReq('id', DOTY_INT, 0),
-            'name' => (string)\FormaLms\lib\Get::pReq('name', DOTY_STRING, ''),
-            'slug' => (string)\FormaLms\lib\Get::pReq('slug', DOTY_STRING, ''),
-            'parent_id' => (int)\FormaLms\lib\Get::pReq('parent_id', DOTY_INT, 0),
-            'description' => (string)\FormaLms\lib\Get::pReq('description', DOTY_STRING, ''),
-            'status' => (string)\FormaLms\lib\Get::pReq('status', DOTY_ALPHANUM, 'active'),
-            'sort_order' => (int)\FormaLms\lib\Get::pReq('sort_order', DOTY_INT, 0),
+            'id' => (int)\Tangerine365\lib\Get::pReq('id', DOTY_INT, 0),
+            'name' => (string)\Tangerine365\lib\Get::pReq('name', DOTY_STRING, ''),
+            'slug' => (string)\Tangerine365\lib\Get::pReq('slug', DOTY_STRING, ''),
+            'parent_id' => (int)\Tangerine365\lib\Get::pReq('parent_id', DOTY_INT, 0),
+            'description' => (string)\Tangerine365\lib\Get::pReq('description', DOTY_STRING, ''),
+            'status' => (string)\Tangerine365\lib\Get::pReq('status', DOTY_ALPHANUM, 'active'),
+            'sort_order' => (int)\Tangerine365\lib\Get::pReq('sort_order', DOTY_INT, 0),
             'is_global' => array_key_exists('is_global', $_POST) ? (int)$_POST['is_global'] === 1 : null,
         ]);
 
         if (!empty($result['ok'])) {
-            $auditCategoryId = (int)\FormaLms\lib\Get::pReq('id', DOTY_INT, 0);
-            $this->auditKnowledge($auditCategoryId > 0 ? 'Knowledge Category Edit' : 'Knowledge Category Creation', $auditCategoryId > 0 ? 'Knowledge category updated' : 'Knowledge category created', $auditCategoryId > 0 ? 'knowledge_category.updated' : 'knowledge_category.created', 'knowledge_category', 'Knowledge Category', $auditCategoryId ?: ($result['id'] ?? null), (string)\FormaLms\lib\Get::pReq('name', DOTY_STRING, ''), ['Status' => (string)\FormaLms\lib\Get::pReq('status', DOTY_ALPHANUM, 'active')]);
+            $auditCategoryId = (int)\Tangerine365\lib\Get::pReq('id', DOTY_INT, 0);
+            $this->auditKnowledge($auditCategoryId > 0 ? 'Knowledge Category Edit' : 'Knowledge Category Creation', $auditCategoryId > 0 ? 'Knowledge category updated' : 'Knowledge category created', $auditCategoryId > 0 ? 'knowledge_category.updated' : 'knowledge_category.created', 'knowledge_category', 'Knowledge Category', $auditCategoryId ?: ($result['id'] ?? null), (string)\Tangerine365\lib\Get::pReq('name', DOTY_STRING, ''), ['Status' => (string)\Tangerine365\lib\Get::pReq('status', DOTY_ALPHANUM, 'active')]);
         }
 
         foreach ($result['errors'] as $errorKey) {
@@ -997,19 +997,19 @@ class KnowledgerepoAdmController extends AdmController
         }
 
         $result = $this->model->saveCategory([
-            'id' => (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0),
-            'name' => (string)\FormaLms\lib\Get::req('name', DOTY_STRING, ''),
-            'slug' => (string)\FormaLms\lib\Get::req('slug', DOTY_STRING, ''),
-            'parent_id' => (int)\FormaLms\lib\Get::req('parent_id', DOTY_INT, 0),
-            'description' => (string)\FormaLms\lib\Get::req('description', DOTY_STRING, ''),
-            'status' => (string)\FormaLms\lib\Get::req('status', DOTY_ALPHANUM, 'active'),
-            'sort_order' => (int)\FormaLms\lib\Get::req('sort_order', DOTY_INT, 0),
+            'id' => (int)\Tangerine365\lib\Get::req('id', DOTY_INT, 0),
+            'name' => (string)\Tangerine365\lib\Get::req('name', DOTY_STRING, ''),
+            'slug' => (string)\Tangerine365\lib\Get::req('slug', DOTY_STRING, ''),
+            'parent_id' => (int)\Tangerine365\lib\Get::req('parent_id', DOTY_INT, 0),
+            'description' => (string)\Tangerine365\lib\Get::req('description', DOTY_STRING, ''),
+            'status' => (string)\Tangerine365\lib\Get::req('status', DOTY_ALPHANUM, 'active'),
+            'sort_order' => (int)\Tangerine365\lib\Get::req('sort_order', DOTY_INT, 0),
             'is_global' => array_key_exists('is_global', $_POST) ? (int)$_POST['is_global'] === 1 : null,
         ]);
 
         if (!empty($result['ok'])) {
-            $auditCategoryId = (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0);
-            $this->auditKnowledge($auditCategoryId > 0 ? 'Knowledge Category Edit' : 'Knowledge Category Creation', $auditCategoryId > 0 ? 'Knowledge category updated' : 'Knowledge category created', $auditCategoryId > 0 ? 'knowledge_category.updated' : 'knowledge_category.created', 'knowledge_category', 'Knowledge Category', $auditCategoryId ?: ($result['id'] ?? null), (string)\FormaLms\lib\Get::req('name', DOTY_STRING, ''), ['Status' => (string)\FormaLms\lib\Get::req('status', DOTY_ALPHANUM, 'active')]);
+            $auditCategoryId = (int)\Tangerine365\lib\Get::req('id', DOTY_INT, 0);
+            $this->auditKnowledge($auditCategoryId > 0 ? 'Knowledge Category Edit' : 'Knowledge Category Creation', $auditCategoryId > 0 ? 'Knowledge category updated' : 'Knowledge category created', $auditCategoryId > 0 ? 'knowledge_category.updated' : 'knowledge_category.created', 'knowledge_category', 'Knowledge Category', $auditCategoryId ?: ($result['id'] ?? null), (string)\Tangerine365\lib\Get::req('name', DOTY_STRING, ''), ['Status' => (string)\Tangerine365\lib\Get::req('status', DOTY_ALPHANUM, 'active')]);
         }
 
         $this->jsonOut(['success' => (bool)$result['ok'], 'errors' => $result['errors']]);
@@ -1021,7 +1021,7 @@ class KnowledgerepoAdmController extends AdmController
             return $this->jsonOut(['success' => false]);
         }
 
-        $id = (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0);
+        $id = (int)\Tangerine365\lib\Get::req('id', DOTY_INT, 0);
         $dependencies = $this->model->getCategoryDependencies($id);
         if ($dependencies['items'] > 0) {
             return $this->jsonOut(['success' => false, 'message' => 'This category cannot be deleted because it contains knowledge items.']);
@@ -1045,12 +1045,12 @@ class KnowledgerepoAdmController extends AdmController
         }
 
         $ok = $this->model->moveCategory(
-            (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0),
-            (string)\FormaLms\lib\Get::req('direction', DOTY_ALPHANUM, 'down') === 'up' ? 'up' : 'down'
+            (int)\Tangerine365\lib\Get::req('id', DOTY_INT, 0),
+            (string)\Tangerine365\lib\Get::req('direction', DOTY_ALPHANUM, 'down') === 'up' ? 'up' : 'down'
         );
 
         if ($ok) {
-            $this->auditKnowledge('Knowledge Category Order', 'Knowledge category moved', 'knowledge_category.updated', 'knowledge_category', 'Knowledge Category', (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0));
+            $this->auditKnowledge('Knowledge Category Order', 'Knowledge category moved', 'knowledge_category.updated', 'knowledge_category', 'Knowledge Category', (int)\Tangerine365\lib\Get::req('id', DOTY_INT, 0));
         }
 
         $this->jsonOut(['success' => $ok]);
@@ -1062,11 +1062,11 @@ class KnowledgerepoAdmController extends AdmController
 
     public function tags()
     {
-        $filterText = trim((string)\FormaLms\lib\Get::req('filter_text', DOTY_STRING, ''));
+        $filterText = trim((string)\Tangerine365\lib\Get::req('filter_text', DOTY_STRING, ''));
         $allowedPerPage = [10, 25, 50, 100];
-        $requestedPerPage = (int)\FormaLms\lib\Get::req('per_page', DOTY_INT, 25);
+        $requestedPerPage = (int)\Tangerine365\lib\Get::req('per_page', DOTY_INT, 25);
         $perPage = in_array($requestedPerPage, $allowedPerPage, true) ? $requestedPerPage : 25;
-        $page = max(1, (int)\FormaLms\lib\Get::req('page', DOTY_INT, 1));
+        $page = max(1, (int)\Tangerine365\lib\Get::req('page', DOTY_INT, 1));
         $allTags = $this->model->listTags($filterText);
         $totalKnowledgeItems = $this->model->countKnowledgeItems();
         foreach ($allTags as &$tag) {
@@ -1135,12 +1135,12 @@ class KnowledgerepoAdmController extends AdmController
         }
 
         $ok = $this->model->renameTag(
-            (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0),
-            (string)\FormaLms\lib\Get::req('name', DOTY_STRING, '')
+            (int)\Tangerine365\lib\Get::req('id', DOTY_INT, 0),
+            (string)\Tangerine365\lib\Get::req('name', DOTY_STRING, '')
         );
 
         if ($ok) {
-            $this->auditKnowledge('Knowledge Tag Rename', 'Knowledge tag renamed', 'knowledge_tag.updated', 'knowledge_tag', 'Knowledge Tag', (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0), (string)\FormaLms\lib\Get::req('name', DOTY_STRING, ''));
+            $this->auditKnowledge('Knowledge Tag Rename', 'Knowledge tag renamed', 'knowledge_tag.updated', 'knowledge_tag', 'Knowledge Tag', (int)\Tangerine365\lib\Get::req('id', DOTY_INT, 0), (string)\Tangerine365\lib\Get::req('name', DOTY_STRING, ''));
         }
 
         $this->jsonOut(['success' => $ok]);
@@ -1153,13 +1153,13 @@ class KnowledgerepoAdmController extends AdmController
         }
 
         $result = $this->model->saveTag(
-            (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0),
-            (string)\FormaLms\lib\Get::req('name', DOTY_STRING, ''),
-            (string)\FormaLms\lib\Get::req('slug', DOTY_STRING, '')
+            (int)\Tangerine365\lib\Get::req('id', DOTY_INT, 0),
+            (string)\Tangerine365\lib\Get::req('name', DOTY_STRING, ''),
+            (string)\Tangerine365\lib\Get::req('slug', DOTY_STRING, '')
         );
         if (!empty($result['ok'])) {
-            $auditTagId = (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0);
-            $this->auditKnowledge($auditTagId > 0 ? 'Knowledge Tag Edit' : 'Knowledge Tag Creation', $auditTagId > 0 ? 'Knowledge tag updated' : 'Knowledge tag created', $auditTagId > 0 ? 'knowledge_tag.updated' : 'knowledge_tag.created', 'knowledge_tag', 'Knowledge Tag', $auditTagId ?: ($result['id'] ?? null), (string)\FormaLms\lib\Get::req('name', DOTY_STRING, ''));
+            $auditTagId = (int)\Tangerine365\lib\Get::req('id', DOTY_INT, 0);
+            $this->auditKnowledge($auditTagId > 0 ? 'Knowledge Tag Edit' : 'Knowledge Tag Creation', $auditTagId > 0 ? 'Knowledge tag updated' : 'Knowledge tag created', $auditTagId > 0 ? 'knowledge_tag.updated' : 'knowledge_tag.created', 'knowledge_tag', 'Knowledge Tag', $auditTagId ?: ($result['id'] ?? null), (string)\Tangerine365\lib\Get::req('name', DOTY_STRING, ''));
         }
         $this->jsonOut(['success' => (bool)$result['ok'], 'errors' => $result['errors']]);
     }
@@ -1170,9 +1170,9 @@ class KnowledgerepoAdmController extends AdmController
             return $this->jsonOut(['success' => false]);
         }
 
-        $ok = $this->model->deleteTag((int)\FormaLms\lib\Get::req('id', DOTY_INT, 0));
+        $ok = $this->model->deleteTag((int)\Tangerine365\lib\Get::req('id', DOTY_INT, 0));
         if ($ok) {
-            $this->auditKnowledge('Knowledge Tag Deletion', 'Knowledge tag deleted', 'knowledge_tag.deleted', 'knowledge_tag', 'Knowledge Tag', (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0));
+            $this->auditKnowledge('Knowledge Tag Deletion', 'Knowledge tag deleted', 'knowledge_tag.deleted', 'knowledge_tag', 'Knowledge Tag', (int)\Tangerine365\lib\Get::req('id', DOTY_INT, 0));
         }
         $this->jsonOut(['success' => $ok, 'message' => $ok ? 'Tag deleted.' : 'The tag could not be deleted.']);
     }
@@ -1183,7 +1183,7 @@ class KnowledgerepoAdmController extends AdmController
 
     public function searchtag()
     {
-        $q = trim((string)\FormaLms\lib\Get::req('q', DOTY_STRING, ''));
+        $q = trim((string)\Tangerine365\lib\Get::req('q', DOTY_STRING, ''));
         $tags = $this->model->searchTags($q, 15);
 
         $this->jsonOut(['success' => true, 'tags' => $tags]);
@@ -1195,8 +1195,8 @@ class KnowledgerepoAdmController extends AdmController
 
     public function searchitem()
     {
-        $q = trim((string)\FormaLms\lib\Get::req('q', DOTY_STRING, ''));
-        $excludeId = (int)\FormaLms\lib\Get::req('exclude', DOTY_INT, 0);
+        $q = trim((string)\Tangerine365\lib\Get::req('q', DOTY_STRING, ''));
+        $excludeId = (int)\Tangerine365\lib\Get::req('exclude', DOTY_INT, 0);
         $items = $this->model->searchItems($q, $excludeId, 15);
 
         $this->jsonOut(['success' => true, 'items' => $items]);
@@ -1212,7 +1212,7 @@ class KnowledgerepoAdmController extends AdmController
             return; // canModify() has already sent the JSON failure response
         }
 
-        $ids = (array)\FormaLms\lib\Get::req('ids', DOTY_MIXED, []);
+        $ids = (array)\Tangerine365\lib\Get::req('ids', DOTY_MIXED, []);
         $ids = array_values(array_map('intval', array_filter($ids)));
         $ok = $this->model->reorderContents($ids);
         if ($ok) {
@@ -1228,7 +1228,7 @@ class KnowledgerepoAdmController extends AdmController
 
     public function view()
     {
-        $idOrSlug = \FormaLms\lib\Get::req('id', DOTY_MIXED, 0);
+        $idOrSlug = \Tangerine365\lib\Get::req('id', DOTY_MIXED, 0);
         $item = ctype_digit((string)$idOrSlug)
             ? $this->model->getItemDetail((int)$idOrSlug)
             : null;
@@ -1245,7 +1245,7 @@ class KnowledgerepoAdmController extends AdmController
         }
         unset($contentAttachments);
 
-        Util::get_css(FormaLms\lib\Get::rel_path('base') . '/plugins/KnowledgeRepository/assets/knowledgerepo.css');
+        Util::get_css(Tangerine365\lib\Get::rel_path('base') . '/plugins/KnowledgeRepository/assets/knowledgerepo.css');
 
         $embeds = [];
         foreach ($item['contents'] as $block) {
@@ -1419,11 +1419,11 @@ class KnowledgerepoAdmController extends AdmController
      */
     private function auditKnowledge(string $action, string $summary, string $eventType, string $resourceType, string $resourceLabel, $id, $name = null, array $context = [], string $result = 'success'): void
     {
-        \FormaLms\lib\Audit\AuditLog::record($action, [
+        \Tangerine365\lib\Audit\AuditLog::record($action, [
             'summary' => $summary,
             'event_type' => $eventType,
             'category' => 'knowledge',
-            'resource' => \FormaLms\lib\Audit\AuditLog::resource($resourceType, $id ? (int)$id : null, $name !== null && $name !== '' ? (string)$name : null, ['label' => $resourceLabel]),
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource($resourceType, $id ? (int)$id : null, $name !== null && $name !== '' ? (string)$name : null, ['label' => $resourceLabel]),
             'context' => $context,
             'result' => $result,
         ]);

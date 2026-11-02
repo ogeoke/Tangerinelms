@@ -11,13 +11,13 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 function loginDispatch($op)
 {
     switch ($op) {
         case 'login':
-            Util::jump_to(FormaLms\lib\Get::rel_path('base') . '/index.php?modname=login&amp;op=login');
+            Util::jump_to(Tangerine365\lib\Get::rel_path('base') . '/index.php?modname=login&amp;op=login');
          break;
     }
 }

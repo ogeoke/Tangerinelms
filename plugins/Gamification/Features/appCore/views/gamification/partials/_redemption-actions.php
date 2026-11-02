@@ -1,5 +1,5 @@
 <?php
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 // Contextual actions of one redemption or challenge gift, by its CURRENT status: a primary button, an overflow menu
 // for the rest, and "View" to the details page. Only transitions the server would accept are offered; the server
 // checks every one again (RewardStatus tables, guarded updates, accounting and stock rules).

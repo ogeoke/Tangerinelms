@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /*
  * This is a singleton class for page rendering, at now the application mustn't use the echo.
@@ -214,7 +214,7 @@ class PageZoneLang extends PageZone
     {
         $out = '';
 
-        if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() == ADMIN_GROUP_USER) {
+        if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() == ADMIN_GROUP_USER) {
             return $out;
         }
 
@@ -222,8 +222,8 @@ class PageZoneLang extends PageZone
             return $out;
         }
 
-        $out .= Util::get_js(FormaLms\lib\Get::rel_path('base') . '/lib/js_utils.js', true, false)
-                . Util::get_js(FormaLms\lib\Get::rel_path('base') . '/widget/dialog/dialog.js', true, false)
+        $out .= Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/lib/js_utils.js', true, false)
+                . Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/widget/dialog/dialog.js', true, false)
                 . '<div id="def_lang" class="def_lang">' . "\n"
                 . implode($this->_startOut)
 
@@ -610,7 +610,7 @@ class onecolPageWriter extends PageWriter
         $this->addStart('<div id="feedback" class="container-feedback">', 'feedback');
         $this->addEnd('</div>' . "\n", 'feedback');
         /*
-        $browser_code = \FormaLms\lib\Forma::langManager()->getLanguageBrowsercode(getLanguage());
+        $browser_code = \Tangerine365\lib\Tangerine365::langManager()->getLanguageBrowsercode(getLanguage());
         $pos = strpos($browser_code, ';');
         if($pos !== false) $browser_code = substr($browser_code, 0, $pos);
 

@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once dirname(__FILE__) . '/lib.connector.php';
 require_once _lms_ . '/lib/lib.course.php';
@@ -23,7 +23,7 @@ require_once _lms_ . '/lib/lib.course.php';
  *
  * @author		Fabio Pirovano <fabio (@) docebo (.) com>
  **/
-class FormaConnectorFormaCourses extends FormaConnector
+class Tangerine365ConnectorFormaCourses extends Tangerine365Connector
 {
     public $last_error = '';
 
@@ -133,7 +133,7 @@ class FormaConnectorFormaCourses extends FormaConnector
 
     public function get_configUI()
     {
-        return new FormaConnectorFormaCoursesUI($this);
+        return new Tangerine365ConnectorFormaCoursesUI($this);
     }
 
     public function connect()
@@ -181,29 +181,29 @@ class FormaConnectorFormaCourses extends FormaConnector
 
     /**
      * @return array the array of columns descriptor
-     *               - FORMAIMPORT_COLNAME => string the name of the column
-     *               - FORMAIMPORT_COLID => string the id of the column (optional,
+     *               - TANGERINE365IMPORT_COLNAME => string the name of the column
+     *               - TANGERINE365IMPORT_COLID => string the id of the column (optional,
      *               same as COLNAME if not given)
-     *               - FORMAIMPORT_COLMANDATORY => bool TRUE if col is mandatory
-     *               - FORMAIMPORT_DATATYPE => the data type of the column
-     *               - FORMAIMPORT_DEFAULT => the default value for the column (Optional)
-     *               For readonly connectos only 	FORMAIMPORT_COLNAME and FORMAIMPORT_DATATYPE
+     *               - TANGERINE365IMPORT_COLMANDATORY => bool TRUE if col is mandatory
+     *               - TANGERINE365IMPORT_DATATYPE => the data type of the column
+     *               - TANGERINE365IMPORT_DEFAULT => the default value for the column (Optional)
+     *               For readonly connectos only 	TANGERINE365IMPORT_COLNAME and TANGERINE365IMPORT_DATATYPE
      *               are required
      **/
     public function get_cols_descripor()
     {
-        $lang = FormaLanguage::createInstance('course', 'lms');
+        $lang = Tangerine365Language::createInstance('course', 'lms');
 
         $col_descriptor = [];
         foreach ($this->all_cols as $k => $col) {
             $col_descriptor[] = [
-                FORMAIMPORT_COLNAME => $lang->def('_' . strtoupper($col[0])),
-                FORMAIMPORT_COLID => $col[0],
-                FORMAIMPORT_COLMANDATORY => (array_search($col[0], $this->mandatory_cols) === false
+                TANGERINE365IMPORT_COLNAME => $lang->def('_' . strtoupper($col[0])),
+                TANGERINE365IMPORT_COLID => $col[0],
+                TANGERINE365IMPORT_COLMANDATORY => (array_search($col[0], $this->mandatory_cols) === false
                                                     ? false
                                                     : true),
-                FORMAIMPORT_DATATYPE => $col[1],
-                FORMAIMPORT_DEFAULT => ($in = array_search($col[0], $this->default_cols) === false
+                TANGERINE365IMPORT_DATATYPE => $col[1],
+                TANGERINE365IMPORT_DEFAULT => ($in = array_search($col[0], $this->default_cols) === false
                                                     ? ''
                                                     : $this->default_cols[$in]),
             ];
@@ -348,7 +348,7 @@ class FormaConnectorFormaCourses extends FormaConnector
                 'row' => $row,
                 'name' => $this->get_name()
             ];
-            $query_course = getQuery('FormaConnectorFormaCourses','add_row',$params);
+            $query_course = getQuery('Tangerine365ConnectorFormaCourses','add_row',$params);
 
             if (!sql_query($query_course)) {
                 $this->last_error = 'Error in insert query : ( ' . sql_error() . ' )'
@@ -360,9 +360,9 @@ class FormaConnectorFormaCourses extends FormaConnector
 
             // import the menu
 
-            if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
+            if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
                 $re = $re && sql_query("INSERT INTO " . $GLOBALS['prefix_fw'] . "_admin_course ( id_entry, type_of_entry, idst_user )
-                VALUES( '" . $id_course . "', 'course', '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "') ");
+                VALUES( '" . $id_course . "', 'course', '" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "') ");
             }
 
             //if the scs exist create a room
@@ -377,7 +377,7 @@ class FormaConnectorFormaCourses extends FormaConnector
                 $rules = array_merge($rules, $admin_rules);
                 $re = insertRoom($rules);
             }
-            $course_idst = FormaCourse:: createCourseLevel($id_course);
+            $course_idst = Tangerine365Course:: createCourseLevel($id_course);
 
             require_once _lms_ . '/lib/lib.manmenu.php';
 
@@ -392,7 +392,7 @@ class FormaConnectorFormaCourses extends FormaConnector
                 'row' => $row,
                 'id_course'=> $id_course
             ];
-            $query_course = getQuery('FormaConnectorFormaCourses','upd_row',$params);
+            $query_course = getQuery('Tangerine365ConnectorFormaCourses','upd_row',$params);
 
             if (!sql_query($query_course)) {
                 $this->last_error = 'Error in update query : ( ' . sql_error() . ' )'
@@ -414,13 +414,13 @@ class FormaConnectorFormaCourses extends FormaConnector
                     $msg_composer = new EventMessageComposer();
 
                     $msg_composer->setSubjectLangText('email', '_ALERT_SUBJECT', false);
-                    $msg_composer->setBodyLangText('email', '_ALERT_TEXT', ['[url]' => FormaLms\lib\Get::site_url(),
+                    $msg_composer->setBodyLangText('email', '_ALERT_TEXT', ['[url]' => Tangerine365\lib\Get::site_url(),
                                                                                     '[course_code]' => $row['code'],
                                                                                     '[course]' => $row['name'],
                                                                                     '[course_start_date]' => $row['date_begin'],
                                                                                     '[course_end_date]' => $row['date_end'], ]);
 
-                    $msg_composer->setBodyLangText('sms', '_ALERT_TEXT_SMS', ['[url]' => FormaLms\lib\Get::site_url(),
+                    $msg_composer->setBodyLangText('sms', '_ALERT_TEXT_SMS', ['[url]' => Tangerine365\lib\Get::site_url(),
                                                                                     '[course_code]' => $row['code'],
                                                                                     '[course]' => $row['name'], ]);
 
@@ -448,7 +448,7 @@ class FormaConnectorFormaCourses extends FormaConnector
     {
         if ($this->on_delete == '1') {
             // unactivate course
-            $query_course = getQuery('FormaConnectorFormaCourses','_delete_by_id',['id_course'=> $id_course]);
+            $query_course = getQuery('Tangerine365ConnectorFormaCourses','_delete_by_id',['id_course'=> $id_course]);
 
             if (sql_query($query_course)) {
                 return true;
@@ -529,7 +529,7 @@ class FormaConnectorFormaCourses extends FormaConnector
  *
  * @author		Fabio Pirovano <fabio (@) docebo (.) com>
  **/
-class FormaConnectorFormaCoursesUI extends FormaConnectorUI
+class Tangerine365ConnectorFormaCoursesUI extends Tangerine365ConnectorUI
 {
     public $connector = null;
     public $post_params = null;
@@ -703,5 +703,5 @@ class FormaConnectorFormaCoursesUI extends FormaConnectorUI
 
 function formacourses_factory()
 {
-    return new FormaConnectorFormaCourses([]);
+    return new Tangerine365ConnectorFormaCourses([]);
 }

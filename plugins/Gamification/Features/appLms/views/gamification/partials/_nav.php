@@ -1,5 +1,5 @@
 <?php
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 // Learner section navigation: the shared gmf_section_nav() (underline-tab
 // rail / mobile section selector). Sections whose module is switched off in
 // the tenant's Settings -> Modules are left out.

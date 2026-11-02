@@ -9,7 +9,7 @@ namespace Plugin\Gamification\Events;
  *
  * Captured on the server at the moment the event is raised, never from the
  * request (Infrastructure\FormaActor::current()): the authenticated Forma
- * session user (FormaUser, the same source RequestGuard trusts), the command
+ * session user (Tangerine365User, the same source RequestGuard trusts), the command
  * line (an import, a scheduled task, the event worker), or unknown. It never carries a tenant: the event's tenant
  * stays the TenantScope captured with it.
  *

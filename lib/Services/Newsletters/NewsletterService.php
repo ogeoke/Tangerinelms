@@ -1,9 +1,9 @@
 <?php
 
-namespace FormaLms\lib\Services\Newsletters;
+namespace Tangerine365\lib\Services\Newsletters;
 
 
-use FormaLms\lib\Interfaces\Accessible;
+use Tangerine365\lib\Interfaces\Accessible;
 
 class NewsletterService implements Accessible
 {
@@ -22,7 +22,7 @@ class NewsletterService implements Accessible
 
         $send_to_idst = [];
         foreach ($selection as $idstMember) {
-            $arr = \FormaLms\lib\Forma::getAclManager()->getGroupAllUser($idstMember);
+            $arr = \Tangerine365\lib\Tangerine365::getAclManager()->getGroupAllUser($idstMember);
             if ((is_array($arr)) && (count($arr) > 0)) {
                 $send_to_idst = array_merge($arr, $send_to_idst);
                 $send_to_idst = array_unique($send_to_idst);
@@ -31,7 +31,7 @@ class NewsletterService implements Accessible
             }
 
             //non c'è bisogno perchè lo userselector già torna utenti prefiltrati dalle admin preference
-           // if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
+           // if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
            //     $send_to_idst = array_intersect($send_to_idst, $admin_users);
            // }
         }
@@ -48,7 +48,7 @@ class NewsletterService implements Accessible
         list($lang) = sql_fetch_row($q);
 
         if ($lang != static::_ANY_LANG_CODE) {
-            $tot = count(\FormaLms\lib\Forma::getAclManager()->getUsersIdstByLanguage($lang, $send_to_idst));
+            $tot = count(\Tangerine365\lib\Tangerine365::getAclManager()->getUsersIdstByLanguage($lang, $send_to_idst));
         } else {
             $tot = count($send_to_idst);
         }

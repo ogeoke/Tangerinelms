@@ -8,7 +8,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-use FormaLms\lib\FormaUser;
+use Tangerine365\lib\Tangerine365User;
 use Plugin\KnowledgeAssistant\Conversation\KnowledgeChatConversationService;
 use Plugin\KnowledgeAssistant\Conversation\KnowledgeChatService;
 use Plugin\KnowledgeAssistant\Repository\KnowledgeChatConversationRepository;
@@ -16,7 +16,7 @@ use Plugin\KnowledgeAssistant\Repository\KnowledgeChatMessageRepository;
 use Plugin\KnowledgeAssistant\Support\KnowledgeChatTimestamp;
 use Plugin\KnowledgeAssistant\Support\Settings;
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once _base_ . '/api/lib/lib.api.php';
 
@@ -103,7 +103,7 @@ class Knowledge_ai_API extends API
     private function userCanUseAssistant(): bool
     {
         return Settings::enabled()
-            && FormaUser::getCurrentUser()->matchUserRole('/lms/course/public/knowledgeassistant/view');
+            && Tangerine365User::getCurrentUser()->matchUserRole('/lms/course/public/knowledgeassistant/view');
     }
 
     // ------------------------------------------------------------------ config
@@ -490,7 +490,7 @@ class Knowledge_ai_API extends API
     /** The authenticated user's id, established purely from the validated API token - never from client-supplied input. */
     private function currentUserId(): int
     {
-        return (int)FormaUser::getCurrentUser()->getIdSt();
+        return (int)Tangerine365User::getCurrentUser()->getIdSt();
     }
 
     /** A path segment (/conversations/{id}) or a conversation_id query/body param - never trusted beyond identifying which row to look up under the current user's ownership. */

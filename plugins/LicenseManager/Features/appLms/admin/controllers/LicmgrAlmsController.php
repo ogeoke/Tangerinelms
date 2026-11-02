@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden');
 
 
 class LicmgrAlmsController extends AlmsController
@@ -61,22 +61,22 @@ class LicmgrAlmsController extends AlmsController
 
         $isValidLicense = \Plugin\LicenseManager\Licmgr::isLicenseValid($serialKey, $licenseKey);
         if (!$isValidLicense) {
-            \FormaLms\lib\Audit\AuditLog::record('License Update', [
+            \Tangerine365\lib\Audit\AuditLog::record('License Update', [
                 'summary' => 'Platform license update rejected: invalid license key or serial number (keys not logged)',
                 'event_type' => 'license.updated',
                 'category' => 'settings',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('license', null, 'Platform license', ['label' => 'License']),
-                'result' => \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('license', null, 'Platform license', ['label' => 'License']),
+                'result' => \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
             ]);
         }
         if ($isValidLicense) {
             $res = $this->model->saveLicense($serialKey, $licenseKey);
-            \FormaLms\lib\Audit\AuditLog::record('License Update', [
+            \Tangerine365\lib\Audit\AuditLog::record('License Update', [
                 'summary' => $res ? 'Platform license updated (keys not logged)' : 'Platform license update failed (keys not logged)',
                 'event_type' => 'license.updated',
                 'category' => 'settings',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('license', null, 'Platform license', ['label' => 'License']),
-                'result' => $res ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('license', null, 'Platform license', ['label' => 'License']),
+                'result' => $res ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
             ]);
             if ($res) {
                 $output = [

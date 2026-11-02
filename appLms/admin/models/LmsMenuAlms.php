@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class LmsMenuAlms extends Model
 {
@@ -20,8 +20,8 @@ class LmsMenuAlms extends Model
     protected $aclManager;
     public function __construct()
     {
-        $this->db = \FormaLms\db\DbConn::getInstance();
-        $this->aclManager = \FormaLms\lib\Forma::getAclManager();;
+        $this->db = \Tangerine365\db\DbConn::getInstance();
+        $this->aclManager = \Tangerine365\lib\Tangerine365::getAclManager();;
         parent::__construct();
     }
 

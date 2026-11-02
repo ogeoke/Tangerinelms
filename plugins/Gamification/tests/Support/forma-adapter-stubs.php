@@ -6,16 +6,16 @@
  * separate process of FormaAdaptersTest.
  */
 
-namespace FormaLms\lib {
-    final class FormaUser
+namespace Tangerine365\lib {
+    final class Tangerine365User
     {
-        public static ?FormaUser $current = null;
+        public static ?Tangerine365User $current = null;
         public bool $loggedIn = true;
         public bool $anonymous = false;
         public int $idst = 42;
         public ?int $tenantId = null;
 
-        public static function getCurrentUser(): FormaUser
+        public static function getCurrentUser(): Tangerine365User
         {
             return self::$current ??= new self();
         }
@@ -42,7 +42,7 @@ namespace FormaLms\lib {
     }
 }
 
-namespace FormaLms\lib\Session {
+namespace Tangerine365\lib\Session {
     final class FakeSession
     {
         public array $data = [];

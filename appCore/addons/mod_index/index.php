@@ -15,7 +15,7 @@ ob_start();
 
 define('CORE', true);
 define('POPUP', true);
-define('IN_FORMA', true);
+define('IN_TANGERINE365', true);
 define('_deeppath_', '../../../');
 require dirname(__FILE__) . '/' . _deeppath_ . 'base.php';
 
@@ -31,7 +31,7 @@ StdPageWriter::createInstance();
 
 // Popup content
 
-$lang = FormaLanguage::createInstance('popup_' . POPUP_MOD_NAME, 'framework');
+$lang = Tangerine365Language::createInstance('popup_' . POPUP_MOD_NAME, 'framework');
 $GLOBALS['page']->setWorkingZone('content');
 
 $GLOBALS['page']->add(
@@ -77,5 +77,5 @@ function drawMenu($menu_label, $menu_url, $sel = '')
 
 function getPopupBaseUrl()
 {
-    return basename($_SERVER['SCRIPT_NAME']) . '?sn=' . FormaLms\lib\Get::cur_plat();
+    return basename($_SERVER['SCRIPT_NAME']) . '?sn=' . Tangerine365\lib\Get::cur_plat();
 }

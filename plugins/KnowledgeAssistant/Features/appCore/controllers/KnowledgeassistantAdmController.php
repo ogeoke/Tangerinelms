@@ -1,6 +1,6 @@
 <?php
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 use Plugin\KnowledgeAssistant\Indexing\KnowledgeChatIndexer;
 use Plugin\KnowledgeAssistant\Repository\KnowledgeChatChunkRepository;
@@ -22,7 +22,7 @@ class KnowledgeassistantAdmController extends AdmController
             http_response_code(404);
             exit('Knowledge Assistant is not available on this instance.');
         }
-        Util::get_css(\FormaLms\lib\Get::rel_path('base') . '/plugins/KnowledgeAssistant/assets/knowledgeassistant.css', true, true);
+        Util::get_css(\Tangerine365\lib\Get::rel_path('base') . '/plugins/KnowledgeAssistant/assets/knowledgeassistant.css', true, true);
     }
 
     public function viewPath()
@@ -45,8 +45,8 @@ class KnowledgeassistantAdmController extends AdmController
     public function savesettings()
     {
         $this->requirePermission('manage_settings');
-        $currentProvider = (string)\FormaLms\lib\Get::sett('knowledgeassistant_provider', 'openai');
-        $currentModel = (string)\FormaLms\lib\Get::sett('knowledgeassistant_model', 'gpt-4.1-mini');
+        $currentProvider = (string)\Tangerine365\lib\Get::sett('knowledgeassistant_provider', 'openai');
+        $currentModel = (string)\Tangerine365\lib\Get::sett('knowledgeassistant_model', 'gpt-4.1-mini');
         $newKey = trim((string)($_POST['api_key'] ?? ''));
         $providerChanged = isset($_POST['provider']) && trim((string)$_POST['provider']) !== $currentProvider;
         $modelChanged = isset($_POST['model']) && trim((string)$_POST['model']) !== $currentModel;
@@ -55,7 +55,7 @@ class KnowledgeassistantAdmController extends AdmController
         $auditNew = [];
         foreach ($allowed as $key) {
             if (isset($_POST[$key])) {
-                $auditOld[$key] = (string)\FormaLms\lib\Get::sett('knowledgeassistant_' . $key, '');
+                $auditOld[$key] = (string)\Tangerine365\lib\Get::sett('knowledgeassistant_' . $key, '');
                 $auditNew[$key] = trim((string)$_POST[$key]);
             }
             if (isset($_POST[$key])) $this->saveSetting('knowledgeassistant_' . $key, trim((string)$_POST[$key]));
@@ -63,16 +63,16 @@ class KnowledgeassistantAdmController extends AdmController
         if ($newKey !== '') $this->saveSetting('knowledgeassistant_api_key', $newKey);
         if ($providerChanged || $modelChanged || $newKey !== '') $this->storeProviderTest('not_tested', '', '');
         // the API key itself is never logged: only the fact that it was replaced
-        $auditChanges = \FormaLms\lib\Audit\AuditLog::diff($auditOld, $auditNew);
+        $auditChanges = \Tangerine365\lib\Audit\AuditLog::diff($auditOld, $auditNew);
         if ($newKey !== '') {
-            $auditChanges['api_key'] = ['label' => 'API Key', 'old' => \FormaLms\lib\Audit\AuditLog::REDACTED, 'new' => \FormaLms\lib\Audit\AuditLog::REDACTED, 'redacted' => true];
+            $auditChanges['api_key'] = ['label' => 'API Key', 'old' => \Tangerine365\lib\Audit\AuditLog::REDACTED, 'new' => \Tangerine365\lib\Audit\AuditLog::REDACTED, 'redacted' => true];
         }
         if ($auditChanges) {
-            \FormaLms\lib\Audit\AuditLog::record('Knowledge Assistant Settings Update', [
+            \Tangerine365\lib\Audit\AuditLog::record('Knowledge Assistant Settings Update', [
                 'summary' => 'Knowledge Assistant settings updated',
                 'event_type' => 'settings.updated',
                 'category' => 'settings',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('settings', 'knowledgeassistant', 'Knowledge Assistant settings', ['label' => 'Settings']),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('settings', 'knowledgeassistant', 'Knowledge Assistant settings', ['label' => 'Settings']),
                 'changes' => $auditChanges,
             ]);
         }
@@ -82,8 +82,8 @@ class KnowledgeassistantAdmController extends AdmController
     public function testconnection()
     {
         $this->requirePermission('manage_settings');
-        $providerName = (string)\FormaLms\lib\Get::sett('knowledgeassistant_provider', 'openai');
-        $model = (string)\FormaLms\lib\Get::sett('knowledgeassistant_model', 'gpt-4.1-mini');
+        $providerName = (string)\Tangerine365\lib\Get::sett('knowledgeassistant_provider', 'openai');
+        $model = (string)\Tangerine365\lib\Get::sett('knowledgeassistant_model', 'gpt-4.1-mini');
         $configuration = $this->providerStatus();
         if ($configuration['status'] === 'configuration_missing') {
             $result = ['success' => false, 'status' => 'configuration_missing', 'provider' => $configuration['provider'], 'model' => $configuration['model'], 'message' => $configuration['message'], 'diagnostic' => []];
@@ -124,11 +124,11 @@ class KnowledgeassistantAdmController extends AdmController
         $this->requirePermission('rebuild_index');
         try {
             $result = (new KnowledgeChatIndexer())->rebuildIndex();
-            \FormaLms\lib\Audit\AuditLog::record('Knowledge Assistant Index Rebuild', [
+            \Tangerine365\lib\Audit\AuditLog::record('Knowledge Assistant Index Rebuild', [
                 'summary' => 'Knowledge Assistant search index rebuilt',
                 'event_type' => 'knowledgeassistant.index_rebuilt',
                 'category' => 'settings',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('knowledgeassistant_index', null, 'Knowledge Assistant index', ['label' => 'Index']),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('knowledgeassistant_index', null, 'Knowledge Assistant index', ['label' => 'Index']),
             ]);
             $this->json(['success' => true, 'data' => $result]);
         } catch (Throwable $e) {
@@ -146,12 +146,12 @@ class KnowledgeassistantAdmController extends AdmController
                 $itemId = 0; // not this tenant's knowledge
             }
             $ok = $itemId > 0 && (new KnowledgeChatIndexer())->reindexItem($itemId);
-            \FormaLms\lib\Audit\AuditLog::record('Knowledge Assistant Item Reindex', [
+            \Tangerine365\lib\Audit\AuditLog::record('Knowledge Assistant Item Reindex', [
                 'summary' => $ok ? 'Knowledge item reindexed' : 'Knowledge item reindex rejected (not eligible)',
                 'event_type' => 'knowledgeassistant.item_reindexed',
                 'category' => 'settings',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('knowledge_item', $itemId, null, ['label' => 'Knowledge Item']),
-                'result' => $ok ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('knowledge_item', $itemId, null, ['label' => 'Knowledge Item']),
+                'result' => $ok ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
             ]);
             $this->json(['success' => $ok, 'message' => $ok ? 'Knowledge item reindexed.' : 'The item is not eligible for indexing.'], $ok ? 200 : 409);
         } catch (Throwable $e) {
@@ -175,7 +175,7 @@ class KnowledgeassistantAdmController extends AdmController
     public function conversations()
     {
         $this->requirePermission('manage_conversations');
-        $assetBase = \FormaLms\lib\Get::rel_path('base') . '/plugins/KnowledgeAssistant/assets/';
+        $assetBase = \Tangerine365\lib\Get::rel_path('base') . '/plugins/KnowledgeAssistant/assets/';
         Util::get_js($assetBase . 'knowledgeassistant-admin-conversations.js?v=' . (int)filemtime(_plugins_ . '/KnowledgeAssistant/assets/knowledgeassistant-admin-conversations.js'), true, true, 'text/javascript', 'defer');
         $this->render('conversations', ['conversations' => (new KnowledgeChatConversationRepository())->listForAdministration(), 'authenticRequest' => \Util::getSignature()]);
     }
@@ -183,9 +183,9 @@ class KnowledgeassistantAdmController extends AdmController
     public function conversationview()
     {
         $this->requirePermission('manage_conversations');
-        $assetBase = \FormaLms\lib\Get::rel_path('base') . '/plugins/KnowledgeAssistant/assets/';
+        $assetBase = \Tangerine365\lib\Get::rel_path('base') . '/plugins/KnowledgeAssistant/assets/';
         Util::get_js($assetBase . 'knowledgeassistant-admin-conversation-view.js?v=' . (int)filemtime(_plugins_ . '/KnowledgeAssistant/assets/knowledgeassistant-admin-conversation-view.js'), true, true, 'text/javascript', 'defer');
-        $id = max(0, (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0));
+        $id = max(0, (int)\Tangerine365\lib\Get::req('id', DOTY_INT, 0));
         $conversation = (new KnowledgeChatConversationRepository())->find($id);
         if ($conversation === null) {
             http_response_code(404);
@@ -203,12 +203,12 @@ class KnowledgeassistantAdmController extends AdmController
     {
         $this->requirePermission('manage_conversations');
         $ok = (new KnowledgeChatConversationService())->archiveAsAdmin((int)($_POST['conversation_id'] ?? 0), $this->adminUserId());
-        \FormaLms\lib\Audit\AuditLog::record('Knowledge Chat Archive', [
+        \Tangerine365\lib\Audit\AuditLog::record('Knowledge Chat Archive', [
             'summary' => $ok ? 'Knowledge Assistant chat archived by an administrator' : 'Knowledge Assistant chat archived by an administrator (operation failed)',
             'event_type' => 'knowledgeassistant.conversation_archived',
             'category' => 'knowledge',
-            'resource' => \FormaLms\lib\Audit\AuditLog::resource('knowledge_conversation', (int)($_POST['conversation_id'] ?? 0), null, ['label' => 'Chat Conversation']),
-            'result' => $ok ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('knowledge_conversation', (int)($_POST['conversation_id'] ?? 0), null, ['label' => 'Chat Conversation']),
+            'result' => $ok ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
         ]);
         $this->json(['success' => $ok, 'message' => $ok ? 'Chat archived.' : 'Conversation could not be archived.'], $ok ? 200 : 409);
     }
@@ -217,12 +217,12 @@ class KnowledgeassistantAdmController extends AdmController
     {
         $this->requirePermission('manage_conversations');
         $ok = (new KnowledgeChatConversationService())->restoreAsAdmin((int)($_POST['conversation_id'] ?? 0));
-        \FormaLms\lib\Audit\AuditLog::record('Knowledge Chat Restore', [
+        \Tangerine365\lib\Audit\AuditLog::record('Knowledge Chat Restore', [
             'summary' => $ok ? 'Knowledge Assistant chat restored by an administrator' : 'Knowledge Assistant chat restored by an administrator (operation failed)',
             'event_type' => 'knowledgeassistant.conversation_restored',
             'category' => 'knowledge',
-            'resource' => \FormaLms\lib\Audit\AuditLog::resource('knowledge_conversation', (int)($_POST['conversation_id'] ?? 0), null, ['label' => 'Chat Conversation']),
-            'result' => $ok ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('knowledge_conversation', (int)($_POST['conversation_id'] ?? 0), null, ['label' => 'Chat Conversation']),
+            'result' => $ok ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
         ]);
         $this->json(['success' => $ok, 'message' => $ok ? 'Chat restored.' : 'Conversation could not be restored.'], $ok ? 200 : 409);
     }
@@ -231,12 +231,12 @@ class KnowledgeassistantAdmController extends AdmController
     {
         $this->requirePermission('delete_conversations');
         $ok = (new KnowledgeChatConversationService())->permanentlyDeleteAsAdmin((int)($_POST['conversation_id'] ?? 0));
-        \FormaLms\lib\Audit\AuditLog::record('Knowledge Chat Deletion', [
+        \Tangerine365\lib\Audit\AuditLog::record('Knowledge Chat Deletion', [
             'summary' => $ok ? 'Knowledge Assistant chat permanently deleted by an administrator' : 'Knowledge Assistant chat permanently deleted by an administrator (operation failed)',
             'event_type' => 'knowledgeassistant.conversation_deleted',
             'category' => 'knowledge',
-            'resource' => \FormaLms\lib\Audit\AuditLog::resource('knowledge_conversation', (int)($_POST['conversation_id'] ?? 0), null, ['label' => 'Chat Conversation']),
-            'result' => $ok ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('knowledge_conversation', (int)($_POST['conversation_id'] ?? 0), null, ['label' => 'Chat Conversation']),
+            'result' => $ok ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
         ]);
         $this->json(['success' => $ok, 'message' => $ok ? 'Chat permanently deleted.' : 'Conversation could not be deleted.'], $ok ? 200 : 409);
     }
@@ -244,14 +244,14 @@ class KnowledgeassistantAdmController extends AdmController
     public function unanswered()
     {
         $this->requirePermission('view_analytics');
-        $status = (string)\FormaLms\lib\Get::req('status', DOTY_ALPHANUM, '');
-        $confidence = (string)\FormaLms\lib\Get::req('confidence', DOTY_ALPHANUM, '');
+        $status = (string)\Tangerine365\lib\Get::req('status', DOTY_ALPHANUM, '');
+        $confidence = (string)\Tangerine365\lib\Get::req('confidence', DOTY_ALPHANUM, '');
         $status = in_array($status, ['open', 'reviewing', 'resolved', 'ignored'], true) ? $status : '';
         $confidence = in_array($confidence, ['high', 'medium', 'low', 'none'], true) ? $confidence : '';
         $allowedPerPage = [10, 20, 50, 100];
-        $requestedPerPage = (int)\FormaLms\lib\Get::req('per_page', DOTY_INT, 20);
+        $requestedPerPage = (int)\Tangerine365\lib\Get::req('per_page', DOTY_INT, 20);
         $perPage = in_array($requestedPerPage, $allowedPerPage, true) ? $requestedPerPage : 20;
-        $page = max(1, (int)\FormaLms\lib\Get::req('page', DOTY_INT, 1));
+        $page = max(1, (int)\Tangerine365\lib\Get::req('page', DOTY_INT, 1));
         $repository = new KnowledgeUnansweredQuestionRepository();
         $result = $repository->getPaginatedUnansweredQuestions(['status' => $status, 'confidence' => $confidence], $page, $perPage);
         $page = $result['page'];
@@ -265,7 +265,7 @@ class KnowledgeassistantAdmController extends AdmController
             . '&status=' . urlencode($status)
             . '&confidence=' . urlencode($confidence)
             . '&per_page=' . $perPage;
-        $assetBase = \FormaLms\lib\Get::rel_path('base') . '/plugins/KnowledgeAssistant/assets/';
+        $assetBase = \Tangerine365\lib\Get::rel_path('base') . '/plugins/KnowledgeAssistant/assets/';
         Util::get_css(\Plugin\KnowledgeRepository\Plugin::assetUrl('knowledgerepo.css'), true, true);
         Util::get_js(\Plugin\KnowledgeRepository\Plugin::assetUrl('knowledgerepo.pagination.js'), true, true);
         Util::get_js($assetBase . 'knowledgeassistant-unanswered.js?v=' . (int)filemtime(_plugins_ . '/KnowledgeAssistant/assets/knowledgeassistant-unanswered.js'), true, true, 'text/javascript', 'defer');
@@ -303,13 +303,13 @@ class KnowledgeassistantAdmController extends AdmController
     {
         $this->requirePermission('view_analytics');
         $ok = (new KnowledgeUnansweredQuestionRepository())->updateStatus((int)($_POST['id'] ?? 0), (string)($_POST['status'] ?? ''));
-        \FormaLms\lib\Audit\AuditLog::record('Knowledge Gap Status Update', [
+        \Tangerine365\lib\Audit\AuditLog::record('Knowledge Gap Status Update', [
             'summary' => $ok ? 'Knowledge gap status updated' : 'Knowledge gap status update rejected',
             'event_type' => 'knowledgeassistant.gap_updated',
             'category' => 'knowledge',
-            'resource' => \FormaLms\lib\Audit\AuditLog::resource('knowledge_gap', (int)($_POST['id'] ?? 0), null, ['label' => 'Knowledge Gap']),
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('knowledge_gap', (int)($_POST['id'] ?? 0), null, ['label' => 'Knowledge Gap']),
             'context' => ['New Status' => (string)($_POST['status'] ?? '')],
-            'result' => $ok ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+            'result' => $ok ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
         ]);
         $this->json(['success' => $ok, 'message' => $ok ? 'Knowledge gap updated.' : 'Unable to update the knowledge gap.'], $ok ? 200 : 422);
     }
@@ -324,7 +324,7 @@ class KnowledgeassistantAdmController extends AdmController
 
     private function adminUserId(): int
     {
-        return (int)\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        return (int)\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
     }
 
     private function count(string $table, string $where = '1=1'): int
@@ -338,18 +338,18 @@ class KnowledgeassistantAdmController extends AdmController
     {
         $keys = ['enabled', 'provider', 'model', 'max_sources', 'max_tokens', 'history_limit', 'show_sources', 'grounded_mode', 'confidence_high', 'confidence_medium', 'confidence_related', 'related_limit', 'follow_ups_enabled', 'follow_up_limit'];
         $data = [];
-        foreach ($keys as $key) $data[$key] = \FormaLms\lib\Get::sett('knowledgeassistant_' . $key, '');
+        foreach ($keys as $key) $data[$key] = \Tangerine365\lib\Get::sett('knowledgeassistant_' . $key, '');
         return $data;
     }
 
     private function providerStatus(): array
     {
-        $provider = (string)\FormaLms\lib\Get::sett('knowledgeassistant_provider', 'openai');
-        $model = (string)\FormaLms\lib\Get::sett('knowledgeassistant_model', 'gpt-4.1-mini');
-        $hasKey = trim((string)\FormaLms\lib\Get::sett('knowledgeassistant_api_key', '')) !== '';
-        $status = (string)\FormaLms\lib\Get::sett('knowledgeassistant_provider_test_status', 'not_tested');
-        $message = (string)\FormaLms\lib\Get::sett('knowledgeassistant_provider_test_message', '');
-        $testedAt = (string)\FormaLms\lib\Get::sett('knowledgeassistant_provider_tested_at', '');
+        $provider = (string)\Tangerine365\lib\Get::sett('knowledgeassistant_provider', 'openai');
+        $model = (string)\Tangerine365\lib\Get::sett('knowledgeassistant_model', 'gpt-4.1-mini');
+        $hasKey = trim((string)\Tangerine365\lib\Get::sett('knowledgeassistant_api_key', '')) !== '';
+        $status = (string)\Tangerine365\lib\Get::sett('knowledgeassistant_provider_test_status', 'not_tested');
+        $message = (string)\Tangerine365\lib\Get::sett('knowledgeassistant_provider_test_message', '');
+        $testedAt = (string)\Tangerine365\lib\Get::sett('knowledgeassistant_provider_tested_at', '');
         if ($provider === '' || $model === '' || !$hasKey) {
             $status = 'configuration_missing';
             $message = !$hasKey ? 'Configure an API key before testing the connection.' : 'Configure the provider and model before testing the connection.';

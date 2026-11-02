@@ -27,13 +27,13 @@ class EditionLmsController extends LmsController
         require_once _base_ . '/lib/lib.json.php';
 
         $this->json = new Services_JSON();
-        $this->acl_man = \FormaLms\lib\Forma::getAclManager();
+        $this->acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
     }
 
     protected function show()
     {
         //Course info
-        $id_course = FormaLms\lib\Get::req('id_course', DOTY_INT, 0);
+        $id_course = Tangerine365\lib\Get::req('id_course', DOTY_INT, 0);
 
         $model = new EditionLms($id_course);
         $this->render('show', ['model' => $model]);
@@ -42,13 +42,13 @@ class EditionLmsController extends LmsController
     protected function geteditionlist()
     {
         //Course info
-        $id_course = FormaLms\lib\Get::req('id_course', DOTY_INT, 0);
+        $id_course = Tangerine365\lib\Get::req('id_course', DOTY_INT, 0);
 
         //Datatable info
-        $start_index = FormaLms\lib\Get::req('startIndex', DOTY_INT, 0);
-        $results = FormaLms\lib\Get::req('results', DOTY_MIXED, FormaLms\lib\Get::sett('visuItem', 25));
-        $sort = FormaLms\lib\Get::req('sort', DOTY_MIXED, 'userid');
-        $dir = FormaLms\lib\Get::req('dir', DOTY_MIXED, 'asc');
+        $start_index = Tangerine365\lib\Get::req('startIndex', DOTY_INT, 0);
+        $results = Tangerine365\lib\Get::req('results', DOTY_MIXED, Tangerine365\lib\Get::sett('visuItem', 25));
+        $sort = Tangerine365\lib\Get::req('sort', DOTY_MIXED, 'userid');
+        $dir = Tangerine365\lib\Get::req('dir', DOTY_MIXED, 'asc');
 
         $model = new EditionLms($id_course);
 
@@ -73,7 +73,7 @@ class EditionLmsController extends LmsController
         require_once _lms_ . '/lib/lib.course.php';
 
         //Course info
-        $id_course = FormaLms\lib\Get::req('id_course', DOTY_INT, 0);
+        $id_course = Tangerine365\lib\Get::req('id_course', DOTY_INT, 0);
 
         $course_info = Man_Course::getCourseInfo($id_course);
 
@@ -94,8 +94,8 @@ class EditionLmsController extends LmsController
     public function edit()
     {
         //Course info
-        $id_course = FormaLms\lib\Get::req('id_course', DOTY_INT, 0);
-        $id_edition = FormaLms\lib\Get::req('id_edition', DOTY_INT, 0);
+        $id_course = Tangerine365\lib\Get::req('id_course', DOTY_INT, 0);
+        $id_edition = Tangerine365\lib\Get::req('id_edition', DOTY_INT, 0);
 
         $model = new EditionLms($id_course, $id_edition);
 
@@ -116,8 +116,8 @@ class EditionLmsController extends LmsController
     public function del()
     {
         //Course info
-        $id_course = FormaLms\lib\Get::req('id_course', DOTY_INT, 0);
-        $id_edition = FormaLms\lib\Get::req('id_edition', DOTY_INT, 0);
+        $id_course = Tangerine365\lib\Get::req('id_course', DOTY_INT, 0);
+        $id_edition = Tangerine365\lib\Get::req('id_edition', DOTY_INT, 0);
 
         $model = new EditionLms($id_course, $id_edition);
 

@@ -1,5 +1,5 @@
 <?php
-namespace FormaLms\lib\Selectors\Multiuserselector\DataSelectors;
+namespace Tangerine365\lib\Selectors\Multiuserselector\DataSelectors;
 
 require_once _adm_ . '/models/FunctionalrolesAdm.php';
 class RoleDataSelector extends DataSelector{ 
@@ -34,9 +34,9 @@ class RoleDataSelector extends DataSelector{
         }
 
         
-        $descendants = false; //(FormaLms\lib\Get::req('descendants', DOTY_INT, 0) > 0 ? true : false);
+        $descendants = false; //(Tangerine365\lib\Get::req('descendants', DOTY_INT, 0) > 0 ? true : false);
         $startIndex = array_key_exists('start', $params) ? (int) $params['start'] : 0;
-        $results = array_key_exists('length', $params) ? (int) $params['length'] : \FormaLms\lib\Get::sett('visuItem', 25);
+        $results = array_key_exists('length', $params) ? (int) $params['length'] : \Tangerine365\lib\Get::sett('visuItem', 25);
         $rowsPerPage = array_key_exists('rowsPerPage', $params) ? (int) $params['rowsPerPage'] : $results;
         if(array_key_exists('order', $params)) {
 
@@ -132,7 +132,7 @@ class RoleDataSelector extends DataSelector{
 
         //format models' data
         $list = [];
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         if (is_array($list)) {
             foreach ($records as $record) {
                 $_description = strip_tags($record->description);

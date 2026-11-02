@@ -10,9 +10,13 @@
                 <input type="hidden" name="interval_id" id="interval_id" value="" />
                 <input type="hidden" name="course_id" value="<?php echo (int) ($courseId ?? 0); ?>" />
                 <div class="form-group">
-                    <label for="badgetitle">Reminder Type</label>
-                    <input type="hidden" class="form-control" id="ireminder_type" name="ireminder_type">
-                    <input type="text" class="form-control" id="remindertype" value="" readonly>
+                    <label for="remindertype">Reminder Type</label>
+                    <input type="hidden" name="ireminder_type" id="ireminder_type" value="course_login">
+                    <select class="form-control form-select" id="remindertype">
+                        <option value="course_login">Course Login Reminder</option>
+                        <option value="course_start">Course Start Reminder</option>
+                        <option value="course_end">Course End Reminder</option>
+                    </select>
                 </div>
                 <div class="row">
                     <div class="form-group col">

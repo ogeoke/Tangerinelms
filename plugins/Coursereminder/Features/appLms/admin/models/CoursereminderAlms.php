@@ -234,6 +234,23 @@ class CoursereminderAlms extends Model
     }
 
     /**
+     * The course starts its own list of intervals from the default ones (all three reminders), once: nothing is done when it already has intervals of
+     * its own. Used when a course changes from the default intervals to its own, so it does not end up with no interval at all.
+     */
+    public function adoptDefaultIntervals($courseId)
+    {
+        $courseId = (int) $courseId;
+        if ($courseId <= 0 || array_sum($this->countOwnIntervals([$courseId])[$courseId] ?? []) > 0) {
+            return;
+        }
+        foreach (['course_login', 'course_start', 'course_end'] as $type) {
+            foreach ($this->getReminderInterval($type) as $i) {
+                $this->saveReminderInterval($type, 0, $i['days'], $i['hours'], $i['mins'], $courseId);
+            }
+        }
+    }
+
+    /**
      * A course uses the default intervals (false) or its own (true).
      */
     public function setCourseIntervalMode($courseId, $custom)

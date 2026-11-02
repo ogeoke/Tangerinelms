@@ -3941,7 +3941,7 @@ class PeopleDataRetriever extends DataRetriever
             if (count($this->idFilters) > 0) {
                 $query .= ' WHERE idst IN (' . implode(',', $this->idFilters) . ')';
             } else {
-                $query .= ' WHERE 0';
+                $query .= ' WHERE 1 = 0';
             }
         } else {
             $query .= ' WHERE 1';
@@ -3976,7 +3976,7 @@ class PeopleDataRetriever extends DataRetriever
             if (count($this->idFilters) > 0) {
                 $query .= ' WHERE idst IN (' . implode(',', $this->idFilters) . ')';
             } else {
-                $query .= ' WHERE 0';
+                $query .= ' WHERE 1 = 0';
             }
         } else {
             $query .= ' WHERE 1';
@@ -4014,7 +4014,7 @@ class PeopleDataRetriever extends DataRetriever
             if (count($this->idFilters) > 0) {
                 $query .= ' WHERE idst IN (' . implode(',', $this->idFilters) . ')';
             } else {
-                $query .= ' WHERE 0';
+                $query .= ' WHERE 1 = 0';
             }
         } else {
             $query .= ' WHERE 1';

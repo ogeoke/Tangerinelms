@@ -105,7 +105,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             if ($all_courses) {
                 $query_pathlist .= 'AND 1 ';
             } elseif (empty($admin_courses['coursepath'])) {
-                $query_pathlist .= 'AND 0';
+                $query_pathlist .= 'AND 1 = 0';
             } else {
                 $query_pathlist .= 'AND id_path IN (' . implode(',', $admin_courses['coursepath']) . ') ';
             }

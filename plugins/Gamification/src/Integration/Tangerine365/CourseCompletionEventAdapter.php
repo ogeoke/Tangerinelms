@@ -8,7 +8,7 @@ use Plugin\Gamification\Repositories\LmsSourceRepository;
 /**
  * lms.course_user.updated -> course.completed
  *
- * The same Forma event reports every course-user update (level, dates,
+ * The same Tangerine365 event reports every course-user update (level, dates,
  * status). Every write of status 2 goes through these sources (Phase 4B
  * audit: LO-driven completion, organization completion, classroom
  * attendance, admin manual and bulk status changes):
@@ -19,25 +19,25 @@ use Plugin\Gamification\Repositories\LmsSourceRepository;
  *                                                          (only fired when the status changed)
  *
  * Captured only when the update SET the status to completed (_CUS_END = 2):
- * new_data.status = 2, and - where Forma reports it - the previous status
+ * new_data.status = 2, and - where Tangerine365 reports it - the previous status
  * was not already 2. Updates that do not touch the status, and re-saves of
  * an already completed enrolment that say so, are ignored.
  *
  * Normalized only when the persisted enrolment is completed (status 2).
  *
  * Occurrence: "completed:<date_complete as YmdHis>" from the persisted row
- * (empty when Forma stored no completion date). Every later update of the
+ * (empty when Tangerine365 stored no completion date). Every later update of the
  * same completion resolves to the same identity, so it cannot be rewarded
  * again; a genuine re-completion after a reset gets a new completion date.
- * No previous status is inferred where Forma does not report one: the
+ * No previous status is inferred where Tangerine365 does not report one: the
  * persisted completion identity plus RuleEngine / RewardEngine idempotency
  * are the protection.
  */
-final class CourseCompletionEventAdapter implements FormaEventAdapter
+final class CourseCompletionEventAdapter implements Tangerine365EventAdapter
 {
     public const COMPLETED = 2;
 
-    public function capture(string $formaEvent, array $args): array
+    public function capture(string $tangerine365Event, array $args): array
     {
         $data = $args['new_data'] ?? null;
         if (!is_array($data) || !array_key_exists('status', $data) || (string)$data['status'] !== (string)self::COMPLETED) {

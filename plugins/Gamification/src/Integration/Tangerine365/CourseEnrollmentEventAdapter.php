@@ -33,11 +33,11 @@ use Plugin\Gamification\Repositories\LmsSourceRepository;
  * and the approved events of one subscription, and any redelivery, are the
  * same occurrence; a re-enrolment after a removal has a new date.
  */
-final class CourseEnrollmentEventAdapter implements FormaEventAdapter
+final class CourseEnrollmentEventAdapter implements Tangerine365EventAdapter
 {
     public const STUDENT_LEVEL = 3;
 
-    public function capture(string $formaEvent, array $args): array
+    public function capture(string $tangerine365Event, array $args): array
     {
         $userId = Payload::id($args['id_user'] ?? null);
         $courseId = Payload::id($args['id_course'] ?? null);
@@ -45,7 +45,7 @@ final class CourseEnrollmentEventAdapter implements FormaEventAdapter
             return [];
         }
         // lms.course_user.approved carries no level / waiting: the persisted row decides.
-        if ($formaEvent !== 'lms.course_user.approved' && ((int)($args['level'] ?? 0) !== self::STUDENT_LEVEL || !empty($args['waiting']))) {
+        if ($tangerine365Event !== 'lms.course_user.approved' && ((int)($args['level'] ?? 0) !== self::STUDENT_LEVEL || !empty($args['waiting']))) {
             return [];
         }
         return [['user_id' => $userId, 'course_id' => $courseId]];

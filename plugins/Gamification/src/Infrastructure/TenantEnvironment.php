@@ -4,7 +4,7 @@ namespace Plugin\Gamification\Infrastructure;
 
 /**
  * The LMS runtime facts TenantScope decides from. Production code uses
- * FormaTenantEnvironment; tests supply a fake.
+ * Tangerine365TenantEnvironment; tests supply a fake.
  */
 interface TenantEnvironment
 {

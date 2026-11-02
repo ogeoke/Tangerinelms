@@ -7,7 +7,7 @@ use Plugin\Gamification\Services\AchievementCatalogService;
 use Plugin\Gamification\Services\AchievementEvaluator;
 
 /**
- * Course-Achievement Tenancy: with Forma multitenancy's tenant_id column on
+ * Course-Achievement Tenancy: with Tangerine365 multitenancy's tenant_id column on
  * learning_course / learning_test / learning_certificate, the achievement
  * sources (course completions, LO completions, course tests, certificates)
  * count only the evaluating tenant's courses, tests and certificates - the
@@ -53,7 +53,7 @@ abstract class CourseAchievementTenancyIntegrationTestCase extends M7Integration
     {
         $course = self::id();
         self::sql("INSERT INTO learning_course (idCourse, name, tenant_id) VALUES ($course, 'C$course', " . self::owner($tenant) . ')');
-        // Completion times as Forma persists them (historical completion protection reads them).
+        // Completion times as Tangerine365 persists them (historical completion protection reads them).
         self::sql("INSERT INTO learning_courseuser (idUser, idCourse, level, status, waiting, date_complete) VALUES ($user, $course, 3, 2, 0, '2026-02-01 09:00:00')");
         $org = self::id();
         self::sql("INSERT INTO learning_organization (idOrg, idCourse, objectType) VALUES ($org, $course, 'scormorg')");

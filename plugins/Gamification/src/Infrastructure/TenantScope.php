@@ -33,7 +33,7 @@ final class TenantScope
     /** Scope of the current LMS request (resolved once per request). */
     public static function current(): self
     {
-        return self::$current ??= self::fromEnvironment(new FormaTenantEnvironment());
+        return self::$current ??= self::fromEnvironment(new Tangerine365TenantEnvironment());
     }
 
     /**

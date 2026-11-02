@@ -14,7 +14,7 @@ use Plugin\Gamification\Repositories\LmsSourceRepository;
  * assessment rules and course completion (assignCourseCompetencesToUser()
  * for a competency the learner does not have yet; for one they have, it only
  * adds score - addScoreToUsers() - which is not a new relationship). Payload: id_competence,
- * users {id_user => score} - one call for many learners; Forma inserts only
+ * users {id_user => score} - one call for many learners; Tangerine365 inserts only
  * scores > 0.
  *
  * Fan-out: one capture, and one NormalizedEvent, per learner with a
@@ -23,9 +23,9 @@ use Plugin\Gamification\Repositories\LmsSourceRepository;
  * occurrence (registry), so the identity is (competency, learner): the
  * same learner assigned again is a duplicate.
  */
-final class CompetencyEarnedEventAdapter implements FormaEventAdapter
+final class CompetencyEarnedEventAdapter implements Tangerine365EventAdapter
 {
-    public function capture(string $formaEvent, array $args): array
+    public function capture(string $tangerine365Event, array $args): array
     {
         $competencyId = Payload::id($args['id_competence'] ?? null);
         $users = $args['users'] ?? null;
@@ -50,7 +50,7 @@ final class CompetencyEarnedEventAdapter implements FormaEventAdapter
         if ($row === null || $row['score'] <= 0) {
             return [];
         }
-        // learning_competence_user.last_assign_date: the assignment Forma reports (a re-assignment moves it, and is new).
+        // learning_competence_user.last_assign_date: the assignment Tangerine365 reports (a re-assignment moves it, and is new).
         return [NormalizedEvent::create('competency.earned', $userId, $observedAt, ['competency_id' => $competencyId])->withCompletedAt(Payload::instant($row['assigned_at']))];
     }
 }

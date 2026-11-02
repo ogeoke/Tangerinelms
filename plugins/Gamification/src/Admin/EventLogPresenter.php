@@ -13,10 +13,10 @@ use Plugin\Gamification\Repositories\RuleRepository;
  * The admin Event Log rows (Features/appCore/views/gamification/eventlog.php
  * and initEventLog in gamification-admin.js) from the real event log of the
  * current tenant: what RuleEngine recorded for each NormalizedEvent the LMS
- * integration delivered. Learner names come from Forma's user table
+ * integration delivered. Learner names come from Tangerine365's user table
  * (LearnerRepository); the "raw" section shows only the normalized,
  * bounded event data the log stores (typed fields, source, occurrence) -
- * never a Forma payload.
+ * never a Tangerine365 payload.
  *
  * The page filters client-side (search / event type / result / dates), so
  * it receives at most LIMIT rows built from the most recent SCAN entries.

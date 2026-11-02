@@ -328,7 +328,7 @@ class GamificationAdmController extends AdmController
     {
         parse_str($query, $params);
         $keep = array_filter(array_intersect_key($params, array_flip(self::REDEMPTION_PARAMS)), static fn($v) => is_string($v) && $v !== '');
-        return $keep ? '&' . http_build_query($keep, '', '&') /* Forma's arg_separator.output is &amp; */ : '';
+        return $keep ? '&' . http_build_query($keep, '', '&') /* Tangerine365's arg_separator.output is &amp; */ : '';
     }
 
     private function redemptionDetail(Db $db, RedemptionRepository $repo, string $kind, int $id): void

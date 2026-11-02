@@ -22,31 +22,31 @@ use Plugin\Gamification\Repositories\LmsSourceRepository;
  * Both carry id_reference (idOrg), id_user, object_type, id_track, environment.
  *
  * Historical completion protection - the original completion time is
- * learning_commontrack.first_complete, which Forma writes at the FIRST
+ * learning_commontrack.first_complete, which Tangerine365 writes at the FIRST
  * completion (Track_Object::_setCourseCompleted, the SCORM runtime), right
  * AFTER raising the status event above. The adapter reads the tracking row
- * while Forma raises that event, so:
- *   - neither first_complete nor last_complete: Forma has never recorded a
+ * while Tangerine365 raises that event, so:
+ *   - neither first_complete nor last_complete: Tangerine365 has never recorded a
  *     completion of this track and is recording the first one now - emitted,
- *     completed now (the moment Forma raised it, which is what it then
+ *     completed now (the moment Tangerine365 raised it, which is what it then
  *     writes as first_complete);
  *   - first_complete set: a re-completion or a re-opened completed object,
  *     emitted completed at its ORIGINAL first_complete (so it is historical
  *     for anything activated later);
- *   - first_complete empty but last_complete set (older Forma data, or
- *     dates Forma copied in from another track - below): unknown - emitted
+ *   - first_complete empty but last_complete set (older Tangerine365 data, or
+ *     dates Tangerine365 copied in from another track - below): unknown - emitted
  *     without a completion time (fail closed).
- * Forma's own first-completion record (a status-less lms.lo_user.updated
+ * Tangerine365's own first-completion record (a status-less lms.lo_user.updated
  * carrying first_complete / last_complete) is NOT used: _setCourseCompleted
  * reads and writes the dates by idTrack ALONE, and track ids are only
  * unique per object type (links, tests, SCORM... each have their own
  * sequence), so when two learners' tracks of different types share an
  * idTrack the record carries the other track's dates and leaves
  * first_complete empty - a genuine first completion would be lost.
- * Limitations (see the documentation): a track Forma marked completed
- * WITHOUT ever storing a completion date (very old Forma data) is, when
+ * Limitations (see the documentation): a track Tangerine365 marked completed
+ * WITHOUT ever storing a completion date (very old Tangerine365 data) is, when
  * re-opened, indistinguishable from a first completion and treated as one;
- * dates Forma copied onto a not-yet-completed track through such an idTrack
+ * dates Tangerine365 copied onto a not-yet-completed track through such an idTrack
  * collision make its genuine completion look historical or unknown, so it
  * earns nothing (it fails closed - never over-awards).
  * Other variants (last completion only, games scores, first / last access)
@@ -55,23 +55,23 @@ use Plugin\Gamification\Repositories\LmsSourceRepository;
  * (get_class() is a string, so its "instanceof" re-read never happens), so
  * old and new status are always equal - it is not used.
  *
- * Completion = Forma's own definition (Track_Object::_setCourseCompleted,
+ * Completion = Tangerine365's own definition (Track_Object::_setCourseCompleted,
  * the SCORM runtime): status 'completed' or 'passed', in a course
  * ('course_lo' environment). Progress statuses (attempted, incomplete,
  * failed, ab-initio...) never emit. Normalized only when the persisted
  * tracking row has a completion status, belongs to the learner and LO, and
  * the LO belongs to a course.
  *
- * Occurrence: "track:<idTrack>" - Forma keeps one tracking row per learner
+ * Occurrence: "track:<idTrack>" - Tangerine365 keeps one tracking row per learner
  * and LO, so every later update of a completed LO is the same occurrence.
- * lo_type is set only when Forma's objectType is one the registry knows;
+ * lo_type is set only when Tangerine365's objectType is one the registry knows;
  * an unfamiliar type still emits (without lo_type).
  */
-final class LearningObjectCompletionEventAdapter implements FormaEventAdapter
+final class LearningObjectCompletionEventAdapter implements Tangerine365EventAdapter
 {
     public const COMPLETED = ['completed', 'passed'];
 
-    public function capture(string $formaEvent, array $args): array
+    public function capture(string $tangerine365Event, array $args): array
     {
         if (($args['environment'] ?? null) !== 'course_lo') {
             return [];
@@ -103,9 +103,9 @@ final class LearningObjectCompletionEventAdapter implements FormaEventAdapter
         }
         $event = NormalizedEvent::create('lo.completed', $row['user_id'], $observedAt, $fields, 'track:' . $row['track_id']);
         if ($row['completed_at'] === null && $row['last_completed_at'] === null) {
-            return [$event]; // never completed before: Forma is recording the first completion now (completed = observed)
+            return [$event]; // never completed before: Tangerine365 is recording the first completion now (completed = observed)
         }
-        // Original completion: learning_commontrack.first_complete, written once by Forma at the FIRST completion (later
+        // Original completion: learning_commontrack.first_complete, written once by Tangerine365 at the FIRST completion (later
         // ones only move last_complete, which is never used here). NULL with a last_complete = unknown.
         return [$event->withCompletedAt(Payload::instant($row['completed_at']))];
     }

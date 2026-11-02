@@ -65,7 +65,7 @@ final class LearnerRepository
     }
 
     /**
-     * Display names of LMS users of this scope, from core_user (Forma's user
+     * Display names of LMS users of this scope, from core_user (Tangerine365's user
      * table: firstname, lastname, userid stored as "/username"). Users
      * outside the scope or unknown are absent.
      *

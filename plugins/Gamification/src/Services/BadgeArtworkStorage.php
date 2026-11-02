@@ -5,14 +5,14 @@ namespace Plugin\Gamification\Services;
 use Plugin\Gamification\Catalog\CatalogException;
 
 /**
- * Badge artwork files, stored the Forma way: under the LMS files folder
+ * Badge artwork files, stored the Tangerine365 way: under the LMS files folder
  * (_files_, where core keeps course logos and other uploads, served as
  * static files with PHP execution disabled by files/.htaccess), in
  * files/appLms/gamification/badges/<tenant>/, one folder per tenant
  * ("main" for Enterprise / the main instance). The database keeps the path
  * relative to the files folder, like core's img_course.
  *
- * Only PNG, JPEG and WebP are accepted (no SVG: Forma has no SVG
+ * Only PNG, JPEG and WebP are accepted (no SVG: Tangerine365 has no SVG
  * sanitiser). An upload must pass every check:
  *   - a real HTTP upload (is_uploaded_file), no upload error;
  *   - at most MAX_BYTES; not empty;
@@ -23,7 +23,7 @@ use Plugin\Gamification\Catalog\CatalogException;
  *     the extension (a PHP or HTML file renamed .png is refused);
  *   - getimagesize() decodes it as that type, within MIN/MAX_DIMENSION;
  *   - no script / markup / PHP markers anywhere in the bytes (polyglots);
- *   - Forma's own Validator::isExecutableOrWebAppFile(), when available.
+ *   - Tangerine365's own Validator::isExecutableOrWebAppFile(), when available.
  * The stored file is then re-encoded with GD when GD supports the type
  * (dropping metadata and any trailing payload), under a generated name
  * "badge-<id>-<random>.<ext>": nothing from the client's file name is used.

@@ -3,7 +3,7 @@
 namespace Plugin\Gamification\Infrastructure;
 
 /**
- * Database access for the Gamification plugin, on top of Forma's own
+ * Database access for the Gamification plugin, on top of Tangerine365's own
  * connection (Tangerine365\db\DbConn and its Mysqli / Mssql drivers): the same
  * connection, the same transactions, no second connection architecture.
  *
@@ -20,7 +20,7 @@ namespace Plugin\Gamification\Infrastructure;
  * Values are never concatenated: every placeholder is rendered by SqlValue
  * rules as a literal that no driver rewrite can alter (see SqlValue). The
  * template itself may not contain string literals, quotes, comments, ";",
- * "?", "%", brackets or the constructs Forma's drivers rewrite, so no data
+ * "?", "%", brackets or the constructs Tangerine365's drivers rewrite, so no data
  * and no user input can reach the SQL text except through a placeholder.
  * Identifiers (tables, columns, aliases, ORDER BY) come from code:
  * tables are allow-listed, other identifiers are validated, and ORDER BY
@@ -48,7 +48,7 @@ final class Db
 
     /**
      * Core LMS tables the plugin may READ (never write), as {core_<name>}.
-     * The name is Forma's framework prefix (prefix_fw, "core" by default)
+     * The name is Tangerine365's framework prefix (prefix_fw, "core" by default)
      * plus the suffix, like core's own %adm_ token.
      */
     public const CORE_TABLES = ['core_setting' => 'setting', 'core_user' => 'user', 'core_domain_configs' => 'domain_configs'];
@@ -85,7 +85,7 @@ final class Db
 
     /**
      * Constructs a template may not contain: quoting and comments (no string
-     * literals in templates), statement separators, PDO placeholders, Forma's
+     * literals in templates), statement separators, PDO placeholders, Tangerine365's
      * %prefix tokens, and the functions/keywords the Mysqli / Mssql drivers
      * rewrite (translateQuery / correctQuery). Paging goes through select().
      */
@@ -107,7 +107,7 @@ final class Db
     private static ?\WeakMap $transactions = null;
 
     /**
-     * @param object $conn Forma DbConn driver (Tangerine365\db\drivers\Mysqli or Mssql)
+     * @param object $conn Tangerine365 DbConn driver (Tangerine365\db\drivers\Mysqli or Mssql)
      * @param string $driver self::MYSQL or self::MSSQL
      */
     public function __construct($conn, string $driver, TenantScope $scope)
@@ -121,7 +121,7 @@ final class Db
     }
 
     /**
-     * Db for the current LMS request: Forma's connection and the request's
+     * Db for the current LMS request: Tangerine365's connection and the request's
      * TenantScope. The one way runtime code obtains the database, so it is
      * where the installer invariant is enforced: it refuses when the schema
      * has not been verified for this plugin version (SchemaGuard).
@@ -138,7 +138,7 @@ final class Db
 
     /**
      * Db for trusted maintenance code without a request (the event outbox
-     * worker run from cron): Forma's connection, the same schema guard, and
+     * worker run from cron): Tangerine365's connection, the same schema guard, and
      * the Enterprise scope as a placeholder - such code works across tenants
      * only through the *AcrossTenants helpers on MAINTENANCE_TABLES, and
      * processes each row under its own tenant (withScope). Never use it for
@@ -494,7 +494,7 @@ final class Db
     /**
      * Runs $work in one database transaction and returns its result.
      *
-     * Forma's drivers cannot nest transactions (MySQL "START TRANSACTION"
+     * Tangerine365's drivers cannot nest transactions (MySQL "START TRANSACTION"
      * implicitly commits an open one; PDO sqlsrv refuses a second
      * beginTransaction), so there are no savepoints: a transaction() inside
      * another joins the outermost one. If an inner block throws, the whole

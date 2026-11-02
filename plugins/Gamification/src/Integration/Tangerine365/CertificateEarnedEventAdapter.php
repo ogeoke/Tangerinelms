@@ -18,7 +18,7 @@ use Plugin\Gamification\Repositories\LmsSourceRepository;
  * certificates in learning_aggregated_cert_assign (idUser, idCertificate,
  * idAssociation). A re-issue rewrites on_date and fires again.
  *
- * Both Forma events resolve to the persisted assignment and so to the SAME
+ * Both Tangerine365 events resolve to the persisted assignment and so to the SAME
  * occurrence: "course:<id_course>" or "association:<idAssociation>". A
  * re-issue, a regenerated file, or the second (Tiga) event of the same
  * issue are therefore duplicates; RuleEngine rewards one execution.
@@ -31,14 +31,14 @@ use Plugin\Gamification\Repositories\LmsSourceRepository;
  * assignment); the adapter maps it to the same occurrence only so that the
  * equivalence is tested.
  */
-final class CertificateEarnedEventAdapter implements FormaEventAdapter
+final class CertificateEarnedEventAdapter implements Tangerine365EventAdapter
 {
     public const FORMA_EVENT = 'lms.certificate_user.assigned';
     public const TIGA_EVENT = 'core.tiga.certificate_issued';
 
-    public function capture(string $formaEvent, array $args): array
+    public function capture(string $tangerine365Event, array $args): array
     {
-        if ($formaEvent === self::TIGA_EVENT) {
+        if ($tangerine365Event === self::TIGA_EVENT) {
             $userId = Payload::id($args['userIdst'] ?? null);
             $certificateId = Payload::id($args['certificateId'] ?? null);
             $courseId = Payload::id($args['courseId'] ?? null);

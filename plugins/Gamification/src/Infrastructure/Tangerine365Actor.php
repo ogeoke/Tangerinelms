@@ -12,13 +12,13 @@ use Plugin\Gamification\Events\Actor;
  *                                     event worker
  *   web request, authenticated user   that user: Tangerine365User::getCurrentUser(),
  *                                     logged in and not anonymous (the same
- *                                     facts FormaRequestContext gives
+ *                                     facts Tangerine365RequestContext gives
  *                                     RequestGuard)
  *   anything else                     unknown (anonymous session, REST call
- *                                     without a user session, Forma not
+ *                                     without a user session, Tangerine365 not
  *                                     loaded, an error reading it)
  */
-final class FormaActor
+final class Tangerine365Actor
 {
     public static function current(): Actor
     {

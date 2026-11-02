@@ -24,7 +24,7 @@ final class ProcessedEventRepository
     /**
      * Claims a receipt; returns its id, or null when the hash was already
      * claimed (by this tenant). A failed insert is resolved by re-reading
-     * the hash - Forma's MSSQL driver does not expose error codes.
+     * the hash - Tangerine365's MSSQL driver does not expose error codes.
      */
     public function claim(string $hash, string $eventName, int $userId, string $sourceType, ?string $sourceRef, ?int $ruleId, ?\DateTimeImmutable $occurredAt = null): ?int
     {

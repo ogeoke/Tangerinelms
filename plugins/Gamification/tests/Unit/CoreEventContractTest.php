@@ -5,10 +5,10 @@ namespace Plugin\Gamification\Tests\Unit;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The Forma domain-event contract the LMS integration relies on, checked on
- * the core source (Phase 4B made Forma raise its own events consistently;
- * see Docs/gamification-plan.md, "Forma core event changes"). These are
- * plain Forma events - nothing here may name Gamification.
+ * The Tangerine365 domain-event contract the LMS integration relies on, checked on
+ * the core source (Phase 4B made Tangerine365 raise its own events consistently;
+ * see Docs/gamification-plan.md, "Tangerine365 core event changes"). These are
+ * plain Tangerine365 events - nothing here may name Gamification.
  *
  *  - every INSERT of a course-user row raises lms.course_user.created, with
  *    the payload subscribeUserToCourse() uses;

@@ -8,7 +8,7 @@ use Plugin\Gamification\Repositories\LmsSourceRepository;
 /**
  * core.user.logged_in -> user.login
  *
- * Sources (one canonical Forma event, payload ['user' => Tangerine365User,
+ * Sources (one canonical Tangerine365 event, payload ['user' => Tangerine365User,
  * 'authenticated' => bool, 'method' => string]):
  *   lib/lib.authenticationmanager.php login()       password / social plugins, after
  *       saveUser() put the user in the session and wrote core_user.lastenter;
@@ -21,13 +21,13 @@ use Plugin\Gamification\Repositories\LmsSourceRepository;
  * factor. Page loads, token validation (REST), session restoration, OTP
  * requests and failed OTPs raise no event.
  *
- * Occurrence: "login:<lastenter as stored>" - the sign-in time Forma
+ * Occurrence: "login:<lastenter as stored>" - the sign-in time Tangerine365
  * persisted, so the password step and its OTP completion, or a redelivery,
  * resolve to one sign-in.
  */
-final class LoginEventAdapter implements FormaEventAdapter
+final class LoginEventAdapter implements Tangerine365EventAdapter
 {
-    public function capture(string $formaEvent, array $args): array
+    public function capture(string $tangerine365Event, array $args): array
     {
         $user = $args['user'] ?? null;
         if (!is_object($user) || !method_exists($user, 'getIdSt')) {

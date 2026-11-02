@@ -4,7 +4,7 @@
  * PHPUnit bootstrap for the LMS Gamification plugin tests.
  * Setup, commands and the database matrix: plugins/Gamification/tests/README.md
  *
- * Database integration tests run through Forma's real DbConn drivers and are
+ * Database integration tests run through Tangerine365's real DbConn drivers and are
  * configured by environment variables; without them they are reported as
  * skipped, never as passed:
  *   GMF_TEST_MYSQL="host=127.0.0.1;port=3306;user=root;password=..."   (ext-mysqli)
@@ -15,7 +15,7 @@
 
 require_once dirname(__DIR__) . '/src/bootstrap.php';
 
-// Forma's own safe file deletion (used by the artwork and reward image storage) is a plain class: load it for the unit tests.
+// Tangerine365's own safe file deletion (used by the artwork and reward image storage) is a plain class: load it for the unit tests.
 if (!class_exists('Tangerine365\\lib\\Helpers\\SafeFile') && is_file(dirname(__DIR__, 3) . '/lib/Helpers/SafeFile.php')) {
     require_once dirname(__DIR__, 3) . '/lib/Helpers/SafeFile.php';
 }

@@ -15,7 +15,7 @@ use PHPUnit\Framework\TestCase;
  *  - the seeder runs only from install/activate, the event worker and the
  *    CLI - never from a page request (the admin pages read the status);
  *  - the listener writes the marker only: no transaction, no seeding;
- *  - Forma's admin UI and REST API both create tenants through
+ *  - Tangerine365's admin UI and REST API both create tenants through
  *    TenantHelper::createTenant(), which raises core.tenant.created inside
  *    its transaction, before the commit (read-only check of core).
  */
@@ -121,7 +121,7 @@ final class DefaultsLifecycleArchitectureTest extends TestCase
             self::code('plugins/Gamification/Event.php'));
     }
 
-    public function testFormaAdminAndApiCreateTenantsThroughTheTransactionThatRaisesTheEvent(): void
+    public function testTangerine365AdminAndApiCreateTenantsThroughTheTransactionThatRaisesTheEvent(): void
     {
         $helper = self::code('multitenancy/TenantHelper.php');
         $create = self::body($helper, 'createTenant');

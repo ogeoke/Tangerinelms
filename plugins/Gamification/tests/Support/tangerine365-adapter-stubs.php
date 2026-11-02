@@ -1,9 +1,9 @@
 <?php
 
 /*
- * Recording stand-ins for the Forma classes/functions the production adapters
- * (FormaRequestContext, FormaTenantEnvironment) call. Loaded only inside the
- * separate process of FormaAdaptersTest.
+ * Recording stand-ins for the Tangerine365 classes/functions the production adapters
+ * (Tangerine365RequestContext, Tangerine365TenantEnvironment) call. Loaded only inside the
+ * separate process of Tangerine365AdaptersTest.
  */
 
 namespace Tangerine365\lib {

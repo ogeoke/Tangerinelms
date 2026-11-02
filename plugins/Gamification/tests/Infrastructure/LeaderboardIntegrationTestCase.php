@@ -207,7 +207,7 @@ abstract class LeaderboardIntegrationTestCase extends M7IntegrationTestCase
             $this->assertSame([808, 807, 806, 805, 804, 803, 802, 801], $ids('all'));
             $this->assertSame([808, 807, 806, 805, 804, 803, 801], $ids('month'), 'month: from its exact start, not a second before');
             $this->assertSame([807, 806, 805, 803], $ids('week'), 'week: Monday 00:00 to the next Monday 00:00 across the DST change (167 h)');
-            // The same instants on a database whose clock runs at UTC+05:00 (Forma without set_mysql_tz on a non-UTC server).
+            // The same instants on a database whose clock runs at UTC+05:00 (Tangerine365 without set_mysql_tz on a non-UTC server).
             if (self::$connection->kind === 'mysql') {
                 [$t2, $v] = $this->board([0, 0, 0, 0, 0, 0, 0, 0]);
                 self::sql("SET time_zone = '+05:00'");

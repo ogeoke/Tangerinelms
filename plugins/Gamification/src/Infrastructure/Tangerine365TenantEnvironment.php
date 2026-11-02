@@ -8,7 +8,7 @@ namespace Plugin\Gamification\Infrastructure;
  * Tangerine365User loads from core_user.tenant_id at sign-in. No second tenant
  * detection system is introduced.
  */
-final class FormaTenantEnvironment implements TenantEnvironment
+final class Tangerine365TenantEnvironment implements TenantEnvironment
 {
     public function isCloudInstance(): bool
     {

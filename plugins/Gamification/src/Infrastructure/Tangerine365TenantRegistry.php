@@ -12,7 +12,7 @@ namespace Plugin\Gamification\Infrastructure;
  * command-line boot does not load core's legacy sql_query() helpers.
  * No second tenant registry is introduced.
  */
-final class FormaTenantRegistry implements TenantRegistry
+final class Tangerine365TenantRegistry implements TenantRegistry
 {
     private Db $db;
 

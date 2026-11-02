@@ -37,22 +37,22 @@ use Plugin\Gamification\Repositories\LmsSourceRepository;
  * every dispatch about one attempt, new for the next attempt.
  *
  * test.completed for every ended attempt. test.passed ONLY when the pass is
- * established from the persisted server state, as Forma decides it, on
- * Forma's effective score (score + bonus_score, as lib.test.php and the
+ * established from the persisted server state, as Tangerine365 decides it, on
+ * Tangerine365's effective score (score + bonus_score, as lib.test.php and the
  * reports compute it): score_status 'passed', or 'valid' with the effective
  * score >= the test's point_required. 'not_passed' is not a pass;
  * 'not_checked' (manual correction pending) and anything that cannot be
  * decided emit test.completed only. score is the effective score, set only
  * for percentage tests (point_type 1, 0-100).
  */
-final class TestCompletionEventAdapter implements FormaEventAdapter
+final class TestCompletionEventAdapter implements Tangerine365EventAdapter
 {
     public const ENDED = ['valid', 'not_checked', 'passed', 'not_passed'];
     public const CORRECTION_EVENT = 'lms.lo_user.updated';
 
-    public function capture(string $formaEvent, array $args): array
+    public function capture(string $tangerine365Event, array $args): array
     {
-        if ($formaEvent === self::CORRECTION_EVENT) {
+        if ($tangerine365Event === self::CORRECTION_EVENT) {
             $data = $args['new_data'] ?? null;
             if (($args['object_type'] ?? null) !== 'test' || ($args['environment'] ?? null) !== 'course_lo' || !is_array($data) || ($data['status'] ?? null) !== 'passed') {
                 return [];
@@ -98,13 +98,13 @@ final class TestCompletionEventAdapter implements FormaEventAdapter
         return $events;
     }
 
-    /** Forma's effective score: score + bonus_score (null when there is no score). */
+    /** Tangerine365's effective score: score + bonus_score (null when there is no score). */
     public static function effectiveScore(array $attempt): ?float
     {
         return $attempt['score'] === null ? null : $attempt['score'] + ($attempt['bonus_score'] ?? 0.0);
     }
 
-    /** Forma's own pass decision on the saved attempt; false when it cannot be established. */
+    /** Tangerine365's own pass decision on the saved attempt; false when it cannot be established. */
     public static function passed(array $attempt): bool
     {
         if ($attempt['score_status'] === 'passed') {

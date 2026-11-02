@@ -371,7 +371,7 @@ class GamificationLmsController extends LmsController
                     $this->json(200, ['ok' => true, 'quiz' => $started['quiz']]);
                 }
                 try {
-                    $result = $service->submit($quizId, $this->userId(), \Plugin\Gamification\Quizzes\QuizRun::fromArray($this->quizRun($quizId)), $input->raw()['answers'] ?? null, \Plugin\Gamification\Infrastructure\FormaActor::current());
+                    $result = $service->submit($quizId, $this->userId(), \Plugin\Gamification\Quizzes\QuizRun::fromArray($this->quizRun($quizId)), $input->raw()['answers'] ?? null, \Plugin\Gamification\Infrastructure\Tangerine365Actor::current());
                 } catch (\Plugin\Gamification\Catalog\CatalogException $e) {
                     if ($e->getMessage() !== \Plugin\Gamification\Services\QuizAttemptService::EXPIRED) {
                         throw $e;

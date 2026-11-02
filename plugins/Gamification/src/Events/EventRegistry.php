@@ -6,7 +6,7 @@ namespace Plugin\Gamification\Events;
  * THE normalized Gamification event vocabulary - the single authority for
  * event names, what identifies an occurrence, which typed fields an event
  * carries, which of them rules may test, and (for documentation of the
- * future listeners) which Forma event is the source. NormalizedEvent,
+ * future listeners) which Tangerine365 event is the source. NormalizedEvent,
  * rule validation, the ConditionEvaluator and the Rule Builder's event /
  * field / operator options all read it; nothing else lists events.
  *
@@ -17,7 +17,7 @@ namespace Plugin\Gamification\Events;
  *               of the occurrence identity that makes a repeat distinct
  *               (a test attempt id, a login session id, ...)
  *   trigger     selectable as a rule trigger
- *   emitter     who will create it: the Forma event a Phase 4 listener
+ *   emitter     who will create it: the Tangerine365 event a Phase 4 listener
  *               maps, or the plugin service that will emit it
  *   fields      name => [type, label, required, condition (usable in rule
  *               conditions), extra (min / max / options)]
@@ -60,7 +60,7 @@ final class EventRegistry
         'lte' => ['label' => 'less than or equal', 'phrase' => 'is at most'],
     ];
 
-    /** Forma learning object types (learning_organization.objectType). */
+    /** Tangerine365 learning object types (learning_organization.objectType). */
     private const LO_TYPES = ['scormorg' => 'SCORM package', 'tincan' => 'xAPI / TinCan', 'test' => 'Test', 'poll' => 'Survey', 'item' => 'File', 'htmlpage' => 'HTML page', 'link' => 'Link', 'video' => 'Video', 'faq' => 'FAQ', 'glossary' => 'Glossary'];
 
     private const POLL_TYPES = ['single_choice' => 'Single choice', 'multiple_choice' => 'Multiple answers', 'rating_scale' => 'Rating scale'];
@@ -72,8 +72,8 @@ final class EventRegistry
             'label' => 'User Login', 'icon' => 'log-in', 'category' => 'Login',
             'description' => 'Triggered when a learner signs in to the LMS.', 'phrase' => 'a learner signs in',
             'source' => ['login', null], 'occurrence' => 'required', 'trigger' => true,
-            'occurrence_help' => 'The sign-in (Forma has no login id; the adapter uses core_user.lastenter, "login:<YmdHis>").',
-            'emitter' => 'Forma: core.user.logged_in (lib.authenticationmanager.php)',
+            'occurrence_help' => 'The sign-in (Tangerine365 has no login id; the adapter uses core_user.lastenter, "login:<YmdHis>").',
+            'emitter' => 'Tangerine365: core.user.logged_in (lib.authenticationmanager.php)',
             'fields' => [],
         ],
         'course.enrolled' => [
@@ -81,15 +81,15 @@ final class EventRegistry
             'description' => 'Triggered when a learner is enrolled in a course.', 'phrase' => 'a learner is enrolled in a course',
             'source' => ['course', 'course_id'], 'occurrence' => 'optional', 'trigger' => true,
             'occurrence_help' => 'The enrolment date ("enrolled:<YmdHis>"): a re-enrolment after removal is a new occurrence.',
-            'emitter' => 'Forma: lms.course_user.created (lib.subscribe.php)',
+            'emitter' => 'Tangerine365: lms.course_user.created (lib.subscribe.php)',
             'fields' => self::COURSE,
         ],
         'course.completed' => [
             'label' => 'Course Completed', 'icon' => 'book-open', 'category' => 'Course',
             'description' => 'Triggered when a learner completes a course.', 'phrase' => 'a learner completes a course',
             'source' => ['course', 'course_id'], 'occurrence' => 'optional', 'trigger' => true,
-            'occurrence_help' => 'The persisted completion date ("completed:<YmdHis>"; empty when Forma stored none).',
-            'emitter' => 'Forma: lms.course_user.updated setting status 2 = completed (lib.stats.php, lib.subscribe.php)',
+            'occurrence_help' => 'The persisted completion date ("completed:<YmdHis>"; empty when Tangerine365 stored none).',
+            'emitter' => 'Tangerine365: lms.course_user.updated setting status 2 = completed (lib.stats.php, lib.subscribe.php)',
             'fields' => self::COURSE,
         ],
         'lo.completed' => [
@@ -97,7 +97,7 @@ final class EventRegistry
             'description' => 'Triggered when a learner completes a learning object inside a course.', 'phrase' => 'a learner completes a learning object',
             'source' => ['lo', 'lo_id'], 'occurrence' => 'optional', 'trigger' => true,
             'occurrence_help' => 'The LO tracking row ("track:<idTrack>"), one per learner and learning object.',
-            'emitter' => 'Forma: lms.lo_user.updated with a completed / passed status (class.module/track.object.php)',
+            'emitter' => 'Tangerine365: lms.lo_user.updated with a completed / passed status (class.module/track.object.php)',
             'fields' => [
                 'lo_id' => [self::IDENTIFIER, 'Learning object ID', true, true, []],
                 'course_id' => [self::IDENTIFIER, 'Course ID', true, true, []],
@@ -109,7 +109,7 @@ final class EventRegistry
             'description' => 'Triggered when a learner finishes a course test, whether they pass or not.', 'phrase' => 'a learner completes a test',
             'source' => ['test', 'test_id'], 'occurrence' => 'required', 'trigger' => true,
             'occurrence_help' => 'The test attempt ("track:<idTrack>:attempt:<n>").',
-            'emitter' => 'Forma: lms.test.complete (modules/test/do.test.php)',
+            'emitter' => 'Tangerine365: lms.test.complete (modules/test/do.test.php)',
             'fields' => [
                 'test_id' => [self::IDENTIFIER, 'Test ID', true, true, []],
                 'course_id' => [self::IDENTIFIER, 'Course ID', false, true, []],
@@ -122,7 +122,7 @@ final class EventRegistry
             'description' => 'Triggered when a learner passes a course test.', 'phrase' => 'a learner passes a test',
             'source' => ['test', 'test_id'], 'occurrence' => 'required', 'trigger' => true,
             'occurrence_help' => 'The test attempt ("track:<idTrack>:attempt:<n>").',
-            'emitter' => 'Forma: lms.test.complete when the saved attempt passed (score_status passed, or valid with score >= the pass mark)',
+            'emitter' => 'Tangerine365: lms.test.complete when the saved attempt passed (score_status passed, or valid with score >= the pass mark)',
             'fields' => [
                 'test_id' => [self::IDENTIFIER, 'Test ID', true, true, []],
                 'course_id' => [self::IDENTIFIER, 'Course ID', false, true, []],
@@ -135,7 +135,7 @@ final class EventRegistry
             'description' => 'Triggered when a learner is issued a certificate.', 'phrase' => 'a learner earns a certificate',
             'source' => ['certificate', 'certificate_id'], 'occurrence' => 'optional', 'trigger' => true,
             'occurrence_help' => 'The course ("course:<id>") or course path association ("association:<id>") it was issued for.',
-            'emitter' => 'Forma: lms.certificate_user.assigned (lib.certificate.php)',
+            'emitter' => 'Tangerine365: lms.certificate_user.assigned (lib.certificate.php)',
             'fields' => [
                 'certificate_id' => [self::IDENTIFIER, 'Certificate ID', true, true, []],
                 'course_id' => [self::IDENTIFIER, 'Course ID', false, true, []],
@@ -145,7 +145,7 @@ final class EventRegistry
             'label' => 'Competency Earned', 'icon' => 'graduation-cap', 'category' => 'Other',
             'description' => 'Triggered when a competency is assigned to a learner.', 'phrase' => 'a learner earns a competency',
             'source' => ['competency', 'competency_id'], 'occurrence' => 'none', 'trigger' => true,
-            'emitter' => 'Forma: core.competence_user.assigned (CompetencesAdm.php; one call lists several users)',
+            'emitter' => 'Tangerine365: core.competence_user.assigned (CompetencesAdm.php; one call lists several users)',
             'fields' => ['competency_id' => [self::IDENTIFIER, 'Competency ID', true, true, []]],
         ],
         'poll.completed' => [
@@ -286,7 +286,7 @@ final class EventRegistry
         return $events;
     }
 
-    /** Documentation rows: event => Forma / plugin emitter (for the plan and admins). */
+    /** Documentation rows: event => Tangerine365 / plugin emitter (for the plan and admins). */
     public static function emitters(): array
     {
         return array_map(static fn($d) => $d['emitter'], self::DEFINITIONS);

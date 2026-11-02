@@ -176,7 +176,7 @@ $hpAchievements = count($hp['legacy']['achievements']);
 ?>
 <section class="gmf-card gmf-settings__card gmf-settings__card--historical" aria-labelledby="gmf-set-historical">
     <div class="gmf-card__header"><div><h3 id="gmf-set-historical">Historical completion protection</h3>
-        <p>Rules and achievements reward only learning completed after they became active. Forma reporting an old completion again (a re-opened learning object, a re-saved course) earns nothing.</p></div></div>
+        <p>Rules and achievements reward only learning completed after they became active. Tangerine365 reporting an old completion again (a re-opened learning object, a re-saved course) earns nothing.</p></div></div>
     <?php if ($hp['outcome'] === 'done'): ?>
         <p class="gmf-callout gmf-callout--success" role="status">Protection is now on for <?= (int)$hp['rules'] ?> rule<?= $hp['rules'] === 1 ? '' : 's' ?> and <?= (int)$hp['achievements'] ?> achievement<?= $hp['achievements'] === 1 ? '' : 's' ?>. The change is recorded in the audit log.</p>
     <?php elseif ($hp['outcome'] === 'confirm'): ?>

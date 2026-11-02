@@ -8,7 +8,7 @@ namespace Plugin\Gamification\Events;
  * (NormalizedEvent::userId()).
  *
  * Captured on the server at the moment the event is raised, never from the
- * request (Infrastructure\FormaActor::current()): the authenticated Forma
+ * request (Infrastructure\Tangerine365Actor::current()): the authenticated Tangerine365
  * session user (Tangerine365User, the same source RequestGuard trusts), the command
  * line (an import, a scheduled task, the event worker), or unknown. It never carries a tenant: the event's tenant
  * stays the TenantScope captured with it.

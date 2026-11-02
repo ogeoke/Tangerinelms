@@ -2,7 +2,7 @@
 
 namespace Plugin\Gamification\Integration\Tangerine365;
 
-/** Small, strict readers for Forma event payload values (untyped arrays). */
+/** Small, strict readers for Tangerine365 event payload values (untyped arrays). */
 final class Payload
 {
     /** A positive id from an int or a digit string; 0 when absent or anything else. */
@@ -38,23 +38,23 @@ final class Payload
     }
 
     /**
-     * A persisted Forma date as an occurrence part, verbatim: 'Y-m-d H:i:s' -> 'YmdHis'.
+     * A persisted Tangerine365 date as an occurrence part, verbatim: 'Y-m-d H:i:s' -> 'YmdHis'.
      * No timezone conversion - it identifies the stored value, it is not an instant
-     * (Forma writes these with PHP date() or the database's NOW()).
+     * (Tangerine365 writes these with PHP date() or the database's NOW()).
      */
-    public static function stamp(string $formaDateTime): string
+    public static function stamp(string $tangerine365DateTime): string
     {
-        return preg_replace('/\D/', '', substr($formaDateTime, 0, 19));
+        return preg_replace('/\D/', '', substr($tangerine365DateTime, 0, 19));
     }
 
     /**
-     * A persisted Forma date ('Y-m-d H:i:s', LMS local time) as an instant -
+     * A persisted Tangerine365 date ('Y-m-d H:i:s', LMS local time) as an instant -
      * the ORIGINAL time of an activity (NormalizedEvent::withCompletedAt).
-     * null when Forma stored none (or an unusable value): never guessed.
+     * null when Tangerine365 stored none (or an unusable value): never guessed.
      */
-    public static function instant(?string $formaDateTime): ?\DateTimeImmutable
+    public static function instant(?string $tangerine365DateTime): ?\DateTimeImmutable
     {
-        $value = $formaDateTime === null ? null : self::dateTime(substr(trim($formaDateTime), 0, 19));
+        $value = $tangerine365DateTime === null ? null : self::dateTime(substr(trim($tangerine365DateTime), 0, 19));
         if ($value === null) {
             return null;
         }

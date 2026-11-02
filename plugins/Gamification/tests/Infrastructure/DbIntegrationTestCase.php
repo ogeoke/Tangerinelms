@@ -7,13 +7,13 @@ use Plugin\Gamification\Infrastructure\Db;
 use Plugin\Gamification\Infrastructure\DbException;
 use Plugin\Gamification\Infrastructure\SqlValue;
 use Plugin\Gamification\Infrastructure\TenantScope;
-use Plugin\Gamification\Tests\Support\FormaDriverDatabase;
+use Plugin\Gamification\Tests\Support\Tangerine365DriverDatabase;
 use Plugin\Gamification\Tests\Support\SchemaSetup;
 use Plugin\Gamification\Tests\Support\SqlFile;
 use Plugin\Gamification\Tests\Support\TestConnection;
 
 /**
- * Db against a real server through Forma's own driver (including its query
+ * Db against a real server through Tangerine365's own driver (including its query
  * rewriting), on a freshly installed Gamification schema. Fixtures:
  * Tenant A = 101, Tenant B = 202, Enterprise = NULL.
  */

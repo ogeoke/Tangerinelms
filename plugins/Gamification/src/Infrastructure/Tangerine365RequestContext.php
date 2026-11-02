@@ -3,12 +3,12 @@
 namespace Plugin\Gamification\Infrastructure;
 
 /**
- * RequestContext backed by Forma's own facilities:
+ * RequestContext backed by Tangerine365's own facilities:
  * - user: Tangerine365\lib\Tangerine365User::getCurrentUser()
  * - ACL:  checkPerm($token, true, 'gamification', 'framework'), i.e. the
  *         /framework/admin/gamification/{view,manage} roles the plugin
  *         registers in Plugin::install()
- * - CSRF: Forma's per-session signature "mdsign" (Util::getSignature()),
+ * - CSRF: Tangerine365's per-session signature "mdsign" (Util::getSignature()),
  *         sent as the authentic_request field or the X-Signature header
  *         (the same two places Util::checkSignature() reads).
  *
@@ -16,7 +16,7 @@ namespace Plugin\Gamification\Infrastructure;
  * redirects non-AJAX requests and lets an invalid AJAX request continue;
  * RequestGuard compares the same token itself and always rejects.
  */
-final class FormaRequestContext implements RequestContext
+final class Tangerine365RequestContext implements RequestContext
 {
     public function method(): string
     {
@@ -56,29 +56,29 @@ final class FormaRequestContext implements RequestContext
     /**
      * The POST body as the browser sent it.
      *
-     * Contract (Forma's FilterInput::clean_input_data(), boot step
+     * Contract (Tangerine365's FilterInput::clean_input_data(), boot step
      * BOOT_INPUT "filteringInput", logged as "Sanitize the input."): every
-     * POST scalar goes through addslashes() exactly once, for Forma's own
+     * POST scalar goes through addslashes() exactly once, for Tangerine365's own
      * legacy SQL. The plugin binds every value as a typed parameter, so the
      * escaping is reversed here - stripslashes() is the exact inverse of
      * addslashes(), so a backslash the learner or admin typed (escaped to two
-     * by Forma) comes back as one. Only when Forma actually ran that step: if
+     * by Tangerine365) comes back as one. Only when Tangerine365 actually ran that step: if
      * a request did not pass through it, the values are taken as they are
      * and no genuine backslash is lost.
      */
     public function body(): array
     {
-        return self::fromForma($_POST, self::formaEscapedInput());
+        return self::fromTangerine365($_POST, self::tangerine365EscapedInput());
     }
 
-    /** Whether Forma's input filter ran for this request (Boot logs the step). */
-    public static function formaEscapedInput(): bool
+    /** Whether Tangerine365's input filter ran for this request (Boot logs the step). */
+    public static function tangerine365EscapedInput(): bool
     {
         return class_exists('\\Boot', false) && in_array('Sanitize the input.', (array)\Boot::$log_array, true);
     }
 
-    /** The request values as submitted: Forma's addslashes() undone once, when it was applied. */
-    public static function fromForma(array $post, bool $escaped): array
+    /** The request values as submitted: Tangerine365's addslashes() undone once, when it was applied. */
+    public static function fromTangerine365(array $post, bool $escaped): array
     {
         return $escaped ? self::unslash($post) : $post;
     }

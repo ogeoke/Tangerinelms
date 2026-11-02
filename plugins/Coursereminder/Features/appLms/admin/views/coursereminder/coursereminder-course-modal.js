@@ -104,18 +104,12 @@ $(function () {
 
         $panel.find('[name=interval_id]').val(intervalId);
         $panel.find('[name=ireminder_type]').val(type);
-        $('#cr_interval_type').val(type).prop('disabled', intervalId !== '');
         $('#cr_days').val($button.attr('data-days') || 0);
         $('#cr_hours').val($button.attr('data-hours') || 0);
         $('#cr_minutes').val($button.attr('data-mins') || 0);
         $('#cr_interval_title').text(intervalId ? 'Edit interval' : 'Add interval');
         $('#cr_interval_error').prop('hidden', true);
         $panel.prop('hidden', false);
-    });
-
-    // a disabled select is not sent, so its value goes to the hidden field
-    $modal.on('change', '#cr_interval_type', function () {
-        $('#cr_interval_form').find('[name=ireminder_type]').val($(this).val());
     });
 
     $modal.on('click', '[data-cr-cancel]', function () {

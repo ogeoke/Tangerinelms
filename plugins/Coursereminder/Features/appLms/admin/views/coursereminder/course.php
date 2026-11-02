@@ -89,14 +89,6 @@ $ajax = 'ajax.adm_server.php?r=alms/coursereminder/';
                 <input type="hidden" name="course_id" value="<?php echo $courseId; ?>">
                 <input type="hidden" name="interval_id" value="">
                 <input type="hidden" name="ireminder_type" value="course_login">
-                <div class="form-group">
-                    <label for="cr_interval_type">Reminder type</label>
-                    <select class="form-control" id="cr_interval_type">
-                        <option value="course_login">Course Login Reminder</option>
-                        <option value="course_start">Course Start Reminder</option>
-                        <option value="course_end">Course End Reminder</option>
-                    </select>
-                </div>
                 <div class="row">
                     <div class="form-group col">
                         <label for="cr_days">Days</label>

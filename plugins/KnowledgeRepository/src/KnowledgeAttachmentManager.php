@@ -75,8 +75,15 @@ class KnowledgeAttachmentManager
     public function upload(array $file, int $itemId, int $contentId = 0, string $profile = 'file'): array
     {
         $isVideo = $profile === 'video';
-        if ($itemId <= 0 || $this->service->getItem($itemId) === null) {
+        // only knowledge the uploader may change (never another tenant's, nor global knowledge for a tenant)
+        if ($itemId <= 0 || $this->service->getWritableItem($itemId) === null) {
             return ['ok' => false, 'errors' => ['Knowledge item not found'], 'attachment' => null];
+        }
+        if ($contentId > 0) {
+            $content = $this->service->getWritableContent($contentId);
+            if ($content === null || (int)$content['knowledge_item_id'] !== $itemId) {
+                return ['ok' => false, 'errors' => ['Content block not found.'], 'attachment' => null];
+            }
         }
 
         $uploadError = (int)($file['error'] ?? UPLOAD_ERR_NO_FILE);
@@ -137,6 +144,7 @@ class KnowledgeAttachmentManager
             if (!is_dir($localDirectory) && !@mkdir($localDirectory, 0775, true) && !is_dir($localDirectory)) {
                 return ['ok' => false, 'errors' => ['The upload directory could not be created.'], 'attachment' => null];
             }
+            self::protectStorage();
             if (!is_writable($localDirectory)) {
                 return ['ok' => false, 'errors' => ['The upload directory is not writable.'], 'attachment' => null];
             }
@@ -177,6 +185,18 @@ class KnowledgeAttachmentManager
             'errors' => [],
             'attachment' => $this->service->getAttachment($attachmentId),
         ];
+    }
+
+    /**
+     * Files are only ever served through the controllers, which check the item (and so its tenant) first: deny
+     * direct web access to the storage folder, the way other protected folders under files/ do.
+     */
+    public static function protectStorage(): void
+    {
+        $base = rtrim(_files_, '/\\') . self::BASE_STORAGE_PATH;
+        if (is_dir($base) && !is_file($base . '/.htaccess')) {
+            @file_put_contents($base . '/.htaccess', "deny from all\n");
+        }
     }
 
     public function getEffectiveVideoMaxSize(): int
@@ -251,9 +271,10 @@ class KnowledgeAttachmentManager
 
                 return;
             }
-            $fullPath = rtrim(_files_, '/\\') . $directory . '/' . $storedName;
-            if (is_file($fullPath)) {
-                @unlink($fullPath);
+            $realBase = realpath(_files_ . self::BASE_STORAGE_PATH);
+            $realPath = realpath(rtrim(_files_, '/\\') . $directory . '/' . $storedName);
+            if ($realPath !== false && $realBase !== false && strpos($realPath, $realBase) === 0 && is_file($realPath)) {
+                \Tangerine365\lib\Helpers\SafeFile::delete($realPath);
             }
         } catch (\Throwable $e) {
             // Cleanup is best-effort; the original attachment remains intact.
@@ -282,7 +303,7 @@ class KnowledgeAttachmentManager
                 $realBase = realpath(_files_ . self::BASE_STORAGE_PATH);
                 $realPath = realpath($fullPath);
                 if ($realPath !== false && $realBase !== false && strpos($realPath, $realBase) === 0 && is_file($realPath)) {
-                    @unlink($realPath);
+                    \Tangerine365\lib\Helpers\SafeFile::delete($realPath);
                 }
             }
         } catch (\Throwable $e) {

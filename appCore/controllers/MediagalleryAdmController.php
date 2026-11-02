@@ -159,15 +159,37 @@ class MediagalleryAdmController extends AdmController
             }
         }
 
+        $auditContext = [
+            'Media Type' => $type,
+            'File Name' => $fname,
+            'File Size' => !empty($size) ? $size . ' bytes' : null,
+            'Media URL' => !empty($media_url) ? (parse_url($media_url, PHP_URL_HOST) . parse_url($media_url, PHP_URL_PATH)) : null,
+        ];
         if ($error) {
             $msg = ['class' => 'danger', 'text' => $error];
+            \Tangerine365\lib\Audit\AuditLog::record('Media Upload', [
+                'summary' => 'Media upload failed',
+                'result' => \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+                'event_type' => 'media.uploaded',
+                'category' => 'media',
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('media', null, $fname, ['label' => 'Media']),
+                'context' => $auditContext + ['Reason' => $error],
+            ]);
         } else {
             $qtxt = 'INSERT INTO ' . $GLOBALS['prefix_fw'] . '_user_file ';
             $qtxt .= ' ( user_idst, type, fname, real_fname, media_url, size, uldate ) VALUES ';
             $qtxt .= " ($user_id, '$type', '$fname', '" . sanitizeData($real_fname) . "', '$media_url', '$size', NOW())";
             sql_query($qtxt);
+            $mediaId = sql_insert_id();
 
             $msg = ['class' => 'success', 'text' => 'Media loaded successfully'];
+            \Tangerine365\lib\Audit\AuditLog::record('Media Upload', [
+                'summary' => 'Media uploaded to the media gallery',
+                'event_type' => 'media.uploaded',
+                'category' => 'media',
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('media', $mediaId, $fname, ['label' => 'Media']),
+                'context' => $auditContext,
+            ]);
         }
 
         return $this->show($type, $msg, $fromTinymce);
@@ -206,6 +228,15 @@ class MediagalleryAdmController extends AdmController
                 @unlink($file);
                 $qtxt = 'DELETE FROM ' . $GLOBALS['prefix_fw'] . "_user_file WHERE user_idst='" . $user_id . "' AND id = $id";
                 $q = sql_query($qtxt);
+
+                \Tangerine365\lib\Audit\AuditLog::record('Media Deletion', [
+                    'summary' => 'Media removed from the media gallery',
+                    'result' => $q ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+                    'event_type' => 'media.deleted',
+                    'category' => 'media',
+                    'resource' => \Tangerine365\lib\Audit\AuditLog::resource('media', $row['id'], $row['fname'], ['label' => 'Media']),
+                    'context' => ['Media Type' => $row['type'] ?? null],
+                ]);
             }
         }
 

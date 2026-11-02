@@ -284,6 +284,7 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
                 WHERE idFaq = {$idFaq}
             ");
         }
+        \Tangerine365\lib\Audit\AuditLog::recordLearningObject('FAQ Reorder', 'FAQ moved ' . $direction . ' in FAQ category', 'learning_object.moved', 'faq', $idCategory, null, ['context' => ['FAQ ID' => $idFaq]]);
         Util::jump_to("index.php?modname=faq&op=modfaqgui&idCategory={$idCategory}&back_url={$back_coded}");
     }
 

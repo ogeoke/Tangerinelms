@@ -114,7 +114,7 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
 
             if (!$error) {
                 $path = '/' . _folder_lms_ . '/' . Tangerine365\lib\Get::sett('pathlesson');
-                $savefile = ($idCourse ?? '0') . '_' . random_int(0, 100) . '_' . time() . '_' . $file['name'];
+                $savefile = ($idCourse ?? '0') . '_' . random_int(0, 100) . '_' . time() . '_' . sanitize_filename($file['name']);
                 $savefile = str_replace("'", "\'", $savefile); //Patch file con apostrofo
                 $strategy = UploadStrategyFactory::getStrategy();
                 if ($strategy instanceof LocalUploadStrategy && file_exists(_files_ . $path . $savefile)) {
@@ -143,6 +143,11 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
                 }
                 list($idLesson) = sql_fetch_row(sql_query('SELECT LAST_INSERT_ID()'));
                 $idLessons[] = $idLesson;
+
+                \Tangerine365\lib\Audit\AuditLog::recordLearningObject('File Learning Object Creation', empty($response['errors']['files'][$fileIndex]) ? 'File uploaded' : 'File upload failed', 'learning_object.created', 'item', $idLesson, $fileItem['title'], [
+                    'result' => empty($response['errors']['files'][$fileIndex]) ? 'success' : 'failed',
+                    'context' => ['File Name' => $file['name'], 'File Size' => ($file['size'] ?? 0) . ' bytes'],
+                ]);
             }
         }
 
@@ -280,7 +285,7 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
 
                 if (!$error) {
                     $path = '/' . _folder_lms_ . '/' . Tangerine365\lib\Get::sett('pathlesson');
-                    $savefile = ($idCourse ?? '0') . '_' . random_int(0, 100) . '_' . time() . '_' . $file['name'];
+                    $savefile = ($idCourse ?? '0') . '_' . random_int(0, 100) . '_' . time() . '_' . sanitize_filename($file['name']);
                     $savefile = str_replace("'", "\'", $savefile); //Patch file con apostrofo
                     $strategy = UploadStrategyFactory::getStrategy();
                     if ($strategy instanceof LocalUploadStrategy && file_exists(_files_ . $path . $savefile)) {
@@ -308,6 +313,11 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
                     if (isset($idCourse) && defined('LMS')) {
                         $GLOBALS['course_descriptor']->addFileToUsedSpace(_files_ . $path . $savefile);
                     }
+
+                    \Tangerine365\lib\Audit\AuditLog::recordLearningObject('File Learning Object Update', empty($response['errors']['files'][$fileIndex]) ? 'File replaced' : 'File replacement failed', 'learning_object.updated', 'item', $idLesson, $fileItem['title'], [
+                        'result' => empty($response['errors']['files'][$fileIndex]) ? 'success' : 'failed',
+                        'context' => ['File Name' => $file['name'], 'File Size' => ($file['size'] ?? 0) . ' bytes'],
+                    ]);
                 }
             }
         } else {
@@ -316,6 +326,8 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
 
             if (!sql_query($update_query)) {
                 $response['errors'][] = Lang::t('_FILE_OPERATION_FAILURE', 'item');
+            } else {
+                \Tangerine365\lib\Audit\AuditLog::recordLearningObject('File Learning Object Update', 'File title/description updated', 'learning_object.updated', 'item', (int) $idLesson, $title);
             }
             $back_url = Tangerine365\lib\Get::site_url() . _folder_lms_ . '/' . $back_url;
         }

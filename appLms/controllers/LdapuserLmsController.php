@@ -78,8 +78,13 @@ class LdapuserLmsController extends LmsController
     public function register()
     {
         $redirection = _homepage_;
+        // Only a user who just passed LDAP bind may register, and only as themselves.
+        if ($this->session->get('first_time_ldap_user') != 1) {
+            Util::jump_to('index.php?r=' . $redirection);
+        }
         $userData = Tangerine365\lib\Get::req('ldapuserdata', DOTY_MIXED, []);
-        $userid = $userData['userid'];
+        $userid = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserId();
+        $userData['userid'] = $userid;
 
         $userInfo = $this->model->getLdapUserInfo($userid);
 

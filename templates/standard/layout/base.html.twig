@@ -27,7 +27,18 @@
 
     <script type="text/javascript"
             src="{{ Layout_getPath() }}script/clientconfig.js?v={{ Template_getVersion() }}"></script>
-    <script type="text/javascript" src="{{ Layout_getPath() }}script/base.js?v={{ Template_getVersion() }}"></script>
+    <script type="text/javascript" src="{{ Layout_getPath() }}script/base.js?v={{ Template_getVersion() }}.{{ Template_getFileVersion('script/base.js') }}"></script>
+    <script>
+        window.LMS_TOUR = {
+            userId: "{{ Util_getCurrentUserIdSt()|e('js') }}",
+            oneGov: {{ Util_use1GovBranding() ? 'true' : 'false' }},
+            driver: "{{ Util_getTourDriver() }}"
+        };
+    </script>
+    {% if Util_getTourDriver() == 'enjoyhint' %}
+        <script type="text/javascript" src="{{ Layout_getPath() }}script/enjoyhint-enhancements.js?v={{ Template_getVersion() }}"></script>
+    {% endif %}
+    <script type="text/javascript" src="{{ Layout_getPath() }}script/tours.js?v={{ Template_getVersion() }}"></script>
     <script type="text/javascript" src="{{ Layout_getPath() }}script/lucide.min.js?v={{ Template_getVersion() }}" defer></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
@@ -116,6 +127,10 @@
 
     <link rel="stylesheet" type="text/css"
           href="{{ Layout_getPath() }}static/style_override.css?v={{ Template_getVersion() }}"/>
+    {% if Util_getTourDriver() == 'enjoyhint' %}
+        <link rel="stylesheet" type="text/css"
+              href="{{ Layout_getPath() }}static/enjoyhint-overrides.css?v={{ Template_getVersion() }}"/>
+    {% endif %}
 
     {% if Layout_getClientStyle() is not empty %}
         <link rel="stylesheet" type="text/css" href="{{ Layout_getClientStyle() }}?v={{ Template_getVersion() }}">
@@ -148,6 +163,7 @@
 <script src="{{ Get_relPath('base') }}/templates/modern/assets/vendor_components/sweetalert/sweetalert.min.js"></script>
 <script src="{{ Layout_getPath() }}script/lms-notifications.js"></script>
 <script src="{{ Layout_getPath() }}script/network-status.js"></script>
+<script src="{{ Layout_getPath() }}script/responsive-tables.js?v={{ Template_getVersion() }}"></script>
 <script>
     userId = "{{ Util_getCurrentUserIdSt()|e('js') }}";
     document.addEventListener('DOMContentLoaded', function () {
@@ -162,10 +178,6 @@
         // Check if this is the 1Gov instance or modern LMS menu sidebar is present
         const hasModernSidebar = !!document.querySelector('.onegov-general-sidebar, .onegov-lms-menu-sidebar, .lms-general-sidebar') || !!document.querySelector('link[href*="1gov.css"]');
         if (hasModernSidebar) {
-            if (window.jQuery && jQuery.fn && jQuery.fn.pushMenu && jQuery.fn.pushMenu.Constructor) {
-                jQuery.fn.pushMenu.Constructor.Default.collapseScreenSize = 991;
-            }
-
             // Function to synchronize sidebar collapsed state on mobile/tablet viewports
             function syncSidebarState() {
                 if (window.innerWidth < 992) {
@@ -227,171 +239,6 @@
         {% endfor %}
     });
 
-
-    // ===== Sidebar Tour Function =====
-    window.runSidebarHint = function () {
-        const hasMenu = document.getElementById('lms-menu') || document.querySelector('.sidebar-menu');
-        if (!hasMenu) return;
-
-        const openMobileSidebar = function () {
-            if (window.innerWidth < 992) {
-                document.body.classList.remove('sidebar-collapse');
-                document.body.classList.add('sidebar-open');
-            } else {
-                document.body.classList.remove('sidebar-collapse');
-            }
-        };
-
-        const closeMobileSidebar = function () {
-            if (window.innerWidth < 992) {
-                document.body.classList.remove('sidebar-open');
-                document.body.classList.add('sidebar-collapse');
-            }
-        };
-
-        const isDark = document.body.classList.contains('dark-skin') ||
-                       document.body.classList.contains('dark') ||
-                       document.documentElement.classList.contains('dark');
-
-        const enjoyhint_instance = new EnjoyHint({
-            backgroundColor: isDark ? 'rgba(0,0,0,0.82)' : 'rgba(0,0,0,0.6)',
-            onEnd: function () {
-                $('.enjoyhint-active-element').removeClass('enjoyhint-active-element');
-                closeMobileSidebar();
-            },
-            onSkip: function () {
-                $('.enjoyhint-active-element').removeClass('enjoyhint-active-element');
-                closeMobileSidebar();
-            }
-        });
-
-        const isMobile = window.innerWidth < 992;
-        const candidateSteps = [];
-
-        if (isMobile && document.querySelector('.main-header [data-toggle="push-menu"]')) {
-            candidateSteps.push({
-                'next .main-header [data-toggle="push-menu"]': 'This button toggles your sidebar navigation.<br>Click "Next" to continue.',
-                'shape': 'circle',
-                'onBeforeStart': closeMobileSidebar
-            });
-        }
-
-        candidateSteps.push(
-            {
-                'next .navbar-custom-menu': 'This is your navigation menu!<br>Click "Next" to continue.',
-                'onBeforeStart': closeMobileSidebar
-            }
-        );
-
-        // Helper to check if element is actually visible and rendered
-        const isElementVisible = function (el) {
-            if (!el) return false;
-            if (el.offsetWidth === 0 && el.offsetHeight === 0) return false;
-            const rect = el.getBoundingClientRect();
-            if (rect.width <= 0 || rect.height <= 0) return false;
-            const style = window.getComputedStyle(el);
-            if (style.display === 'none' || style.visibility === 'hidden' || style.opacity === '0') return false;
-            if (el.closest('.d-none, [hidden]')) return false;
-            let p = el.parentElement;
-            while (p && p !== document.body) {
-                if (window.getComputedStyle(p).display === 'none') return false;
-                p = p.parentElement;
-            }
-            return true;
-        };
-
-        // Only include fullscreen toggle step if the button is actually visible and rendered on screen
-        const fsBtn = document.querySelector('.full-screen');
-        if (fsBtn && isElementVisible(fsBtn)) {
-            candidateSteps.push({
-                'next .full-screen': 'Click here to toggle fullscreen mode for a distraction-free experience.<br>Click "Next" to continue.',
-                'shape': 'circle',
-                'onBeforeStart': closeMobileSidebar
-            });
-        }
-
-        candidateSteps.push(
-            {
-                'next .notifications-menu': 'Click here to view your notification alerts.<br>Click "Next" to continue.',
-                'shape': 'circle',
-                'onBeforeStart': closeMobileSidebar
-            },
-            {
-                'next .user-menu': 'Access your profile, log out and other options from this user menu.<br>Click "Next" to continue.',
-                'shape': 'circle',
-                'onBeforeStart': closeMobileSidebar
-            },
-            {
-                'next .content': 'This is<br>your Dashboard<br>area.<br>Click "Next"<br>to continue.',
-                'onBeforeStart': closeMobileSidebar
-            },
-            {
-                'next .sidebar-menu li:first-child a': 'This is your menu bar!<br>Click "Next" to continue.',
-                'onBeforeStart': openMobileSidebar
-            },
-            {
-                'next a[href*="mycourses/show"]': 'Here you can find your Courses.<br>Click "Next" to continue.',
-                'onBeforeStart': openMobileSidebar
-            },
-            {
-                'next a[href*="catalog/show"]': 'Browse the Course Catalogue here.',
-                'onBeforeStart': openMobileSidebar
-            },
-            {
-                'next a[href*="index.php?modname=helpdesk&op=popup&sop=unregistercourse&of_platform=lms"]': 'Click here to request help from the admin.',
-                'onBeforeStart': openMobileSidebar
-            },
-            {
-                'next a[href="index.php?r=lms/home/show"]': 'Here you can find your Course Recommendations.',
-                'onBeforeStart': openMobileSidebar
-            },
-            {
-                'next a[href*="mycertificate/show"]': 'View your Certificates here.',
-                'onBeforeStart': openMobileSidebar
-            },
-            {
-                'next a[href*="modname=mycompetences"]': 'Track your Competences here.',
-                'onBeforeStart': openMobileSidebar
-            },
-            {
-                'next a[href*="message/show"]': 'Check your Messages here.',
-                'onBeforeStart': openMobileSidebar
-            },
-            {
-                'click a[href*="mycourses/show"]': 'Click here to view your Courses.',
-                'onBeforeStart': openMobileSidebar
-            }
-        );
-
-        const sidebarHintSteps = candidateSteps.filter(step => {
-            const key = Object.keys(step).find(k => k.startsWith('next ') || k.startsWith('click '));
-            if (!key) return true;
-            const sel = key.replace(/^(next|click)\s+/, '');
-            const el = document.querySelector(sel);
-            if (!el) return false;
-            const isInSidebar = el.closest('.main-sidebar, .sidebar-menu, .onegov-general-sidebar, .onegov-lms-menu-sidebar');
-            if (!isInSidebar) {
-                return isElementVisible(el);
-            } else {
-                const li = el.closest('li');
-                if (li && window.getComputedStyle(li).display === 'none') return false;
-                if (window.getComputedStyle(el).display === 'none') return false;
-            }
-            return true;
-        });
-
-        if (sidebarHintSteps.length > 0) {
-            enjoyhint_instance.set(sidebarHintSteps);
-            enjoyhint_instance.run();
-        }
-    };
-
-    // ===== Run Tour Once Per User =====
-    const sidebarHintKey = `sidebarHintSeen_${userId}`;
-    if (userId && !localStorage.getItem(sidebarHintKey)) {
-        runSidebarHint();
-        localStorage.setItem(sidebarHintKey, 'true');
-    }
 
     // ===== Fullscreen handler across all headers and modes =====
     $(document).on('click', '[data-provide~="fullscreen"], a.full-screen', function (e) {

@@ -31,11 +31,18 @@ class MiddleareaAdmController extends AdmController
         $elements = explode(',', $list);
         $order = 1;
         foreach ($elements as $element) {
-            if (!sql_query('UPDATE ' . $this->table . " SET sequence = '$order' WHERE obj_index = '$element'")) {
+            if (!sql_query('UPDATE ' . $this->table . " SET sequence = '$order' WHERE obj_index = '" . sanitizeData($element) . "'")) {
                 echo 'false';
             }
             $order = $order + 1;
         }
+        \Tangerine365\lib\Audit\AuditLog::record('Middle Area Order Update', [
+            'summary' => 'Learner area (middle area) blocks reordered',
+            'event_type' => 'settings.updated',
+            'category' => 'settings',
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('middle_area', null, 'Middle area order', ['label' => 'Middle Area']),
+            'context' => ['New Order' => implode(', ', $elements)],
+        ]);
         echo 'true';
     }
 
@@ -50,6 +57,13 @@ class MiddleareaAdmController extends AdmController
 
             ++$order;
         }
+        \Tangerine365\lib\Audit\AuditLog::record('Main Menu Order Update', [
+            'summary' => 'Main menu items reordered',
+            'event_type' => 'settings.updated',
+            'category' => 'settings',
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('menu', null, 'Main menu order', ['label' => 'Menu']),
+            'context' => ['New Order' => implode(', ', $elements)],
+        ]);
         echo 'true';
     }
 }

@@ -82,6 +82,29 @@ class TransactionAlmsController extends AlmsController
         echo $this->json->encode($result);
     }
 
+    /**
+     * Audit event for a transaction payment status change (activated courses / marked as not paid).
+     */
+    private function auditTransaction($id_trans, $id_user, $product_to_activate, $mark_not_paid, $ok)
+    {
+        $courses = [];
+        foreach ((array) $product_to_activate as $key => $to_add) {
+            if ($to_add) {
+                $courses[] = \Tangerine365\lib\Audit\AuditLog::course((int) explode('_', (string) $key)[0]);
+            }
+        }
+        $summary = $mark_not_paid ? 'Transaction marked as not paid' : 'Transaction products activated as paid';
+        \Tangerine365\lib\Audit\AuditLog::record($mark_not_paid ? 'Transaction Marked Not Paid' : 'Transaction Payment Update', [
+            'summary' => $ok ? $summary : $summary . ' (operation failed)',
+            'event_type' => $mark_not_paid ? 'transaction.not_paid' : 'transaction.paid',
+            'category' => 'enrollment',
+            'result' => $ok ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('transaction', $id_trans),
+            'related' => array_merge([\Tangerine365\lib\Audit\AuditLog::user((int) $id_user)], $courses),
+            'related_label' => 'Buyer and courses',
+        ]);
+    }
+
     public function mod()
     {
         $id_trans = Tangerine365\lib\Get::req('id_trans', DOTY_INT, 0);
@@ -94,8 +117,13 @@ class TransactionAlmsController extends AlmsController
             $product_to_activate = Tangerine365\lib\Get::req('product', DOTY_MIXED, []);
             $id_user = Tangerine365\lib\Get::req('id_user', DOTY_MIXED, 0);
 
-            if ($this->model->saveTransaction($product_to_activate, $id_trans, $id_user)) {
-                $this->model->controlActivation($id_trans, (isset($_POST['not_paid'])));
+            $mark_not_paid = isset($_POST['not_paid']);
+            // marked as not paid: the activation is reverted by controlActivation(), only that outcome is audited
+            if ($this->model->saveTransaction($product_to_activate, $id_trans, $id_user, false, !$mark_not_paid)) {
+                $this->model->controlActivation($id_trans, $mark_not_paid);
+                if ($mark_not_paid) {
+                    $this->auditTransaction($id_trans, $id_user, $product_to_activate, $mark_not_paid, true);
+                }
 
                 $trans = $this->model->getTransactionInfo($id_trans);
                 $products = $trans['product'];
@@ -123,6 +151,7 @@ class TransactionAlmsController extends AlmsController
                     Util::jump_to('index.php?r=alms/transaction/show&res=err');
                 }
             }
+            $this->auditTransaction($id_trans, $id_user, $product_to_activate, $mark_not_paid, false);
             Util::jump_to('index.php?r=alms/transaction/show&res=err');
         }
 

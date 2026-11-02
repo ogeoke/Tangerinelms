@@ -15,7 +15,7 @@ require_once \Tangerine365\lib\Tangerine365::inc(_lib_ . '/Helpers/Filters/Filte
 
 class FilterCourseManager extends FilterManager
 {
-    public function getCookieIndex(string $param, string $prefix = null): string
+    public function getCookieIndex(string $param, ?string $prefix = null): string
     {
         $arrayPartitions = [];
         $cookieIndex = '';

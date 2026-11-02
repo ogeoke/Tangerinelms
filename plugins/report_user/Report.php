@@ -48,7 +48,7 @@ use Catalogue_Manager;
 use CourseLevel;
 use CourseReportManager;
 use CourseSubscribe_Manager;
-use Tangerine365;
+use Forma;
 use Tangerine365ACLManager;
 use Tangerine365Language;
 use FieldList;
@@ -915,7 +915,7 @@ class Report extends \ReportPlugin
                     $acl_man = new Tangerine365ACLManager();
 
                     $sender = Tangerine365\lib\Get::sett('sender_event');
-                    $mail_recipients = unserialize(urldecode(Tangerine365\lib\Get::req('mail_recipients', DOTY_STRING, '')));
+                    $mail_recipients = unserialize(urldecode(Tangerine365\lib\Get::req('mail_recipients', DOTY_STRING, '')), ['allowed_classes' => false]);
 
                     // prepare intestation for email
                     $from = 'From: ' . $sender . $GLOBALS['mail_br'];
@@ -1369,7 +1369,7 @@ class Report extends \ReportPlugin
                         . ' WHERE ' . $query_show_suspended . ' '
                         . ($tenant_id !== null ? ' AND c.tenant_id = ' . $tenant_id . ' ' : '')
                         . ($tenant_id !== null ? ' AND u.tenant_id = ' . $tenant_id . ' ' : '')
-                        . (!empty($group_user) ? ' AND cu.idUser IN ( ' . implode(',', $group_user) . ' ) ' : ' AND 0 ')
+                        . (!empty($group_user) ? ' AND cu.idUser IN ( ' . implode(',', $group_user) . ' ) ' : ' AND 1 = 0 ')
                         . ($filter_allcourses ? '' : 'AND c.idCourse IN (' . implode(',', $filter_courseselection) . ') ')
                         //if($start_time != '') $query_course_user .= " AND cu.date_inscr >= '".$start_time."' ";
                         //if($end_time != '') $query_course_user .= " AND cu.date_inscr <= '".$end_time."' AND cu.level='3' ";
@@ -1383,7 +1383,7 @@ class Report extends \ReportPlugin
                         . ' WHERE ' . $query_show_suspended . ' = 1 '
                         . ($tenant_id !== null ? ' AND c.tenant_id = ' . $tenant_id . ' ' : '')
                         . ($tenant_id !== null ? ' AND u.tenant_id = ' . $tenant_id . ' ' : '')
-                        . (!empty($group_user) ? ' AND cu.idUser IN ( ' . implode(',', $group_user) . ' ) ' : ' AND 0 ')
+                        . (!empty($group_user) ? ' AND cu.idUser IN ( ' . implode(',', $group_user) . ' ) ' : ' AND 1 = 0 ')
                         . ($filter_allcourses ? '' : 'AND c.idCourse IN (' . implode(',', $filter_courseselection) . ') ')
                         . ' ORDER BY ' . $query_order_by;
                 }
@@ -2032,7 +2032,7 @@ class Report extends \ReportPlugin
                     $acl_man = new Tangerine365ACLManager();
 
                     $sender = Tangerine365\lib\Get::sett('sender_event');
-                    $mail_recipients = unserialize(urldecode(Tangerine365\lib\Get::req('mail_recipients', DOTY_STRING, '')));
+                    $mail_recipients = unserialize(urldecode(Tangerine365\lib\Get::req('mail_recipients', DOTY_STRING, '')), ['allowed_classes' => false]);
 
                     // prepare intestation for email
                     $from = 'From: ' . $sender . $GLOBALS['mail_br'];
@@ -2534,7 +2534,7 @@ class Report extends \ReportPlugin
                     $body = importVar('mail_body', false, '');
                     $acl_man = new Tangerine365ACLManager();
                     $sender = Tangerine365\lib\Get::sett('sender_event');
-                    $mail_recipients = unserialize(urldecode(Tangerine365\lib\Get::req('mail_recipients', DOTY_STRING, '')));
+                    $mail_recipients = unserialize(urldecode(Tangerine365\lib\Get::req('mail_recipients', DOTY_STRING, '')), ['allowed_classes' => false]);
 
                     // prepare intestation for email
                     $from = 'From: ' . $sender . $GLOBALS['mail_br'];
@@ -3231,7 +3231,7 @@ class Report extends \ReportPlugin
                     $acl_man = new Tangerine365ACLManager();
                     $sender = Tangerine365\lib\Get::sett('sender_event');
 
-                    $mail_recipients = unserialize(urldecode(Tangerine365\lib\Get::req('mail_recipients', DOTY_STRING, '')));
+                    $mail_recipients = unserialize(urldecode(Tangerine365\lib\Get::req('mail_recipients', DOTY_STRING, '')), ['allowed_classes' => false]);
 
                     // prepare intestation for email
                     $from = 'From: ' . $sender . $GLOBALS['mail_br'];
@@ -4526,7 +4526,7 @@ class Report extends \ReportPlugin
                     $acl_man = new Tangerine365ACLManager();
                     $sender = Tangerine365\lib\Get::sett('sender_event');
 
-                    $mail_recipients = unserialize(urldecode(Tangerine365\lib\Get::req('mail_recipients', DOTY_STRING, '')));
+                    $mail_recipients = unserialize(urldecode(Tangerine365\lib\Get::req('mail_recipients', DOTY_STRING, '')), ['allowed_classes' => false]);
 
                     // prepare intestation for email
                     $from = 'From: ' . $sender . $GLOBALS['mail_br'];

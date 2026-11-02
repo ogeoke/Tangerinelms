@@ -133,6 +133,9 @@ class LabelAlmsController extends AlmsController
             $re = $this->model->move_down($id_common_label);
         }
         $res = ['success' => $re];
+        if ($re) {
+            $this->auditLabel('Label Order Change', 'Label moved ' . ($direction == 'up' ? 'up' : 'down'), 'label.reordered', $id_common_label, $this->getLabelName($this->model->getLabelInfo($id_common_label)));
+        }
         echo $this->json->encode($res);
     }
 
@@ -191,6 +194,12 @@ class LabelAlmsController extends AlmsController
                     $res = false;
                 }
             }
+
+            $names = [];
+            foreach ($all_languages as $lang_code) {
+                $names[$lang_code] = [LABEL_TITLE => Tangerine365\lib\Get::req($lang_code . '_title', DOTY_MIXED, '')];
+            }
+            $this->auditLabel('Label Creation', 'Label created', 'label.created', $id_common_label, $this->getLabelName($names), $res);
 
             if ($res) {
                 Util::jump_to('index.php?r=alms/label/show&res=_ok_insert');
@@ -260,9 +269,17 @@ class LabelAlmsController extends AlmsController
                 sl_close_fileoperations();
             }
 
+            $old_info = $this->model->getLabelInfo($id_common_label);
+            $changes = [];
             foreach ($all_languages as $lang_code) {
                 $title = Tangerine365\lib\Get::req($lang_code . '_title', DOTY_MIXED, '');
                 $description = Tangerine365\lib\Get::req($lang_code . '_description', DOTY_MIXED, '');
+
+                $changes += \Tangerine365\lib\Audit\AuditLog::diff(
+                    [$lang_code . '_title' => $old_info[$lang_code][LABEL_TITLE] ?? '', $lang_code . '_description' => $old_info[$lang_code][LABEL_DESCRIPTION] ?? ''],
+                    [$lang_code . '_title' => $title, $lang_code . '_description' => $description],
+                    ['labels' => [$lang_code . '_title' => 'Title (' . $lang_code . ')', $lang_code . '_description' => 'Description (' . $lang_code . ')']]
+                );
 
                 $tmp_res = $this->model->updateLabel($id_common_label, $lang_code, $title, $description, $file_name);
 
@@ -270,6 +287,8 @@ class LabelAlmsController extends AlmsController
                     $res = false;
                 }
             }
+
+            $this->auditLabel('Label Edit', 'Label updated', 'label.updated', $id_common_label, $this->getLabelName($old_info), $res, $changes);
 
             if ($res) {
                 Util::jump_to('index.php?r=alms/label/show&res=_ok_mod');
@@ -287,6 +306,39 @@ class LabelAlmsController extends AlmsController
         $this->render('mod', $params);
     }
 
+    /**
+     * Label name: title in the current language, otherwise the first available one.
+     */
+    private function getLabelName($label_info)
+    {
+        $lang = Lang::get();
+        if (!empty($label_info[$lang][LABEL_TITLE])) {
+            return $label_info[$lang][LABEL_TITLE];
+        }
+        foreach ((array) $label_info as $info) {
+            if (!empty($info[LABEL_TITLE])) {
+                return $info[LABEL_TITLE];
+            }
+        }
+
+        return '';
+    }
+
+    /**
+     * Audit event for a label change.
+     */
+    private function auditLabel($action, $summary, $eventType, $id_common_label, $name, $ok = true, array $changes = [])
+    {
+        \Tangerine365\lib\Audit\AuditLog::record($action, [
+            'summary' => $ok ? $summary : $summary . ' (operation failed)',
+            'event_type' => $eventType,
+            'category' => 'course',
+            'result' => $ok ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('label', $id_common_label, $name),
+            'changes' => $changes,
+        ]);
+    }
+
     protected function dellabel()
     {
         if (!$this->permissions['del']) {
@@ -298,7 +350,9 @@ class LabelAlmsController extends AlmsController
 
         $id_common_label = Tangerine365\lib\Get::req('id_common_label', DOTY_INT, 0);
 
+        $label_name = $this->getLabelName($this->model->getLabelInfo($id_common_label)); // read before it is deleted
         $res = ['success' => $this->model->delLabel($id_common_label)];
+        $this->auditLabel('Label Deletion', 'Label deleted', 'label.deleted', $id_common_label, $label_name, (bool) $res['success']);
 
         $this->data = $this->json->encode($res);
 

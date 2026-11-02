@@ -5,9 +5,9 @@ $escape = static function ($value) {
 $hour = (int)date('G');
 $greeting = $hour < 12 ? 'Good morning' : ($hour < 18 ? 'Good afternoon' : 'Good evening');
 $displayName = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserName();
-$totalUsers = max(0, (int)$user_stats['all'] - 1);
-$maxCourseAccesses = !empty($top_courses) ? max(0, (int)$top_courses[0]['accesses']) : 0;
+// the status total already leaves out the Anonymous account; 'all' is raw and a tenant has no Anonymous to subtract
 $statusTotal = max(0, (int)($user_status_stats['total'] ?? 0));
+$totalUsers = $statusTotal;
 $statusPercentage = static function ($count) use ($statusTotal) {
     $percentage = $statusTotal > 0 ? ((int)$count / $statusTotal) * 100 : 0;
     return $percentage == 0 ? '0%' : number_format($percentage, 1) . '%';
@@ -51,7 +51,7 @@ if ($timezoneAbbreviation !== '') {
             <?php if ($permissions['view_user']) { ?><a id="quicklinks_users_status"
                                                         href="ajax.adm_server.php?r=adm/dashboard/user_status_dialog"><i
                         data-lucide="user-round"></i><span>User profile</span></a><?php }
-            if ($permissions['add_user']) { ?><a id="quicklinks_users_create"
+            if ($permissions['add_user'] && !is1GovAccountLocked()) { ?><a id="quicklinks_users_create"
                                                  href="ajax.adm_server.php?r=adm/usermanagement/create"><i
                         data-lucide="user-round-plus"></i><span><?php echo Lang::t('_NEW_USER', 'admin_directory'); ?></span>
                 </a><a href="index.php?r=adm/usermanagement/importusers&id=0"><i data-lucide="upload"></i><span>Import users</span></a><?php }
@@ -161,22 +161,27 @@ if ($timezoneAbbreviation !== '') {
             <header class="dashboard-panel__header">
                 <div class="dashboard-title-group"><span class="dashboard-icon"><i data-lucide="box"></i></span>
                     <div><h2>Top Courses</h2>
-                        <p>Most accessed courses</p></div>
+                        <p>Based on enrolled users vs users who have accessed the course</p></div>
                 </div>
                 <a href="index.php?r=alms/course/show">View all</a></header>
-            <ol class="top-courses"><?php foreach ($top_courses as $index => $course) {
-                    $percentage = $maxCourseAccesses > 0
-                        ? round(((int)$course['accesses'] / $maxCourseAccesses) * 100, 1)
-                        : 0;
-                    $percentageLabel = $percentage == (int)$percentage
-                        ? (int)$percentage . '%'
-                        : number_format($percentage, 1) . '%'; ?>
+            <?php $accessRateHint = 'Percentage of enrolled users who have accessed the course at least once.'; ?>
+            <ol class="top-courses"><?php if (!empty($top_courses)) { ?>
+                    <li class="top-courses__head"><span>#</span><span class="top-courses__head-course">Course</span><span><i
+                                data-lucide="users" aria-hidden="true"></i>Enrolled</span><span><i data-lucide="play" aria-hidden="true"></i>Accessed</span><span><i
+                                data-lucide="triangle" aria-hidden="true"></i>Access Rate<span class="top-courses__hint" tabindex="0" role="img"
+                                data-tooltip="<?php echo $escape($accessRateHint); ?>" aria-label="<?php echo $escape($accessRateHint); ?>"><i
+                                    data-lucide="info" aria-hidden="true"></i></span></span></li><?php } ?><?php foreach ($top_courses as $index => $course) {
+                    $rate = min(100, max(0, (float)$course['access_rate'])); ?>
                     <li><span class="top-courses__rank"><?php echo $index + 1; ?></span><span class="top-courses__icon"><i
                                 data-lucide="book-open"></i></span><span
-                            class="top-courses__name"><strong><?php echo $escape($course['name']); ?></strong><small><?php echo number_format($course['accesses']); ?> accesses</small></span><span class="top-courses__progress"><span
-                            class="top-courses__bar"><span style="width:<?php echo $percentage; ?>%"></span></span><span class="top-courses__percentage"><?php echo $percentageLabel; ?></span></span>
+                            class="top-courses__name"><strong title="<?php echo $escape($course['name']); ?>"><?php echo $escape($course['name']); ?></strong><small><?php echo $escape($course['code']); ?></small></span><span
+                            class="top-courses__metric top-courses__metric--enrolled"><strong><?php echo number_format($course['enrolled_users']); ?></strong><small>enrolled</small></span><span
+                            class="top-courses__metric"><strong><?php echo number_format($course['accessed_users']); ?></strong><small>accessed</small></span><span
+                            class="top-courses__progress" title="<?php echo $escape($accessRateHint); ?>"><span class="top-courses__percentage"><?php echo number_format($rate, 1); ?>%</span><span
+                                class="top-courses__bar" role="progressbar" aria-label="Access rate" aria-valuemin="0" aria-valuemax="100"
+                                aria-valuenow="<?php echo $rate; ?>"><span style="width:<?php echo $rate; ?>%"></span></span></span>
                     </li><?php } ?><?php if (empty($top_courses)) { ?>
-                    <li class="dashboard-empty">No course access data is available yet.</li><?php } ?></ol>
+                    <li class="dashboard-empty">No course enrollment data is available yet.</li><?php } ?></ol>
         </section>
     </div>
 
@@ -215,6 +220,7 @@ if ($timezoneAbbreviation !== '') {
                 </table>
             </div>
         </section>
+        <?php if (!$is_tenant_view) { ?>
         <section class="dashboard-card dashboard-panel">
             <header class="dashboard-panel__header">
                 <div class="dashboard-title-group"><span class="dashboard-icon"><i data-lucide="settings"></i></span>
@@ -252,6 +258,51 @@ if ($timezoneAbbreviation !== '') {
             <?php $pg = new PluginManager('licmgr');
             if ($pg::is_plugin_active('LicenseManager')) $pg->run('renderLicenseDetails'); ?>
         </section>
+        <?php } elseif (!empty($tenant_info)) { ?>
+        <section class="dashboard-card dashboard-panel">
+            <header class="dashboard-panel__header">
+                <div class="dashboard-title-group"><span class="dashboard-icon"><i data-lucide="building-2"></i></span>
+                    <div><h2>Tenant Information</h2>
+                        <p>Your organization on the platform</p></div>
+                </div>
+            </header>
+            <dl class="system-info">
+                <div>
+                    <dt>Organization</dt>
+                    <dd><span><?php echo $escape($tenant_info['name']); ?></span><span
+                                class="status-badge status-badge--<?php echo $tenant_info['active'] ? 'active' : 'suspended'; ?>"><?php echo $tenant_info['active'] ? 'Active' : 'Inactive'; ?></span>
+                    </dd>
+                </div>
+                <?php if (!empty($tenant_info['code'])) { ?>
+                    <div>
+                        <dt>Organization Code</dt>
+                        <dd><span><?php echo $escape($tenant_info['code']); ?></span></dd>
+                    </div>
+                <?php } ?>
+                <div>
+                    <dt>Domain</dt>
+                    <dd><span><?php echo $escape($tenant_info['domain']); ?></span></dd>
+                </div>
+                <?php if (!empty($tenant_info['plan'])) { ?>
+                    <div>
+                        <dt>Plan</dt>
+                        <dd><span><?php echo $escape($tenant_info['plan']['name'] . ($tenant_info['plan']['trial'] ? ' (trial)' : '')); ?></span><?php if (!empty($tenant_info['plan']['ends'])) { ?><span
+                                    class="status-badge status-badge--active">Until <?php echo $escape(Format::date($tenant_info['plan']['ends'], 'date')); ?></span><?php } ?></dd>
+                    </div>
+                <?php } ?>
+                <div>
+                    <dt>Active Users</dt>
+                    <dd><span><?php echo number_format($tenant_info['users']); ?><?php echo $tenant_info['users_limit'] !== null ? ' of ' . number_format($tenant_info['users_limit']) : ''; ?></span></dd>
+                </div>
+                <?php if (!empty($tenant_info['since'])) { ?>
+                    <div>
+                        <dt>Member Since</dt>
+                        <dd><span><?php echo $escape(Format::date($tenant_info['since'], 'date')); ?></span></dd>
+                    </div>
+                <?php } ?>
+            </dl>
+        </section>
+        <?php } ?>
     </div>
 
     <div class="dashboard-reports">

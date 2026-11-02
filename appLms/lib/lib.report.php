@@ -13,6 +13,28 @@
 
 defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
+/**
+ * Audit event for a report (saved filter), schedule, export or generation.
+ */
+function report_audit_event($action, $summary, $eventType, $type, $id, $name, $ok = true, array $context = [], array $changes = [], array $related = [])
+{
+    $event = [
+        'summary' => $ok ? $summary : $summary . ' (operation failed)',
+        'event_type' => $eventType,
+        'category' => 'report',
+        'result' => $ok ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+        'resource' => \Tangerine365\lib\Audit\AuditLog::resource($type, $id, $name !== null ? stripslashes((string) $name) : null),
+        'changes' => $changes,
+        'context' => array_filter($context, static function ($value) {
+            return $value !== '' && $value !== null;
+        }),
+    ];
+    if ($related) {
+        $event['related'] = $related;
+    }
+    \Tangerine365\lib\Audit\AuditLog::record($action, $event);
+}
+
 function load_categories()
 {
     $res = sql_query('SELECT * FROM %lms_report WHERE enabled=1');
@@ -35,6 +57,7 @@ function report_save($report_id, $filter_name, &$filter_data, $is_public = false
     } else {
         $row = sql_fetch_row(sql_query('SELECT LAST_INSERT_ID()'));
         updateTenantIdAfterInsert('%lms_report_filter', $row[0], 'id_filter');
+        report_audit_event('Report Creation', 'Report created', 'report.created', 'report', $row[0], $filter_name, true, ['Report Type ID' => $report_id, 'Public' => $is_public ? 'Yes' : '']);
 
         return $row[0];
     }
@@ -53,7 +76,15 @@ function report_update($report_id, $filter_name, &$filter_data, $is_public = fal
         ($public_value !== false ? ', is_public=' . $public_value : '') . ' ' .
         "WHERE id_filter=$report_id";
 
-    return sql_query($query);
+    $old_filter = sql_fetch_assoc(sql_query('SELECT filter_name, is_public FROM %lms_report_filter WHERE id_filter=' . (int) $report_id)) ?: [];
+    $output = sql_query($query);
+    $new_values = ['filter_name' => stripslashes((string) $filter_name)];
+    if ($public_value !== false) {
+        $new_values['is_public'] = $public_value;
+    }
+    report_audit_event('Report Edit', 'Report updated', 'report.updated', 'report', $report_id, $filter_name, (bool) $output, ['Report criteria' => 'Saved'], \Tangerine365\lib\Audit\AuditLog::diff($old_filter, $new_values, ['labels' => ['filter_name' => 'Name', 'is_public' => 'Public'], 'values' => ['is_public' => ['0' => 'No', '1' => 'Yes']]]));
+
+    return $output;
 }
 
 function report_save_schedulation($id_rep, $name, $period, $time, &$recipients)
@@ -79,7 +110,9 @@ function report_save_schedulation($id_rep, $name, $period, $time, &$recipients)
     $query = 'INSERT INTO %lms_report_schedule_recipient ' .
         '(id_report_schedule, id_user) VALUES ' . implode(',', $temp);
 
-    if (!sql_query($query)) {
+    $recipients_ok = sql_query($query);
+    report_audit_event('Report Schedule Creation', 'Report schedule created', 'report.schedule_created', 'report_schedule', $id_sched, $name, (bool) $recipients_ok, ['Report ID' => $id_rep, 'Period' => $period, 'Time' => $time, 'Recipients' => count($recipients)]);
+    if (!$recipients_ok) {
         return false;
     } else {
         return $id_sched;
@@ -110,6 +143,7 @@ function getScheduleNameById($id)
 
 function report_delete_filter($id_filter)
 {
+    $old_filter = sql_fetch_assoc(sql_query('SELECT filter_name FROM %lms_report_filter WHERE id_filter=' . (int) $id_filter)) ?: [];
     $qry = "DELETE FROM %lms_report_filter WHERE id_filter=$id_filter";
     $output = sql_query($qry);
     if ($output) {
@@ -119,9 +153,10 @@ function report_delete_filter($id_filter)
         $qry = "SELECT * FROM %lms_report_schedule WHERE id_report_filter=$id_filter";
         $res = sql_query($qry);
         while ($row = sql_fetch_assoc($res)) {
-            $output = report_delete_schedulation($row['id_report_schedule']);
+            $output = report_delete_schedulation($row['id_report_schedule'], false);
         }
     }
+    report_audit_event('Report Deletion', 'Report deleted', 'report.deleted', 'report', $id_filter, $old_filter['filter_name'] ?? null, (bool) $output);
 
     return $output;
 }
@@ -131,20 +166,32 @@ function report_delete_queue($id_filter){
     sql_query($qry);
 }
 
-function report_delete_schedulation($id_sched)
+function report_delete_schedulation($id_sched, $audit = true)
 {
     //delete row from report_schedule table and recipients row
     $output = false;
+    $old_schedule = $audit ? (sql_fetch_assoc(sql_query('SELECT name, id_report_filter FROM %lms_report_schedule WHERE id_report_schedule=' . (int) $id_sched)) ?: []) : [];
     $qry = "DELETE FROM %lms_report_schedule WHERE id_report_schedule=$id_sched";
     if ($output = sql_query($qry)) {
         $qry2 = "DELETE FROM %lms_report_schedule_recipient WHERE id_report_schedule=$id_sched";
         $output = sql_query($qry2);
+    }
+    if ($audit) {
+        report_audit_event('Report Schedule Deletion', 'Report schedule deleted', 'report.schedule_deleted', 'report_schedule', $id_sched, $old_schedule['name'] ?? null, (bool) $output, ['Report ID' => $old_schedule['id_report_filter'] ?? '']);
     }
 
     return $output;
 }
 
 function report_update_schedulation($id_sched, $name, $period, $time, &$recipients)
+{
+    $output = report_update_schedulation_rows($id_sched, $name, $period, $time, $recipients);
+    report_audit_event('Report Schedule Edit', 'Report schedule updated', 'report.schedule_updated', 'report_schedule', $id_sched, $name, (bool) $output, ['Period' => $period, 'Time' => $time, 'Recipients' => count($recipients)]);
+
+    return $output;
+}
+
+function report_update_schedulation_rows($id_sched, $name, $period, $time, &$recipients)
 {
     $output = true;
     $qry = 'UPDATE %lms_report_schedule ' .
@@ -431,7 +478,14 @@ function report_delete_filters($id_filters) {
         return false;
     }
 
+    $id_filters = array_map('intval', $id_filters);
     $id_list = implode(',', $id_filters);
+
+    $names = [];
+    $res_names = sql_query("SELECT id_filter, filter_name FROM %lms_report_filter WHERE id_filter IN ($id_list)");
+    while ($row = sql_fetch_assoc($res_names)) {
+        $names[$row['id_filter']] = $row['filter_name'];
+    }
 
     $qry = "DELETE FROM %lms_report_filter WHERE id_filter IN ($id_list)";
     $output = sql_query($qry);
@@ -440,8 +494,11 @@ function report_delete_filters($id_filters) {
         $qry = "SELECT * FROM %lms_report_schedule WHERE id_report_filter IN ($id_list)";
         $res = sql_query($qry);
         while ($row = sql_fetch_assoc($res)) {
-            $output = report_delete_schedulation($row['id_report_schedule']);
+            $output = report_delete_schedulation($row['id_report_schedule'], false);
         }
+    }
+    foreach ($id_filters as $id_filter) {
+        report_audit_event('Report Deletion', 'Report deleted', 'report.deleted', 'report', $id_filter, $names[$id_filter] ?? null, (bool) $output);
     }
 
     return $output;

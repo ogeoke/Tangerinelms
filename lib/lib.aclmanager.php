@@ -692,6 +692,14 @@ class Tangerine365ACLManager
 
         $this->_executeQuery($query);
 
+        \Tangerine365\lib\Audit\AuditLog::record('User Registration Pending', [
+            'summary' => $create_by_admin == 0 ? 'User self-registration submitted (awaiting confirmation)' : 'User registration created by an administrator (awaiting confirmation)',
+            'event_type' => 'user.registration_requested',
+            'category' => 'user',
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('user', $idst, trim($firstname . ' ' . $lastname), ['username' => $this->relativeId($userid), 'email' => $email]),
+            'userid' => $this->relativeId($userid),
+        ]);
+
         return $idst;
     }
 
@@ -705,7 +713,19 @@ class Tangerine365ACLManager
             . " SET valid = '0'"
             . " WHERE idst = '" . $idst . "'";
 
-        return $this->_executeQuery($query);
+        $wasValid = $this->isUserValid($idst);
+        $result = $this->_executeQuery($query);
+        // only an actual status change is audited (the API sends "valid" on every user update)
+        if ($result && $wasValid !== null && $wasValid !== false) {
+            \Tangerine365\lib\Audit\AuditLog::record('User Suspension', [
+                'summary' => 'User suspended',
+                'event_type' => 'user.suspended',
+                'category' => 'user',
+                'resource' => \Tangerine365\lib\Audit\AuditLog::user((int) $idst),
+            ]);
+        }
+
+        return $result;
     }
 
     public function recoverUser($idst)
@@ -717,7 +737,29 @@ class Tangerine365ACLManager
             . " SET valid = '1'"
             . " WHERE idst = '" . $idst . "'";
 
-        return $this->_executeQuery($query);
+        $wasValid = $this->isUserValid($idst);
+        $result = $this->_executeQuery($query);
+        // only an actual status change is audited (the API sends "valid" on every user update)
+        if ($result && $wasValid !== null && $wasValid !== true) {
+            \Tangerine365\lib\Audit\AuditLog::record('User Reactivation', [
+                'summary' => 'User reactivated',
+                'event_type' => 'user.reactivated',
+                'category' => 'user',
+                'resource' => \Tangerine365\lib\Audit\AuditLog::user((int) $idst),
+            ]);
+        }
+
+        return $result;
+    }
+
+    /**
+     * Whether the user is currently active, null when the user does not exist.
+     */
+    private function isUserValid($idst): ?bool
+    {
+        $row = sql_fetch_row($this->_executeQuery('SELECT valid FROM ' . $this->_getTableUser() . " WHERE idst = '" . (int) $idst . "'"));
+
+        return $row ? (int) $row[0] === 1 : null;
     }
 
     public function getTempUserInfo($idst = false, $random_code = false)
@@ -1258,7 +1300,9 @@ class Tangerine365ACLManager
         $userCourse = $this->getUserCourses($idst_user);
         $extraInfo = serialize(['course' => $userCourse, 'groups' => $arrUserGroups, 'role' => $allUserRoles]);
 
+        $tenantColumn = sql_column_exists('core_user', 'tenant_id') && sql_column_exists($this->_getTableUserDeleted(), 'tenant_id');
         $query = 'SELECT idst, userid, firstname, lastname, pass, email, avatar, signature, level, lastenter, valid, pwd_expire_at, register_date' .
+            ($tenantColumn ? ', tenant_id' : '') .
             ' FROM ' . $this->_getTableUser() . '' .
             " WHERE idst = '" . $idst_user . "'";
 
@@ -1274,7 +1318,7 @@ class Tangerine365ACLManager
             : 'NULL';
 
         $insert_query = "INSERT INTO " . $this->_getTableUserDeleted() . " " .
-            " (idst, userid, firstname, lastname, pass, email, avatar, signature, level, lastenter, valid, pwd_expire_at, register_date, deletion_date, deleted_by, extra_info)" .
+            " (idst, userid, firstname, lastname, pass, email, avatar, signature, level, lastenter, valid, pwd_expire_at, register_date, deletion_date, deleted_by, extra_info" . ($tenantColumn ? ', tenant_id' : '') . ")" .
             " VALUES (" .
             "'" . (int)$row['idst'] . "', " .
             "'" . sanitizeData($row['userid']) . "', " .
@@ -1292,6 +1336,7 @@ class Tangerine365ACLManager
             "'" . date('Y-m-d H:i:s') . "', " .
             "'" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "', " .
             "'" . $extraInfo . "'" .
+            ($tenantColumn ? ', ' . (empty($row['tenant_id']) ? 'NULL' : (int)$row['tenant_id']) : '') .
             ")";
 
         $insert_result = sql_query($insert_query);
@@ -1325,7 +1370,8 @@ class Tangerine365ACLManager
             return false;
         }
 
-        $query = "INSERT INTO learning_courseuser_deleted (idUser, idCourse, edition_id, level, date_inscr, date_first_access, date_complete, status, waiting, subscribed_by, rule_log, score_given, imported_from_connection, absent, cancelled_by, new_forum_post, date_begin_validity, date_expire_validity, requesting_unsubscribe, requesting_unsubscribe_date, created_at, updated_at, deleted_at, deleted_by) SELECT idUser, idCourse, edition_id, level, date_inscr, date_first_access, date_complete, status, waiting, subscribed_by, rule_log, score_given, imported_from_connection, absent, cancelled_by, new_forum_post, date_begin_validity, date_expire_validity, requesting_unsubscribe, requesting_unsubscribe_date, created_at, updated_at, '$currentDate', $currentUser FROM learning_courseuser WHERE idUser = '$idst_user'";
+        $tenantColumn = sql_column_exists('core_user', 'tenant_id') && sql_column_exists('learning_courseuser_deleted', 'tenant_id');
+        $query = "INSERT INTO learning_courseuser_deleted (idUser, idCourse, edition_id, level, date_inscr, date_first_access, date_complete, status, waiting, subscribed_by, rule_log, score_given, imported_from_connection, absent, cancelled_by, new_forum_post, date_begin_validity, date_expire_validity, requesting_unsubscribe, requesting_unsubscribe_date, created_at, updated_at, deleted_at, deleted_by" . ($tenantColumn ? ', tenant_id' : '') . ") SELECT idUser, idCourse, edition_id, level, date_inscr, date_first_access, date_complete, status, waiting, subscribed_by, rule_log, score_given, imported_from_connection, absent, cancelled_by, new_forum_post, date_begin_validity, date_expire_validity, requesting_unsubscribe, requesting_unsubscribe_date, created_at, updated_at, '$currentDate', $currentUser" . ($tenantColumn ? ', (SELECT tenant_id FROM core_user WHERE idst = ' . (int)$idst_user . ')' : '') . " FROM learning_courseuser WHERE idUser = '$idst_user'";
 
         $insert_result = sql_query($query);
 
@@ -3556,14 +3602,14 @@ class Tangerine365ACLManager
     {
         $pass = '';
         for ($a = 0; $a < 10; ++$a) {
-            $seed = mt_rand(0, 15);
+            $seed = random_int(0, 15);
 
             if ($seed > 10) {
-                $pass .= mt_rand(0, 9);
+                $pass .= random_int(0, 9);
             } elseif ($seed > 5) {
-                $pass .= chr(mt_rand(65, 90));
+                $pass .= chr(random_int(65, 90));
             } else {
-                $pass .= chr(mt_rand(97, 122));
+                $pass .= chr(random_int(97, 122));
             }
         }
 
@@ -3608,6 +3654,9 @@ class Tangerine365ACLManager
                     true // $alredy_encripted
                 );
                 if ($userIdst) {
+                    if (sql_column_exists('core_user', 'is_ldap')) {
+                        sql_query("UPDATE core_user SET is_ldap=1 WHERE idst=" . (int)$userIdst);
+                    }
                     $this->updateUser(
                         $userIdst,
                         false,
@@ -3892,7 +3941,7 @@ class PeopleDataRetriever extends DataRetriever
             if (count($this->idFilters) > 0) {
                 $query .= ' WHERE idst IN (' . implode(',', $this->idFilters) . ')';
             } else {
-                $query .= ' WHERE 0';
+                $query .= ' WHERE 1 = 0';
             }
         } else {
             $query .= ' WHERE 1';
@@ -3927,7 +3976,7 @@ class PeopleDataRetriever extends DataRetriever
             if (count($this->idFilters) > 0) {
                 $query .= ' WHERE idst IN (' . implode(',', $this->idFilters) . ')';
             } else {
-                $query .= ' WHERE 0';
+                $query .= ' WHERE 1 = 0';
             }
         } else {
             $query .= ' WHERE 1';
@@ -3965,7 +4014,7 @@ class PeopleDataRetriever extends DataRetriever
             if (count($this->idFilters) > 0) {
                 $query .= ' WHERE idst IN (' . implode(',', $this->idFilters) . ')';
             } else {
-                $query .= ' WHERE 0';
+                $query .= ' WHERE 1 = 0';
             }
         } else {
             $query .= ' WHERE 1';

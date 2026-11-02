@@ -97,7 +97,18 @@ echo getContentHeader($pageTitle, [['label' => 'Knowledge Repository', 'url' => 
                                                 class="form-check-label" for="kr_featured">Featured knowledge</label>
                                     </div>
                                 </div>
-                            </div>
+                            </div><?php if (!empty($canManageGlobal)) : ?>
+                            <div class="col-12">
+                                <div class="form-group"><label class="form-label fw-bold" for="kr_is_global">Global Knowledge</label>
+                                    <input type="hidden" name="is_global" value="0"/>
+                                    <div class="form-check"><input class="form-check-input" type="checkbox"
+                                                                   name="is_global" value="1"
+                                                                   id="kr_is_global"<?= !empty($item['is_global']) ? ' checked' : '' ?> /><label
+                                                class="form-check-label" for="kr_is_global">Make this knowledge available to all tenants</label>
+                                    </div>
+                                    <small class="kr-help-text mt-1 d-block">When enabled, this knowledge item will be accessible to all tenants. Only platform administrators can modify it.</small>
+                                </div>
+                            </div><?php endif; ?>
                             <div class="col-12">
                                 <div class="form-group mb-0"><label class="form-label fw-bold">Expiry Date</label><input
                                             type="date" class="form-control" name="expiry_date"
@@ -300,4 +311,4 @@ echo getContentHeader($pageTitle, [['label' => 'Knowledge Repository', 'url' => 
 <?php $relatedItemsForJs = json_decode((string)$krRelatedItems, true) ?: []; ?>
 <script>var krConfig = <?= $krJson(['ajaxUrl' => $ajaxUrl, 'authenticRequest' => $authenticRequest, 'itemId' => (int)$item['id'], 'lang' => $jsLang]) ?>;
     var krRelatedItems = <?= $krJson($relatedItemsForJs) ?>;</script>
-<script src="<?= $krEscape(\Tangerine365\lib\Get::rel_path('base')) ?>/plugins/KnowledgeRepository/assets/knowledgerepo.admin.js"></script>
+<script src="<?= $krEscape(\Tangerine365\lib\Get::rel_path('base')) ?>/plugins/KnowledgeRepository/assets/knowledgerepo.admin.js?v=<?= (int)@filemtime(dirname(__DIR__, 5) . '/assets/knowledgerepo.admin.js') ?>"></script>

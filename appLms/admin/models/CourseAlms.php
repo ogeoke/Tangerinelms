@@ -253,7 +253,7 @@ class CourseAlms extends Model
 
             if (!$all_courses) {
                 if (empty($admin_courses['course'])) {
-                    $query .= ' AND 0 ';
+                    $query .= ' AND 1 = 0 ';
                 } else {
                     $query .= ' AND idCourse IN (' . implode(',', $admin_courses['course']) . ') ';
                 }
@@ -413,7 +413,7 @@ class CourseAlms extends Model
 
             if (!$all_courses) {
                 if (empty($admin_courses['course'])) {
-                    $query .= ' AND 0 ';
+                    $query .= ' AND 1 = 0 ';
                 } else {
                     $query .= ' AND c.idCourse IN (' . implode(',', $admin_courses['course']) . ') ';
                 }
@@ -1712,6 +1712,8 @@ class CourseAlms extends Model
                     $query = "INSERT INTO %lms_courseuser (idUser, idCourse, LEVEL, waiting, subscribed_by, date_inscr)
                           VALUES ('{$idMember}', '{$idCourse}', '7', '0', '{$idMember}', NOW())";
                     if (sql_query($query)) {
+                        require_once _lms_ . '/lib/lib.subscribe.php';
+                        CourseSubscribe_Manager::triggerCourseUserCreated($idMember, $idCourse, 7, 0);
                         // Commit the transaction if all queries succeed
                         // sql_query('COMMIT');
                         return true;

@@ -265,7 +265,7 @@ class ProctoringController extends LmsController
     private function saveChunkToDisk() {
         $sessionToken = $this->sanitizeInput($_REQUEST['sessionToken']);
         $chunkIndex = intval($_REQUEST['chunkIndex']);
-        $idTrack = $_REQUEST['idTrack'];
+        $idTrack = (int) $_REQUEST['idTrack'];
 
         // Create session directory
         $sessionDir = $this->basePath . 'tmp/'.$idTrack. '/' . $sessionToken;

@@ -269,7 +269,28 @@ class DashboardsettingsAdm extends Model implements Accessible
             $query = "UPDATE dashboard_permission  SET idst_list = '" . $idst_list . "'   WHERE id_dashboard = " . $dashboardId;
         }
 
-        return sql_query($query);
+        $result = sql_query($query);
+
+        if ($result) {
+            $layoutName = null;
+            try {
+                $layouts = $this->getLayout($dashboardId);
+                $layout = array_shift($layouts);
+                $layoutName = $layout ? $layout->getName() : null;
+            } catch (\Throwable $e) {
+                $layoutName = null;
+            }
+            $selectedList = @unserialize($idst_list);
+            \Tangerine365\lib\Audit\AuditLog::record('Dashboard Permission Update', [
+                'summary' => 'Dashboard view permissions updated',
+                'event_type' => 'dashboard.updated',
+                'category' => 'settings',
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('dashboard', $dashboardId, $layoutName, ['label' => 'Dashboard']),
+                'context' => ['Users/Groups/Nodes Selected' => is_array($selectedList) ? count($selectedList) : 0],
+            ]);
+        }
+
+        return $result;
     }
 
     // get user list permission of dashboard
@@ -285,7 +306,7 @@ class DashboardsettingsAdm extends Model implements Accessible
         list($idst_list) = sql_fetch_row($re_query);
 
         if ($idst_list && is_string($idst_list)) {
-            return unserialize(($idst_list));
+            return unserialize($idst_list, ['allowed_classes' => false]);
         }
 
         return [];

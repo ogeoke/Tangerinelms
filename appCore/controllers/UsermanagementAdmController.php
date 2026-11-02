@@ -66,6 +66,11 @@ class UsermanagementAdmController extends AdmController
             }
         }
 
+        // 1Gov users are imported from Gov Workspace: no local creation or file import, except for a Super Administrator
+        if (is1GovAccountLocked()) {
+            $this->permissions['add_user'] = false;
+        }
+
         // Check if the client license has reached the max number of users it can create
         if (!isSpecialUser()) {
             $pg = new PluginManager('licmgr');
@@ -227,7 +232,7 @@ class UsermanagementAdmController extends AdmController
             'selected' => $f_selected,
             'selected_orgchart' => $selected_orgchart, //$this->_getSelectedNode(),
             'root_node_actions' => $root_node_actions,
-            'show_descendants' => $this->_getSessionValue('show_descendants', false), //$this->_getDescendantsFilter(),
+            'show_descendants' => $this->_getSessionValue('show_descendants', true), //ticked by default: a node lists the users of its sub-nodes too
             'show_suspended' => $this->_getSessionValue('show_suspended', true), //$this-> _getSuspendedFilter(),
             'filter_text' => $this->_getSessionValue('text_filter', ''), //$this->_getTextFilter(),
             'result_message' => $message,
@@ -335,6 +340,8 @@ class UsermanagementAdmController extends AdmController
         if (is_array($list) && count($list) > 0) {
             $current_user = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
             $user_entry_data = $fman->getUsersFieldEntryData(array_keys($list));
+            $importedUsers = is1GovImportedUsers(array_keys($list));
+            [$inTenantNode] = $this->tenantNodeInfo((int)$idOrg);
             foreach ($list as $idst => $record) {
                 $userId = $acl_man->relativeId($record['userid']);
                 $record_row = [
@@ -345,11 +352,12 @@ class UsermanagementAdmController extends AdmController
                     'email' => Layout::highlight($record['email'], $filter_text),
                     'register_date' => Format::date($record['register_date'], 'datetime'),
                     'lastenter' => Format::date($record['lastenter'], 'datetime'),
-                    'unassoc' => $idOrg > 0 ? (!empty($record['is_descendant']) ? 0 : 1) : -1,
+                    'unassoc' => $idOrg > 0 && !$inTenantNode ? (!empty($record['is_descendant']) ? 0 : 1) : -1,
                     'valid' => (int)$record['valid'] > 0 ? 1 : 0,
                     'mod' => (!isSpecialUser($userId)) ? 'ajax.adm_server.php?r=' . $this->link . '/moduser&id=' . (int)$idst : (isSpecialUser($userId) && isSpecialUser() ? 'ajax.adm_server.php?r=' . $this->link . '/moduser&id=' . (int)$idst : false),
-                    'del' => ($idst != $current_user && !isSpecialUser($userId)) ? 'ajax.adm_server.php?r=' . $this->link . '/deluser&id=' . (int)$idst : false,
-                    'is_ldap' => Layout::highlight((int)$record['is_ldap'] > 0 ? 'LDAP' : 'Manual', $filter_text)
+                    'suspend_locked' => isset($importedUsers[(int)$idst]) ? 1 : 0,
+                    'del' => ($idst != $current_user && !isSpecialUser($userId) && !(isset($importedUsers[(int)$idst]) && !isSuperAdmin())) ? 'ajax.adm_server.php?r=' . $this->link . '/deluser&id=' . (int)$idst : false,
+                    'is_ldap' => Layout::highlight($this->userTypeLabel((int)$record['is_ldap'] > 0, isset($importedUsers[(int)$idst])), $filter_text)
                 ];
 
                 if ($includeTenantName) {
@@ -755,6 +763,22 @@ class UsermanagementAdmController extends AdmController
         ]);
     }
 
+    /** User Type column: on the 1Gov instance 1Gov (imported from 1Gov) or Manual; elsewhere LDAP or Manual. */
+    private function userTypeLabel(bool $isLdap, bool $isOneGovUser): string
+    {
+        if (is1Gov()) {
+            return $isOneGovUser ? '1Gov' : 'Manual';
+        }
+
+        return $isLdap ? 'LDAP' : 'Manual';
+    }
+
+    /** the target user (or pending user) must belong to the current tenant, like the user lists */
+    private function userInTenantScope($idst, string $table = '%adm_user'): bool
+    {
+        return isTenantAccessible($table, 'idst', $idst);
+    }
+
     public function moduser()
     {
         //check permissions
@@ -766,6 +790,11 @@ class UsermanagementAdmController extends AdmController
         }
 
         $idst = Tangerine365\lib\Get::req('id', DOTY_INT, -1);
+        if (!$this->userInTenantScope($idst, '%adm_user')) {
+            echo $this->json->encode(['success' => false, 'message' => $this->_getErrorMessage('no permission')]);
+
+            return;
+        }
         if ($idst > 0) {
             $output = [
                 'success' => true,
@@ -792,6 +821,11 @@ class UsermanagementAdmController extends AdmController
         }
 
         $idst = Tangerine365\lib\Get::req('idst', DOTY_INT, -1);
+        if (!$this->userInTenantScope($idst, '%adm_user')) {
+            echo $this->json->encode(['success' => false, 'message' => $this->_getErrorMessage('no permission')]);
+
+            return;
+        }
         if ($idst <= 0) {
             echo $this->json->encode(['success' => false, 'message' => 'invalid user id']);
 
@@ -801,6 +835,9 @@ class UsermanagementAdmController extends AdmController
         $userid = Tangerine365\lib\Get::req('username', DOTY_STRING, '');
         $new_password = Tangerine365\lib\Get::Req('new_password', DOTY_STRING, '');
         $new_password_confirm = Tangerine365\lib\Get::req('new_password_confirm', DOTY_STRING, '');
+        if (is1GovAccountLocked($idst)) {
+            $new_password = $new_password_confirm = '';
+        }
 
         //handle user id by tenant admin
         if (isCloudInstance()) {
@@ -839,7 +876,12 @@ class UsermanagementAdmController extends AdmController
         if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() == ADMIN_GROUP_GODADMIN) {
             $userdata->level = Tangerine365\lib\Get::req('level', DOTY_STRING, ADMIN_GROUP_USER);
         } else {
-            $userdata->level = false;
+            // the edit form offers admins the levels _canUseLevel() allows: honour it, never touch a super admin
+            $requestedLevel = Tangerine365\lib\Get::req('level', DOTY_STRING, '');
+            $targetLevel = \Tangerine365\lib\Tangerine365::getAclManager()->getUserLevelId($idst);
+            $userdata->level = $requestedLevel !== '' && $targetLevel !== ADMIN_GROUP_GODADMIN && $this->_canUseLevel($requestedLevel)
+                ? $requestedLevel
+                : false;
         }
         $userdata->force_change = Tangerine365\lib\Get::req('force_changepwd', DOTY_INT, 0);
 
@@ -939,6 +981,11 @@ class UsermanagementAdmController extends AdmController
 
         $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $id_user = Tangerine365\lib\Get::req('id', DOTY_INT, -1);
+        if (!$this->userInTenantScope($id_user, '%adm_user')) {
+            echo $this->json->encode(['success' => false, 'message' => $this->_getErrorMessage('no permission')]);
+
+            return;
+        }
         if ($id_user > 0) {
             if ($id_user == \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt()) {
                 $output = ['success' => false, 'message' => $this->_getErrorMessage('cannot self delete')];
@@ -952,6 +999,13 @@ class UsermanagementAdmController extends AdmController
             if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() === ADMIN_GROUP_ADMIN && $userToDelete->getUserLevelId() === ADMIN_GROUP_GODADMIN) {
                 $output = ['success' => false, 'message' => $this->_getErrorMessage('no permission')];
                 echo $this->json->encode($output);
+
+                return;
+            }
+
+            // 1Gov users are managed in Gov Workspace: only a Super Administrator may delete them
+            if (!isSuperAdmin() && is1GovImportedUsers([$id_user])) {
+                echo $this->json->encode(['success' => false, 'message' => $this->_getErrorMessage('no permission')]);
 
                 return;
             }
@@ -1019,6 +1073,13 @@ class UsermanagementAdmController extends AdmController
             $users_arr = explode(',', $users);
             $count_users = count($users_arr);
 
+            // 1Gov users are managed in Gov Workspace: only a Super Administrator may delete them
+            if (!isSuperAdmin() && is1GovImportedUsers($users_arr)) {
+                echo $this->json->encode(['success' => false, 'message' => $this->_getErrorMessage('no permission')]);
+
+                return;
+            }
+
             $users = [];
             foreach ($users_arr as $idst) {
                 $userToDelete = $this->retrieveUserWithRoleInfo($idst);
@@ -1080,8 +1141,20 @@ class UsermanagementAdmController extends AdmController
         }
 
         $idst = Tangerine365\lib\Get::req('id', DOTY_INT, -1);
+        if (!$this->userInTenantScope($idst, '%adm_user')) {
+            echo $this->json->encode(['success' => false, 'message' => $this->_getErrorMessage('no permission')]);
+
+            return;
+        }
         $output = [];
         $action = Tangerine365\lib\Get::req('action', DOTY_INT, -1);
+
+        if ($idst > 0 && is1GovImportedUsers([$idst])) {
+            // 1Gov users are suspended and reactivated in Gov Workspace
+            echo $this->json->encode(['success' => false, 'message' => $this->_getErrorMessage('no permission')]);
+
+            return;
+        }
 
         if ($idst > 0 && ($action == 0 || $action == 1)) {
             $model = new UsermanagementAdm();
@@ -1192,6 +1265,13 @@ class UsermanagementAdmController extends AdmController
         $output = [];
         $action = Tangerine365\lib\Get::req('action', DOTY_INT, -1);
         $acl_manager = \Tangerine365\lib\Tangerine365::getAclManager();
+        if ($users != '' && is1GovImportedUsers(explode(',', $users))) {
+            // 1Gov users are suspended and reactivated in Gov Workspace
+            echo $this->json->encode(['success' => false, 'message' => $this->_getErrorMessage('no permission')]);
+
+            return;
+        }
+
         if ($users != '' && ($action == 0 || $action == 1)) {
             $arr_users = explode(',', $users);
 
@@ -1898,6 +1978,12 @@ class UsermanagementAdmController extends AdmController
         $root_name = Tangerine365\lib\Get::req('modfolder_root', DOTY_STRING, '');
         $res = $this->model->renameRootFolder($root_name);
         if ($res) {
+            \Tangerine365\lib\Audit\AuditLog::record('Organization Chart Root Rename', [
+                'summary' => 'Organization chart root name changed',
+                'event_type' => 'org_node.updated',
+                'category' => 'user',
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('org_node', 0, $root_name, ['label' => 'Organization Node']),
+            ]);
             $output['success'] = true;
             $output['new_name'] = $root_name;
         } else {
@@ -2239,8 +2325,35 @@ class UsermanagementAdmController extends AdmController
         //TODO: EVT_LAUNCH (&)
         //\appCore\Events\DispatcherManager::dispatch(\appCore\Events\Core\User\UsersManagementOrgChartEditNodeFieldsEvent::EVENT_NAME, $event);
 
+        \Tangerine365\lib\Audit\AuditLog::record('Organization Node Custom Fields Update', [
+            'summary' => 'Custom fields assigned to organization chart node changed',
+            'event_type' => 'org_node.fields_updated',
+            'category' => 'user',
+            'resource' => $this->auditNodeResource($id_org),
+            'context' => [
+                'Fields Used' => count($fields_use),
+                'Inherited By Sub-nodes' => count($fields_inherit),
+                'Mandatory' => count($fields_mandatory),
+            ],
+        ]);
+
         $output = ['success' => true, 'total' => count($fields_use), 'done' => $count];
         echo $this->json->encode($output);
+    }
+
+    /**
+     * Audit resource for an org chart node (name resolved best effort).
+     */
+    private function auditNodeResource($idOrg)
+    {
+        $name = null;
+        try {
+            $name = $this->model->getFolderTranslation((int) $idOrg) ?: null;
+        } catch (\Throwable $e) {
+            $name = null;
+        }
+
+        return \Tangerine365\lib\Audit\AuditLog::resource('org_node', (int) $idOrg, $name, ['label' => 'Organization Node']);
     }
 
     public function assoc()
@@ -2254,6 +2367,11 @@ class UsermanagementAdmController extends AdmController
         }
 
         $id_user = Tangerine365\lib\Get::req('id_user', DOTY_INT, -1);
+        if (!$this->userInTenantScope($id_user, '%adm_user')) {
+            echo $this->json->encode(['success' => false, 'message' => $this->_getErrorMessage('no permission')]);
+
+            return;
+        }
         $id_org = Tangerine365\lib\Get::req('id_org', DOTY_INT, -1);
         $success = false;
         if ($id_user > 0 && $id_org > 0) { //idst of the user must be valid and the orgbranch must not be the root
@@ -2272,6 +2390,15 @@ class UsermanagementAdmController extends AdmController
             $enrollrules = new EnrollrulesAlms();
             $enrollrules->applyRules('_USER_ASSIGNED_TO_TREE', [$id_user], $lang_code, $id_org);
             $enrollrules->applyRulesMultiLang('_USER_ASSIGNED_TO_TREE', [$id_user], $id_org);
+
+            \Tangerine365\lib\Audit\AuditLog::record('User Assignment to Node', [
+                'summary' => 'User added to organization chart node',
+                'event_type' => 'user.node_assigned',
+                'category' => 'user',
+                'resource' => \Tangerine365\lib\Audit\AuditLog::user($id_user),
+                'related' => [$this->auditNodeResource($id_org)],
+                'related_label' => 'Organization Node',
+            ]);
         }
         $output = ['success' => $success];
         echo $this->json->encode($output);
@@ -2285,6 +2412,54 @@ class UsermanagementAdmController extends AdmController
         return sql_fetch_object($query);
     }
 
+    /**
+     * On cloud, the top node of a tenant (a direct child of the root with a domain config) is the tenant node.
+     *
+     * @return array{0:bool,1:?int} [the node is a tenant node, the tenant node the given node belongs to]
+     */
+    private function tenantNodeInfo(int $idOrg): array
+    {
+        if (!isCloudInstance() || $idOrg <= 0) {
+            return [false, null];
+        }
+
+        $tenantOrg = TenantContext::getTenantIdFromOrgTree($idOrg);
+        if (empty($tenantOrg) || empty(TenantContext::getTenantByOrgId($tenantOrg))) {
+            return [false, null];
+        }
+
+        return [$tenantOrg === $idOrg, $tenantOrg];
+    }
+
+    /**
+     * Users left outside every node of the tenant after leaving a sub-node go back to the tenant node.
+     */
+    private function returnUsersToTenantNode(array $idsts, int $tenantOrg): void
+    {
+        $idsts = array_values(array_filter(array_map('intval', $idsts)));
+        $res = sql_query('SELECT iLeft, iRight, idst_oc, idst_ocd FROM core_org_chart_tree WHERE idOrg = ' . $tenantOrg);
+        $tenant = $res ? sql_fetch_assoc($res) : null;
+        if (empty($idsts) || empty($tenant)) {
+            return;
+        }
+
+        $stillInside = [];
+        $res = sql_query('SELECT DISTINCT gm.idstMember FROM core_group_members gm'
+            . ' JOIN core_org_chart_tree t ON (t.idst_oc = gm.idst OR t.idst_ocd = gm.idst)'
+            . ' WHERE gm.idstMember IN (' . implode(',', $idsts) . ')'
+            . ' AND t.iLeft >= ' . (int)$tenant['iLeft'] . ' AND t.iRight <= ' . (int)$tenant['iRight']);
+        while ($res && ($row = sql_fetch_assoc($res))) {
+            $stillInside[(int)$row['idstMember']] = true;
+        }
+
+        $acl_manager = \Tangerine365\lib\Tangerine365::getAclManager();
+        $back = array_values(array_filter($idsts, fn($idst) => !isset($stillInside[$idst])));
+        if (!empty($back)) {
+            $acl_manager->addToGroup((int)$tenant['idst_oc'], $back);
+            $acl_manager->addToGroup((int)$tenant['idst_ocd'], $back);
+        }
+    }
+
     public function unassoc()
     {
         //check permissions
@@ -2296,11 +2471,25 @@ class UsermanagementAdmController extends AdmController
         }
 
         $id_user = Tangerine365\lib\Get::req('id_user', DOTY_INT, -1);
+        if (!$this->userInTenantScope($id_user, '%adm_user')) {
+            echo $this->json->encode(['success' => false, 'message' => $this->_getErrorMessage('no permission')]);
+
+            return;
+        }
         $id_org = Tangerine365\lib\Get::req('id_org', DOTY_INT, -1);
         $success = false;
         if ($id_org == 0) {
             $success = true;
         }
+
+        // a user cannot be removed from their tenant node, only from a sub-node (and then goes back to the tenant node)
+        [$isTenantNode, $tenantOrg] = $this->tenantNodeInfo($id_org);
+        if ($isTenantNode) {
+            echo $this->json->encode(['success' => false, 'message' => $this->_getErrorMessage('no permission')]);
+
+            return;
+        }
+
         $acl_manager = \Tangerine365\lib\Tangerine365::getAclManager();
         if ($id_user > 0 && $id_org > 0) { //idst of the user must be valid and the orgbranch must not be the root
             $idst_org = $acl_manager->getGroupST('oc_' . $id_org);
@@ -2308,7 +2497,19 @@ class UsermanagementAdmController extends AdmController
             //cancel from group
             $acl_manager->removeFromGroup($idst_org, $id_user);
             $acl_manager->removeFromGroup($idst_orgd, $id_user);
+            if ($tenantOrg) {
+                $this->returnUsersToTenantNode([$id_user], $tenantOrg);
+            }
             $success = true;
+
+            \Tangerine365\lib\Audit\AuditLog::record('User Removed from Node', [
+                'summary' => 'User removed from organization chart node',
+                'event_type' => 'user.node_unassigned',
+                'category' => 'user',
+                'resource' => \Tangerine365\lib\Audit\AuditLog::user($id_user),
+                'related' => [$this->auditNodeResource($id_org)],
+                'related_label' => 'Organization Node',
+            ]);
 
             //TODO: EVT_OBJECT (§)
             //$event = new \appCore\Events\Core\User\UsersManagementOrgChartRemoveEvent();
@@ -2375,6 +2576,14 @@ class UsermanagementAdmController extends AdmController
             $output['count'] = 0;
             $output['list'] = [];
         }
+        // a user cannot be removed from their tenant node, only from a sub-node (and then goes back to the tenant node)
+        [$isTenantNode, $tenantOrg] = $this->tenantNodeInfo($id_org);
+        if ($isTenantNode) {
+            echo $this->json->encode(['success' => false, 'message' => $this->_getErrorMessage('no permission')]);
+
+            return;
+        }
+
         $acl_manager = \Tangerine365\lib\Tangerine365::getAclManager();
         if ($users != '' && $id_org >= 0) {
             $idst_org = $acl_manager->getGroupST('oc_' . $id_org);
@@ -2387,9 +2596,22 @@ class UsermanagementAdmController extends AdmController
             //cancel from group
             $acl_manager->removeFromGroup($idst_org, $arr_users);
             $acl_manager->removeFromGroup($idst_orgd, $arr_users);
+            if ($tenantOrg) {
+                $this->returnUsersToTenantNode($arr_users, $tenantOrg);
+            }
             $output['success'] = true;
             $output['count'] = count($arr_removed);
             $output['list'] = $arr_removed;
+
+            \Tangerine365\lib\Audit\AuditLog::record('Users Removed from Node', [
+                'summary' => 'Users removed from organization chart node',
+                'event_type' => 'user.node_unassigned',
+                'category' => 'user',
+                'resource' => $this->auditNodeResource($id_org),
+                'related' => \Tangerine365\lib\Audit\AuditLog::users(array_map('intval', $arr_removed)),
+                'related_total' => count($arr_removed),
+                'related_label' => 'Removed Users',
+            ]);
 
             $model = new UsermanagementAdm();
             $users = [];
@@ -2516,6 +2738,16 @@ class UsermanagementAdmController extends AdmController
 
         $userid = Tangerine365\lib\Get::req('userid', DOTY_STRING, '');
         $idst = Tangerine365\lib\Get::req('idst', DOTY_INT, 0);
+        if (!$this->userInTenantScope($idst, '%adm_user')) {
+            echo $this->json->encode(['success' => false, 'message' => $this->_getErrorMessage('no permission')]);
+
+            return;
+        }
+        if (is1GovAccountLocked($idst)) {
+            echo $this->json->encode(['success' => false, 'message' => $this->_getErrorMessage('no permission')]);
+
+            return;
+        }
         $new_password = Tangerine365\lib\Get::req('new_password', DOTY_STRING, '');
         $confirm_password = Tangerine365\lib\Get::req('confirm_password', DOTY_STRING, '');
         $force_changepwd = Tangerine365\lib\Get::req('force_changepwd', DOTY_INT, 0);
@@ -2660,7 +2892,7 @@ class UsermanagementAdmController extends AdmController
                         if (!$hasData) Util::jump_to($base_url . '&res=no_data');
                     }
                     $path = '/appCore/';
-                    $savefile = mt_rand(0, 100) . '_' . time() . '_' . $_FILES['file_import']['name'];
+                    $savefile = mt_rand(0, 100) . '_' . time() . '_' . sanitize_filename($_FILES['file_import']['name']);
                     if (!file_exists(_files_ . $path . $savefile)) {
                         sl_open_fileoperations();
                         if (!sl_upload($_FILES['file_import']['tmp_name'], $path . $savefile)) {
@@ -2967,6 +3199,14 @@ class UsermanagementAdmController extends AdmController
             }
         }
 
+        \Tangerine365\lib\Audit\AuditLog::record('User List Export', [
+            'summary' => 'Users exported to CSV',
+            'event_type' => 'user.exported',
+            'category' => 'user',
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('user', null, 'Users export', ['label' => 'Users']),
+            'context' => ['Users Exported' => isset($arr_users) ? count($arr_users) : 0, 'File' => 'users_export_' . date('Ymd') . '.csv'],
+        ]);
+
         sendStrAsFile($output, 'users_export_' . date('Ymd') . '.csv');
     }
 
@@ -2983,6 +3223,11 @@ class UsermanagementAdmController extends AdmController
         require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.user_profile.php');
 
         $id_user = Tangerine365\lib\Get::req('id', DOTY_INT, -1);
+        if (!$this->userInTenantScope($id_user)) {
+            echo $this->json->encode(['success' => false, 'message' => $this->_getErrorMessage('no permission')]);
+
+            return;
+        }
         if ($id_user <= 0) {
             //no luck with idst? then try with userid
             $userid = Tangerine365\lib\Get::req('userid', DOTY_STRING, '');
@@ -3041,6 +3286,11 @@ class UsermanagementAdmController extends AdmController
         require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.user_profile.php');
 
         $id_user = Tangerine365\lib\Get::req('id_user', DOTY_INT, -1);
+        if (!$this->userInTenantScope($id_user, '%adm_user')) {
+            echo $this->json->encode(['success' => false, 'message' => $this->_getErrorMessage('no permission')]);
+
+            return;
+        }
         if ($id_user > 0) {
             $profile = new UserProfile($id_user);
             $profile->init('profile', 'framework', 'r=' . $this->link . '/editprofile&id_user=' . (int)$id_user, 'ap');
@@ -3105,6 +3355,11 @@ class UsermanagementAdmController extends AdmController
 
         $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();;
         $id_user = Tangerine365\lib\Get::req('id_user', DOTY_INT, 0);
+        if (!$this->userInTenantScope($id_user, '%adm_user_temp')) {
+            echo $this->json->encode(['success' => false, 'message' => $this->_getErrorMessage('no permission')]);
+
+            return;
+        }
         $userid = $acl_man->relativeId($acl_man->getUserid($id_user));
 
         $this->render('waiting_user_details', [
@@ -3272,6 +3527,11 @@ class UsermanagementAdmController extends AdmController
 
         $arr_users = [];
         $id_user = Tangerine365\lib\Get::req('id_user', DOTY_INT, -1);
+        if (!$this->userInTenantScope($id_user, '%adm_user_temp')) {
+            echo $this->json->encode(['success' => false, 'message' => $this->_getErrorMessage('no permission')]);
+
+            return;
+        }
         if ($id_user > 0) {
             $arr_users = [$id_user];
         } else {
@@ -3310,6 +3570,11 @@ class UsermanagementAdmController extends AdmController
 
         $arr_users = [];
         $id_user = Tangerine365\lib\Get::req('id_user', DOTY_INT, -1);
+        if (!$this->userInTenantScope($id_user, '%adm_user_temp')) {
+            echo $this->json->encode(['success' => false, 'message' => $this->_getErrorMessage('no permission')]);
+
+            return;
+        }
         if ($id_user > 0) {
             $arr_users = [$id_user];
         } else {
@@ -3364,7 +3629,10 @@ class UsermanagementAdmController extends AdmController
         $arr_levels = $acl_man->getAdminLevels(); //index = idst; value = groupid;
         $levels = [];
         foreach ($arr_levels as $groupid_level => $idst_level) {
-            $levels[$groupid_level] = Lang::t('_DIRECTORY_' . $groupid_level, 'admin_directory');
+            // same levels the single create/edit forms offer to this admin
+            if ($this->_canUseLevel($groupid_level)) {
+                $levels[$groupid_level] = Lang::t('_DIRECTORY_' . $groupid_level, 'admin_directory');
+            }
         }
 
         $info = [
@@ -3438,6 +3706,16 @@ class UsermanagementAdmController extends AdmController
 
         //read input data
         $sel_properties = Tangerine365\lib\Get::req('multimod_sel', DOTY_MIXED, []);
+        if (array_intersect_key($sel_properties, array_flip(['password', 'send_alert', 'force_change', 'link_reset_password']))) {
+            foreach (array_filter(array_map('intval', explode(',', Tangerine365\lib\Get::req('users', DOTY_STRING, '')))) as $selectedIdst) {
+                if (is1GovAccountLocked($selectedIdst)) {
+                    // passwords and sign-in of 1Gov users are managed by Gov Workspace
+                    echo $this->json->encode(['success' => false, 'message' => $this->_getErrorMessage('no permission')]);
+
+                    return;
+                }
+            }
+        }
         $pref_properties = Tangerine365\lib\Get::req('multimod_selpref', DOTY_MIXED, []);
         $field_properties = Tangerine365\lib\Get::req('multimod_selfield', DOTY_MIXED, []);
 
@@ -3474,6 +3752,22 @@ class UsermanagementAdmController extends AdmController
 
         if (isset($sel_properties['level'])) {
             $info->level = Tangerine365\lib\Get::req('level', DOTY_STRING, '');
+
+            // an admin may only grant the levels the form offers, and never touch a Super Administrator
+            $touchesSuperAdmin = false;
+            if (!isSuperAdmin()) {
+                foreach (array_filter(array_map('intval', $users)) as $selectedIdst) {
+                    if ($acl_man->getUserLevelId($selectedIdst) === ADMIN_GROUP_GODADMIN) {
+                        $touchesSuperAdmin = true;
+                        break;
+                    }
+                }
+            }
+            if (!$this->_canUseLevel($info->level) || $touchesSuperAdmin) {
+                echo $this->json->encode(['success' => false, 'message' => $this->_getErrorMessage('no permission')]);
+
+                return;
+            }
         }
 
         if (!empty($field_properties)) {
@@ -3774,6 +4068,7 @@ class UsermanagementAdmController extends AdmController
         $records = [];
         $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         if (is_array($list)) {
+            $importedUsers = is1GovImportedUsers(array_map(static fn ($record) => (int) $record->idst, $list));
             foreach ($list as $record) {
                 $_userid = $acl_man->relativeId($record->userid);
                 $records[] = [
@@ -3784,7 +4079,7 @@ class UsermanagementAdmController extends AdmController
                     'email' => Layout::highlight($record->email, $filter),
                     'profile_completion' => Layout::highlight($record->profile_completion, $filter),
                     'register_date' => Format::date($record->register_date, 'date'),
-                    'is_ldap' => Layout::highlight((int)$record->is_ldap > 0 ? 'LDAP' : 'Manual', $filter),
+                    'is_ldap' => Layout::highlight($this->userTypeLabel((int)$record->is_ldap > 0, isset($importedUsers[(int)$record->idst])), $filter),
                 ];
             }
         }
@@ -3874,7 +4169,7 @@ class UsermanagementAdmController extends AdmController
     public function reset_ldap_passwords()
     {
         if (isSuperAdmin()) {
-            $sql = "UPDATE core_user SET password = 'ldap' WHERE is_ldap = 1 AND password <> 'ldap'";
+            $sql = "UPDATE core_user SET pass = 'ldap' WHERE is_ldap = 1 AND pass <> 'ldap'";
             $query = sql_query($sql);
             \Tangerine365\lib\Audit\AuditLog::record('LDAP Passwords Reset', [
                 'summary' => $query ? 'Local passwords of LDAP users reset' : 'LDAP password reset failed',

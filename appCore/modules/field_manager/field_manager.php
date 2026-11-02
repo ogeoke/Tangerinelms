@@ -317,6 +317,13 @@ function movefield($direction)
     $second_instance = new $type_class_2($id_common);
     $second_instance->movetoposition($sequence);
 
+    \Tangerine365\lib\Audit\AuditLog::record('Custom Fields Order Update', [
+        'summary' => 'Custom user field moved ' . ($direction == 'up' ? 'up' : 'down'),
+        'event_type' => 'custom_field.updated',
+        'category' => 'user',
+        'resource' => \Tangerine365\lib\Audit\AuditLog::resource('custom_field', (int) $id_common, null, ['label' => 'Custom Field']),
+    ]);
+
     Util::jump_to($back);
 }
 
@@ -341,6 +348,13 @@ function fixsequence($jump = true)
         $first_instance = new $type_class($id_common);
         $first_instance->movetoposition($new_sequence++);
     }
+
+    \Tangerine365\lib\Audit\AuditLog::record('Custom Fields Order Update', [
+        'summary' => 'Custom user fields sequence rebuilt',
+        'event_type' => 'custom_field.updated',
+        'category' => 'user',
+        'resource' => \Tangerine365\lib\Audit\AuditLog::resource('custom_field', null, 'All custom fields', ['label' => 'Custom Field']),
+    ]);
 
     $back = urldecode(importVar('back'));
     if ($jump) {

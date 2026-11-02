@@ -44,6 +44,31 @@ class SettingAdm extends Model
         'Manual_Utils' => []
     ];
 
+    // Main options sections that customise the look of a tenant: appearance, homepage, logo and favicon
+    private const CUSTOMIZATION_PACKS = ['appearace_settings', 'appearance_settings', 'homepage_settings', 'background_sett', 'logo_and_favicon', 'logo_favicon'];
+
+    // User options packs that make no sense on 1Gov: password rules and self-registration
+    private const ONEGOV_HIDDEN_USER_PACKS = ['password', 'register'];
+
+    /**
+     * 1Gov: Videoconference and Ecommerce are not in use for anyone; Utilities, SSO/API, LDAP and 2FA
+     * (the Api_SSO and Ldap tabs) are for the base Super Administrator only, never for tenant admins or tenant-bound superadmins.
+     */
+    private function isRegroupHidden($regroup): bool
+    {
+        if (!is1Gov()) {
+            return false;
+        }
+
+        $name = self::NAMES[(int)$regroup] ?? '';
+        if (in_array($name, ['Videoconference', 'Ecommerce'], true)) {
+            return true;
+        }
+
+        // only the base Super Administrator (not tied to a tenant) keeps these
+        return !$this->isBaseSuperAdmin() && in_array($name, ['Utilities', 'Api_SSO', 'Ldap'], true);
+    }
+
     public function __construct()
     {
         $this->db = \Tangerine365\db\DbConn::getInstance();
@@ -99,7 +124,7 @@ class SettingAdm extends Model
 
         //$group['suite_man'] = 'suite_man';
 
-        return $group;
+        return array_filter($group, fn($name, $id) => !$this->isRegroupHidden($id), ARRAY_FILTER_USE_BOTH);
     }
 
     public function server_info()
@@ -251,6 +276,18 @@ class SettingAdm extends Model
             $re = $re && $plat_man->putInHome($_POST['platform_in_home']);
         }
 
+        \Tangerine365\lib\Audit\AuditLog::record('Platform Modules Update', [
+            'summary' => 'Platform modules (suite manager) updated',
+            'event_type' => 'settings.updated',
+            'category' => 'settings',
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('settings', 'suiteman', 'Suite manager', ['label' => 'Settings']),
+            'context' => [
+                'Active Platforms' => implode(', ', array_keys($_POST['activate_platform'] ?? [])),
+                'Platform In Home' => (string) ($_POST['platform_in_home'] ?? ''),
+            ],
+            'result' => $re ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+        ]);
+
         return $re;
     }
 
@@ -261,6 +298,10 @@ class SettingAdm extends Model
      */
     public function printPageWithElement($regroup, $includeDisabledPlugins = false)
     {
+        if ($this->isRegroupHidden($regroup)) {
+            return;
+        }
+
         $i_after = null;
         $i_before = '';
         $i_param = '';
@@ -928,21 +969,25 @@ class SettingAdm extends Model
             return $this->_saveSuiteManager();
         }
 
-        if ((int) $regroup === MANUAL_UTILS_GROUP) {
+        if ((int) $regroup === MANUAL_UTILS_GROUP || $this->isRegroupHidden($regroup)) {
             return true;
         }
 
         $tenantConditions = getTenantSettingsQuery('core_setting');
 
         $reSetting = sql_query("
-		SELECT param_name, value_type, extra_info, param_value
+		SELECT param_name, value_type, extra_info, param_value, pack
 		FROM " . $this->table . "
 		WHERE regroup = '" . $regroup . "' AND (hide_in_modify = '0' OR hide_in_modify IS NULL) and value_type != 'button' $tenantConditions");
 
         $re = true;
         $auditChanges = [];
         $auditFailed = [];
-        while (list($var_name, $value_type, $extra_info, $param_value) = sql_fetch_row($reSetting)) {
+        while (list($var_name, $value_type, $extra_info, $param_value, $pack) = sql_fetch_row($reSetting)) {
+            // a hidden section is not posted: leave its values untouched instead of blanking them
+            if ($this->isPackHidden((int)$regroup, (string)$pack)) {
+                continue;
+            }
             $skip = false;
             switch ($value_type) {
                 case 'menuvoice':
@@ -1083,7 +1128,7 @@ class SettingAdm extends Model
                 $skip = true;
             }
             if (!$skip) {
-                $query = "UPDATE " . $this->table . " SET param_value = '$new_value' WHERE param_name = '$var_name' AND regroup = '" . $regroup . "' $tenantConditions ";
+                $query = "UPDATE " . $this->table . " SET param_value = '" . sanitizeData($new_value) . "' WHERE param_name = '" . sanitizeData($var_name) . "' AND regroup = '" . sanitizeData($regroup) . "' $tenantConditions ";
                 if (!sql_query($query)) {
                     $re = false;
                     $auditFailed[] = $var_name;
@@ -1504,8 +1549,65 @@ class SettingAdm extends Model
         return $res ? true : false;
     }
 
+    private function isBaseSuperAdmin(): bool
+    {
+        return isSuperAdmin() && !\Tangerine365\lib\Tangerine365User::getCurrentUser()->isTenantUser();
+    }
+
+    /**
+     * 1Gov sections (packs) that are not shown: E-commerce and Google are not in use for anyone; Security and
+     * Debug options are for the base Super Administrator only; accounts and passwords are managed in Gov
+     * Workspace, so the password and registration rules stay with Super Administrators (they still govern base accounts).
+     */
+    /**
+     * Branding is for the base Super Administrator on 1Gov. Elsewhere a tenant admin keeps it only while
+     * ALLOW_TENANT_CUSTOMIZATION is on (when it is off the tenant values are ignored anyway).
+     */
+    private function isCustomizationPackHidden(int $groupId, string $pack): bool
+    {
+        if ((self::NAMES[$groupId] ?? '') !== 'Main_options' || !in_array($pack, self::CUSTOMIZATION_PACKS, true)) {
+            return false;
+        }
+        if (is1Gov()) {
+            return !$this->isBaseSuperAdmin();
+        }
+
+        return !empty(getCurrentTenantId()) && !allowTenantCustomization();
+    }
+
+    private function isPackHidden(int $groupId, string $pack): bool
+    {
+        return $this->isPackHiddenOnOneGov($groupId, $pack) || $this->isCustomizationPackHidden($groupId, $pack);
+    }
+
+    private function isPackHiddenOnOneGov(int $groupId, string $pack): bool
+    {
+        if (!is1Gov()) {
+            return false;
+        }
+
+        $group = self::NAMES[$groupId] ?? '';
+        if ($pack === 'ecommerce') {
+            return true;
+        }
+        if ($group === 'Advanced') {
+            if ($pack === 'google') {
+                return true;
+            }
+            if (in_array($pack, ['security', 'debug'], true)) {
+                return !$this->isBaseSuperAdmin();
+            }
+        }
+
+        return $group === 'User' && in_array($pack, self::ONEGOV_HIDDEN_USER_PACKS, true) && !isSuperAdmin();
+    }
+
     private function shouldExcludePackForTenant(int $groupId, string $pack): bool
     {
+        if ($this->isPackHidden($groupId, $pack)) {
+            return true;
+        }
+
         if (empty(getCurrentTenantId())) {
             return false;
         }

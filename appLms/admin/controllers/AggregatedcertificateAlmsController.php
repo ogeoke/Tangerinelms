@@ -312,11 +312,30 @@ class AggregatedcertificateAlmsController extends AlmsController
             $metaDataCertArr['id_certificate'] = Tangerine365\lib\Get::req('id_certificate');
         }
 
+        $old_metadata = $isModifyingMetadata ? $this->aggCertLib->getMetadata((int) $metaDataCertArr['id_certificate']) : [];
         $res = $this->aggCertLib->insertMetaDataCert($metaDataCertArr);
+        // read before auditing: the audit insert changes LAST_INSERT_ID()
+        $new_id_certificate = ($res && !$isModifyingMetadata) ? $this->aggCertLib->getLastInsertedIdCertificate() : null;
+        $this->auditAggregatedCertificate(
+            $isModifyingMetadata ? 'Aggregated Certificate Edit' : 'Aggregated Certificate Creation',
+            $isModifyingMetadata ? 'Aggregated certificate details updated' : 'Aggregated certificate created',
+            $isModifyingMetadata ? 'aggregated_certificate.updated' : 'aggregated_certificate.created',
+            $isModifyingMetadata ? $metaDataCertArr['id_certificate'] : $new_id_certificate,
+            $metaDataCertArr['name'],
+            (bool) $res,
+            $isModifyingMetadata && is_array($old_metadata) ? \Tangerine365\lib\Audit\AuditLog::diff($old_metadata, [
+                'code' => $metaDataCertArr['code'],
+                'name' => $metaDataCertArr['name'],
+                'base_language' => $metaDataCertArr['base_language'],
+                'description' => $metaDataCertArr['descr'],
+                'user_release' => $metaDataCertArr['user_release'],
+            ], ['html' => ['description'], 'labels' => ['base_language' => 'Language']]) : [],
+            ['Code' => $metaDataCertArr['code']]
+        );
 
         if ($res) {
             if (!$isModifyingMetadata) {
-                Util::jump_to('index.php?r=alms/' . $this->controller_name . '/layout&id_certificate=' . $this->aggCertLib->getLastInsertedIdCertificate());
+                Util::jump_to('index.php?r=alms/' . $this->controller_name . '/layout&id_certificate=' . $new_id_certificate);
             } else {
                 Util::jump_to('index.php?r=alms/' . $this->controller_name . '/show&result=' . ($res ? 'ok' : 'err'));
             }
@@ -380,6 +399,21 @@ class AggregatedcertificateAlmsController extends AlmsController
             if ($metaCertificateId === false) {
                 throw new Exception('Failed to save meta certificate to database.');
             }
+            $this->auditAggregatedCertificate(
+                $isUpdate ? 'Aggregated Certificate Edit' : 'Aggregated Certificate Creation',
+                $isUpdate ? 'Aggregated certificate updated in the designer' : 'Aggregated certificate created in the designer',
+                $isUpdate ? 'aggregated_certificate.updated' : 'aggregated_certificate.created',
+                $metaCertificateId,
+                $name,
+                true,
+                $isUpdate && is_array($certInfo) ? \Tangerine365\lib\Audit\AuditLog::diff($certInfo, [
+                    'code' => $code,
+                    'name' => $name,
+                    'description' => $description,
+                    'user_release' => $user_release,
+                ], ['html' => ['description']]) : [],
+                ['Code' => $code, 'Orientation' => $data['orientation'] === 'P' ? 'Portrait' : 'Landscape']
+            );
 
             echo json_encode([
                 'success' => true,
@@ -468,12 +502,13 @@ class AggregatedcertificateAlmsController extends AlmsController
 
         $layoutArr = [
             'id_certificate' => $_POST['id_certificate'],
-            'cert_structure' => "'" . $_POST['structure'] . "'",
-            'orientation' => "'" . $_POST['orientation'] . "'",
+            'cert_structure' => "'" . sanitizeData($_POST['structure']) . "'",
+            'orientation' => "'" . sanitizeData($_POST['orientation']) . "'",
             'bgimage' => "'" . $bgimage . "'",
         ];
 
         $res = $this->aggCertLib->updateLayout($layoutArr);
+        $this->auditAggregatedCertificate('Aggregated Certificate Template Edit', 'Aggregated certificate template layout updated', 'aggregated_certificate.template_updated', $_POST['id_certificate'], $this->cert_name, (bool) $res, [], ['Orientation' => $_POST['orientation'] ?? '']);
 
         Util::jump_to('index.php?r=alms/' . $this->controller_name . '/show&result=' . ($res ? 'ok' : 'err'));
     }
@@ -629,6 +664,7 @@ class AggregatedcertificateAlmsController extends AlmsController
         ];
 
         $res = $this->aggCertLib->updateMetaDataAssoc($association);
+        $this->auditAggregatedCertificate('Aggregated Certificate Association Edit', 'Aggregated certificate association details updated', 'aggregated_certificate.association_updated', $this->id_certificate, $this->cert_name, (bool) $res, [], ['Association ID' => $this->id_association, 'Association Title' => $association['title']]);
         Util::jump_to($this->back_url . '&res=' . ($res ? 'ok' : 'err'));
     }
 
@@ -1089,6 +1125,23 @@ class AggregatedcertificateAlmsController extends AlmsController
         }
 
         $res = $this->aggCertLib->saveCertAggregatedCert($associationsArr);
+        $is_new_association = Tangerine365\lib\Get::req('id_assoc', DOTY_INT, 0) == 0;
+        $this->auditAggregatedCertificate(
+            $is_new_association ? 'Aggregated Certificate Association Creation' : 'Aggregated Certificate Association Edit',
+            $is_new_association ? 'Aggregated certificate association created' : 'Aggregated certificate association updated',
+            $is_new_association ? 'aggregated_certificate.association_created' : 'aggregated_certificate.association_updated',
+            $this->id_certificate,
+            $this->cert_name,
+            (bool) $res,
+            [],
+            [
+                'Association ID' => Tangerine365\lib\Get::req('id_assoc', DOTY_INT, 0),
+                'Association Title' => Tangerine365\lib\Get::req('title', DOTY_STRING, ''),
+                'Association Type' => $type_assoc == AggregatedCertificate::AGGREGATE_CERTIFICATE_TYPE_COURSE ? 'Courses' : ($type_assoc == AggregatedCertificate::AGGREGATE_CERTIFICATE_TYPE_COURSE_PATH ? 'Learning plans' : ''),
+                'Courses or learning plans' => count(array_filter($type_assoc == AggregatedCertificate::AGGREGATE_CERTIFICATE_TYPE_COURSE ? $selected_courses : $selected_path, 'strlen')),
+                'Users' => count($selected_users),
+            ]
+        );
 
         Util::jump_to($this->back_url . '&res=' . ($res ? 'ok' : 'err'));
     }
@@ -1211,7 +1264,9 @@ class AggregatedcertificateAlmsController extends AlmsController
         checkPerm('mod', true);
         $type_assoc = Tangerine365\lib\Get::req('type_assoc', DOTY_INT, -1);
         if (Tangerine365\lib\Get::req('confirm', DOTY_INT, 0) === 1 && ($this->id_association !== 0)) {
-            Util::jump_to($this->back_url . '&res=' . ($this->aggCertLib->deleteAssociations($this->id_association, $type_assoc) ? 'ok' : 'err'));
+            $res = $this->aggCertLib->deleteAssociations($this->id_association, $type_assoc);
+            $this->auditAggregatedCertificate('Aggregated Certificate Association Deletion', 'Aggregated certificate association deleted', 'aggregated_certificate.association_deleted', $this->id_certificate, $this->cert_name, (bool) $res, [], ['Association ID' => $this->id_association, 'Association Title' => $this->association_name]);
+            Util::jump_to($this->back_url . '&res=' . ($res ? 'ok' : 'err'));
         }
     }
 
@@ -1393,6 +1448,7 @@ class AggregatedcertificateAlmsController extends AlmsController
             }
 
             $res = $this->aggCertLib->deleteReleasedCert($id_user, $this->id_certificate, $this->id_association);
+            $this->auditAggregatedCertificate('Aggregated Certificate Release Deletion', 'Released aggregated certificate deleted', 'aggregated_certificate.release_deleted', $this->id_certificate, $this->cert_name, (bool) $res, [], ['Association ID' => $this->id_association], $id_user);
 
             $back = 'index.php?r=alms/' . $this->controller_name . '/assignmentManagement&id_certificate=' . $this->id_certificate;
             Util::jump_to($back . '&result=' . ($res ? 'ok' : 'err_del_cert'));
@@ -1415,6 +1471,7 @@ class AggregatedcertificateAlmsController extends AlmsController
 
         if (Tangerine365\lib\Get::req('confirm', DOTY_INT, 0) == 1) {
             if ($this->aggCertLib->deleteCert($this->id_certificate)) {
+                $this->auditAggregatedCertificate('Aggregated Certificate Deletion', 'Aggregated certificate deleted', 'aggregated_certificate.deleted', $this->id_certificate, $this->cert_name, true);
                 // Get all the associations with the cert.
                 $idsAssocArr = $this->aggCertLib->getIdAssociations($this->id_certificate);
 
@@ -1431,6 +1488,29 @@ class AggregatedcertificateAlmsController extends AlmsController
     }
 
     // Other operations
+
+    /**
+     * Audit event for an aggregated certificate change; $id_user adds the affected user.
+     */
+    private function auditAggregatedCertificate($action, $summary, $eventType, $id_certificate, $name, $ok, array $changes = [], array $context = [], $id_user = null)
+    {
+        $event = [
+            'summary' => $ok ? $summary : $summary . ' (operation failed)',
+            'event_type' => $eventType,
+            'category' => 'certificate',
+            'result' => $ok ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('aggregated_certificate', $id_certificate, $name),
+            'changes' => $changes,
+            'context' => array_filter($context, static function ($value) {
+                return $value !== '' && $value !== null && $value !== 0;
+            }),
+        ];
+        if ($id_user) {
+            $event['related'] = [\Tangerine365\lib\Audit\AuditLog::user((int) $id_user)];
+            $event['related_label'] = 'User';
+        }
+        \Tangerine365\lib\Audit\AuditLog::record($action, $event);
+    }
 
     /**
      * Load background image into folders correctly, or delete.

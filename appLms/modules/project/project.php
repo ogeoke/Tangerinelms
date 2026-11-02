@@ -123,6 +123,43 @@ function project()
     $out->add('</div>');
 }
 
+/**
+ * Audit log entry for a change on a course project. Best effort, never alters the operation.
+ *
+ * @param int         $idProject project identifier
+ * @param string|null $title     project title, looked up when null
+ */
+function auditProject($action, $summary, $eventType, $idProject, $title = null, array $context = [])
+{
+    if ($title === null) {
+        list($title) = sql_fetch_row(sql_query('SELECT ptitle FROM %lms_prj WHERE id = ' . (int) $idProject));
+    }
+    \Tangerine365\lib\Audit\AuditLog::recordLearningObject($action, $summary, $eventType, 'project', (int) $idProject, $title, ['context' => $context]);
+}
+
+/**
+ * Audit log entry for an item (news, to-do, task, file) added to, changed in or removed from a project.
+ */
+function auditProjectItem($type, $mode, $idProject, array $context = [])
+{
+    $labels = ['news' => 'News', 'todo' => 'To-Do', 'task' => 'Task', 'file' => 'File'];
+    $label = $labels[$type] ?? $type;
+    if ($mode == 'new') {
+        $action = 'Project ' . $label . ($type == 'file' ? ' Upload' : ' Creation');
+        $summary = $label . ' added to project';
+        $eventType = 'learning_object.created';
+    } elseif ($mode == 'delete') {
+        $action = 'Project ' . $label . ' Deletion';
+        $summary = $label . ' removed from project';
+        $eventType = 'learning_object.deleted';
+    } else {
+        $action = 'Project ' . $label . ' Update';
+        $summary = 'Project ' . strtolower($label) . ' updated';
+        $eventType = 'learning_object.updated';
+    }
+    auditProject($action, $summary, $eventType, $idProject, null, $context);
+}
+
 function getUserGrpArray($userid)
 {
     $user_grp = [];
@@ -264,11 +301,11 @@ function addprj_now()
     $err = '';
     $ptitle = sanitizeData($_POST['ptitle']);
     $pgroup = sanitizeData($_POST['pgroup']);
-    $psfiles = (isset($_POST['psfiles']) ? $_POST['psfiles'] : 0);
-    $pstasks = (isset($_POST['pstasks']) ? $_POST['pstasks'] : 0);
-    $psnews = (isset($_POST['psnews']) ? $_POST['psnews'] : 0);
-    $pstodo = (isset($_POST['pstodo']) ? $_POST['pstodo'] : 0);
-    $psmsg = (isset($_POST['psmsg']) ? $_POST['psmsg'] : 0);
+    $psfiles = (isset($_POST['psfiles']) ? (int) $_POST['psfiles'] : 0);
+    $pstasks = (isset($_POST['pstasks']) ? (int) $_POST['pstasks'] : 0);
+    $psnews = (isset($_POST['psnews']) ? (int) $_POST['psnews'] : 0);
+    $pstodo = (isset($_POST['pstodo']) ? (int) $_POST['pstodo'] : 0);
+    $psmsg = (isset($_POST['psmsg']) ? (int) $_POST['psmsg'] : 0);
     $idCourse = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
 
     if ($ptitle == '') {
@@ -293,6 +330,7 @@ function addprj_now()
 
             $query = sql_query('INSERT INTO ' . $GLOBALS['prefix_lms'] . "_prj_users (pid,userid,flag) VALUES('$id','" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "','2');");
             $out->add(sql_error());
+            auditProject('Project Creation', 'Project created', 'learning_object.created', $id, $ptitle);
 
             //$out->add(getResultUi($lang->def("_OPERATION_SUCCESSFUL")).$goonlink);
             Util::jump_to('index.php?modname=project&op=project');
@@ -726,6 +764,8 @@ function manprjadmin()
                 $q = sql_query($qtxt);
             }
 
+            auditProject('Project Administrators Update', 'Project administrators changed', 'learning_object.updated', $id, null, ['Administrators Selected' => count((array) $arr_selection)]);
+
             Util::jump_to(str_replace('&amp;', '&', $back_url));
         } else {
             //$user_select->setGroupFilter('path', '/lms/course/'.$idCourse.'/group');
@@ -770,7 +810,7 @@ function edit_news($mode = 'edit')
 
     // Controllo che l'utente non cerchi di entrare in progetti a cui non e' iscritto.
     $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
-    $itemid = importVar('itemid');
+    $itemid = importVar('itemid', true, 0);
     $userIdst = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
     $myprj = user_projects($userIdst);
 
@@ -789,7 +829,7 @@ function edit_news($mode = 'edit')
         }
 
         if (isset($_POST['applychanges'])) {
-            $ndate = Format::dateDb($_POST['ndate'], 'date');
+            $ndate = sanitizeData(Format::dateDb($_POST['ndate'], 'date'));
             $ntitle = sanitizeData($_POST['ntitle']);
             $ntxt = sanitizeData($_POST['ntxt']);
 
@@ -799,6 +839,7 @@ function edit_news($mode = 'edit')
             if ($mode == 'edit') {
                 $query = sql_query('UPDATE ' . $GLOBALS['prefix_lms'] . "_prj_news SET ndate='$ndate',ntitle='$ntitle',ntxt='$ntxt' WHERE id='$itemid' LIMIT 1;");
             }
+            auditProjectItem('news', $mode, $id, ['News Title' => $ntitle]);
             Util::jump_to(" index.php?modname=project&op=showprj&id=$id");
         }
 
@@ -911,7 +952,7 @@ function edit_todo($mode = 'edit')
 
     // Controllo che l'utente non cerchi di entrare in progetti a cui non e' iscritto.
     $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
-    $itemid = importVar('itemid');
+    $itemid = importVar('itemid', true, 0);
     $myprj = user_projects(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
 
     $view_perm = checkPerm('view', true);
@@ -938,6 +979,7 @@ function edit_todo($mode = 'edit')
             if ($mode == 'edit') {
                 $query = sql_query('UPDATE ' . $GLOBALS['prefix_lms'] . "_prj_todo SET ttitle='$ttitle',ttxt='$ttxt' WHERE id='$itemid' LIMIT 1;");
             }
+            auditProjectItem('todo', $mode, $id, ['To-Do Title' => $ttitle]);
             @Util::jump_to(" index.php?modname=project&op=showprj&id=$id");
         }
 
@@ -1032,7 +1074,7 @@ function edit_tasks($mode = 'edit')
 
     // Controllo che l'utente non cerchi di entrare in progetti a cui non e' iscritto.
     $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
-    $itemid = importVar('itemid');
+    $itemid = importVar('itemid', true, 0);
     $myprj = user_projects(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
 
     $view_perm = checkPerm('view', true);
@@ -1060,6 +1102,7 @@ function edit_tasks($mode = 'edit')
             if ($mode == 'edit') {
                 $query = sql_query('UPDATE ' . $GLOBALS['prefix_lms'] . "_prj_tasks SET tprog='$tprog',tname='$tname',tdesc='$tdesc' WHERE id='$itemid' LIMIT 1;");
             }
+            auditProjectItem('task', $mode, $id, ['Task Name' => $tname, 'Progress' => $tprog . '%']);
             @Util::jump_to(" index.php?modname=project&op=showprj&id=$id");
         }
 
@@ -1164,7 +1207,7 @@ function edit_files($mode = 'edit')
 
     // Controllo che l'utente non cerchi di entrare in progetti a cui non e' iscritto.
     $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
-    $itemid = importVar('itemid');
+    $itemid = importVar('itemid', true, 0);
     $myprj = user_projects(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
 
     $view_perm = checkPerm('view', true);
@@ -1183,7 +1226,7 @@ function edit_files($mode = 'edit')
 
         if (isset($_POST['applychanges'])) {
             $ftitle = sanitizeData($_POST['ftitle']);
-            $fver = $_POST['fver'];
+            $fver = sanitizeData($_POST['fver']);
             $fdesc = sanitizeData($_POST['fdesc']);
 
             if ($mode == 'new') {
@@ -1195,7 +1238,7 @@ function edit_files($mode = 'edit')
                 if ((!isset($_FILES['attach'])) || ($_FILES['attach']['name'] == '')) {
                     $savefile = '';
                 } else {
-                    $savefile = $idCourse . '_' . mt_rand(0, 100) . '_' . time() . '_' . $_FILES['attach']['name'];
+                    $savefile = $idCourse . '_' . mt_rand(0, 100) . '_' . time() . '_' . sanitize_filename($_FILES['attach']['name']);
                     if (!file_exists(_FPATH_INTERNAL . $savefile)) {
                         if (!sl_upload($_FILES['attach']['tmp_name'], _FPATH_INTERNAL . $savefile)) {
                             $savefile = '';
@@ -1211,10 +1254,12 @@ function edit_files($mode = 'edit')
 
                 if (($ok) && ($savefile != '')) {
                     $query = sql_query('INSERT INTO ' . $GLOBALS['prefix_lms'] . "_prj_files (pid,fname,ftitle,fver,fdesc) VALUES('$id','" . sql_escape_string($savefile) . "','$ftitle','$fver','$fdesc');");
+                    auditProjectItem('file', 'new', $id, ['File Title' => $ftitle, 'File Name' => $_FILES['attach']['name'], 'File Size' => $_FILES['attach']['size'] . ' bytes']);
                 }
             }
             if ($mode == 'edit') {
                 $query = sql_query('UPDATE ' . $GLOBALS['prefix_lms'] . "_prj_files SET ftitle='$ftitle',fver='$fver',fdesc='$fdesc' WHERE id='$itemid' LIMIT 1;");
+                auditProjectItem('file', 'edit', $id, ['File Title' => $ftitle]);
             }
 
             Util::jump_to(" index.php?modname=project&op=showprj&id=$id");
@@ -1359,11 +1404,11 @@ function mod_prj()
             $ptitle = (isset($_POST['ptitle']) ? sanitizeData($_POST['ptitle']) : '');
             $pgroup = $_POST['pgroup'];
             $old_pgroup = $_POST['old_pgroup'];
-            $psfiles = (isset($_POST['psfiles']) ? $_POST['psfiles'] : 0);
-            $pstasks = (isset($_POST['pstasks']) ? $_POST['pstasks'] : 0);
-            $psnews = (isset($_POST['psnews']) ? $_POST['psnews'] : 0);
-            $pstodo = (isset($_POST['pstodo']) ? $_POST['pstodo'] : 0);
-            $psmsg = (isset($_POST['psmsg']) ? $_POST['psmsg'] : 0);
+            $psfiles = (isset($_POST['psfiles']) ? (int) $_POST['psfiles'] : 0);
+            $pstasks = (isset($_POST['pstasks']) ? (int) $_POST['pstasks'] : 0);
+            $psnews = (isset($_POST['psnews']) ? (int) $_POST['psnews'] : 0);
+            $pstodo = (isset($_POST['pstodo']) ? (int) $_POST['pstodo'] : 0);
+            $psmsg = (isset($_POST['psmsg']) ? (int) $_POST['psmsg'] : 0);
 
             $qtxt = 'UPDATE ' . $GLOBALS['prefix_lms'] . "_prj SET ptitle='$ptitle',psfiles='$psfiles',";
             $qtxt .= "pstasks='$pstasks',psnews='$psnews',pstodo='$pstodo',psmsg='$psmsg' ";
@@ -1377,7 +1422,7 @@ function mod_prj()
                     $q = sql_query($pgroup_qtxt);
 
                     if ($q) {
-                        $qtxt .= ",pgroup='" . $pgroup . "' ";
+                        $qtxt .= ",pgroup='" . sanitizeData($pgroup) . "' ";
                     }
                 } else {
                     $err = $lang->def('_PRJNOVALIDGROUP');
@@ -1390,6 +1435,7 @@ function mod_prj()
                 $q = sql_query($qtxt);
 
                 if ($q) {
+                    auditProject('Project Update', 'Project settings updated', 'learning_object.updated', $id, $ptitle);
                     //$out->add(getResultUi($lang->def('_OPERATION_SUCCESSFUL')));
                     Util::jump_to('index.php?modname=project&op=project');
                 }
@@ -1550,6 +1596,8 @@ function del_prj_now($id)
 {
     require_once _base_ . '/lib/lib.upload.php';
 
+    list($projectTitle) = sql_fetch_row(sql_query('SELECT ptitle FROM %lms_prj WHERE id = ' . (int) $id));
+
     // -------------------------------------- Cancello i messaggi:
     $qtxt = 'DELETE FROM %lms_sysforum ';
     $qtxt .= "WHERE key1='project_message' AND key2='" . $id . "'";
@@ -1589,6 +1637,7 @@ function del_prj_now($id)
     // -------------------------------------- Cancello le info del progetto:
     // Cancello le righe dal database:
     $query = sql_query('DELETE FROM ' . $GLOBALS['prefix_lms'] . "_prj WHERE id='$id' LIMIT 1;");
+    auditProject('Project Deletion', 'Project deleted', 'learning_object.deleted', $id, $projectTitle);
     // ------------------------------------------------------------
 }
 
@@ -1697,6 +1746,7 @@ function del_item_now($id, $itemid, $type)
             $query = sql_query('DELETE FROM ' . $GLOBALS['prefix_lms'] . "_prj_files WHERE id='" . $itemid . "' and pid='" . $id . "' LIMIT 1;");
          break;
     }
+    auditProjectItem($type, 'delete', $id, ['Item ID' => $itemid]);
 }
 
 function read_item()
@@ -1770,7 +1820,7 @@ function edit_progtot()
 
     // Controllo che l'utente non cerchi di entrare in progetti a cui non e' iscritto.
     $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
-    $itemid = importVar('itemid');
+    $itemid = importVar('itemid', true, 0);
     $myprj = user_projects(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
 
     $view_perm = checkPerm('view', true);
@@ -1783,6 +1833,7 @@ function edit_progtot()
         if (isset($_POST['applychanges'])) {
             $progtot = (int) $_POST['progtot'];
             $query = sql_query('UPDATE ' . $GLOBALS['prefix_lms'] . "_prj SET pprog='$progtot' WHERE id='$id' LIMIT 1;");
+            auditProject('Project Update', 'Project overall progress updated', 'learning_object.updated', $id, null, ['Progress' => $progtot . '%']);
             @Util::jump_to(" index.php?modname=project&op=showprj&id=$id");
         }
 

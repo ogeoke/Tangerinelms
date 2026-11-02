@@ -141,6 +141,7 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
             Util::jump_to('' . $back_url . '&create_result=0');
         }
         list($idLink) = sql_fetch_row(sql_query('SELECT LAST_INSERT_ID()'));
+        \Tangerine365\lib\Audit\AuditLog::recordLearningObject('Link Collection Learning Object Creation', 'Link collection created', 'learning_object.created', 'link', $idLink, $_POST['title'] ?? null);
         Util::jump_to('' . $back_url . '&id_lo=' . $idLink . '&create_result=1');
     }
 
@@ -223,6 +224,8 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
 
         Track_Object::updateObjectTitle($idCategory, 'link', $title);
 
+        \Tangerine365\lib\Audit\AuditLog::recordLearningObject('Link Collection Learning Object Update', 'Link collection title/description updated', 'learning_object.updated', 'link', $idCategory, $rawTitle);
+
         Util::jump_to('index.php?modname=link&op=modlinkgui&idCategory=' . $idCategory . '&back_url=' . $back_coded);
     }
 
@@ -262,6 +265,7 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
 		SET sequence = '" . ($seq + 1) . "'
 		WHERE idLink = $id_link");
         }
+        \Tangerine365\lib\Audit\AuditLog::recordLearningObject('Link Object Reorder', 'Link moved ' . $direction . ' in link collection', 'learning_object.moved', 'link', $id_link, null, ['context' => ['Link Collection ID' => $idCategory]]);
         Util::jump_to('index.php?modname=link&op=modlinkgui&idCategory=' . $idCategory . '&back_url=' . $back_coded);
     }
 

@@ -45,7 +45,7 @@ if ($permissions['mod']) {
     $columns[] = ['key' => 'assign', 'label' => Tangerine365\lib\Get::sprite('subs_elem', Lang::t('_ASSIGN', 'standard')), 'formatter' => 'PrivacyPolicies.assignformatter', 'className' => 'img-cell'];
 }
 
-//if ($permissions['mod']) $columns[] = array('key' => 'mod', 'label' => FormaLms\lib\Get::sprite('subs_mod', Lang::t('_MOD', 'standard')), 'formatter' => 'doceboModify', 'className' => 'img-cell');
+//if ($permissions['mod']) $columns[] = array('key' => 'mod', 'label' => Tangerine365\lib\Get::sprite('subs_mod', Lang::t('_MOD', 'standard')), 'formatter' => 'doceboModify', 'className' => 'img-cell');
 if ($permissions['mod']) {
     $columns[] = ['key' => 'mod', 'label' => Tangerine365\lib\Get::sprite('subs_mod', Lang::t('_MOD', 'standard')), 'className' => 'img-cell'];
 }

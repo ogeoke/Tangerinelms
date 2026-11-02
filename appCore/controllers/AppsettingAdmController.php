@@ -22,6 +22,7 @@ class AppsettingAdmController extends AdmController
 
     public function init()
     {
+        $this->requireGodAdmin();
         $this->model = new AppsettingAdm();
         $this->json = new Services_JSON();
         $this->requestObj = $this->request->request->all();
@@ -64,7 +65,22 @@ class AppsettingAdmController extends AdmController
             'enable_banner' => $enable_banner,
             'maintenance_mode' => $maintenance_mode
         ];
+        $oldSettings = $this->model->getSettings();
         if ($this->model->saveSettings($settingsObj)){
+            $oldAudit = [];
+            foreach ($settingsObj as $auditKey => $auditValue) {
+                $oldAudit[$auditKey] = $oldSettings[$auditKey] ?? '';
+            }
+            $auditChanges = \Tangerine365\lib\Audit\AuditLog::diff($oldAudit, $settingsObj);
+            if ($auditChanges) {
+                \Tangerine365\lib\Audit\AuditLog::record('Application Setting Update', [
+                    'summary' => 'Application settings updated',
+                    'event_type' => 'settings.updated',
+                    'category' => 'settings',
+                    'resource' => \Tangerine365\lib\Audit\AuditLog::resource('settings', 'appsetting', 'Application settings', ['label' => 'Settings']),
+                    'changes' => $auditChanges,
+                ]);
+            }
             Util::jump_to('index.php?r=adm/appsetting/show&active_tab=' . $active_tab . '&result=ok');
         }else {
             Util::jump_to('index.php?r=adm/appsetting/show&active_tab=' . $active_tab . '&result=err');
@@ -103,7 +119,11 @@ class AppsettingAdmController extends AdmController
                     break;
             }
             if(!empty($message)){
-                UIFeedback::info($message);
+                if (strpos($msg_code, 'ERR_') === 0) {
+                    UIFeedback::error($message);
+                } else {
+                    UIFeedback::info($message);
+                }
             }
         }
         $banner = [];
@@ -177,6 +197,13 @@ class AppsettingAdmController extends AdmController
         }
 
         if ($this->model->saveBanner($bannerid, $title, $bannerFilename, $link, $status)) {
+            \Tangerine365\lib\Audit\AuditLog::record(empty($bannerid) ? 'Application Banner Creation' : 'Application Banner Edit', [
+                'summary' => empty($bannerid) ? 'Application banner created' : 'Application banner updated',
+                'event_type' => empty($bannerid) ? 'banner.created' : 'banner.updated',
+                'category' => 'settings',
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('banner', empty($bannerid) ? null : $bannerid, $title, ['label' => 'Banner']),
+                'context' => ['Link' => $link, 'Status' => $status, 'Image Replaced' => $bannerFilename !== '' ? 'yes' : 'no'],
+            ]);
             Util::jump_to("index.php?r=adm/appsetting/show&active_tab=$active_tab&result=ok");
         } else {
             Util::jump_to("index.php?r=adm/appsetting/show&active_tab=$active_tab&result=err");
@@ -252,7 +279,14 @@ class AppsettingAdmController extends AdmController
     public function delete_banner() {
         $bannerId = Tangerine365\lib\Get::req('bannerid', DOTY_INT);
 
+        $bannerData = $this->model->getBannerById($bannerId);
         if ($this->model->deleteBanner($bannerId)) {
+            \Tangerine365\lib\Audit\AuditLog::record('Application Banner Deletion', [
+                'summary' => 'Application banner deleted',
+                'event_type' => 'banner.deleted',
+                'category' => 'settings',
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('banner', $bannerId, is_array($bannerData) ? ($bannerData['title'] ?? null) : null, ['label' => 'Banner']),
+            ]);
             Util::jump_to("index.php?r=adm/appsetting/show&active_tab=appbanners&result=ok");
         } else {
             Util::jump_to("index.php?r=adm/appsetting/show&active_tab=appbanners&result=err");

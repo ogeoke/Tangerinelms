@@ -119,6 +119,15 @@ class AdminrulesAdmController extends AdmController
         $output = [];
         $name = $this->model->getGroupName($idst);
 
+        if ($this->model->isProtectedProfile($idst)) {
+            echo $this->json->encode([
+                'success' => false,
+                'message' => 'The Administrator profile is the base profile for tenant administrators and cannot be deleted.',
+            ]);
+
+            return;
+        }
+
         $result = $this->model->delGroup($idst);
 
         if($result){
@@ -213,6 +222,16 @@ class AdminrulesAdmController extends AdmController
             $new_lang = $this->json->encode($new_lang);
 
             $output['success'] = $preference->saveLangAdminRules($idst, $new_lang);
+
+            if ($output['success']) {
+                \Tangerine365\lib\Audit\AuditLog::record('Administrator Profile Languages Update', [
+                    'summary' => 'Languages available to an administrator profile changed',
+                    'event_type' => 'admin_profile.updated',
+                    'category' => 'administration',
+                    'resource' => \Tangerine365\lib\Audit\AuditLog::resource('admin_profile', $idst, $this->model->getGroupName($idst), ['label' => 'Admin Profile']),
+                    'context' => ['Languages' => implode(', ', array_keys($_POST['admin_lang'] ?? []))],
+                ]);
+            }
 
             echo $this->json->encode($output);
         } else {
@@ -405,7 +424,28 @@ class AdminrulesAdmController extends AdmController
         $old_value = Tangerine365\lib\Get::req('old_value', DOTY_STRING, '');
         $new_value = Tangerine365\lib\Get::req('new_value', DOTY_STRING, '');
 
+        if ($this->model->isProtectedProfile($idst)) {
+            echo $this->json->encode([
+                'success' => false,
+                'message' => 'The Administrator profile is the base profile for tenant administrators and cannot be renamed.',
+                'new_value' => $old_value,
+                'old_value' => $old_value,
+            ]);
+
+            return;
+        }
+
         $result = $this->model->renameProfile($idst, $new_value);
+
+        if ($result) {
+            \Tangerine365\lib\Audit\AuditLog::record('Administrator Profile Rename', [
+                'summary' => 'Administrator profile renamed',
+                'event_type' => 'admin_profile.updated',
+                'category' => 'administration',
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('admin_profile', $idst, $new_value, ['label' => 'Admin Profile']),
+                'changes' => ['name' => ['label' => 'Name', 'old' => \Tangerine365\lib\Audit\AuditLog::scalarToString($old_value), 'new' => \Tangerine365\lib\Audit\AuditLog::scalarToString($new_value)]],
+            ]);
+        }
 
         $output = [
             'success' => $result,

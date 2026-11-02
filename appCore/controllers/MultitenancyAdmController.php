@@ -25,6 +25,7 @@ class MultitenancyAdmController extends AdmController
 
     public function init()
     {
+        $this->requireGodAdmin();
         $this->model = new MultitenancyAdm();
         $this->json = new Services_JSON();
         $this->requestObj = $this->request->request->all();
@@ -586,6 +587,13 @@ class MultitenancyAdmController extends AdmController
                 ];
 
                 $this->model->createSubscriptionPayment($transactionData);
+                $this->auditTenant('Tenant Subscription Payment', 'Subscription payment received and subscription applied', 'tenant.subscription_applied', true,
+                    $this->auditTenantResource($tenantId, (array) $this->model->getTenantDetails($tenantId)), [
+                        'Payment Method' => 'paystack',
+                        'Amount' => (string) $transactionData['amount'] . ' ' . (string) $transactionData['currency'],
+                        'Transaction Reference' => (string) $txRef,
+                        'Billing Cycle' => (string) $billingCycle,
+                    ]);
             } catch (\Exception $e) {
                 Notification::error('Payment recorded failed. Please contact support.'. $e->getMessage());
                 Util::jump_to('index.php?r=adm/multitenancy/packages');
@@ -678,6 +686,13 @@ class MultitenancyAdmController extends AdmController
                 ];
 
                 $this->model->createSubscriptionPayment($transactionData);
+                $this->auditTenant('Tenant Subscription Payment', 'Subscription payment received and subscription applied', 'tenant.subscription_applied', true,
+                    $this->auditTenantResource($tenantId, (array) $this->model->getTenantDetails($tenantId)), [
+                        'Payment Method' => 'flutterwave',
+                        'Amount' => (string) $transactionData['amount'] . ' ' . (string) $transactionData['currency'],
+                        'Transaction Reference' => (string) $txRef,
+                        'Billing Cycle' => (string) $billingCycle,
+                    ]);
             } catch (\Exception $e) {
                 Notification::error("Payment record failed. Please contact support. " . $e->getMessage());
                 Util::jump_to('index.php?r=adm/multitenancy/packages');

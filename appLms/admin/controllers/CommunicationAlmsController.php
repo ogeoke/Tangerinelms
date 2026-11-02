@@ -294,6 +294,7 @@ class CommunicationAlmsController extends AlmsController
         }
 
         $id_comm = $this->model->save($data);
+        $this->auditCommunication('Communication Creation', 'Communication created', 'communication.created', $id_comm, $this->getTitleFromLangs($data['langs'] ?? []), (bool) $id_comm, [], ['Type' => $data['type_of'], 'Publish Date' => $data['publish_date'], 'Category ID' => $data['id_category']]);
         if (!$id_comm) {
             UIFeedback::error(Lang::t('_OPERATION_FAILURE', 'communication'));
             $this->add($data);
@@ -361,6 +362,7 @@ class CommunicationAlmsController extends AlmsController
         if ($create_result >= 1) {
             if ($this->model->save($data)) {
                 $data = $this->model->findByPk($data['id_comm']);
+                $this->auditCommunication('Communication Content Edit', 'Communication content attached', 'communication.content_updated', $data['id_comm'], $data['title'] ?? '', true, [], ['Type' => $data['type_of'] ?? '']);
                 if ($data['type_of'] == 'file' || $data['type_of'] == 'scorm') { // Save resource as uncategorized
                     require_once _lms_ . '/lib/lib.kbres.php';
                     $kbres = new KbRes();
@@ -376,7 +378,9 @@ class CommunicationAlmsController extends AlmsController
             }
         }
         // destroy the empty game
-        $this->model->delByPk($data['id_comm']);
+        $empty_comm = $this->model->findByPk($data['id_comm']);
+        $deleted = $this->model->delByPk($data['id_comm']);
+        $this->auditCommunication('Communication Deletion', 'Communication without content discarded', 'communication.deleted', $data['id_comm'], $empty_comm['title'] ?? '', (bool) $deleted);
         Util::jump_to('index.php?r=alms/communication/show&error=1');
     }
 
@@ -476,7 +480,11 @@ class CommunicationAlmsController extends AlmsController
             }
         }
 
+        $old_comm = $this->model->findByPk($data['id_comm']);
         $id_comm = $this->model->save($data);
+        $this->auditCommunication('Communication Edit', 'Communication updated', 'communication.updated', $data['id_comm'], $this->getTitleFromLangs($data['langs'] ?? []) ?: ($old_comm['title'] ?? ''), (bool) $id_comm, is_array($old_comm) ? \Tangerine365\lib\Audit\AuditLog::diff($old_comm, $data, ['fields' => ['publish_date', 'type_of', 'id_course']]) : [], [
+            'Titles' => $this->getTitlesFromLangs($data['langs'] ?? []),
+        ]);
         if (!$id_comm) {
             UIFeedback::error(Lang::t('_OPERATION_FAILURE', 'communication'));
             $this->add($data);
@@ -565,6 +573,8 @@ class CommunicationAlmsController extends AlmsController
 
         if ($mod_result >= 1) {
             if ($this->model->save($data)) {
+                $comm = $this->model->findByPk($data['id_comm']);
+                $this->auditCommunication('Communication Content Edit', 'Communication content changed', 'communication.content_updated', $data['id_comm'], $comm['title'] ?? '', true, [], ['Type' => $comm['type_of'] ?? '']);
                 Util::jump_to('index.php?r=alms/communication/show&success=1');
             }
         }
@@ -616,8 +626,58 @@ class CommunicationAlmsController extends AlmsController
         } else {
             $output['success'] = false;
         }
+        $this->auditCommunication('Communication Deletion', 'Communication deleted', 'communication.deleted', $idComm, $data['title'] ?? '', !empty($output['success']));
 
         echo $this->json->encode($output);
+    }
+
+    /**
+     * Audit event for a communication or communication category change.
+     */
+    private function auditCommunication($action, $summary, $eventType, $id, $title, $ok, array $changes = [], array $context = [], $type = 'communication')
+    {
+        \Tangerine365\lib\Audit\AuditLog::record($action, [
+            'summary' => $ok ? $summary : $summary . ' (operation failed)',
+            'event_type' => $eventType,
+            'category' => 'course',
+            'result' => $ok ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource($type, $id, $title),
+            'changes' => $changes,
+            'context' => array_filter($context),
+        ]);
+    }
+
+    /**
+     * Title (or name) in the current language, otherwise the first non empty one, from a [lang => [title|name => ..]] array.
+     */
+    private function getTitleFromLangs($langs)
+    {
+        $titles = $this->getTitlesFromLangs($langs, true);
+
+        return $titles[Lang::get()] ?? (reset($titles) ?: '');
+    }
+
+    /**
+     * Non empty titles (or names) by language as readable text.
+     */
+    private function getTitlesFromLangs($langs, $asArray = false)
+    {
+        $titles = [];
+        foreach ((array) $langs as $code => $values) {
+            $text = $values['title'] ?? ($values['name'] ?? '');
+            if ($text !== '') {
+                $titles[$code] = $text;
+            }
+        }
+        if ($asArray) {
+            return $titles;
+        }
+        $parts = [];
+        foreach ($titles as $code => $text) {
+            $parts[] = $code . ': ' . $text;
+        }
+
+        return implode(' | ', $parts);
     }
 
     /**
@@ -653,7 +713,13 @@ class CommunicationAlmsController extends AlmsController
             $old_selection = $this->model->accessList($id_comm); //print_r($old_selection);
             $new_selection = $user_selector->getSelection(); /*print_r($_POST);*/ //print_r($new_selection); die();
             //save
-            if ($this->model->updateAccessList($id_comm, $old_selection, $new_selection)) {
+            $access_ok = $this->model->updateAccessList($id_comm, $old_selection, $new_selection);
+            $comm = $this->model->findByPk($id_comm);
+            $this->auditCommunication('Communication Access Update', 'Communication access list updated', 'communication.access_updated', $id_comm, $comm['title'] ?? '', (bool) $access_ok, [], [
+                'Users and groups before' => count((array) $old_selection),
+                'Users and groups after' => count((array) $new_selection),
+            ]);
+            if ($access_ok) {
                 Util::jump_to('index.php?r=alms/communication/show&success=1');
             } else {
                 Util::jump_to('index.php?r=alms/communication/show&error=1');
@@ -739,6 +805,13 @@ class CommunicationAlmsController extends AlmsController
                     $folders,
                     $json_tags
                 );
+                \Tangerine365\lib\Audit\AuditLog::record('Knowledge Base Resource Categorization', [
+                    'summary' => 'Communication resource categorized in the knowledge base',
+                    'event_type' => 'kb.resource_categorized',
+                    'category' => 'course',
+                    'resource' => \Tangerine365\lib\Audit\AuditLog::resource('kb_resource', $res_id, $name),
+                    'context' => array_filter(['Source' => 'Communications', 'Source ID' => $env_parent_id]),
+                ]);
 
                 Util::jump_to('index.php?r=alms/communication/show');
             } else {
@@ -948,7 +1021,9 @@ class CommunicationAlmsController extends AlmsController
                 $output = ['success' => false];
                 $id = Tangerine365\lib\Get::req('node_id', DOTY_INT, -1);
                 if ($id > 0) {
+                    $category_name = $this->model->getCategoryName($id, Lang::get()); // read before it is deleted
                     $output['success'] = $this->model->deleteCategory($id);
+                    $this->auditCommunication('Communication Category Deletion', 'Communication category deleted', 'communication_category.deleted', $id, $category_name, !empty($output['success']['success']), [], [], 'communication_category');
                 }
                 echo $this->json->encode($output);
                 break;
@@ -1033,6 +1108,7 @@ class CommunicationAlmsController extends AlmsController
 
         //insert data in the DB
         $res = $this->model->createCategory($idParent, $langs);
+        $this->auditCommunication('Communication Category Creation', 'Communication category created', 'communication_category.created', $res ?: null, $this->getTitleFromLangs($langs), (bool) $res, [], ['Parent Category ID' => $idParent], 'communication_category');
 
         if ($idParent) {
             $parentLabel = $this->model->getCategory($idParent)[1];
@@ -1104,6 +1180,7 @@ class CommunicationAlmsController extends AlmsController
 
         //insert data in the DB
         $res = $this->model->updateCategory($idCategory, $idParent, $langs);
+        $this->auditCommunication('Communication Category Edit', 'Communication category updated', 'communication_category.updated', $idCategory, $this->getTitleFromLangs($langs), (bool) $res, [], ['Parent Category ID' => $idParent, 'Names' => $this->getTitlesFromLangs($langs)], 'communication_category');
 
         Util::jump_to('index.php?r=alms/communication/showCategories&success=1');
     }
@@ -1132,6 +1209,7 @@ class CommunicationAlmsController extends AlmsController
         }
 
         $res = $this->model->moveCategory($src, $dest);
+        $this->auditCommunication('Communication Category Move', 'Communication category moved', 'communication_category.moved', $src, $this->model->getCategoryName($src, Lang::get()), (bool) $res, [], ['Destination Category ID' => $dest], 'communication_category');
         $output['success'] = $res ? true : false;
         if (!$res) {
             $output['message'] = UIFeedback::perror($this->_getMessage('move category'));
@@ -1182,7 +1260,9 @@ class CommunicationAlmsController extends AlmsController
     {
         $idCategory = Tangerine365\lib\Get::req('idCategory', DOTY_INT, 0);
 
+        $category_name = $this->model->getCategoryName($idCategory, Lang::get()); // read before it is deleted
         $output = $this->model->deleteCategory($idCategory);
+        $this->auditCommunication('Communication Category Deletion', 'Communication category deleted', 'communication_category.deleted', $idCategory, $category_name, !empty($output['success']), [], [], 'communication_category');
 
         echo json_encode($output);
     }

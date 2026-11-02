@@ -60,7 +60,15 @@ class PresenceLmsController extends LmsController
         $this->model->setIdDate($this->id_date);
 
         if (isset($_POST['save'])) {
-            $this->model->savePresence();
+            $presenceSaved = (bool) $this->model->savePresence();
+            \Tangerine365\lib\Audit\AuditLog::record('Classroom Attendance Edit', [
+                'summary' => $presenceSaved ? 'Classroom attendance saved' : 'Classroom attendance saved (operation failed)',
+                'event_type' => 'classroom_date.attendance_updated',
+                'category' => 'course',
+                'result' => $presenceSaved ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+                'resource' => \Tangerine365\lib\Audit\AuditLog::currentCourse() ?: \Tangerine365\lib\Audit\AuditLog::course((int) $this->session->get('idCourse')),
+                'context' => ['Classroom Date ID' => (int) $this->id_date],
+            ]);
         }
 
         foreach ($date_info as $info_date) {

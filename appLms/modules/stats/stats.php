@@ -1205,6 +1205,18 @@ function upstatus()
 
         return;
     }
+    require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.subscribe.php');
+    $auditStatuses = (new CourseSubscribe_Manager())->getUserStatus();
+    \Tangerine365\lib\Audit\AuditLog::record('Enrollment Status Change', [
+        'summary' => 'Enrollment updated',
+        'event_type' => 'enrollment.status_changed',
+        'category' => 'enrollment',
+        'resource' => \Tangerine365\lib\Audit\AuditLog::course((int) $idCourse),
+        'related' => [\Tangerine365\lib\Audit\AuditLog::user((int) $_POST['idUser'])],
+        'related_label' => 'User',
+        'changes' => ['status' => ['label' => 'Status', 'old' => '', 'new' => (string) ($auditStatuses[$_POST['status']] ?? $_POST['status'])]],
+        'context' => ['Source' => 'Course statistics'],
+    ]);
     Util::jump_to('index.php?modname=stats&op=statuser');
 }
 

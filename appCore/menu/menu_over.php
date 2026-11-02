@@ -309,7 +309,7 @@ function getAdminSidebar()
     $sidebar .= '
           <li class="header">Help & Support</li>
           <li title="Start Tour" class="sidebar-start-tour-item">
-              <a href="javascript:void(0);" onclick="if (typeof window.runSidebarHint === \'function\') { window.runSidebarHint(); } return false;">
+              <a href="javascript:void(0);" onclick="if (window.LmsTour) { window.LmsTour.replay(); } return false;">
                   <i data-lucide="globe"></i>
                   <span>Start Tour</span>
               </a>
@@ -431,16 +431,11 @@ function getAdminProfile()
   $logoutUrl = Tangerine365\lib\Get::rel_path('base') . '/index.php?r=' . _logout_;
   $profileLink = $profileUrl = '';
   if (Tangerine365\lib\Get::sett('profile_modify', 'allow') != 'disallow') {
-      $profileLink = '<a class="dropdown-item" href="index.php?r=lms/profile/show"><i data-lucide="user" class="text-muted me-2" aria-hidden="true"></i> Profile</a>
-        			 <div class="dropdown-divider"></div>';
+      $profileLink = '<a class="dropdown-item" href="index.php?r=lms/profile/show"><i data-lucide="user" class="text-muted me-2" aria-hidden="true"></i> Profile</a>';
       $profileUrl = "index.php?r=lms/profile/show";
   }
 
-  $lmsUrl = $GLOBALS['where_lms_relative'];
-  $target = isMultiTier() ? ' target="_blank"' : '';
-  $appUrl = \Tangerine365\lib\Get::site_url();
   $currentUser = \Tangerine365\lib\Tangerine365User::getCurrentUser();
-  $currentUserId = $currentUser->getUserId();
   $fullName = trim($currentUser->getFullName());
   if (empty($fullName)) {
       $fullName = trim($currentUser->getFirstName() . ' ' . $currentUser->getLastName());
@@ -463,20 +458,19 @@ function getAdminProfile()
 
   $headerTitle = htmlspecialchars($fullName, ENT_QUOTES, 'UTF-8');
   $firstLetter = htmlspecialchars($initials, ENT_QUOTES, 'UTF-8');
-  $ssoLink = generateSSO(['username'=>$currentUserId,'url'=>getAppUrl()]);
-  $ssoUrl = $ssoLink['sso_url'] ?? '';
-  $homeUrl = isMultiTier() && !empty($ssoUrl) ? $ssoUrl : $lmsUrl;
 
-  $lmsHomeUrl = '
-      <li class="btn-group nav-item d-inline-flex">
-				<a href="' . $homeUrl . '" class="waves-effect waves-light bg-theme nav-link onegov-header-toggle main-header-toggle admin-home-link" title="Back to LMS" ' . $target . '>
-					<i data-lucide="house" class="header-icon" aria-hidden="true"></i>
-			    </a>
-			</li>';
+  // Learner/Admin switch: the labelled toolbar button (partials/view_switch.html.twig) replaces the old unlabelled home icon;
+  // the same switch is offered in this menu.
+  $viewSwitch = getViewSwitch();
+  $switchItem = '';
+  if ($viewSwitch) {
+      $switchTarget = $viewSwitch['target'] !== '' ? ' target="' . $viewSwitch['target'] . '" rel="noopener"' : '';
+      $switchItem = '<a class="dropdown-item" href="' . htmlspecialchars($viewSwitch['url'], ENT_QUOTES, 'UTF-8') . '"' . $switchTarget . '><i data-lucide="' . $viewSwitch['menuIcon'] . '" class="text-muted me-2" aria-hidden="true"></i> ' . $viewSwitch['menu'] . '</a>';
+  }
 
   $carreticon = '<i data-lucide="chevron-down" class="dropdown-arrow header-icon" aria-hidden="true"></i>';
   return <<<HTML
-          $lmsHomeUrl<li class="dropdown user user-menu">
+          <li class="dropdown user user-menu">
           <a href="#" class="waves-effect waves-light bg-theme dropdown-toggle main-header-toggle" data-bs-toggle="dropdown" title="{$headerTitle}" data-initial="{$firstLetter}">
                 {$carreticon}
           </a>
@@ -497,6 +491,8 @@ function getAdminProfile()
             </a>
             <div class="dropdown-divider"></div>
               {$profileLink}
+              {$switchItem}
+              <div class="dropdown-divider"></div>
               <a class="dropdown-item text-danger" href="{$logoutUrl}"><i data-lucide="log-out" class="text-danger me-2" aria-hidden="true"></i> Logout</a>
           </li>
           </ul>

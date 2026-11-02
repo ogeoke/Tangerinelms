@@ -217,6 +217,7 @@ class Config_Scs extends Config
         if ($regroup == 'root') {
             return $this->_setRoot();
         }
+        $regroup = sanitizeData($regroup);
 
         $reSetting = sql_query('
 		SELECT param_name, value_type, extra_info
@@ -253,7 +254,7 @@ class Config_Scs extends Config
                  break;
                 //else simple assignament
                 default:
-                    $new_value = $_POST['option'][$var_name];
+                    $new_value = sanitizeData($_POST['option'][$var_name]);
             }
 
             if (!sql_query('

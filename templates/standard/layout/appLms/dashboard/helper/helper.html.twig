@@ -1,5 +1,4 @@
 {% macro column_class(type) %}
-    {% spaceless %}
         {% if type == '4-col' %}
             col-12
         {% elseif type == '3-col' %}
@@ -11,6 +10,5 @@
         {% else %}
             col-12
         {% endif %}
-    {% endspaceless %}
 {% endmacro %}
 

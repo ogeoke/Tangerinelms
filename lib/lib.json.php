@@ -298,6 +298,14 @@ class Services_JSON
                             $ascii .= '\\' . $var[$c];
                             break;
 
+                        case $ord_var_c == 0x26:
+                        case $ord_var_c == 0x27:
+                        case $ord_var_c == 0x3C:
+                        case $ord_var_c == 0x3E:
+                            // & ' < > as \u00XX, so JSON served without a JSON content-type can't be read as HTML
+                            $ascii .= sprintf('\u%04x', $ord_var_c);
+                            break;
+
                         case ($ord_var_c >= 0x20) && ($ord_var_c <= 0x7F):
                             // characters U-00000000 - U-0000007F (same as ASCII)
                             $ascii .= $var[$c];

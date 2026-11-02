@@ -64,7 +64,9 @@ class DashboardAdmController extends AdmController
         Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/addons/jquery/chartist-plugin-pointlabels/chartist-plugin-pointlabels.min.js', true, true);
         Util::get_css(Tangerine365\lib\Get::rel_path('base') . '/addons/jquery/chartist/chartist.min.css', true, true);
         Util::get_css(Tangerine365\lib\Get::rel_path('base') . '/addons/jquery/chartist/chartist.min.css', true, true);
-        Util::get_css(Tangerine365\lib\Get::rel_path('base') . '/plugins/Tiga/Features/appLms/admin/views/tiga/tigacss.css?v=' . time(), true, true);
+        if (\PluginManager::is_plugin_active('Tiga')) {
+            Util::get_css(Tangerine365\lib\Get::rel_path('base') . '/plugins/Tiga/Features/appLms/admin/views/tiga/tigacss.css?v=' . time(), true, true);
+        }
         Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/templates/modern/assets/js/pages/statistic.js', true, true);
         Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/templates/modern/assets/vendor_components/chart.js-master/Chart.min.js', true, true);
         // Load one year once; the dashboard period controls filter these points client-side.
@@ -89,6 +91,10 @@ class DashboardAdmController extends AdmController
         //load date script for user creation and editing mask
         Form::loadDatefieldScript();
 
+        $currentUser = \Tangerine365\lib\Tangerine365User::getCurrentUser();
+        $isTenantView = isCloudInstance() && (isTenantInstance() || $currentUser->isTenantUser());
+        $tenantId = (int) (getCurrentTenantId() ?: $currentUser->getTenantId());
+
         //render view
         $this->render('show', [
             'diagnostic_problem' => $problem,
@@ -108,7 +114,10 @@ class DashboardAdmController extends AdmController
             'course_months_stats' => $this->model->getCoursesMonthsStats(),
             'course_completions' => $this->model->getCourseCompletionCount(),
             'top_courses' => $this->model->getTopCourses(5),
-            'system_info' => $this->model->getSystemInformation(),
+            // on a tenant the admin sees their own organization, never the platform's system information
+            'is_tenant_view' => $isTenantView,
+            'tenant_info' => $isTenantView && $tenantId ? $this->model->getTenantInformation($tenantId) : null,
+            'system_info' => $isTenantView ? null : $this->model->getSystemInformation(),
 
             'userdata_registrations_js' => $this->model->getUsersChartRegisterDataJS($charts_num_days),
 
@@ -127,12 +136,26 @@ class DashboardAdmController extends AdmController
     public function deactivate()
     {
         $output = ['success' => $this->model->deactivateFeeds()];
+        \Tangerine365\lib\Audit\AuditLog::record('Dashboard Feeds Deactivation', [
+            'summary' => 'Dashboard news feeds deactivated',
+            'event_type' => 'settings.updated',
+            'category' => 'settings',
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('settings', 'dashboard_feeds', 'Dashboard feeds', ['label' => 'Settings']),
+            'result' => $output['success'] ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+        ]);
         echo $this->json->encode($output);
     }
 
     public function activate()
     {
         $output = ['success' => $this->model->activateFeeds()];
+        \Tangerine365\lib\Audit\AuditLog::record('Dashboard Feeds Activation', [
+            'summary' => 'Dashboard news feeds activated',
+            'event_type' => 'settings.updated',
+            'category' => 'settings',
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('settings', 'dashboard_feeds', 'Dashboard feeds', ['label' => 'Settings']),
+            'result' => $output['success'] ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+        ]);
         echo $this->json->encode($output);
     }
 

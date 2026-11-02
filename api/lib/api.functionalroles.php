@@ -93,6 +93,22 @@ class FunctionalRoles_API extends API
         return $output;
     }
 
+    /**
+     * Audit helper for functional role changes made through the REST API.
+     */
+    private function auditRole($action, $summary, $eventType, $type, $id, $name, $ok, array $context = [], array $related = [])
+    {
+        \Tangerine365\lib\Audit\AuditLog::record($action, [
+            'summary' => $ok ? $summary : $summary . ' (operation failed)',
+            'event_type' => $eventType,
+            'category' => 'competence',
+            'result' => $ok ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource($type, $id ?: null, $name ?: null),
+            'related' => $related,
+            'context' => ['Source' => 'REST API'] + $context,
+        ]);
+    }
+
     public function createRole($params)
     {
         try {
@@ -105,6 +121,7 @@ class FunctionalRoles_API extends API
         } catch (Exception $e) {
             $result = false;
         }
+        $this->auditRole('Functional Role Creation', 'Functional role created', 'functional_role.created', 'functional_role', is_numeric($result) ? $result : null, $params['name'] ?? null, (bool) $result, ['Group ID' => $params['id_group'] ?? 0]);
 
         return $result;
     }
@@ -120,6 +137,7 @@ class FunctionalRoles_API extends API
         } catch (Exception $e) {
             $result = false;
         }
+        $this->auditRole('Functional Role Group Creation', 'Functional role group created', 'functional_role.group_created', 'functional_role_group', is_numeric($result) ? $result : null, $params['name'] ?? null, (bool) $result);
 
         return $result;
     }
@@ -177,6 +195,7 @@ class FunctionalRoles_API extends API
         } catch (Exception $e) {
             $result = false;
         }
+        $this->auditRole('Functional Role Group Deletion', 'Functional role group deleted', 'functional_role.group_deleted', 'functional_role_group', $params['id_group'] ?? null, null, (bool) $result);
 
         return $result;
     }
@@ -190,6 +209,7 @@ class FunctionalRoles_API extends API
         } catch (Exception $e) {
             $result = false;
         }
+        $this->auditRole('Functional Role Deletion', 'Functional role deleted', 'functional_role.deleted', 'functional_role', $params['id_role'] ?? null, null, (bool) $result);
 
         return $result;
     }
@@ -205,6 +225,7 @@ class FunctionalRoles_API extends API
         } catch (Exception $e) {
             $result = false;
         }
+        $this->auditRole('Functional Role Member Assignment', 'User assigned to functional role', 'functional_role.member_assigned', 'functional_role', $params['id_fncrole'] ?? null, null, (bool) $result, [], [\Tangerine365\lib\Audit\AuditLog::user((int) ($params['id_user'] ?? 0))]);
 
         return $result;
     }

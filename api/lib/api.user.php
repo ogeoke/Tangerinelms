@@ -186,7 +186,7 @@ class User_API extends API
         }
 
         if (!isset($userdata['password']) || $userdata['password'] == '') {
-            $userdata['password'] = mt_rand();
+            $userdata['password'] = \Tangerine365\lib\Tangerine365::getAclManager()->random_password();
             $sendMailToUser = true;
         }
 
@@ -1724,6 +1724,14 @@ class User_API extends API
                         $q = 'DELETE FROM core_admin_tree WHERE idst=' . $selected_group . ' and idstAdmin=' . $id_admin;
                     }
                     $r = sql_query($q);
+                    \Tangerine365\lib\Audit\AuditLog::record($op == 'assign' ? 'Administrator Users Scope Assignment' : 'Administrator Users Scope Revocation', [
+                        'summary' => $op == 'assign' ? 'Users scope assigned to administrator (REST API)' : 'Users scope revoked from administrator (REST API)',
+                        'event_type' => 'administration.scope_changed',
+                        'category' => 'administration',
+                        'result' => $r ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+                        'resource' => \Tangerine365\lib\Audit\AuditLog::user($id_admin),
+                        'context' => ['Source' => 'REST API', 'Group / node ID' => $selected_group],
+                    ]);
                     if ($r) {
                         $output = ['success' => true, 'message' => $op . ' user success'];
                     }
@@ -1740,7 +1748,7 @@ class User_API extends API
 
     private function getCatalogueID($catalogue_name)
     {
-        $cat_str = implode("','", $catalogue_name);
+        $cat_str = implode("','", array_map('sanitizeData', (array) $catalogue_name));
         $q = "select idCatalogue from learning_catalogue where name in ('" . $cat_str . "')";
         $r = sql_query($q);
         if ($r) {
@@ -1756,8 +1764,8 @@ class User_API extends API
 
     private function getCoursePathID($coursepath_name)
     {
-        $cat_str = implode("','", $coursepath_name);
-        $q = "select id_path from learning_coursepath where path_name in ('" . $cat_str . "')";
+        $cat_str = implode("','", array_map('sanitizeData', (array) $coursepath_name));
+        $q = "select id_path from learning_coursepath where path_name in ('" . $cat_str . "')" . getTenantQuery('learning_coursepath');
         $r = sql_query($q);
         if ($r) {
             while ($row = $this->db->fetch_array($r)) {
@@ -1916,6 +1924,15 @@ class User_API extends API
             }
         }
 
+        \Tangerine365\lib\Audit\AuditLog::record('User Assignment to Node', [
+            'summary' => !empty($output['success']) ? 'User assigned to organization node (REST API)' : 'User could not be assigned to organization node (REST API)',
+            'event_type' => 'org_node.user_assigned',
+            'category' => 'organization',
+            'result' => !empty($output['success']) ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+            'resource' => \Tangerine365\lib\Audit\AuditLog::user((int) $id_user),
+            'context' => ['Source' => 'REST API', 'Organization code(s)' => $params['code_new_org'] ?? ''],
+        ]);
+
         return $output;
     }
 
@@ -1953,6 +1970,14 @@ class User_API extends API
         $acl_man->removeFromGroup($idst_orgd, $id_user);
         $output['success'] = true;
 
+        \Tangerine365\lib\Audit\AuditLog::record('User Removed from Node', [
+            'summary' => 'User removed from organization node (REST API)',
+            'event_type' => 'org_node.user_removed',
+            'category' => 'organization',
+            'resource' => \Tangerine365\lib\Audit\AuditLog::user((int) $id_user),
+            'context' => ['Source' => 'REST API', 'Organization code' => $code_org, 'Organization ID' => $id_org],
+        ]);
+
         return $output;
     }
 
@@ -1986,6 +2011,14 @@ class User_API extends API
             $res = sql_query($query);
             $output['message_code'] = 'Codice organigramma modificato con successo';
         }
+
+        \Tangerine365\lib\Audit\AuditLog::record('Organization Node Rename', [
+            'summary' => 'Organization node renamed / recoded (REST API)',
+            'event_type' => 'org_node.updated',
+            'category' => 'organization',
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('org_node', $id_org, $name_org ?: null, ['label' => 'Organization Node']),
+            'context' => array_filter(['Source' => 'REST API', 'New code' => $code_org]),
+        ]);
 
         return $output;
     }
@@ -2046,7 +2079,7 @@ class User_API extends API
             exit();
         }
 
-        $fileName = SSLEncryption::decryptDownloadUrl($downloadString);
+        $fileName = basename((string) SSLEncryption::decryptDownloadUrl($downloadString));
         $baseUrl = $_SERVER['DOCUMENT_ROOT'] . '/files/appLms/certificate/';
         $fileUrl = $baseUrl . $fileName;
 
@@ -2182,6 +2215,14 @@ class User_API extends API
             $ssoUrl = $siteUrl
                 . 'index.php?r=adm/homepage/sso&token='
                 . urlencode($encoded);
+
+            \Tangerine365\lib\Audit\AuditLog::record('SSO Link Generated', [
+                'summary' => 'Single sign-on link generated (REST API)',
+                'event_type' => 'security.sso_link_generated',
+                'category' => 'security',
+                'resource' => \Tangerine365\lib\Audit\AuditLog::user((int) ($user[ACL_INFO_IDST] ?? 0), is_array($user) ? $user : null),
+                'context' => array_filter(['Source' => 'REST API', 'Tenant ID' => $tenant_id, 'Course ID' => $id_course]),
+            ]);
 
             return [
                 'success' => true,

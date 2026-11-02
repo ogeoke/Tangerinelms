@@ -324,6 +324,10 @@ function modFile(&$url)
         $re = $file_man->saveFile($id_file, $file_info);
 
         $repo = $file_man->getRepoDetails($id_repo);
+        \Tangerine365\lib\Audit\AuditLog::recordLearningObject($id_file == 0 ? 'Repository File Upload' : 'Repository File Update', $id_file == 0 ? 'File uploaded to course repository' : 'File of course repository updated', $id_file == 0 ? 'learning_object.created' : 'learning_object.updated', 'light_repo', $id_repo, $repo[LR_TITLE], [
+            'result' => $re ? 'success' : 'failed',
+            'context' => ['File ID' => $id_file ?: null, 'File Name' => !empty($_FILES['file_name']['name']) ? $_FILES['file_name']['name'] : null, 'File Size' => !empty($_FILES['file_name']['size']) ? $_FILES['file_name']['size'] . ' bytes' : null],
+        ]);
         if ((int) $repo[LR_TEACHER_ALERT]) {
             $mailer = Tangerine365\lib\Mailer\Tangerine365Mailer::getInstance();
             $teachers = Man_Course::getIdUserOfLevel($idCourse, '6');
@@ -417,7 +421,13 @@ function delFile(&$url)
         $id_repo = Tangerine365\lib\Get::req('id_repo', DOTY_INT, 0);
 
         $file_man = new LightRepoManager(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $idCourse);
+        $old_file = sql_fetch_row($file_man->getFileInfo($id_file));
         $re = $file_man->deleteFile($id_file);
+        $repo = $file_man->getRepoDetails($id_repo);
+        \Tangerine365\lib\Audit\AuditLog::recordLearningObject('Repository File Deletion', 'File removed from course repository', 'learning_object.deleted', 'light_repo', $id_repo, $repo[LR_TITLE] ?? null, [
+            'result' => $re ? 'success' : 'failed',
+            'context' => ['File ID' => $id_file, 'File Name' => $old_file ? implode('_', array_slice(explode('_', $old_file[LR_FILE_NAME]), 3)) : null],
+        ]);
     }
     Util::jump_to($url->getUrl('op=' . ($mod_perm ? 'repo_manager_details' : 'repo_my_details') . '&id_repo=' . $id_repo . '&result=' . ($re ? 'file_ok' : 'file_err')));
 }

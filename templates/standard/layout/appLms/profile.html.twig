@@ -36,9 +36,9 @@
             <div class="dropdown-divider"></div>
             <a class="dropdown-item" href="{{ profileModifyUrl }}"><i data-lucide="user" class="text-muted me-2" aria-hidden="true"></i> Profile</a>
 
-            {% if user.getUserLevelId() in adminRoles and not Util_isMultiTier() %}
-                <a class="dropdown-item" href="{{ Get_relPath('adm') }}"><i data-lucide="settings" class="text-muted me-2" aria-hidden="true"></i>
-                    Admin Area</a>
+            {% set viewSwitch = Util_viewSwitch() %}
+            {% if viewSwitch %}
+                <a class="dropdown-item" href="{{ viewSwitch.url }}"{% if viewSwitch.target %} target="{{ viewSwitch.target }}" rel="noopener"{% endif %}><i data-lucide="{{ viewSwitch.menuIcon }}" class="text-muted me-2" aria-hidden="true"></i> {{ viewSwitch.menu }}</a>
             {% endif %}
             <div class="dropdown-divider"></div>
             {{ subscribeCourse|raw }}

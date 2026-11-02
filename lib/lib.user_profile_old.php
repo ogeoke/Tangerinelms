@@ -4257,7 +4257,7 @@ class UserProfileData
     } else {
       // load from database the saved access list for the user
       $preference = new UserPreferences($id_user);
-      $this->_field_access_list[$id_user] = unserialize(stripslashes($preference->getPreference('user_rules.field_policy')));
+      $this->_field_access_list[$id_user] = unserialize(stripslashes($preference->getPreference('user_rules.field_policy')), ['allowed_classes' => false]);
     }
     if (is_array($this->_field_access_list)) {
       if (!is_array($this->_field_access_list[$id_user])) {

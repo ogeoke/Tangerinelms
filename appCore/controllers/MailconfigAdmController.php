@@ -99,6 +99,8 @@ class MailconfigAdmController extends AdmController
     public function upsert() {
 
         if($this->checkConfigDatabase()) {
+            $auditId = $this->requestObj['id'] ?? null;
+            $auditOld = $auditId ? @(array) $this->model->getConfigItem($auditId) : [];
             $validatedParams = $this->model->upsert($this->requestObj);
 
             if($validatedParams['error']) {
@@ -107,6 +109,16 @@ class MailconfigAdmController extends AdmController
 
             } else {
                 $view = 'show';
+                // secrets (SMTP password) are redacted by AuditLog::diff
+                $auditNew = array_intersect_key($this->requestObj, $this->model->getSettings());
+                \Tangerine365\lib\Audit\AuditLog::record($auditId ? 'Mail Configuration Edit' : 'Mail Configuration Creation', [
+                    'summary' => $auditId ? 'Mail configuration updated' : 'Mail configuration created',
+                    'event_type' => $auditId ? 'mail_config.updated' : 'mail_config.created',
+                    'category' => 'settings',
+                    'resource' => \Tangerine365\lib\Audit\AuditLog::resource('mail_config', $auditId, $this->requestObj['title'] ?? null, ['label' => 'Mail Configuration']),
+                    'changes' => $auditId ? \Tangerine365\lib\Audit\AuditLog::diff($auditOld, $auditNew) : [],
+                    'context' => $auditId ? [] : ['Host' => $this->requestObj['host'] ?? '', 'Port' => $this->requestObj['port'] ?? ''],
+                ]);
             }
             return Util::jump_to('index.php?r=adm/mailconfig/'.$view);
 
@@ -117,7 +129,16 @@ class MailconfigAdmController extends AdmController
 
     public function delete() {
         if($this->checkConfigDatabase()) {
+            $auditItem = @(array) $this->model->getConfigItem($this->queryString['id']);
             $validatedParams = $this->model->delete($this->queryString['id']);
+            if ($validatedParams) {
+                \Tangerine365\lib\Audit\AuditLog::record('Mail Configuration Deletion', [
+                    'summary' => 'Mail configuration deleted',
+                    'event_type' => 'mail_config.deleted',
+                    'category' => 'settings',
+                    'resource' => \Tangerine365\lib\Audit\AuditLog::resource('mail_config', $this->queryString['id'], $auditItem['title'] ?? null, ['label' => 'Mail Configuration']),
+                ]);
+            }
 
             return Util::jump_to('index.php?r=adm/mailconfig/show');
         }
@@ -129,6 +150,12 @@ class MailconfigAdmController extends AdmController
 
         if($this->checkConfigDatabase()) {
             $this->model->toggleSystem($this->queryString['id']);
+            \Tangerine365\lib\Audit\AuditLog::record('Mail Configuration Set As System', [
+                'summary' => 'Mail configuration set as the system configuration',
+                'event_type' => 'mail_config.updated',
+                'category' => 'settings',
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('mail_config', $this->queryString['id'], null, ['label' => 'Mail Configuration']),
+            ]);
 
             echo json_encode(["result" => "ok"]);
         }
@@ -139,6 +166,12 @@ class MailconfigAdmController extends AdmController
 
         if($this->checkConfigDatabase()) {
             $this->model->toggleActive($this->queryString['id']);
+            \Tangerine365\lib\Audit\AuditLog::record('Mail Configuration Activation Toggle', [
+                'summary' => 'Mail configuration active status toggled',
+                'event_type' => 'mail_config.updated',
+                'category' => 'settings',
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('mail_config', $this->queryString['id'], null, ['label' => 'Mail Configuration']),
+            ]);
 
             echo json_encode(["result" => "ok"]);
 

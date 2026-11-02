@@ -490,6 +490,28 @@ function getBackUi($link, $name, $type = 'link')
  *
  * @return string the html code for the requested interface
  */
+/**
+ * Attributes that make a link/button ask in a dialog (confirmAction in base.js) instead of opening a confirmation page.
+ * Without $post_fields the element's href is followed with $get_query appended; with them they are POSTed
+ * (together with the CSRF signature) to $post_url, or to the href when no url is given.
+ */
+function getConfirmDialogAttrs($message, $post_fields = null, $post_url = null, $title = false, $get_query = 'confirm=1')
+{
+  $attrs = ' data-confirm-dialog="1"'
+    . ' data-confirm-title="' . htmlspecialchars($title === false ? Lang::t('_DEL', 'standard') : $title, ENT_QUOTES, 'UTF-8', false) . '"'
+    . ' data-confirm-message="' . htmlspecialchars($message, ENT_QUOTES, 'UTF-8', false) . '"';
+  if ($post_fields === null) {
+    return $attrs . ' data-confirm-query="' . htmlspecialchars($get_query, ENT_QUOTES, 'UTF-8') . '"';
+  }
+  $post_fields['authentic_request'] = Util::getSignature();
+  $attrs .= ' data-confirm-fields="' . htmlspecialchars(json_encode($post_fields), ENT_QUOTES, 'UTF-8') . '"';
+  if ($post_url !== null) {
+    $attrs .= ' data-confirm-url="' . htmlspecialchars($post_url, ENT_QUOTES, 'UTF-8', false) . '"';
+  }
+
+  return $attrs;
+}
+
 function getDeleteUi(
   $are_you_sure,
   $central_text,
@@ -675,9 +697,57 @@ function getPageName()
   if (!empty($tab)) {
     $pageRef = $tab;
   }
-  $a = Lang::t(strtoupper('_' . $pageRef), 'page_title');
+  $langKey = strtoupper('_' . $pageRef);
+  $pageName = Lang::t($langKey, 'page_title');
 
-  return Lang::t(strtoupper('_' . $pageRef), 'page_title');
+  // Lang::t() falls back to the humanized key (e.g. "lms mycourses show") when no translation exists
+  if ($pageName === trim(strtolower(str_replace('_', ' ', $langKey)))) {
+    $pageName = humanizePageName($pageRef, $request);
+  }
+
+  return $pageName;
+}
+
+/*
+ * Build a readable page name from a route reference when no page_title translation exists
+ * (e.g. "lms_mycourses_show" => "My Courses", "adm_usermanagement_edit" => "User Management - Edit").
+ */
+function humanizePageName(string $pageRef, string $route = '')
+{
+  $known = [
+    'mycourses' => 'My Courses',
+    'usermanagement' => 'User Management',
+    'coursereport' => 'Course Report',
+    'elearning' => 'E-Learning',
+    'homepage' => 'Home',
+    'myfiles' => 'My Files',
+    'mycertificate' => 'My Certificates',
+    'mycompetences' => 'My Skills & Competencies',
+    'competences' => 'Skills & Competencies',
+    'kb' => 'Knowledge Base',
+  ];
+  $platforms = ['lms', 'adm', 'alms', 'scs', 'cms'];
+  $defaultTasks = ['show', 'index', 'default', 'main', 'view', ''];
+
+  $parts = array_values(array_filter(explode('_', strtolower($pageRef)), 'strlen'));
+  if (count($parts) > 1 && in_array($parts[0], $platforms, true)) {
+    array_shift($parts);
+  }
+  if (empty($parts)) {
+    return 'Home';
+  }
+
+  $label = function ($word) use ($known) {
+    return $known[$word] ?? ucwords(str_replace(['-', '.'], ' ', $word));
+  };
+
+  $name = $label(array_shift($parts));
+  $task = implode(' ', $parts);
+  if (!in_array($task, $defaultTasks, true)) {
+    $name .= ' - ' . ucwords($task);
+  }
+
+  return $name;
 }
 
 function getContentHeader(
@@ -698,7 +768,8 @@ function getContentHeader(
                             </li>';
 
         foreach ($breadcrumbs as $index => $crumb) {
-            $label = htmlspecialchars($crumb['label']);
+            // names are stored already entity-encoded (sanitizeData), so don't encode the '&' again
+            $label = htmlspecialchars($crumb['label'], ENT_QUOTES, 'UTF-8', false);
             $url = $crumb['url'] ?? null;
 
             $isLast = ($index === array_key_last($breadcrumbs));

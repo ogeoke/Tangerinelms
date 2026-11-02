@@ -93,6 +93,82 @@ $info_course =
                 ';
 
 echo $info_course;
+
+// Default-course switch. Inline on purpose: style_override.css is cached under an unchanged ?v= URL.
+echo '<style>
+    .default-course-switch {
+        position: relative;
+        display: inline-block;
+        width: 52px;
+        height: 24px;
+        padding: 0;
+        border: 0;
+        border-radius: 12px;
+        background-color: #bfc3c9;
+        vertical-align: middle;
+        cursor: pointer;
+        transition: background-color 0.2s;
+    }
+
+    .default-course-switch:focus-visible {
+        outline: 2px solid var(--color-primary);
+        outline-offset: 2px;
+    }
+
+    .default-course-switch.active {
+        background-color: var(--color-primary);
+    }
+
+    .default-course-switch > .handle {
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background-color: #fff;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+        transition: left 0.2s;
+    }
+
+    .default-course-switch.active > .handle {
+        left: calc(100% - 21px);
+    }
+
+    .default-course-switch::before,
+    .default-course-switch::after {
+        position: absolute;
+        top: 0;
+        font-family: inherit;
+        font-size: 11px;
+        font-weight: 600;
+        line-height: 24px;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        transition: opacity 0.2s;
+    }
+
+    .default-course-switch::before {
+        content: "Off";
+        right: 6px;
+        color: #343a40;
+    }
+
+    .default-course-switch::after {
+        content: "On";
+        left: 8px;
+        color: #fff;
+        opacity: 0;
+    }
+
+    .default-course-switch.active::before {
+        opacity: 0;
+    }
+
+    .default-course-switch.active::after {
+        opacity: 1;
+    }
+</style>';
 //***********************
 
 if ($isSuperAdmin && $isCloudInstance) {
@@ -475,7 +551,7 @@ function resetEvent(e) {
 
     text.value = '';
     waiting.checked = false;
-    descendants.checked = false;
+    descendants.checked = true;
     classroom.checked = false;
     if (tenant_id) tenant_id.selectedIndex = 0;
 

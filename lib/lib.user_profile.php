@@ -1486,7 +1486,9 @@ class UserProfileViewer
    */
   public function getUserInfo()
   {
-    Util::get_css(Tangerine365\lib\Get::rel_path('base') . '/plugins/Tiga/Features/appLms/admin/views/tiga/tigacss.css?v=' . time(), true, true);
+    if (\PluginManager::is_plugin_active('Tiga')) {
+        Util::get_css(Tangerine365\lib\Get::rel_path('base') . '/plugins/Tiga/Features/appLms/admin/views/tiga/tigacss.css?v=' . time(), true, true);
+    }
 
     $viewer = $this->getViewer();
     $this->loadUserData($viewer);
@@ -1799,14 +1801,21 @@ class UserProfileViewer
       return '<div class="p-3"><h4>Your Courses</h4><p>Courses content goes here...</p></div>';
   }
   
+  /**
+   * A user who never signed in has no last access date (empty or a zero date): say so instead of showing 1 January 1970.
+   */
+  private function formatLastEnter($value)
+  {
+      $time = empty($value) || strpos((string)$value, '0000-00-00') === 0 ? false : strtotime($value);
+
+      return $time > 0 ? date('F j, Y g:i A', $time) : 'Never';
+  }
+
   private function renderPersonalInfo()
   {
       $viewer = $this->getViewer();
       $edit_mode = $this->_user_profile->editMode();
-      $lastenter = date(
-          'F j, Y g:i A',
-          strtotime($this->user_info[ACL_INFO_LASTENTER])
-      );
+      $lastenter = $this->formatLastEnter($this->user_info[ACL_INFO_LASTENTER]);
       
     $edit_html = '';
     if ($edit_mode) {
@@ -2741,7 +2750,7 @@ class UserProfileViewer
           ? getLastEnter()
           : $this->user_info[ACL_INFO_LASTENTER];
 
-    $lastenter = date('F j, Y g:i A', strtotime($lastenter));
+    $lastenter = $this->formatLastEnter($lastenter);
 
     $html .= '</div></div>'; // /row
 
@@ -3287,7 +3296,9 @@ class UserProfileViewer
         . '<div class="box-body">'
       . '<div class="up_name mb-5">' . $this->resolveUsername(false, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt()) . '</div>';
     // user standard info -----------------------------------------------------------------
-    $html .= Form::openForm('mod_pwd', $this->_url_man->getUrl($this->_varname_action . '=savepwd'));
+    Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/templates/modern/assets/vendor_components/sjcl/sjcl.js?v=' . filemtime(_base_ . '/templates/modern/assets/vendor_components/sjcl/sjcl.js'), true, true, 'text/javascript', 'defer');
+    Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/templates/modern/assets/js/form-utils.js?v=' . filemtime(_base_ . '/templates/modern/assets/js/form-utils.js'), true, true, 'text/javascript', 'defer');
+    $html .= Form::openForm('mod_pwd', $this->_url_man->getUrl($this->_varname_action . '=savepwd'), false, false, '', ' autocomplete="off" data-encrypt="true" data-password-ids="up_old_pwd,up_new_pwd,up_repeat_pwd" data-auth-selector="authentic_request_mod_pwd" ');
 
         $html .='<ul class="mt-3">';
           foreach (PasswordPolicies::describe() as $rule) {
@@ -3336,6 +3347,7 @@ class UserProfileViewer
    */
     public function checkUserPwd()
     {
+        decryptPostPasswords(['up_old_pwd', 'up_new_pwd', 'up_repeat_pwd']);
         $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
         $this->loadUserData(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
@@ -3392,6 +3404,8 @@ class UserProfileViewer
    */
   public function getFilledPwd()
   {
+    decryptPostPasswords(['up_new_pwd']);
+
     return Tangerine365\lib\Get::req('up_new_pwd', DOTY_MIXED, '');
   }
 
@@ -5062,6 +5076,11 @@ class UserProfileData
       $profileExist = true;
     }
 
+    $auditOldProfile = [];
+    $auditRs = sql_query("SELECT date_of_birth, marital_status, department, education_level, discipline, professional_cert, learning_interest, hobby, organization_grade, years_in_org FROM core_user_profiledetail WHERE user_idst='$id_user' LIMIT 1");
+    if ($auditRs && ($auditRow = sql_fetch_assoc($auditRs))) {
+        $auditOldProfile = $auditRow;
+    }
     //build the query
     $query = "";
     if ($profileExist) {
@@ -5087,6 +5106,29 @@ class UserProfileData
     //execute the query
 
     $resp = sql_query($query);
+
+    if ($resp) {
+        // personal details: only the names of the changed fields are audited, not their values
+        $auditNewProfile = [
+            'date_of_birth' => $date_of_birth, 'marital_status' => $marital_status, 'department' => $department,
+            'education_level' => $education_level, 'discipline' => $discipline, 'professional_cert' => $professional_cert,
+            'learning_interest' => $learning_interest, 'hobby' => $hobby, 'organization_grade' => $organization_grade,
+            'years_in_org' => $years_in_org,
+        ];
+        if (!$auditOldProfile) {
+            $auditOldProfile = array_fill_keys(array_keys($auditNewProfile), '');
+        }
+        $auditChanged = array_keys(\Tangerine365\lib\Audit\AuditLog::diff($auditOldProfile, $auditNewProfile));
+        if ($auditChanged) {
+            \Tangerine365\lib\Audit\AuditLog::record('User Profile Details Edit', [
+                'summary' => 'User profile details updated',
+                'event_type' => 'user.updated',
+                'category' => 'user',
+                'resource' => \Tangerine365\lib\Audit\AuditLog::user((int) $id_user),
+                'context' => ['Changed Fields' => implode(', ', array_map([\Tangerine365\lib\Audit\AuditLog::class, 'labelFor'], $auditChanged))],
+            ]);
+        }
+    }
 
     return $resp;
   }

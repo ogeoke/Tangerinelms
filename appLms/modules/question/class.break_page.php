@@ -50,6 +50,7 @@ class BreakPage_Question extends Question
             errorCommunication(def('_OPERATION_FAILURE')
                 . getBackUi(Util::str_replace_once('&', '&amp;', $back_test), Lang::t('_BACK')));
         }
+        $this->auditQuestion('Test Question Creation', 'Question added to test', 'learning_object.question_created', sql_insert_id(), $idTest);
         Util::jump_to('' . $back_test);
     }
 

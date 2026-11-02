@@ -49,13 +49,22 @@ function event_manager_view($op)
             $result = sql_query('UPDATE ' . $GLOBALS['prefix_fw'] . '_event_manager '
                                     . "   SET permission='" . $permission . "'"
                                     . (isset($arr_channel[$key]) ?
-                                            (", channel='" . implode(',', $arr_channel[$key]) . "'")
+                                            (", channel='" . implode(',', array_map('sanitizeData', (array) $arr_channel[$key])) . "'")
                                             : (", channel=''"))
                                     . " WHERE idEventMgr = '" . (int) $key . "'");
             if ($result === false) {
                 break;
             }
         }
+        \Tangerine365\lib\Audit\AuditLog::record('Event Notification Settings Update', [
+            'summary' => 'Event notification settings (permission and channels) updated',
+            'event_type' => 'settings.updated',
+            'category' => 'settings',
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('settings', 'event_manager', 'Event notification settings', ['label' => 'Settings']),
+            'context' => ['Events Configured' => count($arr_permission)],
+            'result' => $result ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+        ]);
+
         if ($result) {
             $out->add(getResultUi($lang->def('_OPERATION_SUCCESSFUL')));
         } else {
@@ -301,15 +310,14 @@ function event_special_view($op)
     $out->add('<div class="std_block">');
 
     if ($op == 'special_save') {
-        $arr_platform = sanitizeData($_POST['platform']);
-        $arr_class = sanitizeData($_POST['class']);
-        $arr_description = sanitizeData($_POST['description']);
+        $arr_platform = array_map('sanitizeData', (array) $_POST['platform']);
+        $arr_class = array_map('sanitizeData', (array) $_POST['class']);
+        $arr_description = array_map('sanitizeData', (array) $_POST['description']);
 
         $arr_recipients = $_POST['recipients'];
         $arr_show_level = $_POST['show_level'];
         $idClass = 0;
         foreach ($arr_platform as $key => $platform) {
-            $platform = sanitizeData($platform);
             $recipient = sanitizeData($arr_recipients[$key]);
             if ($key == 0) {
                 if ($platform != '') {
@@ -324,7 +332,7 @@ function event_special_view($op)
 
                     $result1 = sql_query('INSERT INTO ' . $GLOBALS['prefix_fw'] . '_event_manager '
                                             . ' (idClass,recipients,show_level) VALUES '
-                                            . " ('" . $idClass . "','" . $recipient . "','" . $arr_show_level[$key] . "') ");
+                                            . " ('" . $idClass . "','" . $recipient . "','" . sanitizeData($arr_show_level[$key]) . "') ");
                 }
             } else {
                 $result1 = sql_query('UPDATE ' . $GLOBALS['prefix_fw'] . '_event_class '
@@ -344,13 +352,22 @@ function event_special_view($op)
             } else {
                 $result2 = sql_query('UPDATE ' . $GLOBALS['prefix_fw'] . '_event_manager '
                                         . "   SET recipients='" . $recipients . "',"
-                                        . "       show_level='" . $arr_show_level[$key] . "'"
+                                        . "       show_level='" . sanitizeData($arr_show_level[$key]) . "'"
                                         . " WHERE idEventMgr = '" . (int) $key . "'");
             }
             if ($result1 === false) {
                 break;
             }
         }
+
+        \Tangerine365\lib\Audit\AuditLog::record('Event Notification Classes Update', [
+            'summary' => 'Event notification classes and recipients updated',
+            'event_type' => 'settings.updated',
+            'category' => 'settings',
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('settings', 'event_manager_special', 'Event notification classes', ['label' => 'Settings']),
+            'context' => ['Entries Saved' => count($arr_platform), 'New Event Class' => (!empty($arr_platform[0]) ? (string) ($arr_class[0] ?? '') : '')],
+            'result' => ($result1 && $result2) ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+        ]);
 
         if ($result1 && $result2) {
             $out->add(getResultUi($lang->def('_OPERATION_SUCCESSFUL')));

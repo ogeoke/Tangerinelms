@@ -111,7 +111,7 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
                         $count[] = '<a href="index.php?modname=reservation&amp;op=set_room_view_perm&amp;id_event=' . $event[EVENT_ID] . '"><i data-lucide="eye" title="' . $lang->def('_SET_ROOM_VIEW_PERM') . '"></i></a>';
                         $count[] = '<a href="index.php?modname=reservation&amp;op=add_registration&amp;id_event='.$event[EVENT_ID].'&amp;id_course='.$event[EVENT_ID_COURSE].'"><i data-lucide="user-plus" title="'.$lang->def('_ADD_USER').'" alt="'.$lang->def('_ALT_ADD_USER').'"></i></a>';
                         $count[] = '<a href="index.php?modname=reservation&amp;op=mod_event&amp;id_event=' . $event[EVENT_ID] . '"><i data-lucide="pencil" title="' . $lang->def('_MOD') . '" alt="' . $lang->def('_MOD') . '"></i></a>';
-                        $count[] = '<a href="index.php?modname=reservation&amp;op=del_event&amp;id_event=' . $event[EVENT_ID] . '"><i data-lucide="trash-2" title="' . $lang->def('_DEL') . '" alt="' . $lang->def('_DEL') . '"></i></a>';
+                        $count[] = '<a href="index.php?modname=reservation&amp;op=del_event&amp;id_event=' . $event[EVENT_ID] . '" title="' . $lang->def('_DEL') . ' : ' . $event[EVENT_TITLE] . '"><i data-lucide="trash-2" title="' . $lang->def('_DEL') . '" alt="' . $lang->def('_DEL') . '"></i></a>';
                     }
                     $tb->addBody($count);
                 }
@@ -175,8 +175,11 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
 
             $to_time = $to_time_h . ':' . $to_time_m . ':00';
 
-            if ($date < date('Y-m-d') || $date < $deadline) {
+            if ($date < date('Y-m-d')) {
                 Util::jump_to('index.php?modname=reservation&op=add_event&amp;error=date');
+            }
+            if ($date < $deadline) {
+                Util::jump_to('index.php?modname=reservation&op=add_event&amp;error=deadline');
             }
 
             if ($from_time >= $to_time) {
@@ -205,7 +208,7 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
         if ($error !== '') {
             switch ($error) {
                 case 'date':
-                    $out->add(getErrorUi($lang->def('_WRONG_DATE')));
+                    $out->add(getErrorUi("The selected date is in the past. Please select a future date."));
                 break;
 
                 case 'time':
@@ -214,6 +217,10 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
 
                 case 'laboratory':
                     $out->add(getErrorUi($lang->def('_LOCATION_BUSY')));
+                break;
+                
+                case 'deadline':
+                    $out->add(getErrorUi("The deadline cannot be after the event date. Please select a valid deadline."));
                 break;
             }
         }
@@ -226,7 +233,7 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
         }
 
         $out->add(
-            Form::openForm('form_event', 'index.php?modname=reservation&amp;op=add_event&amp;confirm=1')
+            Form::openForm('form_event', 'index.php?modname=reservation&amp;op=add_event&amp;confirm=1', 'std_form event-form')
             . Form::openElementSpace()
             . Form::getTextfield($lang->def('_TITLE'), 'title', 'title', 255)
             . Form::getTextarea($lang->def('_DESCRIPTION'), 'description', 'description')
@@ -345,7 +352,7 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
         $to_time_m = $event[EVENT_TO_TIME][3] . $event[EVENT_TO_TIME][4];
 
         $out->add(
-            Form::openForm('form_event', 'index.php?modname=reservation&amp;op=mod_event&amp;confirm=1')
+            Form::openForm('form_event', 'index.php?modname=reservation&amp;op=mod_event&amp;confirm=1', 'std_form event-form')
             . Form::openElementSpace()
             . Form::getHidden('id_event', 'id_event', $event[EVENT_ID])
             . Form::getHidden('id_course', 'id_course', $event[EVENT_ID_COURSE])
@@ -481,7 +488,7 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
 
                 if ($mod_perm && ($categ[CATEGORY_ID] > 0)) {
                     $count[] = '<a href="index.php?modname=reservation&amp;op=mod_category&amp;id_category=' . $categ[CATEGORY_ID] . '"><i data-lucide="pencil" title="' . $lang->def('_MOD') . '"></i></a>';
-                    $count[] = '<a href="index.php?modname=reservation&amp;op=del_category&amp;id_category=' . $categ[CATEGORY_ID] . '"><i data-lucide="trash-2" title="' . $lang->def('_DEL') . '"></i></a>';
+                    $count[] = '<a href="index.php?modname=reservation&amp;op=del_category&amp;id_category=' . $categ[CATEGORY_ID] . '" title="' . $lang->def('_DEL') . ' : ' . $categ[CATEGORY_NAME] . '"><i data-lucide="trash-2" title="' . $lang->def('_DEL') . '"></i></a>';
                 }else{
                     $count[]='';
                     $count[]='';
@@ -768,11 +775,13 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
                         $count[] = '<a href="index.php?modname=reservation&amp;op=view_user_event&amp;id_event=' . $event[EVENT_ID] . '"><i data-lucide="users" title="' . $lang->def('_VIEW_USER_SUBSCRIBED') . '"></i></a>';
                         $count[] = '<a href="index.php?modname=reservation&amp;op=add_registration&amp;id_event=' . $event[EVENT_ID] . '&amp;id_course=' . $event[EVENT_ID_COURSE] . '"><i data-lucide="user-plus" title="' . $lang->def('_ADD_USER') . '"></i></a>';
                         $count[] = '<a href="index.php?modname=reservation&amp;op=mod_event&amp;id_event=' . $event[EVENT_ID] . '"><i data-lucide="pencil" title="' . $lang->def('_MOD') . '"></i></a>';
-                        $count[] = '<a href="index.php?modname=reservation&amp;op=del_event&amp;id_event=' . $event[EVENT_ID] . '"><i data-lucide="trash-2" title="' . $lang->def('_DEL') . '"></i></a>';
+                        $count[] = '<a href="index.php?modname=reservation&amp;op=del_event&amp;id_event=' . $event[EVENT_ID] . '" title="' . $lang->def('_DEL') . ' : ' . $event[EVENT_TITLE] . '"><i data-lucide="trash-2" title="' . $lang->def('_DEL') . '"></i></a>';
                     }
                     $tb->addBody($count);
                 }
             }
+            require_once _base_ . '/lib/lib.dialog.php';
+            setupHrefDialogBox('a[href*=del_event]');
             if ($mod_perm) {
                 $tb->addActionAdd('<a href="index.php?modname=reservation&amp;op=add_event">
 					<i data-lucide="file-plus-2"></i> ' . $lang->def('_NEW_EVENT') . '</a>');
@@ -878,7 +887,7 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
                     $count[] = $info_user[ACL_INFO_FIRSTNAME];
                     $count[] = $info_user[ACL_INFO_LASTNAME];
                     $count[] = $info_user[ACL_INFO_EMAIL];
-                    $count[] = '<a href="index.php?modname=reservation&amp;op=del_registration&amp;id_user=' . $info_user[ACL_INFO_IDST] . '&amp;id_event=' . $id_event . '"><i data-lucide="trash-2" title="' . $lang->def('_REM_USER') . '"></i></a>';
+                    $count[] = '<a href="index.php?modname=reservation&amp;op=del_registration&amp;id_user=' . $info_user[ACL_INFO_IDST] . '&amp;id_event=' . $id_event . '" title="' . $lang->def('_DEL') . ' : ' . $acl_man->relativeId($info_user[ACL_INFO_USERID]) . '"><i data-lucide="trash-2" title="' . $lang->def('_REM_USER') . '"></i></a>';
 
                     $tb->addBody($count);
                 }
@@ -887,6 +896,8 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
                 $tb->addActionAdd('<a href="index.php?modname=reservation&amp;op=add_event">
 					<i data-lucide="file-plus-2"></i> ' . $lang->def('_NEW_EVENT') . '</a>');
             }
+            require_once _base_ . '/lib/lib.dialog.php';
+            setupHrefDialogBox('a[href*=del_registration]');
             $out->add($tb->getTable()
             . $tb->getNavBar($ini, count($user_info))
             );
@@ -937,6 +948,14 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
         $excel_data = str_replace("\r", '', $excel_data);
 
         $excel = $excel_header . $excel_data;
+
+        \Tangerine365\lib\Audit\AuditLog::record('Reservation Registrations Export', [
+            'summary' => 'Users registered to a reservation event exported to Excel',
+            'event_type' => 'reservation.registrations_exported',
+            'category' => 'report',
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('reservation_event', $id_event),
+            'context' => ['Users exported' => is_array($user_info) ? count($user_info) : 0, 'Format' => 'XLS'],
+        ]);
 
         header('Content-type: application/x-msdownload');
         header('Content-Disposition: attachment; filename=students.xls');
@@ -1127,6 +1146,13 @@ function setRoomViewPerm()
 
         $roomperm->addReservationPerm('view', $id_event, $arr_selection);
         $roomperm->removeReservationPerm('view', $id_event, $arr_unselected);
+        \Tangerine365\lib\Audit\AuditLog::record('Reservation View Permission Edit', [
+            'summary' => 'Users allowed to view a reservation event updated',
+            'event_type' => 'reservation.permissions_updated',
+            'category' => 'course',
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('reservation_event', $id_event),
+            'context' => ['Users selected' => count((array) $arr_selection)],
+        ]);
 
         Util::jump_to(str_replace('&amp;', '&', $back_url));
     } elseif (isset($_POST['cancelselector'])) {
@@ -1173,6 +1199,9 @@ function checkRoomPerm($perm_arr, $user_idst)
 
 function reservationDispatch($op)
 {
+    // events and categories can only be opened by the tenant that owns them
+    requireTenantAccess('%lms_reservation_events', 'idEvent', importVar('id_event', true, 0));
+    requireTenantAccess('%lms_reservation_category', 'idCategory', importVar('id_category', true, 0));
     if (isset($_POST['undo'])) {
         $op = 'view_event';
     }

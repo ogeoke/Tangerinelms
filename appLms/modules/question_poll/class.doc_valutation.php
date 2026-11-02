@@ -128,7 +128,7 @@ class DocValutation_QuestionPoll extends QuestionPoll
                 $ins_query = '
 				INSERT INTO ' . $GLOBALS['prefix_lms'] . "_pollquest
 				( id_poll, id_category, type_quest, title_quest, sequence, page ) VALUES
-				( 	'" . $id_poll . "',
+				( 	'" . (int) $id_poll . "',
 					'" . $id_category . "',
 					'" . $this->getQuestionType() . "',
 					'" . $title_quest . "',
@@ -154,6 +154,7 @@ class DocValutation_QuestionPoll extends QuestionPoll
                 if (!sql_query($query)) {
                     $GLOBALS['page']->add(getErrorUi($lang->def('_POLL_ERR_INS_ANSWER') . getBackUi(str_replace('&', '&amp;', $back_poll), $lang->def('_BACK'))), 'content');
                 } else {
+                    $this->auditQuestion('Survey Question Creation', 'Question added to survey', 'learning_object.question_created', $id_quest, $id_poll);
                     Util::jump_to('' . $back_poll);
                 }
             }
@@ -256,6 +257,7 @@ class DocValutation_QuestionPoll extends QuestionPoll
                     if (!sql_query($query)) {
                         getErrorUi($lang->def('_POLL_ERR_INS_ANSWER') . getBackUi(str_replace('&', '&amp;', $back_poll), $lang->def('_BACK')));
                     } else {
+                        $this->auditQuestion('Survey Question Update', 'Question updated', 'learning_object.question_updated', $this->id);
                         Util::jump_to($back_poll);
                     }
                 }

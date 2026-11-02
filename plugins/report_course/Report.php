@@ -27,7 +27,7 @@ define('_SUBSTEP_COLUMNS', 1);
 
 use AdminPreference;
 use Catalogue_Manager;
-use Tangerine365;
+use Forma;
 use Tangerine365ACLManager;
 use Tangerine365Language;
 use Form;

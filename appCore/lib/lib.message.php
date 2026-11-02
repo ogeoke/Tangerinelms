@@ -871,7 +871,7 @@ class MessageModule implements Accessible
 			m.sender = '" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "' AND
             (muser.deleted = '" . _MESSAGE_VALID . "' OR muser.deleted IS NULL) ";
         /*if(isset($_POST['msg_course_filter']) && ($_POST['msg_course_filter'] != false)) {
-            $query .= " AND m.idCourse = '".$_POST['msg_course_filter']."'";
+            $query .= " AND m.idCourse = '".sanitizeData($_POST['msg_course_filter'])."'";
         }*/
         $_filter = Tangerine365\lib\Get::req('msg_course_filter_outbox', DOTY_INT, 0);
         $idCourse = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
@@ -1282,6 +1282,17 @@ class MessageModule implements Accessible
                         }
                         $re = $re && $re_single;
                     }
+                    \Tangerine365\lib\Audit\AuditLog::record('Message Sent', [
+                        'summary' => $re ? 'Message sent' : 'Message sent (some recipients could not be reached)',
+                        'event_type' => 'message.sent',
+                        'category' => 'message',
+                        'result' => $re ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_PARTIAL,
+                        'resource' => \Tangerine365\lib\Audit\AuditLog::resource('message', $id_message, stripslashes($title), ['label' => 'Message']),
+                        'related' => \Tangerine365\lib\Audit\AuditLog::users(array_values(array_diff($send_to_idst, [$logged_user]))),
+                        'related_total' => count(array_diff($send_to_idst, [$logged_user])),
+                        'related_label' => 'Recipients',
+                        'context' => ['Course ID' => $idCourse, 'Has attachment' => $attach ? 'Yes' : 'No'],
+                    ]);
                     if (!empty($recip_alert)) {
                         require_once _lms_ . '/lib/lib.course.php';
                         require_once _base_ . '/lib/lib.eventmanager.php';
@@ -1606,6 +1617,14 @@ class MessageModule implements Accessible
                 }
             }
 
+            \Tangerine365\lib\Audit\AuditLog::record('Message Deletion', [
+                'summary' => 'Message deleted by user',
+                'event_type' => 'message.deleted',
+                'category' => 'message',
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('message', $idMessage, null, ['label' => 'Message']),
+                'context' => ['Mailbox' => $from === 'out' ? 'Outbox' : 'Inbox'],
+            ]);
+
             $_filter = importVar('msg_course_filter');
             if (($_filter != '') && ($_filter != false)) {
                 $add_filter = '&msg_course_filter=' . $_filter;
@@ -1816,6 +1835,17 @@ class MessageModule implements Accessible
             $query_recipients = getQUery('MessageModule','quickSendMessage',$params);
             $re = $re && self::$db->query($query_recipients);
         }
+
+        \Tangerine365\lib\Audit\AuditLog::record('Message Sent', [
+            'summary' => $re ? 'Message sent' : 'Message sent (some recipients could not be reached)',
+            'event_type' => 'message.sent',
+            'category' => 'message',
+            'result' => $re ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_PARTIAL,
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('message', $id_message, stripslashes((string) $subject), ['label' => 'Message']),
+            'related' => \Tangerine365\lib\Audit\AuditLog::users(array_values(array_diff($recipients, [$logged_user]))),
+            'related_total' => count(array_diff($recipients, [$logged_user])),
+            'related_label' => 'Recipients',
+        ]);
 
         return $re;
     }

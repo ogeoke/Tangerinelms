@@ -98,7 +98,13 @@ class KnowledgerepoAdmController extends AdmController
             'category_id' => (int)\Tangerine365\lib\Get::req('filter_category', DOTY_INT, 0),
             'tag_id' => (int)\Tangerine365\lib\Get::req('filter_tag', DOTY_INT, 0),
             'featured' => \Tangerine365\lib\Get::req('filter_featured', DOTY_ALPHANUM, ''),
+            'scope' => '',
         ];
+        $scopeOptions = $this->scopeOptions();
+        if ($scopeOptions) {
+            $requestedScope = (string)\Tangerine365\lib\Get::req('filter_scope', DOTY_ALPHANUM, (string)array_key_first($scopeOptions));
+            $filters['scope'] = array_key_exists($requestedScope, $scopeOptions) ? $requestedScope : (string)array_key_first($scopeOptions);
+        }
 
         $list = $this->model->listItems($filters, $startIndex, $results, $sort, $dir);
         $rows = $list['rows'];
@@ -131,6 +137,7 @@ class KnowledgerepoAdmController extends AdmController
             . '&filter_category=' . (int)$filters['category_id']
             . '&filter_tag=' . (int)$filters['tag_id']
             . '&filter_featured=' . urlencode((string)$filters['featured'])
+            . '&filter_scope=' . urlencode($filters['scope'])
             . '&sort=' . urlencode($sort) . '&dir=' . urlencode($dir)
             . '&per_page=' . $results;
 
@@ -139,13 +146,14 @@ class KnowledgerepoAdmController extends AdmController
             $tagsOptions[$tag['id']] = $tag['name'];
         }
 
-        $rawStats = $this->model->getStats();
+        $rawStats = $this->model->getStats($filters['scope']);
         $stats = [
             'total_items' => (int)$rawStats['total'],
             'published' => (int)($rawStats['by_status']['published'] ?? 0),
             'draft' => (int)($rawStats['by_status']['draft'] ?? 0),
             'expired' => (int)$rawStats['expired'],
             'views_30d' => (int)$rawStats['views_30d'],
+            'global_available' => (int)$rawStats['global_available'],
         ];
 
         $pagination = $this->buildPagination($page, $results, $total, $queryBase);
@@ -166,7 +174,8 @@ class KnowledgerepoAdmController extends AdmController
                 || $filters['status'] !== ''
                 || $filters['category_id'] > 0
                 || $filters['tag_id'] > 0
-                || $filters['featured'] !== '',
+                || $filters['featured'] !== ''
+                || ($scopeOptions && $filters['scope'] !== (string)array_key_first($scopeOptions)),
             'typeOptions' => $this->typeOptions(true),
             'statusOptions' => $this->statusOptions(true),
             'categoryOptions' => $this->categoryOptionsWithAll(),
@@ -176,6 +185,8 @@ class KnowledgerepoAdmController extends AdmController
                 '0' => Lang::t('_NO', 'standard'),
             ],
             'tagOptions' => $tagsOptions,
+            'scopeOptions' => $scopeOptions,
+            'isTenantViewer' => \Plugin\KnowledgeRepository\KnowledgeTenantScope::tenantId() !== null,
             'mostViewed' => $this->model->getMostViewed(5),
             'mostDownloaded' => $this->model->getMostDownloaded(5),
             'pagination' => $pagination,
@@ -229,6 +240,10 @@ class KnowledgerepoAdmController extends AdmController
             UIFeedback::error('Knowledge item not found');
             Util::jump_to('index.php?r=adm/knowledgerepo/show&error=1');
         }
+        if (empty($item['can_edit'])) {
+            // global knowledge seen by a tenant: read-only preview
+            Util::jump_to('index.php?r=adm/knowledgerepo/view&id=' . $id);
+        }
         if (is_array($prefill)) {
             $item = array_merge($item, $prefill, ['id' => $id]);
         }
@@ -248,6 +263,11 @@ class KnowledgerepoAdmController extends AdmController
             $blocks[] = $this->renderBlockPartial($block, $attachmentsGrouped['content'][$blockId] ?? []);
         }
 
+        $owner = $id > 0
+            ? \Plugin\KnowledgeRepository\KnowledgeTenantScope::ownerOf($item)
+            : \Plugin\KnowledgeRepository\KnowledgeTenantScope::newOwner(false);
+        $owner['is_global'] = false; // a global item may move back to any platform category; the save validates it
+
         $this->render($mode, [
             'permissions' => $this->permissions,
             'mode' => $mode,
@@ -255,7 +275,8 @@ class KnowledgerepoAdmController extends AdmController
             'errors' => $errors,
             'typeOptions' => $this->typeOptions(false),
             'statusOptions' => $this->statusOptions(false),
-            'categoryOptions' => $this->categoryOptionsWithNone(),
+            'categoryOptions' => ['' => 'No category'] + $this->model->getCategoryOptions($owner),
+            'canManageGlobal' => \Plugin\KnowledgeRepository\KnowledgeTenantScope::canManageGlobal() && $owner['tenant_id'] === null,
             'availableTags' => $this->model->listTags(),
             'relatedOptions' => $this->model->getRelatedItemsForSelect($id),
             'krRelatedItems' => $this->buildRelatedItemsJson($item['related'] ?? []),
@@ -330,6 +351,8 @@ class KnowledgerepoAdmController extends AdmController
             'featured' => (bool)\Tangerine365\lib\Get::pReq('featured', DOTY_MIXED, false),
             'expiry_date' => (string)\Tangerine365\lib\Get::pReq('expiry_date', DOTY_STRING, ''),
             'user_id' => (int)\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(),
+            // only sent by the base Super Admin's form; anyone else posting it is refused by the service
+            'is_global' => array_key_exists('is_global', $_POST) ? (int)$_POST['is_global'] === 1 : null,
         ];
 
         $origin = $mode === 'create' ? $this->knowledgeAssistantOriginContext() : null;
@@ -351,6 +374,14 @@ class KnowledgerepoAdmController extends AdmController
         }
 
         $itemId = (int)$result['id'];
+
+        $this->auditKnowledge(
+            $mode === 'create' ? 'Knowledge Item Creation' : 'Knowledge Item Edit',
+            $mode === 'create' ? 'Knowledge item created' : 'Knowledge item updated',
+            $mode === 'create' ? 'knowledge_item.created' : 'knowledge_item.updated',
+            'knowledge_item', 'Knowledge Item', $itemId, $data['title'],
+            ['Status' => (string)$requestedStatus, 'Type' => (string)$data['type']]
+        );
 
         $tagsRaw = (string)\Tangerine365\lib\Get::pReq('tags', DOTY_STRING, '');
         $tags = array_values(array_unique(array_filter(array_map('trim', explode(',', $tagsRaw)), static function ($t) {
@@ -425,6 +456,11 @@ class KnowledgerepoAdmController extends AdmController
 
         $result = $this->model->setStatus($id, $status);
 
+        if (!empty($result['ok'])) {
+            $auditItem = $this->model->getItemDetail($id);
+            $this->auditKnowledge('Knowledge Item Status Change', 'Knowledge item status changed', 'knowledge_item.status_changed', 'knowledge_item', 'Knowledge Item', $id, $auditItem['title'] ?? null, ['New Status' => $status]);
+        }
+
         echo $this->json->encode([
             'success' => (bool)$result['ok'],
             'message' => $result['ok']
@@ -445,8 +481,12 @@ class KnowledgerepoAdmController extends AdmController
 
         $id = (int)\Tangerine365\lib\Get::req('id', DOTY_INT, 0);
 
+        $auditItem = $this->model->getItemDetail($id);
         $this->attachmentManager->deleteAllForItem($id);
         $deleted = $this->model->deleteItem($id, (int)\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
+        if ($deleted) {
+            $this->auditKnowledge('Knowledge Item Deletion', 'Knowledge item deleted', 'knowledge_item.deleted', 'knowledge_item', 'Knowledge Item', $id, $auditItem['title'] ?? null);
+        }
 
         echo $this->json->encode([
             'success' => $deleted,
@@ -463,7 +503,7 @@ class KnowledgerepoAdmController extends AdmController
     public function addblock()
     {
         if (!$this->canModify()) {
-            return $this->jsonOut(['success' => false]);
+            return; // canModify() has already sent the JSON failure response
         }
 
         $itemId = (int)\Tangerine365\lib\Get::req('knowledge_item_id', DOTY_INT, 0);
@@ -485,6 +525,8 @@ class KnowledgerepoAdmController extends AdmController
 
         $block = $this->model->getContent($result['id']);
 
+        $this->auditKnowledge('Knowledge Content Block Creation', 'Content block added to a knowledge item', 'knowledge_item.updated', 'knowledge_item', 'Knowledge Item', $itemId, null, ['Block Type' => $contentType]);
+
         $this->jsonOut([
             'success' => true,
             'html' => $this->renderBlockPartial($block, []),
@@ -494,7 +536,7 @@ class KnowledgerepoAdmController extends AdmController
     public function saveblock()
     {
         if (!$this->canModify()) {
-            return $this->jsonOut(['success' => false]);
+            return; // canModify() has already sent the JSON failure response
         }
 
         try {
@@ -532,29 +574,38 @@ class KnowledgerepoAdmController extends AdmController
                     'success' => false,
                     'message' => 'Please correct the highlighted fields.',
                     'errors' => ['video_file' => implode(' ', $upload['errors'])],
-                ]);
+                ], 422);
             }
             $newVideoAttachment = $upload['attachment'];
             $videoAvailable = true;
         }
 
-        $result = $this->model->saveContent([
-            'id' => $contentId,
-            'knowledge_item_id' => $itemId,
-            'content_type' => $contentType,
-            'title' => (string)\Tangerine365\lib\Get::req('title', DOTY_STRING, ''),
-            'description' => (string)\Tangerine365\lib\Get::req('description', DOTY_STRING, ''),
-            'source_type' => $sourceType,
-            'content' => (string)$this->rawPost('content'),
-            'faq_items' => $faqItems,
-            'file_available' => $fileAvailable,
-            'video_available' => $videoAvailable,
-        ]);
+        try {
+            $result = $this->model->saveContent([
+                'id' => $contentId,
+                'knowledge_item_id' => $itemId,
+                'content_type' => $contentType,
+                'title' => (string)\Tangerine365\lib\Get::req('title', DOTY_STRING, ''),
+                'description' => (string)\Tangerine365\lib\Get::req('description', DOTY_STRING, ''),
+                'source_type' => $sourceType,
+                'content' => (string)$this->rawPost('content'),
+                'faq_items' => $faqItems,
+                'file_available' => $fileAvailable,
+                'video_available' => $videoAvailable,
+            ]);
+        } catch (\Throwable $e) {
+            // never leave the just-uploaded video behind when its block could not be saved
+            if ($newVideoAttachment !== null) {
+                $this->attachmentManager->delete((int)$newVideoAttachment['id']);
+            }
+            throw $e;
+        }
 
         if (!$result['ok'] && $newVideoAttachment !== null) {
             $this->attachmentManager->delete((int)$newVideoAttachment['id']);
         }
 
+        $newFileAttachment = null;
         if ($result['ok'] && $contentType === 'file' && !empty($hasNewFile)) {
             $upload = $this->attachmentManager->upload($_FILES['file'], $itemId, $contentId);
             if (!$upload['ok']) {
@@ -562,32 +613,45 @@ class KnowledgerepoAdmController extends AdmController
                     'success' => false,
                     'message' => 'Please correct the highlighted fields.',
                     'errors' => ['file' => implode(' ', $upload['errors'])],
-                ]);
+                ], 422);
             }
-            // The replacement is safely stored and registered before old files are removed.
-            foreach ($existingAttachments as $oldAttachment) {
-                $this->attachmentManager->delete((int)$oldAttachment['id']);
-            }
+            $newFileAttachment = $upload['attachment'];
         }
 
-        if ($result['ok'] && $contentType === 'video') {
-            if ($sourceType === 'external' || $newVideoAttachment !== null) {
-                foreach ($existingAttachments as $oldAttachment) {
-                    $this->attachmentManager->delete((int)$oldAttachment['id']);
-                }
-            }
-        }
-
+        // From here the block is saved. Everything below is clean-up, the response and side effects: a failure
+        // in any of them is logged but must never turn a persisted save into a reported failure.
         $attachments = [];
-        if ($result['ok'] && ($contentType === 'file' || $contentType === 'video')) {
-            $grouped = $this->model->getAttachmentsGroupedByContent($itemId);
-            foreach ($grouped['content'][$contentId] ?? [] as $attachment) {
-                $attachments[] = $this->decorateAttachment($attachment);
-            }
-        }
-
+        $block = null;
         if ($result['ok']) {
-            Events::trigger('knowledge.repository.changed', ['action' => 'update', 'knowledge_item_id' => $itemId]);
+            try {
+                $replacement = $newVideoAttachment ?? $newFileAttachment;
+                if ($replacement !== null || ($contentType === 'video' && $sourceType === 'external')) {
+                    // The replacement is stored and registered first; every other attachment of this block
+                    // (re-read now, so a concurrent duplicate save cannot leave extras behind) is then removed.
+                    $current = $this->model->getAttachmentsGroupedByContent($itemId);
+                    foreach ($current['content'][$contentId] ?? [] as $oldAttachment) {
+                        if ($replacement === null || (int)$oldAttachment['id'] !== (int)$replacement['id']) {
+                            $this->attachmentManager->delete((int)$oldAttachment['id']);
+                        }
+                    }
+                }
+                if ($contentType === 'file' || $contentType === 'video') {
+                    $grouped = $this->model->getAttachmentsGroupedByContent($itemId);
+                    foreach ($grouped['content'][$contentId] ?? [] as $attachment) {
+                        $attachments[] = $this->decorateAttachment($attachment);
+                    }
+                }
+                $block = $this->model->getContent((int)$result['id']);
+            } catch (\Throwable $e) {
+                $this->logSaveFailure('Knowledge content block saved but its response could not be built.', $e, $itemId, $contentId, $contentType);
+            }
+
+            try {
+                Events::trigger('knowledge.repository.changed', ['action' => 'update', 'knowledge_item_id' => $itemId]);
+                $this->auditKnowledge('Knowledge Content Block Edit', 'Content block of a knowledge item saved', 'knowledge_item.updated', 'knowledge_item', 'Knowledge Item', $itemId, null, ['Block Type' => $contentType, 'Block Id' => (string)$contentId]);
+            } catch (\Throwable $e) {
+                $this->logSaveFailure('Knowledge content block saved but a follow-up step failed.', $e, $itemId, $contentId, $contentType);
+            }
         }
 
         $this->jsonOut([
@@ -596,24 +660,49 @@ class KnowledgerepoAdmController extends AdmController
                 ? ($contentType === 'file' ? 'File content saved successfully.' : '')
                 : 'Please correct the highlighted fields.',
             'errors' => $result['ok'] ? [] : $result['errors'],
-            'block' => $result['ok'] ? $this->model->getContent((int)$result['id']) : null,
+            'block' => $result['ok'] ? $block : null,
             'attachments' => $attachments,
             'data' => in_array($contentType, ['file', 'video'], true) ? ['attachment' => $attachments[0] ?? null] : null,
-        ]);
+        ], $result['ok'] ? 200 : 422);
         } catch (\Throwable $e) {
-            error_log('Knowledge Repository content save failed: ' . $e->getMessage());
+            $this->logSaveFailure(
+                'Knowledge content block save failed.',
+                $e,
+                (int)\Tangerine365\lib\Get::req('knowledge_item_id', DOTY_INT, 0),
+                (int)\Tangerine365\lib\Get::req('id', DOTY_INT, 0),
+                (string)\Tangerine365\lib\Get::req('content_type', DOTY_ALPHANUM, '')
+            );
             $this->jsonOut([
                 'success' => false,
-                'message' => 'Unable to save this content block.',
+                'message' => 'Unable to save this content block. Please try again.',
                 'errors' => [],
+            ], 500);
+        }
+    }
+
+    /** Technical detail goes to the application log only; users see a generic message. */
+    private function logSaveFailure(string $message, \Throwable $e, int $itemId, int $contentId, string $contentType): void
+    {
+        error_log('Knowledge Repository: ' . $message . ' ' . $e->getMessage());
+        try {
+            require_once _base_ . '/lib/logging/ApplicationLogger.php';
+            \ApplicationLogger::logError($message, [
+                'component' => 'knowledgerepository',
+                'operation' => 'save_content_block',
+                'knowledge_item_id' => $itemId,
+                'content_id' => $contentId,
+                'content_type' => $contentType,
+                'exception' => $e,
             ]);
+        } catch (\Throwable $loggingError) {
+            // logging must never break the response
         }
     }
 
     public function moveblock()
     {
         if (!$this->canModify()) {
-            return $this->jsonOut(['success' => false]);
+            return; // canModify() has already sent the JSON failure response
         }
 
         $ok = $this->model->moveContent(
@@ -621,13 +710,17 @@ class KnowledgerepoAdmController extends AdmController
             (string)\Tangerine365\lib\Get::req('direction', DOTY_ALPHANUM, 'down') === 'up' ? 'up' : 'down'
         );
 
+        if ($ok) {
+            $this->auditKnowledge('Knowledge Content Block Order', 'Content block moved', 'knowledge_item.updated', 'knowledge_content', 'Content Block', (int)\Tangerine365\lib\Get::req('id', DOTY_INT, 0));
+        }
+
         $this->jsonOut(['success' => $ok]);
     }
 
     public function delblock()
     {
         if (!$this->canModify()) {
-            return $this->jsonOut(['success' => false]);
+            return; // canModify() has already sent the JSON failure response
         }
 
         $id = (int)\Tangerine365\lib\Get::req('id', DOTY_INT, 0);
@@ -641,7 +734,12 @@ class KnowledgerepoAdmController extends AdmController
             }
         }
 
-        $this->jsonOut(['success' => $this->model->deleteContent($id)]);
+        $deletedBlock = $this->model->deleteContent($id);
+        if ($deletedBlock) {
+            $this->auditKnowledge('Knowledge Content Block Deletion', 'Content block removed from a knowledge item', 'knowledge_item.updated', 'knowledge_item', 'Knowledge Item', $block['knowledge_item_id'] ?? null, null, ['Block Type' => (string)($block['content_type'] ?? ''), 'Block Id' => (string)$id]);
+        }
+
+        $this->jsonOut(['success' => $deletedBlock]);
     }
 
     /** Parse a pasted FAQ text or an uploaded .txt/.csv file into question/answer pairs for review. */
@@ -696,7 +794,7 @@ class KnowledgerepoAdmController extends AdmController
     public function uploadattachment()
     {
         if (!$this->canModify()) {
-            return $this->jsonOut(['success' => false]);
+            return; // canModify() has already sent the JSON failure response
         }
 
         $file = isset($_FILES['file']) && is_array($_FILES['file']) ? $_FILES['file'] : [];
@@ -719,13 +817,15 @@ class KnowledgerepoAdmController extends AdmController
             'knowledge_item_id' => (int)$attachment['knowledge_item_id'],
         ]);
 
+        $this->auditKnowledge('Knowledge Attachment Upload', 'File attached to a knowledge item', 'knowledge_item.updated', 'knowledge_item', 'Knowledge Item', (int)$attachment['knowledge_item_id'], null, ['File' => (string)($file['name'] ?? '')]);
+
         $this->jsonOut(['success' => true, 'attachment' => $attachment]);
     }
 
     public function delattachment()
     {
         if (!$this->canModify()) {
-            return $this->jsonOut(['success' => false]);
+            return; // canModify() has already sent the JSON failure response
         }
 
         $attachmentId = (int)\Tangerine365\lib\Get::req('id', DOTY_INT, 0);
@@ -733,6 +833,7 @@ class KnowledgerepoAdmController extends AdmController
         $deleted = $this->attachmentManager->delete($attachmentId);
         if ($deleted && $attachment) {
             Events::trigger('knowledge.repository.changed', ['action' => 'update', 'knowledge_item_id' => (int)$attachment['knowledge_item_id']]);
+            $this->auditKnowledge('Knowledge Attachment Deletion', 'Attachment removed from a knowledge item', 'knowledge_item.updated', 'knowledge_item', 'Knowledge Item', (int)$attachment['knowledge_item_id'], null, ['Attachment Id' => (string)$attachmentId]);
         }
         $this->jsonOut(['success' => $deleted]);
     }
@@ -834,7 +935,9 @@ class KnowledgerepoAdmController extends AdmController
         foreach ($allCategories as $category) {
             $label = str_repeat('— ', (int)$category['depth']) . $category['name'];
             $parentFilterOptions[(string)$category['id']] = $label;
-            $modalParentOptions[(string)$category['id']] = $label;
+            if (!empty($category['can_edit'])) {
+                $modalParentOptions[(string)$category['id']] = $label . (!empty($category['is_global']) ? ' (Global)' : '');
+            }
         }
 
         $this->render('categories', [
@@ -844,6 +947,8 @@ class KnowledgerepoAdmController extends AdmController
             'hasFilters' => $filters['search'] !== '' || $filters['status'] !== '' || $filters['parent'] !== 'all',
             'parentFilterOptions' => $parentFilterOptions,
             'modalParentOptions' => $modalParentOptions,
+            'canManageGlobal' => \Plugin\KnowledgeRepository\KnowledgeTenantScope::canManageGlobal(),
+            'showGlobal' => \Plugin\KnowledgeRepository\KnowledgeTenantScope::isCloud(),
             'total' => $total,
             'startIndex' => $startIndex,
             'perPage' => $results,
@@ -870,7 +975,13 @@ class KnowledgerepoAdmController extends AdmController
             'description' => (string)\Tangerine365\lib\Get::pReq('description', DOTY_STRING, ''),
             'status' => (string)\Tangerine365\lib\Get::pReq('status', DOTY_ALPHANUM, 'active'),
             'sort_order' => (int)\Tangerine365\lib\Get::pReq('sort_order', DOTY_INT, 0),
+            'is_global' => array_key_exists('is_global', $_POST) ? (int)$_POST['is_global'] === 1 : null,
         ]);
+
+        if (!empty($result['ok'])) {
+            $auditCategoryId = (int)\Tangerine365\lib\Get::pReq('id', DOTY_INT, 0);
+            $this->auditKnowledge($auditCategoryId > 0 ? 'Knowledge Category Edit' : 'Knowledge Category Creation', $auditCategoryId > 0 ? 'Knowledge category updated' : 'Knowledge category created', $auditCategoryId > 0 ? 'knowledge_category.updated' : 'knowledge_category.created', 'knowledge_category', 'Knowledge Category', $auditCategoryId ?: ($result['id'] ?? null), (string)\Tangerine365\lib\Get::pReq('name', DOTY_STRING, ''), ['Status' => (string)\Tangerine365\lib\Get::pReq('status', DOTY_ALPHANUM, 'active')]);
+        }
 
         foreach ($result['errors'] as $errorKey) {
             UIFeedback::error($errorKey);
@@ -893,7 +1004,13 @@ class KnowledgerepoAdmController extends AdmController
             'description' => (string)\Tangerine365\lib\Get::req('description', DOTY_STRING, ''),
             'status' => (string)\Tangerine365\lib\Get::req('status', DOTY_ALPHANUM, 'active'),
             'sort_order' => (int)\Tangerine365\lib\Get::req('sort_order', DOTY_INT, 0),
+            'is_global' => array_key_exists('is_global', $_POST) ? (int)$_POST['is_global'] === 1 : null,
         ]);
+
+        if (!empty($result['ok'])) {
+            $auditCategoryId = (int)\Tangerine365\lib\Get::req('id', DOTY_INT, 0);
+            $this->auditKnowledge($auditCategoryId > 0 ? 'Knowledge Category Edit' : 'Knowledge Category Creation', $auditCategoryId > 0 ? 'Knowledge category updated' : 'Knowledge category created', $auditCategoryId > 0 ? 'knowledge_category.updated' : 'knowledge_category.created', 'knowledge_category', 'Knowledge Category', $auditCategoryId ?: ($result['id'] ?? null), (string)\Tangerine365\lib\Get::req('name', DOTY_STRING, ''), ['Status' => (string)\Tangerine365\lib\Get::req('status', DOTY_ALPHANUM, 'active')]);
+        }
 
         $this->jsonOut(['success' => (bool)$result['ok'], 'errors' => $result['errors']]);
     }
@@ -913,7 +1030,12 @@ class KnowledgerepoAdmController extends AdmController
             return $this->jsonOut(['success' => false, 'message' => 'Move or delete its subcategories first.']);
         }
 
-        $this->jsonOut(['success' => $this->model->deleteCategory($id), 'message' => 'Category deleted.']);
+        $categoryDeleted = $this->model->deleteCategory($id);
+        if ($categoryDeleted) {
+            $this->auditKnowledge('Knowledge Category Deletion', 'Knowledge category deleted', 'knowledge_category.deleted', 'knowledge_category', 'Knowledge Category', $id);
+        }
+
+        $this->jsonOut(['success' => $categoryDeleted, 'message' => 'Category deleted.']);
     }
 
     public function movecategory()
@@ -926,6 +1048,10 @@ class KnowledgerepoAdmController extends AdmController
             (int)\Tangerine365\lib\Get::req('id', DOTY_INT, 0),
             (string)\Tangerine365\lib\Get::req('direction', DOTY_ALPHANUM, 'down') === 'up' ? 'up' : 'down'
         );
+
+        if ($ok) {
+            $this->auditKnowledge('Knowledge Category Order', 'Knowledge category moved', 'knowledge_category.updated', 'knowledge_category', 'Knowledge Category', (int)\Tangerine365\lib\Get::req('id', DOTY_INT, 0));
+        }
 
         $this->jsonOut(['success' => $ok]);
     }
@@ -1013,6 +1139,10 @@ class KnowledgerepoAdmController extends AdmController
             (string)\Tangerine365\lib\Get::req('name', DOTY_STRING, '')
         );
 
+        if ($ok) {
+            $this->auditKnowledge('Knowledge Tag Rename', 'Knowledge tag renamed', 'knowledge_tag.updated', 'knowledge_tag', 'Knowledge Tag', (int)\Tangerine365\lib\Get::req('id', DOTY_INT, 0), (string)\Tangerine365\lib\Get::req('name', DOTY_STRING, ''));
+        }
+
         $this->jsonOut(['success' => $ok]);
     }
 
@@ -1027,6 +1157,10 @@ class KnowledgerepoAdmController extends AdmController
             (string)\Tangerine365\lib\Get::req('name', DOTY_STRING, ''),
             (string)\Tangerine365\lib\Get::req('slug', DOTY_STRING, '')
         );
+        if (!empty($result['ok'])) {
+            $auditTagId = (int)\Tangerine365\lib\Get::req('id', DOTY_INT, 0);
+            $this->auditKnowledge($auditTagId > 0 ? 'Knowledge Tag Edit' : 'Knowledge Tag Creation', $auditTagId > 0 ? 'Knowledge tag updated' : 'Knowledge tag created', $auditTagId > 0 ? 'knowledge_tag.updated' : 'knowledge_tag.created', 'knowledge_tag', 'Knowledge Tag', $auditTagId ?: ($result['id'] ?? null), (string)\Tangerine365\lib\Get::req('name', DOTY_STRING, ''));
+        }
         $this->jsonOut(['success' => (bool)$result['ok'], 'errors' => $result['errors']]);
     }
 
@@ -1037,6 +1171,9 @@ class KnowledgerepoAdmController extends AdmController
         }
 
         $ok = $this->model->deleteTag((int)\Tangerine365\lib\Get::req('id', DOTY_INT, 0));
+        if ($ok) {
+            $this->auditKnowledge('Knowledge Tag Deletion', 'Knowledge tag deleted', 'knowledge_tag.deleted', 'knowledge_tag', 'Knowledge Tag', (int)\Tangerine365\lib\Get::req('id', DOTY_INT, 0));
+        }
         $this->jsonOut(['success' => $ok, 'message' => $ok ? 'Tag deleted.' : 'The tag could not be deleted.']);
     }
 
@@ -1072,12 +1209,15 @@ class KnowledgerepoAdmController extends AdmController
     public function reorderblocks()
     {
         if (!$this->canModify()) {
-            return $this->jsonOut(['success' => false]);
+            return; // canModify() has already sent the JSON failure response
         }
 
         $ids = (array)\Tangerine365\lib\Get::req('ids', DOTY_MIXED, []);
         $ids = array_values(array_map('intval', array_filter($ids)));
         $ok = $this->model->reorderContents($ids);
+        if ($ok) {
+            $this->auditKnowledge('Knowledge Content Block Order', 'Content blocks reordered', 'knowledge_item.updated', 'knowledge_content', 'Content Block', null, 'Content blocks order', ['Blocks' => count($ids)]);
+        }
 
         $this->jsonOut(['success' => $ok]);
     }
@@ -1124,6 +1264,7 @@ class KnowledgerepoAdmController extends AdmController
             'ajaxUrl' => 'ajax.adm_server.php?r=adm/knowledgerepo',
             'authenticRequest' => Util::getSignature(),
             'permissions' => $this->permissions,
+            'canEdit' => !empty($item['can_edit']),
             'analytics' => $this->model->getItemAnalytics((int)$item['id']),
         ]);
     }
@@ -1170,7 +1311,7 @@ class KnowledgerepoAdmController extends AdmController
     private function canModify(): bool
     {
         if (!$this->permissions['mod']) {
-            $this->jsonOut(['success' => false, 'message' => Lang::t('_OPERATION_FAILURE', 'standard')]);
+            $this->jsonOut(['success' => false, 'message' => 'You do not have permission to change this knowledge item.'], 403);
 
             return false;
         }
@@ -1216,9 +1357,23 @@ class KnowledgerepoAdmController extends AdmController
         return ['' => 'All categories'] + $this->model->getCategoryOptions();
     }
 
-    private function categoryOptionsWithNone(): array
+    /**
+     * Ownership filter of the listing on a cloud installation, first option = default. The base Super Admin sees
+     * the whole platform; a tenant starts on its own knowledge so totals are not inflated by global knowledge.
+     */
+    private function scopeOptions(): array
     {
-        return ['' => 'No category'] + $this->model->getCategoryOptions();
+        if (!\Plugin\KnowledgeRepository\KnowledgeTenantScope::isCloud() || !\Plugin\KnowledgeRepository\KnowledgeTenantScope::hasColumns()) {
+            return [];
+        }
+        if (\Plugin\KnowledgeRepository\KnowledgeTenantScope::tenantId() !== null) {
+            return ['tenant' => "My Organization's Knowledge", 'global' => 'Global Knowledge', 'all' => 'All Accessible Knowledge'];
+        }
+        if (\Plugin\KnowledgeRepository\KnowledgeTenantScope::isPlatformAdmin()) {
+            return ['all' => 'All Knowledge', 'global' => 'Global Knowledge', 'tenant' => 'Tenant Knowledge'];
+        }
+
+        return ['all' => 'All Knowledge', 'global' => 'Global Knowledge', 'tenant' => 'Platform Knowledge'];
     }
 
     private function emptyItem(): array
@@ -1233,6 +1388,8 @@ class KnowledgerepoAdmController extends AdmController
             'category_id' => null,
             'category_name' => '',
             'is_featured' => 0,
+            'is_global' => 0,
+            'can_edit' => 1,
             'expiry_date' => null,
             'published_at' => null,
             'created_at' => null,
@@ -1257,10 +1414,28 @@ class KnowledgerepoAdmController extends AdmController
         return is_string($value) ? $value : '';
     }
 
-    private function jsonOut(array $output): void
+    /**
+     * Audit event for a Knowledge Repository change (best effort, never alters the flow).
+     */
+    private function auditKnowledge(string $action, string $summary, string $eventType, string $resourceType, string $resourceLabel, $id, $name = null, array $context = [], string $result = 'success'): void
+    {
+        \Tangerine365\lib\Audit\AuditLog::record($action, [
+            'summary' => $summary,
+            'event_type' => $eventType,
+            'category' => 'knowledge',
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource($resourceType, $id ? (int)$id : null, $name !== null && $name !== '' ? (string)$name : null, ['label' => $resourceLabel]),
+            'context' => $context,
+            'result' => $result,
+        ]);
+    }
+
+    private function jsonOut(array $output, int $status = 200): void
     {
         if (!headers_sent()) {
             header('Content-Type: application/json; charset=UTF-8');
+            if ($status !== 200) {
+                http_response_code($status);
+            }
         }
         echo $this->json->encode($output);
     }

@@ -147,10 +147,13 @@ class SOAPLMS
 
     public function updateCommonTrack($trackobj)
     {
-        $query = sql_query('SELECT idReference FROM %lms_scorm_tracking WHERE idscorm_tracking = ' . $trackobj->idtrack);
-        list($idReference) = sql_fetch_row($query);
+        $query = sql_query('SELECT idReference, idUser FROM %lms_scorm_tracking WHERE idscorm_tracking = ' . (int) $trackobj->idtrack);
+        list($idReference, $idUser) = sql_fetch_row($query);
 
-        $query = 'SELECT first_complete, last_complete FROM %lms_commontrack WHERE idReference=' . (int) $idReference;
+        // only the learner's own scormorg row, and only once it is actually completed
+        $where = ' WHERE idReference=' . (int) $idReference . ' AND idUser=' . (int) $idUser
+            . " AND objectType='scormorg' AND status IN ('completed','passed')";
+        $query = 'SELECT first_complete, last_complete FROM %lms_commontrack' . $where;
         $res = sql_query($query);
         if ($res && sql_num_rows($res) > 0) {
             $now = date('Y-m-d H:i:s');
@@ -165,11 +168,11 @@ class SOAPLMS
             }
 
             $data = Events::trigger('lms.lo_user.updating', [
-                'id_reference' => $this->idReference,
-                'id_user' => $this->idUser,
-                'object_type' => $this->objectType,
-                'id_track' => $this->idTrack,
-                'environment' => $this->environment,
+                'id_reference' => $idReference,
+                'id_user' => $idUser,
+                'object_type' => 'scormorg',
+                'id_track' => (int) $trackobj->idtrack,
+                'environment' => 'course_lo',
                 'old_data' => $old_data,
                 'new_data' => $new_data,
             ])['new_data'];
@@ -178,19 +181,19 @@ class SOAPLMS
             if (array_key_exists('first_complete', $data)) {
                 $query .= ", first_complete='" . $data['first_complete'] . "'";
             }
-            $query .= ' WHERE idTrack=' . (int) $this->idTrack;
+            $query .= $where;
             $res = sql_query($query);
 
             Events::trigger('lms.lo_user.updated', [
-                'id_reference' => $this->idReference,
-                'id_user' => $this->idUser,
-                'object_type' => $this->objectType,
-                'id_track' => $this->idTrack,
-                'environment' => $this->environment,
+                'id_reference' => $idReference,
+                'id_user' => $idUser,
+                'object_type' => 'scormorg',
+                'id_track' => (int) $trackobj->idtrack,
+                'environment' => 'course_lo',
                 'old_data' => $old_data,
                 'new_data' => [
                     'last_complete' => $data['last_complete'],
-                    'first_complete' => $data['first_complete'],
+                    'first_complete' => $data['first_complete'] ?? '',
                 ],
             ]);
 

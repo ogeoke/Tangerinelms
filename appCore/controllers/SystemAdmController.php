@@ -176,6 +176,7 @@ class SystemAdmController extends AdmController
 
         $params['checks'] = $this->systemModel->getChecks();
         $params['descriptions'] = $this->systemModel->getDescriptions();
+        $params['details'] = $this->systemModel->getCheckDetails();
         $errorStatus = $this->request->get('errorStatus');
 
         if ($errorStatus) {

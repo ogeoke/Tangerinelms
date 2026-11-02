@@ -104,11 +104,30 @@ class DomainconfigAdmController extends AdmController
 
     public function save() {
 
+        $auditId = $this->requestObj['id'] ?? null;
+        $auditOld = $auditId ? ($this->model->read($auditId) ?: []) : [];
 
         if(!$this->model->save($this->requestObj)) {
             $view = 'view';
         } else {
             $view = 'show';
+            $auditFields = ['title' => 'Title', 'domain' => 'Domain', 'template' => 'Template', 'orgId' => 'Organization node', 'mailConfigId' => 'Mail configuration'];
+            $auditNew = [];
+            foreach ($auditFields as $auditKey => $auditLabel) {
+                $auditNew[$auditKey] = $this->requestObj[$auditKey] ?? null;
+            }
+            $auditOldValues = [];
+            foreach ($auditFields as $auditKey => $auditLabel) {
+                $auditOldValues[$auditKey] = $auditOld[$auditKey] ?? null;
+            }
+            \Tangerine365\lib\Audit\AuditLog::record($auditId ? 'Domain Configuration Edit' : 'Domain Configuration Creation', [
+                'summary' => $auditId ? 'Domain configuration updated' : 'Domain configuration created',
+                'event_type' => $auditId ? 'domain_config.updated' : 'domain_config.created',
+                'category' => 'settings',
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('domain_config', $auditId, $this->requestObj['title'] ?? null, ['label' => 'Domain Configuration']),
+                'changes' => $auditId ? \Tangerine365\lib\Audit\AuditLog::diff($auditOldValues, $auditNew, ['labels' => $auditFields]) : [],
+                'context' => $auditId ? [] : ['Domain' => $this->requestObj['domain'] ?? '', 'Template' => $this->requestObj['template'] ?? ''],
+            ]);
             if($this->requestObj['parentId']) {
                 $view .= '&domainConfigId=' . $this->requestObj['parentId'];
             }
@@ -149,6 +168,15 @@ class DomainconfigAdmController extends AdmController
         $backlink = 'index.php?r=adm/domainconfig/show';
         $item = $this->model->read($this->queryString['id']);
         $result = $this->model->delete($this->queryString['id']);
+        if ($result) {
+            \Tangerine365\lib\Audit\AuditLog::record('Domain Configuration Deletion', [
+                'summary' => 'Domain configuration deleted',
+                'event_type' => 'domain_config.deleted',
+                'category' => 'settings',
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('domain_config', $this->queryString['id'], is_array($item) ? ($item['title'] ?? null) : null, ['label' => 'Domain Configuration']),
+                'context' => is_array($item) ? ['Domain' => $item['domain'] ?? ''] : [],
+            ]);
+        }
         if($item['parentId'] && $this->model->checkChildren($item['parentId'])) {
             $backlink .= '&domainConfigId=' . $item['parentId'];
         }

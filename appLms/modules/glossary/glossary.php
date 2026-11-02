@@ -370,9 +370,9 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
 
         if (!sql_query('
 	UPDATE ' . $GLOBALS['prefix_lms'] . "_glossaryterm
-	SET term = '" . $_POST['term'] . "',
-		description = '" . $_POST['description'] . "'
-		WHERE idTerm='" . $_POST['idTerm'] . "' AND idGlossary = '$idGlossary'")) {
+	SET term = '" . sanitizeData($_POST['term']) . "',
+		description = '" . sanitizeData($_POST['description']) . "'
+		WHERE idTerm='" . (int) $_POST['idTerm'] . "' AND idGlossary = '$idGlossary'")) {
             $GLOBALS['page']->add(getErrorUi(
                 $lang->def('_OPERATION_FAILURE')
                 . getBackUi('index.php?modname=glossary&op=modglossarygui&idGlossary=' . $idGlossary

@@ -55,7 +55,21 @@ class CourserecoAlms extends Model
 
         $this->sendRecommendationEmails($user_courses);
 
-        return sql_query($query) ? true : false;
+        $inserted = sql_query($query) ? true : false;
+        if ($inserted) {
+            \Tangerine365\lib\Audit\AuditLog::record('Course Recommendation Creation', [
+                'summary' => 'Courses recommended to users',
+                'event_type' => 'course_recommendation.created',
+                'category' => 'enrollment',
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('course_recommendation', null, 'Course recommendations', ['label' => 'Course Recommendation']),
+                'related' => \Tangerine365\lib\Audit\AuditLog::users(array_keys($user_courses)),
+                'related_total' => count($user_courses),
+                'related_label' => 'Recommended To',
+                'context' => ['Courses' => implode(', ', array_map('intval', $course_ids)), 'Recommendations' => count($values)],
+            ]);
+        }
+
+        return $inserted;
     }
 
 
@@ -171,6 +185,16 @@ class CourserecoAlms extends Model
         $query = "UPDATE learning_course_recommendations SET status = '$status', updated_at = '$currentDate' WHERE id = $id";
         $res = sql_query($query);
 
+        if ($res) {
+            \Tangerine365\lib\Audit\AuditLog::record('Course Recommendation Status Change', [
+                'summary' => 'Course recommendation status changed',
+                'event_type' => 'course_recommendation.updated',
+                'category' => 'enrollment',
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('course_recommendation', (int) $id, null, ['label' => 'Course Recommendation']),
+                'context' => ['New Status' => (string) $status],
+            ]);
+        }
+
         return $res ? true : false;
     }
 
@@ -186,7 +210,18 @@ class CourserecoAlms extends Model
         $idList = implode(',', $ids);
 
         $query = "DELETE FROM learning_course_recommendations WHERE id IN ($idList)";
-        return sql_query($query) ? true : false;
+        $deleted = sql_query($query) ? true : false;
+        if ($deleted) {
+            \Tangerine365\lib\Audit\AuditLog::record('Course Recommendation Deletion', [
+                'summary' => 'Course recommendations deleted',
+                'event_type' => 'course_recommendation.deleted',
+                'category' => 'enrollment',
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('course_recommendation', count($ids) === 1 ? $ids[0] : null, 'Course recommendations', ['label' => 'Course Recommendation']),
+                'context' => ['Recommendation Ids' => $idList],
+            ]);
+        }
+
+        return $deleted;
     }
 
     public function getUserRecommendations($user_id)

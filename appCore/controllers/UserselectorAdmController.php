@@ -36,6 +36,7 @@ class UserselectorAdmController extends AdmController
 
     public function init()
     {
+        $this->requireLogin();
 
         $this->_mvc_name = 'multiuserselector';
         $this->requestObj = $this->request->getMethod() == 'POST' ? $this->request->request : $this->request->query;

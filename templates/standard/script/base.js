@@ -450,9 +450,10 @@ function showLoadingModal(message = "Please wait...") {
                 <div class="lds-spinner">
                     ${"<div></div>".repeat(12)}
                 </div>
-                <p id="loadingmsg">${message}</p>
+                <p id="loadingmsg"></p>
             </div>
         `;
+        overlay.querySelector("#loadingmsg").textContent = message;
 
         document.body.appendChild(overlay);
         window.loadingOverlay = overlay;
@@ -470,6 +471,34 @@ function hideLoadingModal() {
     window.loadingOverlay = null;
     document.body.classList.remove("loading-active");
 }
+
+// Calls back once the page has loaded, the loading overlay has stayed away for a short quiet period, and no other
+// tour is running. A tour therefore never opens behind a spinner or over another tour; waiting tours run in turn.
+window.whenPageReady = function (callback) {
+    const quietMs = 1200;
+    const giveUpAt = Date.now() + 30000;
+    let quietSince = null;
+
+    const check = function () {
+        // The overlay wait gives up after 30 seconds so a stuck spinner cannot block a tour forever
+        const overlayBusy = document.body.classList.contains("loading-active") && Date.now() < giveUpAt;
+        const tourBusy = document.body.classList.contains("driver-active") || !!document.querySelector(".enjoyhint");
+        if (overlayBusy || tourBusy) {
+            quietSince = null;
+            setTimeout(check, 200);
+            return;
+        }
+        if (quietSince === null) quietSince = Date.now();
+        if (Date.now() - quietSince < quietMs) {
+            setTimeout(check, 200);
+            return;
+        }
+        callback();
+    };
+
+    if (document.readyState === "complete") check();
+    else window.addEventListener("load", check, { once: true });
+};
 
 // Skeleton loading functions
 // function showSkeleton(elementId, skeletonType = 'default') {
@@ -1106,154 +1135,69 @@ $(document).on('show.bs.modal', '.modal', function () {
     }
 });
 
-
-// ===== EnjoyHint Enhancements (Dark Theme Overlay, Element Visibility Filtering, Active Element Focus) =====
-(function () {
-    function patchEnjoyHint(EnjoyHintCtor) {
-        if (!EnjoyHintCtor || EnjoyHintCtor.__enhanced) return EnjoyHintCtor;
-
-        function EnhancedEnjoyHint(configs) {
-            var opts = configs || {};
-            if (!opts.backgroundColor) {
-                var isDark = document.body.classList.contains('dark-skin') ||
-                             document.body.classList.contains('dark') ||
-                             document.documentElement.classList.contains('dark') ||
-                             (document.documentElement.getAttribute('data-theme') === 'dark');
-                opts.backgroundColor = isDark ? 'rgba(0, 0, 0, 0.82)' : 'rgba(0, 0, 0, 0.6)';
+// Any element with data-confirm-dialog asks in a dialog first (see getConfirmDialogAttrs() in lib.template.php).
+// With data-confirm-fields it POSTs them; otherwise it follows the href with data-confirm-query appended.
+document.addEventListener('click', function (e) {
+    var el = e.target.closest('[data-confirm-dialog]');
+    if (!el || typeof confirmAction !== 'function') {
+        return;
+    }
+    e.preventDefault();
+    confirmAction({
+        isDelete: true,
+        title: el.dataset.confirmTitle || undefined,
+        message: el.dataset.confirmMessage || undefined,
+        onConfirm: function () {
+            var url = el.dataset.confirmUrl || el.getAttribute('href') || window.location.href;
+            if (el.dataset.confirmFields) {
+                var fields = JSON.parse(el.dataset.confirmFields);
+                var form = document.createElement('form');
+                form.method = 'post';
+                form.action = url;
+                Object.keys(fields).forEach(function (name) {
+                    var input = document.createElement('input');
+                    input.type = 'hidden';
+                    input.name = name;
+                    input.value = fields[name];
+                    form.appendChild(input);
+                });
+                document.body.appendChild(form);
+                form.submit();
+            } else {
+                window.location.href = url + (url.indexOf('?') === -1 ? '?' : '&') + (el.dataset.confirmQuery || 'confirm=1');
             }
-
-            var origOnEnd = opts.onEnd;
-            var origOnSkip = opts.onSkip;
-
-            opts.onEnd = function () {
-                if (window.jQuery) {
-                    window.jQuery('.enjoyhint-active-element').removeClass('enjoyhint-active-element');
-                }
-                if (typeof origOnEnd === 'function') origOnEnd.apply(this, arguments);
-            };
-
-            opts.onSkip = function () {
-                if (window.jQuery) {
-                    window.jQuery('.enjoyhint-active-element').removeClass('enjoyhint-active-element');
-                }
-                if (typeof origOnSkip === 'function') origOnSkip.apply(this, arguments);
-            };
-
-            var instance = new EnjoyHintCtor(opts);
-
-            function getStepSelector(step) {
-                if (!step) return null;
-                if (step.selector) return step.selector;
-                for (var prop in step) {
-                    if (step.hasOwnProperty(prop) && prop.split(' ')[1]) {
-                        return prop.split(' ')[1];
-                    }
-                }
-                return null;
-            }
-
-            function isNodeVisible(node) {
-                if (!node) return false;
-                var rect = node.getBoundingClientRect ? node.getBoundingClientRect() : null;
-                var hasDimensions = (node.offsetWidth > 0 && node.offsetHeight > 0) || (rect && rect.width > 0 && rect.height > 0);
-                var style = window.getComputedStyle(node);
-                var isCssVisible = style.display !== 'none' && style.visibility !== 'hidden' && style.opacity !== '0';
-                var parentHidden = Boolean(node.closest && node.closest('.d-none, [hidden]'));
-                return hasDimensions && isCssVisible && !parentHidden;
-            }
-
-            function unclusterTourButtons() {
-                if (!window.jQuery) return;
-                var $ = window.jQuery;
-                var btns = [];
-                var $prev = $('.enjoyhint_prev_btn');
-                var $next = $('.enjoyhint_next_btn');
-                var $skip = $('.enjoyhint_skip_btn');
-
-                if ($prev.length && $prev.is(':visible') && !$prev.hasClass('enjoyhint_hide')) btns.push($prev);
-                if ($next.length && !$next.hasClass('enjoyhint_hide') && ($next.is(':visible') || $next.css('visibility') !== 'hidden')) btns.push($next);
-                if ($skip.length && !$skip.hasClass('enjoyhint_hide') && ($skip.is(':visible') || $skip.css('visibility') !== 'hidden')) btns.push($skip);
-
-                if (btns.length < 2) return;
-                var gap = 12;
-                for (var i = 1; i < btns.length; i++) {
-                    var prevEl = btns[i - 1];
-                    var currEl = btns[i];
-                    var prevLeft = parseFloat(prevEl.css('left')) || 0;
-                    var prevW = Math.max(prevEl.outerWidth() || 0, 80);
-                    var currLeft = parseFloat(currEl.css('left')) || 0;
-                    if (currLeft < prevLeft + prevW + gap) {
-                        currEl.css('left', (prevLeft + prevW + gap) + 'px');
-                    }
-                }
-            }
-
-            window.addEventListener('resize', unclusterTourButtons);
-
-            var origSet = instance.set;
-            if (typeof origSet === 'function') {
-                instance.set = function (steps) {
-                    if (Array.isArray(steps)) {
-                        steps = steps.filter(function (step) {
-                            var sel = getStepSelector(step);
-                            if (!sel) return true;
-                            if (typeof step.onBeforeStart === 'function') return true;
-                            var el = document.querySelector(sel);
-                            return el && isNodeVisible(el);
-                        });
-
-                        steps.forEach(function (step) {
-                            var sel = getStepSelector(step);
-                            var origBefore = step.onBeforeStart;
-
-                            step.onBeforeStart = function () {
-                                if (typeof origBefore === 'function') {
-                                    origBefore.apply(this, arguments);
-                                }
-                                setTimeout(function () {
-                                    if (!sel) return;
-                                    var el = document.querySelector(sel);
-                                    if (!el || !isNodeVisible(el)) {
-                                        if (typeof instance.trigger === 'function') {
-                                            instance.trigger('next');
-                                        }
-                                    } else if (window.jQuery) {
-                                        window.jQuery('.enjoyhint-active-element').removeClass('enjoyhint-active-element');
-                                        window.jQuery(el).addClass('enjoyhint-active-element');
-                                    }
-                                }, 120);
-
-                                [50, 150, 300, 500].forEach(function (d) {
-                                    setTimeout(unclusterTourButtons, d);
-                                });
-                            };
-                        });
-                    }
-                    return origSet.call(this, steps);
-                };
-            }
-
-            return instance;
         }
+    });
+});
 
-        EnhancedEnjoyHint.prototype = EnjoyHintCtor.prototype;
-        EnhancedEnjoyHint.__enhanced = true;
-        return EnhancedEnjoyHint;
+// Links registered through setupHrefDialogBox() (lib.dialog.php): ask in the dialog, then follow the link with &confirm=1.
+window.hrefConfirmRules = window.hrefConfirmRules || [];
+document.addEventListener('click', function (e) {
+    if (!window.hrefConfirmRules.length || typeof confirmAction !== 'function' || !e.target.closest) {
+        return;
     }
-
-    var _eh = window.EnjoyHint;
-    if (_eh) {
-        window.EnjoyHint = patchEnjoyHint(_eh);
-    } else {
-        Object.defineProperty(window, 'EnjoyHint', {
-            configurable: true,
-            enumerable: true,
-            get: function () {
-                return _eh;
-            },
-            set: function (val) {
-                _eh = patchEnjoyHint(val);
-            }
-        });
+    var link = null;
+    var rule = null;
+    for (var i = 0; i < window.hrefConfirmRules.length && !link; i++) {
+        try {
+            link = e.target.closest(window.hrefConfirmRules[i].selector);
+        } catch (err) {
+            link = null;
+        }
+        rule = window.hrefConfirmRules[i];
     }
-})();
+    if (!link) {
+        return;
+    }
+    e.preventDefault();
+    confirmAction({
+        isDelete: true,
+        title: rule.title,
+        message: (link.getAttribute('title') || '').trim(),
+        confirmText: rule.okButton || undefined,
+        cancelText: rule.cancelButton,
+        onConfirm: function () {
+            window.location.href = link.href + '&confirm=1';
+        }
+    });
+});

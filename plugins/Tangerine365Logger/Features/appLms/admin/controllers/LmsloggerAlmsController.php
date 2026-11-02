@@ -112,6 +112,12 @@ class LmsloggerAlmsController extends AlmsController
             if (!is_array($decoded)) return '';
             $metadata = $decoded;
         }
+        $operator = \Tangerine365\lib\ServiceAccount\ServiceOperator::current();
+        if ($operator) {
+            // shared vendor account: record which team member performed the action
+            $metadata = is_array($metadata) ? $metadata : [];
+            $metadata['context']['Service Operator'] = $operator['name'] . (!empty($operator['id']) ? ' (#' . $operator['id'] . ')' : '');
+        }
         if (!is_array($metadata) || !$metadata) return '';
         return \Tangerine365\lib\Audit\AuditLog::encodeMetadata(\Tangerine365\lib\Audit\AuditLog::sanitize($metadata));
     }

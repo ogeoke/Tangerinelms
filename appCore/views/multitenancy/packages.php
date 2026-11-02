@@ -267,7 +267,7 @@
                                                         </span>
                                                     </label>
                                                 </div>
-                                                <i class="fa fa-info-circle text-muted ms-2 mt-1 course-library-info" role="button" tabindex="0"
+                                                <i data-lucide="info" class="text-muted ms-2 mt-1 course-library-info" role="button" tabindex="0"
                                                     data-bs-toggle="popover" data-bs-placement="top" data-bs-trigger="hover focus" data-bs-content="<?= htmlspecialchars($courseLibrary['description'] ?? '', ENT_QUOTES) ?>"
                                                     style="cursor: pointer;"></i>
                                                 <span class="ms-auto text-muted small text-nowrap">+

@@ -118,6 +118,12 @@ class CodeManager
         $res = sql_query($query);
         if($res){
             updateTenantIdAfterInsert($this->_getCodeGroupsTable(), null, 'idCodeGroup');
+            \Tangerine365\lib\Audit\AuditLog::record('Registration Code Group Creation', [
+                'summary' => 'Registration code group created',
+                'event_type' => 'code_group.created',
+                'category' => 'settings',
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('code_group', null, stripslashes($title), ['label' => 'Code Group']),
+            ]);
         }
         return $res;
     }
@@ -143,11 +149,22 @@ class CodeManager
                     . " description = '" . $description . "'"
                     . " WHERE idCodeGroup = '" . $id_code_group . "'";
 
-        return sql_query($query);
+        $res = sql_query($query);
+        if ($res) {
+            \Tangerine365\lib\Audit\AuditLog::record('Registration Code Group Edit', [
+                'summary' => 'Registration code group updated',
+                'event_type' => 'code_group.updated',
+                'category' => 'settings',
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('code_group', $id_code_group, stripslashes($title), ['label' => 'Code Group']),
+            ]);
+        }
+
+        return $res;
     }
 
     public function delCodeGroup($id_code_group)
     {
+        $auditGroup = $this->getCodeGroupInfo($id_code_group);
         $query = 'DELETE'
                     . ' FROM ' . $this->_getCodeOrgTable()
                     . " WHERE idCodeGroup = '" . $id_code_group . "'";
@@ -176,11 +193,22 @@ class CodeManager
                     . ' FROM ' . $this->_getCodeGroupsTable()
                     . " WHERE idCodeGroup = '" . $id_code_group . "'";
 
-        return sql_query($query);
+        $res = sql_query($query);
+        if ($res) {
+            \Tangerine365\lib\Audit\AuditLog::record('Registration Code Group Deletion', [
+                'summary' => 'Registration code group and its codes deleted',
+                'event_type' => 'code_group.deleted',
+                'category' => 'settings',
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('code_group', $id_code_group, $auditGroup['title'] ?? null, ['label' => 'Code Group']),
+            ]);
+        }
+
+        return $res;
     }
 
     public function getCodeNumber($id_code_group)
     {
+        $id_code_group = (int) $id_code_group;
         $query = 'SELECT COUNT(*)'
                     . ' FROM ' . $this->_getCodeTable()
                     . " WHERE idCodeGroup = '" . $id_code_group . "'"
@@ -195,6 +223,8 @@ class CodeManager
 
     public function getCodeList($id_code_group, $ini = '0', $apply_limit = true)
     {
+        $id_code_group = (int) $id_code_group;
+        $ini = (int) $ini;
         $query = 'SELECT code, used, idUser, unlimitedUse'
                     . ' FROM ' . $this->_getCodeTable()
                     . " WHERE idCodeGroup = '" . $id_code_group . "'"
@@ -367,7 +397,10 @@ class CodeManager
             }
         }
 
-        return sql_query($query);
+        $res = sql_query($query);
+        $this->auditAssociation('Registration Code Courses Update', 'Courses associated to registration code group changed', $id_code_group, count($course_selected), 'Courses', $res);
+
+        return $res;
     }
 
     public function getOrgAssociated($id_code_group)
@@ -419,7 +452,30 @@ class CodeManager
             }
         }
 
-        return sql_query($query);
+        $res = sql_query($query);
+        $this->auditAssociation('Registration Code Nodes Update', 'Organization nodes associated to registration code group changed', $id_code_group, count($folder_selected), 'Organization Nodes', $res);
+
+        return $res;
+    }
+
+    /**
+     * Audit for the association of a registration code group with courses or org chart nodes.
+     */
+    protected function auditAssociation($action, $summary, $id_code_group, $total, $label, $ok)
+    {
+        try {
+            $info = $this->getCodeGroupInfo($id_code_group);
+        } catch (\Throwable $e) {
+            $info = [];
+        }
+        \Tangerine365\lib\Audit\AuditLog::record($action, [
+            'summary' => $ok ? $summary : $summary . ' (operation failed)',
+            'event_type' => 'code_group.updated',
+            'category' => 'settings',
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('code_group', $id_code_group, $info['title'] ?? null, ['label' => 'Code Group']),
+            'context' => [$label . ' Selected' => (int) $total],
+            'result' => $ok ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+        ]);
     }
 
     public function controlCodeValidity($code)

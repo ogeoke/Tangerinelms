@@ -146,6 +146,15 @@ class PrecompileLms extends Model
             // set value in DB - new method
             $query = 'INSERT INTO %adm_privacypolicy_user (id_policy, idst, accept_date) VALUES (' . (int) $id_policy . ', ' . (int) $id_user . ", '" . date('Y-m-d H:i:s') . "' ) ";
             $res = sql_query($query);
+            \Tangerine365\lib\Audit\AuditLog::record('Privacy Policy Accepted', [
+                'summary' => $res ? 'User accepted the privacy policy' : 'Privacy policy acceptance could not be saved',
+                'event_type' => 'privacy.policy_accepted',
+                'category' => 'privacy',
+                'result' => $res ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('privacy_policy', (int) $id_policy, null, ['label' => 'Privacy Policy']),
+                'related' => [\Tangerine365\lib\Audit\AuditLog::user((int) $id_user)],
+                'related_label' => 'User',
+            ]);
         }
 
         return $res ? true : false;

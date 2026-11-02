@@ -23,6 +23,20 @@ define('PUBLIC_FORUM_COURSE_ID', 0);
 define('PUBLIC_FORUM_EDITION_ID', 0);
 define('PUBLIC_FORUM_COURSE_NAME', 'Public Forum');
 
+/**
+ * Audit helper for public forum events (creation, edits, moderation, deletions...).
+ */
+function publicForumAuditEvent($action, $summary, $eventType, $resourceType, $id, $name = null, array $context = [])
+{
+    \Tangerine365\lib\Audit\AuditLog::record($action, [
+        'summary' => $summary,
+        'event_type' => $eventType,
+        'category' => 'forum',
+        'resource' => \Tangerine365\lib\Audit\AuditLog::resource($resourceType, $id, $name !== null ? stripslashes(strip_tags((string) $name)) : null),
+        'context' => ['Public forum' => 'Yes'] + $context,
+    ]);
+}
+
 function loadUnreaded()
 {
     $id_course = PUBLIC_FORUM_COURSE_ID;
@@ -223,7 +237,7 @@ function forum()
 
                 // NOTES: other content
                 $content = [
-                    '<a class="primary-color" ' . $c_css . ' href="index.php?modname=public_forum&amp;op=thread&amp;idForum=' . $idF . '"><i class="mdi mdi-message-text-outline me-2"></i>' . $status . ' ' . $title . '</a>
+                    '<a class="primary-color" ' . $c_css . ' href="index.php?modname=public_forum&amp;op=thread&amp;idForum=' . $idF . '"><i data-lucide="message-square-text" class="me-2"></i>' . $status . ' ' . $title . '</a>
                     <div class="text-muted forum_desc text-truncate-2">'.$descr.'</div>
                     ',
                     $num_thread . ($thread_notread ? '<div class="forum_notread">' . $thread_notread . ' ' . $lang->def('_ADD') . '</div>' : ''),
@@ -675,6 +689,7 @@ function insforum()
     }
     list($idForum) = sql_fetch_row(sql_query('SELECT LAST_INSERT_ID()'));
     updateTenantIdAfterInsert( $GLOBALS['prefix_lms'] . "_forum", null, "idForum");
+    publicForumAuditEvent('Forum Creation', 'Public forum created', 'forum.created', 'forum', $idForum, $title);
     if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
         $id_user = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
         $perm = [];
@@ -844,6 +859,7 @@ function upforum()
     if (!sql_query($ins_query)) {
         Util::jump_to('index.php?modname=public_forum&op=forum&result=err');
     }
+    publicForumAuditEvent('Forum Update', 'Public forum updated', 'forum.updated', 'forum', $idForum, $title);
     Util::jump_to('index.php?modname=public_forum&op=forum&result=ok');
 }
 
@@ -907,6 +923,7 @@ function changestatus()
 	UPDATE ' . $GLOBALS['prefix_lms'] . "_forum
 	SET locked = '$new_status'
 	WHERE idCourse = '" . $idCourse . "' AND idForum = '" . $idForum . "'");
+    publicForumAuditEvent('Forum Lock Change', $new_status ? 'Public forum locked' : 'Public forum unlocked', 'forum.status_changed', 'forum', $idForum, null, ['Locked' => $new_status ? 'Yes' : 'No']);
     Util::jump_to('index.php?modname=public_forum&op=thread&idForum=' . $idForum);
 }
 
@@ -970,6 +987,7 @@ function delforum()
 		WHERE idForum = '" . $id_forum . "' AND sequence > '" . $seq . "'");
 
         unsetNotify('forum', $id_forum);
+        publicForumAuditEvent('Forum Deletion', 'Public forum deleted', 'forum.deleted', 'forum', $id_forum, $title);
         Util::jump_to('index.php?modname=public_forum&op=forum&result=ok');
     } else {
         $GLOBALS['page']->add(
@@ -1044,6 +1062,10 @@ function modforumaccess()
                 sql_query($query_delete);
             }
         }
+        publicForumAuditEvent('Forum Access Change', 'Public forum access list updated', 'forum.access_changed', 'forum', $id_forum, null, [
+            'Users granted access' => is_array($add_reader) ? count($add_reader) : 0,
+            'Users removed' => is_array($del_reader) ? count($del_reader) : 0,
+        ]);
         Util::jump_to('index.php?modname=public_forum&amp;op=forum&amp;result=ok');
     }
 
@@ -1791,7 +1813,7 @@ function save_file($file)
     $path = '/appLms/' . Tangerine365\lib\Get::sett('pathforum');
 
     if ($file['name'] != '') {
-        $savefile = PUBLIC_FORUM_COURSE_ID . '_' . rand(0, 100) . '_' . time() . '_' . $file['name'];
+        $savefile = PUBLIC_FORUM_COURSE_ID . '_' . rand(0, 100) . '_' . time() . '_' . sanitize_filename($file['name']);
         if (!file_exists(_files_ . $path . $savefile)) {
             sl_open_fileoperations();
             if (!sl_upload($file['tmp_name'], $path . $savefile)) {
@@ -1962,6 +1984,7 @@ function insthread()
         '[forum_title]' => $forum_title,
         '[thread_title]' => $_POST['title'], ]);
 
+    publicForumAuditEvent('Forum Thread Creation', 'Public forum thread created', 'forum.thread_created', 'forum_thread', $id_thread, $title, ['Forum ID' => $id_forum, 'Has attachment' => $name_file ? 'Yes' : 'No']);
     launchNotify('forum', $id_forum, $lang->def('_NEW_THREAD'), $msg_composer);
 
     Util::jump_to('index.php?modname=public_forum&op=message&idThread=' . $id_thread);
@@ -2125,6 +2148,7 @@ function upthread()
 	SET title = '" . $title . "'," .
         " rilevantForum = '" . $is_rilevant . "'
 	WHERE idThread = '" . $id_thread . "'");
+    publicForumAuditEvent('Forum Thread Update', 'Public forum thread updated', 'forum.thread_updated', 'forum_thread', $id_thread, $title, ['Forum ID' => $id_forum, 'Message ID' => $id_message]);
     if ($_POST['search'] == 1) {
         Util::jump_to('index.php?modname=public_forum&op=search&amp;ini=' . $ini);
     } else {
@@ -2223,6 +2247,7 @@ function delthread()
         }
 
         unsetNotify('thread', $id_thread);
+        publicForumAuditEvent('Forum Thread Deletion', 'Public forum thread deleted', 'forum.thread_deleted', 'forum_thread', $id_thread, $thread_title, ['Forum ID' => $id_forum, 'Messages deleted' => $post_deleted]);
         if ($_POST['search'] == 1) {
             Util::jump_to('index.php?modname=public_forum&op=search');
         } else {
@@ -2342,6 +2367,7 @@ function message()
             " WHERE idThread = '" . $id_thread . "'";
 
         $result_set_important = sql_query($query_set_important);
+        publicForumAuditEvent('Forum Thread Important Flag', 'Public forum thread marked as important', 'forum.thread_status_changed', 'forum_thread', $id_thread, null, ['Important' => 'Yes']);
     }
     if ($set_important == 2) {
         $query_set_important = 'UPDATE %lms_forumthread' .
@@ -2349,6 +2375,7 @@ function message()
             " WHERE idThread = '" . $id_thread . "'";
 
         $result_set_important = sql_query($query_set_important);
+        publicForumAuditEvent('Forum Thread Important Flag', 'Public forum thread no longer marked as important', 'forum.thread_status_changed', 'forum_thread', $id_thread, null, ['Important' => 'No']);
     }
 
     $result = sql_fetch_row(sql_query('SELECT rilevantForum FROM ' . $GLOBALS['prefix_lms'] . "_forumthread WHERE idThread = '" . $id_thread . "'"));
@@ -2763,6 +2790,7 @@ function moderatemessage()
 	UPDATE ' . $GLOBALS['prefix_lms'] . "_forummessage
 	SET locked = '$new_status'
 	WHERE idMessage = '" . $id_message . "'");
+    publicForumAuditEvent('Forum Message Moderation', $new_status ? 'Public forum message locked' : 'Public forum message unlocked', 'forum.message_moderated', 'forum_message', $id_message, null, ['Thread ID' => $id_thread, 'Locked' => $new_status ? 'Yes' : 'No']);
 
     Util::jump_to('index.php?modname=public_forum&op=message&idThread=' . $id_thread . '&ini=' . $_GET['ini']);
 }
@@ -2796,6 +2824,7 @@ function modstatusthread()
 	UPDATE ' . $GLOBALS['prefix_lms'] . "_forumthread
 	SET locked = '$new_status'
 	WHERE idThread = '" . $id_thread . "'");
+    publicForumAuditEvent('Forum Thread Lock Change', $new_status ? 'Public forum thread locked' : 'Public forum thread unlocked', 'forum.thread_status_changed', 'forum_thread', $id_thread, null, ['Forum ID' => $idF, 'Locked' => $new_status ? 'Yes' : 'No']);
 
     Util::jump_to('index.php?modname=public_forum&op=message&idThread=' . $id_thread . '&ini=' . $_GET['ini']);
 }
@@ -2829,6 +2858,7 @@ function changeerase()
 	UPDATE ' . $GLOBALS['prefix_lms'] . "_forumthread
 	SET erased = '$new_status'
 	WHERE idThread = '" . $id_thread . "'");
+    publicForumAuditEvent('Forum Thread Moderation', $new_status ? 'Public forum thread hidden (erased flag set)' : 'Public forum thread restored (erased flag cleared)', 'forum.thread_moderated', 'forum_thread', $id_thread, null, ['Forum ID' => $idF, 'Erased' => $new_status ? 'Yes' : 'No']);
 
     Util::jump_to('index.php?modname=public_forum&op=message&idThread=' . $id_thread . '&ini=' . $_GET['ini']);
 }
@@ -3191,6 +3221,7 @@ function insmessage()
         '[forum_title]' => $forum_title,
         '[thread_title]' => $_POST['title'], ]);
 
+    publicForumAuditEvent('Forum Message Creation', 'Public forum message posted', 'forum.message_created', 'forum_message', $new_id_message, $title, ['Thread ID' => $id_thread, 'Forum ID' => $id_forum, 'Has attachment' => $name_file ? 'Yes' : 'No']);
     launchNotify('thread', $id_thread, $lang->def('_NEW_MESSAGE'), $msg_composer);
 
     Util::jump_to('index.php?modname=public_forum&op=message&idThread=' . $id_thread . '&amp;ini=' . $ini . '&amp;result=ok');
@@ -3361,6 +3392,7 @@ function upmessage()
 		SET title = '" . $title . "'
 		WHERE idThread = '" . $id_thread . "'");
     }
+    publicForumAuditEvent('Forum Message Update', 'Public forum message edited', 'forum.message_updated', 'forum_message', $id_message, $title, ['Thread ID' => $id_thread]);
     Util::jump_to('index.php?modname=public_forum&op=message&idThread=' . $id_thread . '&amp;ini=' . $ini . '&amp;result=ok');
 }
 
@@ -3461,6 +3493,7 @@ function delmessage()
             Util::jump_to('index.php?modname=public_forum&op=message&idThread=' . $id_thread . '&amp;result=err_del');
         }
 
+        publicForumAuditEvent('Forum Message Deletion', 'Public forum message deleted', 'forum.message_deleted', 'forum_message', $id_message, $title, ['Thread ID' => $id_thread, 'Forum ID' => $id_forum, 'Thread deleted' => $num_post == 0 ? 'Yes' : 'No']);
         if ($num_post == 0) {
             Util::jump_to('index.php?modname=public_forum&op=thread&idForum=' . $id_forum . '&amp;result=ok');
         } else {
@@ -3500,7 +3533,7 @@ function viewprofile()
     require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.usermanager.php');
     $lang = Tangerine365Language::createInstance('forum');
 
-    $id_message = importVar('idMessage');
+    $id_message = importVar('idMessage', true, 0);
     $ini = importVar('ini', true, 1);
     $idThread = importVar('idThread', true, 1);
 
@@ -4332,6 +4365,7 @@ function moveThread($id_thread, $id_forum)
                 " WHERE idForum = '" . $id_new_forum . "'";
 
             $result_update_2 = sql_query($query_update_2);
+            publicForumAuditEvent('Forum Thread Move', 'Public forum thread moved to another forum', 'forum.thread_moved', 'forum_thread', $id_thread, null, ['From forum ID' => $id_forum, 'To forum ID' => $id_new_forum]);
         }
         Util::jump_to('index.php?modname=public_forum&amp;op=thread&idForum=' . $id_forum);
     }

@@ -55,7 +55,7 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
 	FROM ' . $GLOBALS['prefix_lms'] . "_glossaryterm
 	WHERE idGlossary = '" . $idGlossary . "'";
         if ($search != '' && !isset($_POST['empty'])) {
-            $termsQuery .= " AND ( term LIKE '%" . $search . "%' OR description LIKE '%" . $search . "%' ) ";
+            $termsQuery .= " AND ( term LIKE '%" . sanitizeData($search) . "%' OR description LIKE '%" . sanitizeData($search) . "%' ) ";
         }
         if ($letter != 0) {
             $termsQuery .= " AND term LIKE '" . chr($letter) . "%'";

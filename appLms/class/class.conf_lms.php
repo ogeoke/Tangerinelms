@@ -254,6 +254,7 @@ class Config_Lms extends Config
      */
     public function saveElement($regroup)
     {
+        $regroup = sanitizeData($regroup);
         $reSetting = sql_query('
 		SELECT param_name, value_type, extra_info
 		FROM ' . $this->table . "
@@ -334,7 +335,7 @@ class Config_Lms extends Config
                 case 'tablist_mycourses':
                   $temp_arr = [];
                   for ($i = 0; $i < 3; ++$i) {
-                      $temp_var = $_POST['mycourses'][$i];
+                      $temp_var = sanitizeData($_POST['mycourses'][$i]);
                       if ($temp_var != '' && !in_array($temp_var, $temp_arr)) { //avoid repeated params
                           $temp_arr[] = $temp_var;
                       }

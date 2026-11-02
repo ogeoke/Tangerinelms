@@ -95,7 +95,21 @@ class SettingAdmController extends AdmController
             'code' => $code,
             'description' => $description,
         ];
+        $auditOld = !empty($id) ? (array) $this->model->getSystemVariable($id) : [];
         $response = $this->model->saveSysVariables($requestData);
+        if (!empty($response['success'])) {
+            \Tangerine365\lib\Audit\AuditLog::record(!empty($id) ? 'System Variable Edit' : 'System Variable Creation', [
+                'summary' => !empty($id) ? 'System variable updated' : 'System variable created',
+                'event_type' => !empty($id) ? 'system_variable.updated' : 'system_variable.created',
+                'category' => 'settings',
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('system_variable', !empty($id) ? $id : null, $code !== '' ? $code : $description, ['label' => 'System Variable']),
+                'changes' => !empty($id) ? \Tangerine365\lib\Audit\AuditLog::diff(
+                    ['code' => $auditOld['code'] ?? null, 'description' => $auditOld['description'] ?? null],
+                    ['code' => $code !== '' ? $code : ($auditOld['code'] ?? null), 'description' => $description]
+                ) : [],
+                'context' => ['Parent Id' => (string) $parent_id, 'Description' => $description],
+            ]);
+        }
         echo json_encode($response);
     }
 
@@ -106,8 +120,15 @@ class SettingAdmController extends AdmController
             'message' => 'Sorry an error occured',
         ];
         $id = isset($this->queryString['id']) ? $this->queryString['id'] : '';
+        $auditOld = !empty($id) ? (array) $this->model->getSystemVariable($id) : [];
         $res = $this->model->deleteSysVariables($id);
         if ($res) {
+            \Tangerine365\lib\Audit\AuditLog::record('System Variable Deletion', [
+                'summary' => 'System variable deleted',
+                'event_type' => 'system_variable.deleted',
+                'category' => 'settings',
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('system_variable', $id, $auditOld['code'] ?? ($auditOld['description'] ?? null), ['label' => 'System Variable']),
+            ]);
             $response = [
                 'success' => true,
                 'message' => 'Record deleted successfully',
@@ -176,6 +197,15 @@ class SettingAdmController extends AdmController
 
         $result = $this->model->importSysVariables($parentId, $rows);
 
+        \Tangerine365\lib\Audit\AuditLog::record('System Variables Import', [
+            'summary' => 'System variables imported from CSV',
+            'event_type' => 'system_variable.imported',
+            'category' => 'settings',
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('system_variable', null, 'System variables import', ['label' => 'System Variable']),
+            'context' => ['Parent Id' => (string) $parentId, 'Imported' => (int) ($result['imported'] ?? 0), 'Skipped' => (int) ($result['skipped'] ?? 0), 'File' => (string) ($_FILES['csv_file']['name'] ?? '')],
+            'result' => !empty($result['success']) ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+        ]);
+
         $message = 'Import completed: ' . $result['imported'] . ' imported, ' . $result['skipped'] . ' skipped.';
         if (!empty($result['errors'])) {
             $message .= ' Check the file for errors and retry.';
@@ -232,6 +262,153 @@ class SettingAdmController extends AdmController
         recursiveRmdir($dir);
     }
 
+    /**
+     * Logs hold diagnostics from every tenant: only base (non-tenant) Super Administrators may read or clear them.
+     */
+    private function canManageApplicationLogs(): bool
+    {
+        $user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
+
+        return $user->getUserLevelId() === ADMIN_GROUP_GODADMIN && !$user->isTenantUser();
+    }
+
+    private function logsJson(array $payload, int $status = 200): void
+    {
+        http_response_code($status);
+        header('Content-Type: application/json');
+        echo json_encode($payload, JSON_INVALID_UTF8_SUBSTITUTE | JSON_PARTIAL_OUTPUT_ON_ERROR);
+    }
+
+    public function applicationLogs()
+    {
+        if (!$this->canManageApplicationLogs()) {
+            Util::jump_to('index.php?r=adm/setting/show');
+        }
+
+        $this->render('applicationlogs', []);
+    }
+
+    /** JSON feed for the log viewer (ajax.adm_server.php?r=adm/setting/applicationLogsData). */
+    public function applicationLogsData()
+    {
+        if (!$this->canManageApplicationLogs()) {
+            $this->logsJson(['success' => false, 'message' => 'Not allowed'], 403);
+
+            return;
+        }
+
+        require_once _base_ . '/lib/logging/ApplicationLogger.php';
+
+        $type = Tangerine365\lib\Get::req('type', DOTY_ALPHANUM, 'all');
+        $type = in_array($type, ['all', 'errors', 'requests'], true) ? $type : 'all';
+        $dateOrToday = static function (string $name): string {
+            $value = (string) Tangerine365\lib\Get::req($name, DOTY_MIXED, '');
+
+            return preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) ? $value : date('Y-m-d');
+        };
+        $from = $dateOrToday('from');
+        $to = $dateOrToday('to');
+        $filter = mb_substr(trim((string) Tangerine365\lib\Get::req('q', DOTY_MIXED, '')), 0, 200);
+        $limit = (int) Tangerine365\lib\Get::req('limit', DOTY_INT, 200);
+        if (!in_array($limit, [50, 100, 200, 500, 1000], true)) {
+            $limit = 200;
+        }
+
+        try {
+            $entries = $type === 'all'
+                ? ApplicationLogger::readCombinedRange($from, $to, $filter, $limit)
+                : ApplicationLogger::readLogRange($type, $from, $to, $filter, $limit);
+        } catch (\Throwable $exception) {
+            $this->logsJson(['success' => false, 'message' => 'The logs could not be read'], 500);
+
+            return;
+        }
+
+        $this->logsJson(['success' => true, 'entries' => $entries, 'count' => count($entries)]);
+    }
+
+    /**
+     * Everything matching the viewer's filters, for "Download Filtered". Bounded: it answers 422 with a message
+     * when the match is too large instead of returning a truncated set.
+     */
+    public function applicationLogsExport()
+    {
+        if (!$this->canManageApplicationLogs()) {
+            $this->logsJson(['success' => false, 'message' => 'Not allowed'], 403);
+
+            return;
+        }
+
+        require_once _base_ . '/lib/logging/ApplicationLogger.php';
+
+        $type = Tangerine365\lib\Get::req('type', DOTY_ALPHANUM, 'all');
+        $type = in_array($type, ['all', 'errors', 'requests'], true) ? $type : 'all';
+        $dateOrToday = static function (string $name): string {
+            $value = (string) Tangerine365\lib\Get::req($name, DOTY_MIXED, '');
+
+            return preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) ? $value : date('Y-m-d');
+        };
+        $filter = mb_substr(trim((string) Tangerine365\lib\Get::req('q', DOTY_MIXED, '')), 0, 200);
+
+        try {
+            $export = ApplicationLogger::exportLogRange($type, $dateOrToday('from'), $dateOrToday('to'), $filter);
+        } catch (\Throwable $exception) {
+            $this->logsJson(['success' => false, 'message' => 'The logs could not be exported'], 500);
+
+            return;
+        }
+
+        if ($export['exceeded']) {
+            $this->logsJson([
+                'success' => false,
+                'message' => 'This export is too large (over ' . number_format($export['limit']) . ' entries or 25 MB). Narrow the date range or search and try again.',
+            ], 422);
+
+            return;
+        }
+
+        $this->logsJson(['success' => true, 'entries' => $export['entries'], 'count' => count($export['entries'])]);
+    }
+
+    /**
+     * Clears only the chosen application log category (errors, requests or both). Unlike clearApplicationLogs(),
+     * it never touches the legacy SQL error logs. POST only; the framework checks the request signature.
+     */
+    public function clearApplicationLogsSelection()
+    {
+        if (!$this->canManageApplicationLogs()) {
+            $this->logsJson(['success' => false, 'message' => 'Not allowed'], 403);
+
+            return;
+        }
+        if (!$this->request->isMethod('POST')) {
+            $this->logsJson(['success' => false, 'message' => 'Invalid request'], 405);
+
+            return;
+        }
+
+        $scope = (string) Tangerine365\lib\Get::req('scope', DOTY_ALPHANUM, '');
+        if (!in_array($scope, ['errors', 'requests', 'all'], true)) {
+            $this->logsJson(['success' => false, 'message' => 'Choose which logs to clear'], 422);
+
+            return;
+        }
+
+        require_once _base_ . '/lib/logging/ApplicationLogger.php';
+        $success = ApplicationLogger::clearLogs($scope);
+
+        \Tangerine365\lib\Audit\AuditLog::record('Application Logs Cleared', [
+            'summary' => $success ? 'Application log files cleared (' . $scope . ')' : 'Clearing application log files failed (' . $scope . ')',
+            'event_type' => 'system.logs_cleared',
+            'category' => 'security',
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('system', null, 'Application logs', ['label' => 'System']),
+            'context' => ['Scope' => $scope],
+            'result' => $success ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+        ]);
+
+        $this->logsJson(['success' => $success, 'message' => $success ? 'Logs cleared' : 'Some log files could not be deleted'], $success ? 200 : 500);
+    }
+
     public function clearApplicationLogs()
     {
         $success = true;
@@ -246,6 +423,14 @@ class SettingAdmController extends AdmController
         } catch (\Throwable $exception) {
             $success = false;
         }
+
+        \Tangerine365\lib\Audit\AuditLog::record('Application Logs Cleared', [
+            'summary' => $success ? 'Application and error log files cleared' : 'Clearing application and error log files failed',
+            'event_type' => 'system.logs_cleared',
+            'category' => 'security',
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('system', null, 'Application logs', ['label' => 'System']),
+            'result' => $success ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+        ]);
 
         $this->redirectToSettingsShow($success);
     }
@@ -266,6 +451,17 @@ class SettingAdmController extends AdmController
         $result = correctTenantCoursesMenu($tenantId, $dryRun);
         $message = $result['message'] ?? 'Course menu correction completed.';
 
+        if (!$dryRun) {
+            \Tangerine365\lib\Audit\AuditLog::record('Tenant Course Menus Correction', [
+                'summary' => 'Course menus corrected for a tenant',
+                'event_type' => 'tenant.updated',
+                'category' => 'tenant',
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('tenant', $tenantId, null, ['label' => 'Tenant']),
+                'context' => ['Result' => (string) $message],
+                'result' => !empty($result['success']) ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+            ]);
+        }
+
         if (!empty($result['success'])) {
             UIFeedback::info($message);
             $this->redirectToSettingsShow(true);
@@ -283,6 +479,17 @@ class SettingAdmController extends AdmController
         $dryRun = (bool) Tangerine365\lib\Get::req('dry_run', DOTY_INT, 0);
         $result = correctAllTenantCoursesMenu($dryRun, true);
         $message = $result['summary'] ?? 'Batch course menu correction completed.';
+
+        if (!$dryRun) {
+            \Tangerine365\lib\Audit\AuditLog::record('All Tenants Course Menus Correction', [
+                'summary' => 'Course menus corrected for all tenants',
+                'event_type' => 'tenant.updated',
+                'category' => 'tenant',
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('tenant', null, 'All tenants', ['label' => 'Tenant']),
+                'context' => ['Result' => (string) $message],
+                'result' => !empty($result['success']) ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+            ]);
+        }
 
         if (!empty($result['success'])) {
             UIFeedback::info($message);
@@ -402,31 +609,37 @@ class SettingAdmController extends AdmController
                 'name' => 'User Creation Template',
                 'filename' => 'users_import.csv',
                 'content_type' => 'text/csv; charset=utf-8',
+                'description' => 'Use this CSV template to create multiple user accounts at once. Provide the required user details, including username, first name, last name, email address, and other relevant details. Each row represents a new user.',
             ],
             'courses' => [
                 'name' => 'Course Creation Template',
                 'filename' => 'CourseImport.csv',
                 'content_type' => 'text/csv; charset=utf-8',
+                'description' => 'Use this CSV template to create multiple courses at once. Enter a unique course code, course name for each course, and other relevant information. Each row represents a new course.',
             ],
             'enrollments' => [
                 'name' => 'Course Enrollment Template',
                 'filename' => 'CourseUserImport.csv',
                 'content_type' => 'text/csv; charset=utf-8',
+                'description' => "Use this CSV template to enroll multiple existing users into a course. Enter each user's username in the userid column, with one user per row.",
             ],
             'testquestions' => [
                 'name' => 'Test Question Upload Template (CSV)',
                 'filename' => 'test_question_template.csv',
                 'content_type' => 'text/csv; charset=utf-8',
+                'description' => 'Use this CSV template to upload multiple-choice test questions. Provide the question, correct answer, up to four incorrect answers, and whether to shuffle answers (Y/N). You can also assign questions to categories.',
             ],
             'questionsfeedback' => [
                 'name' => 'Bulk Question Upload Template (With Feedback Option)',
                 'filename' => 'bulk_question_gift_maker_feedback.xlsx',
                 'content_type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                'description' => 'Use this Excel template to prepare multiple-choice questions with feedback. Enter the question title, correct answer, incorrect answers, and feedback for each answer. Copy the generated GIFT output into a UTF-8 text file for import.',
             ],
             'questionsnofeedback' => [
                 'name' => 'Bulk Question Upload Template (Without Feedback Option)',
                 'filename' => 'bulk_question_gift_maker_no_feedback.xlsx',
                 'content_type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                'description' => 'Use this Excel template to prepare multiple-choice questions without individual answer feedback. Enter the question title, correct answer, and incorrect answers. Copy the generated GIFT output into a UTF-8 text file for import.',
             ],
         ];
     }
@@ -484,7 +697,11 @@ class SettingAdmController extends AdmController
                     break;
             }
             if (!empty($message)) {
-                UIFeedback::info($message);
+                if (strpos($msg_code, 'ERR_') === 0) {
+                    UIFeedback::error($message);
+                } else {
+                    UIFeedback::info($message);
+                }
             }
         }
         $banner = [];
@@ -557,6 +774,13 @@ class SettingAdmController extends AdmController
         }
 
         if ($this->model->saveBanner($bannerid, $title, $bannerFilename, $link, $status)) {
+            \Tangerine365\lib\Audit\AuditLog::record(empty($bannerid) ? 'Application Banner Creation' : 'Application Banner Edit', [
+                'summary' => empty($bannerid) ? 'Application banner created' : 'Application banner updated',
+                'event_type' => empty($bannerid) ? 'banner.created' : 'banner.updated',
+                'category' => 'settings',
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('banner', empty($bannerid) ? null : $bannerid, $title, ['label' => 'Banner']),
+                'context' => ['Link' => $link, 'Status' => $status, 'Image Replaced' => $bannerFilename !== '' ? 'yes' : 'no'],
+            ]);
             Util::jump_to("index.php?r=adm/setting/banners&result=ok");
         } else {
             Util::jump_to("index.php?r=adm/setting/banners&result=err");
@@ -637,7 +861,14 @@ class SettingAdmController extends AdmController
     {
         $bannerId = Tangerine365\lib\Get::req('bannerid', DOTY_INT);
 
+        $bannerData = $this->model->getBannerById($bannerId);
         if ($this->model->deleteBanner($bannerId)) {
+            \Tangerine365\lib\Audit\AuditLog::record('Application Banner Deletion', [
+                'summary' => 'Application banner deleted',
+                'event_type' => 'banner.deleted',
+                'category' => 'settings',
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('banner', $bannerId, is_array($bannerData) ? ($bannerData['title'] ?? null) : null, ['label' => 'Banner']),
+            ]);
             Util::jump_to("index.php?r=adm/setting/banners&result=ok");
         } else {
             Util::jump_to("index.php?r=adm/setting/banners&result=err");
@@ -650,6 +881,13 @@ class SettingAdmController extends AdmController
         $query = "UPDATE core_setting SET param_value='' where pack IN('appearace_settings','logo_and_favicon','background_sett') AND param_name !='Reset_Appearance' $tenantConditions";
 
         sql_query($query);
+
+        \Tangerine365\lib\Audit\AuditLog::record('Appearance Settings Reset', [
+            'summary' => 'Appearance, logo/favicon and background settings reset to defaults',
+            'event_type' => 'settings.updated',
+            'category' => 'settings',
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('settings', 'appearance', 'Appearance settings', ['label' => 'Settings']),
+        ]);
 
         $this->clearTwigCache();
     }
@@ -733,6 +971,14 @@ class SettingAdmController extends AdmController
             }
         }
 
+        \Tangerine365\lib\Audit\AuditLog::record('Restore User Course Enrollments', [
+            'summary' => 'Missing course enrollments restored from tracking data',
+            'event_type' => 'enrollment.restored',
+            'category' => 'enrollment',
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('system', null, 'Course enrollments restore', ['label' => 'System']),
+            'context' => ['Users Affected' => count($uniqueUsers), 'Enrollments Restored' => $totalAssignments],
+        ]);
+
 //        logDebugData([
 //            'total_users' => count($uniqueUsers),
 //            'total_assignments' => $totalAssignments
@@ -759,6 +1005,13 @@ class SettingAdmController extends AdmController
 
         if(!empty($usersToUpdate) && !empty($arrUserGroups)){
             $acl_man->addToGroups($arrUserGroups,$usersToUpdate);
+            \Tangerine365\lib\Audit\AuditLog::record('Restore User Group Membership', [
+                'summary' => 'Group memberships of a user copied to users missing them',
+                'event_type' => 'group.members_added',
+                'category' => 'user',
+                'resource' => \Tangerine365\lib\Audit\AuditLog::user($idst_user),
+                'context' => ['Groups' => count($arrUserGroups), 'Users Updated' => count($usersToUpdate)],
+            ]);
         }
 
 

@@ -1072,6 +1072,123 @@ class SubscriptionAlmsController extends AlmsController
     echo $this->data;
   }
 
+  /**
+   * Completes the course of learners who meet the course completion rules but were not marked
+   * completed (CourseCompletion::recheckCourse()). POST only, signed, course-level page only.
+   */
+  public function recheckcompletion()
+  {
+    $fail = function ($message) {
+      echo $this->json->encode(['success' => false, 'message' => $message]);
+    };
+
+    // the global signature check does not stop ajax requests, so it is enforced here
+    $signature = $_SERVER['HTTP_X_SIGNATURE'] ?? Tangerine365\lib\Get::req('authentic_request', DOTY_STRING, '');
+    if (!$this->request->isMethod('post') || !hash_equals((string)Util::getSignature(), (string)$signature)) {
+      return $fail(Lang::t('_OPERATION_FAILURE', 'standard'));
+    }
+    if (!$this->permissions['subscribe_course']) {
+      return $fail($this->_getMessage('no permission'));
+    }
+    if ($this->id_course <= 0 || $this->id_edition || $this->id_date) {
+      return $fail(Lang::t('_OPERATION_FAILURE', 'standard'));
+    }
+
+    // same course scope (sub-admin courses, tenant) as the course list
+    $isGodAdmin = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() == ADMIN_GROUP_GODADMIN;
+    if ((int)(new CourseAlms())->getCourseNumber(['idCourse' => $this->id_course]) < 1) {
+      return $fail($this->_getMessage('no permission'));
+    }
+    // sub-admins only manage the users of their tree, as in the subscription list
+    $scope = null;
+    if (!$isGodAdmin) {
+      require_once _base_ . '/lib/lib.preference.php';
+      $adminManager = new AdminPreference();
+      $scope = (array)$this->acl_man->getAllUsersFromSelection($adminManager->getAdminTree(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST()));
+    }
+
+    // ponytail: file lock, one web server only; use a DB lock if the app runs on several servers
+    $lock = fopen(sys_get_temp_dir() . '/course_completion_recheck_' . (int)$this->id_course . '.lock', 'c');
+    if (!$lock || !flock($lock, LOCK_EX | LOCK_NB)) {
+      return $fail(Lang::t('_COMPLETION_RECHECK_RUNNING', 'subscribe', [], false, 'A completion recheck is already running for this course. Please wait for it to finish.'));
+    }
+
+    try {
+      require_once _lms_ . '/lib/lib.coursecompletion.php';
+      $out = CourseCompletion::recheckCourse($this->id_course, $scope);
+    } finally {
+      flock($lock, LOCK_UN);
+      fclose($lock);
+    }
+
+    if ($out === false) {
+      return $fail(Lang::t('_COMPLETION_RECHECK_MANUAL', 'subscribe', [], false,
+        'This course is completed manually, not by end object: there are no completion rules to recheck.'));
+    }
+
+    $counts = [
+      'evaluated' => count($out['completed']) + count($out['not_met']) + count($out['failed']) + $out['already'],
+      'completed' => count($out['completed']),
+      'already' => $out['already'],
+      'not_met' => count($out['not_met']),
+      'failed' => count($out['failed']),
+    ];
+    $failedIds = array_keys($out['failed']);
+    $usernames = $out['completed'] || $failedIds ? $this->auditUsernames(array_merge($out['completed'], $failedIds)) : [];
+    $items = static function (array $ids, $reason, array $errors = []) use ($usernames) {
+      return array_map(static function ($id) use ($usernames, $reason, $errors) {
+        return \Tangerine365\lib\Audit\AuditLog::resource('user', $id, null, array_filter([
+          'username' => $usernames[$id] ?? '',
+          'reason' => $reason,
+          'error' => $errors[$id] ?? '',
+        ], 'strlen'));
+      }, array_slice($ids, 0, \Tangerine365\lib\Audit\AuditLog::MAX_RELATED));
+    };
+    // usually one cause for every failure: "reason (N users)"
+    $failureReasons = [];
+    foreach (array_count_values($out['failed']) as $reason => $n) {
+      $failureReasons[] = $reason . ' (' . $n . ($n === 1 ? ' user)' : ' users)');
+    }
+
+    if ($counts['completed'] && $counts['failed']) {
+      $result = \Tangerine365\lib\Audit\AuditLog::RESULT_PARTIAL;
+    } else {
+      $result = $counts['failed'] ? \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED : \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS;
+    }
+    $this->auditEnrollment('Course Completion Recheck', $counts['completed']
+      ? 'Course completion rechecked: learners marked as completed'
+      : 'Course completion rechecked: no learner to mark as completed', 'enrollment.completion_rechecked', [], [
+      'Triggered By ID' => \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST(),
+      'Users Evaluated' => $counts['evaluated'],
+      'Newly Completed' => $counts['completed'],
+      'Already Completed' => $counts['already'],
+      'Requirements Not Met' => $counts['not_met'],
+      'Errors' => $counts['failed'],
+      'Failure Reasons' => $failureReasons,
+      // every id, not only the capped outcome list below
+      'Newly Completed User IDs' => $out['completed'],
+      'Failed User IDs' => $failedIds,
+    ], null, [
+      'result' => $result,
+      'outcomes' => [
+        ['key' => 'success', 'label' => 'Newly Completed Users', 'total' => $counts['completed'], 'items' => $items($out['completed'], '')],
+        ['key' => 'failed', 'label' => 'Failed Users', 'total' => $counts['failed'], 'items' => $items($failedIds, 'completion_failed', $out['failed'])],
+      ],
+      'allow_empty' => true,
+    ]);
+
+    echo $this->json->encode([
+      'success' => true,
+      'message' => Lang::t('_COMPLETION_RECHECK_DONE', 'subscribe', [], false, 'Course completion recheck completed.'),
+      'counts' => $counts,
+      'failure_reasons' => $failureReasons,
+      // shown in the result dialog
+      'completed_users' => array_values(array_map(static function ($id) use ($usernames) {
+        return $usernames[$id] ?? ('#' . $id);
+      }, array_slice($out['completed'], 0, \Tangerine365\lib\Audit\AuditLog::MAX_RELATED))),
+    ]);
+  }
+
   public function update()
   {
     if (!$this->permissions['subscribe_course']) {
@@ -2171,7 +2288,7 @@ class SubscriptionAlmsController extends AlmsController
         }
         else {
           $path = '/appCore/';
-          $savefile = mt_rand(0, 100) . '_' . time() . '_' . $_FILES['file_import']['name'];
+          $savefile = mt_rand(0, 100) . '_' . time() . '_' . sanitize_filename($_FILES['file_import']['name']);
 
           if (!file_exists(_files_ . $path . $savefile)) {
             sl_open_fileoperations();
@@ -3347,6 +3464,7 @@ class SubscriptionAlmsController extends AlmsController
             }
             $res = sql_query($query);
           }
+          $this->auditInlineDateChange($res, $id_path, $id_course, $id_user, 'Validity', 'enrollment.validity_changed', 'date_begin_validity', 'Validity Start', $old_value, $_new_date);
 
           $output = ['success' => $res ? true : false];
           if ($res) {
@@ -3381,6 +3499,7 @@ class SubscriptionAlmsController extends AlmsController
 
             $res = sql_query($query);
           }
+          $this->auditInlineDateChange($res, $id_path, $id_course, $id_user, 'Validity', 'enrollment.validity_changed', 'date_expire_validity', 'Validity End', $old_value, $_new_date);
 
           $output = ['success' => $res ? true : false];
           if ($res) {
@@ -3401,6 +3520,7 @@ class SubscriptionAlmsController extends AlmsController
           $query = 'UPDATE %lms_courseuser SET date_complete = "' . $_new_date . '" '
             . " WHERE idCourse=" . (int)$id_course . " AND idUser=" . (int)$id_user . " AND edition_id=" . (int)$id_edition;
           $res = sql_query($query);
+          $this->auditInlineDateChange($res, 0, $id_course, $id_user, 'Completion Date', 'enrollment.completion_date_changed', 'date_complete', 'Completion Date', $old_value, $_new_date);
 
           $output = ['success' => $res ? true : false];
           if ($res) {
@@ -3419,6 +3539,26 @@ class SubscriptionAlmsController extends AlmsController
     }
   }
 
+  /**
+   * Audit event for a date edited inline in the enrollments table (course or curriculum).
+   * The old value is the value shown in the table (client side), the new one the stored date.
+   */
+  private function auditInlineDateChange($res, $id_path, $id_course, $id_user, $what, $eventType, $field, $label, $old_value, $new_date)
+  {
+    if (!$res) {
+      return;
+    }
+    $new_text = Format::date($new_date, 'date');
+    if ($id_path > 0) {
+      $this->auditCoursepath('Curriculum Enrollment ' . $what . ' Change', 'Curriculum enrollment ' . strtolower($label) . ' updated', 'enrollment.coursepath_' . $field . '_changed', $id_path, [$id_user], true, [$label => $new_text]);
+
+      return;
+    }
+    $this->auditEnrollment('Enrollment ' . $what . ' Change', 'Enrollment updated', $eventType, [(int)$id_user => ''], [], $id_course, [
+      'changes' => [$field => ['label' => $label, 'old' => (string)$old_value, 'new' => $new_text]],
+    ]);
+  }
+
   public function reset_validity_datesTask()
   {
     $id_course = Tangerine365\lib\Get::req('id_course', DOTY_INT, 0);
@@ -3429,6 +3569,9 @@ class SubscriptionAlmsController extends AlmsController
       return;
     }
     $res = $this->model->resetValidityDates($id_course, $id_edition, $id_user);
+    if ($res) {
+      $this->auditEnrollment('Enrollment Validity Change', 'Enrollment validity dates reset', 'enrollment.validity_changed', [(int)$id_user => ''], ['Validity Start' => 'Reset', 'Validity End' => 'Reset'], $id_course);
+    }
     echo $this->json->encode(['success' => $res ? true : false]);
   }
 
@@ -3601,6 +3744,7 @@ class SubscriptionAlmsController extends AlmsController
       return;
     }
     $res = $this->model->resetCoursepathValidityDates($id_path, $id_user);
+    $this->auditCoursepath('Curriculum Enrollment Validity Change', 'Curriculum enrollment validity dates reset', 'enrollment.coursepath_validity_changed', $id_path, [$id_user], (bool)$res, ['Validity Start' => 'Reset', 'Validity End' => 'Reset']);
     echo $this->json->encode(['success' => $res ? true : false]);
   }
 
@@ -3644,6 +3788,10 @@ class SubscriptionAlmsController extends AlmsController
         }
 
         $success = $res1 && $res2;
+        $this->auditCoursepath('Bulk Curriculum Enrollment Update', $success ? 'Curriculum enrollments updated in bulk' : 'Curriculum bulk enrollment update', 'enrollment.coursepath_bulk_updated', $id_path, $users_list, $success, array_filter([
+          'Validity Start' => $set_date_begin > 0 ? $new_date_begin : '',
+          'Validity End' => $set_date_expire > 0 ? $new_date_expire : '',
+        ]));
         $output['success'] = $success;
         if (!$success) {
           $message = '';
@@ -4219,12 +4367,6 @@ class SubscriptionAlmsController extends AlmsController
 
             if ($action === 0) {
                 // approved -----------------------------------------------
-                Events::trigger('lms.course_user.approved', [
-                    'id_user' => $id_user,
-                    'id_course' => $id_course,
-                    'approved_by' => \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(),
-                ]);
-
                 $params = [
                     'id_course' => (int)$id_course,
                     'id_user' => $id_user,
@@ -4235,6 +4377,12 @@ class SubscriptionAlmsController extends AlmsController
                 $result = sql_query($text_query);
                 if ($result) {
                     $approve_user[] = $id_user;
+                    // after the approval is saved, like the other lms.course_user.* "-ed" events
+                    Events::trigger('lms.course_user.approved', [
+                        'id_user' => $id_user,
+                        'id_course' => $id_course,
+                        'approved_by' => \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(),
+                    ]);
                 }
                 $re = $re && $result;
 

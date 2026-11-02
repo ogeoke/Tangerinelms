@@ -297,11 +297,49 @@ class Lang
                 $translation = (Tangerine365\lib\Get::sett('lang_check') == 'on' ? "§($module)" : '') . trim(strtolower(str_replace('_', ' ', $key)));
             }
         }
+        $translation = self::applyOneGovTerminology($key, $module, $lang_code, $translation);
         if (empty($substitution) || !is_array($substitution)) {
             return $translation;
         }
 
         return str_replace(array_keys($substitution), array_values($substitution), $translation);
+    }
+
+    /**
+     * English display-text overrides for 1Gov deployments only (is1Gov() is env-driven, so it is
+     * per-deployment and never depends on the proxy request header). Keys are "module&key" first,
+     * then plain "key". Language keys, routes and data are untouched; only the shown text changes.
+     */
+    private const ONEGOV_TERMS = [
+        'menu_over&_MYCOMPETENCES' => 'My Skills',
+        '_COMPETENCES' => 'Skills & Competencies',
+        '_COMPETENCE' => 'Competency',
+        '_ADD_COMPETENCE' => 'Add new competency',
+        '_ASSIGN_USER_TITLE' => 'Assign competency requirements to users',
+        '_NO_COMPETENCES_FOUND' => 'No skills yet',
+        '_NO_COMPETENCES_FOUND_DESC' => "You haven't gained any skills yet. Your acquired skills will appear here as you progress through your learning.",
+        '_COMPETENCES_USER_TAB_CAPTION' => "Competency's related users list",
+        '_WITH_COURSE_ASSOCIATIONS' => 'Competency with courses associated',
+        '_WITH_FNCROLE_ASSOCIATIONS' => 'Competency with roles associated',
+        '_WITH_USER_ASSOCIATIONS' => 'Competency with users associated',
+        '_GAP_ANALYSIS' => 'Skills gap analysis',
+        '_COMPETENCESFILTER_TITLE' => 'Skills & Competencies filters settings',
+        '_COMPETENCESFILTER_TITLE_DESC' => 'You can set filters about selected users skills and competencies.',
+        '_RC_CAPTION' => 'Users skills and competencies details',
+        '_RU_CAT_COMPETENCES' => 'Relates users to skills and competencies',
+    ];
+
+    private static function applyOneGovTerminology($key, $module, $lang_code, $translation)
+    {
+        static $is1Gov = null;
+        if ($is1Gov === null) {
+            $is1Gov = function_exists('is1Gov') && is1Gov();
+        }
+        if (!$is1Gov || $lang_code !== 'english') {
+            return $translation;
+        }
+
+        return self::ONEGOV_TERMS[$module . '&' . $key] ?? self::ONEGOV_TERMS[$key] ?? $translation;
     }
 
     /**

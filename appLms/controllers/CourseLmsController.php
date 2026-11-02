@@ -232,6 +232,8 @@ class CourseLmsController extends LmsController
                 $show_level |= (1 << $lv);
             }
         }
+        require_once _lms_ . '/lib/lib.course.php';
+        $auditOldCourse = (new Tangerine365Course($session->get('idCourse')))->getAllInfo() ?: [];
         $query_course = "
 	                    UPDATE %lms_course
 	                    SET code = '" . $this->request->get("course_code") . "',
@@ -252,6 +254,17 @@ class CourseLmsController extends LmsController
         if (!sql_query($query_course)) {
             $re = false;
         }
+
+        $auditNewCourse = (new Tangerine365Course($session->get('idCourse')))->getAllInfo() ?: [];
+        $auditChanges = \Tangerine365\lib\Audit\AuditLog::diff($auditOldCourse, $auditNewCourse, CourseAlms::auditCourseDiffOptions());
+        \Tangerine365\lib\Audit\AuditLog::record('Course Info Edit', [
+            'summary' => $re ? ($auditChanges ? 'Course information updated' : 'Course information saved (no field changes detected)') : 'Course information could not be updated',
+            'event_type' => 'course.updated',
+            'category' => 'course',
+            'result' => $re ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+            'resource' => \Tangerine365\lib\Audit\AuditLog::course($session->get('idCourse'), $auditNewCourse ?: $auditOldCourse),
+            'changes' => $auditChanges,
+        ]);
 
         $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $course_dates = getCourseDates($session->get('idCourse'));

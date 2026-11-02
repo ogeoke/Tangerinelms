@@ -142,6 +142,13 @@ function news()
 			WHERE param_name = 'visuNewsHomePage'";
             if (sql_query($query_how_news)) {
                 $how_much = abs((int) $_POST['howmuch']);
+                \Tangerine365\lib\Audit\AuditLog::record('News Homepage Setting Edit', [
+                    'summary' => 'Number of news shown in the homepage updated',
+                    'event_type' => 'news.settings_updated',
+                    'category' => 'settings',
+                    'resource' => \Tangerine365\lib\Audit\AuditLog::resource('news_setting', null, 'News shown in homepage'),
+                    'context' => ['News shown in homepage' => $how_much],
+                ]);
             }
         }
     }
@@ -270,6 +277,14 @@ function editviewer()
 		SET viewer = '" . $viewer . "'
 		WHERE idNews = '" . $id_news . "'";
         $re = sql_query($query_news);
+        \Tangerine365\lib\Audit\AuditLog::record('News Viewers Edit', [
+            'summary' => $re ? 'News viewers updated' : 'News viewers updated (operation failed)',
+            'event_type' => 'news.viewers_updated',
+            'category' => 'course',
+            'result' => $re ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('news', $id_news, $title),
+            'context' => ['Users and groups selected' => count($selected)],
+        ]);
 
         Util::jump_to('index.php?modname=internal_news&amp;op=news&amp;result=' . ($re ? 'ok' : 'err'));
     }
@@ -309,7 +324,9 @@ function savenews()
         $language = sql_escape_string($all_languages[$lang_sel]);
     }
     $tenant_query = getTenantQuery($GLOBALS['prefix_lms'] . "_news_internal");
+    $old_news = [];
     if ($load == 1) {
+        $old_news = sql_fetch_assoc(sql_query('SELECT title, short_desc, long_desc, important, language FROM ' . $GLOBALS['prefix_lms'] . "_news_internal WHERE idNews = '" . $id_news . "'")) ?: [];
         
         $query_insert = '
 		UPDATE ' . $GLOBALS['prefix_lms'] . "_news_internal
@@ -319,7 +336,22 @@ function savenews()
 			important = '" . $important . "' ,
 			language = '" . $language . "'
 		WHERE idNews = '" . $id_news . "'" . $tenant_query;
-        if (!sql_query($query_insert)) {
+        $re = sql_query($query_insert);
+        \Tangerine365\lib\Audit\AuditLog::record('News Edit', [
+            'summary' => $re ? 'News updated' : 'News updated (operation failed)',
+            'event_type' => 'news.updated',
+            'category' => 'course',
+            'result' => $re ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('news', $id_news, stripslashes((string) $_POST['title'])),
+            'changes' => \Tangerine365\lib\Audit\AuditLog::diff($old_news, [
+                'title' => stripslashes((string) $_POST['title']),
+                'short_desc' => stripslashes((string) $_POST['short_desc']),
+                'long_desc' => stripslashes((string) $_POST['long_desc']),
+                'important' => $important,
+                'language' => $language,
+            ], ['html' => ['short_desc', 'long_desc'], 'values' => ['important' => ['0' => 'No', '1' => 'Yes']]]),
+        ]);
+        if (!$re) {
             Util::jump_to('index.php?modname=internal_news&op=news&result=err');
         }
         Util::jump_to('index.php?modname=internal_news&op=news&result=ok');
@@ -337,7 +369,15 @@ function savenews()
         if (!sql_query($query_insert)) {
             Util::jump_to('index.php?modname=internal_news&op=news&result=err');
         }
+        $new_id_news = sql_insert_id();
         updateTenantIdAfterInsert($GLOBALS['prefix_lms'] . "_news_internal", null, 'idNews');
+        \Tangerine365\lib\Audit\AuditLog::record('News Creation', [
+            'summary' => 'News created',
+            'event_type' => 'news.created',
+            'category' => 'course',
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('news', $new_id_news, stripslashes((string) $_POST['title'])),
+            'context' => ['Important' => $important ? 'Yes' : '', 'Language' => $language],
+        ]);
         Util::jump_to('index.php?modname=internal_news&op=news&result=ok');
     }
 }
@@ -352,12 +392,19 @@ function delnews()
     $lang = Tangerine365Language::createInstance('admin_news', 'lms');
     $tenant_query = getTenantQuery($GLOBALS['prefix_lms'] . "_news_internal");
     if (Tangerine365\lib\Get::req('confirm', DOTY_INT, 0) == 1) {
+        list($deleted_title) = sql_fetch_row(sql_query('SELECT title FROM ' . $GLOBALS['prefix_lms'] . "_news_internal WHERE idNews = '" . $id_news . "'")); // read before it is deleted
         $query_news = '
 		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_news_internal
 		WHERE idNews = '" . $id_news . "'" . $tenant_query;
         if (!sql_query($query_news)) {
             Util::jump_to('index.php?modname=internal_news&op=news&result=err_del');
         } else {
+            \Tangerine365\lib\Audit\AuditLog::record('News Deletion', [
+                'summary' => 'News deleted',
+                'event_type' => 'news.deleted',
+                'category' => 'course',
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('news', $id_news, $deleted_title),
+            ]);
             Util::jump_to('index.php?modname=internal_news&op=news&result=ok');
         }
     } else {

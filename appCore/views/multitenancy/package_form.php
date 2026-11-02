@@ -29,6 +29,7 @@
                 <?php if (isset($package['id'])): ?>
                     <input type="hidden" name="id" value="<?php echo $package['id']; ?>">
                 <?php endif; ?>
+                <input type="hidden" id="user-ranges-saved" name="user_ranges_saved" value="0">
 
                     <div class="form-body">
                         <div class="row">
@@ -99,7 +100,7 @@
                                         </div>
                                     </div>
                                     <button type="button" class="forma-button mt-2" id="manage-user-pricing" data-bs-toggle="modal" data-bs-target="#userPricingModal">
-                                        <i class="fa fa-users"></i> Manage User Pricing
+                                        <i data-lucide="users"></i> Manage User Pricing
                                     </button>
                                 </div>
                             </div>
@@ -227,7 +228,7 @@
                     </div>
                     <div class="form-actions mt-10">
                     <button type="submit" class="forma-button"><i data-lucide="check"></i> <?php echo isset($package['id']) ? 'Update' : 'Save'; ?></button>
-                        <a href="index.php?r=adm/multitenancy/packages" class="btn btn-danger">Cancel</a>
+                        <a href="index.php?r=adm/multitenancy/packages" class="forma-button__action forma-delete">Cancel</a>
                     </div>
                     <div class="modal fade" id="userPricingModal" tabindex="-1" aria-labelledby="userPricingModalLabel" aria-hidden="true">
                         <div class="modal-dialog modal-lg modal-dialog-centered">
@@ -242,18 +243,18 @@
                                         <?php foreach ($userRanges as $index => $range): ?>
                                             <div class="row user-range-row mb-3 align-items-end">
                                                  <?php if (!empty($range['id'])): ?>
-                                                    <input type="hidden" name="user_ranges[<?= $index ?>][id]" value="<?= (int) $range['id'] ?>">
+                                                    <input type="hidden" form="package_form" name="user_ranges[<?= $index ?>][id]" value="<?= (int) $range['id'] ?>">
                                                 <?php endif; ?>
                                                 <div class="col-12 col-lg-3">
                                                     <div class="form-group">
                                                         <label class="fw-700 fs-16 form-label"> Minimum Users </label>
-                                                        <input type="number" class="form-control" name="user_ranges[<?= $index ?>][min_users]" value="<?= htmlspecialchars((string) $range['min_users']) ?>" min="1" required>
+                                                        <input type="number" form="package_form" class="form-control" name="user_ranges[<?= $index ?>][min_users]" value="<?= htmlspecialchars((string) $range['min_users']) ?>" min="1" required>
                                                     </div>
                                                 </div>
                                                 <div class="col-12 col-lg-3">
                                                     <div class="form-group">
                                                         <label class="fw-700 fs-16 form-label"> Maximum Users </label>
-                                                        <input type="number" class="form-control" name="user_ranges[<?= $index ?>][max_users]" value="<?= htmlspecialchars((string) $range['max_users']) ?>" min="1" required>
+                                                        <input type="number" form="package_form" class="form-control" name="user_ranges[<?= $index ?>][max_users]" value="<?= htmlspecialchars((string) $range['max_users']) ?>" min="1" required>
                                                     </div>
                                                 </div>
                                                 <div class="col-12 col-lg-3">
@@ -261,7 +262,7 @@
                                                         <label class="fw-700 fs-16 form-label"> Monthly Price </label>
                                                         <div class="input-group">
                                                             <span class="input-group-text">  <?= $settings['currency_icon'] ?? '₦'; ?></span>
-                                                            <input type="number"     class="form-control"     name="user_ranges[<?= $index ?>][monthly_price]"     value="<?= htmlspecialchars((string) $range['monthly_price']) ?>"     min="0"     step="0.01"     required>
+                                                            <input type="number" form="package_form"     class="form-control"     name="user_ranges[<?= $index ?>][monthly_price]"     value="<?= htmlspecialchars((string) $range['monthly_price']) ?>"     min="0"     step="0.01"     required>
                                                         </div>
                                                     </div>
                                                 </div>
@@ -269,18 +270,18 @@
                                                 <div class="col-12 col-md-3 col-lg-2">
                                                     <div class="form-group">
                                                         <label class="fw-700 fs-16 form-label invisible">Delete</label>
-                                                        <button type="button" class="btn btn-sm btn-danger remove-user-range w-70">
-                                                            <i class="fa fa-trash"></i>
+                                                        <button type="button" class="btn btn-sm btn-danger remove-user-range w-70" data-has-active-subscription="<?= !empty($range['has_active_subscription']) ? '1' : '0' ?>">
+                                                            <i data-lucide="trash-2"></i>
                                                         </button>
                                                     </div>
                                                 </div>
                                             </div>
                                         <?php endforeach; ?>
                                     </div>
-                                    <button type="button" class="forma-button mt-3" id="add-user-range"> <i class="fa fa-plus"></i> Add User Range</button>
+                                    <button type="button" class="forma-button mt-3" id="add-user-range"> <i data-lucide="plus"></i> Add User Range</button>
                                 </div>
                                 <div class="modal-footer">
-                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"> Cancel </button>
+                                    <button type="button" class="forma-button__action forma-delete" data-bs-dismiss="modal"> Cancel </button>
                                     <button type="button" class="forma-button" id="save-user-ranges"> Save Ranges </button>
                                 </div>
                             </div>
@@ -340,6 +341,7 @@
         const container = document.getElementById('user-ranges-container');
         const addButton = document.getElementById('add-user-range');
         const saveRangesButton = document.getElementById('save-user-ranges');
+        const savedRangesInput = document.getElementById('user-ranges-saved');
         const userPricingModal = document.getElementById('userPricingModal');
         const activeUsersInput = document.getElementById('active_users_limit');
         const unlimitedActiveUsers = document.getElementById('unlimited_active_users');
@@ -364,34 +366,35 @@
                         <div class="col-12 col-lg-3">
                             <div class="form-group">
                                 <label class="fw-700 fs-16 form-label">Minimum Users</label>
-                                <input type="number" class="form-control" name="user_ranges[${index}][min_users]" min="1" required>
+                                <input type="number" form="package_form" class="form-control" name="user_ranges[${index}][min_users]" min="1" required>
                             </div>
                         </div>
 
                         <div class="col-12 col-lg-3">
                             <div class="form-group">
                                 <label class="fw-700 fs-16 form-label">Maximum Users</label>
-                                <input type="number" class="form-control" name="user_ranges[${index}][max_users]" min="1" required>
+                                <input type="number" form="package_form" class="form-control" name="user_ranges[${index}][max_users]" min="1" required>
                             </div>
                         </div>
 
                         <div class="col-12 col-lg-3">
                             <div class="form-group">
                                 <label class="fw-700 fs-16 form-label">Monthly Price</label>
-                                <input type="number" class="form-control" name="user_ranges[${index}][monthly_price]" min="0" step="0.01" required>
+                                <input type="number" form="package_form" class="form-control" name="user_ranges[${index}][monthly_price]" min="0" step="0.01" required>
                             </div>
                         </div>
 
                         <div class="col-12 col-md-3 col-lg-2">
                             <div class="form-group">
                                 <button type="button" class="btn btn-sm btn-danger remove-user-range w-70">
-                                    <i class="fa fa-trash"></i>
+                                    <i data-lucide="trash-2"></i>
                                 </button>
                             </div>
                         </div>
                     </div>
                 `);
 
+                if (window.lucide) lucide.createIcons({ root: container });
                 index++;
             });
 
@@ -399,6 +402,15 @@
                 const button = e.target.closest('.remove-user-range');
 
                 if (button) {
+                    if (button.dataset.hasActiveSubscription === '1') {
+                        Swal.fire({
+                            target: userPricingModal,
+                            icon: 'error',
+                            title: 'Cannot Delete User Range',
+                            text: 'This user range is used by an active subscription and cannot be deleted.'
+                        });
+                        return;
+                    }
                     button.closest('.user-range-row').remove();
                 }
             });
@@ -416,6 +428,7 @@
 
                     if (minUsers < 1) {
                         Swal.fire({
+                            target: userPricingModal,
                             icon: 'error',
                             title: 'Invalid User Range',
                             text: 'Minimum Users must be at least 1.'
@@ -426,6 +439,7 @@
 
                     if (maxUsers < minUsers) {
                         Swal.fire({
+                            target: userPricingModal,
                             icon: 'error',
                             title: 'Invalid User Range',
                             text: 'Maximum Users cannot be less than Minimum Users.'
@@ -436,6 +450,7 @@
 
                     if (!isUnlimited && maxUsers > activeUsersLimit) {
                         Swal.fire({
+                            target: userPricingModal,
                             icon: 'error',
                             title: 'Invalid User Range',
                             text: `Maximum Users (${maxUsers}) cannot exceed the Active Users Limit (${activeUsersLimit}).`
@@ -445,12 +460,12 @@
                     }
                 }
                 rangesSaved = true;
+                savedRangesInput.value = '1';
                 bootstrap.Modal.getInstance(userPricingModal).hide();
             });
             userPricingModal.addEventListener('hidden.bs.modal', function() {
                 if (!rangesSaved) {
                     container.innerHTML = originalRanges;
-                    index = container.querySelectorAll('.user-range-row').length;
                 }
             });
         }

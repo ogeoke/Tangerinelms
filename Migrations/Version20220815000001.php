@@ -1135,7 +1135,7 @@ final class Version20220815000001 extends AbstractMigration
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
 
 
-        $this->addSql("INSERT IGNORE INTO core_plugin (name, title, category, version, author, link, priority, description, active, core) VALUES ('Tangerine365Auth', 'Tangerine365 Auth', '', '1.0', 'Joint Technologies', '', '0', 'forma auth', '1', b'1')");
+        $this->addSql("INSERT IGNORE INTO core_plugin (name, title, category, version, author, link, priority, description, active, core) VALUES ('Tangerine365Auth', 'Forma Auth', '', '1.0', 'Joint Technologies', '', '0', 'forma auth', '1', b'1')");
 
 
 

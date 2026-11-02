@@ -452,7 +452,6 @@ class Field_Upload extends Field
         $lang = Tangerine365Language::createInstance('field');
 
         if ($value === false) {
-            echo 'Trallallero: ' . Field::getFieldValue_Filter($_POST, $id_field, $field_prefix, 'false');
             if (Field::getFieldValue_Filter($_POST, $id_field, $field_prefix, 'false') == 'false') {
                 $value = 'false';
             } else {

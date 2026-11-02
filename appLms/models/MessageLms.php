@@ -84,6 +84,13 @@ class MessageLms extends Model
             }
         }
 
+        \Tangerine365\lib\Audit\AuditLog::record('Message Deletion', [
+            'summary' => 'Message deleted by user',
+            'event_type' => 'message.deleted',
+            'category' => 'message',
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('message', (int) $id, null, ['label' => 'Message']),
+        ]);
+
         return true;
     }
 }

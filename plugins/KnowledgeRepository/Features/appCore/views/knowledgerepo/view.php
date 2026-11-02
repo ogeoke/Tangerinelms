@@ -1,13 +1,14 @@
 <?php
 include __DIR__ . "/partials/_view.php";
 $headerActions = [];
-if (!empty($permissions['mod'])) {
+$canEdit = !isset($canEdit) || $canEdit;
+if (!empty($permissions['mod']) && $canEdit) {
     $headerActions[] = ['label' => 'Back to Edit', 'url' => 'index.php?r=adm/knowledgerepo/edit&id=' . (int)$item['id'], 'class' => 'forma-button forma-button-v1', 'icon' => '<i data-lucide="chevron-left"></i>'];
 }
-if (!empty($permissions['publish']) && $item['status'] !== 'published') {
+if (!empty($permissions['publish']) && $canEdit && $item['status'] !== 'published') {
     $headerActions[] = ['label' => 'Publish', 'type' => 'button', 'class' => 'forma-button kr-publish', 'icon' => '<i data-lucide="check"></i>', 'attributes' => ['type' => 'button', 'data-id' => (int)$item['id']]];
 }
-if (!empty($permissions['publish']) && $item['status'] === 'published') {
+if (!empty($permissions['publish']) && $canEdit && $item['status'] === 'published') {
     $headerActions[] = ['label' => 'Archive', 'type' => 'button', 'class' => 'forma-button forma-button-v1 kr-archive', 'icon' => '<i data-lucide="archive"></i>', 'attributes' => ['type' => 'button', 'data-id' => (int)$item['id']]];
 }
 echo getContentHeader('Preview Knowledge Item', [['label' => 'Knowledge Repository', 'url' => 'index.php?r=adm/knowledgerepo/show'], ['label' => 'Preview Knowledge Item', 'url' => 'index.php?r=adm/knowledgerepo/view&id=' . (int)$item['id']]], 'This is how this knowledge item will appear to users.', $headerActions);
@@ -15,6 +16,9 @@ $typeLabels = ['product' => 'Product', 'policy' => 'Policy', 'sop' => 'SOP', 'fa
 $typeIcons = ['product' => 'boxes', 'policy' => 'file-text', 'sop' => 'clipboard-list', 'faq' => 'circle-help', 'general' => 'file'];
 $isAdminPreview = true;
 ?>
+<?php if (!$canEdit) : ?>
+<div class="kr-managed-notice" role="note"><i data-lucide="globe"></i><span>This is Global Knowledge, managed by the platform administrator. You can read and reference it, but not change it.</span></div>
+<?php endif; ?>
 <div class="kr-preview-layout">
     <main class="kr-preview-main"><?php include __DIR__ . '/partials/_knowledge_article.php'; ?></main>
     <aside class="kr-preview-sidebar">
@@ -27,6 +31,10 @@ $isAdminPreview = true;
             <div class="kr-preview-info-row"><span>Status</span><strong><span
                             class="kr-preview-status kr-preview-status--<?= $krEscape($displayStatus) ?>"><?= $krEscape(ucfirst($displayStatus)) ?></span></strong>
             </div>
+<?php if (!empty($item['is_global'])) : ?>
+            <div class="kr-preview-info-row">
+                <span>Availability</span><strong><span class="kr-global-badge"><i data-lucide="globe"></i> Global</span></strong>
+            </div><?php endif; ?>
             <div class="kr-preview-info-row">
                 <span>Featured</span><strong><?= !empty($item['is_featured']) ? '<i data-lucide="star" class="kr-preview-featured"></i> Yes' : 'No' ?></strong>
             </div>

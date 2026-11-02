@@ -214,6 +214,17 @@ class DashboardAdm extends Model
      *
      * @return array
      */
+    /**
+     * Scope a PeopleDataRetriever to the current tenant, the same way getTenantQuery() scopes the other widgets.
+     */
+    private function applyTenantScope(PeopleDataRetriever $data)
+    {
+        $tenantWhere = trim(preg_replace('/^\s*AND\s+/i', '', getTenantQuery('%adm_user')));
+        if ($tenantWhere !== '') {
+            $data->addCustomFilter('', $tenantWhere);
+        }
+    }
+
     public function getUsersStats($stats_required = false, $arr_users = false)
     {
         $aclManager = \Tangerine365\lib\Tangerine365::getAclManager();;
@@ -226,9 +237,11 @@ class DashboardAdm extends Model
 
         $data = new PeopleDataRetriever($GLOBALS['dbConn'], $GLOBALS['prefix_fw']);
 
-        if (!empty($this->users_filter)) {
+        // false = unrestricted; an empty list means the admin manages nobody, not everybody
+        if ($this->users_filter !== false) {
             $data->setUserFilter($this->users_filter);
         }
+        $this->applyTenantScope($data);
 
         if (isset($stats_required['all'])) {
             $users['all'] = $data->getTotalRows();
@@ -308,6 +321,7 @@ class DashboardAdm extends Model
         if ($this->users_filter !== false) {
             $data->setUserFilter($this->users_filter);
         }
+        $this->applyTenantScope($data);
 
         $data->addFieldFilter('userid', 'Anonymous', '<>');
         $total = (int)$data->getTotalRows();
@@ -385,20 +399,46 @@ class DashboardAdm extends Model
         return $users;
     }
 
+    /**
+     * Courses ranked by access rate: distinct enrolled students who entered the course / enrolled students.
+     *
+     * Enrolled follows CourseAlms::getCoursesStudentsNumber(): students (level 3), not waiting for
+     * approval, status >= 0 (excludes waiting list / to-confirm). Accessed = enrolled students with at
+     * least one learning_tracksession row for the course, so repeat entries and non-enrolled users never count.
+     */
     public function getTopCourses($limit = 5)
     {
-        $query = 'SELECT c.idCourse, c.name, COUNT(ts.idCourse) AS accesses
+        // tracksession has no (idCourse, idUser) index: reduce it to distinct pairs in one pass, not a per-row EXISTS.
+        $enrolled = 'SELECT cu.idCourse,
+                COUNT(DISTINCT cu.idUser) AS enrolled_users,
+                COUNT(DISTINCT ts.idUser) AS accessed_users
+            FROM %lms_courseuser cu
+            LEFT JOIN (SELECT DISTINCT idCourse, idUser FROM %lms_tracksession) ts
+                ON ts.idCourse = cu.idCourse AND ts.idUser = cu.idUser
+            WHERE cu.level = 3 AND cu.waiting = 0 AND COALESCE(cu.status, 0) >= 0';
+        $enrolled .= getTenantQuery('%lms_courseuser', 'cu');
+        $enrolled = $this->appendDashboardScope($enrolled, 'cu.idUser', 'cu.idCourse');
+        $enrolled .= ' GROUP BY cu.idCourse';
+
+        $rate = 'CASE WHEN COALESCE(s.enrolled_users, 0) = 0 THEN 0 ELSE s.accessed_users * 100.0 / s.enrolled_users END';
+        $query = 'SELECT c.idCourse, c.code, c.name,
+                COALESCE(s.enrolled_users, 0) AS enrolled_users,
+                COALESCE(s.accessed_users, 0) AS accessed_users
             FROM %lms_course c
-            LEFT JOIN %lms_tracksession ts ON ts.idCourse = c.idCourse
+            LEFT JOIN (' . $enrolled . ') s ON s.idCourse = c.idCourse
             WHERE 1=1';
         $query .= getTenantQuery('%lms_course', 'c');
-        $query = $this->appendDashboardScope($query, 'ts.idUser', 'c.idCourse');
-        $query .= ' GROUP BY c.idCourse, c.name ORDER BY accesses DESC, c.name ASC';
+        $query = $this->appendDashboardScope($query, null, 'c.idCourse');
+        $query .= ' ORDER BY ' . $rate . ' DESC, accessed_users DESC, enrolled_users DESC, c.name ASC';
 
         $result = sql_limit_query($query, 0, (int)$limit);
         $courses = [];
         while ($row = $this->db->fetch_assoc($result)) {
-            $row['accesses'] = (int)$row['accesses'];
+            $row['enrolled_users'] = (int)$row['enrolled_users'];
+            $row['accessed_users'] = (int)$row['accessed_users'];
+            $row['access_rate'] = $row['enrolled_users'] > 0
+                ? round($row['accessed_users'] / $row['enrolled_users'] * 100, 1)
+                : 0.0;
             $courses[] = $row;
         }
 
@@ -408,6 +448,55 @@ class DashboardAdm extends Model
     /**
      * Safe, high-level deployment information for the administrator dashboard.
      */
+    /**
+     * What a tenant admin sees instead of the platform's System Information: their own organization.
+     * Null when the tenant has no domain configuration.
+     */
+    public function getTenantInformation(int $tenantId): ?array
+    {
+        $res = sql_query('SELECT title, domain, orgCode, created_at, is_active FROM core_domain_configs WHERE orgId = ' . $tenantId);
+        $row = $res ? sql_fetch_assoc($res) : false;
+        if (!$row) {
+            return null;
+        }
+
+        $tenant = \TenantContext::getTenantByOrgId($tenantId);
+
+        $res = sql_query("SELECT COUNT(*) FROM core_user WHERE tenant_id = " . $tenantId . " AND valid = 1 AND userid <> '/Anonymous'");
+        $users = $res ? (int) sql_fetch_row($res)[0] : 0;
+
+        // tenants provisioned through the API (1Gov) have no subscription: only show a plan when there is one
+        $plan = null;
+        $usersLimit = null;
+        $now = date('Y-m-d H:i:s');
+        $res = sql_query("SELECT p.name, p.active_users_limit, s.end_date, s.is_trial
+            FROM core_tenant_subscriptions s
+            JOIN core_subscription_packages p ON p.id = s.package_id
+            WHERE s.tenant_id = " . $tenantId . " AND s.status = 'active' AND (s.end_date IS NULL OR s.end_date > '" . $now . "')
+            ORDER BY s.id DESC");
+        $subscription = $res ? sql_fetch_assoc($res) : false;
+        if ($subscription) {
+            $plan = [
+                'name' => $subscription['name'],
+                'ends' => $subscription['end_date'],
+                'trial' => (bool) $subscription['is_trial'],
+            ];
+            $usersLimit = (int) $subscription['active_users_limit'] > 0 ? (int) $subscription['active_users_limit'] : null;
+        }
+
+        return [
+            'name' => $row['title'],
+            'code' => $row['orgCode'],
+            'domain' => $row['domain'],
+            'url' => $tenant['tenant_url'] ?? '',
+            'active' => (int) $row['is_active'] === 1,
+            'since' => $row['created_at'],
+            'users' => $users,
+            'users_limit' => $usersLimit,
+            'plan' => $plan,
+        ];
+    }
+
     public function getSystemInformation()
     {
         $environment = strtolower(trim((string) EnvUtil::getEnv('APP_ENV')));
@@ -445,12 +534,22 @@ class DashboardAdm extends Model
         $activeTenants = null;
         if ($cloud) {
             $now = date('Y-m-d H:i:s');
-            $query = "SELECT COUNT(DISTINCT s.tenant_id)
-                FROM core_tenant_subscriptions s
-                JOIN core_domain_configs d ON d.orgId = s.tenant_id
-                WHERE s.status = 'active'
-                    AND d.is_active = 1
-                    AND (s.end_date IS NULL OR s.end_date > '" . $now . "')";
+            // A tenant is active when its domain is active and it either has a live subscription or none at all:
+            // tenants provisioned through the API (1Gov) never get a subscription row, so requiring one counted none of them.
+            // A tenant whose subscriptions are all expired or not active is not counted.
+            $query = "SELECT COUNT(DISTINCT d.orgId)
+                FROM core_domain_configs d
+                WHERE d.is_active = 1
+                    AND d.orgId IS NOT NULL AND d.orgId <> 0
+                    AND (
+                        NOT EXISTS (SELECT 1 FROM core_tenant_subscriptions s WHERE s.tenant_id = d.orgId)
+                        OR EXISTS (
+                            SELECT 1 FROM core_tenant_subscriptions s
+                            WHERE s.tenant_id = d.orgId
+                                AND s.status = 'active'
+                                AND (s.end_date IS NULL OR s.end_date > '" . $now . "')
+                        )
+                    )";
             list($activeTenants) = $this->db->fetch_row(sql_query($query));
             $activeTenants = (int) $activeTenants;
         }
@@ -474,18 +573,18 @@ class DashboardAdm extends Model
         //extract subscriptions for the last three months
         for ($i = 0; $i < 3; ++$i) {
             $date = date('Y-m', strtotime('-' . $i . ' months'));
-            $query = "SELECT COUNT(*) FROM %lms_courseuser WHERE date_inscr > '" . $date . "-01' AND date_inscr < '" . $date . "-28'";
+            $query = "SELECT COUNT(*) FROM %lms_courseuser WHERE date_inscr > '" . $date . "-01' AND date_inscr < '" . $date . "-28'" . getTenantQuery('%lms_courseuser');
             if ($this->user_level != ADMIN_GROUP_GODADMIN) {
                 if ($this->users_filter !== false) {
                     if (empty($this->users_filter)) {
-                        $query .= ' AND 0 ';
+                        $query .= ' AND 1 = 0 ';
                     } else {
                         $query .= ' AND idUser IN (' . implode(',', $this->users_filter) . ') ';
                     }
                 }
                 if ($this->courses_filter !== false) {
                     if (empty($this->courses_filter)) {
-                        $query .= ' AND 0 ';
+                        $query .= ' AND 1 = 0 ';
                     } else {
                         $query .= ' AND idCourse IN (' . implode(',', $this->courses_filter) . ')';
                     }
@@ -512,23 +611,25 @@ class DashboardAdm extends Model
 
         $query = 'SELECT MAX(enterTime) FROM %lms_tracksession '
             . " WHERE enterTime>'" . $last_date . " 00:00:00' "
-            . " AND enterTime<='" . $today . " 23:59:59' GROUP BY idUser";
+            . " AND enterTime<='" . $today . " 23:59:59'";
         if ($this->user_level != ADMIN_GROUP_GODADMIN) {
             if ($this->users_filter !== false) {
                 if (empty($this->users_filter)) {
-                    $query .= ' AND 0 ';
+                    $query .= ' AND 1 = 0 ';
                 } else {
                     $query .= ' AND idUser IN (' . implode(',', $this->users_filter) . ') ';
                 }
             }
             if ($this->courses_filter !== false) {
                 if (empty($this->courses_filter)) {
-                    $query .= ' AND 0 ';
+                    $query .= ' AND 1 = 0 ';
                 } else {
                     $query .= ' AND idCourse IN (' . implode(',', $this->courses_filter) . ')';
                 }
             }
         }
+        // the conditions above belong before GROUP BY
+        $query .= ' GROUP BY idUser';
         $res = sql_query($query);
         while (list($last_access) = $this->db->fetch_row($res)) {
             $date = date('Y-m-d', strtotime($last_access));
@@ -563,7 +664,7 @@ class DashboardAdm extends Model
         if ($this->user_level != ADMIN_GROUP_GODADMIN) {
             if ($this->users_filter !== false) {
                 if (empty($this->users_filter)) {
-                    $query .= ' AND 0 ';
+                    $query .= ' AND 1 = 0 ';
                 } else {
                     $query .= ' AND idst IN (' . implode(',', $this->users_filter) . ') ';
                 }
@@ -601,24 +702,26 @@ class DashboardAdm extends Model
 
         $query = 'SELECT MAX(enterTime) FROM %lms_tracksession '
             . " WHERE enterTime>'" . $last_date . " 00:00:00' "
-            . " AND enterTime<='" . $today . " 23:59:59' GROUP BY idUser";
+            . " AND enterTime<='" . $today . " 23:59:59'";
 
         if ($this->user_level != ADMIN_GROUP_GODADMIN) {
             if ($this->users_filter !== false) {
                 if (empty($this->users_filter)) {
-                    $query .= ' AND 0 ';
+                    $query .= ' AND 1 = 0 ';
                 } else {
                     $query .= ' AND idUser IN (' . implode(',', $this->users_filter) . ') ';
                 }
             }
             if ($this->courses_filter !== false) {
                 if (empty($this->courses_filter)) {
-                    $query .= ' AND 0 ';
+                    $query .= ' AND 1 = 0 ';
                 } else {
                     $query .= ' AND idCourse IN (' . implode(',', $this->courses_filter) . ')';
                 }
             }
         }
+        // the conditions above belong before GROUP BY
+        $query .= ' GROUP BY idUser';
         $res = sql_query($query);
 
         while (list($last_access) = $this->db->fetch_row($res)) {
@@ -660,7 +763,7 @@ class DashboardAdm extends Model
         if ($this->user_level != ADMIN_GROUP_GODADMIN) {
             if ($this->users_filter !== false) {
                 if (empty($this->users_filter)) {
-                    $query .= ' AND 0 ';
+                    $query .= ' AND 1 = 0 ';
                 } else {
                     $query .= ' AND idst IN (' . implode(',', $this->users_filter) . ') ';
                 }
@@ -705,14 +808,14 @@ class DashboardAdm extends Model
         if ($this->user_level != ADMIN_GROUP_GODADMIN) {
             if ($this->users_filter !== false) {
                 if (empty($this->users_filter)) {
-                    $query .= ' AND 0 ';
+                    $query .= ' AND 1 = 0 ';
                 } else {
                     $query .= ' AND idUser IN (' . implode(',', $this->users_filter) . ') ';
                 }
             }
             if ($this->courses_filter !== false) {
                 if (empty($this->courses_filter)) {
-                    $query .= ' AND 0 ';
+                    $query .= ' AND 1 = 0 ';
                 } else {
                     $query .= ' AND idCourse IN (' . implode(',', $this->courses_filter) . ')';
                 }
@@ -751,14 +854,14 @@ class DashboardAdm extends Model
         if ($this->user_level != ADMIN_GROUP_GODADMIN) {
             if ($this->users_filter !== false) {
                 if (empty($this->users_filter)) {
-                    $query .= ' AND 0 ';
+                    $query .= ' AND 1 = 0 ';
                 } else {
                     $query .= ' AND idUser IN (' . implode(',', $this->users_filter) . ') ';
                 }
             }
             if ($this->courses_filter !== false) {
                 if (empty($this->courses_filter)) {
-                    $query .= ' AND 0 ';
+                    $query .= ' AND 1 = 0 ';
                 } else {
                     $query .= ' AND idCourse IN (' . implode(',', $this->courses_filter) . ')';
                 }
@@ -797,14 +900,14 @@ class DashboardAdm extends Model
         if ($this->user_level != ADMIN_GROUP_GODADMIN) {
             if ($this->users_filter !== false) {
                 if (empty($this->users_filter)) {
-                    $query .= ' AND 0 ';
+                    $query .= ' AND 1 = 0 ';
                 } else {
                     $query .= ' AND idUser IN (' . implode(',', $this->users_filter) . ') ';
                 }
             }
             if ($this->courses_filter !== false) {
                 if (empty($this->courses_filter)) {
-                    $query .= ' AND 0 ';
+                    $query .= ' AND 1 = 0 ';
                 } else {
                     $query .= ' AND idCourse IN (' . implode(',', $this->courses_filter) . ')';
                 }
@@ -845,14 +948,14 @@ class DashboardAdm extends Model
         if ($this->user_level != ADMIN_GROUP_GODADMIN) {
             if ($this->users_filter !== false) {
                 if (empty($this->users_filter)) {
-                    $query .= ' AND 0 ';
+                    $query .= ' AND 1 = 0 ';
                 } else {
                     $query .= ' AND idUser IN (' . implode(',', $this->users_filter) . ') ';
                 }
             }
             if ($this->courses_filter !== false) {
                 if (empty($this->courses_filter)) {
-                    $query .= ' AND 0 ';
+                    $query .= ' AND 1 = 0 ';
                 } else {
                     $query .= ' AND idCourse IN (' . implode(',', $this->courses_filter) . ')';
                 }
@@ -898,14 +1001,14 @@ class DashboardAdm extends Model
         if ($this->user_level != ADMIN_GROUP_GODADMIN) {
             if ($this->users_filter !== false) {
                 if (empty($this->users_filter)) {
-                    $query .= ' AND 0 ';
+                    $query .= ' AND 1 = 0 ';
                 } else {
                     $query .= ' AND idUser IN (' . implode(',', $this->users_filter) . ') ';
                 }
             }
             if ($this->courses_filter !== false) {
                 if (empty($this->courses_filter)) {
-                    $query .= ' AND 0 ';
+                    $query .= ' AND 1 = 0 ';
                 } else {
                     $query .= ' AND idCourse IN (' . implode(',', $this->courses_filter) . ')';
                 }
@@ -951,14 +1054,14 @@ class DashboardAdm extends Model
         if ($this->user_level != ADMIN_GROUP_GODADMIN) {
             if ($this->users_filter !== false) {
                 if (empty($this->users_filter)) {
-                    $query .= ' AND 0 ';
+                    $query .= ' AND 1 = 0 ';
                 } else {
                     $query .= ' AND idUser IN (' . implode(',', $this->users_filter) . ') ';
                 }
             }
             if ($this->courses_filter !== false) {
                 if (empty($this->courses_filter)) {
-                    $query .= ' AND 0 ';
+                    $query .= ' AND 1 = 0 ';
                 } else {
                     $query .= ' AND idCourse IN (' . implode(',', $this->courses_filter) . ')';
                 }

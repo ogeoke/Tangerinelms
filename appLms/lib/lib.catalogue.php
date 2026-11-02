@@ -174,7 +174,7 @@ class Selector_Catalogue
 
             if (!$all_courses) {
                 if (empty($admin_courses['catalogue'])) {
-                    $query_catalogue .= ' AND 0 ';
+                    $query_catalogue .= ' AND 1 = 0 ';
                 } else {
                     $query_catalogue .= ' AND c.idCatalogue IN (0,' . implode(',', $admin_courses['catalogue']) . ') ';
                 }

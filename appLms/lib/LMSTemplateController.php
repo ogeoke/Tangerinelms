@@ -76,7 +76,7 @@ final class LMSTemplateController extends TemplateController
     $fullMenu = array_merge($menu, $otherMenu);
 
     $this->render('menu', 'main-menu', [
-      'user' => $this->model->getUser(), 'menu' => $this->model->getMenu(), 'otherMenu' =>$this->model->getOtherMenu(), 'currentPage' => $this->model->getCurrentPage(), 'perm_certificate' => $ma->currentCanAccessObj('mo_7'), 'notGeneratedCertificates' => $this->notGeneratedCertificates(),  'adminRoles' => [ADMIN_GROUP_GODADMIN, ADMIN_GROUP_ADMIN],
+      'user' => $this->model->getUser(), 'menu' => $menu, 'otherMenu' => $otherMenu, 'currentPage' => $this->model->getCurrentPage(), 'perm_certificate' => $ma->currentCanAccessObj('mo_7'), 'notGeneratedCertificates' => $this->notGeneratedCertificates(),  'adminRoles' => [ADMIN_GROUP_GODADMIN, ADMIN_GROUP_ADMIN],
     ]);
   }
 
@@ -98,9 +98,12 @@ final class LMSTemplateController extends TemplateController
   private function showHelpDesk()
   {
     // Temporary solution before helpdesk refactoring.
+    $user = $this->model->getUser();
+    $userDetails = $this->model->getUserDetails();
+    $username = \Tangerine365\lib\Tangerine365::getAclManager()->relativeId($userDetails[ACL_INFO_USERID]);
 
     $this->render('helpdesk_modal', 'helpdesk', [
-      'user' => $this->model->getUser(), 'userDetails' => $this->model->getUserDetails(), 'helpDeskEmail' => $this->model->getHelpDeskEmail(), 'currentPage' => $this->model->getCurrentPage(), 'email' => $this->model->getUserDetails()[ACL_INFO_EMAIL],
+      'user' => $user, 'username' => $username, 'userDetails' => $userDetails, 'helpDeskEmail' => $this->model->getHelpDeskEmail(), 'currentPage' => $this->model->getCurrentPage(), 'email' => $userDetails[ACL_INFO_EMAIL],
     ]);
   }
 

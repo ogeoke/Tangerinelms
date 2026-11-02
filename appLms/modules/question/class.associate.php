@@ -67,8 +67,8 @@ class Associate_Question extends Question
                     $isCorrect      = isset($id_assigned[$elemAsso]) ? (int)$id_assigned[$elemAsso] : 0;
                     $answerText     = sanitizeData(base64_decode($val_a));
                     $commentText    = isset($_POST['comment'][$i]) ? sanitizeData($_POST['comment'][$i]) : '';
-                    $scoreCorrect   = isset($_POST['score_correct'][$i]) ? $this->_checkScore($_POST['score_correct'][$i]) : '1.0';
-                    $scoreIncorrect = isset($_POST['score_incorrect'][$i]) ? $this->_checkScore($_POST['score_incorrect'][$i]) : '0.0';
+                    $scoreCorrect   = isset($_POST['score_correct'][$i]) ? (float) $this->_checkScore($_POST['score_correct'][$i]) : '1.0';
+                    $scoreIncorrect = isset($_POST['score_incorrect'][$i]) ? (float) $this->_checkScore($_POST['score_incorrect'][$i]) : '0.0';
 
                     $insertAnswer = "
                         INSERT INTO {$GLOBALS['prefix_lms']}_testquestanswer
@@ -95,6 +95,7 @@ class Associate_Question extends Question
                 }
             }
 
+            $this->auditQuestion('Test Question Creation', 'Question added to test', 'learning_object.question_created', $idQuest, $idTest);
             if (isset($_POST['save_and_add_another'])) {
                 Util::jump_to('index.php?modname=question&op=create&type_quest=' . $this->getQuestionType() . '&idTest=' . (int)$idTest . '&back_test=' . $url_encode);
             } else {
@@ -356,8 +357,8 @@ class Associate_Question extends Question
                     $content = base64_decode($val_a);
                     $elem_asso = isset($_POST['associate_b'][$i]) ? (int)$_POST['associate_b'][$i] : 0;
                     $comment = isset($_POST['comment'][$i]) ? sanitizeData($_POST['comment'][$i]) : '';
-                    $score_correct = isset($_POST['score_correct'][$i]) ? $this->_checkScore($_POST['score_correct'][$i]) : '1.0';
-                    $score_incorrect = isset($_POST['score_incorrect'][$i]) ? $this->_checkScore($_POST['score_incorrect'][$i]) : '0.0';
+                    $score_correct = isset($_POST['score_correct'][$i]) ? (float) $this->_checkScore($_POST['score_correct'][$i]) : '1.0';
+                    $score_incorrect = isset($_POST['score_incorrect'][$i]) ? (float) $this->_checkScore($_POST['score_incorrect'][$i]) : '0.0';
                     $matched_b_id = isset($id_assigned[$elem_asso]) ? (int)$id_assigned[$elem_asso] : 0;
 
                     if ($content != '') {
@@ -408,6 +409,7 @@ class Associate_Question extends Question
                 }
             }
 
+            $this->auditQuestion('Test Question Update', 'Question updated', 'learning_object.question_updated', $this->id);
             if (isset($_POST['save_and_add_another'])) {
                 list($idTest) = sql_fetch_row(sql_query('SELECT idTest FROM ' . $GLOBALS['prefix_lms'] . "_testquest WHERE idQuest = '" . (int)$this->id . "'"));
                 Util::jump_to('index.php?modname=question&op=create&type_quest=' . $this->getQuestionType() . '&idTest=' . (int)$idTest . '&back_test=' . $url_encode);

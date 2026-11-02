@@ -195,6 +195,15 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
                 }
                 // Save fields
                 $extra_field->storeFieldsForUser(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
+                if (!empty($add_groups) || !empty($del_groups)) {
+                    \Tangerine365\lib\Audit\AuditLog::record('User Group Membership Change', [
+                        'summary' => 'User changed their own group memberships',
+                        'event_type' => 'group.membership_changed',
+                        'category' => 'group',
+                        'resource' => \Tangerine365\lib\Audit\AuditLog::user(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt()),
+                        'context' => ['Groups joined / requested' => count($add_groups), 'Groups left' => count($del_groups)],
+                    ]);
+                }
                 Util::jump_to('index.php?modname=mygroup&amp;op=group');
             }
         }

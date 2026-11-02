@@ -221,6 +221,18 @@ abstract class Tangerine365Plugin
     }
 
     /**
+     * Add a menu visible to every user, including tenant and 1Gov users (see CoreMenu::addGlobalMenu()).
+     * Idempotent: call it from install() and update() so existing menus get their role corrected too.
+     * $menuUnder needs moduleName, defaultName, associatedToken and mvcPath.
+     *
+     * @return int|false
+     */
+    public static function addGlobalMenu($menu, $menuUnder)
+    {
+        return CoreMenu::addGlobalMenu($menu, $menuUnder, self::getID());
+    }
+
+    /**
      * Add menu item in admin area using plug-in ID reference.
      *
      * @deprecated

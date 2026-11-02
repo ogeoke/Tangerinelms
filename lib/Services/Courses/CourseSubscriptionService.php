@@ -365,7 +365,7 @@ class CourseSubscriptionService implements Accessible
     }
 
 
-    private function setResponse(string $result, $messages = [], string $backUrl = null, string $view = null) : array {
+    private function setResponse(string $result, $messages = [], ?string $backUrl = null, ?string $view = null) : array {
 
         $this->response['result'] = $result;
         $this->response['messages'] = $messages;

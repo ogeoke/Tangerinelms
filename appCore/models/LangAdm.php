@@ -915,7 +915,7 @@ class LangAdm extends Model
             if ($dateObj !== false) {
                 $dt = "'".$save_date."'";
             } else {
-                $dt = "date_format('" . $save_date . "','%Y-%m-%d %H:%i:%s')";
+                $dt = "'" . $save_date . "'";
             }
         }
 
@@ -946,7 +946,7 @@ class LangAdm extends Model
         if (empty($save_date)) {
             $dt = "NOW()";
         } else {
-            $dt = "date_format('" . $save_date . "','%Y-%m-%d %H:%i:%s')";
+            $dt = "'" . $save_date . "'";
         }
 
         $query =

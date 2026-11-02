@@ -16,6 +16,7 @@ class SchedulerAdmController extends AdmController
 
     public function init()
     {
+        $this->requireGodAdmin();
         $this->model = new SchedulerAdm();
     }
 
@@ -148,7 +149,16 @@ class SchedulerAdmController extends AdmController
             }
         }
 
+        $auditOld = $this->model->getTaskById($taskId) ?: [];
         if ($this->model->updateTask($taskId, $enabled, $intervalMinutes)) {
+            $auditNew = ['enabled' => $enabled, 'interval_minutes' => $intervalMinutes];
+            \Tangerine365\lib\Audit\AuditLog::record('Scheduler Task Update', [
+                'summary' => 'Scheduler task configuration updated',
+                'event_type' => 'scheduler_task.updated',
+                'category' => 'settings',
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('scheduler_task', $taskId, $auditOld['task_name'] ?? null, ['label' => 'Scheduler Task']),
+                'changes' => \Tangerine365\lib\Audit\AuditLog::diff(array_intersect_key($auditOld, $auditNew), $auditNew, ['labels' => ['enabled' => 'Enabled', 'interval_minutes' => 'Interval (minutes)']]),
+            ]);
             Util::jump_to('index.php?r=adm/scheduler/show&msg=task_updated');
         } else {
             Util::jump_to('index.php?r=adm/scheduler/show&msg=error');
@@ -172,6 +182,12 @@ class SchedulerAdmController extends AdmController
 
         if ($this->model->toggleTask($taskId)) {
             $task = $this->model->getTaskById($taskId);
+            \Tangerine365\lib\Audit\AuditLog::record($task['enabled'] ? 'Scheduler Task Enabled' : 'Scheduler Task Disabled', [
+                'summary' => $task['enabled'] ? 'Scheduler task enabled' : 'Scheduler task disabled',
+                'event_type' => 'scheduler_task.updated',
+                'category' => 'settings',
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('scheduler_task', $taskId, $task['task_name'] ?? null, ['label' => 'Scheduler Task']),
+            ]);
             die(json_encode([
                 'success' => true,
                 'enabled' => (bool)$task['enabled'],
@@ -200,6 +216,12 @@ class SchedulerAdmController extends AdmController
         }
 
         if ($this->model->resetAllTasks()) {
+            \Tangerine365\lib\Audit\AuditLog::record('Scheduler Tasks Reset', [
+                'summary' => 'All scheduler tasks reset to default configuration',
+                'event_type' => 'scheduler_task.updated',
+                'category' => 'settings',
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('scheduler_task', null, 'All scheduler tasks', ['label' => 'Scheduler Task']),
+            ]);
             Util::jump_to('index.php?r=adm/scheduler/show&msg=task_reset');
         } else {
             Util::jump_to('index.php?r=adm/scheduler/show&msg=error');

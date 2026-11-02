@@ -194,7 +194,8 @@ class Selector_Course
         $query_course = '
 		FROM %lms_course AS c
 		WHERE ' . ($with_assesment ? '1' : "c.course_type <> 'assessment'") .
-            ' AND c.idCategory IN ( ' . (!$this->filter['course_flat'] ? $category_selected : implode(',', $id_categories)) . ' )';
+            ' AND c.idCategory IN ( ' . (!$this->filter['course_flat'] ? $category_selected : implode(',', $id_categories)) . ' )'
+            . getTenantQuery('%lms_course', 'c');
         if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
             $all_courses = false;
 
@@ -249,7 +250,7 @@ class Selector_Course
 
             if (!$all_courses) {
                 if (empty($admin_courses['course'])) {
-                    $query_course .= ' AND 0 ';
+                    $query_course .= ' AND 1 = 0 ';
                 } else {
                     $query_course .= ' AND c.idCourse IN (' . implode(',', $admin_courses['course']) . ') ';
                 }
@@ -2202,11 +2203,28 @@ class Man_CourseUser
         $counter = 0;
         $subs = $this->getUserSubscriptionsInfo($id_user);
 
+        $auditEnrollment = function ($idCourse, $ok, $summary, $reason = '') use ($id_user) {
+            \Tangerine365\lib\Audit\AuditLog::record('Subscribe User to a course', [
+                'summary' => $summary,
+                'event_type' => 'enrollment.created',
+                'category' => 'enrollment',
+                'result' => $ok ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+                'resource' => $idCourse ? \Tangerine365\lib\Audit\AuditLog::course((int) $idCourse) : \Tangerine365\lib\Audit\AuditLog::resource('course', null, null),
+                'related' => [\Tangerine365\lib\Audit\AuditLog::user((int) $id_user)],
+                'related_label' => 'User',
+                'context' => array_filter(['Source' => 'Course autoregistration code', 'Reason' => $reason]),
+            ]);
+        };
+
         if ($result_course_count == false || $result_course_count == 0) {
+            $auditEnrollment(0, false, 'Course autoregistration code not valid', 'Invalid code');
+
             return 0;
         }
         // return -2 if course subscription is not allowed
         if ($result_course_active == false || $result_course_active == 0) {
+            $auditEnrollment(0, false, 'Course autoregistration code rejected (subscription not allowed)', 'Subscription not allowed');
+
             return -2;
         }
         while (list($idCourse) = sql_fetch_row($result_course)) {
@@ -2215,9 +2233,12 @@ class Man_CourseUser
                 if ($result) {
                     ++$counter;
                 }
+                $auditEnrollment($idCourse, (bool) $result, $result ? 'User enrolled in course with autoregistration code' : 'User could not be enrolled with autoregistration code');
             }
         }
         if (($result_course_count != 0 && $result_course_count !==false) && ($counter == 0)) {
+            $auditEnrollment(0, false, 'Course autoregistration code rejected (already enrolled)', 'Already enrolled');
+
             return -1;
         }
 
@@ -2346,6 +2367,16 @@ class Tangerine365Course
         }
 
         $this->course_info['course_vote'] = $this->course_info['course_vote'] + $score;
+
+        \Tangerine365\lib\Audit\AuditLog::record('Course Rating', [
+            'summary' => 'User rated the course',
+            'event_type' => 'learner.course_rated',
+            'category' => 'learner',
+            'resource' => \Tangerine365\lib\Audit\AuditLog::course((int) $this->id_course, is_array($this->course_info) ? $this->course_info : []),
+            'related' => [\Tangerine365\lib\Audit\AuditLog::user((int) $id_user)],
+            'related_label' => 'User',
+            'context' => ['Rating' => $user_score_to_save],
+        ]);
 
         return $this->course_info['course_vote'];
     }

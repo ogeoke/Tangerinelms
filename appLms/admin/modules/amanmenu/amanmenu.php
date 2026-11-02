@@ -30,6 +30,21 @@ require_once _lms_ . '/lib/lib.manmenu.php';
 /**
  * User interface functions.
  */
+/**
+ * Audit event for a custom course menu change.
+ */
+function amanmenuAudit($action, $summary, $eventType, $type, $id, $name, $ok = true, array $context = [])
+{
+    \Tangerine365\lib\Audit\AuditLog::record($action, [
+        'summary' => $ok ? $summary : $summary . ' (operation failed)',
+        'event_type' => $eventType,
+        'category' => 'course',
+        'result' => $ok ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+        'resource' => \Tangerine365\lib\Audit\AuditLog::resource($type, $id, $name),
+        'context' => array_filter($context),
+    ]);
+}
+
 function mancustom()
 {
     checkPerm('view');
@@ -289,6 +304,7 @@ function savecustom()
             }
         }
     }
+    amanmenuAudit(isset($_POST['id_custom']) ? 'Course Menu Edit' : 'Course Menu Creation', isset($_POST['id_custom']) ? 'Custom course menu updated' : 'Custom course menu created', isset($_POST['id_custom']) ? 'course_menu.updated' : 'course_menu.created', 'course_menu', $id_custom, stripslashes((string) $title), (bool) $re, ['Copied from menu ID' => !isset($_POST['id_custom']) && !empty($_POST['from_custom']) ? (int) $_POST['from_custom'] : '']);
     Util::jump_to('index.php?modname=amanmenu&op=mancustom&of_platform=lms&result=' . ($re ? 1 : 0));
 }
 
@@ -307,6 +323,7 @@ function delcustom()
 
     if (Tangerine365\lib\Get::req('confirm', DOTY_INT, 0) == 1) {
         $re = true;
+        list($deleted_menu_title) = sql_fetch_row(sql_query('SELECT title FROM ' . $GLOBALS['prefix_lms'] . "_menucustom WHERE idCustom = '" . $id_custom . "'")); // read before it is deleted
         $re_modules = sql_query('
 		SELECT idModule, idMain
 		FROM ' . $GLOBALS['prefix_lms'] . "_menucustom_under
@@ -338,6 +355,7 @@ function delcustom()
         $re = sql_query('
 		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_menucustom
 		WHERE idCustom = '" . $id_custom . "'");
+        amanmenuAudit('Course Menu Deletion', 'Custom course menu deleted', 'course_menu.deleted', 'course_menu', $id_custom, $deleted_menu_title, (bool) $re);
 
         Util::jump_to('index.php?modname=amanmenu&op=mancustom&of_platform=lms&result=' . ($re ? 1 : 0));
     }
@@ -552,6 +570,7 @@ function savemenuvoice()
 		SET name = '" . $name . "',
 			image = '" . $image . "'
 		WHERE idMain = '" . $id_main . "'");
+        amanmenuAudit('Course Menu Section Edit', 'Course menu section updated', 'course_menu.section_updated', 'course_menu_section', $id_main, stripslashes((string) $name), (bool) $re);
 
         Util::jump_to('index.php?modname=amanmenu&of_platform=lms&op=manmenu&id_main=' . $_POST['id_main'] . '&result=' . ($re ? 1 : 0));
     } elseif (isset($_POST['id_custom'])) {
@@ -572,6 +591,7 @@ function savemenuvoice()
 		INSERT INTO ' . $GLOBALS['prefix_lms'] . "_menucustom_main
 		( idCustom, name, image, sequence ) VALUES
 		( '" . $id_custom . "', '" . $name . "', '" . $image . "', '" . $seq . "' )");
+        amanmenuAudit('Course Menu Section Creation', 'Course menu section created', 'course_menu.section_created', 'course_menu_section', null, stripslashes((string) $name), (bool) $re, ['Course menu ID' => $id_custom]);
 
         Util::jump_to('index.php?modname=amanmenu&of_platform=lms&op=manmenu&id_custom=' . $id_custom . '&result=' . ($re ? 1 : 0));
     }
@@ -618,6 +638,7 @@ function delmenuvoice()
         $re = sql_query('
 		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_menucustom_main
 		WHERE idMain = '" . $id_main . "'");
+        amanmenuAudit('Course Menu Section Deletion', 'Course menu section deleted', 'course_menu.section_deleted', 'course_menu_section', $id_main, $name_db, (bool) $re, ['Course menu ID' => $id_custom]);
         Util::jump_to('index.php?modname=amanmenu&of_platform=lms&op=manmenu&id_custom=' . $id_custom . '&result=' . ($re ? 1 : 0));
     }
 }
@@ -653,6 +674,7 @@ function movemenuvoice($direction)
 		SET sequence = '" . ($seq + 1) . "'
 		WHERE idMain = '$id_main'");
     }
+    amanmenuAudit('Course Menu Order Change', 'Course menu section moved ' . ($direction == 'up' ? 'up' : 'down'), 'course_menu.reordered', 'course_menu_section', $id_main, null, true, ['Course menu ID' => $id_custom]);
     Util::jump_to('index.php?modname=amanmenu&of_platform=lms&op=manmenu&id_main=' . $id_main);
 }
 
@@ -676,6 +698,7 @@ function fixmenuvoice()
 		SET sequence = '" . ($i++) . "'
 		WHERE idMain = '$id'");
     }
+    amanmenuAudit('Course Menu Order Change', 'Course menu sections renumbered', 'course_menu.reordered', 'course_menu', $id_custom, null);
     Util::jump_to('index.php?modname=amanmenu&of_platform=lms&op=manmenu&id_custom=' . $id_custom);
 }
 
@@ -1082,6 +1105,11 @@ function upmodule()
 		( idCustom, idMain, idModule, sequence, my_name ) VALUES
 		( '" . $id_custom . "', '" . $new_id_main . "', '" . $id_module . "', '" . $seq . "', '" . $my_name . "' ) ");
     }
+    $permission_changes = 0;
+    foreach ($levels as $lv => $name_level) {
+        $permission_changes += count($perm_to_add_idst[$lv] ?? []) + count($perm_to_del_idst[$lv] ?? []);
+    }
+    amanmenuAudit('Course Menu Module Edit', isset($_POST['load']) ? 'Module of a course menu updated' : 'Module added to a course menu', isset($_POST['load']) ? 'course_menu.module_updated' : 'course_menu.module_added', 'course_menu_module', $id_module, $module_name, (bool) $re, ['Course menu ID' => $id_custom, 'Section ID' => $new_id_main, 'Level permissions changed' => $permission_changes]);
     Util::jump_to('index.php?modname=amanmenu&of_platform=lms&op=manmodule&id_main=' . $new_id_main . '&result=' . ($re ? 1 : 0));
 }
 
@@ -1140,6 +1168,7 @@ function delmodule()
 
     if (Tangerine365\lib\Get::req('confirm', DOTY_INT, 0) == 1) {
         $re = removeModule($id_module, $id_main, getIdCustomFromMain($id_main));
+        amanmenuAudit('Course Menu Module Removal', 'Module removed from a course menu', 'course_menu.module_removed', 'course_menu_module', $id_module, null, (bool) $re, ['Section ID' => $id_main]);
         Util::jump_to('index.php?modname=amanmenu&of_platform=lms&op=manmodule&id_main=' . $id_main . '&result=' . ($re ? 1 : 0));
     }
 }
@@ -1176,6 +1205,7 @@ function movemodule($direction)
 		SET sequence = '" . ($seq + 1) . "'
 		WHERE idMain = '" . $id_main . "' AND idModule = '" . $id_module . "'");
     }
+    amanmenuAudit('Course Menu Order Change', 'Course menu module moved ' . ($direction == 'up' ? 'up' : 'down'), 'course_menu.reordered', 'course_menu_module', $id_module, null, true, ['Section ID' => $id_main, 'Course menu ID' => $id_custom]);
     Util::jump_to('index.php?modname=amanmenu&of_platform=lms&op=manmodule&id_main=' . $id_main . '&id_custom=' . $id_custom);
 }
 
@@ -1200,6 +1230,7 @@ function fixmodule()
 		SET sequence = '" . ($i++) . "'
 		WHERE idModule = '$id'");
     }
+    amanmenuAudit('Course Menu Order Change', 'Course menu modules renumbered', 'course_menu.reordered', 'course_menu_section', $id_main, null, true, ['Course menu ID' => $id_custom]);
     Util::jump_to('index.php?modname=amanmenu&of_platform=lms&op=manmodule&id_main=' . $id_main . '&id_custom=' . $id_custom);
 }
 

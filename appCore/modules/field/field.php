@@ -21,6 +21,64 @@ defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
  * @author   Fabio Pirovano <fabio@docebo.com>
  */
 
+/**
+ * Audits a custom field operation. The field classes finish every operation with a redirect
+ * (Util::jump_to exits), so the event is recorded from a shutdown function once the response
+ * redirect to the "result=success" url is known.
+ */
+/**
+ * Name of a user custom field in the user language, any language as fallback (picked in PHP: portable SQL).
+ */
+function field_audit_name($id_common)
+{
+    $name = null;
+    $rs = sql_query('SELECT lang_code, translation FROM ' . $GLOBALS['prefix_fw'] . "_field WHERE id_common = '" . (int) $id_common . "'" . getTenantQuery($GLOBALS['prefix_fw'] . '_field'));
+    while ($rs && ($row = sql_fetch_assoc($rs))) {
+        if ($row['translation'] !== '' && ($name === null || $row['lang_code'] === Lang::get())) {
+            $name = $row['translation'];
+        }
+    }
+
+    return $name;
+}
+
+function field_audit_register($action, $summary, $eventType, $type_field, $id_common, $name = null)
+{
+    register_shutdown_function(function () use ($action, $summary, $eventType, $type_field, $id_common, $name) {
+        try {
+            $succeeded = false;
+            foreach (headers_list() as $header) {
+                if (stripos($header, 'Location:') === 0 && strpos($header, 'result=success') !== false) {
+                    $succeeded = true;
+                }
+            }
+            if (!$succeeded) {
+                return;
+            }
+            $idField = (int) $id_common;
+            if ($idField <= 0) {
+                // field just created: it is the most recent one of this site (the table is shared by all tenants)
+                $rs = sql_query('SELECT MAX(id_common) FROM ' . $GLOBALS['prefix_fw'] . '_field WHERE 1=1' . getTenantQuery($GLOBALS['prefix_fw'] . '_field'));
+                if ($rs && ($row = sql_fetch_row($rs))) {
+                    $idField = (int) $row[0];
+                    $name = field_audit_name($idField);
+                }
+            } elseif ($name === null) {
+                $name = field_audit_name($idField);
+            }
+            \Tangerine365\lib\Audit\AuditLog::record($action, [
+                'summary' => $summary,
+                'event_type' => $eventType,
+                'category' => 'user',
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('custom_field', $idField > 0 ? $idField : null, $name, ['label' => 'Custom Field', 'field_type' => (string) $type_field]),
+                'context' => ['Field Type' => (string) $type_field],
+            ]);
+        } catch (\Throwable $e) {
+            // auditing must never break the operation
+        }
+    });
+}
+
 // XXX: field create
 function field_create($type_field, $back)
 {
@@ -36,6 +94,9 @@ function field_create($type_field, $back)
 
     require_once \Tangerine365\lib\Tangerine365::inc($GLOBALS['where_framework'] . '/modules/field/' . $type_file);
 
+    if (!empty($_POST)) {
+        field_audit_register('Custom Field Creation', 'Custom user field created', 'custom_field.created', $type_field, 0);
+    }
     $quest_obj = new $type_class(0);
     $quest_obj->setUrl('index.php?modname=field&amp;op=manage&amp;fo=create');
     $quest_obj->create($back);
@@ -56,6 +117,9 @@ function field_edit($type_field, $id_common, $back)
 
     require_once \Tangerine365\lib\Tangerine365::inc($GLOBALS['where_framework'] . '/modules/field/' . $type_file);
 
+    if (!empty($_POST)) {
+        field_audit_register('Custom Field Edit', 'Custom user field updated', 'custom_field.updated', $type_field, $id_common);
+    }
     $quest_obj = new $type_class($id_common);
     $quest_obj->setUrl('index.php?modname=field&amp;op=manage&amp;fo=edit');
     $quest_obj->edit($back);
@@ -77,6 +141,8 @@ function field_del($type_field, $id_common, $back)
 
     require_once \Tangerine365\lib\Tangerine365::inc($GLOBALS['where_framework'] . '/modules/field/' . $type_file);
 
+    $auditName = field_audit_name($id_common);
+    field_audit_register('Custom Field Deletion', 'Custom user field deleted', 'custom_field.deleted', $type_field, $id_common, $auditName);
     $quest_obj = new $type_class($id_common);
     $quest_obj->setUrl('index.php?modname=field&amp;op=manage&amp;fo=del');
     $quest_obj->del($back);
@@ -95,6 +161,8 @@ function field_specialop($type_field, $id_common, $back)
 
     require_once \Tangerine365\lib\Tangerine365::inc($GLOBALS['where_framework'] . '/modules/field/' . $type_file);
 
+    // only audited when the operation ends with a successful redirect
+    field_audit_register('Custom Field Options Update', 'Custom user field options changed', 'custom_field.updated', $type_field, $id_common);
     $quest_obj = new $type_class($id_common);
     $quest_obj->setUrl('index.php?modname=field&amp;op=manage&amp;fo=special');
     $quest_obj->specialop($back);

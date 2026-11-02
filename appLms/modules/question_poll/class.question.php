@@ -58,6 +58,23 @@ class QuestionPoll
     }
 
     /**
+     * Audit log entry for a question added to or changed in a survey. Best effort, never alters the operation.
+     *
+     * @param int      $idQuest question identifier
+     * @param int|null $idPoll  survey identifier, looked up from the question when not known
+     */
+    protected function auditQuestion(string $action, string $summary, string $eventType, $idQuest, $idPoll = null)
+    {
+        if (!$idPoll) {
+            list($idPoll) = sql_fetch_row(sql_query('SELECT id_poll FROM %lms_pollquest WHERE id_quest = ' . (int) $idQuest));
+        }
+        list($pollTitle) = sql_fetch_row(sql_query('SELECT title FROM %lms_poll WHERE id_poll = ' . (int) $idPoll));
+        \Tangerine365\lib\Audit\AuditLog::recordLearningObject($action, $summary, $eventType, 'poll', (int) $idPoll, $pollTitle, [
+            'context' => ['Question ID' => (int) $idQuest, 'Question Type' => $this->getQuestionType()],
+        ]);
+    }
+
+    /**
      * this function return the sequence value for a new question.
      *
      * @param int $id_poll indicates the test selected

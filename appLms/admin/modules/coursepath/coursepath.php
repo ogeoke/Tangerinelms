@@ -19,6 +19,32 @@ defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
  */
 
 if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
+    /**
+     * Audit event for a curriculum (course path) change; $related lists users or courses involved.
+     */
+    function coursepathAudit($action, $summary, $eventType, $id_path, $ok, array $context = [], array $related = [], $related_label = '', $category = 'course')
+    {
+        $path_info = [];
+        $row = sql_fetch_assoc(sql_query('SELECT path_code, path_name FROM %lms_coursepath WHERE id_path = ' . (int) $id_path));
+        if ($row) {
+            $path_info = $row;
+        }
+        $event = [
+            'summary' => $ok ? $summary : $summary . ' (operation failed)',
+            'event_type' => $eventType,
+            'category' => $category,
+            'result' => $ok ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('coursepath', $id_path, $path_info['path_name'] ?? null, ['label' => 'Curriculum', 'code' => $path_info['path_code'] ?? '']),
+            'context' => array_filter($context),
+        ];
+        if ($related) {
+            $event['related'] = array_slice($related, 0, \Tangerine365\lib\Audit\AuditLog::MAX_RELATED);
+            $event['related_total'] = count($related);
+            $event['related_label'] = $related_label;
+        }
+        \Tangerine365\lib\Audit\AuditLog::record($action, $event);
+    }
+
     function pathlist()
     {
         $tenant_query = getTenantQuery( "%lms_coursepath");
@@ -79,7 +105,7 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
             if ($all_courses) {
                 $query_pathlist .= 'AND 1 ';
             } elseif (empty($admin_courses['coursepath'])) {
-                $query_pathlist .= 'AND 0';
+                $query_pathlist .= 'AND 1 = 0';
             } else {
                 $query_pathlist .= 'AND id_path IN (' . implode(',', $admin_courses['coursepath']) . ') ';
             }
@@ -528,15 +554,15 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
 
                         $user_catalogue = $cat_man->getUserAllCatalogueId(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
                         if (count($user_catalogue) > 0) {
-                            $courses = [0];
+                            $catalogue_courses = [0];
 
                             foreach ($user_catalogue as $id_cat) {
                                 $catalogue_course = &$cat_man->getCatalogueCourse($id_cat, true);
 
-                                $courses = array_merge($courses, $catalogue_course);
+                                $catalogue_courses = array_merge($catalogue_courses, $catalogue_course);
                             }
 
-                            foreach ($courses as $id_course) {
+                            foreach ($catalogue_courses as $id_course) {
                                 if ($id_course != 0) {
                                     $admin_courses['course'][$id_course] = $id_course;
                                 }
@@ -596,6 +622,12 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
                                 . Tangerine365\lib\Get::img('standard/moderate.png', Lang::t('_MOD', 'coursepath') . ' : ' . $course_info[$id_item]['name']) . '</a>';
 
                             $cont[] = '<a href="index.php?modname=coursepath&amp;op=delcoursepath&amp;id_path=' . $id_path . '&of_platform=lms&amp;id_course=' . $id_item . '&amp;id_slot=' . $id_slot . '" '
+                                    . getConfirmDialogAttrs(
+                                        $lang->def('_AREE_YOU_SURE_TO_REMOVE_COURSE_FROM_PATH') . ' ' . $course_info[$id_item]['name'],
+                                        ['id_path' => (int) $id_path, 'id_course' => (int) $id_item, 'id_slot' => (int) $id_slot, 'confirm' => 1],
+                                        'index.php?modname=coursepath&op=delcoursepath&of_platform=lms',
+                                        $lang->def('_DEL')
+                                    ) . ' '
                                     . 'title="' . $lang->def('_DEL') . ' : ' . $course_info[$id_item]['name'] . '">'
                                 . '<img src="' . getPathImage() . 'standard/delete.png" alt="' . $lang->def('_DEL') . ' : ' . $course_info[$id_item]['name'] . '" /></a>';
                         } else {
@@ -645,6 +677,7 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
 
         $path_man = new CoursePath_Manager();
         $path_man->moveDown($id_path, $id_slot, $id_course);
+        coursepathAudit('Curriculum Order Change', 'Course moved down in curriculum', 'coursepath.reordered', $id_path, true, ['Slot ID' => $id_slot], [\Tangerine365\lib\Audit\AuditLog::course($id_course)], 'Course');
         Util::jump_to('index.php?modname=coursepath&op=pathelem&of_platform=lms&id_path=' . $id_path);
     }
 
@@ -660,6 +693,7 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
 
         $path_man = new CoursePath_Manager();
         $path_man->moveUp($id_path, $id_slot, $id_course);
+        coursepathAudit('Curriculum Order Change', 'Course moved up in curriculum', 'coursepath.reordered', $id_path, true, ['Slot ID' => $id_slot], [\Tangerine365\lib\Audit\AuditLog::course($id_course)], 'Course');
         Util::jump_to('index.php?modname=coursepath&op=pathelem&of_platform=lms&id_path=' . $id_path);
     }
 
@@ -693,6 +727,16 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
             $initial_selection = $path_man->getSlotElem($id_path, $id_slot);
             $selected_courses = $selector->getSelection();
 
+            // posted ids can only be courses the current tenant can see
+            if (!empty($selected_courses)) {
+                $allowed = $initial_selection; // already in the slot, so keeping them is not a new assignment
+                $re_allowed = sql_query('SELECT idCourse FROM %lms_course WHERE idCourse IN (' . implode(',', array_map('intval', $selected_courses)) . ')' . getTenantQuery('%lms_course'));
+                while (list($id_allowed) = sql_fetch_row($re_allowed)) {
+                    $allowed[$id_allowed] = $id_allowed;
+                }
+                $selected_courses = array_intersect($selected_courses, $allowed);
+            }
+
             $to_add = array_diff($selected_courses, $initial_selection);
             $to_del = array_diff($initial_selection, $selected_courses);
 
@@ -725,6 +769,14 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
                 $re = $re && $subs_man->multipleSubscribe($users, $added_courses, 3);
             }
 
+            coursepathAudit('Curriculum Courses Edit', 'Courses of curriculum slot updated', 'coursepath.courses_updated', $id_path, $re, [
+                'Slot ID' => $id_slot,
+                'Courses added' => count($added_courses),
+                'Courses removed' => count($removed_courses),
+                'Enrolled users updated' => !empty($users) ? count($users) : '',
+            ], array_map(static function ($id_c) {
+                return \Tangerine365\lib\Audit\AuditLog::course($id_c);
+            }, array_merge($added_courses, $removed_courses)), 'Courses added or removed');
             if (!$re) {
                 exit('<a href="index.php?modname=coursepath&op=pathelem&of_platform=lms&id_path=' . $id_path . '">waths happen in insert ???</a>');
             }
@@ -820,7 +872,7 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
         . '<div class="std_block">'
         . getBackUi('index.php?modname=coursepath&amp;op=pathelem&amp;id_path=' . $id_path, $lang->def('_BACK'))
 
-        . Form::openForm('prerequisites', 'index.php?modname=coursepath&amp;op=writeprerequisites')
+        . Form::openForm('prerequisites', 'index.php?modname=coursepath&amp;op=writeprerequisites&amp;of_platform=lms')
         . Form::getHidden('id_path', 'id_path', $id_path)
         . Form::getHidden('id_course', 'id_course', $id_course));
 
@@ -878,14 +930,15 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
 
         $new_prerequisites = '';
         $postPrerequisites = array_key_exists('prerequisites', $_POST) ? $_POST['prerequisites'] : [];
-        $new_prerequisites = implode(',', $postPrerequisites);
+        $new_prerequisites = implode(',', array_map('intval', (array) $postPrerequisites));
 
         $re = sql_query('
 	UPDATE ' . $GLOBALS['prefix_lms'] . "_coursepath_courses
 	SET prerequisites = '" . $new_prerequisites . "'
 	WHERE id_path = '" . $id_path . "' AND id_item = '" . $id_course . "'");
+        coursepathAudit('Curriculum Prerequisites Edit', 'Course prerequisites in curriculum updated', 'coursepath.prerequisites_updated', $id_path, (bool) $re, ['Prerequisite course IDs' => $new_prerequisites], [\Tangerine365\lib\Audit\AuditLog::course($id_course)], 'Course');
 
-        Util::jump_to('index.php?modname=coursepath&op=pathelem&amp;id_path=' . $id_path . '&amp;result=' . ($re ? 'ok' : 'err'));
+        Util::jump_to('index.php?modname=coursepath&op=pathelem&of_platform=lms&id_path=' . $id_path . '&result=' . ($re ? 'ok' : 'err'));
     }
 
     function delcoursepathelem()
@@ -912,7 +965,8 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
                     $re = $re && $subs_man->unsubscribeUsers($users, $id_course);
                 }
             }
-            Util::jump_to('index.php?modname=coursepath&op=pathelem&amp;id_path=' . $id_path . '&amp;result=' . ($re ? 'ok' : 'err'));
+            coursepathAudit('Curriculum Course Removal', 'Course removed from curriculum', 'coursepath.course_removed', $id_path, (bool) $re, ['Slot ID' => $id_slot, 'Enrolled users unenrolled from the course' => !empty($users) ? count($users) : ''], [\Tangerine365\lib\Audit\AuditLog::course($id_course)], 'Course');
+            Util::jump_to('index.php?modname=coursepath&op=pathelem&of_platform=lms&id_path=' . $id_path . '&result=' . ($re ? 'ok' : 'err'));
         } else {
             require_once _base_ . '/lib/lib.form.php';
             require_once _lms_ . '/lib/lib.course.php';
@@ -929,15 +983,15 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
             list($path_name) = sql_fetch_row(sql_query($query_pathlist));
 
             $title_area = [
-            'index.php?modname=coursepath&amp;op=pathlist' => $lang->def('_COURSEPATH'),
-            'index.php?modname=coursepath&amp;op=pathelem&amp;id_path=' . $id_path => $path_name,
+            'index.php?modname=coursepath&amp;op=pathlist&amp;of_platform=lms' => $lang->def('_COURSEPATH'),
+            'index.php?modname=coursepath&amp;op=pathelem&amp;of_platform=lms&amp;id_path=' . $id_path => $path_name,
             $lang->def('_DEL'),
         ];
 
             $GLOBALS['page']->add(
             getTitleArea($title_area, 'coursepath')
             . '<div class="std_block">'
-            . Form::openForm('deletepath', 'index.php?modname=coursepath&amp;op=delcoursepath')
+            . Form::openForm('deletepath', 'index.php?modname=coursepath&amp;op=delcoursepath&amp;of_platform=lms')
             . Form::getHidden('id_path', 'id_path', $id_path)
             . Form::getHidden('id_course', 'id_course', $id_course)
             . Form::getHidden('id_slot', 'id_slot', $id_slot)
@@ -976,6 +1030,7 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
             $subs_man = new CourseSubscribe_Management();
 
             $re = true;
+            $users_subsc = [];
             if (isset($_POST['approve_user'])) {
                 $users_subsc = [];
                 foreach ($_POST['approve_user'] as $id_user => $v) {
@@ -1004,7 +1059,13 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
                     $re = $re && sql_query($text_query);
                 }
             }
-            Util::jump_to('index.php?modname=coursepath&amp;op=pathlist&of_platform=lms&result=' . ($re ? 'ok' : 'err'));
+            if (!empty($users_subsc)) {
+                coursepathAudit('Approve Curriculum Subscription', 'Curriculum enrollment requests approved', 'enrollment.coursepath_approved', $id_path, (bool) $re, ['Users' => count($users_subsc), 'Courses' => count($courses)], \Tangerine365\lib\Audit\AuditLog::users($users_subsc), 'Users', 'enrollment');
+            }
+            if (!empty($_POST['deny_user'])) {
+                coursepathAudit('Deny Curriculum Subscription', 'Curriculum enrollment requests denied', 'enrollment.coursepath_denied', $id_path, (bool) $re, ['Users' => count($_POST['deny_user'])], \Tangerine365\lib\Audit\AuditLog::users(array_map('intval', array_keys($_POST['deny_user']))), 'Users', 'enrollment');
+            }
+            Util::jump_to('index.php?modname=coursepath&op=pathlist&of_platform=lms&result=' . ($re ? 'ok' : 'err'));
         }
 
         $subscriptions = [];
@@ -1067,7 +1128,7 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
         $GLOBALS['page']->add(
         getTitleArea(['index.php?modname=coursepath&amp;op=pathlist' => $lang->def('_COURSEPATH'), $path_name], 'coursepath')
         . '<div class="std_block">'
-        . Form::openForm('deletepath', 'index.php?modname=coursepath&amp;op=waitingsubscription')
+        . Form::openForm('deletepath', 'index.php?modname=coursepath&amp;op=waitingsubscription&amp;of_platform=lms')
         . Form::getHidden('id_path', 'id_path', $id_path)
         . $tb->getTable()
         . Form::openButtonSpace()
@@ -1093,7 +1154,7 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
         $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
         if (isset($_POST['cancelselector'])) {
-            Util::jump_to('index.php?modname=coursepath&amp;op=pathlist');
+            Util::jump_to('index.php?modname=coursepath&op=pathlist&of_platform=lms');
         }
 
         $user_select = new UserSelector();
@@ -1150,7 +1211,7 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
             }
 
             if (empty($user_selected)) {
-                Util::jump_to('index.php?modname=coursepath&amp;op=pathlist');
+                Util::jump_to('index.php?modname=coursepath&op=pathlist&of_platform=lms');
             }
 
             $cpath_man = new CoursePath_Manager();
@@ -1168,7 +1229,7 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
 
                 cout(getTitleArea(['index.php?modname=coursepath&amp;op=pathlist' => $lang->def('_COURSEPATH'), $path_name], 'coursepath')
                     . '<div class="std_block">'
-                    . Form::openForm('edition_selection_form', 'index.php?modname=coursepath&amp;op=addsubscriptionedition&amp;id_path=' . $id_path)
+                    . Form::openForm('edition_selection_form', 'index.php?modname=coursepath&amp;op=addsubscriptionedition&amp;of_platform=lms&amp;id_path=' . $id_path)
                     . Form::getHidden('users', 'users', $user_selected_post));
 
                 if (!empty($classroom)) {
@@ -1247,8 +1308,9 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
                 if ($waiting == 0) {
                     $re = $re && $subs_man->multipleSubscribe($users_subsc, $courses, 3);
                 }
+                coursepathAudit('Subscribe Users to a curriculum', $waiting ? 'Users requested enrollment in curriculum (waiting approval)' : 'Users enrolled in curriculum and its courses', 'enrollment.coursepath_created', $id_path, (bool) $re, ['Users' => count($user_selected), 'Courses' => count($courses)], \Tangerine365\lib\Audit\AuditLog::users($users_subsc), 'Users', 'enrollment');
 
-                Util::jump_to('index.php?modname=coursepath&amp;op=pathlist&of_platform=lms&result=' . ($re ? 'ok' : 'err'));
+                Util::jump_to('index.php?modname=coursepath&op=pathlist&of_platform=lms&result=' . ($re ? 'ok' : 'err'));
             }
         } else {
             $user_select->setPageTitle(getTitleArea(['index.php?modname=coursepath&amp;op=pathlist' => $lang->def('_COURSEPATH'), $path_name], 'coursepath'));
@@ -1273,7 +1335,7 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
         $courses = $cpath_man->getAllCourses([$id_path]);
 
         if (isset($_POST['undo']) || !isset($_POST['save'])) {
-            Util::jump_to('index.php?modname=coursepath&amp;op=addsubscription&amp;id_path=' . $id_path);
+            Util::jump_to('index.php?modname=coursepath&op=addsubscription&of_platform=lms&id_path=' . $id_path);
         }
 
         $re = true;
@@ -1361,8 +1423,9 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
         if ($waiting == 0) {
             $re = $re && $subs_man->multipleSubscribe($users_subsc, $courses, 3);
         }
+        coursepathAudit('Subscribe Users to a curriculum', $waiting ? 'Users requested enrollment in curriculum (waiting approval)' : 'Users enrolled in curriculum and its courses', 'enrollment.coursepath_created', $id_path, (bool) $re, ['Users' => count($user_selected), 'Courses' => count($courses), 'Classroom dates' => count($array_id_date), 'Editions' => count($array_id_edition)], \Tangerine365\lib\Audit\AuditLog::users($users_subsc), 'Users', 'enrollment');
 
-        Util::jump_to('index.php?modname=coursepath&amp;op=pathlist&of_platform=lms&result=' . ($re ? 'ok' : 'err'));
+        Util::jump_to('index.php?modname=coursepath&op=pathlist&of_platform=lms&result=' . ($re ? 'ok' : 'err'));
     }
 
     function modslot()
@@ -1387,7 +1450,8 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
             } else {
                 $re = $cpath_man->saveSlot($id_slot, $_POST['min_selection'], $_POST['max_selection']);
             }
-            Util::jump_to('index.php?modname=coursepath&amp;op=pathelem&amp;id_path=' . $id_path);
+            coursepathAudit($id_slot == false ? 'Curriculum Slot Creation' : 'Curriculum Slot Edit', $id_slot == false ? 'Curriculum slot created' : 'Curriculum slot updated', $id_slot == false ? 'coursepath.slot_created' : 'coursepath.slot_updated', $id_path, (bool) $re, ['Slot ID' => $id_slot, 'Min selection' => $_POST['min_selection'], 'Max selection' => $_POST['max_selection']]);
+            Util::jump_to('index.php?modname=coursepath&op=pathelem&of_platform=lms&id_path=' . $id_path);
         }
 
         if ($id_slot == false) {
@@ -1406,7 +1470,7 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
         $out->add(
         getTitleArea($title_area, 'coursepath')
         . '<div class="std_block">'
-        . Form::openForm('mancoursepath', 'index.php?modname=coursepath&amp;op=modslot')
+        . Form::openForm('mancoursepath', 'index.php?modname=coursepath&amp;op=modslot&amp;of_platform=lms')
         . Form::openElementSpace()
         . Form::getHidden('id_path', 'id_path', $id_path)
         . Form::getHidden('id_slot', 'id_slot', $id_slot)
@@ -1443,8 +1507,9 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
         if (isset($_POST['confirm'])) {
             if ($id_slot != false) {
                 $re = $cpath_man->deleteSlot($id_slot, $id_path);
+                coursepathAudit('Curriculum Slot Deletion', 'Curriculum slot deleted', 'coursepath.slot_deleted', $id_path, (bool) $re, ['Slot ID' => $id_slot]);
             }
-            Util::jump_to('index.php?modname=coursepath&amp;op=pathelem&amp;id_path=' . $id_path);
+            Util::jump_to('index.php?modname=coursepath&op=pathelem&of_platform=lms&id_path=' . $id_path);
         }
 
         $slot = $cpath_man->getSlotInfo($id_slot);
@@ -1456,7 +1521,7 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
         $GLOBALS['page']->add(
             getTitleArea($title_area, 'coursepath')
             . '<div class="std_block">'
-            . Form::openForm('deletepath', 'index.php?modname=coursepath&amp;op=delslot')
+            . Form::openForm('deletepath', 'index.php?modname=coursepath&amp;op=delslot&amp;of_platform=lms')
             . Form::getHidden('id_path', 'id_path', $id_path)
             . Form::getHidden('id_slot', 'id_slot', $id_slot)
             . getDeleteUi(
@@ -1480,6 +1545,8 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
         if (isset($_POST['undoelem'])) {
             $op = 'pathelem';
         }
+        // every action that targets a curriculum must belong to the current tenant
+        requireTenantAccess('%lms_coursepath', 'id_path', importVar('id_path', true, 0));
         switch ($op) {
             case 'pathlist':
                 pathlist();

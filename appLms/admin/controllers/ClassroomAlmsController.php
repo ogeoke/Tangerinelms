@@ -477,6 +477,11 @@ class ClassroomAlmsController extends AlmsController
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       $this->model->removeDateDay($removedDays);
       $result = $this->model->updateDateDays($postData);
+      $dateInfo = $this->model->getDateInfo();
+      $this->auditClassroomDate('Classroom Date Schedule Edit', 'Classroom date days updated', 'classroom_date.schedule_updated', $this->idDate, $dateInfo['code'] ?? '', $dateInfo['name'] ?? '', (bool)$result, [
+        'Days Removed' => is_array($removedDays) ? count($removedDays) : '',
+        'Days Submitted' => is_array($postData) ? count($postData) : '',
+      ]);
 
       $response = [
         'success' => 'true',
@@ -489,6 +494,7 @@ class ClassroomAlmsController extends AlmsController
 
       if ($sendCalendar) {
         $this->sendCalendarToAllSubscribers();
+        $this->auditClassroomDate('Classroom Calendar Sent', 'Calendar sent to all subscribers of the classroom date', 'classroom_date.calendar_sent', $this->idDate, $dateInfo['code'] ?? '', $dateInfo['name'] ?? '', true);
       }
       echo json_encode($response);
 
@@ -621,6 +627,7 @@ class ClassroomAlmsController extends AlmsController
     $row = sql_fetch_array($res);
     $course_code = $row[0];
     $edition_name = $row[1];
+    $this->auditClassroomDate('Classroom Attendance Export', 'Classroom attendance exported to Excel', 'classroom_date.attendance_exported', $this->idDate, $course_code, $edition_name, true, ['Format' => 'XLS']);
 
     header('Content-type: application/x-msdownload');
     header('Content-Disposition: attachment; filename=export_presenze_[' . $course_code . ']_' . $file_parameters . '.xls');
@@ -683,7 +690,10 @@ class ClassroomAlmsController extends AlmsController
   protected function presence()
   {
     if (isset($_POST['save'])) {
-      if ($this->model->savePresence()) {
+      $presence_ok = (bool)$this->model->savePresence();
+      $dateInfo = $this->model->getDateInfo();
+      $this->auditClassroomDate('Classroom Attendance Edit', 'Classroom attendance saved', 'classroom_date.attendance_updated', $this->idDate, $dateInfo['code'] ?? '', $dateInfo['name'] ?? '', $presence_ok);
+      if ($presence_ok) {
         Util::jump_to('index.php?r=' . $this->baseLinkClassroom . '/classroom&id_course=' . $this->model->getIdCourse() . '&result=ok');
       } else {
         Util::jump_to('index.php?r=' . $this->baseLinkClassroom . '/classroom&id_course=' . $this->model->getIdCourse() . '&result=err_pres');
@@ -749,6 +759,7 @@ class ClassroomAlmsController extends AlmsController
             . " WHERE idCourse = " . (int)$this->idCourse;
 
           $res = sql_query($query);
+          $this->auditCourseField('Name', $old_value, $new_value, (bool)$res);
         }
 
         echo $json->encode(['success' => $res, 'new_value' => $new_value, 'old_value' => $old_value]);
@@ -763,6 +774,7 @@ class ClassroomAlmsController extends AlmsController
             . " WHERE idCourse = " . (int)$this->idCourse;
 
           $res = sql_query($query);
+          $this->auditCourseField('Code', $old_value, $new_value, (bool)$res);
         }
 
         echo $json->encode(['success' => $res, 'new_value' => stripslashes($new_value), 'old_value' => stripslashes($old_value)]);
@@ -770,9 +782,27 @@ class ClassroomAlmsController extends AlmsController
     }
   }
 
+  /**
+   * Audit event for a course name/code edited inline from the classroom list.
+   */
+  private function auditCourseField($label, $old, $new, $ok)
+  {
+    require_once _lms_ . '/lib/lib.course.php';
+    \Tangerine365\lib\Audit\AuditLog::record('Course Info Edit', [
+      'summary' => $ok ? 'Course ' . strtolower($label) . ' updated' : 'Course ' . strtolower($label) . ' updated (operation failed)',
+      'event_type' => 'course.updated',
+      'category' => 'course',
+      'result' => $ok ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+      'resource' => \Tangerine365\lib\Audit\AuditLog::course($this->idCourse, Man_Course::getCourseInfo($this->idCourse) ?: []),
+      'changes' => ['field' => ['label' => $label, 'old' => stripslashes((string)$old), 'new' => stripslashes((string)$new)]],
+    ]);
+  }
+
   // EXPORT EXCEL IN PDF
   public function registro()
   {
+    $this->auditClassroomDate('Classroom Attendance Register Export', 'Classroom attendance register exported to PDF', 'classroom_date.register_exported', $this->idDate, '', '', true, ['Format' => 'PDF']);
+
     require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/pdf/lib.pdf.php');
 
     $query = 'SELECT name FROM learning_course WHERE idCourse=' . $this->idCourse;
@@ -925,7 +955,7 @@ class ClassroomAlmsController extends AlmsController
         jumpTo($back_url . '&err=_file_unspecified');
       } else {
         $path = '/appCore/';
-        $savefile = mt_rand(0, 100) . '_' . time() . '_' . $_FILES['file_import']['name'];
+        $savefile = mt_rand(0, 100) . '_' . time() . '_' . sanitize_filename($_FILES['file_import']['name']);
 
         if (!file_exists(_files_ . $path . $savefile)) {
           sl_open_fileoperations();
@@ -1048,7 +1078,14 @@ class ClassroomAlmsController extends AlmsController
       }
 
       $res = $this->model->classroom_man->insDatePresence($this->model->getIdCourse(), $this->model->getIdDate(), $user, $days, $score_min);
-      if ($res && sql_affected_rows() > 0) {
+      $import_ok = $res && sql_affected_rows() > 0;
+      $dateInfo = $this->model->getDateInfo();
+      $this->auditClassroomDate('Classroom Attendance Import', 'Classroom attendance imported from CSV', 'classroom_date.attendance_imported', $this->idDate, $dateInfo['code'] ?? '', $dateInfo['name'] ?? '', $import_ok, [
+        'Rows Processed' => $counter,
+        'Users Not Found' => $user_error,
+        'Users Enrolled By Import' => count($users_to_subscribe),
+      ]);
+      if ($import_ok) {
         Util::jump_to('index.php?r=' . $this->baseLinkClassroom . '/presence&id_course=' . $this->model->getIdCourse() . '&id_date=' . $this->model->getIdDate() . '&result=ok');
       } else {
         Util::jump_to('index.php?r=' . $this->baseLinkClassroom . '/presence&id_course=' . $this->model->getIdCourse() . '&id_date=' . $this->model->getIdDate() . '&result=err_pres');
@@ -1081,6 +1118,8 @@ class ClassroomAlmsController extends AlmsController
     $course_info = $cmodel->getInfo($this->idCourse, false, $this->idDate);
     $course_name = ($course_info['code'] !== '' ? '[' . $course_info['code'] . '] ' : '') . $course_info['name'];
     $filename = 'attendance_[' . $course_info['code'] . ']_' . date('Y_m_d_H_i_s') . '.csv';
+    $dateInfo = $this->model->getDateInfo();
+    $this->auditClassroomDate('Classroom Attendance Export', 'Classroom attendance exported to CSV', 'classroom_date.attendance_exported', $this->idDate, $dateInfo['code'] ?? '', $dateInfo['name'] ?? '', true, ['Format' => 'CSV']);
 
     // Set CSV headers
     header('Content-Type: text/csv; charset=utf-8');
@@ -1150,7 +1189,7 @@ class ClassroomAlmsController extends AlmsController
   /**
    * Audit event for a classroom date change, with the course as resource.
    */
-  private function auditClassroomDate($action, $summary, $eventType, $idDate, $code, $name, $ok)
+  private function auditClassroomDate($action, $summary, $eventType, $idDate, $code, $name, $ok, array $context = [])
   {
     require_once _lms_ . '/lib/lib.course.php';
     \Tangerine365\lib\Audit\AuditLog::record($action, [
@@ -1159,7 +1198,7 @@ class ClassroomAlmsController extends AlmsController
       'category' => 'course',
       'result' => $ok ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
       'resource' => \Tangerine365\lib\Audit\AuditLog::course($this->idCourse, Man_Course::getCourseInfo($this->idCourse) ?: []),
-      'context' => array_filter(['Classroom Date ID' => (int)$idDate ?: '', 'Date Code' => $code, 'Date Name' => $name]),
+      'context' => array_filter(['Classroom Date ID' => (int)$idDate ?: '', 'Date Code' => $code, 'Date Name' => $name] + $context),
     ]);
   }
 }

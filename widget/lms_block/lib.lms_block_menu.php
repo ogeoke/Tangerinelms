@@ -161,7 +161,7 @@ class Lms_BlockWidget_menu extends Widget
             $html .= '<div class="carousel-inner" role="listbox">';
 
             while (list($id_news, $publish_date, $title, $short_desc, $impo, $viewer) = sql_fetch_row($re_news)) {
-                $viewer = (is_string($viewer) && $viewer != false ? unserialize($viewer) : []);
+                $viewer = (is_string($viewer) && $viewer != false ? unserialize($viewer, ['allowed_classes' => false]) : []);
                 $intersect = array_intersect($user_assigned, $viewer);
                 if (!empty($intersect) || empty($viewer)) {
                     if ($count === 0) {

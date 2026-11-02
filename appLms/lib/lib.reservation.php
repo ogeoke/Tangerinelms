@@ -683,6 +683,35 @@ class Man_Reservation
      *
      * @return bool True if done else false
      */
+    /**
+     * Audit helper for reservation events, categories and subscriptions.
+     */
+    protected function auditReservation($action, $summary, $eventType, $resourceType, $id, $name = null, array $context = [], $ok = true, $idCourse = null, $idUser = null)
+    {
+        $event = [
+            'summary' => $ok ? $summary : $summary . ' (operation failed)',
+            'event_type' => $eventType,
+            'category' => 'reservation',
+            'result' => $ok ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource($resourceType, $id, $name !== null ? stripslashes((string) $name) : null),
+            'context' => $context,
+        ];
+        $related = [];
+        if ($idCourse) {
+            $related[] = \Tangerine365\lib\Audit\AuditLog::course((int) $idCourse);
+        } elseif ($course = \Tangerine365\lib\Audit\AuditLog::currentCourse()) {
+            $related[] = $course;
+        }
+        if ($idUser) {
+            $related[] = \Tangerine365\lib\Audit\AuditLog::user((int) $idUser);
+        }
+        if ($related) {
+            $event['related'] = $related;
+            $event['related_label'] = $idUser ? 'Course and user' : 'Course';
+        }
+        \Tangerine365\lib\Audit\AuditLog::record($action, $event);
+    }
+
     public function addEvents($id_course, $id_laboratory, $id_category, $title, $description, $date, $max_user, $deadline, $from_time, $to_time)
     {
         $control = $this->controlLaboratoryStatus($id_laboratory, $from_time, $to_time, $date);
@@ -696,9 +725,11 @@ class Man_Reservation
                 ' (idCourse, idLaboratory, idCategory, title, description, date, maxUser, deadLine, fromTime, toTime)' .
                 " VALUES ('" . $id_course . "', '" . $id_laboratory . "', '" . $id_category . "', '" . $title . "', '" . $description . "', '" . $date . "', '" . $max_user . "', '" . $deadline . "', '" . $from_time . "', '" . $to_time . "')";
         $result = sql_query($query);
+        $auditNewId = $result ? sql_insert_id() : null;
         if($result){
             updateTenantIdAfterInsert($this->getTableEvents(), null, 'idEvent');    
         }
+        $this->auditReservation('Reservation Event Creation', 'Reservation event created', 'reservation.event_created', 'reservation_event', $auditNewId, $title, ['Date' => $date, 'Max users' => $max_user, 'Subscription deadline' => $deadline], (bool) $result, $id_course);
         return $result;
     }
 
@@ -715,6 +746,7 @@ class Man_Reservation
                 ' FROM ' . $this->getTableEvents() . '' .
                 " WHERE idEvent = '" . $id_event . "'";
 
+        $auditInfo = $this->getEventInfo($id_event);
         $result = sql_query($query);
 
         if ($result) {
@@ -722,8 +754,13 @@ class Man_Reservation
                     ' FROM ' . $this->getTableSubscribed() . '' .
                     " WHERE idEvent = '" . $id_event . "'";
 
-            return $result_2 = sql_query($query_2);
+            $result_2 = sql_query($query_2);
+            $this->auditReservation('Reservation Event Deletion', 'Reservation event deleted', 'reservation.event_deleted', 'reservation_event', $id_event, is_array($auditInfo) && isset($auditInfo[EVENT_TITLE]) ? $auditInfo[EVENT_TITLE] : null, [], (bool) $result_2);
+
+            return $result_2;
         } else {
+            $this->auditReservation('Reservation Event Deletion', 'Reservation event deleted', 'reservation.event_deleted', 'reservation_event', $id_event, null, [], false);
+
             return false;
         }
     }
@@ -766,7 +803,10 @@ class Man_Reservation
                 " toTime = '" . $to_time . "'" .
                 " WHERE idEvent = '" . $id_event . "'";
 
-        return $result = sql_query($query);
+        $result = sql_query($query);
+        $this->auditReservation('Reservation Event Update', 'Reservation event updated', 'reservation.event_updated', 'reservation_event', $id_event, $title, ['Date' => $date, 'Max users' => $max_user, 'Subscription deadline' => $deadline], (bool) $result, $id_course);
+
+        return $result;
     }
 
     /**
@@ -1080,6 +1120,8 @@ class Man_Reservation
     public function addSubscription($idst_user, $id_event)
     {
         if ($this->controlEventFull($id_event)) {
+            $this->auditReservation('Reservation Subscription', 'User could not subscribe to reservation event (event full)', 'reservation.subscribed', 'reservation_event', $id_event, null, ['Reason' => 'Event full'], false, null, $idst_user);
+
             return false;
         }
 
@@ -1091,7 +1133,10 @@ class Man_Reservation
                 ' (idstUser, idEvent)' .
                 " VALUES ('" . $idst_user . "', '" . $id_event . "')";
 
-        return $result = sql_query($query);
+        $result = sql_query($query);
+        $this->auditReservation('Reservation Subscription', 'User subscribed to reservation event', 'reservation.subscribed', 'reservation_event', $id_event, null, [], (bool) $result, null, $idst_user);
+
+        return $result;
     }
 
     /**
@@ -1109,7 +1154,10 @@ class Man_Reservation
                 " WHERE idstUser = '" . $idst_user . "'" .
                 " AND idEvent = '" . $id_event . "'";
 
-        return $result = sql_query($query);
+        $result = sql_query($query);
+        $this->auditReservation('Reservation Unsubscription', 'User unsubscribed from reservation event', 'reservation.unsubscribed', 'reservation_event', $id_event, null, [], (bool) $result, null, $idst_user);
+
+        return $result;
     }
 
     /**
@@ -1226,9 +1274,11 @@ class Man_Reservation
                     " VALUES ('" . $name . "', '" . $max_subscription . "')";
         }
         $result = sql_query($query);
+        $auditNewId = $result ? sql_insert_id() : null;
         if($result){
             updateTenantIdAfterInsert($this->getTableCategory(), null, 'idCategory');   
         } 
+        $this->auditReservation('Reservation Category Creation', 'Reservation category created', 'reservation.category_created', 'reservation_category', $auditNewId, $name, ['Max subscriptions' => $max_subscription], (bool) $result, $id_course ?: null);
         return $result;
     }
 
@@ -1252,8 +1302,13 @@ class Man_Reservation
                     " SET idCategory = '0'" .
                     " WHERE idCategory = '" . $id_category . "'";
 
-            return $result = sql_query($query);
+            $result = sql_query($query);
+            $this->auditReservation('Reservation Category Deletion', 'Reservation category deleted', 'reservation.category_deleted', 'reservation_category', $id_category, null, [], (bool) $result);
+
+            return $result;
         } else {
+            $this->auditReservation('Reservation Category Deletion', 'Reservation category deleted', 'reservation.category_deleted', 'reservation_category', $id_category, null, [], false);
+
             return false;
         }
     }
@@ -1273,6 +1328,9 @@ class Man_Reservation
                 " maxSubscription = '" . $max_subscription . "'" .
                 " WHERE idCategory = '" . $id_category . "'";
 
-        return $result = sql_query($query);
+        $result = sql_query($query);
+        $this->auditReservation('Reservation Category Update', 'Reservation category updated', 'reservation.category_updated', 'reservation_category', $id_category, $name, ['Max subscriptions' => $max_subscription], (bool) $result);
+
+        return $result;
     }
 }

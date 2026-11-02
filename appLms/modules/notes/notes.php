@@ -238,6 +238,14 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
         if (!sql_query($query_ins)) {
             Util::jump_to('index.php?modname=notes&op=notes&amp;result=err');
         }
+        \Tangerine365\lib\Audit\AuditLog::record('Note Creation', [
+            'summary' => 'Personal note created',
+            'event_type' => 'note.created',
+            'category' => 'note',
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('note', sql_insert_id(), stripslashes((string) $_POST['title']), ['label' => 'Note']),
+            'related' => array_filter([\Tangerine365\lib\Audit\AuditLog::currentCourse()]),
+            'related_label' => 'Course',
+        ]);
         Util::jump_to('index.php?modname=notes&op=notes&amp;result=ok');
     }
 
@@ -304,6 +312,14 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
         if (!sql_query($query_ins)) {
             Util::jump_to('index.php?modname=notes&op=notes&amp;result=err');
         }
+        \Tangerine365\lib\Audit\AuditLog::record('Note Update', [
+            'summary' => 'Personal note updated',
+            'event_type' => 'note.updated',
+            'category' => 'note',
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('note', $idNotes, stripslashes((string) $_POST['title']), ['label' => 'Note']),
+            'related' => array_filter([\Tangerine365\lib\Audit\AuditLog::currentCourse()]),
+            'related_label' => 'Course',
+        ]);
         Util::jump_to('index.php?modname=notes&op=notes&amp;result=ok');
     }
 
@@ -333,6 +349,14 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
             if (!sql_query($query)) {
                 Util::jump_to('index.php?modname=notes&op=notes&amp;result=err');
             }
+            \Tangerine365\lib\Audit\AuditLog::record('Note Deletion', [
+                'summary' => 'Personal note deleted',
+                'event_type' => 'note.deleted',
+                'category' => 'note',
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('note', $idNotes, null, ['label' => 'Note']),
+                'related' => array_filter([\Tangerine365\lib\Audit\AuditLog::currentCourse()]),
+                'related_label' => 'Course',
+            ]);
             Util::jump_to('index.php?modname=notes&op=notes&amp;result=ok');
         }
 

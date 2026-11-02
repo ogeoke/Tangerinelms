@@ -663,6 +663,10 @@ class AdminCourseManagment
             }
         }
 
+        // courses and enrolments carry their own tenant_id
+        $whereSubscriptions = $where . getTenantQuery('%lms_courseuser');
+        $where .= getTenantQuery('%lms_course');
+
         list($course_stats['total']) = sql_fetch_row(sql_query($query_course . $where));
         list($course_stats['active']) = sql_fetch_row(sql_query($query_course
             . $where . " AND status IN ('1','2')"));
@@ -674,7 +678,7 @@ class AdminCourseManagment
 
         $query_subscribe = 'SELECT waiting, COUNT(*) FROM %lms_courseuser ';
         $re_query = sql_query($query_subscribe
-            . $where
+            . $whereSubscriptions
             . ' GROUP BY waiting');
 
         while (list($wait_stat, $number) = sql_fetch_row($re_query)) {

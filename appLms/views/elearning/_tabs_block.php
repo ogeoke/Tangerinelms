@@ -10,7 +10,9 @@
       } else {
         $html .= '<li class="js-label-menu-filter w-150 filterBar__button" data-value="' . $key . '">';
       }
-      $html .= '<a class="icon--filter-' . (strlen($key) > 0 ? $key : '0') . ' filterBar__buttonLink" href="#" >' . $value . '</a>';
+      $iconKey = strlen($key) > 0 ? (string) $key : '0';
+      $icon = ['all' => 'layers', '2' => 'circle-check', '1' => 'clock', '0' => 'sparkles'][$iconKey] ?? 'list';
+      $html .= '<a class="btn-sm filterBar__buttonLink" href="#" ><i data-lucide="' . $icon . '" aria-hidden="true"></i>' . $value . '</a>';
       $html .= '</li>';
     }
     $html .= '</ul>';
@@ -124,31 +126,5 @@
     course_search_callback_set()
   }
 
-
-  // ========= Onboarding Hint for Course Page =========
-  window.runCourseHint = function () {
-    const enjoyhint_instance = new EnjoyHint({});
-
-    const courseHintSteps = [
-      {
-        'next #middlearea': 'Use these filters to narrow down your course view.',
-      },
-      {
-        'click #div_course': 'Your filtered course list will appear here. Click on a course to view its details.',
-      }
-    ];
-
-    enjoyhint_instance.set(courseHintSteps);
-    enjoyhint_instance.run();
-  };
-
-  // ===== Run Tour Once Per User =====
-  const courseUserId = '<?php echo \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(); ?>';
-  const courseHintKey = `courseHintSeen_${courseUserId}`;
-
-  if (courseUserId && !localStorage.getItem(courseHintKey)) {
-    runCourseHint();
-    localStorage.setItem(courseHintKey, 'true');
-  }
 
 </script>

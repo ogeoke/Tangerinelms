@@ -24,6 +24,12 @@ class TemplateExtension extends \Twig\Extension\AbstractExtension
         return [
             new TwigFunction('Template_getBackUi', 'getBackUi', ['is_safe' => ['html']]),
             new TwigFunction('Template_getVersion', fn () => getTemplateVersion(getDefaultTemplate())),
+            // modification time of a template file, to cache-bust assets that change without a template version bump
+            new TwigFunction('Template_getFileVersion', function (string $relativePath) {
+                $file = _templates_ . '/' . getDefaultTemplate() . '/' . ltrim($relativePath, '/');
+
+                return is_file($file) ? filemtime($file) : getTemplateVersion(getDefaultTemplate());
+            }),
             new TwigFunction('Template_getTitleArea', function ($text, $image = '', $alt_image = '', $ignore_glob = false) {
                 return getTitleArea($text, $image, $alt_image, $ignore_glob);
             }),

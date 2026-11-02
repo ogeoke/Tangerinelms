@@ -480,6 +480,13 @@ function resetTrack($testObj, $id_track)
         'score_status' => 'not_complete', ];
     $re_update = Track_Test::updateTrack($id_track, $new_info);
 
+    \Tangerine365\lib\Audit\AuditLog::recordLearningObject('Test Attempt Reset', 'Learner restarted a test (attempt reset)', 'learner.test_reset', 'test', $testObj->getId(), $testObj->title ?? null, [
+        'category' => 'learner',
+        'related' => array_filter([\Tangerine365\lib\Audit\AuditLog::currentCourse(), \Tangerine365\lib\Audit\AuditLog::user(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt())]),
+        'related_label' => 'Course and user',
+        'context' => ['Track ID' => $id_track],
+    ]);
+
     return $re_update;
 }
 
@@ -1412,6 +1419,13 @@ function showResult($object_test, $id_param)
             (idTrack, idReference, idTest, date_attempt, number_time, score, score_status, date_begin, date_end, time) VALUES
             ('" . $id_track . "', '" . $id_reference . "', '" . $id_test . "', GETDATE(), '" . $new_info['number_of_save'] . "', '" . $new_info['score'] . "', '" . $new_info['score_status'] . "', '" . $testDateBegin . "', '" . date('Y-m-d H:i:s') . "', '" . $time . "')");
 
+            \Tangerine365\lib\Audit\AuditLog::recordLearningObject('Test Submission', 'Learner submitted a test attempt', 'learner.test_submitted', 'test', $id_test, $test_info['title'] ?? null, [
+                'category' => 'learner',
+                'related' => array_filter([\Tangerine365\lib\Audit\AuditLog::currentCourse(), \Tangerine365\lib\Audit\AuditLog::user(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt())]),
+                'related_label' => 'Course and user',
+                'context' => ['Score' => $new_info['score'], 'Outcome' => $next_status, 'Score status' => $new_info['score_status'], 'Attempt number' => $new_info['number_of_save']],
+            ]);
+
             $event = [
                 'object_test' => $object_test,
                 'idst' => \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst (),
@@ -2318,7 +2332,7 @@ function saveManualUserReport($id_user, $id_test, $id_track)
     $query_scores = '
 	UPDATE ' . $GLOBALS['prefix_lms'] . "_testtrack
 	SET score = '" . $save_score . "',
-		bonus_score = '" . $_POST['bonus_score'] . "'
+		bonus_score = '" . sanitizeData($_POST['bonus_score']) . "'
 	WHERE idTest = '" . $id_test . "' AND idUser = '" . $id_user . "'";
     $re = $re && sql_query($query_scores);
 

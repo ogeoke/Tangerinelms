@@ -81,7 +81,7 @@ class Upload_Question extends Question
             }
             list($id_quest) = sql_fetch_row(sql_query('SELECT LAST_INSERT_ID()'));
 
-            $max_score = $this->_checkScore($_REQUEST['max_score']);
+            $max_score = (float) $this->_checkScore($_REQUEST['max_score']);
             
             if (!sql_query('
 			INSERT INTO ' . $GLOBALS['prefix_lms'] . "_testquestanswer
@@ -94,6 +94,7 @@ class Upload_Question extends Question
                     . $this->getQuestionType() . '&amp;idTest=' . $idTest . '&amp;back_test=' . $url_encode, $lang->def('_BACK')));
             }
 
+            $this->auditQuestion('Test Question Creation', 'Question added to test', 'learning_object.question_created', $id_quest, $idTest);
             if (isset($_REQUEST['save_and_add_another'])) {
                 Util::jump_to('index.php?modname=question&op=create&type_quest=' . $this->getQuestionType() . '&idTest=' . $idTest . '&back_test=' . $url_encode);
             } else {
@@ -183,7 +184,7 @@ class Upload_Question extends Question
             }
             $sequence = isset($_REQUEST['sequence']) ? (int)$_REQUEST['sequence'] : 1;
             $title_quest = sanitizeData($_REQUEST['title_quest']);
-            $max_score = $this->_checkScore($_REQUEST['max_score']);
+            $max_score = (float) $this->_checkScore($_REQUEST['max_score']);
             $idQuest = sanitizeInt($this->id);
 
             if (!sql_query('
@@ -208,6 +209,7 @@ class Upload_Question extends Question
                     . $this->getQuestionType() . '&amp;idQuest=' . $this->id . '&amp;back_test=' . $url_encode, $lang->def('_BACK'))), 'content');
             }
 
+            $this->auditQuestion('Test Question Update', 'Question updated', 'learning_object.question_updated', $this->id);
             if (isset($_REQUEST['save_and_add_another'])) {
                 list($idTest) = sql_fetch_row(sql_query('SELECT idTest FROM ' . $GLOBALS['prefix_lms'] . "_testquest WHERE idQuest = '" . (int)$this->id . "'"));
                 Util::jump_to('index.php?modname=question&op=create&type_quest=' . $this->getQuestionType() . '&idTest=' . (int)$idTest . '&back_test=' . $url_encode);
@@ -412,7 +414,7 @@ class Upload_Question extends Question
         if (isset($_FILES['quest']['name'][$this->id]) && ($_FILES['quest']['name'][$this->id] != '')) {
             $path = '/appLms/' . Tangerine365\lib\Get::sett('pathtest');
 
-            $savefile = $idCourse . '_' . $this->id . '_' . mt_rand(0, 100) . time() . '_' . $_FILES['quest']['name'][$this->id];
+            $savefile = $idCourse . '_' . $this->id . '_' . mt_rand(0, 100) . time() . '_' . sanitize_filename($_FILES['quest']['name'][$this->id]);
             if (!file_exists(_files_ . $path . $savefile)) {
                 sl_open_fileoperations();
                 if (!sl_upload($_FILES['quest']['tmp_name'][$this->id], $path . $savefile)) {

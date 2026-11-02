@@ -95,7 +95,7 @@ class ApplicationLogger
 
         // If compression succeeded, remove the original
         if (file_exists($gzPath) && filesize($gzPath) > 0) {
-            @unlink($filePath);
+            \Tangerine365\lib\Helpers\SafeFile::delete($filePath);
         }
     }
 
@@ -127,7 +127,7 @@ class ApplicationLogger
                 continue;
             }
             if ($mtime < $cutoff) {
-                @unlink($f);
+                \Tangerine365\lib\Helpers\SafeFile::delete($f);
             }
         }
 
@@ -165,7 +165,7 @@ class ApplicationLogger
             if ($total <= self::MAX_DIR_BYTES) {
                 break;
             }
-            @unlink($info['path']);
+            \Tangerine365\lib\Helpers\SafeFile::delete($info['path']);
             $total -= $info['size'];
         }
     }
@@ -287,6 +287,261 @@ class ApplicationLogger
     }
 
     /**
+     * Diagnostic (non-error) entry, stored next to errors so one viewer shows the whole story.
+     */
+    public static function logInfo(string $message, array $context = []): bool
+    {
+        return self::write('errors', [
+            'timestamp' => date('c'),
+            'type' => 'info',
+            'message' => $message,
+            'context' => $context,
+        ]);
+    }
+
+    private const MAX_READ_BYTES = 4 * 1024 * 1024; // tail read per file
+    private const MAX_RANGE_DAYS = 31;
+    private const EXPORT_MAX_ENTRIES = 5000;
+    private const EXPORT_MAX_BYTES = 25 * 1024 * 1024;
+    private const MAX_STRING_CHARS = 20000;
+    private const SENSITIVE_KEY = '/pass(word|wd)?|secret|token|authorization|cookie|api[_-]?key|signature|credential/i';
+
+    /**
+     * Daily file plus its rotated siblings (plain or gzip), newest first.
+     */
+    private static function dayFiles(string $subdir, string $date): array
+    {
+        $base = self::BASE_DIR . '/' . $subdir . '/' . $date . '.log';
+        $files = [];
+        if (is_file($base)) {
+            $files[] = $base;
+        }
+        $rotated = glob($base . '.*') ?: [];
+        rsort($rotated);
+
+        return array_merge($files, array_filter($rotated, 'is_file'));
+    }
+
+    /**
+     * Last MAX_READ_BYTES of a log file, streamed so a large file is never fully loaded. Handles .gz.
+     */
+    private static function tailFile(string $path): string
+    {
+        $gz = substr($path, -3) === '.gz';
+        $fh = $gz ? @gzopen($path, 'rb') : @fopen($path, 'rb');
+        if ($fh === false) {
+            return '';
+        }
+
+        if (!$gz) {
+            $size = (int) filesize($path);
+            if ($size > self::MAX_READ_BYTES) {
+                fseek($fh, $size - self::MAX_READ_BYTES);
+            }
+            $raw = (string) stream_get_contents($fh);
+            fclose($fh);
+
+            return $raw;
+        }
+
+        $raw = '';
+        while (!gzeof($fh)) {
+            $raw .= (string) gzread($fh, 262144);
+            if (strlen($raw) > 2 * self::MAX_READ_BYTES) {
+                $raw = substr($raw, -self::MAX_READ_BYTES);
+            }
+        }
+        gzclose($fh);
+
+        return substr($raw, -self::MAX_READ_BYTES);
+    }
+
+    /**
+     * Mask secrets and bound string sizes before an entry leaves the server.
+     */
+    private static function sanitize($value, string $key = '')
+    {
+        if ($key !== '' && preg_match(self::SENSITIVE_KEY, $key)) {
+            return '[redacted]';
+        }
+        if (is_array($value)) {
+            foreach ($value as $k => $v) {
+                $value[$k] = self::sanitize($v, (string) $k);
+            }
+
+            return $value;
+        }
+        if (is_string($value) && mb_strlen($value) > self::MAX_STRING_CHARS) {
+            return mb_substr($value, 0, self::MAX_STRING_CHARS) . '... [truncated]';
+        }
+
+        return $value;
+    }
+
+    /**
+     * Newest-first entries of one daily log (and its rotated files), for the log viewer.
+     * $filter is a case-insensitive substring of the raw entry.
+     */
+    public static function readLogs(string $subdir, string $date, string $filter = '', int $limit = 200): array
+    {
+        if (!in_array($subdir, ['errors', 'requests'], true) || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
+            return [];
+        }
+
+        $entries = [];
+        foreach (self::dayFiles($subdir, $date) as $file) {
+            $raw = trim(self::tailFile($file));
+            if ($raw === '') {
+                continue;
+            }
+            foreach (array_reverse(preg_split('/\n\n+/', $raw)) as $chunk) {
+                if ($chunk === '' || ($filter !== '' && stripos($chunk, $filter) === false)) {
+                    continue;
+                }
+                $entries[] = self::parseEntry($chunk);
+                if (count($entries) >= $limit) {
+                    return $entries;
+                }
+            }
+        }
+
+        return $entries;
+    }
+
+    private static function parseEntry(string $chunk): array
+    {
+        $decoded = json_decode($chunk, true);
+
+        return self::sanitize(is_array($decoded) ? $decoded : ['type' => 'raw', 'message' => 'Unparseable log entry', 'raw' => $chunk]);
+    }
+
+    private static function clampRange(string $from, string $to): ?array
+    {
+        $start = \DateTime::createFromFormat('!Y-m-d', $from);
+        $end = \DateTime::createFromFormat('!Y-m-d', $to);
+        if (!$start || !$end || $start > $end) {
+            return null;
+        }
+        if ($start->diff($end)->days >= self::MAX_RANGE_DAYS) {
+            $start = (clone $end)->modify('-' . (self::MAX_RANGE_DAYS - 1) . ' days');
+        }
+
+        return [$start, $end];
+    }
+
+    /**
+     * Entries of one file, oldest first, read line by line so memory stays at one entry (plain and .gz).
+     */
+    private static function streamFile(string $path, string $filter): \Generator
+    {
+        $gz = substr($path, -3) === '.gz';
+        $fh = $gz ? @gzopen($path, 'rb') : @fopen($path, 'rb');
+        if ($fh === false) {
+            return;
+        }
+
+        $chunk = '';
+        while (($line = $gz ? gzgets($fh) : fgets($fh)) !== false) {
+            if (trim($line) === '') {
+                if ($chunk !== '' && ($filter === '' || stripos($chunk, $filter) !== false)) {
+                    yield self::parseEntry(trim($chunk));
+                }
+                $chunk = '';
+                continue;
+            }
+            $chunk .= $line;
+        }
+        if ($chunk !== '' && ($filter === '' || stripos($chunk, $filter) !== false)) {
+            yield self::parseEntry(trim($chunk));
+        }
+
+        $gz ? gzclose($fh) : fclose($fh);
+    }
+
+    /**
+     * Every entry matching the filter across a date range, for downloads. Unlike readLogRange() it reads whole files
+     * (streamed) rather than a tail window, and it fails instead of truncating: when the result passes
+     * EXPORT_MAX_ENTRIES or EXPORT_MAX_BYTES it returns 'exceeded' and no entries.
+     *
+     * @return array{entries: array, exceeded: bool, limit: int}
+     */
+    public static function exportLogRange(string $subdir, string $from, string $to, string $filter = ''): array
+    {
+        $result = ['entries' => [], 'exceeded' => false, 'limit' => self::EXPORT_MAX_ENTRIES];
+        $range = self::clampRange($from, $to);
+        if (!in_array($subdir, ['all', 'errors', 'requests'], true) || $range === null) {
+            return $result;
+        }
+
+        // the entry and byte caps are shared by both sources in 'all' mode
+        $bytes = 0;
+        $entries = [];
+        foreach ($subdir === 'all' ? ['errors', 'requests'] : [$subdir] as $source) {
+            for ($day = clone $range[0]; $day <= $range[1]; $day->modify('+1 day')) {
+                foreach (array_reverse(self::dayFiles($source, $day->format('Y-m-d'))) as $file) {
+                    foreach (self::streamFile($file, $filter) as $entry) {
+                        $bytes += strlen((string) json_encode($entry, JSON_PARTIAL_OUTPUT_ON_ERROR));
+                        if (count($entries) >= self::EXPORT_MAX_ENTRIES || $bytes > self::EXPORT_MAX_BYTES) {
+                            $result['exceeded'] = true;
+
+                            return $result;
+                        }
+                        $entries[] = $entry;
+                    }
+                }
+            }
+        }
+
+        $entries = array_reverse($entries); // newest first, like the viewer
+        if ($subdir === 'all') {
+            usort($entries, static fn (array $a, array $b): int => self::entryTime($b) <=> self::entryTime($a));
+        }
+        $result['entries'] = $entries;
+
+        return $result;
+    }
+
+    /**
+     * Newest-first entries across an inclusive date range (at most MAX_RANGE_DAYS days).
+     */
+    public static function readLogRange(string $subdir, string $from, string $to, string $filter = '', int $limit = 200): array
+    {
+        $range = self::clampRange($from, $to);
+        if ($range === null) {
+            return [];
+        }
+        [$start, $end] = $range;
+
+        $entries = [];
+        for ($day = clone $end; $day >= $start && count($entries) < $limit; $day->modify('-1 day')) {
+            $entries = array_merge($entries, self::readLogs($subdir, $day->format('Y-m-d'), $filter, $limit - count($entries)));
+        }
+
+        return $entries;
+    }
+
+    private static function entryTime(array $entry): int
+    {
+        return (int) strtotime((string) ($entry['timestamp'] ?? '')) ?: 0;
+    }
+
+    /**
+     * Errors/diagnostics and requests merged into one newest-first timeline. Each source is read once, bounded by
+     * $limit, which is then applied to the merged list (the top $limit of the union always lies within the top
+     * $limit of its parts). Entries are ordered by their real time, not by file.
+     */
+    public static function readCombinedRange(string $from, string $to, string $filter = '', int $limit = 200): array
+    {
+        $merged = array_merge(
+            self::readLogRange('errors', $from, $to, $filter, $limit),
+            self::readLogRange('requests', $from, $to, $filter, $limit)
+        );
+        usort($merged, static fn (array $a, array $b): int => self::entryTime($b) <=> self::entryTime($a));
+
+        return array_slice($merged, 0, $limit);
+    }
+
+    /**
      * Clear filesystem logs.
      * $type: 'errors', 'requests' or 'all'
      */
@@ -298,7 +553,7 @@ class ApplicationLogger
                 if (is_dir($errDir)) {
                     $files = glob($errDir . '/*');
                     foreach ($files as $f) {
-                        @unlink($f);
+                        \Tangerine365\lib\Helpers\SafeFile::delete($f);
                     }
                 }
             }
@@ -307,7 +562,7 @@ class ApplicationLogger
                 if (is_dir($reqDir)) {
                     $files = glob($reqDir . '/*');
                     foreach ($files as $f) {
-                        @unlink($f);
+                        \Tangerine365\lib\Helpers\SafeFile::delete($f);
                     }
                 }
             }

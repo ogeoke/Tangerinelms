@@ -253,6 +253,56 @@ E.onAvailable("multimod_date_complete", function() {
 			});
 
 
+			//recheck course completion (the dialog disables its buttons while the request runs)
+			YAHOO.util.Event.addListener(YAHOO.util.Dom.getElementsByClassName('recheck_completion'), "click", function(e) {
+				var L = function(key) { return S.oLangs.get(key); };
+				var esc = function(s) { var d = document.createElement('div'); d.appendChild(document.createTextNode(s)); return d.innerHTML; };
+
+				CreateDialog("subscribe_table_recheckDialog", {
+					width: "500px",
+					modal: true,
+					close: true,
+					visible: false,
+					fixedcenter: true,
+					constraintoviewport: true,
+					draggable: true,
+					hideaftersubmit: false,
+					isDynamic: false,
+					header: L('_COMPLETION_RECHECK'),
+					body: '<form method="POST" action="'+this.href+'">'+L('_COMPLETION_RECHECK_CONFIRM')+'</form>',
+					renderEvent: function() {
+						var b = this.getButtons();
+						if (b && b.length === 2 && b[0].set) {
+							b[0].set("label", L('_COMPLETION_RECHECK_GO'));
+						}
+					},
+					callback: function(o) {
+						var c = o.counts, users = o.completed_users || [], body;
+						this.destroy();
+						body = '<p>'+esc(o.message)+'</p><ul>'
+							+'<li>'+L('_COMPLETION_RECHECK_EVALUATED')+': <b>'+c.evaluated+'</b></li>'
+							+'<li>'+L('_COMPLETION_RECHECK_NEW')+': <b>'+c.completed+'</b></li>'
+							+'<li>'+L('_COMPLETION_RECHECK_ALREADY')+': <b>'+c.already+'</b></li>'
+							+'<li>'+L('_COMPLETION_RECHECK_NOT_MET')+': <b>'+c.not_met+'</b></li>'
+							+'<li>'+L('_COMPLETION_RECHECK_ERRORS')+': <b>'+c.failed+'</b></li></ul>';
+						if (o.failure_reasons && o.failure_reasons.length) {
+							body += '<p>'+L('_COMPLETION_RECHECK_ERRORS')+':</p><ul><li>'+o.failure_reasons.map(esc).join('</li><li>')+'</li></ul>';
+						}
+						if (users.length) {
+							body += '<p>'+L('_COMPLETION_RECHECK_NEW')+':</p><p>'+users.map(esc).join(', ')
+								+(c.completed > users.length ? ', …' : '')+'</p>';
+						}
+						CreateDialog("subscribe_table_recheckResultDialog", {
+							width: "500px", modal: true, close: true, visible: false, fixedcenter: true,
+							constraintoviewport: true, isDynamic: false, confirmOnly: true,
+							header: L('_COMPLETION_RECHECK'), body: body
+						})();
+						oDt.refresh();
+					}
+				}).call(this, e);
+			});
+
+
 			//autocomplete
 			var url = "ajax.adm_server.php?r="+S.baseLink+"/fastadd"
 				+"&id_course="+S.idCourse

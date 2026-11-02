@@ -118,9 +118,20 @@ class HelpdeskLmsController extends LmsController
         // Clean up temporary files
         foreach ($temp_files as $file) {
             if (is_file($file)) {
-                @unlink($file);
+                \Tangerine365\lib\Helpers\SafeFile::delete($file);
             }
         }
+
+        \Tangerine365\lib\Audit\AuditLog::record('Helpdesk Request Sent', [
+            'summary' => $mail_success ? 'Helpdesk support request sent' : 'Helpdesk support request could not be sent',
+            'event_type' => 'helpdesk.request_sent',
+            'category' => 'support',
+            'result' => $mail_success ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+            'resource' => \Tangerine365\lib\Audit\AuditLog::user(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt()),
+            'related' => array_filter([\Tangerine365\lib\Audit\AuditLog::currentCourse()]),
+            'related_label' => 'Course',
+            'context' => ['Subject' => $oggetto, 'Attachments' => count($attachments)],
+        ]);
 
         if ($mail_success) {
             // Auto-reply to the user

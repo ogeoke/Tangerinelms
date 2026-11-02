@@ -202,10 +202,10 @@ class Numerical_Question extends Question
             }
             for ($i = 0; $i < $num_answer; ++$i) {
                 $comment = sanitizeData($_POST['comment'][$i]);
-                $score_correct = $this->_checkScore($_POST['score_correct'][$i]);
+                $score_correct = (float) $this->_checkScore($_POST['score_correct'][$i]);
 
                 //insert answer
-                $coded_answer = $_POST['answer'][$i] . ':' . ($_POST['tolerance'][$i] ? $_POST['tolerance'][$i] : '');
+                $coded_answer = sanitizeData($_POST['answer'][$i] . ':' . ($_POST['tolerance'][$i] ? $_POST['tolerance'][$i] : ''));
 
                 $ins_answer_query = '
 				INSERT INTO ' . $GLOBALS['prefix_lms'] . "_testquestanswer
@@ -220,6 +220,7 @@ class Numerical_Question extends Question
                     errorCommunication($lang->def('_OPERATION_FAILURE') . getBackUi(Util::str_replace_once('&', '&amp;', $back_test), $lang->def('_BACK')));
                 }
             }
+            $this->auditQuestion('Test Question Creation', 'Question added to test', 'learning_object.question_created', $idQuest, $idTest);
             //back to question list
             Util::jump_to($back_test);
         }
@@ -366,7 +367,7 @@ class Numerical_Question extends Question
                 $isCorrect = ($_POST['is_correct'] == $i) ? 1 : 0;
                 $commentText = sanitizeData($_POST['comment'][$i]);
                 $scoreCorrect = (int)$this->_checkScore($_POST['score_correct'][$i]);
-                $coded_answer = $_POST['answer'][$i] . ':' . ($_POST['tolerance'][$i] ? $_POST['tolerance'][$i] : '');
+                $coded_answer = sanitizeData($_POST['answer'][$i] . ':' . ($_POST['tolerance'][$i] ? $_POST['tolerance'][$i] : ''));
 
                 if (isset($_POST['answer_id'][$i])) {
                     // UPDATE
@@ -421,6 +422,7 @@ class Numerical_Question extends Question
                     errorCommunication($lang->def('_OPERATION_FAILURE') . getBackUi(Util::str_replace_once('&', '&amp;', $back_test), $lang->def('_BACK')));
                 }
             }
+            $this->auditQuestion('Test Question Update', 'Question updated', 'learning_object.question_updated', $this->id);
             //back to question list
             Util::jump_to('' . $back_test);
         }

@@ -19,6 +19,25 @@ if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
 
 require_once _lms_ . '/lib/lib.levels.php';
 
+/**
+ * Audit helper for forum events not covered by the legacy activity log calls (status changes, access, moves...).
+ */
+function forumAuditEvent($action, $summary, $eventType, $resourceType, $id, $name = null, array $context = [])
+{
+    $event = [
+        'summary' => $summary,
+        'event_type' => $eventType,
+        'category' => 'forum',
+        'resource' => \Tangerine365\lib\Audit\AuditLog::resource($resourceType, $id, $name !== null ? stripslashes(strip_tags((string) $name)) : null),
+        'context' => $context,
+    ];
+    if ($course = \Tangerine365\lib\Audit\AuditLog::currentCourse()) {
+        $event['related'] = [$course];
+        $event['related_label'] = 'Course';
+    }
+    \Tangerine365\lib\Audit\AuditLog::record($action, $event);
+}
+
 function loadUnreaded()
 {
     $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
@@ -701,9 +720,9 @@ function upforum()
     $idCourse = sanitizeInt($idCourse);
     $ins_query = '
 	UPDATE ' . $GLOBALS['prefix_lms'] . "_forum
-	SET title = '" . $title . "',
+	SET title = '" . sanitizeData($title) . "',
 		description = " . $description . ",
-		emoticons = '" . $emoticons . "',
+		emoticons = '" . sanitizeData($emoticons) . "',
 		max_threads = " . $maxThreads . ',
 		threads_are_private = ' . $allThreadsPrivate . "
 	WHERE idForum = $idForum AND idCourse = $idCourse";
@@ -780,6 +799,7 @@ function changestatus()
 	UPDATE ' . $GLOBALS['prefix_lms'] . "_forum
 	SET locked = '$new_status'
 	WHERE idCourse = $idCourse AND idForum = $idForum");
+    forumAuditEvent('Forum Lock Change', $new_status ? 'Forum locked' : 'Forum unlocked', 'forum.status_changed', 'forum', $idForum, null, ['Locked' => $new_status ? 'Yes' : 'No']);
     Util::jump_to("index.php?modname=forum&op=thread&idForum=$idForum");
 }
 
@@ -921,6 +941,10 @@ function modforumaccess()
                 sql_query($query_delete);
             }
         }
+        forumAuditEvent('Forum Access Change', 'Forum access list updated', 'forum.access_changed', 'forum', $id_forum, null, [
+            'Users granted access' => is_array($add_reader) ? count($add_reader) : 0,
+            'Users removed' => is_array($del_reader) ? count($del_reader) : 0,
+        ]);
         Util::jump_to('index.php?modname=forum&amp;op=forum&amp;result=ok');
     }
 
@@ -1496,7 +1520,7 @@ function save_file($file)
     $path = '/appLms/' . Tangerine365\lib\Get::sett('pathforum');
 
     if ($file['name'] != '') {
-        $savefile = $idCourse . '_' . rand(0, 100) . '_' . time() . '_' . $file['name'];
+        $savefile = $idCourse . '_' . rand(0, 100) . '_' . time() . '_' . sanitize_filename($file['name']);
         if (!file_exists(_files_ . $path . $savefile)) {
             sl_open_fileoperations();
             if (!sl_upload($file['tmp_name'], $path . $savefile)) {
@@ -1950,6 +1974,7 @@ function delthread()
         }
 
         unsetNotify('thread', $id_thread);
+        forumAuditEvent('Forum Thread Deletion', 'Forum thread deleted', 'forum.thread_deleted', 'forum_thread', $id_thread, $thread_title, ['Forum ID' => $id_forum, 'Messages deleted' => $post_deleted]);
         if ($_POST['search'] == 1) {
             Util::jump_to('index.php?modname=forum&op=search');
         } else {
@@ -2067,6 +2092,7 @@ function message()
             " WHERE idThread = '" . $id_thread . "'";
 
         $result_set_important = sql_query($query_set_important);
+        forumAuditEvent('Forum Thread Important Flag', 'Forum thread marked as important', 'forum.thread_status_changed', 'forum_thread', $id_thread, null, ['Important' => 'Yes']);
     }
     if ($set_important == 2) {
         $query_set_important = 'UPDATE %lms_forumthread' .
@@ -2074,6 +2100,7 @@ function message()
             " WHERE idThread = '" . $id_thread . "'";
 
         $result_set_important = sql_query($query_set_important);
+        forumAuditEvent('Forum Thread Important Flag', 'Forum thread no longer marked as important', 'forum.thread_status_changed', 'forum_thread', $id_thread, null, ['Important' => 'No']);
     }
 
     // Some info about forum and thread
@@ -2548,6 +2575,7 @@ function moderatemessage()
 	UPDATE ' . $GLOBALS['prefix_lms'] . "_forummessage
 	SET locked = '$new_status'
 	WHERE idMessage = $idMessage");
+    forumAuditEvent('Forum Message Moderation', $new_status ? 'Forum message locked' : 'Forum message unlocked', 'forum.message_moderated', 'forum_message', $idMessage, null, ['Thread ID' => $id_thread, 'Locked' => $new_status ? 'Yes' : 'No']);
 
     Util::jump_to('index.php?modname=forum&op=message&idThread=' . $id_thread . '&ini=' . $_GET['ini']);
 }
@@ -2575,6 +2603,7 @@ function modstatusthread()
 	UPDATE ' . $GLOBALS['prefix_lms'] . "_forumthread
 	SET locked = '$new_status'
 	WHERE idThread = '" . $id_thread . "'");
+    forumAuditEvent('Forum Thread Lock Change', $new_status ? 'Forum thread locked' : 'Forum thread unlocked', 'forum.thread_status_changed', 'forum_thread', $id_thread, null, ['Forum ID' => $idF, 'Locked' => $new_status ? 'Yes' : 'No']);
 
     Util::jump_to('index.php?modname=forum&op=message&idThread=' . $id_thread . '&ini=' . $_GET['ini']);
 }
@@ -2602,6 +2631,7 @@ function changeerase()
 	UPDATE ' . $GLOBALS['prefix_lms'] . "_forumthread
 	SET erased = '$new_status'
 	WHERE idThread = '" . $id_thread . "'");
+    forumAuditEvent('Forum Thread Moderation', $new_status ? 'Forum thread hidden (erased flag set)' : 'Forum thread restored (erased flag cleared)', 'forum.thread_moderated', 'forum_thread', $id_thread, null, ['Forum ID' => $idF, 'Erased' => $new_status ? 'Yes' : 'No']);
 
     Util::jump_to('index.php?modname=forum&op=message&idThread=' . $id_thread . '&ini=' . $_GET['ini']);
 }
@@ -3284,7 +3314,7 @@ function viewprofile()
     require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.usermanager.php');
     $lang = Tangerine365Language::createInstance('forum');
 
-    $id_message = importVar('idMessage');
+    $id_message = importVar('idMessage', true, 0);
     $ini = importVar('ini', true, 1);
     $idThread = importVar('idThread', true, 1);
 
@@ -4086,6 +4116,7 @@ function moveThread($id_thread, $id_forum)
                 " WHERE idForum = '" . $id_new_forum . "'";
 
             $result_update_2 = sql_query($query_update_2);
+            forumAuditEvent('Forum Thread Move', 'Forum thread moved to another forum', 'forum.thread_moved', 'forum_thread', $id_thread, null, ['From forum ID' => $id_forum, 'To forum ID' => $id_new_forum]);
         }
         Util::jump_to('index.php?modname=forum&amp;op=thread&idForum=' . $id_forum);
     }

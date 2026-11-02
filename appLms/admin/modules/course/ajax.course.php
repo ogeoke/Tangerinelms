@@ -19,6 +19,7 @@ $op = Tangerine365\lib\Get::req('op', DOTY_ALPHANUM, '');
 function duplicateCourse()
 {
     $id_dupcourse = Tangerine365\lib\Get::req('id_course', DOTY_INT, 0);
+    requireTenantAccess('%lms_course', 'idCourse', $id_dupcourse);
 
     // read the old course info
     $query_sel = 'SELECT *
@@ -368,6 +369,14 @@ function duplicateCourse()
         $result_dupmen = sql_query($query_dupmen);
     }
     //Util::jump_to('index.php?modname=course&amp;op=course_list&result=ok_course');
+    \Tangerine365\lib\Audit\AuditLog::record('Course Duplication', [
+        'summary' => 'Course duplicated',
+        'event_type' => 'course.duplicated',
+        'category' => 'course',
+        'resource' => \Tangerine365\lib\Audit\AuditLog::course($new_course_dup),
+        'related' => [\Tangerine365\lib\Audit\AuditLog::resource('course', $id_dupcourse, $list_sel['name'] ?? null, ['label' => 'Source Course', 'code' => $list_sel['code'] ?? ''])],
+        'related_label' => 'Duplicated From',
+    ]);
     return true;
 }
 

@@ -129,6 +129,16 @@ switch ($op) {
                 MAIL_SENDER_ACLNAME => $help_name_from,
             ]);
 
+            \Tangerine365\lib\Audit\AuditLog::record('Helpdesk Request Sent', [
+                'summary' => $res ? 'Helpdesk support request sent' : 'Helpdesk support request could not be sent',
+                'event_type' => 'helpdesk.request_sent',
+                'category' => 'support',
+                'result' => $res ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+                'resource' => \Tangerine365\lib\Audit\AuditLog::user(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt()),
+                'related' => array_filter([\Tangerine365\lib\Audit\AuditLog::currentCourse()]),
+                'related_label' => 'Course',
+            ]);
+
             $output = ['success' => $res];
             if (!$res) {
                 $output['message'] = UIFeedback::perror(Lang::t('_OPERATION_FAILURE', 'menu'));

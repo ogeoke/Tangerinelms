@@ -175,9 +175,25 @@ class ClassEventManager
 
             $qtxt = 'INSERT INTO ' . $this->_getMainTable() . ' (' . $field_list . ') VALUES(' . $field_val . ')';
             $id = $this->_executeInsert($qtxt);
+            if ($id) {
+                \Tangerine365\lib\Audit\AuditLog::record('Location Creation', [
+                    'summary' => 'Classroom location created',
+                    'event_type' => 'location.created',
+                    'category' => 'course',
+                    'resource' => \Tangerine365\lib\Audit\AuditLog::resource('location', $id, stripslashes((string) $location)),
+                ]);
+            }
         } elseif ($id > 0) {
+            $old_location = $this->getClassEventInfo($id);
             $qtxt = 'UPDATE ' . $this->_getMainTable() . " SET location='" . $location . "' WHERE location_id='" . $id . "'";
             $q = $this->_executeQuery($qtxt);
+            \Tangerine365\lib\Audit\AuditLog::record('Location Edit', [
+                'summary' => 'Classroom location updated',
+                'event_type' => 'location.updated',
+                'category' => 'course',
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('location', $id, stripslashes((string) $location)),
+                'changes' => \Tangerine365\lib\Audit\AuditLog::diff(['location' => $old_location['location'] ?? ''], ['location' => stripslashes((string) $location)], ['labels' => ['location' => 'Location']]),
+            ]);
         }
 
         return $id;
@@ -185,8 +201,16 @@ class ClassEventManager
 
     public function deleteClassEvent($id)
     {
+        $old_location = $this->getClassEventInfo($id); // read before it is deleted
         $qtxt = 'DELETE FROM ' . $this->_getMainTable() . " WHERE location_id='" . $id . "' LIMIT 1";
         $q = $this->_executeQuery($qtxt);
+        \Tangerine365\lib\Audit\AuditLog::record('Location Deletion', [
+            'summary' => $q ? 'Classroom location deleted' : 'Classroom location deleted (operation failed)',
+            'event_type' => 'location.deleted',
+            'category' => 'course',
+            'result' => $q ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('location', $id, $old_location['location'] ?? null),
+        ]);
 
         return $q;
     }

@@ -339,7 +339,8 @@ class Track_Object
         }
         if ($this->status == 'completed' || $this->status == 'passed') {
             //update complete dates in DB
-            $query = 'SELECT first_complete, last_complete FROM %lms_commontrack WHERE idTrack=' . (int) $this->idTrack;
+            $query = 'SELECT first_complete, last_complete FROM %lms_commontrack WHERE idTrack=' . (int) $this->idTrack
+                . " AND objectType='" . $this->objectType . "'";
             $res = sql_query($query);
             if ($res && sql_num_rows($res) > 0) {
                 $now = date('Y-m-d H:i:s');
@@ -367,7 +368,7 @@ class Track_Object
                 if (array_key_exists('first_complete', $data)) {
                     $query .= ", first_complete='" . $data['first_complete'] . "'";
                 }
-                $query .= ' WHERE idTrack=' . (int) $this->idTrack;
+                $query .= ' WHERE idTrack=' . (int) $this->idTrack . " AND objectType='" . $this->objectType . "'";
                 $res = sql_query($query);
 
                 Events::trigger('lms.lo_user.updated', [
@@ -399,12 +400,9 @@ class Track_Object
             $values = $item->otherValues;
             $isTerminator = isset($values[ORGFIELDISTERMINATOR]) && $values[ORGFIELDISTERMINATOR];
 
-            if ($isTerminator) {
-                require_once _lms_ . '/lib/lib.course.php';
-                require_once _lms_ . '/lib/lib.stats.php';
-                saveTrackStatusChange((int) $useridst, (int) $idCourse, _CUS_END);
-                Events::trigger('core.tiga.course_completion', ['courseId' => (int) $idCourse, 'userIdst' => (int) $useridst]);
-            }
+            // end object marker, all objects without a marker, or new objects for learners sent back
+            require_once _lms_ . '/lib/lib.coursecompletion.php';
+            CourseCompletion::onObjectCompleted((int) $idCourse, (int) $useridst, $isTerminator);
         }
     }
 

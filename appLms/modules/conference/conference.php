@@ -26,6 +26,28 @@ defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
  */
 require_once $GLOBALS['where_scs'] . '/lib/lib.conference.php';
 
+/**
+ * Audit helper for virtual classroom (conference) events.
+ */
+function conferenceAuditEvent($action, $summary, $eventType, $idRoom, $name = null, array $context = [], $result = null)
+{
+    $event = [
+        'summary' => $summary,
+        'event_type' => $eventType,
+        'category' => 'conference',
+        'resource' => \Tangerine365\lib\Audit\AuditLog::resource('conference_room', $idRoom, $name !== null ? stripslashes((string) $name) : null, ['label' => 'Virtual Classroom']),
+        'context' => $context,
+    ];
+    if ($result !== null) {
+        $event['result'] = $result ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED;
+    }
+    if ($course = \Tangerine365\lib\Audit\AuditLog::currentCourse()) {
+        $event['related'] = [$course];
+        $event['related_label'] = 'Course';
+    }
+    \Tangerine365\lib\Audit\AuditLog::record($action, $event);
+}
+
 function conference_list(&$url)
 {
     checkPerm('view');
@@ -223,6 +245,13 @@ function conference_startnewconf($url)
                 (int) $_POST['start_time']['hour'],
                 (int) $_POST['start_time']['minute']
             );
+            conferenceAuditEvent('Virtual Classroom Creation', 'Virtual classroom created', 'conference.created', null, $conference_name, [
+                'Room type' => $room_type,
+                'Start' => date('Y-m-d H:i', $start_timestamp),
+                'Duration (hours)' => $meetinghours,
+                'Max participants' => $maxparticipants,
+                'Bookable' => isset($_POST['bookable']) ? 'Yes' : 'No',
+            ]);
             Util::jump_to('index.php?modname=conference&amp;op=list');
         } else {
             $title_page = [
@@ -357,6 +386,7 @@ function conference_delconf()
     $lang = Tangerine365Language::createInstance('conference', 'lms');
     if (Tangerine365\lib\Get::req('confirm', DOTY_INT, 0)) {
         $conference->deleteRoom($id);
+        conferenceAuditEvent('Virtual Classroom Deletion', 'Virtual classroom deleted', 'conference.deleted', $id, $room['name'] ?? null);
 
         require_once $GLOBALS['where_scs'] . '/lib/lib.booking.php';
 
@@ -421,6 +451,13 @@ function conference_modconf($url = null)
                 (int) $_POST['start_time']['hour'],
                 (int) $_POST['start_time']['minute']
         );
+        conferenceAuditEvent('Virtual Classroom Update', 'Virtual classroom updated', 'conference.updated', $id_room, $conference_name, [
+            'Room type' => $room_type,
+            'Start' => date('Y-m-d H:i', $start_timestamp),
+            'Duration (hours)' => $meetinghours,
+            'Max participants' => $maxparticipants,
+            'Bookable' => isset($_POST['bookable']) ? 'Yes' : 'No',
+        ]);
         Util::jump_to('index.php?modname=conference&amp;op=list');
     } else {
         cout(getTitleArea($lang->def('_MOD_CONFERENCE'))
@@ -509,6 +546,7 @@ function booking()
     $booking = new RoomBooking();
 
     $result = $booking->bookRoom(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $room_id);
+    conferenceAuditEvent('Virtual Classroom Booking', $result ? 'User booked a virtual classroom' : 'Virtual classroom booking failed', 'conference.booked', $room_id, null, [], (bool) $result);
 
     Util::jump_to('index.php?modname=conference&op=list&result=' . ($result ? 'ok' : 'err'));
 }
@@ -534,6 +572,7 @@ function modBooking()
     if (isset($_POST['confirm'])) {
         foreach ($user_booked as $user) {
             $booking->setApproved($user['idUser'], $room_id, (isset($_POST['user_' . $user['idUser']]) ? 1 : 0));
+            conferenceAuditEvent('Virtual Classroom Booking Approval', isset($_POST['user_' . $user['idUser']]) ? 'Virtual classroom booking approved' : 'Virtual classroom booking not approved', 'conference.booking_approved', $room_id, null, ['User ID' => $user['idUser']]);
 
             Util::jump_to('index.php?modname=conference&op=list');
         }

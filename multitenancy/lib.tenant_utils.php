@@ -54,6 +54,15 @@ function subdomainMiddleware(): void
     $domainData = TenantContext::data();
 
     if (!$domainData) {
+        if (class_exists('ApplicationLogger') || file_exists(_base_ . '/lib/logging/ApplicationLogger.php')) {
+            require_once _base_ . '/lib/logging/ApplicationLogger.php';
+            \ApplicationLogger::logError('Tenant 404: no tenant configured for subdomain', [
+                'stage' => 'subdomain_middleware',
+                'subdomain' => $subdomain,
+                'host' => $_SERVER['HTTP_HOST'] ?? '',
+                'uri' => $_SERVER['REQUEST_URI'] ?? '',
+            ]);
+        }
         include __DIR__ . '/../404.php';
         exit();
     }
@@ -586,7 +595,7 @@ if (!function_exists('getTenantDisabledPlugins')) {
         }
 
         $appInstance = strtolower(\EnvUtil::getEnv('APP_INSTANCE') ?: '');
-        $instancesWithoutTenantDisabledPlugins = ['humanmanager'];
+        $instancesWithoutTenantDisabledPlugins = ['humanmanager', '1gov'];
 
         if (in_array($appInstance, $instancesWithoutTenantDisabledPlugins, true)) {
             return [];
@@ -786,6 +795,45 @@ if (!function_exists('getTenantQuery')) {
     }
 }
 
+if (!function_exists('isTenantAccessible')) {
+    /**
+     * Whether the current tenant may open a record by id, using the same rule as the lists (getTenantQuery).
+     * A record that does not exist counts as accessible so the caller's own not-found handling still applies.
+     */
+    function isTenantAccessible(string $table, string $idColumn, $id, string $tenantIdField = 'tenant_id'): bool
+    {
+        $id = (int)$id;
+        if ($id <= 0 || !isCloudInstance()) {
+            return true;
+        }
+
+        $scope = getTenantQuery($table, '', $tenantIdField);
+        if ($scope === '') {
+            return true;
+        }
+
+        $query = 'SELECT 1 FROM ' . $table . ' WHERE ' . $idColumn . ' = ' . $id;
+        $exists = sql_query($query);
+        if (!$exists || sql_num_rows($exists) === 0) {
+            return true;
+        }
+
+        $visible = sql_query($query . $scope);
+
+        return $visible && sql_num_rows($visible) > 0;
+    }
+}
+
+if (!function_exists('requireTenantAccess')) {
+    /** Stops the request with the same message as a failed permission check when the record belongs to another tenant. */
+    function requireTenantAccess(string $table, string $idColumn, $id, string $tenantIdField = 'tenant_id'): void
+    {
+        if (!isTenantAccessible($table, $idColumn, $id, $tenantIdField)) {
+            exit("You can't access");
+        }
+    }
+}
+
 if (!function_exists('isTenantInstance')) {
     function isTenantInstance(): bool
     {
@@ -871,7 +919,7 @@ if (!function_exists('verifyTransaction')) {
 }
 
 if (!function_exists('addCourseToTenantCatalogue')) {
-    function addCourseToTenantCatalogue(int $courseId, int $tenantId = null): bool
+    function addCourseToTenantCatalogue(int $courseId, ?int $tenantId = null): bool
     {
         if (!isCloudInstance() || (isSuperAdmin() && !\Tangerine365\lib\Tangerine365User::getCurrentUser()->isTenantUser())) {
             return true;

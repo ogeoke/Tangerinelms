@@ -144,7 +144,7 @@ class Choice_QuestionPoll extends QuestionPoll
             $ins_query = '
 			INSERT INTO ' . $GLOBALS['prefix_lms'] . "_pollquest
 			( id_poll, id_category, type_quest, title_quest, sequence, page ) VALUES
-			( 	'" . $id_poll . "',
+			( 	'" . (int) $id_poll . "',
 				'" . $id_category . "',
 				'" . $this->getQuestionType() . "',
 				'" . $title_quest . "',
@@ -177,6 +177,7 @@ class Choice_QuestionPoll extends QuestionPoll
                     $GLOBALS['page']->add(getErrorUi($lang->def('_POLL_ERR_INS_ANSWER') . getBackUi(Util::str_replace_once('&', '&amp;', $back_poll), $lang->def('_BACK'))), 'content');
                 }
             }
+            $this->auditQuestion('Survey Question Creation', 'Question added to survey', 'learning_object.question_created', $id_quest, $id_poll);
             //back to question list
             Util::jump_to('' . $back_poll);
         }
@@ -325,6 +326,7 @@ class Choice_QuestionPoll extends QuestionPoll
                     getErrorUi($lang->def('_POLL_ERR_INS_ANSWER') . getBackUi(Util::str_replace_once('&', '&amp;', $back_poll), $lang->def('_BACK')));
                 }
             }
+            $this->auditQuestion('Survey Question Update', 'Question updated', 'learning_object.question_updated', $this->id);
             //back to question list
             Util::jump_to('' . $back_poll);
         }

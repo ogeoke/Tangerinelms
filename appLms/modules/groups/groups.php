@@ -306,6 +306,20 @@ function savemembers()
             $re = $re && $acl_man->removeFromGroup($id_group, $idst_user);
         }
     }
+    $auditGroup = $acl_man->getGroup($id_group, false);
+    $auditEvent = [
+        'summary' => $re ? 'Course group members updated' : 'Course group members update failed',
+        'event_type' => 'group.members_changed',
+        'category' => 'group',
+        'result' => $re ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+        'resource' => \Tangerine365\lib\Audit\AuditLog::resource('group', $id_group, $auditGroup ? $acl_man->relativeId($auditGroup[ACL_INFO_GROUPID]) : null, ['label' => 'Group']),
+        'context' => ['Members added' => count($add_members), 'Members removed' => count($del_members)],
+    ];
+    if ($auditCourse = \Tangerine365\lib\Audit\AuditLog::currentCourse()) {
+        $auditEvent['related'] = [$auditCourse];
+        $auditEvent['related_label'] = 'Course';
+    }
+    \Tangerine365\lib\Audit\AuditLog::record('Group Members Change', $auditEvent);
     if (!$re) {
         Util::jump_to('index.php?modname=groups&op=groups&result=err');
     }

@@ -489,6 +489,7 @@ class EnrollrulesAlms extends Model implements Accessible
 
         $re = $cs->multipleSubscribe($arr_user, $course_list, 3, $id_log);
         $this->db->commit();
+        $this->auditRuleApplication($log_action, $id_log, $rules, $arr_user, $course_list, (bool) $re);
 
         return $re;
     }
@@ -575,6 +576,9 @@ class EnrollrulesAlms extends Model implements Accessible
             return false;
         }
 
+        $audit_users = [];
+        $audit_courses = [];
+        $audit_ok = true;
         foreach ($langs as $i => $lang_code) {
             if (!empty($course_list[$lang_code])) {
                 $courses = array_unique(array_merge($course_list['all'], $course_list[$lang_code]));
@@ -583,11 +587,45 @@ class EnrollrulesAlms extends Model implements Accessible
             }
             if (!empty($arr_users[$lang_code]) && !empty($courses)) {
                 $re = $cs->multipleSubscribe($arr_users[$lang_code], $courses, 3, $id_log);
+                $audit_ok = $audit_ok && $re;
+                $audit_users = array_merge($audit_users, $arr_users[$lang_code]);
+                $audit_courses = array_merge($audit_courses, $courses);
             }
         }
         $this->db->commit();
+        if (!empty($audit_users)) {
+            $this->auditRuleApplication($log_action, $id_log, $applicable['rules'], $audit_users, array_unique($audit_courses), (bool) $audit_ok);
+        }
 
         return $re;
+    }
+
+    /**
+     * Audit event for users enrolled in courses by the enrollment rules.
+     */
+    protected function auditRuleApplication($log_action, $id_log, $rules, $users, $courses, $ok)
+    {
+        $users = array_values(array_unique((array) $users));
+        $courses = array_values(array_unique((array) $courses));
+        $related = [];
+        foreach (array_slice($courses, 0, 20) as $id_course) {
+            $related[] = \Tangerine365\lib\Audit\AuditLog::course((int) $id_course);
+        }
+        \Tangerine365\lib\Audit\AuditLog::record('Enrollment Rules Applied', [
+            'summary' => $ok ? 'Enrollment rules applied' : 'Enrollment rules applied (some enrollments failed)',
+            'event_type' => 'enrollment_rule.applied',
+            'category' => 'enrollment',
+            'result' => $ok ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('enrollment_rule_log', $id_log),
+            'related' => $related,
+            'related_total' => count($courses),
+            'related_label' => 'Courses',
+            'context' => [
+                'Trigger' => $log_action,
+                'Rule IDs' => implode(', ', array_map('intval', (array) $rules)),
+                'Users' => count($users),
+            ],
+        ]);
     }
 
     public function getLogs($start_index, $results, $sort, $dir)

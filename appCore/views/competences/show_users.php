@@ -1,6 +1,7 @@
 <?php
-echo getContentHeader('Competences', [
-    ['label' => 'Competences', 'url' => 'index.php?r=adm/competences/show'],
+$competencesLabel = is1Gov() ? 'Skills & Competencies' : 'Competences';
+echo getContentHeader($competencesLabel, [
+    ['label' => $competencesLabel, 'url' => 'index.php?r=adm/competences/show'],
     ['label' => 'Users']
 ]);
 ?>
@@ -143,7 +144,6 @@ $rel_actions = '<a title="' . Lang::t('_ASSIGN_USERS', 'standard') . '" '
 		. ' href="index.php?r=adm/competences/downloadAsHTML&id='. (int) $competence_info->id_competence .'">'
 		. '<i data-lucide="download" class="me-5"></i>'
 		. '<span> Download as HTML </span></a>';
-
 $this->widget('table', [
     'id' => 'competence_users_table',
     'ajaxUrl' => 'ajax.adm_server.php?r=adm/competences/getuserstabledata',

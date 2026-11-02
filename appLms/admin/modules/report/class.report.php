@@ -239,8 +239,6 @@ class Report
 }
 
 //little class for filter box management
-addCss('style_filterbox');
-
 class ReportBox
 {
     public $id = '';

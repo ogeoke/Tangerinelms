@@ -194,7 +194,7 @@ class PluginmanagerAdm extends Model
         return $registry;
     }
 
-    private function getDependencyStatuses(array $manifest, array $registry = null)
+    private function getDependencyStatuses(array $manifest, ?array $registry = null)
     {
         $registry = $registry ?? $this->getInstalledPluginRegistry();
         $statuses = [];
@@ -398,8 +398,19 @@ class PluginmanagerAdm extends Model
                             $dependencyCheck = $this->check_dependencies($manifest);
                             if (count($dependencyCheck['forma_version'])) {
                                 $info['unsuitable_forma'] = true;
+                                // this runs every time the list is built: record it once, when the plugin really was active
+                                $wasActive = (int)$info['active'] === 1;
                                 $info['active'] = 0;
                                 $this->setupPlugin($info['name'], false);
+                                if ($wasActive) {
+                                    \Tangerine365\lib\Audit\AuditLog::record('Plugin Deactivation', [
+                                        'summary' => 'Plugin disabled automatically: it does not suit this version of the platform',
+                                        'event_type' => 'plugin.disabled_automatically',
+                                        'category' => 'plugin',
+                                        'resource' => \Tangerine365\lib\Audit\AuditLog::resource('plugin', null, $info['name'], ['label' => 'Plugin']),
+                                        'context' => ['Version' => (string)($manifest['version'] ?? ''), 'Triggered By' => 'Plugin list check'],
+                                    ]);
+                                }
                             }
 
                             $info['dependency_statuses'] = $this->getDependencyStatuses($manifest);
@@ -793,7 +804,7 @@ class PluginmanagerAdm extends Model
                         author = '" . sanitizeData($plugin_info['author']) . "',
                         link = '" . sanitizeData($plugin_info['link']) . "',
                         description = '" . sanitizeData($plugin_info['description']) . "',
-                        updated_at = now()
+                        updated_at = CURRENT_TIMESTAMP
                     WHERE
                         plugin_id = " . $plugin_db['plugin_id'];
             $result = sql_query($query);

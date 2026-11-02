@@ -250,8 +250,8 @@ class Choice_Question extends Question
             for ($i = 0; $i < $num_answer; ++$i) {
                 $ansText = isset($_REQUEST['answer'][$i]) ? $_REQUEST['answer'][$i] : '';
                 $commentText = isset($_REQUEST['comment'][$i]) ? $_REQUEST['comment'][$i] : '';
-                $scoreCorrect = isset($_REQUEST['score_correct'][$i]) ? $_REQUEST['score_correct'][$i] : '1.0';
-                $scoreIncorrect = isset($_REQUEST['score_incorrect'][$i]) ? $_REQUEST['score_incorrect'][$i] : '0.0';
+                $scoreCorrect = isset($_REQUEST['score_correct'][$i]) && is_numeric($_REQUEST['score_correct'][$i]) ? (float) $this->_checkScore($_REQUEST['score_correct'][$i]) : 1.0;
+                $scoreIncorrect = isset($_REQUEST['score_incorrect'][$i]) && is_numeric($_REQUEST['score_incorrect'][$i]) ? (float) $this->_checkScore($_REQUEST['score_incorrect'][$i]) : 0.0;
                 //insert answer
                 $ins_answer_query = '
 				INSERT INTO ' . $GLOBALS['prefix_lms'] . "_testquestanswer
@@ -266,6 +266,7 @@ class Choice_Question extends Question
                     errorCommunication($lang->def('_OPERATION_FAILURE') . getBackUi(Util::str_replace_once('&', '&amp;', $back_test), $lang->def('_BACK')));
                 }
             }
+            $this->auditQuestion('Test Question Creation', 'Question added to test', 'learning_object.question_created', $idQuest, $idTest);
             //back to question list
             if (isset($_REQUEST['save_and_add_another'])) {
                 Util::jump_to('index.php?modname=question&op=create&type_quest=' . $this->getQuestionType() . '&idTest=' . $idTest . '&back_test=' . $url_encode);
@@ -501,6 +502,7 @@ class Choice_Question extends Question
                     }
                 }
             }
+            $this->auditQuestion('Test Question Update', 'Question updated', 'learning_object.question_updated', $this->id);
             //back to question list
             if (isset($_REQUEST['save_and_add_another'])) {
                 list($idTest) = sql_fetch_row(sql_query('SELECT idTest FROM ' . $GLOBALS['prefix_lms'] . "_testquest WHERE idQuest = '" . (int)$this->id . "'"));

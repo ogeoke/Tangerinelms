@@ -29,7 +29,7 @@ class Admin_Lms extends Admin
     /**
      * class constructor.
      *
-     * @param \Tangerine365\lib\Tangerine365User $user the object of the Tangerine365 User, for permission control
+     * @param \Tangerine365\lib\Tangerine365User $user the object of the Forma User, for permission control
      *
      * @return nothing
      */

@@ -91,6 +91,7 @@ class Title_QuestionPoll extends QuestionPoll
                 );
             }
 
+            $this->auditQuestion('Survey Question Creation', 'Question added to survey', 'learning_object.question_created', sql_insert_id(), $idPoll);
             Util::jump_to($back_poll);
         }
 
@@ -150,6 +151,7 @@ class Title_QuestionPoll extends QuestionPoll
                 );
             }
 
+            $this->auditQuestion('Survey Question Update', 'Question updated', 'learning_object.question_updated', $this->id);
             Util::jump_to($back_poll);
         }
 

@@ -97,12 +97,12 @@ function displayCourseList(&$url, $order_type)
     if (!empty($catalogues)) {
         $cat_courses = $cat_man->getAllCourseOfUser(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
         if (empty($cat_courses)) {
-            $where_course .= ' AND 0 ';
+            $where_course .= ' AND 1 = 0 ';
         } else {
             $where_course .= ' AND c.idCourse IN ( ' . implode(',', $cat_courses) . ' ) ';
         }
     } elseif (Tangerine365\lib\Get::sett('on_catalogue_empty') == 'off') {
-        $where_course .= ' AND 0 ';
+        $where_course .= ' AND 1 = 0 ';
     }
 
     $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
@@ -146,9 +146,10 @@ function displayCourseList(&$url, $order_type)
 
     if (must_search_filter()) {
         if (trim($s_searched) != '') {
-            $where_course .= " AND ( c.code LIKE '%" . $s_searched . "%' "
-                        . " OR c.name LIKE '%" . $s_searched . "%' "
-                        . " OR c.description LIKE '%" . $s_searched . "%' ) ";
+            $s_like = sql_escape_string($s_searched);
+            $where_course .= " AND ( c.code LIKE '%" . $s_like . "%' "
+                        . " OR c.name LIKE '%" . $s_like . "%' "
+                        . " OR c.description LIKE '%" . $s_like . "%' ) ";
         }
         if ($filter_lang != 'all') {
             $where_course .= " AND c.lang_code = '" . $all_lang[$filter_lang] . "' ";
@@ -282,9 +283,11 @@ function displayCourseList(&$url, $order_type)
         if (must_search_filter()) {
             $s_searched = get_searched('simple_search', '');
             if ($s_searched != '') {
-                $cinfo['code'] = preg_replace('/' . $s_searched . '/i', '<b class="filter_evidence">' . $s_searched . '</b>', $cinfo['code']);
-                $cinfo['name'] = preg_replace('/' . $s_searched . '/i', '<b class="filter_evidence">' . $s_searched . '</b>', $cinfo['name']);
-                $cinfo['description'] = preg_replace('/' . $s_searched . '/i', '<b class="filter_evidence">' . $s_searched . '</b>', $cinfo['description']);
+                $pattern = '/' . preg_quote($s_searched, '/') . '/i';
+                $replacement = '<b class="filter_evidence">' . htmlspecialchars($s_searched, ENT_QUOTES, 'UTF-8') . '</b>';
+                foreach (['code', 'name', 'description'] as $field) {
+                    $cinfo[$field] = preg_replace_callback($pattern, fn () => $replacement, $cinfo[$field]);
+                }
             }
         }
         $cinfo['theacher_list'] = getSubscribed($cinfo['idCourse'], false, 6, true);

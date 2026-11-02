@@ -369,6 +369,8 @@ function exportquest(&$url)
                     $odb = new OrgDirDb($idCourse);
 
                     $odb->addItem(0, $title, 'test', $id_test, '0', '0', \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), '1.0', '_DIFFICULT_MEDIUM', '', '', '', '', date('Y-m-d H:i:s'));
+
+                    \Tangerine365\lib\Audit\AuditLog::recordLearningObject('Test Object Creation', 'Test created from question bank questions', 'learning_object.created', 'test', $id_test, $title, ['context' => ['Questions Copied' => count($quest_selection)]]);
                 }
             }
 
@@ -436,6 +438,14 @@ function deletequest(&$url)
             require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/question/' . $type_file);
             $quest_obj = new $type_class($idQuest);
             $new_id = $quest_obj->del();
+            \Tangerine365\lib\Audit\AuditLog::record('Question Bank Question Deletion', [
+                'result' => $new_id ? 'success' : 'failed',
+                'summary' => 'Question removed from the question bank',
+                'event_type' => 'learning_object.question_deleted',
+                'category' => 'learning_object',
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('question_bank', null, 'Question Bank'),
+                'context' => ['Question ID' => (int) $idQuest, 'Question Type' => $type_quest],
+            ]);
         }
     }
 

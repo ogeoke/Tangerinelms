@@ -116,13 +116,18 @@ class KnowledgeService
         if (!empty($filters['status'])) {
             if ($filters['status'] === 'expired') {
                 // "expired" is not a stored status — match items with past expiry_date
-                $where[] = "ki.expiry_date IS NOT NULL AND ki.expiry_date != '0000-00-00 00:00:00' AND ki.expiry_date != '0000-00-00' AND ki.expiry_date < NOW()";
+                $where[] = $this->expiredCondition();
             } else {
                 $where[] = 'ki.status = ' . $this->q($filters['status']);
             }
         }
         if (!empty($filters['public_only'])) {
             $where[] = $this->publicCondition();
+        } elseif (($scope = $this->adminScope()) !== '') {
+            $where[] = $scope;
+        }
+        if (($ownership = $this->ownershipFilterSql((string)($filters['scope'] ?? ''))) !== '') {
+            $where[] = $ownership;
         }
         if (!empty($filters['category_id'])) {
             $where[] = 'ki.category_id = ' . $this->i($filters['category_id']);
@@ -176,11 +181,25 @@ class KnowledgeService
         return ['rows' => $rows, 'total' => $total];
     }
 
+    /** An item the viewer may see in the admin backend (any status for their own knowledge). */
     public function getItem(int $id): ?array
     {
         $res = sql_query('SELECT ki.*, c.name AS category_name FROM knowledge_items ki '
             . 'LEFT JOIN knowledge_categories c ON c.id = ki.category_id '
-            . 'WHERE ki.id = ' . $this->i($id));
+            . 'WHERE ki.id = ' . $this->i($id) . $this->scopeAnd($this->adminScope()));
+        if (!$res || !($row = sql_fetch_assoc($res))) {
+            return null;
+        }
+
+        return $this->normalizeItemRow($row);
+    }
+
+    /** An item the viewer may change; null when it does not exist or belongs to someone else. */
+    public function getWritableItem(int $id): ?array
+    {
+        $res = sql_query('SELECT ki.*, c.name AS category_name FROM knowledge_items ki '
+            . 'LEFT JOIN knowledge_categories c ON c.id = ki.category_id '
+            . 'WHERE ki.id = ' . $this->i($id) . $this->scopeAnd(KnowledgeTenantScope::writeSql('ki')));
         if (!$res || !($row = sql_fetch_assoc($res))) {
             return null;
         }
@@ -249,10 +268,17 @@ class KnowledgeService
     }
 
     /**
-     * Public-visibility conditions WITHOUT a leading AND:
-     * only published items that have not expired.
+     * Public-visibility conditions WITHOUT a leading AND: only published items that have not expired, owned by
+     * the viewer's tenant or global (see KnowledgeTenantScope). Every learner-facing read goes through here,
+     * including the API and the Knowledge Assistant's retrieval.
      */
     public function publicCondition(string $alias = 'ki'): string
+    {
+        return $this->publishedCondition($alias) . $this->scopeAnd(KnowledgeTenantScope::publicSql($alias));
+    }
+
+    /** Published, not expired, in an active category (or none); no ownership rule. */
+    public function publishedCondition(string $alias = 'ki'): string
     {
         $sql = $alias . ".status = '" . self::STATUS_PUBLISHED . "'"
             . ' AND (' . $alias . '.category_id IS NULL OR EXISTS ('
@@ -265,23 +291,72 @@ class KnowledgeService
     }
 
     /**
-     * SQL fragment enforcing student visibility when $public is true:
-     * only published items that have not expired.
+     * SQL fragment (with a leading AND, or '') enforcing student visibility when $public is true, otherwise
+     * the admin backend's tenant rules.
      */
     public function visibilitySql(bool $public, string $alias = 'ki'): string
     {
         if (!$public) {
-            return '';
+            return $this->scopeAnd($this->adminScope($alias));
         }
 
         return ' AND ' . $this->publicCondition($alias);
+    }
+
+    /** Tenant rule of the admin backend for $alias (no leading AND), '' when unrestricted. */
+    public function adminScope(string $alias = 'ki'): string
+    {
+        return KnowledgeTenantScope::adminSql($alias, $this->publishedCondition($alias));
+    }
+
+    /**
+     * The ownership filter of the admin listing and dashboard: 'global', 'tenant' (the base Super Admin: knowledge
+     * owned by tenants; anyone else: their own) or '' for everything the viewer can see.
+     */
+    private function ownershipFilterSql(string $scope, string $alias = 'ki'): string
+    {
+        if (!KnowledgeTenantScope::isCloud() || !KnowledgeTenantScope::hasColumns()) {
+            return '';
+        }
+        if ($scope === 'global') {
+            return $alias . '.is_global = 1';
+        }
+        if ($scope === 'tenant') {
+            return KnowledgeTenantScope::isPlatformAdmin() ? $alias . '.tenant_id IS NOT NULL' : $alias . '.is_global = 0';
+        }
+
+        return '';
+    }
+
+    private function scopeAnd(string $condition): string
+    {
+        return $condition === '' ? '' : ' AND ' . $condition;
+    }
+
+    /** " AND <column> IN (items the viewer may see in the admin backend)", or '' when unrestricted. */
+    private function readableItemIn(string $column): string
+    {
+        $read = $this->adminScope('kr');
+
+        return $read === '' ? '' : ' AND ' . $column . ' IN (SELECT kr.id FROM knowledge_items kr WHERE ' . $read . ')';
+    }
+
+    /** " AND <column> IN (items the viewer may change)", or '' when unrestricted. */
+    private function writableItemIn(string $column): string
+    {
+        $write = KnowledgeTenantScope::writeSql('kw');
+
+        return $write === '' ? '' : ' AND ' . $column . ' IN (SELECT kw.id FROM knowledge_items kw WHERE ' . $write . ')';
     }
 
     /**
      * Create or update a knowledge item.
      *
      * Expected keys: id (optional), title, slug, type, summary, status,
-     * category_id, featured, expiry_date, user_id.
+     * category_id, featured, expiry_date, user_id, is_global (optional: null/absent keeps the current scope).
+     *
+     * Ownership is never taken from the request: new items belong to the creator's tenant (or the platform),
+     * and only the base Super Admin of a cloud installation may turn platform knowledge global or back.
      *
      * @return array{ok: bool, errors: string[], id: int}
      */
@@ -290,6 +365,25 @@ class KnowledgeService
         $errors = [];
 
         $id = isset($data['id']) ? (int)$data['id'] : 0;
+        $existing = $id > 0 ? $this->getWritableItem($id) : null;
+        if ($id > 0 && $existing === null) {
+            return ['ok' => false, 'errors' => ['Knowledge item not found'], 'id' => 0];
+        }
+        if ($existing === null && KnowledgeTenantScope::active() && !KnowledgeTenantScope::hasColumns() && !KnowledgeTenantScope::isPlatformAdmin()) {
+            return ['ok' => false, 'errors' => ['The Knowledge Repository plugin update must be applied before knowledge can be created.'], 'id' => 0];
+        }
+
+        $owner = $existing !== null ? KnowledgeTenantScope::ownerOf($existing) : KnowledgeTenantScope::newOwner(false);
+        $requestedGlobal = isset($data['is_global']) ? (bool)$data['is_global'] : null;
+        if ($requestedGlobal !== null && $requestedGlobal !== $owner['is_global']) {
+            if (!KnowledgeTenantScope::canManageGlobal()) {
+                return ['ok' => false, 'errors' => ['Only platform administrators can manage Global Knowledge.'], 'id' => $id];
+            }
+            if ($requestedGlobal && $owner['tenant_id'] !== null) {
+                return ['ok' => false, 'errors' => ['Knowledge owned by a tenant cannot be made global. Create it as platform knowledge instead, so no tenant\'s private content is shared.'], 'id' => $id];
+            }
+            $owner['is_global'] = $requestedGlobal;
+        }
         $title = trim((string)($data['title'] ?? ''));
         $type = (string)($data['type'] ?? self::TYPE_GENERAL);
         $status = (string)($data['status'] ?? self::STATUS_DRAFT);
@@ -308,8 +402,10 @@ class KnowledgeService
         if (!in_array($status, $this->getStatuses(), true)) {
             $errors[] = 'Invalid status.';
         }
-        if ($categoryId > 0 && $this->getCategory($categoryId) === null) {
-            $errors[] = 'The selected category does not exist.';
+        if ($categoryId > 0 && $this->getCategory($categoryId, $owner) === null) {
+            $errors[] = $owner['is_global'] && $this->getCategory($categoryId) !== null
+                ? 'Global knowledge can only use a global category.'
+                : 'The selected category does not exist.';
         }
         if (in_array('Invalid knowledge type.', $errors, true)) {
             $type = self::TYPE_GENERAL;
@@ -325,10 +421,7 @@ class KnowledgeService
             return ['ok' => false, 'errors' => $errors, 'id' => $id];
         }
 
-        $existing = $id > 0 ? $this->getItem($id) : null;
-        if ($id > 0 && $existing === null) {
-            return ['ok' => false, 'errors' => ['Knowledge item not found'], 'id' => 0];
-        }
+        $ownerColumns = KnowledgeTenantScope::hasColumns();
 
         $baseSlug = $slugInput !== '' ? $this->slugify($slugInput) : $this->slugify($title);
         if ($baseSlug === '') {
@@ -352,7 +445,8 @@ class KnowledgeService
 
         if ($existing === null) {
             $query = 'INSERT INTO knowledge_items '
-                . '(title, slug, type, summary, status, category_id, is_featured, created_by, updated_by, published_at, expiry_date, created_at, updated_at) VALUES ('
+                . '(' . ($ownerColumns ? 'tenant_id, is_global, ' : '') . 'title, slug, type, summary, status, category_id, is_featured, created_by, updated_by, published_at, expiry_date, created_at, updated_at) VALUES ('
+                . ($ownerColumns ? ($owner['tenant_id'] === null ? 'NULL' : $this->i($owner['tenant_id'])) . ', ' . ($owner['is_global'] ? 1 : 0) . ', ' : '')
                 . $this->q($title) . ', '
                 . $this->q($slug) . ', '
                 . $this->q($type) . ', '
@@ -383,6 +477,7 @@ class KnowledgeService
                 . 'updated_by = ' . ($userId > 0 ? $this->i($userId) : 'NULL') . ', '
                 . 'published_at = ' . ($publishedAt !== null ? $this->q($publishedAt) : 'NULL') . ', '
                 . 'expiry_date = ' . ($expiryDate !== null ? $this->q($expiryDate) : 'NULL') . ', '
+                . ($ownerColumns ? 'is_global = ' . ($owner['is_global'] ? 1 : 0) . ', ' : '')
                 . 'updated_at = ' . sql_get_current_date() . ' '
                 . 'WHERE id = ' . $this->i($id);
 
@@ -403,7 +498,7 @@ class KnowledgeService
             return ['ok' => false];
         }
 
-        $item = $this->getItem($id);
+        $item = $this->getWritableItem($id);
         if ($item === null) {
             return ['ok' => false];
         }
@@ -429,7 +524,7 @@ class KnowledgeService
      */
     public function deleteItem(int $id): bool
     {
-        $item = $this->getItem($id);
+        $item = $this->getWritableItem($id);
         if ($item === null) {
             return false;
         }
@@ -460,9 +555,11 @@ class KnowledgeService
     }
 
     /**
-     * Dashboard statistics (all live counts from the database).
+     * Dashboard statistics (all live counts from the database), limited to what the viewer may see and to the
+     * ownership filter of the listing ('global', 'tenant' or '' - see listItems()). Views count only the viewer
+     * tenant's own readers, so usage of global knowledge is analysed per tenant without exposing other tenants.
      */
-    public function getStats(): array
+    public function getStats(string $scope = ''): array
     {
         $stats = [
             'total' => 0,
@@ -471,9 +568,11 @@ class KnowledgeService
             'expired' => 0,
             'views_total' => 0,
             'views_30d' => 0,
+            'global_available' => 0,
         ];
+        $itemWhere = 'WHERE 1=1' . $this->scopeAnd($this->adminScope()) . $this->scopeAnd($this->ownershipFilterSql($scope));
 
-        $res = sql_query('SELECT status, COUNT(*) AS total FROM knowledge_items GROUP BY status');
+        $res = sql_query('SELECT ki.status, COUNT(*) AS total FROM knowledge_items ki ' . $itemWhere . ' GROUP BY ki.status');
         if ($res) {
             while ($row = sql_fetch_assoc($res)) {
                 $status = (string)$row['status'];
@@ -486,7 +585,7 @@ class KnowledgeService
         }
 
         // Expired: items whose expiry_date is in the past (regardless of status)
-        $res = sql_query("SELECT COUNT(*) AS total FROM knowledge_items WHERE expiry_date IS NOT NULL AND expiry_date != '0000-00-00 00:00:00' AND expiry_date != '0000-00-00' AND expiry_date < NOW()");
+        $res = sql_query('SELECT COUNT(*) AS total FROM knowledge_items ki ' . $itemWhere . ' AND ' . $this->expiredCondition());
         if ($res && $row = sql_fetch_assoc($res)) {
             $stats['expired'] = (int)$row['total'];
         }
@@ -494,7 +593,7 @@ class KnowledgeService
         foreach ($this->getTypes() as $type) {
             $stats['by_type'][$type] = 0;
         }
-        $res = sql_query('SELECT type, COUNT(*) AS total FROM knowledge_items GROUP BY type');
+        $res = sql_query('SELECT ki.type, COUNT(*) AS total FROM knowledge_items ki ' . $itemWhere . ' GROUP BY ki.type');
         if ($res) {
             while ($row = sql_fetch_assoc($res)) {
                 $type = (string)$row['type'];
@@ -505,15 +604,25 @@ class KnowledgeService
             }
         }
 
-        $res = sql_query("SELECT COUNT(*) AS total FROM knowledge_views WHERE action = 'view'");
+        $viewsFrom = 'FROM knowledge_views kv JOIN knowledge_items ki ON ki.id = kv.knowledge_item_id '
+            . $itemWhere . " AND kv.action = 'view'" . $this->scopeAnd(KnowledgeTenantScope::viewsSql('kv'));
+        $res = sql_query('SELECT COUNT(*) AS total ' . $viewsFrom);
         if ($res && $row = sql_fetch_assoc($res)) {
             $stats['views_total'] = (int)$row['total'];
         }
 
         // Views in last 30 days
-        $res = sql_query("SELECT COUNT(*) AS total FROM knowledge_views WHERE action = 'view' AND viewed_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)");
+        $res = sql_query('SELECT COUNT(*) AS total ' . $viewsFrom . ' AND kv.viewed_at >= ' . $this->q(date('Y-m-d H:i:s', strtotime('-30 days'))));
         if ($res && $row = sql_fetch_assoc($res)) {
             $stats['views_30d'] = (int)$row['total'];
+        }
+
+        // Published global knowledge a tenant can reference, reported apart from its own totals.
+        if (KnowledgeTenantScope::isCloud() && KnowledgeTenantScope::hasColumns()) {
+            $res = sql_query('SELECT COUNT(*) AS total FROM knowledge_items ki WHERE ki.is_global = 1 AND ' . $this->publishedCondition());
+            if ($res && $row = sql_fetch_assoc($res)) {
+                $stats['global_available'] = (int)$row['total'];
+            }
         }
 
         return $stats;
@@ -539,9 +648,11 @@ class KnowledgeService
         return $this->attachFaqItems($rows);
     }
 
+    /** A content block of an item the viewer may see in the admin backend. */
     public function getContent(int $contentId): ?array
     {
-        $res = sql_query('SELECT * FROM knowledge_contents WHERE id = ' . $this->i($contentId));
+        $res = sql_query('SELECT kc.* FROM knowledge_contents kc JOIN knowledge_items ki ON ki.id = kc.knowledge_item_id '
+            . 'WHERE kc.id = ' . $this->i($contentId) . $this->scopeAnd($this->adminScope()));
         if (!$res || !($row = sql_fetch_assoc($res))) {
             return null;
         }
@@ -551,9 +662,20 @@ class KnowledgeService
         return $rows[0];
     }
 
+    /** A content block of an item the viewer may change. */
+    public function getWritableContent(int $contentId): ?array
+    {
+        $content = $this->getContent($contentId);
+
+        return $content !== null && $this->getWritableItem((int)$content['knowledge_item_id']) !== null ? $content : null;
+    }
+
     /** @return array[] */
     public function getFaqItems(int $contentId): array
     {
+        if ($this->getContent($contentId) === null) {
+            return [];
+        }
         $map = $this->getFaqItemsForContents([$contentId]);
 
         return $map[$contentId] ?? [];
@@ -599,7 +721,7 @@ class KnowledgeService
         $contentType = (string)($data['content_type'] ?? self::CONTENT_HTML);
         $title = trim((string)($data['title'] ?? ''));
 
-        if ($itemId <= 0 || $this->getItem($itemId) === null) {
+        if ($itemId <= 0 || $this->getWritableItem($itemId) === null) {
             $errors['knowledge_item_id'] = 'Knowledge item not found.';
         }
         if (!in_array($contentType, $this->getContentTypes(), true)) {
@@ -694,8 +816,8 @@ class KnowledgeService
         $now = sql_get_current_date();
 
         if ($id > 0) {
-            $current = $this->getContent($id);
-            if ($current === null) {
+            $current = $this->getWritableContent($id);
+            if ($current === null || $current['knowledge_item_id'] !== $itemId) {
                 return ['ok' => false, 'errors' => ['id' => 'Content block not found.'], 'id' => $id];
             }
 
@@ -748,7 +870,7 @@ class KnowledgeService
 
     public function deleteContent(int $contentId): bool
     {
-        $content = $this->getContent($contentId);
+        $content = $this->getWritableContent($contentId);
         if ($content === null) {
             return false;
         }
@@ -763,7 +885,7 @@ class KnowledgeService
 
     public function saveFaqItems(int $contentId, array $items): bool
     {
-        $content = $this->getContent($contentId);
+        $content = $this->getWritableContent($contentId);
         if ($content === null || $content['content_type'] !== self::CONTENT_FAQ) {
             return false;
         }
@@ -802,6 +924,12 @@ class KnowledgeService
 
     public function deleteFaqItem(int $faqItemId): bool
     {
+        $res = sql_query('SELECT content_id FROM knowledge_faq_items WHERE id = ' . $this->i($faqItemId));
+        $row = $res ? sql_fetch_assoc($res) : null;
+        if (!$row || $this->getWritableContent((int)$row['content_id']) === null) {
+            return false;
+        }
+
         return (bool)sql_query('DELETE FROM knowledge_faq_items WHERE id = ' . $this->i($faqItemId));
     }
 
@@ -812,6 +940,9 @@ class KnowledgeService
 
     public function reorderFaqItems(int $contentId, array $ids): bool
     {
+        if ($this->getWritableContent($contentId) === null) {
+            return false;
+        }
         foreach (array_values(array_unique(array_map('intval', $ids))) as $position => $id) {
             if (!sql_query('UPDATE knowledge_faq_items SET sort_order = ' . $this->i($position + 1)
                 . ' WHERE id = ' . $this->i($id) . ' AND content_id = ' . $this->i($contentId))) {
@@ -824,6 +955,9 @@ class KnowledgeService
 
     public function countFaqItems(int $contentId): int
     {
+        if ($this->getContent($contentId) === null) {
+            return 0;
+        }
         $res = sql_query('SELECT COUNT(*) AS faq_count FROM knowledge_faq_items WHERE content_id = ' . $this->i($contentId));
 
         return $res && ($row = sql_fetch_assoc($res)) ? (int)$row['faq_count'] : 0;
@@ -985,7 +1119,7 @@ class KnowledgeService
      */
     public function moveContent(int $contentId, string $direction): bool
     {
-        $content = $this->getContent($contentId);
+        $content = $this->getWritableContent($contentId);
         if ($content === null) {
             return false;
         }
@@ -1128,6 +1262,18 @@ class KnowledgeService
             'expiry_date' => $expiryDate,
             'created_at' => $row['created_at'] ?? null,
             'updated_at' => $row['updated_at'] ?? null,
+        ] + $this->ownership($row);
+    }
+
+    /** tenant_id / is_global of a row, and whether the viewer may change it (read-only global knowledge for tenants). */
+    private function ownership(array $row): array
+    {
+        $owner = KnowledgeTenantScope::ownerOf($row);
+
+        return [
+            'tenant_id' => $owner['tenant_id'],
+            'is_global' => $owner['is_global'] ? 1 : 0,
+            'can_edit' => KnowledgeTenantScope::canWrite($row) ? 1 : 0,
         ];
     }
 
@@ -1148,7 +1294,7 @@ class KnowledgeService
             return ['rows' => [], 'total' => 0];
         }
 
-        $where = [$publicOnly ? $this->publicCondition() : '1=1'];
+        $where = [$publicOnly ? $this->publicCondition() : '1=1' . $this->scopeAnd($this->adminScope())];
         $requestedSort = (string)($filters['sort'] ?? 'relevance');
         $orderMap = [
             'updated' => 'ki.updated_at DESC, ki.id DESC',
@@ -1229,24 +1375,19 @@ class KnowledgeService
     /**
      * Hierarchically ordered flat tree: each row carries depth for UI padding.
      *
+     * Limited to the categories the viewer sees (their own and the global ones), or, with $owner, to those a
+     * record of that owner may use (see KnowledgeTenantScope::ownerReadSql()).
+     *
      * @return array[]
      */
-    public function getCategoryTree(): array
+    public function getCategoryTree(?array $owner = null): array
     {
         $all = [];
-        $res = sql_query('SELECT * FROM knowledge_categories ORDER BY sort_order ASC, name ASC');
+        $res = sql_query('SELECT * FROM knowledge_categories c WHERE 1=1' . $this->scopeAnd($this->categoryScope($owner))
+            . ' ORDER BY c.sort_order ASC, c.name ASC');
         if ($res) {
             while ($row = sql_fetch_assoc($res)) {
-                $all[(int)$row['id']] = [
-                    'id' => (int)$row['id'],
-                    'parent_id' => $row['parent_id'] !== null ? (int)$row['parent_id'] : null,
-                    'name' => (string)$row['name'],
-                    'slug' => (string)$row['slug'],
-                    'description' => (string)($row['description'] ?? ''),
-                    'status' => (string)$row['status'],
-                    'sort_order' => (int)$row['sort_order'],
-                    'children' => [],
-                ];
+                $all[(int)$row['id']] = $this->normalizeCategoryRow($row) + ['children' => []];
             }
         }
 
@@ -1275,24 +1416,47 @@ class KnowledgeService
         return $tree;
     }
 
-    public function getCategoryOptions(): array
+    public function getCategoryOptions(?array $owner = null): array
     {
         $options = [];
-        foreach ($this->getCategoryTree() as $cat) {
-            $options[$cat['id']] = str_repeat('— ', $cat['depth']) . $cat['name'];
+        foreach ($this->getCategoryTree($owner) as $cat) {
+            $options[$cat['id']] = str_repeat('— ', $cat['depth']) . $cat['name']
+                . (KnowledgeTenantScope::isCloud() && $cat['is_global'] ? ' (Global)' : '');
         }
 
         return $options;
     }
 
-    public function getCategory(int $id): ?array
+    /** A category the viewer sees, or with $owner one a record of that owner may use. */
+    public function getCategory(int $id, ?array $owner = null): ?array
     {
-        $res = sql_query('SELECT * FROM knowledge_categories WHERE id = ' . $this->i($id));
+        $res = sql_query('SELECT * FROM knowledge_categories c WHERE c.id = ' . $this->i($id) . $this->scopeAnd($this->categoryScope($owner)));
         if (!$res || !($row = sql_fetch_assoc($res))) {
             return null;
         }
 
-        return [
+        return $this->normalizeCategoryRow($row);
+    }
+
+    /** A category the viewer may change. */
+    public function getWritableCategory(int $id): ?array
+    {
+        $res = sql_query('SELECT * FROM knowledge_categories c WHERE c.id = ' . $this->i($id) . $this->scopeAnd(KnowledgeTenantScope::categoryWriteSql('c')));
+        if (!$res || !($row = sql_fetch_assoc($res))) {
+            return null;
+        }
+
+        return $this->normalizeCategoryRow($row);
+    }
+
+    private function categoryScope(?array $owner): string
+    {
+        return $owner === null ? KnowledgeTenantScope::categoryReadSql('c') : KnowledgeTenantScope::ownerReadSql('c', $owner);
+    }
+
+    private function normalizeCategoryRow(array $row): array
+    {
+        $category = [
             'id' => (int)$row['id'],
             'parent_id' => $row['parent_id'] !== null ? (int)$row['parent_id'] : null,
             'name' => (string)$row['name'],
@@ -1300,7 +1464,12 @@ class KnowledgeService
             'description' => (string)($row['description'] ?? ''),
             'status' => (string)$row['status'],
             'sort_order' => (int)$row['sort_order'],
+            'tenant_id' => isset($row['tenant_id']) && $row['tenant_id'] !== null ? (int)$row['tenant_id'] : null,
+            'is_global' => !empty($row['is_global']) ? 1 : 0,
         ];
+        $category['can_edit'] = KnowledgeTenantScope::canWrite($category) ? 1 : 0;
+
+        return $category;
     }
 
     /** @return int[] */
@@ -1383,6 +1552,9 @@ class KnowledgeService
     }
 
     /**
+     * Create or update a category. New categories belong to the creator's tenant (or the platform); only the
+     * base Super Admin of a cloud installation may make a platform category global (is_global) or undo it.
+     *
      * @return array{ok: bool, errors: string[]}
      */
     public function saveCategory(array $data): array
@@ -1399,10 +1571,30 @@ class KnowledgeService
             return ['ok' => false, 'errors' => ['Category name is required.']];
         }
 
+        $existing = $id > 0 ? $this->getWritableCategory($id) : null;
+        if ($id > 0 && $existing === null) {
+            return ['ok' => false, 'errors' => ['Category not found.']];
+        }
+        if ($existing === null && KnowledgeTenantScope::active() && !KnowledgeTenantScope::hasColumns() && !KnowledgeTenantScope::isPlatformAdmin()) {
+            return ['ok' => false, 'errors' => ['The Knowledge Repository plugin update must be applied before categories can be created.']];
+        }
+        $owner = $existing !== null ? KnowledgeTenantScope::ownerOf($existing) : KnowledgeTenantScope::newOwner(false);
+        $requestedGlobal = isset($data['is_global']) ? (bool)$data['is_global'] : null;
+        if ($requestedGlobal !== null && $requestedGlobal !== $owner['is_global']) {
+            if (!KnowledgeTenantScope::canManageGlobal() || $owner['tenant_id'] !== null) {
+                return ['ok' => false, 'errors' => ['Only platform administrators can manage global categories.']];
+            }
+            if (!$requestedGlobal && $id > 0 && $this->categoryUsedOutsidePlatform($id)) {
+                return ['ok' => false, 'errors' => ['This category is used by tenant knowledge or global knowledge and must stay global.']];
+            }
+            $owner['is_global'] = $requestedGlobal;
+        }
+
         if ($slugInput !== '') {
             $requestedSlug = $this->slugify($slugInput);
-            $slugQuery = 'SELECT id FROM knowledge_categories WHERE slug = ' . $this->q($requestedSlug)
-                . ($id > 0 ? ' AND id != ' . $this->i($id) : '');
+            $slugQuery = 'SELECT c.id FROM knowledge_categories c WHERE c.slug = ' . $this->q($requestedSlug)
+                . ($id > 0 ? ' AND c.id != ' . $this->i($id) : '')
+                . $this->scopeAnd(KnowledgeTenantScope::ownerReadSql('c', $owner));
             $slugResult = sql_query($slugQuery);
             if ($slugResult && sql_fetch_assoc($slugResult)) {
                 return ['ok' => false, 'errors' => ['A category with this slug already exists.']];
@@ -1413,8 +1605,9 @@ class KnowledgeService
             if ($parentId === $id) {
                 return ['ok' => false, 'errors' => ['A category cannot be its own parent.']];
             }
-            $parent = $this->getCategory($parentId);
-            if ($parent === null) {
+            $parent = $this->getCategory($parentId, $owner);
+            // a category sits under a parent of the same owner (a tenant's under its own, a global under a global)
+            if ($parent === null || ($parent['tenant_id'] !== $owner['tenant_id'] || (bool)$parent['is_global'] !== $owner['is_global'])) {
                 return ['ok' => false, 'errors' => ['Invalid parent category.']];
             }
             // prevent cycles
@@ -1432,13 +1625,15 @@ class KnowledgeService
         }
 
         $now = sql_get_current_date();
+        // slugs stay unique across the installation: another tenant's slug is suffixed, never reported
         $slug = $this->uniqueSlug(
             'knowledge_categories',
             $this->slugify($slugInput !== '' ? $slugInput : $name),
             $id
         );
+        $ownerColumns = KnowledgeTenantScope::hasColumns();
 
-        if ($id > 0 && $this->getCategory($id) !== null) {
+        if ($existing !== null) {
             $query = 'UPDATE knowledge_categories SET '
                 . 'name = ' . $this->q($name) . ', '
                 . 'slug = ' . $this->q($slug) . ', '
@@ -1446,14 +1641,16 @@ class KnowledgeService
                 . 'description = ' . $this->qn($description) . ', '
                 . 'status = ' . $this->q($status) . ', '
                 . 'sort_order = ' . $this->i($sortOrder) . ', '
+                . ($ownerColumns ? 'is_global = ' . ($owner['is_global'] ? 1 : 0) . ', ' : '')
                 . 'updated_at = ' . $now . ' '
                 . 'WHERE id = ' . $this->i($id);
 
-            return ['ok' => (bool)sql_query($query), 'errors' => []];
+            return ['ok' => (bool)sql_query($query), 'errors' => [], 'id' => $id];
         }
 
         $query = 'INSERT INTO knowledge_categories '
-            . '(parent_id, name, slug, description, status, sort_order, created_at, updated_at) VALUES ('
+            . '(' . ($ownerColumns ? 'tenant_id, is_global, ' : '') . 'parent_id, name, slug, description, status, sort_order, created_at, updated_at) VALUES ('
+            . ($ownerColumns ? ($owner['tenant_id'] === null ? 'NULL' : $this->i($owner['tenant_id'])) . ', ' . ($owner['is_global'] ? 1 : 0) . ', ' : '')
             . ($parentId === null ? 'NULL' : $this->i($parentId)) . ', '
             . $this->q($name) . ', '
             . $this->q($slug) . ', '
@@ -1463,12 +1660,23 @@ class KnowledgeService
 
         $ok = (bool)sql_query($query);
 
-        return ['ok' => $ok, 'errors' => []];
+        return ['ok' => $ok, 'errors' => [], 'id' => $ok ? (int)sql_insert_id() : 0];
+    }
+
+    /** Whether tenant knowledge, global knowledge or tenant categories depend on this category being global. */
+    private function categoryUsedOutsidePlatform(int $id): bool
+    {
+        $res = sql_query('SELECT '
+            . '(SELECT COUNT(*) FROM knowledge_items ki WHERE ki.category_id = ' . $this->i($id) . ' AND (ki.tenant_id IS NOT NULL OR ki.is_global = 1)) AS items, '
+            . '(SELECT COUNT(*) FROM knowledge_categories c WHERE c.parent_id = ' . $this->i($id) . ' AND (c.tenant_id IS NOT NULL OR c.is_global = 1)) AS children');
+        $row = $res ? sql_fetch_assoc($res) : null;
+
+        return !$row || (int)$row['items'] > 0 || (int)$row['children'] > 0;
     }
 
     public function deleteCategory(int $id): bool
     {
-        $category = $this->getCategory($id);
+        $category = $this->getWritableCategory($id);
         if ($category === null) {
             return false;
         }
@@ -1499,15 +1707,17 @@ class KnowledgeService
 
     public function moveCategory(int $id, string $direction): bool
     {
-        $category = $this->getCategory($id);
+        $category = $this->getWritableCategory($id);
         if ($category === null) {
             return false;
         }
 
+        // only the viewer's own siblings take part: another tenant's ordering is never touched
         $siblings = [];
-        $res = sql_query('SELECT id, sort_order FROM knowledge_categories WHERE '
-            . ($category['parent_id'] === null ? 'parent_id IS NULL' : 'parent_id = ' . $this->i((int)$category['parent_id']))
-            . ' ORDER BY sort_order ASC, name ASC');
+        $res = sql_query('SELECT c.id, c.sort_order FROM knowledge_categories c WHERE '
+            . ($category['parent_id'] === null ? 'c.parent_id IS NULL' : 'c.parent_id = ' . $this->i((int)$category['parent_id']))
+            . $this->scopeAnd(KnowledgeTenantScope::categoryWriteSql('c'))
+            . ' ORDER BY c.sort_order ASC, c.name ASC');
         if ($res) {
             while ($row = sql_fetch_assoc($res)) {
                 $siblings[] = [(int)$row['id'], (int)$row['sort_order']];
@@ -1584,9 +1794,8 @@ class KnowledgeService
      */
     public function listTags(string $search = ''): array
     {
-        $where = $search !== ''
-            ? 'WHERE t.name LIKE ' . $this->like($search) . ' OR t.slug LIKE ' . $this->like($search)
-            : '';
+        $where = 'WHERE 1=1' . $this->scopeAnd($this->tagPool(KnowledgeTenantScope::tenantId()))
+            . ($search !== '' ? ' AND (t.name LIKE ' . $this->like($search) . ' OR t.slug LIKE ' . $this->like($search) . ')' : '');
 
         $rows = [];
         $res = sql_query('SELECT t.id, t.name, t.slug, COUNT(DISTINCT kit.knowledge_item_id) AS usage_count '
@@ -1608,7 +1817,7 @@ class KnowledgeService
 
     public function countKnowledgeItems(): int
     {
-        $res = sql_query('SELECT COUNT(*) AS total FROM knowledge_items');
+        $res = sql_query('SELECT COUNT(*) AS total FROM knowledge_items ki WHERE 1=1' . $this->scopeAnd($this->adminScope()));
         $row = $res ? sql_fetch_assoc($res) : false;
 
         return $row ? (int)$row['total'] : 0;
@@ -1628,7 +1837,7 @@ class KnowledgeService
             . 'JOIN knowledge_items ki ON ki.id = kit.knowledge_item_id'
             . $this->visibilitySql(true) . ' '
             . 'GROUP BY t.id, t.name, t.slug ORDER BY usage_count DESC, t.name ASC '
-            . sql_get_limit($limit, 0, false));
+            . sql_get_limit($limit, 0, true));
         if ($res) {
             while ($row = sql_fetch_assoc($res)) {
                 $rows[] = [
@@ -1644,9 +1853,10 @@ class KnowledgeService
     }
 
     /**
-     * Find-or-create a tag by name (duplicates prevented via slug).
+     * Find-or-create a tag by name (duplicates prevented via slug) in the tag pool of $ownerTenantId (null: the
+     * platform's pool, also used by global knowledge).
      */
-    public function ensureTag(string $name): int
+    public function ensureTag(string $name, ?int $ownerTenantId): int
     {
         $name = trim($name);
         $slug = $this->slugify($name);
@@ -1654,15 +1864,37 @@ class KnowledgeService
             return 0;
         }
 
-        $res = sql_query('SELECT id FROM knowledge_tags WHERE slug = ' . $this->q($slug));
+        $res = sql_query('SELECT t.id FROM knowledge_tags t WHERE t.slug = ' . $this->q($slug) . $this->scopeAnd($this->tagPool($ownerTenantId)));
         if ($res && $row = sql_fetch_assoc($res)) {
             return (int)$row['id'];
         }
 
-        sql_query('INSERT INTO knowledge_tags (name, slug, created_at, updated_at) VALUES ('
+        return $this->insertTag($name, $this->uniqueSlug('knowledge_tags', $slug, 0), $ownerTenantId);
+    }
+
+    private function insertTag(string $name, string $slug, ?int $ownerTenantId): int
+    {
+        $ownerColumns = KnowledgeTenantScope::hasColumns();
+        $ok = sql_query('INSERT INTO knowledge_tags (' . ($ownerColumns ? 'tenant_id, ' : '') . 'name, slug, created_at, updated_at) VALUES ('
+            . ($ownerColumns ? ($ownerTenantId === null ? 'NULL' : $this->i($ownerTenantId)) . ', ' : '')
             . $this->q($name) . ', ' . $this->q($slug) . ', ' . sql_get_current_date() . ', ' . sql_get_current_date() . ')');
 
-        return (int)sql_insert_id();
+        return $ok ? (int)sql_insert_id() : 0;
+    }
+
+    /** Tag pool condition on alias t: the pool of $ownerTenantId. */
+    private function tagPool(?int $ownerTenantId): string
+    {
+        return KnowledgeTenantScope::tagPoolSql('t', $ownerTenantId);
+    }
+
+    /** Tags a learner may look up: their own pool or tags of knowledge they can see. */
+    private function tagReadSql(): string
+    {
+        $pool = $this->tagPool(KnowledgeTenantScope::tenantId());
+
+        return $pool === '' ? '' : '(' . $pool . ' OR EXISTS (SELECT 1 FROM knowledge_item_tag xt JOIN knowledge_items xi ON xi.id = xt.knowledge_item_id '
+            . 'WHERE xt.tag_id = t.id AND ' . $this->publicCondition('xi') . '))';
     }
 
     /**
@@ -1672,18 +1904,24 @@ class KnowledgeService
      */
     public function syncItemTags(int $itemId, array $tags): void
     {
+        $item = $this->getWritableItem($itemId);
+        if ($item === null) {
+            return;
+        }
+        // tags live in the pool of the item's owner: a tenant's own, or the platform's for platform/global knowledge
+        $ownerTenantId = KnowledgeTenantScope::ownerOf($item)['tenant_id'];
         sql_query('DELETE FROM knowledge_item_tag WHERE knowledge_item_id = ' . $this->i($itemId));
 
         $seen = [];
         foreach ($tags as $tag) {
             if (is_int($tag) || ctype_digit((string)$tag)) {
                 $tagId = (int)$tag;
-                $res = sql_query('SELECT id FROM knowledge_tags WHERE id = ' . $this->i($tagId));
+                $res = sql_query('SELECT t.id FROM knowledge_tags t WHERE t.id = ' . $this->i($tagId) . $this->scopeAnd($this->tagPool($ownerTenantId)));
                 if (!$res || !sql_fetch_assoc($res)) {
                     continue;
                 }
             } else {
-                $tagId = $this->ensureTag((string)$tag);
+                $tagId = $this->ensureTag((string)$tag, $ownerTenantId);
             }
             if ($tagId <= 0 || isset($seen[$tagId])) {
                 continue;
@@ -1772,21 +2010,29 @@ class KnowledgeService
         if ($errors) {
             return ['ok' => false, 'errors' => $errors];
         }
+        if ($id > 0 && $this->getOwnTag($id) === null) {
+            return ['ok' => false, 'errors' => ['Tag not found.']];
+        }
+        if ($id <= 0 && KnowledgeTenantScope::active() && !KnowledgeTenantScope::hasColumns()) {
+            return ['ok' => false, 'errors' => ['The Knowledge Repository plugin update must be applied before tags can be created.']];
+        }
 
-        $res = sql_query('SELECT id FROM knowledge_tags WHERE slug = ' . $this->q($slug) . ' AND id != ' . $this->i($id));
+        $res = sql_query('SELECT t.id FROM knowledge_tags t WHERE t.slug = ' . $this->q($slug) . ' AND t.id != ' . $this->i($id) . $this->scopeAnd($this->tagPool(KnowledgeTenantScope::tenantId())));
         if ($res && sql_fetch_assoc($res)) {
             return ['ok' => false, 'errors' => ['A tag with this slug already exists.']];
         }
+        // slugs stay unique across the installation: another tenant's slug is suffixed, never reported
+        $slug = $this->uniqueSlug('knowledge_tags', $slug, $id);
 
         if ($id > 0) {
             $ok = (bool)sql_query('UPDATE knowledge_tags SET name = ' . $this->q($name) . ', slug = ' . $this->q($slug)
                 . ', updated_at = ' . sql_get_current_date() . ' WHERE id = ' . $this->i($id));
         } else {
-            $ok = (bool)sql_query('INSERT INTO knowledge_tags (name, slug, created_at, updated_at) VALUES ('
-                . $this->q($name) . ', ' . $this->q($slug) . ', ' . sql_get_current_date() . ', ' . sql_get_current_date() . ')');
+            $id = $this->insertTag($name, $slug, KnowledgeTenantScope::tenantId());
+            $ok = $id > 0;
         }
 
-        return ['ok' => $ok, 'errors' => $ok ? [] : ['The tag could not be saved.']];
+        return ['ok' => $ok, 'errors' => $ok ? [] : ['The tag could not be saved.'], 'id' => $id];
     }
 
     public function renameTag(int $id, string $newName): bool
@@ -1796,6 +2042,9 @@ class KnowledgeService
 
     public function deleteTag(int $id): bool
     {
+        if ($this->getOwnTag($id) === null) {
+            return false;
+        }
         sql_start_transaction();
         $associationsDeleted = (bool)sql_query('DELETE FROM knowledge_item_tag WHERE tag_id = ' . $this->i($id));
         $tagDeleted = $associationsDeleted && (bool)sql_query('DELETE FROM knowledge_tags WHERE id = ' . $this->i($id));
@@ -1811,7 +2060,7 @@ class KnowledgeService
 
     public function getTagBySlug(string $slug): ?array
     {
-        $res = sql_query('SELECT id, name, slug FROM knowledge_tags WHERE slug = ' . $this->q($slug));
+        $res = sql_query('SELECT t.id, t.name, t.slug FROM knowledge_tags t WHERE t.slug = ' . $this->q($slug) . $this->scopeAnd($this->tagReadSql()));
         if ($res && $row = sql_fetch_assoc($res)) {
             return ['id' => (int)$row['id'], 'name' => (string)$row['name'], 'slug' => (string)$row['slug']];
         }
@@ -1821,7 +2070,18 @@ class KnowledgeService
 
     public function getTag(int $id): ?array
     {
-        $res = sql_query('SELECT id, name, slug FROM knowledge_tags WHERE id = ' . $this->i($id));
+        $res = sql_query('SELECT t.id, t.name, t.slug FROM knowledge_tags t WHERE t.id = ' . $this->i($id) . $this->scopeAnd($this->tagReadSql()));
+        if ($res && $row = sql_fetch_assoc($res)) {
+            return ['id' => (int)$row['id'], 'name' => (string)$row['name'], 'slug' => (string)$row['slug']];
+        }
+
+        return null;
+    }
+
+    /** A tag of the viewer's own pool (the ones they manage). */
+    private function getOwnTag(int $id): ?array
+    {
+        $res = sql_query('SELECT t.id, t.name, t.slug FROM knowledge_tags t WHERE t.id = ' . $this->i($id) . $this->scopeAnd($this->tagPool(KnowledgeTenantScope::tenantId())));
         if ($res && $row = sql_fetch_assoc($res)) {
             return ['id' => (int)$row['id'], 'name' => (string)$row['name'], 'slug' => (string)$row['slug']];
         }
@@ -1843,9 +2103,11 @@ class KnowledgeService
      */
     public function syncRelations(int $itemId, array $relatedIds): array
     {
-        if ($this->getItem($itemId) === null) {
+        $item = $this->getWritableItem($itemId);
+        if ($item === null) {
             return ['ok' => false, 'errors' => ['Knowledge item not found']];
         }
+        $owner = KnowledgeTenantScope::ownerOf($item);
 
         $validated = [];
         $errors = [];
@@ -1861,8 +2123,10 @@ class KnowledgeService
             if (isset($validated[$relatedId])) {
                 continue;
             }
-            if ($this->getItem($relatedId) === null) {
-                $errors[] = 'One or more selected related items do not exist';
+            if (!$this->isRelatable($relatedId, $owner)) {
+                $errors[] = $owner['is_global'] && $this->getItem($relatedId) !== null
+                    ? 'Global knowledge can only be related to other global knowledge'
+                    : 'One or more selected related items do not exist';
                 continue;
             }
             $validated[$relatedId] = true;
@@ -1894,6 +2158,21 @@ class KnowledgeService
     }
 
     /**
+     * Whether an item of $owner may point at $relatedId: a tenant's knowledge at its own or published global
+     * knowledge, global knowledge only at global knowledge, never at another tenant's.
+     */
+    private function isRelatable(int $relatedId, array $owner): bool
+    {
+        $res = sql_query('SELECT ki.id FROM knowledge_items ki WHERE ki.id = ' . $this->i($relatedId)
+            . $this->scopeAnd(KnowledgeTenantScope::ownerReadSql('ki', $owner)) . $this->scopeAnd($this->adminScope()));
+
+        return $res && sql_fetch_assoc($res);
+    }
+
+    /**
+     * Related items, limited to what the viewer may see (stale links to knowledge that has since become
+     * unavailable, such as unpublished global knowledge, are skipped).
+     *
      * @return array[]
      */
     public function getRelated(int $itemId, bool $publicOnly = false): array
@@ -1928,7 +2207,7 @@ class KnowledgeService
      */
     public function getAttachmentsForItem(int $itemId, ?int $contentId = null): array
     {
-        $where = 'knowledge_item_id = ' . $this->i($itemId);
+        $where = 'knowledge_item_id = ' . $this->i($itemId) . $this->readableItemIn('knowledge_item_id');
         if ($contentId !== null) {
             $where .= ' AND content_id = ' . ($contentId > 0 ? $this->i($contentId) : 'NULL');
         }
@@ -1958,9 +2237,13 @@ class KnowledgeService
         return $grouped;
     }
 
+    /**
+     * An attachment of an item the viewer may see in the admin backend. Learner-facing callers still check the
+     * item with getVisibleItem() before streaming it.
+     */
     public function getAttachment(int $id): ?array
     {
-        $res = sql_query('SELECT * FROM knowledge_attachments WHERE id = ' . $this->i($id));
+        $res = sql_query('SELECT * FROM knowledge_attachments WHERE id = ' . $this->i($id) . $this->readableItemIn('knowledge_item_id'));
         if (!$res || !($row = sql_fetch_assoc($res))) {
             return null;
         }
@@ -1970,6 +2253,9 @@ class KnowledgeService
 
     public function addAttachment(array $data): int
     {
+        if ($this->getWritableItem((int)$data['knowledge_item_id']) === null) {
+            return 0;
+        }
         sql_query('INSERT INTO knowledge_attachments '
             . '(knowledge_item_id, content_id, original_filename, stored_filename, mime_type, file_size, storage_path, download_count, created_at) VALUES ('
             . $this->i((int)$data['knowledge_item_id']) . ', '
@@ -1987,7 +2273,7 @@ class KnowledgeService
     public function deleteAttachment(int $id): ?array
     {
         $attachment = $this->getAttachment($id);
-        if ($attachment === null) {
+        if ($attachment === null || $this->getWritableItem((int)$attachment['knowledge_item_id']) === null) {
             return null;
         }
 
@@ -2105,9 +2391,12 @@ class KnowledgeService
     // Analytics
     // -------------------------------------------------------------------------
 
+    /** Record a view/download with the reader's tenant, so usage of global knowledge can be analysed per tenant. */
     public function recordView(int $itemId, ?int $userId, string $platform = 'web', string $action = 'view'): void
     {
-        sql_query('INSERT INTO knowledge_views (knowledge_item_id, user_id, platform, action, viewed_at) VALUES ('
+        $tenantId = KnowledgeTenantScope::hasColumns() ? KnowledgeTenantScope::tenantId() : null;
+        sql_query('INSERT INTO knowledge_views (' . (KnowledgeTenantScope::hasColumns() ? 'tenant_id, ' : '') . 'knowledge_item_id, user_id, platform, action, viewed_at) VALUES ('
+            . (KnowledgeTenantScope::hasColumns() ? ($tenantId === null ? 'NULL' : $this->i($tenantId)) . ', ' : '')
             . $this->i($itemId) . ', '
             . ($userId !== null && $userId > 0 ? $this->i($userId) : 'NULL') . ', '
             . $this->q(in_array($platform, ['web', 'mobile', 'api'], true) ? $platform : 'web') . ', '
@@ -2117,7 +2406,8 @@ class KnowledgeService
 
     public function countViews(int $itemId): int
     {
-        $res = sql_query("SELECT COUNT(*) AS total FROM knowledge_views WHERE knowledge_item_id = " . $this->i($itemId) . " AND action = 'view'");
+        $res = sql_query("SELECT COUNT(*) AS total FROM knowledge_views kv WHERE kv.knowledge_item_id = " . $this->i($itemId) . " AND kv.action = 'view'"
+            . $this->scopeAnd(KnowledgeTenantScope::viewsSql('kv')));
         if ($res && $row = sql_fetch_assoc($res)) {
             return (int)$row['total'];
         }
@@ -2128,10 +2418,15 @@ class KnowledgeService
     /** Aggregate preview analytics without multiplying view and attachment rows. */
     public function getItemAnalytics(int $itemId): array
     {
+        // A tenant counts its own readers only; the per-file download counters are installation-wide.
+        $views = KnowledgeTenantScope::viewsSql('kv');
+        $downloads = $views === ''
+            ? '(SELECT COALESCE(SUM(download_count), 0) FROM knowledge_attachments WHERE knowledge_item_id = ' . $this->i($itemId) . ') AS downloads, '
+            : '(SELECT COUNT(*) FROM knowledge_views kv WHERE kv.knowledge_item_id = ' . $this->i($itemId) . " AND kv.action = 'download' AND " . $views . ') AS downloads, ';
         $res = sql_query('SELECT '
-            . '(SELECT COUNT(*) FROM knowledge_views WHERE knowledge_item_id = ' . $this->i($itemId) . " AND action = 'view') AS views, "
-            . '(SELECT COALESCE(SUM(download_count), 0) FROM knowledge_attachments WHERE knowledge_item_id = ' . $this->i($itemId) . ') AS downloads, '
-            . '(SELECT MAX(viewed_at) FROM knowledge_views WHERE knowledge_item_id = ' . $this->i($itemId) . " AND action = 'view') AS last_viewed");
+            . '(SELECT COUNT(*) FROM knowledge_views kv WHERE kv.knowledge_item_id = ' . $this->i($itemId) . " AND kv.action = 'view'" . $this->scopeAnd($views) . ') AS views, '
+            . $downloads
+            . '(SELECT MAX(kv.viewed_at) FROM knowledge_views kv WHERE kv.knowledge_item_id = ' . $this->i($itemId) . " AND kv.action = 'view'" . $this->scopeAnd($views) . ') AS last_viewed');
         $row = $res ? sql_fetch_assoc($res) : null;
 
         return [
@@ -2154,14 +2449,18 @@ class KnowledgeService
      */
     public function getMostDownloaded(int $limit = 5): array
     {
+        if (KnowledgeTenantScope::viewsSql('kv') !== '') {
+            return $this->topItemsByAction('download', $limit);
+        }
         $rows = [];
         $res = sql_query('SELECT ki.id, ki.title, ki.type, SUM(ka.download_count) AS total_downloads '
             . 'FROM knowledge_attachments ka '
             . 'JOIN knowledge_items ki ON ki.id = ka.knowledge_item_id '
+            . 'WHERE 1=1' . $this->scopeAnd($this->adminScope()) . ' '
             . 'GROUP BY ki.id, ki.title, ki.type '
             . 'HAVING SUM(ka.download_count) > 0 '
             . 'ORDER BY total_downloads DESC, ki.title ASC '
-            . sql_get_limit($limit, 0, false));
+            . sql_get_limit($limit, 0, true));
         if ($res) {
             while ($row = sql_fetch_assoc($res)) {
                 $rows[] = [
@@ -2202,12 +2501,12 @@ class KnowledgeService
         $rows = [];
         $res = sql_query('SELECT ki.id, ki.title, ki.type, ki.slug, ki.summary, ki.updated_at, c.name AS category_name, COUNT(kv.id) AS views '
             . 'FROM knowledge_items ki '
-            . 'JOIN knowledge_views kv ON kv.knowledge_item_id = ki.id AND kv.action = ' . "'view' "
+            . 'JOIN knowledge_views kv ON kv.knowledge_item_id = ki.id AND kv.action = ' . "'view' " . $this->scopeAnd(KnowledgeTenantScope::viewsSql('kv')) . ' '
             . 'LEFT JOIN knowledge_categories c ON c.id = ki.category_id '
             . 'WHERE 1=1' . $this->visibilitySql(true) . ' '
             . 'GROUP BY ki.id, ki.title, ki.type, ki.slug, ki.summary, ki.updated_at, c.name '
             . 'ORDER BY views DESC, ki.id DESC '
-            . sql_get_limit($limit, 0, false));
+            . sql_get_limit($limit, 0, true));
         if ($res) {
             while ($row = sql_fetch_assoc($res)) {
                 $rows[] = [
@@ -2232,10 +2531,11 @@ class KnowledgeService
         $res = sql_query('SELECT ki.id, ki.title, ki.type, COUNT(kv.id) AS total_views '
             . 'FROM knowledge_views kv '
             . 'JOIN knowledge_items ki ON ki.id = kv.knowledge_item_id '
-            . "WHERE kv.action = '" . ($action === 'download' ? 'download' : 'view') . "' "
+            . "WHERE kv.action = '" . ($action === 'download' ? 'download' : 'view') . "'"
+            . $this->scopeAnd(KnowledgeTenantScope::viewsSql('kv')) . $this->scopeAnd($this->adminScope()) . ' '
             . 'GROUP BY ki.id, ki.title, ki.type '
             . 'ORDER BY total_views DESC, ki.title ASC '
-            . sql_get_limit($limit, 0, false));
+            . sql_get_limit($limit, 0, true));
         if ($res) {
             while ($row = sql_fetch_assoc($res)) {
                 $rows[] = [
@@ -2257,7 +2557,7 @@ class KnowledgeService
             . 'LEFT JOIN knowledge_categories c ON c.id = ki.category_id '
             . 'WHERE ' . $extraWhere . $this->visibilitySql(true) . ' '
             . 'ORDER BY ' . $orderBy . ' '
-            . sql_get_limit($limit, 0, false));
+            . sql_get_limit($limit, 0, true));
         if ($res) {
             while ($row = sql_fetch_assoc($res)) {
                 $rows[] = $this->normalizeItemRow($row);
@@ -2419,7 +2719,7 @@ class KnowledgeService
                        COUNT(kt.knowledge_item_id) AS usage_count
                 FROM knowledge_tags t
                 LEFT JOIN knowledge_item_tag kt ON kt.tag_id = t.id
-                WHERE t.name LIKE $like
+                WHERE t.name LIKE $like" . $this->scopeAnd($this->tagPool(KnowledgeTenantScope::tenantId())) . "
                 GROUP BY t.id, t.name, t.slug
                 ORDER BY usage_count DESC, t.name ASC"
                 . \sql_get_limit($limit, 0, true);
@@ -2445,6 +2745,9 @@ class KnowledgeService
     {
         $like = $this->like($q);
         $limit = max(1, $limit);
+        $edited = $excludeId > 0 ? $this->getWritableItem($excludeId) : null;
+        $owner = $edited !== null ? KnowledgeTenantScope::ownerOf($edited) : KnowledgeTenantScope::newOwner(false);
+        $scope = $this->scopeAnd(KnowledgeTenantScope::ownerReadSql('i', $owner)) . $this->scopeAnd($this->adminScope('i'));
 
         $sql = "SELECT i.id, i.title, i.type, i.status,
                        COALESCE(c.name, '') AS category
@@ -2452,7 +2755,7 @@ class KnowledgeService
                 LEFT JOIN knowledge_categories c ON c.id = i.category_id
                 WHERE i.title LIKE $like
                   AND i.status IN ('published','draft')
-                  AND i.id != " . $this->i($excludeId) . "
+                  AND i.id != " . $this->i($excludeId) . $scope . "
                 ORDER BY i.title ASC"
                 . \sql_get_limit($limit, 0, true);
 
@@ -2481,11 +2784,19 @@ class KnowledgeService
 
         foreach ($ids as $position => $id) {
             $sql = "UPDATE knowledge_contents SET sort_order = " . $this->i($position)
-                 . " WHERE id = " . $this->i($id);
+                 . " WHERE id = " . $this->i($id) . $this->writableItemIn('knowledge_item_id');
             \sql_query($sql);
         }
 
         return true;
+    }
+
+    /** Items whose expiry date has passed. MySQL may hold zero dates; MSSQL cannot compare a DATE with them. */
+    private function expiredCondition(string $alias = 'ki'): string
+    {
+        $zeroDates = isMssql() ? '' : " AND $alias.expiry_date != '0000-00-00 00:00:00' AND $alias.expiry_date != '0000-00-00'";
+
+        return "$alias.expiry_date IS NOT NULL$zeroDates AND $alias.expiry_date < NOW()";
     }
 
     private function todaySql(): string
@@ -2495,7 +2806,10 @@ class KnowledgeService
 
     private function like(string $value): string
     {
-        $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $value);
+        // MSSQL LIKE has no backslash escape (and the driver doubles backslashes); use bracket classes there.
+        $escaped = isMssql()
+            ? str_replace(['[', '%', '_'], ['[[]', '[%]', '[_]'], $value)
+            : str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $value);
 
         return $this->q('%' . $escaped . '%');
     }

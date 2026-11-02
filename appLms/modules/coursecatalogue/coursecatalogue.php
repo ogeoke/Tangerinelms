@@ -436,6 +436,8 @@ function subscribeToCourse($id_user, $id_course, $id_date = 0)
 								VALUES ('" . $id_user . "', '" . $id_course . "', '0', '3', '" . $waiting . "', '" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "', '" . date('Y-m-d H:i:s') . "')");
 
             if ($re) {
+                require_once _lms_ . '/lib/lib.subscribe.php';
+                CourseSubscribe_Manager::triggerCourseUserCreated($id_user, $id_course, 3, $waiting);
                 addUserToTimeTable($id_user, $id_course, 0);
 
                 if (!$date_man->addUserToDate($id_date, $id_user, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt())) {
@@ -451,6 +453,8 @@ function subscribeToCourse($id_user, $id_course, $id_date = 0)
 								(idUser, idCourse, edition_id, level, waiting, subscribed_by, date_inscr)
 								VALUES ('" . $id_user . "', '" . $id_course . "', '0', '3', '" . $waiting . "', '" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "', '" . date('Y-m-d H:i:s') . "')");
             if ($re) {
+                require_once _lms_ . '/lib/lib.subscribe.php';
+                CourseSubscribe_Manager::triggerCourseUserCreated($id_user, $id_course, 3, $waiting);
                 addUserToTimeTable($id_user, $id_course, 0);
             }
         }

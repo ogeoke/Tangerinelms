@@ -128,9 +128,19 @@ function subscribe()
                         list($control) = sql_fetch_row(sql_query($query_control));
 
                         if ($control == 0) {
-                            $subscribe->subscribeUser($idUser, $id_course, '3');
+                            $auditSubscribed = $subscribe->subscribeUser($idUser, $id_course, '3');
 
                             $course_info = Man_Course::getCourseInfo($id_course);
+                            \Tangerine365\lib\Audit\AuditLog::record('Subscribe User to a course', [
+                                'summary' => $auditSubscribed ? 'User enrolled in course with autoregistration code' : 'User could not be enrolled with autoregistration code',
+                                'event_type' => 'enrollment.created',
+                                'category' => 'enrollment',
+                                'result' => $auditSubscribed ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+                                'resource' => \Tangerine365\lib\Audit\AuditLog::course($id_course, is_array($course_info) ? $course_info : []),
+                                'related' => [\Tangerine365\lib\Audit\AuditLog::user((int) $idUser)],
+                                'related_label' => 'User',
+                                'context' => ['Source' => 'Course autoregistration code'],
+                            ]);
 
                             $array_course_name[$counter] = $course_info['name'];
 

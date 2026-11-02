@@ -1444,6 +1444,8 @@ class FieldList
             . ' GROUP BY ft.id_common, ft.type_field, tft.type_file, tft.type_class ';
 
 
+        $auditBefore = $this->auditUserEntrySnapshot($idst_user);
+
         $save_result = true;
         $re_fields = sql_query($query);
         while($row = sql_fetch_assoc($re_fields)){
@@ -1474,7 +1476,67 @@ class FieldList
             }
         }
 
+        $this->auditUserEntryChanges($idst_user, $auditBefore);
+
         return $save_result;
+    }
+
+    /**
+     * Snapshot of the custom field values of a user, used to audit changes. Null when the entries are not the user ones.
+     */
+    private function auditUserEntrySnapshot($idst_user)
+    {
+        try {
+            if ($this->field_entry_table !== '%adm' . FIELDUSERENTRYTABLE) {
+                return null;
+            }
+
+            return $this->getUserFieldEntryData($idst_user);
+        } catch (\Throwable $e) {
+            return null;
+        }
+    }
+
+    /**
+     * Audits which custom fields of a user changed (field names only, values are not stored).
+     */
+    private function auditUserEntryChanges($idst_user, $before)
+    {
+        try {
+            // no previous entries: the user is being created (audited as user creation)
+            if (!is_array($before) || empty($before)) {
+                return;
+            }
+            $after = $this->getUserFieldEntryData($idst_user);
+            $changedIds = [];
+            foreach ($after as $idField => $value) {
+                if (!array_key_exists($idField, $before) || (string) $before[$idField] !== (string) $value) {
+                    $changedIds[] = (int) $idField;
+                }
+            }
+            if (empty($changedIds)) {
+                return;
+            }
+            $names = [];
+            $rs = sql_query('SELECT id_common, translation FROM ' . $this->getFieldTable()
+                . " WHERE lang_code = '" . Lang::get() . "' AND id_common IN (" . implode(',', $changedIds) . ')');
+            foreach ($rs as $row) {
+                $names[(int) $row['id_common']] = $row['translation'];
+            }
+            $labels = [];
+            foreach ($changedIds as $idField) {
+                $labels[] = $names[$idField] ?? ('Field #' . $idField);
+            }
+            \Tangerine365\lib\Audit\AuditLog::record('User Custom Fields Edit', [
+                'summary' => 'User custom field values updated',
+                'event_type' => 'user.updated',
+                'category' => 'user',
+                'resource' => \Tangerine365\lib\Audit\AuditLog::user((int) $idst_user),
+                'context' => ['Changed Fields' => implode(', ', $labels)],
+            ]);
+        } catch (\Throwable $e) {
+            // auditing must never break the save
+        }
     }
 
     /**

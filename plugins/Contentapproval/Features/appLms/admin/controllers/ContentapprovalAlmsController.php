@@ -89,6 +89,15 @@ class ContentapprovalAlmsController extends AlmsController
 
         $res = $this->model->processContent($selectedIds,$action, $comment);
 
+        \Tangerine365\lib\Audit\AuditLog::record('Content Approval Decision', [
+            'summary' => $res ? 'Content approval decision recorded' : 'Content approval decision failed',
+            'event_type' => 'content_approval.decided',
+            'category' => 'course',
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('content_approval', null, 'Content approval', ['label' => 'Content Approval']),
+            'context' => ['Decision' => (string) $action, 'Items' => is_array($selectedIds) ? count($selectedIds) : 1, 'Comment' => (string) $comment],
+            'result' => $res ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+        ]);
+
         return \Util::jump_to('index.php?r=alms/contentapproval/show&res='. ($res ? 'ok' : 'err'));
     }
 

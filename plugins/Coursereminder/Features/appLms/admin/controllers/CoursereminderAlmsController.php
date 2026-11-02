@@ -92,6 +92,13 @@ class CoursereminderAlmsController extends AlmsController
         $res = false;
 
         if ($this->model->saveReminder($reminderType, $message, $subject, $isActive)) {
+            \Tangerine365\lib\Audit\AuditLog::record('Course Reminder Update', [
+                'summary' => 'Course reminder message and status updated',
+                'event_type' => 'course_reminder.updated',
+                'category' => 'settings',
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('course_reminder', null, (string) $reminderType, ['label' => 'Course Reminder']),
+                'context' => ['Subject' => (string) $subject, 'Active' => $isActive ? 'yes' : 'no'],
+            ]);
             Util::jump_to('index.php?r=alms/coursereminder/show&activeTab=' . self::REMINDERS_TAB[$reminderType] . '&res=ok');
         } else {
             Util::jump_to('index.php?r=alms/coursereminder/show&activeTab=' . self::REMINDERS_TAB[$reminderType] . '&res=err');
@@ -113,6 +120,13 @@ class CoursereminderAlmsController extends AlmsController
         $res = false;
 
         if ($this->model->saveReminderInterval($reminderType, $intervalId, $days, $hours, $mins)) {
+            \Tangerine365\lib\Audit\AuditLog::record(empty($intervalId) ? 'Course Reminder Interval Creation' : 'Course Reminder Interval Edit', [
+                'summary' => empty($intervalId) ? 'Course reminder interval added' : 'Course reminder interval updated',
+                'event_type' => empty($intervalId) ? 'course_reminder.interval_created' : 'course_reminder.interval_updated',
+                'category' => 'settings',
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('course_reminder', null, (string) $reminderType, ['label' => 'Course Reminder']),
+                'context' => ['Days' => (string) $days, 'Hours' => (string) $hours, 'Minutes' => (string) $mins],
+            ]);
             Util::jump_to('index.php?r=alms/coursereminder/show&activeTab=' . self::REMINDERS_TAB[$reminderType] . '&res=ok');
         } else {
             Util::jump_to('index.php?r=alms/coursereminder/show&activeTab=' . self::REMINDERS_TAB[$reminderType] . '&res=err');
@@ -131,6 +145,12 @@ class CoursereminderAlmsController extends AlmsController
         $res = false;
 
         if ($this->model->deleteReminderInterval($intervalId)) {
+            \Tangerine365\lib\Audit\AuditLog::record('Course Reminder Interval Deletion', [
+                'summary' => 'Course reminder interval deleted',
+                'event_type' => 'course_reminder.interval_deleted',
+                'category' => 'settings',
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('course_reminder', $intervalId, 'Reminder interval', ['label' => 'Course Reminder']),
+            ]);
             Util::jump_to('index.php?r=alms/coursereminder/show&activeTab=' . $activeTab . '&res=ok');
         } else {
             Util::jump_to('index.php?r=alms/coursereminder/show&activeTab=' . $activeTab . '&res=err');
@@ -150,6 +170,14 @@ class CoursereminderAlmsController extends AlmsController
 
         if ($courseId > 0 && in_array($action, [0, 1])) {
             $resp = $this->model->setCourseReminder($courseId, $action);
+            if ($resp) {
+                \Tangerine365\lib\Audit\AuditLog::record($action == 1 ? 'Course Reminders Enabled' : 'Course Reminders Disabled', [
+                    'summary' => $action == 1 ? 'Reminders enabled for a course' : 'Reminders disabled for a course',
+                    'event_type' => 'course.reminder_updated',
+                    'category' => 'course',
+                    'resource' => \Tangerine365\lib\Audit\AuditLog::course($courseId),
+                ]);
+            }
 
             $output = [
                 'success' => $resp,

@@ -205,7 +205,8 @@ class HomepageAdmController extends AdmController
             }
         }
 
-        Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/templates/modern/assets/js/form-utils.js', true, true, 'text/javascript', 'defer');
+        Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/templates/modern/assets/vendor_components/sjcl/sjcl.js?v=' . filemtime(_base_ . '/templates/modern/assets/vendor_components/sjcl/sjcl.js'), true, true, 'text/javascript', 'defer');
+        Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/templates/modern/assets/js/form-utils.js?v=' . filemtime(_base_ . '/templates/modern/assets/js/form-utils.js'), true, true, 'text/javascript', 'defer');
 
         $params = [];
         if(!isCloudInstance() || !isTenantInstance()){
@@ -223,12 +224,11 @@ class HomepageAdmController extends AdmController
         }
 
         $params['block_attempts'] = false;
+        $params['lock_seconds'] = 0;
 
-        $maxAttempt = \Tangerine365\lib\Get::sett('max_log_attempt', 3);
-        $rateLimiter = new LMSRateLimiter(10, $maxAttempt);
-
-        $block_attempts = $rateLimiter->check('login');//$this->model->checkBrute();
+        $block_attempts = $this->loginLockStatus();
         if (!$block_attempts['allowed']) {
+            $params['lock_seconds'] = (int) $block_attempts['wait_seconds'];
             $wait = $block_attempts['wait_for'] >= 1 ? (string)$block_attempts['wait_for'] : ' < 1';
 
             $params['block_attempts'] = Lang::t('_REACH_NUMBERS_OF_ATTEMPT', 'user_managment', [
@@ -324,6 +324,9 @@ class HomepageAdmController extends AdmController
                 $qrcode_url = Tangerine365\lib\Get::req('qrcode_url', DOTY_MIXED, null);
                 $setupRes = Tangerine2FA::verifyFirstTime2FA($useridst, $otpcode, $user_secret);
                 if ($setupRes['success']) {
+                    // the sign-in is complete only now that the second factor is verified
+                    Events::trigger('core.user.logged_in', ['user' => $curUser, 'authenticated' => true, 'method' => 'otp']);
+                    \Tangerine365\lib\Auth\LoginDeviceNotifier::onSignIn((int)$curUser->getIdSt());
                     $pcm = new PrecompileLms();
 
                     $this->session->remove('validateotp');
@@ -355,6 +358,9 @@ class HomepageAdmController extends AdmController
 
                 if ($otpres['success']) {
                     Tangerine2FA::deleteOtp($useridst, $useremail);
+                    // the sign-in is complete only now that the second factor is verified
+                    Events::trigger('core.user.logged_in', ['user' => $curUser, 'authenticated' => true, 'method' => 'otp']);
+                    \Tangerine365\lib\Auth\LoginDeviceNotifier::onSignIn((int)$curUser->getIdSt());
                     $pcm = new PrecompileLms();
 
                     $this->session->remove('validateotp');
@@ -384,7 +390,7 @@ class HomepageAdmController extends AdmController
                 $this->session->remove('validateotp');
                 $this->session->remove('auth_otp');
                 $this->session->remove('tennat');
-                setcookie('tenant_data', '', time() - 3600, '/');
+                setcookie('tenant_data', '', ['expires' => time() - 3600, 'path' => '/', 'secure' => true, 'httponly' => true, 'samesite' => 'Lax']);
 
                 $redirection['req'] = _login_;
 
@@ -441,9 +447,175 @@ class HomepageAdmController extends AdmController
         $this->render('validate-otp', $params);
     }
 
+    /**
+     * Second login step for the vendor service account: identify which team member is signing in
+     * (personal operator code), then confirm it with that operator's own second factor: an email code and/or
+     * their authenticator app, following the account's configured 2FA method. Operators enrol their own
+     * authenticator on first use. DISABLE_2FA is honoured like everywhere else.
+     * A verified operator replaces the account's own 2FA (the shared mailbox/secret is not asked again).
+     */
+    public function operatorcode()
+    {
+        $curUser = \Tangerine365\lib\Tangerine365User::getCurrentUser();
+        if (!$this->session->get('validateoperator', false) || $curUser->isAnonymous()) {
+            self::redirect([]);
+            return;
+        }
+
+        $svc = \Tangerine365\lib\ServiceAccount\ServiceOperator::class;
+        $idst = (int)$curUser->getIdSt();
+        $account = \Tangerine365\lib\Tangerine365::getAclManager()->relativeId($curUser->getUserId());
+        $pending = $this->session->get($svc::SESSION_PENDING_OPERATOR);
+        $action = Tangerine365\lib\Get::req('action', DOTY_MIXED, null);
+        $here = 'adm/homepage/operatorcode';
+        $digits = implode('', array_filter((array)Tangerine365\lib\Get::req('otpcode', DOTY_MIXED, []), 'ctype_digit'));
+
+        if ($action === 'cancel') {
+            AuthenticationManager::logout();
+            self::redirect(['req' => _login_]);
+            return;
+        }
+
+        // base-account sign-in instead of an operator: only offered when the account's own 2FA applies,
+        // so it can never be a way around a second factor
+        if ($action === 'base' && !$pending && $curUser->required2FA()) {
+            $this->session->remove('validateoperator');
+            $this->session->remove('operator_attempts');
+            $this->session->set($svc::SESSION_OPERATOR, ['id' => 0, 'name' => 'Base account (no operator)']);
+            $this->session->set('validateotp', 1);
+            $this->session->save();
+            \Tangerine365\lib\Audit\AuditLog::record('Service Account Base Login', [
+                'summary' => 'Service account signed in as the base account (no operator); account 2FA required',
+                'event_type' => 'auth.service_account_base_login',
+                'category' => 'security',
+                'severity' => 'warning',
+                'userid' => $account,
+            ]);
+            self::redirect(['req' => _otp_url_]);
+            return;
+        }
+
+        if ($action === 'validate' && !$pending) {
+            $operator = $svc::verify((string)Tangerine365\lib\Get::req('operator_code', DOTY_MIXED, ''), $idst);
+            if (!$operator) {
+                $this->operatorFailure($account, 'Invalid operator code for service account', INVALID_OPERATOR_CODE);
+                return;
+            }
+            $this->session->remove('operator_attempts');
+            if (!$svc::secondFactorRequired()) {
+                $this->completeOperatorLogin($operator, $curUser, $account);
+                return;
+            }
+            $this->session->set($svc::SESSION_PENDING_OPERATOR, $operator);
+            $this->session->save();
+            $query = [];
+            if ($svc::usesEmail($idst) && !$svc::needsAuthenticatorSetup($idst, $operator)) {
+                $query['msg'] = $svc::sendOtp($idst, $operator)['success'] ? OPERATOR_OTP_SENT : OPERATOR_OTP_ERROR;
+            }
+            self::redirect(['req' => $here, 'query' => $query]);
+            return;
+        }
+
+        if ($pending && $action === 'resend' && $svc::usesEmail($idst)) {
+            self::redirect(['req' => $here, 'query' => ['msg' => $svc::sendOtp($idst, $pending)['success'] ? OPERATOR_OTP_SENT : OPERATOR_OTP_ERROR]]);
+            return;
+        }
+
+        if ($pending && $action === 'setup') {
+            if ($svc::needsAuthenticatorSetup($idst, $pending) && $svc::finishSetup($pending, $digits)) {
+                $this->completeOperatorLogin($pending, $curUser, $account, 'Operator code + authenticator app (enrolled)');
+                return;
+            }
+            $this->operatorFailure($account, 'Invalid authenticator code during setup for operator ' . $pending['name'], INVALID_OPERATOR_OTP);
+            return;
+        }
+
+        if ($pending && $action === 'validate_otp') {
+            if ($svc::verifySecondFactor($idst, $pending, $digits)) {
+                $this->completeOperatorLogin($pending, $curUser, $account);
+                return;
+            }
+            $this->operatorFailure($account, 'Invalid or expired second-factor code for operator ' . $pending['name'], INVALID_OPERATOR_OTP);
+            return;
+        }
+
+        $email = $pending['email'] ?? '';
+        $step = !$pending ? 'code' : ($svc::needsAuthenticatorSetup($idst, $pending) ? 'setup' : 'otp');
+        $params = [
+            'msg' => $this->_translateMsg(Tangerine365\lib\Get::req('msg', DOTY_MIXED, null)),
+            'externalPages' => [],
+            'step' => $step,
+            'msg_ok' => Tangerine365\lib\Get::req('msg', DOTY_MIXED, null) === OPERATOR_OTP_SENT,
+            'method' => $step === 'code' ? '' : $svc::method($idst),
+            'allow_base' => !$pending && $curUser->required2FA(),
+            'email_hint' => $email !== '' ? preg_replace('/^(.).*(@.*)$/', '$1***$2', $email) : '',
+        ];
+        if ($step === 'setup') {
+            $setup = $svc::startSetup($pending);
+            $params['twofa_secret'] = $setup['secret'];
+            $params['qrcode_url'] = $setup['qrCode'];
+        }
+        $this->showSupportModal();
+        $this->render('operator-code', $params);
+    }
+
+    private function completeOperatorLogin(array $operator, $curUser, string $account, string $verification = ''): void
+    {
+        $svc = \Tangerine365\lib\ServiceAccount\ServiceOperator::class;
+        $this->session->remove('validateoperator');
+        $this->session->remove('operator_attempts');
+        $this->session->remove($svc::SESSION_PENDING_OPERATOR);
+        $this->session->set($svc::SESSION_OPERATOR, ['id' => $operator['id'], 'name' => $operator['name']]);
+        $this->session->save();
+        \Tangerine365\lib\Audit\AuditLog::record('Service Operator Verified', [
+            'summary' => 'Service account used by ' . $operator['name'],
+            'event_type' => 'auth.operator_verified',
+            'category' => 'security',
+            'context' => ['Verification' => $verification !== '' ? $verification : ($svc::secondFactorRequired() ? 'Operator code + second factor (' . $svc::method((int)$curUser->getIdSt()) . ')' : 'Operator code (2FA disabled)')],
+            'userid' => $account,
+        ]);
+        // the operator just proved their own second factor, so the shared account's 2FA is not asked again
+        self::redirect(['req' => _homepage_]);
+    }
+
+    /** Counts a failed code/OTP attempt, audits it, and signs the session out after too many. */
+    private function operatorFailure(string $account, string $reason, string $msg): void
+    {
+        $audit = \Tangerine365\lib\Audit\AuditLog::class;
+        $attempts = (int)$this->session->get('operator_attempts', 0) + 1;
+        $this->session->set('operator_attempts', $attempts);
+        $this->session->save();
+        $audit::record('Service Operator Rejected', [
+            'summary' => $reason,
+            'event_type' => 'auth.operator_rejected',
+            'category' => 'security',
+            'result' => $audit::RESULT_FAILED,
+            'severity' => 'warning',
+            'userid' => $account,
+        ]);
+        if ($attempts >= \Tangerine365\lib\ServiceAccount\ServiceOperator::MAX_ATTEMPTS) {
+            AuthenticationManager::logout();
+            self::redirect(['req' => _login_, 'query' => ['msg' => $msg]]);
+            return;
+        }
+        self::redirect(['req' => 'adm/homepage/operatorcode', 'query' => ['msg' => $msg]]);
+    }
+
     private function _translateMsg($msg)
     {
         switch ($msg) {
+            case INVALID_OPERATOR_CODE:
+                $msg_output = 'Invalid operator code';
+                break;
+            case INVALID_OPERATOR_OTP:
+                $msg_output = 'The email code is invalid or has expired';
+                break;
+            case OPERATOR_OTP_SENT:
+                $msg_output = 'A code was sent to your email. Enter it below.';
+                break;
+            case OPERATOR_OTP_ERROR:
+                $msg_output = 'The email code could not be sent. Use "Resend code" to try again.';
+                break;
             case INVALID_REQUEST:
                 $msg_output = Lang::t('_INVALID_REQUEST', 'login');
                 break;
@@ -459,11 +631,12 @@ class HomepageAdmController extends AdmController
             case EMPTY_USERID:
                 $msg_output = Lang::t('_NOACCESS', 'login');
                 break;
+            // Same text for every credential failure, including suspended accounts, so the
+            // login page can't be used to enumerate valid usernames or their status.
+            // The real reason is kept in the audit log.
             case ACCESS_FAILURE:
-                $msg_output = Lang::t('_NOACCESS', 'login');
-                break;
             case ACCOUNT_SUSPENDED:
-                $msg_output = 'User Suspended Please Contact Admin';
+                $msg_output = 'Invalid username or password';
                 break;
             case INVALID_CODE:
                 $msg_output = Lang::t('_INVALID_RANDOM_CODE', 'register');
@@ -651,14 +824,13 @@ class HomepageAdmController extends AdmController
         }
 
         switch ($res) {
-            case USER_NOT_FOUND:
-                $error = true;
-                $errorMessage = Lang::t('_INEXISTENT_USER', 'register');
-                break;
             case FAILURE_SEND_LOST_PWD:
                 $error = true;
                 $errorMessage = Lang::t('_OPERATION_FAILURE', 'register');
                 break;
+            // Unknown users get the same confirmation as real ones so this form can't be used
+            // to check whether a username or email exists.
+            case USER_NOT_FOUND:
             case SUCCESS_SEND_LOST_PWD:
                 $dataView['loginAction'] = Tangerine365\lib\Get::rel_path('base') . '/index.php?r=' . _login_;
 
@@ -869,6 +1041,17 @@ class HomepageAdmController extends AdmController
         $this->render('signup');
     }
 
+    /** Whether the login is locked for this client; max_log_attempt = 0 turns the lock off. */
+    private function loginLockStatus(): array
+    {
+        $maxAttempt = (int) \Tangerine365\lib\Get::sett('max_log_attempt', 3);
+        if ($maxAttempt <= 0) {
+            return ['allowed' => true, 'wait_seconds' => 0, 'wait_for' => 0, 'max_attempt' => $maxAttempt];
+        }
+
+        return (new LMSRateLimiter(LMSRateLimiter::LOGIN_LOCK_MINUTES, $maxAttempt))->check('login');
+    }
+
     public function login()
     {
         if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
@@ -892,7 +1075,19 @@ class HomepageAdmController extends AdmController
             $this->session->set('auto_redirect_admin', $autoRedirectAdmin);
         }
 
+        // the lock applies to the login request itself, not just to the page: hiding the form alone does not stop a direct POST
+        if (!$this->loginLockStatus()['allowed']) {
+            self::redirect(['req' => _homepage_]);
+
+            return;
+        }
+
         $res = $this->model->login($plugin);
+
+        // a successful sign-in clears the failed attempts, so earlier typos do not count towards the next lock
+        if (in_array($res, [USER_SAVED, PWD_ELAPSED, MANDATORY_FIELDS, FIRST_TIME_LDAP_USER, REQUIRE_OPERATOR_CODE, REQUIRE_2FA], true)) {
+            (new LMSRateLimiter(LMSRateLimiter::LOGIN_LOCK_MINUTES))->resetRateLimit('login');
+        }
 
         if (!empty($loginRedirect)) {
             $this->session->set('login_redirect', $loginRedirect);
@@ -917,6 +1112,10 @@ class HomepageAdmController extends AdmController
             case FIRST_TIME_LDAP_USER:
                 $this->session->set('first_time_ldap_user', 1);
                 $redirection['req'] = 'lms/ldapuser/setup';
+                break;
+            case REQUIRE_OPERATOR_CODE:
+                $this->session->set('validateoperator', 1);
+                $redirection['req'] = 'adm/homepage/operatorcode';
                 break;
             case REQUIRE_2FA:
                 $this->session->set('validateotp', 1);
@@ -1303,6 +1502,9 @@ class HomepageAdmController extends AdmController
             }
         }
 
+        // A still-valid session of the same user is not a new sign-in.
+        $alreadySignedIn = \Tangerine365\lib\Tangerine365User::getCurrentUser()->isLoggedIn();
+
         $user_manager = \Tangerine365\lib\Tangerine365::getAclManager();
 
         /**
@@ -1332,7 +1534,7 @@ class HomepageAdmController extends AdmController
         if (($user_info[ACL_INFO_VALID] ?? 0) == 0) {
             return self::redirect([
                 'req' => _homepage_,
-                'query' => ['msg' => ACCOUNT_SUSPENDED],
+                'query' => ['msg' => ACCESS_FAILURE],
             ]);
         }
 
@@ -1342,7 +1544,12 @@ class HomepageAdmController extends AdmController
         $user = new \Tangerine365\lib\Tangerine365User($username, 'public_area');
         Lang::set($user->getUserPreference()->getLanguage());
 
-        switch ($this->model->saveUser($user)) {
+        $saved = $this->model->saveUser($user);
+        if (!$alreadySignedIn) {
+            Events::trigger('core.user.logged_in', ['user' => $user, 'authenticated' => true, 'method' => 'sso']);
+        }
+
+        switch ($saved) {
             case PWD_ELAPSED:
                 $session->set('must_renew_pwd', 1);
                 $redirection['req'] = 'lms/profile/renewalpwd';
@@ -1443,7 +1650,7 @@ class HomepageAdmController extends AdmController
             $cookieValue = '';
             $expiryDate = time() - 3600;
         }
-        setcookie($cookieName, $cookieValue, $expiryDate, $path, $domain);
+        setcookie($cookieName, $cookieValue, ['expires' => $expiryDate, 'path' => $path, 'domain' => $domain ?? '', 'secure' => true, 'httponly' => true, 'samesite' => 'Lax']);
         self::redirect();
     }
 
@@ -1474,6 +1681,14 @@ class HomepageAdmController extends AdmController
         try {
             $data = $_POST;
             $result = TenantHelper::createTenant($data);
+            \Tangerine365\lib\Audit\AuditLog::record('Tenant Creation', [
+                'summary' => 'Tenant instance created through the public sign-up form',
+                'event_type' => 'tenant.created',
+                'category' => 'tenant',
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('tenant', is_array($result) ? ($result['orgId'] ?? null) : null, $data['company_name'] ?? null, ['label' => 'Tenant']),
+                'context' => ['Domain' => (string) ($data['domain'] ?? ''), 'Admin Username' => (string) ($data['username'] ?? '')],
+                'userid' => (string) ($data['username'] ?? ''),
+            ]);
             echo json_encode(['success' => true, 'message' => 'Instance created successfully', 'data' => $result]);
         } catch (Exception $e) {
             echo json_encode(['success' => false, 'message' => $e->getMessage()]);
@@ -1825,6 +2040,14 @@ class HomepageAdmController extends AdmController
         );
 
         CleanupHelper::run($ids);
+
+        \Tangerine365\lib\Audit\AuditLog::record('LMS Data Cleanup', [
+            'summary' => 'LMS data cleanup executed (users and related data removed, selected users retained)',
+            'event_type' => 'system.cleanup',
+            'category' => 'security',
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('system', null, 'LMS cleanup', ['label' => 'System']),
+            'context' => ['Retained User Ids' => implode(', ', $ids)],
+        ]);
 
         logDebugData('cleanup complete', '', true);
     }

@@ -310,6 +310,17 @@ function saveTrackStatusChange($idUser, $idCourse, $status)
     }
 
     if ($prev_status != $status && $status == _CUS_END) {
+        // the user completed the course (by tracking, end object, classroom attendance or a manual status change)
+        \Tangerine365\lib\Audit\AuditLog::record('Course Completion', [
+            'summary' => 'User completed the course',
+            'event_type' => 'enrollment.completed',
+            'category' => 'enrollment',
+            'resource' => \Tangerine365\lib\Audit\AuditLog::course((int) $idCourse),
+            'related' => [\Tangerine365\lib\Audit\AuditLog::user((int) $idUser)],
+            'related_label' => 'User',
+            'context' => ['Previous status' => $prev_status],
+        ]);
+
         // send alert
         require_once _lms_ . '/lib/lib.course.php';
         require_once _base_ . '/lib/lib.eventmanager.php';

@@ -65,7 +65,10 @@ class MycertificateLms extends Model
                         . ' title="' . Lang::t('_GENERATE', 'certificate') . '"><i data-lucide="file-text"></i>'
                         . Lang::t('_GENERATE', 'certificate') . '</a>';
                 }
-                $date_complete = date("Y-m-d h:i:s", strtotime($cert['date_complete']));
+                $date_complete = '';
+                if(!empty($cert['date_complete'])){
+                    $date_complete = date("Y-m-d h:i:s", strtotime($cert['date_complete']));
+                }
                 $data[] = [
                     'on_date' => (!empty($cert['on_date'])) ? substr($cert['on_date'], 0, 10) : date('Y-m-d'),
                     'code' => $cert['code'],

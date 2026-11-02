@@ -171,7 +171,7 @@ class HomepageAdm extends Model
             return USER_NOT_FOUND;
         }
 
-        $code = md5(mt_rand() . mt_rand());
+        $code = bin2hex(random_bytes(16));
 
         $exist_code = $this->user_manager->getPwdRandomCode($user_info[ACL_INFO_IDST]);
 
@@ -212,7 +212,17 @@ class HomepageAdm extends Model
 
         $mailer = Tangerine365\lib\Mailer\Tangerine365Mailer::getInstance();
 
-        if ($mailer->SendMail([$recipients], $subject, $body, $sender, [], $params)) {
+        $mailSent = $mailer->SendMail([$recipients], $subject, $body, $sender, [], $params);
+        \Tangerine365\lib\Audit\AuditLog::record('User Password Reset Request', [
+            'summary' => $mailSent ? 'Password reset link requested and emailed to the user' : 'Password reset link requested but the email could not be sent',
+            'event_type' => 'user.password_reset_requested',
+            'category' => 'security',
+            'resource' => \Tangerine365\lib\Audit\AuditLog::user($user_info[ACL_INFO_IDST], null, false),
+            'userid' => $acl_man->relativeId($user_info[ACL_INFO_USERID]),
+            'result' => $mailSent ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+        ]);
+
+        if ($mailSent) {
             return SUCCESS_SEND_LOST_PWD;
         } else {
             return FAILURE_SEND_LOST_PWD;

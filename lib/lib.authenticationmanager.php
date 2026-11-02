@@ -39,6 +39,11 @@ define('INVALID_CODE', 'invalide_code');
 define('INVALID_OTP', 'invalide_otp');
 define('OTP_ERROR', 'otp_error');
 define('OTP_RESENT', 'otp_resent');
+define('REQUIRE_OPERATOR_CODE', 'require_operator_code');
+define('INVALID_OPERATOR_CODE', 'invalid_operator_code');
+define('INVALID_OPERATOR_OTP', 'invalid_operator_otp');
+define('OPERATOR_OTP_SENT', 'operator_otp_sent');
+define('OPERATOR_OTP_ERROR', 'operator_otp_error');
 
 define('LOGGED_OUT', 'logged_out');
 define('LOST_PWD', 'lost_pwd');
@@ -83,8 +88,18 @@ class AuthenticationManager
         $lastEnter = $user->getLastEnter();
         $saveUser = $this->saveUser($user);
 
-        Events::trigger('core.user.logged_in', ['user' => $user]);
+        Events::trigger('core.user.logged_in', [
+            'user' => $user,
+            // false while a second factor is still required (the OTP step raises the event again once verified)
+            'authenticated' => !$user->required2FA(),
+            'method' => is_string($plugin) && $plugin !== '' ? $plugin : 'password',
+        ]);
         Events::trigger('core.tiga.user_login', ['userIdst' => $user->getIdSt(),'lastEnter' => $lastEnter]);
+
+        // tell the user about a new device or network, but only once the sign-in is really complete
+        if (!$user->required2FA() && !in_array($saveUser, [REQUIRE_OPERATOR_CODE, FIRST_TIME_LDAP_USER], true)) {
+            \Tangerine365\lib\Auth\LoginDeviceNotifier::onSignIn((int)$user->getIdSt());
+        }
 
         // User Login
         $userIdst = $user->getIdSt();
@@ -120,7 +135,7 @@ class AuthenticationManager
         TrackUser::logoutSessionCourseTrack();
 
         \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->invalidate();
-        setcookie('tenant_data', '', time() - 3600, '/');
+        setcookie('tenant_data', '', ['expires' => time() - 3600, 'path' => '/', 'secure' => true, 'httponly' => true, 'samesite' => 'Lax']);
 
         if (!$isAnonymous) {
             \Tangerine365\lib\Audit\AuditLog::record('User LogOut', [
@@ -168,6 +183,9 @@ class AuthenticationManager
         }
         $session->save();
         updateUserSessionToken();
+        if (\Tangerine365\lib\ServiceAccount\ServiceOperator::requiresOperator($user->getIdSt())) {
+            return REQUIRE_OPERATOR_CODE;
+        }
         if($user->isFirstTimeLdapUser()){
             return FIRST_TIME_LDAP_USER;
         }

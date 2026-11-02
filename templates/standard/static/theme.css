@@ -857,27 +857,6 @@ body.dark-skin .onegov-apps-sidebar-footer .onegov-apps-sidebar-icon-box i {
   color: var(--theme-text) !important;
 }
 
-body.dark-skin .onegov-apps-sidebar-icon-box:not(.shield-box),
-html[data-theme="dark"] .onegov-apps-sidebar-icon-box:not(.shield-box) {
-  background: transparent !important;
-  background-color: transparent !important;
-  box-shadow: none !important;
-}
-
-body.dark-skin .onegov-apps-sidebar-item:hover .onegov-apps-sidebar-icon-box:not(.shield-box),
-html[data-theme="dark"] .onegov-apps-sidebar-item:hover .onegov-apps-sidebar-icon-box:not(.shield-box) {
-  background: transparent !important;
-  background-color: transparent !important;
-  box-shadow: none !important;
-}
-
-body.dark-skin .onegov-apps-sidebar-item.active .onegov-apps-sidebar-icon-box:not(.shield-box),
-html[data-theme="dark"] .onegov-apps-sidebar-item.active .onegov-apps-sidebar-icon-box:not(.shield-box) {
-  background: transparent !important;
-  background-color: transparent !important;
-  box-shadow: none !important;
-}
-
 body.dark-skin .onegov-apps-sidebar-item.active .onegov-apps-sidebar-icon-box:not(.shield-box) i,
 html[data-theme="dark"] .onegov-apps-sidebar-item.active .onegov-apps-sidebar-icon-box:not(.shield-box) i {
   color: inherit !important;
@@ -4561,6 +4540,7 @@ body.dark-skin .select2-container--bootstrap4 .select2-selection--multiple .sele
 
 /* Loading and legacy utility surfaces also need a dark state. */
 body.dark-skin #preloader,
+html[data-theme="dark"] #preloader,
 body.dark-skin #tree-skeleton,
 body.dark-skin #table-skeleton {
   background: var(--theme-background) !important;
@@ -5980,9 +5960,27 @@ html[data-theme="dark"] .top-courses__name strong {
   color: #f9fafb !important;
 }
 
+body.dark-skin .top-courses__metric strong,
+html[data-theme="dark"] .top-courses__metric strong {
+  color: #f9fafb !important;
+}
+
+body.dark-skin .top-courses__metric small,
+html[data-theme="dark"] .top-courses__metric small,
 body.dark-skin .top-courses__name small,
 html[data-theme="dark"] .top-courses__name small {
   color: #9ca3af !important;
+}
+
+body.dark-skin .top-courses__head,
+html[data-theme="dark"] .top-courses__head {
+  background: var(--dark-surface-elevated, #1f2937) !important;
+  color: #d1d5db !important;
+}
+
+body.dark-skin .top-courses li + li:not(.top-courses__head + li),
+html[data-theme="dark"] .top-courses li + li:not(.top-courses__head + li) {
+  border-top-color: var(--dark-border, #1f2937) !important;
 }
 
 body.dark-skin .top-courses__bar,
@@ -5992,7 +5990,7 @@ html[data-theme="dark"] .top-courses__bar {
 
 body.dark-skin .top-courses__percentage,
 html[data-theme="dark"] .top-courses__percentage {
-  color: #e5e7eb !important;
+  color: var(--color-primary) !important;
 }
 
 body.dark-skin .dashboard-table,

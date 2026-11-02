@@ -406,7 +406,7 @@ class LightRepoManager
         require_once _base_ . '/lib/lib.upload.php';
 
         // if the area need custom management the file can be manipulated here
-        $savefile = $this->id_user . '_' . mt_rand(0, 100) . '_' . time() . '_' . $file_descriptor['name'];
+        $savefile = $this->id_user . '_' . mt_rand(0, 100) . '_' . time() . '_' . sanitize_filename($file_descriptor['name']);
         if (!file_exists($GLOBALS['where_files_relative'] . $this->getFilePath() . $savefile)) {
             sl_open_fileoperations();
             if (sl_upload($file_descriptor['tmp_name'], $this->getFilePath() . $savefile)) {

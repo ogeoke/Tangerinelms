@@ -134,10 +134,6 @@ class Authentication extends \PluginAuthentication implements \PluginAuthenticat
             return LOGIN_NOT_ALLOWED;
         }
 
-        if (!$login_data['email_verified']) {
-            return EMAIL_NOT_VERIFIED;
-        }
-
         $user = \Tangerine365\lib\Tangerine365User::createFormaUserFromLogin($login_data['userid'], $login_data['password'], 'public_area'); // XXX: ??? $login_data['lang'])
         if ($user === false) {
             self::_loginFailure($login_data['userid']);
@@ -148,7 +144,15 @@ class Authentication extends \PluginAuthentication implements \PluginAuthenticat
             self::_loginFailure($login_data['userid']);
             self::_auditLoginFailure($login_data['userid'], \Tangerine365\lib\Audit\AuditLog::RESULT_DENIED, 'Account suspended');
 
-            return ACCOUNT_SUSPENDED;
+            // Same code as a bad password so the redirect URL doesn't reveal the account state;
+            // the audit entry above records the real reason.
+            return ACCESS_FAILURE;
+        }
+
+        // Only reveal "email not verified" once the password has been accepted,
+        // otherwise this message leaks which usernames exist.
+        if (!$login_data['email_verified']) {
+            return EMAIL_NOT_VERIFIED;
         }
 
         if(isCloudInstance() && $user->isTenantUser()){
@@ -187,7 +191,7 @@ class Authentication extends \PluginAuthentication implements \PluginAuthenticat
         $max_log_attempts = $options->getOption('max_log_attempt');
 
         if ($max_log_attempts) {
-            $lmsRateLimiter = new LMSRateLimiter(10,$max_log_attempts);
+            $lmsRateLimiter = new LMSRateLimiter(LMSRateLimiter::LOGIN_LOCK_MINUTES, $max_log_attempts);
             $lmsRateLimiter->createRateLimitRecord('login');
             //self::_incrementSessionLoginFailuresNumber();
             //self::_logLoginFailure($username);

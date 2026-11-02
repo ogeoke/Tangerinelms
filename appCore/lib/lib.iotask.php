@@ -181,6 +181,13 @@ class Tangerine365ConnectionManager
         $query = 'DELETE FROM ' . $GLOBALS['prefix_fw'] . '_connection'
             . " WHERE name = '" . $name . "'";
         if (sql_query($query)) {
+            \Tangerine365\lib\Audit\AuditLog::record('Import/Export Connection Deletion', [
+                'summary' => 'Import/export connection deleted',
+                'event_type' => 'io_connection.deleted',
+                'category' => 'settings',
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('io_connection', null, $name, ['label' => 'Connection']),
+            ]);
+
             return true;
         } else {
             $this->last_error = sql_error();
@@ -230,6 +237,15 @@ class Tangerine365ConnectionManager
             if($old_name === ''){
                 updateTenantIdAfterInsert($GLOBALS['prefix_fw'] . '_connection');
             }
+            // connection parameters (hosts, credentials) are never logged
+            \Tangerine365\lib\Audit\AuditLog::record($old_name === '' ? 'Import/Export Connection Creation' : 'Import/Export Connection Edit', [
+                'summary' => $old_name === '' ? 'Import/export connection created' : 'Import/export connection updated',
+                'event_type' => $old_name === '' ? 'io_connection.created' : 'io_connection.updated',
+                'category' => 'settings',
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('io_connection', null, $name, ['label' => 'Connection']),
+                'context' => ['Connection Type' => (string) $type, 'Previous Name' => $old_name !== '' && $old_name !== $name ? $old_name : ''],
+            ]);
+
             return true;
         } else {
             $this->last_error = sql_error();
@@ -544,6 +560,13 @@ class Tangerine365ConnectionManager
         $query = 'DELETE FROM ' . $GLOBALS['prefix_fw'] . '_task'
             . " WHERE name = '" . $name . "'";
         if (sql_query($query)) {
+            \Tangerine365\lib\Audit\AuditLog::record('Import/Export Task Deletion', [
+                'summary' => 'Import/export task deleted',
+                'event_type' => 'io_task.deleted',
+                'category' => 'settings',
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('io_task', null, $name, ['label' => 'Import/Export Task']),
+            ]);
+
             return true;
         } else {
             $this->last_error = sql_error();
@@ -558,6 +581,13 @@ class Tangerine365ConnectionManager
         $query = 'DELETE FROM ' . $GLOBALS['prefix_fw'] . '_task'
             . ' WHERE sequence = ' . $id_task;
         if (sql_query($query)) {
+            \Tangerine365\lib\Audit\AuditLog::record('Import/Export Task Deletion', [
+                'summary' => 'Import/export task deleted',
+                'event_type' => 'io_task.deleted',
+                'category' => 'settings',
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('io_task', $id_task, null, ['label' => 'Import/Export Task']),
+            ]);
+
             return true;
         } else {
             $this->last_error = sql_error();
@@ -621,6 +651,18 @@ class Tangerine365ConnectionManager
             if($old_name === '') {
                 updateTenantIdAfterInsert($GLOBALS['prefix_fw'] . '_task', null, 'sequence');
             }
+            \Tangerine365\lib\Audit\AuditLog::record($old_name === '' ? 'Import/Export Task Creation' : 'Import/Export Task Edit', [
+                'summary' => $old_name === '' ? 'Import/export task created' : 'Import/export task updated',
+                'event_type' => $old_name === '' ? 'io_task.created' : 'io_task.updated',
+                'category' => 'settings',
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('io_task', null, $params[CONNMGR_TASK_NAME], ['label' => 'Import/Export Task']),
+                'context' => [
+                    'Source Connection' => (string) $params[CONNMGR_TASK_SOURCE],
+                    'Destination Connection' => (string) $params[CONNMGR_TASK_DESTINATION],
+                    'Schedule' => (string) $params[CONNMGR_TASK_SCHEDTYPE] . ' ' . $str_schedule,
+                    'Import Type' => (string) $params[CONNMGR_TASK_IMPORT_TYPE],
+                ],
+            ]);
             return true;
         } else {
             $this->last_error = sql_error();
@@ -723,6 +765,19 @@ class Tangerine365Import
         $this->set_map($params[CONNMGR_TASK_MAP]);
         $result = $this->doImport($params[CONNMGR_TASK_IMPORT_TYPE]);
         $connMgr->set_execution_time($taskID);
+
+        \Tangerine365\lib\Audit\AuditLog::record('Import/Export Task Execution', [
+            'summary' => 'Import/export task executed',
+            'event_type' => 'io_task.executed',
+            'category' => 'settings',
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('io_task', $taskID, $params[CONNMGR_TASK_NAME] ?? null, ['label' => 'Import/Export Task']),
+            'context' => [
+                'Source Connection' => (string) ($params[CONNMGR_TASK_SOURCE] ?? ''),
+                'Destination Connection' => (string) ($params[CONNMGR_TASK_DESTINATION] ?? ''),
+                'Import Type' => (string) ($params[CONNMGR_TASK_IMPORT_TYPE] ?? ''),
+            ],
+            'result' => $result === false ? \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED : \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS,
+        ]);
 
         return $result;
     }

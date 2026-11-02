@@ -30,7 +30,7 @@ define('_PERCENT_SIMBOL', '%');
 use AdminPreference;
 use Catalogue_Manager;
 use DbConn;
-use Tangerine365;
+use Forma;
 use Tangerine365ACLManager;
 use Tangerine365Language;
 use Form;

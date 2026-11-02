@@ -170,6 +170,17 @@ class Messages_API extends API
             }
             $this->db->commit();
 
+            \Tangerine365\lib\Audit\AuditLog::record('Message Sent', [
+                'summary' => 'Message reply sent (REST API)',
+                'event_type' => 'message.sent',
+                'category' => 'message',
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('message', $newId, stripslashes($title), ['label' => 'Message']),
+                'related' => \Tangerine365\lib\Audit\AuditLog::users($recipients),
+                'related_total' => count($recipients),
+                'related_label' => 'Recipients',
+                'context' => ['Source' => 'REST API', 'In reply to message ID' => $idMessage, 'Course ID' => $idCourse],
+            ]);
+
             http_response_code(201);
             return ['success' => true, 'message' => 'Message sent successfully', 'data' => [
                 'id' => $newId, 'threadId' => $idMessage, 'timestamp' => date(DATE_ATOM, strtotime($posted)), 'status' => 'sent',

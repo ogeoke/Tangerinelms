@@ -32,6 +32,19 @@ class CoursereportLmsController extends LmsController
 
     protected $model;
 
+    /**
+     * Audit helper for gradebook operations performed by a teacher/admin in the current course.
+     */
+    protected function _auditGradebook($action, $summary, $eventType, array $extra = [])
+    {
+        \Tangerine365\lib\Audit\AuditLog::record($action, $extra + [
+            'summary' => $summary,
+            'event_type' => $eventType,
+            'category' => 'gradebook',
+            'resource' => \Tangerine365\lib\Audit\AuditLog::currentCourse() ?: \Tangerine365\lib\Audit\AuditLog::course($this->idCourse),
+        ]);
+    }
+
     public function init()
     {
         $this->idCourse = (int) $this->session->get('idCourse');
@@ -1232,6 +1245,14 @@ class CoursereportLmsController extends LmsController
         echo $this->json->encode($response);
     }
 
+    /**
+     * Per-session token authorising a test-track deletion link (HMAC, so it cannot be computed from the visible ids).
+     */
+    private function deleteTrackToken($idTest, $idUser, $numberTime): string
+    {
+        return hash_hmac('sha256', $idTest . '_' . $idUser . '_' . $numberTime, session_id());
+    }
+
     public function testreport()
     {
         require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.coursereport.php');
@@ -1286,7 +1307,7 @@ class CoursereportLmsController extends LmsController
                 $date_attempt,
                 $score,
                 $retainAnswersHistory ? '<a class="ico-sprite subs_chart" href="index.php?r=lms/coursereport/testreview&id_test=' . $idTest . '&id_user=' . $idUser . '&number_time=' . $number_time . '&idTrack=' . $idTrack . '"><span>' . $lang->def('_STATISTICS') . '</span></a>' : '',
-                '<a class="ico-sprite subs_del" href="index.php?r=lms/coursereport/testreview&delete_track=' . md5($idTest . '_' . $idUser . '_' . $number_time) . '&id_test=' . $idTest . '&id_user=' . $idUser . '&number_time=' . $number_time . '&idTrack=' . $idTrack . '"><span>' . $lang->def('_DELETE') . '</span></a>',
+                '<a class="ico-sprite subs_del" href="index.php?r=lms/coursereport/testreview&delete_track=' . $this->deleteTrackToken($idTest, $idUser, $number_time) . '&id_test=' . $idTest . '&id_user=' . $idUser . '&number_time=' . $number_time . '&idTrack=' . $idTrack . '"><span>' . $lang->def('_DELETE') . '</span></a>',
             ];
 
             $tb->addBody($tableBodyArray);
@@ -1351,6 +1372,13 @@ class CoursereportLmsController extends LmsController
             $max_score = (float) sanitizeData($_POST['max_score']);
         }
 
+        $auditOldScores = [];
+        if (isset($_POST['user_score'])) {
+            $auditScores = &$test_man->getTestsScores([$id_test]);
+            $auditOldScores = $auditScores[$id_test] ?? [];
+            unset($auditScores);
+        }
+
         // Save report modification
         if (isset($_POST['user_score'])) {
             $query_upd_report = "
@@ -1373,6 +1401,26 @@ class CoursereportLmsController extends LmsController
                 . " WHERE  id_course = '" . $id_course . "' AND id_source = '" . $id_test . "' AND source_of = '" . CoursereportLms::SOURCE_OF_TEST . "'";
             $re = sql_query($query_upd_report);
         }
+
+        $auditChanges = [];
+        if (isset($_POST['user_score']) && is_array($_POST['user_score'])) {
+            $auditAcl = \Tangerine365\lib\Tangerine365::getAclManager();
+            foreach ($_POST['user_score'] as $auditUser => $auditScore) {
+                $auditBefore = isset($auditOldScores[$auditUser]['score']) ? $auditOldScores[$auditUser]['score'] : null;
+                if (count($auditChanges) < \Tangerine365\lib\Audit\AuditLog::MAX_CHANGES && ($auditBefore === null || (float) $auditBefore != (float) $auditScore)) {
+                    $auditChanges['score_' . (int) $auditUser] = [
+                        'label' => 'Score of ' . ltrim((string) $auditAcl->getUserName((int) $auditUser), '/'),
+                        'old' => $auditBefore === null ? '' : (string) $auditBefore,
+                        'new' => (string) $auditScore,
+                    ];
+                }
+            }
+        }
+        $this->_auditGradebook('Gradebook Test Update', $re ? ($auditChanges ? 'Test scores overridden in gradebook' : 'Test gradebook settings updated') : 'Test gradebook update failed', $auditChanges ? 'gradebook.score_changed' : 'gradebook.updated', [
+            'result' => $re ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+            'changes' => $auditChanges,
+            'context' => ['Test ID' => $id_test, 'Weight' => $weight, 'Show to user' => $show_to_user, 'Use for final score' => $use_for_final, 'Max score' => $max_score],
+        ]);
 
         return $re;
     }
@@ -1467,7 +1515,14 @@ class CoursereportLmsController extends LmsController
         }
         if (isset($_POST['confirm_reset'])) {
             $id_user = importVar('id_user', true, 0);
-            if ($test_man->deleteTestTrack($id_test, $id_user)) {
+            $auditReset = $test_man->deleteTestTrack($id_test, $id_user);
+            $this->_auditGradebook('Test Attempt Reset', $auditReset ? 'Test attempt of a learner reset' : 'Test attempt of a learner could not be reset', 'gradebook.test_reset', [
+                'result' => $auditReset ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+                'related' => [\Tangerine365\lib\Audit\AuditLog::user($id_user)],
+                'related_label' => 'User',
+                'context' => ['Test ID' => $id_test, 'Test' => isset($test_info[$id_test]['title']) ? strip_tags($test_info[$id_test]['title']) : ''],
+            ]);
+            if ($auditReset) {
                 $GLOBALS['page']->add(getResultUi($lang->def('_OPERATION_SUCCESSFUL')), 'content');
             } //($lang->def('_RESET_TRACK_SUCCESS')), 'content');
             else {
@@ -1846,7 +1901,7 @@ class CoursereportLmsController extends LmsController
                 . Form::getButton('go_back', 'go_back', $lang->def('_UNDO'))
             );
 
-            $expected = md5($id_test . '_' . $id_user . '_' . $number_time);
+            $expected = $this->deleteTrackToken($id_test, $id_user, $number_time);
 
             if (hash_equals($expected, $delete)) {
                 $out->add(Form::getButton('delete_track_button', $lang->def('_DELETE_TEST_TRACK'), $lang->def('_DELETE_TEST_TRACK'), 'btn btn-default', 'data-toggle="modal" data-target="#delete_test_track_modal"', false, false)
@@ -1878,7 +1933,7 @@ class CoursereportLmsController extends LmsController
 
                                    event.preventDefault();
 
-                                   window.location.href = "index.php?r=lms/coursereport/testdelete&delete_track=' . md5($id_test . '_' . $id_user . '_' . $number_time) . '&id_test=' . $id_test . '&id_user=' . $id_user . '&number_time=' . $number_time . '&idTrack=' . $id_track . '";
+                                   window.location.href = "index.php?r=lms/coursereport/testdelete&delete_track=' . $this->deleteTrackToken($id_test, $id_user, $number_time) . '&id_test=' . $id_test . '&id_user=' . $id_user . '&number_time=' . $number_time . '&idTrack=' . $id_track . '";
                                });
 
 
@@ -1917,12 +1972,17 @@ class CoursereportLmsController extends LmsController
         $out = &$GLOBALS['page'];
         $out->setWorkingZone('content');
 
-        $expected = md5($id_test . '_' . $id_user . '_' . $number_time);
+        $expected = $this->deleteTrackToken($id_test, $id_user, $number_time);
 
         if (hash_equals($expected, $delete)) {
             $test_man = new GroupTestManagement();
 
             $test_man->deleteReview($id_test, $id_user, $id_track, $number_time);
+            $this->_auditGradebook('Test Attempt Deletion', 'Test attempt of a learner deleted', 'gradebook.test_attempt_deleted', [
+                'related' => [\Tangerine365\lib\Audit\AuditLog::user($id_user)],
+                'related_label' => 'User',
+                'context' => ['Test ID' => $id_test, 'Track ID' => $id_track, 'Attempt number' => $number_time],
+            ]);
 
             $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
@@ -2148,6 +2208,10 @@ class CoursereportLmsController extends LmsController
 
         // XXX: Find test from organization
         $re = $test_man->roundTestScore($id_test);
+        $this->_auditGradebook('Gradebook Scores Rounded', $re ? 'Test scores rounded' : 'Test scores rounding failed', 'gradebook.scores_rounded', [
+            'result' => $re ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+            'context' => ['Test ID' => $id_test],
+        ]);
 
         //Util::jump_to('index.php?r=coursereport/coursereport&amp;result=' . ($re ? 'ok' : 'err'));
     }
@@ -2166,6 +2230,10 @@ class CoursereportLmsController extends LmsController
 
         // XXX: Find test from organization
         $re = $report_man->roundReportScore($idReport);
+        $this->_auditGradebook('Gradebook Scores Rounded', $re ? 'Report scores rounded' : 'Report scores rounding failed', 'gradebook.scores_rounded', [
+            'result' => $re ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+            'context' => ['Report ID' => $idReport],
+        ]);
 
         //Util::jump_to('index.php?r=coursereport/coursereport&amp;result=' . ($re ? 'ok' : 'err'));
     }
@@ -2304,6 +2372,11 @@ class CoursereportLmsController extends LmsController
                 $re = $re && sql_query($query_scores);
             }
         }
+
+        $this->_auditGradebook('Gradebook Final Score Recalculation', $re ? 'Final scores recalculated' : 'Final scores recalculation failed', 'gradebook.final_recalculated', [
+            'result' => $re ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+            'context' => ['Users' => count($final_score)],
+        ]);
     }
 
     public function addscorm()
@@ -2411,8 +2484,6 @@ class CoursereportLmsController extends LmsController
                         'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
                         'other_info' => ''
                     ]);
-                    echo $query_ins_report;
-
                     $re = sql_query($query_ins_report);
                 } else {
                     $query_upd_report = "
@@ -3054,6 +3125,11 @@ class CoursereportLmsController extends LmsController
 		SET sequence = sequence + 1
 		WHERE id_course = '" . $this->idCourse . "' AND id_report = '" . $id_report . "'");
         }
+
+        $this->_auditGradebook('Gradebook Column Moved', $re ? 'Gradebook column reordered' : 'Gradebook column reorder failed', 'gradebook.reordered', [
+            'result' => $re ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+            'context' => ['Report ID' => $id_report, 'Direction' => $direction],
+        ]);
 
         Util::jump_to('index.php?r=coursereport/coursereport&amp;result=' . ($re ? 'ok' : 'err'));
     }

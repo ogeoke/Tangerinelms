@@ -77,10 +77,10 @@
                                 <span>Certificates</span>
                             </a>
                         </li>
-                        <li class="{% if not currentPage.isMVC and currentPage.modname == 'mycompetences' and currentPage.op == 'mycompetences' %} active {% endif %}" title="Competences">
+                        <li class="{% if not currentPage.isMVC and currentPage.modname == 'mycompetences' and currentPage.op == 'mycompetences' %} active {% endif %}" title="{{ Util_is1Gov() ? 'My Skills' : 'Competences' }}">
                             <a href="index.php?modname=mycompetences&op=mycompetences&sop=unregistercourse">
                                 <i data-lucide="badge-check"></i>
-                                <span>Competences</span>
+                                <span>{{ Util_is1Gov() ? 'My Skills' : 'Competences' }}</span>
                             </a>
                         </li>
 
@@ -104,7 +104,7 @@
 
                         <li class="header">Help & Support</li>
                         <li title="Start Tour" class="sidebar-start-tour-item">
-                            <a href="javascript:void(0);" onclick="if (typeof window.runSidebarHint === 'function') { window.runSidebarHint(); } return false;">
+                            <a href="javascript:void(0);" onclick="if (window.LmsTour) { window.LmsTour.replay(); } return false;">
                                 <i data-lucide="globe"></i>
                                 <span>Start Tour</span>
                             </a>

@@ -30,7 +30,10 @@ class MailtemplateAdmController extends AdmController
 
     public function init()
     {
-        parent::init();
+        // Event Manager links and redirects here using its own view permission.
+        if (!checkPerm('view_event_manager', true, 'event_manager', 'framework')) {
+            parent::init();
+        }
 
         $this->model = new MailtemplateAdm();
 
@@ -145,7 +148,15 @@ class MailtemplateAdmController extends AdmController
 
 
     public function setActive() {
-        $this->model->toggleActive($this->queryString['id']);
+        $result = $this->model->toggleActive($this->queryString['id']);
+        if ($result) {
+            \Tangerine365\lib\Audit\AuditLog::record('Mail template active toggle', [
+                'summary' => 'Mail template active status toggled',
+                'event_type' => 'mail_template.updated',
+                'category' => 'settings',
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('mail_template', $this->queryString['id'], null, ['label' => 'Mail Template']),
+            ]);
+        }
         echo json_encode(["result" => "ok"]);
 
     }

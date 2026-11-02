@@ -42,6 +42,11 @@ if (isset($_GET['r'])) {
         $mvc = ucfirst(strtolower($r[0])) . 'WidgetController';
         $action = $r[1];
     }
+    // the class name comes from the request: allow plain identifiers of existing widget controllers only
+    if (!isset($mvc) || !preg_match('/^[A-Za-z0-9]+WidgetController$/', $mvc) || !class_exists($mvc)) {
+        http_response_code(400);
+        exit;
+    }
     ob_clean();
     $controller = new $mvc(strtolower($r[1]));
     $controller->request($action);

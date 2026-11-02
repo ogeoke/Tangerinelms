@@ -243,6 +243,24 @@ class LmsWikiManager extends CoreWikiManager
         return $GLOBALS['prefix_lms'] . '_wiki_course';
     }
 
+    /**
+     * Audit log entry for a wiki of a course. Best effort, never alters the operation.
+     */
+    private function auditWiki(string $action, string $summary, string $eventType, $wikiId, $title, array $event = [])
+    {
+        $event += [
+            'summary' => $summary,
+            'event_type' => $eventType,
+            'category' => 'learning_object',
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('wiki', $wikiId, $title),
+        ];
+        if (!isset($event['related']) && ($course = \Tangerine365\lib\Audit\AuditLog::currentCourse())) {
+            $event['related'] = [$course];
+            $event['related_label'] = 'Course';
+        }
+        \Tangerine365\lib\Audit\AuditLog::record($action, $event);
+    }
+
     public function saveWiki($data, $source_platform, $course_id)
     {
         $wiki_id = parent::saveWiki($data, $source_platform);
@@ -252,16 +270,26 @@ class LmsWikiManager extends CoreWikiManager
         $qtxt .= "VALUES ('" . (int) $course_id . "', '" . $wiki_id . "', '1')";
         $q = $this->_executeQuery($qtxt);
 
+        $isNew = (int) ($data['id'] ?? 0) < 1;
+        $this->auditWiki($isNew ? 'Wiki Creation' : 'Wiki Update', $isNew ? 'Wiki created' : 'Wiki settings updated', $isNew ? 'wiki.created' : 'wiki.updated', $wiki_id, $data['title'] ?? null, [
+            'related' => [\Tangerine365\lib\Audit\AuditLog::course($course_id)],
+            'related_label' => 'Course',
+        ]);
+
         return $wiki_id;
     }
 
     public function deleteWiki($wiki_id)
     {
+        $info = $this->getWikiInfo($wiki_id);
+
         $qtxt = 'DELETE FROM ' . $this->_getWikiCourseTable() . ' ';
         $qtxt .= "WHERE wiki_id='" . (int) $wiki_id . "'";
         $q = $this->_executeQuery($qtxt);
 
         parent::deleteWiki($wiki_id);
+
+        $this->auditWiki('Wiki Deletion', 'Wiki deleted', 'wiki.deleted', $wiki_id, is_array($info) ? ($info['title'] ?? null) : null);
     }
 
     public function getLmsWikiList($course_id = false)
@@ -331,6 +359,16 @@ class LmsWikiManager extends CoreWikiManager
             $qtxt .= "WHERE course_id='" . $course_id . "' AND ";
             $qtxt .= 'wiki_id IN (' . implode(',', $to_remove) . ')';
             $q = $this->_executeQuery($qtxt);
+        }
+
+        if (count($to_add) > 0 || count($to_remove) > 0) {
+            \Tangerine365\lib\Audit\AuditLog::record('Course Wiki Selection Update', [
+                'summary' => 'Wikis shared with the course changed',
+                'event_type' => 'wiki.updated',
+                'category' => 'learning_object',
+                'resource' => \Tangerine365\lib\Audit\AuditLog::course($course_id),
+                'context' => ['Wikis Added (IDs)' => implode(',', $to_add), 'Wikis Removed (IDs)' => implode(',', $to_remove)],
+            ]);
         }
     }
 

@@ -19,6 +19,8 @@ if (
 }
 ini_set('session.cookie_secure', '1');
 ini_set('session.cookie_httponly', '1');
+header('Cache-Control: no-store, no-cache, must-revalidate');
+header('Strict-Transport-Security: max-age=31536000; includeSubDomains; preload');
 
 date_default_timezone_set('Africa/Lagos');
 const CORE = true;

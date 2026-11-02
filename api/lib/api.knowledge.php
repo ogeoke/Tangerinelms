@@ -58,6 +58,14 @@ class Knowledge_API extends API
             return ['success' => false, 'message' => 'Knowledge Repository is not available on this instance.'];
         }
 
+        // Tenant rules follow the token's user (never a tenant passed in the request).
+        $userId = (int)$this->getAuthenticatedUserId();
+        if ($userId > 0) {
+            return \Plugin\KnowledgeRepository\KnowledgeTenantScope::asUser($userId, function () use ($name, $params) {
+                return parent::call($name, $params);
+            });
+        }
+
         return parent::call($name, $params);
     }
 
@@ -296,7 +304,7 @@ class Knowledge_API extends API
             }
 
             $itemId = $this->resolveItemId($params['knowledgeId']);
-            if ($itemId <= 0) {
+            if ($itemId <= 0 || $this->model->getVisibleItem($itemId) === null) {
                 http_response_code(404);
 
                 return ['success' => false, 'message' => 'Item not found'];

@@ -45,6 +45,8 @@ switch ($op) {
         $id_certificate = Tangerine365\lib\Get::req('id_certificate', DOTY_INT, -1);
         $id_course = Tangerine365\lib\Get::req('id_course', DOTY_INT, -1);
         $id_user = Tangerine365\lib\Get::req('id_user', DOTY_INT, -1);
+        requireTenantAccess('%lms_course', 'idCourse', $id_course);
+        requireTenantAccess('%adm_user', 'idst', $id_user);
         ob_start();
         if ($id_user > 0 && $id_course > 0 && $id_certificate > 0) {
             $cert = new Certificate();
@@ -88,7 +90,11 @@ switch ($op) {
 
         if ($newBgImage && isset($_FILES['bgImageFile'])) {
             $bgImageFile = $_FILES['bgImageFile'];
-            $file_extension = pathinfo($bgImageFile['name'], PATHINFO_EXTENSION);
+            $file_extension = strtolower(pathinfo($bgImageFile['name'], PATHINFO_EXTENSION));
+
+            if (!in_array($file_extension, ['png', 'jpg', 'jpeg', 'gif'], true)) {
+                $bgImageFile['name'] = '';
+            }
 
             if (!empty($bgImageFile['name']) && Validator::validateImage($bgImageFile['tmp_name'])) {
                 sl_open_fileoperations();
@@ -165,6 +171,8 @@ switch ($op) {
         $id_certificate = importVar('certificate_id', true, 0);
         $id_course = importVar('course_id', true, 0);
         $id_user = importVar('user_id', true, 0);
+        requireTenantAccess('%lms_course', 'idCourse', $id_course);
+        requireTenantAccess('%adm_user', 'idst', $id_user);
 
         $certificate = new Certificate();
         $output = ['success' => false];
@@ -185,6 +193,14 @@ switch ($op) {
                 'template' => $template,
                 'cert_download_name' => $cert_download_name,
             ];
+            \Tangerine365\lib\Audit\AuditLog::record('Certificate Download', [
+                'summary' => 'Issued certificate downloaded',
+                'event_type' => 'certificate.downloaded',
+                'category' => 'certificate',
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('certificate', $id_certificate, $info_report[CERT_NAME] ?? null),
+                'related' => [\Tangerine365\lib\Audit\AuditLog::user((int)$id_user), \Tangerine365\lib\Audit\AuditLog::course((int)$id_course)],
+                'related_label' => 'User and course',
+            ]);
         } catch (Exception $e) {
             $output = ['success' => false, 'error' => $e->getMessage()];
         }
@@ -280,6 +296,15 @@ switch ($op) {
                     'template' => $template,
                     'cert_download_name' => $cert_download_name,
                 ];
+                \Tangerine365\lib\Audit\AuditLog::record('Aggregated Certificate Download', [
+                    'summary' => 'Issued aggregated certificate downloaded',
+                    'event_type' => 'aggregated_certificate.downloaded',
+                    'category' => 'certificate',
+                    'resource' => \Tangerine365\lib\Audit\AuditLog::resource('aggregated_certificate', $id_certificate),
+                    'related' => [\Tangerine365\lib\Audit\AuditLog::user((int)$id_user)],
+                    'related_label' => 'User',
+                    'context' => ['Association ID' => $id_association],
+                ]);
 
             } catch (Exception $e) {
 

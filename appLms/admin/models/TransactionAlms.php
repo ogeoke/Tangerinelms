@@ -168,7 +168,10 @@ class TransactionAlms extends Model
         return true;
     }
 
-    public function saveTransaction($product, $id_trans, $id_user, $paid = false)
+    /**
+     * @param bool $audit false when the caller audits the operation itself (e.g. the activation is reverted right after)
+     */
+    public function saveTransaction($product, $id_trans, $id_user, $paid = false, $audit = true)
     {
         if (!is_array($product) || $id_user == 0) {
             return false;
@@ -192,6 +195,13 @@ class TransactionAlms extends Model
                         . ' AND idUser = ' . (int) $id_user;
 
             if (sql_query($query)) {
+                // the paid subscription is now active (same event as a waiting-list approval)
+                Events::trigger('lms.course_user.approved', [
+                    'id_user' => (int) $id_user,
+                    'id_course' => (int) $course_data[0],
+                    'approved_by' => \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(),
+                ]);
+
                 $query = 'UPDATE %adm_transaction_info'
                             . " SET activated = '1'"
                             . ' WHERE id_trans = ' . (int) $id_trans
@@ -215,6 +225,24 @@ class TransactionAlms extends Model
                             . ' WHERE id_trans = ' . (int) $id_trans;
             $q = sql_query($query);
         }
+
+        if (!$audit) {
+            return true;
+        }
+
+        $courses = [];
+        foreach ($product as $key => $i) {
+            $courses[] = \Tangerine365\lib\Audit\AuditLog::course((int) explode('_', (string) $key)[0]);
+        }
+        \Tangerine365\lib\Audit\AuditLog::record('Transaction Payment Update', [
+            'summary' => 'Transaction products activated and user enrollments confirmed',
+            'event_type' => 'transaction.products_activated',
+            'category' => 'enrollment',
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('transaction', $id_trans),
+            'related' => array_merge([\Tangerine365\lib\Audit\AuditLog::user((int) $id_user)], $courses),
+            'related_label' => 'Buyer and courses',
+            'context' => array_filter(['Marked as paid' => $paid ? 'Yes' : '']),
+        ]);
 
         return true;
     }
@@ -263,6 +291,16 @@ class TransactionAlms extends Model
         if ($q1 && $q2) {
             $res = true;
         }
+        \Tangerine365\lib\Audit\AuditLog::record('Transaction Deletion', [
+            'summary' => $res ? 'Transaction deleted' : 'Transaction deleted (operation failed)',
+            'event_type' => 'transaction.deleted',
+            'category' => 'enrollment',
+            'result' => $res ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('transaction', $id_trans),
+            'related' => [\Tangerine365\lib\Audit\AuditLog::user((int) $id_user)],
+            'related_label' => 'Buyer',
+            'context' => array_filter(['Pending enrollments removed' => $rem_user_subscription ? 'Yes' : '']),
+        ]);
 
         return $res;
     }

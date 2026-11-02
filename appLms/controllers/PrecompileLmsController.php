@@ -75,6 +75,13 @@ class PrecompileLmsController extends LmsController
         require_once _adm_ . '/lib/lib.field.php';
         $fl = new FieldList();
         $fl->storeFieldsForUser($id_user);
+        \Tangerine365\lib\Audit\AuditLog::record('User Profile Edit', [
+            'summary' => 'User completed their profile data (mandatory fields)',
+            'event_type' => 'user.profile_updated',
+            'category' => 'user',
+            'resource' => \Tangerine365\lib\Audit\AuditLog::user($id_user),
+            'context' => ['Source' => 'Mandatory fields precompile'],
+        ]);
 
         $accept_policy = Tangerine365\lib\Get::req('accept_policy', DOTY_INT, 0) > 0;
         $policy_id = Tangerine365\lib\Get::req('policy_id', DOTY_INT, -1);

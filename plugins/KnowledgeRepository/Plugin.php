@@ -53,6 +53,7 @@ class Plugin extends \Tangerine365Plugin
         self::registerRequests();
         self::registerRolesAndMenus();
         parent::addSetting('knrepo_enforce_expiry', 'enum', 3, 'on', 30);
+        KnowledgeAttachmentManager::protectStorage();
         return true;
     }
 
@@ -67,7 +68,36 @@ class Plugin extends \Tangerine365Plugin
 
     public static function update($pluginName = null, $pluginVersion = null)
     {
-        return self::install();
+        $installed = self::install();
+        self::assignTenantOwnership();
+
+        return $installed;
+    }
+
+    /**
+     * Give pre-1.2.0 knowledge an owner where the data proves it (see KnowledgeTenantMigration). Never blocks the
+     * update: the outcome, including ambiguous items left with the platform, is written to the PHP error log
+     * and can be reviewed and completed with tools/tenant_ownership.php.
+     */
+    private static function assignTenantOwnership(): void
+    {
+        try {
+            $report = KnowledgeTenantMigration::run(true);
+            $summary = [
+                'skipped' => $report['skipped'],
+                'items_assigned' => count($report['items_assigned']),
+                'items_ambiguous' => array_column($report['items_ambiguous'], 'id'),
+                'items_left_with_platform' => count($report['items_platform']),
+                'categories_assigned' => count($report['categories_assigned']),
+                'categories_made_global' => array_column($report['categories_global'], 'id'),
+                'tags_assigned' => count($report['tags_assigned']),
+                'views_assigned' => $report['views_assigned'],
+                'cross_owner_links_hidden' => $report['cross_owner_links'],
+            ];
+            error_log('Knowledge Repository tenant ownership migration: ' . json_encode($summary));
+        } catch (\Throwable $e) {
+            error_log('Knowledge Repository tenant ownership migration failed: ' . $e->getMessage());
+        }
     }
 
     public static function deactivate()
@@ -94,18 +124,12 @@ class Plugin extends \Tangerine365Plugin
         self::adoptLegacyMenus();
         $acl = \Tangerine365\lib\Tangerine365::getAclManager();
         $godAdmin = $acl->getGroupST(ADMIN_GROUP_GODADMIN);
-        $users = array_filter([$acl->getGroupST('/framework/level/godadmin'), $acl->getGroupST('/framework/level/admin'), $acl->getGroupST('/framework/level/user')]);
-        $lmsRole = self::ensureRole($acl, '/lms/course/public/knowledgerepo/view');
-        foreach ($users as $group) $acl->addToRole($lmsRole, $group);
 
         $adminMenu = \CoreMenu::getByMVC('adm/knowledgerepo/show');
         if (empty($adminMenu->idMenu)) {
             self::addMenu(['name' => '_KNOWLEDGE_REPO', 'image' => '<i data-lucide="database"></i>', 'sequence' => 6, 'idParent' => 3, 'ofPlatform' => 'framework'], ['moduleName' => 'knowledgerepo', 'defaultName' => '_KNOWLEDGE_REPO', 'associatedToken' => 'view', 'mvcPath' => 'adm/knowledgerepo/show', 'ofPlatform' => 'framework', 'sequence' => 6], array_filter([$godAdmin]));
         }
-        $lmsMenu = \CoreMenu::getByMVC('lms/knowledgerepo/show');
-        if (empty($lmsMenu->idMenu)) {
-            self::addMenu(['name' => '_KNOWLEDGE_REPO', 'image' => '<i data-lucide="database"></i>', 'sequence' => 4, 'idParent' => null, 'ofPlatform' => 'lms'], ['moduleName' => 'knowledgerepo', 'defaultName' => '_KNOWLEDGE_REPO', 'associatedToken' => 'view', 'mvcPath' => 'lms/knowledgerepo/show', 'ofPlatform' => 'lms', 'sequence' => 4], $users);
-        }
+        self::addGlobalMenu(['name' => '_KNOWLEDGE_REPO', 'image' => '<i data-lucide="database"></i>', 'sequence' => 4, 'idParent' => null, 'ofPlatform' => 'lms'], ['moduleName' => 'knowledgerepo', 'defaultName' => '_KNOWLEDGE_REPO', 'associatedToken' => 'view', 'mvcPath' => 'lms/knowledgerepo/show', 'ofPlatform' => 'lms', 'sequence' => 4]);
         self::adoptLegacyMenus();
         // Admin access is granted per Administrator Profile, after the menu exists.
         parent::registerAdminPermissions('/framework/admin/knowledgerepo/', self::ADMIN_PERMISSIONS);
@@ -115,12 +139,6 @@ class Plugin extends \Tangerine365Plugin
     {
         $id = self::getID();
         sql_query("UPDATE %adm_menu SET idPlugin = " . $id . " WHERE idMenu IN (SELECT idMenu FROM %adm_menu_under WHERE mvc_path IN ('adm/knowledgerepo/show','lms/knowledgerepo/show'))");
-    }
-
-    private static function ensureRole($acl, string $path): int
-    {
-        $role = $acl->getRole(false, $path);
-        return $role === false ? (int)$acl->registerRole($path, '', self::getID()) : (int)$role[ACL_INFO_IDST];
     }
 }
 

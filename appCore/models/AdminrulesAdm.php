@@ -15,6 +15,9 @@ defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class AdminrulesAdm extends Model
 {
+    /** same value as TenantHelper::DEFAULT_ADMIN_PROFILE */
+    public const PROTECTED_PROFILE = 'administrator';
+
     protected $acl_man;
     protected $preference;
     protected $rules_path;
@@ -160,8 +163,28 @@ class AdminrulesAdm extends Model
         return true;
     }
 
+    /**
+     * The base "administrator" profile is what tenant admins are created with (TenantHelper::DEFAULT_ADMIN_PROFILE),
+     * so on cloud instances (1Gov and the other tenant platforms) it can be neither deleted nor renamed.
+     */
+    public function isProtectedProfile($idst)
+    {
+        if (!isCloudInstance()) {
+            return false;
+        }
+
+        $res = sql_query('SELECT groupid FROM %adm_group WHERE idst = ' . (int) $idst);
+        $row = $res ? sql_fetch_row($res) : false;
+
+        return $row && strtolower($row[0]) === strtolower($this->rules_path . self::PROTECTED_PROFILE);
+    }
+
     public function delGroup($idst)
     {
+        if ($this->isProtectedProfile($idst)) {
+            return false;
+        }
+
         $query = 'DELETE FROM %adm_group'
                     . " WHERE idst = '" . $idst . "'";
 
@@ -707,7 +730,7 @@ class AdminrulesAdm extends Model
     public function renameProfile($id_profile, $new_name)
     {
         $output = false;
-        if ($id_profile) {
+        if ($id_profile && !$this->isProtectedProfile($id_profile)) {
             $query = "UPDATE %adm_group SET groupid = '" . $this->rules_path . $new_name . "' WHERE idst = " . (int) $id_profile;
             $res = sql_query($query);
             $output = $res ? true : false;

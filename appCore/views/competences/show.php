@@ -1,6 +1,8 @@
 <?php
-echo getContentHeader('Competences', [
-    ['label' => 'Competences']
+$competencesLabel = is1Gov() ? 'Skills & Competencies' : 'Competences';
+$competenceWord = is1Gov() ? 'competency' : 'competence';
+echo getContentHeader($competencesLabel, [
+    ['label' => $competencesLabel]
 ]);
 ?>
 <script type="text/javascript">
@@ -10,19 +12,19 @@ echo getContentHeader('Competences', [
 if (isset($_GET['res'])) {
     switch ($_GET['res']) {
         case 'ok_modify':
-            UIFeedback::info('Competence modified successfully.');
+            UIFeedback::info(ucfirst($competenceWord) . ' modified successfully.');
             break;
         case 'err_modify':
-            UIFeedback::error('Failed to modify competence.');
+            UIFeedback::error('Failed to modify ' . $competenceWord . '.');
             break;
         case 'ok_create':
-            UIFeedback::info('Competence created successfully.');
+            UIFeedback::info(ucfirst($competenceWord) . ' created successfully.');
             break;
         case 'err_create':
-            UIFeedback::error('Failed to create competence.');
+            UIFeedback::error('Failed to create ' . $competenceWord . '.');
             break;
         case 'already_exists':
-            UIFeedback::error('Competence name already exists.');
+            UIFeedback::error(ucfirst($competenceWord) . ' name already exists.');
             break;
     }
 }

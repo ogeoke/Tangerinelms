@@ -72,11 +72,11 @@ class Layout
         }
 
 
-        if (\Tangerine365\lib\OneGov\OneGovAuthService::is1Gov() && !is1GovSource()) {
-            return 'Tangerine365 | ' . $pageName;
+        if (\Tangerine365\lib\OneGov\OneGovAuthService::is1Gov()) {
+            return (is1GovSource() ? 'Gov Knowledge' : 'Tangerine365') . ' | ' . $pageName;
         }
 
-        return Tangerine365\lib\Get::sett('page_title', 'Tangerine365') . ' > ' . $pageName;
+        return Tangerine365\lib\Get::sett('page_title', 'Tangerine365') . ' | ' . $pageName;
     }
 
     public static function description()
@@ -97,7 +97,7 @@ class Layout
     public static function meta()
     {
         return '<meta http-equiv="Content-Type" content="text/html; charset=' . self::charset() . '" />' . "\n"
-            . "\t\t" . '<meta name="Copyright" content="' . Tangerine365\lib\Get::sett('owned_by', 'Copyright &copy; Tangerine365') . '" />' . "\n"
+            . "\t\t" . '<meta name="Copyright" content="' . Tangerine365\lib\Get::sett('owned_by', 'Copyright &copy; forma.lms') . '" />' . "\n"
             . "\t\t" . '<meta name="Generator" content="www.tangerine365.com ' . Tangerine365\lib\Get::sett('core_version', '') . '" />' . "\n"
             . "\t\t" . '<link rel="Copyright" href="http://www.tangerine365.com/copyright" title="Copyright Notice" />' . "\n"
             . "\t\t" . '<link rel="Author" href="http://www.tangerine365.com/about" title="About" />' . "\n";
@@ -1079,6 +1079,7 @@ class Layout
       }
 
       $courseApprovalNotification = '';
+      $adminPath = \Tangerine365\lib\Get::rel_path('adm');
 
       $courseApprovalNotification .= '
           <li class="px-3 py-2 bg-light text-muted"
@@ -1094,7 +1095,7 @@ class Layout
 
           $courseApprovalNotification .= '
               <li style="border: 0 !important;">
-                  <a href="/appCore/index.php?r=alms/subscription/waitinguser&id_course=' . $courseId . '"
+                  <a href="' . $adminPath . '/index.php?r=alms/subscription/waitinguser&id_course=' . $courseId . '"
                     class="d-flex align-items-center gap-2 px-3 py-2"
                     style="border: 0 !important; box-shadow: none !important;">
 
@@ -1119,7 +1120,7 @@ class Layout
       }
       $courseApprovalNotification .= '
         <li>
-            <a href="/appCore/index.php?r=alms/course/show&view=waiting"
+            <a href="' . $adminPath . '/index.php?r=alms/course/show&view=waiting"
               class="d-block text-end px-3 py-2 text-primary"
               style="font-weight: 600; font-size: 0.9em;">
                 View all requests

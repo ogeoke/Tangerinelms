@@ -2043,7 +2043,7 @@ class TreeView_OrgView extends TreeView
             Util::jump_to($back_url . '&import_result=-1');
         } else {
             $path = '/appCore/';
-            $savefile = mt_rand(0, 100) . '_' . time() . '_' . $_FILES['file_import']['name'];
+            $savefile = mt_rand(0, 100) . '_' . time() . '_' . sanitize_filename($_FILES['file_import']['name']);
             if (!file_exists(_files_ . $path . $savefile)) {
                 sl_open_fileoperations();
                 if (!sl_upload($_FILES['file_import']['tmp_name'], $path . $savefile)) {

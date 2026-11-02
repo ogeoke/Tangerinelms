@@ -430,6 +430,41 @@ class MultitenancyAdm extends Model
                 return false;
             }
 
+            if (!empty($post['user_ranges_saved'])) {
+                $retainedRangeIds = [];
+                foreach ($userRanges as $range) {
+                    $rangeId = (int)($range['id'] ?? 0);
+                    if ($rangeId > 0) {
+                        $retainedRangeIds[] = $rangeId;
+                    }
+                }
+
+                $removedRangeScope = 'package_id = ' . $id;
+                if (!empty($retainedRangeIds)) {
+                    $removedRangeScope .= ' AND id NOT IN (' . implode(',', $retainedRangeIds) . ')';
+                }
+                $activeSubscription = $this->activeUserRangeSubscriptionCondition('core_subscription_package_user_ranges.id');
+                $usedRanges = sql_query('SELECT min_users, max_users FROM core_subscription_package_user_ranges WHERE '
+                    . $removedRangeScope . ' AND ' . $activeSubscription);
+                if (!$usedRanges) {
+                    sql_query('ROLLBACK');
+                    return false;
+                }
+                $usedRange = sql_fetch_assoc($usedRanges);
+                if ($usedRange) {
+                    sql_query('ROLLBACK');
+                    Notification::error('Cannot delete user range ' . (int)$usedRange['min_users'] . ' - ' . (int)$usedRange['max_users']
+                        . ': it is used by an active subscription.');
+                    return false;
+                }
+                $deleteRanges = 'DELETE FROM core_subscription_package_user_ranges WHERE ' . $removedRangeScope
+                    . ' AND NOT ' . $activeSubscription;
+                if (!sql_query($deleteRanges)) {
+                    sql_query('ROLLBACK');
+                    return false;
+                }
+            }
+
             $now = date('Y-m-d H:i:s');
 
             foreach ($userRanges as $range) {
@@ -540,7 +575,9 @@ class MultitenancyAdm extends Model
             $package = $this->normalizePackageLimits($package);
             $package['user_ranges'] = [];
 
-            $rangesResult = sql_query("SELECT * FROM core_subscription_package_user_ranges WHERE package_id = '$id' ORDER BY min_users ASC");
+            $activeSubscription = $this->activeUserRangeSubscriptionCondition('r.id');
+            $rangesResult = sql_query("SELECT r.*, CASE WHEN $activeSubscription THEN 1 ELSE 0 END AS has_active_subscription
+                FROM core_subscription_package_user_ranges r WHERE r.package_id = '$id' ORDER BY r.min_users ASC");
             while ($rangesResult && $range = sql_fetch_assoc($rangesResult)) {
                 $package['user_ranges'][] = $range;
             }
@@ -1547,6 +1584,14 @@ class MultitenancyAdm extends Model
                 $aclManager->deleteUser($userId);
             }
         }
+    }
+
+    private function activeUserRangeSubscriptionCondition(string $rangeReference): string
+    {
+        $currentDate = date('Y-m-d H:i:s');
+
+        return "EXISTS (SELECT 1 FROM core_tenant_subscriptions s WHERE s.user_range_id = $rangeReference
+            AND s.status = 'active' AND (s.end_date IS NULL OR s.end_date > '$currentDate'))";
     }
 
     public function getUserRangeById($rangeId)

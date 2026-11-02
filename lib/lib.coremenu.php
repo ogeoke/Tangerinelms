@@ -406,6 +406,56 @@ SQL;
         return $id;
     }
 
+    /**
+     * Add a menu every user can see, tenant and 1Gov users included, and fix its role if the menu already exists.
+     * Safe to call on every install/update. Requires $menuUnder['mvcPath'], the menu's identity.
+     *
+     * @see grantMenuToEveryone()
+     *
+     * @return int|false the menu id
+     */
+    public static function addGlobalMenu($menu, $menuUnder, $idPlugin = null)
+    {
+        $menuUnder['ofPlatform'] = $menuUnder['ofPlatform'] ?? ($menu['ofPlatform'] ?? 'lms');
+
+        $existing = self::getByMVC($menuUnder['mvcPath']);
+        $id = !empty($existing->idMenu) ? (int)$existing->idMenu : self::addMenu($menu, $menuUnder, [], $idPlugin);
+        if (!$id) {
+            return false;
+        }
+
+        self::grantMenuToEveryone($menuUnder['ofPlatform'], $menuUnder['moduleName'], $menuUnder['associatedToken'] ?? 'view', $idPlugin);
+
+        return $id;
+    }
+
+    /**
+     * Make the root org chart group (/oc_0) the menu role's only member.
+     *
+     * userHasMenuAccess() ignores level groups for users placed in an organization node (every tenant and 1Gov
+     * user) and only short-circuits to "allowed" when the role's members are exactly [/oc_0], as the core
+     * catalogue menu is set up. /oc_0 covers every user, so access is the same for base users.
+     */
+    public static function grantMenuToEveryone($ofPlatform, $moduleName, $token = 'view', $idPlugin = null): void
+    {
+        $am = \Tangerine365\lib\Tangerine365::getAclManager();
+        $root = $am->getGroupST('/oc_0');
+        if (!$root) {
+            return;
+        }
+
+        $role = self::role($ofPlatform, $moduleName, $token);
+        $roleInfo = $am->getRole(false, $role);
+        $idst = empty($roleInfo) ? $am->registerRole($role, '', $idPlugin) : $roleInfo[ACL_INFO_IDST];
+
+        $am->addToRole($idst, $root);
+        foreach ($am->getRoleMembers($idst) as $member) {
+            if ((int)$member !== (int)$root) {
+                $am->removeFromRole($idst, $member);
+            }
+        }
+    }
+
     public static function delete($id)
     {
         $query = "DELETE FROM %adm_menu WHERE idMenu = $id";
@@ -546,6 +596,12 @@ SQL;
     public static function userHasMenuAccess(int $idMenu): bool
     {
         $menu = self::get($idMenu);
+
+        // the Service Account page is closed to operator sessions (the controller enforces it too): hide its entry
+        if (($menu->mvc_path ?? '') === 'adm/serviceaccount/show' && \Tangerine365\lib\ServiceAccount\ServiceOperator::isOperatorSession()) {
+            return false;
+        }
+
         $aclManager = \Tangerine365\lib\Tangerine365::getAclManager();
 
         $roleIdst = $aclManager->getRole(false, $menu->role)[0];

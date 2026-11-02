@@ -324,6 +324,29 @@ class OrgDirDb extends RepoDirDb implements Accessible
         return str_pad($maxPos, 8, '0', STR_PAD_LEFT);
     }
 
+    /**
+     * Audit log entry for a change on a course organization node (learning object or folder).
+     * Best effort, never alters the operation.
+     *
+     * @param Folder|null $folder the tree node
+     */
+    private function auditOrgItem(string $action, string $summary, string $eventType, $folder, array $event = [], $title = null)
+    {
+        if (!$folder) {
+            return;
+        }
+        $objectType = (string) $folder->otherValues[REPOFIELDOBJECTTYPE];
+        \Tangerine365\lib\Audit\AuditLog::recordLearningObject(
+            $action,
+            $summary,
+            $eventType,
+            $objectType !== '' ? $objectType : 'folder',
+            $folder->id,
+            $title ?? $folder->otherValues[REPOFIELDTITLE],
+            $event
+        );
+    }
+
     public function moveUp($idFolder)
     {
         $folder = $this->getFolderById($idFolder);
@@ -347,6 +370,8 @@ class OrgDirDb extends RepoDirDb implements Accessible
         parent::renameFolder($folder, $folderName2 . 'tmp');
         parent::renameFolder($folder2, $folderName);
         parent::renameFolder($folder, $folderName2);
+
+        $this->auditOrgItem('Learning Object Reorder', 'Learning object moved up', 'learning_object.moved', $folder);
     }
 
     public function moveDown($idFolder)
@@ -372,6 +397,8 @@ class OrgDirDb extends RepoDirDb implements Accessible
         parent::renameFolder($folder, $folderName2 . 'tmp');
         parent::renameFolder($folder2, $folderName);
         parent::renameFolder($folder, $folderName2);
+
+        $this->auditOrgItem('Learning Object Reorder', 'Learning object moved down', 'learning_object.moved', $folder);
     }
 
     public function addFolderById($idParent, $folderName, $idCourse = false)
@@ -470,6 +497,10 @@ class OrgDirDb extends RepoDirDb implements Accessible
 
         //$this->approveIfGodAdmin($idReference);
 
+        // ask the admin whether learners who completed the course must take it
+        require_once _lms_ . '/lib/lib.coursecompletion.php';
+        CourseCompletion::rememberNewObject($idReference, $this->org_idCourse);
+
         return $idReference;
     }
 
@@ -515,6 +546,10 @@ class OrgDirDb extends RepoDirDb implements Accessible
 
         $idReference = parent::addFolderById($idParent, $this->getNewPos($idParent));
         setLOParam($this->org_idParam, 'idReference', $idReference);
+
+        // ask the admin whether learners who completed the course must take it
+        require_once _lms_ . '/lib/lib.coursecompletion.php';
+        CourseCompletion::rememberNewObject($idReference, $this->org_idCourse);
 
         return $idReference;
     }
@@ -712,6 +747,51 @@ class OrgDirDb extends RepoDirDb implements Accessible
                     next($arrParamsInfo);
                 }
             }
+        }
+
+        $changes = \Tangerine365\lib\Audit\AuditLog::diff([
+            'title' => $folder->otherValues[REPOFIELDTITLE],
+            'visible' => $folder->otherValues[ORGFIELDVISIBLE],
+            'prerequisites' => $folder->otherValues[ORGFIELDPREREQUISITES],
+            'is_terminator' => $folder->otherValues[ORGFIELDISTERMINATOR],
+            'ignore_score' => $folder->otherValues[ORGFIELDIGNORESCORE],
+            'milestone' => $folder->otherValues[ORGFIELDMILESTONE],
+            'publish_from' => $folder->otherValues[ORGFIELD_PUBLISHFROM],
+            'publish_to' => $folder->otherValues[ORGFIELD_PUBLISHTO],
+            'publish_for' => $folder->otherValues[ORGFIELD_PUBLISHFOR],
+            'width' => $folder->otherValues[ORGFIELD_WIDTH],
+            'height' => $folder->otherValues[ORGFIELD_HEIGHT],
+            'version' => $folder->otherValues[REPOFIELDVERSION],
+            'language' => $folder->otherValues[REPOFIELDLANGUAGE],
+            'description' => $folder->otherValues[REPOFIELDDESCRIPTION],
+            'objective' => $folder->otherValues[REPOFIELDOBJECTIVE],
+        ], [
+            'title' => $this->org_title,
+            'visible' => $this->org_visible,
+            'prerequisites' => $this->org_prerequisites,
+            'is_terminator' => $this->org_isTerminator,
+            'ignore_score' => $this->org_ignoreScore,
+            'milestone' => $this->org_milestone,
+            'publish_from' => $this->org_publish_from,
+            'publish_to' => $this->org_publish_to,
+            'publish_for' => $this->org_publish_for,
+            'width' => $this->org_width,
+            'height' => $this->org_height,
+            'version' => $this->org_version,
+            'language' => $this->org_language,
+            'description' => $this->org_description,
+            'objective' => $this->org_objective,
+        ], [
+            'labels' => ['is_terminator' => 'End Object', 'ignore_score' => 'Ignore Score', 'visible' => 'Visibility', 'publish_for' => 'Publish For'],
+            'values' => [
+                'visible' => [0 => 'Hidden', 1 => 'Visible'],
+                'is_terminator' => [0 => 'No', 1 => 'Yes'],
+                'ignore_score' => [0 => 'No', 1 => 'Yes'],
+            ],
+            'html' => ['description'],
+        ]);
+        if ($changes) {
+            $this->auditOrgItem('Learning Object Properties Update', 'Learning object properties updated', 'learning_object.updated', $folder, ['changes' => $changes], $this->org_title);
         }
     }
 
@@ -1094,6 +1174,10 @@ class OrgDirDb extends RepoDirDb implements Accessible
                 sql_query($query);
             }
         }
+
+        $this->auditOrgItem('Learning Object Access Update', 'Learning object access updated', 'learning_object.access_updated', $this->getFolderById((string) $idOrgAccess), [
+            'context' => ['Users/Groups With Access' => is_array($selection) ? count(array_filter($selection)) : 0],
+        ]);
     }
 
     public function __deleteAccess($idOrgAccess)
@@ -1417,6 +1501,12 @@ class Org_TreeView extends RepoTreeView
             // end manage custom field for lo_object
 
             $this->tdb->modifyItem($arrayState, false, true);
+
+            // learners who completed the end object before it was marked: complete their course
+            if (!empty($arrayState['isTerminator']) && !empty($arrayState['backfillCompleted'])) {
+                require_once _lms_ . '/lib/lib.coursecompletion.php';
+                CourseCompletion::backfillEndObject((int) $arrayState['idItem'], (int) $this->tdb->idCourse);
+            }
             $this->op = 'display';
         }
 

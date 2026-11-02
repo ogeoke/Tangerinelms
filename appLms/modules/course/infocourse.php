@@ -435,6 +435,8 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
         $show_rules    = (int) $_POST['course_show_rules'];
         $idCourse      = (int) $session->get('idCourse');
 
+        require_once _lms_ . '/lib/lib.course.php';
+        $auditOldCourse = (new Tangerine365Course($idCourse))->getAllInfo() ?: [];
 
         $query_course = '
         UPDATE ' . $GLOBALS['prefix_lms'] . "_course
@@ -457,6 +459,17 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
         if (!sql_query($query_course)) {
             $re = false;
         }
+
+        $auditNewCourse = (new Tangerine365Course($idCourse))->getAllInfo() ?: [];
+        $auditChanges = \Tangerine365\lib\Audit\AuditLog::diff($auditOldCourse, $auditNewCourse, CourseAlms::auditCourseDiffOptions());
+        \Tangerine365\lib\Audit\AuditLog::record('Course Info Edit', [
+            'summary' => $re ? ($auditChanges ? 'Course information updated' : 'Course information saved (no field changes detected)') : 'Course information could not be updated',
+            'event_type' => 'course.updated',
+            'category' => 'course',
+            'result' => $re ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+            'resource' => \Tangerine365\lib\Audit\AuditLog::course($idCourse, $auditNewCourse ?: $auditOldCourse),
+            'changes' => $auditChanges,
+        ]);
 
         $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $course_dates = getCourseDates($id_course);
@@ -569,7 +582,7 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
 
                 return;
             }
-            $savefile = $session->get('idCourse') . '_' . mt_rand(0, 100) . '_' . time() . '_' . $_FILES['attach']['name'];
+            $savefile = $session->get('idCourse') . '_' . mt_rand(0, 100) . '_' . time() . '_' . sanitize_filename($_FILES['attach']['name']);
             if (!file_exists(_files_ . _PATH_COURSE . $savefile)) {
                 sl_open_fileoperations();
                 if (!sl_upload($_FILES['attach']['tmp_name'], _PATH_COURSE . $savefile)) {
@@ -603,6 +616,15 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
             return;
         }
         $GLOBALS['course_descriptor']->addFileToUsedSpace($GLOBALS['where_files_relative'] . _PATH_COURSE . $savefile);
+        \Tangerine365\lib\Audit\AuditLog::record('Course Material Upload', [
+            'summary' => 'Course material file added',
+            'event_type' => 'course.material_added',
+            'category' => 'course',
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('course_file', sql_insert_id(), stripslashes((string) $_POST['title']), ['label' => 'Course File']),
+            'related' => [\Tangerine365\lib\Audit\AuditLog::course($idCourse)],
+            'related_label' => 'Course',
+            'context' => ['File name' => $_FILES['attach']['name'] ?? ''],
+        ]);
         Util::jump_to('index.php?r=lms/course/infocourse');
     }
 
@@ -675,7 +697,7 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
 
                 return;
             }
-            $savefile = $session->get('idCourse') . '_' . mt_rand(0, 100) . '_' . time() . '_' . $_FILES['attach']['name'];
+            $savefile = $session->get('idCourse') . '_' . mt_rand(0, 100) . '_' . time() . '_' . sanitize_filename($_FILES['attach']['name']);
             if (!file_exists(_files_ . _PATH_COURSE . $savefile)) {
                 sl_open_fileoperations();
                 if (!sl_upload($_FILES['attach']['tmp_name'], _PATH_COURSE . $savefile)) {
@@ -706,6 +728,15 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
             return;
         }
         $GLOBALS['course_descriptor']->addFileToUsedSpace(_files_ . _PATH_COURSE . $savefile);
+        \Tangerine365\lib\Audit\AuditLog::record('Course Material Update', [
+            'summary' => $savefile != '' ? 'Course material file replaced/updated' : 'Course material file updated',
+            'event_type' => 'course.material_updated',
+            'category' => 'course',
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('course_file', (int) ($_POST['id_file'] ?? 0), stripslashes((string) $_POST['title']), ['label' => 'Course File']),
+            'related' => [\Tangerine365\lib\Audit\AuditLog::course((int) $session->get('idCourse'))],
+            'related_label' => 'Course',
+            'context' => ['File name' => $_FILES['attach']['name'] ?? ''],
+        ]);
         Util::jump_to('index.php?modname=course&op=infocourse');
     }
 
@@ -743,6 +774,15 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
 
                 return;
             }
+
+            \Tangerine365\lib\Audit\AuditLog::record('Course Material Deletion', [
+                'summary' => 'Course material file deleted',
+                'event_type' => 'course.material_deleted',
+                'category' => 'course',
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('course_file', $idFile, $old_file ? basename($old_file) : null, ['label' => 'Course File']),
+                'related' => [\Tangerine365\lib\Audit\AuditLog::course($idCourse)],
+                'related_label' => 'Course',
+            ]);
 
             Util::jump_to('index.php?r=lms/course/infocourse');
         } else {

@@ -416,7 +416,17 @@ function publish($id_page, $publish)
 		SET publish = 0
 		WHERE idPages = '" . $id_page . "'" . $tenant_query;
     }
-    if (!sql_query($query_publish)) {
+    $re_publish = sql_query($query_publish);
+    list($page_title) = sql_fetch_row(sql_query('SELECT title FROM ' . $GLOBALS['prefix_lms'] . "_webpages WHERE idPages = '" . $id_page . "'"));
+    \Tangerine365\lib\Audit\AuditLog::record('Web Page Publication Change', [
+        'summary' => $publish ? ($re_publish ? 'Web page published' : 'Web page published (operation failed)') : ($re_publish ? 'Web page unpublished' : 'Web page unpublished (operation failed)'),
+        'event_type' => 'webpage.publication_changed',
+        'category' => 'course',
+        'result' => $re_publish ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+        'resource' => \Tangerine365\lib\Audit\AuditLog::resource('webpage', $id_page, $page_title),
+        'context' => ['Published' => $publish ? 'Yes' : 'No'],
+    ]);
+    if (!$re_publish) {
         Util::jump_to('index.php?modname=webpages&op=webpages&result=err');
     }
     Util::jump_to('index.php?modname=webpages&op=webpages&result=ok');
@@ -457,6 +467,13 @@ function movepages($direction)
 		SET sequence = '" . ($seq + 1) . "'
 		WHERE idPages = '" . $id_page . "'");
     }
+    list($page_title) = sql_fetch_row(sql_query('SELECT title FROM ' . $GLOBALS['prefix_lms'] . "_webpages WHERE idPages = '" . $id_page . "'"));
+    \Tangerine365\lib\Audit\AuditLog::record('Web Page Order Change', [
+        'summary' => 'Web page moved ' . ($direction == 'up' ? 'up' : 'down'),
+        'event_type' => 'webpage.reordered',
+        'category' => 'course',
+        'resource' => \Tangerine365\lib\Audit\AuditLog::resource('webpage', $id_page, $page_title),
+    ]);
     Util::jump_to('index.php?modname=webpages&op=webpages');
 }
 

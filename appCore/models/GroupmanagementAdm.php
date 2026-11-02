@@ -582,6 +582,7 @@ class GroupmanagementAdm extends Model implements Accessible
         }
 
         //delete old members
+        $auditOldMembers = $this->getGroupMembers($idst) ?: [];
         $res = $this->deleteGroupMembers($idst);
         if (!$res) {
             return false;
@@ -603,6 +604,24 @@ class GroupmanagementAdm extends Model implements Accessible
                 $query = 'INSERT INTO %adm_group_members (idst, idstMember) VALUES ' . implode(',', $insert_list);
                 $res = sql_query($query);
                 if ($res) {
+                    // structured audit of the membership change (added / removed members)
+                    $auditNewMembers = array_map('intval', array_unique($userIdsts));
+                    $auditOld = array_map('intval', $auditOldMembers);
+                    $auditAdded = array_values(array_diff($auditNewMembers, $auditOld));
+                    $auditRemoved = array_values(array_diff($auditOld, $auditNewMembers));
+                    if ($auditAdded || $auditRemoved) {
+                        $auditGroupInfo = $this->getGroupInfo($idst);
+                        \Tangerine365\lib\Audit\AuditLog::record('Group Members Update', [
+                            'summary' => 'Group members changed',
+                            'event_type' => 'group.members_updated',
+                            'category' => 'user',
+                            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('group', $idst, is_array($auditGroupInfo) ? \Tangerine365\lib\Tangerine365::getAclManager()->relativeId($auditGroupInfo['groupid'] ?? '') : null, ['label' => 'Group']),
+                            'related' => \Tangerine365\lib\Audit\AuditLog::users(array_merge($auditAdded, $auditRemoved)),
+                            'related_total' => count($auditAdded) + count($auditRemoved),
+                            'related_label' => 'Added/Removed Members',
+                            'context' => ['Members Added' => count($auditAdded), 'Members Removed' => count($auditRemoved), 'Total Members' => count($auditNewMembers)],
+                        ]);
+                    }
                     // User Assignment to Group
                     Events::trigger('core.logger.activitylog', [
                         'action' => 'User Assignment to Group ',

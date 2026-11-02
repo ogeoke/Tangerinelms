@@ -688,7 +688,7 @@ class UserManager
                     $intestazione .= "X-Sender: ".$mail_sender.$GLOBALS['mail_br'];
                     $intestazione .= "X-Mailer: PHP/". phpversion().$GLOBALS['mail_br'];*/
 
-                $code = md5(mt_rand() . mt_rand());
+                $code = bin2hex(random_bytes(16));
 
                 $exist_code = $this->getPwdRandomCode($user_info[ACL_INFO_IDST]);
                 if ($exist_code === false) {
@@ -1071,7 +1071,8 @@ class UserManagerRenderer
         try {
             $pwd_plain = decryptBrowserAESGCM($encryptedPswd, $token);
         } catch (Exception $e) {
-            $pwd_plain = $encryptedPswd;
+            // Never accept a cleartext password; the login form must encrypt it.
+            $pwd_plain = '';
         }
 
         $userid = Tangerine365\lib\Get::req('login_userid', DOTY_STRING);
@@ -1754,7 +1755,7 @@ class UserManagerRenderer
         $errors = [];
 
         // Insert temporary
-        $random_code = md5($_POST['register']['userid'] . mt_rand() . mt_rand() . mt_rand());
+        $random_code = bin2hex(random_bytes(16));
         // register as temporary user and send mail
         $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $iduser = '';
@@ -2935,6 +2936,8 @@ class UserManagerRenderer
     public function getElapsedPasswordMask($platform, $options, $jump_link)
     {
         require_once _base_ . '/lib/lib.form.php';
+        Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/templates/modern/assets/vendor_components/sjcl/sjcl.js?v=' . filemtime(_base_ . '/templates/modern/assets/vendor_components/sjcl/sjcl.js'), true, true, 'text/javascript', 'defer');
+        Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/templates/modern/assets/js/form-utils.js?v=' . filemtime(_base_ . '/templates/modern/assets/js/form-utils.js'), true, true, 'text/javascript', 'defer');
 
         $lang = Tangerine365Language::createInstance('register', $platform);
 
@@ -2962,7 +2965,7 @@ class UserManagerRenderer
         }
 
         $html .= '</ul>' . "\n"
-            . Form::openForm('update_password', $jump_link)
+            . Form::openForm('update_password', $jump_link, false, false, '', ' autocomplete="off" data-encrypt="true" data-password-ids="oldpwd,newpwd,repwd" data-auth-selector="authentic_request_update_password" ')
             . '<div class="form-group row">
           <label for="oldpwd" class="col-sm-2 col-form-label">Your Old Password</label>
           <div class="col-sm-8 col-md-6 col-lg-5">
@@ -3015,6 +3018,8 @@ class UserManagerRenderer
         $idst = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
         $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $user_info = $acl_man->getUser($idst, false);
+
+        decryptPostPasswords(['oldpwd', 'newpwd', 'repwd']);
 
         $password = new Password($_POST['oldpwd']);
         if (!$password->verify($user_info[ACL_INFO_PASS])) {
@@ -3372,7 +3377,7 @@ class UserManagerOption
 
             if (!sql_query('
 			UPDATE ' . $this->_table . "
-			SET param_value = '$new_value'
+			SET param_value = '" . sanitizeData($new_value) . "'
 			WHERE pack = 'log_option' AND param_name = '$var_name'")) {
                 $re = false;
             }

@@ -185,6 +185,16 @@ class RegcodemanAlmsController extends AlmsController
 
         $result = $this->model->generateCode($email, $sendEmail, $expiresAt);
 
+        // the generated code value is never logged
+        \Tangerine365\lib\Audit\AuditLog::record('Registration Code Generation', [
+            'summary' => $result === true ? 'Registration code generated for an email address' : 'Registration code generation failed',
+            'event_type' => 'registration_code.created',
+            'category' => 'settings',
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('registration_code', null, $email, ['label' => 'Registration Code']),
+            'context' => ['Email Sent' => $sendEmail ? 'yes' : 'no', 'Expires At' => (string) $expiresAt, 'Outcome' => is_string($result) ? $result : ($result === true ? 'created' : 'failed')],
+            'result' => $result === true ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+        ]);
+
         if ($result === true) {
             Util::jump_to("index.php?r=alms/regcodeman/show&res=ok");
         } elseif ($result === 'code_exists') {
@@ -210,6 +220,13 @@ class RegcodemanAlmsController extends AlmsController
             Util::jump_to($base_url . '&res=invalid_file');
         } else {
             $result = $this->model->bulkGenerateFromCSV($csvFilePath, $sendEmail, $expiresAt);
+            \Tangerine365\lib\Audit\AuditLog::record('Registration Codes Bulk Generation', [
+                'summary' => 'Registration codes generated from a CSV file',
+                'event_type' => 'registration_code.created',
+                'category' => 'settings',
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('registration_code', null, 'Bulk generation', ['label' => 'Registration Code']),
+                'context' => ['File' => (string) $csvFile['name'], 'Email Sent' => $sendEmail ? 'yes' : 'no', 'Expires At' => (string) $expiresAt],
+            ]);
             $this->_saveUploadReport($result);
             Util::jump_to($base_url . '&res=bulk_done');
         }
@@ -220,6 +237,15 @@ class RegcodemanAlmsController extends AlmsController
         $id = Tangerine365\lib\Get::req('id', DOTY_INT, '');
 
         $res = $this->model->deleteCode($id);
+
+        if ($res) {
+            \Tangerine365\lib\Audit\AuditLog::record('Registration Code Deletion', [
+                'summary' => 'Registration code deleted',
+                'event_type' => 'registration_code.deleted',
+                'category' => 'settings',
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('registration_code', $id, null, ['label' => 'Registration Code']),
+            ]);
+        }
 
         Util::jump_to("index.php?r=alms/regcodeman/show&res=" . ($res ? 'ok' : 'err'));
     }
@@ -233,12 +259,31 @@ class RegcodemanAlmsController extends AlmsController
                 $selected_ids = Tangerine365\lib\Get::req('selected_ids', DOTY_MIXED, []);
                 $res = $this->model->resendCode($selected_ids);
 
+                \Tangerine365\lib\Audit\AuditLog::record('Registration Code Resend', [
+                    'summary' => $res ? 'Registration codes resent by email' : 'Resending registration codes failed',
+                    'event_type' => 'registration_code.resent',
+                    'category' => 'settings',
+                    'resource' => \Tangerine365\lib\Audit\AuditLog::resource('registration_code', null, 'Selected codes', ['label' => 'Registration Code']),
+                    'context' => ['Codes' => is_array($selected_ids) ? count($selected_ids) : 1],
+                    'result' => $res ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+                ]);
+
                 Util::jump_to("index.php?r=alms/regcodeman/show&res=" . ($res ? 'ok' : 'err'));
                 return;
 
             case 'delete_selected':
                 $selected_ids = Tangerine365\lib\Get::req('selected_ids', DOTY_MIXED, []);
                 $res = $this->model->deleteCode($selected_ids);
+
+                if ($res) {
+                    \Tangerine365\lib\Audit\AuditLog::record('Registration Codes Deletion', [
+                        'summary' => 'Registration codes deleted',
+                        'event_type' => 'registration_code.deleted',
+                        'category' => 'settings',
+                        'resource' => \Tangerine365\lib\Audit\AuditLog::resource('registration_code', null, 'Selected codes', ['label' => 'Registration Code']),
+                        'context' => ['Codes' => is_array($selected_ids) ? count($selected_ids) : 1],
+                    ]);
+                }
 
                 Util::jump_to("index.php?r=alms/regcodeman/show&res=" . ($res ? 'ok' : 'err'));
                 return;
@@ -258,6 +303,14 @@ class RegcodemanAlmsController extends AlmsController
 
         $res = $this->model->resendCode([$id]);
 
+        \Tangerine365\lib\Audit\AuditLog::record('Registration Code Resend', [
+            'summary' => $res ? 'Registration code resent by email' : 'Resending a registration code failed',
+            'event_type' => 'registration_code.resent',
+            'category' => 'settings',
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('registration_code', $id, null, ['label' => 'Registration Code']),
+            'result' => $res ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+        ]);
+
         Util::jump_to("index.php?r=alms/regcodeman/show&res=" . ($res ? 'ok' : 'err'));
     }
 
@@ -267,6 +320,14 @@ class RegcodemanAlmsController extends AlmsController
         $codes = $this->model->getAllCodes();
 
         $filename = 'registration_codes_export.csv';
+
+        \Tangerine365\lib\Audit\AuditLog::record('Registration Codes Export', [
+            'summary' => 'Registration codes exported to CSV',
+            'event_type' => 'registration_code.exported',
+            'category' => 'settings',
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('registration_code', null, 'Registration codes export', ['label' => 'Registration Code']),
+            'context' => ['Codes Exported' => is_array($codes) ? count($codes) : 0],
+        ]);
 
         header('Content-Type: text/csv');
         header('Content-Disposition: attachment; filename="' . $filename . '"');

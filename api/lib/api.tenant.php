@@ -16,6 +16,15 @@ class Tenant_API extends API
         try {
             $result = TenantHelper::createTenantViaApi($params);
             
+            \Tangerine365\lib\Audit\AuditLog::record('Tenant Creation', [
+                'summary' => !empty($result['success']) ? 'Tenant created (REST API)' : 'Tenant creation failed (REST API)',
+                'event_type' => 'tenant.created',
+                'category' => 'tenant',
+                'result' => !empty($result['success']) ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('tenant', $result['data']['orgId'] ?? null, $params['name'] ?? ($params['tenant_name'] ?? null), ['label' => 'Tenant']),
+                'context' => ['Source' => 'REST API', 'Error' => $result['error'] ?? ''],
+            ]);
+
             if ($result['success']) {
                 http_response_code(201);
                 return [

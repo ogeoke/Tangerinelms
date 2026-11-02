@@ -44,3 +44,9 @@ plugins/Gamification/Docs/
 Docs/gamification-platform-plan-phases-1-4.md
 .claude
 .codegpt
+dev/*
+tests/*
+# local-only (untracked)
+/Docs/
+/plugins/Gamification/tests/vendor/
+/bin/config-secret-check.php

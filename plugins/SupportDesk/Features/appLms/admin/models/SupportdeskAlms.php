@@ -711,7 +711,7 @@ class SupportdeskAlms extends Model
         if (is_array($files)) {
             foreach ($files as $file) {
                 if (is_file($file)) {
-                    @unlink($file);
+                    \Tangerine365\lib\Helpers\SafeFile::delete($file);
                 }
             }
         }

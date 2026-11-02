@@ -263,6 +263,12 @@ function showResult($object_poll, $id_param)
         $poll_track->update();
 
         $poll_track->updateTrack($id_track, ['status' => 'valid']);
+
+        \Tangerine365\lib\Audit\AuditLog::recordLearningObject('Survey Submission', 'Learner completed and submitted a survey', 'learner.survey_submitted', 'poll', $id_poll, $poll_info['title'] ?? null, [
+            'category' => 'learner',
+            'related' => array_filter([\Tangerine365\lib\Audit\AuditLog::currentCourse(), \Tangerine365\lib\Audit\AuditLog::user(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt())]),
+            'related_label' => 'Course and user',
+        ]);
     }
     $GLOBALS['page']->add(
         getTitleArea($lang->def('_TITLE') . ' : ' . $poll_info['title'], 'poll')

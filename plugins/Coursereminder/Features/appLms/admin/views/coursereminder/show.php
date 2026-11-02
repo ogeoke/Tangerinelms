@@ -1,7 +1,6 @@
-<div class="title_block">
-    <h1><a href="index.php?r=alms/coursereminder/show">Course Reminder Configuration</a></h1>
-</div>
-<hr>
+<?php
+echo getContentHeader('Course Reminder Configuration', [['label' => 'Course Reminder']]);
+?>
 <?php
 if (empty($activeTab) || (!in_array($activeTab, ['login_reminder', 'start_reminder', 'end_reminder', 'courses_reminder']))) {
     $activeTab = 'login_reminder';

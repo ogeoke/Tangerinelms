@@ -52,6 +52,17 @@ class Plugin extends \FormaPlugin
         self::installReminderIntevral();
     }
 
+    /**
+     * Update to 1.1 (reminder intervals per course). The database changes are in db/<driver>/update.sql, which the Plugin manager imports before this
+     * runs; this makes sure the request of the plugin is registered. Safe to run again.
+     */
+    public static function update($pluginName = null, $pluginVersion = null)
+    {
+        parent::addRequest('alms', 'coursereminder', 'CoursereminderAlmsController', 'CoursereminderAlms');
+
+        return true;
+    }
+
     public static function deactivate()
     {
         // Code to handle plugin deactivation

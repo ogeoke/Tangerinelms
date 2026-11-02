@@ -700,7 +700,8 @@ class CourseAlmsController extends AlmsController
             if ($pg::is_plugin_active("Coursereminder") && $reminderColumnExists) {
                 $reminderActive = ($row['reminders_enabled'] == '1');
 
-                $list[$row['idCourse']]['coursereminder'] = '<a href="ajax.adm_server.php?r=alms/coursereminder/setCourseReminder&amp;courseid=' . $row['idCourse'] . '&amp;' . ($reminderActive ? 'action=0' : 'action=1') . '" id="coursereminder_' . $row['idCourse'] . '">' . ($reminderActive ? '<i data-lucide="bell" title="Disable course reminders"></i>' : '<i data-lucide="bell" class="black-color" title="Enable course reminders"></i>') . '</a>';
+                // the bell opens the reminders page of the course (on or off, default or own intervals); the icon shows whether reminders are on
+                $list[$row['idCourse']]['coursereminder'] = '<a href="index.php?r=alms/coursereminder/course&amp;id=' . $row['idCourse'] . '" id="coursereminder_' . $row['idCourse'] . '">' . ($reminderActive ? '<i data-lucide="bell" title="Course reminders: on. Open the reminders of this course"></i>' : '<i data-lucide="bell" class="black-color" title="Course reminders: off. Open the reminders of this course"></i>') . '</a>';
             }
 
         }

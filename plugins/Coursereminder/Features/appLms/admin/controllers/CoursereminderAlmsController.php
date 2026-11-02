@@ -51,12 +51,32 @@ class CoursereminderAlmsController extends AlmsController
         return _plugins_ . '/Coursereminder/Features/appLms/admin/views';
     }
 
+    /**
+     * True when the database has not had the plugin's update script yet. That script adds
+     * learning_course.reminders_custom and learning_course_reminders_interval.course_id.
+     */
+    private function databaseNeedsUpdate(): bool
+    {
+        return !sql_column_exists('learning_course', 'reminders_custom')
+            || !sql_column_exists('learning_course_reminders_interval', 'course_id');
+    }
+
+    private function renderDatabaseNeedsUpdate()
+    {
+        Util::get_css($this->cssPath, true, true);
+        $this->render('needs_update');
+    }
+
     public function show()
     {
         if (!isAdmin()) {
             http_response_code(403);
             echo 'Access denied.';
             exit;
+        }
+        if ($this->databaseNeedsUpdate()) {
+            $this->renderDatabaseNeedsUpdate();
+            return;
         }
 
         Util::get_css($this->cssPath, true, true);
@@ -86,6 +106,10 @@ class CoursereminderAlmsController extends AlmsController
             http_response_code(403);
             echo 'Access denied.';
             exit;
+        }
+        if ($this->databaseNeedsUpdate()) {
+            $this->renderDatabaseNeedsUpdate();
+            return;
         }
         $courseId = (int) ($this->queryString['id'] ?? 0);
         $course = $this->model->getCourse($courseId);

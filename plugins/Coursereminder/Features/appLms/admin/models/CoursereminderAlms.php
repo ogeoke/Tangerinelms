@@ -184,33 +184,6 @@ class CoursereminderAlms extends Model
     }
 
     /**
-     * Courses for the overview: name or code search, one page. Returns ['rows' => [...], 'total' => n].
-     */
-    public function getCourses($search = '', $offset = 0, $limit = 25)
-    {
-        $where = ' WHERE 1 = 1 ' . getTenantQuery('learning_course');
-        $search = trim((string) $search);
-        if ($search !== '') {
-            $like = sanitizeData($search);
-            $where .= " AND (name LIKE '%$like%' OR code LIKE '%$like%') ";
-        }
-        $total = 0;
-        $res = sql_query("SELECT COUNT(*) FROM learning_course $where");
-        if ($res) {
-            list($total) = sql_fetch_row($res);
-        }
-        $rows = [];
-        $res = sql_query("SELECT idCourse, code, name, reminders_enabled, reminders_custom FROM learning_course $where ORDER BY name ASC " . sql_get_limit((int) $limit, (int) $offset, true));
-        if ($res) {
-            while ($row = sql_fetch_assoc($res)) {
-                $rows[] = $row;
-            }
-        }
-
-        return ['rows' => $rows, 'total' => (int) $total];
-    }
-
-    /**
      * How many own intervals each of the given courses has, per type: [courseId => [type => n]].
      */
     public function countOwnIntervals(array $courseIds)

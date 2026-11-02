@@ -74,23 +74,6 @@ class CoursereminderAlmsController extends AlmsController
             'activeTab' => $this->queryString['activeTab'] ?? 'login_reminder'
         ];
 
-        if ($params['activeTab'] === 'courses_reminder') {
-            $perPage = 25;
-            $page = max(1, (int) ($this->queryString['page'] ?? 1));
-            $search = (string) ($this->queryString['search'] ?? '');
-            $list = $this->model->getCourses($search, ($page - 1) * $perPage, $perPage);
-            $params['courses'] = $list['rows'];
-            $params['coursesTotal'] = $list['total'];
-            $params['page'] = $page;
-            $params['perPage'] = $perPage;
-            $params['search'] = $search;
-            $params['ownCounts'] = $this->model->countOwnIntervals(array_column($list['rows'], 'idCourse'));
-            $params['defaultCounts'] = [];
-            foreach (array_keys(self::REMINDERS_TAB) as $type) {
-                $params['defaultCounts'][$type] = count($this->model->getReminderInterval($type));
-            }
-        }
-
         $this->render('show', $params);
     }
 
@@ -107,7 +90,7 @@ class CoursereminderAlmsController extends AlmsController
         $courseId = (int) ($this->queryString['id'] ?? 0);
         $course = $this->model->getCourse($courseId);
         if (!$course) {
-            Util::jump_to('index.php?r=alms/coursereminder/show&activeTab=courses_reminder&res=err');
+            Util::jump_to('index.php?r=alms/course/show');
         }
 
         Util::get_css($this->cssPath, true, true);

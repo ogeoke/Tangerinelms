@@ -7,6 +7,7 @@
 // A tour runs on its own the first time a learner opens a page it matches, and only once it was finished or closed
 // (a tour interrupted by leaving the page is offered again). "Start Tour" in the sidebar offers the tour for the
 // current page or the full tour (sidebar tour plus the page tour). Seen flags are `<id>HintSeen_<userId>`, as the old tours stored them.
+// On admin pages (the `.admin-layout` wrapper) the admin tours further down run instead, with the same rules and their own seen flags.
 (function () {
     const cfg = window.LMS_TOUR || {};
     const registry = [];
@@ -124,22 +125,22 @@
         onHighlightStarted: closeSidebar,
     });
 
+    // With the menu closed (mobile or collapsed), the user opens it first so the menu is shown in use.
+    const menuToggle = visible('.main-header [data-toggle="push-menu"], .onegov-apps-toggle-box [data-toggle="push-menu"]');
+    const openMenuStep = () => ({
+        element: menuToggle,
+        advanceOnClick: true,
+        popover: { title: 'Open the menu', description: 'Click the menu button to open the sidebar.', showButtons: ['previous', 'close'] },
+        onHighlightStarted: closeSidebar,
+    });
+
     registry.push({
         id: 'sidebar',
+        sidebar: true,
         match: () => !!(document.getElementById('lms-menu') || document.querySelector('.sidebar-menu')),
         steps: () => {
             const steps = [];
-            const toggle = visible('.main-header [data-toggle="push-menu"], .onegov-apps-toggle-box [data-toggle="push-menu"]');
-
-            // With the menu closed (mobile or collapsed), the learner opens it first so the menu is shown in use.
-            if (toggle() && !sidebarIsOpen()) {
-                steps.push({
-                    element: toggle,
-                    advanceOnClick: true,
-                    popover: { title: 'Open the menu', description: 'Click the menu button to open the sidebar.', showButtons: ['previous', 'close'] },
-                    onHighlightStarted: closeSidebar,
-                });
-            }
+            if (menuToggle() && !sidebarIsOpen()) steps.push(openMenuStep());
 
             steps.push(
                 {
@@ -273,9 +274,98 @@
     });
 
     // ---------------------------------------------------------------------------------------------------------
+    // Admin area. The admin layout (.admin-layout) runs these instead of the learner tours. Same format and rules,
+    // written for administrators.
+    // ---------------------------------------------------------------------------------------------------------
+    const adminRegistry = [];
+    const isAdminArea = () => !!document.querySelector('.admin-layout');
+    const tours = () => (isAdminArea() ? adminRegistry : registry);
+
+    // Tools inside a collapsed admin group are hidden, so the step opens every group above its tool first. Groups
+    // nest (group, sub-group, tool). A group's items show when its item has `menu-open`, and `active` highlights it.
+    const openAdminGroups = (selector) => {
+        const el = document.querySelector(selector);
+        for (let li = el && el.closest('li.treeview'); li; li = li.parentElement && li.parentElement.closest('li.treeview')) {
+            li.classList.add('menu-open', 'active');
+        }
+    };
+    const adminToolStep = (selector, title, description) => {
+        const tool = menuStep(selector, title, description);
+        const highlight = tool.onHighlightStarted;
+        tool.onHighlightStarted = () => {
+            openAdminGroups(selector);
+            highlight();
+        };
+        return tool;
+    };
+
+    adminRegistry.push({
+        id: 'adminSidebar',
+        sidebar: true,
+        match: () => !!document.querySelector('.sidebar-menu'),
+        // Walks the menu from top to bottom, then across the top bar icons, the same order as the learner tour.
+        steps: () => {
+            const steps = [];
+            if (menuToggle() && !sidebarIsOpen()) steps.push(openMenuStep());
+
+            steps.push(
+                {
+                    element: menuEntry('.onegov-general-sidebar, .lms-general-sidebar'),
+                    popover: { title: 'Admin menu', description: 'Admin tools are grouped by area. Open a group to see its tools.', side: 'right' },
+                    settle: 400,
+                    onHighlightStarted: () => setTimeout(openSidebar, 0),
+                    onHighlighted: (el, s, opts) => opts.driver.refresh(),
+                },
+                adminToolStep('.sidebar-menu a[href*="adm/usermanagement/show"]', 'Users', 'Find, create and manage user accounts.'),
+                adminToolStep('.sidebar-menu a[href*="alms/course/show"]', 'Courses', 'Create, edit and manage courses.'),
+                adminToolStep('.sidebar-menu a[href*="modname=certificate"]', 'Certificates', 'Create and manage the certificates awarded to learners.'),
+                adminToolStep('.sidebar-menu a[href*="alms/communication/show"]', 'Communications', 'Send messages and announcements to learners.'),
+                adminToolStep('.sidebar-menu a[href*="modname=report"]', 'Reports', 'Build, view and export reports.'),
+                {
+                    element: visible('.navbar-custom-menu'),
+                    popover: { title: 'Top bar', description: 'Quick controls for your account and the platform sit here.', side: 'bottom', align: 'end' },
+                    onHighlightStarted: closeSidebar,
+                },
+                headerStep('.view-switch-item', 'Learner view', 'Switch to the learner view, where you take courses and see your own progress.'),
+                headerStep('.custom-language-picker', 'Language', 'Choose the language for the platform.'),
+                headerStep('.network-menu', 'Connection', 'Shows whether you are online.'),
+                headerStep('.theme-toggle-item', 'Theme', 'Choose a light, dark or system theme.'),
+                headerStep('.notifications-menu', 'Notifications', 'Alerts about users, courses and reports appear here.'),
+                headerStep('.onegov-app-switcher', 'Your apps', 'Open your 1Gov apps from here.', true),
+                headerStep('.full-screen', 'Full screen', 'Hide the browser chrome for fewer distractions.', false),
+                headerStep('.user-menu', 'Your account', 'Open your profile and sign out from here.'),
+                Object.assign(note('You are all set', 'Replay this tour or the tour for any admin page: open the menu and choose Start Tour under Help & Support.'), {
+                    onHighlightStarted: closeSidebar,
+                })
+            );
+
+            return steps.filter((s) => s.oneGov === undefined || s.oneGov === !!cfg.oneGov);
+        },
+        onDestroyed: closeSidebar,
+    });
+
+    adminRegistry.push({
+        id: 'adminDashboard',
+        match: () => !!document.querySelector('.admin-dashboard'),
+        steps: () => [
+            step(visible('.dashboard-welcome'), 'Welcome', 'This is the admin dashboard. It shows the whole platform: users, courses, activity and reports.'),
+            step(visible('.dashboard-quick-actions'), 'Quick actions', 'Shortcuts for common tasks, such as creating a user, subscribing a learner to a course or generating a certificate.', { side: 'bottom' }),
+            step(visible('.dashboard-kpis'), 'Totals', 'Users, courses, subscriptions and completions. Each card opens the list behind it.', { side: 'bottom' }),
+            step(lead('#registration-chart', '.dashboard-card'), 'Registrations', 'New user accounts over the period you pick. The dropdown changes the period.'),
+            step(lead('#user-status-chart', '.dashboard-card'), 'User status', 'Active, suspended, inactive and waiting-approval accounts. Online presence is shown separately.'),
+            step(lead('#course-activity-chart', '.dashboard-card'), 'Course activity', 'Enrollments, courses in progress and completions over the period you pick.'),
+            step(lead('.top-courses', 'section'), 'Top courses', 'Enrolled learners compared with the learners who have opened each course. The access rate is the share that has opened it at least once.'),
+            step(lead('.dashboard-table-wrap', 'section'), 'Recent users', 'The newest registrations and their status. View all opens the full user list.'),
+            step(lead('.system-info', 'section'), 'Platform details', 'The platform version, environment and database. In a shared setup, the organisation details appear here instead.'),
+            step(lead('.dashboard-reports .dashboard-panel'), 'Reports', 'Pick a saved report, then view or export it.'),
+            note('That is the admin dashboard', 'Use the menu on the left to manage users, courses and reports.'),
+        ],
+    });
+
+    // ---------------------------------------------------------------------------------------------------------
     // Runner
     // ---------------------------------------------------------------------------------------------------------
-    const byId = (id) => registry.find((t) => t.id === id);
+    const byId = (id) => tours().find((t) => t.id === id);
 
     // ---------------------------------------------------------------------------------------------------------
     // Adapters. Each takes the shared steps and resolves with true when the learner skipped or closed the tour,
@@ -418,25 +508,26 @@
     });
 
     const runAll = async (force, pageOnly) => {
+        const list = tours();
         // Sidebar first, then whichever page tours apply. Each waits for the one before it to end.
-        for (let i = 0; i < registry.length; i++) {
-            const tour = registry[i];
-            if (pageOnly && tour.id === 'sidebar') continue;
+        for (let i = 0; i < list.length; i++) {
+            const tour = list[i];
+            if (pageOnly && tour.sidebar) continue;
             if (!(await run(tour.id, force))) continue;
             // Skipped: the tours still queued for this page are not shown either. Replays leave seen flags alone.
-            if (!force) registry.slice(i + 1).filter((t) => t.match()).forEach((t) => markSeen(t.id));
+            if (!force) list.slice(i + 1).filter((t) => t.match()).forEach((t) => markSeen(t.id));
             break;
         }
     };
 
     // "Start Tour": a page with its own tour asks which one to run; any other page runs the menu and header tour.
     const replay = () => {
-        const hasPageTour = registry.some((t) => t.id !== 'sidebar' && t.match());
+        const hasPageTour = tours().some((t) => !t.sidebar && t.match());
         if (!hasPageTour || !window.Swal) return runAll(true);
 
         return window.Swal.fire({
             title: 'Start a tour',
-            text: 'Take a tour of this page, or of the whole platform including the menu and top bar.',
+            text: 'Take a tour of this page, or of the whole ' + (isAdminArea() ? 'admin area' : 'platform') + ' including the menu and top bar.',
             showDenyButton: true,
             showCancelButton: true,
             confirmButtonColor: getComputedStyle(document.documentElement).getPropertyValue('--color-primary').trim() || '#2e5a27',

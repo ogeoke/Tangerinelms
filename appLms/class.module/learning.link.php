@@ -108,7 +108,10 @@ class Learning_Link extends Learning_Object
      **/
     public function del($id, $back_url = null)
     {
-        checkPerm('view', false, 'storage');
+        // the admin area (course deletion) already checked the admin's permissions
+        if (!defined('CORE')) {
+            checkPerm('view', false, 'storage');
+        }
 
         if (!sql_query('
 		DELETE FROM ' . $GLOBALS['prefix_lms'] . "_link

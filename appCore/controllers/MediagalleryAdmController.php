@@ -264,8 +264,11 @@ class MediagalleryAdmController extends AdmController
 
         $path = (strlen(dirname($_SERVER['PHP_SELF'])) != 1 ? dirname($_SERVER['PHP_SELF']) : '') . '/';
         $path .= $GLOBALS['where_files_relative'];
+        // the totals are always present: an empty list used to omit them, and the table then read "filtered from NaN total entries"
         $results = [
             'data' => [],
+            'recordsTotal' => 0,
+            'recordsFiltered' => 0,
         ];
 
         if (($queryResults) && (sql_num_rows($queryResults) > 0)) {

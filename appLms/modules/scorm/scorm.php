@@ -974,6 +974,10 @@ function _scorm_copyitem($idscorm_package, $idscorm_organization)
         . " WHERE idscorm_package='" . (int) $idscorm_package . "'");
 
     $arr_package = sql_fetch_row($rs_package);
+    if (!is_array($arr_package)) {
+        // the package record is missing: nothing to copy (PHP 8 throws on count(false))
+        return false;
+    }
     for ($i = 0; $i < count($arr_package); ++$i) {
         $arr_package[$i] = sanitizeData($arr_package[$i]);
     }

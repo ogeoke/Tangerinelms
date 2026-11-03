@@ -751,7 +751,8 @@ if (!function_exists('getTenantSettingsQuery')) {
 if (!function_exists('getTenantQuery')) {
     function getTenantQuery($tableName, $tablePrefix = '', $tenantIdField = 'tenant_id', bool $excludeTenantRecordsOnMain = true, $tenantIdOverride = null): string
     {
-        if($tenantIdOverride === 'default') {
+        // the override comes from the request (course/category tenant filter): a tenant can never pick another scope
+        if ($tenantIdOverride === 'default' || (isCloudInstance() && isTenantInstance())) {
             $tenantIdOverride = null;
         }
         // Use override if provided

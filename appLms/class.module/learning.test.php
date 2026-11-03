@@ -141,7 +141,10 @@ class Learning_Test extends Learning_Object
      **/
     public function del($id, $back_url = null)
     {
-        checkPerm('view', false, 'storage');
+        // the admin area (course deletion) already checked the admin's permissions
+        if (!defined('CORE')) {
+            checkPerm('view', false, 'storage');
+        }
 
         $deleteFinalVote = 0;
         $deleteCourseReportIds = [];

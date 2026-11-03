@@ -94,7 +94,7 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
 		FROM ' . $GLOBALS['prefix_lms'] . "_faq 
 		WHERE idCategory = '" . importVar('idCategory', true) . "'";
             if ($search != '' && !isset($_POST['empty'])) {
-                $textQuery .= " AND ( question LIKE '%" . $search . "%' OR answer LIKE '%" . $search . "%' ) ";
+                $textQuery .= " AND ( question LIKE '%" . sql_escape_string($search) . "%' OR answer LIKE '%" . sql_escape_string($search) . "%' ) ";
             }
             $result = sql_query($textQuery);
 
@@ -198,7 +198,7 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
                     $GLOBALS['page']->add('<div class="boxinfo_title">' . $title . '</div>'
                     . '<div class="boxinfo_container">'
                     . ($search == '' ? $answer :
-                     preg_replace($search, '<span class="highlight">' . $search . '</span>', $answer)) . '</div><br />', 'content');
+                     preg_replace('/' . preg_quote($search, '/') . '/i', '<span class="highlight">$0</span>', $answer)) . '</div><br />', 'content');
                 }
             }
             $GLOBALS['page']->add('</div>'
@@ -211,7 +211,7 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
 		FROM ' . $GLOBALS['prefix_lms'] . "_faq 
 		WHERE idCategory = '" . (int) $idCategory . "' "
         . (isset($_POST['search']) && !isset($_POST['empty']) ?
-            " AND ( question LIKE '%" . $search . "%' OR answer LIKE '%" . $search . "%' ) " : '')
+            " AND ( question LIKE '%" . sql_escape_string($search) . "%' OR answer LIKE '%" . sql_escape_string($search) . "%' ) " : '')
         . 'ORDER BY sequence';
             $result = sql_query($textQuery);
 
@@ -235,11 +235,11 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
             while (list($question, $answer) = sql_fetch_row($result)) {
                 $GLOBALS['page']->add('<div class="boxinfo_title">'
                 . ($search == '' ? $question :
-                    preg_replace($search, '<span class="highlight">' . $search . '</span>', $question))
+                    preg_replace('/' . preg_quote($search, '/') . '/i', '<span class="highlight">$0</span>', $question))
                 . '</div>'
                 . '<div class="boxinfo_container">'
                 . ($search == '' ? $answer :
-                    preg_replace($search, '<span class="highlight">' . $search . '</span>', $answer)) . '</div><br />', 'content');
+                    preg_replace('/' . preg_quote($search, '/') . '/i', '<span class="highlight">$0</span>', $answer)) . '</div><br />', 'content');
             }
         }
         $GLOBALS['page']->add('<div class="align_center">'

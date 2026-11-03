@@ -191,19 +191,6 @@ class DashboardAdm extends Model
             }
         }
 
-        if (Tangerine365\lib\Get::sett('welcome_use_feed') == 'on') {
-            require_once _base_ . '/lib/lib.fsock_wrapper.php';
-            $fp = new Fsock();
-            $versions_raw = $fp->send_request('http://www.formalms.org/versions/list');
-            if ($versions_raw
-                && ($versions = json_decode($versions_raw, true))
-                && isset($versions[0])
-                && isset($versions[0]['version'])
-            ) {
-                $version['online_version'] = $versions[0]['version'];
-            }
-        }
-
         return $version;
     }
 

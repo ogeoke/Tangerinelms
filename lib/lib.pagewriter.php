@@ -635,7 +635,7 @@ class onecolPageWriter extends PageWriter
         $this->addContent( ''
             .'	<meta http-equiv="Content-Type" content="text/html; charset='.Lang::charset().'" />'."\n"
             .'	<meta name="Copyright" content="Tangerine365 srl" />'."\n"
-            .'	<link rel="Copyright" href="http://www.formalms.org" title="Copyright Notice" />'."\n"
+            .'	<link rel="Copyright" href="https://www.tangerinelms.com" title="Copyright Notice" />'."\n"
             .'	<link href="'.getPathTemplate().'images/favicon.ico" rel="shortcut icon" />'."\n",
             'page_head' );
         $this->addEnd( '</head>'."\n"

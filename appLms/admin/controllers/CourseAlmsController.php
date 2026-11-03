@@ -119,7 +119,11 @@ class CourseAlmsController extends AlmsController
             UIFeedback::info(Lang::t('_OPERATION_SUCCESSFUL', 'standard'));
         }
         if (isset($_GET['err']) && $_GET['err'] !== '') {
-            UIFeedback::error(Lang::t('_OPERATION_FAILURE', 'standard'));
+            if ($_GET['err'] === '_err_course_type_change_has_enrolled_users') {
+                UIFeedback::error('The type of the course was not changed: learners are enrolled in it.');
+            } else {
+                UIFeedback::error(Lang::t('_OPERATION_FAILURE', 'standard'));
+            }
         }
         $params = [];
         $courseStatus  = FormaLms\lib\Get::req('view', DOTY_STRING, '');
@@ -1743,6 +1747,8 @@ class CourseAlmsController extends AlmsController
         } else {
             $params['has_editions_or_classrooms'] = $this->model->hasEditionsOrClassrooms($id_course);
         }
+
+        $params['has_enrolled_users'] = $id_course == false ? false : $this->model->hasEnrolledUsers($id_course);
 
         if ($params['course']['hour_begin'] != '-1') {
             $hb_sel = (int)substr($params['course']['hour_begin'], 0, 2);

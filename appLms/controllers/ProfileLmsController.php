@@ -63,6 +63,49 @@ class ProfileLmsController extends LmsController
         return false;
     }
 
+    /** The person withdraws a consent they gave: the consent is closed and they are signed out; at the next sign-in they must accept the policy again. */
+    public function revokePrivacy()
+    {
+        $id_user = \FormaLms\lib\FormaUser::getCurrentUser()->getIdST();
+        if ($_SERVER['REQUEST_METHOD'] === 'POST' && (new PrecompileLms())->revokePolicy(\FormaLms\lib\Get::req('privacy_id', DOTY_INT, 0), $id_user)) {
+            Util::jump_to(\FormaLms\lib\Get::rel_path('base') . '/index.php?r=' . _logout_);
+        }
+        Util::jump_to('index.php?r=lms/profile/show');
+    }
+
+    /** "My privacy": the policies the person accepted, and the button to withdraw the consent. */
+    private function privacyPanel(int $id_user): string
+    {
+        $model = new PrecompileLms();
+        $rows = $model->getUserPrivacy($id_user);
+        if (!$rows) {
+            return '';
+        }
+        $e = static function ($v): string {
+            return htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
+        };
+        $fmt = static function ($d): string {
+            return $d ? date('d M Y H:i', strtotime((string) $d)) : '';
+        };
+        $html = '<div class="std_block" id="my-privacy"><h2>My privacy</h2><ul style="list-style:none;padding:0;margin:0">';
+        foreach ($rows as $row) {
+            $html .= '<li style="padding:10px 0;border-top:1px solid #e4e7ec"><strong>' . $e($row['name']) . '</strong><br>Accepted on ' . $e($fmt($row['accept_date']));
+            if (!empty($row['reject_date'])) {
+                $html .= '<br>Withdrawn on ' . $e($fmt($row['reject_date']));
+            } else {
+                $html .= '<form method="post" action="index.php?r=lms/profile/revokePrivacy" style="margin-top:8px"'
+                    . ' onsubmit="return confirm(\'You will be signed out now and can come back only after you accept the policy again. Continue?\');">'
+                    . '<input type="hidden" name="authentic_request" value="' . $e(Util::getSignature()) . '">'
+                    . '<input type="hidden" name="privacy_id" value="' . (int) $row['id'] . '">'
+                    . '<button type="submit" class="forma-button forma-button-v1">Withdraw my consent</button>'
+                    . '<div class="text--gray" style="margin-top:6px">You will be signed out and can come back only after you accept the policy again.</div></form>';
+            }
+            $html .= '</li>';
+        }
+
+        return $html . '</ul></div>';
+    }
+
     public function show()
     {
         if (!defined('LMS')) {
@@ -107,6 +150,7 @@ class ProfileLmsController extends LmsController
             echo $profile->getTitleArea();
             echo $profile->getHead();
             echo $profile->performAction();
+            echo $this->privacyPanel((int) $id_user);
             echo $this->_profileBackUrl();
             echo $profile->getFooter();
         }

@@ -1024,6 +1024,10 @@ class Certificate
                 . ' ( id_certificate, id_course, id_user, on_date, cert_file ) '
                 . ' VALUES '
                 . " ( '" . $id_certificate . "', '" . $id_course . "', '" . $id_user . "', '" . $the_date . "', '" . sanitizeData($cert_file) . "' ) ";
+            if (!isMssql()) {
+                // the table has a unique key on (certificate, course, user): a second release updates the row instead of failing
+                $query .= ' ON DUPLICATE KEY UPDATE on_date = VALUES(on_date), cert_file = VALUES(cert_file) ';
+            }
         } else {
             $query = 'UPDATE ' . $aggCertLib->table_assign_agg_cert
                 . " SET on_date = '" . $the_date

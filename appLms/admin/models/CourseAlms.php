@@ -972,6 +972,17 @@ class CourseAlms extends Model
             return $res;
         }
 
+        // the type of a course cannot be changed once people are enrolled (Forma LMS 4.1); an edition course is an e-learning course with the edition flag
+        $current_course_info = $this->getInfo($id_course);
+        if ($current_course_info && isset($data_params['course_type'])) {
+            $current_type = (int) ($current_course_info['course_edition'] ?? 0) > 0 ? 'edition' : $current_course_info['course_type'];
+            // the controller turns the form's "edition" into e-learning + course_edition = 1
+            $new_type = !empty($data_params['course_edition']) ? 'edition' : $data_params['course_type'];
+            if ($current_type !== $new_type && $this->hasEnrolledUsers($id_course)) {
+                return ['err' => '_err_course_type_change_has_enrolled_users'];
+            }
+        }
+
         // restriction on course status ------------------------------------------
         $user_status = 0;
         if (isset($data_params['user_status'])) {
@@ -1545,6 +1556,19 @@ class CourseAlms extends Model
         }
         if ($this->classroom_man->getDateNumber($id_course, true) > 0) {
             return true;
+        }
+
+        return false;
+    }
+
+    /** Is anybody enrolled in the course? (then its type can no longer be changed) */
+    public function hasEnrolledUsers($id_course)
+    {
+        $result = sql_query('SELECT COUNT(*) AS cnt FROM %lms_courseuser WHERE idCourse = ' . (int) $id_course);
+        if ($result) {
+            $row = sql_fetch_assoc($result);
+
+            return (int) $row['cnt'] > 0;
         }
 
         return false;

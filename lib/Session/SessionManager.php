@@ -100,7 +100,41 @@ class SessionManager
             if (!$this->session->isStarted()) {
                 $this->session->start();
             }
+
+            $this->discardUnreadableSession();
         }
+    }
+
+    /**
+     * A session written before a class was renamed (FormaLms\... to Tangerine365\...) holds objects PHP can no longer
+     * rebuild, and calling any method on one is fatal. Start such a session over instead of failing every request.
+     */
+    private function discardUnreadableSession(): void
+    {
+        foreach ($this->session->all() as $value) {
+            if ($this->hasIncompleteObject($value)) {
+                $this->session->invalidate();
+
+                return;
+            }
+        }
+    }
+
+    private function hasIncompleteObject($value, int $depth = 0): bool
+    {
+        if ($value instanceof \__PHP_Incomplete_Class) {
+            return true;
+        }
+
+        if (is_array($value) && $depth < 5) {
+            foreach ($value as $item) {
+                if ($this->hasIncompleteObject($item, $depth + 1)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     public function getConfig(): SessionConfig

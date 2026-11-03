@@ -8,7 +8,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden');
 
 
 class TangerineliveLmsController extends LmsController
@@ -29,15 +29,15 @@ class TangerineliveLmsController extends LmsController
     {
         YuiLib::load('base,tabview');
         $this->model = new TangerineliveLms();
-        $this->acl_man = \FormaLms\lib\Forma::getAclManager();
+        $this->acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
         $this->requestObj = $this->request->request->all();
 
         $this->queryString = $this->request->query->all();
 
         $this->json = new Services_JSON();
-        $this->cssPath = \FormaLms\lib\Get::rel_path('base') . '/plugins/Tangerinelive/videoconference.css?v='.time();
-        $this->jsPath = \FormaLms\lib\Get::rel_path('base') . '/plugins/Tangerinelive/videoconference.js?v='.time();
+        $this->cssPath = \Tangerine365\lib\Get::rel_path('base') . '/plugins/Tangerinelive/videoconference.css?v='.time();
+        $this->jsPath = \Tangerine365\lib\Get::rel_path('base') . '/plugins/Tangerinelive/videoconference.js?v='.time();
     }
 
     /**
@@ -53,7 +53,7 @@ class TangerineliveLmsController extends LmsController
     private function logAuthorizationDenial(string $action, int $meetingId, ?int $userId = null): void
     {
         if ($userId === null) {
-            $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+            $currentUser = \Tangerine365\lib\Tangerine365User::getCurrentUser();
             $userId = $currentUser ? (int)$currentUser->getIdST() : 0;
         }
 
@@ -91,7 +91,7 @@ class TangerineliveLmsController extends LmsController
             $currentUserRole = 'admin';
         }
 
-        $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+        $currentUser = \Tangerine365\lib\Tangerine365User::getCurrentUser();
         $currentUserId = $currentUser ? (int) $currentUser->getIdST() : 0;
         $isSuperAdmin = isSuperAdmin();
 
@@ -452,7 +452,7 @@ class TangerineliveLmsController extends LmsController
 
     public function addparticipants()
     {
-        $meetingId = FormaLms\lib\Get::req('id', DOTY_INT, 0);
+        $meetingId = Tangerine365\lib\Get::req('id', DOTY_INT, 0);
 
         if ($meetingId <= 0 || !$this->model->canManageMeeting($meetingId)) {
             $this->logAuthorizationDenial('addparticipants', $meetingId);
@@ -608,7 +608,7 @@ class TangerineliveLmsController extends LmsController
             return null;
         }
 
-        $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+        $currentUser = \Tangerine365\lib\Tangerine365User::getCurrentUser();
         $currentUserId = $currentUser ? (int) $currentUser->getIdST() : 0;
 
         if (!$this->model->canAccessMeeting((int) $meeting['id'], $currentUserId)) {
@@ -693,7 +693,7 @@ class TangerineliveLmsController extends LmsController
             }
 
             // Verify the current user matches the user being updated (security check)
-            $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+            $currentUser = \Tangerine365\lib\Tangerine365User::getCurrentUser();
             $currentUserId = $currentUser ? (int)$currentUser->getIdST() : 0;
 
             if ($currentUserId !== $userId) {
@@ -755,7 +755,7 @@ class TangerineliveLmsController extends LmsController
             return null;
         }
 
-        $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+        $currentUser = \Tangerine365\lib\Tangerine365User::getCurrentUser();
         $currentUserId = $currentUser ? (int) $currentUser->getIdST() : 0;
 
         if (!$this->model->canAccessMeeting((int) $meeting['id'], $currentUserId)) {

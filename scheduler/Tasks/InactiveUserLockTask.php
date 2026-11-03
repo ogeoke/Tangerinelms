@@ -1,7 +1,7 @@
 <?php
 
-use FormaLms\lib\Get;
-use FormaLms\lib\Mailer\FormaMailer;
+use Tangerine365\lib\Get;
+use Tangerine365\lib\Mailer\Tangerine365Mailer;
 
 class InactiveUserLockTask extends AbstractTask
 {
@@ -14,7 +14,7 @@ class InactiveUserLockTask extends AbstractTask
 
     public function run(): array
     {
-        $mailer = FormaMailer::getInstance();
+        $mailer = Tangerine365Mailer::getInstance();
         $lockedIds = [];
 
         try {

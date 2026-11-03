@@ -425,8 +425,8 @@
         <key id="configuration&amp;_ACCESSIBILITY" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[Erişilebilirlik özelliklerini etkinleştir]]></key>
         <key id="configuration&amp;_ALLOW_URL_FOPEN" attributes="" save_date="2020-09-15 14:47:23"><![CDATA["allow_url_fopen" ayarları]]></key>
         <key id="configuration&amp;_ALLOW_URL_INCLUDE" attributes="" save_date="2020-09-15 14:47:23"><![CDATA["allow_url_include" ayarları]]></key>
-        <key id="configuration&amp;_API" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[forma.lms <abbr title="Application Programming Interface">API</abbr>]]></key>
-        <key id="configuration&amp;_API_SSO" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[forma.lms <abbr title="Application Programming Interface">API</abbr> ve <abbr title="Single Sign On">SSO</abbr>]]></key>
+        <key id="configuration&amp;_API" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[Tangerine365 <abbr title="Application Programming Interface">API</abbr>]]></key>
+        <key id="configuration&amp;_API_SSO" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[Tangerine365 <abbr title="Application Programming Interface">API</abbr> ve <abbr title="Single Sign On">SSO</abbr>]]></key>
         <key id="configuration&amp;_ASK_FOR_CODE_MODULE" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[Kod modülü ile yaratılmış bir kod isteminde bulun]]></key>
         <key id="configuration&amp;_ASK_FOR_DROPDOWN_TREE_CODE" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[Kullanıcının açılan menü listesinden seçtiği bir ağaç kod isteminde bulun]]></key>
         <key id="configuration&amp;_ASK_FOR_MANUAL_TREE_CODE" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[Kullanıcı tarafından elle girilmesi gereken bir ağaç kod isteminde bulun]]></key>
@@ -885,16 +885,16 @@ Ya da bu bağlantı üzerinden sistemimize kayıt olabilirsiniz: <br />
         <key id="dashboard&amp;_REG_TODAY" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[Bugün kayıt olan kullanıcılar]]></key>
         <key id="dashboard&amp;_REG_YESTERDAY" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[Dün kayıt olan kullanıcılar]]></key>
         <key id="dashboard&amp;_SUPERADMIN_USER" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[Süper-yönetici kullanıcılar]]></key>
-        <key id="dashboard&amp;_SUPPORT_SITE" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[forma.lms ağı]]></key>
+        <key id="dashboard&amp;_SUPPORT_SITE" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[Tangerine365 ağı]]></key>
         <key id="dashboard&amp;_SUSPENDED_USER" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[Askıya alınmış kullanıcılar]]></key>
         <key id="dashboard&amp;_TITLE_URL_COMPANY" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[Danışma sitesi]]></key>
-        <key id="dashboard&amp;_TITLE_URL_SUPPORTLMS" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[forma.lms destek sitesi]]></key>
+        <key id="dashboard&amp;_TITLE_URL_SUPPORTLMS" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[Tangerine365 destek sitesi]]></key>
         <key id="dashboard&amp;_TOTAL_COURSE" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[Derslerin sayısı]]></key>
         <key id="dashboard&amp;_TOTAL_SUBSCRIPTION" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[Kayıtların sayısı]]></key>
         <key id="dashboard&amp;_TOTAL_USER" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[Kayıtlı kullanıcılar]]></key>
         <key id="dashboard&amp;_UNKNOWN_RELEASE" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[Hata, son mevcut sürüme ulaşılamadı]]></key>
-        <key id="dashboard&amp;_URL_COMPANY" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[forma.lms ticari servisler]]></key>
-        <key id="dashboard&amp;_URL_SUPPORTLMS" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[forma.lms açık kaynaklı topluluk]]></key>
+        <key id="dashboard&amp;_URL_COMPANY" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[Tangerine365 ticari servisler]]></key>
+        <key id="dashboard&amp;_URL_SUPPORTLMS" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[Tangerine365 açık kaynaklı topluluk]]></key>
         <key id="dashboard&amp;_USERS_PANEL" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[Kullanıcıların bilgisi]]></key>
         <key id="dashboard&amp;_WAITING_SUBSCRIPTION" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[Bekleyen kayıt]]></key>
       </module>
@@ -913,7 +913,7 @@ Başlık: '[title]'
 
 [text]
 
-forma.lms üzerinden <a href="[url]">[url]</a> bağlantısı üzerinden okuyabilirsiniz]]></key>
+Tangerine365 üzerinden <a href="[url]">[url]</a> bağlantısı üzerinden okuyabilirsiniz]]></key>
         <key id="email&amp;_APPROVED_SUBSCRIBED_SUBJECT" attributes="email" save_date="2020-09-15 14:47:23"><![CDATA[Kayıt isteği onaylandı]]></key>
         <key id="email&amp;_APPROVED_SUBSCRIBED_TEXT" attributes="email" save_date="2020-09-15 14:47:23"><![CDATA[[course] dersi için kayıt isteminiz yönetici tarafından onaylandı. <a href="[url]">[url]</a> bağlantısına tıklayarak derse ulaşabilirsiniz.]]></key>
         <key id="email&amp;_APPROVED_USER_TEXT" attributes="email" save_date="2020-09-15 14:47:23"><![CDATA[<a href="[url]">[url]</a> bağlantısına kayıt isteğinizi yönetici doğruladı]]></key>
@@ -1296,7 +1296,7 @@ Kullanıcı Adı: [userid]
 <br/>
 <br/>
 Bu kelimeleri değiştirmek için lütfen Admin/Language yönetimine gidin, <b>login</b> arayın ve <b>_INTRO_STD_TEXT</b> anahtarını değiştirin]]></key>
-        <key id="login&amp;_INTRO_STD_TEXT_TITLE" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[forma.lms, ticari ve yüksek öğretim pazarında kullanılan Açık Kaynaklı e-Öğrenme platformudur (LMS ve LCMS).]]></key>
+        <key id="login&amp;_INTRO_STD_TEXT_TITLE" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[Tangerine365, ticari ve yüksek öğretim pazarında kullanılan Açık Kaynaklı e-Öğrenme platformudur (LMS ve LCMS).]]></key>
         <key id="login&amp;_JUMP_TO_LOGIN" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[Oturum açma formuna atla]]></key>
         <key id="login&amp;_LDAPACTIVE" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[LDAP kimlik doğrulama etkin, fonksiyonelite etkin değil lütfen yöneticinizi arayın]]></key>
         <key id="login&amp;_LOGIN" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[Oturum aç]]></key>
@@ -1983,7 +1983,7 @@ Kullanıcı adı: [userid]
       </module>
       <module id="social">
         <key id="social&amp;_CONNECTED_ACCOUNTS" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[Bağlı hesaplar:]]></key>
-        <key id="social&amp;_CONNECT_YOUR_ACCOUNT_WITH" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[forma.lms hesabınızı bağlabileceğiniz ortamlar:]]></key>
+        <key id="social&amp;_CONNECT_YOUR_ACCOUNT_WITH" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[Tangerine365 hesabınızı bağlabileceğiniz ortamlar:]]></key>
       </module>
       <module id="standard">
         <key id="standard&amp;ab-initio" attributes="" save_date="2020-09-15 14:47:23"><![CDATA[Başladı]]></key>

@@ -1,6 +1,6 @@
 <?php
 
-namespace FormaLms\lib\Mailer\Handlers;
+namespace Tangerine365\lib\Mailer\Handlers;
 /*
  * FORMA - The E-Learning Suite
  *
@@ -12,14 +12,14 @@ namespace FormaLms\lib\Mailer\Handlers;
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class MailTemplateHandler
 {
     protected $db;
     public function __construct($mailConfigId = null)
     {
-        $this->db = \FormaLms\db\DbConn::getInstance();
+        $this->db = \Tangerine365\db\DbConn::getInstance();
     }
 
     public function getTemplate($templateCode, $templatePart = null){

@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * The install model class.
@@ -22,7 +22,7 @@ defined('IN_FORMA') or exit('Direct access is forbidden.');
  * @since 4.0
  */
 
-use \FormaLms\lib\Helpers\HelperTool;
+use \Tangerine365\lib\Helpers\HelperTool;
 use Doctrine\DBAL\Driver\PDO\PDOException;
 
 class InstallAdm extends Model
@@ -66,7 +66,7 @@ class InstallAdm extends Model
         require_once(_lib_ . '/System/lang/' . 'english' . '.php');
 
         $this->installFlag = static::checkDbInstallation();
-        $this->upgrade = $this->installFlag ? \FormaLms\lib\Version\VersionChecker::needsUpgrade() : false;
+        $this->upgrade = $this->installFlag ? \Tangerine365\lib\Version\VersionChecker::needsUpgrade() : false;
 
         $this->debug = $debug;
 
@@ -286,19 +286,19 @@ class InstallAdm extends Model
             );
         }
 
-        $params = array_merge($params, \FormaLms\lib\Version\VersionChecker::compareVersions());
+        $params = array_merge($params, \Tangerine365\lib\Version\VersionChecker::compareVersions());
 
 
         $params['setLang'] = Lang::getSelLang();
         $params['upgrade'] = (bool)$this->upgrade;
         $params['install'] = $this->installFlag;
         $params['serverSwInfo'] = $request->server->get('SERVER_SOFTWARE');
-        $params['currentVersion'] = $this->installFlag ? \FormaLms\lib\Version\VersionChecker::getInstalledVersion() : false;
-        $params['fileVersion'] = $this->installFlag ? \FormaLms\lib\Version\VersionChecker::getCurrentVersion() : false;
+        $params['currentVersion'] = $this->installFlag ? \Tangerine365\lib\Version\VersionChecker::getInstalledVersion() : false;
+        $params['fileVersion'] = $this->installFlag ? \Tangerine365\lib\Version\VersionChecker::getCurrentVersion() : false;
 
-        $params['phpVersionInfo'] = \FormaLms\lib\Version\VersionChecker::getPhpVersion();
-        $params['sqlClientVersion'] = \FormaLms\lib\Version\VersionChecker::getSqlClientVersion();
-        $params['sqlServerVersion'] = \FormaLms\lib\Version\VersionChecker::getSqlVersion();
+        $params['phpVersionInfo'] = \Tangerine365\lib\Version\VersionChecker::getPhpVersion();
+        $params['sqlClientVersion'] = \Tangerine365\lib\Version\VersionChecker::getSqlClientVersion();
+        $params['sqlServerVersion'] = \Tangerine365\lib\Version\VersionChecker::getSqlVersion();
         $params['mbstringData'] = extension_loaded('mbstring') ? _ON : _OFF;
         $params['mimeCtData'] = $params['mimeCt'] == 'ok' ? _ON : _OFF;
         $params['fileInfoData'] = extension_loaded('fileinfo') ? _ON : _OFF . ' ' . _ONLY_IF_YU_WANT_TO_USE_FILEINFO;
@@ -316,7 +316,7 @@ class InstallAdm extends Model
         $params['fileUploadsData'] = ini_get('file_uploads') ? _ON : _OFF;
         $params['upgradeReady'] = (bool)$params['checkRequirements'] && (bool)$params['upgradeTrigger'];
 
-        $dbType = (string)\FormaLms\lib\Get::cfg('db_type');
+        $dbType = (string)\Tangerine365\lib\Get::cfg('db_type');
         if ($dbType === 'mssql') {
             $params['databaseClientLabel'] = 'Microsoft SQL Server Driver';
             $params['databaseServerLabel'] = 'Microsoft SQL Server Version';
@@ -342,7 +342,7 @@ class InstallAdm extends Model
 
         $checkRequirements = 1;
 
-        $res['mandatory']['php'] = \FormaLms\lib\Version\VersionChecker::matchPhpVersion()['message'];
+        $res['mandatory']['php'] = \Tangerine365\lib\Version\VersionChecker::matchPhpVersion()['message'];
 
         $driver = [
             'mysqli' => extension_loaded('mysqli'),
@@ -350,12 +350,12 @@ class InstallAdm extends Model
         ];
         if (array_filter($driver)) {
             // mysql client version, in php the version number is a string regcut it
-            $sqlClientVersion = \FormaLms\lib\Version\VersionChecker::getSqlClientVersion();
+            $sqlClientVersion = \Tangerine365\lib\Version\VersionChecker::getSqlClientVersion();
 
             if ('unknown' === $sqlClientVersion) {
                 $res['requirements']['mysqlClient'] = 'ok';
             } else {
-                $res['requirements']['mysqlClient'] = (\FormaLms\lib\Version\VersionChecker::compareSqlClientVersion($sqlClientVersion) ? 'ok' : 'err');
+                $res['requirements']['mysqlClient'] = (\Tangerine365\lib\Version\VersionChecker::compareSqlClientVersion($sqlClientVersion) ? 'ok' : 'err');
             }
         } else {
             $res['mysqlClient'] = 'err';
@@ -363,13 +363,13 @@ class InstallAdm extends Model
         if (array_filter($driver)) {
             // mysql version, in easyphp the version number is in a string regcut it
 
-            $mysqlVersion = \FormaLms\lib\Version\VersionChecker::getSqlVersion();
+            $mysqlVersion = \Tangerine365\lib\Version\VersionChecker::getSqlVersion();
 
             if ('unknown' === $mysqlVersion) {
                 $res['mandatory']['mysql'] = 'ok';
             } else {
 
-                if (\FormaLms\lib\Version\VersionChecker::compareSqlVersion($mysqlVersion)) {
+                if (\Tangerine365\lib\Version\VersionChecker::compareSqlVersion($mysqlVersion)) {
                     $res['mandatory']['mysql'] = 'ok';
 
                 } else {
@@ -822,7 +822,7 @@ class InstallAdm extends Model
     {
         $result = 'err_connect';
 
-        \FormaLms\db\DbConn::getInstance(
+        \Tangerine365\db\DbConn::getInstance(
             null, [
                 'db_type' => 'mysqli',
                 'db_host' => $db_host,
@@ -831,7 +831,7 @@ class InstallAdm extends Model
                 'db_name' => $db_name,
             ]
         );
-        if (\FormaLms\db\DbConn::getInstance()::$connected) {
+        if (\Tangerine365\db\DbConn::getInstance()::$connected) {
             if ($db_name == '') {
                 return 'err_db_sel';
             }
@@ -957,10 +957,10 @@ class InstallAdm extends Model
         $removeCreateDb = false;
         $sqlVersionCheck = false;
 
-        $checkSqlVersion = \FormaLms\lib\Version\VersionChecker::getSqlVersionArray($this->getSqlVersionByQuery());
+        $checkSqlVersion = \Tangerine365\lib\Version\VersionChecker::getSqlVersionArray($this->getSqlVersionByQuery());
 
         if (!empty($checkSqlVersion[1])) {
-            $sqlVersionCheck = \FormaLms\lib\Version\VersionChecker::compareSqlVersion($checkSqlVersion[1]);
+            $sqlVersionCheck = \Tangerine365\lib\Version\VersionChecker::compareSqlVersion($checkSqlVersion[1]);
         }
 
         if ($sqlVersionCheck) {
@@ -1086,7 +1086,7 @@ class InstallAdm extends Model
             switch ($params['check']) {
                 case 1:
                     //se c'è da installare metto la tabella doctrine migrations
-                    if (\FormaLms\lib\Version\VersionChecker::compareUpgradeVersion()) {
+                    if (\Tangerine365\lib\Version\VersionChecker::compareUpgradeVersion()) {
                         $success = $this->installMigrationsTable();
 
                         if ($success) {
@@ -1101,7 +1101,7 @@ class InstallAdm extends Model
                     //lancio migrate
 
                     try {
-                        $migrator = FormaLms\lib\Database\FormaMigrator::getInstance();
+                        $migrator = Tangerine365\lib\Database\Tangerine365Migrator::getInstance();
                         $responseMigration = $migrator->executeCommand('migrate', ['debug' => $params['debug']]);
 
                     } catch (PDOException $e) {
@@ -1175,7 +1175,7 @@ class InstallAdm extends Model
                     //}
 
                     $this->generateLock();
-                    recursiveRmdir(FormaLms\appCore\Template\TwigManager::getCacheDir());
+                    recursiveRmdir(Tangerine365\appCore\Template\TwigManager::getCacheDir());
                     $messages[] = _CLEARTWIG_CACHE_OK;
 
                     $this->cleanSession();
@@ -1204,7 +1204,7 @@ class InstallAdm extends Model
                 break;
 
             case 2:
-                $migrator = FormaLms\lib\Database\FormaMigrator::getInstance();
+                $migrator = Tangerine365\lib\Database\Tangerine365Migrator::getInstance();
                 $responseMigration = $migrator->executeCommand('migrate', ['debug' => $params['debug']]);
 
                 //controllo che le tabelle siano effettivamente presenti
@@ -1316,7 +1316,7 @@ class InstallAdm extends Model
     public
     static function checkDbInstallation(): bool
     {
-        \FormaLms\db\DbConn::getInstance();
+        \Tangerine365\db\DbConn::getInstance();
 
         return (bool)sql_query("SELECT * FROM core_setting");
     }
@@ -1371,7 +1371,7 @@ class InstallAdm extends Model
     public
     function wrapResponse()
     {
-        return FormaLms\lib\Serializer\FormaSerializer::getInstance()->serialize($this->response, 'json');
+        return Tangerine365\lib\Serializer\Tangerine365Serializer::getInstance()->serialize($this->response, 'json');
     }
 
 
@@ -1515,7 +1515,7 @@ class InstallAdm extends Model
             // You never know..
             $qtxt = "UPDATE core_user SET firstname='" . $values['adminName'] . "',
                 lastname='" . $values['adminLastname'] . "',
-                pass='" . \FormaLms\lib\Forma::getAclManager()->encrypt($values['adminPassword']) . "' ";
+                pass='" . \Tangerine365\lib\Tangerine365::getAclManager()->encrypt($values['adminPassword']) . "' ";
             $qtxt .= "WHERE userid='/" . $values['adminUser'] . "'";
             $q = sql_query($qtxt);
         } else { // Let's create the admin user..
@@ -1546,7 +1546,7 @@ class InstallAdm extends Model
             $qtxt = 'INSERT INTO core_user (idst, userid, firstname, lastname, pass, email) ';
             $qtxt .= "VALUES ('" . $user_idst . "', '/" . $values['adminUser'] . "',
                 '" . $values['adminName'] . "', '" . $values['adminLastname'] . "',
-                '" . \FormaLms\lib\Forma::getAclManager()->encrypt($values['adminPassword']) . "', '" . $values['adminEmail'] . "')";
+                '" . \Tangerine365\lib\Tangerine365::getAclManager()->encrypt($values['adminPassword']) . "', '" . $values['adminEmail'] . "')";
             $q = sql_query($qtxt);
         }
 
@@ -1565,7 +1565,7 @@ class InstallAdm extends Model
 
         $values = $this->session->get('setValues') ?? [];
         if (count($values)) {
-            \FormaLms\db\DbConn::getInstance(
+            \Tangerine365\db\DbConn::getInstance(
                 false,
                 [
                     'db_type' => 'mysqli',
@@ -1585,7 +1585,7 @@ class InstallAdm extends Model
         $qtxt = 'INSERT IGNORE INTO core_setting ';
         $qtxt .= ' (param_name, param_value, value_type, max_size, pack, regroup, sequence, param_load, hide_in_modify, extra_info) ';
         $qtxt .= ' VALUES ';
-        $qtxt .= " ('core_version', '" . \FormaLms\lib\Version\VersionChecker::getFileVersion() . "', 'string', 255, '0', 1, 0, 1, 1, '') ";
+        $qtxt .= " ('core_version', '" . \Tangerine365\lib\Version\VersionChecker::getFileVersion() . "', 'string', 255, '0', 1, 0, 1, 1, '') ";
         $q = sql_query($qtxt);
 
         return $q;
@@ -1676,7 +1676,7 @@ class InstallAdm extends Model
         if ($values['useSmtpDatabase'] == 'on') {
 
             if (!count($smtpSettings)) {
-                \FormaLms\db\DbConn::getInstance(
+                \Tangerine365\db\DbConn::getInstance(
                     false,
                     [
                         'db_type' => 'mysqli',
@@ -1766,8 +1766,8 @@ class InstallAdm extends Model
     function installMigrationsTable()
     {
 
-        $migrationSettings = FormaLms\lib\Database\FormaMigrator::getInstance()->getMigrationTableSettings();
-        $connection = \FormaLms\db\DbConn::getInstance();
+        $migrationSettings = Tangerine365\lib\Database\Tangerine365Migrator::getInstance()->getMigrationTableSettings();
+        $connection = \Tangerine365\db\DbConn::getInstance();
         $createQuery = getQuery('InstallAdm', 'getCreateQuery', ['migrationSettings' => $migrationSettings]);
 
         $creationTable = sql_query($createQuery);
@@ -1806,15 +1806,15 @@ class InstallAdm extends Model
     public
     function saveUpgradeVersion()
     {
-        $qtxt = "UPDATE core_setting SET param_value='" . \FormaLms\lib\Version\VersionChecker::getFileVersion() . "' WHERE param_name='core_version'";
+        $qtxt = "UPDATE core_setting SET param_value='" . \Tangerine365\lib\Version\VersionChecker::getFileVersion() . "' WHERE param_name='core_version'";
         $res = sql_query($qtxt);
         if ($res) {
-            \FormaLms\lib\Audit\AuditLog::record('Platform Upgrade', [
+            \Tangerine365\lib\Audit\AuditLog::record('Platform Upgrade', [
                 'summary' => 'Platform upgraded to a new version',
                 'event_type' => 'system.upgraded',
                 'category' => 'system',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('system', null, 'Platform version', ['label' => 'System']),
-                'context' => ['New Version' => (string) \FormaLms\lib\Version\VersionChecker::getFileVersion()],
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('system', null, 'Platform version', ['label' => 'System']),
+                'context' => ['New Version' => (string) \Tangerine365\lib\Version\VersionChecker::getFileVersion()],
             ]);
         }
         return $res ? true : false;
@@ -1863,16 +1863,17 @@ class InstallAdm extends Model
     {
         // ----------- Generating lock file -----------------------------
         // success stays true only when the file is created, as callers already expect
-        $lockFile = _base_ . '/forma.lock';
-        if (file_exists($lockFile)) {
-            return $this->setResponse(false, ['The lock file (forma.lock) already exists in the application root folder.'], 'exists')->wrapResponse();
+        $lockFile = _base_ . '/tangerine365.lock';
+        // an install made before the rename to Tangerine365 already has forma.lock
+        if (file_exists($lockFile) || file_exists(_base_ . '/forma.lock')) {
+            return $this->setResponse(false, ['The lock file (tangerine365.lock) already exists in the application root folder.'], 'exists')->wrapResponse();
         }
 
         if (!@touch($lockFile)) {
-            return $this->setResponse(false, ['Unable to create forma.lock. Check that the web server can write to the application root folder.'], 'error')->wrapResponse();
+            return $this->setResponse(false, ['Unable to create tangerine365.lock. Check that the web server can write to the application root folder.'], 'error')->wrapResponse();
         }
 
-        return $this->setResponse(true, ['forma.lock has been created in the application root folder.'])->wrapResponse();
+        return $this->setResponse(true, ['tangerine365.lock has been created in the application root folder.'])->wrapResponse();
     }
 
 
@@ -1914,7 +1915,7 @@ class InstallAdm extends Model
     {
         header('Content-Description: File Transfer');
         header('Content-Type: text/plain');
-        header('Content-Disposition: attachment; filename=forma.lock');
+        header('Content-Disposition: attachment; filename=tangerine365.lock');
         header('Content-Transfer-Encoding: binary');
         header('Expires: 0');
         header('Cache-Control: must-revalidate');
@@ -1964,7 +1965,7 @@ class InstallAdm extends Model
             $this->saveTmpConfig();
         }
 
-        $migrator = FormaLms\lib\Database\FormaMigrator::getInstance();
+        $migrator = Tangerine365\lib\Database\Tangerine365Migrator::getInstance();
         if (array_key_exists('upgrade', $params) && (int)$params['upgrade']) {
             $this->installMigrationsTable();
         }

@@ -11,13 +11,13 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /*
  * @version  $Id:  $
  */
 // ----------------------------------------------------------------------------
-if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
     exit("You can't access");
 }
 
@@ -29,7 +29,7 @@ function classEventMain()
 
     $out = &$GLOBALS['page'];
     $out->setWorkingZone('content');
-    $lang = FormaLanguage::createInstance('classevent', 'lms');
+    $lang = Tangerine365Language::createInstance('classevent', 'lms');
 
     $back_ui_url = 'index.php?modname=classevent&amp;op=main';
 
@@ -64,7 +64,7 @@ function classEventMain()
     $GLOBALS['page']->add('<script type="text/javascript">'
      //.' setup_url(\''.$GLOBALS['where_lms_relative'].'/modules/calendar/ajax.calendar.php?\',\'lms_classroom\',\'lms_classroom\'); '
      . ' setup_url(\'' . $GLOBALS['where_lms_relative'] . '/ajax.server.php?mn=calendar&\',\'lms_classroom\',\'lms_classroom\'); '
-     . ' setup_mode("edit",' . $permissions . ',"' . \FormaLms\lib\FormaUser::getCurrentUser()->getUserId() . '"); '
+     . ' setup_mode("edit",' . $permissions . ',"' . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserId() . '"); '
      . '</script>', 'page_head');
 
     $width = '90%';
@@ -96,7 +96,7 @@ function addeditClassEvent($id = 0)
 
     $out = &$GLOBALS['page'];
     $out->setWorkingZone('content');
-    $lang = FormaLanguage::createInstance('classevent', 'lms');
+    $lang = Tangerine365Language::createInstance('classevent', 'lms');
 
     require_once _base_ . '/lib/lib.form.php';
     $form = new Form();
@@ -170,14 +170,14 @@ function deleteClassEvent()
 
     $out = &$GLOBALS['page'];
     $out->setWorkingZone('content');
-    $lang = FormaLanguage::createInstance('classevent', 'lms');
+    $lang = Tangerine365Language::createInstance('classevent', 'lms');
     $clm = new ClassEventManager();
 
     $back_url = 'index.php?modname=classevent&op=main';
 
     if (isset($_POST['undo'])) {
         Util::jump_to($back_url);
-    } elseif (FormaLms\lib\Get::req('conf_del', DOTY_INT, 0) == 1) {
+    } elseif (Tangerine365\lib\Get::req('conf_del', DOTY_INT, 0) == 1) {
         $clm->deleteClassEvent($_POST['id']);
 
         Util::jump_to($back_url);

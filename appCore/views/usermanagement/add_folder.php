@@ -12,7 +12,7 @@
  */
 
 $body = '';
-$languages = \FormaLms\lib\Forma::langManager()->getAllLanguages(true); //getAllLangCode();
+$languages = \Tangerine365\lib\Tangerine365::langManager()->getAllLanguages(true); //getAllLangCode();
 $std_lang = Lang::get();
 
 $body .= Form::openForm('addfolder_form', 'ajax.adm_server.php?r=' . $this->link . '/createfolder');

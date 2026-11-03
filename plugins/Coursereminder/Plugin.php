@@ -11,7 +11,7 @@
 namespace Plugin\Coursereminder;
 
 
-class Plugin extends \FormaPlugin
+class Plugin extends \Tangerine365Plugin
 {
     public static function getModule() {
         return "coursereminder";
@@ -19,7 +19,7 @@ class Plugin extends \FormaPlugin
 
     public static function install()
     {
-        $acl_manager = \FormaLms\lib\Forma::getAclManager();
+        $acl_manager = \Tangerine365\lib\Tangerine365::getAclManager();
 
         $permission_admin = [$acl_manager->getGroupST(ADMIN_GROUP_ADMIN)];
         $permission_godadmin = [$acl_manager->getGroupST(ADMIN_GROUP_GODADMIN)];
@@ -58,7 +58,7 @@ class Plugin extends \FormaPlugin
     }
 
     public static function installReminderTemplate(){
-        require_once \FormaLms\lib\Forma::inc(_plugins_ . '/Coursereminder/Features/appLms/admin/models/CoursereminderAlms.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_plugins_ . '/Coursereminder/Features/appLms/admin/models/CoursereminderAlms.php');
 
         $reminders = [
             [
@@ -85,7 +85,7 @@ class Plugin extends \FormaPlugin
     }
 
     public static function installReminderIntevral(){
-        require_once \FormaLms\lib\Forma::inc(_plugins_ . '/Coursereminder/Features/appLms/admin/models/CoursereminderAlms.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_plugins_ . '/Coursereminder/Features/appLms/admin/models/CoursereminderAlms.php');
         $reminderTypes = ['course_login', 'course_start', 'course_end'];
         $model = new \CoursereminderAlms();
         foreach($reminderTypes as $reminderType){

@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once _adm_ . '/class/class.fieldmap.php';
 
@@ -24,7 +24,7 @@ class FieldMapChistory extends FieldMap
      */
     public function __construct()
     {
-        $this->lang = FormaLanguage::createInstance('company', 'crm');
+        $this->lang = Tangerine365Language::createInstance('company', 'crm');
 
         parent::__construct();
     }

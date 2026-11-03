@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-require_once \FormaLms\lib\Forma::inc(_lib_ . '/Helpers/Filters/FilterManager.php');
+require_once \Tangerine365\lib\Tangerine365::inc(_lib_ . '/Helpers/Filters/FilterManager.php');
 
 class FilterCourseManager extends FilterManager
 {

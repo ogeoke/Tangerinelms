@@ -2,7 +2,7 @@
 
 namespace Plugin\KnowledgeAssistant;
 
-class Plugin extends \FormaPlugin
+class Plugin extends \Tangerine365Plugin
 {
     /** Administrator Profile permissions, all enforced by KnowledgeassistantAdmController. */
     public const ADMIN_PERMISSIONS = ['view', 'manage_settings', 'rebuild_index', 'view_analytics', 'manage_conversations', 'delete_conversations'];
@@ -105,7 +105,7 @@ class Plugin extends \FormaPlugin
 
     private static function registerMenusAndRoles(): void
     {
-        $acl = \FormaLms\lib\Forma::getAclManager();
+        $acl = \Tangerine365\lib\Tangerine365::getAclManager();
         self::addMenu(
             ['name' => '_KNOWLEDGE_ASSISTANT', 'idParent' => 3, 'ofPlatform' => 'framework'],
             ['moduleName' => 'knowledgeassistant', 'defaultName' => '_KNOWLEDGE_ASSISTANT', 'associatedToken' => 'view', 'mvcPath' => 'adm/knowledgeassistant/show', 'ofPlatform' => 'framework'],

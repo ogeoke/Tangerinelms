@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class MarketplaceAlms extends Model
 {
@@ -30,7 +30,7 @@ class MarketplaceAlms extends Model
     $this->endpoint = $config['endpoint'] ?? '';
     $this->siteID   = $config['siteID'] ?? '';
     $this->siteKey  = $config['siteKey'] ?? '';
-    $this->db = \FormaLms\db\DbConn::getInstance();
+    $this->db = \Tangerine365\db\DbConn::getInstance();
   }
 
   private function generateToken()

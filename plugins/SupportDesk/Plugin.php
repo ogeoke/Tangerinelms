@@ -11,11 +11,11 @@
 
 namespace Plugin\SupportDesk;
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once dirname(__FILE__) . '/lib/TicketAuditLogger.php';
 
-class Plugin extends \FormaPlugin
+class Plugin extends \Tangerine365Plugin
 {
     /**
      * Administrator Profile permissions, enforced by SupportdeskAlmsController:
@@ -29,7 +29,7 @@ class Plugin extends \FormaPlugin
     private const LEGACY_PERMISSIONS = ['view', 'add', 'reply'];
 
     public static function install(){
-        $acl_manager = \FormaLms\lib\Forma::getAclManager();
+        $acl_manager = \Tangerine365\lib\Tangerine365::getAclManager();
 
         parent::addSetting('supportdesk_supportmail', 'string', 255, 'info@tangerine365.com');
         parent::addSetting('supportdesk_supportaltmail', 'string', 255, 'info@zercomsystems.com');

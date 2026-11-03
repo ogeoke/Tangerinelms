@@ -2,7 +2,7 @@
     // Administrator Profile permissions (see SupportdeskAlmsController::can()).
     $canMod = checkPerm('manage_tickets', true, 'supportdesk', 'lms');
     $canDel = checkPerm('del', true, 'supportdesk', 'lms');
-    $uploadDir =FormaLms\lib\Get::abs_path('') . str_replace('\\', '/', _folder_files_ . '/' . _folder_files_app_ . '/tickets/' . $ticket['ticket_id'] . '/');
+    $uploadDir =Tangerine365\lib\Get::abs_path('') . str_replace('\\', '/', _folder_files_ . '/' . _folder_files_app_ . '/tickets/' . $ticket['ticket_id'] . '/');
     $absUploadDir = str_replace('\\', '/', _files_app_ . '/tickets/' . $ticket['ticket_id']);
 
     if (!function_exists('sdFormatFileSize')) {

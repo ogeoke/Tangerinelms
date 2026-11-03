@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class CompetenceselectorWidget extends Widget
 {
@@ -34,10 +34,10 @@ class CompetenceselectorWidget extends Widget
         require_once _base_ . '/lib/lib.json.php';
         $this->json = new Services_JSON();
 
-        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/lib/lib.elem_selector.js', true, true);
-        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/lib/js_utils.js', true, true);
+        Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/lib/lib.elem_selector.js', true, true);
+        Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/lib/js_utils.js', true, true);
 
-        //$js_path = FormaLms\lib\Get::rel_path('base').'/widget/competenceselector/';
+        //$js_path = Tangerine365\lib\Get::rel_path('base').'/widget/competenceselector/';
         //Util::get_js($js_path.'competenceselector.js', true, true);
     }
 

@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden');
 
 class FunctionalrolesAdmController extends AdmController
 {
@@ -76,8 +76,8 @@ class FunctionalrolesAdmController extends AdmController
 
         //tabview widget, used in role and group editing
         Yuilib::load('tabview');
-        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/lib/js_utils.js', true, true);
-        Util::get_js(FormaLms\lib\Get::rel_path('adm') . '/views/functionalroles/functionalroles.js', true, true);
+        Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/lib/js_utils.js', true, true);
+        Util::get_js(Tangerine365\lib\Get::rel_path('adm') . '/views/functionalroles/functionalroles.js', true, true);
 
         Util::get_css('base-folder-tree.css', false, true);
 
@@ -92,13 +92,13 @@ class FunctionalrolesAdmController extends AdmController
     public function gettabledataTask()
     {
         //read from input and prepare filter and pagination variables
-        $startIndex = FormaLms\lib\Get::req('startIndex', DOTY_INT, 0);
-        $results = FormaLms\lib\Get::req('results', DOTY_INT, FormaLms\lib\Get::sett('visuItem', 25));
-        $rowsPerPage = FormaLms\lib\Get::req('rowsPerPage', DOTY_INT, $results);
-        $sort = FormaLms\lib\Get::req('sort', DOTY_STRING, '');
-        $dir = FormaLms\lib\Get::req('dir', DOTY_STRING, 'asc');
-        $filter_text = FormaLms\lib\Get::req('filter_text', DOTY_STRING, '');
-        $id_group = FormaLms\lib\Get::req('id_group', DOTY_INT, 0);
+        $startIndex = Tangerine365\lib\Get::req('startIndex', DOTY_INT, 0);
+        $results = Tangerine365\lib\Get::req('results', DOTY_INT, Tangerine365\lib\Get::sett('visuItem', 25));
+        $rowsPerPage = Tangerine365\lib\Get::req('rowsPerPage', DOTY_INT, $results);
+        $sort = Tangerine365\lib\Get::req('sort', DOTY_STRING, '');
+        $dir = Tangerine365\lib\Get::req('dir', DOTY_STRING, 'asc');
+        $filter_text = Tangerine365\lib\Get::req('filter_text', DOTY_STRING, '');
+        $id_group = Tangerine365\lib\Get::req('id_group', DOTY_INT, 0);
 
         $searchFilter = [
             'text' => $filter_text,
@@ -179,12 +179,12 @@ class FunctionalrolesAdmController extends AdmController
     public function getgrouptabledataTask()
     {
         //read from input and prepare filter and pagination variables
-        $startIndex = FormaLms\lib\Get::req('startIndex', DOTY_INT, 0);
-        $results = FormaLms\lib\Get::req('results', DOTY_INT, FormaLms\lib\Get::sett('visuItem', 25));
-        $rowsPerPage = FormaLms\lib\Get::req('rowsPerPage', DOTY_INT, $results);
-        $sort = FormaLms\lib\Get::req('sort', DOTY_STRING, '');
-        $dir = FormaLms\lib\Get::req('dir', DOTY_STRING, 'asc');
-        $filter_text = FormaLms\lib\Get::req('filter_text', DOTY_STRING, '');
+        $startIndex = Tangerine365\lib\Get::req('startIndex', DOTY_INT, 0);
+        $results = Tangerine365\lib\Get::req('results', DOTY_INT, Tangerine365\lib\Get::sett('visuItem', 25));
+        $rowsPerPage = Tangerine365\lib\Get::req('rowsPerPage', DOTY_INT, $results);
+        $sort = Tangerine365\lib\Get::req('sort', DOTY_STRING, '');
+        $dir = Tangerine365\lib\Get::req('dir', DOTY_STRING, 'asc');
+        $filter_text = Tangerine365\lib\Get::req('filter_text', DOTY_STRING, '');
 
         $searchFilter = ['text' => $filter_text];
 
@@ -270,7 +270,7 @@ class FunctionalrolesAdmController extends AdmController
             return;
         }
 
-        $id_fncrole = FormaLms\lib\Get::req('id', DOTY_INT, -1);
+        $id_fncrole = Tangerine365\lib\Get::req('id', DOTY_INT, -1);
         if ($id_fncrole <= 0) {
             $output = [
                 'success' => false,
@@ -320,7 +320,7 @@ class FunctionalrolesAdmController extends AdmController
             return;
         }
 
-        $id_group = FormaLms\lib\Get::req('id', DOTY_INT, -1);
+        $id_group = Tangerine365\lib\Get::req('id', DOTY_INT, -1);
         if ($id_group <= 0) {
             $output = [
                 'success' => false,
@@ -353,18 +353,18 @@ class FunctionalrolesAdmController extends AdmController
         }
 
         //set up the data to insert into DB
-        $id_group = FormaLms\lib\Get::req('id_group', DOTY_INT, 0);
+        $id_group = Tangerine365\lib\Get::req('id_group', DOTY_INT, 0);
         if ($id_group < 0) {
             $id_group = 0;
         }
-        $names = FormaLms\lib\Get::req('name', DOTY_MIXED, []);
-        $descriptions = FormaLms\lib\Get::req('description', DOTY_MIXED, []);
+        $names = Tangerine365\lib\Get::req('name', DOTY_MIXED, []);
+        $descriptions = Tangerine365\lib\Get::req('description', DOTY_MIXED, []);
         $langs = [];
 
         //validate inputs
         if (is_array($names)) {
             //prepare langs array
-            $lang_codes = \FormaLms\lib\Forma::langManager()->getAllLangcode();
+            $lang_codes = \Tangerine365\lib\Tangerine365::langManager()->getAllLangcode();
             foreach ($lang_codes as $lang_code) {
                 $langs[$lang_code] = [
                     'name' => (isset($names[$lang_code]) ? $names[$lang_code] : ''),
@@ -407,14 +407,14 @@ class FunctionalrolesAdmController extends AdmController
         }
 
         //set up the data to insert into DB
-        $names = FormaLms\lib\Get::req('name', DOTY_MIXED, []);
-        $descriptions = FormaLms\lib\Get::req('description', DOTY_MIXED, []);
+        $names = Tangerine365\lib\Get::req('name', DOTY_MIXED, []);
+        $descriptions = Tangerine365\lib\Get::req('description', DOTY_MIXED, []);
         $langs = [];
 
         //validate inputs
         if (is_array($names)) {
             //prepare langs array
-            $lang_codes = \FormaLms\lib\Forma::langManager()->getAllLangcode();
+            $lang_codes = \Tangerine365\lib\Tangerine365::langManager()->getAllLangcode();
             foreach ($lang_codes as $lang_code) {
                 $langs[$lang_code] = [
                     'name' => (isset($names[$lang_code]) ? $names[$lang_code] : ''),
@@ -465,7 +465,7 @@ class FunctionalrolesAdmController extends AdmController
         }
 
         //read inputs
-        $id_fncrole = FormaLms\lib\Get::req('id_fncrole', DOTY_INT, -1);
+        $id_fncrole = Tangerine365\lib\Get::req('id_fncrole', DOTY_INT, -1);
         if ($id_fncrole <= 0) {
             $output = [
                 'success' => false,
@@ -476,12 +476,12 @@ class FunctionalrolesAdmController extends AdmController
             return;
         }
 
-        $id_group = FormaLms\lib\Get::req('id_group', DOTY_INT, 0);
-        $_lang_name = FormaLms\lib\Get::req('name', DOTY_MIXED, []);
-        $_lang_desc = FormaLms\lib\Get::req('description', DOTY_MIXED, []);
+        $id_group = Tangerine365\lib\Get::req('id_group', DOTY_INT, 0);
+        $_lang_name = Tangerine365\lib\Get::req('name', DOTY_MIXED, []);
+        $_lang_desc = Tangerine365\lib\Get::req('description', DOTY_MIXED, []);
 
         $_arr_langs = [];
-        $arr = \FormaLms\lib\Forma::langManager()->getAllLangcode();
+        $arr = \Tangerine365\lib\Tangerine365::langManager()->getAllLangcode();
         foreach ($arr as $lang_code) {
             $_arr_langs[$lang_code] = [
                 'name' => (isset($_lang_name[$lang_code]) ? $_lang_name[$lang_code] : ''),
@@ -535,7 +535,7 @@ class FunctionalrolesAdmController extends AdmController
         }
 
         //read inputs
-        $id_group = FormaLms\lib\Get::req('id_group', DOTY_INT, -1);
+        $id_group = Tangerine365\lib\Get::req('id_group', DOTY_INT, -1);
         if ($id_group <= 0) {
             $output = [
                 'success' => false,
@@ -546,11 +546,11 @@ class FunctionalrolesAdmController extends AdmController
             return;
         }
 
-        $_lang_name = FormaLms\lib\Get::req('name', DOTY_MIXED, []);
-        $_lang_desc = FormaLms\lib\Get::req('description', DOTY_MIXED, []);
+        $_lang_name = Tangerine365\lib\Get::req('name', DOTY_MIXED, []);
+        $_lang_desc = Tangerine365\lib\Get::req('description', DOTY_MIXED, []);
 
         $_arr_langs = [];
-        $arr = \FormaLms\lib\Forma::langManager()->getAllLangcode();
+        $arr = \Tangerine365\lib\Tangerine365::langManager()->getAllLangcode();
         foreach ($arr as $lang_code) {
             $_arr_langs[$lang_code] = [
                 'name' => (isset($_lang_name[$lang_code]) ? $_lang_name[$lang_code] : ''),
@@ -599,7 +599,7 @@ class FunctionalrolesAdmController extends AdmController
             return;
         }
 
-        $id_fncrole = FormaLms\lib\Get::req('id', DOTY_INT, -1);
+        $id_fncrole = Tangerine365\lib\Get::req('id', DOTY_INT, -1);
         if ($id_fncrole <= 0) {
             $output = [
                 'success' => false,
@@ -644,7 +644,7 @@ class FunctionalrolesAdmController extends AdmController
             return;
         }
 
-        $id_group = FormaLms\lib\Get::req('id', DOTY_INT, -1);
+        $id_group = Tangerine365\lib\Get::req('id', DOTY_INT, -1);
         if ($id_group <= 0) {
             $output = [
                 'success' => false,
@@ -684,7 +684,7 @@ class FunctionalrolesAdmController extends AdmController
     {
         $back_url = 'index.php?r=adm/functionalroles/show';
 
-        $id_fncrole = FormaLms\lib\Get::req('id', DOTY_INT, -1);
+        $id_fncrole = Tangerine365\lib\Get::req('id', DOTY_INT, -1);
         if ($id_fncrole <= 0) {
             $this->render('invalid', [
                 'message' => $this->_getErrorMessage('invalid fncrole'),
@@ -699,7 +699,7 @@ class FunctionalrolesAdmController extends AdmController
             Lang::t('_USERS', 'fncroles') . ': <b>' . $this->model->getFunctionalRoleName($id_fncrole) . '</b>',
         ];
 
-        $result = FormaLms\lib\Get::req('res', DOTY_ALPHANUM, '');
+        $result = Tangerine365\lib\Get::req('res', DOTY_ALPHANUM, '');
         $result_message = '';
         switch ($result) {
             case 'ok_': $result_message = UIFeedback::info(Lang::t('_RESULT_USERS_OK', 'fncroles'), true); break;
@@ -719,7 +719,7 @@ class FunctionalrolesAdmController extends AdmController
     {
         $back_url = 'index.php?r=adm/functionalroles/show';
 
-        $id_fncrole = FormaLms\lib\Get::req('id', DOTY_INT, -1);
+        $id_fncrole = Tangerine365\lib\Get::req('id', DOTY_INT, -1);
         if ($id_fncrole <= 0) {
             $this->render('invalid', [
                 'message' => $this->_getErrorMessage('invalid fncrole'),
@@ -734,7 +734,7 @@ class FunctionalrolesAdmController extends AdmController
             Lang::t('_COMPETENCES', 'fncroles') . ': ' . $this->model->getFunctionalRoleName($id_fncrole),
         ];
 
-        $result = FormaLms\lib\Get::req('res', DOTY_ALPHANUM, '');
+        $result = Tangerine365\lib\Get::req('res', DOTY_ALPHANUM, '');
         $result_message = '';
         switch ($result) {
             case 'ok_competences': $result_message = UIFeedback::info(Lang::t('_OPERATION_SUCCESSFUL', 'fncroles'), true); break;
@@ -754,10 +754,10 @@ class FunctionalrolesAdmController extends AdmController
     public function selectallusers()
     {
         //read from input and prepare filter and pagination variables
-        $id_fncrole = FormaLms\lib\Get::req('id_fncrole', DOTY_INT, -1);
+        $id_fncrole = Tangerine365\lib\Get::req('id_fncrole', DOTY_INT, -1);
         //TO DO: if $id_fncrole <= 0 ...
 
-        $filter_text = FormaLms\lib\Get::req('filter_text', DOTY_STRING, '');
+        $filter_text = Tangerine365\lib\Get::req('filter_text', DOTY_STRING, '');
         $searchFilter = [
             'text' => $filter_text,
         ];
@@ -768,7 +768,7 @@ class FunctionalrolesAdmController extends AdmController
 
     public function getusertabledataTask()
     {
-        $op = FormaLms\lib\Get::req('op', DOTY_MIXED, false);
+        $op = Tangerine365\lib\Get::req('op', DOTY_MIXED, false);
         switch ($op) {
             case 'selectall':
                 $this->selectallusers();
@@ -778,15 +778,15 @@ class FunctionalrolesAdmController extends AdmController
         }
 
         //read from input and prepare filter and pagination variables
-        $id_fncrole = FormaLms\lib\Get::req('id_fncrole', DOTY_INT, -1);
+        $id_fncrole = Tangerine365\lib\Get::req('id_fncrole', DOTY_INT, -1);
         //TO DO: if $id_fncrole <= 0 ...
 
-        $startIndex = FormaLms\lib\Get::req('startIndex', DOTY_INT, 0);
-        $results = FormaLms\lib\Get::req('results', DOTY_INT, FormaLms\lib\Get::sett('visuItem', 25));
-        $rowsPerPage = FormaLms\lib\Get::req('rowsPerPage', DOTY_INT, $results);
-        $sort = FormaLms\lib\Get::req('sort', DOTY_STRING, '');
-        $dir = FormaLms\lib\Get::req('dir', DOTY_STRING, 'asc');
-        $filter_text = FormaLms\lib\Get::req('filter_text', DOTY_STRING, '');
+        $startIndex = Tangerine365\lib\Get::req('startIndex', DOTY_INT, 0);
+        $results = Tangerine365\lib\Get::req('results', DOTY_INT, Tangerine365\lib\Get::sett('visuItem', 25));
+        $rowsPerPage = Tangerine365\lib\Get::req('rowsPerPage', DOTY_INT, $results);
+        $sort = Tangerine365\lib\Get::req('sort', DOTY_STRING, '');
+        $dir = Tangerine365\lib\Get::req('dir', DOTY_STRING, 'asc');
+        $filter_text = Tangerine365\lib\Get::req('filter_text', DOTY_STRING, '');
 
         $searchFilter = [
             'text' => $filter_text,
@@ -814,7 +814,7 @@ class FunctionalrolesAdmController extends AdmController
         $list = $this->model->getManageUsersList($id_fncrole, $pagination, $searchFilter);
 
         //prepare the data for sending
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $output_results = [];
         if (is_array($list) && count($list) > 0) {
             foreach ($list as $idst => $record) {
@@ -846,15 +846,15 @@ class FunctionalrolesAdmController extends AdmController
     public function getcompetencetabledataTask()
     {
         //read from input and prepare filter and pagination variables
-        $id_fncrole = FormaLms\lib\Get::req('id_fncrole', DOTY_INT, -1);
+        $id_fncrole = Tangerine365\lib\Get::req('id_fncrole', DOTY_INT, -1);
         //TO DO: if $id_fncrole <= 0 ...
 
-        $startIndex = FormaLms\lib\Get::req('startIndex', DOTY_INT, 0);
-        $results = FormaLms\lib\Get::req('results', DOTY_INT, FormaLms\lib\Get::sett('visuItem', 25));
-        $rowsPerPage = FormaLms\lib\Get::req('rowsPerPage', DOTY_INT, $results);
-        $sort = FormaLms\lib\Get::req('sort', DOTY_STRING, '');
-        $dir = FormaLms\lib\Get::req('dir', DOTY_STRING, 'asc');
-        $filter_text = FormaLms\lib\Get::req('filter_text', DOTY_STRING, '');
+        $startIndex = Tangerine365\lib\Get::req('startIndex', DOTY_INT, 0);
+        $results = Tangerine365\lib\Get::req('results', DOTY_INT, Tangerine365\lib\Get::sett('visuItem', 25));
+        $rowsPerPage = Tangerine365\lib\Get::req('rowsPerPage', DOTY_INT, $results);
+        $sort = Tangerine365\lib\Get::req('sort', DOTY_STRING, '');
+        $dir = Tangerine365\lib\Get::req('dir', DOTY_STRING, 'asc');
+        $filter_text = Tangerine365\lib\Get::req('filter_text', DOTY_STRING, '');
 
         $searchFilter = [
             'text' => $filter_text,
@@ -933,7 +933,7 @@ class FunctionalrolesAdmController extends AdmController
         }
 
         //read inputs
-        $id_fncrole = FormaLms\lib\Get::req('id_fncrole', DOTY_INT, -1);
+        $id_fncrole = Tangerine365\lib\Get::req('id_fncrole', DOTY_INT, -1);
         if ($id_fncrole <= 0) {
             $this->render('invalid', [
                 'message' => $this->_getErrorMessage('invalid fncrole'),
@@ -964,7 +964,7 @@ class FunctionalrolesAdmController extends AdmController
         } elseif (isset($_POST['okselector'])) {
             //--- SAVE: users selection has been done --------------------------------
 
-            $acl_man = \FormaLms\lib\Forma::getAclManager();
+            $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
             $user_selector = new UserSelector();
             $selection = $user_selector->getSelection();
 
@@ -998,18 +998,18 @@ class FunctionalrolesAdmController extends AdmController
             //$user_select->show_orgchart_simple_selector = TRUE;
 
             //filter selectable user by sub-admin permission
-            $acl_man = \FormaLms\lib\Forma::getAclManager();
+            $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
             $user_selector->setUserFilter('exclude', [$acl_man->getAnonymousId()]);
-            if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
+            if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
                 require_once _base_ . '/lib/lib.preference.php';
                 $adminManager = new AdminPreference();
-                $admin_tree = $adminManager->getAdminTree(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
+                $admin_tree = $adminManager->getAdminTree(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
                 $admin_users = $acl_man->getAllUsersFromIdst($admin_tree);
                 $user_selector->setUserFilter('user', $admin_users);
                 $user_selector->setUserFilter('group', $admin_tree);
             }
 
-            if (FormaLms\lib\Get::req('is_updating', DOTY_INT, false)) {
+            if (Tangerine365\lib\Get::req('is_updating', DOTY_INT, false)) {
                 //...
             } else {
                 //set initial selection
@@ -1043,7 +1043,7 @@ class FunctionalrolesAdmController extends AdmController
         }
 
         //read inputs
-        $id_fncrole = FormaLms\lib\Get::req('id_fncrole', DOTY_INT, -1);
+        $id_fncrole = Tangerine365\lib\Get::req('id_fncrole', DOTY_INT, -1);
         if ($id_fncrole <= 0) {
             $this->render('invalid', [
                 'message' => $this->_getErrorMessage('invalid fncrole'),
@@ -1058,13 +1058,13 @@ class FunctionalrolesAdmController extends AdmController
         $jump_url = 'index.php?r=adm/functionalroles/sel_competences&id_fncrole=' . (int) $id_fncrole;
 
         //selector commands
-        $save = FormaLms\lib\Get::req('save', DOTY_MIXED, false);
-        $undo = FormaLms\lib\Get::req('undo', DOTY_MIXED, false);
+        $save = Tangerine365\lib\Get::req('save', DOTY_MIXED, false);
+        $undo = Tangerine365\lib\Get::req('undo', DOTY_MIXED, false);
 
         if ($undo !== false) {
             Util::jump_to($back_url);
         } elseif ($save !== false) {
-            $selection = FormaLms\lib\Get::req('competences_selection', DOTY_MIXED, []);
+            $selection = Tangerine365\lib\Get::req('competences_selection', DOTY_MIXED, []);
             $selection_str = (is_array($selection) && isset($selection['fncroles_competences_selector']) ? $selection['fncroles_competences_selector'] : '');
             $competences_selected = $selection_str != '' ? explode(',', $selection_str) : [];
             $competences_existent = $this->model->getCompetences($id_fncrole);
@@ -1107,8 +1107,8 @@ class FunctionalrolesAdmController extends AdmController
             return;
         }
 
-        $id_fncrole = FormaLms\lib\Get::req('id_fncrole', DOTY_INT, -1);
-        $id_user = FormaLms\lib\Get::req('id_user', DOTY_INT, -1);
+        $id_fncrole = Tangerine365\lib\Get::req('id_fncrole', DOTY_INT, -1);
+        $id_user = Tangerine365\lib\Get::req('id_user', DOTY_INT, -1);
         $output = ['success' => false];
         if ($id_fncrole <= 0) {
             $output['message'] = $this->_getErrorMessage('invalid fncrole');
@@ -1140,7 +1140,7 @@ class FunctionalrolesAdmController extends AdmController
             return;
         }
 
-        $id_fncrole = FormaLms\lib\Get::req('id_fncrole', DOTY_INT, -1);
+        $id_fncrole = Tangerine365\lib\Get::req('id_fncrole', DOTY_INT, -1);
         if ($id_fncrole <= 0) {
             $output['message'] = $this->_getErrorMessage('invalid fncrole');
             echo $this->json->encode($output);
@@ -1148,7 +1148,7 @@ class FunctionalrolesAdmController extends AdmController
             return;
         }
 
-        $users_str = FormaLms\lib\Get::req('users', DOTY_STRING, '');
+        $users_str = Tangerine365\lib\Get::req('users', DOTY_STRING, '');
         if (!$users_str) {
             $output = ['success' => false, 'message' => $this->_getErrorMessage('invalid input')];
             echo $this->json->encode($output);
@@ -1189,8 +1189,8 @@ class FunctionalrolesAdmController extends AdmController
             return;
         }
 
-        $id_fncrole = FormaLms\lib\Get::req('id_fncrole', DOTY_INT, -1);
-        $id_competence = FormaLms\lib\Get::req('id_competence', DOTY_INT, -1);
+        $id_fncrole = Tangerine365\lib\Get::req('id_fncrole', DOTY_INT, -1);
+        $id_competence = Tangerine365\lib\Get::req('id_competence', DOTY_INT, -1);
         $output = ['success' => false];
         if ($id_fncrole <= 0) {
             $output['message'] = $this->_getErrorMessage('invalid fncrole');
@@ -1217,7 +1217,7 @@ class FunctionalrolesAdmController extends AdmController
         $base_url = 'index.php?r=adm/functionalroles/show';
 
         //read inputs
-        $id_fncrole = FormaLms\lib\Get::req('id_fncrole', DOTY_INT, -1);
+        $id_fncrole = Tangerine365\lib\Get::req('id_fncrole', DOTY_INT, -1);
         if ($id_fncrole <= 0) {
             $this->render('invalid', [
                 'message' => $this->_getErrorMessage('invalid fncrole'),
@@ -1315,7 +1315,7 @@ class FunctionalrolesAdmController extends AdmController
         $base_url = 'index.php?r=adm/functionalroles/show';
 
         //read inputs
-        $id_fncrole = FormaLms\lib\Get::req('id_fncrole', DOTY_INT, -1);
+        $id_fncrole = Tangerine365\lib\Get::req('id_fncrole', DOTY_INT, -1);
         if ($id_fncrole <= 0) {
             $this->render('invalid', [
                 'message' => $this->_getErrorMessage('invalid fncrole'),
@@ -1325,8 +1325,8 @@ class FunctionalrolesAdmController extends AdmController
             return;
         }
 
-        $save = FormaLms\lib\Get::req('save', DOTY_MIXED, false);
-        $undo = FormaLms\lib\Get::req('undo', DOTY_MIXED, false);
+        $save = Tangerine365\lib\Get::req('save', DOTY_MIXED, false);
+        $undo = Tangerine365\lib\Get::req('undo', DOTY_MIXED, false);
 
         //navigation urls
         $back_url = 'index.php?r=adm/functionalroles/man_competences&id=' . (int) $id_fncrole;
@@ -1334,7 +1334,7 @@ class FunctionalrolesAdmController extends AdmController
             Util::jump_to($back_url);
         }
 
-        $properties = FormaLms\lib\Get::req('properties', DOTY_MIXED, false);
+        $properties = Tangerine365\lib\Get::req('properties', DOTY_MIXED, false);
         if ($properties === false || empty($properties)) {
             $this->render('invalid', [
                 'message' => $this->_getErrorMessage('invalid input'),
@@ -1355,13 +1355,13 @@ class FunctionalrolesAdmController extends AdmController
             }
         }
 
-        \FormaLms\lib\Audit\AuditLog::record('Role Competence Properties Update', [
+        \Tangerine365\lib\Audit\AuditLog::record('Role Competence Properties Update', [
             'summary' => 'Competence score/expiration properties of a functional role updated',
             'event_type' => 'functional_role.updated',
             'category' => 'competence',
-            'resource' => \FormaLms\lib\Audit\AuditLog::resource('functional_role', $id_fncrole, $this->model->getFunctionalRoleName($id_fncrole), ['label' => 'Functional Role']),
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('functional_role', $id_fncrole, $this->model->getFunctionalRoleName($id_fncrole), ['label' => 'Functional Role']),
             'context' => ['Competences Updated' => $count, 'Competences Submitted' => count($properties)],
-            'result' => $count > 0 ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+            'result' => $count > 0 ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
         ]);
 
         Util::jump_to($back_url . '&res=' . ($count > 0 ? 'ok_competences' : 'err_competences'));
@@ -1370,7 +1370,7 @@ class FunctionalrolesAdmController extends AdmController
     //courses details for competences
     public function show_coursesTask()
     {
-        $id_fncrole = FormaLms\lib\Get::req('id', DOTY_INT, -1);
+        $id_fncrole = Tangerine365\lib\Get::req('id', DOTY_INT, -1);
         if ($id_fncrole <= 0) {
             $this->render('invalid', [
                 'message' => Lang::t('_INVALID_FNCROLE', 'fncroles'),
@@ -1408,7 +1408,7 @@ class FunctionalrolesAdmController extends AdmController
     {
         $back_url = 'index.php?r=adm/functionalroles/show';
 
-        $id_fncrole = FormaLms\lib\Get::req('id', DOTY_INT, -1);
+        $id_fncrole = Tangerine365\lib\Get::req('id', DOTY_INT, -1);
         if ($id_fncrole <= 0) {
             $this->render('invalid', [
                 'message' => $this->_getErrorMessage('invalid fncrole'),
@@ -1423,7 +1423,7 @@ class FunctionalrolesAdmController extends AdmController
             Lang::t('_GAP_ANALYSIS', 'fncroles') . ': ' . $this->model->getFunctionalRoleName($id_fncrole),
         ];
 
-        $result = FormaLms\lib\Get::req('res', DOTY_ALPHANUM, '');
+        $result = Tangerine365\lib\Get::req('res', DOTY_ALPHANUM, '');
         $result_message = '';
         /*
                 switch ($result) {
@@ -1449,7 +1449,7 @@ class FunctionalrolesAdmController extends AdmController
             'level' => Lang::t('_LEVEL', 'standard'),
         ];
         $f_list = $f_list + $fields;
-        $f_selected = $this->json->decode(\FormaLms\lib\FormaUser::getCurrentUser()->getPreference('ui.directory.custom_columns'));
+        $f_selected = $this->json->decode(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getPreference('ui.directory.custom_columns'));
         if ($f_selected == false) {
             $f_selected = ['email', 'lastenter', 'register_date'];
         }
@@ -1480,17 +1480,17 @@ class FunctionalrolesAdmController extends AdmController
     public function getgaptabledataTask()
     {
         //read from input and prepare filter and pagination variables
-        $id_fncrole = FormaLms\lib\Get::req('id_fncrole', DOTY_INT, -1);
+        $id_fncrole = Tangerine365\lib\Get::req('id_fncrole', DOTY_INT, -1);
         //TO DO: if $id_fncrole <= 0 ...
 
-        $startIndex = FormaLms\lib\Get::req('startIndex', DOTY_INT, 0);
-        $results = FormaLms\lib\Get::req('results', DOTY_INT, FormaLms\lib\Get::sett('visuItem', 25));
-        $rowsPerPage = FormaLms\lib\Get::req('rowsPerPage', DOTY_INT, $results);
-        $sort = FormaLms\lib\Get::req('sort', DOTY_STRING, '');
-        $dir = FormaLms\lib\Get::req('dir', DOTY_STRING, 'asc');
-        $filter_text = FormaLms\lib\Get::req('filter_text', DOTY_STRING, '');
-        $show_gap = FormaLms\lib\Get::req('gap', DOTY_INT, 0);
-        $show_expired = FormaLms\lib\Get::req('expired', DOTY_INT, 0);
+        $startIndex = Tangerine365\lib\Get::req('startIndex', DOTY_INT, 0);
+        $results = Tangerine365\lib\Get::req('results', DOTY_INT, Tangerine365\lib\Get::sett('visuItem', 25));
+        $rowsPerPage = Tangerine365\lib\Get::req('rowsPerPage', DOTY_INT, $results);
+        $sort = Tangerine365\lib\Get::req('sort', DOTY_STRING, '');
+        $dir = Tangerine365\lib\Get::req('dir', DOTY_STRING, 'asc');
+        $filter_text = Tangerine365\lib\Get::req('filter_text', DOTY_STRING, '');
+        $show_gap = Tangerine365\lib\Get::req('gap', DOTY_INT, 0);
+        $show_expired = Tangerine365\lib\Get::req('expired', DOTY_INT, 0);
 
         $searchFilter = [
             'text' => $filter_text,
@@ -1508,12 +1508,12 @@ class FunctionalrolesAdmController extends AdmController
             }
         }
 
-        $dyn_filter = $this->_getDynamicFilter(FormaLms\lib\Get::req('dyn_filter', DOTY_STRING, ''));
+        $dyn_filter = $this->_getDynamicFilter(Tangerine365\lib\Get::req('dyn_filter', DOTY_STRING, ''));
         if ($dyn_filter !== false) {
             $searchFilter['dyn_filter'] = $dyn_filter;
         }
 
-        $var_fields = FormaLms\lib\Get::req('_dyn_field', DOTY_MIXED, []);
+        $var_fields = Tangerine365\lib\Get::req('_dyn_field', DOTY_MIXED, []);
         if (stristr($sort, '_dyn_field_') !== false) {
             $index = str_replace('_dyn_field_', '', $sort);
             $sort = $var_fields[(int) $index];
@@ -1531,7 +1531,7 @@ class FunctionalrolesAdmController extends AdmController
         $list = $this->model->getGapList($id_fncrole, $pagination, $searchFilter);
 
         //prepare the data for sending
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $output_results = [];
         if (is_array($list) && count($list) > 0) {
             foreach ($list as $idst => $record) {
@@ -1627,9 +1627,9 @@ class FunctionalrolesAdmController extends AdmController
 
     public function export_gap()
     {
-        $id_fncrole = FormaLms\lib\Get::req('id_fncrole', DOTY_INT, 0);
-        $sort = FormaLms\lib\Get::req('sort', DOTY_STRING, '');
-        $dir = FormaLms\lib\Get::req('dir', DOTY_STRING, 'asc');
+        $id_fncrole = Tangerine365\lib\Get::req('id_fncrole', DOTY_INT, 0);
+        $sort = Tangerine365\lib\Get::req('sort', DOTY_STRING, '');
+        $dir = Tangerine365\lib\Get::req('dir', DOTY_STRING, 'asc');
 
         if ($id_fncrole <= 0) {
             $this->render('invalid', [
@@ -1641,12 +1641,12 @@ class FunctionalrolesAdmController extends AdmController
         }
 
         // manage dynamic filter
-        $dyn_filter = $this->_getDynamicFilter(FormaLms\lib\Get::req('dyn_filter', DOTY_STRING, ''));
+        $dyn_filter = $this->_getDynamicFilter(Tangerine365\lib\Get::req('dyn_filter', DOTY_STRING, ''));
         if ($dyn_filter !== false) {
             $searchFilter['dyn_filter'] = $dyn_filter;
         }
 
-        $var_fields = FormaLms\lib\Get::req('_dyn_field', DOTY_MIXED, []);
+        $var_fields = Tangerine365\lib\Get::req('_dyn_field', DOTY_MIXED, []);
         if (stristr($sort, '_dyn_field_') !== false) {
             $index = str_replace('_dyn_field_', '', $sort);
             $sort = $var_fields[(int) $index];
@@ -1654,7 +1654,7 @@ class FunctionalrolesAdmController extends AdmController
 
         //prepare csv file
         require_once _base_ . '/lib/lib.download.php';
-        $format = FormaLms\lib\Get::req('format', DOTY_STRING, 'csv');
+        $format = Tangerine365\lib\Get::req('format', DOTY_STRING, 'csv');
 
         $buffer = '';
         $filename = preg_replace('/[\W]/i', '_', $this->model->getFunctionalRoleName($id_fncrole)) . '_' . date('Y_m_d') . '.' . $format;
@@ -1676,7 +1676,7 @@ class FunctionalrolesAdmController extends AdmController
         $list = $this->model->getGapList($id_fncrole, $pagination, $searchFilter);
 
         //prepare the data for exporting
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
         if (is_array($list) && count($list) > 0) {
             if ($format == 'xls') {
@@ -1728,10 +1728,10 @@ class FunctionalrolesAdmController extends AdmController
 
     public function export_user_gap()
     {
-        $id_fncrole = FormaLms\lib\Get::req('id_fncrole', DOTY_INT, 0);
-        $id_user = FormaLms\lib\Get::req('id_user', DOTY_INT, 0);
-        $sort = FormaLms\lib\Get::req('sort', DOTY_STRING, '');
-        $dir = FormaLms\lib\Get::req('dir', DOTY_STRING, 'asc');
+        $id_fncrole = Tangerine365\lib\Get::req('id_fncrole', DOTY_INT, 0);
+        $id_user = Tangerine365\lib\Get::req('id_user', DOTY_INT, 0);
+        $sort = Tangerine365\lib\Get::req('sort', DOTY_STRING, '');
+        $dir = Tangerine365\lib\Get::req('dir', DOTY_STRING, 'asc');
 
         if ($id_fncrole <= 0) {
             $this->render('invalid', [
@@ -1752,9 +1752,9 @@ class FunctionalrolesAdmController extends AdmController
 
         //prepare csv file
         require_once _base_ . '/lib/lib.download.php';
-        $format = FormaLms\lib\Get::req('format', DOTY_STRING, 'csv');
+        $format = Tangerine365\lib\Get::req('format', DOTY_STRING, 'csv');
 
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $user_info = $acl_man->getUser($id_user, false);
         $buffer = '';
         $filename = preg_replace('/[\W]/i', '_', $this->model->getFunctionalRoleName($id_fncrole)) . '_' . preg_replace('/\//i', '', $user_info[1]) . '_' . date('Y_m_d') . '.' . $format;
@@ -1816,11 +1816,11 @@ class FunctionalrolesAdmController extends AdmController
 
     public function user_gapanalisysTask()
     {
-        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/templates/modern/assets/vendor_components/apexcharts-bundle/dist/apexcharts.js', true, true);
+        Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/templates/modern/assets/vendor_components/apexcharts-bundle/dist/apexcharts.js', true, true);
 
         //check inputs validity
         $base_url = 'index.php?r=adm/functionalroles/show';
-        $id_fncrole = FormaLms\lib\Get::req('id_fncrole', DOTY_INT, 0);
+        $id_fncrole = Tangerine365\lib\Get::req('id_fncrole', DOTY_INT, 0);
         if ($id_fncrole <= 0) {
             $this->render('invalid', [
                 'message' => $this->_getErrorMessage('invalid fncrole'),
@@ -1831,7 +1831,7 @@ class FunctionalrolesAdmController extends AdmController
         }
 
         $back_url = 'index.php?r=adm/functionalroles/man_users&id=' . (int) $id_fncrole;
-        $id_user = FormaLms\lib\Get::req('id_user', DOTY_INT, 0);
+        $id_user = Tangerine365\lib\Get::req('id_user', DOTY_INT, 0);
         if ($id_user <= 0) {
             $this->render('invalid', [
                 'message' => $this->_getErrorMessage('invalid user'),
@@ -1845,7 +1845,7 @@ class FunctionalrolesAdmController extends AdmController
         YuiLib::load('charts');
 
         //prepare page title
-        $acl_man = \FormaLms\lib\Forma::getAclManager();;
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();;
         $title_arr = [
             $base_url => Lang::t('_FUNCTIONAL_ROLE', 'fncroles'),
             $back_url => Lang::t('_USERS', 'fncroles') . ': ' . $this->model->getFunctionalRoleName($id_fncrole),
@@ -1890,22 +1890,22 @@ class FunctionalrolesAdmController extends AdmController
             'id_user' => $id_user,
             'title_arr' => $title_arr,
             'chart_data' => $chart_data,
-            'from_gap' => FormaLms\lib\Get::req('from_gap', DOTY_INT, 0) > 0,
+            'from_gap' => Tangerine365\lib\Get::req('from_gap', DOTY_INT, 0) > 0,
         ]);
     }
 
     public function getusergaptabledata()
     {
         //read from input and prepare filter and pagination variables
-        $id_fncrole = FormaLms\lib\Get::req('id_fncrole', DOTY_INT, -1);
-        $id_user = FormaLms\lib\Get::req('id_user', DOTY_INT, -1);
+        $id_fncrole = Tangerine365\lib\Get::req('id_fncrole', DOTY_INT, -1);
+        $id_user = Tangerine365\lib\Get::req('id_user', DOTY_INT, -1);
         //TO DO: if $id_fncrole <= 0 ...
 
-        $startIndex = FormaLms\lib\Get::req('startIndex', DOTY_INT, 0);
-        $results = FormaLms\lib\Get::req('results', DOTY_INT, FormaLms\lib\Get::sett('visuItem', 25));
-        $rowsPerPage = FormaLms\lib\Get::req('rowsPerPage', DOTY_INT, $results);
-        $sort = FormaLms\lib\Get::req('sort', DOTY_STRING, '');
-        $dir = FormaLms\lib\Get::req('dir', DOTY_STRING, 'asc');
+        $startIndex = Tangerine365\lib\Get::req('startIndex', DOTY_INT, 0);
+        $results = Tangerine365\lib\Get::req('results', DOTY_INT, Tangerine365\lib\Get::sett('visuItem', 25));
+        $rowsPerPage = Tangerine365\lib\Get::req('rowsPerPage', DOTY_INT, $results);
+        $sort = Tangerine365\lib\Get::req('sort', DOTY_STRING, '');
+        $dir = Tangerine365\lib\Get::req('dir', DOTY_STRING, 'asc');
 
         $searchFilter = ['user' => $id_user];
 
@@ -1931,7 +1931,7 @@ class FunctionalrolesAdmController extends AdmController
         $list = $this->model->getGapList($id_fncrole, $pagination, $searchFilter);
 
         //prepare the data for sending
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $output_results = [];
         if (is_array($list) && count($list) > 0) {
             foreach ($list as $idst => $record) {
@@ -1971,8 +1971,8 @@ class FunctionalrolesAdmController extends AdmController
 
     public function functionalroles_autocompleteTask()
     {
-        $query = FormaLms\lib\Get::req('query', DOTY_STRING, '');
-        $results = FormaLms\lib\Get::req('results', DOTY_INT, FormaLms\lib\Get::sett('visuItem', 25));
+        $query = Tangerine365\lib\Get::req('query', DOTY_STRING, '');
+        $results = Tangerine365\lib\Get::req('results', DOTY_INT, Tangerine365\lib\Get::sett('visuItem', 25));
         $output = ['fncroles' => []];
         if ($query != '') {
             $fncroles = $this->model->searchFunctionalRolesByName($query, $results, false, true);

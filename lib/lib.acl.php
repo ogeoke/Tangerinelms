@@ -11,14 +11,14 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once _base_ . '/lib/lib.aclmanager.php';
 
 /**
  * Acl common tasks class
  * This class is only for check permissions
- * To manage ACLs we must use FormaACLManager.
+ * To manage ACLs we must use Tangerine365ACLManager.
  *
  * NOTE: ST means Security Token
  *
@@ -28,9 +28,9 @@ require_once _base_ . '/lib/lib.aclmanager.php';
  *
  * @version  $Id: lib.acl.php 852 2006-12-16 14:04:44Z giovanni $
  */
-class FormaACL
+class Tangerine365ACL
 {
-    /** Instance of FormaACLManager */
+    /** Instance of Tangerine365ACLManager */
     public $aclManager = null;
 
     /**
@@ -41,7 +41,7 @@ class FormaACL
      */
     public function __construct($dbconn = false, $prefix = false)
     {
-        $this->aclManager = new FormaACLManager($dbconn, $prefix);
+        $this->aclManager = new Tangerine365ACLManager($dbconn, $prefix);
     }
 
     public function getACLManager()

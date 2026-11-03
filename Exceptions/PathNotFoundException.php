@@ -1,5 +1,5 @@
 <?php
-namespace FormaLms\Exceptions;
+namespace Tangerine365\Exceptions;
 
 /*
  * FORMA - The E-Learning Suite

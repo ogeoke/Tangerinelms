@@ -1,6 +1,6 @@
 <?php
 
-use FormaLms\lib\Domain\DomainHandler;
+use Tangerine365\lib\Domain\DomainHandler;
 
 /*
  * FORMA - The E-Learning Suite
@@ -13,7 +13,7 @@ use FormaLms\lib\Domain\DomainHandler;
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class LMSTemplateModel
 {
@@ -21,13 +21,13 @@ class LMSTemplateModel
 
     public function __construct()
     {
-        $this->user = \FormaLms\lib\FormaUser::getCurrentUser();
+        $this->user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
     }
 
     public function selectLayout()
     {
 
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         $layout = 'lms_user';
         $result = [];
 
@@ -67,12 +67,12 @@ class LMSTemplateModel
 
     public function getUserDetails()
     {
-        return \FormaLms\lib\Forma::getAclManager()->getUser($this->user->getIdst(), false);
+        return \Tangerine365\lib\Tangerine365::getAclManager()->getUser($this->user->getIdst(), false);
     }
 
     public function getLogoutUrl()
     {
-        return FormaLms\lib\Get::rel_path('base') . '/index.php?r=' . _logout_;
+        return Tangerine365\lib\Get::rel_path('base') . '/index.php?r=' . _logout_;
     }
 
     public function getCart()
@@ -93,9 +93,9 @@ class LMSTemplateModel
 
         $profile = null;
         if ($ma->currentCanAccessObj('user_details_full')) {
-            require_once \FormaLms\lib\Forma::inc(_lib_ . '/lib.user_profile.php');
-            $profile = new UserProfile(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
-            $profile->init('profile', 'framework', 'index.php?' . FormaLms\lib\Get::home_page_query(), 'ap');
+            require_once \Tangerine365\lib\Tangerine365::inc(_lib_ . '/lib.user_profile.php');
+            $profile = new UserProfile(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
+            $profile->init('profile', 'framework', 'index.php?' . Tangerine365\lib\Get::home_page_query(), 'ap');
         }
 
         return $profile;
@@ -185,6 +185,6 @@ class LMSTemplateModel
 
     public function getHomePage()
     {
-        return FormaLms\lib\Get::home_page_abs_path();
+        return Tangerine365\lib\Get::home_page_abs_path();
     }
 }

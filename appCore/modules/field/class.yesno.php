@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * @version  $Id: class.yesno.php 987 2007-02-28 17:25:05Z giovanni $
@@ -20,7 +20,7 @@ defined('IN_FORMA') or exit('Direct access is forbidden.');
  *
  * @author   Fabio Pirovano <fabio@docebo.com>
  */
-require_once \FormaLms\lib\Forma::inc(_adm_ . '/modules/field/class.field.php');
+require_once \Tangerine365\lib\Tangerine365::inc(_adm_ . '/modules/field/class.field.php');
 
 class Field_YesNo extends Field
 {
@@ -46,9 +46,9 @@ class Field_YesNo extends Field
         $back_coded = htmlentities(urlencode($back));
 
         $array_lang = [];
-        $std_lang = FormaLanguage::createInstance('standard');
-        $lang = FormaLanguage::createInstance('field');
-        $array_lang = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+        $std_lang = Tangerine365Language::createInstance('standard');
+        $lang = Tangerine365Language::createInstance('field');
+        $array_lang = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
         $out = &$GLOBALS['page'];
 
         if (isset($_POST['undo'])) {
@@ -170,9 +170,9 @@ class Field_YesNo extends Field
         $back_coded = htmlentities(urlencode($back));
 
         $array_lang = [];
-        $std_lang = FormaLanguage::createInstance('standard');
-        $lang = FormaLanguage::createInstance('field');
-        $array_lang = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+        $std_lang = Tangerine365Language::createInstance('standard');
+        $lang = Tangerine365Language::createInstance('field');
+        $array_lang = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
         $out = &$GLOBALS['page'];
 
         if (isset($_POST['undo'])) {
@@ -310,7 +310,7 @@ class Field_YesNo extends Field
      */
     public function show($id_user)
     {
-        $lang = FormaLanguage::createInstance('field', 'framework');
+        $lang = Tangerine365Language::createInstance('field', 'framework');
 
         list($user_entry) = sql_fetch_row(sql_query('
 		SELECT user_entry
@@ -327,7 +327,7 @@ class Field_YesNo extends Field
 
     public function toString($field_value)
     {
-        $lang = FormaLanguage::createInstance('field', 'framework');
+        $lang = Tangerine365Language::createInstance('field', 'framework');
         switch ($field_value) {
             case 1 : return $lang->def('_YES'); break;
             case 2 : return $lang->def('_NO'); break;
@@ -346,7 +346,7 @@ class Field_YesNo extends Field
      */
     public function play($id_user, $freeze, $mandatory = false, $do_not_show_label = false, $value = null, $registrationLayout = false)
     {
-        $lang = FormaLanguage::createInstance('field', 'framework');
+        $lang = Tangerine365Language::createInstance('field', 'framework');
 
         require_once _base_ . '/lib/lib.form.php';
 
@@ -463,7 +463,7 @@ class Field_YesNo extends Field
     {
         require_once _base_ . '/lib/lib.form.php';
 
-        $lang = FormaLanguage::createInstance('field');
+        $lang = Tangerine365Language::createInstance('field');
 
         if ($value === false) {
             $value = Field::getFieldValue_Filter($_POST, $id_field, $field_prefix, '');

@@ -66,7 +66,7 @@
   });
 
   function saveCurrentFilter() {
-    var this_user = '<?php echo \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(); ?>'
+    var this_user = '<?php echo \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(); ?>'
     var ctype = $('#course_search_filter_type').selectpicker().val();
     setCookie(this_user + '.my_course.type', ctype, 60, "/")
     var category = $('#course_search_filter_cat').selectpicker().val();
@@ -77,7 +77,7 @@
   }
 
   function clearCurrentFilter() {
-    var this_user = '<?php echo \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(); ?>'
+    var this_user = '<?php echo \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(); ?>'
     prev = ["0"];
     setCookie(this_user + '.my_course.type', "", 3650, "/")
     setCookie(this_user + '.my_course.category', "", -3650, "/")

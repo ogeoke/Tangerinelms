@@ -94,9 +94,9 @@ $rel_action_bottom = '<a id="sel_competences_bottom" '
 $this->widget('table', [
     'id' => 'competences_table',
     'ajaxUrl' => 'ajax.adm_server.php?r=adm/functionalroles/getcompetencetabledata',
-    'rowsPerPage' => FormaLms\lib\Get::sett('visuItem', 25),
+    'rowsPerPage' => Tangerine365\lib\Get::sett('visuItem', 25),
     'startIndex' => 0,
-    'results' => FormaLms\lib\Get::sett('visuItem', 25),
+    'results' => Tangerine365\lib\Get::sett('visuItem', 25),
     'sort' => 'name',
     'dir' => 'asc',
     'generateRequest' => 'Competences.requestBuilder',

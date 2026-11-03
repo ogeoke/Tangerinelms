@@ -98,12 +98,12 @@ class FunctionalRoles_API extends API
      */
     private function auditRole($action, $summary, $eventType, $type, $id, $name, $ok, array $context = [], array $related = [])
     {
-        \FormaLms\lib\Audit\AuditLog::record($action, [
+        \Tangerine365\lib\Audit\AuditLog::record($action, [
             'summary' => $ok ? $summary : $summary . ' (operation failed)',
             'event_type' => $eventType,
             'category' => 'competence',
-            'result' => $ok ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
-            'resource' => \FormaLms\lib\Audit\AuditLog::resource($type, $id ?: null, $name ?: null),
+            'result' => $ok ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource($type, $id ?: null, $name ?: null),
             'related' => $related,
             'context' => ['Source' => 'REST API'] + $context,
         ]);
@@ -113,8 +113,8 @@ class FunctionalRoles_API extends API
     {
         try {
             $id_group = (isset($params['id_group'])) ? $params['id_group'] : 0;
-            $langs[FormaLms\lib\Get::sett('default_language')]['name'] = (isset($params['name'])) ? $params['name'] : '';
-            $langs[FormaLms\lib\Get::sett('default_language')]['description'] = (isset($params['description'])) ? $params['description'] : '';
+            $langs[Tangerine365\lib\Get::sett('default_language')]['name'] = (isset($params['name'])) ? $params['name'] : '';
+            $langs[Tangerine365\lib\Get::sett('default_language')]['description'] = (isset($params['description'])) ? $params['description'] : '';
 
             $functionalRole = new FunctionalrolesAdm();
             $result = $functionalRole->createFunctionalRole($id_group, $langs);
@@ -129,8 +129,8 @@ class FunctionalRoles_API extends API
     public function createGroup($params)
     {
         try {
-            $langs[FormaLms\lib\Get::sett('default_language')]['name'] = (isset($params['name'])) ? $params['name'] : '';
-            $langs[FormaLms\lib\Get::sett('default_language')]['description'] = (isset($params['description'])) ? $params['description'] : '';
+            $langs[Tangerine365\lib\Get::sett('default_language')]['name'] = (isset($params['name'])) ? $params['name'] : '';
+            $langs[Tangerine365\lib\Get::sett('default_language')]['description'] = (isset($params['description'])) ? $params['description'] : '';
 
             $functionalRole = new FunctionalrolesAdm();
             $result = $functionalRole->createGroup($langs);
@@ -225,7 +225,7 @@ class FunctionalRoles_API extends API
         } catch (Exception $e) {
             $result = false;
         }
-        $this->auditRole('Functional Role Member Assignment', 'User assigned to functional role', 'functional_role.member_assigned', 'functional_role', $params['id_fncrole'] ?? null, null, (bool) $result, [], [\FormaLms\lib\Audit\AuditLog::user((int) ($params['id_user'] ?? 0))]);
+        $this->auditRole('Functional Role Member Assignment', 'User assigned to functional role', 'functional_role.member_assigned', 'functional_role', $params['id_fncrole'] ?? null, null, (bool) $result, [], [\Tangerine365\lib\Audit\AuditLog::user((int) ($params['id_user'] ?? 0))]);
 
         return $result;
     }

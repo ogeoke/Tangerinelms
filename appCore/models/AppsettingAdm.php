@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class AppsettingAdm extends Model
 {
@@ -20,7 +20,7 @@ class AppsettingAdm extends Model
 
     public function __construct()
     {
-        $this->db = \FormaLms\db\DbConn::getInstance();
+        $this->db = \Tangerine365\db\DbConn::getInstance();
         parent::__construct();
     }
 
@@ -140,7 +140,7 @@ class AppsettingAdm extends Model
    // Fetch banners
     public function getBanners($status = null) {
         $banners = [];
-        $siteUrl = FormaLms\lib\Get::site_url();
+        $siteUrl = Tangerine365\lib\Get::site_url();
         $path = _files_ . '/common/banners/';
         $bannerBaseUrl = $siteUrl . _folder_files_ . '/common/banners/';
         $tenant_query = getTenantQuery("core_appbanners");

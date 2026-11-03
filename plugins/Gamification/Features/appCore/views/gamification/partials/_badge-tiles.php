@@ -1,5 +1,5 @@
 <?php
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 // Badge Catalog tiles, from BadgePresenter::tiles(). Rendered with the page
 // and again for the JSON answer of every Badges write. Needs $badges.
 $gmfTerms = \Plugin\Gamification\Services\TerminologyService::current();

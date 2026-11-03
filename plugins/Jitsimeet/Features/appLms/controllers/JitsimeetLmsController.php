@@ -8,7 +8,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden');
 
 
 class JitsimeetLmsController extends LmsController
@@ -34,8 +34,8 @@ class JitsimeetLmsController extends LmsController
         $this->queryString = $this->request->query->all();
 
         $this->json = new Services_JSON();
-        $this->cssPath = \FormaLms\lib\Get::rel_path('base') . '/plugins/Jitsimeet/jitsimeet.css?v='.time();
-        $this->jsPath = \FormaLms\lib\Get::rel_path('base') . '/plugins/Jitsimeet/jitsimeet.js?v='.time();
+        $this->cssPath = \Tangerine365\lib\Get::rel_path('base') . '/plugins/Jitsimeet/jitsimeet.css?v='.time();
+        $this->jsPath = \Tangerine365\lib\Get::rel_path('base') . '/plugins/Jitsimeet/jitsimeet.js?v='.time();
     }
 
     /**
@@ -80,7 +80,7 @@ class JitsimeetLmsController extends LmsController
         Util::get_css($this->cssPath, true, true);
         Util::get_js($this->jsPath, true, true);
         Util::get_js("https://meet.jit.si/external_api.js", true, true);
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
 
         $meetingId = $this->queryString['id'];
         $meetingData = $this->model->getMeetings($meetingId);
@@ -95,7 +95,7 @@ class JitsimeetLmsController extends LmsController
         }
 
         $exitUrl11 = 'http://' . $_SERVER['SERVER_NAME'] . $_SERVER['PHP_SELF'] . '?modname=jitsimeet&op=show';
-        $exitUrl = \FormaLms\lib\Get::abs_path('base').'appLms/index.php?r=lms/mycourses/show';
+        $exitUrl = \Tangerine365\lib\Get::abs_path('base').'appLms/index.php?r=lms/mycourses/show';
 
         $params = [
             'meetingData' => $meetingData,
@@ -187,13 +187,13 @@ class JitsimeetLmsController extends LmsController
     }
 
     public function showTask(){
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         $idCourse = $session->get('idCourse');
-        $idMeeting = \FormaLms\lib\Get::req('idMeeting', DOTY_MIXED, '');
+        $idMeeting = \Tangerine365\lib\Get::req('idMeeting', DOTY_MIXED, '');
         Util::get_css($this->cssPath, true, true);
         Util::get_js($this->jsPath, true, true);
 
-        $msg=\FormaLms\lib\Get::req('res', DOTY_ALPHANUM, '');
+        $msg=\Tangerine365\lib\Get::req('res', DOTY_ALPHANUM, '');
         switch ($msg) {
             case 'ins_ok': \UIFeedback::info("Meeting Created Successfully!"); break;
             case 'ins_err': \UIFeedback::error("There was an error while creating the meeting"); break;
@@ -206,7 +206,7 @@ class JitsimeetLmsController extends LmsController
             case 'assign_err': \UIFeedback::error("There was an error while assigning users to the meeting"); break;
         }
 
-        $lang = \FormaLanguage::createInstance('jitsimeet', 'lms');
+        $lang = \Tangerine365Language::createInstance('jitsimeet', 'lms');
         $params = [];
         $viewPerm = false;
         $modPerm = false;
@@ -245,7 +245,7 @@ class JitsimeetLmsController extends LmsController
                 'end_time' => $this->requestObj["end_time"] ?? '',
                 'description' => $this->requestObj["description"] ?? '',
                 'status' => $this->requestObj["status"] ?? 'pending' ?? '',
-                'created_by' => \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() ?? '',
+                'created_by' => \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() ?? '',
                 'meeting_id' => $this->requestObj['meeting_id'] ?? '',
             ];
 
@@ -270,7 +270,7 @@ class JitsimeetLmsController extends LmsController
     }
 
     public function delete_meeting(&$url){
-        $idMeeting = \FormaLms\lib\Get::req('idMeeting', DOTY_MIXED, '');
+        $idMeeting = \Tangerine365\lib\Get::req('idMeeting', DOTY_MIXED, '');
 
         if (checkPerm('mod', true) & !empty($idMeeting)) {
             $res = $this->model->deleteMeeting($idMeeting);
@@ -284,7 +284,7 @@ class JitsimeetLmsController extends LmsController
     }
 
     public function deleteTask(){
-        $idMeeting = \FormaLms\lib\Get::req('idMeeting', DOTY_MIXED, '');
+        $idMeeting = \Tangerine365\lib\Get::req('idMeeting', DOTY_MIXED, '');
 
         if (checkPerm('mod', true) & !empty($idMeeting)) {
             $res = $this->model->deleteMeeting($idMeeting);

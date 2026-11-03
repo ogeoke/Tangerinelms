@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-define('_INSTALLER_TITLE', 'forma.lms - Installatie.');
+define('_INSTALLER_TITLE', 'Tangerine365 - Installatie.');
 define('_NEXT', 'Volgende stap.');
 define('_BACK', 'Terug.');
 define('_LOADING', 'Laden.');
@@ -19,22 +19,7 @@ define('_TRY_AGAIN', 'Probeer opnieuw.');
 //--------------------------------------
 define('_TITLE_STEP1', 'Step 1: Selecteerr een taal.');
 define('_LANGUAGE', 'Taal.');
-define('_INSTALLER_INTRO_TEXT', "formalms.org is een bedrijf dat zijn eigen open-source e-learning framework wat forma.lms heet ontwikkeld. Toepasbaar in de bedrijfs wereld, de zakelijke markt, overheid en zorg.
-	<p><b>Eigenschappen</b></p>
-	<ul>
-		<li>Scorm 1.2 en 2004 ondersteuning</li>
-		<li>Instelbaar naar veel trainings-modellen. ( Zelf-training, gemengt trainen,samenwerkend leren, sociaal leren)</li>
-		<li>Een test-tool waarmee tests gemanaged kunnen worden. Bestanden in elk formaat downloaden. Web pagina's, veel gestelde vragen, Link collecties.</li>
-		<li>Colaboratieve kenmerken zoals een <b>forum</b>, <b>Wiki</b>, <b>Chat</b>, <b>Project management</b>, <b>Opslag ruimte</b></li>
-		<li>Talent en competentie management, achterstand en persoonlijk ontwikkelings plan.</li>
-		<li>PDF certificatie en het uitprinten ervan.</li>
-		<li>Ondersteuning voor derde-partij interface met persoonsgegevens management software, ( <b>SAP</b>, <b>Cezanne</b>, <b>Lotus Notes</b>, ... ) and other companies services ( <b>LDAP</b>, <b>Active Directory</b>, <b>Erp</b>, en andere op maat  gemaakte software)</li>
-		<li>Ondersteund sociale kenmerken zoals <b>Google apps</b>, <b>Facebook</b>, <b>Twitter</b> and <b>LinkedIn</b></li>
-		<li>Volledig instelbaar Verslag systeem en zakelijke intelligentie.</li>
-		<li>Toegewijdde sub-administrator eigenschappen, provincie en land manager.</li>
-		<li>Meercoudige taal-ondersteuning en LTR ( links-naar-rechts ) ondersteuning. 25 talen worden ondersteund.</li>
-		<li></li>Ondersteuning voor mobiele apparaten.</li>
-	</ul>");
+define('_INSTALLER_INTRO_TEXT', 'Tangerine365 is a Learning Management System for companies, schools and public organisations. It manages courses, learning objects, classrooms, certificates and reports.');
 // ---------------------------------------
 define('_TITLE_STEP2', 'Step 2: Informatie');
 define('_SERVERINFO', 'Server information');
@@ -124,7 +109,7 @@ define('_DOWNLOAD_CONFIG', 'Download config');
 define('_CHECKED_DIRECTORIES', 'Een map waar bestanden worden opgeslagen besataat niet om heefft gen schrijf rechten.');
 define('_CHECKED_FILES', 'Bepaalde bestanden hebben niet genoeg schrijf rechten.');
 // -----------------------------------------
-define('_UPGRADER_TITLE', 'forma.lms - Upgrade');
+define('_UPGRADER_TITLE', 'Tangerine365 - Upgrade');
 define('_UPGRADE_CONFIG', 'Upgrading config.php bestand');
 define('_UPG_CONFIG_OK', 'Config.php file Succesvol ge-update.');
 define('_UPG_CONFIG_NOT_CHANGED', 'Config.php already updated');

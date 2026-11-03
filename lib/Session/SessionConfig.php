@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-namespace FormaLms\lib\Session;
+namespace Tangerine365\lib\Session;
 
 class SessionConfig
 {

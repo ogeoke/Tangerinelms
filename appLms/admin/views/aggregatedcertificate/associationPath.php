@@ -1,9 +1,9 @@
 <?php
 
-Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/admin/views/aggregatedcertificate/tabbedcontent.min.js', true, true);
-Util::get_css(FormaLms\lib\Get::rel_path('base') . '/addons/jquery/bootstrap-treeview/bootstrap-treeview.min.css', true, true);
+Util::get_js(Tangerine365\lib\Get::rel_path('lms') . '/admin/views/aggregatedcertificate/tabbedcontent.min.js', true, true);
+Util::get_css(Tangerine365\lib\Get::rel_path('base') . '/addons/jquery/bootstrap-treeview/bootstrap-treeview.min.css', true, true);
 
-include \FormaLms\lib\Forma::inc(_lib_ . '/formatable/include.php');
+include \Tangerine365\lib\Tangerine365::inc(_lib_ . '/formatable/include.php');
 ?>
 
 <style>

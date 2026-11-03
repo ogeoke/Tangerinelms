@@ -1,6 +1,6 @@
 <?php
 
-use FormaLms\lib\Domain\DomainHandler;
+use Tangerine365\lib\Domain\DomainHandler;
 
 /*
  * FORMA - The E-Learning Suite
@@ -13,7 +13,7 @@ use FormaLms\lib\Domain\DomainHandler;
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 define('TIME_BEFORE_REACTIVE', 10 * 60); // reactive after 10 minutes
 
@@ -34,7 +34,7 @@ class HomepageAdm extends Model
     public function getLoginGUI()
     {
         $redirect = '';
-        $loginRedirect = FormaLms\lib\Get::req('login_redirect', DOTY_URL, null);
+        $loginRedirect = Tangerine365\lib\Get::req('login_redirect', DOTY_URL, null);
         if (!empty($loginRedirect)) {
             $loginRedirect = html_entity_decode($loginRedirect, ENT_QUOTES, 'UTF-8');
             $redirect = '&login_redirect=' . urlencode($loginRedirect);
@@ -97,7 +97,7 @@ class HomepageAdm extends Model
 
     public function getRegisterForm()
     {
-        return $this->user_manager->getRegister(FormaLms\lib\Get::rel_path('base') . '/index.php?r=' . _signup_);
+        return $this->user_manager->getRegister(Tangerine365\lib\Get::rel_path('base') . '/index.php?r=' . _signup_);
     }
 
     public function getConfirmRegister()
@@ -125,7 +125,7 @@ class HomepageAdm extends Model
 
     public function sendLostUserId($email)
     {
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $user_info = $acl_man->getUserByEmail($email);
 
         if (!$user_info) {
@@ -149,12 +149,12 @@ class HomepageAdm extends Model
         $subject = Lang::t('_LOST_USERID_TITLE', 'register', [], $acl_man->getSettingValueOfUsers('ui.language', [$user_info[ACL_INFO_IDST]])[$user_info[ACL_INFO_IDST]]);
         $body = Lang::t('_LOST_USERID_MAILTEXT', 'register', [
             '[date_request]' => date('d-m-Y'),
-            '[url]' => FormaLms\lib\Get::site_url(),
-            '[dynamic_link]' => getCurrentDomain($reg_code) ?: FormaLms\lib\Get::site_url(),
+            '[url]' => Tangerine365\lib\Get::site_url(),
+            '[dynamic_link]' => getCurrentDomain($reg_code) ?: Tangerine365\lib\Get::site_url(),
             '[userid]' => $acl_man->relativeId($user_info[ACL_INFO_USERID]),
         ], $acl_man->getSettingValueOfUsers('ui.language', [$user_info[ACL_INFO_IDST]])[$user_info[ACL_INFO_IDST]]);
         $params = [MAIL_SENDER_ACLNAME => DomainHandler::getInstance()->getMailerField('sender_name_system')];
-        $mailer = FormaLms\lib\Mailer\FormaMailer::getInstance();
+        $mailer = Tangerine365\lib\Mailer\Tangerine365Mailer::getInstance();
         if ($mailer->SendMail([$recipients], $subject, $body, $sender, [], $params)) {
             return SUCCESS_SEND_LOST_PWD;
         } else {
@@ -164,7 +164,7 @@ class HomepageAdm extends Model
 
     public function sendLostPwd($userid)
     {
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $user_info = $acl_man->getUser(false, $acl_man->absoluteId($userid));
 
         if (!$user_info) {
@@ -197,29 +197,29 @@ class HomepageAdm extends Model
             }
         }
 
-        $url = getCurrentDomain($reg_code) ?: FormaLms\lib\Get::site_url();
+        $url = getCurrentDomain($reg_code) ?: Tangerine365\lib\Get::site_url();
 
         $sender = DomainHandler::getInstance()->getMailerField('sender_mail_system');
         $sender_name = DomainHandler::getInstance()->getMailerField('sender_name_system');
         $recipients = $user_info[ACL_INFO_EMAIL];
         $subject = Lang::t('_LOST_PWD_TITLE', 'register', [], $acl_man->getSettingValueOfUsers('ui.language', [$user_info[ACL_INFO_IDST]])[$user_info[ACL_INFO_IDST]]);
         $body = Lang::t('_LOST_PWD_MAILTEXT', 'register', [
-            '[link]' => FormaLms\lib\Get::site_url() . 'index.php?r=' . _newpwd_ . '&code=' . $code,
+            '[link]' => Tangerine365\lib\Get::site_url() . 'index.php?r=' . _newpwd_ . '&code=' . $code,
             '[dynamic_link]' => $url . 'index.php?r=' . _newpwd_ . '&code=' . $code,
             '[userid]' => $acl_man->relativeId($user_info[ACL_INFO_USERID]),
         ], $acl_man->getSettingValueOfUsers('ui.language', [$user_info[ACL_INFO_IDST]])[$user_info[ACL_INFO_IDST]]);
         $params = [MAIL_SENDER_ACLNAME => $sender_name];
 
-        $mailer = FormaLms\lib\Mailer\FormaMailer::getInstance();
+        $mailer = Tangerine365\lib\Mailer\Tangerine365Mailer::getInstance();
 
         $mailSent = $mailer->SendMail([$recipients], $subject, $body, $sender, [], $params);
-        \FormaLms\lib\Audit\AuditLog::record('User Password Reset Request', [
+        \Tangerine365\lib\Audit\AuditLog::record('User Password Reset Request', [
             'summary' => $mailSent ? 'Password reset link requested and emailed to the user' : 'Password reset link requested but the email could not be sent',
             'event_type' => 'user.password_reset_requested',
             'category' => 'security',
-            'resource' => \FormaLms\lib\Audit\AuditLog::user($user_info[ACL_INFO_IDST], null, false),
+            'resource' => \Tangerine365\lib\Audit\AuditLog::user($user_info[ACL_INFO_IDST], null, false),
             'userid' => $acl_man->relativeId($user_info[ACL_INFO_USERID]),
-            'result' => $mailSent ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+            'result' => $mailSent ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
         ]);
 
         if ($mailSent) {
@@ -232,7 +232,7 @@ class HomepageAdm extends Model
     public function checkCode($code)
     {
         if ($user = $this->user_manager->getPwdRandomCode(false, $code)) {
-            $acl_man = \FormaLms\lib\Forma::getAclManager();
+            $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
             $user_info = $acl_man->getUser($user['idst_user'], false);
 
             return $user_info;
@@ -268,7 +268,7 @@ class HomepageAdm extends Model
 
     public function setNewPwd($pwd, $user, $code)
     {
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
         if (!$this->user_manager->deletePwdRandomCode($user, $code)) {
             return false;
@@ -284,12 +284,12 @@ class HomepageAdm extends Model
 
     public static function staticIsCatalogToShow()
     {
-        return FormaLms\lib\Get::sett('course_block', 'on') == 'on';
+        return Tangerine365\lib\Get::sett('course_block', 'on') == 'on';
     }
 
     public function isCatalogToShow()
     {
-        return FormaLms\lib\Get::sett('course_block', 'on') == 'on';
+        return Tangerine365\lib\Get::sett('course_block', 'on') == 'on';
     }
 
     public function getWebPage($id_page = null)

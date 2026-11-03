@@ -11,16 +11,16 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * @version  $Id:$
  */
 require_once _adm_ . '/lib/lib.calevent_lms.php';
 
-use FormaLms\lib\Session\SessionManager;
+use Tangerine365\lib\Session\SessionManager;
 
-class FormaCal_lms extends FormaCal_core
+class Tangerine365Cal_lms extends Tangerine365Cal_core
 {
     public function getEvents($year = 0, $month = 0, $day = 0, $start_date = '', $end_date = '', $classroom = '', $category = '', $type = '', $owner = '')
     {
@@ -62,7 +62,7 @@ class FormaCal_lms extends FormaCal_core
             $where .= "start_date>='" . $start_date . "' AND start_date<='" . $end_date . "'";
         }
 
-        $query = 'SELECT a.* FROM ' . $GLOBALS['prefix_fw'] . '_calendar AS a,' . $GLOBALS['prefix_lms'] . "_calendar AS b WHERE a.id=b.id AND (a.private<>'on' OR (a.private='on' AND a._owner='" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "')) AND b.idCourse='" . $session->get('idCourse') . "' AND " . $where . ' ORDER BY start_date';
+        $query = 'SELECT a.* FROM ' . $GLOBALS['prefix_fw'] . '_calendar AS a,' . $GLOBALS['prefix_lms'] . "_calendar AS b WHERE a.id=b.id AND (a.private<>'on' OR (a.private='on' AND a._owner='" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "')) AND b.idCourse='" . $session->get('idCourse') . "' AND " . $where . ' ORDER BY start_date';
 
         $result = sql_query($query);
         //return sql_num_rows($result);
@@ -70,7 +70,7 @@ class FormaCal_lms extends FormaCal_core
         $i = 0;
         while ($row = sql_fetch_array($result)) {
             /* you should call the constructor of the proper type of event class*/
-            $calevents[$i] = new FormaCalEvent_lms();
+            $calevents[$i] = new Tangerine365CalEvent_lms();
             $calevents[$i]->calEventClass = 'lms';
 
             /* the following should be set according to the type of event class*/

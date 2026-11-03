@@ -2,8 +2,8 @@
 if(!defined('CORE')){
     define('CORE', true);
 }
-if(!defined('IN_FORMA')){
-    define('IN_FORMA', true);
+if(!defined('IN_TANGERINE365')){
+    define('IN_TANGERINE365', true);
 }
 if(!defined('_deeppath_')){
     define('_deeppath_', '../');
@@ -24,11 +24,11 @@ $roleid = '/admin/view_all';
 Lang::set('english');
 
 // Database configurations
-$GLOBALS['dbtype'] = \FormaLms\lib\Get::cfg('db_type') ?: ($cfg['db_type'] ?? false);
-$GLOBALS['dbhost'] = \FormaLms\lib\Get::cfg('db_host') ?: ($cfg['db_host'] ?? false);
-$GLOBALS['dbuser'] = \FormaLms\lib\Get::cfg('db_user') ?: ($cfg['db_user'] ?? false);
-$GLOBALS['dbpass'] = \FormaLms\lib\Get::cfg('db_pass') ?: ($cfg['db_pass'] ?? false);
-$GLOBALS['dbname'] = \FormaLms\lib\Get::cfg('db_name') ?: ($cfg['db_name'] ?? false);
+$GLOBALS['dbtype'] = \Tangerine365\lib\Get::cfg('db_type') ?: ($cfg['db_type'] ?? false);
+$GLOBALS['dbhost'] = \Tangerine365\lib\Get::cfg('db_host') ?: ($cfg['db_host'] ?? false);
+$GLOBALS['dbuser'] = \Tangerine365\lib\Get::cfg('db_user') ?: ($cfg['db_user'] ?? false);
+$GLOBALS['dbpass'] = \Tangerine365\lib\Get::cfg('db_pass') ?: ($cfg['db_pass'] ?? false);
+$GLOBALS['dbname'] = \Tangerine365\lib\Get::cfg('db_name') ?: ($cfg['db_name'] ?? false);
 $GLOBALS['backup_path']= _base_ . '/db/backups/';
 if (!function_exists('addLog')) {
     function addLog($message, $echo = false)

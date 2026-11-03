@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-namespace FormaLms\appCore\Template\Extensions;
+namespace Tangerine365\appCore\Template\Extensions;
 
 use Twig\TwigFunction;
 

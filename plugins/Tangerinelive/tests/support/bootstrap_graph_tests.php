@@ -30,8 +30,8 @@
  * require_once, so it's safe to require from multiple test files.
  */
 
-if (!defined('IN_FORMA')) {
-    define('IN_FORMA', true);
+if (!defined('IN_TANGERINE365')) {
+    define('IN_TANGERINE365', true);
 }
 
 if (!isset($GLOBALS['__test_token_cache_store'])) {

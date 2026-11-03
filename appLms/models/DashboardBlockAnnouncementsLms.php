@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * Class DashboardBlockAnnouncementsLms.
@@ -78,10 +78,10 @@ class DashboardBlockAnnouncementsLms extends DashboardBlockLms
     private function findEnrolledCourses()
     {
         // exclude course belonging to pathcourse in which the user is enrolled as a student
-        $learning_path_enroll = $this->getUserCoursePathCourses(\FormaLms\lib\FormaUser::getCurrentUser()->getId());
+        $learning_path_enroll = $this->getUserCoursePathCourses(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getId());
         $exclude_pathcourse = '';
-        if (count($learning_path_enroll) > 1 && FormaLms\lib\Get::sett('on_path_in_mycourses') == 'off') {
-            $exclude_path_course = "select idCourse from learning_courseuser where idUser=" . \FormaLms\lib\FormaUser::getCurrentUser()->getId() . " and level <= 3 and idCourse in (" . implode(',', $learning_path_enroll) . ")";
+        if (count($learning_path_enroll) > 1 && Tangerine365\lib\Get::sett('on_path_in_mycourses') == 'off') {
+            $exclude_path_course = "select idCourse from learning_courseuser where idUser=" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getId() . " and level <= 3 and idCourse in (" . implode(',', $learning_path_enroll) . ")";
             $rs = sql_query($exclude_path_course);
             foreach ($rs as $data) {
                 $excl[] = $data['idCourse'];
@@ -92,7 +92,7 @@ class DashboardBlockAnnouncementsLms extends DashboardBlockLms
         $query = "SELECT c.idCourse"
             . " FROM %lms_course AS c "
             . " JOIN %lms_courseuser AS cu ON (c.idCourse = cu.idCourse)  "
-            . " WHERE cu.iduser = " . \FormaLms\lib\FormaUser::getCurrentUser()->getId() . " "
+            . " WHERE cu.iduser = " . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getId() . " "
             . $exclude_pathcourse
             . " ORDER BY c.idCourse";
 

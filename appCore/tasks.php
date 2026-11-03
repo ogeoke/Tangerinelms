@@ -16,7 +16,7 @@ if ($_SERVER['REMOTE_ADDR'] != '127.0.0.1') {
 }
 
 define('CORE', true);
-define('IN_FORMA', true);
+define('IN_TANGERINE365', true);
 define('_deeppath_', '../');
 require dirname(__FILE__) . '/../base.php';
 

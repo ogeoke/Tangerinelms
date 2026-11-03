@@ -1,6 +1,6 @@
 <?php
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 use Plugin\KnowledgeAssistant\Conversation\KnowledgeChatService;
 use Plugin\KnowledgeAssistant\Conversation\KnowledgeChatConversationService;
@@ -20,15 +20,15 @@ class KnowledgeassistantLmsController extends LmsController
             http_response_code(404);
             exit('Knowledge Assistant is not available on this instance.');
         }
-        $user = \FormaLms\lib\FormaUser::getCurrentUser();
+        $user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
         if (!$user->isLoggedIn() || $user->isAnonymous()
             || !\Plugin\KnowledgeAssistant\Support\Settings::enabled()
             || !checkPerm('view', true, 'knowledgeassistant')) {
             http_response_code(403);
             exit('Access denied.');
         }
-        Util::get_css(\FormaLms\lib\Get::rel_path('base') . '/plugins/KnowledgeAssistant/assets/knowledgeassistant.css?v=' . (int)filemtime(_plugins_ . '/KnowledgeAssistant/assets/knowledgeassistant.css'), true, true);
-        $assetBase = \FormaLms\lib\Get::rel_path('base') . '/plugins/KnowledgeAssistant/assets/';
+        Util::get_css(\Tangerine365\lib\Get::rel_path('base') . '/plugins/KnowledgeAssistant/assets/knowledgeassistant.css?v=' . (int)filemtime(_plugins_ . '/KnowledgeAssistant/assets/knowledgeassistant.css'), true, true);
+        $assetBase = \Tangerine365\lib\Get::rel_path('base') . '/plugins/KnowledgeAssistant/assets/';
         Util::get_js($assetBase . 'knowledgeassistant.js?v=' . (int)filemtime(_plugins_ . '/KnowledgeAssistant/assets/knowledgeassistant.js'), true, true, 'text/javascript', 'defer');
     }
 
@@ -40,9 +40,9 @@ class KnowledgeassistantLmsController extends LmsController
     public function show()
     {
         $userId = $this->userId();
-        $conversationId = max(0, (int)\FormaLms\lib\Get::req('conversation_id', DOTY_INT, 0));
+        $conversationId = max(0, (int)\Tangerine365\lib\Get::req('conversation_id', DOTY_INT, 0));
         if ($conversationId === 0) {
-            $conversationId = max(0, (int)\FormaLms\lib\Get::req('id', DOTY_INT, 0));
+            $conversationId = max(0, (int)\Tangerine365\lib\Get::req('id', DOTY_INT, 0));
         }
         $conversations = new KnowledgeChatConversationRepository();
         $messages = [];
@@ -54,22 +54,22 @@ class KnowledgeassistantLmsController extends LmsController
         } else {
             $conversationId = 0;
         }
-        $suggestions = $messages ? [] : (new KnowledgeChatSuggestionService())->getSuggestions(\FormaLms\lib\FormaUser::getCurrentUser(), 4);
+        $suggestions = $messages ? [] : (new KnowledgeChatSuggestionService())->getSuggestions(\Tangerine365\lib\Tangerine365User::getCurrentUser(), 4);
         $conversationService = new KnowledgeChatConversationService();
         $this->render('show', ['conversations' => $conversationService->activeForUser($userId), 'archivedConversations' => $conversationService->archivedForUser($userId), 'conversationId' => $conversationId, 'isArchived' => $isArchived, 'messages' => $messages, 'suggestions' => $suggestions, 'authenticRequest' => \Util::getSignature(), 'askUrl' => 'index.php?r=lms/knowledgeassistant/ask', 'archiveUrl' => 'index.php?r=lms/knowledgeassistant/archive', 'restoreUrl' => 'index.php?r=lms/knowledgeassistant/restore', 'renameUrl' => 'index.php?r=lms/knowledgeassistant/rename', 'suggestionsUrl' => 'index.php?r=lms/knowledgeassistant/suggestions', 'feedbackUrl' => 'index.php?r=lms/knowledgeassistant/feedback']);
     }
 
     public function suggestions()
     {
-        $limit = max(1, min(4, (int)\FormaLms\lib\Get::req('limit', DOTY_INT, 3)));
-        $items = (new KnowledgeChatSuggestionService())->getSuggestions(\FormaLms\lib\FormaUser::getCurrentUser(), $limit);
+        $limit = max(1, min(4, (int)\Tangerine365\lib\Get::req('limit', DOTY_INT, 3)));
+        $items = (new KnowledgeChatSuggestionService())->getSuggestions(\Tangerine365\lib\Tangerine365User::getCurrentUser(), $limit);
         $this->json(['success' => true, 'data' => ['suggestions' => $items]]);
     }
 
     public function widgetstate()
     {
         $userId = $this->userId();
-        $conversationId = max(0, (int)\FormaLms\lib\Get::req('conversation_id', DOTY_INT, 0));
+        $conversationId = max(0, (int)\Tangerine365\lib\Get::req('conversation_id', DOTY_INT, 0));
         if ($conversationId === 0) {
             $this->json(['success' => true, 'data' => ['conversation_id' => 0, 'messages' => []]]);
         }
@@ -94,7 +94,7 @@ class KnowledgeassistantLmsController extends LmsController
 
     public function widgetconversations()
     {
-        $archived = (string)\FormaLms\lib\Get::req('status', DOTY_STRING, 'active') === 'archived';
+        $archived = (string)\Tangerine365\lib\Get::req('status', DOTY_STRING, 'active') === 'archived';
         $service = new KnowledgeChatConversationService();
         $items = array_map(static function (array $conversation): array {
             $timestamp = KnowledgeChatTimestamp::format((string)(($conversation['archived_at'] ?? null) ?: ($conversation['updated_at'] ?? '')));
@@ -181,7 +181,7 @@ class KnowledgeassistantLmsController extends LmsController
 
     private function userId(): int
     {
-        $id = (int)\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $id = (int)\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
         if ($id <= 0) {
             http_response_code(401);
             exit('Authentication required.');

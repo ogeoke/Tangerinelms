@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /*
  * @package  admin-library
@@ -96,9 +96,9 @@ class TreeView
         $this->selectedFolder = 0;
         $this->op = '';
         $this->rootname = $rootname;
-        $this->lang = FormaLanguage::createInstance('treeview', 'framework');
-        $this->aclManager = new FormaACLManager();
-        $this->session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $this->lang = Tangerine365Language::createInstance('treeview', 'framework');
+        $this->aclManager = new Tangerine365ACLManager();
+        $this->session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
     }
 
     public function setLanguage(&$lang)
@@ -113,7 +113,7 @@ class TreeView
 
     public function reRegisterLang()
     {
-        $this->lang = FormaLanguage::createInstance('treeview', 'framework');
+        $this->lang = Tangerine365Language::createInstance('treeview', 'framework');
     }
 
     public function _getStateId()
@@ -963,8 +963,8 @@ class TreeView
     {
         $tree = '';
         if ($this->canInlineDelete()) {
-            if ((($stack[1]['folder']->tdb->table != 'learning_repo') && ($this->canInlineDeleteItem($stack, $level) && !FormaLms\lib\Get::cfg('demo_mode')))
-            || (($stack[1]['folder']->tdb->table == 'learning_repo') && ($stack[1]['folder']->otherValues[5] == $this->session->get('public_area_idst') || \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() == ADMIN_GROUP_GODADMIN))) {
+            if ((($stack[1]['folder']->tdb->table != 'learning_repo') && ($this->canInlineDeleteItem($stack, $level) && !Tangerine365\lib\Get::cfg('demo_mode')))
+            || (($stack[1]['folder']->tdb->table == 'learning_repo') && ($stack[1]['folder']->otherValues[5] == $this->session->get('public_area_idst') || \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() == ADMIN_GROUP_GODADMIN))) {
                 $tree .= '<input type="image"'
                         . ' class="tree_view_image" '
                         . ' src="' . $this->_getDeleteImage() . '"'
@@ -980,8 +980,8 @@ class TreeView
             }
         }
         if ($this->canInlineMove()) {
-            if ((($stack[1]['folder']->tdb->table != 'learning_repo') && ($this->canInlineMoveItem($stack, $level) && !FormaLms\lib\Get::cfg('demo_mode')))
-            || (($stack[1]['folder']->tdb->table == 'learning_repo') && ($stack[1]['folder']->otherValues[5] == $this->session->get('public_area_idst') || \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() == ADMIN_GROUP_GODADMIN))) {
+            if ((($stack[1]['folder']->tdb->table != 'learning_repo') && ($this->canInlineMoveItem($stack, $level) && !Tangerine365\lib\Get::cfg('demo_mode')))
+            || (($stack[1]['folder']->tdb->table == 'learning_repo') && ($stack[1]['folder']->otherValues[5] == $this->session->get('public_area_idst') || \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() == ADMIN_GROUP_GODADMIN))) {
                 $tree .= '<input type="image"'
                         . ' class="tree_view_image" '
                         . ' src="' . $this->_getMoveImage() . '"'
@@ -997,8 +997,8 @@ class TreeView
             }
         }
         if ($this->canInlineRename()) {
-            if ((($stack[1]['folder']->tdb->table != 'learning_repo') && ($this->canInlineRenameItem($stack, $level) && !FormaLms\lib\Get::cfg('demo_mode')))
-            || (($stack[1]['folder']->tdb->table == 'learning_repo') && ($stack[1]['folder']->otherValues[5] == $this->session->get('public_area_idst') || \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() == ADMIN_GROUP_GODADMIN))) {
+            if ((($stack[1]['folder']->tdb->table != 'learning_repo') && ($this->canInlineRenameItem($stack, $level) && !Tangerine365\lib\Get::cfg('demo_mode')))
+            || (($stack[1]['folder']->tdb->table == 'learning_repo') && ($stack[1]['folder']->otherValues[5] == $this->session->get('public_area_idst') || \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() == ADMIN_GROUP_GODADMIN))) {
                 $tree .= '<input type="image"'
                         . ' class="tree_view_image" '
                         . ' src="' . $this->_getRenameImage() . '"'
@@ -1099,7 +1099,7 @@ class TreeView
                 . '<input type="submit" class="TreeViewAction" value="' . $this->_getMoveLabel() . '"'
                 . ' name="' . $this->_getMoveUrl() . '" />';
         }
-        if ($this->canDelete() && !FormaLms\lib\Get::cfg('demo_mode')) {
+        if ($this->canDelete() && !Tangerine365\lib\Get::cfg('demo_mode')) {
             $tree .= '<img src="' . $this->_getDeleteImage() . '" alt="' . $this->_getDeleteAlt() . '" /> '
                 . '<input type="submit" class="TreeViewAction" value="' . $this->_getDeleteLabel() . '"'
                 . ' name="' . $this->_getDeleteUrl() . '" />';
@@ -1219,6 +1219,6 @@ class TreeView
 
     public function __wakeup()
     {
-        $this->lang = FormaLanguage::createInstance('treeview', 'framework');
+        $this->lang = Tangerine365Language::createInstance('treeview', 'framework');
     }
 }

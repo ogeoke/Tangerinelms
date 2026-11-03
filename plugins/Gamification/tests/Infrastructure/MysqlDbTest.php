@@ -4,7 +4,7 @@ namespace Plugin\Gamification\Tests\Infrastructure;
 
 use Plugin\Gamification\Tests\Support\TestConnection;
 
-/** Db on MySQL / MariaDB through Forma's real Mysqli driver. */
+/** Db on MySQL / MariaDB through Tangerine365's real Mysqli driver. */
 final class MysqlDbTest extends DbIntegrationTestCase
 {
     protected static function open(): ?TestConnection

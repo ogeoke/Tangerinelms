@@ -206,7 +206,7 @@ abstract class NotificationIntegrationTestCase extends CatalogIntegrationTestCas
             $this->assertSame([$new], $results[1]['ids']);
         } else {
             // Another session holds the learner's rows locked (as a concurrent claim would); this one waits at most 1 second.
-            $holder = new \Plugin\Gamification\Tests\Support\FormaDriverDatabase(\Plugin\Gamification\Tests\Support\TestConnection::attach(self::$connection->kind, self::$connection->name));
+            $holder = new \Plugin\Gamification\Tests\Support\Tangerine365DriverDatabase(\Plugin\Gamification\Tests\Support\TestConnection::attach(self::$connection->kind, self::$connection->name));
             $holder->connection()->driver->start_transaction(); // the driver's own transaction, as Db uses
             $this->assertNull($holder->exec('UPDATE ' . \Plugin\Gamification\Infrastructure\Db::table('notifications') . ' SET kind = kind WHERE user_id = ' . $u));
             $this->assertNull(self::$raw->exec('SET SESSION innodb_lock_wait_timeout = 1'));

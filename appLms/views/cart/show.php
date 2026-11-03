@@ -1,4 +1,4 @@
-<?php FormaLms\lib\Get::title([Lang::t('_CART', 'cart')]); ?>
+<?php Tangerine365\lib\Get::title([Lang::t('_CART', 'cart')]); ?>
 
 <div class="std_block">
 
@@ -36,7 +36,7 @@ $this->widget('table', [
 ?>
 
 <div class="total_container">
-	<p class="total_price cart_right"><?php echo Lang::t('_TOTAL', 'cart'); ?> : <span id="price"><?php echo $total_price; ?></span> <?php echo FormaLms\lib\Get::sett('currency_symbol') !== '' ? FormaLms\lib\Get::sett('currency_symbol') : '&eur;'; ?></p>
+	<p class="total_price cart_right"><?php echo Lang::t('_TOTAL', 'cart'); ?> : <span id="price"><?php echo $total_price; ?></span> <?php echo Tangerine365\lib\Get::sett('currency_symbol') !== '' ? Tangerine365\lib\Get::sett('currency_symbol') : '&eur;'; ?></p>
 	<div class="nofloat"></div>
 	<a class="ico-wt-sprite subs_categorize cart_right" href="javascript:;" onclick="makeOrderPopup();"><span class="order_now"><?php echo Lang::t('_ORDER_NOW', 'cart'); ?></span></a>
 </div>
@@ -134,7 +134,7 @@ $this->widget('table', [
 	function makeOrderPopup()
 	{
 		var title = '<?php echo Lang::t('_PAYMENT_SELECT', 'cart'); ?>';
-		var body = '<?php	$body = '<a href="index.php?r=cart/makeOrder&amp;wire=1">' . FormaLms\lib\Get::img('standard/wire_payment.png') . ' ' . Lang::t('_WIRE_PAYMENT', 'cart') . '</a>';
+		var body = '<?php	$body = '<a href="index.php?r=cart/makeOrder&amp;wire=1">' . Tangerine365\lib\Get::img('standard/wire_payment.png') . ' ' . Lang::t('_WIRE_PAYMENT', 'cart') . '</a>';
                             echo $body;
                     ?>';
 

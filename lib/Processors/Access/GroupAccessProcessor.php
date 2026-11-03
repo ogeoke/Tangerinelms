@@ -1,6 +1,6 @@
 <?php
 
-namespace FormaLms\lib\Processors\Access;
+namespace Tangerine365\lib\Processors\Access;
 
 /*
  * FORMA - The E-Learning Suite

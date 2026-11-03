@@ -13,7 +13,7 @@ $attendanceSummary = isset($attendanceSummary) && is_array($attendanceSummary) ?
 $providerIconUrl = isset($providerIconUrl) ? (string)$providerIconUrl : '';
 
 // Determine if edit button should be shown
-$currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+$currentUser = \Tangerine365\lib\Tangerine365User::getCurrentUser();
 $currentUserId = $currentUser ? (int)$currentUser->getIdST() : 0;
 $isSuperAdmin = isSuperAdmin();
 $isCreator = ($currentUserId === (int)$meeting['creator_id']);

@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-use FormaLms\lib\Session\SessionManager;
+use Tangerine365\lib\Session\SessionManager;
 
 class Learning_Cart
 {

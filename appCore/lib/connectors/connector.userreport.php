@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once dirname(__FILE__) . '/lib.connector.php';
 
@@ -22,7 +22,7 @@ require_once dirname(__FILE__) . '/lib.connector.php';
  *
  * @author		Pirovano Fabio <fabio (@) docebo (.) com>
  **/
-class FormaConnectorUserReport extends FormaConnector
+class Tangerine365ConnectorUserReport extends Tangerine365Connector
 {
     public $name = '';
 
@@ -112,7 +112,7 @@ class FormaConnectorUserReport extends FormaConnector
 
     public function get_configUI()
     {
-        return new FormaConnectorUserReportUI($this);
+        return new Tangerine365ConnectorUserReportUI($this);
     }
 
     /**
@@ -120,9 +120,9 @@ class FormaConnectorUserReport extends FormaConnector
      */
     public function connect()
     {
-        $this->lang = FormaLanguage::createInstance('ru_report');
+        $this->lang = Tangerine365Language::createInstance('ru_report');
 
-        $query_course_user = getQuery('FormaConnectorUserReport','connect');
+        $query_course_user = getQuery('Tangerine365ConnectorUserReport','connect');
 
         $this->_query_result = sql_query($query_course_user);
 
@@ -189,27 +189,27 @@ class FormaConnectorUserReport extends FormaConnector
 
     /**
      * @return array the array of columns descriptor
-     *               - FORMAIMPORT_COLNAME => string the name of the column
-     *               - FORMAIMPORT_COLID => string the id of the column (optional,
+     *               - TANGERINE365IMPORT_COLNAME => string the name of the column
+     *               - TANGERINE365IMPORT_COLID => string the id of the column (optional,
      *               same as COLNAME if not given)
-     *               - FORMAIMPORT_COLMANDATORY => bool TRUE if col is mandatory
-     *               - FORMAIMPORT_DATATYPE => the data type of the column
-     *               - FORMAIMPORT_DEFAULT => the default value for the column (Optional)
-     *               For readonly connectos only 	FORMAIMPORT_COLNAME and FORMAIMPORT_DATATYPE
+     *               - TANGERINE365IMPORT_COLMANDATORY => bool TRUE if col is mandatory
+     *               - TANGERINE365IMPORT_DATATYPE => the data type of the column
+     *               - TANGERINE365IMPORT_DEFAULT => the default value for the column (Optional)
+     *               For readonly connectos only 	TANGERINE365IMPORT_COLNAME and TANGERINE365IMPORT_DATATYPE
      *               are required
      **/
     public function get_cols_descripor()
     {
-        $lang = FormaLanguage::createInstance('userreport', 'lms');
+        $lang = Tangerine365Language::createInstance('userreport', 'lms');
 
         $col_descriptor = [];
         foreach ($this->all_cols as $k => $col) {
             $col_descriptor[] = [
-                FORMAIMPORT_COLNAME => $lang->def('_' . strtoupper($col[0])),
-                FORMAIMPORT_COLID => $col[0],
-                FORMAIMPORT_COLMANDATORY => false,
-                FORMAIMPORT_DATATYPE => $col[1],
-                FORMAIMPORT_DEFAULT => ($in = array_search($col[0], $this->default_cols) === false
+                TANGERINE365IMPORT_COLNAME => $lang->def('_' . strtoupper($col[0])),
+                TANGERINE365IMPORT_COLID => $col[0],
+                TANGERINE365IMPORT_COLMANDATORY => false,
+                TANGERINE365IMPORT_DATATYPE => $col[1],
+                TANGERINE365IMPORT_DEFAULT => ($in = array_search($col[0], $this->default_cols) === false
                                                     ? ''
                                                     : $this->default_cols[$in]),
             ];
@@ -340,7 +340,7 @@ class FormaConnectorUserReport extends FormaConnector
  *
  * @author		Emanuele Sandri <emanuele (@) docebo (.) com>
  **/
-class FormaConnectorUserReportUI extends FormaConnectorUI
+class Tangerine365ConnectorUserReportUI extends Tangerine365ConnectorUI
 {
     public $connector = null;
     public $post_params = null;
@@ -483,5 +483,5 @@ class FormaConnectorUserReportUI extends FormaConnectorUI
 
 function userreport_factory()
 {
-    return new FormaConnectorUserReport([]);
+    return new Tangerine365ConnectorUserReport([]);
 }

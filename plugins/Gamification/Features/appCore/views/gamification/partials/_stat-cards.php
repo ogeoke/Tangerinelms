@@ -1,5 +1,5 @@
 <?php
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 /**
  * Shared statistics row (four summary cards) for Gamification admin pages
  * (Badges, Achievements, ...). Built on the Overview .gmf-kpi-card with the

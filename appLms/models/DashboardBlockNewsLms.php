@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * Class DashboardBlockNewsLms.
@@ -69,12 +69,12 @@ class DashboardBlockNewsLms extends DashboardBlockLms
         $ma = new Man_MiddleArea();
 
         if ($ma->currentCanAccessObj('news')) {
-            $user_assigned = \FormaLms\lib\FormaUser::getCurrentUser()->getArrSt();
+            $user_assigned = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getArrSt();
             $tenant_query = getTenantQuery('%lms_news_internal');
             $query_news = "
             SELECT idNews, publish_date, title, short_desc,long_desc, important, viewer
             FROM %lms_news_internal
-            WHERE (language = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getUserPreference()->getLanguage() . "'
+            WHERE (language = '" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserPreference()->getLanguage() . "'
             OR language = 'all') $tenant_query
             ORDER BY important DESC, publish_date DESC ";
             $re_news = sql_query($query_news);

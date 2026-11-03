@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit_formalms
+class ComposerStaticInit_tangerine365
 {
     public static $files = array (
         'a4a119a56e50fbb293281d9a48007e0e' => __DIR__ . '/..' . '/symfony/polyfill-php80/bootstrap.php',
@@ -39,6 +39,7 @@ class ComposerStaticInit_formalms
         ),
         'T' =>
         array (
+            'Tangerine365\\' => 13,
             'Twig\\Extra\\String\\' => 18,
             'Twig\\' => 5,
         ),
@@ -104,7 +105,7 @@ class ComposerStaticInit_formalms
         ),
         'F' =>
         array (
-            'FormaLms\\' => 9,
+            'Tangerine365\\' => 9,
             'Firebase\\JWT\\' => 13,
         ),
         'E' =>
@@ -317,7 +318,7 @@ class ComposerStaticInit_formalms
         array (
             0 => __DIR__ . '/..' . '/laminas/laminas-code/src',
         ),
-        'FormaLms\\' =>
+        'Tangerine365\\' =>
         array (
             0 => __DIR__ . '/../..' . '/',
         ),
@@ -1929,10 +1930,10 @@ class ComposerStaticInit_formalms
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit_formalms::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit_formalms::$prefixDirsPsr4;
-            $loader->prefixesPsr0 = ComposerStaticInit_formalms::$prefixesPsr0;
-            $loader->classMap = ComposerStaticInit_formalms::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInit_tangerine365::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInit_tangerine365::$prefixDirsPsr4;
+            $loader->prefixesPsr0 = ComposerStaticInit_tangerine365::$prefixesPsr0;
+            $loader->classMap = ComposerStaticInit_tangerine365::$classMap;
 
         }, null, ClassLoader::class);
     }

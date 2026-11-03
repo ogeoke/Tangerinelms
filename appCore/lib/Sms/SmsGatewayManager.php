@@ -49,10 +49,10 @@ class SmsGatewayManager
      */
     public static function getGateway()
     {
-        switch (FormaLms\lib\Get::sett('sms_gateway')) {
+        switch (Tangerine365\lib\Get::sett('sms_gateway')) {
             case 'skebby':
             default:
-                require_once \FormaLms\lib\Forma::inc(_adm_ . '/lib/Sms/SkebbySmsGateway.php');
+                require_once \Tangerine365\lib\Tangerine365::inc(_adm_ . '/lib/Sms/SkebbySmsGateway.php');
                 $smsGateway = new SkebbySmsGateway();
                 break;
         }

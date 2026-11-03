@@ -13,7 +13,7 @@ use PHPUnit\Framework\TestCase;
  *  - Challenge Participation reuses ChallengePresenter::outcome (no status
  *    wording of its own); Quiz Performance reads server-stored scores only
  *    and never a configured reward; Engagement's figures come from their
- *    own sources (courses from Forma's enrolments, never the ledger or the
+ *    own sources (courses from Tangerine365's enrolments, never the ledger or the
  *    Event Log);
  *  - every Reports query is portable (no window functions) and scoped per
  *    table; no query runs per row.
@@ -98,7 +98,7 @@ final class M9B2ArchitectureTest extends TestCase
     {
         $figures = self::code('src/Reports/Figures.php');
         $this->assertStringContainsString('FROM {lms_courseuser} cu JOIN {lms_course} lc', self::method($figures, 'coursesCompleted'));
-        $this->assertStringNotContainsString('xp_ledger', self::method($figures, 'coursesCompleted'), 'course completion is Forma\'s record, never a reward');
+        $this->assertStringNotContainsString('xp_ledger', self::method($figures, 'coursesCompleted'), 'course completion is Tangerine365\'s record, never a reward');
         foreach (['challengesCompleted' => 'challenge_participants', 'quizzesPassed' => 'quiz_attempts', 'namedPolls' => 'poll_responses', 'badgesAwarded' => 'user_badges', 'achievementsUnlocked' => 'user_achievements'] as $figure => $table) {
             $body = self::method($figures, $figure);
             $this->assertStringContainsString('{' . $table . '}', $body, $figure);

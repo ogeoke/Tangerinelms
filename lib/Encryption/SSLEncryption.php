@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-namespace FormaLms\lib\Encryption;
+namespace Tangerine365\lib\Encryption;
 
 /*
  * FORMA - The E-Learning Suite
@@ -24,7 +24,7 @@ namespace FormaLms\lib\Encryption;
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class SSLEncryption
 {

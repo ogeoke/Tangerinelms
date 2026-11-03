@@ -31,9 +31,9 @@ if ($permissions['del']) {
 $_table_params = [
     'id' => 'questcategory_table',
     'ajaxUrl' => 'ajax.adm_server.php?r=alms/questcategory/gettabledata',
-    'rowsPerPage' => FormaLms\lib\Get::sett('visuItem', 25),
+    'rowsPerPage' => Tangerine365\lib\Get::sett('visuItem', 25),
     'startIndex' => 0,
-    'results' => FormaLms\lib\Get::sett('visuItem', 25),
+    'results' => Tangerine365\lib\Get::sett('visuItem', 25),
     'sort' => 'name',
     'dir' => 'asc',
     'columns' => $_columns_arr,

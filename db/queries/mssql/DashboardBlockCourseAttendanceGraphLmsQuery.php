@@ -1,8 +1,8 @@
 <?php
 
-namespace FormaLms\db\queries\mssql;
+namespace Tangerine365\db\queries\mssql;
 
-use FormaLms\lib\FormaUser;
+use Tangerine365\lib\Tangerine365User;
 
 class DashboardBlockCourseAttendanceGraphLmsQuery
 {
@@ -12,7 +12,7 @@ class DashboardBlockCourseAttendanceGraphLmsQuery
 
     return "SELECT COALESCE(cu.[status],0) AS [status], count(cu.idUser) as cnt"
             . " FROM " . $subscribeManager . " cu"
-            . " WHERE cu.iduser = " . FormaUser::getCurrentUser()->getId()
+            . " WHERE cu.iduser = " . Tangerine365User::getCurrentUser()->getId()
             . " GROUP BY [status]";
   }
 }

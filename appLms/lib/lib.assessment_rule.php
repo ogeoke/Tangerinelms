@@ -20,21 +20,21 @@ class AssessmentRuleManager
     {
         $this->test_id = (int) $test_id;
 
-        $this->db = \FormaLms\db\DbConn::getInstance();
-        $this->session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $this->db = \Tangerine365\db\DbConn::getInstance();
+        $this->session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
     }
 
     public function loadJs()
     {
-        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/addons/yui/utilities/utilities.js', true, true);
-        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/addons/yui/dom/dom.js', true, true);
-        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/addons/yui/json/json.js', true, true);
-        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/addons/yui/selector/selector.js', true, true);
-        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/addons/yui/event/event.js', true, true);
-        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/addons/yui/datasource/datasource.js', true, true);
-        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/addons/yui/autocomplete/autocomplete.js', true, true);
+        Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/addons/yui/utilities/utilities.js', true, true);
+        Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/addons/yui/dom/dom.js', true, true);
+        Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/addons/yui/json/json.js', true, true);
+        Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/addons/yui/selector/selector.js', true, true);
+        Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/addons/yui/event/event.js', true, true);
+        Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/addons/yui/datasource/datasource.js', true, true);
+        Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/addons/yui/autocomplete/autocomplete.js', true, true);
 
-        Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/modules/test/assessment_rule.js', true, true);
+        Util::get_js(Tangerine365\lib\Get::rel_path('lms') . '/modules/test/assessment_rule.js', true, true);
     }
 
     public function getRules()
@@ -147,9 +147,9 @@ class AssessmentRuleManager
         $res .= Form::closeForm();
 
         $res .= '<script type="text/javascript">
-			var course_ac_url="' . FormaLms\lib\Get::rel_path('adm')
+			var course_ac_url="' . Tangerine365\lib\Get::rel_path('adm')
             . '/ajax.adm_server.php?mn=course&plf=lms&op=course_autocomplete&results=20' . '";
-			var competence_ac_url="' . FormaLms\lib\Get::rel_path('adm')
+			var competence_ac_url="' . Tangerine365\lib\Get::rel_path('adm')
             . '/ajax.adm_server.php?r=adm/competences/competences_autocomplete' . '";
 			var lang={"remove_item": "' . Lang::t('_DEL', 'test') . '"};
 			var course_arr=' . ($e && !empty($data['courses_list']) ? $data['courses_list'] : '{}') . ';
@@ -163,11 +163,11 @@ class AssessmentRuleManager
     {
         // TODO: check that user can access to the test object
 
-        $rule_id = FormaLms\lib\Get::pReq('rule_id', DOTY_INT, 0);
-        $test_id = FormaLms\lib\Get::pReq('test_id', DOTY_INT, 0);
-        $category_id = FormaLms\lib\Get::pReq('category_id', DOTY_INT, 0);
-        $from_score = (int) FormaLms\lib\Get::pReq('from_score', DOTY_INT, 0);
-        $to_score = (int) FormaLms\lib\Get::pReq('to_score', DOTY_INT, 0);
+        $rule_id = Tangerine365\lib\Get::pReq('rule_id', DOTY_INT, 0);
+        $test_id = Tangerine365\lib\Get::pReq('test_id', DOTY_INT, 0);
+        $category_id = Tangerine365\lib\Get::pReq('category_id', DOTY_INT, 0);
+        $from_score = (int) Tangerine365\lib\Get::pReq('from_score', DOTY_INT, 0);
+        $to_score = (int) Tangerine365\lib\Get::pReq('to_score', DOTY_INT, 0);
 
         // enforce score bounds (server-side validation): minimum 0, maximum 100
         if ($from_score < 0) {
@@ -182,9 +182,9 @@ class AssessmentRuleManager
         if ($to_score > 100) {
             $to_score = 100;
         }
-        $competences_list = FormaLms\lib\Get::pReq('competences_list', DOTY_STRING, '');
-        $courses_list = FormaLms\lib\Get::pReq('courses_list', DOTY_STRING, '');
-        $feedback_txt = FormaLms\lib\Get::pReq('feedback_txt', DOTY_MIXED, '');
+        $competences_list = Tangerine365\lib\Get::pReq('competences_list', DOTY_STRING, '');
+        $courses_list = Tangerine365\lib\Get::pReq('courses_list', DOTY_STRING, '');
+        $feedback_txt = Tangerine365\lib\Get::pReq('feedback_txt', DOTY_MIXED, '');
 
         if ($rule_id <= 0) {
             $qtxt = "INSERT INTO %lms_assessment_rule
@@ -273,7 +273,7 @@ class AssessmentRuleManager
             //courses subscriptions - only students are affected
             if (!empty($course_arr) && $this->session->get('levelCourse') <= 3) {
                 $arr_courses = array_keys($course_arr);
-                $csm->multipleUserSubscribe(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $arr_courses, 3);
+                $csm->multipleUserSubscribe(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $arr_courses, 3);
             }
 
             //competences assignment - only students are affected
@@ -282,15 +282,15 @@ class AssessmentRuleManager
                     if ($data['type'] == 'score') {
                         $score = (isset($data['score']) ? $data['score'] : 0);
                         if ($score > 0) {
-                            if (!$cmpman->userHasCompetence($c_id, \FormaLms\lib\FormaUser::getCurrentUser()->getIdst())) {
-                                $cmpman->assignCompetenceUsers($c_id, [\FormaLms\lib\FormaUser::getCurrentUser()->getIdst() => $score]);
+                            if (!$cmpman->userHasCompetence($c_id, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst())) {
+                                $cmpman->assignCompetenceUsers($c_id, [\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst() => $score]);
                             } else {
-                                $cmpman->addScoreToUsers($c_id, [\FormaLms\lib\FormaUser::getCurrentUser()->getIdst()], $score);
+                                $cmpman->addScoreToUsers($c_id, [\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst()], $score);
                             }
                         }
                     } else {
-                        if (!$cmpman->userHasCompetence($c_id, \FormaLms\lib\FormaUser::getCurrentUser()->getIdst())) {
-                            $cmpman->assignCompetenceUsers($c_id, [\FormaLms\lib\FormaUser::getCurrentUser()->getIdst() => 1]);
+                        if (!$cmpman->userHasCompetence($c_id, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst())) {
+                            $cmpman->assignCompetenceUsers($c_id, [\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst() => 1]);
                         }
                     }
                 }

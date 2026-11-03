@@ -2,8 +2,8 @@
 
 use PHPUnit\Framework\TestCase;
 
-if (!defined('IN_FORMA')) {
-    define('IN_FORMA', true);
+if (!defined('IN_TANGERINE365')) {
+    define('IN_TANGERINE365', true);
 }
 
 require_once dirname(__DIR__) . '/Features/lib/OrganizerResolver.php';
@@ -11,7 +11,7 @@ require_once dirname(__DIR__) . '/Features/lib/OrganizerResolver.php';
 use Plugin\Tangerinelive\Features\Lib\OrganizerResolver;
 
 /**
- * OrganizerResolver::decide() is the pure decision matrix behind "Forma
+ * OrganizerResolver::decide() is the pure decision matrix behind "Tangerine365
  * instructor -> Microsoft 365 user -> Teams organizer" (Phase 2 §2): prefer
  * the instructor's own Microsoft 365 account when it resolves, otherwise
  * fall back to the configured default organizer, otherwise give up (resolve()

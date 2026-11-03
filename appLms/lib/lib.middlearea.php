@@ -11,9 +11,9 @@ require_once _lib_.'/Interfaces/Accessible.php';
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
-class Man_MiddleArea implements \FormaLms\lib\Interfaces\Accessible
+class Man_MiddleArea implements \Tangerine365\lib\Interfaces\Accessible
 {
     public $_cache = null;
 
@@ -72,7 +72,7 @@ class Man_MiddleArea implements \FormaLms\lib\Interfaces\Accessible
         $c_status = $this->isDisabled($obj_index);
 
         // can not disable menu if it is set as home-page in system configuration
-        $which_home_page = FormaLms\lib\Get::sett('home_page_option');
+        $which_home_page = Tangerine365\lib\Get::sett('home_page_option');
         if (($obj_index == 'mo_1' && $which_home_page == 'my_courses' && $c_status == false) || ($obj_index == 'mo_46' && $which_home_page == 'catalogue' && $c_status == false)) {
             return true;
         }
@@ -198,12 +198,12 @@ class Man_MiddleArea implements \FormaLms\lib\Interfaces\Accessible
         if (isset($this->_cache[$obj_index]) && ($this->_cache[$obj_index]['disabled'] == 1)) {
             return false;
         }
-        $user_level = \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId();
+        $user_level = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId();
         if ($user_level == ADMIN_GROUP_GODADMIN) {
             return true;
         }
 
-        $user_assigned = \FormaLms\lib\FormaUser::getCurrentUser()->getArrSt();
+        $user_assigned = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getArrSt();
         if (isset($this->_cache[$obj_index])) {
             if ($this->_cache[$obj_index]['list'] == '' || empty($this->_cache[$obj_index]['list'])) {
                 return true;

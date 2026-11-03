@@ -120,7 +120,7 @@ abstract class ReportIntegrationTestCase extends M7IntegrationTestCase
         $t = self::freshTenant();
         [$ada, $ben, $cy, $di, $root] = $this->standardTenant($t);
         $r = $this->report($t, ['report' => 'learner_summary']);
-        $this->assertSame(9, $r['total'], 'every Forma user of the tenant (M8a directory rule), unnamed and zero-XP ones included');
+        $this->assertSame(9, $r['total'], 'every Tangerine365 user of the tenant (M8a directory rule), unnamed and zero-XP ones included');
         $rows = $this->exported($t, ['report' => 'learner_summary']);
         $by = array_column($rows, null, 'learner_id');
         $this->assertSame([$ada, $ben, $cy, $di], array_slice(self::col($rows, 'learner_id'), 0, 4), 'ranked first (by rank), then the unranked by id');
@@ -522,12 +522,12 @@ abstract class ReportIntegrationTestCase extends M7IntegrationTestCase
     }
 
     /**
-     * Engagement "Courses" on a Forma without a course tenant column (the
-     * real Enterprise schema): Forma's own completions (status 2, completion
+     * Engagement "Courses" on a Tangerine365 without a course tenant column (the
+     * real Enterprise schema): Tangerine365's own completions (status 2, completion
      * date in the range, database clock) of the tenant's learners, once per
      * course, whether or not Gamification rewarded them.
      */
-    public function testEngagementCountsFormaCourseCompletionsWithoutACourseTenantColumn(): void
+    public function testEngagementCountsTangerine365CourseCompletionsWithoutACourseTenantColumn(): void
     {
         $t = self::freshTenant();
         [$a, $b] = [self::learner($t, 1), self::learner($t, 2)];

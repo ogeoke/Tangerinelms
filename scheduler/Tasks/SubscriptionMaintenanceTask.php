@@ -1,6 +1,6 @@
 <?php
 
-use FormaLms\lib\Mailer\FormaMailer;
+use Tangerine365\lib\Mailer\Tangerine365Mailer;
 
 class SubscriptionMaintenanceTask extends AbstractTask
 {
@@ -21,7 +21,7 @@ class SubscriptionMaintenanceTask extends AbstractTask
                 ];
             }
 
-            $mailer = FormaMailer::getInstance();
+            $mailer = Tangerine365Mailer::getInstance();
             $now = date('Y-m-d H:i:s');
             $graceDays = 30;
 

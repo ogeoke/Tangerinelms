@@ -1,5 +1,5 @@
 <?php
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class LmsloggerAlms extends Model
 {
@@ -24,7 +24,7 @@ class LmsloggerAlms extends Model
 
     private function where($logtype, array $filters)
     {
-        $where = ' WHERE 1=1 ' . \FormaLms\lib\Audit\AuditTenantScope::readCondition('a');
+        $where = ' WHERE 1=1 ' . \Tangerine365\lib\Audit\AuditTenantScope::readCondition('a');
         if (isset($this->logtypeMap[$logtype])) $where .= ' AND a.logtype=' . (int)$this->logtypeMap[$logtype];
         if (!empty($filters['id'])) $where .= ' AND a.id=' . (int)$filters['id'];
         foreach (['userid', 'action', 'ip'] as $field) {
@@ -76,7 +76,7 @@ class LmsloggerAlms extends Model
 
     public function getStatistics()
     {
-        $tenant = \FormaLms\lib\Audit\AuditTenantScope::readCondition('a');
+        $tenant = \Tangerine365\lib\Audit\AuditTenantScope::readCondition('a');
         $result = sql_query("SELECT COUNT(*) AS total_count, SUM(CASE WHEN a.logtype=1 THEN 1 ELSE 0 END) AS activity_count, SUM(CASE WHEN a.logtype=2 THEN 1 ELSE 0 END) AS system_count, SUM(CASE WHEN LOWER(COALESCE(a.severity,'')) IN ('warning','error','critical') OR (a.severity IS NULL AND (LOWER(a.action) LIKE '%error%' OR LOWER(a.action) LIKE '%failed%')) THEN 1 ELSE 0 END) AS issue_count FROM core_auditlogs a WHERE 1=1 $tenant");
         $row = $result ? sql_fetch_assoc($result) : [];
         return ['total' => (int)($row['total_count'] ?? 0), 'activity' => (int)($row['activity_count'] ?? 0), 'system' => (int)($row['system_count'] ?? 0), 'issues' => (int)($row['issue_count'] ?? 0)];
@@ -92,7 +92,7 @@ class LmsloggerAlms extends Model
         $v = [];
         foreach ($fields as $field) $v[$field] = $this->esc($data[$field] ?? '');
         // the tenant is written with the entry, not added afterwards: an entry never exists without it
-        $tenantId = \FormaLms\lib\Audit\AuditTenantScope::writeTenantId();
+        $tenantId = \Tangerine365\lib\Audit\AuditTenantScope::writeTenantId();
         $tenantColumn = $tenantId !== null ? ',tenant_id' : '';
         $tenantValue = $tenantId !== null ? ',' . (int)$tenantId : '';
         $sql = "INSERT INTO core_auditlogs (userid,ip,osplatform,browser,action,detail,url,originatingfile,debuginfo,logtype,severity,event_type,category,metadata$tenantColumn) VALUES ('{$v['userid']}','{$v['ip']}','{$v['osplatform']}','{$v['browser']}','{$v['action']}','{$v['detail']}','{$v['url']}','{$v['originatingfile']}','{$v['debuginfo']}'," . (int)$this->logtypeMap[$type] . ",'" . $this->esc($severity) . "','{$v['event_type']}','{$v['category']}','{$v['metadata']}'$tenantValue)";
@@ -106,7 +106,7 @@ class LmsloggerAlms extends Model
 
     public function getLogActions($type)
     {
-        $tenant = \FormaLms\lib\Audit\AuditTenantScope::readCondition('a');
+        $tenant = \Tangerine365\lib\Audit\AuditTenantScope::readCondition('a');
         $result = sql_query('SELECT DISTINCT a.action FROM core_auditlogs a WHERE a.logtype=' . (int)$type . " AND a.action<>'' $tenant ORDER BY a.action");
         $actions = [];
         while ($result && ($row = sql_fetch_assoc($result))) $actions[] = $row['action'];
@@ -116,7 +116,7 @@ class LmsloggerAlms extends Model
     public function clearSystemLogs()
     {
         // only this site's own system logs: never another tenant's
-        $tenant = \FormaLms\lib\Audit\AuditTenantScope::readCondition('');
+        $tenant = \Tangerine365\lib\Audit\AuditTenantScope::readCondition('');
         return sql_query("DELETE FROM core_auditlogs WHERE logtype=2 $tenant");
     }
 

@@ -3,8 +3,8 @@
 namespace Plugin\Gamification\Tests\Support;
 
 /**
- * A throwaway database on a test server, opened through Forma's own driver
- * (FormaLms\db\DbConn::getConnection). Configuration:
+ * A throwaway database on a test server, opened through Tangerine365's own driver
+ * (Tangerine365\db\DbConn::getConnection). Configuration:
  *
  *   GMF_TEST_MYSQL = "host=127.0.0.1;port=3306;user=root;password=..."   (mysqli)
  *   GMF_TEST_MSSQL = "host=mssql,1433;user=sa;password=..."               (pdo_sqlsrv)
@@ -14,7 +14,7 @@ namespace Plugin\Gamification\Tests\Support;
  */
 final class TestConnection
 {
-    /** @var object FormaLms\db\drivers\Mysqli|Mssql */
+    /** @var object Tangerine365\db\drivers\Mysqli|Mssql */
     public $driver;
     public string $kind;
     public string $name;
@@ -35,7 +35,7 @@ final class TestConnection
         if ($cfg === null || !extension_loaded('mysqli')) {
             return null;
         }
-        FormaRuntime::load();
+        Tangerine365Runtime::load();
         $name = 'gmf_test_' . bin2hex(random_bytes(4));
         mysqli_report(MYSQLI_REPORT_OFF);
         $admin = new \mysqli($cfg['host'], $cfg['user'], $cfg['password'], '', (int)$cfg['port']);
@@ -43,11 +43,11 @@ final class TestConnection
             throw new \RuntimeException('MySQL connection failed: ' . $admin->connect_error);
         }
         $admin->query('CREATE DATABASE ' . $name . ' CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci');
-        // Forma's Mysqli driver connects without a port argument.
+        // Tangerine365's Mysqli driver connects without a port argument.
         ini_set('mysqli.default_port', (string)$cfg['port']);
-        $driver = \FormaLms\db\DbConn::getConnection('mysqli', $cfg['host'], $cfg['user'], $cfg['password'], $name, false);
-        if (!\FormaLms\db\DbConn::$connected) {
-            throw new \RuntimeException('Forma Mysqli driver could not connect.');
+        $driver = \Tangerine365\db\DbConn::getConnection('mysqli', $cfg['host'], $cfg['user'], $cfg['password'], $name, false);
+        if (!\Tangerine365\db\DbConn::$connected) {
+            throw new \RuntimeException('Tangerine365 Mysqli driver could not connect.');
         }
         return new self($driver, 'mysqli', $name, static function () use ($admin, $name, $driver): void {
             $driver->close();
@@ -62,13 +62,13 @@ final class TestConnection
         if ($cfg === null || !extension_loaded('pdo_sqlsrv')) {
             return null;
         }
-        FormaRuntime::load();
+        Tangerine365Runtime::load();
         $name = 'gmf_test_' . bin2hex(random_bytes(4));
         $admin = new \PDO('sqlsrv:Server=' . $cfg['host'] . ';TrustServerCertificate=true', $cfg['user'], $cfg['password'], [\PDO::ATTR_ERRMODE => \PDO::ERRMODE_EXCEPTION]);
         $admin->exec('CREATE DATABASE ' . $name);
-        $driver = \FormaLms\db\DbConn::getConnection('mssql', $cfg['host'], $cfg['user'], $cfg['password'], $name, false);
-        if (!\FormaLms\db\DbConn::$connected) {
-            throw new \RuntimeException('Forma Mssql driver could not connect.');
+        $driver = \Tangerine365\db\DbConn::getConnection('mssql', $cfg['host'], $cfg['user'], $cfg['password'], $name, false);
+        if (!\Tangerine365\db\DbConn::$connected) {
+            throw new \RuntimeException('Tangerine365 Mssql driver could not connect.');
         }
         return new self($driver, 'mssql', $name, static function () use ($admin, $name, $driver): void {
             $driver->close();
@@ -78,7 +78,7 @@ final class TestConnection
     }
 
     /**
-     * The settings this connection was opened with, as Forma's config keys
+     * The settings this connection was opened with, as Tangerine365's config keys
      * would give them (for the reopen tests).
      *
      * @return array{host: string, user: string, pass: string, name: string}
@@ -95,12 +95,12 @@ final class TestConnection
     }
 
     /**
-     * Opens another Forma driver connection to an existing test database
+     * Opens another Tangerine365 driver connection to an existing test database
      * (for concurrency workers in separate processes). Never drops it.
      */
     public static function attach(string $kind, string $name): self
     {
-        FormaRuntime::load();
+        Tangerine365Runtime::load();
         $cfg = self::config($kind === 'mssql' ? 'GMF_TEST_MSSQL' : 'GMF_TEST_MYSQL');
         if ($cfg === null) {
             throw new \RuntimeException('No configuration for ' . $kind . '.');
@@ -108,9 +108,9 @@ final class TestConnection
         if ($kind === 'mysqli') {
             ini_set('mysqli.default_port', (string)$cfg['port']);
         }
-        $driver = \FormaLms\db\DbConn::getConnection($kind, $cfg['host'], $cfg['user'], $cfg['password'], $name, false);
-        if (!\FormaLms\db\DbConn::$connected) {
-            throw new \RuntimeException('Forma driver could not connect.');
+        $driver = \Tangerine365\db\DbConn::getConnection($kind, $cfg['host'], $cfg['user'], $cfg['password'], $name, false);
+        if (!\Tangerine365\db\DbConn::$connected) {
+            throw new \RuntimeException('Tangerine365 driver could not connect.');
         }
         return new self($driver, $kind, $name, static function () use ($driver): void {
             $driver->close();

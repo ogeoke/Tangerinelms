@@ -7,7 +7,7 @@ $config = $providerData['config'] ?? [];
 $secretsSet = $providerData['secret_fields_set'] ?? [];
 $enabled = !empty($providerData['enabled']);
 
-$imagesBase = \FormaLms\lib\Get::rel_path('base') . '/plugins/Tangerinelive/Features/appLms/admin/views/tangerinelive/images/providers/';
+$imagesBase = \Tangerine365\lib\Get::rel_path('base') . '/plugins/Tangerinelive/Features/appLms/admin/views/tangerinelive/images/providers/';
 
 $meta = [
     'jitsimeet' => [

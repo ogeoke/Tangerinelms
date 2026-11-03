@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined("IN_FORMA") or exit("Direct access is forbidden.");
+defined("IN_TANGERINE365") or exit("Direct access is forbidden.");
 
 class LdapuserLms extends Model
 {
@@ -24,20 +24,20 @@ class LdapuserLms extends Model
 
     public function __construct()
     {
-        $this->db = \FormaLms\db\DbConn::getInstance();
+        $this->db = \Tangerine365\db\DbConn::getInstance();
         $this->error = false;
         parent::__construct();
-        $this->aclmanager = \FormaLms\lib\Forma::getAclManager();
-        $this->acl = \FormaLms\lib\Forma::getAcl();
-        $this->lang = FormaLanguage::createInstance(
+        $this->aclmanager = \Tangerine365\lib\Tangerine365::getAclManager();
+        $this->acl = \Tangerine365\lib\Tangerine365::getAcl();
+        $this->lang = Tangerine365Language::createInstance(
             "register",
-            \FormaLms\lib\Get::cur_plat()
+            \Tangerine365\lib\Get::cur_plat()
         );
     }
 
     public function firstTimeLdapUser()
     {
-        $curUser = \FormaLms\lib\FormaUser::getCurrentUser();
+        $curUser = \Tangerine365\lib\Tangerine365User::getCurrentUser();
 
         return $curUser->isFirstTimeLdapUser();
     }
@@ -122,7 +122,7 @@ class LdapuserLms extends Model
                         false
                     );
                     $msg_c_new->setBodyLangText("email", "_TO_NEW_USER_TEXT", [
-                        "[url]" => FormaLms\lib\Get::site_url(),
+                        "[url]" => Tangerine365\lib\Get::site_url(),
                     ]);
                     $idst_approve = $this->acl->getRoleST(
                         "/framework/admin/directory/approve_waiting_user"
@@ -248,14 +248,14 @@ class LdapuserLms extends Model
 
         $query = " SELECT obj_index from %lms_middlearea where is_home=1";
         list($tb_home) = sql_fetch_row(sql_query($query));
-        if (FormaLms\lib\Get::sett("home_page_option") == "catalogue") {
+        if (Tangerine365\lib\Get::sett("home_page_option") == "catalogue") {
             $url = "lms/catalog/show";
         } else {
-            if (FormaLms\lib\Get::sett("on_usercourse_empty") == "off") {
+            if (Tangerine365\lib\Get::sett("on_usercourse_empty") == "off") {
                 $url = $array_tab[$tb_home];
             } else {
                 $n = 0;
-                $a = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+                $a = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
                if(!empty($a)){ $q =
                     'SELECT count(*) from learning_courseuser where idUser =' .
                     $a;

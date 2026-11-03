@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 define('_HTML', 'html');
 define('_CSV', 'csv');
@@ -123,7 +123,7 @@ public function rgbaToHex($rgba) {
 
     public function addReportHeader()
     {
-        $lang = FormaLanguage::createInstance('report', 'framework');
+        $lang = Tangerine365Language::createInstance('report', 'framework');
         $date = date('d/m/Y h:i:s');
         $temp = $lang->def('_CREATION_DATE');
         $content_html = '<b>' . $temp . '</b>: ' . $date;

@@ -11,11 +11,11 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 define('IS_META', 0);
 
-if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
     exit("You can't access");
 }
 
@@ -27,17 +27,17 @@ function certificate()
     require_once _base_ . '/lib/lib.table.php';
 
     $mod_perm = checkPerm('mod', true);
-    Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/admin/modules/certificate/fabric.min.js', true, true,'text/javascript','defer');
-    Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/admin/modules/certificate/jspdf.umd.min.js', true, true,'text/javascript','defer');
-    Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/admin/modules/certificate/certificate-list.js', true, true, 'text/javascript', 'defer');
+    Util::get_js(Tangerine365\lib\Get::rel_path('lms') . '/admin/modules/certificate/fabric.min.js', true, true,'text/javascript','defer');
+    Util::get_js(Tangerine365\lib\Get::rel_path('lms') . '/admin/modules/certificate/jspdf.umd.min.js', true, true,'text/javascript','defer');
+    Util::get_js(Tangerine365\lib\Get::rel_path('lms') . '/admin/modules/certificate/certificate-list.js', true, true, 'text/javascript', 'defer');
 
-    $currentPlatform = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('current_action_platform', 'framework');
+    $currentPlatform = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('current_action_platform', 'framework');
     // create a language istance for module admin_certificate
-    $lang = FormaLanguage::createInstance('certificate', 'lms');
+    $lang = Tangerine365Language::createInstance('certificate', 'lms');
     $out = &$GLOBALS['page'];
     $out->setWorkingZone('content');
 
-    $tb = new Table(FormaLms\lib\Get::sett('visuItem'), $lang->def('_CERTIFICATE_CAPTION'), $lang->def('_CERTIFICATE_SUMMARY'));
+    $tb = new Table(Tangerine365\lib\Get::sett('visuItem'), $lang->def('_CERTIFICATE_CAPTION'), $lang->def('_CERTIFICATE_SUMMARY'));
     $tb->initNavBar('ini', 'link');
     $tb->setLink('index.php?modname=certificate&amp;op=certificate&amp;of_platform=lms');
     $ini = $tb->getSelectedElement();
@@ -59,7 +59,7 @@ function certificate()
             " OR code LIKE '%" . $_POST['filter_text'] . "%')";
     }
     $query_certificate .= " ORDER BY id_certificate
-    LIMIT $ini," . FormaLms\lib\Get::sett('visuItem');
+    LIMIT $ini," . Tangerine365\lib\Get::sett('visuItem');
 
     $query_certificate_tot = '
     SELECT COUNT(*)
@@ -138,7 +138,7 @@ function certificate()
         $tb->addBody($cont);
     }
 
-    require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.dialog.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.dialog.php');
     setupHrefDialogBox('a[href*=delcertificate]');
 
     if ($mod_perm) {
@@ -156,7 +156,7 @@ function certificate()
             <div>
                 <div class="simple_search_box">'
                 . Form::getInputGroup(
-                    Form::getInputTextfield('search_t', 'filter_text', 'filter_text', FormaLms\lib\Get::req('filter_text', DOTY_MIXED, ''), '', 255, 'placeholder="Search"').
+                    Form::getInputTextfield('search_t', 'filter_text', 'filter_text', Tangerine365\lib\Get::req('filter_text', DOTY_MIXED, ''), '', 255, 'placeholder="Search"').
                     Form::getButton( "filter_set", "filter_set", Lang::t("_SEARCH", "standard"), "search_b hidden"),
                     Form::getButton('filter_reset', 'filter_reset', Lang::t('_RESET', 'standard'), 'reset_b mb-0')
                 )
@@ -192,7 +192,7 @@ function list_element_certificate()
     $id_certificate = importVar('id_certificate', true);
 
     // create a language istance for module admin_certificate
-    $lang = FormaLanguage::createInstance('certificate', 'lms');
+    $lang = Tangerine365Language::createInstance('certificate', 'lms');
     $out = &$GLOBALS['page'];
     $out->setWorkingZone('content');
     $form = new Form();
@@ -332,13 +332,13 @@ function editcertificate($load = false)
 
     require_once _base_ . '/lib/lib.form.php';
 
-    $lang = FormaLanguage::createInstance('certificate', 'lms');
+    $lang = Tangerine365Language::createInstance('certificate', 'lms');
     $form = new Form();
     $out = &$GLOBALS['page'];
     $out->setWorkingZone('content');
 
     $id_certificate = importVar('id_certificate', true, 0);
-    $all_languages = \FormaLms\lib\Forma::langManager()->getAllLanguages();
+    $all_languages = \Tangerine365\lib\Tangerine365::langManager()->getAllLanguages();
     $languages = [];
     foreach ($all_languages as $k => $v) {
         $languages[$v[0]] = $v[1];
@@ -445,12 +445,12 @@ function showCertificateForm($load = false){
     checkPerm('mod', true);
 
     require_once _base_ . '/lib/lib.form.php';
-    Util::get_css(FormaLms\lib\Get::rel_path('lms') . '/admin/modules/certificate/certbuilder.css', true, true);
-    Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/admin/modules/certificate/fabric.min.js', true, true,'text/javascript','defer');
-    Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/admin/modules/certificate/jspdf.umd.min.js', true, true,'text/javascript','defer');
-    Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/admin/modules/certificate/certbuilder.js', true, true);
+    Util::get_css(Tangerine365\lib\Get::rel_path('lms') . '/admin/modules/certificate/certbuilder.css', true, true);
+    Util::get_js(Tangerine365\lib\Get::rel_path('lms') . '/admin/modules/certificate/fabric.min.js', true, true,'text/javascript','defer');
+    Util::get_js(Tangerine365\lib\Get::rel_path('lms') . '/admin/modules/certificate/jspdf.umd.min.js', true, true,'text/javascript','defer');
+    Util::get_js(Tangerine365\lib\Get::rel_path('lms') . '/admin/modules/certificate/certbuilder.js', true, true);
 
-    $lang = FormaLanguage::createInstance('certificate', 'lms');
+    $lang = Tangerine365Language::createInstance('certificate', 'lms');
     $form = new Form();
     $out = &$GLOBALS['page'];
     $out->setWorkingZone('content');
@@ -482,9 +482,9 @@ function showCertificateForm($load = false){
     }
     $layout = ($orientation === 'P') ? 'portrait' : 'landscape';
 
-    $horizontalaxisimage = \FormaLms\lib\Get::path_image() . 'short-axis-horizontal.svg';
-    $verticalaxisimage = \FormaLms\lib\Get::path_image() . 'short-axis-vertical.svg';
-    $noImagePreview = \FormaLms\lib\Get::path_image() . 'noImagePreview.jpg';
+    $horizontalaxisimage = \Tangerine365\lib\Get::path_image() . 'short-axis-horizontal.svg';
+    $verticalaxisimage = \Tangerine365\lib\Get::path_image() . 'short-axis-vertical.svg';
+    $noImagePreview = \Tangerine365\lib\Get::path_image() . 'noImagePreview.jpg';
 
     $formElement = $form->openForm('certificate-properties-form', 'index.php?modname=certificate&amp;op=save_certificate')
         . $form->getHidden('of_platform', 'of_platform', 'lms');
@@ -795,20 +795,20 @@ function savecertificateNew()
     checkPerm('mod');
 
     try {
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.certificate.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.certificate.php');
 
         $certificate = new Certificate();
 
         $id_certificate = importVar('id_certificate', true, 0);
         $load = importVar('load', true, 0);
 
-        $code = FormaLms\lib\Get::pReq('code', DOTY_STRING);
-        $name = FormaLms\lib\Get::pReq('name', DOTY_MIXED);
-        $layout = FormaLms\lib\Get::pReq('layout', DOTY_STRING);
-        $user_release = FormaLms\lib\Get::pReq('user_release', DOTY_INT) ? 1 : 0;
-        $description = FormaLms\lib\Get::pReq('description', DOTY_MIXED);
-        $templateRaw = FormaLms\lib\Get::pReq('template', DOTY_MIXED);
-        $of_platform = FormaLms\lib\Get::pReq('of_platform', DOTY_STRING);
+        $code = Tangerine365\lib\Get::pReq('code', DOTY_STRING);
+        $name = Tangerine365\lib\Get::pReq('name', DOTY_MIXED);
+        $layout = Tangerine365\lib\Get::pReq('layout', DOTY_STRING);
+        $user_release = Tangerine365\lib\Get::pReq('user_release', DOTY_INT) ? 1 : 0;
+        $description = Tangerine365\lib\Get::pReq('description', DOTY_MIXED);
+        $templateRaw = Tangerine365\lib\Get::pReq('template', DOTY_MIXED);
+        $of_platform = Tangerine365\lib\Get::pReq('of_platform', DOTY_STRING);
 
         // Validate required fields
         if (empty($code) || empty($name) || empty($layout)) {
@@ -877,12 +877,12 @@ function savecertificateNew()
 
         // read $certificateId before auditing: the audit insert changes the last insert id
         $isUpdate = ($load == 1 && !empty($certInfo));
-        \FormaLms\lib\Audit\AuditLog::record($isUpdate ? 'Certificate Template Edit' : 'Certificate Creation', [
+        \Tangerine365\lib\Audit\AuditLog::record($isUpdate ? 'Certificate Template Edit' : 'Certificate Creation', [
             'summary' => $isUpdate ? 'Certificate updated in the designer' : 'Certificate created in the designer',
             'event_type' => $isUpdate ? 'certificate.template_updated' : 'certificate.created',
             'category' => 'certificate',
-            'resource' => \FormaLms\lib\Audit\AuditLog::resource('certificate', $certificateId, stripslashes((string)$name), ['code' => stripslashes((string)$code)]),
-            'changes' => $isUpdate ? \FormaLms\lib\Audit\AuditLog::diff($certInfo, [
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('certificate', $certificateId, stripslashes((string)$name), ['code' => stripslashes((string)$code)]),
+            'changes' => $isUpdate ? \Tangerine365\lib\Audit\AuditLog::diff($certInfo, [
                 'code' => $code,
                 'name' => $name,
                 'description' => $description,
@@ -912,16 +912,16 @@ function savecertificate()
 {
     checkPerm('mod');
 
-    require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.certificate.php');
-    $db = \FormaLms\db\DbConn::getInstance();
+    require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.certificate.php');
+    $db = \Tangerine365\db\DbConn::getInstance();
 
     $certificate = new Certificate();
 
     $id_certificate = importVar('id_certificate', true, 0);
     $load = importVar('load', true, 0);
 
-    $all_languages = \FormaLms\lib\Forma::langManager()->getAllLangCode();
-    $lang = FormaLanguage::createInstance('certificate', 'lms');
+    $all_languages = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
+    $lang = Tangerine365Language::createInstance('certificate', 'lms');
     if (!isset($_POST['save_structure'])) {
         $back_url = ($load && $id_certificate)
             ? 'index.php?modname=certificate&op=modcertificate&id_certificate=' . $id_certificate . '&of_platform=lms'
@@ -1007,12 +1007,12 @@ function savecertificate()
         // Certificate Template Edit
         $oldcertificate_info = filterAssociativeRecords($oldcertificate_info[$id_certificate]);
         $newcertificate_info = filterAssociativeRecords($newcertificate_info[$id_certificate]);
-        \FormaLms\lib\Audit\AuditLog::record('Certificate Template Edit', [
+        \Tangerine365\lib\Audit\AuditLog::record('Certificate Template Edit', [
             'summary' => 'Certificate template layout updated',
             'event_type' => 'certificate.template_updated',
             'category' => 'certificate',
-            'resource' => \FormaLms\lib\Audit\AuditLog::resource('certificate', $id_certificate, $newcertificate_info['name'] ?? null, ['code' => $newcertificate_info['code'] ?? '']),
-            'changes' => \FormaLms\lib\Audit\AuditLog::diff($oldcertificate_info ?: [], $newcertificate_info ?: [], ['ignore' => ['id_certificate'], 'html' => ['cert_structure', 'description'], 'labels' => ['cert_structure' => 'Template Layout', 'base_language' => 'Language']]),
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('certificate', $id_certificate, $newcertificate_info['name'] ?? null, ['code' => $newcertificate_info['code'] ?? '']),
+            'changes' => \Tangerine365\lib\Audit\AuditLog::diff($oldcertificate_info ?: [], $newcertificate_info ?: [], ['ignore' => ['id_certificate'], 'html' => ['cert_structure', 'description'], 'labels' => ['cert_structure' => 'Template Layout', 'base_language' => 'Language']]),
         ]);
         Util::jump_to('index.php?modname=certificate&op=certificate&result=ok');
     }
@@ -1045,12 +1045,12 @@ function savecertificate()
         // Certificate Edit
         $oldcertificate_info = filterAssociativeRecords($oldcertificate_info[$id_certificate]);
         $newcertificate_info = filterAssociativeRecords($newcertificate_info[$id_certificate]);
-        \FormaLms\lib\Audit\AuditLog::record('Certificate Edit', [
+        \Tangerine365\lib\Audit\AuditLog::record('Certificate Edit', [
             'summary' => 'Certificate details updated',
             'event_type' => 'certificate.updated',
             'category' => 'certificate',
-            'resource' => \FormaLms\lib\Audit\AuditLog::resource('certificate', $id_certificate, $newcertificate_info['name'] ?? null, ['code' => $newcertificate_info['code'] ?? '']),
-            'changes' => \FormaLms\lib\Audit\AuditLog::diff($oldcertificate_info ?: [], $newcertificate_info ?: [], ['ignore' => ['id_certificate'], 'html' => ['cert_structure', 'description'], 'labels' => ['cert_structure' => 'Template Layout', 'base_language' => 'Language']]),
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('certificate', $id_certificate, $newcertificate_info['name'] ?? null, ['code' => $newcertificate_info['code'] ?? '']),
+            'changes' => \Tangerine365\lib\Audit\AuditLog::diff($oldcertificate_info ?: [], $newcertificate_info ?: [], ['ignore' => ['id_certificate'], 'html' => ['cert_structure', 'description'], 'labels' => ['cert_structure' => 'Template Layout', 'base_language' => 'Language']]),
         ]);
 
         Util::jump_to('index.php?modname=certificate&op=certificate&result=ok');
@@ -1083,11 +1083,11 @@ function savecertificate()
 
         // Certificate Creation
         $createdInfo = $certificate_info[$id_certificate] ?? [];
-        \FormaLms\lib\Audit\AuditLog::record('Certificate Creation', [
+        \Tangerine365\lib\Audit\AuditLog::record('Certificate Creation', [
             'summary' => 'Certificate created',
             'event_type' => 'certificate.created',
             'category' => 'certificate',
-            'resource' => \FormaLms\lib\Audit\AuditLog::resource('certificate', $id_certificate, $createdInfo['name'] ?? stripslashes((string)$name), ['code' => $createdInfo['code'] ?? stripslashes((string)$code)]),
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('certificate', $id_certificate, $createdInfo['name'] ?? stripslashes((string)$name), ['code' => $createdInfo['code'] ?? stripslashes((string)$code)]),
         ]);
 
         Util::jump_to('index.php?modname=certificate&op=elemcertificate&id_certificate=' . $id_certificate);
@@ -1100,11 +1100,11 @@ function delcertificate()
 
     require_once _base_ . '/lib/lib.form.php';
 
-    $id_certificate = FormaLms\lib\Get::req('id_certificate', DOTY_INT, 0);
-    $lang = FormaLanguage::createInstance('certificate', 'lms');
+    $id_certificate = Tangerine365\lib\Get::req('id_certificate', DOTY_INT, 0);
+    $lang = Tangerine365Language::createInstance('certificate', 'lms');
 
-    if (FormaLms\lib\Get::req('confirm', DOTY_INT, 0) == 1) {
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.certificate.php');
+    if (Tangerine365\lib\Get::req('confirm', DOTY_INT, 0) == 1) {
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.certificate.php');
         $certificate = new Certificate();
         $certificate_info = $certificate->getCertificateInfo($id_certificate);
 
@@ -1117,11 +1117,11 @@ function delcertificate()
             Events::trigger('lms.certificate.created', ['id_certificate' => $id_certificate, 'certificate_info' => $certificate_info]);
 
             // Certificate Deletion
-            \FormaLms\lib\Audit\AuditLog::record('Certificate Deletion', [
+            \Tangerine365\lib\Audit\AuditLog::record('Certificate Deletion', [
                 'summary' => 'Certificate deleted',
                 'event_type' => 'certificate.deleted',
                 'category' => 'certificate',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('certificate', $id_certificate, $certificate_info[$id_certificate]['name'] ?? null, ['code' => $certificate_info[$id_certificate]['code'] ?? '']),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('certificate', $id_certificate, $certificate_info[$id_certificate]['name'] ?? null, ['code' => $certificate_info[$id_certificate]['code'] ?? '']),
             ]);
 
             Util::jump_to('index.php?modname=certificate&op=certificate&result=ok');
@@ -1157,7 +1157,7 @@ function delcertificate()
 function report_certificate()
 {
     require_once _base_ . '/lib/lib.form.php';
-    require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.certificate.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.certificate.php');
     require_once _lms_ . '/lib/lib.course.php';
     require_once _base_ . '/lib/lib.table.php';
 
@@ -1169,7 +1169,7 @@ function report_certificate()
     $form = new Form();
     $certificate = new Certificate();
 
-    $lang = FormaLanguage::createInstance('certificate', 'lms');
+    $lang = Tangerine365Language::createInstance('certificate', 'lms');
 
     if (isset($_GET['id_certificate'])) {
         $id_certificate = importVar('id_certificate', true, 0);
@@ -1189,7 +1189,7 @@ function report_certificate()
             . getBackUi('index.php?modname=certificate&amp;op=certificate&amp;of_platform=lms', $lang->def('_BACK'))
         );
 
-        $tb = new Table(FormaLms\lib\Get::sett('visuItem'), $lang->def('_CHOOSE_COURSE'), $lang->def('_COURSE_LIST'));
+        $tb = new Table(Tangerine365\lib\Get::sett('visuItem'), $lang->def('_CHOOSE_COURSE'), $lang->def('_COURSE_LIST'));
 
         $type_h = ['', '', 'min-cell'];
         $cont_h = [
@@ -1254,7 +1254,7 @@ function report_certificate()
             $certificate_info = $certificate->getCertificateList();
         }
 
-        $tb = new Table(FormaLms\lib\Get::sett('visuItem'), $lang->def('_CHOOSE_CERTIFICATE'), $lang->def('_CERTIFICATE_LIST'));
+        $tb = new Table(Tangerine365\lib\Get::sett('visuItem'), $lang->def('_CHOOSE_CERTIFICATE'), $lang->def('_CERTIFICATE_LIST'));
 
         $type_h = ['', ''];
         $cont_h = [
@@ -1282,17 +1282,17 @@ function del_report_certificate()
     checkPerm('view');
 
     require_once _base_ . '/lib/lib.form.php';
-    require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.certificate.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.certificate.php');
 
     $certificate = new Certificate();
     $form = new Form();
 
-    $lang = FormaLanguage::createInstance('certificate', 'lms');
+    $lang = Tangerine365Language::createInstance('certificate', 'lms');
 
     $id_certificate = importVar('certificate_id', true, 0);
     $id_course = importVar('course_id', true, 0);
     $id_user = importVar('user_id', true, 0);
-    $from = FormaLms\lib\Get::req('from', DOTY_MIXED, '');
+    $from = Tangerine365\lib\Get::req('from', DOTY_MIXED, '');
 
     $certificate_info = [];
     $certificate_info = $certificate->getCertificateInfo($id_certificate);
@@ -1300,9 +1300,9 @@ function del_report_certificate()
     $c_infos = $certificate->getInfoForCourseCertificate($id_course, $id_certificate, $id_user);
     $certificate_info = current($c_infos);
 
-    if (FormaLms\lib\Get::req('confirm_del_report_certificate', DOTY_INT, 0) == 1 || (isset($_GET['confirm']) && $_GET['confirm'] == 1)) {
+    if (Tangerine365\lib\Get::req('confirm_del_report_certificate', DOTY_INT, 0) == 1 || (isset($_GET['confirm']) && $_GET['confirm'] == 1)) {
         require_once _base_ . '/lib/lib.upload.php';
-        FormaLms\lib\Get::sett('pathcourse');
+        Tangerine365\lib\Get::sett('pathcourse');
         $path = '/appLms/certificate/';
         $deletion_result = true;
         if (!empty($certificate_info[CERT_NAME]) && !empty($certificate_info[ASSIGN_CERT_FILE])) {
@@ -1316,12 +1316,12 @@ function del_report_certificate()
                 $id_certificate = 0;
             }
             if ($deletion_result) {
-                \FormaLms\lib\Audit\AuditLog::record('Issued Certificate Deletion', [
+                \Tangerine365\lib\Audit\AuditLog::record('Issued Certificate Deletion', [
                     'summary' => 'Certificate issued to user deleted',
                     'event_type' => 'certificate.release_deleted',
                     'category' => 'certificate',
-                    'resource' => \FormaLms\lib\Audit\AuditLog::resource('certificate', $certificate_id_deleted, $certificate_info[CERT_NAME] ?? null),
-                    'related' => [\FormaLms\lib\Audit\AuditLog::user((int)$id_user), \FormaLms\lib\Audit\AuditLog::course((int)$id_course)],
+                    'resource' => \Tangerine365\lib\Audit\AuditLog::resource('certificate', $certificate_id_deleted, $certificate_info[CERT_NAME] ?? null),
+                    'related' => [\Tangerine365\lib\Audit\AuditLog::user((int)$id_user), \Tangerine365\lib\Audit\AuditLog::course((int)$id_course)],
                     'related_label' => 'User and course',
                 ]);
                 Util::jump_to('index.php?r=alms/course/list_certificate&id_certificate=' . $id_certificate . '&id_course=' . $id_course . '&from=' . $from . '&deletion=1');
@@ -1336,14 +1336,14 @@ function del_report_certificate()
 
 function send_zip_certificates()
 {
-    require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.certificate.php');
-    require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.download.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.certificate.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.download.php');
 
     $files = [];
     $zipName = date('YmdHis') . '_certs.zip';
-    $list = explode(',', FormaLms\lib\Get::req('list', DOTY_STRING));
-    $list_cert = explode(',', FormaLms\lib\Get::req('list_cert', DOTY_STRING));
-    $id_course = FormaLms\lib\Get::req('id_course', DOTY_INT, -1);
+    $list = explode(',', Tangerine365\lib\Get::req('list', DOTY_STRING));
+    $list_cert = explode(',', Tangerine365\lib\Get::req('list_cert', DOTY_STRING));
+    $id_course = Tangerine365\lib\Get::req('id_course', DOTY_INT, -1);
 
     $zip = new PclZip('/tmp/' . $zipName);
 
@@ -1371,11 +1371,11 @@ function send_zip_certificates()
         unlink(_files_ . $fileToRemove);
     }
 
-    \FormaLms\lib\Audit\AuditLog::record('Certificates Download', [
+    \Tangerine365\lib\Audit\AuditLog::record('Certificates Download', [
         'summary' => 'Issued certificates downloaded as ZIP',
         'event_type' => 'certificate.downloaded',
         'category' => 'certificate',
-        'resource' => \FormaLms\lib\Audit\AuditLog::course($id_course > 0 ? $id_course : null),
+        'resource' => \Tangerine365\lib\Audit\AuditLog::course($id_course > 0 ? $id_course : null),
         'context' => ['Certificates' => count($files), 'Format' => 'ZIP'],
     ]);
 
@@ -1384,8 +1384,8 @@ function send_zip_certificates()
 
 function send_certificate()
 {
-    require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.certificate.php');
-    require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.download.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.certificate.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.download.php');
 
     $id_certificate = importVar('certificate_id', true, 0);
     $id_course = importVar('course_id', true, 0);
@@ -1400,12 +1400,12 @@ function send_certificate()
     $file = $info_report[ASSIGN_CERT_FILE];
     $sendname = $info_report[ASSIGN_CERT_SENDNAME];
 
-    \FormaLms\lib\Audit\AuditLog::record('Certificate Download', [
+    \Tangerine365\lib\Audit\AuditLog::record('Certificate Download', [
         'summary' => 'Issued certificate downloaded',
         'event_type' => 'certificate.downloaded',
         'category' => 'certificate',
-        'resource' => \FormaLms\lib\Audit\AuditLog::resource('certificate', $id_certificate, $info_report[CERT_NAME] ?? null),
-        'related' => [\FormaLms\lib\Audit\AuditLog::user((int)$id_user), \FormaLms\lib\Audit\AuditLog::course((int)$id_course)],
+        'resource' => \Tangerine365\lib\Audit\AuditLog::resource('certificate', $id_certificate, $info_report[CERT_NAME] ?? null),
+        'related' => [\Tangerine365\lib\Audit\AuditLog::user((int)$id_user), \Tangerine365\lib\Audit\AuditLog::course((int)$id_course)],
         'related_label' => 'User and course',
     ]);
 
@@ -1419,8 +1419,8 @@ function send_certificate()
 
 function print_certificate()
 {
-    require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.certificate.php');
-    require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.download.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.certificate.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.download.php');
 
     $id_certificate = importVar('certificate_id', true, 0);
     $id_course = importVar('course_id', true, 0);
@@ -1438,7 +1438,7 @@ function preview()
 {
     checkPerm('view');
 
-    require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.certificate.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.certificate.php');
 
     $id_certificate = importVar('id_certificate', true, 0);
 
@@ -1486,11 +1486,11 @@ function gen_zip_cert()
     foreach ($files as $fileToRemove) {
         unlink($fileToRemove);
     }
-    \FormaLms\lib\Audit\AuditLog::record('Certificates Download', [
+    \Tangerine365\lib\Audit\AuditLog::record('Certificates Download', [
         'summary' => 'Issued certificates downloaded as ZIP',
         'event_type' => 'certificate.downloaded',
         'category' => 'certificate',
-        'resource' => \FormaLms\lib\Audit\AuditLog::resource('certificate', null, 'Issued certificates'),
+        'resource' => \Tangerine365\lib\Audit\AuditLog::resource('certificate', null, 'Issued certificates'),
         'context' => ['Certificates' => count($files), 'Format' => 'ZIP'],
     ]);
     sendFile(_files_ . '/tmp/', $zipName);

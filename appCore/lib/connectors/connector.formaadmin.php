@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once dirname(__FILE__) . '/lib.connector.php';
 
@@ -22,7 +22,7 @@ require_once dirname(__FILE__) . '/lib.connector.php';
  *
  * @author		Emanuele Sandri <emanuele (@) FORMA (.) com>
  **/
-class FormaConnectorFormaAdmin extends FormaConnector
+class Tangerine365ConnectorFormaAdmin extends Tangerine365Connector
 {
     public $last_error = '';
 
@@ -64,56 +64,56 @@ class FormaConnectorFormaAdmin extends FormaConnector
             $this->set_config($params);
         }
 
-        $this->aclm = \FormaLms\lib\Forma::getAclManager();
+        $this->aclm = \Tangerine365\lib\Tangerine365::getAclManager();
         $this->cols_descriptor = [
             [
-                FORMAIMPORT_COLNAME => Lang::t('_TYPE'),
-                FORMAIMPORT_COLID => 'admin_type',
-                FORMAIMPORT_COLMANDATORY => true,
-                FORMAIMPORT_DATATYPE => 'text',
-                FORMAIMPORT_DEFAULT => '',
+                TANGERINE365IMPORT_COLNAME => Lang::t('_TYPE'),
+                TANGERINE365IMPORT_COLID => 'admin_type',
+                TANGERINE365IMPORT_COLMANDATORY => true,
+                TANGERINE365IMPORT_DATATYPE => 'text',
+                TANGERINE365IMPORT_DEFAULT => '',
             ],
             [
-                FORMAIMPORT_COLNAME => Lang::t('_PROFILE'),
-                FORMAIMPORT_COLID => 'profile',
-                FORMAIMPORT_COLMANDATORY => true,
-                FORMAIMPORT_DATATYPE => 'text',
-                FORMAIMPORT_DEFAULT => '',
+                TANGERINE365IMPORT_COLNAME => Lang::t('_PROFILE'),
+                TANGERINE365IMPORT_COLID => 'profile',
+                TANGERINE365IMPORT_COLMANDATORY => true,
+                TANGERINE365IMPORT_DATATYPE => 'text',
+                TANGERINE365IMPORT_DEFAULT => '',
             ],
             [
-                FORMAIMPORT_COLNAME => Lang::t('_USERNAME'),
-                FORMAIMPORT_COLID => 'username',
-                FORMAIMPORT_COLMANDATORY => true,
-                FORMAIMPORT_DATATYPE => 'text',
-                FORMAIMPORT_DEFAULT => '',
+                TANGERINE365IMPORT_COLNAME => Lang::t('_USERNAME'),
+                TANGERINE365IMPORT_COLID => 'username',
+                TANGERINE365IMPORT_COLMANDATORY => true,
+                TANGERINE365IMPORT_DATATYPE => 'text',
+                TANGERINE365IMPORT_DEFAULT => '',
             ],
             [
-                FORMAIMPORT_COLNAME => Lang::t('_FOLDER_NAME'),
-                FORMAIMPORT_COLID => 'folder_name',
-                FORMAIMPORT_COLMANDATORY => false,
-                FORMAIMPORT_DATATYPE => 'text',
-                FORMAIMPORT_DEFAULT => 'root',
+                TANGERINE365IMPORT_COLNAME => Lang::t('_FOLDER_NAME'),
+                TANGERINE365IMPORT_COLID => 'folder_name',
+                TANGERINE365IMPORT_COLMANDATORY => false,
+                TANGERINE365IMPORT_DATATYPE => 'text',
+                TANGERINE365IMPORT_DEFAULT => 'root',
             ],
             [
-                FORMAIMPORT_COLNAME => Lang::t('_COURSEPATH'),
-                FORMAIMPORT_COLID => 'course_path',
-                FORMAIMPORT_COLMANDATORY => false,
-                FORMAIMPORT_DATATYPE => 'text',
-                FORMAIMPORT_DEFAULT => 'root',
+                TANGERINE365IMPORT_COLNAME => Lang::t('_COURSEPATH'),
+                TANGERINE365IMPORT_COLID => 'course_path',
+                TANGERINE365IMPORT_COLMANDATORY => false,
+                TANGERINE365IMPORT_DATATYPE => 'text',
+                TANGERINE365IMPORT_DEFAULT => 'root',
             ],
             [
-                FORMAIMPORT_COLNAME => Lang::t('_CATALOGUE'),
-                FORMAIMPORT_COLID => 'course_cat',
-                FORMAIMPORT_COLMANDATORY => false,
-                FORMAIMPORT_DATATYPE => 'text',
-                FORMAIMPORT_DEFAULT => 'root',
+                TANGERINE365IMPORT_COLNAME => Lang::t('_CATALOGUE'),
+                TANGERINE365IMPORT_COLID => 'course_cat',
+                TANGERINE365IMPORT_COLMANDATORY => false,
+                TANGERINE365IMPORT_DATATYPE => 'text',
+                TANGERINE365IMPORT_DEFAULT => 'root',
             ],
         ];
     }
 
     public function get_configUI()
     {
-        return new FormaConnectorFormaAdminUI($this);
+        return new Tangerine365ConnectorFormaAdminUI($this);
     }
 
     public function get_config()
@@ -136,7 +136,7 @@ class FormaConnectorFormaAdmin extends FormaConnector
 
     public function connect()
     {
-        $this->db = \FormaLms\db\DbConn::getInstance();
+        $this->db = \Tangerine365\db\DbConn::getInstance();
 
         $this->org_chart = [];
 
@@ -244,7 +244,7 @@ class FormaConnectorFormaAdmin extends FormaConnector
     {
         $result = [];
         foreach ($this->cols_descriptor as $col) {
-            if ($col[FORMAIMPORT_COLMANDATORY]) {
+            if ($col[TANGERINE365IMPORT_COLMANDATORY]) {
                 $result[] = $col;
             }
         }
@@ -365,7 +365,7 @@ class FormaConnectorFormaAdmin extends FormaConnector
  *
  * @author		Emanuele Sandri <emanuele (@) FORMA (.) com>
  **/
-class FormaConnectorFormaAdminUI extends FormaConnectorUI
+class Tangerine365ConnectorFormaAdminUI extends Tangerine365ConnectorUI
 {
     public $connector = null;
     public $post_params = null;
@@ -509,5 +509,5 @@ class FormaConnectorFormaAdminUI extends FormaConnectorUI
 
 function formaadmin_factory()
 {
-    return new FormaConnectorFormaAdmin([]);
+    return new Tangerine365ConnectorFormaAdmin([]);
 }

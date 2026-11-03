@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /*
  * @package appLms
@@ -1979,7 +1979,7 @@ class EpfShowPresentation
 
         require_once _base_ . '/lib/lib.table.php';
 
-        $lang = FormaLanguage::createInstance('eportfolio');
+        $lang = Tangerine365Language::createInstance('eportfolio');
 
         $re_pdp = $this->man_epf->getQueryPdpOfEportfolio($this->id_portfolio);
 
@@ -1996,7 +1996,7 @@ class EpfShowPresentation
         $tb->addHead([$lang->def('_POST_DATE'), $lang->def('_ANSWER')]);
 
         while ($row = sql_fetch_row($re_pdp)) {
-            $re_pdp_answer = $this->man_epf->getQueryPdpUserAnswer($row[PDP_ID], \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+            $re_pdp_answer = $this->man_epf->getQueryPdpUserAnswer($row[PDP_ID], \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
             $num_answer = sql_num_rows($re_pdp_answer);
 
             $html .= '<div class="pdp_question_display">';
@@ -2030,7 +2030,7 @@ class EpfShowPresentation
 
         require_once _base_ . '/lib/lib.table.php';
 
-        $lang = FormaLanguage::createInstance('eportfolio');
+        $lang = Tangerine365Language::createInstance('eportfolio');
 
         $re_competence = $this->man_epf->getQueryCompetenceOfEportfolio($this->id_portfolio);
 
@@ -2081,7 +2081,7 @@ class EpfShowPresentation
             return $html;
         }
 
-        $lang = FormaLanguage::createInstance('eportfolio');
+        $lang = Tangerine365Language::createInstance('eportfolio');
 
         $curriculum = $this->man_epf->getCurriculum($this->id_portfolio, $this->id_user);
 
@@ -2111,7 +2111,7 @@ class EpfShowPresentation
         require_once _adm_ . '/lib/lib.myfiles.php';
         require_once _base_ . '/lib/lib.table.php';
 
-        $lang = FormaLanguage::createInstance('eportfolio');
+        $lang = Tangerine365Language::createInstance('eportfolio');
 
         $file_man = new MyFile($this->id_user);
         $files = $this->man_epf->getPresentationAttach($this->id_presentation, $this->id_user);

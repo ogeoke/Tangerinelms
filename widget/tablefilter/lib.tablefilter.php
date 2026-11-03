@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class TablefilterWidget extends Widget
 {
@@ -40,7 +40,7 @@ class TablefilterWidget extends Widget
 
     public function init()
     {
-        //Util::get_js(FormaLms\lib\Get::rel_path('base').'/lib/js_utils.js', true, true);
+        //Util::get_js(Tangerine365\lib\Get::rel_path('base').'/lib/js_utils.js', true, true);
     }
 
     public function run()

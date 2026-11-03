@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * @category ajax server
@@ -21,16 +21,16 @@ defined('IN_FORMA') or exit('Direct access is forbidden.');
 
 // here all the specific code ==========================================================
 
-$op = FormaLms\lib\Get::req('op', DOTY_ALPHANUM, '');
+$op = Tangerine365\lib\Get::req('op', DOTY_ALPHANUM, '');
 
 switch ($op) {
     case 'get_lang':
-        $module_name = FormaLms\lib\Get::req('module_name', DOTY_ALPHANUM, '');
-        $platform = FormaLms\lib\Get::req('platform', DOTY_ALPHANUM, '');
+        $module_name = Tangerine365\lib\Get::req('module_name', DOTY_ALPHANUM, '');
+        $platform = Tangerine365\lib\Get::req('platform', DOTY_ALPHANUM, '');
 
-        $lang = FormaLanguage::createInstance('standard', 'framework');
+        $lang = Tangerine365Language::createInstance('standard', 'framework');
 
-        $lang = FormaLanguage::createInstance($module_name, $platform);
+        $lang = Tangerine365Language::createInstance($module_name, $platform);
 
         $value = [
 //			'_TITLE_ASK_A_FRIEND' 	=> $lang->def('_TITLE_ASK_A_FRIEND'),
@@ -54,17 +54,17 @@ switch ($op) {
     case 'send_ask_friend':
         require_once _adm_ . '/lib/lib.myfriends.php';
 
-        $module_name = FormaLms\lib\Get::req('module_name', DOTY_ALPHANUM, '');
-        $platform = FormaLms\lib\Get::req('platform', DOTY_ALPHANUM, '');
+        $module_name = Tangerine365\lib\Get::req('module_name', DOTY_ALPHANUM, '');
+        $platform = Tangerine365\lib\Get::req('platform', DOTY_ALPHANUM, '');
 
         $id_friend = importVar('id_friend');
         $message_request = importVar('message_request');
 
-        $lang = FormaLanguage::createInstance('standard', 'framework');
+        $lang = Tangerine365Language::createInstance('standard', 'framework');
 
-        $lang = FormaLanguage::createInstance($module_name, $platform);
+        $lang = Tangerine365Language::createInstance($module_name, $platform);
 
-        $my_fr = new MyFriends(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+        $my_fr = new MyFriends(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
         if ($my_fr->addFriend($id_friend, MF_WAITING, $message_request)) {
             $value = ['re' => true];
         } else {
@@ -86,11 +86,11 @@ switch ($op) {
         $message_subject = importVar('message_subject');
         $message_text = importVar('message_text');
 
-        $lang = FormaLanguage::createInstance('standard', 'framework');
+        $lang = Tangerine365Language::createInstance('standard', 'framework');
 
-        $lang = FormaLanguage::createInstance($module_name, $platform);
+        $lang = Tangerine365Language::createInstance($module_name, $platform);
 
-        if (MessageModule::quickSendMessage(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $recipient, $message_subject, $message_text)) {
+        if (MessageModule::quickSendMessage(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $recipient, $message_subject, $message_text)) {
             $value = ['re' => true];
         } else {
             $value = ['re' => false];

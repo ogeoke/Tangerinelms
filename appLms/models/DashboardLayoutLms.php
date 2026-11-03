@@ -1,6 +1,6 @@
 <?php
 
-use FormaLms\lib\FormaUser;
+use Tangerine365\lib\Tangerine365User;
 
 /*
  * FORMA - The E-Learning Suite
@@ -13,7 +13,7 @@ use FormaLms\lib\FormaUser;
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * Class DashboardLayoutLms.
@@ -128,7 +128,7 @@ class DashboardLayoutLms extends Model
         return $this;
     }
 
-    public function userCanAccess(FormaUser $user)
+    public function userCanAccess(Tangerine365User $user)
     {
         $canAccess = false;
 

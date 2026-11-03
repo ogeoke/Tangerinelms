@@ -12,7 +12,7 @@
  */
 
 define('LMS', true);
-define('IN_FORMA', true);
+define('IN_TANGERINE365', true);
 define('IS_AJAX', true);
 define('_deeppath_', '../');
 require __DIR__ . '/../base.php';
@@ -34,12 +34,12 @@ if (!function_exists('aout')) {
 }
 require_once _lms_ . '/lib/lib.permission.php';
 
-$session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+$session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
 
 // load the correct module
 $aj_file = '';
-$mn = FormaLms\lib\Get::req('mn', DOTY_ALPHANUM, '');
-$plf = FormaLms\lib\Get::req('plf', DOTY_ALPHANUM, ($session->has('current_action_platform') && !empty($session->get('current_action_platform')) ? $session->get('current_action_platform') : FormaLms\lib\Get::cur_plat()));
+$mn = Tangerine365\lib\Get::req('mn', DOTY_ALPHANUM, '');
+$plf = Tangerine365\lib\Get::req('plf', DOTY_ALPHANUM, ($session->has('current_action_platform') && !empty($session->get('current_action_platform')) ? $session->get('current_action_platform') : Tangerine365\lib\Get::cur_plat()));
 
 $validatedRoute = getValidatedRoute($_GET['r'] ?? null);
 
@@ -52,8 +52,8 @@ if (!empty($GLOBALS['req'])) {
     $requesthandler->run(true);
 } else {
     if ($mn == '') {
-        $fl = FormaLms\lib\Get::req('file', DOTY_ALPHANUM, '');
-        $sf = FormaLms\lib\Get::req('sf', DOTY_ALPHANUM, '');
+        $fl = Tangerine365\lib\Get::req('file', DOTY_ALPHANUM, '');
+        $sf = Tangerine365\lib\Get::req('sf', DOTY_ALPHANUM, '');
 
         $aj_file = $GLOBALS['where_' . $plf] . '/lib/' . (empty($sf) ? '' : $sf . '/') . 'ajax.' . $fl . '.php';
 
@@ -68,7 +68,7 @@ if (!empty($GLOBALS['req'])) {
 
     $real_aj_file = realpath($aj_file);
     if ($aj_file && $real_aj_file && file_exists($real_aj_file)) {
-        include \FormaLms\lib\Forma::inc($real_aj_file);
+        include \Tangerine365\lib\Tangerine365::inc($real_aj_file);
     }
 }
 

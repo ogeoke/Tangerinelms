@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * @version 	$Id:$
@@ -29,12 +29,12 @@ class OrgChartManager
     public function __construct()
     {
         $this->tree_db = new TreeDb_OrgDb($GLOBALS['prefix_fw'] . '_org_chart_tree');
-        $this->tree_view = new TreeView_OrgView($this->tree_db, 'organization_chart', FormaLms\lib\Get::sett('title_organigram_chart'));
+        $this->tree_view = new TreeView_OrgView($this->tree_db, 'organization_chart', Tangerine365\lib\Get::sett('title_organigram_chart'));
     }
 
     public function getFolderFormIdst(&$arr_idst)
     {
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $groups_id = $acl_man->getGroupsId($arr_idst);
 
         $folder_name = $this->tree_db->getFoldersCurrTranslationDoubleCheck($groups_id);

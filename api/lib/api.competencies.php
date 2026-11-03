@@ -11,9 +11,9 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-use FormaLms\lib\FormaUser;
+use Tangerine365\lib\Tangerine365User;
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once _base_ . '/api/lib/lib.api.php';
 
@@ -42,7 +42,7 @@ class Competencies_API extends API
     public function index($params)
     {
         try {
-            $currentUser = FormaUser::getCurrentUser();
+            $currentUser = Tangerine365User::getCurrentUser();
             if ($currentUser->isAnonymous()) {
                 http_response_code(401);
                 return ['success' => false, 'message' => 'User is not authenticated'];

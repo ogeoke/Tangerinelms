@@ -1,5 +1,5 @@
 <?php
-namespace FormaLms\lib\Selectors\Multiuserselector\DataSelectors;
+namespace Tangerine365\lib\Selectors\Multiuserselector\DataSelectors;
 
 require_once _adm_ . '/models/UsermanagementAdm.php';
 require_once _adm_ . '/lib/lib.field.php';
@@ -39,9 +39,9 @@ class UserDataSelector extends DataSelector{
        
         
         $idOrg = array_key_exists('id_org', $params) ? (int) $params['id_org'] : 0;
-        $descendants = false; //(FormaLms\lib\Get::req('descendants', DOTY_INT, 0) > 0 ? true : false);
+        $descendants = false; //(Tangerine365\lib\Get::req('descendants', DOTY_INT, 0) > 0 ? true : false);
         $startIndex = array_key_exists('start', $params) ? (int) $params['start'] : 0;
-        $results = \FormaLms\lib\Get::sett('visuItem', 25);
+        $results = \Tangerine365\lib\Get::sett('visuItem', 25);
         $rowsPerPage = array_key_exists('rowsPerPage', $params) ? (int) $params['rowsPerPage'] : $results;
         if(array_key_exists('order', $params)) {
 
@@ -144,7 +144,7 @@ class UserDataSelector extends DataSelector{
         $date_fields = $this->fieldList->getFieldsByType('date');
         $idOrg = 0;
         $var_fields = [];
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $idst_org = $acl_man->getGroupST('/oc_' . (int) $idOrg);
         $output_results = [];
         if (is_array($records) && count($records) > 0) {
@@ -204,8 +204,8 @@ class UserDataSelector extends DataSelector{
 
     public function getAllSelection($exclusions = []) {
 
-        $idOrg = 0; //FormaLms\lib\Get::req('id_org', DOTY_INT, 0);
-        $descendants = false; //(FormaLms\lib\Get::req('descendants', DOTY_INT, 0) > 0 ? true : false);
+        $idOrg = 0; //Tangerine365\lib\Get::req('id_org', DOTY_INT, 0);
+        $descendants = false; //(Tangerine365\lib\Get::req('descendants', DOTY_INT, 0) > 0 ? true : false);
         $filter_text = array_key_exists('filter_text', $params) ? (string) $params['filter_text'] : '';
         $learning_filter = array_key_exists('learning_filter', $params) ? (string) $params['learning_filter'] : 'none'; 
         $searchFilter = [
@@ -227,8 +227,8 @@ class UserDataSelector extends DataSelector{
      */
     protected function _selectAll($params = [], $columnsFilter = [])
     {
-        $idOrg = 0; //FormaLms\lib\Get::req('id_org', DOTY_INT, 0);
-        $descendants = false; //(FormaLms\lib\Get::req('descendants', DOTY_INT, 0) > 0 ? true : false);
+        $idOrg = 0; //Tangerine365\lib\Get::req('id_org', DOTY_INT, 0);
+        $descendants = false; //(Tangerine365\lib\Get::req('descendants', DOTY_INT, 0) > 0 ? true : false);
         $filter_text = array_key_exists('filter_text', $params) ? (string) $params['filter_text'] : '';
         $learning_filter = array_key_exists('learning_filter', $params) ? (string) $params['learning_filter'] : 'none'; 
         $searchFilter = [

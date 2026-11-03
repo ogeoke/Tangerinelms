@@ -10,7 +10,7 @@
 
 namespace Plugin\KnowledgeRepository;
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * Business and data-access layer for the Knowledge Repository module.
@@ -283,7 +283,7 @@ class KnowledgeService
         $sql = $alias . ".status = '" . self::STATUS_PUBLISHED . "'"
             . ' AND (' . $alias . '.category_id IS NULL OR EXISTS ('
             . 'SELECT 1 FROM knowledge_categories kvc WHERE kvc.id = ' . $alias . ".category_id AND kvc.status = 'active'))";
-        if (\FormaLms\lib\Get::sett('knrepo_enforce_expiry', 'on') !== 'off') {
+        if (\Tangerine365\lib\Get::sett('knrepo_enforce_expiry', 'on') !== 'off') {
             $sql .= ' AND (' . $alias . '.expiry_date IS NULL OR ' . $alias . '.expiry_date >= ' . $this->todaySql() . ')';
         }
 

@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once _adm_ . '/class/class.fieldmap.php';
 
@@ -24,7 +24,7 @@ class FieldMapUser extends FieldMap
      */
     public function __construct()
     {
-        $this->lang = FormaLanguage::createInstance('admin_directory', 'framework');
+        $this->lang = Tangerine365Language::createInstance('admin_directory', 'framework');
 
         parent::__construct();
     }
@@ -55,7 +55,7 @@ class FieldMapUser extends FieldMap
         $res = [];
         $fl = new FieldList();
 
-        $acl_manager = \FormaLms\lib\Forma::getAclManager();
+        $acl_manager = \Tangerine365\lib\Tangerine365::getAclManager();
         $user_groups = [$acl_manager->getGroupRegisteredId()];
 
         $pfx = ($with_prefix ? $this->getPrefix() . 'custom_' : '');
@@ -82,8 +82,8 @@ class FieldMapUser extends FieldMap
         // TODO: at this moment the function works only for user creation;
         // does not update the user if it already exists
 
-        $acl = \FormaLms\lib\Forma::getAcl();
-        $acl_manager = \FormaLms\lib\Forma::getAclManager();
+        $acl = \Tangerine365\lib\Tangerine365::getAcl();
+        $acl_manager = \Tangerine365\lib\Tangerine365::getAclManager();
 
         $data = [];
 

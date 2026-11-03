@@ -25,10 +25,10 @@ final class Version20230518000005 extends AbstractMigration
 
         $this->addSql('DROP TABLE IF EXISTS core_db_upgrades');
 
-        $this->addSql('UPDATE core_event_consumer SET consumer_class= "FormaSettingNotifier" WHERE idConsumer = 5');
-        $this->addSql('UPDATE core_event_consumer SET consumer_class= "FormaOrgchartNotifier" WHERE idConsumer = 3');
-        $this->addSql('UPDATE core_event_consumer SET consumer_class= "FormaCourseNotifier" WHERE idConsumer = 2');
-        $this->addSql('UPDATE core_event_consumer SET consumer_class= "FormaUserNotifier" WHERE idConsumer = 1');
+        $this->addSql('UPDATE core_event_consumer SET consumer_class= "Tangerine365SettingNotifier" WHERE idConsumer = 5');
+        $this->addSql('UPDATE core_event_consumer SET consumer_class= "Tangerine365OrgchartNotifier" WHERE idConsumer = 3');
+        $this->addSql('UPDATE core_event_consumer SET consumer_class= "Tangerine365CourseNotifier" WHERE idConsumer = 2');
+        $this->addSql('UPDATE core_event_consumer SET consumer_class= "Tangerine365UserNotifier" WHERE idConsumer = 1');
 
         $this->addSql('SET FOREIGN_KEY_CHECKS=1');
     }

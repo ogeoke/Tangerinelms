@@ -40,6 +40,19 @@ class GroupmanagementAdm extends Model implements Accessible
         ];
     }
 
+    /** Limits a group query to the groups in the current admin's tree; the list, its total and "select all" must agree. */
+    private function adminGroupScope()
+    {
+        if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() == ADMIN_GROUP_GODADMIN) {
+            return '';
+        }
+        require_once _base_ . '/lib/lib.preference.php';
+        $adminManager = new AdminPreference();
+        $admin_tree = $adminManager->getAdminTree(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
+
+        return empty($admin_tree) ? ' AND 1 = 0 ' : ' AND g.idst IN (' . implode(',', array_map('intval', $admin_tree)) . ') ';
+    }
+
     public function getGroupsList($pagination = [], $filter = false, $learning_filter = 'none', $columnsFilter = [])
     {
         if (!is_array($pagination)) {
@@ -85,13 +98,7 @@ class GroupmanagementAdm extends Model implements Accessible
             . ' FROM %adm_group as g LEFT JOIN %adm_group_members AS gm ON gm.idst = g.idst '
             . " WHERE g.hidden = 'false' " . ($learning_filter === 'none' ? "AND g.type <> 'course' " : '');
 
-        $ulevel = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId();
-        if ($ulevel != ADMIN_GROUP_GODADMIN) {
-            require_once _base_ . '/lib/lib.preference.php';
-            $adminManager = new AdminPreference();
-            $admin_tree = $adminManager->getAdminTree(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
-            $query .= ' AND g.idst IN (' . implode(',', $admin_tree) . ') ';
-        }
+        $query .= $this->adminGroupScope();
 
         if ($filter) {
             $query .= " AND (g.groupid LIKE '%" . $filter . "%' OR g.description LIKE '%" . $filter . "%') ";
@@ -176,7 +183,7 @@ class GroupmanagementAdm extends Model implements Accessible
     public function getTotalGroups($filter = false, $learning_filter = 'none', $columnsFilter = [])
     {
         $query = 'SELECT COUNT(*) '
-            . " FROM %adm_group as g WHERE g.hidden = 'false' " . ($learning_filter === 'none' ? "AND g.type <> 'course' " : '');
+            . " FROM %adm_group as g WHERE g.hidden = 'false' " . ($learning_filter === 'none' ? "AND g.type <> 'course' " : '') . $this->adminGroupScope();
 
         switch ($learning_filter) {
             case 'message':
@@ -229,7 +236,7 @@ class GroupmanagementAdm extends Model implements Accessible
 
     public function getAllGroups($filter, $admin_filter = false, $columnsFilter = [])
     {
-        $query = "SELECT idst FROM %adm_group as g WHERE g.hidden = 'false' AND g.type <> 'course' ";
+        $query = "SELECT idst FROM %adm_group as g WHERE g.hidden = 'false' AND g.type <> 'course' " . $this->adminGroupScope();
         if ($filter) {
             $query .= " AND (g.groupid LIKE '%" . $filter . "%' OR g.description LIKE '%" . $filter . "%') ";
         }

@@ -1927,7 +1927,7 @@ class CompetencesAdmController extends AdmController
 
         //insert newly selected competences in database
         $res1 = $this->model->assignCourseCompetences($id_course, $_scores);
-        $res2 = $this->model->deleteCourseCompetences($id_course, $_del_selection);
+        $res2 = $this->model->deleteCourseCompetences($id_course, $del_selection);
 
         \Tangerine365\lib\Audit\AuditLog::record('Course Competences Update', [
             'summary' => 'Competences assigned to a course changed',

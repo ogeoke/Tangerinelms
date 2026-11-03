@@ -726,6 +726,8 @@ function humanizePageName(string $pageRef, string $route = '')
     'mycompetences' => 'My Skills & Competencies',
     'competences' => 'Skills & Competencies',
     'kb' => 'Knowledge Base',
+    'lo' => 'Learning Objects',
+    'lomanager' => 'Learning Objects',
   ];
   $platforms = ['lms', 'adm', 'alms', 'scs', 'cms'];
   $defaultTasks = ['show', 'index', 'default', 'main', 'view', ''];

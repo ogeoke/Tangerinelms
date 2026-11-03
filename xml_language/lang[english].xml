@@ -714,6 +714,7 @@
       <module id="course">
         <key id="course&amp;_ADD_SUBSCRIBE" attributes="" save_date="2020-09-15 14:47:12"><![CDATA[Enroll users in this course]]></key>
         <key id="course&amp;_ADDFILE" attributes="" save_date="2020-09-15 14:47:12"><![CDATA[Add file]]></key>
+        <key id="course&amp;_LEARNING_OBJECTS_NOT_FOUND" attributes="" save_date="2026-11-03 00:00:00"><![CDATA[No learning objects in this course yet]]></key>
         <key id="course&amp;_ADDFILES" attributes="" save_date="2020-09-15 14:47:12"><![CDATA[Add new file]]></key>
         <key id="course&amp;_ADVERT_ADVICE" attributes="" save_date="2020-09-15 14:47:12"><![CDATA[There is [advice] new advice]]></key>
         <key id="course&amp;_ADVERT_FORUM" attributes="" save_date="2020-09-15 14:47:12"><![CDATA[There are [forum] new messages in the forum]]></key>

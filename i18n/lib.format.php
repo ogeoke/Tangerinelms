@@ -52,6 +52,10 @@ class Format
     public static function date($date, $type = false, $seconds = false)
     {
         $date = $date ?? null;
+        // an empty or zero date (a user who never signed in) must not render as 1 January 1970
+        if ($date === null || $date === '' || strncmp((string) $date, '0000-00-00', 10) === 0 || strncmp((string) $date, '1970-01-01', 10) === 0) {
+            return '';
+        }
         if (!self::$_regset) {
             self::instance();
         }

@@ -14243,11 +14243,11 @@ p {
   position: absolute;
   top: 8px;
   right: -100%;
-  transition: all 0.5s ease-in-out;
+  transition: right 0.15s ease-out;
 }
 .fv-is-selected .folderView__actions {
   right: 0;
-  transition: all 0.5s ease-in-out;
+  transition: right 0.15s ease-out;
 }
 .sortable-chosen .folderView__actions {
   opacity: 0;

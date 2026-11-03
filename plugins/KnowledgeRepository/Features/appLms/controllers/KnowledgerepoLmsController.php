@@ -1,6 +1,6 @@
 <?php
 
-/* FORMA - The E-Learning Suite */
+/* Tangerine365 - The E-Learning Suite */
 
 defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 

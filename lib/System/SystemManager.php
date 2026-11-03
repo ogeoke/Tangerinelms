@@ -54,7 +54,8 @@ class SystemManager
 
     public function fileLockExistence()
     {
-        return (bool) file_exists(_base_ . '/forma.lock');
+        // forma.lock is the name installs made before the rename to Tangerine365 still have
+        return file_exists(_base_ . '/tangerine365.lock') || file_exists(_base_ . '/forma.lock');
     }
 
 

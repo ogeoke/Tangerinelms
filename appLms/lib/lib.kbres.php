@@ -590,7 +590,7 @@ class KbRes
       JOIN %lms_kb_rel as rel
       ON (tag.tag_id=rel.parent_id)
       WHERE rel.rel_type='tag'
-      GROUP BY tag.tag_id
+      GROUP BY tag.tag_id, tag.tag_name
       ORDER BY tag.tag_name";
 
         $q = sql_query($qtxt);
@@ -905,7 +905,7 @@ class KbRes
 			ON (rel.parent_id=tree.node_id AND rel.rel_type='folder')
 			WHERE tree.iLeft > '" . $folder['iLeft'] . "' AND tree.iRight < '" . $folder['iRight'] . "'
 			AND tree.lev > '" . $folder['lev'] . "' AND tree.lev <= '" . ($folder['lev'] + $sub_lvl) . "'
-			GROUP BY tree.node_id
+			GROUP BY tree.node_id, tree.parent_id, tree.lev, info.node_title, tree.iLeft
       ORDER BY tree.iLeft ASC";
 
         $q = sql_query($qtxt);

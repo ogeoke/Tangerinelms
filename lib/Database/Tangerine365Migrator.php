@@ -133,6 +133,13 @@ class Tangerine365Migrator
             $arguments['--dry-run'] = true;
         }
 
+        // On SQL Server DDL is transactional, so one transaction around the whole run keeps schema locks that the
+        // helpers migrations call (sql_query, sql_column_exists... on the app's own connection) wait on forever.
+        // Each migration still runs in its own transaction.
+        if (getDatabaseDriver() === 'mssql') {
+            $this->dependencyFactory->getConfiguration()->setAllOrNothing(false);
+        }
+
         $command = new MigrateCommand($this->dependencyFactory);
 
         $input = new ArrayInput($arguments);

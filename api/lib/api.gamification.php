@@ -145,6 +145,168 @@ class Gamification_API extends API
         }
     }
 
+    // ------------------------------------------------------------------------------------------------------------
+    // The learner's own Gamification (the Gamification plugin), for the mobile app. Same figures and rules as the
+    // learner screens of the LMS (plugins/Gamification/src/Integration/MobileApi.php). The learner is always the
+    // authenticated user, never a request value.
+    //
+    //   GET  /api/gamification/overview          level, XP, progress, counters, recent badges, rank, streak, challenges, activity
+    //   GET  /api/gamification/badges            every visible badge and whether the learner earned it
+    //   GET  /api/gamification/achievements      achievements with progress
+    //   GET  /api/gamification/challenges        active, upcoming and completed challenges
+    //   POST /api/gamification/joinChallenge     id = the challenge to join (opt-in challenges)
+    //   GET  /api/gamification/standings         period, q (name search), page
+    //   GET  /api/gamification/activity          filter, q, limit
+    //   POST /api/gamification/notifications     claims the learner's queued celebrations (each is delivered once)
+    // ------------------------------------------------------------------------------------------------------------
+
+    /**
+     * Who may use the endpoints: a signed-in learner of a site where the Gamification plugin is active, installed and switched on, and who has the
+     * plugin's "view" permission (the same checks as the learner screens). Returns the learner's id, or the error answer to send.
+     *
+     * @return int|array
+     */
+    private function gate()
+    {
+        $currentUser = FormaUser::getCurrentUser();
+        if ($currentUser->isAnonymous()) {
+            http_response_code(401);
+
+            return ['success' => false, 'message' => 'User is not authenticated'];
+        }
+        if (!\PluginManager::is_plugin_active('Gamification')) {
+            http_response_code(404);
+
+            return ['success' => false, 'message' => 'Gamification is not available on this site.'];
+        }
+        require_once _plugins_ . '/Gamification/src/bootstrap.php';
+        if (!\Plugin\Gamification\Install\SchemaGuard::readyForLms()) {
+            http_response_code(503);
+
+            return ['success' => false, 'message' => 'Gamification is not available at the moment.'];
+        }
+        try {
+            $enabled = \Plugin\Gamification\Services\SettingsService::current()->isEnabled();
+        } catch (\Plugin\Gamification\Infrastructure\TenantScopeException $e) {
+            $enabled = false;
+        }
+        if (!$enabled || !checkPerm('view', true, 'gamification', true)) {
+            http_response_code(403);
+
+            return ['success' => false, 'message' => 'Gamification is not enabled for you.'];
+        }
+
+        return (int) $currentUser->getIdSt();
+    }
+
+    private function mobile(): \Plugin\Gamification\Integration\MobileApi
+    {
+        return new \Plugin\Gamification\Integration\MobileApi(null, rtrim((string) Get::sett('url'), '/'));
+    }
+
+    /** Runs one endpoint behind the gate and wraps its answer in the API envelope. */
+    private function serve(callable $work, string $message)
+    {
+        $userId = $this->gate();
+        if (!is_int($userId)) {
+            return $userId;
+        }
+        try {
+            return ['success' => true, 'message' => $message, 'data' => $work($userId, $this->mobile())];
+        } catch (\Plugin\Gamification\Catalog\CatalogException $e) {
+            http_response_code($e->status());
+
+            return ['success' => false, 'message' => $e->getMessage()];
+        } catch (\Throwable $e) {
+            error_log('[Gamification API] ' . get_class($e) . ': ' . $e->getMessage());
+            http_response_code(500);
+
+            return ['success' => false, 'message' => 'An unexpected error occurred. Please try again later.'];
+        }
+    }
+
+    public function overview($params)
+    {
+        return $this->serve(static function (int $userId, $api) {
+            return $api->overview($userId);
+        }, 'Gamification overview fetched successfully');
+    }
+
+    public function badges($params)
+    {
+        return $this->serve(static function (int $userId, $api) {
+            return $api->badges($userId);
+        }, 'Badges fetched successfully');
+    }
+
+    public function achievements($params)
+    {
+        return $this->serve(static function (int $userId, $api) {
+            return $api->achievements($userId);
+        }, 'Achievements fetched successfully');
+    }
+
+    public function challenges($params)
+    {
+        return $this->serve(static function (int $userId, $api) {
+            return $api->challengeBoard($userId);
+        }, 'Challenges fetched successfully');
+    }
+
+    public function joinChallenge($params)
+    {
+        if (strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET')) !== 'POST') {
+            http_response_code(405);
+
+            return ['success' => false, 'message' => 'Use POST to join a challenge.'];
+        }
+        $id = (int) ($params['id'] ?? 0);
+        if ($id < 1) {
+            http_response_code(422);
+
+            return ['success' => false, 'message' => 'The challenge id is missing.'];
+        }
+
+        return $this->serve(static function (int $userId, $api) use ($id) {
+            return ['challenge' => $api->joinChallenge($userId, $id)];
+        }, 'Challenge joined');
+    }
+
+    public function standings($params)
+    {
+        $period = preg_replace('/[^a-z0-9_]/i', '', (string) ($params['period'] ?? ''));
+        $search = (string) ($params['q'] ?? '');
+        $page = max(1, (int) ($params['page'] ?? 1));
+
+        return $this->serve(static function (int $userId, $api) use ($period, $search, $page) {
+            return $api->standings($userId, $period, $search, $page);
+        }, 'Standings fetched successfully');
+    }
+
+    public function activity($params)
+    {
+        $filter = preg_replace('/[^a-z0-9_]/i', '', (string) ($params['filter'] ?? 'all'));
+        $search = (string) ($params['q'] ?? '');
+        $limit = (int) ($params['limit'] ?? 0);
+
+        return $this->serve(static function (int $userId, $api) use ($filter, $search, $limit) {
+            return $api->activity($userId, $filter === '' ? 'all' : $filter, $search, $limit);
+        }, 'Activity fetched successfully');
+    }
+
+    public function notifications($params)
+    {
+        if (strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET')) !== 'POST') {
+            http_response_code(405);
+
+            return ['success' => false, 'message' => 'Use POST to receive notifications.'];
+        }
+
+        return $this->serve(static function (int $userId, $api) {
+            return $api->notifications($userId, true);
+        }, 'Notifications fetched successfully');
+    }
+
     private function absoluteImageUrl($path)
     {
         return $this->normalizeWebUrl($path);

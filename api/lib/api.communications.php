@@ -1,7 +1,7 @@
 <?php
 
 /*
- * FORMA - The E-Learning Suite
+ * Tangerine365 - The E-Learning Suite
  *
  * Authenticated mobile facade for the LMS Communication module.
  */

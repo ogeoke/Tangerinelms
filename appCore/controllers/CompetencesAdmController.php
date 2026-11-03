@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden');
 
 class CompetencesAdmController extends AdmController
 {
@@ -233,7 +233,7 @@ class CompetencesAdmController extends AdmController
         $typologies_dropdown .= ']';
         $types_dropdown .= ']';
 
-        $res = FormaLms\lib\Get::req('res', DOTY_ALPHANUM, '');
+        $res = Tangerine365\lib\Get::req('res', DOTY_ALPHANUM, '');
         $result_message = '';
         switch ($res) {
             case 'suspicious_input': $result_message = UIFeedback::error("Invalid Input"); break;
@@ -247,8 +247,8 @@ class CompetencesAdmController extends AdmController
             'show_descendants' => $this->_getFromSession('show_descendants', false),
             'language' => Lang::get(),
             'startIndex' => $this->_getFromSession('startIndex', 0),
-            'results' => $this->_getFromSession('results', FormaLms\lib\Get::sett('visuItem', 25)),
-            'rowsPerPage' => $this->_getFromSession('rowsPerPage', FormaLms\lib\Get::sett('visuItem', 25)),
+            'results' => $this->_getFromSession('results', Tangerine365\lib\Get::sett('visuItem', 25)),
+            'rowsPerPage' => $this->_getFromSession('rowsPerPage', Tangerine365\lib\Get::sett('visuItem', 25)),
             'sort' => $this->_getFromSession('sort', 0),
             'dir' => $this->_getFromSession('dir', 'asc'),
             'typologies' => $this->json->encode($arr_typologies),
@@ -261,12 +261,12 @@ class CompetencesAdmController extends AdmController
 
     public function gettreedataTask()
     {
-        $command = FormaLms\lib\Get::req('command', DOTY_ALPHANUM, '');
+        $command = Tangerine365\lib\Get::req('command', DOTY_ALPHANUM, '');
 
         switch ($command) {
             case 'expand':
-                $node_id = FormaLms\lib\Get::req('node_id', DOTY_INT, 0);
-                $initial = (FormaLms\lib\Get::req('initial', DOTY_INT, 0) > 0 ? true : false);
+                $node_id = Tangerine365\lib\Get::req('node_id', DOTY_INT, 0);
+                $initial = (Tangerine365\lib\Get::req('initial', DOTY_INT, 0) > 0 ? true : false);
 
                 if ($initial) {
                     //get selected category from session and set the expanded tree
@@ -312,7 +312,7 @@ class CompetencesAdmController extends AdmController
              break;
 
             case 'set_selected_node':
-                $this->_setInSession('selected_node', FormaLms\lib\Get::Req('node_id', DOTY_INT, 0));
+                $this->_setInSession('selected_node', Tangerine365\lib\Get::Req('node_id', DOTY_INT, 0));
              break;
 
             case 'delete':
@@ -325,7 +325,7 @@ class CompetencesAdmController extends AdmController
                 }
 
                 $output = ['success' => false];
-                $id = FormaLms\lib\Get::req('node_id', DOTY_INT, -1);
+                $id = Tangerine365\lib\Get::req('node_id', DOTY_INT, -1);
                 if ($id > 0) {
                     $cat_name = $this->model->getCategoryName($id, Lang::get());
                     $output['success'] = $this->model->deleteCategory($id);
@@ -366,7 +366,7 @@ class CompetencesAdmController extends AdmController
 
     public function renamecategoryTask()
     {
-        $id = FormaLms\lib\Get::req('id', DOTY_INT, -1);
+        $id = Tangerine365\lib\Get::req('id', DOTY_INT, -1);
         if ($id <= 0) {
             //...
         }
@@ -377,14 +377,14 @@ class CompetencesAdmController extends AdmController
     public function gettabledataTask()
     {
         //read from input and prepare filter and pagination variables
-        $id_category = FormaLms\lib\Get::req('id_category', DOTY_INT, 0);
-        $descendants = (FormaLms\lib\Get::req('descendants', DOTY_INT, 0) > 0 ? true : false);
-        $startIndex = FormaLms\lib\Get::req('startIndex', DOTY_INT, 0);
-        $results = FormaLms\lib\Get::req('results', DOTY_INT, FormaLms\lib\Get::sett('visuItem', 25));
-        $rowsPerPage = FormaLms\lib\Get::req('rowsPerPage', DOTY_INT, $results);
-        $sort = FormaLms\lib\Get::req('sort', DOTY_STRING, '');
-        $dir = FormaLms\lib\Get::req('dir', DOTY_STRING, 'asc');
-        $filter_text = FormaLms\lib\Get::req('filter_text', DOTY_STRING, '');
+        $id_category = Tangerine365\lib\Get::req('id_category', DOTY_INT, 0);
+        $descendants = (Tangerine365\lib\Get::req('descendants', DOTY_INT, 0) > 0 ? true : false);
+        $startIndex = Tangerine365\lib\Get::req('startIndex', DOTY_INT, 0);
+        $results = Tangerine365\lib\Get::req('results', DOTY_INT, Tangerine365\lib\Get::sett('visuItem', 25));
+        $rowsPerPage = Tangerine365\lib\Get::req('rowsPerPage', DOTY_INT, $results);
+        $sort = Tangerine365\lib\Get::req('sort', DOTY_STRING, '');
+        $dir = Tangerine365\lib\Get::req('dir', DOTY_STRING, 'asc');
+        $filter_text = Tangerine365\lib\Get::req('filter_text', DOTY_STRING, '');
 
         $searchFilter = [
             'text' => $filter_text,
@@ -471,7 +471,7 @@ class CompetencesAdmController extends AdmController
             return;
         }
 
-        $id_parent = FormaLms\lib\Get::req('id', DOTY_INT, -1);
+        $id_parent = Tangerine365\lib\Get::req('id', DOTY_INT, -1);
         if ($id_parent < 0) {
             $output = [
                 'success' => false,
@@ -499,7 +499,7 @@ class CompetencesAdmController extends AdmController
             return;
         }
 
-        $id_category = FormaLms\lib\Get::req('id', DOTY_INT, -1);
+        $id_category = Tangerine365\lib\Get::req('id', DOTY_INT, -1);
         if ($id_category <= 0) {
             $output = [
                 'success' => false,
@@ -530,7 +530,7 @@ class CompetencesAdmController extends AdmController
             Util::jump_to($back_url);
         }
 
-        $id_category = FormaLms\lib\Get::req('id', DOTY_INT, -1);
+        $id_category = Tangerine365\lib\Get::req('id', DOTY_INT, -1);
         if ($id_category < 0) {
             $this->render('invalid', [
                 'message' => $this->_getErrorMessage('invalid category'),
@@ -557,7 +557,7 @@ class CompetencesAdmController extends AdmController
             Util::jump_to($back_url);
         }
 
-        $id_competence = FormaLms\lib\Get::req('id', DOTY_INT, -1);
+        $id_competence = Tangerine365\lib\Get::req('id', DOTY_INT, -1);
         if ($id_competence <= 0) { //invalid competence
             $this->render('invalid', [
                 'message' => $this->_getErrorMessage('invalid competence'),
@@ -605,7 +605,7 @@ class CompetencesAdmController extends AdmController
         }
 
         //set up the data to insert into DB
-        $id_parent = FormaLms\lib\Get::req('id_parent', DOTY_INT, -1);
+        $id_parent = Tangerine365\lib\Get::req('id_parent', DOTY_INT, -1);
         if ($id_parent < 0) {
             $output = [
                 'success' => false,
@@ -615,14 +615,14 @@ class CompetencesAdmController extends AdmController
 
             return;
         }
-        $names = FormaLms\lib\Get::req('name', DOTY_MIXED, []);
-        $descriptions = FormaLms\lib\Get::req('description', DOTY_MIXED, []);
+        $names = Tangerine365\lib\Get::req('name', DOTY_MIXED, []);
+        $descriptions = Tangerine365\lib\Get::req('description', DOTY_MIXED, []);
         $langs = [];
 
         //validate inputs
         if (is_array($names)) {
             //prepare langs array
-            $lang_codes = \FormaLms\lib\Forma::langManager()->getAllLangcode();
+            $lang_codes = \Tangerine365\lib\Tangerine365::langManager()->getAllLangcode();
             foreach ($lang_codes as $lang_code) {
                 $langs[$lang_code] = [
                     'name' => (isset($names[$lang_code]) ? $names[$lang_code] : ''),
@@ -688,7 +688,7 @@ class CompetencesAdmController extends AdmController
         }
 
         //set up the data to insert into DB
-        $id_category = FormaLms\lib\Get::req('id_category', DOTY_INT, -1);
+        $id_category = Tangerine365\lib\Get::req('id_category', DOTY_INT, -1);
         if ($id_category < 0) {
             $output = [
                 'success' => false,
@@ -698,14 +698,14 @@ class CompetencesAdmController extends AdmController
 
             return;
         }
-        $names = FormaLms\lib\Get::req('name', DOTY_MIXED, []);
-        $descriptions = FormaLms\lib\Get::req('description', DOTY_MIXED, []);
+        $names = Tangerine365\lib\Get::req('name', DOTY_MIXED, []);
+        $descriptions = Tangerine365\lib\Get::req('description', DOTY_MIXED, []);
         $langs = [];
 
         //validate inputs
         if (is_array($names)) {
             //prepare langs array
-            $lang_codes = \FormaLms\lib\Forma::langManager()->getAllLangcode();
+            $lang_codes = \Tangerine365\lib\Tangerine365::langManager()->getAllLangcode();
             foreach ($lang_codes as $lang_code) {
                 $langs[$lang_code] = [
                     'name' => (isset($names[$lang_code]) ? $names[$lang_code] : ''),
@@ -726,7 +726,7 @@ class CompetencesAdmController extends AdmController
         //insert data in the DB
         $res = $this->model->updateCategory($id_category, $langs);
         if ($res) {
-            $_language = FormaLms\lib\Get::req('lang', DOTY_ALPHANUM, Lang::get());
+            $_language = Tangerine365\lib\Get::req('lang', DOTY_ALPHANUM, Lang::get());
             $output = [
                 'success' => true,
                 'new_name' => (isset($names[$lang_code]) ? $names[$lang_code] : ''),
@@ -763,8 +763,8 @@ class CompetencesAdmController extends AdmController
             return;
         }
 
-        $src = FormaLms\lib\Get::req('src', DOTY_INT, -1);
-        $dest = FormaLms\lib\Get::req('dest', DOTY_INT, -1);
+        $src = Tangerine365\lib\Get::req('src', DOTY_INT, -1);
+        $dest = Tangerine365\lib\Get::req('dest', DOTY_INT, -1);
 
         $output = [];
 
@@ -778,11 +778,11 @@ class CompetencesAdmController extends AdmController
 
         $res = $this->model->moveCategory($src, $dest);
         if ($res) {
-            \FormaLms\lib\Audit\AuditLog::record('Competence Category Move', [
+            \Tangerine365\lib\Audit\AuditLog::record('Competence Category Move', [
                 'summary' => 'Competence category moved to another parent category',
                 'event_type' => 'competence_category.updated',
                 'category' => 'competence',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('competence_category', $src, $this->model->getCategoryName($src), ['label' => 'Competence Category']),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('competence_category', $src, $this->model->getCategoryName($src), ['label' => 'Competence Category']),
                 'context' => ['New Parent Category Id' => (int) $dest],
             ]);
         }
@@ -808,7 +808,7 @@ class CompetencesAdmController extends AdmController
         }
 
         //read inputs
-        $id_category = FormaLms\lib\Get::req('id_category', DOTY_INT, -1);
+        $id_category = Tangerine365\lib\Get::req('id_category', DOTY_INT, -1);
         if ($id_category < 0) {
             $this->render('invalid', [
                 'message' => $this->_getErrorMessage('invalid category'),
@@ -819,16 +819,16 @@ class CompetencesAdmController extends AdmController
         }
 
         $params = new stdClass();
-        $params->typology = FormaLms\lib\Get::req('typology', DOTY_STRING, 'skill');
-        $params->type = FormaLms\lib\Get::req('type', DOTY_STRING, 'score');
-        //$params->score = FormaLms\lib\Get::req('score', DOTY_ALPHANUM, '0');
-        //$params->expiration = FormaLms\lib\Get::req('expiration', DOTY_INT, 0);
+        $params->typology = Tangerine365\lib\Get::req('typology', DOTY_STRING, 'skill');
+        $params->type = Tangerine365\lib\Get::req('type', DOTY_STRING, 'score');
+        //$params->score = Tangerine365\lib\Get::req('score', DOTY_ALPHANUM, '0');
+        //$params->expiration = Tangerine365\lib\Get::req('expiration', DOTY_INT, 0);
 
-        $_lang_name = FormaLms\lib\Get::req('name', DOTY_MIXED, []);
-        $_lang_desc = FormaLms\lib\Get::req('description', DOTY_MIXED, []);
+        $_lang_name = Tangerine365\lib\Get::req('name', DOTY_MIXED, []);
+        $_lang_desc = Tangerine365\lib\Get::req('description', DOTY_MIXED, []);
 
         $_arr_langs = [];
-        $arr = \FormaLms\lib\Forma::langManager()->getAllLangcode();
+        $arr = \Tangerine365\lib\Tangerine365::langManager()->getAllLangcode();
         foreach ($arr as $lang_code) {
             $_arr_langs[$lang_code] = [
                 'name' => (isset($_lang_name[$lang_code]) ? $_lang_name[$lang_code] : ''),
@@ -886,7 +886,7 @@ class CompetencesAdmController extends AdmController
         }
 
         //read inputs
-        $id_competence = FormaLms\lib\Get::req('id_competence', DOTY_INT, -1);
+        $id_competence = Tangerine365\lib\Get::req('id_competence', DOTY_INT, -1);
         if ($id_competence <= 0) {
             $this->render('invalid', [
                 'message' => $this->_getErrorMessage('invalid competence'),
@@ -897,17 +897,17 @@ class CompetencesAdmController extends AdmController
         }
 
         $params = new stdClass();
-        $params->id_category = FormaLms\lib\Get::req('id_category', DOTY_INT, 0);
-        $params->typology = FormaLms\lib\Get::req('typology', DOTY_STRING, 'skill');
-        $params->type = FormaLms\lib\Get::req('type', DOTY_STRING, 'score');
-        //$params->score = FormaLms\lib\Get::req('score', DOTY_ALPHANUM, '0');
-        //$params->expiration = FormaLms\lib\Get::req('expiration', DOTY_INT, 0);
+        $params->id_category = Tangerine365\lib\Get::req('id_category', DOTY_INT, 0);
+        $params->typology = Tangerine365\lib\Get::req('typology', DOTY_STRING, 'skill');
+        $params->type = Tangerine365\lib\Get::req('type', DOTY_STRING, 'score');
+        //$params->score = Tangerine365\lib\Get::req('score', DOTY_ALPHANUM, '0');
+        //$params->expiration = Tangerine365\lib\Get::req('expiration', DOTY_INT, 0);
 
-        $_lang_name = FormaLms\lib\Get::req('name', DOTY_MIXED, []);
-        $_lang_desc = FormaLms\lib\Get::req('description', DOTY_MIXED, []);
+        $_lang_name = Tangerine365\lib\Get::req('name', DOTY_MIXED, []);
+        $_lang_desc = Tangerine365\lib\Get::req('description', DOTY_MIXED, []);
 
         $_arr_langs = [];
-        $arr = \FormaLms\lib\Forma::langManager()->getAllLangcode();
+        $arr = \Tangerine365\lib\Tangerine365::langManager()->getAllLangcode();
         foreach ($arr as $lang_code) {
             $_arr_langs[$lang_code] = [
                 'name' => (isset($_lang_name[$lang_code]) ? $_lang_name[$lang_code] : ''),
@@ -941,7 +941,7 @@ class CompetencesAdmController extends AdmController
         }
 
         //check associations with course
-        if ($this->model->getCompetenceCoursesTotal(FormaLms\lib\Get::req('id', DOTY_INT, -1)) > 0) {
+        if ($this->model->getCompetenceCoursesTotal(Tangerine365\lib\Get::req('id', DOTY_INT, -1)) > 0) {
             $output = ['success' => false, 'message' => Lang::t('_WITH_COURSE_ASSOCIATIONS', 'competences')];
             echo $this->json->encode($output);
 
@@ -949,7 +949,7 @@ class CompetencesAdmController extends AdmController
         }
 
         //check associations with fncrole
-        if ($this->model->getCompetenceFncRolesTotal(FormaLms\lib\Get::req('id', DOTY_INT, -1)) > 0) {
+        if ($this->model->getCompetenceFncRolesTotal(Tangerine365\lib\Get::req('id', DOTY_INT, -1)) > 0) {
             $output = ['success' => false, 'message' => Lang::t('_WITH_FNCROLE_ASSOCIATIONS', 'competences')];
             echo $this->json->encode($output);
 
@@ -957,7 +957,7 @@ class CompetencesAdmController extends AdmController
         }
 
         //check associations with user
-        if ($this->model->getCompetenceUsersTotal(FormaLms\lib\Get::req('id', DOTY_INT, -1)) > 0) {
+        if ($this->model->getCompetenceUsersTotal(Tangerine365\lib\Get::req('id', DOTY_INT, -1)) > 0) {
             $output = ['success' => false, 'message' => Lang::t('_WITH_USER_ASSOCIATIONS', 'competences')];
             echo $this->json->encode($output);
 
@@ -965,7 +965,7 @@ class CompetencesAdmController extends AdmController
         }
 
         $output = ['success' => false];
-        $id = FormaLms\lib\Get::req('id', DOTY_INT, -1);
+        $id = Tangerine365\lib\Get::req('id', DOTY_INT, -1);
         if ($id > 0) {
             $output['success'] = $this->model->deleteCompetence($id);
         }
@@ -982,7 +982,7 @@ class CompetencesAdmController extends AdmController
         }
 
         //read inputs
-        $id_competence = FormaLms\lib\Get::req('id', DOTY_INT, -1);
+        $id_competence = Tangerine365\lib\Get::req('id', DOTY_INT, -1);
         if ($id_competence <= 0) {
             $this->render('invalid', [
                 'message' => $this->_getErrorMessage('invalid competence'),
@@ -993,7 +993,7 @@ class CompetencesAdmController extends AdmController
         }
 
         $result_message = '';
-        switch (FormaLms\lib\Get::req('res', DOTY_STRING, '')) {
+        switch (Tangerine365\lib\Get::req('res', DOTY_STRING, '')) {
             case 'no_users':
                 $result_message = UIFeedback::notice(Lang::t('_OPERATION_FAILURE', 'standard'), true);
              break;
@@ -1013,7 +1013,7 @@ class CompetencesAdmController extends AdmController
     }
     public function downloadAsCSVTask()
     {
-        $id_competence = (int) FormaLms\lib\Get::req('id', DOTY_INT, -1);
+        $id_competence = (int) Tangerine365\lib\Get::req('id', DOTY_INT, -1);
 
         $competence_name = $this->model->getCompetenceName($id_competence);
         $list = $this->model->getCompetenceUsersList($id_competence, null, null);
@@ -1022,11 +1022,11 @@ class CompetencesAdmController extends AdmController
         $safe_name = preg_replace('/[^A-Za-z0-9_\-]/', '_', $competence_name);
         $filename = $safe_name . '_' . $random_number . '_'. date('Y-m-d_H-i-s') .'.csv';
 
-        \FormaLms\lib\Audit\AuditLog::record('Competence Users Export', [
+        \Tangerine365\lib\Audit\AuditLog::record('Competence Users Export', [
             'summary' => 'Users competence results exported to CSV',
             'event_type' => 'competence.exported',
             'category' => 'competence',
-            'resource' => \FormaLms\lib\Audit\AuditLog::resource('competence', $id_competence, $competence_name, ['label' => 'Competence']),
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('competence', $id_competence, $competence_name, ['label' => 'Competence']),
             'context' => ['Users Exported' => is_array($list) ? count($list) : 0, 'Format' => 'CSV'],
         ]);
 
@@ -1049,7 +1049,7 @@ class CompetencesAdmController extends AdmController
         ]);
 
         if (!empty($list)) {
-            $acl = \FormaLms\lib\Forma::getAclManager();
+            $acl = \Tangerine365\lib\Tangerine365::getAclManager();
 
             foreach ($list as $user) {
                 fputcsv($out, [
@@ -1068,7 +1068,7 @@ class CompetencesAdmController extends AdmController
 
     public function downloadAsHTMLTask()
     {
-        $id_competence = (int) FormaLms\lib\Get::req('id', DOTY_INT, -1);
+        $id_competence = (int) Tangerine365\lib\Get::req('id', DOTY_INT, -1);
 
         $competence_name = $this->model->getCompetenceName($id_competence);
         $list = $this->model->getCompetenceUsersList($id_competence, null, null);
@@ -1077,11 +1077,11 @@ class CompetencesAdmController extends AdmController
         $safe_name = preg_replace('/[^A-Za-z0-9_\-]/', '_', $competence_name);
         $filename = $safe_name . '_' . $random_number . '_'. date('Y-m-d_H-i-s') .'.html';
 
-        \FormaLms\lib\Audit\AuditLog::record('Competence Users Export', [
+        \Tangerine365\lib\Audit\AuditLog::record('Competence Users Export', [
             'summary' => 'Users competence results exported to HTML',
             'event_type' => 'competence.exported',
             'category' => 'competence',
-            'resource' => \FormaLms\lib\Audit\AuditLog::resource('competence', $id_competence, $competence_name, ['label' => 'Competence']),
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('competence', $id_competence, $competence_name, ['label' => 'Competence']),
             'context' => ['Users Exported' => is_array($list) ? count($list) : 0, 'Format' => 'HTML'],
         ]);
         if (ob_get_length()) ob_end_clean();
@@ -1091,7 +1091,7 @@ class CompetencesAdmController extends AdmController
         header('Pragma: no-cache');
         header('Expires: 0');
 
-        $acl = \FormaLms\lib\Forma::getAclManager();
+        $acl = \Tangerine365\lib\Tangerine365::getAclManager();
 
         $html = '<!DOCTYPE html>
             <html lang="en">
@@ -1150,14 +1150,14 @@ class CompetencesAdmController extends AdmController
             return;
         }
 
-        $id_competence = FormaLms\lib\Get::req('id_competence', DOTY_INT, -1);
+        $id_competence = Tangerine365\lib\Get::req('id_competence', DOTY_INT, -1);
 
-        $startIndex = FormaLms\lib\Get::req('startIndex', DOTY_INT, 0);
-        $results = FormaLms\lib\Get::req('results', DOTY_INT, FormaLms\lib\Get::sett('visuItem', 25));
-        $rowsPerPage = FormaLms\lib\Get::req('rowsPerPage', DOTY_INT, $results);
-        $sort = FormaLms\lib\Get::req('sort', DOTY_STRING, '');
-        $dir = FormaLms\lib\Get::req('dir', DOTY_STRING, 'asc');
-        $filter_text = FormaLms\lib\Get::req('filter_text', DOTY_STRING, '');
+        $startIndex = Tangerine365\lib\Get::req('startIndex', DOTY_INT, 0);
+        $results = Tangerine365\lib\Get::req('results', DOTY_INT, Tangerine365\lib\Get::sett('visuItem', 25));
+        $rowsPerPage = Tangerine365\lib\Get::req('rowsPerPage', DOTY_INT, $results);
+        $sort = Tangerine365\lib\Get::req('sort', DOTY_STRING, '');
+        $dir = Tangerine365\lib\Get::req('dir', DOTY_STRING, 'asc');
+        $filter_text = Tangerine365\lib\Get::req('filter_text', DOTY_STRING, '');
 
         $searchFilter = [
             'text' => $filter_text,
@@ -1185,7 +1185,7 @@ class CompetencesAdmController extends AdmController
 
         $output_results = [];
         if (is_array($list)) {
-            $acl_man = \FormaLms\lib\Forma::getAclManager();
+            $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
             $required_users = $this->model->getRequiredUsers($id_competence);
 
             foreach ($list as $user) {
@@ -1227,7 +1227,7 @@ class CompetencesAdmController extends AdmController
         require_once _adm_ . '/class.module/class.directory.php';
 
         //read inputs
-        $id_competence = FormaLms\lib\Get::req('id_competence', DOTY_INT, -1);
+        $id_competence = Tangerine365\lib\Get::req('id_competence', DOTY_INT, -1);
         if ($id_competence <= 0) {
             $this->render('invalid', [
                 'message' => $this->_getErrorMessage('invalid competence'),
@@ -1258,7 +1258,7 @@ class CompetencesAdmController extends AdmController
         } elseif (isset($_POST['okselector'])) {
             //--- SAVE: users selection has been done --------------------------------
 
-            $acl_man = \FormaLms\lib\Forma::getAclManager();
+            $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
             $user_selector = new UserSelector();
             $selection = $user_selector->getSelection();
             $users_selected = $acl_man->getAllUsersFromIdst($selection);
@@ -1351,18 +1351,18 @@ class CompetencesAdmController extends AdmController
             //$user_select->show_orgchart_simple_selector = TRUE;
 
             //filter selectable user by sub-admin permission
-            $acl_man = \FormaLms\lib\Forma::getAclManager();
+            $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
             $user_selector->setUserFilter('exclude', [$acl_man->getAnonymousId()]);
-            if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
+            if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
                 require_once _base_ . '/lib/lib.preference.php';
                 $adminManager = new AdminPreference();
-                $admin_tree = $adminManager->getAdminTree(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
+                $admin_tree = $adminManager->getAdminTree(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
                 $admin_users = $acl_man->getAllUsersFromIdst($admin_tree);
                 $user_selector->setUserFilter('user', $admin_users);
                 $user_selector->setUserFilter('group', $admin_tree);
             }
 
-            if (FormaLms\lib\Get::req('is_updating', DOTY_INT, false)) {
+            if (Tangerine365\lib\Get::req('is_updating', DOTY_INT, false)) {
                 //...
             } else {
                 //set initial selection
@@ -1396,7 +1396,7 @@ class CompetencesAdmController extends AdmController
         }
 
         //read inputs
-        $id_competence = FormaLms\lib\Get::req('id_competence', DOTY_INT, -1);
+        $id_competence = Tangerine365\lib\Get::req('id_competence', DOTY_INT, -1);
         if ($id_competence <= 0) {
             $this->render('invalid', [
                 'message' => $this->_getErrorMessage('invalid competence'),
@@ -1405,9 +1405,9 @@ class CompetencesAdmController extends AdmController
 
             return;
         }
-        $assign = FormaLms\lib\Get::req('assign_score', DOTY_MIXED, []);
-        $remove = FormaLms\lib\Get::req('del_selection', DOTY_STRING, '');
-        $allValue = FormaLms\lib\Get::req('_score_', DOTY_INT, 0);
+        $assign = Tangerine365\lib\Get::req('assign_score', DOTY_MIXED, []);
+        $remove = Tangerine365\lib\Get::req('del_selection', DOTY_STRING, '');
+        $allValue = Tangerine365\lib\Get::req('_score_', DOTY_INT, 0);
 
         if($allValue) {
             foreach($assign as $userId => $assigned_user) {
@@ -1427,7 +1427,7 @@ class CompetencesAdmController extends AdmController
 
     public function user_history()
     {
-        $id_competence = FormaLms\lib\Get::req('id_competence', DOTY_INT, -1);
+        $id_competence = Tangerine365\lib\Get::req('id_competence', DOTY_INT, -1);
         if ($id_competence <= 0) {
             $this->render('invalid', [
                 'message' => $this->_getErrorMessage('invalid competence'),
@@ -1437,7 +1437,7 @@ class CompetencesAdmController extends AdmController
             return;
         }
 
-        $id_user = FormaLms\lib\Get::req('id_user', DOTY_INT, -1);
+        $id_user = Tangerine365\lib\Get::req('id_user', DOTY_INT, -1);
         if ($id_user <= 0) {
             $this->render('invalid', [
                 'message' => $this->_getErrorMessage('invalid user'),
@@ -1460,7 +1460,7 @@ class CompetencesAdmController extends AdmController
             return;
         }
 
-        $id_competence = FormaLms\lib\Get::req('id_competence', DOTY_INT, -1);
+        $id_competence = Tangerine365\lib\Get::req('id_competence', DOTY_INT, -1);
         if ($id_competence <= 0) {
             $output = [
                 'success' => false,
@@ -1471,7 +1471,7 @@ class CompetencesAdmController extends AdmController
             return;
         }
 
-        $id_user = FormaLms\lib\Get::req('id_user', DOTY_INT, -1);
+        $id_user = Tangerine365\lib\Get::req('id_user', DOTY_INT, -1);
         if ($id_user <= 0) {
             $output = [
                 'success' => false,
@@ -1501,7 +1501,7 @@ class CompetencesAdmController extends AdmController
         }
 
         //read inputs
-        $id_competence = FormaLms\lib\Get::req('id_competence', DOTY_INT, -1);
+        $id_competence = Tangerine365\lib\Get::req('id_competence', DOTY_INT, -1);
         if ($id_competence <= 0) {
             $this->render('invalid', [
                 'message' => $this->_getErrorMessage('invalid competence'),
@@ -1559,7 +1559,7 @@ class CompetencesAdmController extends AdmController
             $_user_data = $user_model->getUsersDetails($users, true, true);
 
             $_std_score = 0;
-            $acl_man = \FormaLms\lib\Forma::getAclManager();;
+            $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();;
             foreach (array_keys($_user_data) as $id_user) {
                 $line = [];
 
@@ -1610,7 +1610,7 @@ class CompetencesAdmController extends AdmController
         }
 
         //read inputs
-        $id_competence = FormaLms\lib\Get::req('id_competence', DOTY_INT, -1);
+        $id_competence = Tangerine365\lib\Get::req('id_competence', DOTY_INT, -1);
         if ($id_competence <= 0) {
             $this->render('invalid', [
                 'message' => $this->_getErrorMessage('invalid competence'),
@@ -1635,14 +1635,14 @@ class CompetencesAdmController extends AdmController
 
         $count = 0;
         $success = 0;
-        $values = FormaLms\lib\Get::req('assign_score', DOTY_MIXED, []);
+        $values = Tangerine365\lib\Get::req('assign_score', DOTY_MIXED, []);
         $userIdsts=$userIds=[];
         foreach ($values as $id_user => $score) {
             if (isset($competence_users[$id_user])) {
                 if ($score != $competence_users[$id_user]->score_got) {
                     $userIdsts[]=$id_user;
-                    $userRec = \FormaLms\lib\Forma::getAclManager()->getUser($id_user, false);
-                    $userIds[] = \FormaLms\lib\Forma::getAclManager()->relativeId($userRec[ACL_INFO_USERID]);
+                    $userRec = \Tangerine365\lib\Tangerine365::getAclManager()->getUser($id_user, false);
+                    $userIds[] = \Tangerine365\lib\Tangerine365::getAclManager()->relativeId($userRec[ACL_INFO_USERID]);
                     ++$count;
                     $params = new stdClass();
                     $params->score_got = $score;
@@ -1663,7 +1663,7 @@ class CompetencesAdmController extends AdmController
                             implode("<br>", array_map(function($u_idst, $u_userid) {
                                 return "Userid: $u_idst, Username: $u_userid";
                             }, $userIdsts, $userIds))  . "<br>".
-                            "Updated By: ". \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(),
+                            "Updated By: ". \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(),
                 'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
                 'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
                 'other_info' => ''
@@ -1683,10 +1683,10 @@ class CompetencesAdmController extends AdmController
             return;
         }
 
-        $id_user = FormaLms\lib\Get::req('id_user', DOTY_INT, -1);
-        $id_competence = FormaLms\lib\Get::req('id_competence', DOTY_INT, -1);
-        $old_score = FormaLms\lib\Get::req('old_score', DOTY_FLOAT, -1.0);
-        $new_score = FormaLms\lib\Get::req('new_score', DOTY_FLOAT, -1.0);
+        $id_user = Tangerine365\lib\Get::req('id_user', DOTY_INT, -1);
+        $id_competence = Tangerine365\lib\Get::req('id_competence', DOTY_INT, -1);
+        $old_score = Tangerine365\lib\Get::req('old_score', DOTY_FLOAT, -1.0);
+        $new_score = Tangerine365\lib\Get::req('new_score', DOTY_FLOAT, -1.0);
 
         $output = ['success' => true];
 
@@ -1723,7 +1723,7 @@ class CompetencesAdmController extends AdmController
      */
     public function man_courseTask()
     {
-        $id_course = FormaLms\lib\Get::req('id_course', DOTY_INT, 0);
+        $id_course = Tangerine365\lib\Get::req('id_course', DOTY_INT, 0);
         if ($id_course <= 0) {
             $this->render('invalid', [
                 'message' => $this->_getErrorMessage('invalid course'),
@@ -1742,7 +1742,7 @@ class CompetencesAdmController extends AdmController
             Lang::t('_COMPETENCES', 'competences') . ' : ' . $course_name,
         ];
 
-        $res = FormaLms\lib\Get::req('res', DOTY_ALPHANUM, '');
+        $res = Tangerine365\lib\Get::req('res', DOTY_ALPHANUM, '');
         $result_message = '';
         switch ($res) {
             case 'ok_competences': $result_message = Lang::t('_OPERATION_SUCCESSFUL', 'standard'); break;
@@ -1766,7 +1766,7 @@ class CompetencesAdmController extends AdmController
     {
         $base_url = 'index.php?r=' . $this->base_link_competence . '/show';
 
-        $id_course = FormaLms\lib\Get::req('id_course', DOTY_INT, 0);
+        $id_course = Tangerine365\lib\Get::req('id_course', DOTY_INT, 0);
         if ($id_course <= 0) {
             $this->render('invalid', [
                 'message' => $this->_getErrorMessage('invalid course'),
@@ -1781,13 +1781,13 @@ class CompetencesAdmController extends AdmController
         $jump_url = 'index.php?r=' . $this->base_link_competence . '/assign_to_course&id_course=' . (int) $id_course;
 
         //selector commands
-        $save = FormaLms\lib\Get::req('save', DOTY_MIXED, false);
-        $undo = FormaLms\lib\Get::req('undo', DOTY_MIXED, false);
+        $save = Tangerine365\lib\Get::req('save', DOTY_MIXED, false);
+        $undo = Tangerine365\lib\Get::req('undo', DOTY_MIXED, false);
 
         if ($undo !== false) {
             Util::jump_to($back_url);
         } elseif ($save !== false) {
-            $selection = FormaLms\lib\Get::req('competences_selection', DOTY_MIXED, []);
+            $selection = Tangerine365\lib\Get::req('competences_selection', DOTY_MIXED, []);
             $selection_str = (is_array($selection) && isset($selection['course_competences_selector']) ? $selection['course_competences_selector'] : '');
             $competences_selected = $selection_str != '' ? explode(',', $selection_str) : [];
             $competences_existent = $this->model->getCourseCompetences($id_course);
@@ -1888,7 +1888,7 @@ class CompetencesAdmController extends AdmController
 
     public function assign_to_course_actionTask()
     {
-        $id_course = FormaLms\lib\Get::req('id_course', DOTY_INT, 0);
+        $id_course = Tangerine365\lib\Get::req('id_course', DOTY_INT, 0);
         if ($id_course <= 0) {
             $this->render('invalid', [
                 'message' => $this->_getErrorMessage('invalid course'),
@@ -1902,20 +1902,20 @@ class CompetencesAdmController extends AdmController
         $back_url = 'index.php?r=' . $this->base_link_competence . '/man_course&id_course=' . (int) $id_course;
 
         //form commands
-        $save = FormaLms\lib\Get::req('save', DOTY_MIXED, false);
-        $undo = FormaLms\lib\Get::req('undo', DOTY_MIXED, false);
+        $save = Tangerine365\lib\Get::req('save', DOTY_MIXED, false);
+        $undo = Tangerine365\lib\Get::req('undo', DOTY_MIXED, false);
 
         if ($undo) {
             Util::jump_to($back_url);
         }
 
         //read and decode inputs
-        $scores = FormaLms\lib\Get::req('score_assigned', DOTY_MIXED, false);
+        $scores = Tangerine365\lib\Get::req('score_assigned', DOTY_MIXED, false);
 
-        $new_selection_str = FormaLms\lib\Get::req('new_selection', DOTY_STRING, '');
+        $new_selection_str = Tangerine365\lib\Get::req('new_selection', DOTY_STRING, '');
         $new_selection = ($new_selection_str == '' ? [] : explode(',', $new_selection_str));
 
-        $del_selection_str = FormaLms\lib\Get::req('del_selection', DOTY_STRING, '');
+        $del_selection_str = Tangerine365\lib\Get::req('del_selection', DOTY_STRING, '');
         $del_selection = ($del_selection_str == '' ? [] : explode(',', $del_selection_str));
 
         //prepare scores for DB insertion
@@ -1928,13 +1928,13 @@ class CompetencesAdmController extends AdmController
         $res1 = $this->model->assignCourseCompetences($id_course, $_scores);
         $res2 = $this->model->deleteCourseCompetences($id_course, $_del_selection);
 
-        \FormaLms\lib\Audit\AuditLog::record('Course Competences Update', [
+        \Tangerine365\lib\Audit\AuditLog::record('Course Competences Update', [
             'summary' => 'Competences assigned to a course changed',
             'event_type' => 'course.competences_updated',
             'category' => 'competence',
-            'resource' => \FormaLms\lib\Audit\AuditLog::course($id_course),
+            'resource' => \Tangerine365\lib\Audit\AuditLog::course($id_course),
             'context' => ['Competences Added' => count($new_selection), 'Competences Removed' => count($del_selection)],
-            'result' => ($res1 && $res2) ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+            'result' => ($res1 && $res2) ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
         ]);
 
         //go back to main page, with result message
@@ -1944,15 +1944,15 @@ class CompetencesAdmController extends AdmController
     public function getcoursetabledataTask()
     {
         //read from input and prepare filter and pagination variables
-        $id_course = FormaLms\lib\Get::req('id_course', DOTY_INT, -1);
+        $id_course = Tangerine365\lib\Get::req('id_course', DOTY_INT, -1);
         //TO DO: if $id_course <= 0 ...
 
-        $startIndex = FormaLms\lib\Get::req('startIndex', DOTY_INT, 0);
-        $results = FormaLms\lib\Get::req('results', DOTY_INT, FormaLms\lib\Get::sett('visuItem', 25));
-        $rowsPerPage = FormaLms\lib\Get::req('rowsPerPage', DOTY_INT, $results);
-        $sort = FormaLms\lib\Get::req('sort', DOTY_STRING, '');
-        $dir = FormaLms\lib\Get::req('dir', DOTY_STRING, 'asc');
-        $filter_text = FormaLms\lib\Get::req('filter_text', DOTY_STRING, '');
+        $startIndex = Tangerine365\lib\Get::req('startIndex', DOTY_INT, 0);
+        $results = Tangerine365\lib\Get::req('results', DOTY_INT, Tangerine365\lib\Get::sett('visuItem', 25));
+        $rowsPerPage = Tangerine365\lib\Get::req('rowsPerPage', DOTY_INT, $results);
+        $sort = Tangerine365\lib\Get::req('sort', DOTY_STRING, '');
+        $dir = Tangerine365\lib\Get::req('dir', DOTY_STRING, 'asc');
+        $filter_text = Tangerine365\lib\Get::req('filter_text', DOTY_STRING, '');
 
         $searchFilter = [
             'text' => $filter_text,
@@ -2014,7 +2014,7 @@ class CompetencesAdmController extends AdmController
      */
     public function mod_course_competencesTask()
     {
-        $id_course = FormaLms\lib\Get::req('id_course', DOTY_INT, 0);
+        $id_course = Tangerine365\lib\Get::req('id_course', DOTY_INT, 0);
         if ($id_course <= 0) {
             $this->render('invalid', [
                 'message' => $this->_getErrorMessage('invalid course'),
@@ -2087,7 +2087,7 @@ class CompetencesAdmController extends AdmController
 
     public function mod_course_competences_actionTask()
     {
-        $id_course = FormaLms\lib\Get::req('id_course', DOTY_INT, 0);
+        $id_course = Tangerine365\lib\Get::req('id_course', DOTY_INT, 0);
         if ($id_course <= 0) {
             $this->render('invalid', [
                 'message' => $this->_getErrorMessage('invalid course'),
@@ -2101,23 +2101,23 @@ class CompetencesAdmController extends AdmController
         $back_url = 'index.php?r=' . $this->base_link_competence . '/man_course&id_course=' . (int) $id_course;
 
         //form commands
-        $save = FormaLms\lib\Get::req('save', DOTY_MIXED, false);
-        $undo = FormaLms\lib\Get::req('undo', DOTY_MIXED, false);
+        $save = Tangerine365\lib\Get::req('save', DOTY_MIXED, false);
+        $undo = Tangerine365\lib\Get::req('undo', DOTY_MIXED, false);
 
         if ($undo) {
             Util::jump_to($back_url);
         }
 
-        $scores = FormaLms\lib\Get::req('score_assigned', DOTY_MIXED, []);
+        $scores = Tangerine365\lib\Get::req('score_assigned', DOTY_MIXED, []);
         $res = $this->model->updateCourseCompetences($id_course, $scores);
 
-        \FormaLms\lib\Audit\AuditLog::record('Course Competences Update', [
+        \Tangerine365\lib\Audit\AuditLog::record('Course Competences Update', [
             'summary' => 'Competence scores assigned by a course changed',
             'event_type' => 'course.competences_updated',
             'category' => 'competence',
-            'resource' => \FormaLms\lib\Audit\AuditLog::course($id_course),
+            'resource' => \Tangerine365\lib\Audit\AuditLog::course($id_course),
             'context' => ['Competences Updated' => is_array($scores) ? count($scores) : 0],
-            'result' => $res ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+            'result' => $res ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
         ]);
 
         //go back to main page, with result message
@@ -2130,8 +2130,8 @@ class CompetencesAdmController extends AdmController
      */
     public function del_course_competenceTask()
     {
-        $id_course = FormaLms\lib\Get::req('id_course', DOTY_INT, 0);
-        $id_competence = FormaLms\lib\Get::req('id_competence', DOTY_INT, 0);
+        $id_course = Tangerine365\lib\Get::req('id_course', DOTY_INT, 0);
+        $id_competence = Tangerine365\lib\Get::req('id_competence', DOTY_INT, 0);
 
         $output = [];
         if ($id_course <= 0 || $id_competence <= 0) {
@@ -2141,11 +2141,11 @@ class CompetencesAdmController extends AdmController
         } else {
             $res = $this->model->deleteCourseCompetences((int) $id_course, (int) $id_competence);
             if ($res) {
-                \FormaLms\lib\Audit\AuditLog::record('Course Competence Removal', [
+                \Tangerine365\lib\Audit\AuditLog::record('Course Competence Removal', [
                     'summary' => 'Competence removed from a course',
                     'event_type' => 'course.competences_updated',
                     'category' => 'competence',
-                    'resource' => \FormaLms\lib\Audit\AuditLog::course($id_course),
+                    'resource' => \Tangerine365\lib\Audit\AuditLog::course($id_course),
                     'context' => ['Competence' => (string) $this->model->getCompetenceName($id_competence)],
                 ]);
             }
@@ -2160,7 +2160,7 @@ class CompetencesAdmController extends AdmController
 
     public function view_competence_reportTask()
     {
-        $id_competence = FormaLms\lib\Get::req('id', DOTY_INT, -1);
+        $id_competence = Tangerine365\lib\Get::req('id', DOTY_INT, -1);
         if ($id_competence <= 0) { //invalid competence
             $this->render('invalid', [
                 'message' => $this->_getErrorMessage('invalid competence'),
@@ -2171,10 +2171,10 @@ class CompetencesAdmController extends AdmController
         }
 
         $filter_text = '';
-        $filter_set = FormaLms\lib\Get::req('filter_set', DOTY_INT, -1);
-        $filter_reset = FormaLms\lib\Get::req('filter_reset', DOTY_INT, -1);
+        $filter_set = Tangerine365\lib\Get::req('filter_set', DOTY_INT, -1);
+        $filter_reset = Tangerine365\lib\Get::req('filter_reset', DOTY_INT, -1);
         if ($filter_set != -1) {
-            $filter_text = FormaLms\lib\Get::req('filter_text', DOTY_STRING, '');
+            $filter_text = Tangerine365\lib\Get::req('filter_text', DOTY_STRING, '');
         }
         if ($filter_reset != -1) {
             $filter_text = '';
@@ -2207,7 +2207,7 @@ class CompetencesAdmController extends AdmController
         $table->addHead($label_h, $style_h);
 
         $type = $this->model->getCompetenceType($id_competence);
-        $acl_man = \FormaLms\lib\Forma::getAclManager();;
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();;
         foreach ($userdata as $id_user => $record) {
             $line = [];
 
@@ -2230,8 +2230,8 @@ class CompetencesAdmController extends AdmController
 
     public function competences_autocompleteTask()
     {
-        $query = FormaLms\lib\Get::req('query', DOTY_STRING, '');
-        $results = FormaLms\lib\Get::Req('results', DOTY_INT, FormaLms\lib\Get::sett('visuItem', 25));
+        $query = Tangerine365\lib\Get::req('query', DOTY_STRING, '');
+        $results = Tangerine365\lib\Get::Req('results', DOTY_INT, Tangerine365\lib\Get::sett('visuItem', 25));
         $output = ['competences' => []];
         if ($query != '') {
             $competences = $this->model->searchCompetencesByName($query, $results, true);
@@ -2253,19 +2253,19 @@ class CompetencesAdmController extends AdmController
      */
     private function auditCompetenceInlineEdit($id_competence, $column, $old_value, $new_value, $language)
     {
-        \FormaLms\lib\Audit\AuditLog::record('Competence Info Edit', [
+        \Tangerine365\lib\Audit\AuditLog::record('Competence Info Edit', [
             'summary' => 'Competence ' . $column . ' updated from the list',
             'event_type' => 'competence.updated',
             'category' => 'competence',
-            'resource' => \FormaLms\lib\Audit\AuditLog::resource('competence', $id_competence, $this->model->getCompetenceName($id_competence), ['label' => 'Competence']),
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('competence', $id_competence, $this->model->getCompetenceName($id_competence), ['label' => 'Competence']),
             'context' => ['Language' => (string) $language],
-            'changes' => [$column => ['label' => ucfirst($column), 'old' => \FormaLms\lib\Audit\AuditLog::scalarToString($old_value), 'new' => \FormaLms\lib\Audit\AuditLog::scalarToString($new_value)]],
+            'changes' => [$column => ['label' => ucfirst($column), 'old' => \Tangerine365\lib\Audit\AuditLog::scalarToString($old_value), 'new' => \Tangerine365\lib\Audit\AuditLog::scalarToString($new_value)]],
         ]);
     }
 
     public function inline_editTask()
     {
-        $id_competence = FormaLms\lib\Get::req('id_competence', DOTY_INT, 0);
+        $id_competence = Tangerine365\lib\Get::req('id_competence', DOTY_INT, 0);
 
         if ($id_competence <= 0) {
             echo $this->json->encode(['success' => true]);
@@ -2274,10 +2274,10 @@ class CompetencesAdmController extends AdmController
         }
 
         //Update info
-        $new_value = FormaLms\lib\Get::req('new_value', DOTY_MIXED, '');
-        $old_value = FormaLms\lib\Get::req('old_value', DOTY_MIXED, '');
-        $column = FormaLms\lib\Get::req('column', DOTY_STRING, '');
-        $language = FormaLms\lib\Get::req('language', DOTY_STRING, Lang::get());
+        $new_value = Tangerine365\lib\Get::req('new_value', DOTY_MIXED, '');
+        $old_value = Tangerine365\lib\Get::req('old_value', DOTY_MIXED, '');
+        $column = Tangerine365\lib\Get::req('column', DOTY_STRING, '');
+        $language = Tangerine365\lib\Get::req('language', DOTY_STRING, Lang::get());
 
         if ($new_value === $old_value) {
             echo $this->json->encode(['success' => true]);

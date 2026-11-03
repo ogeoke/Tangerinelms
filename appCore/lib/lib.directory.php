@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * @version $Id:$
@@ -303,7 +303,7 @@ class PeopleListView extends ListView
 
     public function _getRowsPage()
     {
-        return FormaLms\lib\Get::sett('visuUser');
+        return Tangerine365\lib\Get::sett('visuUser');
     }
 
     public function __construct($title = '', &$data = '', &$rend = '', $id = '')
@@ -311,7 +311,7 @@ class PeopleListView extends ListView
         require_once _adm_ . '/lib/lib.field.php';
         $this->field_list = new FieldList();
         parent::__construct($title, $data, $rend, $id);
-        $this->lang = FormaLanguage::createInstance('admin_directory', 'framework');
+        $this->lang = Tangerine365Language::createInstance('admin_directory', 'framework');
 
         $field_available = 0;
         for ($i = 0; $i < $this->nFields; ++$i) {
@@ -343,7 +343,7 @@ class PeopleListView extends ListView
         $this->mod_perm = checkPerm('edituser_org_chart', true, 'directory', 'framework');
         $this->del_perm = checkPerm('deluser_org_chart', true, 'directory', 'framework');
 
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $this->anonymous_idst = $acl_man->getAnonymousId();
 
         $this->_loadAdminIdst();
@@ -365,14 +365,14 @@ class PeopleListView extends ListView
             . ' name="' . DIRECTORY_ID . '[' . DIRECTORY_ID_PRINTEDITEM . ']"'
             . ' value="' . urlencode(Util::serialize($this->printedItems)) . '" />' . "\n";
         // save state of custom columns
-        \FormaLms\lib\FormaUser::getCurrentUser()->getUserPreference()->setPreference(
+        \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserPreference()->setPreference(
                         'ui.directory.custom_columns',
                         urlencode(Util::serialize($this->cFields)));
-        \FormaLms\lib\FormaUser::getCurrentUser()->getUserPreference()->setPreference(
+        \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserPreference()->setPreference(
                         'ui.directory.order_columns',
                         urlencode(Util::serialize($this->arr_fields_order)));
         // save state of filter
-        \FormaLms\lib\FormaUser::getCurrentUser()->getUserPreference()->setPreference(
+        \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserPreference()->setPreference(
                         'ui.directory.filters.current',
                         urlencode(Util::serialize($this->arr_fields_filter)));
 
@@ -394,7 +394,7 @@ class PeopleListView extends ListView
     public function _getCols()
     {
         require_once _base_ . '/lib/lib.form.php';
-        $this->lang = FormaLanguage::createInstance('admin_directory', 'framework');
+        $this->lang = Tangerine365Language::createInstance('admin_directory', 'framework');
 
         $totCol = $this->data->getFieldCount();
         $colInfos = [];
@@ -637,9 +637,9 @@ class PeopleListView extends ListView
             }
         } else {
             // default initializations
-            $this->cFields = Util::unserialize(urldecode(\FormaLms\lib\FormaUser::getCurrentUser()->getUserPreference()->getPreference('ui.directory.custom_columns')));
-            $this->arr_fields_order = Util::unserialize(urldecode(\FormaLms\lib\FormaUser::getCurrentUser()->getUserPreference()->getPreference('ui.directory.order_columns')));
-            $this->arr_fields_filter = Util::unserialize(urldecode(\FormaLms\lib\FormaUser::getCurrentUser()->getUserPreference()->getPreference('ui.directory.filters.current')));
+            $this->cFields = Util::unserialize(urldecode(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserPreference()->getPreference('ui.directory.custom_columns')));
+            $this->arr_fields_order = Util::unserialize(urldecode(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserPreference()->getPreference('ui.directory.order_columns')));
+            $this->arr_fields_filter = Util::unserialize(urldecode(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserPreference()->getPreference('ui.directory.filters.current')));
         }
 
         // remove anonymous ================================================
@@ -659,7 +659,7 @@ class PeopleListView extends ListView
                     : '');
 
                 if ($fvalue != false) {
-                    $acl_man = \FormaLms\lib\Forma::getAclManager();
+                    $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
                     $members = $acl_man->getGroupAllUser($fvalue);
                     if ($members && !empty($members)) {
                         $this->data->addCustomFilter('', 'idst IN (' . implode(',', $members) . ') ');
@@ -667,7 +667,7 @@ class PeopleListView extends ListView
                 } else {
                     $ed_list = [];
                     if ($this->editions == false) {
-                        $this->editions = $GLOBALS['course_descriptor']->getEditionsSimpleList(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), true);
+                        $this->editions = $GLOBALS['course_descriptor']->getEditionsSimpleList(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), true);
                     }
 
                     $this->data->intersectGroupFilter(array_keys($this->editions));
@@ -750,7 +750,7 @@ class PeopleListView extends ListView
                 : '');
 
             if ($fvalue != false) {
-                $acl_man = \FormaLms\lib\Forma::getAclManager();
+                $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
                 $members = $acl_man->getGroupAllUser($fvalue);
                 if ($members && !empty($members)) {
                     $this->data->addCustomFilter('', 'idst IN (' . implode(',', $members) . ') ');
@@ -826,7 +826,7 @@ class PeopleListView extends ListView
     {
         $this->admins_user = [];
 
-        $aclManager = \FormaLms\lib\Forma::getAclManager();
+        $aclManager = \Tangerine365\lib\Tangerine365::getAclManager();
         $arr_levels_id = $aclManager->getAdminLevels();
 
         $arr_groups_godadmin = $aclManager->getGroupUMembers($arr_levels_id[ADMIN_GROUP_GODADMIN]);
@@ -884,7 +884,7 @@ class PeopleListView extends ListView
             }
         }
         if (!$this->selector_mode) { // Normal mode
-            $lev_current_user = \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId();
+            $lev_current_user = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId();
 
             if (($lev_current_user == ADMIN_GROUP_GODADMIN) || !isset($this->admins_user[$arrResult['idst']])) {
                 $arrResult['edit'] = '<a href="index.php?modname=directory&op=org_manageuser&id_user=' . $arrResult['idst'] . '&ap=mod_profile" '
@@ -961,7 +961,7 @@ class PeopleListView extends ListView
     {
         require_once _base_ . '/lib/lib.user_profile.php';
 
-        $lang = FormaLanguage::createInstance('profile', 'framework');
+        $lang = Tangerine365Language::createInstance('profile', 'framework');
 
         $profile = new UserProfile($id_user);
         $profile->init('profile', 'framework', 'modname=directory&op=org_manageuser&id_user=' . $id_user, 'ap');
@@ -980,11 +980,11 @@ class PeopleListView extends ListView
     {
         YuiLib::load();
         //addJs($GLOBALS['where_framework_relative'].'/modules/directory/', 'ajax.directory.js');
-        Util::get_js(FormaLms\lib\Get::rel_path('adm') . '/modules/directory/ajax.directory.js', true, true);
+        Util::get_js(Tangerine365\lib\Get::rel_path('adm') . '/modules/directory/ajax.directory.js', true, true);
 
         require_once _base_ . '/lib/lib.user_profile.php';
 
-        $profile = new UserProfile(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+        $profile = new UserProfile(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
         $profile->init('profile', 'framework', 'modname=directory&op=org_chart', 'ap');
         $profile->addStyleSheet('lms');
 
@@ -1027,12 +1027,12 @@ class PeopleListView extends ListView
                 // add editions filter ============================================================
                 $ed_list = [];
                 if ($this->editions == false) {
-                    $this->editions = $GLOBALS['course_descriptor']->getEditionsSimpleList(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), true);
+                    $this->editions = $GLOBALS['course_descriptor']->getEditionsSimpleList(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), true);
                 }
 
                 $sel = (isset($_POST[$this->id]['edition_filter'])
                     ? (int) $_POST[$this->id]['edition_filter']
-                    : $GLOBALS['course_descriptor']->getActualEditionsForUser(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt())
+                    : $GLOBALS['course_descriptor']->getActualEditionsForUser(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt())
                 );
                 if (!empty($this->editions)) {
                     $out .= $filter->getDropdown($this->lang->def('_FILTER_BY_EDITION'),
@@ -1228,7 +1228,7 @@ class PeopleListView extends ListView
                 . $this->printState();
 
         //prepare delete confirm popups [id format: "usersmembersdirectory__listview_opdeleteitem__" ]
-        $lang = &FormaLanguage::CreateInstance('standard');
+        $lang = &Tangerine365Language::CreateInstance('standard');
         require_once _base_ . '/lib/lib.dialog.php';
         setupFormDialogBox(
             'directory_org_chart',
@@ -1420,7 +1420,7 @@ class GroupListView extends ListView
 
     public function _getRowsPage()
     {
-        return FormaLms\lib\Get::sett('visuItem');
+        return Tangerine365\lib\Get::sett('visuItem');
     }
 
     public function showOnlyGroupName()
@@ -1441,7 +1441,7 @@ class GroupListView extends ListView
 
     public function __construct($title, &$data, &$rend, $id)
     {
-        $this->lang = FormaLanguage::createInstance('admin_directory', 'framework');
+        $this->lang = Tangerine365Language::createInstance('admin_directory', 'framework');
         parent::__construct($title, $data, $rend, $id);
 
         $this->mod_perm = checkPerm('editgroup', true, 'directory', 'framework');
@@ -1451,7 +1451,7 @@ class GroupListView extends ListView
 
     public function _getCols()
     {
-        $this->lang = FormaLanguage::createInstance('admin_directory', 'framework');
+        $this->lang = Tangerine365Language::createInstance('admin_directory', 'framework');
         $totCol = $this->data->getFieldCount();
         $colInfos = [];
         if (($this->selector_mode) && (!$this->use_multi_sel)) {
@@ -1650,7 +1650,7 @@ class GroupListView extends ListView
             $arrResult['groupid'] = substr($arrResult['groupid'], strrpos($arrResult['groupid'], '/') + 1);
         }
 
-        $this->lang = FormaLanguage::createInstance('admin_directory', 'framework');
+        $this->lang = Tangerine365Language::createInstance('admin_directory', 'framework');
 
         if (($arrResult['type'] == 'moderate') || ($arrResult['waiting_user'] > 0)) {
             $arrResult['waiting_user'] = '<input type="submit" class="transparent_aslink_button" '
@@ -1814,7 +1814,7 @@ class GroupListView extends ListView
         //add confirm popups
         if (!$this->selector_mode) {
             require_once _base_ . '/lib/lib.dialog.php';
-            $lang = FormaLanguage::createInstance('standard');
+            $lang = Tangerine365Language::createInstance('standard');
             setupFormDialogBox(
                 'dirctory_listgroup',
                 'index.php?modname=directory&op=listgroup',
@@ -1879,7 +1879,7 @@ class GroupMembersListView extends ListView
 
     public function _getRowsPage()
     {
-        return FormaLms\lib\Get::sett('visuItem');
+        return Tangerine365\lib\Get::sett('visuItem');
     }
 
     public function __construct($idst, $title, &$data, &$rend, $id)
@@ -1910,7 +1910,7 @@ class GroupMembersListView extends ListView
 
     public function _getCols()
     {
-        $this->lang = FormaLanguage::createInstance('admin_directory', 'framework');
+        $this->lang = Tangerine365Language::createInstance('admin_directory', 'framework');
         $totCol = $this->data->getFieldCount();
         $colInfos = [];
         $colInfos[] = ['hLabel' => '',
@@ -1994,7 +1994,7 @@ class GroupMembersListView extends ListView
 
     public function printOut()
     {
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
         $out = $this->rend->OpenTable($this->_getTitle());
 

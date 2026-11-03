@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 define('LR_ID', 0);
 define('LR_IDCOURSE', 1);
@@ -244,17 +244,17 @@ class LightRepoManager
         require_once _lms_ . '/lib/lib.course.php';
 
         $file_list = [];
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $view_all_perm = checkPerm('view_all', true);
         $course_man = new Man_Course();
         $course_user = $course_man->getIdUserOfLevel($this->_id_course, 3);
 
         //apply sub admin filters, if needed
-        if (!$view_all_perm && \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() == '/framework/level/admin') {
+        if (!$view_all_perm && \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() == '/framework/level/admin') {
             //filter users
             require_once _base_ . '/lib/lib.preference.php';
             $ctrlManager = new ControllerPreference();
-            $ctrl_users = $ctrlManager->getUsers(\FormaLms\lib\FormaUser::getCurrentUser()->getIdST());
+            $ctrl_users = $ctrlManager->getUsers(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdST());
             $course_user = array_intersect($course_user, $ctrl_users);
         }
 

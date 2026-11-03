@@ -12,13 +12,13 @@ use Plugin\Gamification\Rewards\RewardException;
 use Plugin\Gamification\Rewards\RewardRequest;
 use Plugin\Gamification\Services\LevelService;
 use Plugin\Gamification\Services\RewardEngine;
-use Plugin\Gamification\Tests\Support\FormaDriverDatabase;
+use Plugin\Gamification\Tests\Support\Tangerine365DriverDatabase;
 use Plugin\Gamification\Tests\Support\SchemaSetup;
 use Plugin\Gamification\Tests\Support\SqlFile;
 use Plugin\Gamification\Tests\Support\TestConnection;
 
 /**
- * RewardEngine on a real server through Forma's driver.
+ * RewardEngine on a real server through Tangerine365's driver.
  *
  * Fixtures (core_user): Enterprise users 1-99 (tenant_id NULL), Tenant A
  * (5001) users 1000-1999, Tenant B (5002) users 2000-2999. Tenant A's
@@ -31,7 +31,7 @@ abstract class RewardEngineIntegrationTestCase extends TestCase
     protected const B = 5002;
 
     private static ?TestConnection $connection = null;
-    private static FormaDriverDatabase $raw;
+    private static Tangerine365DriverDatabase $raw;
 
     abstract protected static function open(): ?TestConnection;
 
@@ -43,7 +43,7 @@ abstract class RewardEngineIntegrationTestCase extends TestCase
         if (!self::$connection) {
             return;
         }
-        self::$raw = new FormaDriverDatabase(self::$connection);
+        self::$raw = new Tangerine365DriverDatabase(self::$connection);
         SchemaSetup::install(self::$connection);
         self::$raw->exec('CREATE TABLE core_user (idst INT NOT NULL PRIMARY KEY, tenant_id INT NULL)');
         $rows = [];

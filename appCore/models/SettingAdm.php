@@ -1,6 +1,6 @@
 <?php
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 define('SMS_GROUP', 11);
 define('TWIG_GROUP', 13);
@@ -71,7 +71,7 @@ class SettingAdm extends Model
 
     public function __construct()
     {
-        $this->db = \FormaLms\db\DbConn::getInstance();
+        $this->db = \Tangerine365\db\DbConn::getInstance();
         $this->table = '%adm_setting';
         parent::__construct();
     }
@@ -92,7 +92,7 @@ class SettingAdm extends Model
 		ORDER BY regroup ");
 
         // $event = new \appCore\Events\Core\ConfigGetRegroupUnitsEvent();
-        if (!\FormaLms\lib\Get::cfg('sms_on')) {
+        if (!\Tangerine365\lib\Get::cfg('sms_on')) {
             $names = array_diff(self::NAMES, ['Sms']);
         } else {
             $names = self::NAMES;
@@ -129,7 +129,7 @@ class SettingAdm extends Model
 
     public function server_info()
     {
-        $lang = FormaLanguage::createInstance('configuration', 'framework');
+        $lang = Tangerine365Language::createInstance('configuration', 'framework');
 
         $php_conf = ini_get_all();
 
@@ -177,7 +177,7 @@ class SettingAdm extends Model
                 ? '<span class="font_red">' . $lang->def('_ON') . '</span>'
                 : $lang->def('_OFF')));
         }
-        if (FormaLms\lib\Get::cfg('uploadType') == 'ftp') {
+        if (Tangerine365\lib\Get::cfg('uploadType') == 'ftp') {
             if (function_exists('ftp_connect')) {
                 require_once _base_ . '/lib/lib.upload.php';
                 $re_con = sl_open_fileoperations();
@@ -206,7 +206,7 @@ class SettingAdm extends Model
         require_once _base_ . '/lib/lib.form.php';
         require_once _base_ . '/lib/lib.platform.php';
 
-        $lang = FormaLanguage::createInstance('configuration', 'framework');
+        $lang = Tangerine365Language::createInstance('configuration', 'framework');
         $plat_man = &PlatformManager::createInstance();
 
         $all_platform = $plat_man->getPlatformsInfo();
@@ -276,16 +276,16 @@ class SettingAdm extends Model
             $re = $re && $plat_man->putInHome($_POST['platform_in_home']);
         }
 
-        \FormaLms\lib\Audit\AuditLog::record('Platform Modules Update', [
+        \Tangerine365\lib\Audit\AuditLog::record('Platform Modules Update', [
             'summary' => 'Platform modules (suite manager) updated',
             'event_type' => 'settings.updated',
             'category' => 'settings',
-            'resource' => \FormaLms\lib\Audit\AuditLog::resource('settings', 'suiteman', 'Suite manager', ['label' => 'Settings']),
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('settings', 'suiteman', 'Suite manager', ['label' => 'Settings']),
             'context' => [
                 'Active Platforms' => implode(', ', array_keys($_POST['activate_platform'] ?? [])),
                 'Platform In Home' => (string) ($_POST['platform_in_home'] ?? ''),
             ],
-            'result' => $re ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+            'result' => $re ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
         ]);
 
         return $re;
@@ -453,7 +453,7 @@ class SettingAdm extends Model
                         break;
                     case 'language':
                         //drop down language
-                        $langs = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+                        $langs = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
                         echo Form::getDropdown(
                             Lang::t('_' . strtoupper($var_name), 'configuration'),
                             $var_name,
@@ -1058,7 +1058,7 @@ class SettingAdm extends Model
 
                 //if is int cast it
                 case 'language':
-                    $lang = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+                    $lang = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
                     $new_value = $lang[$_POST['option'][$var_name]];
                     break;
                 case 'template':
@@ -1134,7 +1134,7 @@ class SettingAdm extends Model
                     $auditFailed[] = $var_name;
                 } else {
                     // only changed parameters are audited; secrets never keep their values
-                    $change = \FormaLms\lib\Audit\AuditLog::diff([$var_name => $param_value], [$var_name => stripslashes((string)$new_value)], [
+                    $change = \Tangerine365\lib\Audit\AuditLog::diff([$var_name => $param_value], [$var_name => stripslashes((string)$new_value)], [
                         'labels' => [$var_name => $var_name],
                         'sensitive' => $value_type === 'password' ? [$var_name] : [],
                     ]);
@@ -1144,15 +1144,15 @@ class SettingAdm extends Model
         }
 
         if ($auditChanges || $auditFailed) {
-            $plugin = FormaLms\lib\Get::req('plugin', DOTY_STRING, '');
-            \FormaLms\lib\Audit\AuditLog::record('Core App Setting Update', [
+            $plugin = Tangerine365\lib\Get::req('plugin', DOTY_STRING, '');
+            \Tangerine365\lib\Audit\AuditLog::record('Core App Setting Update', [
                 'summary' => $auditFailed ? 'System settings partially saved' : 'System settings updated',
                 'event_type' => 'settings.updated',
                 'category' => 'settings',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('settings', $regroup, $plugin !== '' ? $plugin . ' plugin settings' : 'Settings group ' . $regroup, ['label' => 'Settings']),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('settings', $regroup, $plugin !== '' ? $plugin . ' plugin settings' : 'Settings group ' . $regroup, ['label' => 'Settings']),
                 'changes' => $auditChanges,
                 'context' => $auditFailed ? ['Failed Parameters' => implode(', ', $auditFailed)] : [],
-                'result' => $auditFailed ? \FormaLms\lib\Audit\AuditLog::RESULT_FAILED : \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS,
+                'result' => $auditFailed ? \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED : \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS,
             ]);
         }
 
@@ -1486,7 +1486,7 @@ class SettingAdm extends Model
     public function getBanners($status = null)
     {
         $banners = [];
-        $siteUrl = FormaLms\lib\Get::site_url();
+        $siteUrl = Tangerine365\lib\Get::site_url();
         $path = _files_ . '/common/banners/';
         $bannerBaseUrl = $siteUrl . _folder_files_ . '/common/banners/';
 
@@ -1551,7 +1551,7 @@ class SettingAdm extends Model
 
     private function isBaseSuperAdmin(): bool
     {
-        return isSuperAdmin() && !\FormaLms\lib\FormaUser::getCurrentUser()->isTenantUser();
+        return isSuperAdmin() && !\Tangerine365\lib\Tangerine365User::getCurrentUser()->isTenantUser();
     }
 
     /**

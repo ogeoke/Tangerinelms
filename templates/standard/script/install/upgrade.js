@@ -86,7 +86,7 @@
             location.reload();
         });
     });
-    // Lock file generation is a single request (the backend only creates forma.lock),
+    // Lock file generation is a single request (the backend only creates tangerine365.lock),
     // so it gets an indeterminate progress bar and a result banner, not staged progress.
     var generatingLock = false;
     var appLink = {href: window.frontend.config.url.base, text: 'Go to the application'};

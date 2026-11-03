@@ -1254,7 +1254,7 @@ Password: [password]]]></key>
         <key id="email&amp;_TO_APPROVE_USER_TEXT" attributes="email" save_date="2020-09-15 14:47:12"><![CDATA[New user is registered at [url] and awaiting your approval]]></key>
         <key id="email&amp;_TO_NEW_USER_SBJ" attributes="email" save_date="2020-09-15 14:47:12"><![CDATA[New user subscribed]]></key>
         <key id="email&amp;_TO_NEW_USER_TEXT" attributes="email" save_date="2020-09-15 14:47:12"><![CDATA[New user subscribed]]></key>
-        <key id="email&amp;_USER_END_COURSE_SBJ" attributes="" save_date="2024-02-22 15:11:14"><![CDATA[A user has completed the course on forma.lms]]></key>
+        <key id="email&amp;_USER_END_COURSE_SBJ" attributes="" save_date="2024-02-22 15:11:14"><![CDATA[A user has completed the course on Tangerine365]]></key>
         <key id="email&amp;_USER_END_COURSE_TEXT" attributes="" save_date="2020-09-15 14:47:12"><![CDATA[The user [user] completed the course on Tangerine365]]></key>
         <key id="email&amp;_USER_END_COURSE_TEXT_SMS" attributes="" save_date="2024-02-22 15:13:15"><![CDATA[A user has completed the course on Tangerine365]]></key>
         <key id="email&amp;_WAITING_USER_SBJ" attributes="email" save_date="2020-09-15 14:47:12"><![CDATA[User is registered and waiting for your approval]]></key>

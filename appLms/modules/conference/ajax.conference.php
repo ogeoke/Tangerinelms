@@ -15,7 +15,7 @@ if (isset($_REQUEST['GLOBALS'])) {
     exit('GLOBALS overwrite attempt detected');
 }
 
-define('IN_FORMA', true);
+define('IN_TANGERINE365', true);
 
 $path_to_root = '../..';
 
@@ -51,7 +51,7 @@ session_start();
 
 // load current user from session -----------------------------------------------------
 
-\FormaLms\lib\FormaUser::loadUserFromSession();
+\Tangerine365\lib\Tangerine365User::loadUserFromSession();
 
 //require_once(_i18n_.'/lib.lang.php');
 require_once _base_ . '/lib/lib.template.php';
@@ -76,7 +76,7 @@ $op = importVar('op');
 switch ($op) {
     case 'getmaxroom':
         $room_type = importVar('room_type');
-        $maxp = FormaLms\lib\Get::sett($room_type . '_max_participant');
+        $maxp = Tangerine365\lib\Get::sett($room_type . '_max_participant');
         aout($maxp);
         break;
 

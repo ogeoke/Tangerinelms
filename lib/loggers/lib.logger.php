@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class Log
 {
@@ -129,7 +129,7 @@ class Log
 		<html>
 		<head>
 			<meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
-			<title>Forma</title>
+			<title>Tangerine365</title>
 			<style type="text/css">
 			/*<![CDATA[*/
 			body {font-family:"Verdana";font-weight:normal;color:black;background-color:white;}

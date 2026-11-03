@@ -10,7 +10,7 @@
 
 namespace Plugin\Proctoring;
 
-use FormaLms\lib\Get;
+use Tangerine365\lib\Get;
 use \Form;
 
 class Proctoring
@@ -113,7 +113,7 @@ class Proctoring
         $violationInterval = Get::sett('Proctoring_violation_interval' , 5000);
 
 
-        $curUser = \FormaLms\lib\FormaUser::getCurrentUser();
+        $curUser = \Tangerine365\lib\Tangerine365User::getCurrentUser();
         $proctorUserName = $curUser->getFirstName() . ' ' . $curUser->getLastName();
 
         $pluginPath = Get::abs_path(_plugins_);

@@ -10,7 +10,7 @@ declare(strict_types=1);
 
 namespace Plugin\Coursereminder;
 
-use FormaLms\lib\Get;
+use Tangerine365\lib\Get;
 
 class Coursereminder{
 

@@ -21,7 +21,15 @@ final class Version20261028000001 extends AbstractMigration
         if ($dbDriver === 'mssql') {
             $this->addSql("IF COL_LENGTH('core_user', 'onegov_permission') IS NULL ALTER TABLE core_user ADD onegov_permission NVARCHAR(50) NULL");
         } elseif ($dbDriver === 'mysqli') {
-            $this->addSql("ALTER TABLE core_user ADD COLUMN onegov_permission VARCHAR(50) NULL");
+            // MySQL has no ADD COLUMN IF NOT EXISTS, and the column may already be there (added by hand, or by a run
+            // that did not record this migration), so look for it first.
+            $exists = (int) $this->connection->fetchOne(
+                "SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'core_user' AND COLUMN_NAME = 'onegov_permission'"
+            ) > 0;
+
+            if (!$exists) {
+                $this->addSql("ALTER TABLE core_user ADD COLUMN onegov_permission VARCHAR(50) NULL");
+            }
         }
     }
 

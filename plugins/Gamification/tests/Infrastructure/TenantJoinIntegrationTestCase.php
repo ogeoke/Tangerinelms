@@ -276,7 +276,7 @@ abstract class TenantJoinIntegrationTestCase extends M7IntegrationTestCase
      */
     public function testLearnerSummaryCountsOnlyThisTenantsBadgesAndAchievements(): void
     {
-        // The report definitions read the terminology singleton (Forma settings outside tests).
+        // The report definitions read the terminology singleton (Tangerine365 settings outside tests).
         (new \ReflectionProperty(TerminologyService::class, 'current'))->setValue(null, new TerminologyService('XP', 'XP'));
         try {
             $this->learnerSummaryCases();

@@ -1,12 +1,12 @@
 <?php
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 // "How it works": a learner dashboard built only from the tenant's live configuration - the active XP rules, the
 // level ladder with the learner's own standing, the badges with real achievement progress and the real reward
 // counts. Nothing here is a hard-coded earning method; disabled rules are never listed.
 $gmfTitle = 'How it works';
 $gmfSubtitle = 'Learn how to earn points, collect badges, level up and get rewards.';
 include __DIR__ . '/partials/_page-open.php';
-$hero = \FormaLms\lib\Get::rel_path('base') . '/plugins/Gamification/assets/img/gamification-guide-hero.webp?v=' . (int)@filemtime(_plugins_ . '/Gamification/assets/img/gamification-guide-hero.webp');
+$hero = \Tangerine365\lib\Get::rel_path('base') . '/plugins/Gamification/assets/img/gamification-guide-hero.webp?v=' . (int)@filemtime(_plugins_ . '/Gamification/assets/img/gamification-guide-hero.webp');
 $rewardsUrl = 'index.php?r=lms/gamification/rewards';
 $lvl = $levels;
 ?>

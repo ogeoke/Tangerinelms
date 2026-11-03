@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 function checkPerm($mode, $return_value = false, $use_mod_name = false, $is_public = false)
 {
@@ -42,12 +42,12 @@ function checkPerm($mode, $return_value = false, $use_mod_name = false, $is_publ
             $suff = $mode;
     }
 
-    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
-    $idCourse = \FormaLms\lib\Get::req('course_id', DOTY_ALPHANUM, null);
+    $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
+    $idCourse = \Tangerine365\lib\Get::req('course_id', DOTY_ALPHANUM, null);
 
     $mobileCourseId = null;
     if (isMobileAppRequest()) {
-        $mobileCourseId = \FormaLms\lib\Get::req('course_id', DOTY_ALPHANUM, null);
+        $mobileCourseId = \Tangerine365\lib\Get::req('course_id', DOTY_ALPHANUM, null);
 
         if (!empty($mobileCourseId)) {
             $session->set('mobileCourseId', $mobileCourseId);
@@ -65,16 +65,16 @@ function checkPerm($mode, $return_value = false, $use_mod_name = false, $is_publ
 
     $finalCourseId = !empty($mobileCourseId) ? $mobileCourseId : $idCourse;
 
-    $role = '/' . FormaLms\lib\Get::cur_plat() . '/'
+    $role = '/' . Tangerine365\lib\Get::cur_plat() . '/'
         . ($finalCourseId && $is_public == false ? 'course/private/' . $finalCourseId . '/' : 'course/public/')
         . $mod_name . '/' . $suff;
 
     if (!$return_value && $finalCourseId) {
         require_once _lms_ . '/lib/lib.track_user.php';
-        TrackUser::setActionTrack(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $finalCourseId, $mod_name, $suff);
+        TrackUser::setActionTrack(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $finalCourseId, $mod_name, $suff);
     }
 
-    if (\FormaLms\lib\FormaUser::getCurrentUser()->matchUserRole($role)) {
+    if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->matchUserRole($role)) {
         return true;
     } elseif ($return_value) {
         return false;
@@ -103,13 +103,13 @@ function checkPermForCourse($mode, $id_course, $return_value = false, $use_mod_n
         default:  $suff = $mode;
     }
 
-    $role = '/' . FormaLms\lib\Get::cur_plat() . '/course/private/' . $id_course . '/' . $mod_name . '/' . $suff;
+    $role = '/' . Tangerine365\lib\Get::cur_plat() . '/course/private/' . $id_course . '/' . $mod_name . '/' . $suff;
 
     if (!$return_value && isset($id_course)) {
-        TrackUser::setActionTrack(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $id_course, $mod_name, $suff);
+        TrackUser::setActionTrack(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $id_course, $mod_name, $suff);
     }
 
-    if (\FormaLms\lib\FormaUser::getCurrentUser()->matchUserRole($role)) {
+    if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->matchUserRole($role)) {
         return true;
     } else {
         if ($return_value) {
@@ -122,7 +122,7 @@ function checkPermForCourse($mode, $id_course, $return_value = false, $use_mod_n
 
 function checkRole($roleid, $return_value = true)
 {
-    if (\FormaLms\lib\FormaUser::getCurrentUser()->matchUserRole($roleid)) {
+    if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->matchUserRole($roleid)) {
         return true;
     }
     if ($return_value) {

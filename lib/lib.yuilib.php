@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * The purpose of this class is to contain method that will help in the use of
@@ -136,7 +136,7 @@ class YuiLib
         if (!empty($css_load)) {
             $to_load .= '<!-- yui css -->';
             foreach ($css_load as $k => $filename) {
-                $to_load .= Util::get_css(FormaLms\lib\Get::tmpl_path('base') . 'yui-skin/' . $filename, true);
+                $to_load .= Util::get_css(Tangerine365\lib\Get::tmpl_path('base') . 'yui-skin/' . $filename, true);
             }
         }
         // load new js
@@ -148,7 +148,7 @@ class YuiLib
                     $to_load .= "\n" . '<script type="text/javascript"> YAHOO.util.Connect.initHeader(\'X-Signature\',\'' . Util::getSignature() . '\'); YAHOO.util.Connect.startEvent.subscribe(function() { YAHOO.util.Connect.initHeader(\'X-Signature\',\'' . Util::getSignature() . '\'); });</script>';
                 }
                 if ($filename == 'charts/charts-min.js') {
-                    $to_load .= "\n" . '<script type="text/javascript"> YAHOO.widget.Chart.SWFURL = "' . FormaLms\lib\Get::rel_path('base') . '/addons/yui/charts/assets/charts.swf"; </script>';
+                    $to_load .= "\n" . '<script type="text/javascript"> YAHOO.widget.Chart.SWFURL = "' . Tangerine365\lib\Get::rel_path('base') . '/addons/yui/charts/assets/charts.swf"; </script>';
                 }
             }
             if (Lang::direction() == 'rtl') {

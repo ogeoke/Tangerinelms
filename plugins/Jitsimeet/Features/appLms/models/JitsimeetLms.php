@@ -8,12 +8,12 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
-use FormaLms\lib\Get;
-use FormaLms\lib\Helpers\HelperTool;
-use FormaLms\lib\Interfaces\Accessible;
-use FormaLms\lib\Mailer\Handlers\MailTemplateHandler;
+use Tangerine365\lib\Get;
+use Tangerine365\lib\Helpers\HelperTool;
+use Tangerine365\lib\Interfaces\Accessible;
+use Tangerine365\lib\Mailer\Handlers\MailTemplateHandler;
 
 class JitsimeetLms extends Model implements Accessible
 {
@@ -24,9 +24,9 @@ class JitsimeetLms extends Model implements Accessible
     public function __construct()
     {
         parent::__construct();
-        $this->db = \FormaLms\db\DbConn::getInstance();
-        $this->acl_man = \FormaLms\lib\Forma::getAclManager();
-        $this->mailer = FormaLms\lib\Mailer\FormaMailer::getInstance();
+        $this->db = \Tangerine365\db\DbConn::getInstance();
+        $this->acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
+        $this->mailer = Tangerine365\lib\Mailer\Tangerine365Mailer::getInstance();
     }
 
     public function getMeetingModal()
@@ -46,7 +46,7 @@ class JitsimeetLms extends Model implements Accessible
 
 
     public function getMeetingFormGUI($formaction = "index.php?r=lms/jitsimeet/savemeeting", $meeting_id = null, $idCourse = null, $enabledCourse = true) {
-    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+    $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
     $idCourse = $session->get('idCourse');
     $courselist = $this->getCourseList($idCourse);
 
@@ -254,8 +254,8 @@ class JitsimeetLms extends Model implements Accessible
     public function getMeetings($meeting_id = null, $idCourse = null, $history = false, $includeCourseMeetings = true, $filterUser = false)
     {
         $meeting_data = [];
-        $arrst = \FormaLms\lib\FormaUser::getCurrentUser()->getArrSt();
-        $currUser = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $arrst = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getArrSt();
+        $currUser = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
 
         if ($filterUser && empty($arrst)) {
             return $meeting_data;
@@ -286,7 +286,7 @@ class JitsimeetLms extends Model implements Accessible
 
         $res = sql_query($query);
 
-        $meetingUrl = \FormaLms\lib\Get::site_url() . 'appLms/index.php?r=lms/jitsimeet/meet&id=';
+        $meetingUrl = \Tangerine365\lib\Get::site_url() . 'appLms/index.php?r=lms/jitsimeet/meet&id=';
 
         if ($res && sql_num_rows($res) > 0) {
             if (!empty($meeting_id)) {
@@ -352,7 +352,7 @@ class JitsimeetLms extends Model implements Accessible
     private function getUserImage($userId, $avatar = '')
     {
         if (!empty($avatar)) {
-            $formaUser = new \FormaLms\lib\FormaUser($userId);
+            $formaUser = new \Tangerine365\lib\Tangerine365User($userId);
             return $formaUser->getAvatar();
         }
         return getPathImage() . "standard/default-avatar.png";
@@ -419,7 +419,7 @@ class JitsimeetLms extends Model implements Accessible
 
     public function isModerator($createdby)
     {
-        $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+        $currentUser = \Tangerine365\lib\Tangerine365User::getCurrentUser();
         if (isSuperAdmin() || $currentUser->getIdst() == $createdby) {
             return true;
         }
@@ -428,11 +428,11 @@ class JitsimeetLms extends Model implements Accessible
 
     public function getMeetingUserInfo()
     {
-        $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+        $currentUser = \Tangerine365\lib\Tangerine365User::getCurrentUser();
         if (empty($currentUser)) {
             return [];
         }
-        $defaultAvatar = \FormaLms\lib\Get::abs_path('base') . "templates/standard/images/standard/default-avatar.png";
+        $defaultAvatar = \Tangerine365\lib\Get::abs_path('base') . "templates/standard/images/standard/default-avatar.png";
         $userInfo = [
             'email' => $currentUser->getEmail(),
             'fullName' => $currentUser->getFirstName() . ' ' . $currentUser->getLastName(),
@@ -533,7 +533,7 @@ class JitsimeetLms extends Model implements Accessible
         $end_time = $meetingData["end_time"] ?? '';
         $description = $meetingData["description"] ?? '';
         $status = $meetingData["status"] ?? 'pending';
-        $created_by = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $created_by = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
         $meeting_id = $meetingData['meeting_id'] ?? '';
 
         //update status accordingly
@@ -625,7 +625,7 @@ class JitsimeetLms extends Model implements Accessible
 
     public function getConfigs()
     {
-        $privateKeyPath = \FormaLms\lib\Get::rel_path('base') . '/plugins/Jitsimeet/jitsimeet-private.pk';
+        $privateKeyPath = \Tangerine365\lib\Get::rel_path('base') . '/plugins/Jitsimeet/jitsimeet-private.pk';
         $privateKey = file_exists($privateKeyPath) ? file_get_contents($privateKeyPath) : null;
 
         $defaultAppId = 'vpaas-magic-cookie-88d9e13ecad549a1892c9783be5e4c75';

@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class LangAdmController extends AdmController
 {
@@ -38,11 +38,11 @@ class LangAdmController extends AdmController
 
     public function showTask()
     {
-        require_once \FormaLms\lib\Forma::inc(_lib_ . '/formatable/include.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lib_ . '/formatable/include.php');
 
-        $startIndex = FormaLms\lib\Get::req('startIndex', DOTY_INT, 0);
-        $results = FormaLms\lib\Get::req('results', DOTY_INT, FormaLms\lib\Get::sett('visuItem', 100));
-        $dir = FormaLms\lib\Get::req('dir', DOTY_STRING, 'asc');
+        $startIndex = Tangerine365\lib\Get::req('startIndex', DOTY_INT, 0);
+        $results = Tangerine365\lib\Get::req('results', DOTY_INT, Tangerine365\lib\Get::sett('visuItem', 100));
+        $dir = Tangerine365\lib\Get::req('dir', DOTY_STRING, 'asc');
 
         $sort = 'lang_code';
         switch ($dir) {
@@ -74,10 +74,10 @@ class LangAdmController extends AdmController
     {
         $sortable = ['lang_code', 'lang_description', 'lang_direction', 'lang_stats'];
 
-        $startIndex = FormaLms\lib\Get::req('startIndex', DOTY_INT, 0);
-        $results = FormaLms\lib\Get::req('results', DOTY_INT, FormaLms\lib\Get::sett('visuItem', 25));
-        $sort = FormaLms\lib\Get::req('sort', DOTY_STRING, '');
-        $dir = FormaLms\lib\Get::req('dir', DOTY_STRING, 'asc');
+        $startIndex = Tangerine365\lib\Get::req('startIndex', DOTY_INT, 0);
+        $results = Tangerine365\lib\Get::req('results', DOTY_INT, Tangerine365\lib\Get::sett('visuItem', 25));
+        $sort = Tangerine365\lib\Get::req('sort', DOTY_STRING, '');
+        $dir = Tangerine365\lib\Get::req('dir', DOTY_STRING, 'asc');
 
         if (!in_array($sort, $sortable)) {
             $sort = 'lang_code';
@@ -137,10 +137,10 @@ class LangAdmController extends AdmController
 
     public function insertlang()
     {
-        $lang_code = FormaLms\lib\Get::req('lang_code', DOTY_STRING, '');
-        $lang_description = FormaLms\lib\Get::req('lang_description', DOTY_STRING, '');
-        $lang_direction = FormaLms\lib\Get::req('lang_direction', DOTY_STRING, 'ltr');
-        $lang_browsercode = FormaLms\lib\Get::req('lang_browsercode', DOTY_STRING, '');
+        $lang_code = Tangerine365\lib\Get::req('lang_code', DOTY_STRING, '');
+        $lang_description = Tangerine365\lib\Get::req('lang_description', DOTY_STRING, '');
+        $lang_direction = Tangerine365\lib\Get::req('lang_direction', DOTY_STRING, 'ltr');
+        $lang_browsercode = Tangerine365\lib\Get::req('lang_browsercode', DOTY_STRING, '');
 
         if ($lang_code == '') {
             $result = ['success' => false, 'message' => Lang::t('_NO_TITLE', 'standard')];
@@ -150,11 +150,11 @@ class LangAdmController extends AdmController
         }
         $re = $this->model->newLanguage($lang_code, $lang_description, $lang_direction, $lang_browsercode);
         if ($re) {
-            \FormaLms\lib\Audit\AuditLog::record('Language Creation', [
+            \Tangerine365\lib\Audit\AuditLog::record('Language Creation', [
                 'summary' => 'Language created',
                 'event_type' => 'language.created',
                 'category' => 'settings',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('language', $lang_code, $lang_description, ['label' => 'Language']),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('language', $lang_code, $lang_description, ['label' => 'Language']),
                 'context' => ['Direction' => $lang_direction, 'Browser Code' => $lang_browsercode],
             ]);
         }
@@ -168,21 +168,21 @@ class LangAdmController extends AdmController
 
     public function updatelang()
     {
-        $lang_code = FormaLms\lib\Get::req('lang_code', DOTY_STRING, '');
-        $lang_description = FormaLms\lib\Get::req('lang_description', DOTY_STRING, '');
-        $lang_direction = FormaLms\lib\Get::req('lang_direction', DOTY_STRING, 'ltr');
-        $lang_browsercode = FormaLms\lib\Get::req('lang_browsercode', DOTY_STRING, '');
+        $lang_code = Tangerine365\lib\Get::req('lang_code', DOTY_STRING, '');
+        $lang_description = Tangerine365\lib\Get::req('lang_description', DOTY_STRING, '');
+        $lang_direction = Tangerine365\lib\Get::req('lang_direction', DOTY_STRING, 'ltr');
+        $lang_browsercode = Tangerine365\lib\Get::req('lang_browsercode', DOTY_STRING, '');
 
         $auditOldLang = $this->model->getLanguage($lang_code);
         $answ = $this->model->updateLanguage($lang_code, $lang_description, $lang_direction, $lang_browsercode);
         if ($answ) {
             $auditOldLang = (array) $auditOldLang;
-            \FormaLms\lib\Audit\AuditLog::record('Language Edit', [
+            \Tangerine365\lib\Audit\AuditLog::record('Language Edit', [
                 'summary' => 'Language updated',
                 'event_type' => 'language.updated',
                 'category' => 'settings',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('language', $lang_code, $lang_description, ['label' => 'Language']),
-                'changes' => \FormaLms\lib\Audit\AuditLog::diff(
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('language', $lang_code, $lang_description, ['label' => 'Language']),
+                'changes' => \Tangerine365\lib\Audit\AuditLog::diff(
                     ['lang_description' => $auditOldLang['lang_description'] ?? null, 'lang_direction' => $auditOldLang['lang_direction'] ?? null, 'lang_browsercode' => $auditOldLang['lang_browsercode'] ?? null],
                     ['lang_description' => $lang_description, 'lang_direction' => $lang_direction, 'lang_browsercode' => $lang_browsercode]
                 ),
@@ -198,7 +198,7 @@ class LangAdmController extends AdmController
 
     public function mod()
     {
-        $lang_code = FormaLms\lib\Get::req('lang_code', DOTY_STRING, '');
+        $lang_code = Tangerine365\lib\Get::req('lang_code', DOTY_STRING, '');
         $lang = $this->model->getLanguage($lang_code);
 
         $this->render('edit_form', ['lang' => $lang]);
@@ -232,17 +232,17 @@ class LangAdmController extends AdmController
 
     public function delTask()
     {
-        $lang_code = FormaLms\lib\Get::req('lang_code', DOTY_STRING, '');
+        $lang_code = Tangerine365\lib\Get::req('lang_code', DOTY_STRING, '');
 
         $re = false;
         if ($lang_code != '') {
             $re = $this->model->delLanguage($lang_code);
             if ($re) {
-                \FormaLms\lib\Audit\AuditLog::record('Language Deletion', [
+                \Tangerine365\lib\Audit\AuditLog::record('Language Deletion', [
                     'summary' => 'Language deleted',
                     'event_type' => 'language.deleted',
                     'category' => 'settings',
-                    'resource' => \FormaLms\lib\Audit\AuditLog::resource('language', $lang_code, null, ['label' => 'Language']),
+                    'resource' => \Tangerine365\lib\Audit\AuditLog::resource('language', $lang_code, null, ['label' => 'Language']),
                 ]);
             }
         }
@@ -255,14 +255,14 @@ class LangAdmController extends AdmController
 
     public function exportTask()
     {
-        $lang_code = FormaLms\lib\Get::req('lang_code', DOTY_STRING, '');
-        $text_items = FormaLms\lib\Get::req('text_items', DOTY_MIXED, []);
+        $lang_code = Tangerine365\lib\Get::req('lang_code', DOTY_STRING, '');
+        $text_items = Tangerine365\lib\Get::req('text_items', DOTY_MIXED, []);
 
-        \FormaLms\lib\Audit\AuditLog::record('Language Export', [
+        \Tangerine365\lib\Audit\AuditLog::record('Language Export', [
             'summary' => 'Language labels exported',
             'event_type' => 'language.exported',
             'category' => 'settings',
-            'resource' => \FormaLms\lib\Audit\AuditLog::resource('language', $lang_code, null, ['label' => 'Language']),
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('language', $lang_code, null, ['label' => 'Language']),
         ]);
 
         $this->model->exportTranslation($lang_code, $text_items);
@@ -270,7 +270,7 @@ class LangAdmController extends AdmController
 
     public function importTask()
     {
-        $error = FormaLms\lib\Get::req('error', DOTY_INT, 0);
+        $error = Tangerine365\lib\Get::req('error', DOTY_INT, 0);
         if ($error) {
             UIFeedback::error(Lang::t('_ERROR_UPLOAD', 'standard'));
         }
@@ -287,11 +287,11 @@ class LangAdmController extends AdmController
 
     public function doimportTask()
     {
-        $importType = FormaLms\lib\Get::req('import_type', DOTY_STRING, false);
-        $undo = FormaLms\lib\Get::req('undo', DOTY_STRING, false);
-        $overwrite = (bool) FormaLms\lib\Get::req('overwrite', DOTY_INT, 0);
-        $noadd_miss = (bool) FormaLms\lib\Get::req('noadd_miss', DOTY_INT, 0);
-        $langFile = FormaLms\lib\Get::req('lang_id', DOTY_STRING, '');
+        $importType = Tangerine365\lib\Get::req('import_type', DOTY_STRING, false);
+        $undo = Tangerine365\lib\Get::req('undo', DOTY_STRING, false);
+        $overwrite = (bool) Tangerine365\lib\Get::req('overwrite', DOTY_INT, 0);
+        $noadd_miss = (bool) Tangerine365\lib\Get::req('noadd_miss', DOTY_INT, 0);
+        $langFile = Tangerine365\lib\Get::req('lang_id', DOTY_STRING, '');
 
         if (!empty($undo)) {
             Util::jump_to('index.php?r=adm/lang/show');
@@ -322,7 +322,7 @@ class LangAdmController extends AdmController
         if ($overwrite) {
             $lang_list = $this->model->getLangList(0, 100, '', 'asc');
             if (array_key_exists($langCode, $lang_list)) {
-                require_once \FormaLms\lib\Forma::inc(_lib_ . '/formatable/include.php');
+                require_once \Tangerine365\lib\Tangerine365::inc(_lib_ . '/formatable/include.php');
 
                 $langList = $this->model->getAllForDiff($filePath, $langCode);
 
@@ -341,13 +341,13 @@ class LangAdmController extends AdmController
         }
 
         $re = $this->model->importTranslation($filePath, $overwrite, $noadd_miss);
-        \FormaLms\lib\Audit\AuditLog::record('Language Import', [
+        \Tangerine365\lib\Audit\AuditLog::record('Language Import', [
             'summary' => 'Language labels imported',
             'event_type' => 'language.imported',
             'category' => 'settings',
-            'resource' => \FormaLms\lib\Audit\AuditLog::resource('language', $langCode, null, ['label' => 'Language']),
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('language', $langCode, null, ['label' => 'Language']),
             'context' => ['Import Type' => (string) $importType, 'Overwrite Existing' => $overwrite ? 'yes' : 'no', 'Skip Missing' => $noadd_miss ? 'yes' : 'no'],
-            'result' => $re ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+            'result' => $re ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
         ]);
 
         Util::jump_to('index.php?r=adm/lang/show');
@@ -355,7 +355,7 @@ class LangAdmController extends AdmController
 
     public function inline_editTask()
     {
-        $id_text = FormaLms\lib\Get::req('id_text', DOTY_INT, 0);
+        $id_text = Tangerine365\lib\Get::req('id_text', DOTY_INT, 0);
 
         if ($id_text <= 0) {
             echo $this->json->encode(['success' => false]);
@@ -364,10 +364,10 @@ class LangAdmController extends AdmController
         }
 
         //Update info
-        $newValue = FormaLms\lib\Get::req('new_value', DOTY_MIXED, '');
-        $oldValue = FormaLms\lib\Get::req('old_value', DOTY_MIXED, '');
-        $column = FormaLms\lib\Get::req('col', DOTY_STRING, '');
-        $language = FormaLms\lib\Get::req('language', DOTY_STRING, Lang::get());
+        $newValue = Tangerine365\lib\Get::req('new_value', DOTY_MIXED, '');
+        $oldValue = Tangerine365\lib\Get::req('old_value', DOTY_MIXED, '');
+        $column = Tangerine365\lib\Get::req('col', DOTY_STRING, '');
+        $language = Tangerine365\lib\Get::req('language', DOTY_STRING, Lang::get());
 
         if ($newValue === $oldValue) {
             echo $this->json->encode(['success' => true]);
@@ -378,13 +378,13 @@ class LangAdmController extends AdmController
                         $output = ['success' => $res ? true : false];
                         if ($res) {
                             $output['new_value'] = stripslashes($newValue);
-                            \FormaLms\lib\Audit\AuditLog::record('Language Label Edit', [
+                            \Tangerine365\lib\Audit\AuditLog::record('Language Label Edit', [
                                 'summary' => 'Language label translation updated',
                                 'event_type' => 'language.label_updated',
                                 'category' => 'settings',
-                                'resource' => \FormaLms\lib\Audit\AuditLog::resource('language_label', $id_text, null, ['label' => 'Language Label']),
+                                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('language_label', $id_text, null, ['label' => 'Language Label']),
                                 'context' => ['Language' => (string) $language],
-                                'changes' => ['translation' => ['label' => 'Translation', 'old' => \FormaLms\lib\Audit\AuditLog::scalarToString($oldValue), 'new' => \FormaLms\lib\Audit\AuditLog::scalarToString($newValue)]],
+                                'changes' => ['translation' => ['label' => 'Translation', 'old' => \Tangerine365\lib\Audit\AuditLog::scalarToString($oldValue), 'new' => \Tangerine365\lib\Audit\AuditLog::scalarToString($newValue)]],
                             ]);
                         }
                         echo $this->json->encode($output);
@@ -402,8 +402,8 @@ class LangAdmController extends AdmController
     public function listTask()
     {
         // YuiLib::load('table');
-        require_once \FormaLms\lib\Forma::inc(_lib_ . '/formatable/include.php');
-        $lang_code = FormaLms\lib\Get::req('lang_code', DOTY_STRING, Lang::get());
+        require_once \Tangerine365\lib\Tangerine365::inc(_lib_ . '/formatable/include.php');
+        $lang_code = Tangerine365\lib\Get::req('lang_code', DOTY_STRING, Lang::get());
 
         $module_list = $this->model->getModuleList();
         array_unshift($module_list, Lang::t('_ALL'));
@@ -415,15 +415,15 @@ class LangAdmController extends AdmController
         $language_list_diff = $language_list = $this->model->getLangCodeList();
         array_unshift($language_list_diff, Lang::t('_NONE'));
 
-        $sort = FormaLms\lib\Get::req('sort', DOTY_MIXED, 'text_module');
-        $dir = FormaLms\lib\Get::req('dir', DOTY_MIXED, 'asc');
+        $sort = Tangerine365\lib\Get::req('sort', DOTY_MIXED, 'text_module');
+        $dir = Tangerine365\lib\Get::req('dir', DOTY_MIXED, 'asc');
 
-        $la_module = FormaLms\lib\Get::req('la_module', DOTY_ALPHANUM, false);
-        $la_text = FormaLms\lib\Get::req('la_text', DOTY_MIXED, false);
-        $lang_code = FormaLms\lib\Get::req('lang_code', DOTY_ALPHANUM, false);
-        $lang_code_diff = FormaLms\lib\Get::req('lang_code_diff', DOTY_ALPHANUM, false);
-        $only_empty = FormaLms\lib\Get::req('only_empty', DOTY_MIXED, 0);
-        $plugin_id = FormaLms\lib\Get::req('plugin_id', DOTY_INT, false);
+        $la_module = Tangerine365\lib\Get::req('la_module', DOTY_ALPHANUM, false);
+        $la_text = Tangerine365\lib\Get::req('la_text', DOTY_MIXED, false);
+        $lang_code = Tangerine365\lib\Get::req('lang_code', DOTY_ALPHANUM, false);
+        $lang_code_diff = Tangerine365\lib\Get::req('lang_code_diff', DOTY_ALPHANUM, false);
+        $only_empty = Tangerine365\lib\Get::req('only_empty', DOTY_MIXED, 0);
+        $plugin_id = Tangerine365\lib\Get::req('plugin_id', DOTY_INT, false);
         if ($only_empty === 'true') {
             $only_empty = true;
         } else {
@@ -469,23 +469,23 @@ class LangAdmController extends AdmController
 
     public function getTask()
     {
-        $start_index = FormaLms\lib\Get::req('start', DOTY_INT, 0);
-        $results = FormaLms\lib\Get::req('length', DOTY_MIXED, FormaLms\lib\Get::sett('visuItem', 250));
+        $start_index = Tangerine365\lib\Get::req('start', DOTY_INT, 0);
+        $results = Tangerine365\lib\Get::req('length', DOTY_MIXED, Tangerine365\lib\Get::sett('visuItem', 250));
         $sort = $dir = null;
-        if ($order = FormaLms\lib\Get::req('order', DOTY_MIXED)) {
+        if ($order = Tangerine365\lib\Get::req('order', DOTY_MIXED)) {
             $sort = $order[0]['column'];
             $dir = $order[0]['dir'];
         }
-        $lang_code = FormaLms\lib\Get::req('lang_code', DOTY_ALPHANUM, false);
-        $lang_code_diff = FormaLms\lib\Get::req('lang_code_diff', DOTY_ALPHANUM, false);
+        $lang_code = Tangerine365\lib\Get::req('lang_code', DOTY_ALPHANUM, false);
+        $lang_code_diff = Tangerine365\lib\Get::req('lang_code_diff', DOTY_ALPHANUM, false);
 
-        $search = FormaLms\lib\Get::req('search', DOTY_MIXED, false);
+        $search = Tangerine365\lib\Get::req('search', DOTY_MIXED, false);
 
         $la_text = $this->removeSearchRegex($search['value']);
 
-        $plugin_id = FormaLms\lib\Get::req('plugin_id', DOTY_INT, false);
+        $plugin_id = Tangerine365\lib\Get::req('plugin_id', DOTY_INT, false);
         $search = [];
-        $columns = FormaLms\lib\Get::req('columns', DOTY_MIXED, []);
+        $columns = Tangerine365\lib\Get::req('columns', DOTY_MIXED, []);
         foreach ($columns as $column) {
             switch ($column['name']) {
                 case 'plugin_name':
@@ -506,7 +506,7 @@ class LangAdmController extends AdmController
             }
         }
 
-        $only_empty = FormaLms\lib\Get::req('only_empty', DOTY_MIXED, 0);
+        $only_empty = Tangerine365\lib\Get::req('only_empty', DOTY_MIXED, 0);
         if ($only_empty === 'true') {
             $only_empty = true;
         } else {
@@ -536,20 +536,20 @@ class LangAdmController extends AdmController
      */
     public function saveDataTask()
     {
-        $id_text = urldecode(FormaLms\lib\Get::req('id_text', DOTY_INT, 0));
-        $lang_code = urldecode(FormaLms\lib\Get::req('lang_code', DOTY_MIXED, Lang::get()));
-        $new_value = urldecode(FormaLms\lib\Get::req('new_value', DOTY_MIXED, ''));
-        $old_value = urldecode(FormaLms\lib\Get::req('old_value', DOTY_MIXED, ''));
+        $id_text = urldecode(Tangerine365\lib\Get::req('id_text', DOTY_INT, 0));
+        $lang_code = urldecode(Tangerine365\lib\Get::req('lang_code', DOTY_MIXED, Lang::get()));
+        $new_value = urldecode(Tangerine365\lib\Get::req('new_value', DOTY_MIXED, ''));
+        $old_value = urldecode(Tangerine365\lib\Get::req('old_value', DOTY_MIXED, ''));
 
         $re = $this->model->saveTranslation($id_text, $lang_code, $new_value);
         if ($re) {
-            \FormaLms\lib\Audit\AuditLog::record('Language Label Edit', [
+            \Tangerine365\lib\Audit\AuditLog::record('Language Label Edit', [
                 'summary' => 'Language label translation updated',
                 'event_type' => 'language.label_updated',
                 'category' => 'settings',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('language_label', $id_text, null, ['label' => 'Language Label']),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('language_label', $id_text, null, ['label' => 'Language Label']),
                 'context' => ['Language' => (string) $lang_code],
-                'changes' => ['translation' => ['label' => 'Translation', 'old' => \FormaLms\lib\Audit\AuditLog::scalarToString($old_value), 'new' => \FormaLms\lib\Audit\AuditLog::scalarToString($new_value)]],
+                'changes' => ['translation' => ['label' => 'Translation', 'old' => \Tangerine365\lib\Audit\AuditLog::scalarToString($old_value), 'new' => \Tangerine365\lib\Audit\AuditLog::scalarToString($new_value)]],
             ]);
         }
         $res = [
@@ -579,8 +579,8 @@ class LangAdmController extends AdmController
 
     public function insertkey()
     {
-        $lang_module = FormaLms\lib\Get::req('lang_module', DOTY_MIXED, '');
-        $lang_key = FormaLms\lib\Get::req('lang_key', DOTY_MIXED, '');
+        $lang_module = Tangerine365\lib\Get::req('lang_module', DOTY_MIXED, '');
+        $lang_key = Tangerine365\lib\Get::req('lang_key', DOTY_MIXED, '');
 
         $id_text = $this->model->insertKey($lang_key, $lang_module, '');
         if (!$id_text) {
@@ -593,13 +593,13 @@ class LangAdmController extends AdmController
                     $re = $re && $this->model->insertTranslation($id_text, $lang_code, $translation);
                 }
             }
-            \FormaLms\lib\Audit\AuditLog::record('Language Key Creation', [
+            \Tangerine365\lib\Audit\AuditLog::record('Language Key Creation', [
                 'summary' => 'Language key created',
                 'event_type' => 'language.label_created',
                 'category' => 'settings',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('language_label', $id_text, $lang_key, ['label' => 'Language Label']),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('language_label', $id_text, $lang_key, ['label' => 'Language Label']),
                 'context' => ['Module' => (string) $lang_module],
-                'result' => $re ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+                'result' => $re ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
             ]);
         }
         $output = [
@@ -611,18 +611,18 @@ class LangAdmController extends AdmController
 
     public function resetKey()
     {
-        $idText = FormaLms\lib\Get::req('id_text', DOTY_MIXED, '');
-        $langModule = FormaLms\lib\Get::req('lang_module', DOTY_MIXED, '');
-        $translation = FormaLms\lib\Get::req('translation', DOTY_MIXED, '');
+        $idText = Tangerine365\lib\Get::req('id_text', DOTY_MIXED, '');
+        $langModule = Tangerine365\lib\Get::req('lang_module', DOTY_MIXED, '');
+        $translation = Tangerine365\lib\Get::req('translation', DOTY_MIXED, '');
 
         if (!empty($translation)) {
             $re = $this->model->updateTranslation($idText, $langModule, $translation);
             if ($re) {
-                \FormaLms\lib\Audit\AuditLog::record('Language Label Reset', [
+                \Tangerine365\lib\Audit\AuditLog::record('Language Label Reset', [
                     'summary' => 'Language label translation reset',
                     'event_type' => 'language.label_updated',
                     'category' => 'settings',
-                    'resource' => \FormaLms\lib\Audit\AuditLog::resource('language_label', $idText, null, ['label' => 'Language Label']),
+                    'resource' => \Tangerine365\lib\Audit\AuditLog::resource('language_label', $idText, null, ['label' => 'Language Label']),
                     'context' => ['Language' => (string) $langModule],
                 ]);
             }
@@ -637,15 +637,15 @@ class LangAdmController extends AdmController
 
     public function deleteKeyTask()
     {
-        $id_text = FormaLms\lib\Get::req('id_text', DOTY_INT, 0);
+        $id_text = Tangerine365\lib\Get::req('id_text', DOTY_INT, 0);
 
         $re = $this->model->deleteKey($id_text);
         if ($re) {
-            \FormaLms\lib\Audit\AuditLog::record('Language Key Deletion', [
+            \Tangerine365\lib\Audit\AuditLog::record('Language Key Deletion', [
                 'summary' => 'Language key deleted',
                 'event_type' => 'language.label_deleted',
                 'category' => 'settings',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('language_label', $id_text, null, ['label' => 'Language Label']),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('language_label', $id_text, null, ['label' => 'Language Label']),
             ]);
         }
         $res = [
@@ -658,10 +658,10 @@ class LangAdmController extends AdmController
 
     public function diffTask()
     {
-        require_once \FormaLms\lib\Forma::inc(_lib_ . '/formatable/include.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lib_ . '/formatable/include.php');
 
-        $langCode = urldecode(FormaLms\lib\Get::req('lang_code', DOTY_MIXED, Lang::get()));
-        $langFile = FormaLms\lib\Get::req('lang_file', DOTY_MIXED, '');
+        $langCode = urldecode(Tangerine365\lib\Get::req('lang_code', DOTY_MIXED, Lang::get()));
+        $langFile = Tangerine365\lib\Get::req('lang_file', DOTY_MIXED, '');
 
         if (empty($langFile)) {
             $langFile = _base_ . '/xml_language/' . $this->getLangFileNameFromName($langCode);
@@ -679,17 +679,17 @@ class LangAdmController extends AdmController
 
     public function saveDiffTask()
     {
-        $langKeys = FormaLms\lib\Get::req('langKeys', DOTY_MIXED, []);
+        $langKeys = Tangerine365\lib\Get::req('langKeys', DOTY_MIXED, []);
 
         foreach ($langKeys as $langKey) {
             if (!empty($langKey['translation'])) {
                 $re = $this->model->updateTranslation($langKey['idText'], $langKey['langCode'], $langKey['translation']);
                 if ($re) {
-                    \FormaLms\lib\Audit\AuditLog::record('Language Label Edit', [
+                    \Tangerine365\lib\Audit\AuditLog::record('Language Label Edit', [
                         'summary' => 'Language label translation updated from import comparison',
                         'event_type' => 'language.label_updated',
                         'category' => 'settings',
-                        'resource' => \FormaLms\lib\Audit\AuditLog::resource('language_label', $langKey['idText'], null, ['label' => 'Language Label']),
+                        'resource' => \Tangerine365\lib\Audit\AuditLog::resource('language_label', $langKey['idText'], null, ['label' => 'Language Label']),
                         'context' => ['Language' => (string) $langKey['langCode']],
                     ]);
                 }

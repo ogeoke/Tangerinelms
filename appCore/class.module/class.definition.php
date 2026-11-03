@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * @version  $Id: class.definition.php 420 2006-06-03 12:32:54Z fabio $
@@ -54,7 +54,7 @@ class Module
         $this->descr_short = 'General module : ' . $modname;
         $this->descr_long = 'General module : ' . $modname;
 
-        $this->session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $this->session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
     }
 
     public function getName()
@@ -94,7 +94,7 @@ class Module
 
     public function getTitle()
     {
-        return FormaLms\lib\Get::sett('page_title', 'Tangerine365') . ' - ' . $this->module_name;
+        return Tangerine365\lib\Get::sett('page_title', 'Tangerine365') . ' - ' . $this->module_name;
     }
 
     public function loadHeader()
@@ -108,10 +108,10 @@ class Module
 
         if (file_exists('modules/' . $this->module_name . '/' . $this->module_name . '.php')) {
             //include('modules/'.$this->module_name.'/'.$this->module_name.'.php');
-            include \FormaLms\lib\Forma::inc(_adm_ . '/modules/' . $this->module_name . '/' . $this->module_name . '.php');
+            include \Tangerine365\lib\Tangerine365::inc(_adm_ . '/modules/' . $this->module_name . '/' . $this->module_name . '.php');
         } else {
             //include('../appLms/admin/modules/'.$this->module_name.'/'.$this->module_name.'.php');
-            include \FormaLms\lib\Forma::inc(_lms_ . '/admin/modules/' . $this->module_name . '/' . $this->module_name . '.php');
+            include \Tangerine365\lib\Tangerine365::inc(_lms_ . '/admin/modules/' . $this->module_name . '/' . $this->module_name . '.php');
         }
     }
 
@@ -148,8 +148,8 @@ class Module
 
     public function getPermissionUi($module_name, $modname, $op, $form_name, $perm, $all_perm_tokens)
     {
-        $lang = FormaLanguage::createInstance('manmenu');
-        $lang_perm = FormaLanguage::createInstance('permission');
+        $lang = Tangerine365Language::createInstance('manmenu');
+        $lang_perm = Tangerine365Language::createInstance('permission');
 
         $tokens = $this->getAllToken($op);
 

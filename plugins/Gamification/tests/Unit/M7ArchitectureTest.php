@@ -83,7 +83,7 @@ final class M7ArchitectureTest extends TestCase
         $evaluator = self::code('src/Services/AchievementEvaluator.php');
         $this->assertStringContainsString('$this->evaluate($event->userId(), $event->occurredAt(), null, $live)', $evaluator, 'only the learner, the time and the live completion come from the event');
         // The live completion (historical completion protection): the LO id and the trusted completion time of an
-        // lo.completed event - which row of the trusted source to count while Forma has not written its first_complete.
+        // lo.completed event - which row of the trusted source to count while Tangerine365 has not written its first_complete.
         $this->assertSame(1, substr_count($evaluator, '$event->fields()'), 'one event field is read');
         $this->assertStringContainsString("\$event->fields()['lo_id']", $evaluator, 'only the LO id');
         $this->assertStringNotContainsString('->field(', $evaluator, 'event payload fields are never counted');
@@ -114,7 +114,7 @@ final class M7ArchitectureTest extends TestCase
         $this->assertDoesNotMatchRegularExpression('/\b(RANK|DENSE_RANK|ROW_NUMBER)\s*\(|OVER\s*\(/i', $repo, 'portable: no window functions');
         $this->assertStringContainsString('{tenant:s0}', $repo);
         $this->assertStringContainsString('{tenant:l}', $repo);
-        $this->assertStringContainsString("predicate('u')", $repo, 'the Forma user of the tenant');
+        $this->assertStringContainsString("predicate('u')", $repo, 'the Tangerine365 user of the tenant');
         $this->assertStringContainsString('u.valid = 1', $repo, 'active users only');
         $this->assertStringContainsString('ORDER BY b.xp DESC, b.user_id', $repo, 'ties in a fixed order');
         $this->assertStringContainsString('b.xp > :above', $repo, 'competition rank by COUNT');

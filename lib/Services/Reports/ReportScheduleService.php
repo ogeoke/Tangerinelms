@@ -1,9 +1,9 @@
 <?php
 
-namespace FormaLms\lib\Services\Reports;
+namespace Tangerine365\lib\Services\Reports;
 
 
-use FormaLms\lib\Interfaces\Accessible;
+use Tangerine365\lib\Interfaces\Accessible;
 
 class ReportScheduleService implements Accessible
 {
@@ -12,7 +12,7 @@ class ReportScheduleService implements Accessible
 
 
     public function __construct() {
-        $this->session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $this->session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
     }
 
     public function getAccessList( $resourceId) : array{

@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once dirname(__FILE__) . '/certificate.base.php';
 
@@ -52,7 +52,7 @@ class CertificateSubs_Course extends CertificateSubstitution
 
     public function getUserNameInv($idst_user = false, $user_id = false)
     {
-        $acl_manager = \FormaLms\lib\Forma::getAclManager();
+        $acl_manager = \Tangerine365\lib\Tangerine365::getAclManager();
         $user_info = $acl_manager->getUser($idst_user, $user_id);
 
         return $user_info[ACL_INFO_LASTNAME] . $user_info[ACL_INFO_FIRSTNAME]
@@ -70,8 +70,8 @@ class CertificateSubs_Course extends CertificateSubstitution
         if ($this->id_meta == 0) {
             require_once _lms_ . '/lib/lib.course.php';
 
-            $acl_manager = \FormaLms\lib\Forma::getAclManager();
-            $man_course = new FormaCourse($this->id_course);
+            $acl_manager = \Tangerine365\lib\Tangerine365::getAclManager();
+            $man_course = new Tangerine365Course($this->id_course);
 
             $query = 'SELECT idUser'
                 . ' FROM %lms_courseuser'

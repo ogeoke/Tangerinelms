@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class Learning_Poll extends Learning_Object
 {
@@ -74,7 +74,7 @@ class Learning_Poll extends Learning_Object
     {
         $this->back_url = $back_url;
 
-        \FormaLms\lib\Forma::removeErrors();
+        \Tangerine365\lib\Tangerine365::removeErrors();
 
         require_once _lms_ . '/modules/poll/poll.php';
         addpoll($this);
@@ -94,7 +94,7 @@ class Learning_Poll extends Learning_Object
         $this->id = $id;
         $this->back_url = $back_url;
 
-        \FormaLms\lib\Forma::removeErrors();
+        \Tangerine365\lib\Tangerine365::removeErrors();
 
         require_once _lms_ . '/modules/poll/poll.php';
         modpollgui($this);
@@ -112,7 +112,7 @@ class Learning_Poll extends Learning_Object
     {
         checkPerm('view', false, 'storage');
 
-        \FormaLms\lib\Forma::removeErrors();
+        \Tangerine365\lib\Tangerine365::removeErrors();
 
         //finding quest
         $reQuest = sql_query('
@@ -129,23 +129,23 @@ class Learning_Poll extends Learning_Object
             $quest_obj = new $type_class( $id_quest );
 
             if (!$quest_obj->del()) {
-                \FormaLms\lib\Forma::addError(Lang::t('_OPERATION_FAILURE'));
+                \Tangerine365\lib\Tangerine365::addError(Lang::t('_OPERATION_FAILURE'));
 
                 return false;
             }
         }
         if (!sql_query('DELETE FROM ' . $GLOBALS['prefix_lms'] . "_polltrack WHERE id_poll = '" . $id . "'")) {
-            \FormaLms\lib\Forma::addError(Lang::t('_OPERATION_FAILURE'));
+            \Tangerine365\lib\Tangerine365::addError(Lang::t('_OPERATION_FAILURE'));
 
             return false;
         }
         if (!sql_query('DELETE FROM ' . $GLOBALS['prefix_lms'] . "_pollquest WHERE id_poll = '" . $id . "'")) {
-            \FormaLms\lib\Forma::addError(Lang::t('_OPERATION_FAILURE'));
+            \Tangerine365\lib\Tangerine365::addError(Lang::t('_OPERATION_FAILURE'));
 
             return false;
         }
         if (!sql_query('DELETE FROM ' . $GLOBALS['prefix_lms'] . "_poll WHERE id_poll = '" . $id . "'")) {
-            \FormaLms\lib\Forma::addError(Lang::t('_OPERATION_FAILUREPOLL'));
+            \Tangerine365\lib\Tangerine365::addError(Lang::t('_OPERATION_FAILUREPOLL'));
 
             return false;
         }
@@ -198,7 +198,7 @@ class Learning_Poll extends Learning_Object
             if (!$new_id) {
                 $this->del($id_new_poll);
 
-                \FormaLms\lib\Forma::addError(Lang::t('_POLL_ERR_COPY_QUEST') . ' : ' . $type_class . '( ' . $id_quest . ' )');
+                \Tangerine365\lib\Tangerine365::addError(Lang::t('_POLL_ERR_COPY_QUEST') . ' : ' . $type_class . '( ' . $id_quest . ' )');
 
                 return false;
             }

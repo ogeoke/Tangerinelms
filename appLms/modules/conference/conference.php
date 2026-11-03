@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * @category driver with external
@@ -35,17 +35,17 @@ function conferenceAuditEvent($action, $summary, $eventType, $idRoom, $name = nu
         'summary' => $summary,
         'event_type' => $eventType,
         'category' => 'conference',
-        'resource' => \FormaLms\lib\Audit\AuditLog::resource('conference_room', $idRoom, $name !== null ? stripslashes((string) $name) : null, ['label' => 'Virtual Classroom']),
+        'resource' => \Tangerine365\lib\Audit\AuditLog::resource('conference_room', $idRoom, $name !== null ? stripslashes((string) $name) : null, ['label' => 'Virtual Classroom']),
         'context' => $context,
     ];
     if ($result !== null) {
-        $event['result'] = $result ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED;
+        $event['result'] = $result ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED;
     }
-    if ($course = \FormaLms\lib\Audit\AuditLog::currentCourse()) {
+    if ($course = \Tangerine365\lib\Audit\AuditLog::currentCourse()) {
         $event['related'] = [$course];
         $event['related_label'] = 'Course';
     }
-    \FormaLms\lib\Audit\AuditLog::record($action, $event);
+    \Tangerine365\lib\Audit\AuditLog::record($action, $event);
 }
 
 function conference_list(&$url)
@@ -53,11 +53,11 @@ function conference_list(&$url)
     checkPerm('view');
     //$mod_perm = checkPerm('mod');
 
-    $lang = FormaLanguage::createInstance('conference', 'lms');
+    $lang = Tangerine365Language::createInstance('conference', 'lms');
 
     require_once _base_ . '/lib/lib.table.php';
     require_once $GLOBALS['where_scs'] . '/lib/lib.booking.php';
-    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+    $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
     $idCourse = $session->get('idCourse');
 
     $conference = new Conference_Manager();
@@ -116,9 +116,9 @@ function conference_list(&$url)
         $tb->setColsStyle($type_h);
         $tb->addHead($cont_h);
 
-        $acl_manager = \FormaLms\lib\Forma::getAclManager();
-        $display_name = \FormaLms\lib\FormaUser::getCurrentUser()->getUserName();
-        $u_info = $acl_manager->getUser(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), false);
+        $acl_manager = \Tangerine365\lib\Tangerine365::getAclManager();
+        $display_name = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserName();
+        $u_info = $acl_manager->getUser(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), false);
         $user_email = $u_info[ACL_INFO_EMAIL];
 
         while ($room = $conference->nextRow($re_room)) {
@@ -134,8 +134,8 @@ function conference_list(&$url)
 
             /*$booking = new RoomBooking();
 
-            $user_booked = $booking->userIsBooked(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $room["id"]);
-            $user_valid = $booking->userIsValid(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $room["id"]);
+            $user_booked = $booking->userIsBooked(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $room["id"]);
+            $user_valid = $booking->userIsValid(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $room["id"]);
             $room_full = $booking->roomIsFull($room["id"]);
 
             if ($room["endtime"]>=$now && $room["starttime"]<=$now && $user_booked && $user_valid)
@@ -156,14 +156,14 @@ function conference_list(&$url)
 
             $cont[] = $conference->getUrl($room['id'], $room['room_type']);
             if (checkPerm('mod', true)) {
-                if (\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() == $room['idSt'] || \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() == ADMIN_GROUP_GODADMIN) {
+                if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() == $room['idSt'] || \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() == ADMIN_GROUP_GODADMIN) {
                     $cont[] = '<a href="index.php?modname=conference&amp;op=modconf&amp;id=' . $room['id'] . '">'
                                 . '<img src="' . getPathImage() . '/standard/edit.png' . '" /></a>';
                 } else {
                     $cont[] = '';
                 }
 
-                if (\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() == $room['idSt'] || \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() == ADMIN_GROUP_GODADMIN) {
+                if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() == $room['idSt'] || \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() == ADMIN_GROUP_GODADMIN) {
                     $cont[] = '<a href="index.php?modname=conference&amp;op=delconf&id=' . $room['id'] . '" '
                             . '"><img src="' . getPathImage() . '/standard/delete.png' . '" /></a>';
                 } else {
@@ -185,13 +185,13 @@ function conference_list(&$url)
     if (checkPerm('mod', true)) {
         cout('<br/><div class="table-container-below">', 'content');
         if (
-          FormaLms\lib\Get::sett('code_teleskill')
+          Tangerine365\lib\Get::sett('code_teleskill')
           or
-          (FormaLms\lib\Get::sett('dimdim_server') and FormaLms\lib\Get::sett('dimdim_user') and FormaLms\lib\Get::sett('dimdim_password'))
+          (Tangerine365\lib\Get::sett('dimdim_server') and Tangerine365\lib\Get::sett('dimdim_user') and Tangerine365\lib\Get::sett('dimdim_password'))
           or
-          (FormaLms\lib\Get::sett('ConferenceBBB_server') and FormaLms\lib\Get::sett('ConferenceBBB_user') and FormaLms\lib\Get::sett('ConferenceBBB_salt') and FormaLms\lib\Get::sett('ConferenceBBB_password_moderator') and FormaLms\lib\Get::sett('ConferenceBBB_password_viewer'))
+          (Tangerine365\lib\Get::sett('ConferenceBBB_server') and Tangerine365\lib\Get::sett('ConferenceBBB_user') and Tangerine365\lib\Get::sett('ConferenceBBB_salt') and Tangerine365\lib\Get::sett('ConferenceBBB_password_moderator') and Tangerine365\lib\Get::sett('ConferenceBBB_password_viewer'))
           ) {
-            if ($conference->can_create_user_limit(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $idCourse, time())) {
+            if ($conference->can_create_user_limit(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $idCourse, time())) {
                 cout('<a class="ico-wt-sprite subs_add" href="' . $url->getUrl('op=startnewconf') . '"><span>' . $lang->def('_CREATE') . '</span></a>', 'content');
             } else {
                 cout('<b>' . $lang->def('_NO_MORE_ROOM'), 'content');
@@ -213,8 +213,8 @@ function conference_startnewconf($url)
     $mod_perm = checkPerm('mod');
 
     require_once _base_ . '/lib/lib.form.php';
-    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
-    $lang = FormaLanguage::createInstance('conference', 'lms');
+    $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
+    $lang = Tangerine365Language::createInstance('conference', 'lms');
 
     if (isset($_POST['create_conf'])) {
         $conference = new Conference_Manager();
@@ -238,9 +238,9 @@ function conference_startnewconf($url)
         $idCourse = $session->get('idCourse');
         $room_type = $_POST['room_type'];
 
-        if ($conference->can_create_room_limit(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $idCourse, $room_type, $start_timestamp, $end_timestamp) &&
-                $conference->can_create_user_limit(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $idCourse, $start_timestamp)) {
-            $conference->insert_room($idCourse, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $conference_name, $room_type, $start_timestamp, $end_timestamp, $meetinghours, $maxparticipants, (isset($_POST['bookable']) ? 1 : 0),
+        if ($conference->can_create_room_limit(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $idCourse, $room_type, $start_timestamp, $end_timestamp) &&
+                $conference->can_create_user_limit(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $idCourse, $start_timestamp)) {
+            $conference->insert_room($idCourse, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $conference_name, $room_type, $start_timestamp, $end_timestamp, $meetinghours, $maxparticipants, (isset($_POST['bookable']) ? 1 : 0),
                 $start_date,
                 (int) $_POST['start_time']['hour'],
                 (int) $_POST['start_time']['minute']
@@ -325,7 +325,7 @@ function conference_startnewconf($url)
                                 'maxparticipants',
                                 6,
                                 importVar('maxparticipants', true, $default_maxp)), 'content');
-    if (FormaLms\lib\Get::sett('use_dimdim_api') === 'on') {
+    if (Tangerine365\lib\Get::sett('use_dimdim_api') === 'on') {
         $GLOBALS['page']->add(
                 '<div id="dimdim_conf" style="' . ($default === 'dimdim' ? 'display:block;' : 'display:none;') . '">'
                 . Form::getOpenFieldset(Lang::t('_DIMDIM_FEATURES', 'conference'), 'dimdim_features')
@@ -383,8 +383,8 @@ function conference_delconf()
 
     $room = $conference->roomInfo($id);
 
-    $lang = FormaLanguage::createInstance('conference', 'lms');
-    if (FormaLms\lib\Get::req('confirm', DOTY_INT, 0)) {
+    $lang = Tangerine365Language::createInstance('conference', 'lms');
+    if (Tangerine365\lib\Get::req('confirm', DOTY_INT, 0)) {
         $conference->deleteRoom($id);
         conferenceAuditEvent('Virtual Classroom Deletion', 'Virtual classroom deleted', 'conference.deleted', $id, $room['name'] ?? null);
 
@@ -414,9 +414,9 @@ function conference_delconf()
 
 function conference_modconf($url = null)
 {
-    $lang = FormaLanguage::createInstance('conference', 'lms');
+    $lang = Tangerine365Language::createInstance('conference', 'lms');
 
-    $id_room = FormaLms\lib\Get::req('id', DOTY_INT, 0);
+    $id_room = Tangerine365\lib\Get::req('id', DOTY_INT, 0);
 
     $conference = new Conference_Manager();
 
@@ -468,7 +468,7 @@ function conference_modconf($url = null)
 
         require_once _base_ . '/lib/lib.form.php';
 
-        $lang = FormaLanguage::createInstance('conference', 'lms');
+        $lang = Tangerine365Language::createInstance('conference', 'lms');
 
         $conf_system = [];
         //$conf_system[""]="";
@@ -539,13 +539,13 @@ function booking()
 {
     require_once $GLOBALS['where_scs'] . '/lib/lib.booking.php';
 
-    $lang = FormaLanguage::createInstance('conference', 'lms');
+    $lang = Tangerine365Language::createInstance('conference', 'lms');
 
-    $room_id = FormaLms\lib\Get::req('id', DOTY_INT, 0);
+    $room_id = Tangerine365\lib\Get::req('id', DOTY_INT, 0);
 
     $booking = new RoomBooking();
 
-    $result = $booking->bookRoom(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $room_id);
+    $result = $booking->bookRoom(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $room_id);
     conferenceAuditEvent('Virtual Classroom Booking', $result ? 'User booked a virtual classroom' : 'Virtual classroom booking failed', 'conference.booked', $room_id, null, [], (bool) $result);
 
     Util::jump_to('index.php?modname=conference&op=list&result=' . ($result ? 'ok' : 'err'));
@@ -559,13 +559,13 @@ function modBooking()
 
     YuiLib::load(['selector' => 'selector-beta-min.js']);
 
-    $lang = FormaLanguage::createInstance('conference', 'lms');
+    $lang = Tangerine365Language::createInstance('conference', 'lms');
 
-    $room_id = FormaLms\lib\Get::req('id', DOTY_INT, 0);
+    $room_id = Tangerine365\lib\Get::req('id', DOTY_INT, 0);
 
     $booking = new RoomBooking();
 
-    $acl_man = \FormaLms\lib\Forma::getAclManager();
+    $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
     $user_booked = $booking->getRoomSubscriptions($room_id);
 
@@ -678,8 +678,8 @@ function showHistory()
 
     require_once _base_ . '/lib/lib.form.php';
     require_once _base_ . '/lib/lib.table.php';
-    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
-    $lang = FormaLanguage::createInstance('conference', 'lms');
+    $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
+    $lang = Tangerine365Language::createInstance('conference', 'lms');
 
     $conference = new Conference_Manager();
 
@@ -707,7 +707,7 @@ function showHistory()
         unset($_POST['filter_date']);
     }
 
-    $date_filter = FormaLms\lib\Get::req('filter_date', DOTY_MIXED, '');
+    $date_filter = Tangerine365\lib\Get::req('filter_date', DOTY_MIXED, '');
 
     $rooms = $conference->getOldRoom($session->get('idCourse'), $ini);
     $rooms_number = $conference->getOldRoomNumber($session->get('idCourse'));
@@ -782,15 +782,15 @@ function showLog()
     require_once _base_ . '/lib/lib.form.php';
     require_once _base_ . '/lib/lib.table.php';
 
-    $lang = FormaLanguage::createInstance('conference', 'lms');
+    $lang = Tangerine365Language::createInstance('conference', 'lms');
 
-    $id = FormaLms\lib\Get::req('id', DOTY_INT, 0);
+    $id = Tangerine365\lib\Get::req('id', DOTY_INT, 0);
 
     $conference = new Conference_Manager();
 
     $room_info = $conference->roomInfo($id);
 
-    $acl_man = \FormaLms\lib\Forma::getAclManager();
+    $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
     cout(getTitleArea('')
             . '<div class="std_block">', 'content');

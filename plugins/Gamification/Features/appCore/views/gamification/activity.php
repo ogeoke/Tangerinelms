@@ -1,5 +1,5 @@
 <?php
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 include __DIR__ . '/partials/_page-open.php';
 
 // The auditable ledger (M8a): one Transactions card (no stat cards). The

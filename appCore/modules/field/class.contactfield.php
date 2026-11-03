@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * @version  $Id: class.cf.php 601 2006-09-01 10:50:52Z giovanni $
@@ -20,7 +20,7 @@ defined('IN_FORMA') or exit('Direct access is forbidden.');
  *
  * @author   Claudio Cherubino <claudio.cherubino@docebo.com>
  */
-require_once \FormaLms\lib\Forma::inc(_adm_ . '/modules/field/class.field.php');
+require_once \Tangerine365\lib\Tangerine365::inc(_adm_ . '/modules/field/class.field.php');
 
 /**
  * class for IM fields.

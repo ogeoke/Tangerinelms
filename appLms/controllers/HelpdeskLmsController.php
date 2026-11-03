@@ -1,6 +1,6 @@
 <?php
 
-use FormaLms\lib\Domain\DomainHandler;
+use Tangerine365\lib\Domain\DomainHandler;
 
 /*
  * FORMA - The E-Learning Suite
@@ -13,7 +13,7 @@ use FormaLms\lib\Domain\DomainHandler;
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 ini_set('display_errors', 0);
 
@@ -24,7 +24,7 @@ class HelpdeskLmsController extends LmsController
         $sender = DomainHandler::getInstance()->getMailerField('helper_desk_mail') ?? DomainHandler::getInstance()->getMailerField('sender_mail_system');
         $sender_name = DomainHandler::getInstance()->getMailerField('helper_desk_name') ?? DomainHandler::getInstance()->getMailerField('sender_name_system');
         $prefix_subj = DomainHandler::getInstance()->getMailerField('helper_desk_subject');
-        $ccn = FormaLms\lib\Get::sett('send_ccn_for_system_emails');
+        $ccn = Tangerine365\lib\Get::sett('send_ccn_for_system_emails');
 
         $sendto   = filter_input(INPUT_POST, 'sendto', FILTER_VALIDATE_EMAIL);
         $usermail = filter_input(INPUT_POST, 'email', FILTER_VALIDATE_EMAIL);
@@ -110,7 +110,7 @@ class HelpdeskLmsController extends LmsController
             }
         }
 
-        $mailer = FormaLms\lib\Mailer\FormaMailer::getInstance();
+        $mailer = Tangerine365\lib\Mailer\Tangerine365Mailer::getInstance();
         $mailer->addReplyTo(strip_tags($usermail));
 
         $mail_success = $mailer->SendMail([$sendto], $subject, $msg, $sender, $attachments, [MAIL_HEADERS => $headers]);
@@ -118,17 +118,17 @@ class HelpdeskLmsController extends LmsController
         // Clean up temporary files
         foreach ($temp_files as $file) {
             if (is_file($file)) {
-                \FormaLms\lib\Helpers\SafeFile::delete($file);
+                \Tangerine365\lib\Helpers\SafeFile::delete($file);
             }
         }
 
-        \FormaLms\lib\Audit\AuditLog::record('Helpdesk Request Sent', [
+        \Tangerine365\lib\Audit\AuditLog::record('Helpdesk Request Sent', [
             'summary' => $mail_success ? 'Helpdesk support request sent' : 'Helpdesk support request could not be sent',
             'event_type' => 'helpdesk.request_sent',
             'category' => 'support',
-            'result' => $mail_success ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
-            'resource' => \FormaLms\lib\Audit\AuditLog::user(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()),
-            'related' => array_filter([\FormaLms\lib\Audit\AuditLog::currentCourse()]),
+            'result' => $mail_success ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+            'resource' => \Tangerine365\lib\Audit\AuditLog::user(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt()),
+            'related' => array_filter([\Tangerine365\lib\Audit\AuditLog::currentCourse()]),
             'related_label' => 'Course',
             'context' => ['Subject' => $oggetto, 'Attachments' => count($attachments)],
         ]);

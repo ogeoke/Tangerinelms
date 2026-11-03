@@ -13,8 +13,8 @@ use Plugin\Gamification\Repositories\ActivityRepository;
  *   Net XP         signed applied XP of every ledger row created in the range
  *                  (awards, manual awards, deductions, reversals) - can be
  *                  negative; not the balance, not lifetime or gross XP
- *   Courses        Forma course completions (learning_courseuser status 2,
- *                  date_complete in the range) - Forma's own record, whether
+ *   Courses        Tangerine365 course completions (learning_courseuser status 2,
+ *                  date_complete in the range) - Tangerine365's own record, whether
  *                  or not Gamification rewarded them
  *   Badges         badge grants awarded in the range (revoked ones included)
  *   Achievements   achievement unlocks in the range (revoked ones included)

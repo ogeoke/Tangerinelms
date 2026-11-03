@@ -1,5 +1,5 @@
 <?php
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class MultitenancyAdm extends Model
 {
@@ -18,13 +18,13 @@ class MultitenancyAdm extends Model
     ];
 
     const REQUIRED_PACKAGE_PLUGINS = [
-        'FormaAuth',
+        'Tangerine365Auth',
         'SupportDesk'
     ];
 
     public function __construct()
     {
-        $this->db = \FormaLms\db\DbConn::getInstance();
+        $this->db = \Tangerine365\db\DbConn::getInstance();
         parent::__construct();
     }
 
@@ -1426,7 +1426,7 @@ class MultitenancyAdm extends Model
                     'email' => $tenantData['admin_email']
                 ];
 
-                $aclManager = \FormaLms\lib\Forma::getAclManager();
+                $aclManager = \Tangerine365\lib\Tangerine365::getAclManager();
                 $tenantData['admin_user']['username'] = $aclManager->relativeId($tenantData['admin_user']['userid']);
 
                 unset(
@@ -1579,7 +1579,7 @@ class MultitenancyAdm extends Model
         }
 
         if (!empty($users)) {
-            $aclManager = new \FormaACLManager();
+            $aclManager = new \Tangerine365ACLManager();
             foreach ($users as $userId) {
                 $aclManager->deleteUser($userId);
             }

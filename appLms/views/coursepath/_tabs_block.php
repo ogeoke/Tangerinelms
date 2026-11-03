@@ -7,7 +7,7 @@
                 ]);
 
                 $_model = new CoursepathLms();
-                $statusFilters = $_model->getFilterStatusLearningPath(\FormaLms\lib\FormaUser::getCurrentUser()->getIdst());
+                $statusFilters = $_model->getFilterStatusLearningPath(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst());
                 $html = '<ul class="nav nav-pills">';
                 // $html .= '<li class="selected js-label-menu-filter" data-value="' . $key . '">';
 
@@ -46,7 +46,7 @@
 
 <script type="text/javascript">
 
-    var this_user = '<?php echo \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(); ?>';
+    var this_user = '<?php echo \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(); ?>';
     $(function(){
         v = getCookie(this_user+'.my_coursepath.year');
         if (v != '') {$("#coursepath_search_filter_year").selectpicker('val', v);}
@@ -60,14 +60,14 @@
     });
 
     function saveCurrentFilter(){
-        var this_user = '<?php echo \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(); ?>'
+        var this_user = '<?php echo \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(); ?>'
         var cyear = $("#coursepath_search_filter_year").selectpicker().val();
         setCookie(this_user+'.my_coursepath.year',cyear,60,"/")
 
     }
 
     function clearCurrentFilter(){
-        var this_user = '<?php echo \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(); ?>'
+        var this_user = '<?php echo \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(); ?>'
         setCookie(this_user+'.my_coursepath.year',"",-3650,"/")
     }
 
@@ -105,7 +105,7 @@
 
         $("#courses_"+id_path).css("display", "block");
 
-        a = '<a class="no_decoration" href="javascript:;" onclick="collapseCourses(\'' + id_path + '\',\'' + type + '\');"><span class="expand_path_info"><STRONG><?php echo Lang::t('_COLLAPSE', 'coursepath'); ?></STRONG></span> <?php echo FormaLms\lib\Get::img('course/close.png', Lang::t('_COLLAPSE', 'coursepath')); ?></a>';
+        a = '<a class="no_decoration" href="javascript:;" onclick="collapseCourses(\'' + id_path + '\',\'' + type + '\');"><span class="expand_path_info"><STRONG><?php echo Lang::t('_COLLAPSE', 'coursepath'); ?></STRONG></span> <?php echo Tangerine365\lib\Get::img('course/close.png', Lang::t('_COLLAPSE', 'coursepath')); ?></a>';
 
         $("#courses_link_" + type + "_" + id_path).html(a)
 
@@ -115,7 +115,7 @@
     function collapseCourses(id_path, type){
         $("#courses_"+id_path).css("display", "none");
 
-        a = '<a class="no_decoration" href="javascript:;" onclick="expandCourses(\'' + id_path + '\',\'' + type + '\');"><span class="expand_path_info"><strong><?php echo Lang::t('_EXPAND', 'coursepath'); ?></strong></span> <?php echo FormaLms\lib\Get::img('course/expand.png', Lang::t('_EXPAND', 'coursepath')); ?></a>';
+        a = '<a class="no_decoration" href="javascript:;" onclick="expandCourses(\'' + id_path + '\',\'' + type + '\');"><span class="expand_path_info"><strong><?php echo Lang::t('_EXPAND', 'coursepath'); ?></strong></span> <?php echo Tangerine365\lib\Get::img('course/expand.png', Lang::t('_EXPAND', 'coursepath')); ?></a>';
 
         $("#courses_link_" + type + "_" + id_path).html(a)
 

@@ -525,10 +525,10 @@ final class Version20220815000001 extends AbstractMigration
 
 
             $this->addSql("INSERT INTO core_event_consumer (idConsumer, consumer_class, consumer_file) VALUES
-                (1, 'FormaUserNotifier', '/lib/lib.usernotifier.php'),
-                (2, 'FormaCourseNotifier', '/lib/lib.coursenotifier.php'),
-                (3, 'FormaOrgchartNotifier', '/lib/lib.orgchartnotifier.php'),
-                (5, 'FormaSettingNotifier', '/lib/lib.settingnotifier.php')");
+                (1, 'Tangerine365UserNotifier', '/lib/lib.usernotifier.php'),
+                (2, 'Tangerine365CourseNotifier', '/lib/lib.coursenotifier.php'),
+                (3, 'Tangerine365OrgchartNotifier', '/lib/lib.orgchartnotifier.php'),
+                (5, 'Tangerine365SettingNotifier', '/lib/lib.settingnotifier.php')");
 
 
 
@@ -1135,7 +1135,7 @@ final class Version20220815000001 extends AbstractMigration
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8");
 
 
-        $this->addSql("INSERT IGNORE INTO core_plugin (name, title, category, version, author, link, priority, description, active, core) VALUES ('FormaAuth', 'Forma Auth', '', '1.0', 'Joint Technologies', '', '0', 'forma auth', '1', b'1')");
+        $this->addSql("INSERT IGNORE INTO core_plugin (name, title, category, version, author, link, priority, description, active, core) VALUES ('Tangerine365Auth', 'Forma Auth', '', '1.0', 'Joint Technologies', '', '0', 'forma auth', '1', b'1')");
 
 
 
@@ -1891,7 +1891,7 @@ final class Version20220815000001 extends AbstractMigration
             ('on_usercourse_empty', 'off', 'on_usercourse_empty', 3, '0', 4, 2, 1, 0, ''),
             ('orgchart_singlenode', 'off', 'enum', 3, 'register', 3, 21, 1, 0, ''),
             ('owned_by', 'Copyright (c) forma.lms', 'html', 255, '0', 1, 7, 1, 0, ''),
-            ('page_title', 'Forma E-learning', 'string', 255, '0', 1, 1, 1, 0, ''),
+            ('page_title', 'Tangerine365 E-learning', 'string', 255, '0', 1, 1, 1, 0, ''),
             ('pass_alfanumeric', 'off', 'enum', 3, 'password', 3, 6, 1, 0, ''),
             ('pass_algorithm', '1', 'password_algorithms', 255, 'password', 3, 6, 1, 0, ''),
             ('pass_change_first_login', 'on', 'enum', 3, 'password', 3, 8, 1, 0, ''),
@@ -1951,7 +1951,7 @@ final class Version20220815000001 extends AbstractMigration
             ('tablist_mycourses', 'name,code,status', 'tablist_mycourses', 255, '0', 4, 4, 1, 0, ''),
             ('template_domain', '', 'template_domain_node', 65535, '0', 8, 9, 1, 0, ''),
             ('templ_use_field', '0', 'id_field', 11, '0', 1, 0, 1, 1, ''),
-            ('title_organigram_chart', 'Forma', 'string', 255, '0', 1, 0, 1, 1, ''),
+            ('title_organigram_chart', 'Tangerine365', 'string', 255, '0', 1, 0, 1, 1, ''),
             ('tracking', 'off', 'enum', 3, '0', 4, 12, 1, 0, ''),
             ('ttlSession', '4000', 'int', 5, '0', 8, 6, 1, 0, ''),
             ('url', 'http://localhost/forma-dev/html/', 'string', 255, '0', 1, 2, 1, 0, ''),

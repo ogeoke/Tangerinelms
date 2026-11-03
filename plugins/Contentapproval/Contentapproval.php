@@ -10,7 +10,7 @@ declare(strict_types=1);
 
 namespace Plugin\Contentapproval;
 
-use FormaLms\lib\Get;
+use Tangerine365\lib\Get;
 
 class Contentapproval{
     protected \ContentapprovalAlms $model;
@@ -33,15 +33,15 @@ class Contentapproval{
     private function showTask(&$url){
         checkPerm('view');
 
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         $idCourse = $session->get('idCourse');
 
-        $msg = \FormaLms\lib\Get::req('res', DOTY_ALPHANUM, '');
+        $msg = \Tangerine365\lib\Get::req('res', DOTY_ALPHANUM, '');
         $this->handleMessages($msg);
 
-        $lang = \FormaLanguage::createInstance('contentapproval', 'lms');
+        $lang = \Tangerine365Language::createInstance('contentapproval', 'lms');
 
-        $currentUser = \FormaLms\lib\FormaUser::getCurrentUser();
+        $currentUser = \Tangerine365\lib\Tangerine365User::getCurrentUser();
         $curUserIdst = $currentUser->getIdSt();
 
         $newLos = $this->model->getNewLO($idCourse, $curUserIdst);
@@ -237,7 +237,7 @@ class Contentapproval{
         $urlmanager = \UrlManager::getInstance();
         $url = &$urlmanager;
         $url->setStdQuery('modname=jitsimeet&op=show');
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         $idCourse = $session->get('idCourse');
 
         if (isset($_POST['undo'])) {

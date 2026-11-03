@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 
 class MailconfigAdmController extends AdmController
@@ -36,14 +36,14 @@ class MailconfigAdmController extends AdmController
 
         $this->queryString = $this->request->query->all();
 
-        $this->mailer = new FormaLms\lib\Mailer\FormaMailer((int) $this->queryString['mailConfigId']);
+        $this->mailer = new Tangerine365\lib\Mailer\Tangerine365Mailer((int) $this->queryString['mailConfigId']);
 
     }
 
 
     public function show() {
-        if (\FormaLms\lib\Forma::errorsExists()) {
-            UIFeedback::error(\FormaLms\lib\Forma::getFormattedErrors(true));
+        if (\Tangerine365\lib\Tangerine365::errorsExists()) {
+            UIFeedback::error(\Tangerine365\lib\Tangerine365::getFormattedErrors(true));
         }
 
         if($this->checkConfigDatabase())
@@ -60,8 +60,8 @@ class MailconfigAdmController extends AdmController
 
 
     public function insert() {
-        if (\FormaLms\lib\Forma::errorsExists()) {
-            UIFeedback::error(\FormaLms\lib\Forma::getFormattedErrors(true));
+        if (\Tangerine365\lib\Tangerine365::errorsExists()) {
+            UIFeedback::error(\Tangerine365\lib\Tangerine365::getFormattedErrors(true));
         }
 
         if($this->checkConfigDatabase()) {
@@ -77,8 +77,8 @@ class MailconfigAdmController extends AdmController
     }
 
     public function edit() {
-        if (\FormaLms\lib\Forma::errorsExists()) {
-            UIFeedback::error(\FormaLms\lib\Forma::getFormattedErrors(true));
+        if (\Tangerine365\lib\Tangerine365::errorsExists()) {
+            UIFeedback::error(\Tangerine365\lib\Tangerine365::getFormattedErrors(true));
         }
 
         if($this->checkConfigDatabase()) {
@@ -111,12 +111,12 @@ class MailconfigAdmController extends AdmController
                 $view = 'show';
                 // secrets (SMTP password) are redacted by AuditLog::diff
                 $auditNew = array_intersect_key($this->requestObj, $this->model->getSettings());
-                \FormaLms\lib\Audit\AuditLog::record($auditId ? 'Mail Configuration Edit' : 'Mail Configuration Creation', [
+                \Tangerine365\lib\Audit\AuditLog::record($auditId ? 'Mail Configuration Edit' : 'Mail Configuration Creation', [
                     'summary' => $auditId ? 'Mail configuration updated' : 'Mail configuration created',
                     'event_type' => $auditId ? 'mail_config.updated' : 'mail_config.created',
                     'category' => 'settings',
-                    'resource' => \FormaLms\lib\Audit\AuditLog::resource('mail_config', $auditId, $this->requestObj['title'] ?? null, ['label' => 'Mail Configuration']),
-                    'changes' => $auditId ? \FormaLms\lib\Audit\AuditLog::diff($auditOld, $auditNew) : [],
+                    'resource' => \Tangerine365\lib\Audit\AuditLog::resource('mail_config', $auditId, $this->requestObj['title'] ?? null, ['label' => 'Mail Configuration']),
+                    'changes' => $auditId ? \Tangerine365\lib\Audit\AuditLog::diff($auditOld, $auditNew) : [],
                     'context' => $auditId ? [] : ['Host' => $this->requestObj['host'] ?? '', 'Port' => $this->requestObj['port'] ?? ''],
                 ]);
             }
@@ -132,11 +132,11 @@ class MailconfigAdmController extends AdmController
             $auditItem = @(array) $this->model->getConfigItem($this->queryString['id']);
             $validatedParams = $this->model->delete($this->queryString['id']);
             if ($validatedParams) {
-                \FormaLms\lib\Audit\AuditLog::record('Mail Configuration Deletion', [
+                \Tangerine365\lib\Audit\AuditLog::record('Mail Configuration Deletion', [
                     'summary' => 'Mail configuration deleted',
                     'event_type' => 'mail_config.deleted',
                     'category' => 'settings',
-                    'resource' => \FormaLms\lib\Audit\AuditLog::resource('mail_config', $this->queryString['id'], $auditItem['title'] ?? null, ['label' => 'Mail Configuration']),
+                    'resource' => \Tangerine365\lib\Audit\AuditLog::resource('mail_config', $this->queryString['id'], $auditItem['title'] ?? null, ['label' => 'Mail Configuration']),
                 ]);
             }
 
@@ -150,11 +150,11 @@ class MailconfigAdmController extends AdmController
 
         if($this->checkConfigDatabase()) {
             $this->model->toggleSystem($this->queryString['id']);
-            \FormaLms\lib\Audit\AuditLog::record('Mail Configuration Set As System', [
+            \Tangerine365\lib\Audit\AuditLog::record('Mail Configuration Set As System', [
                 'summary' => 'Mail configuration set as the system configuration',
                 'event_type' => 'mail_config.updated',
                 'category' => 'settings',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('mail_config', $this->queryString['id'], null, ['label' => 'Mail Configuration']),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('mail_config', $this->queryString['id'], null, ['label' => 'Mail Configuration']),
             ]);
 
             echo json_encode(["result" => "ok"]);
@@ -166,11 +166,11 @@ class MailconfigAdmController extends AdmController
 
         if($this->checkConfigDatabase()) {
             $this->model->toggleActive($this->queryString['id']);
-            \FormaLms\lib\Audit\AuditLog::record('Mail Configuration Activation Toggle', [
+            \Tangerine365\lib\Audit\AuditLog::record('Mail Configuration Activation Toggle', [
                 'summary' => 'Mail configuration active status toggled',
                 'event_type' => 'mail_config.updated',
                 'category' => 'settings',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('mail_config', $this->queryString['id'], null, ['label' => 'Mail Configuration']),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('mail_config', $this->queryString['id'], null, ['label' => 'Mail Configuration']),
             ]);
 
             echo json_encode(["result" => "ok"]);

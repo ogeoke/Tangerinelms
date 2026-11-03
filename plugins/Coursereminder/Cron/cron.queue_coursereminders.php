@@ -3,7 +3,7 @@ ini_set('display_errors', 'off');
 error_reporting(0);
 
 define('CORE', true);
-define('IN_FORMA', true);
+define('IN_TANGERINE365', true);
 define('_deeppath_', '../../');
 require_once dirname(__DIR__,3) . '/base.php';
 
@@ -62,11 +62,11 @@ function calculatePeriod($courseDate)
 
 function getCourseReminderBaseDate()
 {
-    return \FormaLms\lib\Get::sett('coursereminder_reminder_start_date', '');
+    return \Tangerine365\lib\Get::sett('coursereminder_reminder_start_date', '');
 }
 
 /**
- * Same rule Forma uses in Man_Course::canEnterCourse(): users still waiting for approval
+ * Same rule Tangerine365 uses in Man_Course::canEnterCourse(): users still waiting for approval
  * (waiting = 1) or in overbooking are not enrolled yet. Refused users have no courseuser row.
  */
 function getApprovedEnrollmentQuery()
@@ -192,7 +192,7 @@ function handleCourseEndReminder($reminder)
 
 
 function addReminderToQueue($notificationData) {
-    $maxAttempt = (int)\FormaLms\lib\Get::sett('coursereminder_reminder_max_attempt', '3');
+    $maxAttempt = (int)\Tangerine365\lib\Get::sett('coursereminder_reminder_max_attempt', '3');
     //$mailDataJson = json_encode($notificationData);
     $mailDataJson = serialize($notificationData);
 

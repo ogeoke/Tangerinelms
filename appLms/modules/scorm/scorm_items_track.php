@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * @module scorm_items_track.php
@@ -52,8 +52,8 @@ defined('IN_FORMA') or exit('Direct access is forbidden.');
  *					a m:1 relation with _organizations
  */
 
-require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/scorm/config.scorm.php');
-require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/scorm/scorm_utils.php');
+require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/scorm/config.scorm.php');
+require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/scorm/scorm_utils.php');
 
 class Scorm_ItemsTrack
 {
@@ -632,8 +632,8 @@ class Scorm_ItemsTrack
             //print_r($record);
             if (in_array(strtolower($status), ['completed', 'passed', 'failed'], true)) {
                 soap__dbgOut('update commontrack');
-                require_once \FormaLms\lib\Forma::inc(_lms_ . '/class.module/track.object.php');
-                require_once \FormaLms\lib\Forma::inc(_lms_ . '/class.module/track.scorm.php');
+                require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/class.module/track.object.php');
+                require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/class.module/track.scorm.php');
                 soap__dbgOut('create Track_ScormOrg object');
 
                 $track_so = new Track_ScormOrg($record['idscorm_item_track'], false, false, null, $environment);

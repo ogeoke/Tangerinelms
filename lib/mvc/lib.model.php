@@ -12,7 +12,7 @@
  */
 
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class Model
 {
@@ -20,12 +20,12 @@ class Model
 
     protected \Symfony\Component\HttpFoundation\Session\Session $session;
 
-    protected \FormaLms\lib\Alert\AlertService $alertService;
+    protected \Tangerine365\lib\Alert\AlertService $alertService;
 
     public function __construct()
     {
-        $this->session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
-        $this->alertService = \FormaLms\lib\Alert\AlertService::getInstance();
+        $this->session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
+        $this->alertService = \Tangerine365\lib\Alert\AlertService::getInstance();
     }
 
     public function __get($name)

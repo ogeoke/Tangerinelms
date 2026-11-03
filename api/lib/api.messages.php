@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once _base_ . '/api/lib/lib.api.php';
 require_once _adm_ . '/lib/lib.message.php';
@@ -170,12 +170,12 @@ class Messages_API extends API
             }
             $this->db->commit();
 
-            \FormaLms\lib\Audit\AuditLog::record('Message Sent', [
+            \Tangerine365\lib\Audit\AuditLog::record('Message Sent', [
                 'summary' => 'Message reply sent (REST API)',
                 'event_type' => 'message.sent',
                 'category' => 'message',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('message', $newId, stripslashes($title), ['label' => 'Message']),
-                'related' => \FormaLms\lib\Audit\AuditLog::users($recipients),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('message', $newId, stripslashes($title), ['label' => 'Message']),
+                'related' => \Tangerine365\lib\Audit\AuditLog::users($recipients),
                 'related_total' => count($recipients),
                 'related_label' => 'Recipients',
                 'context' => ['Source' => 'REST API', 'In reply to message ID' => $idMessage, 'Course ID' => $idCourse],

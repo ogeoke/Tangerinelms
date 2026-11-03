@@ -11,9 +11,9 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
-if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
     exit("You can't access");
 }
 
@@ -24,7 +24,7 @@ function retriveTrack($id_reference, $id_test, $id_user, $do_not_create = false)
         return importVar('idTrack', true, 0);
     }
     if ($id_reference !== false) {
-        if (Track_Test::isTrack(\FormaLms\lib\FormaUser::getCurrentUser()->getIdst(), $id_test, $id_reference)) {
+        if (Track_Test::isTrack(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst(), $id_test, $id_reference)) {
             // Load existing info track
             $track_info = Track_Test::getTrackInfo($id_user, $id_test, $id_reference);
             $id_track = $track_info['idTrack'];
@@ -66,13 +66,13 @@ function intro($object_test, $id_param, $deleteLastTrack = false)
     require_once _lms_ . '/lib/lib.param.php';
     require_once _lms_ . '/lib/lib.test.php';
 
-    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
-    $lang = FormaLanguage::createInstance('test');
+    $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
+    $lang = Tangerine365Language::createInstance('test');
     $id_test = $object_test->getId();
     $test_type = $object_test->getObjectType();
     $id_reference = getLoParam($id_param, 'idReference');
     $url_coded = urlencode(Util::serialize($object_test->back_url));
-    $id_track = retriveTrack($id_reference, $id_test, \FormaLms\lib\FormaUser::getCurrentUser()->getIdst());
+    $id_track = retriveTrack($id_reference, $id_test, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst());
 
     if ($id_track === false) {
         $GLOBALS['page']->add(getErrorUi($lang->def('_TEST_TRACK_FAILURE')
@@ -82,13 +82,13 @@ function intro($object_test, $id_param, $deleteLastTrack = false)
     $track_info = Track_Test::getTrackInfoById($id_track);
 
     $test_man = new TestManagement($id_test);
-    $play_man = new PlayTestManagement($id_test, \FormaLms\lib\FormaUser::getCurrentUser()->getIdst(), $id_track, $test_man);
+    $play_man = new PlayTestManagement($id_test, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst(), $id_track, $test_man);
     $test_info = $test_man->getTestAllInfo();
 
     $prerequisite = $test_man->getPrerequisite();
 
     $group_test_man = new GroupTestManagement();
-    $tests_score = $group_test_man->getTestsScores([$id_test], [\FormaLms\lib\FormaUser::getCurrentUser()->getIdst()]);
+    $tests_score = $group_test_man->getTestsScores([$id_test], [\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst()]);
 
     if ($test_info['time_dependent'] && $test_info['time_assigned']) {
         $minute_assigned = (int) ($test_info['time_assigned'] / 60);
@@ -180,8 +180,8 @@ function intro($object_test, $id_param, $deleteLastTrack = false)
             . '<br />', 'content');
     }
 
-    if ($tests_score[$id_test][\FormaLms\lib\FormaUser::getCurrentUser()->getIdst()]['comment'] !== '') {
-        $GLOBALS['page']->add('<span class="text_bold">' . $lang->def('_COMMENTS') . ' : </span>' . $tests_score[$id_test][\FormaLms\lib\FormaUser::getCurrentUser()->getIdst()]['comment'] . '<br /><br />', 'content');
+    if ($tests_score[$id_test][\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst()]['comment'] !== '') {
+        $GLOBALS['page']->add('<span class="text_bold">' . $lang->def('_COMMENTS') . ' : </span>' . $tests_score[$id_test][\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst()]['comment'] . '<br /><br />', 'content');
     }
 
     // Actions
@@ -385,10 +385,10 @@ function intro($object_test, $id_param, $deleteLastTrack = false)
 
                 $event = [
                     'object_test' => $object_test,
-                    'idst' => \FormaLms\lib\FormaUser::getCurrentUser()->getIdst (),
-                    'acl' => \FormaLms\lib\Forma::getAclManager(),
+                    'idst' => \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst (),
+                    'acl' => \Tangerine365\lib\Tangerine365::getAclManager(),
                     'lang' => $lang,
-                    'test_score' => $tests_score[ $id_test ][ \FormaLms\lib\FormaUser::getCurrentUser()->getIdst () ][ 'comment' ],
+                    'test_score' => $tests_score[ $id_test ][ \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst () ][ 'comment' ],
                     'date' => date ('Y-m-d H:i:s')
                 ];
                 Events::trigger('lms.test.complete', $event);
@@ -408,10 +408,10 @@ function intro($object_test, $id_param, $deleteLastTrack = false)
 
                 $event = [
                     'object_test' => $object_test,
-                    'idst' => \FormaLms\lib\FormaUser::getCurrentUser()->getIdst (),
-                    'acl' => \FormaLms\lib\Forma::getAclManager (),
+                    'idst' => \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst (),
+                    'acl' => \Tangerine365\lib\Tangerine365::getAclManager (),
                     'lang' => $lang,
-                    'test_score' => $tests_score[ $id_test ][ \FormaLms\lib\FormaUser::getCurrentUser()->getIdst () ][ 'comment' ],
+                    'test_score' => $tests_score[ $id_test ][ \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst () ][ 'comment' ],
                     'date' => date ('Y-m-d H:i:s')
                 ];
                 Events::trigger('lms.test.complete', $event);  }
@@ -448,7 +448,7 @@ function resetTrack($testObj, $id_track)
     if (!checkPerm('view', true, 'organization') && !checkPerm('view', true, 'storage')) {
         exit("You can't access");
     }
-    require_once \FormaLms\lib\Forma::inc(_lms_ . '/class.module/learning.test.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/class.module/learning.test.php');
     require_once _base_ . '/lib/lib.upload.php';
 
     if (!$testObj->isRetainAnswersHistory()) {
@@ -480,9 +480,9 @@ function resetTrack($testObj, $id_track)
         'score_status' => 'not_complete', ];
     $re_update = Track_Test::updateTrack($id_track, $new_info);
 
-    \FormaLms\lib\Audit\AuditLog::recordLearningObject('Test Attempt Reset', 'Learner restarted a test (attempt reset)', 'learner.test_reset', 'test', $testObj->getId(), $testObj->title ?? null, [
+    \Tangerine365\lib\Audit\AuditLog::recordLearningObject('Test Attempt Reset', 'Learner restarted a test (attempt reset)', 'learner.test_reset', 'test', $testObj->getId(), $testObj->title ?? null, [
         'category' => 'learner',
-        'related' => array_filter([\FormaLms\lib\Audit\AuditLog::currentCourse(), \FormaLms\lib\Audit\AuditLog::user(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt())]),
+        'related' => array_filter([\Tangerine365\lib\Audit\AuditLog::currentCourse(), \Tangerine365\lib\Audit\AuditLog::user(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt())]),
         'related_label' => 'Course and user',
         'context' => ['Track ID' => $id_track],
     ]);
@@ -501,17 +501,17 @@ function playTestDispatch($object_test, $id_param)
     require_once _lms_ . '/lib/lib.param.php';
     require_once _lms_ . '/lib/lib.test.php';
 
-    $lang = FormaLanguage::createInstance('test');
+    $lang = Tangerine365Language::createInstance('test');
     $id_test = $object_test->getId();
     $id_reference = getLoParam($id_param, 'idReference');
     $url_coded = urlencode(Util::serialize($object_test->back_url));
-    $id_track = retriveTrack($id_reference, $id_test, \FormaLms\lib\FormaUser::getCurrentUser()->getIdst());
+    $id_track = retriveTrack($id_reference, $id_test, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst());
 
     $event = ['object_test' => $object_test ,
                 'id_param' => $id_param ,
                 'id_test' => $id_test ,
                 'id_track' => $id_track,
-                'idst' => \FormaLms\lib\FormaUser::getCurrentUser()->getIdst()];
+                'idst' => \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst()];
 
 
     $event['action'] = 'action_play';
@@ -535,7 +535,7 @@ function playTestDispatch($object_test, $id_param)
     } elseif (isset($_POST['restart'])) {
         //delete existing track and begin the test
         $test_man = new TestManagement($id_test);
-        $play_man = new PlayTestManagement($id_test, \FormaLms\lib\FormaUser::getCurrentUser()->getIdst(), $id_track, $test_man);
+        $play_man = new PlayTestManagement($id_test, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst(), $id_track, $test_man);
         $score_status = $play_man->getScoreStatus();
 
         $max_attempt = $test_man->getTestInfo('max_attempt');
@@ -582,7 +582,7 @@ function play($object_test, $id_param)
     }
 
     if(isMobileAppRequest()){
-        Util::get_css(FormaLms\lib\Get::rel_path('base') . '/templates/modern/assets/css/mobileapp_style.css', true, true);
+        Util::get_css(Tangerine365\lib\Get::rel_path('base') . '/templates/modern/assets/css/mobileapp_style.css', true, true);
     }
 
     $idQuest = null;
@@ -591,14 +591,14 @@ function play($object_test, $id_param)
     require_once _lms_ . '/class.module/track.test.php';
     require_once _lms_ . '/lib/lib.param.php';
     require_once _lms_ . '/lib/lib.test.php';
-    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+    $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
 
     if (!$session->has('test_date_begin')) {
         $session->set('test_date_begin', date('Y-m-d H:i:s'));
         $session->save();
     }
 
-    $lang = FormaLanguage::createInstance('test');
+    $lang = Tangerine365Language::createInstance('test');
     $id_test = $object_test->getId();
 
     //Handle proctoring plugin for individual test
@@ -612,14 +612,14 @@ function play($object_test, $id_param)
 
     $id_reference = getLoParam($id_param, 'idReference');
     $url_coded = urlencode(Util::serialize($object_test->back_url));
-    $id_track = retriveTrack($id_reference, $id_test, \FormaLms\lib\FormaUser::getCurrentUser()->getIdst());
+    $id_track = retriveTrack($id_reference, $id_test, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst());
 
     if ($id_track === false) {
         $GLOBALS['page']->add(getErrorUi($lang->def('_TEST_TRACK_FAILURE')
             . getBackUi(Util::str_replace_once('&', '&amp;', $object_test->back_url), $lang->def('_BACK'))), 'content');
     }
     $test_man = new TestManagement($id_test);
-    $play_man = new PlayTestManagement($id_test, \FormaLms\lib\FormaUser::getCurrentUser()->getIdst(), $id_track, $test_man);
+    $play_man = new PlayTestManagement($id_test, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst(), $id_track, $test_man);
     $test_info = $test_man->getTestAllInfo();
     $track_info = $play_man->getTrackAllInfo();
 
@@ -955,7 +955,7 @@ function play($object_test, $id_param)
     $tot_question = 0;
 
     while (list($idQuest, $type_quest, $type_file, $type_class, $time_assigned) = sql_fetch_row($re_question)) {
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/' . $type_file);
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/question/' . $type_file);
         $quest_obj = new $type_class($idQuest);
 
         $GLOBALS['page']->add(
@@ -1011,7 +1011,7 @@ function play($object_test, $id_param)
 
     if ($test_info['mandatory_answer'] == 1) {
         YuiLib::load();
-        Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/modules/question/question.js', true, true);
+        Util::get_js(Tangerine365\lib\Get::rel_path('lms') . '/modules/question/question.js', true, true);
         cout('<script type="text/javascript">', 'content');
 
         $tot_correct_array = [];
@@ -1107,18 +1107,18 @@ function saveAndExit($object_test, $id_param)
     require_once _lms_ . '/lib/lib.param.php';
     require_once _lms_ . '/lib/lib.test.php';
 
-    $lang = FormaLanguage::createInstance('test');
+    $lang = Tangerine365Language::createInstance('test');
     $id_test = $object_test->getId();
     $id_reference = getLoParam($id_param, 'idReference');
     $url_coded = urlencode(Util::serialize($object_test->back_url));
-    $id_track = retriveTrack($id_reference, $id_test, \FormaLms\lib\FormaUser::getCurrentUser()->getIdst());
+    $id_track = retriveTrack($id_reference, $id_test, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst());
 
     if ($id_track === false) {
         $GLOBALS['page']->add(getErrorUi($lang->def('_TEST_TRACK_FAILURE')
             . getBackUi(Util::str_replace_once('&', '&amp;', $object_test->back_url), $lang->def('_BACK'))), 'content');
     }
     $test_man = new TestManagement($id_test);
-    $play_man = new PlayTestManagement($id_test, \FormaLms\lib\FormaUser::getCurrentUser()->getIdst(), $id_track, $test_man);
+    $play_man = new PlayTestManagement($id_test, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst(), $id_track, $test_man);
     $test_info = $test_man->getTestAllInfo();
     $track_info = $play_man->getTrackAllInfo();
 
@@ -1202,7 +1202,7 @@ function showResult($object_test, $id_param)
     }
 
     if(isMobileAppRequest()){
-        Util::get_css(FormaLms\lib\Get::rel_path('base') . '/templates/modern/assets/css/mobileapp_style.css', true, true);
+        Util::get_css(Tangerine365\lib\Get::rel_path('base') . '/templates/modern/assets/css/mobileapp_style.css', true, true);
     }
 
     require_once _base_ . '/lib/lib.form.php';
@@ -1210,14 +1210,14 @@ function showResult($object_test, $id_param)
     require_once _lms_ . '/lib/lib.param.php';
     require_once _lms_ . '/lib/lib.test.php';
 
-    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+    $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
     $tests_score = [];
     $score_status = '';
-    $lang = FormaLanguage::createInstance('test');
+    $lang = Tangerine365Language::createInstance('test');
     $id_test = $object_test->getId();
     $id_reference = getLoParam($id_param, 'idReference');
     $url_coded = urlencode(Util::serialize($object_test->back_url));
-    $id_track = retriveTrack($id_reference, $id_test, \FormaLms\lib\FormaUser::getCurrentUser()->getIdst());
+    $id_track = retriveTrack($id_reference, $id_test, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst());
     $trackObj = new Track_Test($id_track);
 
     if ($id_track === false) {
@@ -1225,7 +1225,7 @@ function showResult($object_test, $id_param)
             . getBackUi(Util::str_replace_once('&', '&amp;', $object_test->back_url), $lang->def('_BACK'))), 'content');
     }
     $test_man = new TestManagement($id_test);
-    $play_man = new PlayTestManagement($id_test, \FormaLms\lib\FormaUser::getCurrentUser()->getIdst(), $id_track, $test_man);
+    $play_man = new PlayTestManagement($id_test, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst(), $id_track, $test_man);
     $test_info = $test_man->getTestAllInfo();
     $track_info = $play_man->getTrackAllInfo();
 
@@ -1277,7 +1277,7 @@ function showResult($object_test, $id_param)
     $tot_questions = $test_man->getNumberOfQuestion();
 
     while (list($id_quest, $type_quest, $type_file, $type_class, $id_cat) = sql_fetch_row($reQuest)) {
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/' . $type_file);
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/question/' . $type_file);
 
         $quest_point_do = 0;
 
@@ -1351,7 +1351,7 @@ function showResult($object_test, $id_param)
     if (!in_array($test_track->status, ['passed', 'completed', 'valid'])) {
         $test_track->status = $next_status;
         if(in_array($next_status, ['passed', 'completed', 'valid'])){
-            Events::trigger('core.tiga.test_completion', ['userIdst' => \FormaLms\lib\FormaUser::getCurrentUser()->getIdst(), 'testId' => $id_test]);
+            Events::trigger('core.tiga.test_completion', ['userIdst' => \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst(), 'testId' => $id_test]);
         }
     }
     $test_track->update();
@@ -1387,10 +1387,10 @@ function showResult($object_test, $id_param)
     if ($next_status != 'failed') {
         $event = [
             'object_test' => $object_test,
-            'idst' => \FormaLms\lib\FormaUser::getCurrentUser()->getIdst (),
-            'acl' => \FormaLms\lib\Forma::getAclManager (),
+            'idst' => \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst (),
+            'acl' => \Tangerine365\lib\Tangerine365::getAclManager (),
             'lang' => $lang,
-            'test_score' => count($tests_score) ? $tests_score[ $id_test ][ \FormaLms\lib\FormaUser::getCurrentUser()->getIdst () ][ 'comment' ] : 0,
+            'test_score' => count($tests_score) ? $tests_score[ $id_test ][ \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst () ][ 'comment' ] : 0,
             'date' => date ('Y-m-d H:i:s')
         ];
         Events::trigger('lms.test.complete', $event);  }
@@ -1401,7 +1401,7 @@ function showResult($object_test, $id_param)
         $save_score = $point_do; //round(round($point_do / $max_score, 2) * 100, 2);
     }
 
-    $track_info = Track_Test::getTrackInfo(\FormaLms\lib\FormaUser::getCurrentUser()->getIdst(), $id_test, $id_reference);
+    $track_info = Track_Test::getTrackInfo(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst(), $id_test, $id_reference);
     if ($score_status == 'valid' || $score_status == 'not_checked' || $score_status == 'passed' || $score_status == 'not_passed') {
         $new_info['date_end_attempt'] = $now;
         $new_info['number_of_save'] = $track_info['number_of_save'] + 1;
@@ -1419,19 +1419,19 @@ function showResult($object_test, $id_param)
             (idTrack, idReference, idTest, date_attempt, number_time, score, score_status, date_begin, date_end, time) VALUES
             ('" . $id_track . "', '" . $id_reference . "', '" . $id_test . "', GETDATE(), '" . $new_info['number_of_save'] . "', '" . $new_info['score'] . "', '" . $new_info['score_status'] . "', '" . $testDateBegin . "', '" . date('Y-m-d H:i:s') . "', '" . $time . "')");
 
-            \FormaLms\lib\Audit\AuditLog::recordLearningObject('Test Submission', 'Learner submitted a test attempt', 'learner.test_submitted', 'test', $id_test, $test_info['title'] ?? null, [
+            \Tangerine365\lib\Audit\AuditLog::recordLearningObject('Test Submission', 'Learner submitted a test attempt', 'learner.test_submitted', 'test', $id_test, $test_info['title'] ?? null, [
                 'category' => 'learner',
-                'related' => array_filter([\FormaLms\lib\Audit\AuditLog::currentCourse(), \FormaLms\lib\Audit\AuditLog::user(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt())]),
+                'related' => array_filter([\Tangerine365\lib\Audit\AuditLog::currentCourse(), \Tangerine365\lib\Audit\AuditLog::user(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt())]),
                 'related_label' => 'Course and user',
                 'context' => ['Score' => $new_info['score'], 'Outcome' => $next_status, 'Score status' => $new_info['score_status'], 'Attempt number' => $new_info['number_of_save']],
             ]);
 
             $event = [
                 'object_test' => $object_test,
-                'idst' => \FormaLms\lib\FormaUser::getCurrentUser()->getIdst (),
-                'acl' => \FormaLms\lib\Forma::getAclManager (),
+                'idst' => \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst (),
+                'acl' => \Tangerine365\lib\Tangerine365::getAclManager (),
                 'lang' => $lang,
-                'test_score' => $tests_score[ $id_test ][ \FormaLms\lib\FormaUser::getCurrentUser()->getIdst () ][ 'comment' ],
+                'test_score' => $tests_score[ $id_test ][ \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst () ][ 'comment' ],
                 'date' => date ('Y-m-d H:i:s')
             ];
             Events::trigger('lms.test.complete', $event);
@@ -1449,33 +1449,33 @@ function showResult($object_test, $id_param)
 
             if ($suspend_info['attempts_for_suspension'] >= $test_info['suspension_num_attempts']) {
                 if ($prerequisite = $test_man->getPrerequisite()) {
-                    $sql = "DELETE FROM %lms_materials_track WHERE idReference IN ($prerequisite) AND idUser = " . \FormaLms\lib\FormaUser::getCurrentUser()->getIdst();
+                    $sql = "DELETE FROM %lms_materials_track WHERE idReference IN ($prerequisite) AND idUser = " . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst();
                     $q = sql_query($sql);
 
                     Events::trigger('lms.lo_user.deleting', [
                         'ids_reference' => $prerequisite,
-                        'id_user' => \FormaLms\lib\FormaUser::getCurrentUser()->getIdst(),
+                        'id_user' => \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst(),
                         'environment' => 'course_lo',
                     ]);
 
-                    $sql = "DELETE FROM %lms_commontrack WHERE idReference IN ($prerequisite) AND idUser = " . \FormaLms\lib\FormaUser::getCurrentUser()->getIdst();
+                    $sql = "DELETE FROM %lms_commontrack WHERE idReference IN ($prerequisite) AND idUser = " . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst();
                     $q = sql_query($sql);
 
                     Events::trigger('lms.lo_user.deleted', [
                         'ids_reference' => $prerequisite,
-                        'id_user' => \FormaLms\lib\FormaUser::getCurrentUser()->getIdst(),
+                        'id_user' => \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst(),
                         'environment' => 'course_lo',
                     ]);
 
-                    $sql = "SELECT idscorm_tracking FROM %lms_scorm_tracking WHERE idReference IN ($prerequisite) AND idUser = " . \FormaLms\lib\FormaUser::getCurrentUser()->getIdst();
+                    $sql = "SELECT idscorm_tracking FROM %lms_scorm_tracking WHERE idReference IN ($prerequisite) AND idUser = " . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst();
                     $q = sql_query($sql);
 
                     while ($row = sql_fetch_row($q)) {
                         $idscorm_tracking = $row[0];
-                        $sql = "DELETE FROM %lms_scorm_tracking WHERE idscorm_tracking = $idscorm_tracking AND idUser = " . \FormaLms\lib\FormaUser::getCurrentUser()->getIdst();
+                        $sql = "DELETE FROM %lms_scorm_tracking WHERE idscorm_tracking = $idscorm_tracking AND idUser = " . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst();
                         $q = sql_query($sql);
                     }
-                    $sql = "DELETE FROM %lms_scorm_items_track WHERE idReference IN ($prerequisite) AND idUser = " . \FormaLms\lib\FormaUser::getCurrentUser()->getIdst();
+                    $sql = "DELETE FROM %lms_scorm_items_track WHERE idReference IN ($prerequisite) AND idUser = " . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst();
                     $q = sql_query($sql);
                 }
                 $suspend_info['attempts_for_suspension'] = 0;
@@ -1541,7 +1541,7 @@ function showResult($object_test, $id_param)
 
              AND idQuest IN (
              SELECT idQuest FROM learning_testtrack_answer AS a , learning_testtrack   AS b
-             WHERE a.idTrack = b.idTrack AND idUser = ' . \FormaLms\lib\FormaUser::getCurrentUser()->getIdst() . ' )
+             WHERE a.idTrack = b.idTrack AND idUser = ' . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst() . ' )
               GROUP BY c.idCategory
             ORDER BY c.name';
 
@@ -1591,7 +1591,7 @@ function showResult($object_test, $id_param)
             $eventResult = Events::trigger('lms.test.completed.category.showing',
                [
                    'objectTest' => $object_test,
-                   'user' => \FormaLms\lib\FormaUser::getCurrentUser(),
+                   'user' => \Tangerine365\lib\Tangerine365User::getCurrentUser(),
                    'scoreCategoryData' => $categoryScoreData,
                    'scoreCategoryTable' => $categorytable,
                ]);
@@ -1635,7 +1635,7 @@ function showResult($object_test, $id_param)
 
     if ($chart_options->use_charts && $chart_options->show_chart == 'course') {
         cout('<div class="align-center">', 'content');
-        $chart = new Test_Charts($test_info['idTest'], \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+        $chart = new Test_Charts($test_info['idTest'], \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
         $chart->render($chart_options->selected_chart, true);
         cout('</div><br /><br />', 'content');
     }
@@ -1702,7 +1702,7 @@ function showResult($object_test, $id_param)
 
 function review($object_test, $id_param)
 {
-    $lang = FormaLanguage::createInstance('test');
+    $lang = Tangerine365Language::createInstance('test');
 
     require_once _lms_ . '/lib/lib.param.php';
     require_once _lms_ . '/class.module/track.test.php';
@@ -1713,7 +1713,7 @@ function review($object_test, $id_param)
     $idReference = getLOParam($id_param, 'idReference');
 
     $test_man = new TestManagement($idTest);
-    $play_man = new PlayTestManagement($idTest, \FormaLms\lib\FormaUser::getCurrentUser()->getIdst(), $idTrack, $test_man);
+    $play_man = new PlayTestManagement($idTest, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst(), $idTrack, $test_man);
     $test_info = $test_man->getTestAllInfo();
     $score_status = $play_man->getScoreStatus();
 
@@ -1817,7 +1817,7 @@ function user_report($idUser, $idTest, $id_param = false, $id_track = false, $mv
     if (!checkPerm('view', true, 'organization') && !checkPerm('view', true, 'storage')) {
         exit("You can't access");
     }
-    $lang = FormaLanguage::createInstance('test');
+    $lang = Tangerine365Language::createInstance('test');
 
     if ($id_param !== false) {
         require_once _lms_ . '/lib/lib.param.php';
@@ -1852,7 +1852,7 @@ function user_report($idUser, $idTest, $id_param = false, $id_track = false, $mv
     require_once _lms_ . '/lib/lib.test.php';
 
     $test_man = new TestManagement($idTest);
-    $play_man = new PlayTestManagement($idTest, \FormaLms\lib\FormaUser::getCurrentUser()->getIdst(), $idTrack, $test_man);
+    $play_man = new PlayTestManagement($idTest, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst(), $idTrack, $test_man);
     $test_info = $test_man->getTestAllInfo();
     $score_status = $play_man->getScoreStatus();
 
@@ -1914,7 +1914,7 @@ function user_report($idUser, $idTest, $id_param = false, $id_track = false, $mv
     }
     $reQuest = sql_query($query_question);
     while (list($id_quest, $type_quest, $type_file, $type_class, $id_cat) = sql_fetch_row($reQuest)) {
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/' . $type_file);
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/question/' . $type_file);
 
         $quest_point_do = 0;
 
@@ -2071,7 +2071,7 @@ function user_report($idUser, $idTest, $id_param = false, $id_track = false, $mv
 
 function editUserReport($id_user, $id_test, $id_track, $number_time = null, $edit_new_score = true)
 {
-    $lang = FormaLanguage::createInstance('test');
+    $lang = Tangerine365Language::createInstance('test');
 
     //test info---------------------------------------------------------
     list($title , $mod_doanswer , $point_type , $point_required , $question_random_number ,
@@ -2121,7 +2121,7 @@ function editUserReport($id_user, $id_test, $id_track, $number_time = null, $edi
     }
     $reQuest = sql_query($query_question);
     while (list($id_quest, $type_quest, $type_file, $type_class, $id_cat) = sql_fetch_row($reQuest)) {
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/' . $type_file);
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/question/' . $type_file);
 
         $quest_point_do = 0;
 
@@ -2214,7 +2214,7 @@ function editUserReport($id_user, $id_test, $id_track, $number_time = null, $edi
  */
 function deleteUserReport($id_user, $id_test, $id_track, $number_time = null)
 {
-    require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.test.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.test.php');
 
     list($idTrack, $idUser, $idReference, $idTest, $number_of_save) = $res = sql_fetch_row(sql_query('SELECT idTrack,idUser,idReference,idTest,number_of_save FROM %lms_testtrack
     WHERE idTrack=' . $id_track . ' AND idUser=' . $id_user . ' AND idTest=' . $id_test));
@@ -2301,7 +2301,7 @@ function saveManualUserReport($id_user, $id_test, $id_track)
     $reQuest = sql_query($query_question);
     while (list($id_quest, $type_quest, $type_file, $type_class, $id_cat) = sql_fetch_row($reQuest)) {
         // instance question class
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/' . $type_file);
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/question/' . $type_file);
         $quest_obj = new $type_class($id_quest);
 
         // check score

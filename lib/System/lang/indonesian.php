@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-define('_INSTALLER_TITLE', 'forma.lms - Instalasi');
+define('_INSTALLER_TITLE', 'Tangerine365 - Instalasi');
 define('_NEXT', 'Lanjut');
 define('_BACK', 'Kembali');
 define('_LOADING', 'Sedang memuat');
@@ -19,22 +19,7 @@ define('_TRY_AGAIN', 'Coba lagi');
 //--------------------------------------
 define('_TITLE_STEP1', 'Langkah 1: Pilih Bahasa');
 define('_LANGUAGE', 'Bahasa');
-define('_INSTALLER_INTRO_TEXT', 'formalms.org ialah sebuah perusahaan yang telah mengembangkan framework e-learningnya secara open source dengan nama forma.lms, yang cocok digunakan untuk organisasi yang kompleks, pasar korporat, instansi pemerintahan dan pusat perawatan kesehatan.
-	<p><b>Fitur Utama</b></p>
-	<ul>
-		<li>Mendukung Scorm 1.2 dan 2004</li>
-		<li>Bisa disesuaikan untuk berbagai macam model pelatihan (pelatihan secara personal, bersama, gabungan, dan bahkan bisa untuk lingkup sosial)</li>
-		<li>Merupakan alat yang memungkinkan pengelolaan Test, Pengunduhan file dalam format apapun, Halaman Web, Faq, Indeks dan Kumpulan link</li>
-		<li>Fitur Kolaborasi seperti <b>Forum</b>, <b>Wiki</b>, <b>Chat</b>, <b>Pengelolaan Proyek</b>, <b>Repository</b></li>
-		<li>Pengelolaan Bakat dan kompetensi, analisa gap dan rencana pengembangan personal</li>
-		<li>Pembuatan Sertifikat bisa dalam bentuk pdf dan dicetak</li>
-		<li>Mendukung antar-muka dengan software pengelolaan resource lainnya (<b>SAP</b>, <b>Cezanne</b>, <b>Lotus Notes</b>, ...) dan juga produk-produk perusahaan lainnya (<b>LDAP</b>, <b>Active Directory</b>, <b>CRM</b>, <b>Erp</b> dan solusi custom lainnya)</li>
-		<li>Mendukung jejaring sosial seperti <b>Google Apps</b>, <b>Facebook</b>, <b>Twitter</b> e <b>Linkedin</b></li>
-		<li>Sistem laporan dan inteligen bisnis yang sepenuhnya custom</li>
-		<li>Fitur-fitur sub-administrator yang khusus, serta fitur pengelolaan area dan country</li>
-		<li>Mendukung Multi-language serta LTR(left-to-right) dan RTL (right-to-left). Tersedia dalam 25 bahasa</li>
-		<li>Mendukung Peralatan Mobile</li>
-	</ul>');
+define('_INSTALLER_INTRO_TEXT', 'Tangerine365 is a Learning Management System for companies, schools and public organisations. It manages courses, learning objects, classrooms, certificates and reports.');
 // ---------------------------------------
 define('_TITLE_STEP2', 'Langkah 2: Informasi');
 define('_SERVERINFO', 'Informasi Server');
@@ -59,7 +44,7 @@ define('_ALLOW_URL_INCLUDE', 'allow_url_include : ');
 define('_ON', 'Nyala ');
 define('_OFF', 'Mati ');
 
-define('_VERSION', 'Versi forma.lms');
+define('_VERSION', 'Versi Tangerine365');
 define('_START', 'Mulai');
 define('_END', 'Selesai');
 // -----------------------------------------
@@ -128,7 +113,7 @@ define('_DOWNLOAD_CONFIG', 'Konfigurasi Download');
 define('_CHECKED_DIRECTORIES', 'Beberapa directory dimana file akan disimpan tidak ditemukan atau tidak memiliki ijin yang sesuai');
 define('_CHECKED_FILES', 'File-file tertentu tidak memiliki ijin yang memadai');
 // -----------------------------------------
-define('_UPGRADER_TITLE', 'forma.lms - Upgrade');
+define('_UPGRADER_TITLE', 'Tangerine365 - Upgrade');
 define('_UPGRADE_CONFIG', 'Upgrade file config.php');
 define('_UPG_CONFIG_OK', 'File Config.php telah di-update');
 define('_UPG_CONFIG_NOT_CHANGED', 'Config.php already updated');

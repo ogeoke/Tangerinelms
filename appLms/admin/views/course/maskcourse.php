@@ -19,7 +19,7 @@ $htmlData = '';
 <link href="<?= getPathTemplate() ?>style/course-mask.css" rel="stylesheet" type="text/css" />
 <div class="std_block">
     <?php
-    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+    $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
 
     // Section card markup (styles at the bottom of this view, scoped to .t365-cf)
     $openCard = function ($icon, $title, $desc, $modifier = '') {
@@ -33,7 +33,7 @@ $htmlData = '';
     $closeCard = '</div></section>';
 
     // Documents upload: one file control (same field/checkbox/hidden names Form::getExtendedFileField used)
-    $docPath = '/appLms/' . trim(FormaLms\lib\Get::sett('pathcourse'), '/\\') . '/';
+    $docPath = '/appLms/' . trim(Tangerine365\lib\Get::sett('pathcourse'), '/\\') . '/';
     $docMaxMb = min(iniSizeToMb(ini_get('post_max_size')), iniSizeToMb(ini_get('upload_max_filesize')));
     $docField = function ($label, $id, $stored, $exts) use ($docPath, $docMaxMb) {
         $esc = fn($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');

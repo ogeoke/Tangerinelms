@@ -1,6 +1,6 @@
 <?php
 
-use FormaLms\lib\Interfaces\Accessible;
+use Tangerine365\lib\Interfaces\Accessible;
 
 /*
  * FORMA - The E-Learning Suite
@@ -13,7 +13,7 @@ use FormaLms\lib\Interfaces\Accessible;
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once _base_ . '/lib/lib.treedb.php';
 require_once _base_ . '/lib/lib.treeview.php';
@@ -85,7 +85,7 @@ class OrgDirDb extends RepoDirDb implements Accessible
     public function __construct($idCourse = false)
     {
         if ($idCourse === false) {
-            $this->idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
+            $this->idCourse = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
         } else {
             $this->idCourse = $idCourse;
         }
@@ -336,7 +336,7 @@ class OrgDirDb extends RepoDirDb implements Accessible
             return;
         }
         $objectType = (string) $folder->otherValues[REPOFIELDOBJECTTYPE];
-        \FormaLms\lib\Audit\AuditLog::recordLearningObject(
+        \Tangerine365\lib\Audit\AuditLog::recordLearningObject(
             $action,
             $summary,
             $eventType,
@@ -428,7 +428,7 @@ class OrgDirDb extends RepoDirDb implements Accessible
         $this->org_publish_from = null;
         $this->org_publish_to = null;
         $this->org_publish_for = null;
-        $this->org_ignoreScore = (FormaLms\lib\Get::sett('ignore_score', 'on') == 'on' ? 1 : 0);
+        $this->org_ignoreScore = (Tangerine365\lib\Get::sett('ignore_score', 'on') == 'on' ? 1 : 0);
 
         if ($idCourse === false) {
             $this->org_idCourse = $this->idCourse;
@@ -460,7 +460,7 @@ class OrgDirDb extends RepoDirDb implements Accessible
 
         $this->org_prerequisites = '';
         $this->org_isTerminator = 0;
-        $this->org_ignoreScore = (FormaLms\lib\Get::sett('ignore_score', 'on') == 'on' ? 1 : 0);
+        $this->org_ignoreScore = (Tangerine365\lib\Get::sett('ignore_score', 'on') == 'on' ? 1 : 0);
         $this->org_visible = 1;
         if ($idCourse === false) {
             $this->org_idCourse = $this->idCourse;
@@ -474,7 +474,7 @@ class OrgDirDb extends RepoDirDb implements Accessible
         if ($lo) { // Add object to the uncategorized resources
             require_once _lms_ . '/lib/lib.kbres.php';
             $kbres = new KbRes();
-            $lang = (isset($this->org_idCourse) && defined('LMS') ? \FormaLms\lib\Forma::course()->getValue('lang_code') : false);
+            $lang = (isset($this->org_idCourse) && defined('LMS') ? \Tangerine365\lib\Tangerine365::course()->getValue('lang_code') : false);
             $kbres->saveUncategorizedResource($title, $idResource, $objectType, 'course_lo', $this->org_idCourse, false, $lang);
         }
 
@@ -516,7 +516,7 @@ class OrgDirDb extends RepoDirDb implements Accessible
         $this->org_objectType = $objectType;
         $this->org_prerequisites = '';
         $this->org_isTerminator = 0;
-        $this->org_ignoreScore = (FormaLms\lib\Get::sett('ignore_score', 'on') == 'on' ? 1 : 0);
+        $this->org_ignoreScore = (Tangerine365\lib\Get::sett('ignore_score', 'on') == 'on' ? 1 : 0);
         $this->org_idResource = $idResource;
         $this->org_visible = 1;
         if ($idCourse === false) {
@@ -683,8 +683,8 @@ class OrgDirDb extends RepoDirDb implements Accessible
         $arrData['publish_from'] = !empty($arrData['publish_from']) ? str_replace('T', ' ', $arrData['publish_from']) . ':00' : null;
         $arrData['publish_to'] = !empty($arrData['publish_to']) ? str_replace('T', ' ', $arrData['publish_to']) . ':00' : null;
 
-        \FormaLms\lib\Forma::setCourse($this->org_idCourse);
-        $course_info = \FormaLms\lib\Forma::course()->getAllInfo();
+        \Tangerine365\lib\Tangerine365::setCourse($this->org_idCourse);
+        $course_info = \Tangerine365\lib\Tangerine365::course()->getAllInfo();
 
         $courseStart = $this->combineDateTime($course_info['date_begin'], $course_info['hour_begin']);
         $courseEnd   = $this->combineDateTime($course_info['date_end'], $course_info['hour_end']);
@@ -749,7 +749,7 @@ class OrgDirDb extends RepoDirDb implements Accessible
             }
         }
 
-        $changes = \FormaLms\lib\Audit\AuditLog::diff([
+        $changes = \Tangerine365\lib\Audit\AuditLog::diff([
             'title' => $folder->otherValues[REPOFIELDTITLE],
             'visible' => $folder->otherValues[ORGFIELDVISIBLE],
             'prerequisites' => $folder->otherValues[ORGFIELDPREREQUISITES],
@@ -1121,7 +1121,7 @@ class OrgDirDb extends RepoDirDb implements Accessible
 
     public function __setAccess($idOrgAccess, $selection, $relation = '')
     {
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
         $id_groups = $acl_man->getAllGroupsFromSelection($selection);
 
@@ -1182,7 +1182,7 @@ class OrgDirDb extends RepoDirDb implements Accessible
 
     public function __deleteAccess($idOrgAccess)
     {
-        $db = \FormaLms\db\DbConn::getInstance();
+        $db = \Tangerine365\db\DbConn::getInstance();
         $query = 'UPDATE ' . $GLOBALS['prefix_lms'] . "_organization SET access='' WHERE idOrg='" . $idOrgAccess . "'";
 
         return $res = $db->query($query);
@@ -1390,7 +1390,7 @@ class Org_TreeView extends RepoTreeView
         if ($this->playOnly) {
             return [];
         }
-        $langRepo = FormaLanguage::createInstance('storage', 'lms');
+        $langRepo = Tangerine365Language::createInstance('storage', 'lms');
         if ($this->isFolderSelected()) {
             $stackData = $this->getSelectedFolderData();
             $arrData = $stackData['folder']->otherValues;
@@ -1550,7 +1550,7 @@ class Org_TreeView extends RepoTreeView
                                 require_once _lms_ . '/class.module/track.object.php';
                                 if (Track_Object::isPrerequisitesSatisfied(
                                     $folder->otherValues[ORGFIELDPREREQUISITES],
-                                    \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt())) {
+                                    \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt())) {
                                     $this->op = 'playitem';
                                     $this->itemToPlay = $id;
                                 }
@@ -1569,7 +1569,7 @@ class Org_TreeView extends RepoTreeView
                         require_once _lms_ . '/class.module/track.object.php';
                         if (Track_Object::isPrerequisitesSatisfied(
                             $folder->otherValues[ORGFIELDPREREQUISITES],
-                            \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt())) {
+                            \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt())) {
                             $this->op = 'playitem';
                             $this->itemToPlay = $id;
                         }
@@ -1646,8 +1646,8 @@ class Org_TreeView extends RepoTreeView
 
         //check for void selection
         if (is_array($arrData) && isset($arrData[ORGFIELD_ACCESS]) && $this->playOnly) {
-            //if (!$this->userSelector->isUserInSelection(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $arrData[ORGFIELD_ACCESS])) return false;
-            if (!empty($arrData[ORGFIELD_ACCESS]) && !in_array(\FormaLms\lib\FormaUser::getCurrentUser()->getIdst(), $arrData[ORGFIELD_ACCESS])) {
+            //if (!$this->userSelector->isUserInSelection(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $arrData[ORGFIELD_ACCESS])) return false;
+            if (!empty($arrData[ORGFIELD_ACCESS]) && !in_array(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst(), $arrData[ORGFIELD_ACCESS])) {
                 return false;
             } //?!?
         }
@@ -1675,8 +1675,8 @@ class Org_TreeView extends RepoTreeView
         } else {
             $isPrerequisitesSatisfied = Track_Object::isPrerequisitesSatisfied(
                 $stack[$level]['folder']->otherValues[ORGFIELDPREREQUISITES],
-                \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
-            $levelCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('levelCourse');
+                \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
+            $levelCourse = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('levelCourse');
             if ($arrData[ORGFIELD_PUBLISHFOR] == PF_TEACHER && $levelCourse <= 3) {
                 return false;
             } elseif ($arrData[ORGFIELD_PUBLISHFOR] == PF_ATTENDANCE && !$this->presence()) {
@@ -1819,7 +1819,7 @@ class Org_TreeView extends RepoTreeView
 
                                 $status = Track_Object::getStatusFromId(
                                     $stack[$level]['folder']->id,
-                                    \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+                                    \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
 
                                 if ($arrData[ORGFIELD_PUBLISHFOR] == PF_TEACHER && $levelCourse <= 3) {
                                     return false;
@@ -1835,7 +1835,7 @@ class Org_TreeView extends RepoTreeView
                                         $out .= '<a class="tree_view_image" '
                                             . 'id="' . $this->id . '_' . $this->_getShowResultsId() . '_' . $stack[$level]['folder']->id . '" '
                                             . 'name="' . $this->id . '[' . $this->_getShowResultsId() . '][' . $stack[$level]['folder']->id . ']" '
-                                            . 'href="index.php?modname=organization&amp;op=track_details&amp;type=' . $arrData[REPOFIELDOBJECTTYPE] . '&amp;id_user=' . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . '&amp;id_org=' . $arrData[REPOFIELDIDRESOURCE] . '" '
+                                            . 'href="index.php?modname=organization&amp;op=track_details&amp;type=' . $arrData[REPOFIELDOBJECTTYPE] . '&amp;id_user=' . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . '&amp;id_org=' . $arrData[REPOFIELDIDRESOURCE] . '" '
                                             . 'title="' . $this->_getShowResultsTitle() . ': ' . $this->getFolderPrintName($stack[$level]['folder']) . '">'
                                             . '<img src="' . $this->_getShowResultsImg() . '"'
                                             . ' alt="' . $this->_getShowResultsTitle() . ': ' . $this->getFolderPrintName($stack[$level]['folder']) . '" />'
@@ -1994,11 +1994,11 @@ class Org_TreeView extends RepoTreeView
     /** @deprecated */
     public function getLoData($idLoList)
     {
-        $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
+        $idCourse = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
         if (array_key_exists('course_descriptor',$GLOBALS) && $GLOBALS['course_descriptor']->getValue('course_type') === 'classroom') {
             require_once _lms_ . '/lib/lib.date.php';
             $man_date = new DateManager();
-            $this->user_presence = $man_date->checkUserPresence(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $idCourse);
+            $this->user_presence = $man_date->checkUserPresence(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $idCourse);
         }
 
         $idLoList = (array) $idLoList;
@@ -2032,7 +2032,7 @@ class Org_TreeView extends RepoTreeView
             $node['title'] = $this->getFolderPrintName($folder);
 
             $idCourse = $folder->otherValues[ORGFIELDIDCOURSE] ?? null;
-            $course = new FormaCourse($idCourse);
+            $course = new Tangerine365Course($idCourse);
 
             $node['actions'] = [];
             $node['visible_actions'] = [];
@@ -2043,11 +2043,11 @@ class Org_TreeView extends RepoTreeView
             $node['courseType'] = $course->getValue('course_type');
             $node['courseTypeTranslation'] = Lang::t($course->getValue('course_type'), 's4b');
 
-            $isPrerequisitesSatisfied = Track_Object::isPrerequisitesSatisfied($folder->otherValues[ORGFIELDPREREQUISITES] ?? null, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+            $isPrerequisitesSatisfied = Track_Object::isPrerequisitesSatisfied($folder->otherValues[ORGFIELDPREREQUISITES] ?? null, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
 
             $node['isPrerequisitesSatisfied'] = $isPrerequisitesSatisfied; // && $event->getAccessible();
 
-            $levelCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('levelCourse');
+            $levelCourse = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('levelCourse');
             $orgFieldPublishFor = $folder->otherValues[ORGFIELD_PUBLISHFOR] ?? null;
             if ($orgFieldPublishFor == PF_TEACHER && $levelCourse <= 3) {
                 break;
@@ -2089,7 +2089,7 @@ class Org_TreeView extends RepoTreeView
                 }
             }
 
-            $status = Track_Object::getStatusFromId($folder->id, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+            $status = Track_Object::getStatusFromId($folder->id, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
 
             if ($orgFieldPublishFor == PF_TEACHER && $levelCourse <= 3) {
                 continue;
@@ -2156,7 +2156,7 @@ class Org_TreeView extends RepoTreeView
 
             $node['properties'] = $folder->properties ?? null;
 
-            $node['img_path'] = FormaLms\lib\Get::rel_path('files_lms') . '/lo/';
+            $node['img_path'] = Tangerine365\lib\Get::rel_path('files_lms') . '/lo/';
 
             if (!$node['is_folder']) {
                 if (isset($arrData[ORGFIELD_PUBLISHFOR]) && $arrData[ORGFIELD_PUBLISHFOR] == PF_ATTENDANCE && !$this->presence()) {
@@ -2165,7 +2165,7 @@ class Org_TreeView extends RepoTreeView
                     if (is_object($lo_class) && method_exists($lo_class, 'trackDetails')) {
                         $node['track_detail'] = [
                             'type' => $arrData[REPOFIELDOBJECTTYPE],
-                            'is_user' => \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(),
+                            'is_user' => \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(),
                             'id_org' => $arrData[REPOFIELDIDRESOURCE],
                         ];
                     }
@@ -2187,12 +2187,12 @@ class Org_TreeView extends RepoTreeView
     public function load()
     {
         $isFirst = true;
-        $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
+        $idCourse = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
         // check if the user attende the course
         if ($GLOBALS['course_descriptor']->getValue('course_type') == 'classroom') {
             require_once _lms_ . '/lib/lib.date.php';
             $man_date = new DateManager();
-            $this->user_presence = $man_date->checkUserPresence(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $idCourse);
+            $this->user_presence = $man_date->checkUserPresence(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $idCourse);
         }
 
         $tree = $this->printState();

@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class CatalogLms extends Model
 {
@@ -50,8 +50,8 @@ class CatalogLms extends Model
             CST_CANCELLED => '_CST_CANCELLED',
         ];
 
-        $this->acl_man = \FormaLms\lib\Forma::getAclManager();
-        $this->show_all_category = FormaLms\lib\Get::sett('hide_empty_category') === 'off';
+        $this->acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
+        $this->show_all_category = Tangerine365\lib\Get::sett('hide_empty_category') === 'off';
 
         $this->currentCatalogue = 0;
         parent::__construct();
@@ -75,7 +75,7 @@ class CatalogLms extends Model
             . ' WHERE idCourse = ' . $idCourse
             . ' AND idUser = ' . $idUser;
 
-        return \FormaLms\lib\Forma::db()->query($query);
+        return \Tangerine365\lib\Tangerine365::db()->query($query);
     }
 
     public function getInfoLO($idCourse)
@@ -84,7 +84,7 @@ class CatalogLms extends Model
               FROM %lms_organization AS o WHERE o.objectType != '' AND o.idCourse IN (" . $idCourse . ') ORDER BY o.path) as org
               GROUP BY org.idCourse';
 
-        return \FormaLms\lib\Forma::db()->query($query);
+        return \Tangerine365\lib\Tangerine365::db()->query($query);
     }
 
     public function getCourseList($type = '', $page = 1)
@@ -92,7 +92,7 @@ class CatalogLms extends Model
         require_once _lms_ . '/lib/lib.catalogue.php';
         $cat_man = new Catalogue_Manager();
 
-        $user_catalogue = $cat_man->getUserAllCatalogueId(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+        $user_catalogue = $cat_man->getUserAllCatalogueId(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
 
         switch ($type) {
             case 'elearning':
@@ -141,7 +141,7 @@ class CatalogLms extends Model
                 }
                 break;
             case 'catalogue':
-                $id_catalogue = FormaLms\lib\Get::req('id_cata', DOTY_INT, '0');
+                $id_catalogue = Tangerine365\lib\Get::req('id_cata', DOTY_INT, '0');
                 $base_link = 'index.php?r=catalog/catalogueCourse&amp;id_cat=' . $id_catalogue . '&amp;page=' . $page;
 
                 $catalogue_course = &$cat_man->getCatalogueCourse($id_catalogue);
@@ -188,7 +188,7 @@ class CatalogLms extends Model
     {
         require_once _lms_ . '/lib/lib.catalogue.php';
         $cat_man = new Catalogue_Manager();
-        $user_catalogue = $cat_man->getUserAllCatalogueId(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+        $user_catalogue = $cat_man->getUserAllCatalogueId(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
         $categoryFilter = (empty($idCategory) ? '' : ' and idCategory=' . $idCategory);
         $hiddenCategoryList = $this->getHiddenCategoryIds();
         $hiddenCategoryFilter = (empty($hiddenCategoryList) ? '' : ' AND idCategory NOT IN (' . implode(',', $hiddenCategoryList) . ') ');
@@ -196,7 +196,7 @@ class CatalogLms extends Model
 
         if ($idCatalog > 0) {
             $query = 'SELECT idEntry from learning_catalogue_entry where idCatalogue=' . $idCatalog . " AND type_of_entry='course'";
-            $result = \FormaLms\lib\Forma::db()->query($query);
+            $result = \Tangerine365\lib\Tangerine365::db()->query($query);
             foreach ($result as $item) {
                 $cat_array[] = $item['idEntry'];
             }
@@ -220,7 +220,7 @@ class CatalogLms extends Model
                 $filter = " AND create_date >= '" . date('Y-m-d', mktime(0, 0, 0, date('m'), ((int)date('d') - 7), date('Y'))) . "'";
                 break;
             case 'catalogue':
-                $idCatalogue = FormaLms\lib\Get::req('id_cata', DOTY_INT, '0');
+                $idCatalogue = Tangerine365\lib\Get::req('id_cata', DOTY_INT, '0');
 
                 $user_catalogue[] = $idCatalogue;
                 break;
@@ -262,7 +262,7 @@ class CatalogLms extends Model
 
         $query .= ' ORDER BY name';
 
-        $response = \FormaLms\lib\Forma::db()->query($query);
+        $response = \Tangerine365\lib\Tangerine365::db()->query($query);
 
         return $response;
     }
@@ -293,7 +293,7 @@ class CatalogLms extends Model
         require_once _lms_ . '/lib/lib.catalogue.php';
         $cat_man = new Catalogue_Manager();
 
-        $user_catalogue = $cat_man->getUserAllCatalogueId(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+        $user_catalogue = $cat_man->getUserAllCatalogueId(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
 
         switch ($type) {
             case 'elearning':
@@ -361,7 +361,7 @@ class CatalogLms extends Model
                 }
                 break;
             case 'catalogue':
-                $idCatalogue = FormaLms\lib\Get::req('id_cata', DOTY_INT, '0');
+                $idCatalogue = Tangerine365\lib\Get::req('id_cata', DOTY_INT, '0');
 
                 $catalogue_course = &$cat_man->getCatalogueCourse($idCatalogue);
                 if(!empty($catalogue_course)) {
@@ -388,11 +388,11 @@ class CatalogLms extends Model
                 break;
         }
 
-        if (count($user_catalogue) == 0 && FormaLms\lib\Get::sett('on_catalogue_empty', 'off') == 'off') {
-            $filter = ' AND 0 '; //query won't return any results with this setting
+        if (count($user_catalogue) == 0 && Tangerine365\lib\Get::sett('on_catalogue_empty', 'off') == 'off') {
+            $filter = ' AND 1 = 0 '; //query won't return any results with this setting
         }
 
-        $id_cat = FormaLms\lib\Get::req('id_cat', DOTY_INT, 0);
+        $id_cat = Tangerine365\lib\Get::req('id_cat', DOTY_INT, 0);
 
         $query = 'SELECT COUNT(*)'
             . ' FROM %lms_course'
@@ -416,7 +416,7 @@ class CatalogLms extends Model
         require_once _lms_ . '/lib/lib.date.php';
         $dm = new DateManager();
         $cl = new ClassroomLms();
-        $course_editions = $cl->getUserEditionsInfo(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $id_course);
+        $course_editions = $cl->getUserEditionsInfo(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $id_course);
         $out = [];
         $course_array['next_lesson'] = '-';
         $next_lesson_array = [];
@@ -508,13 +508,13 @@ class CatalogLms extends Model
         $html = '';
         $coursepath = $this->getUserCoursepath($id_user);
         $user_coursepath = $this->getUserCoursepathSubscription($id_user);
-        $limit = ($page - 1) * FormaLms\lib\Get::sett('visuItem');
+        $limit = ($page - 1) * Tangerine365\lib\Get::sett('visuItem');
 
         $query = 'SELECT id_path, path_name, path_code, path_descr, subscribe_method'
             . ' FROM %lms_coursepath'
             . ' WHERE id_path IN (' . implode(',', $coursepath) . ')'
             . getTenantQuery('%lms_coursepath')
-            . ' LIMIT ' . $limit . ', ' . FormaLms\lib\Get::sett('visuItem');
+            . ' LIMIT ' . $limit . ', ' . Tangerine365\lib\Get::sett('visuItem');
 
         $result = sql_query($query);
 
@@ -605,7 +605,7 @@ class CatalogLms extends Model
                 //Controllo che l'utente non sia iscritto a tutte le edizioni future
                 $date_id = [];
 
-                $user_classroom = $this->classroom_man->getUserDates(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+                $user_classroom = $this->classroom_man->getUserDates(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
                 $classroom_full = $this->classroom_man->getFullDateForCourse($row['idCourse']);
                 $classroom_not_confirmed = $this->classroom_man->getNotConfirmetDateForCourse($row['idCourse']);
 
@@ -642,7 +642,7 @@ class CatalogLms extends Model
         } elseif ($row['course_edition'] == 1) {
             $additional_info = '';
 
-            $editions = $this->edition_man->getEditionAvailableForCourse(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $row['idCourse']);
+            $editions = $this->edition_man->getEditionAvailableForCourse(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $row['idCourse']);
 
             if (count($editions) == 0) {
                 return false;

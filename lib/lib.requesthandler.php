@@ -44,7 +44,7 @@ class RequestHandler
         if (strtolower($this->mvc_app) !== 'adm' || in_array(strtolower($this->mvc_name), self::PUBLIC_ADM_CONTROLLERS, true)) {
             return false;
         }
-        $user = \FormaLms\lib\FormaUser::getCurrentUser();
+        $user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
 
         return !$user->isLoggedIn() || $user->isAnonymous();
     }
@@ -56,7 +56,7 @@ class RequestHandler
             return;
         }
         foreach (['id_course', 'idCourse'] as $key) {
-            requireTenantAccess('%lms_course', 'idCourse', \FormaLms\lib\Get::req($key, DOTY_INT, 0));
+            requireTenantAccess('%lms_course', 'idCourse', \Tangerine365\lib\Get::req($key, DOTY_INT, 0));
         }
     }
 
@@ -84,7 +84,7 @@ class RequestHandler
 
                 $this->guardTenantCourse();
 
-                $user = \FormaLms\lib\FormaUser::getCurrentUser();
+                $user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
                 if ($user->isLoggedIn() && !$user->isAnonymous() && !in_array($task, ['check_inactivity', 'network_status'])) {
                     setLastInteractionAt();
                 }

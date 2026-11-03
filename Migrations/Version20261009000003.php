@@ -57,7 +57,7 @@ final class Version20261009000003 extends AbstractMigration
             $this->addSql("IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'idx_service_operator_idst') CREATE INDEX idx_service_operator_idst ON core_service_operator (idst)");
         }
 
-        $aclManager = \FormaLms\lib\Forma::getAclManager();
+        $aclManager = \Tangerine365\lib\Tangerine365::getAclManager();
         $rolePath = '/framework/admin/serviceaccount/view';
         $roleInfo = $aclManager->getRole(false, $rolePath);
         $roleId = $roleInfo === false ? $aclManager->registerRole($rolePath, '') : $roleInfo[ACL_INFO_IDST];

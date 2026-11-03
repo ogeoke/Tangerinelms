@@ -30,7 +30,7 @@ function renderEmailButton($text, $url)
     $cssPath = _base_ . '/templates/standard/static/main.min.css';
     $cssVars = getAllRootCssVariables($cssPath);
 
-    $colorPrimary = FormaLms\lib\Get::sett('color_primary', \EnvUtil::getEnv('COLOR_PRIMARY'));
+    $colorPrimary = Tangerine365\lib\Get::sett('color_primary', \EnvUtil::getEnv('COLOR_PRIMARY'));
     $bgColor = !empty($colorPrimary)
         ? $colorPrimary
         : (!empty($cssVars['color-primary']) ? $cssVars['color-primary'] : '#007b3f');

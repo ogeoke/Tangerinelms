@@ -2,7 +2,7 @@
 
 namespace Plugin\Gamification;
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once dirname(__FILE__) . '/src/bootstrap.php';
 require_once dirname(__FILE__) . '/src/Support/GamificationMockData.php';
@@ -10,7 +10,7 @@ require_once dirname(__FILE__) . '/src/Support/gamification-view-helpers.php';
 require_once dirname(__FILE__) . '/src/Support/GamificationReports.php';
 require_once dirname(__FILE__) . '/src/Support/GamificationReportExporter.php';
 
-class Plugin extends \FormaPlugin
+class Plugin extends \Tangerine365Plugin
 {
     public static function getModule()
     {
@@ -84,7 +84,7 @@ class Plugin extends \FormaPlugin
             }
         }
         if ($problems !== []) {
-            \FormaLms\lib\Forma::addError('Gamification cannot be activated: its database schema is not installed or incomplete. Uninstall the plugin and install it again (see Docs/gamification-plan.md, "Installation, upgrade and recovery").');
+            \Tangerine365\lib\Tangerine365::addError('Gamification cannot be activated: its database schema is not installed or incomplete. Uninstall the plugin and install it again (see Docs/gamification-plan.md, "Installation, upgrade and recovery").');
             foreach (array_slice($problems, 0, 10) as $problem) {
                 error_log('[Gamification] activate: ' . $problem);
             }
@@ -119,7 +119,7 @@ class Plugin extends \FormaPlugin
             return true;
         }
         foreach ($report->messages() as $message) {
-            \FormaLms\lib\Forma::addError($message);
+            \Tangerine365\lib\Tangerine365::addError($message);
             error_log('[Gamification] ' . $step . ': ' . $message);
         }
         return false;
@@ -138,7 +138,7 @@ class Plugin extends \FormaPlugin
             $result = ['state' => 'error', 'error' => get_class($e) . ': ' . $e->getMessage()];
         }
         if (in_array($result['state'], ['retry', 'failed_now', 'error'], true)) {
-            \FormaLms\lib\Forma::addError('Gamification is installed, but its default configuration could not be created yet: ' . ($result['error'] ?? 'see the server error log') . '. The event worker retries it automatically.');
+            \Tangerine365\lib\Tangerine365::addError('Gamification is installed, but its default configuration could not be created yet: ' . ($result['error'] ?? 'see the server error log') . '. The event worker retries it automatically.');
             error_log('[Gamification] default configuration: ' . json_encode($result));
         }
     }
@@ -151,7 +151,7 @@ class Plugin extends \FormaPlugin
 
     private static function registerMenusAndRoles(): void
     {
-        $acl = \FormaLms\lib\Forma::getAclManager();
+        $acl = \Tangerine365\lib\Tangerine365::getAclManager();
         $godAdmin = $acl->getGroupST(ADMIN_GROUP_GODADMIN);
         $admin = $acl->getGroupST(ADMIN_GROUP_ADMIN);
 

@@ -11,9 +11,9 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-namespace FormaLms\lib\Session\Handlers;
+namespace Tangerine365\lib\Session\Handlers;
 
-use FormaLms\lib\Session\SessionConfig;
+use Tangerine365\lib\Session\SessionConfig;
 use Symfony\Component\HttpFoundation\Session\Storage\Handler\PdoSessionHandler;
 
 class PdoHandler extends PdoSessionHandler

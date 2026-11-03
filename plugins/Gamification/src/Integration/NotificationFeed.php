@@ -9,7 +9,7 @@ use Plugin\Gamification\Services\SettingsService;
  * Reward notifications on every LMS learner page (not only the Gamification
  * area), without a core change.
  *
- * Event.php calls inject() from Forma's existing `lms.layout.selecting`
+ * Event.php calls inject() from Tangerine365's existing `lms.layout.selecting`
  * event. appLms/index.php fires it once per full learner page, from
  * LMSTemplateController::getInstance(), after the request's controller has
  * run and before Layout::render() writes the page; AJAX / JSON actions exit
@@ -54,7 +54,7 @@ final class NotificationFeed
             if (!defined('LMS') || LMS !== true || !function_exists('cout')) {
                 return;
             }
-            $user = \FormaLms\lib\FormaUser::getCurrentUser();
+            $user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
             $signedIn = $user->isLoggedIn() && !$user->isAnonymous();
             $route = (string)($GLOBALS['req'] ?? '');
             if (!$signedIn || strpos(trim($route, '/'), 'lms/gamification') === 0) {
@@ -75,7 +75,7 @@ final class NotificationFeed
                 return;
             }
             require_once dirname(__DIR__) . '/Support/gamification-view-helpers.php';
-            $base = \FormaLms\lib\Get::rel_path('base') . '/plugins/Gamification/assets/';
+            $base = \Tangerine365\lib\Get::rel_path('base') . '/plugins/Gamification/assets/';
             $dir = _plugins_ . '/Gamification/assets/';
             \Util::get_css($base . 'css/gamification-toast.css?v=' . (int)@filemtime($dir . 'css/gamification-toast.css'), true, true);
             foreach (['js/gamification-core.js', 'js/gamification-notify.js'] as $file) {

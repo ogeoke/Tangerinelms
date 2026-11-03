@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-define('_INSTALLER_TITLE', 'forma.lms - Εγκατάσταση');
+define('_INSTALLER_TITLE', 'Tangerine365 - Εγκατάσταση');
 define('_NEXT', 'Επόμενο βήμα');
 define('_BACK', 'Πίσω');
 define('_LOADING', 'Φόρτωση');
@@ -19,22 +19,7 @@ define('_TRY_AGAIN', 'Επαναπροσπάθεια');
 //--------------------------------------
 define('_TITLE_STEP1', 'Βήμα 1: Επιλογή γλώσσας');
 define('_LANGUAGE', 'Γλώσσα');
-define('_INSTALLER_INTRO_TEXT', 'Η formalms.org είναι μια εταιρεία που ανέπτυξε το δικό της πρόγραμμα ηλεκτρονικής μάθησης ανοιχτού κώδικα, που ονομάζεται forma.lms και είναι κατάλληλο για πολύπλοκους οργανισμούς, την εταιρική αγορά, την κυβερνηση και το χώρο παροχής υπηρεσιών υγείας.
-	<p><b>Βασικά χαρακτηριστικά</b></p>
-	<ul>
-		<li>Υποστήριξη για Scorm 1.2 και 2004</li>
-		<li>Παραμετροποιήσιμο για να να ταιριάζει με διάφορα μοντέλα εκπαίδευσης (αυτο-εκπαίδευση, μικτή μάθηση, συνεργατική μάθηση, κοινωνική μάθηση)</li>
-		<li>Εργαλείο που επιτρέπει τη διαχείριση Τεστ, Κατέβασμα αρχείων κάθε τύπου, Ιστοσελίδες, Συχνές ερωτήσεις, Γλωσσάρια Συλλογές συνδέσμων</li>
-		<li>Δυνατότητες συνεργασίας όπως <b>Forum</b>, <b>Wiki</b>, <b>Συνομιλία</b>, <b>Διαχείριση Εργασιών</b>, <b>Αποθετήριο</b></li>
-		<li>Διαχείριη ικανοτήτων, ανάλυση κενών και προσωπικό πλάνο βελτίωσης</li>
-		<li>Δημιουργία και εκτύπωση πιστοποιητικών σε PDF</li>
-		<li>Υποστήριξη για διεπαφή με προγράμματα διαχείρισης ανθρωπίνου δυναμικού (<b>SAP</b>, <b>Cezanne</b>, <b>Lotus Notes</b>, ...) και υπηρεσίες άλλων εταιρειών (<b>LDAP</b>, <b>Active Directory</b>, <b>CRM</b>, <b>Erp</b> και άλλες ειδικά φτιαγμένες λύσεις)</li>
-		<li>Υποστήριξη κοινωνικών χαρακτηριστικών όπως <b>Google Apps</b>, <b>Facebook</b>, <b>Twitter</b> και <b>Linkedin</b></li>
-		<li>Πλήρως παραμετρομοιήσιμο σύστημα Αναφορών και επιχειρησιακών πληροφοριών</li>
-		<li>Εξειδικευμένα χαρακτηριστικά υπο-διαχειριστών, καθώς και διαχειριστές περιχών και χωρών</li>
-		<li>Υποστήριξηυ πολλαπλών γλωσσών καθώς και γραφής από αριστερά προς τα δεξιά και δεξιά προς τα αριστερά. Υποστηρίζονται 25 γλώσσες</li>
-		<li>Υποστήριξη για κινητές συσκευές</li>
-	</ul>');
+define('_INSTALLER_INTRO_TEXT', 'Tangerine365 is a Learning Management System for companies, schools and public organisations. It manages courses, learning objects, classrooms, certificates and reports.');
 // ---------------------------------------
 define('_TITLE_STEP2', 'Βήμα 2: Πληροφορίες');
 define('_SERVERINFO', 'Πληροφορίες εξυπηρέτη');
@@ -59,7 +44,7 @@ define('_ALLOW_URL_INCLUDE', 'allow_url_include : ');
 define('_ON', 'ON ');
 define('_OFF', 'OFF ');
 
-define('_VERSION', 'Έκδοση forma.lms');
+define('_VERSION', 'Έκδοση Tangerine365');
 define('_START', 'Έναρξη');
 define('_END', 'Τέλος');
 // -----------------------------------------
@@ -128,7 +113,7 @@ define('_DOWNLOAD_CONFIG', 'Ρύθμιση μεταφόρτωσης');
 define('_CHECKED_DIRECTORIES', 'Κάποιος φάκελος όπου αποθηκεύονται αρχεία δεν υπάρχει ή δεν έχει σωστά δικαιώματα χρήσης');
 define('_CHECKED_FILES', 'Ορισμένα αρχεία δεν έχουν τα κατάλληλα δικαιώματα χρήσης');
 // -----------------------------------------
-define('_UPGRADER_TITLE', 'forma.lms - Αναβάθμιση');
+define('_UPGRADER_TITLE', 'Tangerine365 - Αναβάθμιση');
 define('_UPGRADE_CONFIG', 'Το αρχείο config.php αναβαθμίζεται');
 define('_UPG_CONFIG_OK', 'Το αρχείο config.php ανανεώθηκε με επιτυχία');
 define('_UPG_CONFIG_NOT_CHANGED', 'Config.php already updated');

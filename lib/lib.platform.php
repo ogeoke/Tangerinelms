@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * @author 		Fabio Pirovano <fabio@docebo.com>
@@ -92,7 +92,7 @@ class PlatformManager
      */
     public function getHomePlatform($return_lang = false)
     {
-        $lang = FormaLanguage::createInstance('platform', 'framework');
+        $lang = Tangerine365Language::createInstance('platform', 'framework');
 
         $platform_list = [];
         foreach ($this->platform as $platform_code => $platform_info) {
@@ -110,7 +110,7 @@ class PlatformManager
 
     public function getPlatformsInfo()
     {
-        $lang = FormaLanguage::createInstance('platform', 'framework');
+        $lang = Tangerine365Language::createInstance('platform', 'framework');
 
         $platform_list = $this->platform;
         foreach ($this->platform as $platform_code => $platform_info) {
@@ -122,7 +122,7 @@ class PlatformManager
 
     public function getPlatformList($exclude_framework = false, $also_inactive = false)
     {
-        $lang = FormaLanguage::createInstance('platform', 'framework');
+        $lang = Tangerine365Language::createInstance('platform', 'framework');
 
         $platform_list = [];
         foreach ($this->platform as $platform_code => $platform_info) {
@@ -139,7 +139,7 @@ class PlatformManager
 
     public function getActivePlatformList($exclude_framework = false)
     {
-        $lang = FormaLanguage::createInstance('platform', 'framework');
+        $lang = Tangerine365Language::createInstance('platform', 'framework');
 
         $platform_list = [];
         foreach ($this->platform as $platform_code => $platform_info) {
@@ -211,7 +211,7 @@ class PlatformManager
 
     public function getLanguageForPlatform($platform = false)
     {
-        return FormaLms\lib\Get::sett('default_language');
+        return Tangerine365\lib\Get::sett('default_language');
     }
 
     public function getTemplateForPlatform($platform = false)
@@ -237,10 +237,10 @@ class PlatformManager
                 require_once $GLOBALS['where_' . $platform_code] . '/class/' . $pl_info['class_file_menu'];
 
                 $className = $pl_info['class_name_menu'];
-                $menu = new $className(\FormaLms\lib\FormaUser::getCurrentUser());
+                $menu = new $className(\Tangerine365\lib\Tangerine365User::getCurrentUser());
                 $main_voice = $menu->getLevelOne();
 
-                $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+                $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
                 if (!$session->has('current_admin_id_menu')) {
                     $session->set('current_admin_id_menu', key($main_voice));
                 }
@@ -272,7 +272,7 @@ class PlatformManager
 
         require_once $GLOBALS['where_' . $platform] . '/class/' . $this->platform[$platform]['class_file_menu'];
         $className = $this->platform[$platform]['class_name_menu'];
-        $menu = new $className(\FormaLms\lib\FormaUser::getCurrentUser());
+        $menu = new $className(\Tangerine365\lib\Tangerine365User::getCurrentUser());
 
         return $menu;
     }
@@ -293,7 +293,7 @@ class PlatformManager
 
         require_once _adm_ . '/class/' . $this->platform[$platform]['class_file_menu'];
         $className = $this->platform[$platform]['class_name_menu'];
-        $menu = new $className(\FormaLms\lib\FormaUser::getCurrentUser());
+        $menu = new $className(\Tangerine365\lib\Tangerine365User::getCurrentUser());
         return $menu;
     }
 

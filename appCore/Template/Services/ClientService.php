@@ -11,9 +11,9 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-namespace FormaLms\appCore\Template\Services;
+namespace Tangerine365\appCore\Template\Services;
 
-use FormaLms\lib\Get;
+use Tangerine365\lib\Get;
 
 class ClientService
 {
@@ -25,7 +25,7 @@ class ClientService
     private function __construct()
     {
         $this->langAdm = new \LangAdm();
-        $this->request = \FormaLms\lib\Request\RequestManager::getInstance()->getRequest();
+        $this->request = \Tangerine365\lib\Request\RequestManager::getInstance()->getRequest();
     }
 
     public static function getInstance()

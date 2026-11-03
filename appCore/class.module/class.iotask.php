@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * @version    $Id$
@@ -39,7 +39,7 @@ class Module_IOTask extends Module
     {
         if ($this->lang === null) {
             //require_once(_i18n_.'/lib.lang.php');
-            $this->lang = FormaLanguage::createInstance('iotask', 'framework');
+            $this->lang = Tangerine365Language::createInstance('iotask', 'framework');
         }
 
         return $this->lang;
@@ -49,7 +49,7 @@ class Module_IOTask extends Module
     {
         if ($this->connMgr === null) {
             require_once _adm_ . '/lib/lib.iotask.php';
-            $this->connMgr = new FormaConnectionManager();
+            $this->connMgr = new Tangerine365ConnectionManager();
         }
 
         return $this->connMgr;
@@ -154,7 +154,7 @@ class Module_IOTask extends Module
         $out = '';
         $connMgr = &$this->get_connMgr();
         $taskParams = $connMgr->get_first_task();
-        $dimport = new FormaImport();
+        $dimport = new Tangerine365Import();
         while ($taskParams !== false) {
             $canExecuteResponse = $connMgr->is_task_todo($taskParams, true);
             $out .= '<iotask name="' . $taskParams[CONNMGR_TASK_NAME] . '" executed="' . ($canExecuteResponse['is_task_todo'] ? 'TRUE' : 'FALSE') . '" executionDate="' . $canExecuteResponse['executionDate'] . '" scheduledDate="' . $canExecuteResponse['scheduledDate'] . '"';

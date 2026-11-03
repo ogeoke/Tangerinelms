@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 if (!defined('PEOPLEVIEW_TAB')) {
     define('DIRECTORY_TAB', 'DIRECTORY_TAB');
@@ -127,8 +127,8 @@ class UserSelector
         if (!is_string($selector_id) || $selector_id === '') {
             $selector_id = 'main_selector';
         }
-        $userselector_input_post = FormaLms\lib\Get::pReq('userselector_input', DOTY_MIXED, []);
-        $userselector_input_get = FormaLms\lib\Get::gReq('userselector_input', DOTY_MIXED, []);
+        $userselector_input_post = Tangerine365\lib\Get::pReq('userselector_input', DOTY_MIXED, []);
+        $userselector_input_get = Tangerine365\lib\Get::gReq('userselector_input', DOTY_MIXED, []);
         $userselector_input = array_merge($userselector_input_post, $userselector_input_get);
 
         if (is_array($userselector_input) && isset($userselector_input[$selector_id])) {
@@ -215,7 +215,7 @@ class UserSelectorUtil
 
     public function __construct()
     {
-        $this->db = \FormaLms\db\DbConn::getInstance();
+        $this->db = \Tangerine365\db\DbConn::getInstance();
     }
 
     /**
@@ -293,7 +293,7 @@ class UserSelectorUtil
             }
         }
 
-        $acl_man = \FormaLms\lib\Forma::getAclManager();;
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();;
         $res = $acl_man->getArrGroupST($oc_id_arr);
 
         return $res;

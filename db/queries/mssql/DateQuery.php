@@ -1,6 +1,6 @@
 <?php
 
-namespace FormaLms\db\queries\mssql;
+namespace Tangerine365\db\queries\mssql;
 
 class DateQuery
 {

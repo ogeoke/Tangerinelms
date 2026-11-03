@@ -11,11 +11,11 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
-use FormaLms\lib\Encryption\SSLEncryption;
-use FormaLms\lib\FormaUser;
-use FormaLms\lib\Get;
+use Tangerine365\lib\Encryption\SSLEncryption;
+use Tangerine365\lib\Tangerine365User;
+use Tangerine365\lib\Get;
 
 require_once _base_ . '/api/lib/lib.api.php';
 require_once _base_ . '/appLms/lib/lib.course.php';
@@ -28,7 +28,7 @@ class User_API extends API
     public function profile($params)
     {
         try {
-            $currentUser = FormaUser::getCurrentUser();
+            $currentUser = Tangerine365User::getCurrentUser();
             if ($currentUser->isAnonymous()) {
                 http_response_code(401);
                 return ['success' => false, 'message' => 'User is not authenticated'];
@@ -186,7 +186,7 @@ class User_API extends API
         }
 
         if (!isset($userdata['password']) || $userdata['password'] == '') {
-            $userdata['password'] = \FormaLms\lib\Forma::getAclManager()->random_password();
+            $userdata['password'] = \Tangerine365\lib\Tangerine365::getAclManager()->random_password();
             $sendMailToUser = true;
         }
 
@@ -232,7 +232,7 @@ class User_API extends API
 
         // registration code:
         if ($id_user && !empty($userdata['reg_code']) && !empty($userdata['reg_code_type'])) {
-            require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.usermanager.php');
+            require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.usermanager.php');
             $user_manager = new UserManager();
             $uma = new UsermanagementAdm();
             $reg_code_res = $user_manager->_render->processRegistrationCode(
@@ -383,8 +383,8 @@ class User_API extends API
             require_once _base_ . '/lib/lib.eventmanager.php';
 
             $array_subst = [
-                '[url]' => FormaLms\lib\Get::site_url(),
-                '[dynamic_link]' => getCurrentDomain($reg_code) ?: FormaLms\lib\Get::site_url(),
+                '[url]' => Tangerine365\lib\Get::site_url(),
+                '[dynamic_link]' => getCurrentDomain($reg_code) ?: Tangerine365\lib\Get::site_url(),
                 '[userid]' => $userdata['username'],
                 '[password]' => $userdata['password'],
             ];
@@ -455,7 +455,7 @@ class User_API extends API
     public function updateUser($id_user, $userdata)
     {
 
-        $acl_man = new FormaACLManager();
+        $acl_man = new Tangerine365ACLManager();
         $output = array();
 
         $user_data = $this->aclManager->getUser($id_user, false);
@@ -706,11 +706,11 @@ class User_API extends API
 
     public function getMyCourses($id_user, $params = false)
     {
-        require_once \FormaLms\lib\Forma::include(_lms_ . '/lib/', 'lib.course.php');
-        require_once \FormaLms\lib\Forma::include(_lms_ . '/lib/', 'lib.date.php');
+        require_once \Tangerine365\lib\Tangerine365::include(_lms_ . '/lib/', 'lib.course.php');
+        require_once \Tangerine365\lib\Tangerine365::include(_lms_ . '/lib/', 'lib.date.php');
         $output = [];
 
-        $currentUser = FormaUser::getCurrentUser();
+        $currentUser = Tangerine365User::getCurrentUser();
         if ((int)$currentUser->getIdSt() === (int)$id_user) {
             $currentUser->reloadUserCourses();
         }
@@ -836,7 +836,7 @@ class User_API extends API
         } catch (\Throwable $e) {
         }
 
-        $courseLink = FormaLms\lib\Get::site_url() . _folder_lms_ . '/index.php?modname=course&amp;op=aula&amp;idCourse=' . $courseId;
+        $courseLink = Tangerine365\lib\Get::site_url() . _folder_lms_ . '/index.php?modname=course&amp;op=aula&amp;idCourse=' . $courseId;
         $token = (string)$this->request->get('auth');
 
         if (!empty($token)) {
@@ -859,7 +859,7 @@ class User_API extends API
                 return null;
             }
 
-            $userManager = new \FormaACLManager();
+            $userManager = new \Tangerine365ACLManager();
             $user_info = $userManager->getUser($id_user, false);
 
             if (!$user_info) {
@@ -919,7 +919,7 @@ class User_API extends API
         $res = sql_query($query);
         while ($row = sql_fetch_assoc($res)) {
             if (empty($row['img_course'])) {
-                $row['img_course'] = FormaLms\lib\Get::site_url() . _folder_files_ . "/appLms/course/course_nologo.png";
+                $row['img_course'] = Tangerine365\lib\Get::site_url() . _folder_files_ . "/appLms/course/course_nologo.png";
             }
             $ids[] = $row['idCourse'];
         }
@@ -1081,7 +1081,7 @@ class User_API extends API
         }
         $elearn = new ElearningLmsController();
         foreach ($elearn->getRecentlyViewedCourses($params['idst']) as $value) {
-            $value['img_course'] = FormaLms\lib\Get::site_url() . substr($value['img_course'], 3);
+            $value['img_course'] = Tangerine365\lib\Get::site_url() . substr($value['img_course'], 3);
             $output['courses'][] = $value;
         }
 
@@ -1200,7 +1200,7 @@ class User_API extends API
         foreach ($allcourselist as $k => $course_array) {
             if (!in_array($course_array['idCourse'], $course_ids)) {
                 $course = CourseLms::getCourseParsedData($course_array);
-                $course['img_course'] = FormaLms\lib\Get::site_url() . substr($course['img_course'], 3);
+                $course['img_course'] = Tangerine365\lib\Get::site_url() . substr($course['img_course'], 3);
                 $course['courseBoxEnabled'] = CourseLms::isBoxEnabledForElearningAndClassroomInElearning($course);
                 $courselist[$k] = $course;
                 $course_ids[] = $course['idCourse'];
@@ -1478,7 +1478,7 @@ class User_API extends API
     }
 
     /**
-     * Count the users of this Forma installation.
+     * Count the users of this Tangerine365 installation.
      *
      * @param array $params parameters:
      *                      - status: filter by "active", "suspended", "all"
@@ -1524,7 +1524,7 @@ class User_API extends API
         if (empty($registration_code_type) || empty($code)) {
             $output['success'] = false;
         } else {
-            require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.usermanager.php');
+            require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.usermanager.php');
             $user_manager = new UserManager();
 
             $res = $user_manager->checkRegistrationCode($code, $registration_code_type);
@@ -1724,12 +1724,12 @@ class User_API extends API
                         $q = 'DELETE FROM core_admin_tree WHERE idst=' . $selected_group . ' and idstAdmin=' . $id_admin;
                     }
                     $r = sql_query($q);
-                    \FormaLms\lib\Audit\AuditLog::record($op == 'assign' ? 'Administrator Users Scope Assignment' : 'Administrator Users Scope Revocation', [
+                    \Tangerine365\lib\Audit\AuditLog::record($op == 'assign' ? 'Administrator Users Scope Assignment' : 'Administrator Users Scope Revocation', [
                         'summary' => $op == 'assign' ? 'Users scope assigned to administrator (REST API)' : 'Users scope revoked from administrator (REST API)',
                         'event_type' => 'administration.scope_changed',
                         'category' => 'administration',
-                        'result' => $r ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
-                        'resource' => \FormaLms\lib\Audit\AuditLog::user($id_admin),
+                        'result' => $r ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+                        'resource' => \Tangerine365\lib\Audit\AuditLog::user($id_admin),
                         'context' => ['Source' => 'REST API', 'Group / node ID' => $selected_group],
                     ]);
                     if ($r) {
@@ -1924,12 +1924,12 @@ class User_API extends API
             }
         }
 
-        \FormaLms\lib\Audit\AuditLog::record('User Assignment to Node', [
+        \Tangerine365\lib\Audit\AuditLog::record('User Assignment to Node', [
             'summary' => !empty($output['success']) ? 'User assigned to organization node (REST API)' : 'User could not be assigned to organization node (REST API)',
             'event_type' => 'org_node.user_assigned',
             'category' => 'organization',
-            'result' => !empty($output['success']) ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
-            'resource' => \FormaLms\lib\Audit\AuditLog::user((int) $id_user),
+            'result' => !empty($output['success']) ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+            'resource' => \Tangerine365\lib\Audit\AuditLog::user((int) $id_user),
             'context' => ['Source' => 'REST API', 'Organization code(s)' => $params['code_new_org'] ?? ''],
         ]);
 
@@ -1960,7 +1960,7 @@ class User_API extends API
 
         $id_org = $this->_getBranchByCode($code_org);
 
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
         $idst_org = $acl_man->getGroupST('oc_' . $id_org);
         $idst_orgd = $acl_man->getGroupST('ocd_' . $id_org);
@@ -1970,11 +1970,11 @@ class User_API extends API
         $acl_man->removeFromGroup($idst_orgd, $id_user);
         $output['success'] = true;
 
-        \FormaLms\lib\Audit\AuditLog::record('User Removed from Node', [
+        \Tangerine365\lib\Audit\AuditLog::record('User Removed from Node', [
             'summary' => 'User removed from organization node (REST API)',
             'event_type' => 'org_node.user_removed',
             'category' => 'organization',
-            'resource' => \FormaLms\lib\Audit\AuditLog::user((int) $id_user),
+            'resource' => \Tangerine365\lib\Audit\AuditLog::user((int) $id_user),
             'context' => ['Source' => 'REST API', 'Organization code' => $code_org, 'Organization ID' => $id_org],
         ]);
 
@@ -2012,11 +2012,11 @@ class User_API extends API
             $output['message_code'] = 'Codice organigramma modificato con successo';
         }
 
-        \FormaLms\lib\Audit\AuditLog::record('Organization Node Rename', [
+        \Tangerine365\lib\Audit\AuditLog::record('Organization Node Rename', [
             'summary' => 'Organization node renamed / recoded (REST API)',
             'event_type' => 'org_node.updated',
             'category' => 'organization',
-            'resource' => \FormaLms\lib\Audit\AuditLog::resource('org_node', $id_org, $name_org ?: null, ['label' => 'Organization Node']),
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('org_node', $id_org, $name_org ?: null, ['label' => 'Organization Node']),
             'context' => array_filter(['Source' => 'REST API', 'New code' => $code_org]),
         ]);
 
@@ -2109,7 +2109,7 @@ class User_API extends API
                 throw new \Exception('Invalid authentication token');
             }
 
-            $userManager = new \FormaACLManager();
+            $userManager = new \Tangerine365ACLManager();
             $user_info = $userManager->getUser($id_user, false);
 
             if (!$user_info) {
@@ -2117,7 +2117,7 @@ class User_API extends API
             }
 
             $username = $user_info[ACL_INFO_USERID];
-            $currentUser = new \FormaLms\lib\FormaUser($username);
+            $currentUser = new \Tangerine365\lib\Tangerine365User($username);
 
             $currentUserid = $currentUser->getUserId();
             $isAdmin = $currentUser->isAdmin();
@@ -2134,7 +2134,7 @@ class User_API extends API
                 throw new \Exception('Forbidden: you can only generate SSO for your own account.');
             }
 
-            $ssoConfig = \FormaLms\lib\Get::getSSOConfig();
+            $ssoConfig = \Tangerine365\lib\Get::getSSOConfig();
             $secret = $ssoConfig['sso_secret'] ?? null;
             $ssoEnabled = $ssoConfig['sso_enabled'] ?? false;
 
@@ -2216,11 +2216,11 @@ class User_API extends API
                 . 'index.php?r=adm/homepage/sso&token='
                 . urlencode($encoded);
 
-            \FormaLms\lib\Audit\AuditLog::record('SSO Link Generated', [
+            \Tangerine365\lib\Audit\AuditLog::record('SSO Link Generated', [
                 'summary' => 'Single sign-on link generated (REST API)',
                 'event_type' => 'security.sso_link_generated',
                 'category' => 'security',
-                'resource' => \FormaLms\lib\Audit\AuditLog::user((int) ($user[ACL_INFO_IDST] ?? 0), is_array($user) ? $user : null),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::user((int) ($user[ACL_INFO_IDST] ?? 0), is_array($user) ? $user : null),
                 'context' => array_filter(['Source' => 'REST API', 'Tenant ID' => $tenant_id, 'Course ID' => $id_course]),
             ]);
 
@@ -2348,7 +2348,7 @@ class User_API extends API
         $actionLower = strtolower($name);
         if (in_array($actionLower, $adminOnlyActions, true)) {
 
-            if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAdmin()) {
+            if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAdmin()) {
                 http_response_code(403);
                 return ['success' => false, 'message' => 'Forbidden: admin privileges required for this action.'];
             }
@@ -2450,7 +2450,7 @@ class User_API extends API
                     $output = ['success' => false, 'message' => 'The userid parameter is required.'];
                     break;
                 }
-                $acl_man = new FormaACLManager();
+                $acl_man = new Tangerine365ACLManager();
                 $idst = $acl_man->getUserST($params['userid']);
                 if (!$idst) {
                     http_response_code(404);
@@ -2475,7 +2475,7 @@ class User_API extends API
 
             case 'updateuserbyuserid':
                 if (count($params) > 0) { //params[0] should contain user id
-                    $acl_man = new FormaACLManager();
+                    $acl_man = new Tangerine365ACLManager();
                     $idst = $acl_man->getUserST($params['userid']);
                     if (!$idst) {
                         http_response_code(404);
@@ -2526,7 +2526,7 @@ class User_API extends API
 
             case 'userStats':
             case 'userstats':
-                $params['idst'] = (int)FormaUser::getCurrentUser()->getIdSt();
+                $params['idst'] = (int)Tangerine365User::getCurrentUser()->getIdSt();
                 $list = $this->getUserStats($params);
                 if ($list['success']) {
                     $output = ['status' => 'success', 'success' => true, 'data' => $list['data']];

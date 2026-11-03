@@ -16,7 +16,7 @@ final class Version20260505000001 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
-        $aclManager = \FormaLms\lib\Forma::getAclManager();
+        $aclManager = \Tangerine365\lib\Tangerine365::getAclManager();
         $rolePath = '/framework/admin/scheduler/view';
         $roleInfo = $aclManager->getRole(false, $rolePath);
 
@@ -57,7 +57,7 @@ final class Version20260505000001 extends AbstractMigration
 
     public function down(Schema $schema): void
     {
-        $aclManager = \FormaLms\lib\Forma::getAclManager();
+        $aclManager = \Tangerine365\lib\Tangerine365::getAclManager();
         $rolePath = '/framework/admin/scheduler/view';
         $roleInfo = $aclManager->getRole(false, $rolePath);
 

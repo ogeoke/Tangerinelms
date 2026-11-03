@@ -1,6 +1,6 @@
 <?php
 
-namespace FormaLms\Entity;
+namespace Tangerine365\Entity;
 
 use Doctrine\ORM\Mapping as ORM;
 

@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once _base_ . '/api/lib/lib.api.php';
 
@@ -89,7 +89,7 @@ class Certificates_API extends API
     }
 
     /**
-     * Return the existing Fabric.js design and Forma substitutions for mobile.
+     * Return the existing Fabric.js design and Tangerine365 substitutions for mobile.
      * Route: GET /api/certificates/render/{certificateId}/{courseId}
      */
     public function render($params)

@@ -13,14 +13,14 @@ namespace Plugin\Contentapproval;
 require_once _lms_ . '/lib/lib.levels.php';
 require_once _base_ . '/lib/lib.modulemanager.php';
 
-class Plugin extends \FormaPlugin
+class Plugin extends \Tangerine365Plugin
 {
     public static function getModule(){
         return "contentapproval";
     }
 
     public static function install(){
-        $acl_manager = \FormaLms\lib\Forma::getAclManager();
+        $acl_manager = \Tangerine365\lib\Tangerine365::getAclManager();
 
         $permission_admin = [$acl_manager->getGroupST(ADMIN_GROUP_ADMIN)];
         $permission_godadmin = [$acl_manager->getGroupST(ADMIN_GROUP_GODADMIN)];

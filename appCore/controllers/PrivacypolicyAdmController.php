@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class PrivacypolicyAdmController extends AdmController
 {
@@ -25,7 +25,7 @@ class PrivacypolicyAdmController extends AdmController
     {
         parent::init();
         require_once _base_ . '/lib/lib.json.php';
-        $this->db = \FormaLms\db\DbConn::getInstance();
+        $this->db = \Tangerine365\db\DbConn::getInstance();
         $this->model = new PrivacypolicyAdm();
         $this->json = new Services_JSON();
         $this->permissions = [
@@ -56,7 +56,7 @@ class PrivacypolicyAdmController extends AdmController
     public function show()
     {
         Yuilib::load('tabview,selector');
-        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/lib/js_utils.js', true, true);
+        Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/lib/js_utils.js', true, true);
 
         $this->render('show', [
             'permissions' => $this->permissions,
@@ -70,12 +70,12 @@ class PrivacypolicyAdmController extends AdmController
      */
     public function gettabledataTask()
     {
-        $startIndex = FormaLms\lib\Get::req('startIndex', DOTY_INT, 0);
-        $results = FormaLms\lib\Get::req('results', DOTY_INT, FormaLms\lib\Get::sett('visuItem'));
-        $rowsPerPage = FormaLms\lib\Get::req('rowsPerPage', DOTY_INT, $results);
-        $sort = FormaLms\lib\Get::req('sort', DOTY_STRING, '');
-        $dir = FormaLms\lib\Get::req('dir', DOTY_STRING, 'asc');
-        $filter = FormaLms\lib\Get::req('filter', DOTY_STRING, '');
+        $startIndex = Tangerine365\lib\Get::req('startIndex', DOTY_INT, 0);
+        $results = Tangerine365\lib\Get::req('results', DOTY_INT, Tangerine365\lib\Get::sett('visuItem'));
+        $rowsPerPage = Tangerine365\lib\Get::req('rowsPerPage', DOTY_INT, $results);
+        $sort = Tangerine365\lib\Get::req('sort', DOTY_STRING, '');
+        $dir = Tangerine365\lib\Get::req('dir', DOTY_STRING, 'asc');
+        $filter = Tangerine365\lib\Get::req('filter', DOTY_STRING, '');
 
         //get total from database and validate the results count
         $total = $this->model->getPoliciesTotal($filter);
@@ -105,7 +105,7 @@ class PrivacypolicyAdmController extends AdmController
                     'name' => highlightText($record->name, $filter),
                     'is_assigned' => $record->is_assigned,
                     //'mod' => 'ajax.adm_server.php?r=adm/privacypolicy/mod&id='.(int)$record->id_policy,
-                    'mod' => '<a href="index.php?r=adm/privacypolicy/mod&id=' . (int) $record->id_policy . '">' . FormaLms\lib\Get::sprite('subs_mod', Lang::t('_MOD', 'standard')) . '</a>',
+                    'mod' => '<a href="index.php?r=adm/privacypolicy/mod&id=' . (int) $record->id_policy . '">' . Tangerine365\lib\Get::sprite('subs_mod', Lang::t('_MOD', 'standard')) . '</a>',
                     'del' => 'ajax.adm_server.php?r=adm/privacypolicy/del&id=' . (int) $record->id_policy,
                 ];
             }
@@ -141,15 +141,15 @@ class PrivacypolicyAdmController extends AdmController
             return;
         }
 
-        $id_policy = FormaLms\lib\Get::req('id', DOTY_INT, -1);
+        $id_policy = Tangerine365\lib\Get::req('id', DOTY_INT, -1);
         $auditPolicyName = $id_policy > 0 ? $this->model->getPolicyName($id_policy) : null;
         $output['success'] = ($id_policy > 0 ? $this->model->deletePolicy($id_policy) : false);
         if ($output['success']) {
-            \FormaLms\lib\Audit\AuditLog::record('Privacy Policy Deletion', [
+            \Tangerine365\lib\Audit\AuditLog::record('Privacy Policy Deletion', [
                 'summary' => 'Privacy policy deleted',
                 'event_type' => 'privacy_policy.deleted',
                 'category' => 'settings',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('privacy_policy', $id_policy, $auditPolicyName, ['label' => 'Privacy Policy']),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('privacy_policy', $id_policy, $auditPolicyName, ['label' => 'Privacy Policy']),
             ]);
         }
         echo $this->json->encode($output);
@@ -193,17 +193,17 @@ class PrivacypolicyAdmController extends AdmController
         }
 
         $output = [];
-        $name = FormaLms\lib\Get::req('name', DOTY_STRING, '');
-        $translations = FormaLms\lib\Get::req('translation', DOTY_MIXED, false);
+        $name = Tangerine365\lib\Get::req('name', DOTY_STRING, '');
+        $translations = Tangerine365\lib\Get::req('translation', DOTY_MIXED, false);
 
         $res = $this->model->createPolicy($name, $translations);
         $output = ['success' => $res ? true : false];
         if ($res) {
-            \FormaLms\lib\Audit\AuditLog::record('Privacy Policy Creation', [
+            \Tangerine365\lib\Audit\AuditLog::record('Privacy Policy Creation', [
                 'summary' => 'Privacy policy created',
                 'event_type' => 'privacy_policy.created',
                 'category' => 'settings',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('privacy_policy', is_numeric($res) ? $res : null, $name, ['label' => 'Privacy Policy']),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('privacy_policy', is_numeric($res) ? $res : null, $name, ['label' => 'Privacy Policy']),
             ]);
         }
 
@@ -227,7 +227,7 @@ class PrivacypolicyAdmController extends AdmController
             return;
         }
 
-        $id_policy = FormaLms\lib\Get::req('id', DOTY_INT, -1);
+        $id_policy = Tangerine365\lib\Get::req('id', DOTY_INT, -1);
         if ($id_policy <= 0) {
             $output = [
                 'success' => false,
@@ -273,11 +273,11 @@ class PrivacypolicyAdmController extends AdmController
         }
 
         $output = [];
-        $id_policy = FormaLms\lib\Get::req('id_policy', DOTY_INT, -1);
-        $name = FormaLms\lib\Get::req('name', DOTY_STRING, '');
-        $is_default = FormaLms\lib\Get::req('is_default', DOTY_INT, 0);
-        $reset_policy = FormaLms\lib\Get::req('reset_policy', DOTY_INT, 0);
-        $translations = FormaLms\lib\Get::req('translation', DOTY_MIXED, false);
+        $id_policy = Tangerine365\lib\Get::req('id_policy', DOTY_INT, -1);
+        $name = Tangerine365\lib\Get::req('name', DOTY_STRING, '');
+        $is_default = Tangerine365\lib\Get::req('is_default', DOTY_INT, 0);
+        $reset_policy = Tangerine365\lib\Get::req('reset_policy', DOTY_INT, 0);
+        $translations = Tangerine365\lib\Get::req('translation', DOTY_MIXED, false);
 
 
         $auditOldName = $this->model->getPolicyName($id_policy);
@@ -285,12 +285,12 @@ class PrivacypolicyAdmController extends AdmController
         $res = $this->model->updatePolicy($id_policy, $name, $is_default, $reset_policy, $translations);
         $output = ['success' => $res ? true : false];
         if ($res) {
-            \FormaLms\lib\Audit\AuditLog::record('Privacy Policy Edit', [
+            \Tangerine365\lib\Audit\AuditLog::record('Privacy Policy Edit', [
                 'summary' => 'Privacy policy updated',
                 'event_type' => 'privacy_policy.updated',
                 'category' => 'settings',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('privacy_policy', $id_policy, $name, ['label' => 'Privacy Policy']),
-                'changes' => \FormaLms\lib\Audit\AuditLog::diff(
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('privacy_policy', $id_policy, $name, ['label' => 'Privacy Policy']),
+                'changes' => \Tangerine365\lib\Audit\AuditLog::diff(
                     ['name' => $auditOldName, 'is_default' => $auditOldDefault],
                     ['name' => $name, 'is_default' => $is_default],
                     ['values' => ['is_default' => ['0' => 'No', '1' => 'Yes']]]
@@ -306,7 +306,7 @@ class PrivacypolicyAdmController extends AdmController
 
     public function assignTask()
     {
-        $id_policy = FormaLms\lib\Get::req('id', DOTY_INT, 0);
+        $id_policy = Tangerine365\lib\Get::req('id', DOTY_INT, 0);
         if ($id_policy <= 0) {
             //...
         }
@@ -335,9 +335,9 @@ class PrivacypolicyAdmController extends AdmController
 
     public function assign_actionTask()
     {
-        $id_policy = FormaLms\lib\Get::req('id_policy', DOTY_INT, 0);
-        $selection = FormaLms\lib\Get::req('selection', DOTY_STRING, '');
-        $old_selection = FormaLms\lib\Get::req('old_selection', DOTY_STRING, '');
+        $id_policy = Tangerine365\lib\Get::req('id_policy', DOTY_INT, 0);
+        $selection = Tangerine365\lib\Get::req('selection', DOTY_STRING, '');
+        $old_selection = Tangerine365\lib\Get::req('old_selection', DOTY_STRING, '');
 
         $output = [];
 
@@ -352,11 +352,11 @@ class PrivacypolicyAdmController extends AdmController
                 $res = $this->model->setOrgchartAssignment($id_policy, $list);
                 $output['success'] = $res ? true : false;
                 if ($res) {
-                    \FormaLms\lib\Audit\AuditLog::record('Privacy Policy Assignment', [
+                    \Tangerine365\lib\Audit\AuditLog::record('Privacy Policy Assignment', [
                         'summary' => 'Privacy policy assigned to organization chart nodes',
                         'event_type' => 'privacy_policy.updated',
                         'category' => 'settings',
-                        'resource' => \FormaLms\lib\Audit\AuditLog::resource('privacy_policy', $id_policy, $this->model->getPolicyName($id_policy), ['label' => 'Privacy Policy']),
+                        'resource' => \Tangerine365\lib\Audit\AuditLog::resource('privacy_policy', $id_policy, $this->model->getPolicyName($id_policy), ['label' => 'Privacy Policy']),
                         'context' => ['Org Chart Nodes' => implode(', ', $list)],
                     ]);
                 }
@@ -366,11 +366,11 @@ class PrivacypolicyAdmController extends AdmController
             // error in case the (new) selection is empty:
             $res = $this->model->resetOrgchartAssignment($id_policy, $list);
             $output['success'] = true;
-            \FormaLms\lib\Audit\AuditLog::record('Privacy Policy Assignment', [
+            \Tangerine365\lib\Audit\AuditLog::record('Privacy Policy Assignment', [
                 'summary' => 'Privacy policy unassigned from organization chart nodes',
                 'event_type' => 'privacy_policy.updated',
                 'category' => 'settings',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('privacy_policy', $id_policy, $this->model->getPolicyName($id_policy), ['label' => 'Privacy Policy']),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('privacy_policy', $id_policy, $this->model->getPolicyName($id_policy), ['label' => 'Privacy Policy']),
                 'context' => ['Previous Org Chart Nodes' => $old_selection],
             ]);
         }

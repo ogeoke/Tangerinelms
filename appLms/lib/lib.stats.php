@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * Display a progress bar with
@@ -311,12 +311,12 @@ function saveTrackStatusChange($idUser, $idCourse, $status)
 
     if ($prev_status != $status && $status == _CUS_END) {
         // the user completed the course (by tracking, end object, classroom attendance or a manual status change)
-        \FormaLms\lib\Audit\AuditLog::record('Course Completion', [
+        \Tangerine365\lib\Audit\AuditLog::record('Course Completion', [
             'summary' => 'User completed the course',
             'event_type' => 'enrollment.completed',
             'category' => 'enrollment',
-            'resource' => \FormaLms\lib\Audit\AuditLog::course((int) $idCourse),
-            'related' => [\FormaLms\lib\Audit\AuditLog::user((int) $idUser)],
+            'resource' => \Tangerine365\lib\Audit\AuditLog::course((int) $idCourse),
+            'related' => [\Tangerine365\lib\Audit\AuditLog::user((int) $idUser)],
             'related_label' => 'User',
             'context' => ['Previous status' => $prev_status],
         ]);
@@ -325,8 +325,8 @@ function saveTrackStatusChange($idUser, $idCourse, $status)
         require_once _lms_ . '/lib/lib.course.php';
         require_once _base_ . '/lib/lib.eventmanager.php';
 
-        $cd = new FormaCourse($idCourse);
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $cd = new Tangerine365Course($idCourse);
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $teachers = Man_Course::getIdUserOfLevel($idCourse, '6');
 
         $array_subst = [

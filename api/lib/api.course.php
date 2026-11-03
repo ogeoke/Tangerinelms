@@ -11,22 +11,22 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-use FormaLms\lib\Encryption\SSLEncryption;
+use Tangerine365\lib\Encryption\SSLEncryption;
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once _base_ . '/api/lib/lib.api.php';
-require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.course.php');
+require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.course.php');
 
-require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.certificate.php');
-require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.manmenu.php');
-require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.upload.php');
-require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.subscribe.php');
-require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.date.php');
-require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.edition.php');
-require_once \FormaLms\lib\Forma::inc(_adm_ . '/lib/lib.field.php');
-require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.eventmanager.php');
-require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/category/class.categorytree.php');
+require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.certificate.php');
+require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.manmenu.php');
+require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.upload.php');
+require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.subscribe.php');
+require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.date.php');
+require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.edition.php');
+require_once \Tangerine365\lib\Tangerine365::inc(_adm_ . '/lib/lib.field.php');
+require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.eventmanager.php');
+require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/category/class.categorytree.php');
 
 require_once _base_ . '/appLms/admin/models/CourseAlms.php';
 
@@ -37,11 +37,11 @@ class Course_API extends API
      */
     private function auditApi($action, $summary, $eventType, $category, array $resource, $ok = true, array $related = [], array $context = [], array $changes = [])
     {
-        \FormaLms\lib\Audit\AuditLog::record($action, [
+        \Tangerine365\lib\Audit\AuditLog::record($action, [
             'summary' => $ok ? $summary : $summary . ' (operation failed)',
             'event_type' => $eventType,
             'category' => $category,
-            'result' => $ok ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
+            'result' => $ok ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
             'resource' => $resource,
             'related' => $related,
             'context' => ['Source' => 'REST API'] + $context,
@@ -237,7 +237,7 @@ class Course_API extends API
                 $classroom_man = new DateManager();
                 $course_dates = $classroom_man->getCourseDate($course_info['idCourse']);
 
-                require_once \FormaLms\lib\Forma::include(_adm_ . '/lib/', 'lib.customfield.php');
+                require_once \Tangerine365\lib\Tangerine365::include(_adm_ . '/lib/', 'lib.customfield.php');
                 $courseCustomFields = [];
                 $fman = new CustomFieldList();
                 $fman->setFieldArea('COURSE_CLASSROOM');
@@ -302,7 +302,7 @@ class Course_API extends API
                 'sub_end_date' => $course_info['sub_end_date'],
                 'date_begin' => $course_info['date_begin'],
                 'date_end' => $course_info['date_end'],
-                'course_link' => FormaLms\lib\Get::site_url() . _folder_lms_ . "/index.php?modname=course&op=aula&idCourse={$course_info['idCourse']}",
+                'course_link' => Tangerine365\lib\Get::site_url() . _folder_lms_ . "/index.php?modname=course&op=aula&idCourse={$course_info['idCourse']}",
                 'img_course' => $course_image,
                 'category_id' => $course_info['idCategory'],
                 'category' => $category,
@@ -402,7 +402,7 @@ class Course_API extends API
             return false;
             // return array('success'=>true, 'debug'=>print_r($params, true));
         } elseif (empty($courseId) && !empty($course_code)) { // grab course info by code:
-            $db = \FormaLms\db\DbConn::getInstance();
+            $db = \Tangerine365\db\DbConn::getInstance();
             $qtxt = "SELECT * FROM %lms_course
 					WHERE code='" . $course_code . "'
 					LIMIT 1";
@@ -436,7 +436,7 @@ class Course_API extends API
                 'sub_end_date' => $course_info['sub_date_end'],
                 'date_begin' => $course_info['date_begin'],
                 'date_end' => $course_info['date_end'],
-                'course_link' => FormaLms\lib\Get::site_url() . _folder_lms_ . '/index.php?modname=course&amp;op=aula&amp;idCourse=' . $course['idCourse'],
+                'course_link' => Tangerine365\lib\Get::site_url() . _folder_lms_ . '/index.php?modname=course&amp;op=aula&amp;idCourse=' . $course['idCourse'],
             ];
         }
 
@@ -458,7 +458,7 @@ class Course_API extends API
             return false;
             // return array('success'=>true, 'debug'=>print_r($params, true));
         } elseif (empty($courseId) && !empty($course_code)) { // grab course info by code:
-            $db = \FormaLms\db\DbConn::getInstance();
+            $db = \Tangerine365\db\DbConn::getInstance();
             $qtxt = "SELECT * FROM %lms_course
 					WHERE code='" . $course_code . "'
 					LIMIT 1";
@@ -495,7 +495,7 @@ class Course_API extends API
                 'date_end' => $course_info['date_end'],
                 'num_day' => $course_info['num_day'],
                 'classroom' => $course_info['classroom'],
-                'course_link' => FormaLms\lib\Get::site_url() . _folder_lms_ . '/index.php?modname=course&amp;op=aula&amp;idCourse=' . $course['idCourse'],
+                'course_link' => Tangerine365\lib\Get::site_url() . _folder_lms_ . '/index.php?modname=course&amp;op=aula&amp;idCourse=' . $course['idCourse'],
             ];
         }
 
@@ -654,9 +654,9 @@ class Course_API extends API
             $sendMailToUser = true;
         }
 
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $course_man = new Man_Course();
-        $db = \FormaLms\db\DbConn::getInstance();
+        $db = \Tangerine365\db\DbConn::getInstance();
 
         $user_data = $this->aclManager->getUser($user_id, false);
 
@@ -696,10 +696,10 @@ class Course_API extends API
         // --------------- add user: -----------------------------------
 
         $model = new SubscriptionAlms($courseId, $edition_id, $classroom_id);
-        $formaCourse = new FormaCourse($courseId);
+        $formaCourse = new Tangerine365Course($courseId);
         $level_idst = $formaCourse->getCourseLevel($courseId);
         if (count($level_idst) == 0 || $level_idst[1] == '') {
-            $level_idst = FormaCourse::createCourseLevel($courseId);
+            $level_idst = Tangerine365Course::createCourseLevel($courseId);
         }
         $waiting = 0;
 
@@ -718,7 +718,7 @@ class Course_API extends API
         $acl_man->addToGroup($level_idst[$user_level], $user_id);
 
         $subscribe_ok = $model->subscribeUser($user_id, $user_level, $waiting, false, false);
-        $this->auditApi('Subscribe User to a course', $waiting ? 'User enrollment requested (waiting approval)' : 'User enrolled in course', 'enrollment.created', 'enrollment', \FormaLms\lib\Audit\AuditLog::course($courseId, is_array($cinfo) ? $cinfo : []), (bool) $subscribe_ok, [\FormaLms\lib\Audit\AuditLog::user((int) $user_id, $user_data ?: null)], array_filter(['Edition ID' => $edition_id, 'Classroom Date ID' => $classroom_id, 'Waiting approval' => $waiting ? 'Yes' : '']));
+        $this->auditApi('Subscribe User to a course', $waiting ? 'User enrollment requested (waiting approval)' : 'User enrolled in course', 'enrollment.created', 'enrollment', \Tangerine365\lib\Audit\AuditLog::course($courseId, is_array($cinfo) ? $cinfo : []), (bool) $subscribe_ok, [\Tangerine365\lib\Audit\AuditLog::user((int) $user_id, $user_data ?: null)], array_filter(['Edition ID' => $edition_id, 'Classroom Date ID' => $classroom_id, 'Waiting approval' => $waiting ? 'Yes' : '']));
 
         if (!$subscribe_ok) {
             $acl_man->removeFromGroup($level_idst[$user_level], $user_id);
@@ -751,8 +751,8 @@ class Course_API extends API
             }
 
             $array_subst = [
-                '[url]' => FormaLms\lib\Get::site_url(),
-                '[dynamic_link]' => getCurrentDomain($reg_code) ?: FormaLms\lib\Get::site_url(),
+                '[url]' => Tangerine365\lib\Get::site_url(),
+                '[dynamic_link]' => getCurrentDomain($reg_code) ?: Tangerine365\lib\Get::site_url(),
                 '[course]' => $course_info['name'],
             ];
 
@@ -763,7 +763,7 @@ class Course_API extends API
             $recipients = [$user_id];
 
             if ($course_info['sendCalendar']) {
-                $uinfo = \FormaLms\lib\Forma::getAclManager()->getUser($user_id, false);
+                $uinfo = \Tangerine365\lib\Tangerine365::getAclManager()->getUser($user_id, false);
                 $calendar = CalendarManager::getCalendarDataContainerForDateDays((int)$courseId, (int)$classroom_id, (int)$uinfo[ACL_INFO_IDST]);
                 $msg_composer->setAttachments([$calendar->getFile()]);
             }
@@ -799,9 +799,9 @@ class Course_API extends API
         $user_level = $this->getUserLevelId(isset($params['user_level']) ? $params['user_level'] : false);
         $user_status = $this->getUserStatusId(isset($params['user_status']) ? $params['user_status'] : false);
 
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $course_man = new Man_Course();
-        $db = \FormaLms\db\DbConn::getInstance();
+        $db = \Tangerine365\db\DbConn::getInstance();
 
         $course_info = false;
         $edition_info = false;
@@ -825,10 +825,10 @@ class Course_API extends API
         // --------------- update user subscription: ------------------------
 
         $model = new SubscriptionAlms($courseId, $edition_id, $classroom_id);
-        $formaCourse = new FormaCourse($courseId);
+        $formaCourse = new Tangerine365Course($courseId);
         $level_idst = $formaCourse->getCourseLevel($courseId);
         if (count($level_idst) == 0 || $level_idst[1] == '') {
-            $level_idst = FormaCourse::createCourseLevel($courseId);
+            $level_idst = Tangerine365Course::createCourseLevel($courseId);
         }
 
         $update_ok = true;
@@ -841,7 +841,7 @@ class Course_API extends API
                 $acl_man->removeFromGroup($level_idst[$old_level], $user_id);
                 $acl_man->addToGroup($level_idst[$user_level], $user_id);
                 $ok = $model->updateUserLevel($user_id, $user_level);
-                $this->auditApi('Enrollment Level Change', 'Enrollment updated', 'enrollment.level_changed', 'enrollment', \FormaLms\lib\Audit\AuditLog::course($courseId), (bool) $ok, [\FormaLms\lib\Audit\AuditLog::user((int) $user_id)], array_filter(['Edition ID' => $edition_id, 'Classroom Date ID' => $classroom_id]), ['level' => ['label' => 'Level', 'old' => (string) $old_level, 'new' => (string) $user_level]]);
+                $this->auditApi('Enrollment Level Change', 'Enrollment updated', 'enrollment.level_changed', 'enrollment', \Tangerine365\lib\Audit\AuditLog::course($courseId), (bool) $ok, [\Tangerine365\lib\Audit\AuditLog::user((int) $user_id)], array_filter(['Edition ID' => $edition_id, 'Classroom Date ID' => $classroom_id]), ['level' => ['label' => 'Level', 'old' => (string) $old_level, 'new' => (string) $user_level]]);
                 if (!$ok) {
                     $update_ok = false;
                 }
@@ -853,7 +853,7 @@ class Course_API extends API
         if (!empty($user_status)) {
             if (isset($status_arr[$user_status])) {
                 $auditStatusOk = $model->updateUserStatus($user_id, $user_status);
-                $this->auditApi('Enrollment Status Change', 'Enrollment updated', 'enrollment.status_changed', 'enrollment', \FormaLms\lib\Audit\AuditLog::course($courseId), (bool) $auditStatusOk, [\FormaLms\lib\Audit\AuditLog::user((int) $user_id)], array_filter(['Edition ID' => $edition_id, 'Classroom Date ID' => $classroom_id]), ['status' => ['label' => 'Status', 'old' => '', 'new' => (string) $status_arr[$user_status]]]);
+                $this->auditApi('Enrollment Status Change', 'Enrollment updated', 'enrollment.status_changed', 'enrollment', \Tangerine365\lib\Audit\AuditLog::course($courseId), (bool) $auditStatusOk, [\Tangerine365\lib\Audit\AuditLog::user((int) $user_id)], array_filter(['Edition ID' => $edition_id, 'Classroom Date ID' => $classroom_id]), ['status' => ['label' => 'Status', 'old' => '', 'new' => (string) $status_arr[$user_status]]]);
                 if ($auditStatusOk) {
                     // SET EDIT STATUS SUBSCRIPTION EVENT
                     // $event = new \appCore\Events\Core\Courses\CourseSubscriptionEditStatusEvent();
@@ -861,7 +861,7 @@ class Course_API extends API
                     // $user = $userModel->getProfileData($user_id);
 
                     // require_once(_lms_ . '/lib/lib.course.php');
-                    // $formaCourse = new FormaCourse($course_id);
+                    // $formaCourse = new Tangerine365Course($course_id);
 
                     // $event->setUser($user);
                     // $event->setStatus(['id' => $user_status, 'name' => $status_arr[$user_status]]);
@@ -907,9 +907,9 @@ class Course_API extends API
         $user_level = $this->getUserLevelId(isset($params['user_level']) ? $params['user_level'] : false);
         $user_status = $this->getUserStatusId(isset($params['user_status']) ? $params['user_status'] : false);
 
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $course_man = new Man_Course();
-        $db = \FormaLms\db\DbConn::getInstance();
+        $db = \Tangerine365\db\DbConn::getInstance();
 
         $course_info = false;
         $edition_info = false;
@@ -933,13 +933,13 @@ class Course_API extends API
         // --------------- delete user subscription: ------------------------
 
         $model = new SubscriptionAlms($courseId, $edition_id, $classroom_id);
-        $formaCourse = new FormaCourse($courseId);
+        $formaCourse = new Tangerine365Course($courseId);
         $level_idst = $formaCourse->getCourseLevel($courseId);
 
         $old_level = $model->getUserLevel($user_id);
 
         $delete_ok = $model->delUser($user_id);
-        $this->auditApi('Unsubscribe User from a course', 'User unenrolled from course', 'enrollment.deleted', 'enrollment', \FormaLms\lib\Audit\AuditLog::course($courseId), (bool) $delete_ok, [\FormaLms\lib\Audit\AuditLog::user((int) $user_id)], array_filter(['Edition ID' => $edition_id, 'Classroom Date ID' => $classroom_id]));
+        $this->auditApi('Unsubscribe User from a course', 'User unenrolled from course', 'enrollment.deleted', 'enrollment', \Tangerine365\lib\Audit\AuditLog::course($courseId), (bool) $delete_ok, [\Tangerine365\lib\Audit\AuditLog::user((int) $user_id)], array_filter(['Edition ID' => $edition_id, 'Classroom Date ID' => $classroom_id]));
 
         if ($delete_ok) {
             if (empty($edition_id) && empty($classroom_id)) {
@@ -1071,7 +1071,7 @@ class Course_API extends API
 
         $code = strtoupper($subscription_code);
 
-        $registration_code_type = FormaLms\lib\Get::sett('registration_code_type', '0');
+        $registration_code_type = Tangerine365\lib\Get::sett('registration_code_type', '0');
 
         $course_registration_result = false;
         require_once _adm_ . '/lib/lib.code.php';
@@ -1103,7 +1103,7 @@ class Course_API extends API
                     $auditSubscribed = $subscribe->subscribeUser($userId, $id_course, '3');
 
                     $course_info = Man_Course::getCourseInfo($id_course);
-                    $this->auditApi('Subscribe User to a course', 'User enrolled in course with registration code', 'enrollment.created', 'enrollment', \FormaLms\lib\Audit\AuditLog::course((int) $id_course, is_array($course_info) ? $course_info : []), (bool) $auditSubscribed, [\FormaLms\lib\Audit\AuditLog::user((int) $userId)], ['Method' => 'Registration code']);
+                    $this->auditApi('Subscribe User to a course', 'User enrolled in course with registration code', 'enrollment.created', 'enrollment', \Tangerine365\lib\Audit\AuditLog::course((int) $id_course, is_array($course_info) ? $course_info : []), (bool) $auditSubscribed, [\Tangerine365\lib\Audit\AuditLog::user((int) $userId)], ['Method' => 'Registration code']);
 
                     $array_course_name[$counter] = $course_info['name'];
 
@@ -1168,7 +1168,7 @@ class Course_API extends API
             $id_course = (int)$params['course_id'];
         }
 
-        $db = \FormaLms\db\DbConn::getInstance();
+        $db = \Tangerine365\db\DbConn::getInstance();
         $qtxt = "SELECT idst, firstname, lastname  FROM core_user
 				WHERE userid='/" . $username . "' ";
         $q = $db->query($qtxt);
@@ -1197,8 +1197,8 @@ class Course_API extends API
                 'course_code' => $row['code'],
                 'course_name' => $row['name'],
                 'date_generate' => $row['on_date'],
-                'cert_file' => FormaLms\lib\Get::site_url() . 'api/user/downloadCertificate/' . (SSLEncryption::encrpytDownloadUrl($row['cert_file'])),
-                //     'cert_file' => FormaLms\lib\Get::site_url() . 'files/appLms/certificate/' . $row['cert_file'],
+                'cert_file' => Tangerine365\lib\Get::site_url() . 'api/user/downloadCertificate/' . (SSLEncryption::encrpytDownloadUrl($row['cert_file'])),
+                //     'cert_file' => Tangerine365\lib\Get::site_url() . 'files/appLms/certificate/' . $row['cert_file'],
             ];
         }
 
@@ -1231,7 +1231,7 @@ class Course_API extends API
             $username = $params['username'];
         }
 
-        $db = \FormaLms\db\DbConn::getInstance();
+        $db = \Tangerine365\db\DbConn::getInstance();
         $qtxt = 'SELECT idCourse, code, name, box_description  FROM learning_course
 				WHERE idCourse=' . (int)$id_course;
         $q = $db->query($qtxt);
@@ -1273,7 +1273,7 @@ class Course_API extends API
                 'userid' => $row['userid'],
                 'date_generate' => $row['on_date'],
 
-                'cert_file' => FormaLms\lib\Get::site_url() . 'api/user/downloadCertificate/' . (SSLEncryption::encrpytDownloadUrl($row['cert_file'])),
+                'cert_file' => Tangerine365\lib\Get::site_url() . 'api/user/downloadCertificate/' . (SSLEncryption::encrpytDownloadUrl($row['cert_file'])),
 
                 'custom_fields' => $fields,
             ];
@@ -1312,7 +1312,7 @@ class Course_API extends API
 
     private function getInfoCourseAdd()
     {
-        $db = \FormaLms\db\DbConn::getInstance();
+        $db = \Tangerine365\db\DbConn::getInstance();
         $qtxt = 'SELECT max(idCourse) as max_id  FROM learning_course ';
         $q = $db->query($qtxt);
         $course_info = $db->fetch_assoc($q);
@@ -1466,7 +1466,7 @@ class Course_API extends API
 
     private function getMaxDateDay($idDate)
     {
-        $db = \FormaLms\db\DbConn::getInstance();
+        $db = \Tangerine365\db\DbConn::getInstance();
         $query = 'select max(id_day) as max_id FROM learning_course_date_day '
             . ' WHERE    ID_DATE = ' . $idDate . ' AND deleted = 0';
         $q = $db->query($query);
@@ -2007,7 +2007,7 @@ class Course_API extends API
 
         if (!empty($info)) {
             $res = $this->_delCourse($courseId);
-            $this->auditApi('Course Deletion', 'Course deleted', 'course.deleted', 'course', \FormaLms\lib\Audit\AuditLog::course($courseId, is_array($info) ? $info : []), (bool) $res, [], ['Course Type' => $info['course_type'] ?? '']);
+            $this->auditApi('Course Deletion', 'Course deleted', 'course.deleted', 'course', \Tangerine365\lib\Audit\AuditLog::course($courseId, is_array($info) ? $info : []), (bool) $res, [], ['Course Type' => $info['course_type'] ?? '']);
         }
 
         if ($res) {
@@ -2033,7 +2033,7 @@ class Course_API extends API
 
         $course_man = new Man_Course();
 
-        $course = new FormaCourse($id_course);
+        $course = new Tangerine365Course($id_course);
         if (!$course->getAllInfo()) {
             return false;
         }
@@ -2044,11 +2044,11 @@ class Course_API extends API
 
         $levels = &$course_man->getCourseIdstGroupLevel($id_course);
         foreach ($levels as $lv => $idst) {
-            \FormaLms\lib\Forma::getAclManager()->deleteGroup($idst);
+            \Tangerine365\lib\Tangerine365::getAclManager()->deleteGroup($idst);
         }
 
         $alluser = getIDGroupAlluser($id_course);
-        \FormaLms\lib\Forma::getAclManager()->deleteGroup($alluser);
+        \Tangerine365\lib\Tangerine365::getAclManager()->deleteGroup($alluser);
         $course_man->removeCourseRole($id_course);
         $course_man->removeCourseMenu($id_course);
 
@@ -2066,7 +2066,7 @@ class Course_API extends API
         $qres = sql_query($query_course);
         list($file_sponsor, $file_logo, $file_material, $file_othermaterial, $file_demo, $course_type, $course_edition) = sql_fetch_row($qres);
 
-        $path = '/appLms/' . FormaLms\lib\Get::sett('pathcourse');
+        $path = '/appLms/' . Tangerine365\lib\Get::sett('pathcourse');
         if (substr($path, -1) != '/' && substr($path, -1) != '\\') {
             $path .= '/';
         }
@@ -2421,12 +2421,12 @@ class Course_API extends API
 
     public function authenticateUserById($idUser)
     {
-        $user_manager = new FormaACLManager();
+        $user_manager = new Tangerine365ACLManager();
         $user_info = $user_manager->getUser($idUser, false);
 
         if ($user_info != false) {
             $username = $user_info[ACL_INFO_USERID];
-            $du = new \FormaLms\lib\FormaUser($username, $prefix);
+            $du = new \Tangerine365\lib\Tangerine365User($username, $prefix);
             $this->session->set('last_enter', $user_info[ACL_INFO_LASTENTER]);
             $du->setLastEnter(date('Y-m-d H:i:s'));
             $du->touchActivity(true);
@@ -2662,7 +2662,7 @@ class Course_API extends API
         $idUsers = $params['id_user'] ? $params['id_user'] : $params['id_users'];
 
         // recupera TRACK della risposta del test
-        $db = \FormaLms\db\DbConn::getInstance();
+        $db = \Tangerine365\db\DbConn::getInstance();
         $qtxt = 'SELECT lt.idTrack, lt.idTest, lt.date_end_attempt, lt.idUser, lo.idCourse
                 FROM learning_testtrack lt
                 JOIN learning_organization lo ON lo.idOrg = lt.idReference
@@ -2728,7 +2728,7 @@ class Course_API extends API
             $courseResponse['sub_end_date'] = $courseNodeInfo['sub_end_date'];
             $courseResponse['date_begin'] = $courseNodeInfo['date_begin'];
             $courseResponse['date_end'] = $courseNodeInfo['date_end'];
-            $courseResponse['course_link'] = FormaLms\lib\Get::site_url() . _folder_lms_ . "/index.php?modname=course&op=aula&idCourse={$courseNodeInfo['idCourse']}";
+            $courseResponse['course_link'] = Tangerine365\lib\Get::site_url() . _folder_lms_ . "/index.php?modname=course&op=aula&idCourse={$courseNodeInfo['idCourse']}";
 
             $courseImage = $courseNodeInfo['img_course'] ?? '';
             $course_image = getCourseImage($courseImage);
@@ -2768,7 +2768,7 @@ class Course_API extends API
 
     private function getTrackAnswer($idTrack, $idQuest)
     {
-        $db = \FormaLms\db\DbConn::getInstance();
+        $db = \Tangerine365\db\DbConn::getInstance();
         $sql = 'select idAnswer, more_info from learning_testtrack_answer where idTrack=' . $idTrack . ' and idQuest=' . $idQuest;
 
         $result = $db->query($sql);
@@ -2786,7 +2786,7 @@ class Course_API extends API
 
     public function getAnswerQuest($idQuest, $idAnsw)
     {
-        $db = \FormaLms\db\DbConn::getInstance();
+        $db = \Tangerine365\db\DbConn::getInstance();
         $out = [];
         $q_ans = 'select idAnswer, sequence, is_correct, answer, score_correct, score_incorrect from learning_testquestanswer where idQuest=' . $idQuest . ' order by sequence';
 
@@ -2912,17 +2912,17 @@ class Course_API extends API
 
             // find all the group created for this menu custom for permission management
             foreach ($levels as $lv => $name_level) {
-                $group_info = \FormaLms\lib\Forma::getAclManager()->getGroup(false, '/lms/course/' . $id_course . '/subscribed/' . $lv);
+                $group_info = \Tangerine365\lib\Tangerine365::getAclManager()->getGroup(false, '/lms/course/' . $id_course . '/subscribed/' . $lv);
                 $map[$lv] = $group_info[ACL_INFO_IDST];
             }
 
             return $map;
         }
 
-        $formaCourse = new FormaCourse($id_dupcourse);
+        $formaCourse = new Tangerine365Course($id_dupcourse);
         $subscribe_man = new CourseSubscribe_Manager();
 
-        $group_idst = FormaCourse::createCourseLevel($new_course_dup);
+        $group_idst = Tangerine365Course::createCourseLevel($new_course_dup);
         $group_of_from = $formaCourse->getCourseLevel($id_dupcourse);
         $perm_form = createPermForDuplicatedCourse($group_of_from, $new_course_dup, $id_dupcourse);
         $levels = $subscribe_man->getUserLevel();
@@ -2930,7 +2930,7 @@ class Course_API extends API
         foreach ($levels as $lv => $name_level) {
             foreach ($perm_form[$lv] as $idrole => $v) {
                 if ($group_idst[$lv] != 0 && $idrole != 0) {
-                    \FormaLms\lib\Forma::getAclManager()->addToRole($idrole, $group_idst[$lv]);
+                    \Tangerine365\lib\Tangerine365::getAclManager()->addToRole($idrole, $group_idst[$lv]);
                 }
             }
         }
@@ -2953,7 +2953,7 @@ class Course_API extends API
             }
         }
 
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/organization/orglib.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/organization/orglib.php');
         require_once _lms_ . '/lib/lib.param.php';
         require_once _lms_ . '/class.module/track.object.php';
         require_once _lms_ . '/class.module/learning.object.php';
@@ -3169,7 +3169,7 @@ class Course_API extends API
 
     public function addAssociationAggregateCertificates($params)
     {
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.aggregated_certificate.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.aggregated_certificate.php');
         $response = [];
         $response['success'] = true;
 
@@ -3806,17 +3806,17 @@ class Course_API extends API
             $ok = is_array($response) && !empty($response['success']) && $response['success'] !== 'false';
             $courseId = (int) ($params['course_id'] ?? $params['idCourse'] ?? 0);
             $idDate = (int) ($params['id_date'] ?? $params['classroom_id'] ?? 0);
-            $course = $courseId > 0 ? \FormaLms\lib\Audit\AuditLog::course($courseId) : \FormaLms\lib\Audit\AuditLog::resource('course', null, null);
+            $course = $courseId > 0 ? \Tangerine365\lib\Audit\AuditLog::course($courseId) : \Tangerine365\lib\Audit\AuditLog::resource('course', null, null);
 
             switch ($key) {
                 case 'addcategory':
-                    $this->auditApi('Category Creation', 'Course category created', 'course_category.created', 'course', \FormaLms\lib\Audit\AuditLog::resource('course_category', $response['category_id'] ?? null, $params['name'] ?? null, ['label' => 'Category']), $ok, [], ['Parent Category ID' => $params['category_id'] ?? 0]);
+                    $this->auditApi('Category Creation', 'Course category created', 'course_category.created', 'course', \Tangerine365\lib\Audit\AuditLog::resource('course_category', $response['category_id'] ?? null, $params['name'] ?? null, ['label' => 'Category']), $ok, [], ['Parent Category ID' => $params['category_id'] ?? 0]);
                     break;
                 case 'updatecategory':
-                    $this->auditApi('Category Info Edit', 'Course category updated', 'course_category.updated', 'course', \FormaLms\lib\Audit\AuditLog::resource('course_category', $params['idCategory'] ?? null, $params['name'] ?? null, ['label' => 'Category']), $ok, [], [], ['name' => ['label' => 'Name', 'old' => '', 'new' => (string) ($params['name'] ?? '')]]);
+                    $this->auditApi('Category Info Edit', 'Course category updated', 'course_category.updated', 'course', \Tangerine365\lib\Audit\AuditLog::resource('course_category', $params['idCategory'] ?? null, $params['name'] ?? null, ['label' => 'Category']), $ok, [], [], ['name' => ['label' => 'Name', 'old' => '', 'new' => (string) ($params['name'] ?? '')]]);
                     break;
                 case 'copycourse':
-                    $this->auditApi('Course Duplication', 'Course duplicated', 'course.duplicated', 'course', \FormaLms\lib\Audit\AuditLog::course((int) ($response['new_course_id'] ?? 0), ['name' => $response['new_course_name'] ?? null]), $ok, [\FormaLms\lib\Audit\AuditLog::resource('course', $courseId, null, ['label' => 'Source Course'])], []);
+                    $this->auditApi('Course Duplication', 'Course duplicated', 'course.duplicated', 'course', \Tangerine365\lib\Audit\AuditLog::course((int) ($response['new_course_id'] ?? 0), ['name' => $response['new_course_name'] ?? null]), $ok, [\Tangerine365\lib\Audit\AuditLog::resource('course', $courseId, null, ['label' => 'Source Course'])], []);
                     break;
                 case 'addclassroom':
                     $this->auditApi('Classroom Date Creation', 'Classroom date created', 'classroom_date.created', 'course', $course, $ok, [], array_filter(['Classroom Date ID' => $response['id_date'] ?? '', 'Date Code' => $params['classroom_code'] ?? '', 'Date Name' => $params['classroom_name'] ?? '']));
@@ -3833,7 +3833,7 @@ class Course_API extends API
                     $this->auditApi('Classroom Date Schedule Edit', 'Classroom date days updated', 'classroom_date.schedule_updated', 'course', $course, $ok, [], array_filter(['Classroom Date ID' => $idDate, 'Operation' => $key]));
                     break;
                 case 'assignaggregatecertificateusers':
-                    $this->auditApi('Aggregated Certificate User Assignment', 'Users assigned to aggregated certificate association', 'certificate.aggregated_users_assigned', 'certificate', \FormaLms\lib\Audit\AuditLog::resource('certificate_association', $params['association_id'] ?? null, null, ['label' => 'Association']), $ok, [], ['Users' => count(array_filter(explode(',', (string) ($params['users'] ?? '')))), 'Courses' => count(array_filter(explode(',', (string) ($params['courses'] ?? ''))))]);
+                    $this->auditApi('Aggregated Certificate User Assignment', 'Users assigned to aggregated certificate association', 'certificate.aggregated_users_assigned', 'certificate', \Tangerine365\lib\Audit\AuditLog::resource('certificate_association', $params['association_id'] ?? null, null, ['label' => 'Association']), $ok, [], ['Users' => count(array_filter(explode(',', (string) ($params['users'] ?? '')))), 'Courses' => count(array_filter(explode(',', (string) ($params['courses'] ?? ''))))]);
                     break;
                 case 'addcertificates':
                     $this->auditApi('Course Certificate Assignment', 'Certificates assigned to course', 'certificate.assigned', 'certificate', $course, $ok);
@@ -3894,7 +3894,7 @@ class Course_API extends API
                 $userCourses = $this->getUserCourses((int)$idst);
             }
             while ($course = sql_fetch_assoc($res)) {
-                $course['course_link'] = FormaLms\lib\Get::site_url() . _folder_lms_ . "/index.php?modname=course&op=aula&idCourse={$course['idCourse']}";
+                $course['course_link'] = Tangerine365\lib\Get::site_url() . _folder_lms_ . "/index.php?modname=course&op=aula&idCourse={$course['idCourse']}";
 
                 $courseImage = $course['img_course'] ?? '';
                 $course_image = getCourseImage($courseImage);

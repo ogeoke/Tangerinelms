@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-define('_INSTALLER_TITLE', 'forma.lms - Instalação');
+define('_INSTALLER_TITLE', 'Tangerine365 - Instalação');
 define('_NEXT', 'Passo seguinte');
 define('_BACK', 'Voltar');
 define('_LOADING', 'Carregar');
@@ -19,22 +19,7 @@ define('_TRY_AGAIN', 'Tentar novamente');
 //--------------------------------------
 define('_TITLE_STEP1', 'Passo 1: Seleccionar Idioma');
 define('_LANGUAGE', 'Idioma');
-define('_INSTALLER_INTRO_TEXT', 'formalms.org é uma companhia que desenvolveu uma plataforma e-learning open-source chamada forma.lms  adequada para oraganizações complexas, mercados corporativos, governo e saúde.
-	<p><b>Principais Características</b></p>
-	<ul>
-		<li>Suporte Scorm 1.2 e 2004</li>
-		<li>Configurável para atender vários modelos de formação (auto-formação, ensino homogéneo, aprendizagem colaborativa, aprendizagem social)</li>
-		<li>Ferramenta de Autoria que permite gerir testes, Download de ficheiros de qualquer formato, páginas Web, Faq, Glossários, Coleccções Links</li>
-		<li>Características de Colaboração tais como <b>Forum</b>, <b>Wiki</b>, <b>Chat</b>, <b>gestão Projectos</b>, <b>Repositório</b></li>
-		<li>Gestão de Talento e Competências, análises de gaps e desenvolvimento pessoal plan</li>
-		<li>Geração e impressão de certificados Pdf</li>
-		<li>O suporte para interface de terceiros com software de gestão de recursos humanos (<b>SAP</b>, <b>Cezanne</b>, <b>Lotus Notes</b>, ...) e outras companhias de serviço (<b>LDAP</b>, <b>Active Directory</b>, <b>CRM</b>, <b>Erp</b> e outras soluções)</li>
-		<li>Características sociais tais como <b>Google Apps</b>, <b>Facebook</b>, <b>Twitter</b> e <b>Linkedin</b></li>
-		<li>Sistema totalmente customizável e relatórios de inteligência comercial</li>
-		<li>Características dedicadas de sub-administradores, área e caraterísticas de gestão</li>
-		<li>Suporte multi-idioma EPD(esquerda-para-direita) e DPE(direita-para-esquerda). 25 idiomas suportados</li>
-		<li>Suporta dispositivos móveis</li>
-	</ul>');
+define('_INSTALLER_INTRO_TEXT', 'Tangerine365 is a Learning Management System for companies, schools and public organisations. It manages courses, learning objects, classrooms, certificates and reports.');
 // ---------------------------------------
 define('_TITLE_STEP2', 'Passo 2: Informação');
 define('_SERVERINFO', 'Informação servidor');
@@ -59,7 +44,7 @@ define('_ALLOW_URL_INCLUDE', 'allow_url_include : ');
 define('_ON', 'ON ');
 define('_OFF', 'OFF ');
 
-define('_VERSION', 'Versão forma.lms');
+define('_VERSION', 'Versão Tangerine365');
 define('_START', 'Ínicio');
 define('_END', 'Final');
 // -----------------------------------------
@@ -128,7 +113,7 @@ define('_DOWNLOAD_CONFIG', 'Configuração Download');
 define('_CHECKED_DIRECTORIES', 'Alguns directórios onde os ficheiros estão guardados não existem ou não têm permissão correcta');
 define('_CHECKED_FILES', 'Certos ficheiros não têm permissão adequada');
 // -----------------------------------------
-define('_UPGRADER_TITLE', 'forma.lms - Actualizado');
+define('_UPGRADER_TITLE', 'Tangerine365 - Actualizado');
 define('_UPGRADE_CONFIG', 'Actualizar ficheiro config.php');
 define('_UPG_CONFIG_OK', 'Ficheiro config.php actualizado com sucesso');
 define('_UPG_CONFIG_NOT_CHANGED', 'Config.php already updated');

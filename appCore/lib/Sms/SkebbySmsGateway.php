@@ -11,8 +11,8 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-require_once \FormaLms\lib\Forma::inc(_adm_ . '/lib/Sms/SmsGatewayInterface.php');
-require_once \FormaLms\lib\Forma::inc(_adm_ . '/lib/Sms/SmsGatewayException.php');
+require_once \Tangerine365\lib\Tangerine365::inc(_adm_ . '/lib/Sms/SmsGatewayInterface.php');
+require_once \Tangerine365\lib\Tangerine365::inc(_adm_ . '/lib/Sms/SmsGatewayException.php');
 
 class SkebbySmsGateway implements SmsGatewayInterface
 {
@@ -34,8 +34,8 @@ class SkebbySmsGateway implements SmsGatewayInterface
     public function getCredit()
     {
         $credit_result = $this->skebbyGatewayGetCredit(
-            FormaLms\lib\Get::sett('sms_gateway_user'),
-            FormaLms\lib\Get::sett('sms_gateway_pass')
+            Tangerine365\lib\Get::sett('sms_gateway_user'),
+            Tangerine365\lib\Get::sett('sms_gateway_pass')
         );
 
         if ($credit_result['status'] == 'success') {
@@ -67,13 +67,13 @@ class SkebbySmsGateway implements SmsGatewayInterface
 
         // ------------- SMS Basic dispatch ----------------
         $result = $this->skebbyGatewaySendSMS(
-            FormaLms\lib\Get::sett('sms_gateway_user'),
-            FormaLms\lib\Get::sett('sms_gateway_pass'),
+            Tangerine365\lib\Get::sett('sms_gateway_user'),
+            Tangerine365\lib\Get::sett('sms_gateway_pass'),
             $recipients,
             $text,
             $type,
             '',
-            FormaLms\lib\Get::sett('sms_sent_from', ''),
+            Tangerine365\lib\Get::sett('sms_sent_from', ''),
             '',
             'UTF-8'
         );

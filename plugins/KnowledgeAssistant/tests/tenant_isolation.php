@@ -12,7 +12,7 @@
 
 namespace {
 
-define('IN_FORMA', true);
+define('IN_TANGERINE365', true);
 define('_base_', dirname(__DIR__, 3));
 define('_plugins_', _base_ . '/plugins');
 define('ADMIN_GROUP_GODADMIN', '/framework/level/godadmin');
@@ -112,13 +112,13 @@ function scalar(string $sql) { $r = sql_query($sql); $row = $r ? sql_fetch_assoc
 
 }
 
-namespace FormaLms\lib {
+namespace Tangerine365\lib {
     class Get
     {
         public static function cfg($name, $default = null) { return $name === 'db_type' ? $GLOBALS['env']['db_type'] : $default; }
         public static function sett($name, $default = null) { return $default; }
     }
-    class FormaUser
+    class Tangerine365User
     {
         private $idst;
         public function __construct(int $idst) { $this->idst = $idst; }
@@ -162,13 +162,13 @@ $GLOBALS['sql_errors'] = [];
 $host = getenv('KR_TEST_DB_HOST');
 $user = getenv('KR_TEST_DB_USER');
 $pass = getenv('KR_TEST_DB_PASS');
-$server = \FormaLms\db\DbConn::getConnection($type, $host, $user, $pass, null);
+$server = \Tangerine365\db\DbConn::getConnection($type, $host, $user, $pass, null);
 $GLOBALS['kadb'] = $server;
 sql_query(isMssql() ? "IF DB_ID('" . KA_TEST_DB . "') IS NOT NULL DROP DATABASE " . KA_TEST_DB : 'DROP DATABASE IF EXISTS ' . KA_TEST_DB);
 if (!sql_query('CREATE DATABASE ' . KA_TEST_DB)) {
     exit("Could not create the test database:\n" . implode("\n", $GLOBALS['sql_errors']) . "\n");
 }
-$GLOBALS['kadb'] = \FormaLms\db\DbConn::getConnection($type, $host, $user, $pass, KA_TEST_DB);
+$GLOBALS['kadb'] = \Tangerine365\db\DbConn::getConnection($type, $host, $user, $pass, KA_TEST_DB);
 
 try {
     // ---------------------------------------------------------------- schema: KR 1.2.0, KA 1.4.0 gaps table

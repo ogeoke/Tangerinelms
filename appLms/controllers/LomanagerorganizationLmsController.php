@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class LomanagerorganizationLmsController extends LomanagerLmsController
 {
@@ -63,7 +63,7 @@ class LomanagerorganizationLmsController extends LomanagerLmsController
     public static function formatLoData($loData)
     {
         $results = [];
-        $site_url = \FormaLms\lib\Get::site_url();
+        $site_url = \Tangerine365\lib\Get::site_url();
         foreach ($loData as $lo) {
             $type = $lo['typeId'];
             $id = $lo['id'];

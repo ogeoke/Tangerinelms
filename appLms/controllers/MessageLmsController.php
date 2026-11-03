@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once _base_ . '/lib/lib.urlmanager.php';
 
@@ -22,9 +22,9 @@ if (!defined('IN_LMS')) {
     define('IN_LMS', true);
 }
 
-define('_PATH_MESSAGE', '/appLms/' . FormaLms\lib\Get::sett('pathmessage'));
-define('_MESSAGE_VISU_ITEM', FormaLms\lib\Get::sett('visuItem'));
-define('_MESSAGE_PL_URL', FormaLms\lib\Get::site_url());
+define('_PATH_MESSAGE', '/appLms/' . Tangerine365\lib\Get::sett('pathmessage'));
+define('_MESSAGE_VISU_ITEM', Tangerine365\lib\Get::sett('visuItem'));
+define('_MESSAGE_PL_URL', Tangerine365\lib\Get::site_url());
 
 class MessageLmsController extends LmsController
 {
@@ -40,10 +40,10 @@ class MessageLmsController extends LmsController
     public function init()
     {
         require_once _base_ . '/lib/lib.json.php';
-        $this->db = \FormaLms\db\DbConn::getInstance();
+        $this->db = \Tangerine365\db\DbConn::getInstance();
         $this->model = new MessageLms();
         $this->json = new Services_JSON();
-        $this->aclManager = \FormaLms\lib\Forma::getAcl()->getACLManager();
+        $this->aclManager = \Tangerine365\lib\Tangerine365::getAcl()->getACLManager();
         $this->can_send = true; //checkPerm('send_all', true) || checkPerm('send_upper', true);
     }
 
@@ -102,8 +102,8 @@ class MessageLmsController extends LmsController
 
     public function directWriteTask()
     {
-        $_POST['userselector_input']['main_selector'] = FormaLms\lib\Get::gReq('idst', DOTY_MIXED, '');
-        $_POST['authentic_request'] = FormaLms\lib\Get::gReq('signature');
+        $_POST['userselector_input']['main_selector'] = Tangerine365\lib\Get::gReq('idst', DOTY_MIXED, '');
+        $_POST['authentic_request'] = Tangerine365\lib\Get::gReq('signature');
         $_POST['okselector'] = 'Save changes';
 
         require_once _adm_ . '/lib/lib.message.php';
@@ -115,9 +115,9 @@ class MessageLmsController extends LmsController
     public function delete_message()
     {
         $success = false;
-        $id = FormaLms\lib\Get::req('id', DOTY_INT, -1);
+        $id = Tangerine365\lib\Get::req('id', DOTY_INT, -1);
         if ($id < 1) {
-            $id = FormaLms\lib\Get::req('id_message', DOTY_INT, -1);
+            $id = Tangerine365\lib\Get::req('id_message', DOTY_INT, -1);
         }
 
         if ($id > 0) {

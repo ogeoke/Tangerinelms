@@ -11,18 +11,18 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-namespace FormaLms\appCore\Template;
+namespace Tangerine365\appCore\Template;
 
-use FormaLms\appCore\Template\Extensions\FormExtension;
-use FormaLms\appCore\Template\Extensions\GetExtension;
-use FormaLms\appCore\Template\Extensions\LangExtension;
-use FormaLms\appCore\Template\Extensions\LayoutExtension;
-use FormaLms\appCore\Template\Extensions\TemplateExtension;
-use FormaLms\appCore\Template\Extensions\UiFeedbackExtension;
-use FormaLms\appCore\Template\Extensions\UtilExtension;
-use FormaLms\appCore\Template\Extensions\TenantUtilExtension;
-use FormaLms\appCore\Template\Extensions\YuiExtension;
-use FormaLms\appCore\Template\Services\ClientService;
+use Tangerine365\appCore\Template\Extensions\FormExtension;
+use Tangerine365\appCore\Template\Extensions\GetExtension;
+use Tangerine365\appCore\Template\Extensions\LangExtension;
+use Tangerine365\appCore\Template\Extensions\LayoutExtension;
+use Tangerine365\appCore\Template\Extensions\TemplateExtension;
+use Tangerine365\appCore\Template\Extensions\UiFeedbackExtension;
+use Tangerine365\appCore\Template\Extensions\UtilExtension;
+use Tangerine365\appCore\Template\Extensions\TenantUtilExtension;
+use Tangerine365\appCore\Template\Extensions\YuiExtension;
+use Tangerine365\appCore\Template\Services\ClientService;
 use Twig\Error\LoaderError;
 use Twig\Error\RuntimeError;
 use Twig\Error\SyntaxError;
@@ -39,7 +39,7 @@ class TwigManager
     private function __construct($templateName = null)
     {
         $loader = new \Twig\Loader\FilesystemLoader();
-        $debug = \FormaLms\lib\Get::cfg("twig_debug", false);
+        $debug = \Tangerine365\lib\Get::cfg("twig_debug", false);
 
         if (\EnvUtil::getEnv("APP_ENV") == "dev") {
             $this->twig = new \Twig\Environment($loader, [
@@ -68,7 +68,7 @@ class TwigManager
         );
 
         $config = ClientService::getInstance()->getConfig();
-        // $site_url = \FormaLms\lib\Get::site_url();
+        // $site_url = \Tangerine365\lib\Get::site_url();
         $site_url = rtrim(getCurrentSiteUrl(), '/') . '/';
 
         //    fix discrepancies in the config urls - as discovered in Wema
@@ -92,13 +92,13 @@ class TwigManager
             clearstatcache(true, $filePath);
 
             if (!@rename($tempFile, $filePath)) {
-                if (\FormaLms\lib\Helpers\SafeFile::delete($filePath)) {
+                if (\Tangerine365\lib\Helpers\SafeFile::delete($filePath)) {
                     @rename($tempFile, $filePath);
                 }
             }
 
             if (file_exists($tempFile)) {
-                \FormaLms\lib\Helpers\SafeFile::delete($tempFile);
+                \Tangerine365\lib\Helpers\SafeFile::delete($tempFile);
             }
         }
 
@@ -111,7 +111,7 @@ class TwigManager
         $this->twig->addGlobal("GLOBALS", $GLOBALS);
         $this->twig->addGlobal(
             "currentUser",
-            \FormaLms\lib\FormaUser::getCurrentUser()
+            \Tangerine365\lib\Tangerine365User::getCurrentUser()
         );
         if ($debug) {
             $this->twig->addExtension(new \Twig\Extension\DebugExtension());

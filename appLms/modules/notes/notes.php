@@ -11,17 +11,17 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
-if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
     function notes()
     {
         checkPerm('view');
 
         require_once _base_ . '/lib/lib.table.php';
-        $lang = FormaLanguage::createInstance('notes', 'lms');
-        $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
-        $nav_bar = new NavBar('ini', FormaLms\lib\Get::sett('visuItem'), 0);
+        $lang = Tangerine365Language::createInstance('notes', 'lms');
+        $idCourse = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
+        $nav_bar = new NavBar('ini', Tangerine365\lib\Get::sett('visuItem'), 0);
 
         $ini = $nav_bar->getSelectedElement();
         $ord = importVar('ord');
@@ -50,18 +50,18 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         $reNotes = sql_query('
 	SELECT idNotes, data, title
 	FROM ' . $GLOBALS['prefix_lms'] . "_notes
-	WHERE owner ='" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "' AND idCourse='" . $idCourse . "'
+	WHERE owner ='" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "' AND idCourse='" . $idCourse . "'
 	ORDER BY $order
-	LIMIT $ini," . FormaLms\lib\Get::sett('visuItem'));
+	LIMIT $ini," . Tangerine365\lib\Get::sett('visuItem'));
 
         list($num_notes) = sql_fetch_row(sql_query('SELECT COUNT(*)
 	FROM ' . $GLOBALS['prefix_lms'] . "_notes
-	WHERE owner ='" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "' AND idCourse='" . $idCourse . "' "));
+	WHERE owner ='" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "' AND idCourse='" . $idCourse . "' "));
         $nav_bar->setElementTotal($num_notes);
 
         $img_up = '<img class="valing-middle" src="' . getPathImage() . 'standard/up_arrow.png" alt="' . $lang->def('_UP') . '"/>';
         $img_down = '<img class="valing-middle" src="' . getPathImage() . 'standard/down_arrow.png" alt="' . $lang->def('_DOWN') . '"/>';
-        $tb = new Table(FormaLms\lib\Get::sett('visuItem'),
+        $tb = new Table(Tangerine365\lib\Get::sett('visuItem'),
                         $lang->def('_NOTES'),
                         $lang->def('_NOTES'));
 
@@ -136,9 +136,9 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
     function displaynotes()
     {
         checkPerm('view');
-        $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
+        $idCourse = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
         require_once _base_ . '/lib/lib.table.php';
-        $lang = FormaLanguage::createInstance('notes', 'lms');
+        $lang = Tangerine365Language::createInstance('notes', 'lms');
 
         $idNotes = isset($_GET['idNotes']) ? (int)$_GET['idNotes'] : 0;
         $userId = (int)getLogUserid();
@@ -184,7 +184,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         checkPerm('view');
 
         require_once _base_ . '/lib/lib.form.php';
-        $lang = FormaLanguage::createInstance('notes', 'lms');
+        $lang = Tangerine365Language::createInstance('notes', 'lms');
 
         $title_page = [
         'index.php?modname=notes&amp;op=notes' => $lang->def('_NOTES'),
@@ -213,8 +213,8 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
     {
         checkPerm('view');
 
-        $lang = FormaLanguage::createInstance('notes', 'lms');
-        $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
+        $lang = Tangerine365Language::createInstance('notes', 'lms');
+        $idCourse = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
         $title = sanitizeData($_POST['title']);
         $description = sanitizeData($_POST['description']);
         if (isset($_POST['undo'])) {
@@ -228,7 +228,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         INSERT INTO ' . $GLOBALS['prefix_lms'] . "_notes
         (owner, idCourse, data, title, textof)
         VALUES
-        ('" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "',
+        ('" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "',
         '" . (int) $idCourse . "',
         '" . date('Y-m-d H:i:s') . "',
         '" . $title . "',
@@ -238,12 +238,12 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         if (!sql_query($query_ins)) {
             Util::jump_to('index.php?modname=notes&op=notes&amp;result=err');
         }
-        \FormaLms\lib\Audit\AuditLog::record('Note Creation', [
+        \Tangerine365\lib\Audit\AuditLog::record('Note Creation', [
             'summary' => 'Personal note created',
             'event_type' => 'note.created',
             'category' => 'note',
-            'resource' => \FormaLms\lib\Audit\AuditLog::resource('note', sql_insert_id(), stripslashes((string) $_POST['title']), ['label' => 'Note']),
-            'related' => array_filter([\FormaLms\lib\Audit\AuditLog::currentCourse()]),
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('note', sql_insert_id(), stripslashes((string) $_POST['title']), ['label' => 'Note']),
+            'related' => array_filter([\Tangerine365\lib\Audit\AuditLog::currentCourse()]),
             'related_label' => 'Course',
         ]);
         Util::jump_to('index.php?modname=notes&op=notes&amp;result=ok');
@@ -252,15 +252,15 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
     function modnotes()
     {
         checkPerm('view');
-        $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
+        $idCourse = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
         $idNotes = isset($_GET['idNotes']) ? sanitizeInt($_GET['idNotes']) : 0;
         list($title, $textof) = sql_fetch_row(sql_query('
 	SELECT title, textof
 	FROM ' . $GLOBALS['prefix_lms'] . "_notes
-	WHERE  idNotes = '" . $idNotes . "'  AND owner ='" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "' AND idCourse='" . $idCourse . "'"));
+	WHERE  idNotes = '" . $idNotes . "'  AND owner ='" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "' AND idCourse='" . $idCourse . "'"));
 
         require_once _base_ . '/lib/lib.form.php';
-        $lang = FormaLanguage::createInstance('notes', 'lms');
+        $lang = Tangerine365Language::createInstance('notes', 'lms');
 
         $page_title = [
         'index.php?modname=notes&amp;op=notes' => $lang->def('_NOTES'),
@@ -291,7 +291,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
     function upnotes()
     {
         checkPerm('view');
-        $lang = FormaLanguage::createInstance('notes', 'lms');
+        $lang = Tangerine365Language::createInstance('notes', 'lms');
         $title = sanitizeData($_POST['title']);
         $description = sanitizeData($_POST['description']);
 
@@ -307,17 +307,17 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 	SET data = '" . date('Y-m-d H:i:s') . "',
 		title = '" . $title . "',
 		textof = '" . $description . "'
-	WHERE idNotes = '" . $idNotes . "' AND owner = '" . (int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "'";
+	WHERE idNotes = '" . $idNotes . "' AND owner = '" . (int) \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "'";
 
         if (!sql_query($query_ins)) {
             Util::jump_to('index.php?modname=notes&op=notes&amp;result=err');
         }
-        \FormaLms\lib\Audit\AuditLog::record('Note Update', [
+        \Tangerine365\lib\Audit\AuditLog::record('Note Update', [
             'summary' => 'Personal note updated',
             'event_type' => 'note.updated',
             'category' => 'note',
-            'resource' => \FormaLms\lib\Audit\AuditLog::resource('note', $idNotes, stripslashes((string) $_POST['title']), ['label' => 'Note']),
-            'related' => array_filter([\FormaLms\lib\Audit\AuditLog::currentCourse()]),
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('note', $idNotes, stripslashes((string) $_POST['title']), ['label' => 'Note']),
+            'related' => array_filter([\Tangerine365\lib\Audit\AuditLog::currentCourse()]),
             'related_label' => 'Course',
         ]);
         Util::jump_to('index.php?modname=notes&op=notes&amp;result=ok');
@@ -326,11 +326,11 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
     function delnotes()
     {
         checkPerm('view');
-        $lang = FormaLanguage::createInstance('notes', 'lms');
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $lang = Tangerine365Language::createInstance('notes', 'lms');
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
 
         $idCourse = (int)$session->get('idCourse');
-        $userId = (int)\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $userId = (int)\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
         $idNotes = isset($_GET['idNotes']) ? (int)$_GET['idNotes'] : 0;
         $confirm = isset($_GET['confirm']);
 
@@ -349,12 +349,12 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             if (!sql_query($query)) {
                 Util::jump_to('index.php?modname=notes&op=notes&amp;result=err');
             }
-            \FormaLms\lib\Audit\AuditLog::record('Note Deletion', [
+            \Tangerine365\lib\Audit\AuditLog::record('Note Deletion', [
                 'summary' => 'Personal note deleted',
                 'event_type' => 'note.deleted',
                 'category' => 'note',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('note', $idNotes, null, ['label' => 'Note']),
-                'related' => array_filter([\FormaLms\lib\Audit\AuditLog::currentCourse()]),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('note', $idNotes, null, ['label' => 'Note']),
+                'related' => array_filter([\Tangerine365\lib\Audit\AuditLog::currentCourse()]),
                 'related_label' => 'Course',
             ]);
             Util::jump_to('index.php?modname=notes&op=notes&amp;result=ok');

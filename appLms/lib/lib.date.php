@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 const _DATE_STATUS_ACTIVE = 0;
 const _DATE_STATUS_FINISHED = 1;
@@ -32,8 +32,8 @@ class DateManager
     {
         require_once _lms_ . '/lib/lib.subscribe.php';
 
-        $this->lang = FormaLanguage::CreateInstance('admin_date', 'lms');
-        $this->acl_man = \FormaLms\lib\Forma::getAclManager();
+        $this->lang = Tangerine365Language::CreateInstance('admin_date', 'lms');
+        $this->acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $this->subscribe_man = new CourseSubscribe_Manager();
     }
 
@@ -57,7 +57,7 @@ class DateManager
 
         foreach ($result as $row) {
             if (strcmp($row['date_begin'], date('Y-m-d H:i:s')) > 0 || $all) {
-                $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+                $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
                 if ($session->has('date_begin_filter') && !empty($session->get('date_begin_filter')) && $session->has('date_end_filter') && !empty($session->get('date_end_filter'))) {
                     if (strcmp(Format::dateDb($session->get('date_begin_filter')), $row['date_begin']) <= 0 && strcmp(Format::dateDb($session->get('date_end_filter')), $row['date_end']) >= 0) {
                         ++$res;
@@ -97,7 +97,7 @@ class DateManager
         $res = 0;
 
         foreach ($result as $row) {
-            $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+            $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
             if ($session->has('date_begin_filter') && !empty($session->get('date_begin_filter')) && $session->has('date_end_filter') && !empty($session->get('date_end_filter'))) {
                 if (strcmp(Format::dateDb($session->get('date_begin_filter')), $row['date_begin']) <= 0 && strcmp(Format::dateDb($session->get('date_end_filter')), $row['date_end']) >= 0) {
                     ++$res;
@@ -127,10 +127,10 @@ class DateManager
             . ' FROM %lms_class_location as loc JOIN %lms_classroom AS cl '
             . ' ON (loc.location_id = cl.location_id) ';
 
-        if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() !== ADMIN_GROUP_GODADMIN) {
+        if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() !== ADMIN_GROUP_GODADMIN) {
             require_once _base_ . '/lib/lib.preference.php';
             $adminManager = new AdminPreference();
-            $arr_locations = $adminManager->getAdminClasslocation(\FormaLms\lib\FormaUser::getCurrentUser()->getIdst());
+            $arr_locations = $adminManager->getAdminClasslocation(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst());
             if (!empty($arr_locations)) {
                 $query .= ' WHERE loc.location_id IN (' . implode(',', $arr_locations) . ') ';
             } else {
@@ -219,11 +219,11 @@ class DateManager
         foreach ($arrayDays as $dayInfo) {
             if (empty($dayInfo['calendarId'])) {
                 $query = "UPDATE %lms_course_date_day SET calendarId = '" . CalendarManager::generateUniqueCalendarId() . "' WHERE id_date = " . $idDate . ' AND id =' . $dayInfo['id'];
-                \FormaLms\db\DbConn::getInstance()->query($query);
+                \Tangerine365\db\DbConn::getInstance()->query($query);
             }
 
             $query = 'UPDATE %lms_course_date_day SET deleted = 1 WHERE id_date = ' . $idDate . ' AND id =' . $dayInfo['id'];
-            $res = \FormaLms\db\DbConn::getInstance()->query($query);
+            $res = \Tangerine365\db\DbConn::getInstance()->query($query);
 
             if ($res === false) {
                 $result = $res;
@@ -284,7 +284,7 @@ class DateManager
                 }
                 $query .= " WHERE id_date = " . $idDate . " AND id =" . $dayInfo['id'];
             }
-            $result = \FormaLms\db\DbConn::getInstance()->query($query);
+            $result = \Tangerine365\db\DbConn::getInstance()->query($query);
             $walkedDates[] = $dayInfo['date'];
             if ($result === false) {
                 return $res;
@@ -347,7 +347,7 @@ class DateManager
                     $row['num_day'] = $row['num_day'] / $row['user_subscribed'];
                 }
 
-                $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+                $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
                 if ($session->has('date_begin_filter') && !empty($session->get('date_begin_filter')) && $session->has('date_end_filter') && !empty($session->get('date_end_filter'))) {
                     if (strcmp(Format::dateDb($session->get('date_begin_filter')), $row['date_begin']) <= 0 && strcmp(Format::dateDb($session->get('date_end_filter')), $row['date_end']) >= 0) {
                         $res[$row['id_date']] = $row;
@@ -622,7 +622,7 @@ class DateManager
                 //require_once (_lms_.'/admin/modules/subscribe/subscribe.php');
                 require_once _lms_ . '/lib/lib.course.php';
 
-                $formaCourse = new FormaCourse($id_course);
+                $formaCourse = new Tangerine365Course($id_course);
 
                 $course_man = new Man_Course();
 
@@ -784,10 +784,10 @@ class DateManager
             . ' JOIN %adm_user  AS u ON u.idst = ud.id_user'
             . ' WHERE ud.id_date = ' . $id_date;
 
-        if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
+        if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
             require_once _base_ . '/lib/lib.preference.php';
             $adminManager = new AdminPreference();
-            $query .= ' AND ' . $adminManager->getAdminUsersQuery(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), ' ud.id_user');
+            $query .= ' AND ' . $adminManager->getAdminUsersQuery(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), ' ud.id_user');
         }
 
         if (is_array($filter)) {
@@ -837,10 +837,10 @@ class DateManager
             . ' JOIN %adm_user  AS u ON u.idst = ud.id_user '
             . ' WHERE ud.id_date IN (' . implode(',', $arr_id_date) . ')';
 
-        if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
+        if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
             require_once _base_ . '/lib/lib.preference.php';
             $adminManager = new AdminPreference();
-            $query .= ' AND ' . $adminManager->getAdminUsersQuery(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), ' ud.id_user');
+            $query .= ' AND ' . $adminManager->getAdminUsersQuery(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), ' ud.id_user');
         }
 
         if (is_array($filter)) {
@@ -885,7 +885,7 @@ class DateManager
 
     public function addUserToDate($id_date, $id_user, $id_subscriber, $overbooking = false)
     {
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
         if ($this->controlDateUserSubscriptions($id_user, $id_date)) {
             return true;
@@ -895,7 +895,7 @@ class DateManager
             $user_info = $acl_man->getUser($id_user, false);
             $username = $acl_man->relativeId($user_info[ACL_INFO_USERID]);
              $errorMessage = "User '$username' is already scheduled within this date range and cannot be scheduled again.";
-             \FormaLms\lib\Forma::addError($errorMessage);
+             \Tangerine365\lib\Tangerine365::addError($errorMessage);
             return false;
         }
 
@@ -1075,11 +1075,11 @@ class DateManager
 
     public function getUserForPresence($id_date, $id_course = null)
     {
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
         $is_admin = false;
 
-        if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN && \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_USER) {
+        if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN && \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_USER) {
             require_once _base_ . '/lib/lib.preference.php';
             $adminManager = new AdminPreference();
             $is_admin = true;
@@ -1097,8 +1097,8 @@ class DateManager
             $query .= ' AND idCourse = ' . $id_course;
         }
 
-        if (!$view_all_perm && \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() == '/framework/level/admin') {
-            $query .= ($is_admin ? ' AND ' . $adminManager->getAdminUsersQuery(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), 'd.id_user') : '');
+        if (!$view_all_perm && \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() == '/framework/level/admin') {
+            $query .= ($is_admin ? ' AND ' . $adminManager->getAdminUsersQuery(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), 'd.id_user') : '');
         }
         $query .= ' ORDER BY u.lastname, u.firstname, u.userid';
 
@@ -1129,10 +1129,10 @@ class DateManager
         $query = 'SELECT *'
             . ' FROM %lms_course_date_presence WHERE id_date = ' . $id_date;
 
-        if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() == ADMIN_GROUP_ADMIN) {
+        if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() == ADMIN_GROUP_ADMIN) {
             require_once _base_ . '/lib/lib.preference.php';
             $adminManager = new AdminPreference();
-            $query .= ' AND ' . $adminManager->getAdminUsersQuery(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), 'id_user');
+            $query .= ' AND ' . $adminManager->getAdminUsersQuery(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), 'id_user');
         }
 
         $result = sql_query($query);
@@ -1240,7 +1240,7 @@ class DateManager
 
     public function getUserDates($id_user)
     {
-        $acl_manager = \FormaLms\lib\Forma::getAclManager();
+        $acl_manager = \Tangerine365\lib\Tangerine365::getAclManager();
 
         if ($id_user == $acl_manager->getAnonymousId()) {
             return [];
@@ -1366,7 +1366,7 @@ class DateManager
     public function getUserDateForCourse($id_user, $id_course)
     {
         $res = [];
-        $aclManager = \FormaLms\lib\Forma::getAclManager();
+        $aclManager = \Tangerine365\lib\Tangerine365::getAclManager();
 
         if ($id_user !== $aclManager->getAnonymousId()) {
             $query = 'SELECT id_date  FROM %lms_course_date_user   WHERE id_user = ' . $id_user
@@ -1649,20 +1649,20 @@ class DateManager
         $res = [];
 
         while (list($id_date, $code, $name, $status, $date_begin, $date_end, $num_day, $user_subscribed, $unsubscribe_date_limit) = sql_fetch_row($result)) {
-            if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
+            if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
                 require_once _base_ . '/lib/lib.preference.php';
                 $adminManager = new AdminPreference();
                 $query = 'SELECT COUNT(*)'
                     . ' FROM %lms_course_date_user '
                     . " WHERE id_date = '" . $id_date . "'"
-                    . ' AND ' . $adminManager->getAdminUsersQuery(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), 'id_user');
+                    . ' AND ' . $adminManager->getAdminUsersQuery(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), 'id_user');
 
                 list($user_subscribed) = sql_fetch_row(sql_query($query));
 
                 $query = 'SELECT COUNT(*) FROM %lms_courseuser AS cu JOIN %lms_course_date AS cd JOIN %lms_course_date_user AS cdu '
                     . ' ON (cd.id_date = cdu.id_date AND cd.id_course = cu.idCourse AND cu.idUser = cdu.id_user) '
                     . ' WHERE cd.id_date = ' . (int)$id_date . ' AND cu.level = 3'
-                    . ' AND ' . $adminManager->getAdminUsersQuery(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), 'cdu.id_user');
+                    . ' AND ' . $adminManager->getAdminUsersQuery(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), 'cdu.id_user');
 
                 list($num_student) = sql_fetch_row(sql_query($query));
             } else {
@@ -1691,10 +1691,10 @@ class DateManager
                 'presence' => '<a href="index.php?r=alms/classroom/presence&id_course=' . $id_course . '&amp;id_date=' . $id_date . '">' . Lang::t('_ATTENDANCE', 'course') . '</a>',
                 'num_day' => $num_day,
                 'user_subscribed' => $user_subscribed,
-                'mod' => '<a href="index.php?r=alms/classroom/updateClassroom&id_course=' . $id_course . '&amp;id_date=' . $id_date . '">' . FormaLms\lib\Get::img('standard/edit.png', Lang::t('_MOD', 'course')) . '</a>',
+                'mod' => '<a href="index.php?r=alms/classroom/updateClassroom&id_course=' . $id_course . '&amp;id_date=' . $id_date . '">' . Tangerine365\lib\Get::img('standard/edit.png', Lang::t('_MOD', 'course')) . '</a>',
                 'del' => 'ajax.adm_server.php?r=alms/classroom/delclassroom&id_course=' . $id_course . '&amp;id_date=' . $id_date,
                 'unsubscribe_date_limit' => $unsubscribe_date_limit,
-                'registro' => '<a href="index.php?r=alms/classroom/classroomDateDays&id_course=' . $id_course . '&amp;id_date=' . $id_date . '">' . FormaLms\lib\Get::img('standard/date.png', Lang::t('_DAYS', 'course')) . '</a>',
+                'registro' => '<a href="index.php?r=alms/classroom/classroomDateDays&id_course=' . $id_course . '&amp;id_date=' . $id_date . '">' . Tangerine365\lib\Get::img('standard/date.png', Lang::t('_DAYS', 'course')) . '</a>',
             ];
         }
 
@@ -1944,7 +1944,7 @@ class DateManager
             $subscribe_man->updateForNewDateSubscribe($id_user, $id_course, $waiting);
         }
 
-        return $this->addUserToDate($id_date, $id_user, \FormaLms\lib\FormaUser::getCurrentUser()->getIdst(), $is_overbooking);
+        return $this->addUserToDate($id_date, $id_user, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdst(), $is_overbooking);
     }
 
     public function delUserFromDate($id_user, $id_course, $id_date)
@@ -1958,7 +1958,7 @@ class DateManager
             $level = $this->subscribe_man->getUserLeveInCourse($id_user, $id_course);
             $subscribe_man->delUserFromCourse($id_user, $id_course, null, $id_date);
 
-            $formaCourse = new FormaCourse($id_course);
+            $formaCourse = new Tangerine365Course($id_course);
             $level_idst = &$formaCourse->getCourseLevel($id_course);
             $this->acl_man->removeFromGroup($level_idst[$level], $id_user);
 

@@ -31,8 +31,8 @@ final class Knowledgeai_ApiConstructorTest extends TestCase
 {
     protected function setUp(): void
     {
-        if (!defined('IN_FORMA')) {
-            define('IN_FORMA', true);
+        if (!defined('IN_TANGERINE365')) {
+            define('IN_TANGERINE365', true);
         }
         if (!defined('_base_')) {
             define('_base_', dirname(__DIR__, 3));

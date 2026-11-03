@@ -22,10 +22,10 @@ final class BadgePresenter
         $this->filesBaseUrl = $filesBaseUrl;
     }
 
-    /** Public URL of an LMS files-folder path (Forma serves files/ statically). */
+    /** Public URL of an LMS files-folder path (Tangerine365 serves files/ statically). */
     public static function filesBaseUrl(): string
     {
-        return rtrim((string)\FormaLms\lib\Get::rel_path('base'), '/') . '/' . _folder_files_;
+        return rtrim((string)\Tangerine365\lib\Get::rel_path('base'), '/') . '/' . _folder_files_;
     }
 
     public function tiles(): array

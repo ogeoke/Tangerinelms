@@ -1,5 +1,5 @@
 <?php
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 // Learner Polls: Active / Closed / All filter, a sort and a two-column grid
 // of poll cards (one column on a narrow page - see .gmf-polls). Every value
 // comes from PollResponseService::board() (Phase 5B): the server decides the

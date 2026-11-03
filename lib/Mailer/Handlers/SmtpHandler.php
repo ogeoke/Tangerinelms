@@ -1,6 +1,6 @@
 <?php
 
-namespace FormaLms\lib\Mailer\Handlers;
+namespace Tangerine365\lib\Mailer\Handlers;
 /*
  * FORMA - The E-Learning Suite
  *
@@ -12,9 +12,9 @@ namespace FormaLms\lib\Mailer\Handlers;
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-use FormaLms\lib\Helpers\HelperTool;
+use Tangerine365\lib\Helpers\HelperTool;
 
-defined("IN_FORMA") or exit("Direct access is forbidden.");
+defined("IN_TANGERINE365") or exit("Direct access is forbidden.");
 
 class SmtpHandler
 {
@@ -315,7 +315,7 @@ class SmtpHandler
 
     public static function isEnabledDatabase()
     {
-        $smtpConfigIsEnabled = \FormaLms\lib\Get::cfg("use_smtp_database");
+        $smtpConfigIsEnabled = \Tangerine365\lib\Get::cfg("use_smtp_database");
 
         switch ($smtpConfigIsEnabled) {
             case "off":
@@ -403,14 +403,14 @@ class SmtpHandler
                 }
             }
         } else {
-            $this->useSmtp = \FormaLms\lib\Get::cfg("use_smtp");
-            $this->host = \FormaLms\lib\Get::cfg("smtp_host");
-            $this->port = \FormaLms\lib\Get::cfg("smtp_port");
-            $this->secure = \FormaLms\lib\Get::cfg("smtp_secure");
-            $this->autoTls = \FormaLms\lib\Get::cfg("smtp_auto_tls");
-            $this->user = \FormaLms\lib\Get::cfg("smtp_user");
-            $this->password = \FormaLms\lib\Get::cfg("smtp_pwd");
-            $this->debug = \FormaLms\lib\Get::cfg("smtp_debug", 0);
+            $this->useSmtp = \Tangerine365\lib\Get::cfg("use_smtp");
+            $this->host = \Tangerine365\lib\Get::cfg("smtp_host");
+            $this->port = \Tangerine365\lib\Get::cfg("smtp_port");
+            $this->secure = \Tangerine365\lib\Get::cfg("smtp_secure");
+            $this->autoTls = \Tangerine365\lib\Get::cfg("smtp_auto_tls");
+            $this->user = \Tangerine365\lib\Get::cfg("smtp_user");
+            $this->password = \Tangerine365\lib\Get::cfg("smtp_pwd");
+            $this->debug = \Tangerine365\lib\Get::cfg("smtp_debug", 0);
         }
     }
 }

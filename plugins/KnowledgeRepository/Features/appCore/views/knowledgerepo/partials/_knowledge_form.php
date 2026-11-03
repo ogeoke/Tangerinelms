@@ -205,9 +205,9 @@ echo getContentHeader($pageTitle, [['label' => 'Knowledge Repository', 'url' => 
                                                     <code>question,answer</code>.</p>
                                                 <p class="kr-faq-import-samples">Not sure of the format? Download a
                                                     sample:
-                                                    <a href="<?= $krEscape(\FormaLms\lib\Get::rel_path('base')) ?>/plugins/KnowledgeRepository/assets/samples/faq-import-sample.csv"
+                                                    <a href="<?= $krEscape(\Tangerine365\lib\Get::rel_path('base')) ?>/plugins/KnowledgeRepository/assets/samples/faq-import-sample.csv"
                                                        download><i data-lucide="download"></i> Sample .csv</a>
-                                                    <a href="<?= $krEscape(\FormaLms\lib\Get::rel_path('base')) ?>/plugins/KnowledgeRepository/assets/samples/faq-import-sample.txt"
+                                                    <a href="<?= $krEscape(\Tangerine365\lib\Get::rel_path('base')) ?>/plugins/KnowledgeRepository/assets/samples/faq-import-sample.txt"
                                                        download><i data-lucide="download"></i> Sample .txt</a>
                                                 </p>
                                                 <div class="form-group mb-3"><label class="form-label fw-bold">Upload
@@ -311,4 +311,4 @@ echo getContentHeader($pageTitle, [['label' => 'Knowledge Repository', 'url' => 
 <?php $relatedItemsForJs = json_decode((string)$krRelatedItems, true) ?: []; ?>
 <script>var krConfig = <?= $krJson(['ajaxUrl' => $ajaxUrl, 'authenticRequest' => $authenticRequest, 'itemId' => (int)$item['id'], 'lang' => $jsLang]) ?>;
     var krRelatedItems = <?= $krJson($relatedItemsForJs) ?>;</script>
-<script src="<?= $krEscape(\FormaLms\lib\Get::rel_path('base')) ?>/plugins/KnowledgeRepository/assets/knowledgerepo.admin.js?v=<?= (int)@filemtime(dirname(__DIR__, 5) . '/assets/knowledgerepo.admin.js') ?>"></script>
+<script src="<?= $krEscape(\Tangerine365\lib\Get::rel_path('base')) ?>/plugins/KnowledgeRepository/assets/knowledgerepo.admin.js?v=<?= (int)@filemtime(dirname(__DIR__, 5) . '/assets/knowledgerepo.admin.js') ?>"></script>

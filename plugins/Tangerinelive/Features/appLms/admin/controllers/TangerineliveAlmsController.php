@@ -8,7 +8,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden');
 
 class TangerineliveAlmsController extends AlmsController
 {
@@ -28,8 +28,8 @@ class TangerineliveAlmsController extends AlmsController
         $this->requestObj = $this->request->request->all();
         $this->queryString = $this->request->query->all();
 
-        $this->cssPath = \FormaLms\lib\Get::rel_path('base') . '/plugins/Tangerinelive/Features/appLms/admin/views/tangerinelive/settings.css?v=' . time();
-        $this->jsPath = \FormaLms\lib\Get::rel_path('base') . '/plugins/Tangerinelive/Features/appLms/admin/views/tangerinelive/settings.js?v=' . time();
+        $this->cssPath = \Tangerine365\lib\Get::rel_path('base') . '/plugins/Tangerinelive/Features/appLms/admin/views/tangerinelive/settings.css?v=' . time();
+        $this->jsPath = \Tangerine365\lib\Get::rel_path('base') . '/plugins/Tangerinelive/Features/appLms/admin/views/tangerinelive/settings.js?v=' . time();
     }
 
     public function viewPath()
@@ -59,11 +59,11 @@ class TangerineliveAlmsController extends AlmsController
         Util::get_css($this->cssPath, true, true);
         Util::get_js($this->jsPath, true, true);
 
-        $res = FormaLms\lib\Get::req('result', DOTY_ALPHANUM, '');
+        $res = Tangerine365\lib\Get::req('result', DOTY_ALPHANUM, '');
         if ($res === 'ok') {
             UIFeedback::info(Lang::t('_OPERATION_SUCCESSFUL', 'standard'));
         } elseif ($res === 'err') {
-            $errMessage = FormaLms\lib\Get::req('msg', DOTY_STRING, '');
+            $errMessage = Tangerine365\lib\Get::req('msg', DOTY_STRING, '');
             UIFeedback::error($errMessage !== '' ? $errMessage : Lang::t('_OPERATION_FAILURE', 'standard'));
         }
 
@@ -107,7 +107,7 @@ class TangerineliveAlmsController extends AlmsController
     {
         $this->requireModPerm();
 
-        $provider = strtolower(trim((string)FormaLms\lib\Get::req('provider', DOTY_ALPHANUM, '')));
+        $provider = strtolower(trim((string)Tangerine365\lib\Get::req('provider', DOTY_ALPHANUM, '')));
         if (!TangerineliveAlms::isKnownProvider($provider)) {
             Util::jump_to('index.php?r=alms/tangerinelive/show');
             return;
@@ -116,11 +116,11 @@ class TangerineliveAlmsController extends AlmsController
         Util::get_css($this->cssPath, true, true);
         Util::get_js($this->jsPath, true, true);
 
-        $res = FormaLms\lib\Get::req('result', DOTY_ALPHANUM, '');
+        $res = Tangerine365\lib\Get::req('result', DOTY_ALPHANUM, '');
         if ($res === 'ok') {
             UIFeedback::info(Lang::t('_OPERATION_SUCCESSFUL', 'standard'));
         } elseif ($res === 'err') {
-            $errMessage = FormaLms\lib\Get::req('msg', DOTY_STRING, '');
+            $errMessage = Tangerine365\lib\Get::req('msg', DOTY_STRING, '');
             UIFeedback::error($errMessage !== '' ? $errMessage : Lang::t('_OPERATION_FAILURE', 'standard'));
         }
 
@@ -185,7 +185,7 @@ class TangerineliveAlmsController extends AlmsController
 
         $this->requireModPermJson();
 
-        $provider = strtolower(trim((string)FormaLms\lib\Get::req('provider', DOTY_ALPHANUM, '')));
+        $provider = strtolower(trim((string)Tangerine365\lib\Get::req('provider', DOTY_ALPHANUM, '')));
         if (!TangerineliveAlms::isKnownProvider($provider)) {
             http_response_code(400);
             echo json_encode(['status' => 'error', 'message' => 'Unknown provider.']);

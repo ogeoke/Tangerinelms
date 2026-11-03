@@ -47,7 +47,7 @@ if (is1GovAccountLocked($is_editing ? (int)$idst : null)) {
 }
 
 
-$userLevelId = \FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId();
+$userLevelId = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId();
 if (in_array($userLevelId, [ADMIN_GROUP_GODADMIN, ADMIN_GROUP_ADMIN], true)) {
     echo Form::getDropdown(
         Lang::t('_LEVEL', 'admin_directory'),

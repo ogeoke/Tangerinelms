@@ -30,7 +30,7 @@
 
     $query_menu = "SELECT obj_index from %lms_middlearea where obj_index like 'tb_%' ORDER BY sequence";
 
-    if (FormaLms\lib\Get::sett('home_page_option') == 'welcome') {
+    if (Tangerine365\lib\Get::sett('home_page_option') == 'welcome') {
         $query_menu = "SELECT 'tb_welcome' AS obj_index, 0 AS sequence UNION ALL SELECT obj_index,sequence FROM learning_middlearea WHERE obj_index LIKE 'tb_%' ORDER BY sequence";
     }
 

@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-define('_INSTALLER_TITLE', 'forma.lms - Kurulum');
+define('_INSTALLER_TITLE', 'Tangerine365 - Kurulum');
 define('_NEXT', 'Sonraki Adım');
 define('_BACK', 'Geri');
 define('_LOADING', 'Yükleniyor');
@@ -19,22 +19,7 @@ define('_TRY_AGAIN', 'Tekrar deneyin');
 //--------------------------------------
 define('_TITLE_STEP1', 'Adım 1: Dil seçimi');
 define('_LANGUAGE', 'Dil');
-define('_INSTALLER_INTRO_TEXT', 'formalms.org; karmaşık organizasyonlar, şirketler pazarı, hükümet ve sağlık sektörüne uygun forma.lms adında açık-kaynaklı kendi e-öğrenme altyapısını geliştirmiş bir firmadır.
-	<p><b>Önemli Nitelikleri</b></p>
-	<ul>
-		<li>Scorm 1.2 ve 2004 desteği</li>
-		<li>Çeşitli eğitim modellerine uyacak şekilde yapılandırılabilmesi (kendi kendine eğitim, harmanlanmış öğrenim, ortaklaşa öğrenim, sosyal öğrenim)</li>
-		<li>Yönetim Aracı ile Testlerin, her formatta Dosya yüklemenin, Web sayfalarının, Sıkça Sorulan Soruların, Terimlerin, Bağlantılar kolleksiyonlarının yönetimi</li>
-		<li>İşbirliği ile <b>Forum</b>, <b>Wiki</b>, <b>Chat</b>, <b>Proje Yönetimi</b>, <b>Ambarlama</b> özellikleri</li>
-		<li>Yetenek ve Yeterlilik yönetimi, açık analizi, ve kişisel gelişim planı</li>
-		<li>Pdf sertifikası üretmesi ve yazdırabilmesi</li>
-		<li>Üçüncü parti insan kaynakları yönetimi uygulamaları için destek (<b>SAP</b>, <b>Cezanne</b>, <b>Lotus Notes</b>, ...) ve diğer firmaların servisleri (<b>LDAP</b>, <b>Active Directory</b>, <b>CRM</b>, <b>Erp</b> ve diğer özel yapım çözümler)</li>
-		<li>Sosyal özellikler ile <b>Google Apps</b>, <b>Facebook</b>, <b>Twitter</b> ve <b>Linkedin</b> desteği</li>
-		<li>Tamamen özelleştirilebilen Raporlama sistemi ve İş Zekası çözümü</li>
-		<li>Adanmış alt-yöneticiler özelliği, saha ve ülke yöneticisi özellikleri</li>
-		<li>Çoklu-dil desteği ve LTR(Soldan Sağa) ve RTL (Sağdan Sola) desteği. 25 farklı dil destekli</li>
-		<li>Mobil cihaz desteği</li>
-	</ul>');
+define('_INSTALLER_INTRO_TEXT', 'Tangerine365 is a Learning Management System for companies, schools and public organisations. It manages courses, learning objects, classrooms, certificates and reports.');
 // ---------------------------------------
 define('_TITLE_STEP2', 'Adım 2: Bilgi');
 define('_SERVERINFO', 'Sunucu bilgisi');
@@ -59,7 +44,7 @@ define('_ALLOW_URL_INCLUDE', 'allow_url_include : ');
 define('_ON', 'ON ');
 define('_OFF', 'OFF ');
 
-define('_VERSION', 'forma.lms versiyonu');
+define('_VERSION', 'Tangerine365 versiyonu');
 define('_START', 'Başlangıç');
 define('_END', 'Final');
 // -----------------------------------------
@@ -128,7 +113,7 @@ define('_DOWNLOAD_CONFIG', 'Karşıdan yükleme yapılandırması');
 define('_CHECKED_DIRECTORIES', 'Dosyaların kaydedildiği bazı dizinler mevcut değil ya da gerekli yetkiler yok');
 define('_CHECKED_FILES', 'Belirli dosyalarda yeterli yetkiler yok');
 // -----------------------------------------
-define('_UPGRADER_TITLE', 'forma.lms - Güncelleme');
+define('_UPGRADER_TITLE', 'Tangerine365 - Güncelleme');
 define('_UPGRADE_CONFIG', 'config.php dosyası güncelleniyor');
 define('_UPG_CONFIG_OK', 'Config.php dosyası başarıyla güncellendi');
 define('_UPG_CONFIG_NOT_CHANGED', 'Config.php already updated');

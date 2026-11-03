@@ -436,7 +436,7 @@
         <key id="configuration&amp;_ALLOW_URL_FOPEN" attributes="" save_date="2018-11-26 15:18:05"><![CDATA[Innstillinger for "allow_url_fopen"]]></key>
         <key id="configuration&amp;_ALLOW_URL_INCLUDE" attributes="" save_date="2018-11-26 15:18:29"><![CDATA[Innstillinger for "allow_url_include"]]></key>
         <key id="configuration&amp;_ALREADY_ASSIGNED" attributes="" save_date="2018-11-17 22:50:50"><![CDATA[allerede tildelt]]></key>
-        <key id="configuration&amp;_API" attributes="" save_date="2018-11-22 12:47:28"><![CDATA[forma.lms API]]></key>
+        <key id="configuration&amp;_API" attributes="" save_date="2018-11-22 12:47:28"><![CDATA[Tangerine365 API]]></key>
         <key id="configuration&amp;_API_SSO" attributes="" save_date="2018-11-22 12:47:42"><![CDATA[API og autentisering]]></key>
         <key id="configuration&amp;_ASK_FOR_CODE_MODULE" attributes="" save_date="2018-11-26 15:18:48"><![CDATA[Be om en kode fra kodemodulen]]></key>
         <key id="configuration&amp;_ASK_FOR_DROPDOWN_TREE_CODE" attributes="" save_date="2018-11-26 15:19:25"><![CDATA[Be bruker velge kode fra nedtrekksmeny]]></key>
@@ -787,16 +787,16 @@
         <key id="dashboard&amp;_REG_TODAY" attributes="" save_date="2018-11-17 20:14:21"><![CDATA[Registrerte brukere i dag]]></key>
         <key id="dashboard&amp;_REG_YESTERDAY" attributes="" save_date="2018-11-17 20:14:32"><![CDATA[Registrerte brukere i går]]></key>
         <key id="dashboard&amp;_SUPERADMIN_USER" attributes="" save_date="2018-11-17 20:14:48"><![CDATA[Superadmin-brukere]]></key>
-        <key id="dashboard&amp;_SUPPORT_SITE" attributes="" save_date="2018-11-17 20:14:55"><![CDATA[forma.lms Online]]></key>
+        <key id="dashboard&amp;_SUPPORT_SITE" attributes="" save_date="2018-11-17 20:14:55"><![CDATA[Tangerine365 Online]]></key>
         <key id="dashboard&amp;_SUSPENDED_USER" attributes="" save_date="2018-11-17 20:15:07"><![CDATA[Deaktiverte brukere]]></key>
         <key id="dashboard&amp;_TITLE_URL_COMPANY" attributes="" save_date="2018-11-17 20:15:27"><![CDATA[Konsulentside]]></key>
-        <key id="dashboard&amp;_TITLE_URL_SUPPORTLMS" attributes="" save_date="2018-11-17 20:15:38"><![CDATA[forma.lms brukerstøtte]]></key>
+        <key id="dashboard&amp;_TITLE_URL_SUPPORTLMS" attributes="" save_date="2018-11-17 20:15:38"><![CDATA[Tangerine365 brukerstøtte]]></key>
         <key id="dashboard&amp;_TOTAL_COURSE" attributes="" save_date="2018-11-17 20:15:45"><![CDATA[Antall kurs]]></key>
         <key id="dashboard&amp;_TOTAL_SUBSCRIPTION" attributes="" save_date="2018-11-17 20:15:51"><![CDATA[Antall påmeldte]]></key>
         <key id="dashboard&amp;_TOTAL_USER" attributes="" save_date="2018-11-17 20:15:59"><![CDATA[Registrerte brukere]]></key>
         <key id="dashboard&amp;_UNKNOWN_RELEASE" attributes="" save_date="2018-11-17 20:16:18"><![CDATA[Kunne ikke hente siste tilgjengelige versjon]]></key>
-        <key id="dashboard&amp;_URL_COMPANY" attributes="" save_date="2018-11-17 20:16:49"><![CDATA[forma.lms offisielt nettsted]]></key>
-        <key id="dashboard&amp;_URL_SUPPORTLMS" attributes="" save_date="2018-11-17 20:17:47"><![CDATA[forma.lms åpen kildekode brukersamfunn]]></key>
+        <key id="dashboard&amp;_URL_COMPANY" attributes="" save_date="2018-11-17 20:16:49"><![CDATA[Tangerine365 offisielt nettsted]]></key>
+        <key id="dashboard&amp;_URL_SUPPORTLMS" attributes="" save_date="2018-11-17 20:17:47"><![CDATA[Tangerine365 åpen kildekode brukersamfunn]]></key>
         <key id="dashboard&amp;_USERS_PANEL" attributes="" save_date="2018-11-17 20:17:55"><![CDATA[Breukerinformasjon]]></key>
         <key id="dashboard&amp;_WAITING_SUBSCRIPTION" attributes="" save_date="2018-11-17 20:18:03"><![CDATA[Avventer påmelding]]></key>
       </module>
@@ -835,8 +835,8 @@
         <key id="email&amp;_TO_APPROVE_USER_SBJ" attributes="email" save_date="2018-11-26 15:27:47"><![CDATA[Ny bruker venter på godkjenning]]></key>
         <key id="email&amp;_TO_NEW_USER_SBJ" attributes="email" save_date="2018-11-19 14:22:21"><![CDATA[Ny bruker påmeldt]]></key>
         <key id="email&amp;_TO_NEW_USER_TEXT" attributes="email" save_date="2018-11-19 14:22:26"><![CDATA[Ny bruker påmeldt]]></key>
-        <key id="email&amp;_USER_END_COURSE_SBJ" attributes="" save_date="2018-11-26 15:29:38"><![CDATA[En bruker har fullført kurset på forma.lms]]></key>
-        <key id="email&amp;_USER_END_COURSE_TEXT_SMS" attributes="" save_date="2018-11-26 15:29:19"><![CDATA[En bruker har fullført kurset på forma.lms]]></key>
+        <key id="email&amp;_USER_END_COURSE_SBJ" attributes="" save_date="2018-11-26 15:29:38"><![CDATA[En bruker har fullført kurset på Tangerine365]]></key>
+        <key id="email&amp;_USER_END_COURSE_TEXT_SMS" attributes="" save_date="2018-11-26 15:29:19"><![CDATA[En bruker har fullført kurset på Tangerine365]]></key>
         <key id="email&amp;_WAITING_USER_SBJ" attributes="email" save_date="2018-11-26 15:29:02"><![CDATA[Bruker er registrert og venter på din godkjenning]]></key>
         <key id="email&amp;_YOU_RECIVE_MSG_SUBJECT" attributes="email" save_date="2018-11-19 14:22:37"><![CDATA[Du har mottatt en ny melding]]></key>
       </module>
@@ -1396,7 +1396,7 @@
       </module>
       <module id="social">
         <key id="social&amp;_CONNECTED_ACCOUNTS" attributes="" save_date="2018-11-20 09:10:15"><![CDATA[Tilknyttede kontoer]]></key>
-        <key id="social&amp;_CONNECT_YOUR_ACCOUNT_WITH" attributes="" save_date="2018-11-20 09:10:43"><![CDATA[Koble forma.lms kontoen din til:]]></key>
+        <key id="social&amp;_CONNECT_YOUR_ACCOUNT_WITH" attributes="" save_date="2018-11-20 09:10:43"><![CDATA[Koble Tangerine365 kontoen din til:]]></key>
       </module>
       <module id="standard">
         <key id="standard&amp;ab-initio" attributes="" save_date="2018-11-20 08:45:41"><![CDATA[Startet]]></key>

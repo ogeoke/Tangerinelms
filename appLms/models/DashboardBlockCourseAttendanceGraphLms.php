@@ -11,8 +11,8 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
-require_once \FormaLms\lib\Forma::include(_lms_ . '/lib/', 'lib.subscribe.php');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
+require_once \Tangerine365\lib\Tangerine365::include(_lms_ . '/lib/', 'lib.subscribe.php');
 /**
  * Class DashboardBlockAnnouncementsLms.
  */

@@ -25,7 +25,7 @@ use Plugin\Tangerinelive\Features\Lib\TeamsProvider;
  * creator_id is always 0 in these tests, so organizer resolution takes the
  * "no instructor email -> default_organizer" path
  * (OrganizerResolver::getInstructorEmail(0) short-circuits without touching
- * FormaUser/ACL — see OrganizerResolverClassifyTest.php's coverage of that
+ * Tangerine365User/ACL — see OrganizerResolverClassifyTest.php's coverage of that
  * decision in isolation). This is real production behavior for any meeting
  * whose creator has no LMS email on file, not a test-only shortcut.
  */

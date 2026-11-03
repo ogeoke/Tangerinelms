@@ -6,7 +6,7 @@ final class Settings
 {
     public static function get(string $name, $default = null)
     {
-        return \FormaLms\lib\Get::sett('knowledgeassistant_' . $name, $default);
+        return \Tangerine365\lib\Get::sett('knowledgeassistant_' . $name, $default);
     }
 
     public static function enabled(): bool

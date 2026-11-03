@@ -8,8 +8,8 @@ namespace Plugin\Gamification\Tests\Support;
  * GMF_TEST_MSSQL_SQLCMD, e.g.
  *   docker exec -i mssql /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P secret -C
  * with QUOTED_IDENTIFIER and ANSI_NULLS ON (the PDO sqlsrv defaults). It does
- * not exercise Forma's Mssql driver; with pdo_sqlsrv the tests use
- * FormaDriverDatabase instead.
+ * not exercise Tangerine365's Mssql driver; with pdo_sqlsrv the tests use
+ * Tangerine365DriverDatabase instead.
  */
 final class MssqlDatabase implements Database
 {

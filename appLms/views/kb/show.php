@@ -1,5 +1,5 @@
 <script type="text/javascript">
-var kb_pagination_items_per_page = <?php echo FormaLms\lib\Get::sett('visuItem', 25); ?>;
+var kb_pagination_items_per_page = <?php echo Tangerine365\lib\Get::sett('visuItem', 25); ?>;
 var ajax_url_select_folder = "<?php echo $url_select_folder; ?>";
 var lb = new LightBox();
 var kb_lang = {
@@ -74,9 +74,9 @@ var kb_lang = {
                                     $this->widget('table', [
                                         'id' => 'kb_table',
                                         'ajaxUrl' => 'ajax.server.php?r=kb/getlist',
-                                        'rowsPerPage' => FormaLms\lib\Get::sett('visuItem', 25),
+                                        'rowsPerPage' => Tangerine365\lib\Get::sett('visuItem', 25),
                                         'startIndex' => 0,
-                                        'results' => FormaLms\lib\Get::sett('visuItem', 25),
+                                        'results' => Tangerine365\lib\Get::sett('visuItem', 25),
                                         'sort' => 'r_name',
                                         'dir' => 'asc',
                                         'generateRequest' => 'KbManagement.requestBuilder',

@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * @version  $Id: class.dropdown.php 987 2007-02-28 17:25:05Z giovanni $
@@ -20,7 +20,7 @@ defined('IN_FORMA') or exit('Direct access is forbidden.');
  *
  * @author   Fabio Pirovano <fabio@docebo.com>
  */
-require_once \FormaLms\lib\Forma::inc(_adm_ . '/modules/field/class.field.php');
+require_once \Tangerine365\lib\Tangerine365::inc(_adm_ . '/modules/field/class.field.php');
 
 class Field_Country extends Field
 {
@@ -75,9 +75,9 @@ class Field_Country extends Field
         $back_coded = htmlentities(urlencode($back));
 
         $array_lang = [];
-        $std_lang = FormaLanguage::createInstance('standard');
-        $lang = FormaLanguage::createInstance('field');
-        $array_lang = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+        $std_lang = Tangerine365Language::createInstance('standard');
+        $lang = Tangerine365Language::createInstance('field');
+        $array_lang = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
         $out = $GLOBALS['page'];
 
         if (isset($_POST['undo'])) {
@@ -198,9 +198,9 @@ class Field_Country extends Field
         $back_coded = htmlentities(urlencode($back));
 
         $array_lang = [];
-        $std_lang = FormaLanguage::createInstance('standard');
-        $lang = FormaLanguage::createInstance('field');
-        $array_lang = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+        $std_lang = Tangerine365Language::createInstance('standard');
+        $lang = Tangerine365Language::createInstance('field');
+        $array_lang = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
         $out = &$GLOBALS['page'];
 
         if (isset($_POST['undo'])) {
@@ -819,7 +819,7 @@ class Field_Country extends Field
 
     public function getAllSon()
     {
-        $lang = FormaLanguage::createInstance('field');
+        $lang = Tangerine365Language::createInstance('field');
 
         $sons = [];
         //find available son

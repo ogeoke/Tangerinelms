@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-if (!defined('IN_FORMA')) {
+if (!defined('IN_TANGERINE365')) {
     exit('You cannot access this file directly');
 }
 
@@ -20,7 +20,7 @@ function questbank(&$url)
     require_once _lib_ . '/lib.form.php';
     require_once _lms_ . '/lib/lib.quest_bank.php';
 
-    $lang = FormaLanguage::createInstance('test', 'lms');
+    $lang = Tangerine365Language::createInstance('test', 'lms');
     // now add the yui for the table
 
     $qb_select = new QuestBank_Selector();
@@ -97,18 +97,18 @@ function questbank(&$url)
 function addquest(&$url)
 {
     checkPerm('view', false, 'storage');
-    $lang = FormaLanguage::createInstance('test');
+    $lang = Tangerine365Language::createInstance('test');
 
-    $type_quest = FormaLms\lib\Get::pReq('add_test_quest', DOTY_STRING, 'choice');
+    $type_quest = Tangerine365\lib\Get::pReq('add_test_quest', DOTY_STRING, 'choice');
 
-    require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/question.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/question/question.php');
 
     quest_create($type_quest, 0, $url->getUrl());
 }
 
 function modquest(&$url)
 {
-    $lang = FormaLanguage::createInstance('test');
+    $lang = Tangerine365Language::createInstance('test');
 
     $id_quest = importVar('id_quest', true, 0);
 
@@ -117,7 +117,7 @@ function modquest(&$url)
 	FROM ' . $GLOBALS['prefix_lms'] . "_testquest
 	WHERE idQuest = '" . $id_quest . "' AND idTest = 0"));
 
-    require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/question.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/question/question.php');
 
     quest_edit($type_quest, $id_quest, $url->getUrl());
 }
@@ -126,7 +126,7 @@ function importquest(&$url)
 {
     require_once _lib_ . '/lib.form.php';
 
-    $lang = FormaLanguage::createInstance('test');
+    $lang = Tangerine365Language::createInstance('test');
     $form = new Form();
 
     require_once _lms_ . '/lib/lib.quest_bank.php';
@@ -170,12 +170,12 @@ function doimportquest(&$url)
 {
     require_once _lms_ . '/lib/lib.quest_bank.php';
 
-    $lang_t = FormaLanguage::createInstance('test');
+    $lang_t = Tangerine365Language::createInstance('test');
 
     $qb_man = new QuestBankMan();
 
-    $file_format = FormaLms\lib\Get::pReq('file_format', DOTY_INT, 0);
-    $file_encode = FormaLms\lib\Get::pReq('file_encode', DOTY_ALPHANUM, 'utf-8');
+    $file_format = Tangerine365\lib\Get::pReq('file_format', DOTY_INT, 0);
+    $file_encode = Tangerine365\lib\Get::pReq('file_encode', DOTY_ALPHANUM, 'utf-8');
 
     $file_readed = [];
     if (
@@ -186,7 +186,7 @@ function doimportquest(&$url)
         $file_readed = file($_FILES['import_file']['tmp_name'], FILE_IGNORE_NEW_LINES);
     }
 
-    $quest_category = FormaLms\lib\Get::req('quest_category', DOTY_INT, 0);
+    $quest_category = Tangerine365\lib\Get::req('quest_category', DOTY_INT, 0);
 
     addCss('style_yui_docebo');
 
@@ -224,27 +224,27 @@ function exportquest(&$url)
 {
     require_once _lms_ . '/lib/lib.quest_bank.php';
 
-    $lang = FormaLanguage::createInstance('test');
+    $lang = Tangerine365Language::createInstance('test');
 
-    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+    $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
     $idCourse = $session->get('idCourse');
 
     $qb_man = new QuestBankMan();
 
-    $file_format = FormaLms\lib\Get::pReq('export_quest_select', DOTY_INT, 0);
-    $quest_category = FormaLms\lib\Get::pReq('quest_category', DOTY_INT);
-    $quest_difficult = FormaLms\lib\Get::pReq('quest_difficult', DOTY_INT);
-    $quest_type = FormaLms\lib\Get::pReq('quest_type', DOTY_ALPHANUM);
+    $file_format = Tangerine365\lib\Get::pReq('export_quest_select', DOTY_INT, 0);
+    $quest_category = Tangerine365\lib\Get::pReq('quest_category', DOTY_INT);
+    $quest_difficult = Tangerine365\lib\Get::pReq('quest_difficult', DOTY_INT);
+    $quest_type = Tangerine365\lib\Get::pReq('quest_type', DOTY_ALPHANUM);
 
-    $quest_selection = FormaLms\lib\Get::req('selected_quest', DOTY_NUMLIST, '');
+    $quest_selection = Tangerine365\lib\Get::req('selected_quest', DOTY_NUMLIST, '');
 
     $quest_selection = array_filter(preg_split('/,/', $quest_selection, -1, PREG_SPLIT_NO_EMPTY));
 
     if ($file_format == -2) {
-        $new_test_step = FormaLms\lib\Get::pReq('new_test_step', DOTY_INT);
-        $id_test = FormaLms\lib\Get::pReq('test_sel', DOTY_INT, 0);
+        $new_test_step = Tangerine365\lib\Get::pReq('new_test_step', DOTY_INT);
+        $id_test = Tangerine365\lib\Get::pReq('test_sel', DOTY_INT, 0);
 
-        if (FormaLms\lib\Get::req('button_undo', DOTY_MIXED, false) !== false) {
+        if (Tangerine365\lib\Get::req('button_undo', DOTY_MIXED, false) !== false) {
             questbank($url);
 
             return;
@@ -313,14 +313,14 @@ function exportquest(&$url)
 
                 cout('</div>', 'content');
             } else {
-                \FormaLms\lib\Forma::addError($lang->def('_EMPTY_SELECTION'));
+                \Tangerine365\lib\Tangerine365::addError($lang->def('_EMPTY_SELECTION'));
                 questbank($url);
             }
         }
     } elseif ($file_format == -1) {
-        $new_test_step = FormaLms\lib\Get::pReq('new_test_step', DOTY_INT);
+        $new_test_step = Tangerine365\lib\Get::pReq('new_test_step', DOTY_INT);
 
-        if (FormaLms\lib\Get::req('button_undo', DOTY_MIXED, false) !== false) {
+        if (Tangerine365\lib\Get::req('button_undo', DOTY_MIXED, false) !== false) {
             questbank($url);
 
             return;
@@ -339,10 +339,10 @@ function exportquest(&$url)
 				INSERT INTO ' . $GLOBALS['prefix_lms'] . "_test
 				( author, title, description )
 					VALUES
-				( '" . (int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "', '" . $title . "', '" . $textof . "' )";
+				( '" . (int) \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "', '" . $title . "', '" . $textof . "' )";
                 //TODO:
                 if (!sql_query($ins_query)) {
-                    \FormaLms\lib\Forma::addError($lang->def('_OPERATION_FAILURE'));
+                    \Tangerine365\lib\Tangerine365::addError($lang->def('_OPERATION_FAILURE'));
                 }
 
                 list($id_test) = sql_fetch_row(sql_query('SELECT LAST_INSERT_ID()'));
@@ -357,20 +357,20 @@ function exportquest(&$url)
 					WHERE q.idQuest IN (' . implode(',', $quest_selection) . ')');
 
                     while (list($idQuest, $type_quest, $type_file, $type_class) = sql_fetch_row($reQuest)) {
-                        require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/' . $type_file);
+                        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/question/' . $type_file);
                         $quest_obj = new $type_class($idQuest);
                         $new_id = $quest_obj->copy($id_test);
                     }
 
                     //Adding the item to the tree
 
-                    require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/organization/orglib.php');
+                    require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/organization/orglib.php');
 
                     $odb = new OrgDirDb($idCourse);
 
-                    $odb->addItem(0, $title, 'test', $id_test, '0', '0', \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), '1.0', '_DIFFICULT_MEDIUM', '', '', '', '', date('Y-m-d H:i:s'));
+                    $odb->addItem(0, $title, 'test', $id_test, '0', '0', \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), '1.0', '_DIFFICULT_MEDIUM', '', '', '', '', date('Y-m-d H:i:s'));
 
-                    \FormaLms\lib\Audit\AuditLog::recordLearningObject('Test Object Creation', 'Test created from question bank questions', 'learning_object.created', 'test', $id_test, $title, ['context' => ['Questions Copied' => count($quest_selection)]]);
+                    \Tangerine365\lib\Audit\AuditLog::recordLearningObject('Test Object Creation', 'Test created from question bank questions', 'learning_object.created', 'test', $id_test, $title, ['context' => ['Questions Copied' => count($quest_selection)]]);
                 }
             }
 
@@ -404,7 +404,7 @@ function exportquest(&$url)
 
                 cout('</div>', 'content');
             } else {
-                \FormaLms\lib\Forma::addError($lang->def('_EMPTY_SELECTION'));
+                \Tangerine365\lib\Tangerine365::addError($lang->def('_EMPTY_SELECTION'));
                 questbank($url);
             }
         }
@@ -421,9 +421,9 @@ function deletequest(&$url)
 {
     require_once _lms_ . '/lib/lib.quest_bank.php';
 
-    $lang = FormaLanguage::createInstance('test');
+    $lang = Tangerine365Language::createInstance('test');
 
-    $quest_selection = FormaLms\lib\Get::req('selected_quest', DOTY_NUMLIST, '');
+    $quest_selection = Tangerine365\lib\Get::req('selected_quest', DOTY_NUMLIST, '');
     $quest_selection = array_filter(preg_split('/,/', $quest_selection, -1, PREG_SPLIT_NO_EMPTY));
 
     if (is_array($quest_selection) && !empty($quest_selection)) {
@@ -435,15 +435,15 @@ function deletequest(&$url)
                 WHERE q.idQuest IN (' . implode(',', $quest_selection) . ')');
 
         while (list($idQuest, $type_quest, $type_file, $type_class) = sql_fetch_row($reQuest)) {
-            require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/' . $type_file);
+            require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/question/' . $type_file);
             $quest_obj = new $type_class($idQuest);
             $new_id = $quest_obj->del();
-            \FormaLms\lib\Audit\AuditLog::record('Question Bank Question Deletion', [
+            \Tangerine365\lib\Audit\AuditLog::record('Question Bank Question Deletion', [
                 'result' => $new_id ? 'success' : 'failed',
                 'summary' => 'Question removed from the question bank',
                 'event_type' => 'learning_object.question_deleted',
                 'category' => 'learning_object',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('question_bank', null, 'Question Bank'),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('question_bank', null, 'Question Bank'),
                 'context' => ['Question ID' => (int) $idQuest, 'Question Type' => $type_quest],
             ]);
         }

@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * @version  $Id:$
@@ -19,7 +19,7 @@ defined('IN_FORMA') or exit('Direct access is forbidden.');
 require_once _adm_ . '/lib/lib.calevent_lms.php';
 require_once _adm_ . '/lib/resources/lib.timetable.php';
 
-class FormaCal_lms_classroom extends FormaCal_core
+class Tangerine365Cal_lms_classroom extends Tangerine365Cal_core
 {
     public $calClass = 'lms_classroom';
 
@@ -78,7 +78,7 @@ class FormaCal_lms_classroom extends FormaCal_core
             $loaded[$row['consumer']][$i] = $row['resource_id'];
 
             /* you should call the constructor of the proper type of event class*/
-            $calevents[$i] = new FormaCalEvent_lms();
+            $calevents[$i] = new Tangerine365CalEvent_lms();
             $calevents[$i]->calEventClass = $this->calClass;
 
             /* the following should be set according to the type of event class*/
@@ -186,7 +186,7 @@ class FormaCal_lms_classroom extends FormaCal_core
         if (($q) && (sql_num_rows($q) > 0)) {
             while ($row = sql_fetch_assoc($q)) {
                 /* you should call the constructor of the proper type of event class*/
-                $calevents[$i] = new FormaCalEvent_lms();
+                $calevents[$i] = new Tangerine365CalEvent_lms();
                 $calevents[$i]->calEventClass = $this->calClass;
 
                 /* the following should be set according to the type of event class*/

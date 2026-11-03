@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * Class DashboardBlockWelcomeLms.
@@ -40,12 +40,12 @@ class DashboardBlockWelcomeLms extends DashboardBlockLms
     public function getViewData()
     {
         $data = $this->getCommonViewData();
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
-        $user = $acl_man->getUser(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), null);
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
+        $user = $acl_man->getUser(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), null);
         $data['data'] = [
             'firstname' => $user[2],
             'lastname' => $user[3],
-            'platform' => FormaLms\lib\Get::sett('page_title'),
+            'platform' => Tangerine365\lib\Get::sett('page_title'),
         ];
 
         $title = str_replace('u0027', '\'', array_key_exists('title',$this->data ?? []) ? $this->data['title'] : '');

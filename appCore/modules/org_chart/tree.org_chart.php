@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * @version  $Id: tree.org_chart.php 1002 2007-03-24 11:55:51Z fabio $
@@ -235,7 +235,7 @@ class TreeDb_OrgDb extends TreeDb
     {
         $this->withOtherFields = false;
         $id = parent::addFolderById($idParent, sanitizeData($folderName));
-        $aclManager = \FormaLms\lib\Forma::getAclManager();;
+        $aclManager = \Tangerine365\lib\Tangerine365::getAclManager();;
         $idST = $aclManager->registerGroup($this->getGroupId($id), '', true);
         $idST = $aclManager->registerGroup($this->getGroupDescendantsId($id), '', true);
         $aclManager->addToGroup($this->getGroupDescendantsST($idParent), $idST);
@@ -371,7 +371,7 @@ class TreeDb_OrgDb extends TreeDb
             $this->_executeQuery($query);
         }
 
-        $aclManager = \FormaLms\lib\Forma::getAclManager();;
+        $aclManager = \Tangerine365\lib\Tangerine365::getAclManager();;
         $idST = $this->getGroupDescendantsST($folder->id);
         // detach this descendant group from parent descendant group
         $aclManager->removeFromGroup($this->getGroupDescendantsST($folder->idParent), $idST);
@@ -385,7 +385,7 @@ class TreeDb_OrgDb extends TreeDb
 
     public function moveFolder(&$folder, &$parentFolder, $newfoldername = false)
     {
-        $aclManager = \FormaLms\lib\Forma::getAclManager();;
+        $aclManager = \Tangerine365\lib\Tangerine365::getAclManager();;
         $idST = $this->getGroupDescendantsST($folder->id);
         $aclManager->removeFromGroup($this->getGroupDescendantsST($folder->idParent), $idST);
         $this->withOtherFields = false;
@@ -397,7 +397,7 @@ class TreeDb_OrgDb extends TreeDb
 
     public function getDescendantsSTFromST($arr_idst)
     {
-        $aclManager = \FormaLms\lib\Forma::getAclManager();;
+        $aclManager = \Tangerine365\lib\Tangerine365::getAclManager();;
         $arr_groupid = $aclManager->getGroupsId($arr_idst);
         foreach ($arr_groupid as $key => $val) {
             $arr_groupid[$key] = substr_replace($val, '/ocd', 0, 3);
@@ -414,7 +414,7 @@ class TreeDb_OrgDb extends TreeDb
 
     public function getFoldersIdFromIdst($arr_idst)
     {
-        $aclManager = \FormaLms\lib\Forma::getAclManager();;
+        $aclManager = \Tangerine365\lib\Tangerine365::getAclManager();;
         $arr_groupid = $aclManager->getGroupsId($arr_idst);
         foreach ($arr_groupid as $key => $val) {
             $arr_groupid[$key] = substr($val, 4);
@@ -447,7 +447,7 @@ class TreeDb_OrgDb extends TreeDb
 
     public function getGroupST($idFolder)
     {
-        $acl = \FormaLms\lib\Forma::getAcl();
+        $acl = \Tangerine365\lib\Tangerine365::getAcl();
 
         return $acl->getGroupST($this->getGroupId($idFolder));
     }
@@ -457,7 +457,7 @@ class TreeDb_OrgDb extends TreeDb
         $rootFolder = &$this->getRootFolder();
         $arrId = $this->getDescendantsId($rootFolder);
         $arrResult = [];
-        $acl = \FormaLms\lib\Forma::getAcl();
+        $acl = \Tangerine365\lib\Tangerine365::getAcl();
         foreach ($arrId as $groupId) {
             $arrResult[] = $acl->getGroupST($this->getGroupId($groupId));
         }
@@ -467,7 +467,7 @@ class TreeDb_OrgDb extends TreeDb
 
     public function getGroupDescendantsST($idFolder)
     {
-        $acl = \FormaLms\lib\Forma::getAcl();
+        $acl = \Tangerine365\lib\Tangerine365::getAcl();
 
         return $acl->getGroupST($this->getGroupDescendantsId($idFolder));
     }
@@ -480,7 +480,7 @@ class TreeDb_OrgDb extends TreeDb
      **/
     public function removeDescentants($arr_idst)
     {
-        $aclManager = \FormaLms\lib\Forma::getAclManager();;
+        $aclManager = \Tangerine365\lib\Tangerine365::getAclManager();;
 
         // get array of groupid
         $arr_id = $aclManager->getGroupsId($arr_idst);
@@ -541,7 +541,7 @@ class TreeView_OrgView extends TreeView
     public function __construct($tdb, $id, $rootname = 'root')
     {
         parent::__construct($tdb, $id, $rootname = 'root');
-        $this->multi_choice = FormaLms\lib\Get::sett('use_org_chart_multiple_choice') == '1';
+        $this->multi_choice = Tangerine365\lib\Get::sett('use_org_chart_multiple_choice') == '1';
     }
 
     public function _getRenameImage()
@@ -784,7 +784,7 @@ class TreeView_OrgView extends TreeView
     {
         $print_name = '';
         if ($folder->level == 0) {
-            $print_name = FormaLms\lib\Get::sett('title_organigram_chart');
+            $print_name = Tangerine365\lib\Get::sett('title_organigram_chart');
         } else {
             if ($this->filter_nodes === false) {
                 $print_name = str_replace('"', '&quot;', strip_tags($folder->otherValues[ORGDB_POS_TRANSLATION]));
@@ -893,9 +893,9 @@ class TreeView_OrgView extends TreeView
                         }
 
                         $array_subst = [
-                            '[url]' => FormaLms\lib\Get::site_url(),
+                            '[url]' => Tangerine365\lib\Get::site_url(),
                             '[userid]' => $this->aclManager->getUserid($userid),
-                            '[dynamic_link]' => getCurrentDomain($reg_code) ?: FormaLms\lib\Get::site_url(),
+                            '[dynamic_link]' => getCurrentDomain($reg_code) ?: Tangerine365\lib\Get::site_url(),
                             '[password]' => $pass,
                         ];
 
@@ -916,11 +916,11 @@ class TreeView_OrgView extends TreeView
                         createNewAlert('UserMod', 'directory', 'edit', '1', 'User ' . $userid . ' was modified',
                             [$userid], $msg_composer);
 
-                        $uinfo = \FormaLms\lib\Forma::getAclManager()->getUser($idst, false);
+                        $uinfo = \Tangerine365\lib\Tangerine365::getAclManager()->getUser($idst, false);
 
                         $array_subst = [
-                            '[url]' => FormaLms\lib\Get::site_url(),
-                            '[dynamic_link]' => getCurrentDomain($reg_code) ?: FormaLms\lib\Get::site_url(),
+                            '[url]' => Tangerine365\lib\Get::site_url(),
+                            '[dynamic_link]' => getCurrentDomain($reg_code) ?: Tangerine365\lib\Get::site_url(),
                             '[firstname]' => $uinfo[ACL_INFO_FIRSTNAME],
                             '[lastname]' => $uinfo[ACL_INFO_LASTNAME],
                             '[username]' => $userid,
@@ -945,12 +945,12 @@ class TreeView_OrgView extends TreeView
                     }
 
                     if ($userlevel !== $olduserlevel) {
-                        require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.eventmanager.php');
+                        require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.eventmanager.php');
 
-                        $uinfo = \FormaLms\lib\Forma::getAclManager()->getUser($idst, false);
+                        $uinfo = \Tangerine365\lib\Tangerine365::getAclManager()->getUser($idst, false);
 
                         $array_subst = [
-                            '[url]' => FormaLms\lib\Get::site_url(),
+                            '[url]' => Tangerine365\lib\Get::site_url(),
                             '[firstname]' => $uinfo[ACL_INFO_FIRSTNAME],
                             '[lastname]' => $uinfo[ACL_INFO_LASTNAME],
                             '[username]' => $userid,
@@ -982,7 +982,7 @@ class TreeView_OrgView extends TreeView
             } else {
                 if (isset($_POST['arr_idst_groups'])) {
                     $arr_idst_groups = Util::unserialize(urldecode($_POST['arr_idst_groups']));
-                    $acl = \FormaLms\lib\Forma::getAcl();
+                    $acl = \Tangerine365\lib\Tangerine365::getAcl();
                     $arr_idst_all = $acl->getArrSTGroupsST($arr_idst_groups);
                 } else {
                     $arr_idst_groups = false;
@@ -1000,14 +1000,14 @@ class TreeView_OrgView extends TreeView
                     //$re_filled = $fields->isFilledFieldsForUser(0, $arr_idst_all);
                     if ($arr_idst_groups != false && $userid != '') {
                         $idst = false;
-                        if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
-                            $limit_insert = \FormaLms\lib\FormaUser::getCurrentUser()->getUserPreference()->getAdminPreference('admin_rules.limit_user_insert');
-                            $max_insert = \FormaLms\lib\FormaUser::getCurrentUser()->getUserPreference()->getAdminPreference('admin_rules.max_user_insert');
-                            $direct_insert = \FormaLms\lib\FormaUser::getCurrentUser()->getUserPreference()->getAdminPreference('admin_rules.direct_user_insert');
+                        if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() != ADMIN_GROUP_GODADMIN) {
+                            $limit_insert = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserPreference()->getAdminPreference('admin_rules.limit_user_insert');
+                            $max_insert = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserPreference()->getAdminPreference('admin_rules.max_user_insert');
+                            $direct_insert = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserPreference()->getAdminPreference('admin_rules.direct_user_insert');
 
                             if (($limit_insert == 'off') || ($limit_insert == 'on' && $max_insert > 0)) {
                                 if ($direct_insert == 'on') {
-                                    \FormaLms\lib\FormaUser::getCurrentUser()->getUserPreference()->setPreference('admin_rules.max_user_insert', $max_insert - 1);
+                                    \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserPreference()->setPreference('admin_rules.max_user_insert', $max_insert - 1);
                                     $idst = $this->aclManager->registerUser($userid, $firstname, $lastname,
                                         $pass, $email, '',
                                         '');
@@ -1037,10 +1037,10 @@ class TreeView_OrgView extends TreeView
                                     require_once _base_ . '/lib/lib.eventmanager.php';
                                     $pl_man = &PlatformManager::createInstance();
 
-                                    $array_subst = ['[url]' => FormaLms\lib\Get::site_url(),
+                                    $array_subst = ['[url]' => Tangerine365\lib\Get::site_url(),
                                         '[userid]' => $userid,
                                         '[password]' => $pass,
-                                        '[dynamic_link]' => getCurrentDomain($this->tree) ?: FormaLms\lib\Get::site_url(),
+                                        '[dynamic_link]' => getCurrentDomain($this->tree) ?: Tangerine365\lib\Get::site_url(),
                                     ];
                                     // message to user that is inserted
                                     $msg_composer = new EventMessageComposer();
@@ -1054,15 +1054,15 @@ class TreeView_OrgView extends TreeView
                                         [$userid], $msg_composer);
                                     $GLOBALS['page']->add(getResultUi($this->lang->def('_INSERTED_NEW_USER')));
                                 } else {
-                                    $acl = \FormaLms\lib\Forma::getAcl();
+                                    $acl = \Tangerine365\lib\Tangerine365::getAcl();
 
                                     $idst = $this->aclManager->registerTempUser($userid, $firstname, $lastname,
-                                        $pass, $email, 0, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+                                        $pass, $email, 0, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
 
                                     require_once _base_ . '/lib/lib.eventmanager.php';
                                     $pl_man = &PlatformManager::createInstance();
 
-                                    $array_subst = ['[url]' => FormaLms\lib\Get::site_url(),
+                                    $array_subst = ['[url]' => Tangerine365\lib\Get::site_url(),
                                         '[userid]' => $userid,
                                         '[password]' => $pass, ];
 
@@ -1082,9 +1082,9 @@ class TreeView_OrgView extends TreeView
                                     $msg_c_approve = new EventMessageComposer();
 
                                     $msg_c_approve->setSubjectLangText('email', '_TO_APPROVE_USER_SBJ', false);
-                                    $msg_c_approve->setBodyLangText('email', '_TO_APPROVE_USER_TEXT', ['[url]' => FormaLms\lib\Get::site_url()]);
+                                    $msg_c_approve->setBodyLangText('email', '_TO_APPROVE_USER_TEXT', ['[url]' => Tangerine365\lib\Get::site_url()]);
 
-                                    $msg_c_approve->setBodyLangText('sms', '_TO_APPROVE_USER_TEXT_SMS', ['[url]' => FormaLms\lib\Get::site_url()]);
+                                    $msg_c_approve->setBodyLangText('sms', '_TO_APPROVE_USER_TEXT_SMS', ['[url]' => Tangerine365\lib\Get::site_url()]);
                                     $idst_approve = $acl->getRoleST('/framework/admin/directory/approve_waiting_user');
                                     $recipients = $this->aclManager->getAllRoleMembers($idst_approve);
 
@@ -1106,7 +1106,7 @@ class TreeView_OrgView extends TreeView
                             require_once _base_ . '/lib/lib.eventmanager.php';
                             $pl_man = &PlatformManager::createInstance();
 
-                            $array_subst = ['[url]' => FormaLms\lib\Get::site_url(),
+                            $array_subst = ['[url]' => Tangerine365\lib\Get::site_url(),
                                 '[userid]' => $userid,
                                 '[password]' => $pass, ];
                             // message to user that is inserted
@@ -1147,7 +1147,7 @@ class TreeView_OrgView extends TreeView
 
                 $pl_man = &PlatformManager::createInstance();
 
-                $array_subst = ['[url]' => FormaLms\lib\Get::site_url(),
+                $array_subst = ['[url]' => Tangerine365\lib\Get::site_url(),
                     '[userid]' => $this->aclManager->relativeId($userid), ];
                 // message to user that is inserted
                 $msg_composer = new EventMessageComposer();
@@ -1160,14 +1160,14 @@ class TreeView_OrgView extends TreeView
                 createNewAlert(	'UserDel', 'directory', 'edit', '1', 'User '.$userid.' deleted',
                             array($idst), $msg_composer );*/
 
-                $event = &FormaEventManager::newEvent('UserDel', 'directory', 'edit', '1', 'User ' . sanitizeData($userid) . ' deleted');
+                $event = &Tangerine365EventManager::newEvent('UserDel', 'directory', 'edit', '1', 'User ' . sanitizeData($userid) . ' deleted');
                 $event->setProperty('recipientid', implode(',', [$idst]));
                 $event->setProperty('subject', $msg_composer->getSubject('email', Lang::get()));
                 $event->setProperty('body', $msg_composer->getBody('email', Lang::get()));
                 $msg_composer->prepare_serialize();
                 $event->setProperty('MessageComposer', sanitizeData(rawurlencode(serialize($msg_composer))));
                 $event->setProperty('userdeleted', $idst);
-                FormaEventManager::dispatch($event);
+                Tangerine365EventManager::dispatch($event);
 
                 $this->aclManager->deleteUser($idst);
 
@@ -1179,7 +1179,7 @@ class TreeView_OrgView extends TreeView
         }
         foreach ($arrayState[$this->id] as $key => $action) {
             if ($key === 'save_newfolder') {
-                $array_lang = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+                $array_lang = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
                 $mand_lang = Lang::get();
                 if (!isset($action[$mand_lang])) {
                     $this->op = 'newfolder';
@@ -1192,7 +1192,7 @@ class TreeView_OrgView extends TreeView
                     $this->refresh = true;
                 }
             } elseif ($key === 'save_renamefolder') {
-                $array_lang = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+                $array_lang = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
 
                 if ($this->getSelectedFolderId() == '0') {
                     $mand_lang = 'root';
@@ -1205,7 +1205,7 @@ class TreeView_OrgView extends TreeView
                 } else {
                     $folder_id = $this->getSelectedFolderId();
 
-                    $acl = \FormaLms\lib\Forma::getAcl();
+                    $acl = \Tangerine365\lib\Tangerine365::getAcl();
 
                     //-extra field check mandatory -----------------------------
                     require_once _adm_ . '/lib/lib.field.php';
@@ -1402,7 +1402,7 @@ class TreeView_OrgView extends TreeView
 
     public function canAdd()
     {
-        return $this->isFolderAccessible() && (FormaLms\lib\Get::sett('use_org_chart') == '1');
+        return $this->isFolderAccessible() && (Tangerine365\lib\Get::sett('use_org_chart') == '1');
     }
 
     public function canInlineMove()
@@ -1464,7 +1464,7 @@ class TreeView_OrgView extends TreeView
         if (!$this->selector_mode) {
             // assign field to folder
             // assign field to user
-            if ($this->isFolderAccessible($stack[$level]['folder']) && FormaLms\lib\Get::sett('use_user_fields') == '1') {
+            if ($this->isFolderAccessible($stack[$level]['folder']) && Tangerine365\lib\Get::sett('use_user_fields') == '1') {
                 $tree .= '<input type="image" class="tree_view_image" '
                     . ' src="' . $this->_getImgAssignField() . '"'
                     . ' id="' . $this->id . '_' . $this->_getOpAssignField() . '_' . $stack[$level]['folder']->id . '" '
@@ -1486,7 +1486,7 @@ class TreeView_OrgView extends TreeView
                         . ' name="' . $this->id . '[' . $this->_getOpAssignUser() . '][' . $stack[$level]['folder']->id . ']" '
                         . ' title="' . $this->_getLabelAssignUser() . '" '
                         . ' alt="' . $this->_getLabelAssignUser() . '" />';
-                    if (FormaLms\lib\Get::sett('use_org_chart_field') == '1') {
+                    if (Tangerine365\lib\Get::sett('use_org_chart_field') == '1') {
                         $tree .= '<input type="image" class="tree_view_image" '
                             . ' src="' . $this->_getImgFolderField() . '"'
                             . ' id="' . $this->id . '_' . $this->_getOpFolderField() . '_' . $stack[$level]['folder']->id . '" '
@@ -1568,7 +1568,7 @@ class TreeView_OrgView extends TreeView
         $tree .= $form->openElementSpace();
         $tree .= $this->printState();
 
-        $array_lang = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+        $array_lang = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
         $mand_lang = Lang::get();
         foreach ($array_lang as $k => $lang_code) {
             $tree .= $form->getTextfield((($mand_lang == $lang_code) ? '<span class="mandatory">*</span>' : '') . $lang_code,
@@ -1593,7 +1593,7 @@ class TreeView_OrgView extends TreeView
         $tdb = &$this->tdb;
         $folder = $tdb->getFolderById($this->getSelectedFolderId());
         $folder_idst = $tdb->getGroupST($this->getSelectedFolderId());
-        $acl = \FormaLms\lib\Forma::getAcl();
+        $acl = \Tangerine365\lib\Tangerine365::getAcl();
         //$idst_field_group = $aclManager->getGroupST(ORG_CHART_FOLDER_FIELD_GROUP);
 
         require_once _base_ . '/lib/lib.form.php';
@@ -1602,7 +1602,7 @@ class TreeView_OrgView extends TreeView
         $tree = $form->openElementSpace();
         $tree .= $this->printState();
 
-        $array_lang = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+        $array_lang = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
         $mand_lang = Lang::get();
         $array_translations = $tdb->getFolderTranslations($this->getSelectedFolderId());
 
@@ -1612,8 +1612,8 @@ class TreeView_OrgView extends TreeView
                 'rename_folder_root',
                 $this->id . '[rename_folder][root]',
                 255,
-                FormaLms\lib\Get::sett('title_organigram_chart'),
-                FormaLms\lib\Get::sett('title_organigram_chart')
+                Tangerine365\lib\Get::sett('title_organigram_chart'),
+                Tangerine365\lib\Get::sett('title_organigram_chart')
                 . ' ' . $this->lang->def('MOD'));
         } else {
             foreach ($array_lang as $k => $lang_code) {
@@ -1660,7 +1660,7 @@ class TreeView_OrgView extends TreeView
         $form = new Form();
         $fl = new FieldList();
         $fl->setGroupFieldsTable($GLOBALS['prefix_fw'] . ORGCHAR_FIELDTABLE);
-        //$acl =& \FormaLms\lib\Forma::getAcl();
+        //$acl =& \Tangerine365\lib\Tangerine365::getAcl();
         //$aclManager =& $acl->getACLManager();
         $arr_all_fields = $fl->getAllFields();
         $id_folder = $this->getSelectedFolderId();
@@ -1777,7 +1777,7 @@ class TreeView_OrgView extends TreeView
         $tree .= $form->openElementSpace();
         $tree .= $this->printState();
 
-        $acl = \FormaLms\lib\Forma::getAcl();
+        $acl = \Tangerine365\lib\Tangerine365::getAcl();
 
         $arr_all_fields = $fl->getAllFields();
         $idst_group = $tdb->getGroupST($this->getSelectedFolderId());
@@ -1828,7 +1828,7 @@ class TreeView_OrgView extends TreeView
             if ($def_value == ORG_CHART_FIELD_INHERIT) {
                 $gid = $arr_fields_inherit[$field[FIELD_INFO_ID]][FIELD_INFO_GROUPID];
                 if ($gid == '/ocd_0') {
-                    $text = FormaLms\lib\Get::sett('title_organigram_chart');
+                    $text = Tangerine365\lib\Get::sett('title_organigram_chart');
                 } else {
                     if (isset($arr_tree_translations[$gid])) {
                         $text = $arr_tree_translations[$gid];
@@ -2085,7 +2085,7 @@ class TreeView_OrgView extends TreeView
             'tree' => &$this, ]);
         $src->connect();
         $dst->connect();
-        $importer = new FormaImport();
+        $importer = new Tangerine365Import();
         $importer->setSource($src);
         $importer->setDestination($dst);
 
@@ -2128,7 +2128,7 @@ class TreeView_OrgView extends TreeView
             'tree' => &$this, ]);
         $src->connect();
         $dst->connect();
-        $importer = new FormaImport();
+        $importer = new Tangerine365Import();
         $importer->setSource($src);
         $importer->setDestination($dst);
 
@@ -2146,7 +2146,7 @@ class TreeView_OrgView extends TreeView
         if (count($result) > 1) {
             require_once _base_ . '/lib/lib.table.php';
             $tree .= str_replace('%count%', count($result) - 1, $this->lang->def('_OPERATION_FAILURE'));
-            $table = new Table(FormaLms\lib\Get::sett('visuItem'), $this->lang->def('_OPERATION_FAILURE'), $this->lang->def('_OPERATION_FAILURE'));
+            $table = new Table(Tangerine365\lib\Get::sett('visuItem'), $this->lang->def('_OPERATION_FAILURE'), $this->lang->def('_OPERATION_FAILURE'));
             $table->setColsStyle(['', '']);
             $table->addHead([$this->lang->def('_OPERATION_FAILURE'),
                 $this->lang->def('_OPERATION_FAILURE'),

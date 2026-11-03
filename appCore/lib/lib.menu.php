@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class MenuManager
 {
@@ -21,8 +21,8 @@ class MenuManager
 
     public function __construct()
     {
-        $this->acl = \FormaLms\lib\Forma::getAclManager();
-        $this->acl_man = \FormaLms\lib\Forma::getAclManager();
+        $this->acl = \Tangerine365\lib\Tangerine365::getAclManager();
+        $this->acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
     }
 
     public function addPerm($groupid, $roleid)

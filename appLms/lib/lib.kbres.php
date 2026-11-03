@@ -1,6 +1,6 @@
 <?php
 
-use FormaLms\lib\Helpers\HelperTool;
+use Tangerine365\lib\Helpers\HelperTool;
 
 /*
  * FORMA - The E-Learning Suite
@@ -13,7 +13,7 @@ use FormaLms\lib\Helpers\HelperTool;
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class KbRes
 {
@@ -24,7 +24,7 @@ class KbRes
      */
     public function __construct()
     {
-        $this->db = \FormaLms\db\DbConn::getInstance();
+        $this->db = \Tangerine365\db\DbConn::getInstance();
     }
 
     public function getResource($res_id, $with_tags = false, $with_folders = false)
@@ -590,7 +590,7 @@ class KbRes
       JOIN %lms_kb_rel as rel
       ON (tag.tag_id=rel.parent_id)
       WHERE rel.rel_type='tag'
-      GROUP BY tag.tag_id
+      GROUP BY tag.tag_id, tag.tag_name
       ORDER BY tag.tag_name";
 
         $q = sql_query($qtxt);
@@ -708,10 +708,10 @@ class KbRes
     {
         $data = [];
 
-        $data['r_name'] = FormaLms\lib\Get::req('name', DOTY_STRING, '');
-        $data['r_type'] = FormaLms\lib\Get::req('type', DOTY_STRING, '');
-        $data['r_env'] = FormaLms\lib\Get::req('env', DOTY_STRING, '');
-        $data['r_param'] = FormaLms\lib\Get::req('param', DOTY_STRING, '');
+        $data['r_name'] = Tangerine365\lib\Get::req('name', DOTY_STRING, '');
+        $data['r_type'] = Tangerine365\lib\Get::req('type', DOTY_STRING, '');
+        $data['r_env'] = Tangerine365\lib\Get::req('env', DOTY_STRING, '');
+        $data['r_param'] = Tangerine365\lib\Get::req('param', DOTY_STRING, '');
 
         return $data;
     }
@@ -905,7 +905,7 @@ class KbRes
 			ON (rel.parent_id=tree.node_id AND rel.rel_type='folder')
 			WHERE tree.iLeft > '" . $folder['iLeft'] . "' AND tree.iRight < '" . $folder['iRight'] . "'
 			AND tree.lev > '" . $folder['lev'] . "' AND tree.lev <= '" . ($folder['lev'] + $sub_lvl) . "'
-			GROUP BY tree.node_id
+			GROUP BY tree.node_id, tree.parent_id, tree.lev, info.node_title, tree.iLeft
       ORDER BY tree.iLeft ASC";
 
         $q = sql_query($qtxt);

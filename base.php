@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /* absolute base path to the main directory of the docebo installation */
 define('_base_', dirname(__FILE__));
@@ -28,7 +28,7 @@ define('_base_', dirname(__FILE__));
  * libraries path
  * file uploaded path (this directory and his sub-directories must be writable and readable by apache)
  * -------------------------------------------------------------------------
- * If you need to change the main folders's name of the Forma dir you only need to change the followings constant, for example from:
+ * If you need to change the main folders's name of the Tangerine365 dir you only need to change the followings constant, for example from:
  *    define( '_folder_lms_', 	'appLms' );
  * to:
  *    define( '_folder_lms_', 	'lms' );

@@ -11,17 +11,17 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /*
  * @version 	$Id: project.php 1002 2007-03-24 11:55:51Z fabio $
  */
 
-if ((\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) || (!checkPerm('view', true))) {
+if ((\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) || (!checkPerm('view', true))) {
     exit("You can't access!");
 }
 
-define('_FPATH_INTERNAL', '/appLms/' . FormaLms\lib\Get::sett('pathprj'));
+define('_FPATH_INTERNAL', '/appLms/' . Tangerine365\lib\Get::sett('pathprj'));
 define('_FPATH', $GLOBALS['where_files_relative'] . _FPATH_INTERNAL);
 
 require_once _lms_ . '/lib/lib.stats.php';
@@ -32,11 +32,11 @@ function project()
 
     $out = &$GLOBALS['page'];
     $out->setWorkingZone('content');
-    $lang = FormaLanguage::createInstance('project', 'lms');
+    $lang = Tangerine365Language::createInstance('project', 'lms');
 
     require_once _base_ . '/lib/lib.table.php';
 
-    $myprj = userProjectsList(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+    $myprj = userProjectsList(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
 
     $mod_perm = checkPerm('mod', true);
     $del_perm = checkPerm('del', true);
@@ -134,7 +134,7 @@ function auditProject($action, $summary, $eventType, $idProject, $title = null, 
     if ($title === null) {
         list($title) = sql_fetch_row(sql_query('SELECT ptitle FROM %lms_prj WHERE id = ' . (int) $idProject));
     }
-    \FormaLms\lib\Audit\AuditLog::recordLearningObject($action, $summary, $eventType, 'project', (int) $idProject, $title, ['context' => $context]);
+    \Tangerine365\lib\Audit\AuditLog::recordLearningObject($action, $summary, $eventType, 'project', (int) $idProject, $title, ['context' => $context]);
 }
 
 /**
@@ -163,9 +163,9 @@ function auditProjectItem($type, $mode, $idProject, array $context = [])
 function getUserGrpArray($userid)
 {
     $user_grp = [];
-    $acl = \FormaLms\lib\Forma::getAcl();
+    $acl = \Tangerine365\lib\Tangerine365::getAcl();
     $user_grp = $acl->getUserGroupsST($userid);
-    $user_grp[] = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+    $user_grp[] = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
 
     return $user_grp;
 }
@@ -174,7 +174,7 @@ function user_projects($userid)
 {
     $user_grp = getUserGrpArray($userid);
     $grp_list = implode(',', $user_grp);
-    $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
+    $idCourse = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
     $qtxt = 'SELECT id FROM %lms_prj ';
     $qtxt .= "WHERE cid='" . $idCourse . "' AND pgroup IN (" . $grp_list . ') ';
     $qtxt .= 'ORDER BY ptitle'; //echo("\n\n<!-- ".$qtxt." -->\n\n");
@@ -194,7 +194,7 @@ function userProjectsList($userid)
 {
     $user_grp = getUserGrpArray($userid);
     $grp_list = implode(',', $user_grp);
-    $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
+    $idCourse = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
     $qtxt = 'SELECT t1.*, t2.flag FROM %lms_prj as t1 ';
     $qtxt .= 'LEFT JOIN %lms_prj_users as t2 ';
     $qtxt .= "ON (t1.id=t2.pid AND t2.userid='" . $userid . "') ";
@@ -214,12 +214,12 @@ function userProjectsList($userid)
 
 function getGroupsForProject(&$lang)
 {
-    $acl_man = \FormaLms\lib\Forma::getAclManager();
-    $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
+    $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
+    $idCourse = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
     //finding group
     $db_groups = $acl_man->getBasePathGroupST('/lms/course/' . $idCourse . '/group/', true);
     $groups = [];
-    $groups[\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()] = $lang->def('_YOUONLY');
+    $groups[\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt()] = $lang->def('_YOUONLY');
     foreach ($db_groups as $idst => $groupid) {
         $groupid = substr($groupid, strlen('/lms/course/' . $idCourse . '/group/'));
         if ($groupid == 'alluser') {
@@ -241,8 +241,8 @@ function addprj()
 
     $out = &$GLOBALS['page'];
     $out->setWorkingZone('content');
-    $lang = FormaLanguage::createInstance('project', 'lms');
-    $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
+    $lang = Tangerine365Language::createInstance('project', 'lms');
+    $idCourse = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
 
     $out->add(getTitleArea($lang->def('_PROJECT_MANAGER'), 'project'));
 
@@ -292,7 +292,7 @@ function addprj_now()
 
     $out = &$GLOBALS['page'];
     $out->setWorkingZone('content');
-    $lang = FormaLanguage::createInstance('project', 'lms');
+    $lang = Tangerine365Language::createInstance('project', 'lms');
 
     //area title
     $out->add(getTitleArea($lang->def('_PROJECT_MANAGER'), 'project'));
@@ -306,12 +306,12 @@ function addprj_now()
     $psnews = (isset($_POST['psnews']) ? (int) $_POST['psnews'] : 0);
     $pstodo = (isset($_POST['pstodo']) ? (int) $_POST['pstodo'] : 0);
     $psmsg = (isset($_POST['psmsg']) ? (int) $_POST['psmsg'] : 0);
-    $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
+    $idCourse = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
 
     if ($ptitle == '') {
         $err = $lang->def('_PRJNOTITLE');
     }
-    if (!in_group(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $pgroup)) {
+    if (!in_group(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $pgroup)) {
         $err = $lang->def('_PRJNOVALIDGROUP');
     }
 
@@ -328,7 +328,7 @@ function addprj_now()
             $row = sql_fetch_array($query);
             $id = $row['id'];
 
-            $query = sql_query('INSERT INTO ' . $GLOBALS['prefix_lms'] . "_prj_users (pid,userid,flag) VALUES('$id','" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "','2');");
+            $query = sql_query('INSERT INTO ' . $GLOBALS['prefix_lms'] . "_prj_users (pid,userid,flag) VALUES('$id','" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "','2');");
             $out->add(sql_error());
             auditProject('Project Creation', 'Project created', 'learning_object.created', $id, $ptitle);
 
@@ -389,7 +389,7 @@ function show_task($id, $row, $modimg)
 {
     $out = &$GLOBALS['page'];
     $out->setWorkingZone('content');
-    $lang = FormaLanguage::createInstance('project', 'lms');
+    $lang = Tangerine365Language::createInstance('project', 'lms');
 
     $out->add('<div class="inline_block">' . "\n"
         . '<h2 class="heading">' . $lang->def('_PRJTASKS') . '</h2>');
@@ -413,7 +413,7 @@ function show_task($id, $row, $modimg)
     $out->add(renderProgress($progtot, 0, 100, false));
     $out->add("</td><td class=\"align_right\">$progtot%</td>\n");
 
-    $userIdst = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+    $userIdst = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
 
     $readlink = $modlink = '';
     $dellink = '';
@@ -464,7 +464,7 @@ function show_news($id, $row, $modimg)
 {
     $out = &$GLOBALS['page'];
     $out->setWorkingZone('content');
-    $lang = FormaLanguage::createInstance('project', 'lms');
+    $lang = Tangerine365Language::createInstance('project', 'lms');
 
     $out->add('<div class="inline_block">' . "\n"
         . '<h2 class="heading">' . $lang->def('_NEWS') . '</h2>'
@@ -482,7 +482,7 @@ function show_news($id, $row, $modimg)
             $out->add("<td>$ndate</td>\n");
             $readlink = "<a href=\"index.php?modname=project&amp;op=prjreaditem&amp;type=news&amp;id=$id&amp;itemid=" . $data['id'] . '">' . $data['ntitle'] . '</a>';
             $out->add('<td><b>' . $readlink . '</b></td>');
-            if ((is_owner(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $id)) || (is_admin(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $id))) {
+            if ((is_owner(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $id)) || (is_admin(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $id))) {
                 $modlink = "<a href=\"index.php?modname=project&amp;op=prjedititem&amp;type=news&amp;id=$id&amp;itemid=" . $data['id'] . '"><img src="' . getPathImage() . 'standard/edit.png" alt="' . $lang->def('_MOD') . '" /></a>';
                 $dellink = "<a href=\"index.php?modname=project&amp;op=prjdelitem&amp;type=news&amp;id=$id&amp;itemid=" . $data['id'] . '"><img src="' . getPathImage() . 'standard/delete.png" alt="' . $lang->def('_DEL') . '" /></a>';
             }
@@ -494,7 +494,7 @@ function show_news($id, $row, $modimg)
         $out->add(Lang::t('_NO_DATA', 'standard'));
     }
     $out->add('</div>');
-    if ((is_owner(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $id)) || (is_admin(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $id))) {
+    if ((is_owner(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $id)) || (is_admin(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $id))) {
         $out->add('<div class="actions">'
             . '<a href="index.php?modname=project&amp;op=prjadditem&amp;type=news&amp;id=' . $id . '">'
             . '<img src="' . getPathImage() . 'standard/add.png" alt="' . $lang->def('_NEW') . '" /> ' . $lang->def('_NEW') . '</a>'
@@ -507,7 +507,7 @@ function show_files($id, $row, $modimg)
 {
     $out = &$GLOBALS['page'];
     $out->setWorkingZone('content');
-    $lang = FormaLanguage::createInstance('project', 'lms');
+    $lang = Tangerine365Language::createInstance('project', 'lms');
 
     $out->add('<div class="inline_block">' . "\n"
         . '<h2 class="heading">' . $lang->def('_PRJFILES') . '</h2>'
@@ -533,7 +533,7 @@ function show_files($id, $row, $modimg)
             $out->add('</td>'
                 //.
                 . "\n");
-            if ((is_owner(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $id)) || (is_admin(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $id))) {
+            if ((is_owner(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $id)) || (is_admin(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $id))) {
                 $modlink = "<a href=\"index.php?modname=project&amp;op=prjedititem&amp;type=file&amp;id=$id&amp;itemid=" . $data['id'] . '"><img src="' . getPathImage() . 'standard/edit.png" alt="' . $lang->def('_MOD') . '" /></a>';
                 $dellink = "<a href=\"index.php?modname=project&amp;op=prjdelitem&amp;type=file&amp;id=$id&amp;itemid=" . $data['id'] . '"><img src="' . getPathImage() . 'standard/delete.png" alt="' . $lang->def('_DEL') . '" /></a>';
             }
@@ -545,7 +545,7 @@ function show_files($id, $row, $modimg)
         $out->add(Lang::t('_NO_DATA', 'standard'));
     }
     $out->add('</div>');
-    if ((is_owner(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $id)) || (is_admin(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $id))) {
+    if ((is_owner(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $id)) || (is_admin(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $id))) {
         $out->add('<div class="actions">'
             . '<a href="index.php?modname=project&amp;op=prjadditem&amp;type=file&amp;id=' . $id . '">'
             . '<img src="' . getPathImage() . 'standard/add.png" alt="' . $lang->def('_NEW') . '" /> ' . $lang->def('_NEW') . '</a>'
@@ -558,7 +558,7 @@ function show_todo($id, $row, $modimg)
 {
     $out = &$GLOBALS['page'];
     $out->setWorkingZone('content');
-    $lang = FormaLanguage::createInstance('project', 'lms');
+    $lang = Tangerine365Language::createInstance('project', 'lms');
 
     $out->add('<div class="inline_block">' . "\n"
         . '<h2 class="heading">' . $lang->def('_PRJTODO') . '</h2>'
@@ -572,7 +572,7 @@ function show_todo($id, $row, $modimg)
             $out->add('<tr><td><b>' . $readlink . '</b>');
             $modlink = '';
             $dellink = '';
-            if ((is_owner(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $id)) || (is_admin(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $id))) {
+            if ((is_owner(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $id)) || (is_admin(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $id))) {
                 $modlink = "<a href=\"index.php?modname=project&amp;op=prjedititem&amp;type=todo&amp;id=$id&amp;itemid=" . $data['id'] . '"><img src="' . getPathImage() . 'standard/edit.png" alt="' . $lang->def('_MOD') . '" /></a>';
                 $dellink = "<a href=\"index.php?modname=project&amp;op=prjdelitem&amp;type=todo&amp;id=$id&amp;itemid=" . $data['id'] . '"><img src="' . getPathImage() . 'standard/delete.png" alt="' . $lang->def('_DEL') . '" /></a>';
             }
@@ -585,7 +585,7 @@ function show_todo($id, $row, $modimg)
         $out->add(Lang::t('_NO_DATA', 'standard'));
     }
     $out->add('</div>');
-    if ((is_owner(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $id)) || (is_admin(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $id))) {
+    if ((is_owner(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $id)) || (is_admin(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $id))) {
         $out->add('<div class="actions">'
             . '<a href="index.php?modname=project&amp;op=prjadditem&amp;type=todo&amp;id=' . $id . '">'
             . '<img src="' . getPathImage() . 'standard/add.png" alt="' . $lang->def('_NEW') . '" /> ' . $lang->def('_NEW') . '</a>'
@@ -600,14 +600,14 @@ function show_prj()
 
     $out = &$GLOBALS['page'];
     $out->setWorkingZone('content');
-    $lang = FormaLanguage::createInstance('project', 'lms');
+    $lang = Tangerine365Language::createInstance('project', 'lms');
 
     global $pathprj;
     require_once _base_ . '/lib/lib.table.php';
     // Controllo che l'utente non cerchi di entrare in progetti a cui non e' iscritto.
 
     $id = isset($_GET['id']) ? sanitizeInt($_GET['id']) : 0;
-    $myprj = user_projects(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+    $myprj = user_projects(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
 
     if (!in_array($id, $myprj)) {
         exit("You can't access");
@@ -681,12 +681,12 @@ function show_prj()
 
         $out = &$GLOBALS['page'];
         $out->setWorkingZone('content');
-        //$lang=FormaLanguage::createInstance("sysforum", "lms");
+        //$lang=Tangerine365Language::createInstance("sysforum", "lms");
 
         $sf = new sys_forum('lms', 'project_message', $id);
         $sf->setPrefix($GLOBALS['prefix_lms']);
         $sf->can_write = true;
-        $sf->can_moderate = (bool) ((is_owner(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $id)) || (is_admin(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $id)));
+        $sf->can_moderate = (bool) ((is_owner(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $id)) || (is_admin(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $id)));
         $sf->can_upload = true;
         $sf->use_realname = true;
 
@@ -713,22 +713,22 @@ function manprjadmin()
 
     $out = &$GLOBALS['page'];
     $out->setWorkingZone('content');
-    $lang = FormaLanguage::createInstance('project', 'lms');
-    $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
+    $lang = Tangerine365Language::createInstance('project', 'lms');
+    $idCourse = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
     $from = new Form();
 
     if ((!isset($_GET['id'])) || ($_GET['id'] < 1)) {
         return 0;
     }
 
-    $userIdst = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+    $userIdst = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
     $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
     $myprj = user_projects($userIdst);
 
     $view_perm = checkPerm('view', true);
 
     if (($view_perm) && (in_array($id, $myprj)) && (is_owner($userIdst, $id))) {
-        $aclManager = new FormaACLManager();
+        $aclManager = new Tangerine365ACLManager();
         $user_select = new UserSelector();
 
         $user_select->show_user_selector = true;
@@ -806,12 +806,12 @@ function edit_news($mode = 'edit')
 
     $out = &$GLOBALS['page'];
     $out->setWorkingZone('content');
-    $lang = FormaLanguage::createInstance('project', 'lms');
+    $lang = Tangerine365Language::createInstance('project', 'lms');
 
     // Controllo che l'utente non cerchi di entrare in progetti a cui non e' iscritto.
     $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
     $itemid = importVar('itemid', true, 0);
-    $userIdst = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+    $userIdst = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
     $myprj = user_projects($userIdst);
 
     $view_perm = checkPerm('view', true);
@@ -948,16 +948,16 @@ function edit_todo($mode = 'edit')
 
     $out = &$GLOBALS['page'];
     $out->setWorkingZone('content');
-    $lang = FormaLanguage::createInstance('project', 'lms');
+    $lang = Tangerine365Language::createInstance('project', 'lms');
 
     // Controllo che l'utente non cerchi di entrare in progetti a cui non e' iscritto.
     $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
     $itemid = importVar('itemid', true, 0);
-    $myprj = user_projects(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+    $myprj = user_projects(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
 
     $view_perm = checkPerm('view', true);
 
-    if (($view_perm) && (in_array($id, $myprj)) && ((is_owner(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $id)) || (is_admin(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $id)))) {
+    if (($view_perm) && (in_array($id, $myprj)) && ((is_owner(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $id)) || (is_admin(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $id)))) {
         //area title
         $out->add(getTitleArea($lang->def('_PROJECT_MANAGER'), 'project'));
         $out->add('<div class="std_block">');
@@ -1070,16 +1070,16 @@ function edit_tasks($mode = 'edit')
 
     $out = &$GLOBALS['page'];
     $out->setWorkingZone('content');
-    $lang = FormaLanguage::createInstance('project', 'lms');
+    $lang = Tangerine365Language::createInstance('project', 'lms');
 
     // Controllo che l'utente non cerchi di entrare in progetti a cui non e' iscritto.
     $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
     $itemid = importVar('itemid', true, 0);
-    $myprj = user_projects(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+    $myprj = user_projects(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
 
     $view_perm = checkPerm('view', true);
 
-    if (($view_perm) && (in_array($id, $myprj)) && ((is_owner(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $id)) || (is_admin(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $id)))) {
+    if (($view_perm) && (in_array($id, $myprj)) && ((is_owner(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $id)) || (is_admin(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $id)))) {
         //area title
         $out->add(getTitleArea($lang->def('_PROJECT_MANAGER'), 'project'));
         $out->add('<div class="std_block">');
@@ -1200,19 +1200,19 @@ function edit_files($mode = 'edit')
     require_once _base_ . '/lib/lib.upload.php';
     require_once _base_ . '/lib/lib.form.php';
     $form = new Form();
-    $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
+    $idCourse = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
     $out = &$GLOBALS['page'];
     $out->setWorkingZone('content');
-    $lang = FormaLanguage::createInstance('project', 'lms');
+    $lang = Tangerine365Language::createInstance('project', 'lms');
 
     // Controllo che l'utente non cerchi di entrare in progetti a cui non e' iscritto.
     $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
     $itemid = importVar('itemid', true, 0);
-    $myprj = user_projects(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+    $myprj = user_projects(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
 
     $view_perm = checkPerm('view', true);
 
-    if (($view_perm) && (in_array($id, $myprj)) && ((is_owner(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $id)) || (is_admin(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $id)))) {
+    if (($view_perm) && (in_array($id, $myprj)) && ((is_owner(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $id)) || (is_admin(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $id)))) {
         //area title
         $out->add(getTitleArea($lang->def('_PROJECT_MANAGER'), 'project'));
         $out->add('<div class="std_block">');
@@ -1367,7 +1367,7 @@ function send_msg()
     require_once _base_ . '/lib/lib.upload.php';
     // Controllo che l'utente non cerchi di entrare in progetti a cui non e' iscritto.
     $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
-    $myprj = user_projects(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+    $myprj = user_projects(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
 }
 
 function read_msg()
@@ -1385,15 +1385,15 @@ function mod_prj()
 
     $out = &$GLOBALS['page'];
     $out->setWorkingZone('content');
-    $lang = FormaLanguage::createInstance('project', 'lms');
+    $lang = Tangerine365Language::createInstance('project', 'lms');
 
     // Controllo che l'utente non cerchi di entrare in progetti a cui non e' iscritto.
     $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
-    $myprj = user_projects(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+    $myprj = user_projects(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
 
     $view_perm = checkPerm('mod', true);
 
-    if (($view_perm) && (in_array($id, $myprj)) && (is_owner(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $id))) {
+    if (($view_perm) && (in_array($id, $myprj)) && (is_owner(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $id))) {
         //area title
         $out->add(getTitleArea($lang->def('_PROJECT_MANAGER'), 'project'));
         $out->add('<div class="std_block">');
@@ -1414,7 +1414,7 @@ function mod_prj()
             $qtxt .= "pstasks='$pstasks',psnews='$psnews',pstodo='$pstodo',psmsg='$psmsg' ";
 
             if ($pgroup != $old_pgroup) {
-                if (in_group(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $pgroup)) {
+                if (in_group(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $pgroup)) {
                     // Removing all admins:
                     $pgroup_qtxt = 'DELETE FROM %lms_prj_users ';
                     $pgroup_qtxt .= "WHERE flag='1' AND pid='" . $id . "'";
@@ -1542,16 +1542,16 @@ function del_prj()
 
     $out = &$GLOBALS['page'];
     $out->setWorkingZone('content');
-    $lang = FormaLanguage::createInstance('project', 'lms');
+    $lang = Tangerine365Language::createInstance('project', 'lms');
     $form = new Form();
 
     // Controllo che l'utente non cerchi di entrare in progetti a cui non e' iscritto.
     $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
-    $myprj = user_projects(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+    $myprj = user_projects(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
 
     $view_perm = checkPerm('del', true);
 
-    if (($view_perm) && (in_array($id, $myprj)) && (is_owner(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $id))) {
+    if (($view_perm) && (in_array($id, $myprj)) && (is_owner(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $id))) {
         $back_url = 'index.php?modname=project&amp;op=project';
 
         if (isset($_POST['undo'])) {
@@ -1648,18 +1648,18 @@ function del_item()
 
     $out = &$GLOBALS['page'];
     $out->setWorkingZone('content');
-    $lang = FormaLanguage::createInstance('project', 'lms');
+    $lang = Tangerine365Language::createInstance('project', 'lms');
     $form = new Form();
 
     // Controllo che l'utente non cerchi di entrare in progetti a cui non e' iscritto.
     $id = (int) importVar('id');
     $itemid = (int) importVar('itemid');
 
-    $myprj = user_projects(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+    $myprj = user_projects(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
 
     $view_perm = checkPerm('view', true);
 
-    if (($view_perm) && (in_array($id, $myprj)) && ((is_owner(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $id)) || (is_admin(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $id)))) {
+    if (($view_perm) && (in_array($id, $myprj)) && ((is_owner(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $id)) || (is_admin(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $id)))) {
         if (!isset($_GET['type'])) {
             return 0;
         }
@@ -1753,11 +1753,11 @@ function read_item()
 {
     $out = &$GLOBALS['page'];
     $out->setWorkingZone('content');
-    $lang = FormaLanguage::createInstance('project', 'lms');
+    $lang = Tangerine365Language::createInstance('project', 'lms');
 
     // Controllo che l'utente non cerchi di entrare in progetti a cui non e' iscritto.
     $id = isset($_GET['id']) ? sanitizeInt($_GET['id']) : 0;
-    $myprj = user_projects(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+    $myprj = user_projects(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
 
     $view_perm = checkPerm('view', true);
 
@@ -1816,16 +1816,16 @@ function edit_progtot()
 {
     $out = &$GLOBALS['page'];
     $out->setWorkingZone('content');
-    $lang = FormaLanguage::createInstance('project', 'lms');
+    $lang = Tangerine365Language::createInstance('project', 'lms');
 
     // Controllo che l'utente non cerchi di entrare in progetti a cui non e' iscritto.
     $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
     $itemid = importVar('itemid', true, 0);
-    $myprj = user_projects(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+    $myprj = user_projects(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
 
     $view_perm = checkPerm('view', true);
 
-    if (($view_perm) && (in_array($id, $myprj)) && ((is_owner(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $id)) || (is_admin(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $id)))) {
+    if (($view_perm) && (in_array($id, $myprj)) && ((is_owner(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $id)) || (is_admin(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $id)))) {
         //area title
         $out->add(getTitleArea($lang->def('_PROJECT_MANAGER'), 'project'));
         $out->add('<div class="std_block">');
@@ -1981,7 +1981,7 @@ function projectDispatch($op)
 					SELECT pid, fname, ftitle
 					FROM ' . $GLOBALS['prefix_lms'] . "_prj_files
 					WHERE id = '$id'"));
-                    $myprj = user_projects(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+                    $myprj = user_projects(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
 
                     if ($can_view && in_array($pid, $myprj)) {
                         $expFileName = explode('.', $fname);

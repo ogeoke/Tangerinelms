@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class Tags
 {
@@ -36,16 +36,16 @@ class Tags
         $this->_tag_t = $GLOBALS['prefix_fw'] . '_tag';
         $this->_tagrel_t = $GLOBALS['prefix_fw'] . '_tag_relation';
         $this->_resource_t = $GLOBALS['prefix_fw'] . '_tag_resource';
-        $this->_id_course = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse') ?? 0;
+        $this->_id_course = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse') ?? 0;
 
-        $this->_use_tag = (FormaLms\lib\Get::sett('use_tag', 'off') == 'on');
+        $this->_use_tag = (Tangerine365\lib\Get::sett('use_tag', 'off') == 'on');
 
         if ($viewer == false) {
-            $viewer = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+            $viewer = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
         }
 
         $this->_private_tag_enabled = false;
-        $courseLevel = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('levelCourse');
+        $courseLevel = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('levelCourse');
         if (!empty($courseLevel) && $courseLevel > 3) {
             $this->_private_tag_enabled = true;
         }
@@ -58,11 +58,11 @@ class Tags
             return '';
         }
 
-        $lang = FormaLanguage::createInstance('tags', 'framework');
+        $lang = Tangerine365Language::createInstance('tags', 'framework');
 
         $this->tags_id = $tags_id;
         YuiLib::load(['autocomplete' => 'autocomplete-min.js', 'selector' => 'selector-beta-min.js']);
-        Util::get_js(FormaLms\lib\Get::rel_path('adm') . '/lib/lib.tags.js', true, true);
+        Util::get_js(Tangerine365\lib\Get::rel_path('adm') . '/lib/lib.tags.js', true, true);
 
         // setup some thing that we need in the tag editor
         $GLOBALS['page']->add('<script type="text/javascript">' . "\n"
@@ -73,7 +73,7 @@ class Tags
 			query:"' . $tags_id . '",
 			private_query:"' . $private_tags . '",
 			popular_tags: "' . addslashes(implode(', ', $this->getPopularTag())) . '",
-			user_tags: "' . addslashes(implode(', ', $this->getUserPopularTag(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()))) . '",
+			user_tags: "' . addslashes(implode(', ', $this->getUserPopularTag(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt()))) . '",
 			lang: { tags: "' . addslashes($lang->def('_TAGS')) . '",
 				tips: "' . addslashes($lang->def('_TAGS_TIPS')) . '",
 				popular_tags: "' . addslashes($lang->def('_POPULAR')) . '",
@@ -302,7 +302,7 @@ class Tags
             $arr_resources = [$arr_resources];
         }
         if ($id_user == false) {
-            $id_user = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+            $id_user = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
         }
 
         // find all the resource's tags with the occurences
@@ -417,14 +417,14 @@ class Tags
         list($tags_founded['count']) = sql_fetch_row(sql_query($query));
 
         $query = '
-		SELECT res.id_resource, res.resource_type, rel.id_course, res.title,  res.sample_text, res.permalink, COUNT(*) as occurences
+		SELECT res.id_resource, res.resource_type, MAX(rel.id_course) AS id_course, res.title,  res.sample_text, res.permalink, COUNT(*) as occurences
 		FROM ' . $this->_tagrel_t . ' AS rel
 			JOIN ' . $this->_resource_t . " AS res
 			ON ( rel.id_resource = res.id_resource AND rel.resource_type = res.resource_type )
 		WHERE rel.id_tag = '" . $id_tags . "'"
             . ($resource_type !== false ? " AND res.resource_type = '" . $this->resource_type . "' " : '')
             . ($course_filter !== false ? ' AND rel.id_course IN ( ' . implode(',', $course_filter) . ' ) ' : '')
-        . ' GROUP BY res.id_resource, res.resource_type '
+        . ' GROUP BY res.id_resource, res.resource_type, res.title, res.sample_text, res.permalink '
         . ' ORDER BY occurences DESC, res.title ';
         if ($ini) {
             $query .= ' LIMIT ' . (int) $ini . ', ' . (int) $limit;
@@ -449,13 +449,13 @@ class Tags
 		FROM  ' . $this->_tag_t . ' AS t
 			JOIN ' . $this->_tagrel_t . ' AS rel
 			ON ( t.id_tag = rel.id_tag )
-		WHERE 0 ';
+		WHERE 1 = 0 ';
         if (is_array($arr_resources)) {
             foreach ($arr_resources as $type => $id_list) {
                 $query .= " OR ( rel.resource_type = '" . $type . "' AND rel.id_resource IN ( " . implode(',', $id_list) . ' ) ) ';
             }
         }
-        $query .= ' GROUP BY rel.id_tag, rel.id_resource ';
+        $query .= ' GROUP BY rel.id_tag, rel.id_resource, rel.resource_type, t.id_tag, t.tag_name ';
         $re = sql_query($query);
 
         while (list($id_tag, $tag, $id_resource, $resource_type) = sql_fetch_row($re)) {

@@ -1,6 +1,6 @@
 <?php
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 use Plugin\Gamification\Admin\BadgePresenter;
 use Plugin\Gamification\Infrastructure\Db;
@@ -21,7 +21,7 @@ class GamificationLmsController extends LmsController
 
     public function init()
     {
-        $user = \FormaLms\lib\FormaUser::getCurrentUser();
+        $user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
         // The public Gamification role, also while a course is open (checkPerm would otherwise ask for the course's private role),
         // so the notifications endpoint answers on course pages too.
         if (!$user->isLoggedIn() || $user->isAnonymous() || !checkPerm('view', true, 'gamification', true)) {
@@ -44,7 +44,7 @@ class GamificationLmsController extends LmsController
             exit('Access denied.');
         }
         $this->leaveCourse();
-        $base = \FormaLms\lib\Get::rel_path('base') . '/plugins/Gamification/assets/';
+        $base = \Tangerine365\lib\Get::rel_path('base') . '/plugins/Gamification/assets/';
         $dir = _plugins_ . '/Gamification/assets/';
         Util::get_css($base . 'css/gamification.css?v=' . (int)@filemtime($dir . 'css/gamification.css'), true, true);
         Util::get_css($base . 'css/gamification-toast.css?v=' . (int)@filemtime($dir . 'css/gamification-toast.css'), true, true);
@@ -64,7 +64,7 @@ class GamificationLmsController extends LmsController
         if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') {
             return;
         }
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         if ($session->has('idCourse')) {
             \TrackUser::closeSessionCourseTrack();
             $session->remove('idCourse');
@@ -149,7 +149,7 @@ class GamificationLmsController extends LmsController
     /** The signed-in learner (init() already refused anonymous users). */
     private function userId(): int
     {
-        return (int)\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        return (int)\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
     }
 
     /**
@@ -244,14 +244,14 @@ class GamificationLmsController extends LmsController
 
     private function flash(string $type, string $message): void
     {
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         $session->set('gmf_flash', ['type' => $type, 'message' => $message]);
         $session->save();
     }
 
     private function takeFlash(): ?array
     {
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         $flash = $session->get('gmf_flash');
         if ($flash !== null) {
             $session->remove('gmf_flash');
@@ -283,9 +283,9 @@ class GamificationLmsController extends LmsController
     public function leaderboard()
     {
         $query = [
-            'period' => \FormaLms\lib\Get::req('period', DOTY_ALPHANUM, ''),
-            'q' => \FormaLms\lib\Get::req('q', DOTY_STRING, ''),
-            'page' => \FormaLms\lib\Get::req('page', DOTY_INT, 1),
+            'period' => \Tangerine365\lib\Get::req('period', DOTY_ALPHANUM, ''),
+            'q' => \Tangerine365\lib\Get::req('q', DOTY_STRING, ''),
+            'page' => \Tangerine365\lib\Get::req('page', DOTY_INT, 1),
         ];
         $this->render('leaderboard', $this->learnerContext('leaderboard') + $this->leaderboards()->standings($this->userId(), $query));
     }
@@ -371,7 +371,7 @@ class GamificationLmsController extends LmsController
                     $this->json(200, ['ok' => true, 'quiz' => $started['quiz']]);
                 }
                 try {
-                    $result = $service->submit($quizId, $this->userId(), \Plugin\Gamification\Quizzes\QuizRun::fromArray($this->quizRun($quizId)), $input->raw()['answers'] ?? null, \Plugin\Gamification\Infrastructure\FormaActor::current());
+                    $result = $service->submit($quizId, $this->userId(), \Plugin\Gamification\Quizzes\QuizRun::fromArray($this->quizRun($quizId)), $input->raw()['answers'] ?? null, \Plugin\Gamification\Infrastructure\Tangerine365Actor::current());
                 } catch (\Plugin\Gamification\Catalog\CatalogException $e) {
                     if ($e->getMessage() !== \Plugin\Gamification\Services\QuizAttemptService::EXPIRED) {
                         throw $e;
@@ -410,7 +410,7 @@ class GamificationLmsController extends LmsController
      */
     private function quizRun(int $quizId, ?array $run = null): ?array
     {
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         $runs = $session->get('gmf_quiz_runs');
         $runs = is_array($runs) ? $runs : [];
         $key = $this->userId() . ':' . $quizId;
@@ -440,9 +440,9 @@ class GamificationLmsController extends LmsController
     {
         // The signed-in learner's own activity (M8a), filtered, searched and paged in the database.
         $query = [
-            'filter' => \FormaLms\lib\Get::req('filter', DOTY_ALPHANUM, 'all'),
-            'q' => \FormaLms\lib\Get::req('q', DOTY_STRING, ''),
-            'limit' => \FormaLms\lib\Get::req('limit', DOTY_INT, \Plugin\Gamification\Services\ActivityService::PAGE_SIZE),
+            'filter' => \Tangerine365\lib\Get::req('filter', DOTY_ALPHANUM, 'all'),
+            'q' => \Tangerine365\lib\Get::req('q', DOTY_STRING, ''),
+            'limit' => \Tangerine365\lib\Get::req('limit', DOTY_INT, \Plugin\Gamification\Services\ActivityService::PAGE_SIZE),
         ];
         $this->render('activity', $this->learnerContext('activity') + (new \Plugin\Gamification\Services\ActivityService(Db::current(), TerminologyService::current()))->page($this->userId(), $query));
     }
@@ -474,7 +474,7 @@ class GamificationLmsController extends LmsController
      */
     private function announceDue(): bool
     {
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         $last = (int)$session->get('gmf_announce_at');
         if (time() - $last < self::ANNOUNCE_EVERY_SECONDS) {
             return false;

@@ -8,8 +8,8 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
-use \FormaLms\lib\Mailer\Handlers\MailTemplateHandler;
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
+use \Tangerine365\lib\Mailer\Handlers\MailTemplateHandler;
 class ContentapprovalAlms extends Model
 {
     protected $db;
@@ -26,11 +26,11 @@ class ContentapprovalAlms extends Model
 
     public function __construct()
     {
-        $this->db = \FormaLms\db\DbConn::getInstance();
-        $this->acl = \FormaLms\lib\Forma::getAcl();
-        $this->acl_man = \FormaLms\lib\Forma::getAclManager();
-        $this->mailer = \FormaLms\lib\Mailer\FormaMailer::getInstance();
-        $this->curUserIdst = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $this->db = \Tangerine365\db\DbConn::getInstance();
+        $this->acl = \Tangerine365\lib\Tangerine365::getAcl();
+        $this->acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
+        $this->mailer = \Tangerine365\lib\Mailer\Tangerine365Mailer::getInstance();
+        $this->curUserIdst = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
         parent::__construct();
     }
 

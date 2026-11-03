@@ -11,10 +11,10 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
-require_once \FormaLms\lib\Forma::inc(_lms_ . '/models/DashboardBlockForm.php');
-require_once \FormaLms\lib\Forma::inc(_lms_ . '/models/DashboardBlockFormItem.php');
+require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/models/DashboardBlockForm.php');
+require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/models/DashboardBlockFormItem.php');
 
 /**
  * Class DashboardLms.
@@ -75,7 +75,7 @@ abstract class DashboardBlockLms extends Model
     public function __construct($jsonConfig)
     {
         parent::__construct();
-        $this->db = \FormaLms\db\DbConn::getInstance();
+        $this->db = \Tangerine365\db\DbConn::getInstance();
         if (is_string($jsonConfig)) {
             $jsonConfig = json_decode($jsonConfig, true);
         }
@@ -257,7 +257,7 @@ abstract class DashboardBlockLms extends Model
 
     protected function getDataFromCourse($course)
     {
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.subscribe.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.subscribe.php');
         $status_list = [
             0 => Lang::t('_CST_PREPARATION', 'course'),
             1 => Lang::t('_CST_AVAILABLE', 'course'),
@@ -336,7 +336,7 @@ abstract class DashboardBlockLms extends Model
             'userStatus' => isset($course['user_status']) ? (int) $course['user_status'] : 0,
             'userStatusString' => $courseSub->getUserStatusTr($course['user_status'] ?? 0),
             'description' => $course['course_box_description'],
-            'img' => (!empty($course['course_img_course']) ? FormaLms\lib\Get::site_url() . _folder_files_ . '/' . _folder_lms_ . '/' . FormaLms\lib\Get::sett('pathcourse') . $course['course_img_course'] : ''),
+            'img' => (!empty($course['course_img_course']) ? Tangerine365\lib\Get::site_url() . _folder_files_ . '/' . _folder_lms_ . '/' . Tangerine365\lib\Get::sett('pathcourse') . $course['course_img_course'] : ''),
             'hours' => $hourBeginString . (!empty($hourEndString) ? ' - ' . $hourEndString : ''),
             'dates' => [],
         ];
@@ -402,8 +402,8 @@ abstract class DashboardBlockLms extends Model
 
     protected function getUser()
     {
-        $user = \FormaLms\lib\FormaUser::getCurrentUser();
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $user = \Tangerine365\lib\Tangerine365User::getCurrentUser();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $user_info = $acl_man->getUser($user->getIdSt(), false);
 
         return [
@@ -444,7 +444,7 @@ abstract class DashboardBlockLms extends Model
 
     public function getAllowedFileTypes()
     {
-        $upload_whitelist = FormaLms\lib\Get::sett('file_upload_whitelist', 'rar,exe,zip,jpg,gif,png,txt,csv,rtf,xml,doc,docx,xls,xlsx,ppt,pptx,odt,ods,odp,pdf,xps,mp4,mp3,flv,swf,mov,wav,ogg,flac,wma,wmv,jpeg,m4v,mkv');
+        $upload_whitelist = Tangerine365\lib\Get::sett('file_upload_whitelist', 'rar,exe,zip,jpg,gif,png,txt,csv,rtf,xml,doc,docx,xls,xlsx,ppt,pptx,odt,ods,odp,pdf,xps,mp4,mp3,flv,swf,mov,wav,ogg,flac,wma,wmv,jpeg,m4v,mkv');
         $allowedFileTypes = explode(',', trim($upload_whitelist, ','));
 
         return $allowedFileTypes;

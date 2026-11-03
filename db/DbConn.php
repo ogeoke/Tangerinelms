@@ -11,12 +11,12 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-namespace FormaLms\db;
+namespace Tangerine365\db;
 
-use FormaLms\db\drivers\Mssql;
-use FormaLms\db\drivers\Mysqli;
+use Tangerine365\db\drivers\Mssql;
+use Tangerine365\db\drivers\Mysqli;
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 
 require_once 'DbHelper.php';
@@ -54,7 +54,7 @@ class DbConn
   public static function getInstance($link = false, $connection_parameters = []): DbConn
   {
 
-    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+    $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
     $cfg = [];
     if ($session && $session->has('setValues') && count($session->get('setValues'))) {
 
@@ -66,11 +66,11 @@ class DbConn
       $cfg['db_name'] = array_key_exists('dbName', $values) ? $values['dbName'] : false;
       $cfg['db_host'] = array_key_exists('dbHost', $values) ? $values['dbHost'] : false;
     }
-    $db_type = \FormaLms\lib\Get::cfg('db_type') ?: ($cfg['db_type'] ?? false);
-    $host = \FormaLms\lib\Get::cfg('db_host') ?: ($cfg['db_host'] ?? false);
-    $user = \FormaLms\lib\Get::cfg('db_user') ?: ($cfg['db_user'] ?? false);
-    $pass = \FormaLms\lib\Get::cfg('db_pass') ?: ($cfg['db_pass'] ?? false);
-    $name = \FormaLms\lib\Get::cfg('db_name') ?: ($cfg['db_name'] ?? false);
+    $db_type = \Tangerine365\lib\Get::cfg('db_type') ?: ($cfg['db_type'] ?? false);
+    $host = \Tangerine365\lib\Get::cfg('db_host') ?: ($cfg['db_host'] ?? false);
+    $user = \Tangerine365\lib\Get::cfg('db_user') ?: ($cfg['db_user'] ?? false);
+    $pass = \Tangerine365\lib\Get::cfg('db_pass') ?: ($cfg['db_pass'] ?? false);
+    $name = \Tangerine365\lib\Get::cfg('db_name') ?: ($cfg['db_name'] ?? false);
 
     if (isset($connection_parameters['db_type']) && isset($connection_parameters['db_host']) && isset($connection_parameters['db_user']) && isset($connection_parameters['db_pass'])) {
       $db_type = $connection_parameters['db_type'];
@@ -105,7 +105,7 @@ class DbConn
       case 'mysqli':
         $instance = new Mysqli();
         if (!$debug) {
-          $instance->debug = \FormaLms\lib\Get::cfg('do_debug');
+          $instance->debug = \Tangerine365\lib\Get::cfg('do_debug');
         } else {
           $instance->debug = $debug;
         }
@@ -123,7 +123,7 @@ class DbConn
       case 'mssql':
         $instance = new Mssql();
         if (!$debug) {
-          $instance->debug = \FormaLms\lib\Get::cfg('do_debug');
+          $instance->debug = \Tangerine365\lib\Get::cfg('do_debug');
         } else {
           $instance->debug = $debug;
         }
@@ -248,16 +248,16 @@ class DbConn
         switch ($type) {
             // manage table prefix ==================================
           case '%adm_':
-            $parsed_query .= \FormaLms\lib\Get::cfg('prefix_fw') . '_';
+            $parsed_query .= \Tangerine365\lib\Get::cfg('prefix_fw') . '_';
             break;
           case '%lms_':
-            $parsed_query .= \FormaLms\lib\Get::cfg('prefix_lms') . '_';
+            $parsed_query .= \Tangerine365\lib\Get::cfg('prefix_lms') . '_';
             break;
           case '%cms_':
-            $parsed_query .= \FormaLms\lib\Get::cfg('prefix_cms') . '_';
+            $parsed_query .= \Tangerine365\lib\Get::cfg('prefix_cms') . '_';
             break;
           case '%scs_':
-            $parsed_query .= \FormaLms\lib\Get::cfg('prefix_scs') . '_';
+            $parsed_query .= \Tangerine365\lib\Get::cfg('prefix_scs') . '_';
             break;
             // select by type =======================================
             /*

@@ -1,6 +1,6 @@
 <?php
 
-namespace FormaLms\lib\Helpers;
+namespace Tangerine365\lib\Helpers;
 
 use ReflectionClass;
 /*
@@ -157,7 +157,7 @@ class HelperTool
     }
 
     public static function getSysVariable($parentid, $code='') {
-        $db = \FormaLms\db\DbConn::getInstance();
+        $db = \Tangerine365\db\DbConn::getInstance();
         $records = [];
 
         $parentIdQuery = !empty($parentid) ? "AND parent_id='$parentid' " : "";

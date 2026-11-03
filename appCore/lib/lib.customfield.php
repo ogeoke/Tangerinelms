@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 define('CUSTOMFIELDTABLE', '_customfield');
 define('CUSTOMFIELDLANGTABLE', '_customfield_lang');
@@ -147,7 +147,7 @@ class CustomFieldList
             $query = "SELECT ft.id_field, tft.type_file, tft.type_class"
                 . "  FROM " . $this->getFieldTable() . " AS ft"
                 . "  JOIN " . $this->getTypeFieldTable() . " AS tft ON ft.type_field = tft.type_field"
-                . " WHERE ft.id_field = " . FormaLms\lib\Get::filter($id_field, DOTY_INT);
+                . " WHERE ft.id_field = " . Tangerine365\lib\Get::filter($id_field, DOTY_INT);
             if (!$rs = sql_query($query)) {
                 $false_var = null;
 
@@ -157,7 +157,7 @@ class CustomFieldList
         } else {
             $id_field = $id_field;
         }
-        require_once \FormaLms\lib\Forma::include(_adm_ . '/modules/field/', $type_file);
+        require_once \Tangerine365\lib\Tangerine365::include(_adm_ . '/modules/field/', $type_file);
         $quest_obj = new $type_class($id_field);
 
         return $quest_obj;
@@ -191,7 +191,7 @@ class CustomFieldList
         $query = 'SELECT ft.id_field, tft.type_file, tft.type_class'
             . '  FROM ' . $this->getFieldTable() . ' AS ft'
             . '  JOIN ' . $this->getTypeFieldTable() . ' AS tft ON ft.type_field = tft.type_field'
-            . ' WHERE ft.id_field = ' . FormaLms\lib\Get::filter($id_field, DOTY_INT);
+            . ' WHERE ft.id_field = ' . Tangerine365\lib\Get::filter($id_field, DOTY_INT);
         if (!$rs = sql_query($query)) {
             $false_var = null;
 
@@ -199,7 +199,7 @@ class CustomFieldList
         }
 
         list($id_field, $type_file, $type_class) = sql_fetch_row($rs);
-        require_once \FormaLms\lib\Forma::include(_adm_ . '/modules/field/', $type_file);
+        require_once \Tangerine365\lib\Tangerine365::include(_adm_ . '/modules/field/', $type_file);
         $quest_obj = new $type_class($id_field);
 
         return $quest_obj;
@@ -252,7 +252,7 @@ class CustomFieldList
 
     public function getFlatAllFields($platform = false, $type_field = false, $lang_code = false)
     {
-        $db = \FormaLms\db\DbConn::getInstance();
+        $db = \Tangerine365\db\DbConn::getInstance();
         $tenant_query = getTenantQuery($this->getFieldTable(), "ft");
         if ($lang_code === false) {
             $lang_code = Lang::get();
@@ -276,7 +276,7 @@ class CustomFieldList
 
     public function getCustomFields($area)
     {
-        $db = \FormaLms\db\DbConn::getInstance();
+        $db = \Tangerine365\db\DbConn::getInstance();
         $tenant_query = getTenantQuery('%adm_customfield');
         $query = 'SELECT %adm_customfield.id_field, type_field, code, translation '
             . ' FROM %adm_customfield, %adm_customfield_lang'
@@ -308,7 +308,7 @@ class CustomFieldList
 
     public function getAllFieldsInfo($lang_code = false)
     {
-        $db = \FormaLms\db\DbConn::getInstance();
+        $db = \Tangerine365\db\DbConn::getInstance();
         $tenant_query = getTenantQuery($this->getFieldTable(), "ft");
         if ($lang_code === false) {
             $lang_code = Lang::get();
@@ -414,7 +414,7 @@ class CustomFieldList
      */
     public function getFieldsAndValueFromUser($id_user, $manual_id_field = false, $show_invisible_to_user = false, $filter_category = false)
     {
-        $acl = new FormaACL();
+        $acl = new Tangerine365ACL();
         if ($manual_id_field === false) {
             $user_groups = $acl->getUserGroupsST($id_user);
         }
@@ -829,10 +829,10 @@ class CustomFieldList
      **/
     public function showAllFieldForUser($idst_user, $arr_field = false)
     {
-        $acl = \FormaLms\lib\Forma::getAcl();
+        $acl = \Tangerine365\lib\Tangerine365::getAcl();
         $arr_idst = $acl->getUserGroupsST($idst_user);
 
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $tmp = $acl_man->getGroup(false, '/oc_0');
         $arr_idst[] = $tmp[0];
         $tmp = $acl_man->getGroup(false, '/ocd_0');
@@ -1077,7 +1077,7 @@ class CustomFieldList
      **/
     public function playFields($idst_obj = -1, $arr_idst = false, $freeze = false, $add_root = true, $useraccess = false, $separate_output = false, $check_precompiled = false)
     {
-        $acl = \FormaLms\lib\Forma::getAcl();
+        $acl = \Tangerine365\lib\Tangerine365::getAcl();
         $tenant_query = getTenantQuery($this->getFieldTable(), "ft");
         $query = "SELECT ft.id_field, ft.type_field, tft.type_file, tft.type_class, 'false' as mandatory, ft.sequence"
             . '  FROM ' . $this->getFieldTable() . ' AS ft'
@@ -1141,7 +1141,7 @@ class CustomFieldList
     public function playFieldsFlat($idst_obj = -1)
     {
         $tenant_query = getTenantQuery($this->getFieldTable(), "ft");
-        $acl = \FormaLms\lib\Forma::getAcl();
+        $acl = \Tangerine365\lib\Tangerine365::getAcl();
         $check_precompiled = 0;
         $query = 'SELECT ft.id_field, ft.code, ft.type_field, tft.type_file, tft.type_class, flt.translation as name, ft.sequence'
             . '  FROM ' . $this->getFieldTable() . ' AS ft'
@@ -1202,13 +1202,13 @@ class CustomFieldList
      **/
     public function hiddenFieldForUserArr($idst_user, $arr_idst = false, $freeze = false, $add_root = true, $useraccess = false)
     {
-        $acl = \FormaLms\lib\Forma::getAcl();
+        $acl = \Tangerine365\lib\Tangerine365::getAcl();
         if ($arr_idst === false) {
             $arr_idst = $acl->getUserGroupsST($idst_user);
         }
 
         if ($add_root) {
-            $acl_man = \FormaLms\lib\Forma::getAclManager();
+            $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
             $tmp = $acl_man->getGroup(false, '/oc_0');
             $arr_idst[] = $tmp[0];
             $tmp = $acl_man->getGroup(false, '/ocd_0');
@@ -1275,11 +1275,11 @@ class CustomFieldList
      **/
     public function isFilledFieldsForUser($idst_user, $arr_idst = false)
     {
-        $acl = \FormaLms\lib\Forma::getAcl();
+        $acl = \Tangerine365\lib\Tangerine365::getAcl();
         if ($arr_idst === false) {
             $arr_idst = $acl->getUserGroupsST($idst_user);
         }
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         $tmp = $acl_man->getGroup(false, '/oc_0');
         $arr_idst[] = $tmp[0];
         $tmp = $acl_man->getGroup(false, '/ocd_0');
@@ -1417,7 +1417,7 @@ class CustomFieldList
     {
         //return is_numeric($idst_user) && (int)$idst_user > 0 ? $this->storeDirectFieldsForUsers((int)$idst_user, $arr_fields, $is_id, $int_userid) : FALSE;
 
-        $acl = \FormaLms\lib\Forma::getAcl();
+        $acl = \Tangerine365\lib\Tangerine365::getAcl();
 
         $query = 'SELECT ft.id_field, ft.type_field, tft.type_file, tft.type_class'
         . '  FROM ' . $this->getFieldTable() . ' AS ft'
@@ -1477,7 +1477,7 @@ class CustomFieldList
             return true;
         }
 
-        $acl = \FormaLms\lib\Forma::getAcl();
+        $acl = \Tangerine365\lib\Tangerine365::getAcl();
 
         $query = 'SELECT ft.id_field, ft.type_field, tft.type_file, tft.type_class'
             . '  FROM ' . $this->getFieldTable() . ' AS ft'
@@ -1519,7 +1519,7 @@ class CustomFieldList
      **/
     public function playSpecFields($arr_field, $custom_mandatory = false, $user_id = false)
     {
-        $acl = \FormaLms\lib\Forma::getAcl();
+        $acl = \Tangerine365\lib\Tangerine365::getAcl();
 
         // $query = 'SELECT ft.id_field, ft.type_field, tft.type_file, tft.type_class'
         //     . '  FROM ' . $this->getFieldTable() . ' AS ft'
@@ -1805,7 +1805,7 @@ class CustomFieldList
         if ($arr_field !== false) {
             $to_remove = &$arr_field;
         } elseif ($id_group !== false) {
-            $acl = \FormaLms\lib\Forma::getAcl();
+            $acl = \Tangerine365\lib\Tangerine365::getAcl();
             $allgroup_idst = $acl->getUserGroupsST($idst_user);
             // Leave the passed group
             $inc_group = array_search($id_group, $allgroup_idst);
@@ -1893,7 +1893,7 @@ class CustomFieldList
     {
         $res = [];
 
-        if ((FormaLms\lib\Get::sett('do_debug') == 'on') && (count($fields) != count($search))) {
+        if ((Tangerine365\lib\Get::sett('do_debug') == 'on') && (count($fields) != count($search))) {
             echo '<b>Warning</b>: (lib.field.php) ';
             echo 'Please make sure that the search array have the same size of the fields one.<br />';
         }
@@ -2001,7 +2001,7 @@ class CustomFieldList
 
     public function getFieldTypesList()
     {
-        $db = \FormaLms\db\DbConn::getInstance();
+        $db = \Tangerine365\db\DbConn::getInstance();
         $query = 'SELECT * FROM ' . $this->getTypeFieldTable();
 
         if (!$rs = $db->query($query)) {
@@ -2020,7 +2020,7 @@ class CustomFieldList
 
     public function getFieldTypeById($field_id)
     {
-        $db = \FormaLms\db\DbConn::getInstance();
+        $db = \Tangerine365\db\DbConn::getInstance();
         $query = 'SELECT type_field FROM ' . $this->getFieldTable() . " WHERE id_field='$field_id'";
 
         if (!$rs = $db->query($query)) {
@@ -2041,8 +2041,8 @@ class CustomFieldList
     //----------------------------------------------------------------------------
     public function checkUserMandatoryFields($id_user = false, $only_accessible = false)
     {
-        $id_user = $id_user ? (int) $id_user : \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
-        $acl = new FormaACL();
+        $id_user = $id_user ? (int) $id_user : \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
+        $acl = new Tangerine365ACL();
         $user_groups = $acl->getUserGroupsST($id_user);
         $output = true;
 
@@ -2083,7 +2083,7 @@ class CustomFieldList
 
     public function getUserMandatoryFields($id_user)
     {
-        $acl = new FormaACL();
+        $acl = new Tangerine365ACL();
         $user_groups = $acl->getUserGroupsST($id_user);
         $output = [];
 

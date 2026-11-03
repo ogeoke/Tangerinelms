@@ -18,7 +18,7 @@ use Plugin\Gamification\Services\LevelCatalogService;
 use Plugin\Gamification\Services\RuleEngine;
 
 /**
- * M7 achievement runtime on a real server: trusted counts per type (Forma
+ * M7 achievement runtime on a real server: trusted counts per type (Tangerine365
  * LMS tables, server-scored quiz attempts, poll responses, held badges,
  * the reward projection), progress recording, unlock once (replay, retry,
  * concurrency), trusted earned time, chained unlocks, historical
@@ -106,7 +106,7 @@ abstract class AchievementRuntimeIntegrationTestCase extends M7IntegrationTestCa
         // perfect_quiz: distinct quizzes with a 100% attempt (a retake of the same quiz does not add one).
         $this->attempt($t, $q1, $u, 3, 100, true);
         $this->assertSame(1, $this->source($t, $u, 'perfect_quiz'));
-        // quiz_passed (course tests): Forma's rule - 'passed', or 'valid' with score + bonus >= required.
+        // quiz_passed (course tests): Tangerine365's rule - 'passed', or 'valid' with score + bonus >= required.
         foreach ([[1, 60, 'valid', 55, 5], [1, 60, 'valid', 50, 5], [0, 10, 'passed', 3, 0], [1, 60, 'not_passed', 90, 0]] as [$pointType, $required, $status, $score, $bonus]) {
             $test = self::id();
             self::sql("INSERT INTO learning_test (idTest, point_type, point_required) VALUES ($test, $pointType, $required)");

@@ -11,9 +11,9 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
-require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/class.question.php');
+require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/question/class.question.php');
 
 class Upload_Question extends Question
 {
@@ -38,7 +38,7 @@ class Upload_Question extends Question
      */
     public function create($idTest, $back_test)
     {
-        $lang = FormaLanguage::createInstance('test');
+        $lang = Tangerine365Language::createInstance('test');
 
         require_once _base_ . '/lib/lib.form.php';
         $url_encode = htmlentities(urlencode($back_test));
@@ -102,8 +102,8 @@ class Upload_Question extends Question
             }
         }
 
-        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/addons/tiny_mce/forma.js', true, true);
-        Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/modules/question/question_form.js', true, true);
+        Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/addons/tiny_mce/forma.js', true, true);
+        Util::get_js(Tangerine365\lib\Get::rel_path('lms') . '/modules/question/question_form.js', true, true);
 
         require_once _lms_ . '/lib/lib.questcategory.php';
         $categories = Questcategory::getCategory();
@@ -144,7 +144,7 @@ class Upload_Question extends Question
             'custom_fields' => $fields_mask,
         ];
 
-        $rendered_html = \FormaLms\appCore\Template\TwigManager::getInstance()->render(
+        $rendered_html = \Tangerine365\appCore\Template\TwigManager::getInstance()->render(
             'question_form.html.twig',
             $template_data,
             _templates_ . '/standard/layout/appLms/question'
@@ -162,7 +162,7 @@ class Upload_Question extends Question
 
     public function edit($back_test)
     {
-        $lang = FormaLanguage::createInstance('test');
+        $lang = Tangerine365Language::createInstance('test');
 
         require_once _base_ . '/lib/lib.form.php';
         $url_encode = htmlentities(urlencode($back_test));
@@ -218,8 +218,8 @@ class Upload_Question extends Question
             }
         }
 
-        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/addons/tiny_mce/forma.js', true, true);
-        Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/modules/question/question_form.js', true, true);
+        Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/addons/tiny_mce/forma.js', true, true);
+        Util::get_js(Tangerine365\lib\Get::rel_path('lms') . '/modules/question/question_form.js', true, true);
 
         require_once _lms_ . '/lib/lib.questcategory.php';
         $categories = Questcategory::getCategory();
@@ -271,7 +271,7 @@ class Upload_Question extends Question
             'custom_fields' => $fields_mask,
         ];
 
-        $rendered_html = \FormaLms\appCore\Template\TwigManager::getInstance()->render(
+        $rendered_html = \Tangerine365\appCore\Template\TwigManager::getInstance()->render(
             'question_form.html.twig',
             $template_data,
             _templates_ . '/standard/layout/appLms/question'
@@ -299,7 +299,7 @@ class Upload_Question extends Question
 
         sl_open_fileoperations();
         while (list($file_path) = sql_fetch_row($re_path)) {
-            $path = '/appLms/' . FormaLms\lib\Get::sett('pathtest');
+            $path = '/appLms/' . Tangerine365\lib\Get::sett('pathtest');
             sl_unlink($path . $file_path);
         }
         sl_close_fileoperations();
@@ -348,7 +348,7 @@ class Upload_Question extends Question
      */
     public function play($num_quest, $shuffle_answer = false, $id_track = 0, $freeze = false, $number_time = null)
     {
-        $lang = FormaLanguage::createInstance('test');
+        $lang = Tangerine365Language::createInstance('test');
 
         list($id_quest, $title_quest) = sql_fetch_row(sql_query('
 		SELECT idQuest, title_quest
@@ -361,7 +361,7 @@ class Upload_Question extends Question
             $find_prev = false;
         }
 
-        $acceptedTypes = explode(',', FormaLms\lib\Get::sett('file_upload_whitelist'));
+        $acceptedTypes = explode(',', Tangerine365\lib\Get::sett('file_upload_whitelist'));
         $index = 0;
         foreach ($acceptedTypes as $acceptedType) {
             $acceptedTypes[$index] = '.' . $acceptedType;
@@ -407,12 +407,12 @@ class Upload_Question extends Question
         }
 
         $savefile = '';
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         $idCourse = $session->get('idCourse');
 
         //save file--------------------------------------------------------
         if (isset($_FILES['quest']['name'][$this->id]) && ($_FILES['quest']['name'][$this->id] != '')) {
-            $path = '/appLms/' . FormaLms\lib\Get::sett('pathtest');
+            $path = '/appLms/' . Tangerine365\lib\Get::sett('pathtest');
 
             $savefile = $idCourse . '_' . $this->id . '_' . mt_rand(0, 100) . time() . '_' . sanitize_filename($_FILES['quest']['name'][$this->id]);
             if (!file_exists(_files_ . $path . $savefile)) {
@@ -482,7 +482,7 @@ class Upload_Question extends Question
 		FROM ' . $GLOBALS['prefix_lms'] . "_testtrack_answer
 		WHERE idTrack = '" . (int) $id_track . "' AND
 			idQuest = '" . $this->id . "'"));
-        $path = '/appLms/' . FormaLms\lib\Get::sett('pathtest');
+        $path = '/appLms/' . Tangerine365\lib\Get::sett('pathtest');
         sl_open_fileoperations();
         sl_unlink($path . $file_path);
         sl_close_fileoperations();
@@ -522,7 +522,7 @@ class Upload_Question extends Question
      */
     public function displayUserResult($id_track, $num_quest, $show_solution, $number_time = null)
     {
-        $lang = FormaLanguage::createInstance('test');
+        $lang = Tangerine365Language::createInstance('test');
 
         $quest = '';
         $comment = '';
@@ -532,7 +532,7 @@ class Upload_Question extends Question
 		FROM ' . $GLOBALS['prefix_lms'] . "_testquest
 		WHERE idQuest = '" . $this->id . "'"));
 
-        $path = '/appLms/' . FormaLms\lib\Get::sett('pathtest');
+        $path = '/appLms/' . Tangerine365\lib\Get::sett('pathtest');
 
         //recover previous information
         $recover_answer = '
@@ -567,7 +567,7 @@ class Upload_Question extends Question
     {
         require_once _base_ . '/lib/lib.download.php';
 
-        $path = '/appLms/' . FormaLms\lib\Get::sett('pathtest');
+        $path = '/appLms/' . Tangerine365\lib\Get::sett('pathtest');
 
         //recover previous information
         $recover_answer = '

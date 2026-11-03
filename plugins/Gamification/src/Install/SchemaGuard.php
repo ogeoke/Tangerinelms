@@ -25,7 +25,7 @@ final class SchemaGuard
     /** @var array<int, bool> connection object id => verdict */
     private static array $cache = [];
 
-    /** @param object $conn Forma driver; @param string $driver 'mysqli' or 'mssql' */
+    /** @param object $conn Tangerine365 driver; @param string $driver 'mysqli' or 'mssql' */
     public static function ready($conn, string $driver): bool
     {
         $id = spl_object_id($conn);
@@ -50,8 +50,8 @@ final class SchemaGuard
     /** The LMS request's connection. */
     public static function readyForLms(): bool
     {
-        $conn = \FormaLms\db\DbConn::getInstance();
-        return self::ready($conn, $conn instanceof \FormaLms\db\drivers\Mssql ? 'mssql' : 'mysqli');
+        $conn = \Tangerine365\db\DbConn::getInstance();
+        return self::ready($conn, $conn instanceof \Tangerine365\db\drivers\Mssql ? 'mssql' : 'mysqli');
     }
 
     /** Forget cached verdicts (after install / update / activate, and in tests). */

@@ -1,6 +1,6 @@
 <?php
 
-use FormaLms\lib\Template\TemplateInfo;
+use Tangerine365\lib\Template\TemplateInfo;
 
 /*
  * FORMA - The E-Learning Suite
@@ -13,7 +13,7 @@ use FormaLms\lib\Template\TemplateInfo;
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * @author        Fabio Pirovano <fabio@docebo.com>
@@ -26,8 +26,8 @@ defined('IN_FORMA') or exit('Direct access is forbidden.');
  */
 function getTemplate()
 {
-  $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
-  $request = \FormaLms\lib\Request\RequestManager::getInstance()->getRequest();
+  $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
+  $request = \Tangerine365\lib\Request\RequestManager::getInstance()->getRequest();
   // If saved in session use this one
   if ($session->has('template') && $session->get('template') != false) {
     if (!checkTemplateVersion($session->get('template'))) {
@@ -50,8 +50,8 @@ function getTemplate()
     return $plat_templ;
   }
   // search template according to the org_chart_tree option
-  if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
-    $idstArr = \FormaLms\lib\FormaUser::getCurrentUser()->getArrSt();
+  if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
+    $idstArr = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getArrSt();
     if(is_array($idstArr) && !empty($idstArr)){
       $idstStr = implode(',', $idstArr) ?? "";
       if(!empty($idstStr)){
@@ -118,7 +118,7 @@ function parseTemplateDomain($curr_domain = false)
 
 function getCurrentDomain($idOrg = null, $baseUrl = false)
 {
-  $domain = FormaLms\lib\Get::site_url();
+  $domain = Tangerine365\lib\Get::site_url();
   $queryTxt = 'SELECT * FROM
     %adm_domain_configs';
   $domains = [];
@@ -153,7 +153,7 @@ function getCurrentDomain($idOrg = null, $baseUrl = false)
  */
 function setTemplate($new_template)
 {
-  $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+  $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
   if (is_dir(_templates_ . '/' . $new_template)) {
     $session->set('template', $new_template);
     $session->set('template_info', new TemplateInfo($new_template));
@@ -169,7 +169,7 @@ function setTemplate($new_template)
  */
 function resetTemplate()
 {
-  $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+  $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
   $session->remove('template');
   $session->remove('template_info');
   $session->save();
@@ -178,7 +178,7 @@ function resetTemplate()
 
 function readTemplateManifest($template_name, $key = false)
 {
-    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+    $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
 
     if ($session->has('template_info') && $session->get('template_info')) {
         $info = $session->get('template_info');
@@ -216,7 +216,7 @@ function readTemplateManifest($template_name, $key = false)
  */
 function checkTemplateVersion($template_name)
 {
-    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+    $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
 
     if ($session->has('template_info') && $session->get('template_info')) {
         $version = $session->get('template_info')->getCheckVersion();
@@ -229,7 +229,7 @@ function checkTemplateVersion($template_name)
     $template_forma_version = readTemplateManifest($template_name, 'forma_version');
 
     if (!empty($template_forma_version)) {
-        return \FormaLms\lib\Version\VersionChecker::checkTemplateVersion($template_forma_version);
+        return \Tangerine365\lib\Version\VersionChecker::checkTemplateVersion($template_forma_version);
     }
 
     return false;
@@ -283,7 +283,7 @@ function getTemplateList($set_keys = false, $addUndefined = false)
  */
 function getDefaultTemplate($platform = false)
 {
-  $plat_templ = FormaLms\lib\Get::sett('defaultTemplate','standard');
+  $plat_templ = Tangerine365\lib\Get::sett('defaultTemplate','standard');
 
   if (is_dir(_templates_ . '/' . $plat_templ)) {
     return $plat_templ;
@@ -299,12 +299,12 @@ function getDefaultTemplate($platform = false)
  */
 function getAbsoluteBasePathTemplate($platform = false)
 {
-  $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+  $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
   if ($platform === false) {
     if (defined('CORE') && $session->has('current_action_platform') && !empty($session->get('current_action_platform'))) {
       $platform = $session->get('current_action_platform');
     } else {
-      $platform = FormaLms\lib\Get::cur_plat();
+      $platform = Tangerine365\lib\Get::cur_plat();
     }
   }
   if ($platform == 'fw') {
@@ -331,12 +331,12 @@ function getAbsolutePathTemplate($platform = false)
  */
 function getRelativeBasePathTemplate($platform = false)
 {
-  $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+  $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
   if ($platform === false) {
     if (defined('CORE') && $session->has('current_action_platform') && !empty($session->get('current_action_platform'))) {
       $platform = $session->get('current_action_platform');
     } else {
-      $platform = FormaLms\lib\Get::cur_plat();
+      $platform = Tangerine365\lib\Get::cur_plat();
     }
   }
   if ($platform == 'fw') {
@@ -355,7 +355,7 @@ function getRelativeBasePathTemplate($platform = false)
  */
 function getPathTemplate($platform = false)
 {
-  return FormaLms\lib\Get::tmpl_path($platform);
+  return Tangerine365\lib\Get::tmpl_path($platform);
   //return getRelativeBasePathTemplate($platform).getTemplate().'/';
 }
 
@@ -472,7 +472,7 @@ function getBackUi($link, $name, $type = 'link')
       break;
     default:
       return '<div class="container-back">' . "\n\t" . '<a href="' . $link . '" '
-        . (FormaLms\lib\Get::sett('use_accesskey') == 'on' ? 'accesskey="b">' . $name . ' (b)' : '>' . $name) . '</a>' . "\n"
+        . (Tangerine365\lib\Get::sett('use_accesskey') == 'on' ? 'accesskey="b">' . $name . ' (b)' : '>' . $name) . '</a>' . "\n"
         . '</div>' . "\n";
   }
 }
@@ -643,8 +643,8 @@ function getLegenda()
 
 function setAccessibilityStatus()
 {
-  $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
-  if (FormaLms\lib\Get::sett('accessibility', 'off') !== 'off') {
+  $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
+  if (Tangerine365\lib\Get::sett('accessibility', 'off') !== 'off') {
     $session->set('high_accessibility', true);
   } else {
     $session->set('high_accessibility', false);
@@ -654,10 +654,10 @@ function setAccessibilityStatus()
 
 function getAccessibilityStatus()
 {
-  if (FormaLms\lib\Get::sett('accessibility') == 'off') {
+  if (Tangerine365\lib\Get::sett('accessibility') == 'off') {
     return false;
   }
-  $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+  $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
   if ($session->has('high_accessibility')) {
     return $session->get('high_accessibility') == 1;
   } else {
@@ -684,13 +684,13 @@ function getPageName()
 {
   $pageRef = str_replace('/', '_', 'adm/homepage/show');
 
-  $request = FormaLms\lib\Get::req('r', DOTY_MIXED, '');
-  $modName = FormaLms\lib\Get::req('modname', DOTY_ALPHANUM, '');
-  $tab = FormaLms\lib\Get::req('mycourses_tab', DOTY_STRING, '');
+  $request = Tangerine365\lib\Get::req('r', DOTY_MIXED, '');
+  $modName = Tangerine365\lib\Get::req('modname', DOTY_ALPHANUM, '');
+  $tab = Tangerine365\lib\Get::req('mycourses_tab', DOTY_STRING, '');
   if (!empty($request)) {
     $pageRef = str_replace('/', '_', $request);
   } elseif (!empty($modName)) {
-    $operation = FormaLms\lib\Get::req('op', DOTY_ALPHANUM, '');
+    $operation = Tangerine365\lib\Get::req('op', DOTY_ALPHANUM, '');
     $pageRef = sprintf('%s_%s', $modName, $operation);
   }
 

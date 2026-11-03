@@ -1,6 +1,6 @@
 <?php
 
-namespace FormaLms\lib\Processors\Access;
+namespace Tangerine365\lib\Processors\Access;
 
 /*
  * FORMA - The E-Learning Suite
@@ -28,9 +28,9 @@ class OrgnodeAccessProcessor extends AccessProcessor
         $res = $this->accessModel->setAccessList($resourceId, $selection);
         $userIdsts=$userIds=[];
         foreach ($selection as $idst) {
-            $uinfo = \FormaLms\lib\Forma::getAclManager()->getUser($idst, false);
+            $uinfo = \Tangerine365\lib\Tangerine365::getAclManager()->getUser($idst, false);
             $userIdsts[] = $idst;
-            $userIds[]= \FormaLms\lib\Forma::getAclManager()->relativeId($uinfo[ACL_INFO_USERID]);
+            $userIds[]= \Tangerine365\lib\Tangerine365::getAclManager()->relativeId($uinfo[ACL_INFO_USERID]);
         }
         if ($res) {
             // User Assignment to Node
@@ -42,7 +42,7 @@ class OrgnodeAccessProcessor extends AccessProcessor
                             implode("<br>", array_map(function($u_idst, $u_userid) {
                                 return "Userid: $u_idst, Username: $u_userid";
                             }, $userIdsts, $userIds))  . "<br>".
-                            "Assigned By: Userid:". \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . ", Username: " . \FormaLms\lib\FormaUser::getCurrentUser()->getUserId(),
+                            "Assigned By: Userid:". \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . ", Username: " . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserId(),
                 'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
                 'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
             'other_info' => ''

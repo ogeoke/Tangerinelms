@@ -379,7 +379,7 @@ abstract class PollIntegrationTestCase extends CatalogIntegrationTestCase
             $this->vote($t, $id, $u, ['options' => [$this->options($t, $id)['Alpha']]]);
             $this->fail('the vote must fail when its event cannot be stored');
         } catch (\Plugin\Gamification\Infrastructure\DbException $e) {
-            if ($kind !== 'mssql') { // Forma's SQL Server driver does not pass the server message through
+            if ($kind !== 'mssql') { // Tangerine365's SQL Server driver does not pass the server message through
                 $this->assertStringContainsString('outbox unavailable', $e->getMessage() . ' ' . ($e->getPrevious() ? $e->getPrevious()->getMessage() : ''));
             }
         } finally {

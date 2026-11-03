@@ -11,14 +11,14 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 function getprofile($id_user)
 {
     require_once _base_ . '/lib/lib.form.php';
     require_once _adm_ . '/lib/lib.field.php';
 
-    $acl_man = \FormaLms\lib\Forma::getAcl()->getACLManager();
+    $acl_man = \Tangerine365\lib\Tangerine365::getAcl()->getACLManager();
 
     $user_info = $acl_man->getUser($id_user, false);
 

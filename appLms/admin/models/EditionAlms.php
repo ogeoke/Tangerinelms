@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden');
 
 class EditionAlms extends Model
 {
@@ -31,7 +31,7 @@ class EditionAlms extends Model
 
         $this->course_man = new Man_Course();
 
-        $this->acl_man = \FormaLms\lib\Forma::getAclManager();
+        $this->acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
         $this->id_course = $id_course;
         $this->id_edition = $id_edition;
@@ -70,19 +70,19 @@ class EditionAlms extends Model
 
     protected function getEditionInfoFromPost()
     {
-        $res = ['code' => FormaLms\lib\Get::req('code', DOTY_MIXED, ''),
-                        'name' => FormaLms\lib\Get::req('name', DOTY_MIXED, ''),
-                        'description' => FormaLms\lib\Get::req('description', DOTY_MIXED, ''),
-                        'status' => FormaLms\lib\Get::req('status', DOTY_INT, 0),
-                        'max_par' => FormaLms\lib\Get::req('max_par', DOTY_INT, 0),
-                        'min_par' => FormaLms\lib\Get::req('min_par', DOTY_INT, 0),
-                        'price' => FormaLms\lib\Get::req('price', DOTY_MIXED, ''),
-                        'date_begin' => FormaLms\lib\Get::req('date_begin', DOTY_MIXED, ''),
-                        'date_end' => FormaLms\lib\Get::req('date_end', DOTY_MIXED, ''),
-                        'overbooking' => FormaLms\lib\Get::req('overbooking', DOTY_INT, 0),
-                        'can_subscribe' => FormaLms\lib\Get::req('can_subscribe', DOTY_INT, 0),
-                        'sub_date_begin' => FormaLms\lib\Get::req('sub_date_begin', DOTY_MIXED, ''),
-                        'sub_date_end' => FormaLms\lib\Get::req('sub_date_end', DOTY_MIXED, ''), ];
+        $res = ['code' => Tangerine365\lib\Get::req('code', DOTY_MIXED, ''),
+                        'name' => Tangerine365\lib\Get::req('name', DOTY_MIXED, ''),
+                        'description' => Tangerine365\lib\Get::req('description', DOTY_MIXED, ''),
+                        'status' => Tangerine365\lib\Get::req('status', DOTY_INT, 0),
+                        'max_par' => Tangerine365\lib\Get::req('max_par', DOTY_INT, 0),
+                        'min_par' => Tangerine365\lib\Get::req('min_par', DOTY_INT, 0),
+                        'price' => Tangerine365\lib\Get::req('price', DOTY_MIXED, ''),
+                        'date_begin' => Tangerine365\lib\Get::req('date_begin', DOTY_MIXED, ''),
+                        'date_end' => Tangerine365\lib\Get::req('date_end', DOTY_MIXED, ''),
+                        'overbooking' => Tangerine365\lib\Get::req('overbooking', DOTY_INT, 0),
+                        'can_subscribe' => Tangerine365\lib\Get::req('can_subscribe', DOTY_INT, 0),
+                        'sub_date_begin' => Tangerine365\lib\Get::req('sub_date_begin', DOTY_MIXED, ''),
+                        'sub_date_end' => Tangerine365\lib\Get::req('sub_date_end', DOTY_MIXED, ''), ];
 
         return $res;
     }

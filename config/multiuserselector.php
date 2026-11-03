@@ -29,7 +29,7 @@ return [
             'returnType' => 'redirect'
         ],
         'coursesubscription' => [
-            'includes' => 'FormaLms\lib\Services\Courses\\' ,
+            'includes' => 'Tangerine365\lib\Services\Courses\\' ,
             'className' => 'CourseSubscriptionService',
             'returnType' => 'render',
             'returnView' => 'level',
@@ -38,7 +38,7 @@ return [
             'useNamespace' =>  true
         ],
         'multiplecoursesubscription' => [
-            'includes' => 'FormaLms\lib\Services\Courses\\' ,
+            'includes' => 'Tangerine365\lib\Services\Courses\\' ,
             'className' => 'CourseSubscriptionService',
             'returnType' => 'render',
             'returnView' => 'multiple_subscription_2',
@@ -103,31 +103,31 @@ return [
             'returnType' => 'redirect'
             ],
         'newsletter' => [
-            'includes' => 'FormaLms\lib\Services\Newsletters\\' ,
+            'includes' => 'Tangerine365\lib\Services\Newsletters\\' ,
             'className' => 'NewsletterService',
             'returnType' => 'redirect',
             'useNamespace' =>  true
         ],
         'reportuser' => [
-            'includes' => 'FormaLms\lib\Services\Reports\\' ,
+            'includes' => 'Tangerine365\lib\Services\Reports\\' ,
             'className' => 'ReportService',
             'returnType' => 'redirect',
             'useNamespace' =>  true
         ],
         'reportschedule' => [
-            'includes' => 'FormaLms\lib\Services\Reports\\' ,
+            'includes' => 'Tangerine365\lib\Services\Reports\\' ,
             'className' => 'ReportScheduleService',
             'returnType' => 'redirect',
             'useNamespace' =>  true
         ],
         'newslettercourse' => [
-            'includes' => 'FormaLms\lib\Services\Newsletters\\' ,
+            'includes' => 'Tangerine365\lib\Services\Newsletters\\' ,
             'className' => 'NewsletterService',
             'returnType' => 'redirect',
             'useNamespace' =>  true
         ],
         'advicecourse' => [
-            'includes' => 'FormaLms\lib\Services\Advices\\' ,
+            'includes' => 'Tangerine365\lib\Services\Advices\\' ,
             'className' => 'AdviceService',
             'returnType' => 'redirect',
             'useNamespace' =>  true
@@ -143,7 +143,7 @@ return [
             'returnType' => 'redirect'
             ],
         'learninggroup' => [
-            'includes' => 'FormaLms\lib\Services\Courses\\',
+            'includes' => 'Tangerine365\lib\Services\Courses\\',
             'className' => 'LearningGroupService',
             'returnType' => 'redirect',
             'useNamespace' =>  true

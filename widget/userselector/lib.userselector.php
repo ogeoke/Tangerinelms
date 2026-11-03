@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * This widget is used inorder to render and use the user selectors.
@@ -111,17 +111,17 @@ class UserselectorWidget extends Widget
         $this->json = new Services_JSON();
 
         YuiLib::load('base,tabview,tree,datatable,selector');
-        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/lib/lib.elem_selector.js', true, true);
-        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/lib/js_utils.js', true, true);
+        Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/lib/lib.elem_selector.js', true, true);
+        Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/lib/js_utils.js', true, true);
 
         Util::get_css('base-folder-tree.css', false, true);
 
-        $js_path = FormaLms\lib\Get::rel_path('base') . '/widget/tree/';
+        $js_path = Tangerine365\lib\Get::rel_path('base') . '/widget/tree/';
         Util::get_js($js_path . 'foldernode.js', true, true);
         Util::get_js($js_path . 'foldertree.js', true, true);
         Util::get_js($js_path . 'selectortree.js', true, true);
 
-        $js_path = FormaLms\lib\Get::rel_path('base') . '/widget/userselector/';
+        $js_path = Tangerine365\lib\Get::rel_path('base') . '/widget/userselector/';
         Util::get_js($js_path . 'userselector.js', true, true);
     }
 
@@ -208,7 +208,7 @@ class UserselectorWidget extends Widget
                 'level' => Lang::t('_LEVEL', 'standard'),
             ];
             $f_list = $f_list + $fields;
-            $f_selected = $this->json->decode(\FormaLms\lib\FormaUser::getCurrentUser()->getPreference('ui.directory.custom_columns'));
+            $f_selected = $this->json->decode(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getPreference('ui.directory.custom_columns'));
             if ($f_selected == false) {
                 $f_selected = ['email', 'lastenter', 'register_date'];
             }
@@ -245,7 +245,7 @@ class UserselectorWidget extends Widget
         //--- ORGCHART SELECTOR PARAMETERS -----------------------------------------
 
         if ($this->show_orgchart_selector) {
-            $acl_man = \FormaLms\lib\Forma::getAclManager();;
+            $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();;
             $arr_idst = $acl_man->getArrGroupST(['/oc_0', '/ocd_0']);
 
             $orgchart_config = new stdClass();

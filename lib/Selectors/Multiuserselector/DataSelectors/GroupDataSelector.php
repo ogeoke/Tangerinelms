@@ -1,5 +1,5 @@
 <?php
-namespace FormaLms\lib\Selectors\Multiuserselector\DataSelectors;
+namespace Tangerine365\lib\Selectors\Multiuserselector\DataSelectors;
 
 require_once _adm_ . '/models/GroupmanagementAdm.php';
 class GroupDataSelector extends DataSelector{ 
@@ -32,9 +32,9 @@ class GroupDataSelector extends DataSelector{
         }
 
         
-        $descendants = false; //(FormaLms\lib\Get::req('descendants', DOTY_INT, 0) > 0 ? true : false);
+        $descendants = false; //(Tangerine365\lib\Get::req('descendants', DOTY_INT, 0) > 0 ? true : false);
         $startIndex = array_key_exists('start', $params) ? (int) $params['start'] : 0;
-        $results = array_key_exists('length', $params) ? (int) $params['length'] : \FormaLms\lib\Get::sett('visuItem', 25);
+        $results = array_key_exists('length', $params) ? (int) $params['length'] : \Tangerine365\lib\Get::sett('visuItem', 25);
         $rowsPerPage = array_key_exists('rowsPerPage', $params) ? (int) $params['rowsPerPage'] : $results;
         $activeSearch = array_key_exists('active_search', $params) ? (int) $params['active_search'] : false;
         
@@ -142,7 +142,7 @@ class GroupDataSelector extends DataSelector{
     protected function mapData($records, $filter = ''){
 
         $list = [];
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         if (is_array($records)) {
             foreach ($records as $record) {
                 $_groupid = $acl_man->relativeId($record->groupid);

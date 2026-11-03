@@ -11,9 +11,9 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
-if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
     exit("You can't access");
 }
 
@@ -25,11 +25,11 @@ function manmenu()
     checkPerm('view');
 
     require_once _base_ . '/lib/lib.table.php';
-    $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
+    $idCourse = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
     $out = &$GLOBALS['page'];
     $out->setWorkingZone('content');
-    $lang = FormaLanguage::createInstance('manmenu', 'framework');
-    $mo_lang = FormaLanguage::createInstance('menu', 'lms');
+    $lang = Tangerine365Language::createInstance('manmenu', 'framework');
+    $mo_lang = Tangerine365Language::createInstance('menu', 'lms');
 
     $mod_perm = checkPerm('mod', true);
     $idCourse = sanitizeInt($idCourse);
@@ -133,8 +133,8 @@ function editmenuvoice($load = false)
 
     $out = $GLOBALS['page'];
     $out->setWorkingZone('content');
-    $lang = FormaLanguage::createInstance('manmenu', 'framework');
-    $mo_lang = FormaLanguage::createInstance('menu', 'lms');
+    $lang = Tangerine365Language::createInstance('manmenu', 'framework');
+    $mo_lang = Tangerine365Language::createInstance('menu', 'lms');
 
     $out->setWorkingZone('content');
 
@@ -156,7 +156,7 @@ function editmenuvoice($load = false)
         $name = '';
         $image = 'blank.png';
     } else {
-        $id_main = FormaLms\lib\Get::req('id_main', DOTY_INT, 0);
+        $id_main = Tangerine365\lib\Get::req('id_main', DOTY_INT, 0);
         $query_custom = '
 		SELECT name, image
 		FROM ' . $GLOBALS['prefix_lms'] . "_menucourse_main
@@ -193,7 +193,7 @@ function editmenuvoice($load = false)
 function savemenuvoice()
 {
     checkPerm('mod');
-    $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
+    $idCourse = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
     $re = true;
     if (isset($_POST['undomenuvoice'])) {
         if (isset($_POST['id_main'])) {
@@ -254,10 +254,10 @@ function delmenuvoice()
 
     $out = $GLOBALS['page'];
     $out->setWorkingZone('content');
-    $lang = FormaLanguage::createInstance('manmenu', 'framework');
-    $mo_lang = FormaLanguage::createInstance('menu', 'lms');
+    $lang = Tangerine365Language::createInstance('manmenu', 'framework');
+    $mo_lang = Tangerine365Language::createInstance('menu', 'lms');
 
-    $id_main = FormaLms\lib\Get::req('id_main', DOTY_INT, 0);
+    $id_main = Tangerine365\lib\Get::req('id_main', DOTY_INT, 0);
 
     $query_custom = "
 	SELECT idCourse, name, image
@@ -268,7 +268,7 @@ function delmenuvoice()
     if (isset($_POST['undo'])) {
         Util::jump_to('index.php?modname=manmenu&op=manmenu&id_main=' . $id_main);
     } elseif (isset($_POST['confirm']) || isset($_GET['confirm'])) {
-        $id_main = FormaLms\lib\Get::req('id_main', DOTY_INT, 0);
+        $id_main = Tangerine365\lib\Get::req('id_main', DOTY_INT, 0);
 
         $re = true;
         $re_modules = sql_query("
@@ -292,8 +292,8 @@ function delmenuvoice()
 		DELETE FROM " . $GLOBALS['prefix_lms'] . "_menucourse_main
 		WHERE idMain = '" . $id_main . "'");
 
-        \FormaLms\lib\FormaUser::getCurrentUser()->loadUserSectionST();
-        \FormaLms\lib\FormaUser::getCurrentUser()->saveInSession();
+        \Tangerine365\lib\Tangerine365User::getCurrentUser()->loadUserSectionST();
+        \Tangerine365\lib\Tangerine365User::getCurrentUser()->saveInSession();
         Events::trigger('core.logger.activitylog', [
             'action' => "Menu Item Deletion",
             'details' => "Menu Item Deleted:<br>" .
@@ -327,8 +327,8 @@ function movemenuvoice($direction)
 {
     checkPerm('mod');
 
-    $id_main = FormaLms\lib\Get::req('id_main', DOTY_INT, 0);
-    $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
+    $id_main = Tangerine365\lib\Get::req('id_main', DOTY_INT, 0);
+    $idCourse = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
     list($seq) = sql_fetch_row(sql_query('
 	SELECT sequence
 	FROM ' . $GLOBALS['prefix_lms'] . "_menucourse_main
@@ -371,8 +371,8 @@ function fixmenuvoice()
 {
     checkPerm('mod');
 
-    $id_custom = FormaLms\lib\Get::req('id_custom', DOTY_INT, 0);
-    $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
+    $id_custom = Tangerine365\lib\Get::req('id_custom', DOTY_INT, 0);
+    $idCourse = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
     $query = '
 	SELECT idMain
 	FROM ' . $GLOBALS['prefix_lms'] . "_menucourse_main
@@ -397,14 +397,14 @@ function manmodule()
     require_once _base_ . '/lib/lib.table.php';
 
     $out = $GLOBALS['page'];
-    $lang = FormaLanguage::createInstance('manmenu', 'framework');
-    $mo_lang = FormaLanguage::createInstance('menu', 'lms');
-    $menu_lang = FormaLanguage::createInstance('menu_course', 'lms');
-    $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
+    $lang = Tangerine365Language::createInstance('manmenu', 'framework');
+    $mo_lang = Tangerine365Language::createInstance('menu', 'lms');
+    $menu_lang = Tangerine365Language::createInstance('menu_course', 'lms');
+    $idCourse = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
     $mod_perm = checkPerm('mod', true);
 
     // Find main voice info
-    $id_main = FormaLms\lib\Get::req('id_main', DOTY_INT, 0);
+    $id_main = Tangerine365\lib\Get::req('id_main', DOTY_INT, 0);
     $query_custom = '
 	SELECT name
 	FROM ' . $GLOBALS['prefix_lms'] . "_menucourse_main
@@ -546,16 +546,16 @@ function editmodule($load = false)
     checkPerm('mod');
 
     require_once _base_ . '/lib/lib.form.php';
-    Util::get_js(FormaLms\lib\Get::rel_path('base') . '/lib/js_utils.js', true, true);
+    Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/lib/js_utils.js', true, true);
 
-    $lang = FormaLanguage::createInstance('manmenu', 'framework');
-    $menu_lang = FormaLanguage::createInstance('menu_course', 'lms');
-    $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
+    $lang = Tangerine365Language::createInstance('manmenu', 'framework');
+    $menu_lang = Tangerine365Language::createInstance('menu_course', 'lms');
+    $idCourse = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
     $out = $GLOBALS['page'];
     $out->setWorkingZone('content');
-    $id_main = FormaLms\lib\Get::req('id_main', DOTY_INT, 0);
-    $id_module = FormaLms\lib\Get::req('id_module', DOTY_INT, 0);
-    $acl_man = \FormaLms\lib\Forma::getAclManager();
+    $id_main = Tangerine365\lib\Get::req('id_main', DOTY_INT, 0);
+    $id_module = Tangerine365\lib\Get::req('id_module', DOTY_INT, 0);
+    $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
     $perm = [];
 
     // Load module info
@@ -652,12 +652,12 @@ function upmodule()
 
     $out = $GLOBALS['page'];
     $out->setWorkingZone('content');
-    $id_main = FormaLms\lib\Get::req('id_main', DOTY_INT, 0);
-    $new_id_main = FormaLms\lib\Get::req('new_id_main', DOTY_INT, 0);
-    $id_module = FormaLms\lib\Get::req('id_module', DOTY_INT, 0);
-    $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
-    $lang = FormaLanguage::createInstance('manmenu', 'framework');
-    $acl_man = \FormaLms\lib\Forma::getAclManager();
+    $id_main = Tangerine365\lib\Get::req('id_main', DOTY_INT, 0);
+    $new_id_main = Tangerine365\lib\Get::req('new_id_main', DOTY_INT, 0);
+    $id_module = Tangerine365\lib\Get::req('id_module', DOTY_INT, 0);
+    $idCourse = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
+    $lang = Tangerine365Language::createInstance('manmenu', 'framework');
+    $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
     if (isset($_POST['undo'])) {
         Util::jump_to('index.php?modname=manmenu&op=manmodule&id_main=' . $id_main);
@@ -769,15 +769,15 @@ function upmodule()
             'other_info' => ''
         ]);
     }
-    \FormaLms\lib\FormaUser::getCurrentUser()->loadUserSectionST();
-    \FormaLms\lib\FormaUser::getCurrentUser()->saveInSession();
+    \Tangerine365\lib\Tangerine365User::getCurrentUser()->loadUserSectionST();
+    \Tangerine365\lib\Tangerine365User::getCurrentUser()->saveInSession();
 
     Util::jump_to('index.php?modname=manmenu&op=manmodule&id_main=' . $new_id_main . '&result=' . ($re ? 1 : 0));
 }
 
 function removeModule($id_module, $id_main, $id_course)
 {
-    $acl_man = \FormaLms\lib\Forma::getAclManager();
+    $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
     // Load module info
     $query_module = '
@@ -827,14 +827,14 @@ function delmodule()
     checkPerm('mod');
 
     require_once _base_ . '/lib/lib.form.php';
-    $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
+    $idCourse = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
     $out = &$GLOBALS['page'];
     $out->setWorkingZone('content');
-    $id_main = FormaLms\lib\Get::req('id_main', DOTY_INT, 0);
-    $id_module = FormaLms\lib\Get::req('id_module', DOTY_INT, 0);
+    $id_main = Tangerine365\lib\Get::req('id_main', DOTY_INT, 0);
+    $id_module = Tangerine365\lib\Get::req('id_module', DOTY_INT, 0);
 
-    $lang = FormaLanguage::createInstance('manmenu', 'framework');
-    $menu_lang = FormaLanguage::createInstance('menu_course', 'lms');
+    $lang = Tangerine365Language::createInstance('manmenu', 'framework');
+    $menu_lang = Tangerine365Language::createInstance('menu_course', 'lms');
 
     if (isset($_POST['undo'])) {
         Util::jump_to('index.php?modname=manmenu&op=manmodule&id_main=' . $id_main);
@@ -843,8 +843,8 @@ function delmodule()
     if (isset($_POST['confirm']) || isset($_GET['confirm'])) {
         $re = removeModule($id_module, $id_main, $idCourse);
 
-        \FormaLms\lib\FormaUser::getCurrentUser()->loadUserSectionST();
-        \FormaLms\lib\FormaUser::getCurrentUser()->saveInSession();
+        \Tangerine365\lib\Tangerine365User::getCurrentUser()->loadUserSectionST();
+        \Tangerine365\lib\Tangerine365User::getCurrentUser()->saveInSession();
 
         Util::jump_to('index.php?modname=manmenu&op=manmodule&id_main=' . $id_main . '&result=' . ($re ? 1 : 0));
     } else {
@@ -889,8 +889,8 @@ function movemodule($direction)
 {
     checkPerm('mod');
 
-    $id_main = FormaLms\lib\Get::req('id_main', DOTY_INT, 0);
-    $id_module = FormaLms\lib\Get::req('id_module', DOTY_INT, 0);
+    $id_main = Tangerine365\lib\Get::req('id_main', DOTY_INT, 0);
+    $id_module = Tangerine365\lib\Get::req('id_module', DOTY_INT, 0);
 
     list($seq) = sql_fetch_row(sql_query('
 	SELECT sequence
@@ -924,9 +924,9 @@ function fixmodule()
 {
     checkPerm('mod');
 
-    $id_main = FormaLms\lib\Get::req('id_main', DOTY_INT, 0);
-    $id_custom = FormaLms\lib\Get::req('id_custom', DOTY_INT, 0);
-    $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
+    $id_main = Tangerine365\lib\Get::req('id_main', DOTY_INT, 0);
+    $id_custom = Tangerine365\lib\Get::req('id_custom', DOTY_INT, 0);
+    $idCourse = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
     $query = '
 	SELECT idModule
 	FROM ' . $GLOBALS['prefix_lms'] . "_menucourse_under

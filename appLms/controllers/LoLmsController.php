@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class LoLmsController extends LmsController
 {
@@ -62,8 +62,8 @@ class LoLmsController extends LmsController
     public function show()
     {
 
-        if (\FormaLms\lib\Forma::errorsExists()) {
-            UIFeedback::error(\FormaLms\lib\Forma::getFormattedErrors(true));
+        if (\Tangerine365\lib\Tangerine365::errorsExists()) {
+            UIFeedback::error(\Tangerine365\lib\Tangerine365::getFormattedErrors(true));
         }
 
         $this->render('show', [
@@ -128,7 +128,7 @@ class LoLmsController extends LmsController
 
     public function get()
     {
-        $id = FormaLms\lib\Get::req('id', DOTY_INT, 0);
+        $id = Tangerine365\lib\Get::req('id', DOTY_INT, 0);
         $responseData = [];
         $responseData['data'] = $this->getFolders($this->idCourse, $id);
         $responseData['currentState'] = serialize([$this->getCurrentState(0)]);

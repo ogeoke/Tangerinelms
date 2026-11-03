@@ -46,9 +46,9 @@
       $params = [
         'id' => 'marketplace_courselist',
         'ajaxUrl' => 'index.php?r=alms/marketplace/getCourseList&path=' . $courseListPath,
-        'rowsPerPage' => FormaLms\lib\Get::sett('visuItem', 25),
+        'rowsPerPage' => Tangerine365\lib\Get::sett('visuItem', 25),
         'startIndex' => 0,
-        'results' => FormaLms\lib\Get::sett('visuItem', 25),
+        'results' => Tangerine365\lib\Get::sett('visuItem', 25),
         'sort' => 'courseid',
         'dir' => 'desc',
         'columns' => [

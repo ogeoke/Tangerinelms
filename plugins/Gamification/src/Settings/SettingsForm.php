@@ -6,7 +6,7 @@ namespace Plugin\Gamification\Settings;
  * Maps the approved Settings page form (field names such as "xp_singular",
  * "modules[polls]", "notifications[position]") to setting keys and back.
  *
- * fromRequest() accepts only the page's own fields (plus Forma's CSRF
+ * fromRequest() accepts only the page's own fields (plus Tangerine365's CSRF
  * field): anything else - including tenant_id - is a validation error, not
  * silently ignored. Checkboxes follow HTML semantics: absent = off.
  */

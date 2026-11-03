@@ -9,9 +9,9 @@
 
 namespace Plugin\Coursereco;
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
-use FormaLms\lib\Get;
+use Tangerine365\lib\Get;
 
 class Recommendation{
 

@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class CourseReportManager
 {
@@ -21,7 +21,7 @@ class CourseReportManager
     public function __construct($idCourse = null)
     {
         if ($idCourse === null) {
-            $this->idCourse = (int) \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
+            $this->idCourse = (int) \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
         } else {
             $this->idCourse = (int) $idCourse;
         }
@@ -54,7 +54,7 @@ class CourseReportManager
 
     public function &getStudentId()
     {
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.course.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.course.php');
 
         $course_man = new Man_Course();
         $course_user = $course_man->getIdUserOfLevel($this->idCourse, 3);
@@ -64,8 +64,8 @@ class CourseReportManager
 
     public function &getTest()
     {
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.orgchart.php');
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/class.module/learning.test.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.orgchart.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/class.module/learning.test.php');
 
         $org_man = new OrganizationManagement($this->idCourse);
         $tests = &$org_man->getAllLoAbsoluteIdWhereType(Learning_Test::getTestTypes());
@@ -146,7 +146,7 @@ class CourseReportManager
     {
         $query = "SELECT * from %lms_coursereport WHERE id_course=${idCourse} AND id_source=${$idTest} AND source_of='test'";
 
-        $result = \FormaLms\db\DbConn::getInstance()->query($query);
+        $result = \Tangerine365\db\DbConn::getInstance()->query($query);
 
         $reports = [];
         foreach ($result as $item) {
@@ -536,7 +536,7 @@ class CourseReportManager
             return false;
         }
 
-        $db = \FormaLms\db\DbConn::getInstance();
+        $db = \Tangerine365\db\DbConn::getInstance();
 
         $db->start_transaction();
 

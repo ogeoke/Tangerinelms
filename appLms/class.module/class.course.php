@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined("IN_FORMA") or exit("Direct access is forbidden.");
+defined("IN_TANGERINE365") or exit("Direct access is forbidden.");
 
 class Module_Course extends LmsModule
 {
@@ -39,7 +39,7 @@ class Module_Course extends LmsModule
     {
         switch ($GLOBALS["op"]) {
             case "showresults":
-                $id_course = FormaLms\lib\Get::req(
+                $id_course = Tangerine365\lib\Get::req(
                     "id_course",
                     DOTY_INT,
                     false
@@ -60,7 +60,7 @@ class Module_Course extends LmsModule
 
                 require_once _base_ . "/lib/lib.urlmanager.php";
                 $url = &UrlManager::getInstance("course");
-                $url->setStdQuery(FormaLms\lib\Get::home_page_query());
+                $url->setStdQuery(Tangerine365\lib\Get::home_page_query());
 
                 mycourses($url);
                 break;

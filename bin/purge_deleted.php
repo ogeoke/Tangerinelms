@@ -16,7 +16,7 @@ if (php_sapi_name() !== 'cli') {
 }
 
 define('CORE', true);
-define('IN_FORMA', true);
+define('IN_TANGERINE365', true);
 define('_deeppath_', '../');
 
 require_once dirname(__DIR__) . '/base.php';
@@ -53,7 +53,7 @@ if (isset($opts['tenant'])) {
 $count = static function (string $table, string $where): int {
     $res = sql_query("SELECT COUNT(*) FROM $table WHERE $where");
     if (!$res) {
-        fwrite(STDERR, "Query on $table failed: cannot reach the database from here (host '" . \FormaLms\lib\Get::cfg('db_host') . "'). Nothing was changed.\n");
+        fwrite(STDERR, "Query on $table failed: cannot reach the database from here (host '" . \Tangerine365\lib\Get::cfg('db_host') . "'). Nothing was changed.\n");
         exit(1);
     }
 
@@ -76,11 +76,11 @@ if (!sql_query("DELETE FROM learning_courseuser_deleted WHERE $enrolWhere") || !
 echo "Purged.\n";
 
 try {
-    \FormaLms\lib\Audit\AuditLog::record('Deleted Data Purged', [
+    \Tangerine365\lib\Audit\AuditLog::record('Deleted Data Purged', [
         'summary' => 'Deleted users and deleted course enrolments purged from the command line',
         'event_type' => 'user.purged',
         'category' => 'security',
-        'result' => \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS,
+        'result' => \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS,
         'severity' => 'warning',
         'context' => ['Deleted users' => $users, 'Deleted enrolments' => $enrols, 'Older than days' => $days ?? 'any', 'Tenant' => $opts['tenant'] ?? 'all'],
         'userid' => 'cli:' . (get_current_user() ?: 'unknown'),

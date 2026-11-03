@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /*
  * ======================================================================== \ | FORMA - The E-Learning Suite | | | | Copyright (c) 2013 (Forma) | | http://www.formalms.org | | License http://www.gnu.org/licenses/old-licenses/gpl-2.0.txt | | | | from docebo 4.0.5 CE 2008-2012 (c) docebo | | License http://www.gnu.org/licenses/old-licenses/gpl-2.0.txt | \ ========================================================================
@@ -126,7 +126,7 @@ class Lms_BlockWidget extends Widget
     {
         echo '<h2 class="heading">' . Lang::t('_NEWS', 'catalogue') . '</h2>' . '<div class="content">';
 
-        $user_assigned = \FormaLms\lib\FormaUser::getCurrentUser()->getArrSt();
+        $user_assigned = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getArrSt();
 
         $query_news = "
 		SELECT idNews, publish_date, title, short_desc, important, viewer
@@ -154,8 +154,8 @@ class Lms_BlockWidget extends Widget
         require_once _lms_ . '/admin/models/LabelAlms.php';
         $label_model = new LabelAlms();
 
-        $idCommonLabel = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('id_common_label');
-        echo '<h2 class="heading">' . Lang::t('_LABEL', 'catalogue') . '</h2>' . '<div class="content">' . Form::openForm('label_form', 'index.php?r=elearning/show') . Form::getDropdown(Lang::t('_LABELS', 'catalogue'), 'id_common_label_dd', 'id_common_label', $label_model->getDropdownLabelForUser(\FormaLms\lib\FormaUser::getCurrentUser()->getId()), ($idCommonLabel == -1 ? -2 : $idCommonLabel)) . Form::closeForm() . '<script type="text/javascript">' . 'var dd = YAHOO.util.Dom.get(\'id_common_label_dd\');' . 'YAHOO.util.Event.onDOMReady(YAHOO.util.Event.addListener(dd, "change", function(e){var form = YAHOO.util.Dom.get(\'label_form\');form.submit();}));' . '</script>' . '</div>';
+        $idCommonLabel = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('id_common_label');
+        echo '<h2 class="heading">' . Lang::t('_LABEL', 'catalogue') . '</h2>' . '<div class="content">' . Form::openForm('label_form', 'index.php?r=elearning/show') . Form::getDropdown(Lang::t('_LABELS', 'catalogue'), 'id_common_label_dd', 'id_common_label', $label_model->getDropdownLabelForUser(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getId()), ($idCommonLabel == -1 ? -2 : $idCommonLabel)) . Form::closeForm() . '<script type="text/javascript">' . 'var dd = YAHOO.util.Dom.get(\'id_common_label_dd\');' . 'YAHOO.util.Event.onDOMReady(YAHOO.util.Event.addListener(dd, "change", function(e){var form = YAHOO.util.Dom.get(\'label_form\');form.submit();}));' . '</script>' . '</div>';
     }
 
     public function credits()
@@ -167,7 +167,7 @@ class Lms_BlockWidget extends Widget
         // extract checking period
         $year = date('Y');
         $p_list = [];
-        $p_selected = FormaLms\lib\Get::req('credits_period', DOTY_INT, 0);
+        $p_selected = Tangerine365\lib\Get::req('credits_period', DOTY_INT, 0);
         $p_res = sql_query('SELECT * FROM %lms_time_period ORDER BY end_date DESC, start_date DESC');
         if (sql_num_rows($p_res) > 0) {
             while ($obj = sql_fetch_object($p_res)) {
@@ -194,7 +194,7 @@ class Lms_BlockWidget extends Widget
 
         // extract courses which have been completed in the considered period and the credits associated
         $course_type_trans = getCourseTypes();
-        $currentUser = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $currentUser = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
         $courseTypeString = "'" . implode("', '", array_keys($course_type_trans)) . "'";
         $params = [
             'currentUser' => $currentUser,
@@ -254,16 +254,16 @@ class Lms_BlockWidget extends Widget
 
     public function user_details_full($link)
     {
-        require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.user_profile.php');
-        $profile = new UserProfile(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+        require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.user_profile.php');
+        $profile = new UserProfile(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
         $profile->init('profile', 'framework', 'index.php?r=' . $link, 'ap');
         //echo $profile->homeUserProfile ( 'normal', false, false );
     }
 
     public function user_details_short($link)
     {
-        require_once \FormaLms\lib\Forma::inc(_base_ . '/lib/lib.user_profile.php');
-        $profile = new UserProfile(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+        require_once \Tangerine365\lib\Tangerine365::inc(_base_ . '/lib/lib.user_profile.php');
+        $profile = new UserProfile(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
         $profile->init('profile', 'framework', 'index.php?r=' . $link, 'ap');
         echo $profile->userIdMailProfile('normal', false, false);
     }

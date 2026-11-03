@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-abstract class PluginAuthentication extends FormaPlugin
+abstract class PluginAuthentication extends Tangerine365Plugin
 {
     public const AUTH_TYPE_BASE = 'baseLogin';
     public const AUTH_TYPE_SOCIAL = 'socialLogin';

@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden');
 
 class ClassroomAlms extends Model
 {
@@ -31,10 +31,10 @@ class ClassroomAlms extends Model
 
         $this->id_course = $id_course;
         $this->id_date = $id_date;
-        $this->db = \FormaLms\db\DbConn::getInstance();
+        $this->db = \Tangerine365\db\DbConn::getInstance();
         $this->classroom_man = new DateManager();
         $this->course_man = new Man_Course();
-        $this->acl_man = \FormaLms\lib\Forma::getAclManager();
+        $this->acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
         parent::__construct();
     }
 
@@ -165,21 +165,21 @@ class ClassroomAlms extends Model
         $res = [];
 
         $res['customFields'] = [];
-        $res['code'] = FormaLms\lib\Get::req('code', DOTY_MIXED, '');
-        $res['name'] = FormaLms\lib\Get::req('name', DOTY_MIXED, '');
-        $res['max_par'] = FormaLms\lib\Get::req('max_par', DOTY_INT, 0);
-        $res['price'] = FormaLms\lib\Get::req('price', DOTY_MIXED, '');
-        $res['overbooking'] = FormaLms\lib\Get::req('overbooking', DOTY_INT, 0);
-        $res['test'] = FormaLms\lib\Get::req('test', DOTY_INT, 0);
-        $res['status'] = FormaLms\lib\Get::req('status', DOTY_INT, 0);
-        $res['date_selected'] = FormaLms\lib\Get::req('date_selected', DOTY_MIXED, '');
-        $res['mediumTime'] = FormaLms\lib\Get::req('mediumTime', DOTY_INT, 0);
-        $res['description'] = FormaLms\lib\Get::req('description', DOTY_MIXED, '');
-        $res['sub_start_date'] = FormaLms\lib\Get::req('sub_start_date', DOTY_MIXED, '');
-        $res['sub_end_date'] = FormaLms\lib\Get::req('sub_end_date', DOTY_MIXED, '');
-        $res['unsubscribe_date_limit'] = FormaLms\lib\Get::req('unsubscribe_date_limit', DOTY_MIXED, '');
-        $res['customFields'] = array_replace($res['customFields'], FormaLms\lib\Get::req('textfield', DOTY_MIXED, []));
-        $res['customFields'] = array_replace($res['customFields'], FormaLms\lib\Get::req('dropdown', DOTY_MIXED, []));
+        $res['code'] = Tangerine365\lib\Get::req('code', DOTY_MIXED, '');
+        $res['name'] = Tangerine365\lib\Get::req('name', DOTY_MIXED, '');
+        $res['max_par'] = Tangerine365\lib\Get::req('max_par', DOTY_INT, 0);
+        $res['price'] = Tangerine365\lib\Get::req('price', DOTY_MIXED, '');
+        $res['overbooking'] = Tangerine365\lib\Get::req('overbooking', DOTY_INT, 0);
+        $res['test'] = Tangerine365\lib\Get::req('test', DOTY_INT, 0);
+        $res['status'] = Tangerine365\lib\Get::req('status', DOTY_INT, 0);
+        $res['date_selected'] = Tangerine365\lib\Get::req('date_selected', DOTY_MIXED, '');
+        $res['mediumTime'] = Tangerine365\lib\Get::req('mediumTime', DOTY_INT, 0);
+        $res['description'] = Tangerine365\lib\Get::req('description', DOTY_MIXED, '');
+        $res['sub_start_date'] = Tangerine365\lib\Get::req('sub_start_date', DOTY_MIXED, '');
+        $res['sub_end_date'] = Tangerine365\lib\Get::req('sub_end_date', DOTY_MIXED, '');
+        $res['unsubscribe_date_limit'] = Tangerine365\lib\Get::req('unsubscribe_date_limit', DOTY_MIXED, '');
+        $res['customFields'] = array_replace($res['customFields'], Tangerine365\lib\Get::req('textfield', DOTY_MIXED, []));
+        $res['customFields'] = array_replace($res['customFields'], Tangerine365\lib\Get::req('dropdown', DOTY_MIXED, []));
         $array_day = [];
 
         if ($res['date_selected'] !== '') {
@@ -461,9 +461,9 @@ class ClassroomAlms extends Model
 
         foreach ($day as $id_day => $day_info) {
             $cont_h[] = Format::date($day_info['date_begin'], 'date') . '<br />'
-                . '<a href="javascript:;" onClick="checkAllDay(' . $id_day . ')">' . FormaLms\lib\Get::img('standard/checkall.png', Lang::t('_CHECK_ALL_DAY', 'presence') . '</a>')
+                . '<a href="javascript:;" onClick="checkAllDay(' . $id_day . ')">' . Tangerine365\lib\Get::img('standard/checkall.png', Lang::t('_CHECK_ALL_DAY', 'presence') . '</a>')
                 . ' '
-                . '<a href="javascript:;" onClick="unCheckAllDay(' . $id_day . ')">' . FormaLms\lib\Get::img('standard/uncheckall.png', Lang::t('_UNCHECK_ALL_DAY', 'presence') . '</a>');
+                . '<a href="javascript:;" onClick="unCheckAllDay(' . $id_day . ')">' . Tangerine365\lib\Get::img('standard/uncheckall.png', Lang::t('_UNCHECK_ALL_DAY', 'presence') . '</a>');
             $type_h[] = 'img-cell';
         }
 
@@ -505,9 +505,9 @@ class ClassroomAlms extends Model
                 $cont[] = Form::getInputCheckbox('date_' . $id_day . '_' . $id_user, 'date_' . $id_day . '_' . $id_user, 1, $presence, false);
             }
 
-            $cont[] = '<a href="javascript:;" onClick="checkAllUser(' . $id_user . ')">' . FormaLms\lib\Get::img('standard/checkall.png', Lang::t('_CHECK_ALL_USER', 'presence') . '</a>')
+            $cont[] = '<a href="javascript:;" onClick="checkAllUser(' . $id_user . ')">' . Tangerine365\lib\Get::img('standard/checkall.png', Lang::t('_CHECK_ALL_USER', 'presence') . '</a>')
                 . '<br />'
-                . '<a href="javascript:;" onClick="unCheckAllUser(' . $id_user . ')">' . FormaLms\lib\Get::img('standard/uncheckall.png', Lang::t('_UNCHECK_ALL_USER', 'presence') . '</a>');
+                . '<a href="javascript:;" onClick="unCheckAllUser(' . $id_user . ')">' . Tangerine365\lib\Get::img('standard/uncheckall.png', Lang::t('_UNCHECK_ALL_USER', 'presence') . '</a>');
 
             if ($test_type == _DATE_TEST_TYPE_PAPER) {
                 if (isset($user_presence[$id_user]['1970-01-01']) && $user_presence[$id_user]['1970-01-01']['presence'] == 1) {
@@ -529,22 +529,22 @@ class ClassroomAlms extends Model
 
     public function savePresence()
     {
-        $score_min = FormaLms\lib\Get::req('score_min', DOTY_INT, 0);
+        $score_min = Tangerine365\lib\Get::req('score_min', DOTY_INT, 0);
 
         $user = $this->classroom_man->getUserForPresence($this->id_date);
         $days = $this->getDateDay($this->id_date);
         $test_type = $this->classroom_man->getTestType($this->id_date);
 
         foreach ($user as $id_user => $user_info) {
-            $user[$id_user]['score'] = FormaLms\lib\Get::req('score_' . $id_user, DOTY_INT, 0);
-            $user[$id_user]['note'] = FormaLms\lib\Get::req('note_' . $id_user, DOTY_MIXED, '');
+            $user[$id_user]['score'] = Tangerine365\lib\Get::req('score_' . $id_user, DOTY_INT, 0);
+            $user[$id_user]['note'] = Tangerine365\lib\Get::req('note_' . $id_user, DOTY_MIXED, '');
             $user[$id_user]['day_presence'] = [];
 
 
             foreach ($days as $index => $day) {
                 $requestString = 'date_' . $day['id'] . '_' . $id_user;
 
-                $user[$id_user]['day_presence'][$day['id']] = FormaLms\lib\Get::req($requestString, DOTY_INT, 0);
+                $user[$id_user]['day_presence'][$day['id']] = Tangerine365\lib\Get::req($requestString, DOTY_INT, 0);
             }
         }
 
@@ -615,9 +615,9 @@ class ClassroomAlms extends Model
 
         $users = $subscriptionModel->loadUser();
 
-        $calendarMailer = new \FormaLms\lib\Calendar\CalendarMailer();
+        $calendarMailer = new \Tangerine365\lib\Calendar\CalendarMailer();
         foreach ($users as $user) {
-            $user = \FormaLms\lib\Forma::getAclManager()->getUserMappedData(\FormaLms\lib\Forma::getAclManager()->getUser($user['id_user'], false));
+            $user = \Tangerine365\lib\Tangerine365::getAclManager()->getUserMappedData(\Tangerine365\lib\Tangerine365::getAclManager()->getUser($user['id_user'], false));
 
             $calendar = CalendarManager::getCalendarDataContainerForDateDays((int)$this->id_course, (int)$this->id_date, (int)$user['idst']);
 

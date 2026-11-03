@@ -11,13 +11,13 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 Events::listen('platform.upgrade', function ($event) {
     
     $upgraderPath = _base_ . '/eventListeners/Upgrade/';
     $params = $event['params'] ?? [];
-    $upgradeNamespace = 'FormaLms\eventListeners\Upgrade\\';
+    $upgradeNamespace = 'Tangerine365\eventListeners\Upgrade\\';
 
     if(!$event['upgrade_class']) {
         throw new \Exception('Missing upgrade class');

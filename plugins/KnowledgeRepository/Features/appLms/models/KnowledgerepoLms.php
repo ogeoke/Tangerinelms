@@ -105,14 +105,14 @@ class KnowledgerepoLms
      */
     public function recordView($itemId, $platform = 'web')
     {
-        $userId = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $userId = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
 
         $this->service->recordView((int)$itemId, (int)$userId > 0 ? (int)$userId : null, $platform === 'mobile' ? 'mobile' : 'web');
     }
 
     public function recordDownload($itemId)
     {
-        $userId = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $userId = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
 
         $this->service->recordView((int)$itemId, (int)$userId > 0 ? (int)$userId : null, 'web', 'download');
     }

@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * Class DashboardLms.
@@ -31,7 +31,7 @@ class DashboardLms extends Model
     public function __construct()
     {
         parent::__construct();
-        $this->db = \FormaLms\db\DbConn::getInstance();
+        $this->db = \Tangerine365\db\DbConn::getInstance();
         $this->dashboardSettingsModel = new DashboardsettingsAdm();
         $this->layouts = $this->dashboardSettingsModel->getLayouts();
     }

@@ -11,9 +11,9 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-namespace FormaLms\lib\System;
+namespace Tangerine365\lib\System;
 
-use FormaLms\lib\Request\RequestManager;
+use Tangerine365\lib\Request\RequestManager;
 
 class SystemManager
 {
@@ -54,7 +54,8 @@ class SystemManager
 
     public function fileLockExistence()
     {
-        return (bool) file_exists(_base_ . '/forma.lock');
+        // forma.lock is the name installs made before the rename to Tangerine365 still have
+        return file_exists(_base_ . '/tangerine365.lock') || file_exists(_base_ . '/forma.lock');
     }
 
 

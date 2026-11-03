@@ -5,7 +5,7 @@ namespace Plugin\Gamification\Events;
 /**
  * One Gamification domain event, framework-independent and immutable - what
  * RuleEngine consumes. Built by trusted server code only (M6: tests and
- * the dev harness; Phase 4: thin Forma listeners; later: the poll / quiz /
+ * the dev harness; Phase 4: thin Tangerine365 listeners; later: the poll / quiz /
  * challenge services), never from browser input.
  *
  * Contents, all validated against EventRegistry:
@@ -30,7 +30,7 @@ namespace Plugin\Gamification\Events;
  * completedAt (historical completion protection) is the trusted ORIGINAL
  * time of the reported activity - when the learner actually completed it,
  * from the persisted LMS record - as opposed to occurredAt, when it was
- * observed. Forma adapters set it with withCompletedAt(): the persisted
+ * observed. Tangerine365 adapters set it with withCompletedAt(): the persisted
  * source time, or null when it cannot be established (unknown - never
  * fabricated). Events Gamification creates itself (quiz, poll, challenge)
  * happen when they are recorded, so it defaults to occurredAt. Like actor,

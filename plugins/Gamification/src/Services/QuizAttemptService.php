@@ -135,7 +135,7 @@ final class QuizAttemptService
      *
      * @param QuizRun|null $run the run start() returned, kept server-side by the caller (null: none or no longer available)
      * @param mixed $answers question id => option id; nothing else in the request is read
-     * @param Actor|null $actor who submits, from server state (the learner controller passes FormaActor::current()); null = unknown
+     * @param Actor|null $actor who submits, from server state (the learner controller passes Tangerine365Actor::current()); null = unknown
      * @return array{status: string, result: array, card: array} status "recorded" or "already" (the stored attempt stands)
      * @throws CatalogException 404 / 409 (EXPIRED when the run's time is up) / 422
      */

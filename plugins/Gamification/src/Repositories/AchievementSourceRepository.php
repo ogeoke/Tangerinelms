@@ -14,12 +14,12 @@ use Plugin\Gamification\Streaks\StreakCategory;
  * learner has actually done, from persisted state only - never from a
  * request, an event payload or the browser.
  *
- *   course_completion   Forma enrolments with status 2 (completed)
- *   lo_completion       Forma LO tracking rows 'completed' / 'passed' in a
+ *   course_completion   Tangerine365 enrolments with status 2 (completed)
+ *   lo_completion       Tangerine365 LO tracking rows 'completed' / 'passed' in a
  *                       course, optionally of one object type
  *   quiz_passed         distinct gamification quizzes with a server-scored
- *                       passing attempt and / or distinct Forma course tests
- *                       passed by Forma's own rule, at least min_score %
+ *                       passing attempt and / or distinct Tangerine365 course tests
+ *                       passed by Tangerine365's own rule, at least min_score %
  *   perfect_quiz        distinct gamification quizzes with a server-scored
  *                       100% attempt (quiz_attempts.is_perfect)
  *   badge_earned        badges held (not revoked): distinct badges, or the
@@ -27,7 +27,7 @@ use Plugin\Gamification\Streaks\StreakCategory;
  *   level_reached       1 once the learner's level (LevelService on the
  *                       balance) is at least the target level, else 0
  *   xp_earned           lifetime earned (user_state.xp_earned_total)
- *   certificate_earned  Forma course + aggregated certificate assignments
+ *   certificate_earned  Tangerine365 course + aggregated certificate assignments
  *   poll_answered       poll responses
  *   learning_streak     the learner's LONGEST run of consecutive qualifying
  *                       days (Streak Tracking S6), derived from the
@@ -53,14 +53,14 @@ use Plugin\Gamification\Streaks\StreakCategory;
  * active_since null (legacy achievement): everything counts, as before.
  *
  * The LMS tables are read by learner id (the evaluator only runs for
- * learners of the Db's tenant) and, where Forma multitenancy has given the
+ * learners of the Db's tenant) and, where Tangerine365 multitenancy has given the
  * course / test / certificate its tenant_id column, only this tenant's
  * courses, tests and certificates count (lmsTenant()). Plugin tables are
  * tenant-scoped by Db.
  */
 final class AchievementSourceRepository
 {
-    /** Achievement scope object type => Forma learning_organization.objectType values. */
+    /** Achievement scope object type => Tangerine365 learning_organization.objectType values. */
     public const OBJECT_TYPES = ['video' => ['video'], 'scorm' => ['scormorg'], 'document' => ['item', 'htmlpage'], 'test' => ['test'], 'poll' => ['poll']];
 
     /** Types with no trusted data source yet: never evaluated, never unlocked automatically. */
@@ -69,7 +69,7 @@ final class AchievementSourceRepository
     private Db $db;
     private ?LevelService $levels = null;
     private ?\DateTimeImmutable $now;
-    /** @var array<string, bool> LMS table => has Forma's tenant_id column (read once per instance) */
+    /** @var array<string, bool> LMS table => has Tangerine365's tenant_id column (read once per instance) */
     private array $tenantColumns = [];
     /** @var array<int, ?int> learner => longest streak, for ONE evaluation run (startRun() clears it) */
     private array $runStreaks = [];
@@ -129,7 +129,7 @@ final class AchievementSourceRepository
      * unlock never changes recorded days), never by another run.
      *
      * $live: the learning-object completion that prompted the run
-     * (lo.completed, with its trusted completion time). Forma writes the
+     * (lo.completed, with its trusted completion time). Tangerine365 writes the
      * track's first_complete only AFTER raising that event - and never, when
      * its idTrack mix-up hits the track (LearningObjectCompletionEventAdapter)
      * - so that track counts for an activated achievement while it has no
@@ -173,8 +173,8 @@ final class AchievementSourceRepository
     }
 
     /**
-     * first_complete: Forma's time of the FIRST completion (never last_complete, which moves on every re-completion);
-     * plus the run's live completion while Forma has not written its first_complete (startRun()).
+     * first_complete: Tangerine365's time of the FIRST completion (never last_complete, which moves on every re-completion);
+     * plus the run's live completion while Tangerine365 has not written its first_complete (startRun()).
      */
     private function learningObjects(int $userId, ?string $scopeRef, ?\DateTimeImmutable $since = null): int
     {
@@ -218,7 +218,7 @@ final class AchievementSourceRepository
     }
 
     /**
-     * Distinct Forma course tests passed by Forma's own rule (as the
+     * Distinct Tangerine365 course tests passed by Tangerine365's own rule (as the
      * test.passed adapter decides): score_status 'passed', or 'valid' with
      * score + bonus >= the test's point_required. With a minimum score, only
      * percentage tests (point_type 1) can show it: a points-based test's
@@ -277,12 +277,12 @@ final class AchievementSourceRepository
     }
 
     /**
-     * Course-Achievement Tenancy: where Forma's multitenancy has added its
+     * Course-Achievement Tenancy: where Tangerine365's multitenancy has added its
      * tenant_id column to an LMS table, only this tenant's rows count - the
      * same predicate as core getTenantQuery() (= tenant on a Cloud tenant,
      * IS NULL on the main instance), as the Engagement report and the
      * course picker already apply. Without the column (an install without
-     * Forma multitenancy) nothing is filtered. " AND <predicate>" or "".
+     * Tangerine365 multitenancy) nothing is filtered. " AND <predicate>" or "".
      */
     private function lmsTenant(string $table, string $alias): string
     {

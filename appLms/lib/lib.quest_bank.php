@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 class QuestBankMan
 {
@@ -27,7 +27,7 @@ class QuestBankMan
     public function _query($query)
     {
         $re = sql_query($query);
-        if (FormaLms\lib\Get::sett('do_debug') == 'on' && isset($GLOBALS['page'])) {
+        if (Tangerine365\lib\Get::sett('do_debug') == 'on' && isset($GLOBALS['page'])) {
             $GLOBALS['page']->add('<!-- ' . $query . ' :: ' . sql_error() . ' -->', 'debug');
         }
 
@@ -50,7 +50,7 @@ class QuestBankMan
         $this->_table_quest = $GLOBALS['prefix_lms'] . '_testquest';
         ////require_once(_base_.'/lib/lib.preference.php');
         ////$userPreferencesDb = new UserPreferencesDb();
-        $this->user_language = \FormaLms\lib\FormaUser::getCurrentUser()->getPreference('ui.language');
+        $this->user_language = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getPreference('ui.language');
     }
 
     public function getCategoryList($author = false)
@@ -211,7 +211,7 @@ class QuestBankMan
             list($type_file, $type_class) = sql_fetch_row($re_quest);
         }
 
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/' . $type_file);
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/question/' . $type_file);
         $quest_obj = new $type_class($id_quest);
 
         return $quest_obj;
@@ -230,7 +230,7 @@ class QuestBankMan
         }
         list($type_file, $type_class) = sql_fetch_row($re_quest);
 
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/' . $type_file);
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/question/' . $type_file);
         $quest_obj = new $type_class($id_quest);
 
         return $quest_obj;
@@ -253,11 +253,11 @@ class QuestBankMan
             return false;
         }
 
-        \FormaLms\lib\Audit\AuditLog::record('Question Bank Question Deletion', [
+        \Tangerine365\lib\Audit\AuditLog::record('Question Bank Question Deletion', [
             'summary' => 'Question removed from the question bank',
             'event_type' => 'learning_object.question_deleted',
             'category' => 'learning_object',
-            'resource' => \FormaLms\lib\Audit\AuditLog::resource('question_bank', null, 'Question Bank'),
+            'resource' => \Tangerine365\lib\Audit\AuditLog::resource('question_bank', null, 'Question Bank'),
             'context' => ['Question ID' => (int) $id_quest],
         ]);
 
@@ -271,14 +271,14 @@ class QuestBankMan
         try {
             switch ($file_format) {
                 case 0: // gift format
-                    require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/format.gift.php');
+                    require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/question/format.gift.php');
                     $file_lines = !empty($import_file) ? file($import_file) : null;
 
                     $result = $this->import_gift($file_lines, $id_test, $id_category, $autocreate_categories);
                     break;
 
                 case 1: // csv format
-                    require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/format.csv.php');
+                    require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/question/format.csv.php');
                     $qcsv = new qformat_csv($import_file);
                     $formatted = $qcsv->readQuestions();
                     if (isset($formatted['error']) && $formatted['error']) {
@@ -311,13 +311,13 @@ class QuestBankMan
             ];
             if ((int) $id_test > 0) {
                 list($testTitle) = sql_fetch_row(sql_query('SELECT title FROM %lms_test WHERE idTest = ' . (int) $id_test));
-                \FormaLms\lib\Audit\AuditLog::recordLearningObject('Test Question Import', 'Questions imported into test', 'learning_object.question_created', 'test', (int) $id_test, $testTitle, $event);
+                \Tangerine365\lib\Audit\AuditLog::recordLearningObject('Test Question Import', 'Questions imported into test', 'learning_object.question_created', 'test', (int) $id_test, $testTitle, $event);
             } else {
-                \FormaLms\lib\Audit\AuditLog::record('Question Bank Question Import', $event + [
+                \Tangerine365\lib\Audit\AuditLog::record('Question Bank Question Import', $event + [
                     'summary' => 'Questions imported into the question bank',
                     'event_type' => 'learning_object.question_created',
                     'category' => 'learning_object',
-                    'resource' => \FormaLms\lib\Audit\AuditLog::resource('question_bank', null, 'Question Bank'),
+                    'resource' => \Tangerine365\lib\Audit\AuditLog::resource('question_bank', null, 'Question Bank'),
                 ]);
             }
         }
@@ -328,7 +328,7 @@ class QuestBankMan
 
     private function import_gift($file_lines, $id_test = 0, $id_category = 0, $autocreate_categories = false)
     {
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/format.gift.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/question/format.gift.php');
 
         $result = [];
 
@@ -374,7 +374,7 @@ class QuestBankMan
         $quest_export = '';
         switch ($file_format) {
             case 0:     // gift format -------------------
-                require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/format.gift.php');
+                require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/question/format.gift.php');
                 $qgift = new qformat_gift();
 
                 foreach ($quest_list as $id_quest => $type_quest) {
@@ -389,7 +389,7 @@ class QuestBankMan
                 }
                 break;
             case 1:     // csv format -------------
-                require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/format.csv.php');
+                require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/question/format.csv.php');
                 $qcsv = new qformat_csv(null);
 
                 $quest_export = $qcsv->writeQuestions($quest_list);
@@ -426,11 +426,11 @@ class QuestBank_Selector
 
     public function __construct()
     {
-        $this->lang = FormaLanguage::createInstance('test', 'lms');
+        $this->lang = Tangerine365Language::createInstance('test', 'lms');
         $this->form = new Form();
         $this->qb_man = new QuestBankMan();
 
-        $this->all_category = $this->qb_man->getCategoryList(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+        $this->all_category = $this->qb_man->getCategoryList(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt());
         //#2269 see it2.php.net/array_unshift#78238
         //array_unshift($this->all_category, $this->lang->def('_ALL_QUEST_CATEGORY'));
         $aany_cat = [0 => $this->lang->def('_ALL_QUEST_CATEGORY')];
@@ -483,8 +483,8 @@ class QuestBank_Selector
     {
         $head = '';
         YuiLib::load('base,table');
-        Util::get_js(FormaLms\lib\Get::rel_path('base') . '/lib/lib.elem_selector.js', true, true);
-        Util::get_js(FormaLms\lib\Get::rel_path('lms') . '/modules/quest_bank/ajax.quest_bank.js', true, true);
+        Util::get_js(Tangerine365\lib\Get::rel_path('base') . '/lib/lib.elem_selector.js', true, true);
+        Util::get_js(Tangerine365\lib\Get::rel_path('lms') . '/modules/quest_bank/ajax.quest_bank.js', true, true);
 
         return $head;
     }
@@ -594,7 +594,7 @@ class QuestBank_Selector
                 'quest_category',
                 'quest_category',
                 $this->all_category,
-                FormaLms\lib\Get::req('quest_category', DOTY_INT)
+                Tangerine365\lib\Get::req('quest_category', DOTY_INT)
             );
         }
         foreach ($this->all_categories as $idcat => $acat) {
@@ -604,7 +604,7 @@ class QuestBank_Selector
                     'quest_extracategory_' . $idcat,
                     'quest_extracategory_' . $idcat,
                     $acat['cat'],
-                    FormaLms\lib\Get::req('quest_extracategory_' . $idcat, DOTY_INT)
+                    Tangerine365\lib\Get::req('quest_extracategory_' . $idcat, DOTY_INT)
                 );
             }
         }
@@ -614,7 +614,7 @@ class QuestBank_Selector
             'quest_difficult',
             'quest_difficult',
             $this->all_difficult,
-            FormaLms\lib\Get::req('quest_difficult', DOTY_INT)
+            Tangerine365\lib\Get::req('quest_difficult', DOTY_INT)
         )
 
             . $this->form->getDropdown(
@@ -622,7 +622,7 @@ class QuestBank_Selector
                 'quest_type',
                 'quest_type',
                 $this->all_quest_type_long,
-                FormaLms\lib\Get::req('quest_type', DOTY_ALPHANUM)
+                Tangerine365\lib\Get::req('quest_type', DOTY_ALPHANUM)
             )
 
             . $this->form->openButtonSpace('search_button')

@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * @version  $Id: field.php 977 2007-02-23 10:40:19Z fabio $
@@ -67,11 +67,11 @@ function customfield_audit_register($action, $summary, $eventType, $type_field, 
             if ($idField > 0 && $name === null) {
                 $name = customfield_audit_name($idField);
             }
-            \FormaLms\lib\Audit\AuditLog::record($action, [
+            \Tangerine365\lib\Audit\AuditLog::record($action, [
                 'summary' => $summary,
                 'event_type' => $eventType,
                 'category' => 'settings',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('custom_field', $idField > 0 ? $idField : null, $name, ['label' => 'Custom Field', 'field_type' => (string) $type_field]),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('custom_field', $idField > 0 ? $idField : null, $name, ['label' => 'Custom Field', 'field_type' => (string) $type_field]),
                 'context' => ['Field Type' => (string) $type_field],
             ]);
         } catch (\Throwable $e) {
@@ -93,7 +93,7 @@ function field_create($type_field, $back)
     }
     list($type_file, $type_class) = sql_fetch_row($re_quest);
 
-    require_once \FormaLms\lib\Forma::include(_adm_ . '/modules/customfield/', $type_file);
+    require_once \Tangerine365\lib\Tangerine365::include(_adm_ . '/modules/customfield/', $type_file);
 
     if (!empty($_POST)) {
         customfield_audit_register('Custom Field Creation', 'Custom field created', 'custom_field.created', $type_field, 0);
@@ -116,7 +116,7 @@ function field_edit($type_field, $id_field, $back)
     }
     list($type_file, $type_class) = sql_fetch_row($re_quest);
 
-    require_once \FormaLms\lib\Forma::include(_adm_ . '/modules/customfield/', $type_file);
+    require_once \Tangerine365\lib\Tangerine365::include(_adm_ . '/modules/customfield/', $type_file);
 
     if (!empty($_POST) && !isset($_POST['undo'])) {
         customfield_audit_register('Custom Field Edit', 'Custom field updated', 'custom_field.updated', $type_field, $id_field, null, true);
@@ -140,7 +140,7 @@ function field_del($type_field, $id_field, $back)
     }
     list($type_file, $type_class) = sql_fetch_row($re_quest);
 
-    require_once \FormaLms\lib\Forma::include(_adm_ . '/modules/customfield/', $type_file);
+    require_once \Tangerine365\lib\Tangerine365::include(_adm_ . '/modules/customfield/', $type_file);
 
     $auditName = customfield_audit_name($id_field);
     customfield_audit_register('Custom Field Deletion', 'Custom field deleted', 'custom_field.deleted', $type_field, $id_field, $auditName);
@@ -160,7 +160,7 @@ function field_specialop($type_field, $id_field, $back)
     }
     list($type_file, $type_class) = sql_fetch_row($re_quest);
 
-    require_once \FormaLms\lib\Forma::include(_adm_ . '/modules/customfield/', $type_file);
+    require_once \Tangerine365\lib\Tangerine365::include(_adm_ . '/modules/customfield/', $type_file);
 
     // only audited when the operation ends with a successful redirect
     customfield_audit_register('Custom Field Options Update', 'Custom field options changed', 'custom_field.updated', $type_field, $id_field);

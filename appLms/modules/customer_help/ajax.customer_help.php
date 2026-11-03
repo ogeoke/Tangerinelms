@@ -1,7 +1,7 @@
 <?php
 
-use FormaLms\lib\Mailer\FormaMailer;
-use FormaLms\lib\Domain\DomainHandler;
+use Tangerine365\lib\Mailer\Tangerine365Mailer;
+use Tangerine365\lib\Domain\DomainHandler;
 
 /*
  * FORMA - The E-Learning Suite
@@ -14,7 +14,7 @@ use FormaLms\lib\Domain\DomainHandler;
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once _base_ . '/lib/lib.json.php';
 
@@ -33,18 +33,18 @@ function chelpCheckField($val)
     return $res;
 }
 
-$op = FormaLms\lib\Get::req('op', DOTY_STRING, '');
+$op = Tangerine365\lib\Get::req('op', DOTY_STRING, '');
 switch ($op) {
     case 'getdialog':
-            $idst = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
-            $acl_man = \FormaLms\lib\Forma::getAclManager();
+            $idst = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
+            $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
             $user_info = $acl_man->getUser($idst, false);
             $user_email = $user_info[ACL_INFO_EMAIL];
 
             $body = '';
             $body .= '<div class="line_field">' . Lang::t('_README_HELP', 'customer_help') . '</div>'
                 . '<br />'
-                . '<div class="line_field"><b>' . Lang::t('_USERNAME', 'standard') . ':</b> ' . $acl_man->relativeId(\FormaLms\lib\FormaUser::getCurrentUser()->getUserId()) . '</div>';
+                . '<div class="line_field"><b>' . Lang::t('_USERNAME', 'standard') . ':</b> ' . $acl_man->relativeId(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserId()) . '</div>';
             if (isset($GLOBALS['course_descriptor'])) {
                 $body .= '<div class="line_field"><b>' . Lang::t('_COURSE_NAME', 'admin_course_management') . ':</b> '
                     . $GLOBALS['course_descriptor']->getValue('name') . '</div>';
@@ -80,14 +80,14 @@ switch ($op) {
             $subject = (!empty($help_pfx) ? '[' . $help_pfx . '] ' : '');
             $subject .= chelpCheckField($_POST['help_req_subject']);
 
-            $idst = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
-            $acl_man = \FormaLms\lib\Forma::getAclManager();
-            $userid = \FormaLms\lib\FormaUser::getCurrentUser()->getUserId();
+            $idst = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
+            $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
+            $userid = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserId();
             $user_info = $acl_man->getUser($idst, false);
 
             //$user_email =$user_info[ACL_INFO_EMAIL];
 
-            $email_text = FormaLms\lib\Get::req('help_req_email', DOTY_STRING, '');
+            $email_text = Tangerine365\lib\Get::req('help_req_email', DOTY_STRING, '');
             $user_email = chelpCheckField($email_text);
             $user_name = trim($user_info[ACL_INFO_FIRSTNAME] . ' ' . $user_info[ACL_INFO_LASTNAME]);
             if (empty($user_name)) {
@@ -103,12 +103,12 @@ switch ($op) {
                 $msg .= Lang::t('_COURSE', 'standard') . ': ' . $GLOBALS['course_descriptor']->getValue('name') . $br_char . $br_char;
             }
 
-            $tel = FormaLms\lib\Get::req('help_req_tel', DOTY_STRING, '');
+            $tel = Tangerine365\lib\Get::req('help_req_tel', DOTY_STRING, '');
             $msg .= Lang::t('_PHONE', 'classroom') . ': ' . $tel . $br_char;
 
             $msg .= $br_char . '----------------------------------' . $br_char;
-            //$msg .= chelpCheckField(FormaLms\lib\Get::req("help_req_txt", DOTY_STRING, ""));
-            $msg .= FormaLms\lib\Get::req('help_req_text', DOTY_STRING, '');
+            //$msg .= chelpCheckField(Tangerine365\lib\Get::req("help_req_txt", DOTY_STRING, ""));
+            $msg .= Tangerine365\lib\Get::req('help_req_text', DOTY_STRING, '');
             $msg .= $br_char . '----------------------------------' . $br_char;
 
             /** Getting client info */
@@ -119,23 +119,23 @@ switch ($op) {
             $msg .= 'USER AGENT: ' . $_SERVER['HTTP_USER_AGENT'] . $br_char;
             $msg .= 'OS: ' . $result['platform'] . $br_char;
             $msg .= 'BROWSER: ' . $result['browser'] . ' ' . $result['version'] . $br_char;
-            $msg .= 'RESOLUTION: ' . FormaLms\lib\Get::req('help_req_resolution', DOTY_STRING, '') . $br_char;
-            $msg .= 'FLASH: ' . FormaLms\lib\Get::req('help_req_flash_installed', DOTY_STRING, '') . $br_char;
+            $msg .= 'RESOLUTION: ' . Tangerine365\lib\Get::req('help_req_resolution', DOTY_STRING, '') . $br_char;
+            $msg .= 'FLASH: ' . Tangerine365\lib\Get::req('help_req_flash_installed', DOTY_STRING, '') . $br_char;
 
-            $mailer = new FormaMailer();
+            $mailer = new Tangerine365Mailer();
             $mailer->IsHTML(true);
             $res = $mailer->SendMail($help_email, [$help_email], $subject, $msg, [], [
                 MAIL_REPLYTO => $user_email,
                 MAIL_SENDER_ACLNAME => $help_name_from,
             ]);
 
-            \FormaLms\lib\Audit\AuditLog::record('Helpdesk Request Sent', [
+            \Tangerine365\lib\Audit\AuditLog::record('Helpdesk Request Sent', [
                 'summary' => $res ? 'Helpdesk support request sent' : 'Helpdesk support request could not be sent',
                 'event_type' => 'helpdesk.request_sent',
                 'category' => 'support',
-                'result' => $res ? \FormaLms\lib\Audit\AuditLog::RESULT_SUCCESS : \FormaLms\lib\Audit\AuditLog::RESULT_FAILED,
-                'resource' => \FormaLms\lib\Audit\AuditLog::user(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()),
-                'related' => array_filter([\FormaLms\lib\Audit\AuditLog::currentCourse()]),
+                'result' => $res ? \Tangerine365\lib\Audit\AuditLog::RESULT_SUCCESS : \Tangerine365\lib\Audit\AuditLog::RESULT_FAILED,
+                'resource' => \Tangerine365\lib\Audit\AuditLog::user(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt()),
+                'related' => array_filter([\Tangerine365\lib\Audit\AuditLog::currentCourse()]),
                 'related_label' => 'Course',
             ]);
 

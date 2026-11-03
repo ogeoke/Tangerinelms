@@ -7,7 +7,7 @@ use Plugin\Gamification\Install\SchemaInstaller;
 /**
  * Installs the schema into a test database the way the plugin does in the
  * LMS: Plugin::install() -> SchemaInstaller (pre-check, statements through
- * Forma's driver, verification).
+ * Tangerine365's driver, verification).
  */
 final class SchemaSetup
 {

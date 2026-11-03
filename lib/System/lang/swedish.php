@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-define('_INSTALLER_TITLE', 'forma.lms - Installation');
+define('_INSTALLER_TITLE', 'Tangerine365 - Installation');
 define('_NEXT', 'Nästa steg');
 define('_BACK', 'Tillbaka');
 define('_LOADING', 'Laddar');
@@ -19,22 +19,7 @@ define('_TRY_AGAIN', 'Försök pånytt');
 //--------------------------------------
 define('_TITLE_STEP1', 'Steg 1: Välj språk');
 define('_LANGUAGE', 'Språk');
-define('_INSTALLER_INTRO_TEXT', 'formalms.org är ett företag som har utvecklat en egen öppen källkods elektronisk lärningsstruktur kallad forma.lms som är lämplig åt komplexa organisationer, företagsmarknaden, regeringen och hälsovården.
-	<p><b>Viktiga funktioner</b></p>
-	<ul>
-		<li>Scorm 1.2 och 2004 understöd</li>
-		<li>Konfigurerbar att passa flera träningsmodeller (själv-träning, blandad lärning, samarbetande lärning, social lärning) </li>
-		<li>Författar-Redskap som låter dig hantera Test, nerladdning av Filer av diverse format, Webbsidor, Faq, Ordlistor, Länksamlingar</li>
-		<li>Samarbets-funktioner såsom <b>Forum</b>, <b>Wiki</b>, <b>Chat</b>, <b>Projekthantering</b>, <b>Lagring</b></li>
-		<li>Hantering av Talang och Kompetens, analys av brister och personlig utvecklingsplan. </li>
-		<li>Framställning av pdf-certifikat och utskrivning</li>
-		<li>Understöd för tredje parters gränssnitt för human resource hanteringsprogram (<b>SAP</b>, <b>Cezanne</b>, <b>Lotus Notes</b>, ...) och andra företags tjänster (<b>LDAP</b>, <b>Active Directory</b>, <b>CRM</b>, <b>Erp</b> och andra skräddarsydda lösningar)</li>
-		<li>Stöd för sociala funktioner såsom <b>Google Apps</b>, <b>Facebook</b>, <b>Twitter</b> e <b>Linkedin</b></li>
-		<li>Fullt anpassningbara rapporteringssystem och businessintelligens</li>
-		<li>Dedikerade lägre administratör-funktioner, region- och lands-chef funktioner</li>
-		<li>Stöd för flera språk och stöd för LTR(vänster-till-höger) och RTL (höger-till-vänster). Stöd för 25 språk</li>
-		<li>Stöd för mobila anordningar</li>
-	</ul>');
+define('_INSTALLER_INTRO_TEXT', 'Tangerine365 is a Learning Management System for companies, schools and public organisations. It manages courses, learning objects, classrooms, certificates and reports.');
 // ---------------------------------------
 define('_TITLE_STEP2', 'Steg 2: Information');
 define('_SERVERINFO', 'Server information');
@@ -59,7 +44,7 @@ define('_ALLOW_URL_INCLUDE', 'allow_url_include : ');
 define('_ON', 'ON ');
 define('_OFF', 'OFF ');
 
-define('_VERSION', 'forma.lms version');
+define('_VERSION', 'Tangerine365 version');
 define('_START', 'Start');
 define('_END', 'Final');
 // -----------------------------------------
@@ -128,7 +113,7 @@ define('_DOWNLOAD_CONFIG', 'Ladda ner config');
 define('_CHECKED_DIRECTORIES', 'Vissa kataloger där filer sparas existerar inte eller har inte rätta rättigheter');
 define('_CHECKED_FILES', 'Vissa filer han inte tillräckliga rättigheter');
 // -----------------------------------------
-define('_UPGRADER_TITLE', 'forma.lms - Uppdatering');
+define('_UPGRADER_TITLE', 'Tangerine365 - Uppdatering');
 define('_UPGRADE_CONFIG', 'Uppdaterar config.php fil');
 define('_UPG_CONFIG_OK', 'Config.php fil uppdaterad ');
 define('_UPG_CONFIG_NOT_CHANGED', 'Config.php already updated');

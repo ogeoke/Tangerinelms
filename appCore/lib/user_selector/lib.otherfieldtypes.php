@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 define('_OTHERFIELD_ID_LANGUAGE', 0);
 define('_OTHERFIELD_ID_ADMINLEVELS', 1);
@@ -26,15 +26,15 @@ class OtherFieldsTypes
 
     public function __construct()
     {
-        $this->db = \FormaLms\db\DbConn::getInstance();
-        $this->acl_man = \FormaLms\lib\Forma::getAclManager();
+        $this->db = \Tangerine365\db\DbConn::getInstance();
+        $this->acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
     }
 
     public function getInitData($js = true)
     {
         //produces languages' list variable
         $temp1 = ['{ id: "standard", value: "[ ' . sanitizeData(Lang::t('_DEFAULT_LANGUAGE')) . ' ]" }'];
-        foreach (\FormaLms\lib\Forma::langManager()->getAllLanguages() as $lang) {
+        foreach (\Tangerine365\lib\Tangerine365::langManager()->getAllLanguages() as $lang) {
             $temp1[] = '{ id: "' . $lang[0] . '", value: "' . sanitizeData($lang[0] . '  (' . $lang[1] . ')') . '" }';
         }
 

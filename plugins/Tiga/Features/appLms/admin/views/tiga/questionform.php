@@ -1,5 +1,5 @@
 <?php
-    \FormaLms\lib\Get::title([
+    \Tangerine365\lib\Get::title([
         'index.php?r=alms/tiga/gamification&active_tab=quiz'=> 'Quiz',
         'index.php?r=alms/tiga/manage_questions&quizid='.$quizdata['id'] => $quizdata['title'],
         isset($action) && $action == 'edit' ? 'Edit Question' : 'Add Question'

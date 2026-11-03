@@ -2,7 +2,7 @@
 
 /*
  * Concurrency worker for redemption tests: runs ONE RedemptionService::submit
- * on its own Forma driver connection, in its own process, and prints the
+ * on its own Tangerine365 driver connection, in its own process, and prints the
  * result as JSON. Arguments: <kind> <database> <tenant|enterprise> <start
  * unix time (float)> <operation JSON {user, reward, uuid}>.
  */

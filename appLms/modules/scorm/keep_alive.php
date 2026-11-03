@@ -12,7 +12,7 @@
  */
 
 define('LMS', true);
-define('IN_FORMA', true);
+define('IN_TANGERINE365', true);
 define('_deeppath_', '../../../');
 require dirname(__FILE__) . '/' . _deeppath_ . 'base.php';
 
@@ -32,13 +32,13 @@ if (!function_exists('aout')) {
     }
 }
 
-$session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+$session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
 $idCourse = $session->get('idCourse');
 
 // here all the specific code ==========================================================
 
-require_once \FormaLms\lib\Forma::inc(_lms_ . '/lib/lib.track_user.php');
-TrackUser::setActionTrack(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $idCourse, 'scorm', 'close');
+require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/lib/lib.track_user.php');
+TrackUser::setActionTrack(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $idCourse, 'scorm', 'close');
 
 // update the tracking
 

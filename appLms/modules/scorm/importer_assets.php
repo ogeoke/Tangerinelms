@@ -5,7 +5,7 @@
  * Colours come from the theme tokens in templates/standard/static/theme.css so light/dark and client branding keep working.
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 const SCORM_IMPORTER_CSS = <<<'CSS'
 .scorm-importer{--si-primary:var(--color-primary,#166534);--si-border:var(--theme-border,#e5e7eb);--si-text:var(--theme-text,#323338);--si-muted:var(--theme-text-muted,#6b7280);--si-surface:var(--theme-surface-raised,#fff);--si-soft:var(--theme-surface-muted,#f5f6f8);color:var(--si-text)}

@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once dirname(__FILE__) . '/lib.connector.php';
 
@@ -22,7 +22,7 @@ require_once dirname(__FILE__) . '/lib.connector.php';
  *
  * @author		Emanuele Sandri <emanuele (@) docebo (.) com>
  **/
-class FormaConnectorXmlOrgChart extends FormaConnector
+class Tangerine365ConnectorXmlOrgChart extends Tangerine365Connector
 {
     public $curr_file = '';
     public $filename = '';
@@ -67,7 +67,7 @@ class FormaConnectorXmlOrgChart extends FormaConnector
 
     public function get_configUI()
     {
-        return new FormaConnectorXmlOrgChartUI($this);
+        return new Tangerine365ConnectorXmlOrgChartUI($this);
     }
 
     /**
@@ -78,21 +78,21 @@ class FormaConnectorXmlOrgChart extends FormaConnector
         $this->close();
         /* search for file with pattern */
         $pat = str_replace(['*', '?'], ['.*', '.{1}'], $this->filename);
-        $arr_files = $this->_preg_ls(FORMAIMPORT_BASEDIR, false, '/^' . $pat . '/');
+        $arr_files = $this->_preg_ls(TANGERINE365IMPORT_BASEDIR, false, '/^' . $pat . '/');
         if (count($arr_files) == 0) {
-            //$this->last_error = 'file not found: '.FORMAIMPORT_BASEDIR.$this->filename;
-            return FORMA_IMPORT_NOTHINGTOPROCESS;
+            //$this->last_error = 'file not found: '.TANGERINE365IMPORT_BASEDIR.$this->filename;
+            return TANGERINE365_IMPORT_NOTHINGTOPROCESS;
         }
         $this->curr_file = $arr_files[0];
         require_once _base_ . '/lib/lib.domxml.php';
-        $this->dom_doc = new FormaDOMDocument();
+        $this->dom_doc = new Tangerine365DOMDocument();
         $this->dom_doc->loadXML(file_get_contents($this->curr_file));
-        //$this->dom_doc = FormaDOMDocument::loadXML($this->curr_file);
+        //$this->dom_doc = Tangerine365DOMDocument::loadXML($this->curr_file);
         //$error = '';
         //$this->dom_doc = domxml_open_file($this->curr_file,DOMXML_LOAD_VALIDATING ,$error);
 
         if ($this->dom_doc === null) {
-            $this->last_error = 'Error parsing xml org chart file: ' . FORMAIMPORT_BASEDIR . $this->curr_file;
+            $this->last_error = 'Error parsing xml org chart file: ' . TANGERINE365IMPORT_BASEDIR . $this->curr_file;
 
             return false;
         }
@@ -109,7 +109,7 @@ class FormaConnectorXmlOrgChart extends FormaConnector
     {
         if ($this->dom_doc !== null) {
             $this->dom_doc = null;
-            rename($this->curr_file, FORMAIMPORT_BASEDIR . 'processed' . basename($this->curr_file));
+            rename($this->curr_file, TANGERINE365IMPORT_BASEDIR . 'processed' . basename($this->curr_file));
         }
         $this->row_index = 0;
 
@@ -331,7 +331,7 @@ class FormaConnectorXmlOrgChart extends FormaConnector
  *
  * @author		Emanuele Sandri <emanuele (@) docebo (.) com>
  **/
-class FormaConnectorXmlOrgChartUI extends FormaConnectorUI
+class Tangerine365ConnectorXmlOrgChartUI extends Tangerine365ConnectorUI
 {
     public $connector = null;
     public $post_params = null;
@@ -495,5 +495,5 @@ class FormaConnectorXmlOrgChartUI extends FormaConnectorUI
 
 function xmlorgchart_factory()
 {
-    return new FormaConnectorXmlOrgChart([]);
+    return new Tangerine365ConnectorXmlOrgChart([]);
 }

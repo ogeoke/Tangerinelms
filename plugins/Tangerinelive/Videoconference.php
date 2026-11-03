@@ -10,8 +10,8 @@ declare(strict_types=1);
 
 namespace Plugin\Tangerinelive;
 use stdClass;
-use FormaLms\lib\Get;
-use FormaLms\lib\Session\SessionManager;
+use Tangerine365\lib\Get;
+use Tangerine365\lib\Session\SessionManager;
 
 if (!class_exists('Plugin\Tangerinelive\Videoconference')) {
     class Videoconference
@@ -23,7 +23,7 @@ if (!class_exists('Plugin\Tangerinelive\Videoconference')) {
         public function __construct()
         {
             $this->model = new \TangerineliveLms();
-            $this->acl_man = \FormaLms\lib\Forma::getAclManager();
+            $this->acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
             addJs('plugins/Tangerinelive/', 'videoconference.js?v=' . time());
             addCss2('plugins/Tangerinelive/', 'videoconference.css?v=' . time());
@@ -55,7 +55,7 @@ if (!class_exists('Plugin\Tangerinelive\Videoconference')) {
             $instance = \UrlManager::getInstance();
             $url = &$instance;
             $url->setStdQuery('modname=videoconference&op=show');
-            $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+            $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
             $idCourse = $session->get('idCourse');
 
             if (isset($_POST['undo'])) {

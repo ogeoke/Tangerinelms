@@ -1,6 +1,6 @@
 <?php
 
-use FormaLms\lib\Domain\DomainHandler;
+use Tangerine365\lib\Domain\DomainHandler;
 
 /*
  * FORMA - The E-Learning Suite
@@ -13,7 +13,7 @@ use FormaLms\lib\Domain\DomainHandler;
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /*
  * @package appLms
@@ -21,7 +21,7 @@ defined('IN_FORMA') or exit('Direct access is forbidden.');
  * @author Marco Valloni
  */
 
-if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
     require_once _lms_ . '/lib/lib.reservation.php';
     require_once _lms_ . '/lib/lib.classroom.php';
 
@@ -36,7 +36,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         $mod_perm = checkPerm('mod', true);
 
-        $lang = FormaLanguage::createInstance('reservation');
+        $lang = Tangerine365Language::createInstance('reservation');
         $um = UrlManager::getInstance('reservation');
 
         $out = $GLOBALS['page'];
@@ -67,7 +67,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         if ($mod_perm) {
             $tab_man->addTab($tab_subscribed_user);
         }
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
 
         $tab_man->parseInput($_POST, $session);
         $active_tab = $tab_man->getActiveTab();
@@ -117,13 +117,13 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         $roomperm = new ReservationRoomPermissions();
         $perm = 'view';
 
-        $lang = FormaLanguage::createInstance('reservation');
+        $lang = Tangerine365Language::createInstance('reservation');
 
         $order_by = importVar('order_by', false, 'c.name, e.title, e.date, e.deadLine');
 
         $mod_perm = checkPerm('mod', true);
 
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         $id_course = $session->get('idCourse');
 
         $out = $GLOBALS['page'];
@@ -131,8 +131,8 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         $man_res = new Man_Reservation();
 
-        $acl = \FormaLms\lib\Forma::getAcl();
-        $user_idst = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $acl = \Tangerine365\lib\Tangerine365::getAcl();
+        $user_idst = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
 
         $events = [];
 
@@ -201,14 +201,14 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                         $count[] = '0';
                     }
                     $count[] = Format::date($event[EVENT_DEADLINE], 'date');
-                    if ($man_res->controlUserSubscription(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $event[EVENT_ID])) {
+                    if ($man_res->controlUserSubscription(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $event[EVENT_ID])) {
                         $count[] = '<a href="index.php?modname=reservation&amp;op=del_subscription&amp;id_event=' . $event[EVENT_ID] . '">' . $lang->def('_CANCEL_REGISTRATION') . '</a>';
                     } else {
                         if ($event[EVENT_AVAILABLE_PLACES] > 0) {
-                            if ($man_res->controlMaxSubscriptionForCategory($event[EVENT_ID_CATEGORY], \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt())) {
+                            if ($man_res->controlMaxSubscriptionForCategory($event[EVENT_ID_CATEGORY], \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt())) {
                                 $count[] = '<a href="index.php?modname=reservation&amp;op=add_subscription&amp;id_event=' . $event[EVENT_ID] . '&amp;confirm=1&amp;ap=mod_profile&amp;from=2">' . $lang->def('_REGISTER') . '</a>';
                             } else {
-                                if ($man_res->controlSwitchPossibility($event[EVENT_ID_COURSE], $event[EVENT_ID_CATEGORY], \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt())) {
+                                if ($man_res->controlSwitchPossibility($event[EVENT_ID_COURSE], $event[EVENT_ID_CATEGORY], \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt())) {
                                     $count[] = '<a href="index.php?modname=reservation&amp;op=switch_subscription&amp;id_event=' . $event[EVENT_ID] . '&amp;id_course=' . $id_course . '&amp;id_category=' . $event[EVENT_ID_CATEGORY] . '">' . $lang->def('_SWITCH_REGISTRATION') . '</a>';
                                 } else {
                                     $count[] = $lang->def('_ROOM_FULL');
@@ -240,11 +240,11 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         $roomperm = new ReservationRoomPermissions();
         $perm = 'view';
 
-        $lang = FormaLanguage::createInstance('reservation');
+        $lang = Tangerine365Language::createInstance('reservation');
 
         $mod_perm = checkPerm('mod', true);
 
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         $id_course = $session->get('idCourse');
 
         $order_by = importVar('order_by', false, 'c.name, e.title, e.date, e.deadLine');
@@ -254,12 +254,12 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         $man_res = new Man_Reservation();
 
-        $acl = \FormaLms\lib\Forma::getAcl();
-        $user_idst = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $acl = \Tangerine365\lib\Tangerine365::getAcl();
+        $user_idst = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
 
         $events = [];
 
-        $events = $man_res->viewMyEvents($id_course, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $order_by);
+        $events = $man_res->viewMyEvents($id_course, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $order_by);
 
         if ($events) {
             $cont_h =
@@ -346,11 +346,11 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         $roomperm = new ReservationRoomPermissions();
         $perm = 'view';
 
-        $lang = FormaLanguage::createInstance('reservation');
+        $lang = Tangerine365Language::createInstance('reservation');
 
         $mod_perm = checkPerm('mod', true);
 
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         $id_course = $session->get('idCourse');
 
         $order_by = importVar('order_by', false, 'c.name, e.title, e.date, e.deadLine');
@@ -360,12 +360,12 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         $man_res = new Man_Reservation();
 
-        $acl = \FormaLms\lib\Forma::getAcl();
-        $user_idst = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $acl = \Tangerine365\lib\Tangerine365::getAcl();
+        $user_idst = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
 
         $events = [];
 
-        $events = $man_res->viewPastEvents($id_course, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $order_by);
+        $events = $man_res->viewPastEvents($id_course, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $order_by);
 
         if ($events) {
             $cont_h =
@@ -437,11 +437,11 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         require_once _base_ . '/lib/lib.navbar.php';
         require_once _base_ . '/lib/lib.table.php';
 
-        $lang = FormaLanguage::createInstance('reservation');
+        $lang = Tangerine365Language::createInstance('reservation');
 
         $mod_perm = checkPerm('mod', true);
 
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         $id_course = $session->get('idCourse');
 
         $order_by = importVar('order_by', false, 'c.name, e.title, e.date, e.deadLine');
@@ -451,8 +451,8 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         $man_res = new Man_Reservation();
 
-        $acl = \FormaLms\lib\Forma::getAcl();
-        $user_idst = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $acl = \Tangerine365\lib\Tangerine365::getAcl();
+        $user_idst = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
 
         $events = [];
 
@@ -562,7 +562,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         require_once _base_ . '/lib/lib.table.php';
         require_once _base_ . '/lib/lib.form.php';
 
-        $lang = FormaLanguage::createInstance('reservation');
+        $lang = Tangerine365Language::createInstance('reservation');
 
         $id_event = importVar('id_event', true, 0);
 
@@ -573,11 +573,11 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         $man_res = new Man_Reservation();
 
-        $acl = \FormaLms\lib\Forma::getAcl();
+        $acl = \Tangerine365\lib\Tangerine365::getAcl();
 
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
-        $user_idst = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $user_idst = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
 
         $user_subscribed = [];
         $user_sunscribed = $man_res->getSubscribedUserIdst($id_event);
@@ -681,11 +681,11 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
     {
         checkPerm('view');
 
-        $lang = FormaLanguage::createInstance('reservation');
+        $lang = Tangerine365Language::createInstance('reservation');
 
         $mod_perm = checkPerm('mod', true);
 
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         $id_course = $session->get('idCourse');
         $id_event = importVar('id_event', true, 0);
         $id_user = importVar('id_user', true, 0);
@@ -695,7 +695,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         $man_res = new Man_Reservation();
 
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
         if (isset($_POST['send_mail'])) {
             $recipients = $man_res->getEventUserMail($id_event);
@@ -711,7 +711,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
             $sender = DomainHandler::getInstance()->getMailerField('sender_mail_system');
 
-            $mailer = FormaLms\lib\Mailer\FormaMailer::getInstance();
+            $mailer = Tangerine365\lib\Mailer\Tangerine365Mailer::getInstance();
             $mailer->SendMail($re, $subject, $body, $sender, [], [MAIL_REPLYTO => $sender, MAIL_SENDER_ACLNAME => false]);
 
             Util::jump_to('index.php?modname=reservation&op=view_user_event&id_event=' . $id_event);
@@ -742,14 +742,14 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
     {
         require_once _adm_ . '/lib/lib.field.php';
 
-        $lang = FormaLanguage::createInstance('reservation');
+        $lang = Tangerine365Language::createInstance('reservation');
 
         $id_event = importVar('id_event', true, 0);
 
         $man_res = new Man_Reservation();
         $field_man = new FieldList();
 
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
         $user_subscribed = [];
 
@@ -885,7 +885,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         $action = importVar('action', true, 0);
         $id_event = importVar('id_event', true, 0);
 
-        $lang = FormaLanguage::createInstance('reservation');
+        $lang = Tangerine365Language::createInstance('reservation');
 
         $out = $GLOBALS['page'];
         $out->setWorkingZone('content');
@@ -900,8 +900,8 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
                 $out->add(getTitleArea('_RESERVATION_PROFILE_MODIFY') . '<div class="std_block">', 'content');
 
-                $profile = new LmsUserProfile(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), true);
-                $profile->init('subscription', 'lms', 'modname=reservation&op=add_subscription&id_event=' . $id_event . '&confirm=1&from=2&id_user=' . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), 'ap');
+                $profile = new LmsUserProfile(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), true);
+                $profile->init('subscription', 'lms', 'modname=reservation&op=add_subscription&id_event=' . $id_event . '&confirm=1&from=2&id_user=' . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), 'ap');
                 $out->add(
                     $profile->getTitleArea()
                     . $profile->getHead()
@@ -920,8 +920,8 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
                 $out->add($lang->def('_CONFIRM_DATA') . '<br/>');
 
-                $profile = new LmsUserProfile(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), true);
-                $profile->init('subscription', 'lms', 'modname=reservation&op=add_subscription&id_event=' . $id_event . '&confirm=1&from=2&id_user=' . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), 'ap');
+                $profile = new LmsUserProfile(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), true);
+                $profile->init('subscription', 'lms', 'modname=reservation&op=add_subscription&id_event=' . $id_event . '&confirm=1&from=2&id_user=' . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), 'ap');
                 //$profile->enableEditMode();
 
                 $out->add(
@@ -955,7 +955,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         $id_event = importVar('id_event', true, 0);
 
-        $lang = FormaLanguage::createInstance('reservation');
+        $lang = Tangerine365Language::createInstance('reservation');
 
         $out = $GLOBALS['page'];
         $out->setWorkingZone('content');
@@ -966,7 +966,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             $confirm = importVar('confirm', true, 0);
 
             if ($confirm) {
-                $result = $man_res->delSubscription(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $id_event);
+                $result = $man_res->delSubscription(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $id_event);
                 // invia mail agli amministratori
 
                 $query = "SELECT u.email FROM core_user as u, learning_courseuser as cu, learning_reservation_events as re WHERE re.idEvent = '" . $id_event . "' AND cu. idCOurse = re.idCourse AND cu.idUser = u.idst AND cu.level > 3";
@@ -975,13 +975,13 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
                 while (list($subscribed) = sql_fetch_row($result)) {
                     $re[] = $subscribed;
                 }
-                $lang = FormaLanguage::createInstance('reservation');
+                $lang = Tangerine365Language::createInstance('reservation');
 
                 $subject = $lang->def('_SUBJECT_DELSUBSCRIPTION');
                 $body = $lang->def('_BODY_DELSUBSCRIPTION');
                 $sender = DomainHandler::getInstance()->getMailerField('sender_mail_system');
 
-                $mailer = FormaLms\lib\Mailer\FormaMailer::getInstance();
+                $mailer = Tangerine365\lib\Mailer\Tangerine365Mailer::getInstance();
                 $mailer->SendMail($re, $subject, $body, $sender, [], [MAIL_REPLYTO => $sender, MAIL_SENDER_ACLNAME => false]);
 
                 // end invio mail
@@ -1010,7 +1010,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         require_once _base_ . '/lib/lib.form.php';
 
-        $lang = FormaLanguage::createInstance('reservation');
+        $lang = Tangerine365Language::createInstance('reservation');
 
         $out = $GLOBALS['page'];
         $out->setWorkingZone('content');
@@ -1026,7 +1026,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             $confirm = importVar('confirm', true, 0);
 
             if ($confirm && $id_event_del) {
-                $result = $man_res->switchSubscription(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $id_event_del, $id_event);
+                $result = $man_res->switchSubscription(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $id_event_del, $id_event);
                 Util::jump_to('index.php?modname=reservation&op=reservation');
             }
             Util::jump_to('index.php?modname=reservation&op=reservation');
@@ -1042,7 +1042,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         $out->add(
             Form::openForm('form_switch_subscription', 'index.php?modname=reservation&amp;op=switch_subscription&amp;confirm=1')
             . Form::openElementSpace()
-            . Form::getDropdown($lang->def('_DEL_EVENT_REGISTRATION'), 'id_event_del', 'id_event_del', $man_res->getEventDropDown($id_course, $id_category, \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()))
+            . Form::getDropdown($lang->def('_DEL_EVENT_REGISTRATION'), 'id_event_del', 'id_event_del', $man_res->getEventDropDown($id_course, $id_category, \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt()))
             . Form::getHidden('id_category', 'id_category', $id_category)
             . Form::getHidden('id_course', 'id_course', $id_course)
             . Form::getHidden('id_event', 'id_event', $id_event)
@@ -1065,19 +1065,19 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         require_once _base_ . '/lib/lib.form.php';
         require_once _base_ . '/lib/lib.userselector.php';
 
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         $id_course = $session->get('idCourse');
         $id_event = importVar('id_event', true, 0);
 
         $man_res = new Man_Reservation();
-        $aclManager = new FormaACLManager();
+        $aclManager = new Tangerine365ACLManager();
 
         $subscribed = [];
         $subscribed = $man_res->getSubscribedUserIdst($id_event);
 
         $subscribed_empty = [];
 
-        $lang = FormaLanguage::CreateInstance('reservation');
+        $lang = Tangerine365Language::CreateInstance('reservation');
         $out = $GLOBALS['page'];
 
         $user_select = new UserSelector();
@@ -1097,10 +1097,10 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             $user_select->resetSelection($subscribed_empty);
         }
 
-        $acl_man = \FormaLms\lib\Forma::getAclManager();
+        $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
         $arr_idstGroup = $aclManager->getGroupsIdstFromBasePath('/lms/course/' . (int) $id_course . '/subscribed/');
-        $me = [\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()];
+        $me = [\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt()];
         $user_select->setUserFilter('group', $arr_idstGroup);
         $user_select->setGroupFilter('path', '/lms/course/' . $id_course . '/group');
 
@@ -1119,7 +1119,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         $id_course = importVar('id_course', true, 0);
         $id_event = importVar('id_event', true, 0);
 
-        $lang = FormaLanguage::CreateInstance('reservation');
+        $lang = Tangerine365Language::CreateInstance('reservation');
         $out = $GLOBALS['page'];
 
         $man_res = new Man_Reservation();
@@ -1170,7 +1170,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         require_once _base_ . '/lib/lib.form.php';
 
-        $lang = FormaLanguage::createInstance('reservation');
+        $lang = Tangerine365Language::createInstance('reservation');
 
         $out = $GLOBALS['page'];
         $out->setWorkingZone('content');
@@ -1179,7 +1179,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         if (isset($_GET['confirm'])) {
             $confirm = importVar('confirm', true, 0);
-            $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+            $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
             $id_course = $session->get('idCourse');
             $id_laboratory = importVar('id_laboratory', true, 0);
             $id_category = importVar('id_category', true, 0);
@@ -1274,7 +1274,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         $id_event = importVar('id_event', true, 0);
 
-        $lang = FormaLanguage::createInstance('reservation');
+        $lang = Tangerine365Language::createInstance('reservation');
 
         $out = $GLOBALS['page'];
         $out->setWorkingZone('content');
@@ -1389,7 +1389,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         $id_event = importVar('id_event', true, 0);
 
-        $lang = FormaLanguage::createInstance('reservation');
+        $lang = Tangerine365Language::createInstance('reservation');
 
         $out = $GLOBALS['page'];
         $out->setWorkingZone('content');
@@ -1429,11 +1429,11 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         require_once _base_ . '/lib/lib.form.php';
         require_once _base_ . '/lib/lib.table.php';
 
-        $lang = FormaLanguage::createInstance('reservation');
+        $lang = Tangerine365Language::createInstance('reservation');
 
         $mod_perm = checkPerm('mod', true);
 
-        $id_course = $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $id_course = $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         $id_course = $session->get('idCourse');
 
         $out = $GLOBALS['page'];
@@ -1518,7 +1518,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         require_once _base_ . '/lib/lib.form.php';
 
-        $lang = FormaLanguage::createInstance('reservation');
+        $lang = Tangerine365Language::createInstance('reservation');
 
         $id_course = importVar('id_course', true, 0);
 
@@ -1590,7 +1590,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         $id_category = importVar('id_category', true, 0);
 
-        $lang = FormaLanguage::createInstance('reservation');
+        $lang = Tangerine365Language::createInstance('reservation');
 
         $out = $GLOBALS['page'];
         $out->setWorkingZone('content');
@@ -1660,7 +1660,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         $id_category = importVar('id_category', true, 0);
 
-        $lang = FormaLanguage::createInstance('reservation');
+        $lang = Tangerine365Language::createInstance('reservation');
 
         $out = $GLOBALS['page'];
         $out->setWorkingZone('content');
@@ -1702,13 +1702,13 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         $mod_perm = true;
         // create a language istance for module classroom
-        $lang = FormaLanguage::createInstance('classroom', 'lms');
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $lang = Tangerine365Language::createInstance('classroom', 'lms');
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         $id_course = $session->get('idCourse');
         $out = &$GLOBALS['page'];
         $out->setWorkingZone('content');
 
-        $tb = new Table(FormaLms\lib\Get::sett('visuItem'), $lang->def('_CLASSROOM_CAPTION'), $lang->def('_CLASSROOM_SUMMARY'));
+        $tb = new Table(Tangerine365\lib\Get::sett('visuItem'), $lang->def('_CLASSROOM_CAPTION'), $lang->def('_CLASSROOM_SUMMARY'));
         $tb->initNavBar('ini', 'link');
         $tb->setLink('index.php?modname=reservation&amp;op=classroom&amp;id_course=' . $id_course);
         $ini = $tb->getSelectedElement();
@@ -1718,7 +1718,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 		SELECT idClassroom, name, description
 		FROM ' . $GLOBALS['prefix_lms'] . "_classroom
 		ORDER BY name
-		LIMIT $ini," . FormaLms\lib\Get::sett('visuItem');
+		LIMIT $ini," . Tangerine365\lib\Get::sett('visuItem');
 
         $query_classroom_tot = '
 		SELECT COUNT(*)
@@ -1789,13 +1789,13 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         require_once _base_ . '/lib/lib.form.php';
         require_once _lms_ . '/lib/lib.classlocation.php';
 
-        $lang = FormaLanguage::createInstance('classroom', 'lms');
+        $lang = Tangerine365Language::createInstance('classroom', 'lms');
         $form = new Form();
         $out = &$GLOBALS['page'];
         $out->setWorkingZone('content');
 
         $idClassroom = importVar('idClassroom', true, 0);
-        $all_languages = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+        $all_languages = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
 
         if ($load) {
             $query_classroom = '
@@ -1877,8 +1877,8 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 
         $idClassroom = importVar('idClassroom', true, 0);
         $load = importVar('load', true, 0);
-        $all_languages = \FormaLms\lib\Forma::langManager()->getAllLangCode();
-        $lang = FormaLanguage::createInstance('classroom', 'lms');
+        $all_languages = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
+        $lang = Tangerine365Language::createInstance('classroom', 'lms');
 
         if ($_POST['title'] == '') {
             $_POST['title'] = $lang->def('_NOTITLE');
@@ -1929,11 +1929,11 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             if (!sql_query($query_insert)) {
                 Util::jump_to('index.php?modname=classroom&op=classroom&result=err');
             }
-            \FormaLms\lib\Audit\AuditLog::record('Classroom Update', [
+            \Tangerine365\lib\Audit\AuditLog::record('Classroom Update', [
                 'summary' => 'Classroom updated',
                 'event_type' => 'classroom.updated',
                 'category' => 'reservation',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('classroom', (int) $idClassroom, stripslashes((string) $_POST['name']), ['label' => 'Classroom']),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('classroom', (int) $idClassroom, stripslashes((string) $_POST['name']), ['label' => 'Classroom']),
             ]);
             Util::jump_to('index.php?modname=reservation&op=classroom&result=ok');
         } else {
@@ -1967,11 +1967,11 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             if (!sql_query($query_insert)) {
                 Util::jump_to('index.php?modname=classroom&op=classroom&result=err');
             }
-            \FormaLms\lib\Audit\AuditLog::record('Classroom Creation', [
+            \Tangerine365\lib\Audit\AuditLog::record('Classroom Creation', [
                 'summary' => 'Classroom created',
                 'event_type' => 'classroom.created',
                 'category' => 'reservation',
-                'resource' => \FormaLms\lib\Audit\AuditLog::resource('classroom', sql_insert_id(), stripslashes((string) $_POST['name']), ['label' => 'Classroom']),
+                'resource' => \Tangerine365\lib\Audit\AuditLog::resource('classroom', sql_insert_id(), stripslashes((string) $_POST['name']), ['label' => 'Classroom']),
             ]);
             Util::jump_to('index.php?modname=reservation&op=classroom&result=ok');
         }
@@ -1984,7 +1984,7 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
         require_once _base_ . '/lib/lib.form.php';
 
         $idClassroom = importVar('idClassroom', true, 0);
-        $lang = FormaLanguage::createInstance('classroom', 'lms');
+        $lang = Tangerine365Language::createInstance('classroom', 'lms');
 
         if (isset($_POST['confirm'])) {
             $query_classroom = '
@@ -1993,11 +1993,11 @@ if (!\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
             if (!sql_query($query_classroom)) {
                 Util::jump_to('index.php?modname=classroom&op=classroom&result=err_del');
             } else {
-                \FormaLms\lib\Audit\AuditLog::record('Classroom Deletion', [
+                \Tangerine365\lib\Audit\AuditLog::record('Classroom Deletion', [
                     'summary' => 'Classroom deleted',
                     'event_type' => 'classroom.deleted',
                     'category' => 'reservation',
-                    'resource' => \FormaLms\lib\Audit\AuditLog::resource('classroom', (int) $idClassroom, null, ['label' => 'Classroom']),
+                    'resource' => \Tangerine365\lib\Audit\AuditLog::resource('classroom', (int) $idClassroom, null, ['label' => 'Classroom']),
                 ]);
                 Util::jump_to('index.php?modname=reservation&op=classroom&result=ok');
             }
@@ -2041,7 +2041,7 @@ function setRoomViewPerm()
 
     $out = $GLOBALS['page'];
     $out->setWorkingZone('content');
-    $lang = FormaLanguage::createInstance('reservation', 'lms');
+    $lang = Tangerine365Language::createInstance('reservation', 'lms');
 
     $roomperm = new ReservationRoomPermissions();
 
@@ -2067,18 +2067,18 @@ function setRoomViewPerm()
             }
         }
 
-        $acl_manager = \FormaLms\lib\Forma::getAclManager();
+        $acl_manager = \Tangerine365\lib\Tangerine365::getAclManager();
 
         $url = 'index.php?modname=reservation&amp;op=set_room_view_perm&amp;id_event=' . $id_event;
         $mdir->setNFields(0);
         $mdir->show_group_selector = true;
         $mdir->show_orgchart_selector = false;
 
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         $id_course = $session->get('idCourse');
 
         $arr_idstGroup = $acl_manager->getGroupsIdstFromBasePath('/lms/course/' . (int) $id_course . '/subscribed/');
-        $me = [\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt()];
+        $me = [\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt()];
         $mdir->setUserFilter('exclude', $me);
         $mdir->setUserFilter('group', $arr_idstGroup);
         $mdir->setGroupFilter('path', '/lms/course/' . $id_course . '/group');
@@ -2092,11 +2092,11 @@ function reservationSendMail()
 {
     checkPerm('view');
 
-    $lang = FormaLanguage::createInstance('reservation');
+    $lang = Tangerine365Language::createInstance('reservation');
 
     $mod_perm = checkPerm('mod', true);
 
-    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+    $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
     $id_course = $session->get('idCourse');
     $id_event = importVar('id_event', true, 0);
 
@@ -2105,7 +2105,7 @@ function reservationSendMail()
 
     $man_res = new Man_Reservation();
 
-    $acl_man = \FormaLms\lib\Forma::getAclManager();
+    $acl_man = \Tangerine365\lib\Tangerine365::getAclManager();
 
     if (isset($_POST['send_mail'])) {
         $recipients = $man_res->getEventUserMail($id_event);
@@ -2117,7 +2117,7 @@ function reservationSendMail()
 
         //sendMail($recipients, $subject, $body, $sender);
 
-        $mailer = FormaLms\lib\Mailer\FormaMailer::getInstance();
+        $mailer = Tangerine365\lib\Mailer\Tangerine365Mailer::getInstance();
         $mailer->SendMail([$recipients], Lang::t('_MAIL_OBJECT', 'register'), $body, $sender, [], [MAIL_REPLYTO => $sender, MAIL_SENDER_ACLNAME => false]);
 
         Util::jump_to('index.php?modname=reservation&op=reservation&active_tab=events');
@@ -2150,7 +2150,7 @@ function infoLocation()
 
     checkPerm('view');
 
-    $lang = FormaLanguage::createInstance('classroom', 'lms');
+    $lang = Tangerine365Language::createInstance('classroom', 'lms');
 
     $out = $GLOBALS['page'];
     $out->setWorkingZone('content');
@@ -2211,7 +2211,7 @@ function checkRoomPerm($perm_arr, $user_idst)
 
 function reservationDispatch($op)
 {
-    $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+    $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
     $id_course = $session->get('idCourse');
     if (isset($_POST['add_event'])) {
         Util::jump_to('index.php?modname=reservation&amp;op=add_event');

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plugin_manifest>
+	<title>Tangerine365 Auth</title>
+	<author>Joint Technologies</author>
+	<name>Tangerine365Auth</name>
+	<version>1.0</version>
+	<description>forma auth</description>
+	<category>authentication</category>
+	<icon>shield-check</icon>
+</plugin_manifest>

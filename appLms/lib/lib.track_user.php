@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * Class for tracking purpose.
@@ -20,7 +20,7 @@ class TrackUser
 {
     public static function createSessionCourseTrack()
     {
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         if ($session->get('is_ghost', false) === true) {
             return;
         }
@@ -30,17 +30,17 @@ class TrackUser
         list($last_course_access) = sql_fetch_row(sql_query('
 		SELECT ' . sql_get_UNIXTimestamp('MAX(lastTime)') . '
 		FROM ' . $GLOBALS['prefix_lms'] . "_tracksession
-		WHERE idCourse = '" . $session->get('idCourse') . "' AND idUser = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "'"));
+		WHERE idCourse = '" . $session->get('idCourse') . "' AND idUser = '" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "'"));
 
         $session->set('lastCourseAccess', $last_course_access);
         $session->save();
 
-        sql_query('UPDATE %lms_tracksession SET active = 0 WHERE idUser = ' . (int) \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . ' and active = 1');
+        sql_query('UPDATE %lms_tracksession SET active = 0 WHERE idUser = ' . (int) \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . ' and active = 1');
 
         $insert_query = "INSERT INTO %lms_tracksession
 		( idCourse, idUser, session_id, enterTime, lastTime, ip_address, active ) VALUES (
 			'" . $session->get('idCourse') . "',
-			'" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "',
+			'" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "',
             '" . $session->getId(). "',
 			'" . $now . "',
 			'" . $now . "',
@@ -60,7 +60,7 @@ class TrackUser
      */
     public static function setActionTrack($id_user, $id_course, $mod_name, $mode)
     {
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
 
         if ($session->get('is_ghost', false) === true) {
             return;
@@ -79,7 +79,7 @@ class TrackUser
 
         sql_query($update_query);
 
-        if (FormaLms\lib\Get::sett('tracking') == 'on' && $session->get('levelCourse') != '2') {
+        if (Tangerine365\lib\Get::sett('tracking') == 'on' && $session->get('levelCourse') != '2') {
             $params = [
                 'id_user' => $id_user,
                 'id_enter_course' => $session->get('id_enter_course'),
@@ -96,22 +96,22 @@ class TrackUser
 
     public static function closeSessionCourseTrack()
     {
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
 
-        TrackUser::setActionTrack(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $session->get('idCourse'), '_COURSE_LIST', 'view');
+        TrackUser::setActionTrack(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $session->get('idCourse'), '_COURSE_LIST', 'view');
     }
 
     public static function logoutSessionCourseTrack()
     {
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         if ($session->get('idCourse')) {
-            TrackUser::setActionTrack(\FormaLms\lib\FormaUser::getCurrentUser()->getIdSt(), $session->get('idCourse'), '_LOGOUT', 'view');
+            TrackUser::setActionTrack(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt(), $session->get('idCourse'), '_LOGOUT', 'view');
         }
     }
 
     public static function getUserTotalCourseTime($idst_user, $id_course)
     {
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
 
         if ($session->get('is_ghost', false) === true) {
             return 0;
@@ -130,7 +130,7 @@ class TrackUser
 
     public static function getUserPreviousSessionCourseTime($idst_user, $id_course)
     {
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
 
         if ($session->get('is_ghost', false) === true) {
             return 0;
@@ -150,7 +150,7 @@ class TrackUser
 
     public static function getUserCurrentSessionCourseTime($id_course)
     {
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
 
         if ($session->get('is_ghost', false) === true) {
             return 0;
@@ -158,7 +158,7 @@ class TrackUser
 
         if ($session->get('id_enter_course')) {
             $query_time = "SELECT enterTime FROM %lms_tracksession
-			WHERE idCourse = '" . $id_course . "' AND idUser = '" . \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt() . "'
+			WHERE idCourse = '" . $id_course . "' AND idUser = '" . \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt() . "'
 				AND idEnter = '" . $session->get('id_enter_course') . "'";
             list($partial_time) = sql_fetch_row(sql_query($query_time));
 
@@ -206,7 +206,7 @@ class TrackUser
 
     public static function getLastAccessToCourse($id_user)
     {
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
         if ($session->get('is_ghost', false) === true) {
             return 0;
         }
@@ -228,7 +228,7 @@ class TrackUser
 
     public static function checkSession($id_user)
     {
-        $session = \FormaLms\lib\Session\SessionManager::getInstance()->getSession();
+        $session = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession();
 
         if ($session->get('is_ghost', false) === true) {
             return true;

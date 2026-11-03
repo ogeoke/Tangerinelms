@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-define('_INSTALLER_TITLE', 'forma.lms - Installation');
+define('_INSTALLER_TITLE', 'Tangerine365 - Installation');
 define('_NEXT', 'Next step');
 define('_BACK', 'Back');
 define('_LOADING', 'Loading');
@@ -19,22 +19,7 @@ define('_TRY_AGAIN', 'Try again');
 //--------------------------------------
 define('_TITLE_STEP1', 'Step 1: Select language');
 define('_LANGUAGE', 'Language');
-define('_INSTALLER_INTRO_TEXT', 'مناسبة للمنظمات المعقدة ، السوق المشتركة  ،  الحكومة والرعاية الصحية forma.lms دوكوبو هي الشركة التي طورت إطار التعلم الإلكتروني الخاص بها تدعى
-	<p><b>Key Features</b></p>
-	<ul>
-		<li>اس كورم 1.2 ودعم 2004</li>
-		<li>(شكلي لتناسب عدة نماذج التدريب (التدريب الذاتي ، خلط التعلم ، التعلم التعاوني ، التعلم الاجتماعي</li>
-		<li>تأليف الأداة التي تسمح لإدارة الاختبارات ، تحميل ملف من أي شكل ، وصفحات الويب ، أسئلة وأجوبة ، والمصطلحات ، ومجموعات وصلات</li>
-		<li><b>منتدى للنقاش</b>, <b>يكي</b>, <b>دردشة</b>, <b>إدارة المشروع</b>, <b>مستودع</b> ميزات التعاون مثل</li>
-		<li>المواهب والكفاءات الإدارية ، وتحليل الثغرات و خطة التنمية الشخصية</li>
-		<li>شهادات الجيل والطباعة pdf</li>
-		<li>(<b>LDAP</b>, <b>دليل فعال</b>, <b>CRM</b>, <b>Erp</b> و معرفة حل مخصص) وغيرها من خدمات الشركات (<b>SAP</b>, <b>Cezanne</b>, <b>Lotus ملاحظات</b>, ...) دعم واجهة لطرف ثالث مع إدارة الموارد البشرية للبرمجيات</li>
-		<li><b>تطبيقات جوجل</b>, <b>الفيس بوك</b>, <b>تويتر</b> e <b>Linkedin</b> الميزات الاجتماعية للدعم مثل</li>
-		<li>نظام الإبلاغ للتخصيص بالكامل والمعلومات التجارية</li>
-		<li>مكرسة ميزات مسؤولي الفرعية  ، وميزات مدير منطقة البلد</li>
-		<li>متعددة اللغات الدعم ولتر (من اليسار إلى اليمين) والكتابة من اليمين إلى اليسار) الدعم. 25 اللغات المدعومة</li>
-		<li>دعم الأجهزة المحمولة</li>
-	</ul>');
+define('_INSTALLER_INTRO_TEXT', 'Tangerine365 is a Learning Management System for companies, schools and public organisations. It manages courses, learning objects, classrooms, certificates and reports.');
 // ---------------------------------------
 define('_TITLE_STEP2', 'الخطوة 2 : معلومات');
 define('_SERVERINFO', 'معلومات الخادم');
@@ -124,7 +109,7 @@ define('_DOWNLOAD_CONFIG', 'تحميل التهيئة');
 define('_CHECKED_DIRECTORIES', 'بعض الدليل حيث يتم تخزين الملفات غير موجود أو ليس لديه الإذن الصحيح');
 define('_CHECKED_FILES', 'ملفات معينة لا تملك الصلاحيات الكافية');
 // -----------------------------------------
-define('_UPGRADER_TITLE', 'forma.lms - ترقية');
+define('_UPGRADER_TITLE', 'Tangerine365 - ترقية');
 define('_UPGRADE_CONFIG', 'ترقية config.php ملف');
 define('_UPG_CONFIG_OK', 'Config.php تحديث ملف بنجاح');
 define('_UPG_CONFIG_NOT_CHANGED', 'Config.php already updated');

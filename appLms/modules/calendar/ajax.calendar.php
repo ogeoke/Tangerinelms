@@ -11,9 +11,9 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
-if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
     exit('You can\'t access');
 }
 
@@ -21,13 +21,13 @@ if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
 require_once _adm_ . '/lib/lib.calendar_core.php';
 require_once _adm_ . '/lib/lib.calevent_core.php';
 
-$op = FormaLms\lib\Get::req('op', DOTY_ALPHANUM, '');
-$calClass = FormaLms\lib\Get::req('calClass', DOTY_MIXED, '');
+$op = Tangerine365\lib\Get::req('op', DOTY_ALPHANUM, '');
+$calClass = Tangerine365\lib\Get::req('calClass', DOTY_MIXED, '');
 
 switch ($op) {
     case 'get':
-        $month = FormaLms\lib\Get::req('month', DOTY_INT);
-        $year = FormaLms\lib\Get::req('year', DOTY_INT);
+        $month = Tangerine365\lib\Get::req('month', DOTY_INT);
+        $year = Tangerine365\lib\Get::req('year', DOTY_INT);
 
         if (!$month and !$year) {
             $today = getdate();
@@ -61,11 +61,11 @@ switch ($op) {
             require_once _adm_ . '/lib/lib.calendar_' . $calClass . '.php';
         }
 
-        $class = 'FormaCal_' . $calClass;
+        $class = 'Tangerine365Cal_' . $calClass;
         $cal = new $class();
 
         if ($calClass == 'lms_classroom') {
-            $classroom = FormaLms\lib\Get::req('classroom');
+            $classroom = Tangerine365\lib\Get::req('classroom');
             $eventlist = $cal->getEvents(0, 0, 0, $start_date, $end_date, $classroom);
         } else {
             $eventlist = $cal->getEvents(0, 0, 0, $start_date, $end_date);
@@ -77,24 +77,24 @@ switch ($op) {
      break;
 
     case 'set':
-        $index = FormaLms\lib\Get::req('index');
-        $calEventClass = FormaLms\lib\Get::req('calEventClass');
+        $index = Tangerine365\lib\Get::req('index');
+        $calEventClass = Tangerine365\lib\Get::req('calEventClass');
 
         if ($calEventClass != 'core') {
             require_once _adm_ . '/lib/lib.calevent_' . $calEventClass . '.php';
         }
 
-        $class = 'FormaCalEvent_' . $calEventClass;
+        $class = 'Tangerine365CalEvent_' . $calEventClass;
         $event = new $class();
 
         $event->assignVar();
         if ($event->store()) {
             $id = $event->id;
-            $operation = (FormaLms\lib\Get::req('id') > 0) ? "Update" : "Creation";
+            $operation = (Tangerine365\lib\Get::req('id') > 0) ? "Update" : "Creation";
             Events::trigger('core.logger.activitylog', [
                 'action' => "Calendar Event $operation",
                 'details' => "Calendar Event $operation: <br>" .
-                    "Course ID:  ".\FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse') ."<br>".
+                    "Course ID:  ".\Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse') ."<br>".
                     "Event Title: ". $event->title ." <br>",
                 'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
                 'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
@@ -115,14 +115,14 @@ switch ($op) {
      break;
 
     case 'del':
-        $id = FormaLms\lib\Get::req('id', DOTY_INT);
-        $calEventClass = FormaLms\lib\Get::req('calEventClass');
+        $id = Tangerine365\lib\Get::req('id', DOTY_INT);
+        $calEventClass = Tangerine365\lib\Get::req('calEventClass');
 
         if ($calEventClass != 'core') {
             require_once _adm_ . '/lib/lib.calevent_' . $calEventClass . '.php';
         }
 
-        $class = 'FormaCalEvent_' . $calEventClass;
+        $class = 'Tangerine365CalEvent_' . $calEventClass;
         $event = new $class();
 
         //$event->id=$id;
@@ -134,7 +134,7 @@ switch ($op) {
         Events::trigger('core.logger.activitylog', [
             'action' => "Calendar Event Deletion",
             'details' => "Calendar Event Deleted: <br>" .
-                "Course ID:  ".\FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse') ."<br>",
+                "Course ID:  ".\Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse') ."<br>",
             'page_url' => isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '',
             'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
             'other_info' => ''
@@ -143,13 +143,13 @@ switch ($op) {
      break;
 
     case 'getForm':
-        $calEventClass = FormaLms\lib\Get::req('calEventClass');
+        $calEventClass = Tangerine365\lib\Get::req('calEventClass');
 
         if ($calEventClass != 'core') {
             require_once _adm_ . '/lib/lib.calevent_' . $calEventClass . '.php';
         }
 
-        $class = 'FormaCalEvent_' . $calEventClass;
+        $class = 'Tangerine365CalEvent_' . $calEventClass;
         $event = new $class();
 
         $form = $event->getForm();
@@ -158,7 +158,7 @@ switch ($op) {
      break;
 
     case 'getLang':
-        $lang = FormaLanguage::createInstance('calendar', 'lms');
+        $lang = Tangerine365Language::createInstance('calendar', 'lms');
 
         $lang_obj = '{
 		"_DN":["' . $lang->def('_SUNDAY') . '","' . $lang->def('_MONDAY') . '","' . $lang->def('_TUESDAY') . '","' . $lang->def('_WEDNESDAY') . '","' . $lang->def('_THURSDAY') . '","' . $lang->def('_FRIDAY') . '","' . $lang->def('_SATURDAY') . '","' . $lang->def('_SUNDAY') . '"],

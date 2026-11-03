@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 /**
  * @category 	function for class istance
@@ -40,8 +40,8 @@ function createLO($objectType, $id_resource = false, $environment = false)
         return false;
     }
 
-    require_once \FormaLms\lib\Forma::inc(_lms_ . '/class.module/learning.object.php');
-    require_once \FormaLms\lib\Forma::inc(_lms_ . '/class.module/' . $fileName);
+    require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/class.module/learning.object.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/class.module/' . $fileName);
 
     $lo = new $class_name($id_resource, $environment);
 
@@ -56,8 +56,8 @@ function createLOTrack($idTrack, $objectType, $idResource, $idParams, $back_url)
     if (empty($fileName) || (!empty($fileName) && trim($fileName) == '')) {
         return false;
     }
-    require_once \FormaLms\lib\Forma::inc(_lms_ . '/class.module/learning.object.php');
-    require_once \FormaLms\lib\Forma::inc(_lms_ . '/class.module/' . $fileName);
+    require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/class.module/learning.object.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/class.module/' . $fileName);
     $lo = new $className($idTrack, $idResource, $idParams, $back_url);
 
     return $lo;
@@ -78,8 +78,8 @@ function createLOTrackShort($idReference, $idUser, $back_url)
     if (trim($fileName) == '') {
         return false;
     }
-    require_once \FormaLms\lib\Forma::inc(_lms_ . '/class.module/learning.object.php');
-    require_once \FormaLms\lib\Forma::inc(_lms_ . '/class.module/' . $fileName);
+    require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/class.module/learning.object.php');
+    require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/class.module/' . $fileName);
     $lo = new $className($idTrack, $idResource, $idParams, $back_url);
 
     return $lo;

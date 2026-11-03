@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once dirname(__FILE__) . '/lib.connector.php';
 
@@ -22,7 +22,7 @@ require_once dirname(__FILE__) . '/lib.connector.php';
  *
  * @author        Emanuele Sandri <emanuele (@) docebo (.) com>
  **/
-class FormaConnectorCsv extends FormaConnector
+class Tangerine365ConnectorCsv extends Tangerine365Connector
 {
     public $curr_file = '';
     public $filename = '';
@@ -94,7 +94,7 @@ class FormaConnectorCsv extends FormaConnector
 
     public function get_configUI()
     {
-        return new FormaConnectorCsvUI($this);
+        return new Tangerine365ConnectorCsvUI($this);
     }
 
     /**
@@ -106,14 +106,14 @@ class FormaConnectorCsv extends FormaConnector
 
         /* search for file with pattern */
         $pat = str_replace(['*', '?'], ['.*', '.{1}'], $this->filename);
-        $arr_files = preg_ls(FORMAIMPORT_BASEDIR . $this->subpattern, false, '/' . $pat . '/');
+        $arr_files = preg_ls(TANGERINE365IMPORT_BASEDIR . $this->subpattern, false, '/' . $pat . '/');
         if (count($arr_files) == 0 && !$this->is_writeonly()) {
-            //$this->last_error = 'file not found: '.FORMAIMPORT_BASEDIR.$this->filename;
-            return FORMA_IMPORT_NOTHINGTOPROCESS;
+            //$this->last_error = 'file not found: '.TANGERINE365IMPORT_BASEDIR.$this->filename;
+            return TANGERINE365_IMPORT_NOTHINGTOPROCESS;
         } elseif (!$this->is_writeonly()) {
             $this->curr_file = $arr_files[0];
         } else {
-            $this->curr_file = FORMAIMPORT_BASEDIR . $this->subpattern . $pat;
+            $this->curr_file = TANGERINE365IMPORT_BASEDIR . $this->subpattern . $pat;
         }
         /* open file */
         if ($this->is_readonly()) {
@@ -161,15 +161,15 @@ class FormaConnectorCsv extends FormaConnector
                 return false;
             }
             if ($this->is_writeonly()) {
-                rename($this->curr_file, FORMAIMPORT_BASEDIR . basename($this->curr_file));
+                rename($this->curr_file, TANGERINE365IMPORT_BASEDIR . basename($this->curr_file));
             } else {
                 $currentDate = new DateTime();
-                if (file_exists(FORMAIMPORT_BASEDIR . 'processed_' . $currentDate->format('Y-m-d_H:i:s') . '_' . basename($this->curr_file))) {
+                if (file_exists(TANGERINE365IMPORT_BASEDIR . 'processed_' . $currentDate->format('Y-m-d_H:i:s') . '_' . basename($this->curr_file))) {
                     require_once _base_ . '/lib/lib.upload.php';
-                    sl_unlink(FORMAIMPORT_BASEDIR . 'processed' . $currentDate->format('Y-m-d_H:i:s') . '_' . basename($this->curr_file));
-                    rename($this->curr_file, FORMAIMPORT_BASEDIR . 'processed' . $currentDate->format('Y-m-d_H:i:s') . '_' . basename($this->curr_file));
+                    sl_unlink(TANGERINE365IMPORT_BASEDIR . 'processed' . $currentDate->format('Y-m-d_H:i:s') . '_' . basename($this->curr_file));
+                    rename($this->curr_file, TANGERINE365IMPORT_BASEDIR . 'processed' . $currentDate->format('Y-m-d_H:i:s') . '_' . basename($this->curr_file));
                 } else {
-                    rename($this->curr_file, FORMAIMPORT_BASEDIR . 'processed_' . $currentDate->format('Y-m-d_H:i:s') . '_' . basename($this->curr_file));
+                    rename($this->curr_file, TANGERINE365IMPORT_BASEDIR . 'processed_' . $currentDate->format('Y-m-d_H:i:s') . '_' . basename($this->curr_file));
                 }
             }
         }
@@ -226,10 +226,10 @@ class FormaConnectorCsv extends FormaConnector
     public function get_cols_descripor()
     {
         foreach ($this->cols_descriptor as $colname) {
-            $arr_cols[] = [FORMAIMPORT_COLNAME => $colname,
-                FORMAIMPORT_COLMANDATORY => false,
-                FORMAIMPORT_DATATYPE => 'text',
-                FORMAIMPORT_DEFAULT => '',
+            $arr_cols[] = [TANGERINE365IMPORT_COLNAME => $colname,
+                TANGERINE365IMPORT_COLMANDATORY => false,
+                TANGERINE365IMPORT_DATATYPE => 'text',
+                TANGERINE365IMPORT_DEFAULT => '',
             ];
         }
 
@@ -338,7 +338,7 @@ class FormaConnectorCsv extends FormaConnector
  *
  * @version    1.0
  **/
-class FormaConnectorCsvUI extends FormaConnectorUI
+class Tangerine365ConnectorCsvUI extends Tangerine365ConnectorUI
 {
     public $connector = null;
     public $post_params = null;
@@ -591,7 +591,7 @@ class FormaConnectorCsvUI extends FormaConnectorUI
 
 function csv_factory()
 {
-    return new FormaConnectorCsv([]);
+    return new Tangerine365ConnectorCsv([]);
 }
 
 function preg_ls($path = '.', $rec = false, $pat = '/.*/')

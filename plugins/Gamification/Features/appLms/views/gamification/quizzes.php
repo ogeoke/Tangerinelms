@@ -1,5 +1,5 @@
 <?php
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 // Learner Quizzes: Active / Completed / All filter, an optional category
 // filter (only when quizzes carry a category), a sort and a search, then a
 // two-column grid of quiz cards (one column on a narrow page - see

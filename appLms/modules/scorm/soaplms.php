@@ -13,7 +13,7 @@
 
 if (!defined('LMS')) {
     define('LMS', true);
-    define('IN_FORMA', true);
+    define('IN_TANGERINE365', true);
     define('_deeppath_', '../../../');
     require __DIR__ . '/' . _deeppath_ . 'base.php';
 
@@ -26,10 +26,10 @@ if (!defined('LMS')) {
 }
 $prefix = $GLOBALS['prefix_lms'];
 
-require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/scorm/scorm_tracking.php');
-require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/scorm/scorm_items.php');
-require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/scorm/config.scorm.php');
-require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/scorm/scorm_items_track.php');
+require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/scorm/scorm_tracking.php');
+require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/scorm/scorm_items.php');
+require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/scorm/config.scorm.php');
+require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/scorm/scorm_items_track.php');
 
 /**
  * SOAPLMS.
@@ -211,7 +211,7 @@ class SOAPLMS
         $lesson_status = '';
 
         $scormVersion = getScormVersion('idscorm_item', $idscorm_item);
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/scorm/scorm-' . $scormVersion . '.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/scorm/scorm-' . $scormVersion . '.php');
 
         $dbconn = $GLOBALS['dbConn'];
 
@@ -238,7 +238,7 @@ class SOAPLMS
                 . 'FROM %lms_organization '
                 . "WHERE idOrg = '" . (int) $idReference . "' ";
                 list($idCourse) = sql_fetch_row(sql_query($query));
-                require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/organization/orglib.php');
+                require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/organization/orglib.php');
                 $repoDb = new OrgDirDb($idCourse);
                 $item = $repoDb->getFolderById($idReference);
                 $values = $item->otherValues;
@@ -293,7 +293,7 @@ class SOAPLMS
             // if is a game we update the score result
         }
         if ($environment == 'games' && $arr['score_raw'] !== false && $arr['score_raw'] !== null) {
-            require_once \FormaLms\lib\Forma::inc(_lms_ . '/class.module/track.scorm.php');
+            require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/class.module/track.scorm.php');
             Track_ScormOrg::setEnvGamesData($idUser, $idReference, $arr['score_raw'], 'scormorg');
         }
         //end update
@@ -626,7 +626,7 @@ if ((isset($_GET['op']) && $_GET['op'] == 'Finish')) {
     list($path, $href, $scormtype, $scormVersion) = sql_fetch_array($result);
     $filePath = _lms_ . '/modules/scorm/scorm-' . $scormVersion . '.php';
     if (file_exists($filePath)) {
-        require_once \FormaLms\lib\Forma::inc($filePath);
+        require_once \Tangerine365\lib\Tangerine365::inc($filePath);
     }
 
     // get item_track
@@ -680,7 +680,7 @@ if ((isset($_GET['op']) && $_GET['op'] == 'Finish')) {
             $itemtrack->setStatus($_GET['idUser'], $_GET['idReference'], $_GET['idscorm_item'], 'completed');
         }
     }
-    $scopath = str_replace('\\', '/', $GLOBALS['where_files_relative'] . '/appLms/' . FormaLms\lib\Get::sett('pathscorm'));
+    $scopath = str_replace('\\', '/', $GLOBALS['where_files_relative'] . '/appLms/' . Tangerine365\lib\Get::sett('pathscorm'));
 
     $parameters = '';
     $re = sql_query('SELECT parameters FROM ' . $GLOBALS['prefix_lms'] . "_scorm_items WHERE idscorm_item = '" . $idScormItem . "'");

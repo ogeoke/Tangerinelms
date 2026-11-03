@@ -11,9 +11,9 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
-if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
     exit('You cannot access as anonymous');
 }
 
@@ -21,8 +21,8 @@ function showhtml()
 {
     checkPerm('view');
 
-    $lang = FormaLanguage::createInstance('htmlfront', 'lms');
-    $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
+    $lang = Tangerine365Language::createInstance('htmlfront', 'lms');
+    $idCourse = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
     $query = '
 	SELECT textof
 	FROM ' . $GLOBALS['prefix_lms'] . "_htmlfront
@@ -54,7 +54,7 @@ function edithtml()
     checkPerm('mod');
 
     require_once _base_ . '/lib/lib.form.php';
-    $idCourse = \FormaLms\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
+    $idCourse = \Tangerine365\lib\Session\SessionManager::getInstance()->getSession()->get('idCourse');
     $query = '
 	SELECT textof
 	FROM ' . $GLOBALS['prefix_lms'] . "_htmlfront
@@ -92,7 +92,7 @@ function edithtml()
         }
     }
 
-    $lang = FormaLanguage::createInstance('htmlfront', 'lms');
+    $lang = Tangerine365Language::createInstance('htmlfront', 'lms');
 
     list($textof) = sql_fetch_row($re_htmlfront);
 

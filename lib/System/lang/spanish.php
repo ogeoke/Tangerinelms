@@ -11,7 +11,7 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-define('_INSTALLER_TITLE', 'forma.lms - Instalacion');
+define('_INSTALLER_TITLE', 'Tangerine365 - Instalacion');
 define('_NEXT', 'Proximo paso');
 define('_BACK', 'Atras');
 define('_LOADING', 'Cargando');
@@ -20,22 +20,7 @@ define('_TRY_AGAIN', 'Intente nuevamente');
 define('_TITLE_STEP1', 'Paso 1: Seleccione idioma');
 define('_LANGUAGE', 'Idioma');
 
-define('_INSTALLER_INTRO_TEXT', 'formalms.org es una compañia que ha desarrollado su propio open source e-learning framework llamado forma.lms, apropiado para organizaciones complejas, mercado corporativo, para el gobierno y para la salud.
-	<p><b>Principales caracteristicas:</b></p>
-	<ul>
-		<li>Soporte para Scorm 1.2 y 2004</li>
-		<li>Configurable para encajar en varios modelos de entrenamiento (auto-entrenamiento, aprendizaje mezclado, aprendizaje colaborativo, aprendizaje social)</li>
-		<li>Herramientas que permiten gestionar Pruebas, Descargas de archivo de cualquier formato, Paginas web, FAQ, Glosarios, Colecciones de enlaces</li>
-		<li>Caracteristicas de colaboracion como <b>Foros</b>, <b>Wiki</b>, <b>Chat</b>, <b>Gestion de proyectos</b>, <b>Repositorio</b></li>
-		<li>Manejo de talento y habilidades, analisis de deficiencias y plan de desarrollo del personal</li>
-		<li>Creacion e impresion de certificados en Pdf</li>
-		<li>Soporte para 3rd parties interfaces con software de gestion de recursos humanos (<b>SAP</b>, <b>Cezanne</b>, <b>Lotus Notes</b>, ...) y otros servicios de compañia (<b>LDAP</b>, <b>Active Directory</b>, <b>CRM</b>, <b>Erp</b> y otras herramientas por encargo)</li>
-		<li>Soporte de redes sociales como <b>Google Apps</b>, <b>Facebook</b>, <b>Twitter</b> e <b>Linkedin</b></li>
-		<li>Sistema de reportes e inteligencia de negocios completamente personalizable</li>
-		<li>Caracteristicas de sub-administradores y gestor de area y pais.</li>
-		<li>Soporte multi-lenguaje y soporte LTR (izquierda a derecha) y RTL (derecha a izquierda). 25 lenguajes soportados</li>
-		<li>Soporte para dispositivos moviles</li>
-	</ul>');
+define('_INSTALLER_INTRO_TEXT', 'Tangerine365 is a Learning Management System for companies, schools and public organisations. It manages courses, learning objects, classrooms, certificates and reports.');
 
 define('_TITLE_STEP2', 'Paso 2: Informacion');
 define('_SERVERINFO', 'Informacion del servidor');
@@ -70,7 +55,7 @@ define('_DB_HOST', 'Direccion');
 define('_DB_NAME', 'Nombre de la base de datos');
 define('_DB_USERNAME', 'Usuario en la base de datos');
 define('_DB_PASS', 'Contraseña');
-define('_UPLOAD_METHOD', 'Forma de subir archivos (recomendada FTP, si tienes Windows en casa usar HTTP');
+define('_UPLOAD_METHOD', 'Tangerine365 de subir archivos (recomendada FTP, si tienes Windows en casa usar HTTP');
 define('_HTTP_UPLOAD', 'Metodo clasico (HTTP)');
 define('_FTP_UPLOAD', 'Subir archivos via FTP');
 define('_FTP_INFO', 'Datos de acceso via FTP');
@@ -125,7 +110,7 @@ define('_DOWNLOAD_CONFIG', 'Descargar configuracion');
 define('_CHECKED_DIRECTORIES', 'Algunos directorios donde los archivos estan guardados no existen o no tienen los permisos correctos');
 define('_CHECKED_FILES', 'Ciertos archivos no tienen el permiso adecuado');
 // -----------------------------------------
-define('_UPGRADER_TITLE', 'forma.lms - Actualizacion');
+define('_UPGRADER_TITLE', 'Tangerine365 - Actualizacion');
 define('_UPGRADE_CONFIG', 'Actualizando el archivo config.php');
 define('_UPG_CONFIG_OK', 'El archivo Config.php fue actualizado satisfactoriamente');
 define('_UPG_CONFIG_NOT_CHANGED', 'Config.php already updated');

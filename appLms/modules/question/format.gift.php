@@ -134,7 +134,7 @@ class qformat_gift
 
     public function defaultquestion()
     {
-        require_once \FormaLms\lib\Forma::inc(_lms_ . '/modules/question/class.question.php');
+        require_once \Tangerine365\lib\Tangerine365::inc(_lms_ . '/modules/question/class.question.php');
         $question = new QuestionRaw();
 
         return $question;

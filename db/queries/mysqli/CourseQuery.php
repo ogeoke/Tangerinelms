@@ -1,8 +1,8 @@
 <?php
 
-namespace FormaLms\db\queries\mysqli;
+namespace Tangerine365\db\queries\mysqli;
 
-use FormaLms\lib\FormaUser;
+use Tangerine365\lib\Tangerine365User;
 
 class CourseQuery
 {
@@ -22,7 +22,7 @@ class CourseQuery
       . '	 JOIN %lms_courseuser AS u on c.idCourse = u.idCourse';
 
     $where_course = ' c.idCourse = u.idCourse '
-      . " AND u.idUser = '" . FormaUser::getCurrentUser()->getIdSt() . "' "
+      . " AND u.idUser = '" . Tangerine365User::getCurrentUser()->getIdSt() . "' "
       . " AND ( COALESCE(c.`status`,0) <> '" . CST_PREPARATION . "' OR u.level > 3 )"
       . " AND c.course_type <> 'assessment' ";
 
@@ -44,7 +44,7 @@ class CourseQuery
     $group_by_course = ''; //' GROUP BY c.idCourse ';
     $order_course = ' ORDER BY ';
 
-    $tablist = \FormaLms\lib\Get::sett('tablist_mycourses', '');
+    $tablist = \Tangerine365\lib\Get::sett('tablist_mycourses', '');
     if ($tablist != '') {
       $arr_order_course = explode(',', $tablist);
       $arr_temp = [];
@@ -69,7 +69,7 @@ class CourseQuery
     }
     // apply search filter --------------------------------------------------------------
 
-    $all_lang = \FormaLms\lib\Forma::langManager()->getAllLangCode();
+    $all_lang = \Tangerine365\lib\Tangerine365::langManager()->getAllLangCode();
 
     $query = $select_course . $from_course . ' WHERE ' . $where_course . $group_by_course . $order_course;
     return $query;
@@ -82,7 +82,7 @@ class CourseQuery
     $select_edition = ' SELECT e.* ';
     $from_edition = ' FROM %lms_course_editions AS e '
       . ' JOIN %lms_courseuser AS cu ON e.id_edition = cu.edition_id';
-    $where_edition = " WHERE COALESCE(e.`status`,0) <> '" . CST_PREPARATION . "' AND cu.idUser ='" . FormaUser::getCurrentUser()->getIdSt() . "'";
+    $where_edition = " WHERE COALESCE(e.`status`,0) <> '" . CST_PREPARATION . "' AND cu.idUser ='" . Tangerine365User::getCurrentUser()->getIdSt() . "'";
 
     return $select_edition . $from_edition . $where_edition;
   }
@@ -97,7 +97,7 @@ class CourseQuery
       . " AND u.level = '3'"
       . " AND COALESCE(u.`status`,0) IN ('" . _CUS_CONFIRMED . "', '" . _CUS_SUBSCRIBED . "', '" . _CUS_BEGIN . "', '" . _CUS_END . "', '" . _CUS_SUSPEND . "', '" . _CUS_WAITING_LIST . "')"
       . " AND u.absent = '0'"
-      . " AND u.idUser = '" . FormaUser::getCurrentUser()->getIdSt() . "'"
+      . " AND u.idUser = '" . Tangerine365User::getCurrentUser()->getIdSt() . "'"
       . ' GROUP BY u.idCourse, u.edition_id ';
   }
   
@@ -117,7 +117,7 @@ class CourseQuery
       . '	 JOIN %lms_courseuser AS u on c.idCourse = u.idCourse';
 
     $where_assess = ' c.idCourse = u.idCourse '
-      . " AND u.idUser = '" . FormaUser::getCurrentUser()->getIdSt() . "' "
+      . " AND u.idUser = '" . Tangerine365User::getCurrentUser()->getIdSt() . "' "
       . " AND c.course_type = 'assessment' "
       . " AND  ( COALESCE(c.`status`,0) <> '" . CST_PREPARATION . "' OR u.level > 3 ) "
       . ($filter == 'level' ? " AND level = '" . $filter_level . "'" : '');
@@ -131,6 +131,6 @@ class CourseQuery
     extract($params, EXTR_SKIP);
 
     return ' SELECT u.idCourse, u.edition_id, u.level, u.date_inscr, u.date_first_access, u.date_complete, COALESCE(u.`status`,0) AS user_status, u.waiting, u.edition_id  FROM %lms_courseuser AS u'
-      . " WHERE idUser = '" . FormaUser::getCurrentUser()->getIdSt() . "'";
+      . " WHERE idUser = '" . Tangerine365User::getCurrentUser()->getIdSt() . "'";
   }
 }

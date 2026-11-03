@@ -2,7 +2,7 @@
 
 /*
  * Concurrency worker for the M5 grant, M6 rule, Phase 4A LMS event, Phase 5A challenge, Phase 5B poll, Phase 5C quiz, M7 achievement / leaderboard and Streak tests: runs ONE
- * BadgeService / AchievementService / RuleEngine call (or one Forma event through the bridge, or one event worker run) on its own Forma driver connection, in its own
+ * BadgeService / AchievementService / RuleEngine call (or one Tangerine365 event through the bridge, or one event worker run) on its own Tangerine365 driver connection, in its own
  * process, and prints the result as JSON. Arguments: <kind> <database>
  * <tenant|enterprise> <start unix time (float)> <operation JSON>. All
  * workers wait for the same start time so their transactions overlap.
@@ -31,7 +31,7 @@ try {
         exit;
     }
     if ($op['type'] === 'forma') {
-        // One Forma event through the whole Phase 4A pipeline (adapter -> dispatcher -> RuleEngine).
+        // One Tangerine365 event through the whole Phase 4A pipeline (adapter -> dispatcher -> RuleEngine).
         $lms = new \Plugin\Gamification\Tests\Support\LmsBridge($db, $tenant === 'enterprise' ? null : (int)$tenant);
         $lms->deliver($op['event'], $op['args']);
         echo json_encode(['ok' => true, 'outcomes' => $lms->outcomes(), 'log' => $lms->log]);

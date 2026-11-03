@@ -1,6 +1,6 @@
 <?php
 
-namespace FormaLms\lib\Processors\Access;
+namespace Tangerine365\lib\Processors\Access;
 
 /*
  * FORMA - The E-Learning Suite
@@ -25,7 +25,7 @@ class AdvicecourseAccessProcessor extends AccessProcessor
 
     public function setAccessList($resourceId, array $selection) : self {
 
-        $me = \FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $me = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
         $selection = array_unique(array_merge($selection, [$me]));
         $this->accessModel->setAccessList($resourceId, $selection);
 

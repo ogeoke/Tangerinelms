@@ -1,5 +1,5 @@
 <?php
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 include __DIR__ . '/partials/_page-open.php';
 use Plugin\Gamification\Services\RewardImageRoute;
 use Plugin\Gamification\Services\RewardStatus;

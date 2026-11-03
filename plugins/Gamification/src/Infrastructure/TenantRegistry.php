@@ -5,7 +5,7 @@ namespace Plugin\Gamification\Infrastructure;
 /**
  * The LMS's record of which Cloud tenants exist - what a command-line
  * tenant option is checked against (TenantScope::forCommandLine).
- * Production code uses FormaTenantRegistry; tests supply a fake.
+ * Production code uses Tangerine365TenantRegistry; tests supply a fake.
  */
 interface TenantRegistry
 {

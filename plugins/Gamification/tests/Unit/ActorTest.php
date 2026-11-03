@@ -5,7 +5,7 @@ namespace Plugin\Gamification\Tests\Unit;
 use PHPUnit\Framework\TestCase;
 use Plugin\Gamification\Events\Actor;
 use Plugin\Gamification\Events\NormalizedEvent;
-use Plugin\Gamification\Infrastructure\FormaActor;
+use Plugin\Gamification\Infrastructure\Tangerine365Actor;
 use Plugin\Gamification\Infrastructure\TenantScope;
 use Plugin\Gamification\Integration\OutboxProcessor;
 use Plugin\Gamification\Repositories\OutboxRepository;
@@ -83,6 +83,6 @@ final class ActorTest extends TestCase
     public function testTheCommandLineIsTheSystem(): void
     {
         $this->assertSame('cli', PHP_SAPI);
-        $this->assertSame(Actor::SYSTEM, FormaActor::current()->kind());
+        $this->assertSame(Actor::SYSTEM, Tangerine365Actor::current()->kind());
     }
 }

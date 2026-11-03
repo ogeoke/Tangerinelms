@@ -98,7 +98,7 @@
                 'id' => 'createuser_orgchart_tree',
                 'ajaxUrl' => 'ajax.adm_server.php?r=adm/usermanagement/gettreedata_create',
                 'treeClass' => 'DialogOrgFolderTree',
-                'treeFile' => FormaLms\lib\Get::rel_path('adm') . '/views/usermanagement/orgchartfoldertree.js',
+                'treeFile' => Tangerine365\lib\Get::rel_path('adm') . '/views/usermanagement/orgchartfoldertree.js',
                 'initialSelectedNode' => 0,
                 'show' => 'tree',
                 'useCheckboxes' => 'true',
@@ -107,7 +107,7 @@
                 'hiddenSelection' => 'orgchart_hidden_selection',
                 'runtime' => true,
                 'languages' => [
-                  '_ROOT' => FormaLms\lib\Get::sett('title_organigram_chart', Lang::t('_ORG_CHART', 'organization_chart')),
+                  '_ROOT' => Tangerine365\lib\Get::sett('title_organigram_chart', Lang::t('_ORG_CHART', 'organization_chart')),
                   '_LOADING' => Lang::t('_LOADING', 'standard'),
                 ],
               ]);
@@ -274,7 +274,7 @@
                   . '<a href="../upgrade" class="red"><b>' . 'You need database upgrade' . '</b></a>';
               }
 
-              if (FormaLms\lib\Get::sett('welcome_use_feed') == 'on') {
+              if (Tangerine365\lib\Get::sett('welcome_use_feed') == 'on') {
                 if (!$version['online_version']) {
                   $version = ['string' => '<b class="red">' . Lang::t('_UNKNOWN_RELEASE', 'dashboard') . '</b>'];
                 } elseif (version_compare($version['online_version'], $file_version) == 1) {
@@ -355,7 +355,7 @@
             <p>Newly registered users</p>
             <span id="total_users_count"><?php echo $user_stats['register_7d'] ?></span>
           </div>
-          <?php if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() == ADMIN_GROUP_GODADMIN) { ?>
+          <?php if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() == ADMIN_GROUP_GODADMIN) { ?>
             <div class="quicklinks-container__stat-block">
               <!-- <p><?php echo Lang::t('_INACTIVE_USER', 'dashboard') ?></p> -->
               <p>Inactive users</p>
@@ -370,7 +370,7 @@
 
         <!-- <div class="yui-u">
             <ul class="link_list">
-              <?php if (\FormaLms\lib\FormaUser::getCurrentUser()->getUserLevelId() == ADMIN_GROUP_GODADMIN) { ?>
+              <?php if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() == ADMIN_GROUP_GODADMIN) { ?>
                 <li><?php echo Lang::t('_SUPERADMIN_USER', 'dashboard') . ': <b>' . $user_stats['superadmin'] . '</b>;'; ?></li>
                 <li><?php echo Lang::t('_ADMIN_USER', 'dashboard') . ': <b>' . $user_stats['admin'] . '</b>;'; ?></li>
               <?php } else { ?>

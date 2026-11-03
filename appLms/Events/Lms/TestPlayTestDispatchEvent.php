@@ -35,7 +35,7 @@ class TestPlayTestDispatchEvent extends Event
 
     protected $idParam;
     /**
-     * @var \FormaLms\lib\FormaUser
+     * @var \Tangerine365\lib\Tangerine365User
      */
     protected $user;
 
@@ -80,7 +80,7 @@ class TestPlayTestDispatchEvent extends Event
     }
 
     /**
-     * @return \FormaLms\lib\FormaUser
+     * @return \Tangerine365\lib\Tangerine365User
      */
     public function getUser()
     {

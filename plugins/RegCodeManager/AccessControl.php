@@ -9,7 +9,7 @@
 
 namespace Plugin\RegCodeManager;
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
 
 require_once _base_ . '/lib/lib.form.php';
 
@@ -46,7 +46,7 @@ class AccessControl
         $output = '';
         $regCode = isset($_POST['register']['regcodeman_regcode'])
             ? stripslashes($_POST['register']['regcodeman_regcode'])
-            : \FormaLms\lib\Get::req('regcode', DOTY_STRING, '');
+            : \Tangerine365\lib\Get::req('regcode', DOTY_STRING, '');
 
         $error = (isset($errors) && isset($errors['regcodeman_regcode']));
         $errorMessage = $errors['regcodeman_regcode']['msg'] ?? '';

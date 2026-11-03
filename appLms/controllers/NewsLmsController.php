@@ -11,8 +11,8 @@
  * License https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
  */
 
-defined('IN_FORMA') or exit('Direct access is forbidden.');
-require_once \FormaLms\lib\Forma::inc(_lib_ . '/Helpers/Filters/Course/FilterCourseManager.php');
+defined('IN_TANGERINE365') or exit('Direct access is forbidden.');
+require_once \Tangerine365\lib\Tangerine365::inc(_lib_ . '/Helpers/Filters/Course/FilterCourseManager.php');
 
 class NewsLmsController extends LmsController
 {
@@ -33,7 +33,7 @@ class NewsLmsController extends LmsController
             Notification::error('Sorry you are not allowed to access this page');
             Util::jump_to('index.php?r=lms/dashboard/show');
         }
-        $newsId = FormaLms\lib\Get::req('newsid', DOTY_INT, null);
+        $newsId = Tangerine365\lib\Get::req('newsid', DOTY_INT, null);
         if(empty($newsId)) {
             Util::jump_to('index.php?r=lms/dashboard/show');
         }

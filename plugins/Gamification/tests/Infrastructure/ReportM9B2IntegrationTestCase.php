@@ -24,9 +24,9 @@ use Plugin\Gamification\Support\GamificationReports;
  * Participation (named rows; anonymous totals behind the threshold of 5,
  * resistant to filters, search, sort, paging and every export format, fixed
  * at export start), Engagement (each column from its own source, Net XP,
- * Forma course completions) and tenant isolation including another tenant's
+ * Tangerine365 course completions) and tenant isolation including another tenant's
  * rows on the same learner id. learning_course has a tenant column here, as
- * on a Cloud Forma (the M9B1 suite covers the column-less Enterprise path).
+ * on a Cloud Tangerine365 (the M9B1 suite covers the column-less Enterprise path).
  */
 abstract class ReportM9B2IntegrationTestCase extends M7IntegrationTestCase
 {
@@ -103,7 +103,7 @@ abstract class ReportM9B2IntegrationTestCase extends M7IntegrationTestCase
         $zip->close();
         @unlink($xlsx);
         if (!class_exists('TCPDF')) {
-            require_once dirname(__DIR__, 4) . '/vendor/tecnickcom/tcpdf/tcpdf.php'; // Forma's bundled TCPDF
+            require_once dirname(__DIR__, 4) . '/vendor/tecnickcom/tcpdf/tcpdf.php'; // Tangerine365's bundled TCPDF
         }
         $pdf = self::pdfText(GamificationReportExporter::pdf(GamificationReports::run($p, $this->catalog($tenant), true), ['Report' => $p['report']]));
         return ['screen' => implode("\n", $screen), 'csv' => $csv, 'xlsx' => $sheet, 'pdf' => $pdf];
@@ -506,7 +506,7 @@ abstract class ReportM9B2IntegrationTestCase extends M7IntegrationTestCase
         foreach (['user_badges' => 'awarded_at', 'user_achievements' => 'unlocked_at'] as $table => $column) {
             self::sql('UPDATE ' . Db::table($table) . ' SET ' . $column . ' = ' . self::lit($march('08')) . ', revoked_at = ' . self::lit($march('09')) . ' WHERE user_id = ' . $u(6));
         }
-        // L7 / L8: Forma course completions (status 2 + date_complete, database clock), this tenant's courses.
+        // L7 / L8: Tangerine365 course completions (status 2 + date_complete, database clock), this tenant's courses.
         $clock = new DatabaseClock(self::db($t));
         $dbTime = static fn(string $local) => self::lit($clock->toDatabase(new \DateTimeImmutable($local))->format('Y-m-d H:i:s'));
         $courses = [];
@@ -530,7 +530,7 @@ abstract class ReportM9B2IntegrationTestCase extends M7IntegrationTestCase
         $this->assertSame([1, 1, 1, 0], [$get(4, 'challenges'), $get(4, 'quizzes'), $get(4, 'polls'), $get(4, 'badges')], 'L4: one each; the anonymous poll is not counted');
         $this->assertSame([0, 0, 0, 30], [$get(5, 'challenges'), $get(5, 'quizzes'), $get(5, 'courses'), $get(5, 'xp')], 'reward rows alone are XP, not domain activity');
         $this->assertSame([1, 1], [$get(6, 'badges'), $get(6, 'achievements')], 'revoked awards stay historical activity');
-        $this->assertSame([1, 1], [$get(7, 'courses'), $get(8, 'courses')], 'Forma completions in range, this tenant\'s courses, counted once, reward or not');
+        $this->assertSame([1, 1], [$get(7, 'courses'), $get(8, 'courses')], 'Tangerine365 completions in range, this tenant\'s courses, counted once, reward or not');
         $this->assertSame(0, $get(1, 'streak'), 'no qualifying activity (Streak Tracking S5)');
         $this->assertSame('2026-03-07 10:00:00', $get(4, 'last_activity'), 'the later anonymous answer (Mar 20) is never a learner\'s last activity');
         // Filters and sort.

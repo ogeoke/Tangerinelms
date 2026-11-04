@@ -11,7 +11,7 @@ use PHPUnit\Framework\TestCase;
  *
  * Enforced structurally: runtime code reaches the database only through
  * Db::current(), which asks SchemaGuard first; only the installer / guard
- * touch Forma's raw connection; the controllers check the guard before
+ * touch Tangerine365's raw connection; the controllers check the guard before
  * anything else reads data. (Behaviour of the guard itself:
  * SchemaUpgradeTestCase::testTheRuntimeGuardOnlyAcceptsAVerifiedSchemaOfThisVersion.)
  */
@@ -64,7 +64,7 @@ final class SchemaGuardArchitectureTest extends TestCase
     {
         $raw = ['src/Infrastructure/Db.php', 'src/Install/SchemaInstaller.php', 'src/Install/SchemaGuard.php'];
         foreach (self::sources() as $path => $code) {
-            $this->assertDoesNotMatchRegularExpression('/\bsql_(query|fetch_\w+|insert_id)\s*\(|\$GLOBALS\[.dbConn/', $code, "$path: no Forma query helpers");
+            $this->assertDoesNotMatchRegularExpression('/\bsql_(query|fetch_\w+|insert_id)\s*\(|\$GLOBALS\[.dbConn/', $code, "$path: no Tangerine365 query helpers");
             if (!in_array($path, $raw, true)) {
                 $this->assertStringNotContainsString('DbConn::getInstance', $code, "$path: no raw LMS connection");
             }

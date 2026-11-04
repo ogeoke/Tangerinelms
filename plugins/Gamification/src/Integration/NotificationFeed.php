@@ -9,7 +9,7 @@ use Plugin\Gamification\Services\SettingsService;
  * Reward notifications on every LMS learner page (not only the Gamification
  * area), without a core change.
  *
- * Event.php calls inject() from Forma's existing `lms.layout.selecting`
+ * Event.php calls inject() from Tangerine365's existing `lms.layout.selecting`
  * event. appLms/index.php fires it once per full learner page, from
  * LMSTemplateController::getInstance(), after the request's controller has
  * run and before Layout::render() writes the page; AJAX / JSON actions exit

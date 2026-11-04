@@ -125,6 +125,9 @@ final class TenantJoinArchitectureTest extends TestCase
                     if ($table === 'event_outbox') {
                         continue; // the outbox worker reads ACROSS tenants on purpose (asserted below)
                     }
+                    if ($rel === 'src/Repositories/RewardWorkerRepository.php') {
+                        continue; // the reward worker lists due work ACROSS tenants on purpose; rows run under their own scope (asserted below)
+                    }
                     if ($table === 'settings' && $rel === 'src/Repositories/StreakSummaryStateRepository.php' && $alias === 'st') {
                         continue; // the worker's streak-summary maintenance reads every tenant's marker on purpose (asserted below)
                     }
@@ -170,6 +173,9 @@ final class TenantJoinArchitectureTest extends TestCase
                 $this->assertStringContainsString($predicate, $code, $file . ': ' . $alias . ' is scoped in its WHERE');
             }
         }
+        $rewardWorker = (string)file_get_contents(self::root() . '/src/Repositories/RewardWorkerRepository.php');
+        preg_match_all('/\$(?:this->)?db->(\w+)\(/', $rewardWorker, $workerCalls);
+        $this->assertSame(['selectAcrossTenants'], array_values(array_unique($workerCalls[1])), 'the reward worker lists work only through selectAcrossTenants and writes nothing');
         $outbox = (string)file_get_contents(self::root() . '/src/Repositories/OutboxRepository.php');
         preg_match_all('/\$(?:this->)?db->(\w+)\(/', $outbox, $calls);
         $this->assertSame([], array_values(array_filter(array_unique($calls[1]), static fn(string $m): bool => in_array($m, ['select', 'selectOne', 'scalar', 'selectEach', 'selectForUpdate'], true))),

@@ -43,6 +43,19 @@ $card = static function (array $c, bool $hidden): void {
         </div>
         <h3 class="gmf-chl-card__title"><?= gmf_e($c['title']) ?></h3>
         <p class="gmf-chl-card__desc"><?= gmf_e($c['description']) ?></p>
+        <?php if (!empty($c['reward_gift'])): $g = $c['reward_gift']; ?>
+            <div class="gmf-chl-gift" style="display:flex;gap:12px;align-items:flex-start;margin:8px 0;padding:10px;border:1px solid var(--gmf-border,#d8dee4);border-radius:10px">
+                <?php if ($g['image']): ?><img src="<?= gmf_e($g['image']) ?>" alt="<?= gmf_e($g['name']) ?>" width="72" height="72" style="object-fit:cover;border-radius:8px" loading="lazy"><?php else: ?><i data-lucide="gift" aria-hidden="true"></i><?php endif; ?>
+                <div>
+                    <strong><i data-lucide="gift" aria-hidden="true"></i> Gift: <?= gmf_e($g['name']) ?></strong>
+                    <?php if ($g['description']): ?><p><?= gmf_e($g['description']) ?></p><?php endif; ?>
+                    <p><?= gmf_e($g['qualify']) ?> <?= gmf_e($g['rule']) ?></p>
+                    <?php if ($g['instructions']): ?><p><small>Collection / delivery: <?= gmf_e($g['instructions']) ?></small></p><?php endif; ?>
+                    <?php if ($g['status']): ?><p><span class="gmf-chip gmf-chip--dot"><?= gmf_e($g['status']) ?></span></p><?php endif; ?>
+                    <p><small>Earned in a challenge &mdash; it doesn't cost any points.</small></p>
+                </div>
+            </div>
+        <?php endif; ?>
         <?php if ($s === 'active'): ?>
             <div class="gmf-chl-card__progress">
                 <div class="gmf-chl-card__progress-row"><span><?= gmf_e($c['progress_label']) ?></span><strong><?= (int)$c['percent'] ?>%</strong></div>
@@ -96,7 +109,7 @@ $card = static function (array $c, bool $hidden): void {
                     } ?>
                 </ul>
             <?php else: ?>
-                <?php gmf_empty_state($empty[0], $empty[1], $empty[2]); ?>
+                <div class="gmf-card"><?php gmf_empty_state($empty[0], $empty[1], $empty[2]); ?></div>
             <?php endif; ?>
         </section>
     <?php endforeach; ?>

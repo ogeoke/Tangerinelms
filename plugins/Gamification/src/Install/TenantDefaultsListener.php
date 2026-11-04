@@ -7,7 +7,7 @@ use Plugin\Gamification\Infrastructure\TenantScope;
 use Plugin\Gamification\Repositories\DefaultsMarkerRepository;
 
 /**
- * Forma's core.tenant.created (TenantHelper::createTenant(), the admin UI and
+ * Tangerine365's core.tenant.created (TenantHelper::createTenant(), the admin UI and
  * the REST API) fires INSIDE core's tenant-creation transaction, right before
  * its commit. This listener only marks the new tenant's default
  * configuration as owed: one plain INSERT of its `_defaults_seed = pending`

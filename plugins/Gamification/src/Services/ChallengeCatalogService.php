@@ -10,6 +10,7 @@ use Plugin\Gamification\Infrastructure\Db;
 use Plugin\Gamification\Repositories\AuditLogRepository;
 use Plugin\Gamification\Repositories\BadgeRepository;
 use Plugin\Gamification\Repositories\ChallengeRepository;
+use Plugin\Gamification\Repositories\RewardRepository;
 use Plugin\Gamification\Rewards\RewardRequest;
 use Plugin\Gamification\Rules\ConditionEvaluator;
 
@@ -35,7 +36,7 @@ final class ChallengeCatalogService
     public const MAX_WINNERS = 100000;
 
     /** Builder fields that cannot change once a learner took part. */
-    public const LOCKED_AFTER_PARTICIPATION = ['type', 'trigger', 'conditions', 'target', 'opt_in', 'xp', 'badge', 'max_winners', 'eligibility', 'start_date'];
+    public const LOCKED_AFTER_PARTICIPATION = ['type', 'trigger', 'conditions', 'target', 'opt_in', 'xp', 'badge', 'gift', 'max_winners', 'eligibility', 'start_date'];
 
     private Db $db;
     private ChallengeRepository $challenges;
@@ -157,6 +158,19 @@ final class ChallengeCatalogService
                 $errors['badge'] = 'Choose an active badge from the list.';
             }
         }
+        $giftId = null;
+        $giftRaw = $text($in['gift'] ?? '') ?? '';
+        if ($giftRaw !== '') {
+            $giftId = preg_match('/^\d{1,10}$/', $giftRaw) ? (int)$giftRaw : null;
+            $gift = $giftId === null ? null : (new RewardRepository($this->db))->find($giftId);
+            if ($gift === null || $gift['archived_at'] !== null || !(int)$gift['is_active']) {
+                $errors['gift'] = 'Choose an active reward from the catalogue.';
+            }
+        }
+        $giftInstructions = $text($in['gift_instructions'] ?? '') ?? '';
+        if (mb_strlen($giftInstructions) > 500) {
+            $errors['gift_instructions'] = 'Use at most 500 characters.';
+        }
         $maxWinners = $whole($in['max_winners'] ?? null, 0, self::MAX_WINNERS);
         if ($maxWinners === null) {
             $errors['max_winners'] = 'Enter 0 for unlimited winners, or the number of winners.';
@@ -184,7 +198,7 @@ final class ChallengeCatalogService
         }
         return [
             'type' => $type, 'title' => $title, 'icon' => $icon, 'description' => $description, 'trigger' => $trigger,
-            'conditions' => $conditions, 'target' => $target, 'xp' => $xp, 'badge_id' => $badgeId, 'max_winners' => $maxWinners,
+            'conditions' => $conditions, 'target' => $target, 'xp' => $xp, 'badge_id' => $badgeId, 'gift_id' => $giftId, 'gift_instructions' => $giftId !== null && $giftInstructions !== '' ? $giftInstructions : null, 'max_winners' => $maxWinners,
             'eligibility' => $eligibility, 'opt_in' => $optIn, 'start_date' => $start, 'end_date' => $end,
         ];
     }
@@ -252,6 +266,8 @@ final class ChallengeCatalogService
                 return json_encode(array_map(static fn($c) => $c->toArray(), $v['conditions']));
             case 'badge':
                 return $v['badge_id'];
+            case 'gift':
+                return $v['gift_id'];
             default:
                 return $v[$f];
         }
@@ -268,6 +284,8 @@ final class ChallengeCatalogService
                 return $c['reward_xp'];
             case 'badge':
                 return $c['reward_badge_id'];
+            case 'gift':
+                return $c['reward_id'];
             case 'start_date':
                 return substr((string)$c['start_at'], 0, 10);
             default:
@@ -282,7 +300,7 @@ final class ChallengeCatalogService
 
     private static function storedShape(array $c): array
     {
-        return array_intersect_key($c, array_flip(['title', 'type', 'trigger', 'conditions', 'target', 'opt_in', 'max_winners', 'start_at', 'end_at', 'reward_xp', 'reward_badge_id', 'eligibility', 'status']));
+        return array_intersect_key($c, array_flip(['title', 'type', 'trigger', 'conditions', 'target', 'opt_in', 'max_winners', 'start_at', 'end_at', 'reward_xp', 'reward_badge_id', 'reward_id', 'eligibility', 'status']));
     }
 
     /** A list from an array or a JSON string (the builder posts JSON). */

@@ -8,7 +8,7 @@ use Plugin\Gamification\Events\EventRegistry;
 /**
  * M6 architecture invariants, checked on the source:
  *  - RuleEngine rewards only through RewardEngine (automatic requests with
- *    a deterministic IdempotencyKey) and knows nothing of HTTP or Forma;
+ *    a deterministic IdempotencyKey) and knows nothing of HTTP or Tangerine365;
  *  - no controller, admin handler or view runs rules or builds events;
  *  - the event vocabulary lives in EventRegistry alone;
  *  - rule / receipt / event-log SQL is always tenant scoped.
@@ -63,7 +63,7 @@ final class RuleArchitectureTest extends TestCase
             '/xp_ledger|user_state|XpLedgerRepository|UserStateRepository|UserStateService/i' => 'ledger / balance access',
             '/->(insert|update|execute|select|selectOne|selectForUpdate|scalar)\(/' => 'direct SQL',
             '/\$_(GET|POST|REQUEST|COOKIE|SERVER|FILES)\b|RequestGuard|RequestContext|\bGet::/' => 'HTTP input',
-            '/FormaLms|Events::|DbConn|sql_query/' => 'Forma classes',
+            '/Tangerine365Lms|Events::|DbConn|sql_query/' => 'Tangerine365 classes',
             '/manualAdjustment|manualAward/' => 'manual (admin) rewards',
         ];
         foreach ($forbidden as $pattern => $what) {
@@ -78,7 +78,7 @@ final class RuleArchitectureTest extends TestCase
     public function testEventsAndRulesDomainHaveNoIo(): void
     {
         foreach (self::files(['src/Events', 'src/Rules'], ['php']) as $path => $code) {
-            $this->assertDoesNotMatchRegularExpression('/Infrastructure\\\\Db;|->(insert|update|execute|select|scalar)\(|\$_(GET|POST|REQUEST|COOKIE|SERVER)\b|FormaLms|Services\\\\RewardEngine;|new RewardEngine/', $code, $path);
+            $this->assertDoesNotMatchRegularExpression('/Infrastructure\\\\Db;|->(insert|update|execute|select|scalar)\(|\$_(GET|POST|REQUEST|COOKIE|SERVER)\b|Tangerine365Lms|Services\\\\RewardEngine;|new RewardEngine/', $code, $path);
         }
     }
 
@@ -91,7 +91,7 @@ final class RuleArchitectureTest extends TestCase
         // event bridge (Phase 4A), which composes the request's pipeline.
         foreach (self::files(['src'], ['php']) as $path => $code) {
             // InlineDelivery (Phase 5B) composes the same pipeline for events the plugin queues itself (poll responses).
-            if (!in_array($path, ['src/Services/RuleEngine.php', 'src/Integration/Forma/FormaEventBridge.php', 'src/Integration/InlineDelivery.php'], true)) {
+            if (!in_array($path, ['src/Services/RuleEngine.php', 'src/Integration/Tangerine365/Tangerine365EventBridge.php', 'src/Integration/InlineDelivery.php'], true)) {
                 $this->assertStringNotContainsString('new RuleEngine', $code, $path);
                 $this->assertStringNotContainsString('RuleEngine::current', $code, $path);
             }
@@ -110,18 +110,18 @@ final class RuleArchitectureTest extends TestCase
             'src/Rewards/RewardRequest.php' => ['manual.adjustment'],
             'src/Rewards/IdempotencyKey.php' => ['manual.adjustment', 'course.completed'], // an example in a validation message
             // Each LMS adapter names exactly the events it emits (Phase 4A).
-            'src/Integration/Forma/LoginEventAdapter.php' => ['user.login'],
-            'src/Integration/Forma/CourseEnrollmentEventAdapter.php' => ['course.enrolled'],
-            'src/Integration/Forma/CourseCompletionEventAdapter.php' => ['course.completed'],
-            'src/Integration/Forma/LearningObjectCompletionEventAdapter.php' => ['lo.completed'],
-            'src/Integration/Forma/TestCompletionEventAdapter.php' => ['test.completed', 'test.passed'],
-            'src/Integration/Forma/CertificateEarnedEventAdapter.php' => ['certificate.earned'],
-            'src/Integration/Forma/CompetencyEarnedEventAdapter.php' => ['competency.earned'],
+            'src/Integration/Tangerine365/LoginEventAdapter.php' => ['user.login'],
+            'src/Integration/Tangerine365/CourseEnrollmentEventAdapter.php' => ['course.enrolled'],
+            'src/Integration/Tangerine365/CourseCompletionEventAdapter.php' => ['course.completed'],
+            'src/Integration/Tangerine365/LearningObjectCompletionEventAdapter.php' => ['lo.completed'],
+            'src/Integration/Tangerine365/TestCompletionEventAdapter.php' => ['test.completed', 'test.passed'],
+            'src/Integration/Tangerine365/CertificateEarnedEventAdapter.php' => ['certificate.earned'],
+            'src/Integration/Tangerine365/CompetencyEarnedEventAdapter.php' => ['competency.earned'],
             // The approved default configuration's rules and challenges (DefaultSeederTest validates every record through the catalog services).
             'src/Install/DefaultCatalogue.php' => ['user.login', 'course.completed', 'lo.completed', 'test.passed', 'certificate.earned', 'competency.earned'],
             // The registry events a challenge can count (ChallengeTypesTest checks each is a registry trigger).
             'src/Challenges/ChallengeTypes.php' => ['course.completed', 'course.enrolled', 'lo.completed', 'test.completed', 'test.passed', 'certificate.earned', 'competency.earned', 'user.login', 'poll.completed', 'quiz.completed', 'quiz.passed'],
-            // Historical completion protection: an lo.completed event's own LO counts while Forma has not written its first_complete.
+            // Historical completion protection: an lo.completed event's own LO counts while Tangerine365 has not written its first_complete.
             'src/Services/AchievementEvaluator.php' => ['lo.completed'],
             // The approved streak-qualifying events (StreakCategoryTest checks each is a registry event, and that polls never qualify).
             'src/Streaks/StreakCategory.php' => ['lo.completed', 'course.completed', 'test.completed', 'quiz.completed', 'user.login'],

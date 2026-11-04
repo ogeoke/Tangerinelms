@@ -342,7 +342,7 @@ if (!function_exists('gmf_preview_marker')) {
 if (!function_exists('gmf_query_url')) {
     /**
      * A page URL with its query: "index.php?r=<route>&k=v&...". The parameters
-     * are joined with a plain "&" whatever arg_separator.output says - Forma
+     * are joined with a plain "&" whatever arg_separator.output says - Tangerine365
      * sets it to "&amp;", which an escaped href would turn into "&amp;amp;"
      * (the browser then sends "amp;q"). The caller escapes the URL for HTML.
      */

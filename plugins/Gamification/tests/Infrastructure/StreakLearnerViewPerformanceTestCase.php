@@ -16,7 +16,7 @@ use Plugin\Gamification\Streaks\StreakCategory;
  * Cloud tenant beside an equally large neighbour (interleaved ids), every
  * learner with XP and GMF_PERF_DAYS consecutive qualifying days ending
  * today, plus one learner with three years of days. Measures, through a
- * counting proxy around Forma's driver: a leaderboard page and a deep page
+ * counting proxy around Tangerine365's driver: a leaderboard page and a deep page
  * with the pinned viewer (streaks on vs off), the Hub's mini leaderboard,
  * and the Hub streak view (typical and three-year learner).
  */

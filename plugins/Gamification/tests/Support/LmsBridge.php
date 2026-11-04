@@ -4,13 +4,13 @@ namespace Plugin\Gamification\Tests\Support;
 
 use Plugin\Gamification\Infrastructure\Db;
 use Plugin\Gamification\Infrastructure\TenantScope;
-use Plugin\Gamification\Integration\Forma\FormaEventBridge;
+use Plugin\Gamification\Integration\Tangerine365\Tangerine365EventBridge;
 use Plugin\Gamification\Integration\LmsEventDispatcher;
 use Plugin\Gamification\Integration\OutboxProcessor;
 use Plugin\Gamification\Services\RuleEngine;
 
 /**
- * The production FormaEventBridge pipeline (real adapters, real
+ * The production Tangerine365EventBridge pipeline (real adapters, real
  * LmsEventDispatcher, real event outbox and OutboxProcessor, real
  * RuleEngine / RewardEngine / BadgeService) on a test connection, with the
  * request-level collaborators observable: the tenant of the "request", the
@@ -18,7 +18,7 @@ use Plugin\Gamification\Services\RuleEngine;
  */
 final class LmsBridge
 {
-    public FormaEventBridge $bridge;
+    public Tangerine365EventBridge $bridge;
     public LmsEventDispatcher $dispatcher;
     /** @var list<string> */
     public array $log = [];
@@ -34,7 +34,7 @@ final class LmsBridge
     /**
      * @param callable|null $scope         the request's TenantScope resolver (default: $tenant)
      * @param callable|null $engines       Db -> RuleEngine (default: the real one, PHP default timezone)
-     * @param callable|null $clock         the application clock: when Forma raised the event (default: now)
+     * @param callable|null $clock         the application clock: when Tangerine365 raised the event (default: now)
      * @param callable|null $deliveryClock the outbox clock: queueing, leases, retries (default: now, UTC)
      * @param callable|null $actor         who raised the event, from server state (default: the production resolver - the system under the CLI)
      */
@@ -52,14 +52,14 @@ final class LmsBridge
         );
         $instances = [];
         $adapters = [];
-        foreach (FormaEventBridge::ADAPTERS as $event => $classes) {
+        foreach (Tangerine365EventBridge::ADAPTERS as $event => $classes) {
             foreach ($classes as $class) {
                 $adapters[$event][] = $instances[$class] ??= new $class();
             }
         }
         // The Tiga twin of the certificate event is mapped by the adapter but not registered in Event.php.
         $adapters['core.tiga.certificate_issued'] = $adapters['lms.certificate_user.assigned'];
-        $this->bridge = new FormaEventBridge($adapters, $this->dispatcher, $scope ?? static fn(): TenantScope => TenantScope::forTenant($tenant), $this->logger(), $clock, $actor);
+        $this->bridge = new Tangerine365EventBridge($adapters, $this->dispatcher, $scope ?? static fn(): TenantScope => TenantScope::forTenant($tenant), $this->logger(), $clock, $actor);
     }
 
     private function logger(): callable
@@ -69,10 +69,10 @@ final class LmsBridge
         };
     }
 
-    /** Delivers a Forma event as Forma would (Events::trigger arguments). */
-    public function deliver(string $formaEvent, array $args): self
+    /** Delivers a Tangerine365 event as Tangerine365 would (Events::trigger arguments). */
+    public function deliver(string $tangerine365Event, array $args): self
     {
-        $this->bridge->handle($formaEvent, self::decode($args));
+        $this->bridge->handle($tangerine365Event, self::decode($args));
         return $this;
     }
 
@@ -92,7 +92,7 @@ final class LmsBridge
     }
 
     /**
-     * Payload values that are objects in Forma, from JSON-friendly markers
+     * Payload values that are objects in Tangerine365, from JSON-friendly markers
      * (used by the concurrency worker): {"__user": id, "2fa": bool} and
      * {"__test": id}.
      */
@@ -125,7 +125,7 @@ final class FakeFormaUser
 
     public function getIdSt()
     {
-        return (string)$this->id; // Forma returns idst as a string
+        return (string)$this->id; // Tangerine365 returns idst as a string
     }
 
     public function isAnonymous(): bool

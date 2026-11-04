@@ -115,7 +115,7 @@ final class RulePresenter
         return $out;
     }
 
-    private static function conditionsText(Rule $rule): string
+    public static function conditionsText(Rule $rule): string
     {
         if ($rule->conditions === [] || !EventRegistry::has($rule->event)) {
             return '';
@@ -129,7 +129,7 @@ final class RulePresenter
         }, $rule->conditions));
     }
 
-    private static function frequencyText(Rule $rule): string
+    public static function frequencyText(Rule $rule): string
     {
         $text = RuleFrequency::DEFINITIONS[$rule->frequency]['label'] ?? $rule->frequency;
         if ($rule->maxPerLearner !== null) {

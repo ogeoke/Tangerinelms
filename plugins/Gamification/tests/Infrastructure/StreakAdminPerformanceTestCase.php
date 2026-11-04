@@ -17,7 +17,7 @@ use Plugin\Gamification\Support\GamificationReports;
  * tenant beside an equally large neighbour (interleaved ids): every learner
  * with XP, a cached streak summary (current, expired or none) and
  * GMF_PERF_DAYS day records. Measures, through a counting proxy around
- * Forma's driver: the three reports sorted by current streak (first and a
+ * Tangerine365's driver: the three reports sorted by current streak (first and a
  * deep page), their CSV exports, and the background rebuild after a
  * qualifying-activity change (StreakSummaryStatus::advance).
  */

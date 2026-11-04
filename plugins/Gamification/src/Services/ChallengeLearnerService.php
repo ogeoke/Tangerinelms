@@ -10,6 +10,8 @@ use Plugin\Gamification\Repositories\AuditLogRepository;
 use Plugin\Gamification\Repositories\BadgeRepository;
 use Plugin\Gamification\Repositories\ChallengeRepository;
 use Plugin\Gamification\Repositories\LearnerRepository;
+use Plugin\Gamification\Repositories\RedemptionRepository;
+use Plugin\Gamification\Repositories\RewardRepository;
 
 /**
  * The learner side of challenges (Phase 5A): the Challenges page view models
@@ -53,6 +55,39 @@ final class ChallengeLearnerService
         $this->timezone = $timezone ?? new \DateTimeZone(date_default_timezone_get());
     }
 
+    /** The learner the cards are built for (set by board() / join()); 0 = none. */
+    private int $viewer = 0;
+    /** @var array<int, array>|null active catalogue rewards by id */
+    private ?array $giftRewards = null;
+
+    /** The challenge's catalogue gift as the learner may see it: the live reward while it is offered, or the learner's own award snapshot. */
+    private function gift(array $c): ?array
+    {
+        if ($c['reward_id'] === null) {
+            return null;
+        }
+        $this->giftRewards ??= array_column(array_filter((new RewardRepository($this->db))->all(), static fn($r) => (int)$r['is_active']), null, 'id');
+        $award = $this->viewer > 0 ? (new RedemptionRepository($this->db))->awardFor($c['id'], $this->viewer) : null;
+        $r = $this->giftRewards[$c['reward_id']] ?? null;
+        if ($r === null && $award === null) {
+            return null;
+        }
+        $name = $award !== null ? $award['snap_name'] : $r['name'];
+        $image = $award !== null
+            ? RewardImageRoute::award('lms', (int)$award['id'], $award['snap_image_hash'], $award['snap_image_path'] !== null)
+            : RewardImageRoute::reward('lms', (int)$r['id'], $r['image_hash'], $r['image_path'] !== null);
+        return [
+            'name' => (string)$name,
+            'description' => (string)($award !== null ? $award['snap_description'] : $r['description']),
+            'image' => $image,
+            'instructions' => $award !== null ? (string)$award['snap_instructions'] : (trim((string)($c['gift_instructions'] ?? '')) !== '' ? (string)$c['gift_instructions'] : (string)$r['instructions']),
+            'rule' => $c['max_winners'] ? 'Only the first ' . number_format($c['max_winners']) . ' learner' . ($c['max_winners'] === 1 ? '' : 's') . ' to complete this challenge, while stock lasts.' : 'Every learner who completes this challenge, while stock lasts.',
+            'qualify' => 'You qualify by completing the challenge; joining or starting it is not enough.',
+            'status' => $award !== null ? RewardStatus::label((string)$award['status']) : null,
+            'status_key' => $award['status'] ?? null,
+        ];
+    }
+
     private function now(): string
     {
         return ChallengeState::local(($this->clock)(), $this->timezone);
@@ -61,6 +96,7 @@ final class ChallengeLearnerService
     /** @return array{sections: array{active: list<array>, upcoming: list<array>, completed: list<array>}, previewLimit: int} */
     public function board(int $userId): array
     {
+        $this->viewer = $userId;
         $now = $this->now();
         $mine = $this->challenges->participationOf($userId);
         $badges = array_column((new BadgeRepository($this->db))->all(), 'name', 'id');
@@ -107,6 +143,7 @@ final class ChallengeLearnerService
                 (new AuditLogRepository($this->db))->record('challenge.joined', 'challenge', (string)$challengeId, $userId, null, ['joined_at' => $now], null, $userId);
             }
         });
+        $this->viewer = $userId;
         $c = $this->challenges->find($challengeId);
         $badges = array_column((new BadgeRepository($this->db))->all(), 'name', 'id');
         return $this->card($c, $this->challenges->participant($challengeId, $userId), $now, $badges) ?? throw CatalogException::notFound('challenge');
@@ -195,6 +232,7 @@ final class ChallengeLearnerService
             'reward_xp' => $c['reward_xp'],
             'reward_label' => '+' . $this->terms->formatXp($c['reward_xp']),
             'reward_badge' => $c['reward_badge_id'] !== null ? ($badges[$c['reward_badge_id']] ?? null) : null,
+            'reward_gift' => $this->gift($c),
             'start_date' => $startDate,
             'end_date' => $endDate,
             'completed_at' => $p['completed_at'] ?? null,

@@ -1,6 +1,6 @@
 {
     "name": "plugin/gamification-tests",
-    "description": "Development-only test tooling for the LMS Gamification plugin. Not part of the plugin runtime or of Forma's dependency graph.",
+    "description": "Development-only test tooling for the LMS Gamification plugin. Not part of the plugin runtime or of Tangerine365's dependency graph.",
     "type": "project",
     "license": "GPL-2.0-or-later",
     "require-dev": {

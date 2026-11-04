@@ -49,7 +49,7 @@ echo "=== MySQL 8.0 (unit + schema + infrastructure)"
 GMF_TEST_MYSQL="host=127.0.0.1;port=23306;user=root;password=$PASS" php tests/vendor/bin/phpunit -c phpunit.xml.dist || status=1
 echo "=== MariaDB 10.11 (MySQL-driver suites)"
 GMF_TEST_MYSQL="host=127.0.0.1;port=23307;user=root;password=$PASS" php tests/vendor/bin/phpunit -c phpunit.xml.dist --filter 'Mysql[A-Za-z]*Test::' || status=1
-echo "=== SQL Server 2022 (MSSQL-driver suites, Forma Mssql driver over pdo_sqlsrv)"
+echo "=== SQL Server 2022 (MSSQL-driver suites, Tangerine365 Mssql driver over pdo_sqlsrv)"
 docker run --rm --network "$NET" -v "$REPO":/app -w /app/plugins/Gamification \
     -e GMF_TEST_MSSQL="host=gmf-test-mssql,1433;user=sa;password=$PASS" \
     "$MSSQL_PHP_IMAGE" php tests/vendor/bin/phpunit -c phpunit.xml.dist --filter 'Mssql[A-Za-z]*Test::' || status=1

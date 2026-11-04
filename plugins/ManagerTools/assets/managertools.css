@@ -11,9 +11,15 @@
 .mgt-chip { border: 1px solid rgba(16, 24, 40, .18); border-radius: 999px; padding: 4px 12px; font-size: .9rem; background: #fff; }
 .mgt-chip small { color: #667085; }
 .mgt-table-wrap { overflow-x: auto; }
-.mgt-table { width: 100%; border-collapse: collapse; font-size: .92rem; }
-.mgt-table th { text-align: left; font-weight: 600; color: #667085; padding: 8px 10px; border-bottom: 1px solid rgba(16, 24, 40, .08); white-space: nowrap; }
-.mgt-table td { padding: 10px; border-bottom: 1px solid rgba(16, 24, 40, .06); vertical-align: top; }
+.mgt-title { font-size: 1.05rem; margin: 18px 0 8px; }
+/* the same look as the other tables of the LMS screens (Talent Marketplace): bordered box, shaded small-caps heading, row highlight */
+.mgt-box { overflow-x: auto; background: var(--theme-surface, #fff); border: 1px solid var(--theme-border, #e5e7eb); border-radius: 8px; margin: 0 0 14px; }
+.mgt-table { width: 100%; border-collapse: collapse; margin: 0; }
+.mgt-table th, .mgt-table td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--theme-surface-muted, #f5f6f8); vertical-align: middle; font-size: 12.25px; color: var(--theme-text, #323338); }
+.mgt-table th { font-weight: 600; color: var(--theme-text-muted, #6b7280); background: var(--theme-surface-muted, #f5f6f8); font-size: 10.5px; text-transform: uppercase; letter-spacing: .03em; white-space: nowrap; }
+.mgt-table tbody tr:hover td { background: color-mix(in srgb, var(--color-primary, #43672b) 10%, var(--theme-surface, #fff)); }
+.mgt-table tbody tr:last-child td { border-bottom: 0; }
+.mgt-table .mgt-right { text-align: right; }
 .mgt-search { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
 .mgt-search input { flex: 1 1 240px; max-width: 420px; }
 .mgt-found { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 0; border-top: 1px solid rgba(16, 24, 40, .06); }

@@ -15,26 +15,25 @@ $messages = [
     <?php if (isset($messages[$msg])) { ?><div class="mgt-flash" role="status"><?php echo $e($messages[$msg]); ?></div><?php } ?>
     <p class="mgt-note"><?php echo $e(Text::t('A manager sees only the people assigned to them, in the learner area under "My team": the team skills, each person\'s page and the role match. You choose the people with the same selector used everywhere in the LMS: users, groups, the organization chart, roles and levels.')); ?></p>
 
-    <div class="mgt-card mgt-table-wrap">
-        <h3><?php echo $e(Text::t('Managers')); ?></h3>
-        <?php if (!$managers) { ?>
-            <p class="mgt-empty"><?php echo $e(Text::t('No manager yet. Add the first one below.')); ?></p>
-        <?php } else { ?>
+    <h3 class="mgt-title"><?php echo $e(Text::t('Managers')); ?></h3>
+    <?php if (!$managers) { ?>
+        <div class="mgt-card"><p class="mgt-empty"><?php echo $e(Text::t('No manager yet. Add the first one below.')); ?></p></div>
+    <?php } else { ?>
+        <div class="mgt-box">
             <table class="mgt-table">
-                <thead><tr><th><?php echo $e(Text::t('Manager')); ?></th><th><?php echo $e(Text::t('People in the team')); ?></th><th><?php echo $e(Text::t('Chosen')); ?></th><th></th></tr></thead>
+                <thead><tr><th><?php echo $e(Text::t('Manager')); ?></th><th><?php echo $e(Text::t('Users')); ?></th><th></th></tr></thead>
                 <tbody>
                 <?php foreach ($managers as $m) { ?>
                     <tr>
                         <td><strong><?php echo $e($m['name']); ?></strong><br><small><?php echo $e($m['userid']); ?></small></td>
                         <td><?php echo (int)$m['people']; ?></td>
-                        <td><?php echo $m['chosen'] ? $e(Text::t('{n} choices', ['{n}' => (int)$m['chosen']])) : $e(Text::t('Nothing yet')); ?></td>
-                        <td><a class="forma-button forma-button-v1" href="index.php?r=adm/managertools/team&amp;manager=<?php echo (int)$m['id']; ?>"><?php echo $e($canManage ? Text::t('Choose the team') : Text::t('See the team')); ?></a></td>
+                        <td class="mgt-right"><a class="forma-button forma-button-v1" href="index.php?r=adm/managertools/team&amp;manager=<?php echo (int)$m['id']; ?>"><?php echo $e($canManage ? Text::t('Manage users') : Text::t('View users')); ?></a></td>
                     </tr>
                 <?php } ?>
                 </tbody>
             </table>
-        <?php } ?>
-    </div>
+        </div>
+    <?php } ?>
 
     <?php if ($canManage) { ?>
         <div class="mgt-card">

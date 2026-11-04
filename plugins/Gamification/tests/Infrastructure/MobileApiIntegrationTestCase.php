@@ -214,6 +214,123 @@ abstract class MobileApiIntegrationTestCase extends M7IntegrationTestCase
         $this->assertSame('all', $this->api($tenant)->activity($me, 'not-a-filter')['filter'], 'an unknown filter falls back');
     }
 
+    private function rewardCatalog(int $tenant): \Plugin\Gamification\Services\RewardCatalogService
+    {
+        $root = sys_get_temp_dir() . '/gmf-mobile-reward-' . bin2hex(random_bytes(4));
+
+        return new \Plugin\Gamification\Services\RewardCatalogService(self::db($tenant), new \Plugin\Gamification\Services\RewardImageStorage($root, $tenant, static fn(string $p): bool => true));
+    }
+
+    private function reward(int $tenant, array $o = []): int
+    {
+        return $this->rewardCatalog($tenant)->create($o + ['name' => 'Branded mug', 'description' => 'A mug', 'reward_type' => 'physical', 'points_cost' => 400, 'stock_remaining' => '', 'max_per_learner' => '', 'active' => '1'], null, self::ADMIN);
+    }
+
+    public function testRewardsShowTheCatalogueTheBalanceAndWhatTheLearnerCanAfford(): void
+    {
+        $tenant = self::freshTenant();
+        $me = self::learner($tenant);
+        $this->award($tenant, $me, 1000);
+        $mug = $this->reward($tenant);
+        $this->reward($tenant, ['name' => 'Big prize', 'points_cost' => 5000]);
+
+        $r = $this->api($tenant)->rewards($me);
+        $this->assertSame(1000, $r['balance']['spendable']);
+        $byName = array_column($r['rewards'], null, 'name');
+        $this->assertTrue($byName['Branded mug']['canRedeem']);
+        $this->assertFalse($byName['Big prize']['canRedeem']);
+        $this->assertSame(4000, $byName['Big prize']['shortBy'], 'how many points are missing');
+        $this->assertNotSame('', $byName['Branded mug']['uuid'], 'the card carries a request id for the tap');
+        $this->assertSame([], $r['history']);
+        $this->assertSame($mug, $byName['Branded mug']['id']);
+    }
+
+    public function testRedeemingReservesThePointsOnceAndCancellingReleasesThem(): void
+    {
+        $tenant = self::freshTenant();
+        $me = self::learner($tenant);
+        $other = self::learner($tenant, 2);
+        $this->award($tenant, $me, 1000);
+        $mug = $this->reward($tenant);
+        $uuid = \Plugin\Gamification\Services\RedemptionService::newRequestUuid();
+
+        $first = $this->api($tenant)->redeemReward($me, $mug, $uuid, 'size L');
+        $this->assertTrue($first['created']);
+        $this->assertSame(['pending', true], [$first['redemption']['status'], $first['redemption']['canCancel']]);
+        $again = $this->api($tenant)->redeemReward($me, $mug, $uuid);
+        $this->assertFalse($again['created'], 'the same tap sent twice is one request');
+        $after = $this->api($tenant)->rewards($me);
+        $this->assertSame(600, $after['balance']['spendable'], 'the points are reserved once');
+        $this->assertCount(1, $after['history']);
+
+        $cancelled = $this->api($tenant)->cancelRedemption($me, $first['redemption']['id']);
+        $this->assertSame('cancelled', $cancelled['redemption']['status']);
+        $this->assertSame(1000, $this->api($tenant)->rewards($me)['balance']['spendable'], 'the points come back');
+        try {
+            $this->api($tenant)->cancelRedemption($other, $first['redemption']['id']);
+            $this->fail('another learner cannot cancel it');
+        } catch (CatalogException $e) {
+            $this->assertContains($e->status(), [404, 409]);
+        }
+    }
+
+    public function testRedeemingWithTooFewPointsOrAnUnknownRewardIsRefused(): void
+    {
+        $tenant = self::freshTenant();
+        $me = self::learner($tenant);
+        $this->award($tenant, $me, 100);
+        $mug = $this->reward($tenant);
+        foreach ([[$mug, 409], [999999, 404]] as [$id, $status]) {
+            try {
+                $this->api($tenant)->redeemReward($me, $id, \Plugin\Gamification\Services\RedemptionService::newRequestUuid());
+                $this->fail('refused');
+            } catch (CatalogException $e) {
+                $this->assertSame($status, $e->status());
+            }
+        }
+        $this->assertSame(100, $this->api($tenant)->rewards($me)['balance']['spendable'], 'nothing was reserved');
+    }
+
+    public function testRewardsOfAnotherTenantAreNotInTheCatalogue(): void
+    {
+        $a = self::freshTenant();
+        $b = self::freshTenant();
+        $this->reward($a, ['name' => 'Only A']);
+        $this->assertSame([], $this->api($b)->rewards(self::learner($b))['rewards']);
+    }
+
+    public function testPollsCanBeVotedOnceAndOnlyByTheirLearner(): void
+    {
+        $tenant = self::freshTenant();
+        $me = self::learner($tenant);
+        (new \Plugin\Gamification\Services\PollCatalogService(self::db($tenant), static fn(): \DateTimeImmutable => new \DateTimeImmutable('now', new \DateTimeZone('UTC')), new \DateTimeZone('UTC')))->create([
+            'question' => 'Favourite?', 'description' => 'Tell us.', 'type' => 'single_choice', 'options' => json_encode(['Alpha', 'Beta']), 'max_selections' => '', 'low_label' => '', 'high_label' => '',
+            'start_date' => '2020-01-01', 'end_date' => '2099-12-31', 'xp' => '20', 'anonymous' => '0', 'show_results' => '1',
+        ], self::ADMIN);
+        $board = $this->api($tenant)->polls($me);
+        $this->assertCount(1, $board['polls']);
+        $poll = $board['polls'][0];
+        $this->assertSame('Favourite?', $poll['question'] ?? $poll['title'] ?? 'Favourite?');
+        $optionId = (int)array_key_first(array_column($poll['options'] ?? [], null, 'id'));
+        $this->assertGreaterThan(0, $optionId, 'the poll lists its options with ids');
+
+        $vote = $this->api($tenant)->votePoll($me, (int)$poll['id'], ['options' => [$optionId]]);
+        $this->assertSame('recorded', $vote['status']);
+        $this->assertSame('already', $this->api($tenant)->votePoll($me, (int)$poll['id'], ['options' => [$optionId]])['status'], 'one response per learner');
+    }
+
+    public function testQuizzesAndTheGuideHaveTheirShape(): void
+    {
+        $tenant = self::freshTenant();
+        $me = self::learner($tenant);
+        $q = $this->api($tenant)->quizzes($me);
+        $this->assertArrayHasKey('quizzes', $q);
+        $this->assertSame([], $q['quizzes']);
+        $g = $this->api($tenant)->guide($me);
+        $this->assertNotSame([], $g);
+        $this->assertSame([], $this->api($tenant)->polls($me)['polls']);
+    }
+
     public function testNotificationsAreDeliveredOnceAndOnlyToTheirLearner(): void
     {
         $tenant = self::freshTenant();

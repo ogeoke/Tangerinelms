@@ -10,8 +10,15 @@ use Plugin\Gamification\Services\BadgeCatalogService;
 use Plugin\Gamification\Services\ChallengeLearnerService;
 use Plugin\Gamification\Services\LeaderboardService;
 use Plugin\Gamification\Services\LearnerCatalogService;
+use Plugin\Gamification\Services\LearnerRewardsService;
 use Plugin\Gamification\Services\LevelCatalogService;
 use Plugin\Gamification\Services\NotificationService;
+use Plugin\Gamification\Services\PollResponseService;
+use Plugin\Gamification\Services\QuizAttemptService;
+use Plugin\Gamification\Services\RedemptionService;
+use Plugin\Gamification\Services\RewardImageResponder;
+use Plugin\Gamification\Services\RewardImageStorage;
+use Plugin\Gamification\Services\RuleCatalogService;
 use Plugin\Gamification\Services\SettingsService;
 use Plugin\Gamification\Services\StreakService;
 use Plugin\Gamification\Services\TerminologyService;
@@ -180,6 +187,113 @@ final class MobileApi
         $toasts = (new NotificationService($this->db, $this->settings, $this->terms))->deliver($userId, null, $announce);
 
         return ['notifications' => $this->camel($toasts)];
+    }
+
+    // ---- Rewards, polls, quizzes and the guide (the same services as the learner pages) --------------------------
+
+    /** The points catalogue, the balance, the learner's redemptions with their status history, and the gifts won in challenges. */
+    public function rewards(int $userId): array
+    {
+        $service = $this->rewardService();
+        $catalogue = $service->catalogue($userId);
+
+        return $this->camel([
+            'balance' => $catalogue['balance'],
+            'rewards' => array_map(fn(array $r): array => $this->withImage($r), $catalogue['rewards']),
+            'summary' => $service->summary($userId),
+            'history' => array_map(fn(array $r): array => $this->withImage($r), $service->history($userId)),
+            'gifts' => array_map(fn(array $r): array => $this->withImage($r), $service->gifts($userId)),
+        ]);
+    }
+
+    /**
+     * Ask for a reward. $requestId is a UUID the app makes once per tap (the "uuid" of the reward card is one): sending the same request twice is one request.
+     *
+     * @throws \Plugin\Gamification\Catalog\CatalogException 404 / 409 (not enough points, out of stock, not eligible...) / 422
+     */
+    public function redeemReward(int $userId, int $rewardId, string $requestId, ?string $note = null): array
+    {
+        $result = (new RedemptionService($this->db))->submit($userId, $rewardId, $requestId, $note);
+
+        return $this->camel(['created' => (bool)$result['created'], 'redemption' => $this->redemptionOf($userId, (int)$result['redemption']['id'])]);
+    }
+
+    /** Cancel the learner's own pending request; the points are released. */
+    public function cancelRedemption(int $userId, int $redemptionId): array
+    {
+        (new RedemptionService($this->db))->cancelOwn($userId, $redemptionId);
+
+        return $this->camel(['redemption' => $this->redemptionOf($userId, $redemptionId)]);
+    }
+
+    /** "How it works": points, badges, levels and rewards from the site's own configuration. */
+    public function guide(int $userId): array
+    {
+        return $this->camel($this->rewardService()->guide($userId, $this->catalog(), $this->badgeCatalog, new RuleCatalogService($this->db)));
+    }
+
+    public function polls(int $userId): array
+    {
+        return $this->camel($this->pollService()->board($userId));
+    }
+
+    /**
+     * Vote in a poll: $answer has "options" (the chosen option ids, for choice polls) or "rating" (rating polls). One response per learner; answering again
+     * leaves the first one standing ("already").
+     *
+     * @throws \Plugin\Gamification\Catalog\CatalogException 404 / 409 / 422
+     */
+    public function votePoll(int $userId, int $pollId, array $answer): array
+    {
+        $result = $this->pollService()->respond($pollId, $userId, ['options' => $answer['options'] ?? null, 'rating' => $answer['rating'] ?? null]);
+
+        return $this->camel(['status' => $result['status'], 'poll' => $result['card']]);
+    }
+
+    /** The learner's quizzes with their state, best score and attempts left. (Taking a quiz in the app is not in this API yet.) */
+    public function quizzes(int $userId): array
+    {
+        return $this->camel((new QuizAttemptService($this->db, $this->terms))->board($userId));
+    }
+
+    /** What the protected reward image route sends for this learner: ['status', 'headers', 'file']. $query has reward, redemption or award = the id. */
+    public function rewardImage(int $userId, array $query, ?string $ifNoneMatch = null): array
+    {
+        $responder = new RewardImageResponder($this->db, RewardImageStorage::forTenant($this->db->scope()->tenantId()));
+
+        return $responder->resolve('lms', $userId, $query, $ifNoneMatch);
+    }
+
+    private function rewardService(): LearnerRewardsService
+    {
+        return new LearnerRewardsService($this->db, $this->terms);
+    }
+
+    private function pollService(): PollResponseService
+    {
+        return new PollResponseService($this->db, $this->terms);
+    }
+
+    /** One of the learner's redemptions in the shape of rewards()['history']. */
+    private function redemptionOf(int $userId, int $id): array
+    {
+        foreach ($this->rewardService()->history($userId) as $row) {
+            if ((int)$row['id'] === $id) {
+                return $this->withImage($row);
+            }
+        }
+
+        return [];
+    }
+
+    /** The web address of a reward picture (a session route) becomes the API address, absolute. */
+    private function withImage(array $row): array
+    {
+        if (!empty($row['image'])) {
+            $row['image'] = $this->absolute((string)preg_replace('#^index\.php\?r=lms/gamification/rewardimage&#', '/api/gamification/rewardImage?', (string)$row['image']));
+        }
+
+        return $row;
     }
 
     // ----------------------------------------------------------------------------------------------------------------

@@ -22,7 +22,7 @@ and on a problem `{ "success": false, "message": "..." }` with the HTTP status b
 | 403 | Gamification is switched off for this site/tenant, or the user has no "view" permission on it |
 | 404 | the Gamification plugin is not active on this site; or the challenge does not exist (join) |
 | 405 | a write endpoint called with GET |
-| 409 | the challenge cannot be joined now (not started, ended, full, automatic, or not open to this learner); the message says why |
+| 409 | the action is refused now: a challenge not started, ended, full or not open to this learner; a reward the learner cannot have (not enough points, out of stock, not eligible); the message says why |
 | 422 | a required value is missing |
 | 503 | the Gamification tables are not installed yet |
 
@@ -40,6 +40,14 @@ The site's own words are used (the "XP" name is a setting): read `terminology` f
 | `GET /api/gamification/standings?period=&q=&page=` | `period` (`all`, `month`, `week`; empty = the site's default), `q` = a name search, `page`. Answer: `period`, `periods`, `visibility`, `rows` (`rank`, `name`, `initials`, `level`, `xp`, `xpLabel`, `badgeCount`, `streak`, `streakLabel`, `isYou`), `you` (the caller's own row when it is not on this page, else null), `total`, `page`, `pages`. Names may be anonymised by the site's setting |
 | `GET /api/gamification/activity?filter=&q=&limit=` | The learner's own history. `filter` = a key of `filters` (`all`, `xp`, `badges`, `achievements`, `levels`, `challenges`, `quizzes`, `polls`; anything else = `all`), `q` search, `limit` = rows to load (a multiple of 10: raise it for "load more"; `nextLimit` is null when there is nothing more). `items` have `id`, `type`, `icon`, `tone`, `title`, `detail`, `xpLabel`, `xpNegative`, `iso`, `dateLabel`, `timeLabel` |
 | `POST /api/gamification/notifications` | The celebrations waiting for the learner (XP earned, level up, badge...): `notifications` with `id`, `type`, `title`, `message`, `icon`. **Each call claims what it returns**: an item is delivered once, so call it when the app opens or comes to the front, and show what comes back |
+| `GET /api/gamification/rewards` | The points catalogue and what the learner has asked for: `balance` (`spendable`, `label`...), `rewards` (cards: `id`, `name`, `description`, `type`, `typeLabel`, `points`, `pointsLabel`, `image` (a picture address of this API: send the token header to load it), `instructions`, `stockLeft`, `stockLabel`, `minLevel`, `from`, `until`, `limit`, `canRedeem`, `state`, `reason` (why not, in words), `shortBy` (points missing), `afterLabel`, `confirmNote`, `uuid`), `summary` (`available`, `reserved`, `spent`, `earned`), `history` (the learner's requests with `status`, `statusLabel`, `statusHelp`, `pointsState`, `canCancel`, `timeline`), `gifts` (rewards won in challenges) |
+| `POST /api/gamification/redeemReward` | Body `id` = the reward, `requestId` = a UUID the app makes for this tap (the reward card's `uuid` can be used), optional `note`. The points are reserved until an administrator decides. Sending the same `requestId` again is the same request (`created: false`). Answer: `created`, `redemption`. 409 with the reason when the learner cannot (not enough points, out of stock, not eligible) |
+| `POST /api/gamification/cancelRedemption` | Body `id` = the request. Only the learner's own pending request; the points come back. Answer: `redemption` |
+| `GET /api/gamification/rewardImage?reward=ID` (or `redemption=ID`, `award=ID`) | The picture itself (PNG, JPEG or WebP), for this learner only; supports `If-None-Match`. The `image` fields above point here |
+| `GET /api/gamification/guide` | "How it works": points, badges, levels and rewards as configured on the site |
+| `GET /api/gamification/polls` | `polls`: the learner's polls with their options, state and own answer |
+| `POST /api/gamification/votePoll` | Body `id` = the poll and `options` (a list of option ids) or `rating`. One response per learner: a second vote answers `status: "already"`. Answer: `status` (`recorded` or `already`), `poll` (the updated card) |
+| `GET /api/gamification/quizzes` | `quizzes`: the learner's quizzes with state, best score and attempts left. Taking a quiz in the app is not in the API yet |
 
 The older `GET /api/gamification/leaderboard` (built on the Tiga plugin) is unchanged for the app versions that already use it. New app work should use `standings`.
 
@@ -48,4 +56,4 @@ The older `GET /api/gamification/leaderboard` (built on the Tiga plugin) is unch
 - Keys are camelCase. Dates are `YYYY-MM-DD` or ISO 8601; `*Label` fields are text ready to show, in the site's language settings.
 - `rank`, `streak`, `featuredChallenge` and `resumeChallenge` can be null: draw nothing for them.
 - Do not compute levels, progress or ranks in the app: show what the API says. The LMS is the only place that awards XP and badges.
-- Polls and quizzes of the Gamification plugin are not in this API yet.
+- Taking a quiz (start, answer, submit) is not in this API yet: it needs the quiz run to be kept on the server between calls.

@@ -169,7 +169,7 @@ class Gamification_API extends API
      */
     private function gate()
     {
-        $currentUser = FormaUser::getCurrentUser();
+        $currentUser = Tangerine365User::getCurrentUser();
         if ($currentUser->isAnonymous()) {
             http_response_code(401);
 
@@ -293,6 +293,133 @@ class Gamification_API extends API
         return $this->serve(static function (int $userId, $api) use ($filter, $search, $limit) {
             return $api->activity($userId, $filter === '' ? 'all' : $filter, $search, $limit);
         }, 'Activity fetched successfully');
+    }
+
+    public function rewards($params)
+    {
+        return $this->serve(static function (int $userId, $api) {
+            return $api->rewards($userId);
+        }, 'Rewards fetched successfully');
+    }
+
+    private function mustPost(string $what)
+    {
+        if (strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET')) !== 'POST') {
+            http_response_code(405);
+
+            return ['success' => false, 'message' => 'Use POST to ' . $what . '.'];
+        }
+
+        return null;
+    }
+
+    public function redeemReward($params)
+    {
+        if (($refused = $this->mustPost('ask for a reward')) !== null) {
+            return $refused;
+        }
+        $id = (int) ($params['id'] ?? 0);
+        $requestId = (string) ($params['requestId'] ?? '');
+        if ($id < 1 || $requestId === '') {
+            http_response_code(422);
+
+            return ['success' => false, 'message' => 'id (the reward) and requestId (a UUID made by the app for this tap) are required.'];
+        }
+        $note = isset($params['note']) ? (string) $params['note'] : null;
+
+        return $this->serve(static function (int $userId, $api) use ($id, $requestId, $note) {
+            return $api->redeemReward($userId, $id, $requestId, $note);
+        }, 'Reward requested');
+    }
+
+    public function cancelRedemption($params)
+    {
+        if (($refused = $this->mustPost('cancel a request')) !== null) {
+            return $refused;
+        }
+        $id = (int) ($params['id'] ?? 0);
+        if ($id < 1) {
+            http_response_code(422);
+
+            return ['success' => false, 'message' => 'The request id is missing.'];
+        }
+
+        return $this->serve(static function (int $userId, $api) use ($id) {
+            return $api->cancelRedemption($userId, $id);
+        }, 'Request cancelled');
+    }
+
+    /** The picture of a reward, a redemption or a gift of this learner (the app sends its token header, as for every call). */
+    public function rewardImage($params)
+    {
+        $userId = $this->gate();
+        if (!is_int($userId)) {
+            return $userId;
+        }
+        try {
+            $query = [];
+            foreach (['reward', 'redemption', 'award'] as $key) {
+                if (isset($params[$key])) {
+                    $query[$key] = $params[$key];
+                }
+            }
+            $answer = $this->mobile()->rewardImage($userId, $query, $_SERVER['HTTP_IF_NONE_MATCH'] ?? null);
+        } catch (\Throwable $e) {
+            error_log('[Gamification API] ' . get_class($e) . ': ' . $e->getMessage());
+            http_response_code(500);
+
+            return ['success' => false, 'message' => 'An unexpected error occurred. Please try again later.'];
+        }
+        while (ob_get_level() > 0) {
+            ob_end_clean();
+        }
+        http_response_code($answer['status']);
+        foreach ($answer['headers'] as $name => $value) {
+            header($name . ': ' . $value);
+        }
+        if ($answer['file'] !== null) {
+            readfile($answer['file']);
+        }
+        exit;
+    }
+
+    public function guide($params)
+    {
+        return $this->serve(static function (int $userId, $api) {
+            return $api->guide($userId);
+        }, 'Guide fetched successfully');
+    }
+
+    public function polls($params)
+    {
+        return $this->serve(static function (int $userId, $api) {
+            return $api->polls($userId);
+        }, 'Polls fetched successfully');
+    }
+
+    public function votePoll($params)
+    {
+        if (($refused = $this->mustPost('vote')) !== null) {
+            return $refused;
+        }
+        $id = (int) ($params['id'] ?? 0);
+        if ($id < 1) {
+            http_response_code(422);
+
+            return ['success' => false, 'message' => 'The poll id is missing.'];
+        }
+        $answer = ['options' => $params['options'] ?? null, 'rating' => $params['rating'] ?? null];
+
+        return $this->serve(static function (int $userId, $api) use ($id, $answer) {
+            return $api->votePoll($userId, $id, $answer);
+        }, 'Vote recorded');
+    }
+
+    public function quizzes($params)
+    {
+        return $this->serve(static function (int $userId, $api) {
+            return $api->quizzes($userId);
+        }, 'Quizzes fetched successfully');
     }
 
     public function notifications($params)

@@ -169,6 +169,19 @@ class Gamification_API extends API
      */
     private function gate()
     {
+        try {
+            return $this->checkAccess();
+        } catch (\Throwable $e) {
+            error_log('[Gamification API] access check: ' . get_class($e) . ': ' . $e->getMessage() . ' at ' . $e->getFile() . ':' . $e->getLine());
+            http_response_code(500);
+
+            return ['success' => false, 'message' => 'An unexpected error occurred. Please try again later.'];
+        }
+    }
+
+    /** @return int|array */
+    private function checkAccess()
+    {
         $currentUser = Tangerine365User::getCurrentUser();
         if ($currentUser->isAnonymous()) {
             http_response_code(401);
@@ -191,6 +204,8 @@ class Gamification_API extends API
         } catch (\Plugin\Gamification\Infrastructure\TenantScopeException $e) {
             $enabled = false;
         }
+        // the REST bootstrap does not load the LMS permission helpers (as in api.course.php and api.knowledge-ai.php)
+        require_once _lms_ . '/lib/lib.permission.php';
         if (!$enabled || !checkPerm('view', true, 'gamification', true)) {
             http_response_code(403);
 

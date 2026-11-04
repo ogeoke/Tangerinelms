@@ -331,6 +331,149 @@ abstract class MobileApiIntegrationTestCase extends M7IntegrationTestCase
         $this->assertSame([], $this->api($tenant)->polls($me)['polls']);
     }
 
+    private const RUN_KEY = 'test-run-key-0123456789';
+
+    private function quizApi(int $tenant, string $key = self::RUN_KEY): MobileApi
+    {
+        $badges = new BadgeCatalogService(self::db($tenant), new BadgeArtworkStorage(sys_get_temp_dir(), $tenant, static fn() => true));
+
+        return new MobileApi(self::db($tenant), self::SITE, $badges, '/files', $key, static function ($db, array $ids): void {
+        });
+    }
+
+    private function mobileQuiz(int $tenant, array $o = []): int
+    {
+        $questions = [
+            ['prompt' => 'First question?', 'options' => ['One', 'Two', 'Three'], 'correct' => 0],
+            ['prompt' => 'Second question?', 'options' => ['Yes', 'No'], 'correct' => 1],
+        ];
+
+        return (new \Plugin\Gamification\Services\QuizCatalogService(self::db($tenant), static fn(): \DateTimeImmutable => new \DateTimeImmutable('now', new \DateTimeZone('UTC')), new \DateTimeZone('UTC')))->create($o + [
+            'title' => 'Basics', 'description' => 'Two questions.', 'questions' => json_encode($questions), 'pass_score' => '60', 'attempts_allowed' => '2', 'time_unit' => 'min', 'time_limit' => '5',
+            'xp_reward' => '50', 'perfect_bonus' => '20', 'start_date' => '2020-01-01', 'end_date' => '2099-12-31', 'badge' => '', 'leaderboard' => '1',
+        ], self::ADMIN);
+    }
+
+    /** question id => the right option id (read with the key: test only) */
+    private function rightAnswers(int $tenant, int $quiz, bool $right = true): array
+    {
+        $out = [];
+        foreach ((new \Plugin\Gamification\Repositories\QuizRepository(self::db($tenant)))->questions($quiz, true) as $q) {
+            foreach ($q['options'] as $o) {
+                if ((bool)$o['is_correct'] === $right) {
+                    $out[$q['id']] = $o['id'];
+                    break;
+                }
+            }
+        }
+
+        return $out;
+    }
+
+    public function testAQuizIsStartedWithoutTheKeyAndSubmittedOnce(): void
+    {
+        $tenant = self::freshTenant();
+        $me = self::learner($tenant);
+        $quiz = $this->mobileQuiz($tenant);
+
+        $started = $this->quizApi($tenant)->quizStart($me, $quiz);
+        $this->assertNotSame('', $started['runToken']);
+        $this->assertCount(2, $started['quiz']['questions']);
+        $this->assertStringNotContainsString('is_correct', json_encode($started), 'the answer key never leaves the server');
+        $this->assertStringNotContainsString('isCorrect', json_encode($started));
+
+        $done = $this->quizApi($tenant)->quizSubmit($me, $quiz, $started['runToken'], $this->rightAnswers($tenant, $quiz));
+        $this->assertSame('recorded', $done['status']);
+        $this->assertSame([2, 2, 100, true], [(int)$done['result']['score'], (int)$done['result']['maxScore'], (int)$done['result']['pct'], $done['result']['passed']]);
+        $again = $this->quizApi($tenant)->quizSubmit($me, $quiz, $started['runToken'], $this->rightAnswers($tenant, $quiz, false));
+        $this->assertSame('already', $again['status'], 'the same attempt submitted twice: the first result stands');
+        $this->assertSame(100, (int)$again['result']['pct']);
+    }
+
+    public function testAChangedOrBorrowedRunTokenIsRefused(): void
+    {
+        $tenant = self::freshTenant();
+        $me = self::learner($tenant);
+        $other = self::learner($tenant, 2);
+        $quiz = $this->mobileQuiz($tenant);
+        $otherQuiz = $this->mobileQuiz($tenant, ['title' => 'Other']);
+        $token = $this->quizApi($tenant)->quizStart($me, $quiz)['runToken'];
+        [$body, $sig] = explode('.', $token);
+        $forged = rtrim(strtr(base64_encode(str_replace('"attempt":1', '"attempt":2', (string)base64_decode(strtr($body, '-_', '+/')))), '+/', '-_'), '=') . '.' . $sig;
+        $answers = $this->rightAnswers($tenant, $quiz);
+
+        foreach ([
+            'a token that was changed' => [$me, $quiz, $forged],
+            'no token' => [$me, $quiz, ''],
+            'garbage' => [$me, $quiz, 'abc.def'],
+            "another learner's token" => [$other, $quiz, $token],
+            'the token of another quiz' => [$me, $otherQuiz, $token],
+        ] as $why => [$user, $id, $t]) {
+            try {
+                $this->quizApi($tenant)->quizSubmit($user, $id, $t, $answers);
+                $this->fail($why . ' must be refused');
+            } catch (CatalogException $e) {
+                $this->assertContains($e->status(), [404, 409], $why);
+            }
+        }
+        // a token made with another secret (another site) is refused too
+        try {
+            $this->quizApi($tenant, 'another-sites-key')->quizSubmit($me, $quiz, $token, $answers);
+            $this->fail('a token of another site must be refused');
+        } catch (CatalogException $e) {
+            $this->assertSame(409, $e->status());
+        }
+        $this->assertSame('recorded', $this->quizApi($tenant)->quizSubmit($me, $quiz, $token, $answers)['status'], 'the real token still works');
+    }
+
+    public function testARunWhoseTimeIsUpIsRefusedAndAttemptsRunOut(): void
+    {
+        $tenant = self::freshTenant();
+        $me = self::learner($tenant);
+        $quiz = $this->mobileQuiz($tenant, ['attempts_allowed' => '1']);
+        $token = $this->quizApi($tenant)->quizStart($me, $quiz)['runToken'];
+        [$body] = explode('.', $token);
+        $run = json_decode((string)base64_decode(strtr($body, '-_', '+/')), true);
+        $run['started_at'] -= 3600; // started an hour ago: the 5 minute limit is long gone
+        $old = rtrim(strtr(base64_encode(json_encode($run)), '+/', '-_'), '=');
+        $sealed = $old . '.' . hash_hmac('sha256', 'gamification-quiz-run|' . $old, self::RUN_KEY);
+        try {
+            $this->quizApi($tenant)->quizSubmit($me, $quiz, $sealed, $this->rightAnswers($tenant, $quiz));
+            $this->fail('expired');
+        } catch (CatalogException $e) {
+            $this->assertSame(\Plugin\Gamification\Services\QuizAttemptService::EXPIRED, $e->getMessage());
+            $this->assertSame(409, $e->status());
+        }
+        // nothing was used by the expired run or the start: the one attempt is still there
+        $this->assertSame('recorded', $this->quizApi($tenant)->quizSubmit($me, $quiz, $token, $this->rightAnswers($tenant, $quiz))['status']);
+        try {
+            $this->quizApi($tenant)->quizStart($me, $quiz);
+            $this->fail('no attempt left');
+        } catch (CatalogException $e) {
+            $this->assertSame(409, $e->status());
+        }
+    }
+
+    public function testQuizzesCannotBeStartedWithoutTheServerSecretOrForAnUnknownQuiz(): void
+    {
+        $tenant = self::freshTenant();
+        $me = self::learner($tenant);
+        $quiz = $this->mobileQuiz($tenant);
+        try {
+            $this->quizApi($tenant, '')->quizStart($me, $quiz);
+            $this->fail('no secret, no quiz');
+        } catch (CatalogException $e) {
+            $this->assertSame(409, $e->status());
+        }
+        try {
+            $this->quizApi($tenant)->quizStart($me, 999999);
+            $this->fail('unknown');
+        } catch (CatalogException $e) {
+            $this->assertSame(404, $e->status());
+        }
+        $this->assertCount(1, $this->quizApi($tenant)->quizzes($me)['quizzes'], 'the list shows the quiz');
+    }
+
     public function testNotificationsAreDeliveredOnceAndOnlyToTheirLearner(): void
     {
         $tenant = self::freshTenant();

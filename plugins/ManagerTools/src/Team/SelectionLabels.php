@@ -15,11 +15,11 @@ class SelectionLabels extends SqlRepository
 
     /**
      * @param int[] $idsts
-     * @return array ['user' => [['idst' => int, 'label' => string, 'note' => string]], 'group' => [...], 'org' => [...], 'role' => [...], 'level' => [...]]
+     * @return array ['otherCompany' => int (chosen people of another company: not counted, not named), 'user' => [['idst' => int, 'label' => string, 'note' => string]], 'group' => [...], 'org' => [...], 'role' => [...], 'level' => [...]]
      */
     public function describe(array $idsts): array
     {
-        $out = ['user' => [], 'group' => [], 'org' => [], 'role' => [], 'level' => []];
+        $out = ['user' => [], 'group' => [], 'org' => [], 'role' => [], 'level' => [], 'otherCompany' => 0];
         $ids = array_values(array_unique(array_filter(array_map('intval', $idsts), static function (int $v): bool {
             return $v > 0;
         })));
@@ -29,10 +29,20 @@ class SelectionLabels extends SqlRepository
         $in = implode(',', $ids);
         $lang = $this->language();
 
-        foreach ($this->rows('SELECT idst, userid, firstname, lastname FROM core_user WHERE idst IN (' . $in . ')' . TenantScope::lmsAnd('core_user')) as $r) {
+        $owned = [];
+        foreach ($this->rows('SELECT idst, userid, firstname, lastname, valid FROM core_user WHERE idst IN (' . $in . ')' . TenantScope::lmsAnd('core_user')) as $r) {
             $name = trim($r['firstname'] . ' ' . $r['lastname']);
-            $out['user'][] = ['idst' => (int)$r['idst'], 'label' => $name !== '' ? $name : ltrim((string)$r['userid'], '/'), 'note' => ''];
+            $owned[(int)$r['idst']] = true;
+            $out['user'][] = ['idst' => (int)$r['idst'], 'label' => $name !== '' ? $name : ltrim((string)$r['userid'], '/'), 'note' => (int)$r['valid'] === 1 ? '' : 'inactive, not in the team'];
         }
+        // people of another company are chosen but never counted: only their number is shown, never their names
+        $other = 0;
+        foreach ($this->rows('SELECT idst FROM core_user WHERE idst IN (' . $in . ')') as $r) {
+            if (!isset($owned[(int)$r['idst']])) {
+                ++$other;
+            }
+        }
+        $out['otherCompany'] = $other;
 
         // an organization node can be chosen alone (idst_oc) or with everything below it (idst_ocd)
         $nodes = [];
@@ -79,7 +89,8 @@ class SelectionLabels extends SqlRepository
                 $out['group'][] = ['idst' => $idst, 'label' => ltrim($groupId, '/'), 'note' => ''];
             }
         }
-        foreach ($out as $kind => $list) {
+        foreach (['user', 'group', 'org', 'role', 'level'] as $kind) {
+            $list = $out[$kind];
             usort($list, static function (array $a, array $b): int {
                 return strcasecmp($a['label'], $b['label']);
             });

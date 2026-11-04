@@ -42,6 +42,14 @@ class Plugin extends \FormaPlugin
         parent::addRequest('alms', 'coursereco', 'CourserecoAlmsController', 'CourserecoAlms');
     }
 
+    public static function update($pluginName = null, $pluginVersion = null)
+    {
+        // the table change of 1.1 is in db/mysqli/update.sql, which the Plugin manager imports before this runs
+        parent::addRequest('alms', 'coursereco', 'CourserecoAlmsController', 'CourserecoAlms');
+
+        return true;
+    }
+
     public static function deactivate()
     {
         // Code to handle plugin deactivation

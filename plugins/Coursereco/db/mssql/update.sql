@@ -1,0 +1,1 @@
+-- nothing to change on SQL Server: install.sql already names the column recommender_id

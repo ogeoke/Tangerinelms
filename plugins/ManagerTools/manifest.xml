@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plugin_manifest>
+    <title>Manager Tools</title>
+    <author>Zercom Systems</author>
+    <name>ManagerTools</name>
+    <version>1.0.0</version>
+    <description>Helps managers decide about their people: which skills the team has against what each role needs, who needs development, and who could take on another role. A manager sees only the people assigned to them (users, groups, organization chart, roles, levels), and can recommend a course for a gap.</description>
+    <category>knowledge</category>
+    <icon>users</icon>
+    <dependencies>
+        <dependency>
+            <name>TalentMarketplace</name>
+            <version>1.1.0</version>
+            <required>true</required>
+        </dependency>
+    </dependencies>
+</plugin_manifest>

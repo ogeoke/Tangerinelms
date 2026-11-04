@@ -163,6 +163,11 @@ return [
             'className' => 'TigaQuizModule',
             'returnType' => 'redirect'
             ],
+        'managerteam' => [
+            'includes' => _plugins_ . '/ManagerTools/src/Team/ManagerTeamAccessModel.php',
+            'className' => 'ManagerTeamAccessModel',
+            'returnType' => 'redirect'
+            ],
     ],
     "use_filter" => [
         "organization" => "course",

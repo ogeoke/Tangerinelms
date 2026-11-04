@@ -41,11 +41,19 @@ final class MobileApi
     private TerminologyService $terms;
     private BadgeCatalogService $badgeCatalog;
     private ?string $filesBase;
+    private string $runKey;
+    /** @var callable|null what runs after a quiz submission is saved (default: the plugin's own delivery of the events it raised) */
+    private $quizDeliver;
 
-    /** The services are built on $db (the request's tenant-scoped connection by default; a test passes its own). $filesBase is the web path of the files folder (default: the LMS's). */
-    public function __construct(?Db $db = null, string $siteUrl = '', ?BadgeCatalogService $badgeCatalog = null, ?string $filesBase = null)
+    /**
+     * The services are built on $db (the request's tenant-scoped connection by default; a test passes its own). $filesBase is the web path of the files folder
+     * (default: the LMS's). $runKey is the server-side secret that seals a started quiz run (see quizStart); without one, quizzes cannot be started.
+     */
+    public function __construct(?Db $db = null, string $siteUrl = '', ?BadgeCatalogService $badgeCatalog = null, ?string $filesBase = null, string $runKey = '', ?callable $quizDeliver = null)
     {
         $this->filesBase = $filesBase;
+        $this->runKey = $runKey;
+        $this->quizDeliver = $quizDeliver;
         $this->db = $db ?? Db::current();
         $this->siteUrl = rtrim($siteUrl, '/');
         $this->settings = new SettingsService($this->db);
@@ -250,10 +258,72 @@ final class MobileApi
         return $this->camel(['status' => $result['status'], 'poll' => $result['card']]);
     }
 
-    /** The learner's quizzes with their state, best score and attempts left. (Taking a quiz in the app is not in this API yet.) */
+    /** The learner's quizzes with their state, best score and attempts left. */
     public function quizzes(int $userId): array
     {
-        return $this->camel((new QuizAttemptService($this->db, $this->terms))->board($userId));
+        return $this->camel($this->quizService()->board($userId));
+    }
+
+    /**
+     * Start an attempt: the questions WITHOUT the answer key, and a run token.
+     *
+     * The run (learner, tenant, quiz, attempt number, the server's start time, the fingerprint of the scoring) is what decides the deadline and the attempt,
+     * so it must not come from the app. The web keeps it in the browser session; an app has no session, so the run is sealed here with a secret only the
+     * server knows (HMAC-SHA256) and handed back as `runToken`. The app sends the token unchanged with the answers; a token that was changed, made for
+     * another learner or quiz, or made by another site is refused. Nothing is stored: a run that is never submitted costs no attempt.
+     *
+     * @throws \Plugin\Gamification\Catalog\CatalogException 404 / 409 (no attempt left, not open, no questions)
+     */
+    public function quizStart(int $userId, int $quizId): array
+    {
+        if ($this->runKey === '') {
+            throw \Plugin\Gamification\Catalog\CatalogException::conflict('Quizzes cannot be taken in the app on this site yet.');
+        }
+        $started = $this->quizService()->start($quizId, $userId);
+
+        return $this->camel(['quiz' => $started['quiz'], 'runToken' => $this->sealRun($started['run']->toArray())]);
+    }
+
+    /**
+     * Submit the answers of a started attempt. $answers = question id => chosen option id. The score, the pass or fail and the XP are decided on the server;
+     * a second submission of the same attempt answers "already" with the first result. A run whose time is up is refused (409, QuizAttemptService::EXPIRED).
+     *
+     * @param \Plugin\Gamification\Events\Actor|null $actor who submits (from the request); null = unknown
+     * @throws \Plugin\Gamification\Catalog\CatalogException 404 / 409 / 422
+     */
+    public function quizSubmit(int $userId, int $quizId, string $runToken, $answers, $actor = null): array
+    {
+        $run = $this->openRun($runToken);
+        if ($run === null) {
+            throw \Plugin\Gamification\Catalog\CatalogException::conflict(QuizAttemptService::RUN_INVALID);
+        }
+        $result = $this->quizService()->submit($quizId, $userId, $run, $answers, $actor);
+
+        return $this->camel(['status' => $result['status'], 'result' => $result['result'], 'quiz' => $result['card']]);
+    }
+
+    private function quizService(): QuizAttemptService
+    {
+        return new QuizAttemptService($this->db, $this->terms, null, null, $this->quizDeliver);
+    }
+
+    /** The run as a token: base64url(json) "." HMAC-SHA256 of that text with the server secret. */
+    private function sealRun(array $run): string
+    {
+        $body = rtrim(strtr(base64_encode((string)json_encode($run)), '+/', '-_'), '=');
+
+        return $body . '.' . hash_hmac('sha256', 'gamification-quiz-run|' . $body, $this->runKey);
+    }
+
+    private function openRun(string $token): ?\Plugin\Gamification\Quizzes\QuizRun
+    {
+        $parts = explode('.', $token);
+        if ($this->runKey === '' || count($parts) !== 2 || $parts[0] === '' || !hash_equals(hash_hmac('sha256', 'gamification-quiz-run|' . $parts[0], $this->runKey), $parts[1])) {
+            return null;
+        }
+        $json = base64_decode(strtr($parts[0], '-_', '+/'), true);
+
+        return $json === false ? null : \Plugin\Gamification\Quizzes\QuizRun::fromArray(json_decode($json, true));
     }
 
     /** What the protected reward image route sends for this learner: ['status', 'headers', 'file']. $query has reward, redemption or award = the id. */

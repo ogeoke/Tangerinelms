@@ -201,7 +201,18 @@ class Gamification_API extends API
 
     private function mobile(): \Plugin\Gamification\Integration\MobileApi
     {
-        return new \Plugin\Gamification\Integration\MobileApi(null, rtrim((string) Get::sett('url'), '/'));
+        return new \Plugin\Gamification\Integration\MobileApi(null, rtrim((string) Get::sett('url'), '/'), null, null, $this->runKey());
+    }
+
+    /**
+     * The secret that seals a started quiz run (see MobileApi::quizStart): derived from what only this server and this site know (the database settings
+     * and the site address), so a run token cannot be made by the app or accepted by another site.
+     */
+    private function runKey(): string
+    {
+        $parts = [(string) Get::cfg('db_host', ''), (string) Get::cfg('db_name', ''), (string) Get::cfg('db_user', ''), (string) Get::cfg('db_pass', ''), (string) Get::sett('url')];
+
+        return hash('sha256', 'gamification-quiz-run-key|' . implode('|', $parts));
     }
 
     /** Runs one endpoint behind the gate and wraps its answer in the API envelope. */
@@ -215,8 +226,12 @@ class Gamification_API extends API
             return ['success' => true, 'message' => $message, 'data' => $work($userId, $this->mobile())];
         } catch (\Plugin\Gamification\Catalog\CatalogException $e) {
             http_response_code($e->status());
+            $answer = ['success' => false, 'message' => $e->getMessage()];
+            if ($e->getMessage() === \Plugin\Gamification\Services\QuizAttemptService::EXPIRED) {
+                $answer['expired'] = true; // the app starts the quiz again: no attempt was used
+            }
 
-            return ['success' => false, 'message' => $e->getMessage()];
+            return $answer;
         } catch (\Throwable $e) {
             error_log('[Gamification API] ' . get_class($e) . ': ' . $e->getMessage());
             http_response_code(500);
@@ -419,6 +434,42 @@ class Gamification_API extends API
         return $this->serve(static function (int $userId, $api) {
             return $api->quizzes($userId);
         }, 'Quizzes fetched successfully');
+    }
+
+    public function quizStart($params)
+    {
+        if (($refused = $this->mustPost('start a quiz')) !== null) {
+            return $refused;
+        }
+        $id = (int) ($params['id'] ?? 0);
+        if ($id < 1) {
+            http_response_code(422);
+
+            return ['success' => false, 'message' => 'The quiz id is missing.'];
+        }
+
+        return $this->serve(static function (int $userId, $api) use ($id) {
+            return $api->quizStart($userId, $id);
+        }, 'Quiz started');
+    }
+
+    public function quizSubmit($params)
+    {
+        if (($refused = $this->mustPost('submit a quiz')) !== null) {
+            return $refused;
+        }
+        $id = (int) ($params['id'] ?? 0);
+        $token = (string) ($params['runToken'] ?? '');
+        $answers = $params['answers'] ?? null;
+        if ($id < 1 || $token === '' || !is_array($answers)) {
+            http_response_code(422);
+
+            return ['success' => false, 'message' => 'id (the quiz), runToken (from quizStart) and answers (question id => option id) are required.'];
+        }
+
+        return $this->serve(static function (int $userId, $api) use ($id, $token, $answers) {
+            return $api->quizSubmit($userId, $id, $token, $answers, \Plugin\Gamification\Infrastructure\Tangerine365Actor::current());
+        }, 'Quiz submitted');
     }
 
     public function notifications($params)

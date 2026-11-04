@@ -47,7 +47,9 @@ The site's own words are used (the "XP" name is a setting): read `terminology` f
 | `GET /api/gamification/guide` | "How it works": points, badges, levels and rewards as configured on the site |
 | `GET /api/gamification/polls` | `polls`: the learner's polls with their options, state and own answer |
 | `POST /api/gamification/votePoll` | Body `id` = the poll and `options` (a list of option ids) or `rating`. One response per learner: a second vote answers `status: "already"`. Answer: `status` (`recorded` or `already`), `poll` (the updated card) |
-| `GET /api/gamification/quizzes` | `quizzes`: the learner's quizzes with state, best score and attempts left. Taking a quiz in the app is not in the API yet |
+| `GET /api/gamification/quizzes` | `quizzes`: the learner's quizzes with state, best score and attempts left. |
+| `POST /api/gamification/quizStart` | Body `id` = the quiz. Starts an attempt: answers `quiz` (title, `questions` with their `options`, `secondsLeft`: **no answer key**) and `runToken`. Nothing is stored and no attempt is used until the answers are submitted. 409 when the quiz is not open, has no questions or the learner has no attempt left |
+| `POST /api/gamification/quizSubmit` | Body `id`, `runToken` (unchanged, from `quizStart`) and `answers` = an object question id => chosen option id (for example `{"12": 40, "13": 44}`). The server decides the score, pass or fail and the XP. Answer: `status` (`recorded`, or `already` when this attempt was submitted before: the first result stands), `result` (`attempt`, `score`, `maxScore`, `pct`, `passed`, `perfect`, `xpEarned`) and `quiz` (the updated card). A token that was changed or is for another learner or quiz is refused (409). When the quiz's time limit has passed the answer is 409 with `expired: true`: start again, no attempt was used |
 
 The older `GET /api/gamification/leaderboard` (built on the Tiga plugin) is unchanged for the app versions that already use it. New app work should use `standings`.
 
@@ -56,4 +58,4 @@ The older `GET /api/gamification/leaderboard` (built on the Tiga plugin) is unch
 - Keys are camelCase. Dates are `YYYY-MM-DD` or ISO 8601; `*Label` fields are text ready to show, in the site's language settings.
 - `rank`, `streak`, `featuredChallenge` and `resumeChallenge` can be null: draw nothing for them.
 - Do not compute levels, progress or ranks in the app: show what the API says. The LMS is the only place that awards XP and badges.
-- Taking a quiz (start, answer, submit) is not in this API yet: it needs the quiz run to be kept on the server between calls.
+- A quiz attempt is sealed in `runToken` (signed with a secret only the server knows), so nothing is stored between `quizStart` and `quizSubmit`: do not change or reuse the token, and show the countdown from `secondsLeft` only for display (the server checks the time).

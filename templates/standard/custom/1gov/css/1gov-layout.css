@@ -14,12 +14,13 @@ body.theme-1gov {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Text elements inherit Geist from <body>. Icon fonts (.fa, .mdi, .ti-*) are
- * left alone because they are not in this list and carry their own class. */
-.theme-1gov :is(h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6,
-  p, label, input, select, textarea, button, table, th, td, a, li,
-  .btn, .form-control, .form-select, .nav-link, .dropdown-item, .box-title,
-  .card-title, .modal-title, .content-header, .base-font, .heading-font) {
+/* Geist everywhere except icon-font elements. static/main.min.css sets
+ * "Plus Jakarta Sans" on `*`, so inheriting from <body> is not enough. The
+ * :not() list skips the icon fonts the LMS uses (FontAwesome, themify, MDI,
+ * glyphicons, icon-*, ionicons, flag icons, and <i>), and pseudo-elements are
+ * never targeted, so icon glyphs keep their own font. */
+body.theme-1gov *:where(:not(i, .fa, [class*="fa-"], [class^="ti-"], [class*=" ti-"], [class^="mdi"], [class*=" mdi"],
+  .glyphicon, [class^="icon-"], [class*=" icon-"], [class*="ion-"], [class^="flag-icon"], .material-icons, code, kbd, pre, samp)) {
   font-family: var(--og-font-sans);
 }
 
@@ -27,22 +28,26 @@ body.theme-1gov {
   font-family: var(--og-font-mono);
 }
 
-/* ECMS headings are compact: page titles are 15-19px, not display sizes. */
-.theme-1gov :is(h1, .h1) { font-size: var(--og-text-xl); font-weight: 700; }
-.theme-1gov :is(h2, .h2) { font-size: var(--og-text-lg); font-weight: 600; }
-.theme-1gov :is(h3, .h3) { font-size: var(--og-text-base); font-weight: 600; }
-.theme-1gov :is(h4, .h4) { font-size: var(--og-text-base); font-weight: 500; }
-.theme-1gov :is(h5, .h5) { font-size: var(--og-text-sm); font-weight: 500; }
-.theme-1gov :is(h6, .h6) { font-size: var(--og-text-sm); font-weight: 500; }
+/* ECMS headings are compact: page titles are 15-19px, not display sizes.
+ * :where() keeps these at element specificity, so they replace the plain
+ * h1-h6 defaults but never a component's own heading styles. */
+:where(.theme-1gov) :is(h1, :where(.h1)) { font-size: var(--og-text-xl); font-weight: 700; }
+:where(.theme-1gov) :is(h2, :where(.h2)) { font-size: var(--og-text-lg); font-weight: 600; }
+:where(.theme-1gov) :is(h3, :where(.h3)) { font-size: var(--og-text-base); font-weight: 600; }
+:where(.theme-1gov) :is(h4, :where(.h4)) { font-size: var(--og-text-base); font-weight: 500; }
+:where(.theme-1gov) :is(h5, :where(.h5)) { font-size: var(--og-text-sm); font-weight: 500; }
+:where(.theme-1gov) :is(h6, :where(.h6)) { font-size: var(--og-text-sm); font-weight: 500; }
 
-.theme-1gov :is(h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6) {
+:where(.theme-1gov) :is(h1, h2, h3, h4, h5, h6, :where(.h1, .h2, .h3, .h4, .h5, .h6)) {
   color: var(--og-foreground);
   letter-spacing: -0.01em;
   line-height: 1.3;
 }
 
-.theme-1gov a {
-  color: var(--og-primary);
+/* Element-level specificity on purpose: buttons and components rendered as
+ * links (a.forma-button, a.btn, ...) must keep their own colours. */
+:where(.theme-1gov) a {
+  color: var(--og-primary-text);
 }
 
 .theme-1gov ::selection {

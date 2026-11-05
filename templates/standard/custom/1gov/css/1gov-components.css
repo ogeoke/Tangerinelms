@@ -1223,3 +1223,136 @@ html[data-theme="dark"] body.theme-1gov .content-header .page-title,
 body.theme-1gov.dark-skin .content-header .page-title {
   color: var(--og-foreground) !important;
 }
+
+/* ======================================================================
+   Forma buttons (static/main.min.css), used across legacy pages, the
+   forum, tests and admin toolbars: .forma-button is the primary button,
+   .forma-button-v1 its outline variant.
+   ====================================================================== */
+body.theme-1gov :is(.forma-button, a.forma-button, .forma-button__action):not(.course-card__btn):not(.thin) {
+  gap: 0.375rem;
+  min-height: var(--og-control-h);
+  padding: 0.3125rem 0.625rem;
+  font-size: var(--og-text-sm);
+  font-weight: var(--og-weight-medium);
+  line-height: 1.2;
+  border-radius: var(--og-radius);
+  box-shadow: none;
+}
+
+body.theme-1gov .forma-button > * {
+  font-size: inherit;
+}
+
+body.theme-1gov :is(.forma-button, a.forma-button):not(.forma-button-v1):not(.forma-button--disabled):hover {
+  background: var(--og-primary-hover);
+  border-color: var(--og-primary-hover);
+}
+
+/* main.min.css: `.forma-button-v1, a.forma-button-v1 { color: var(--color-primary) !important }`
+ * and its hover `color: var(--color-primary-text) !important`. ECMS outline
+ * buttons use the foreground colour, an input border and an accent hover. */
+body.theme-1gov :is(.forma-button-v1, a.forma-button-v1) {
+  color: var(--og-foreground) !important;
+  background: transparent;
+  border: 1px solid var(--og-input);
+}
+
+body.theme-1gov :is(.forma-button-v1, a.forma-button-v1):not([data-hover-effect="none"]):hover {
+  color: var(--og-accent-foreground) !important;
+  background: var(--og-accent);
+  border-color: var(--og-input);
+}
+
+body.theme-1gov .forma-button--disabled {
+  color: var(--og-muted-foreground);
+  background: var(--og-muted);
+  border-color: transparent;
+}
+
+/* AdminLTE pill buttons (.btn-rounded, e.g. admin "More Actions") take the ECMS radius. */
+body.theme-1gov .btn.btn-rounded {
+  border-radius: var(--og-radius);
+}
+
+/* style_override.css: `#preloader { background: var(--color-white) !important }`.
+ * The page-load overlay should match the ECMS page background (and dark mode). */
+body.theme-1gov #preloader {
+  background-color: var(--og-background) !important;
+}
+
+/* ======================================================================
+   Guided tours (driver.js): ECMS popover surface and buttons
+   ====================================================================== */
+body.theme-1gov .driver-popover {
+  font-family: var(--og-font-sans);
+  color: var(--og-foreground);
+  background-color: var(--og-popover);
+  border: 1px solid var(--og-border);
+  border-radius: var(--og-radius);
+  box-shadow: var(--og-shadow-popover);
+}
+
+body.theme-1gov .driver-popover-title {
+  font-size: var(--og-text-base);
+  font-weight: var(--og-weight-semibold);
+}
+
+body.theme-1gov .driver-popover-description,
+body.theme-1gov .driver-popover-progress-text {
+  font-size: var(--og-text-sm);
+  color: var(--og-muted-foreground);
+}
+
+body.theme-1gov .driver-popover-footer button {
+  height: var(--og-control-h-sm);
+  padding: 0 0.625rem;
+  font-family: var(--og-font-sans);
+  font-size: var(--og-text-xs);
+  font-weight: var(--og-weight-medium);
+  text-shadow: none;
+  color: var(--og-foreground);
+  background-color: transparent;
+  border: 1px solid var(--og-input);
+  border-radius: var(--og-radius-md);
+}
+
+body.theme-1gov .driver-popover-footer .driver-popover-next-btn {
+  color: var(--og-primary-foreground);
+  background-color: var(--og-primary);
+  border-color: var(--og-primary);
+}
+
+/* main.min.css: `.primary-bg { background-color: var(--color-primary) !important }`.
+ * Used as a coloured dialog header (`.modal-header.primary-bg.secondary-text`,
+ * ~15 admin and plugin dialogs) and as the forum search banner
+ * (`.p-20.primary-bg`). ECMS dialogs have plain headers and its search sits on
+ * a neutral panel. Badges that use .primary-bg are left alone. */
+body.theme-1gov .modal-header.primary-bg {
+  color: var(--og-foreground);
+  background-color: transparent !important;
+}
+
+body.theme-1gov .modal-header.primary-bg :is(.modal-title, h4, h5, .secondary-text),
+body.theme-1gov .modal-header.primary-bg.secondary-text {
+  color: var(--og-foreground) !important;
+}
+
+body.theme-1gov .modal-header.primary-bg .btn-close {
+  filter: none;
+}
+
+body.theme-1gov div.p-20.primary-bg {
+  padding: 0.75rem 1rem;
+  color: var(--og-foreground);
+  background-color: var(--og-card) !important;
+  border: 1px solid var(--og-border);
+  border-radius: var(--og-radius-xl);
+}
+
+body.theme-1gov div.p-20.primary-bg :is(h4, .secondary-text) {
+  margin-bottom: 0.5rem;
+  font-size: var(--og-text-sm);
+  font-weight: var(--og-weight-medium);
+  color: var(--og-foreground) !important;
+}

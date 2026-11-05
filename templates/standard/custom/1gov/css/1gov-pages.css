@@ -425,3 +425,36 @@ body.theme-1gov .lms-layout nav.filterBar .filter-label {
   text-transform: none;
   letter-spacing: 0;
 }
+
+/* ---------- Admin dashboard (appCore/views/dashboard/css/show.css) ----------
+ * The dashboard reads --dash-* variables; point them at the 1Gov tokens so
+ * text, borders and surfaces follow ECMS in both modes. */
+body.theme-1gov .admin-dashboard,
+html[data-theme="dark"] body.theme-1gov .admin-dashboard,
+body.theme-1gov.dark-skin .admin-dashboard {
+  --dash-page: var(--og-background);
+  --dash-surface: var(--og-card);
+  --dash-text: var(--og-foreground);
+  --dash-heading: var(--og-foreground);
+  --dash-muted: var(--og-muted-foreground);
+  --dash-border: var(--og-border);
+}
+
+/* show.css hard-codes a navy KPI value and slate list/table text. */
+body.theme-1gov .admin-dashboard .dashboard-kpi strong {
+  font-size: var(--og-text-2xl);
+  font-weight: var(--og-weight-bold);
+  color: var(--og-foreground);
+}
+
+body.theme-1gov .admin-dashboard :where(li, td, th, dt, dd, .dashboard-table, .top-courses__head, .top-courses__rank) {
+  color: var(--og-foreground);
+}
+
+body.theme-1gov .admin-dashboard .top-courses__rank {
+  background: var(--og-muted);
+}
+
+body.theme-1gov .admin-dashboard :is(p, .dashboard-kpi__arrow) {
+  color: var(--og-muted-foreground);
+}

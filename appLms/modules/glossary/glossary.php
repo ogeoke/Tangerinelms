@@ -113,7 +113,7 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
         . Form::openForm('glossaryform', 'index.php?modname=glossary&amp;op=insglossary')
         . Form::openElementSpace()
         . Form::getHidden('back_url', 'back_url', htmlentities(urlencode($object_glos->back_url)))
-        . Form::getTextfield($lang->def('_TITLE'), 'title', 'title', 150, $lang->def('_TITLE'))
+        . Form::getTextfield($lang->def('_TITLE'), 'title', 'title', 150, '', '', '', '', 'placeholder="' . $lang->def('_TITLE') . '"')
         . Form::getTextarea($lang->def('_DESCRIPTION'), 'description', 'description', $lang->def('_DESCRIPTION'))
         . Form::closeElementSpace()
         . Form::openButtonSpace()

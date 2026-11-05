@@ -2339,6 +2339,13 @@ class SubscriptionAlmsController extends AlmsController
           // idst stays null unless the LMS user record is found; reason is a machine-readable outcome code
           $result = ['username' => $userid, 'lastname' => '', 'firstname' => '', 'status' => 'failed', 'message' => '', 'idst' => null, 'reason' => ''];
           $user_info = $userid !== '' ? $this->acl_man->getUser(false, $userid) : false;
+          // User Management shows tenant users without their prefix: retry a short username with the importing admin's own prefix
+          if (!$user_info && $userid !== '' && strpos($userid, '/') === false) {
+            $adminParts = explode('/', trim((string) $this->acl_man->getUserid(\Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt()), '/'));
+            if (count($adminParts) > 1) {
+              $user_info = $this->acl_man->getUser(false, $adminParts[0] . '/' . $userid);
+            }
+          }
 
           if ($userid === '') {
             $result['message'] = 'Row has no username.';

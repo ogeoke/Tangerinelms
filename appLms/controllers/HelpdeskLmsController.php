@@ -37,6 +37,14 @@ class HelpdeskLmsController extends LmsController
         $priorita = ($_POST['priorita'] ?? '') === 'on';
         $help_req_resolution = trim(strip_tags($_POST['help_req_resolution'] ?? ''));
 
+        $fields = [['telefono', 'phone', 'Phone number'], ['oggetto', 'plain_text', 'Subject'], ['msg', 'plain_text', 'Text']];
+        foreach ($fields as [$field, $kind, $label]) {
+            if (!Validator::isValidField($_POST[$field] ?? '', $kind)) {
+                echo Validator::fieldError($label, $kind);
+                exit();
+            }
+        }
+
 
         $subject = $prefix_subj ? '[' . $prefix_subj . '] ' . $oggetto : $oggetto;
 
@@ -93,7 +101,8 @@ class HelpdeskLmsController extends LmsController
                     $ext = strtolower(pathinfo($original_name, PATHINFO_EXTENSION));
                     $allowed_exts = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
                     
-                    if (in_array($ext, $allowed_exts) && strpos($_FILES['screenshots']['type'][$i], 'image/') === 0) {
+                    // the browser-sent type is not trusted: the content itself must be an image
+                    if (in_array($ext, $allowed_exts) && Validator::uploadRejection($tmp_name, $original_name) === null) {
                         $sanitized_name = preg_replace('/[^a-zA-Z0-9_\-\.]/', '', $original_name);
                         $temp_dir = _files_ . '/tmp';
                         if (!is_dir($temp_dir)) {

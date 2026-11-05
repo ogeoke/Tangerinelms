@@ -347,7 +347,8 @@ class UsermanagementAdmController extends AdmController
                 $userId = $acl_man->relativeId($record['userid']);
                 $record_row = [
                     'id' => (int)$record['idst'],
-                    'userid' => Layout::highlight($acl_man->relativeId($record['userid']), $filter_text),
+                    'userid' => Layout::highlight($acl_man->relativeId($record['userid']), $filter_text)
+                        . ((int)$record['valid'] > 0 ? '' : ' <span class="badge bg-secondary">Suspended</span>'),
                     'firstname' => Layout::highlight($record['firstname'], $filter_text),
                     'lastname' => Layout::highlight($record['lastname'], $filter_text),
                     'email' => Layout::highlight($record['email'], $filter_text),
@@ -623,25 +624,22 @@ class UsermanagementAdmController extends AdmController
         $userdata->email_verified = 1;
         $userdata->tenant_id = $userOrgId;
 
-        if (\Tangerine365\lib\Tangerine365User::getCurrentUser()->getUserLevelId() === ADMIN_GROUP_GODADMIN) {
-            $userdata->level = Tangerine365\lib\Get::req('level', DOTY_STRING, ADMIN_GROUP_USER);
-        } else {
-            $userdata->level = ADMIN_GROUP_USER;
-        }
+        // the form only offers the levels _canUseLevel() allows, and a level it refuses fails below instead of being downgraded silently
+        $userdata->level = Tangerine365\lib\Get::req('level', DOTY_STRING, ADMIN_GROUP_USER);
         $validationRules = [
             'userid' => [
                 'label' => 'Username',
                 'limit' => 35,
                 'pattern' => '/^[a-zA-Z0-9._-]+(\/[a-zA-Z0-9._-]+)?$/'
             ],
-            'firstname' => ['label' => 'First Name', 'limit' => 30, 'pattern' => '/^[a-zA-Z0-9._-]+$/'],
-            'lastname' => ['label' => 'Last Name', 'limit' => 30, 'pattern' => '/^[a-zA-Z0-9._-]+$/']
+            'firstname' => ['label' => 'First Name', 'limit' => 30, 'kind' => 'person_name'],
+            'lastname' => ['label' => 'Last Name', 'limit' => 30, 'kind' => 'person_name']
         ];
 
         foreach ($validationRules as $field => $rule) {
             $value = trim($userdata->$field ?? '');
 
-            if ($value === '' || !preg_match($rule['pattern'], $value)) {
+            if ($value === '' || (isset($rule['pattern']) ? !preg_match($rule['pattern'], $value) : !Validator::isValidField($value, $rule['kind']))) {
                 echo $this->echoResult([
                     'success' => false,
                     'message' => "Invalid characters in {$rule['label']}."
@@ -887,6 +885,18 @@ class UsermanagementAdmController extends AdmController
         $userdata->force_change = Tangerine365\lib\Get::req('force_changepwd', DOTY_INT, 0);
 
         $userdata->preferences = &$_POST; //Tangerine365\lib\Get::req('user_preferences', DOTY_MIXED, array());
+
+        // existing accounts may carry e-mail style usernames from SSO or imports, so edit uses the broader rule
+        if (!Validator::isValidField($userdata->userid, 'username')) {
+            echo $this->echoResult(['success' => false, 'message' => 'Invalid characters in Username.']);
+            return;
+        }
+        foreach (['firstname' => 'First Name', 'lastname' => 'Last Name'] as $field => $label) {
+            if (!Validator::isValidField($userdata->$field, 'person_name')) {
+                echo $this->echoResult(['success' => false, 'message' => "Invalid characters in $label."]);
+                return;
+            }
+        }
 
         foreach (['userid' => 35, 'firstname' => 30, 'lastname' => 30] as $field => $limit) {
             if (strlen($userdata->$field) > $limit) {
@@ -1793,6 +1803,20 @@ class UsermanagementAdmController extends AdmController
                 if (!empty($translation['name'])) {
                     $langs[$lang]['name'] = sanitizeData($translation['name']);
                 }
+            }
+            // a node needs a name in at least one language: an empty form used to create an unnamed node
+            $hasName = false;
+            foreach ($langs as $translation) {
+                // the form posts the name as a plain string per language (langs[english]=...)
+                $name = is_array($translation) ? ($translation['name'] ?? '') : $translation;
+                if (trim((string)$name) !== '') {
+                    $hasName = true;
+                }
+            }
+            if (!$hasName) {
+                echo $this->json->encode(['success' => false, 'message' => 'Please enter a name for the node.']);
+
+                return;
             }
             $id_parent = Tangerine365\lib\Get::req('id_parent', DOTY_INT, -1);
             if ($id_parent < 0) {
@@ -3611,7 +3635,8 @@ class UsermanagementAdmController extends AdmController
             return;
         }
 
-        $title = Lang::t('_MOD', 'admin_directory');
+        // the reset password menu item opens this same window: title it for what it does
+        $title = Tangerine365\lib\Get::req('reset_pwd', DOTY_INT, 0) ? Lang::t('_RESET_PASSWORD', 'standard') : Lang::t('_MOD', 'admin_directory');
         $users_count = Tangerine365\lib\Get::req('users_count', DOTY_INT, 0);
         if ($users_count <= 0) {
             $output = [

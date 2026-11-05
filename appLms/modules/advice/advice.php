@@ -404,6 +404,8 @@ function insadvice()
             break;
     }
     $members[] = \Tangerine365\lib\Tangerine365User::getCurrentUser()->getIdSt();
+    // the announcement is already saved: a failing alert or log entry must not turn the redirect into an error page
+    try {
     require_once _base_ . '/lib/lib.eventmanager.php';
 
     $msg_composer = new EventMessageComposer();
@@ -441,6 +443,9 @@ function insadvice()
         'debuginfo' => debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 3),
         'other_info' => ''
     ]);
+    } catch (\Throwable $e) {
+        error_log('Announcement alert failed: ' . $e->getMessage());
+    }
     Util::jump_to('index.php?modname=advice&op=advice&result=ok');
 }
 

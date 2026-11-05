@@ -30,6 +30,7 @@
                 </div>
             {% endif %}
             <div class="folderView"></div>
+            {% include 'lo/empty_state.html.twig' with { variant: 'teacher' } %}
         </main>
     </section>
     {{ Form_closeForm() }}

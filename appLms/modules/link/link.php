@@ -112,7 +112,7 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
         . Form::openElementSpace()
         . Form::getHidden('back_url', 'back_url', htmlentities(urlencode($object_link->back_url)))
 
-        . Form::getTextfield($lang->def('_TITLE'), 'title', 'title', 255, $lang->def('_TITLE'))
+        . Form::getTextfield($lang->def('_TITLE'), 'title', 'title', 255, '', '', '', '', 'placeholder="' . $lang->def('_TITLE') . '"')
         . Form::getTextarea($lang->def('_DESCRIPTION'), 'description', 'description', $lang->def('_DESCRIPTION'))
         . Form::closeElementSpace()
         . Form::openButtonSpace()
@@ -317,7 +317,7 @@ if (!\Tangerine365\lib\Tangerine365User::getCurrentUser()->isAnonymous()) {
         . Form::getHidden('idCategory', 'idCategory', $idCategory)
         . Form::getHidden('back_url', 'back_url', $back_coded)
 
-        . Form::getTextfield($lang->def('_TITLE'), 'title', 'title', 255, $lang->def('_TITLE'))
+        . Form::getTextfield($lang->def('_TITLE'), 'title', 'title', 255, '', '', '', '', 'placeholder="' . $lang->def('_TITLE') . '"')
         . Form::getTextfield($lang->def('_LINK_ADDRESS'), 'link_a', 'link_a', 255, 'http://')
         . Form::getSimpleTextarea($lang->def('_KEYWORD'), 'keyword', 'keyword', $lang->def('_KEYWORD'))
         . Form::getTextarea($lang->def('_DESCRIPTION'), 'description', 'description', $lang->def('_DESCRIPTION'))

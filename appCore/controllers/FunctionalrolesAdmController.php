@@ -697,7 +697,7 @@ class FunctionalrolesAdmController extends AdmController
 
         $title_arr = [
             $back_url => Lang::t('_FUNCTIONAL_ROLE', 'fncroles'),
-            Lang::t('_USERS', 'fncroles') . ': <b>' . $this->model->getFunctionalRoleName($id_fncrole) . '</b>',
+            Lang::t('_USERS', 'fncroles') . ': ' . $this->model->getFunctionalRoleName($id_fncrole),
         ];
 
         $result = Tangerine365\lib\Get::req('res', DOTY_ALPHANUM, '');
@@ -1085,7 +1085,7 @@ class FunctionalrolesAdmController extends AdmController
         } else {
             $title_arr = [
                 $base_url => Lang::t('_FUNCTIONAL_ROLE', 'fncroles'),
-                $back_url => Lang::t('_COMPETENCES', 'fncroles') . ': <b>' . $this->model->getFunctionalRoleName($id_fncrole) . '</b>',
+                $back_url => Lang::t('_COMPETENCES', 'fncroles') . ': ' . $this->model->getFunctionalRoleName($id_fncrole),
                 Lang::t('_ASSIGN', 'fncroles'),
             ];
 
@@ -1850,7 +1850,7 @@ class FunctionalrolesAdmController extends AdmController
         $title_arr = [
             $base_url => Lang::t('_FUNCTIONAL_ROLE', 'fncroles'),
             $back_url => Lang::t('_USERS', 'fncroles') . ': ' . $this->model->getFunctionalRoleName($id_fncrole),
-            Lang::t('_GAP_ANALYSIS', 'fncroles') . ': <b>' . $acl_man->relativeId($acl_man->getUserid($id_user)) . '</b>',
+            Lang::t('_GAP_ANALYSIS', 'fncroles') . ': ' . $acl_man->relativeId($acl_man->getUserid($id_user)),
         ];
 
         //retrieve data for chart filling, and elaborate it

@@ -122,7 +122,7 @@ var UserManagement = {
                             if (form) form.setAttribute("autocomplete", "off");
                             var inputs = D.get("create_user_main_container").querySelectorAll("input");
                             inputs.forEach(function (input) {
-                                input.setAttribute("autocomplete", "off");
+                                input.setAttribute("autocomplete", input.type === "password" ? "new-password" : "off");
                             });
                         });
 
@@ -515,7 +515,7 @@ var UserManagement = {
                 };
                 if (count_sel > 0) {
                     oConfig.isDynamic = true;
-                    oConfig.ajaxUrl = "ajax.adm_server.php?r=" + U.baseUrl + "/multimod&users_count=" + count_sel;
+                    oConfig.ajaxUrl = "ajax.adm_server.php?r=" + U.baseUrl + "/multimod&users_count=" + count_sel + (u && u.indexOf("reset_pwd=1") !== -1 ? "&reset_pwd=1" : "");
                     oConfig.confirmOnly = false;
                     oConfig.renderEvent = function () {
                         loadListenerEditPwd()
@@ -528,7 +528,7 @@ var UserManagement = {
                             if (form) form.setAttribute("autocomplete", "off");
                             var inputs = D.get("usertable_multimodDialog").querySelectorAll("input");
                             inputs.forEach(function (input) {
-                                input.setAttribute("autocomplete", "off");
+                                input.setAttribute("autocomplete", input.type === "password" ? "new-password" : "off");
                             });
                         });
                     };
@@ -627,7 +627,7 @@ var UserManagement = {
                     text: L.get('_RESET_PASSWORD'),
                     handler: function (e) {
                         e.preventDefault();
-                        multiModifyEvent(null, e, "ajax.adm_server.php?r=" + U.baseUrl + "/modmultiuser");
+                        multiModifyEvent(null, e, "ajax.adm_server.php?r=" + U.baseUrl + "/modmultiuser&reset_pwd=1");
                     }
                 });
             }
@@ -910,7 +910,7 @@ var UserManagement = {
                     if (form) form.setAttribute("autocomplete", "off");
                     var inputs = document.querySelectorAll("#usertable_mod_dialog input");
                     inputs.forEach(function (input) {
-                        input.setAttribute("autocomplete", "off");
+                        input.setAttribute("autocomplete", input.type === "password" ? "new-password" : "off");
                     });
                 },
                 beforeSubmitEvent: function () {

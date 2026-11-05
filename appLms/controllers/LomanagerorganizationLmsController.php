@@ -64,7 +64,7 @@ class LomanagerorganizationLmsController extends LomanagerLmsController
     public static function formatLoData($loData)
     {
         $results = [];
-        $site_url = \Tangerine365\lib\Get::site_url();
+        $site_url = getCurrentSiteUrl(); // the tenant host, not the main site the url setting points at
         foreach ($loData as $lo) {
             $type = $lo['typeId'];
             $id = $lo['id'];

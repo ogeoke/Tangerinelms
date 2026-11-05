@@ -597,6 +597,25 @@ class Question
     }
 
     /**
+     * the points a learner can earn from the correct answers only: the "if correct" value of a wrong answer is never awarded.
+     *
+     * @return float
+     */
+    protected function getCorrectAnswersMaxScore()
+    {
+        $max_score = 0;
+        $re_answer = sql_query('
+		SELECT score_correct
+		FROM ' . $GLOBALS['prefix_lms'] . "_testquestanswer
+		WHERE idQuest = '" . (int)$this->id . "' AND is_correct = 1");
+        while (list($score_correct) = sql_fetch_row($re_answer)) {
+            $max_score = $max_score + $score_correct;
+        }
+
+        return round($max_score, 2);
+    }
+
+    /**
      * set the maximum score for the question.
      *
      * @param float $score the score that you want to set

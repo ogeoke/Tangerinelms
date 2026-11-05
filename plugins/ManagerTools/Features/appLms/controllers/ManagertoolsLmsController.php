@@ -33,6 +33,8 @@ class ManagertoolsLmsController extends LmsController
             http_response_code(404);
             exit('Manager Tools is not available.');
         }
+        \Util::get_css(\FormaLms\lib\Get::rel_path('base') . '/plugins/TalentMarketplace/assets/talentmarketplace.css?v=' . (int)filemtime(_plugins_ . '/TalentMarketplace/assets/talentmarketplace.css'), true, true);
+        \Util::get_js(\FormaLms\lib\Get::rel_path('base') . '/plugins/TalentMarketplace/assets/talentmarketplace.js?v=' . (int)filemtime(_plugins_ . '/TalentMarketplace/assets/talentmarketplace.js'), true, true, 'text/javascript', 'defer');
         \Util::get_css(\FormaLms\lib\Get::rel_path('base') . '/plugins/ManagerTools/assets/managertools.css?v=' . (int)filemtime(_plugins_ . '/ManagerTools/assets/managertools.css'), true, true);
     }
 

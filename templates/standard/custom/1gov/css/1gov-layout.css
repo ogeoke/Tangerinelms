@@ -78,3 +78,86 @@ body.theme-1gov .content-wrapper {
 body.theme-1gov .onegov-lms-menu-sidebar .sidebar-menu > li.active:not(.treeview) > a {
   background-color: var(--og-primary-soft) !important;
 }
+
+/* ---------- Shell: profile menu ----------
+ * ECMS: identity block (name 13px/600, role 11px muted), then 30px items with
+ * 15px icons, log out in the destructive colour. AdminLTE sizes these items at
+ * 1.1rem through `.navbar-nav > .user-menu > .dropdown-menu > .user-body a`,
+ * so the selectors below keep that anchor. */
+body.theme-1gov .navbar-nav > .user-menu > .dropdown-menu {
+  min-width: 15rem;
+  padding: 0.25rem;
+}
+
+body.theme-1gov .navbar-nav > .user-menu > .dropdown-menu > .user-body {
+  padding: 0;
+  border: 0;
+}
+
+body.theme-1gov .navbar-nav > .user-menu > .dropdown-menu > .user-body a {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: var(--og-control-h);
+  padding: 0.25rem 0.5rem;
+  font-size: var(--og-text-sm);
+  color: var(--og-foreground);
+  border-radius: var(--og-radius-md);
+}
+
+body.theme-1gov .navbar-nav > .user-menu > .dropdown-menu > .user-body a > svg {
+  width: var(--og-icon);
+  height: var(--og-icon);
+  flex: 0 0 auto;
+  color: var(--og-muted-foreground);
+}
+
+body.theme-1gov .navbar-nav > .user-menu > .dropdown-menu > .user-body a.text-danger,
+body.theme-1gov .navbar-nav > .user-menu > .dropdown-menu > .user-body a.text-danger > svg {
+  color: var(--og-destructive);
+}
+
+body.theme-1gov .navbar-nav > .user-menu > .dropdown-menu > .user-body > a:first-child {
+  padding: 0.375rem 0.5rem;
+}
+
+body.theme-1gov .navbar-nav > .user-menu > .dropdown-menu > .user-body > a:first-child:hover {
+  background: transparent;
+}
+
+body.theme-1gov .navbar-nav > .user-menu .user-body .avatar {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 9999px;
+}
+
+body.theme-1gov .navbar-nav > .user-menu .user-body .fw-bold {
+  font-size: var(--og-text-sm);
+  font-weight: var(--og-weight-semibold);
+}
+
+body.theme-1gov .navbar-nav > .user-menu .user-body small {
+  font-size: var(--og-text-xs);
+}
+
+body.theme-1gov .navbar-nav > .user-menu .user-body form {
+  padding: 0.375rem 0.5rem;
+}
+
+/* ---------- Shell: tenant badge (ECMS "GOVTEST" chip) ---------- */
+body.theme-1gov .onegov-tenant-badge {
+  display: inline-flex;
+  align-items: center;
+  max-width: 14rem;
+  height: var(--og-control-h);
+  padding: 0 0.625rem;
+  overflow: hidden;
+  font-size: var(--og-text-sm);
+  font-weight: var(--og-weight-semibold);
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--og-foreground);
+  border: 1px solid var(--og-input);
+  border-radius: var(--og-radius);
+}

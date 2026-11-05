@@ -22,6 +22,14 @@
 
         <div class="navbar-custom-menu r-side">
             <ul class="nav navbar-nav">
+                <!-- Tenant badge, as in the Gov ECMS header -->
+                {% set onegov_tenant_name = Get_getSetting('title_organigram_chart', '')|striptags|trim %}
+                {% if onegov_tenant_name is not empty %}
+                    <li class="nav-item onegov-tenant-badge-item d-none d-md-inline-flex">
+                        <span class="onegov-tenant-badge" title="{{ onegov_tenant_name|e('html_attr') }}">{{ onegov_tenant_name|e }}</span>
+                    </li>
+                {% endif %}
+
                 <!-- Learner/Admin view switch -->
                 {% include 'partials/view_switch.html.twig' %}
 

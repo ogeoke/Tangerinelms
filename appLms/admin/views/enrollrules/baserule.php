@@ -19,8 +19,8 @@ $headLabel = Lang::t('_LANGUAGE', 'standard');
 echo Form::openForm('entity_course_rule', 'index.php?r=alms/enrollrules/savebaserule&amp;id_rule=' . $id_rule);
 ?>
 <div class="er-bar">
-    <a id="rule_course_over" class="ico-wt-sprite subs_add" href="index.php?r=alms/enrollrules/addcourses&amp;id_rule=<?php echo (int) $id_rule; ?>&amp;load=1"><span><?php echo Lang::t('_COURSES'); ?></span></a>
-    <a id="rule_apply_over" class="ico-wt-sprite subs_mod" href="index.php?r=alms/enrollrules/applyrule&amp;id_rule=<?php echo (int) $id_rule; ?>"><span><?php echo Lang::t('_APPLY_RULE', 'enrollrules'); ?></span></a>
+    <a id="rule_course_over" class="forma-button forma-button-v1" href="index.php?r=alms/enrollrules/addcourses&amp;id_rule=<?php echo (int) $id_rule; ?>&amp;load=1"><i data-lucide="book-open"></i><span><?php echo Lang::t('_COURSES'); ?></span></a>
+    <a id="rule_apply_over" class="forma-button" href="index.php?r=alms/enrollrules/applyrule&amp;id_rule=<?php echo (int) $id_rule; ?>"><i data-lucide="play"></i><span><?php echo Lang::t('_APPLY_RULE', 'enrollrules'); ?></span></a>
 </div>
 
 <div id="er-rows"></div>

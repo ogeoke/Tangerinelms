@@ -20,10 +20,10 @@ echo Form::openForm('entity_course_rule', 'index.php?r=alms/enrollrules/saverule
 <?php } ?>
 <div class="er-bar">
 <?php if ($tab != 'base') { ?>
-    <a id="rule_entity_over" class="ico-wt-sprite subs_add" href="index.php?r=adm/userselector/show&amp;id=<?php echo (int) $id_rule; ?>&amp;instance=rule&amp;load=1&amp;tab_filters[]=<?php echo urlencode($tab); ?>"><span><?php echo $rule->rule_type_text; ?></span></a>
+    <a id="rule_entity_over" class="forma-button forma-button-v1" href="index.php?r=adm/userselector/show&amp;id=<?php echo (int) $id_rule; ?>&amp;instance=rule&amp;load=1&amp;tab_filters[]=<?php echo urlencode($tab); ?>"><i data-lucide="users"></i><span><?php echo $rule->rule_type_text; ?></span></a>
 <?php } ?>
-    <a id="rule_course_over" class="ico-wt-sprite subs_add" href="index.php?r=alms/enrollrules/addcourses&amp;id_rule=<?php echo (int) $id_rule; ?>&amp;load=1"><span><?php echo Lang::t('_COURSES', 'standard'); ?></span></a>
-    <a id="rule_apply_over" class="ico-wt-sprite subs_mod" href="index.php?r=alms/enrollrules/applyrule&amp;id_rule=<?php echo (int) $id_rule; ?>"><span><?php echo Lang::t('_APPLY_RULE', 'enrollrules'); ?></span></a>
+    <a id="rule_course_over" class="forma-button forma-button-v1" href="index.php?r=alms/enrollrules/addcourses&amp;id_rule=<?php echo (int) $id_rule; ?>&amp;load=1"><i data-lucide="book-open"></i><span><?php echo Lang::t('_COURSES', 'standard'); ?></span></a>
+    <a id="rule_apply_over" class="forma-button" href="index.php?r=alms/enrollrules/applyrule&amp;id_rule=<?php echo (int) $id_rule; ?>"><i data-lucide="play"></i><span><?php echo Lang::t('_APPLY_RULE', 'enrollrules'); ?></span></a>
 </div>
 
 <div id="er-rows"></div>

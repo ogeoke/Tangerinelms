@@ -58,7 +58,7 @@ foreach ($courses as $idc => $name) {
                 }
                 html += '</td><td class="er-c3"><button type="button" class="er-add" data-open="' + i + '">+ ' + esc(words.add) + '</button></td></tr>';
                 if (open === i) {
-                    html += '<tr class="er-pickrow"><td colspan="3"><div class="er-pick"><input type="search" id="er-q" placeholder="' + esc(words.search) + '" value="' + esc(query) + '"><div class="er-list" id="er-list">';
+                    html += '<tr class="er-pickrow"><td colspan="3"><div class="er-pick"><div class="er-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" id="er-q" placeholder="' + esc(words.search) + '" aria-label="' + esc(words.search) + '" autocomplete="off" value="' + esc(query) + '"></div><div class="er-list" id="er-list">';
                     var shown = 0;
                     courses.forEach(function (c) {
                         if (query && c.name.toLowerCase().indexOf(query.toLowerCase()) < 0) { return; }

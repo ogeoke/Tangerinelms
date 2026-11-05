@@ -1158,3 +1158,68 @@ body.theme-1gov #corse_menu_button .section-coourse__dropdown-btn.has-icon.icon-
 body.theme-1gov .has-icon.icon--coourse-menu:not(.forma-dropdown__selected.forma-button) {
   color: var(--og-foreground) !important;
 }
+
+/* ======================================================================
+   Charts (ApexCharts). Series colours are SVG `fill` attributes, which any
+   CSS `fill` outranks, so the dashboard's hard-coded legacy green and its
+   #f0f0f0 track bars follow the tokens in both modes.
+   ====================================================================== */
+body.theme-1gov .apexcharts-backgroundBar {
+  fill: var(--og-muted);
+}
+
+body.theme-1gov .apexcharts-bar-area[fill="rgba(0,109,67,1)"],
+body.theme-1gov .apexcharts-bar-area[fill="#006d43"],
+body.theme-1gov .apexcharts-bar-area[fill="#006D43"] {
+  fill: var(--og-chart-1);
+}
+
+body.theme-1gov :is(.apexcharts-gridline, .apexcharts-xaxis-tick, .apexcharts-xaxis line) {
+  stroke: var(--og-border);
+}
+
+body.theme-1gov :is(.apexcharts-text, .apexcharts-legend-text) {
+  fill: var(--og-muted-foreground);
+  color: var(--og-muted-foreground);
+}
+
+body.theme-1gov .apexcharts-tooltip {
+  font-family: var(--og-font-sans);
+  color: var(--og-foreground);
+  background: var(--og-popover);
+  border: 1px solid var(--og-border);
+  border-radius: var(--og-radius);
+  box-shadow: var(--og-shadow-popover);
+}
+
+/* theme.css (dark): `body.dark-skin .btn-primary-light` becomes solid primary
+ * (!important). Keep the ECMS secondary button in both modes. */
+html[data-theme="dark"] body.theme-1gov .btn-primary-light,
+body.theme-1gov.dark-skin .btn-primary-light {
+  color: var(--og-secondary-foreground) !important;
+  background-color: var(--og-secondary) !important;
+  border-color: transparent !important;
+}
+
+/* theme.css (dark): .dashboard-welcome gets a surface background
+ * (!important). The ECMS greeting sits on the page. */
+html[data-theme="dark"] body.theme-1gov .dashboard-welcome,
+body.theme-1gov.dark-skin .dashboard-welcome {
+  background: transparent !important;
+  border: 0 !important;
+}
+
+/* theme.css (dark): `body.dark-skin .content-header` becomes a surface card and
+ * its .page-title switches colour (!important). The ECMS page header stays on
+ * the page background with the title in the foreground colour. */
+html[data-theme="dark"] body.theme-1gov .content-header,
+body.theme-1gov.dark-skin .content-header {
+  background-color: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="dark"] body.theme-1gov .content-header .page-title,
+body.theme-1gov.dark-skin .content-header .page-title {
+  color: var(--og-foreground) !important;
+}

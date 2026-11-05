@@ -95,7 +95,8 @@ body.theme-1gov .dashboard-welcome strong {
  * inline background-image. Inline styles can only be overridden with
  * !important; ECMS cards have no illustration. */
 body.theme-1gov .box:is(.bg-secondary-light, .bg-lightest, .bg-light) {
-  background-color: var(--og-card);
+  /* modern/assets/css/color_theme.css: .bg-secondary-light { background-color: #e9edf2 !important } */
+  background-color: var(--og-card) !important;
   background-image: none !important;
 }
 
@@ -415,4 +416,12 @@ body.theme-1gov .folderTree__link {
 body.theme-1gov .folderTree__link.ft-is-selected {
   color: var(--og-primary-text);
   background-color: var(--og-primary-soft);
+}
+
+/* My Courses: the mobile "Filter tab open" toggle label */
+body.theme-1gov .lms-layout nav.filterBar .filter-label {
+  font-size: var(--og-text-sm);
+  font-weight: var(--og-weight-medium);
+  text-transform: none;
+  letter-spacing: 0;
 }

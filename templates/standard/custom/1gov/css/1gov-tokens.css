@@ -62,6 +62,7 @@ body.theme-1gov {
   --og-header-h: 3.25rem;     /* ~49px, rendered at 52px with its border */
   --og-rail-w: 62px;          /* app switcher rail */
   --og-sidebar-w: 232px;      /* module sidebar */
+  --og-sidebar-w-mobile: 18rem; /* 270px off-canvas drawer below 992px (shadcn SIDEBAR_WIDTH_MOBILE) */
   --og-icon: 1rem;            /* 15px lucide size-4 */
   --og-icon-sm: 0.875rem;
   --og-gap: 1rem;             /* page gutter */

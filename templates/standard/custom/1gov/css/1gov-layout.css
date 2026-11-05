@@ -75,8 +75,24 @@ body.theme-1gov .content-wrapper {
 /* static/theme.css: body.light-skin .onegov-lms-menu-sidebar .sidebar-menu
  * > li.active:not(.treeview) > a { background-color: rgba(0,0,0,.06) !important }
  * ECMS marks the active item with a 10% primary tint instead. */
-body.theme-1gov .onegov-lms-menu-sidebar .sidebar-menu > li.active:not(.treeview) > a {
+html body.theme-1gov .onegov-lms-menu-sidebar .sidebar-menu > li.active:not(.treeview) > a,
+html body.theme-1gov.sidebar-open .onegov-lms-menu-sidebar .sidebar-menu > li.active:not(.treeview) > a {
+  color: var(--og-primary-text) !important;
   background-color: var(--og-primary-soft) !important;
+}
+
+/* static/theme.css (dark): `html[data-theme="dark"] .sidebar-menu > li.active:not(.treeview) > a`
+ * and `.treeview-menu > li.active > a`, plus drawer variants, fill the active
+ * item with solid primary (!important). Same ECMS tint in dark mode. */
+html[data-theme="dark"] body.theme-1gov .onegov-lms-menu-sidebar .sidebar-menu > li.active:not(.treeview) > a,
+html[data-theme="dark"] body.theme-1gov.sidebar-open .onegov-lms-menu-sidebar .sidebar-menu > li.active:not(.treeview) > a,
+html[data-theme="dark"] body.theme-1gov .onegov-lms-menu-sidebar .treeview-menu > li.active > a {
+  color: var(--og-primary-text) !important;
+  background-color: var(--og-primary-soft) !important;
+}
+
+html[data-theme="dark"] body.theme-1gov .onegov-lms-menu-sidebar .sidebar-menu li.active > a :is(svg, span, i) {
+  color: var(--og-primary-text) !important;
 }
 
 /* ---------- Shell: profile menu ----------

@@ -623,6 +623,85 @@ class EnrollrulesAlms extends Model implements Accessible
     }
 
     /**
+     * Apply the new-user (base) rule to the people who already exist: every active user of this company gets the courses of the rule
+     * for "all" languages and for their own language (a person with no language setting counts as the default language).
+     * A rule that is switched off enrols nobody. People already in a course are left as they are.
+     *
+     * @param int $id_rule the base rule
+     *
+     * @return array ['applied' => bool, 'reason' => '' | 'inactive' | 'unknown', 'users' => int, 'courses' => int]
+     */
+    public function applyBaseRuleToExisting($id_rule)
+    {
+        $result = ['applied' => false, 'reason' => '', 'users' => 0, 'courses' => 0];
+
+        $query = 'SELECT rule_active FROM %adm_rules WHERE id_rule = ' . (int) $id_rule . " AND rule_type = 'base'" . getTenantQuery('%adm_rules');
+        $row = $this->db->fetch_row(sql_query($query));
+        if (empty($row)) {
+            $result['reason'] = 'unknown';
+
+            return $result;
+        }
+        if ((int) $row[0] !== 1) {
+            $result['reason'] = 'inactive';
+
+            return $result;
+        }
+
+        // the courses of the rule, per language ("all" is for everybody)
+        $course_list = [];
+        foreach ($this->getEntityRule($id_rule) as $entity) {
+            $course_list[(string) $entity->id_entity] = array_map('intval', (array) $entity->course_list);
+        }
+
+        // the people, grouped by their language
+        $default_lang = Lang::getDefault();
+        $users_by_lang = [];
+        $result_users = sql_query(
+            'SELECT u.idst, us.value FROM %adm_user AS u LEFT JOIN %adm_setting_user AS us'
+            . " ON u.idst = us.id_user AND us.path_name = 'ui.language'"
+            . ' WHERE u.valid = 1' . getTenantQuery('%adm_user', 'u')
+        );
+        while (list($idst, $value) = $this->db->fetch_row($result_users)) {
+            $lang = $value == '' ? $default_lang : $value;
+            $users_by_lang[$lang][] = (int) $idst;
+        }
+
+        $plan = [];
+        foreach ($users_by_lang as $lang => $users) {
+            $courses = $this->onlyExistingCourses(array_merge($course_list['all'] ?? [], $course_list[$lang] ?? []));
+            if (!empty($courses)) {
+                $plan[$lang] = $courses;
+            }
+        }
+        if (empty($plan)) {
+            return $result + ['applied' => true];
+        }
+
+        require_once _lms_ . '/lib/lib.subscribe.php';
+        $cs = new CourseSubscribe_Management();
+        $this->db->start_transaction();
+        $id_log = $this->addLogEntry('_NEW_USER', [$id_rule . '_all']);
+        if (!$id_log) {
+            $this->db->rollback();
+
+            return $result;
+        }
+        $ok = true;
+        $audit_users = [];
+        $audit_courses = [];
+        foreach ($plan as $lang => $courses) {
+            $ok = $cs->multipleSubscribe($users_by_lang[$lang], $courses, 3, $id_log) && $ok;
+            $audit_users = array_merge($audit_users, $users_by_lang[$lang]);
+            $audit_courses = array_merge($audit_courses, $courses);
+        }
+        $this->db->commit();
+        $this->auditRuleApplication('_NEW_USER', $id_log, [$id_rule], $audit_users, array_unique($audit_courses), $ok);
+
+        return ['applied' => $ok, 'reason' => '', 'users' => count(array_unique($audit_users)), 'courses' => count(array_unique($audit_courses))];
+    }
+
+    /**
      * Keep only the courses that exist. A rule keeps the id of a course that was deleted afterwards; enrolling in it would leave a
      * ghost enrolment behind.
      *

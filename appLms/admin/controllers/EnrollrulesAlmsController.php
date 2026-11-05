@@ -695,15 +695,25 @@ class EnrollrulesAlmsController extends AlmsController
         $types = $this->model->ruleTypes();
         $rule->rule_type_text = $types[$rule->rule_type];
 
+        // a rule that is switched off enrols nobody, whatever its type
+        if (!$rule->rule_active) {
+            echo $this->json->encode(['success' => false, 'reason' => 'inactive', 'users' => 0, 'courses' => 0]);
+
+            return;
+        }
+
         // Get user for rule
         if ($rule->rule_type == 'base') {
-            // ----------- Applicazione politiche di iscrizione disabilitate regole di tipo BASE -----------
-            //require_once(_adm_.'/models/UsermanagementAdm.php');
-            //$usermanagement = new UsermanagementAdm();
-            //$listUsersBase = $usermanagement->getUsersList(0,  false, array('startIndex' => 0,'results' => 9999999,'sort' => 'u.userid','dir' => 'ASC') );
-            //$listUsers = array_keys($listUsersBase);
-            //$this->model->newRules('_NEW_USER', $listUsers);
-            // ----------- Applicazione politiche di iscrizione disabilitate regole di tipo BASE -----------
+            // the new-user rule is applied to the people who already exist (it was switched off); a rule that is switched off enrols nobody
+            $base = $this->model->applyBaseRuleToExisting($id_rule);
+            echo $this->json->encode([
+                'success' => $base['applied'],
+                'reason' => $base['reason'],
+                'users' => $base['users'],
+                'courses' => $base['courses'],
+            ]);
+
+            return;
         } elseif ($rule->rule_type == 'group') {
             require_once _adm_ . '/models/GroupmanagementAdm.php';
             $groupmanagement = new GroupmanagementAdm();

@@ -8566,3 +8566,13 @@ html[data-theme="dark"] .main-header .dark-logo {
     grid-column: 1 / -1;
   }
 }
+
+/* Course list: the Course Reminder bell. Filled in the primary colour when reminders are on, grey when off. */
+.cr-bell-on,
+.cr-bell-on * {
+    fill: var(--color-primary) !important;
+    stroke: var(--color-primary) !important;
+}
+.cr-bell-off {
+    color: var(--theme-text-muted) !important;
+}

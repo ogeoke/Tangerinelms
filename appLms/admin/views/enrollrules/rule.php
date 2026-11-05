@@ -56,6 +56,9 @@ foreach ($courses as $idc => $name) {
 <?php
 echo Form::openForm('entity_course_rule', 'index.php?r=alms/enrollrules/saverule&amp;id_rule=' . $id_rule);
 ?>
+<?php if (!$rule->rule_active) { ?>
+<p class="er-off" style="padding:10px 14px;border:1px solid #f5c2c0;background:#fef3f2;color:#912018;border-radius:8px;margin:0 0 14px"><?php echo $er('_ER_RULE_OFF', 'This rule is switched off. It enrols nobody, and Apply rule does nothing, until you switch it on in the list of rules.'); ?></p>
+<?php } ?>
 <div class="er-bar">
 <?php if ($tab != 'base') { ?>
     <a id="rule_entity_over" class="ico-wt-sprite subs_add" href="index.php?r=adm/userselector/show&amp;id=<?php echo (int) $id_rule; ?>&amp;instance=rule&amp;load=1&amp;tab_filters[]=<?php echo urlencode($tab); ?>"><span><?php echo $rule->rule_type_text; ?></span></a>

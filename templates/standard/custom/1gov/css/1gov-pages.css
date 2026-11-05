@@ -322,3 +322,97 @@ body.theme-1gov .folder_tree .label_selected {
   font-weight: var(--og-weight-medium);
   color: var(--og-primary-text);
 }
+
+/* ---------- Course area (lms.html.twig: course header, course nav, LO tree) ---------- */
+body.theme-1gov .section-coourse__header-card {
+  align-items: center;
+  gap: 1rem;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+body.theme-1gov .section-coourse__img {
+  width: 7.5rem;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border: 1px solid var(--og-border);
+  border-radius: var(--og-radius);
+}
+
+body.theme-1gov .section-coourse__progress-bar-container {
+  height: 0.375rem;
+  background-color: color-mix(in srgb, var(--og-primary) 15%, transparent);
+  border-radius: 9999px;
+}
+
+body.theme-1gov .section-coourse__progress-bar {
+  background-color: var(--og-primary);
+  border-radius: 9999px;
+}
+
+body.theme-1gov .section-coourse__progress-text {
+  font-size: var(--og-text-xs);
+  color: var(--og-muted-foreground);
+}
+
+body.theme-1gov .slider-menu-static {
+  display: flex;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+}
+
+body.theme-1gov .slider-menu__item::before,
+body.theme-1gov .slider-menu__item::after {
+  content: none;
+}
+
+/* "menu course" and similar module headings inside the course */
+/* main.min.css anchors these on #course-info-boot + #yui-main-boot, so match it. */
+body.theme-1gov #course-info-boot + #yui-main-boot > .page-header,
+body.theme-1gov #yui-main-boot > .page-header {
+  border-bottom: 0;
+}
+
+body.theme-1gov #course-info-boot + #yui-main-boot > .page-header h1,
+body.theme-1gov #yui-main-boot > .page-header h1 {
+  margin: 0;
+  font-size: var(--og-text-base);
+  font-weight: var(--og-weight-medium);
+  text-transform: none;
+  color: var(--og-foreground);
+}
+
+body.theme-1gov #course-info-boot + #yui-main-boot > .page-header h1::first-letter,
+body.theme-1gov #yui-main-boot > .page-header h1::first-letter {
+  text-transform: uppercase;
+}
+
+/* Learning object list: bordered rows on the card surface */
+body.theme-1gov .folderView__el {
+  background-color: var(--og-card);
+  border: 1px solid var(--og-border);
+  border-radius: var(--og-radius-xl);
+  box-shadow: none;
+}
+
+body.theme-1gov .folderView__label {
+  font-size: var(--og-text-sm);
+  font-weight: var(--og-weight-medium);
+  color: var(--og-foreground);
+}
+
+body.theme-1gov .folderTree__link {
+  min-height: var(--og-control-h);
+  font-size: var(--og-text-sm);
+  border-radius: var(--og-radius-md);
+}
+
+body.theme-1gov .folderTree__link.ft-is-selected {
+  color: var(--og-primary-text);
+  background-color: var(--og-primary-soft);
+}

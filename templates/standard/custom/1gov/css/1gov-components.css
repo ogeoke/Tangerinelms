@@ -1096,3 +1096,65 @@ body.theme-1gov #treeview1 .list-group-item {
 body.theme-1gov .quick_search_form:not(nav) {
   background-color: var(--og-card) !important;
 }
+
+/* style_override.css: h1.section-coourse__title is 22-28px in --color-primary
+ * (!important). ECMS page titles are compact and in the foreground colour. */
+body.theme-1gov h1.section-coourse__title {
+  margin: 0 0 0.5rem !important;
+  font-size: var(--og-text-xl) !important;
+  font-weight: var(--og-weight-bold) !important;
+  line-height: 1.3 !important;
+  color: var(--og-foreground) !important;
+}
+
+/* style_override.css: .section-coourse__nav-bar is a solid primary bar and
+ * .slider-menu__item links are white on it (!important). ECMS section
+ * navigation is a line-tab row on the page background. */
+body.theme-1gov .section-coourse__nav-bar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0 !important;
+  background-color: transparent !important;
+  border-bottom: 1px solid var(--og-border);
+  border-radius: 0 !important;
+}
+
+body.theme-1gov .slider-menu__item a {
+  padding: 0.5rem !important;
+  font-size: var(--og-text-sm);
+  font-weight: var(--og-weight-medium) !important;
+  color: var(--og-muted-foreground) !important;
+  border-bottom: 2px solid transparent !important;
+}
+
+body.theme-1gov .slider-menu__item a:hover {
+  color: var(--og-foreground) !important;
+}
+
+body.theme-1gov .slider-menu__item.is-selected a {
+  font-weight: var(--og-weight-medium) !important;
+  color: var(--og-primary-text) !important;
+  border-bottom-color: var(--og-primary) !important;
+}
+
+/* style_override.css: .section-coourse__dropdown-btn is a tinted primary pill
+ * with white text (!important). ECMS uses an outline button for menus. */
+body.theme-1gov .section-coourse__dropdown-btn {
+  height: var(--og-control-h);
+  padding: 0 0.625rem 0 1.75rem !important;
+  font-size: var(--og-text-sm) !important;
+  font-weight: var(--og-weight-medium) !important;
+  color: var(--og-foreground) !important;
+  background-color: transparent !important;
+  border: 1px solid var(--og-input) !important;
+  border-radius: var(--og-radius) !important;
+  box-shadow: none !important;
+}
+
+/* style_override.css repeats the white text under the menu's id:
+ * #corse_menu_button .section-coourse__dropdown-btn.has-icon.icon--coourse-menu */
+body.theme-1gov #corse_menu_button .section-coourse__dropdown-btn.has-icon.icon--coourse-menu,
+body.theme-1gov .has-icon.icon--coourse-menu:not(.forma-dropdown__selected.forma-button) {
+  color: var(--og-foreground) !important;
+}

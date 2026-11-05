@@ -1,27 +1,26 @@
-<div class="title_block">
-    <h1><a href="index.php?r=alms/coursereminder/show">Course Reminder Configuration</a></h1>
-</div>
-<hr>
+<?php
+echo getContentHeader('Course Reminder Configuration', [['label' => 'Course Reminder']]);
+?>
 <?php
 if (empty($activeTab) || (!in_array($activeTab, ['login_reminder', 'start_reminder', 'end_reminder']))) {
     $activeTab = 'login_reminder';
 }
 ?>
-<div class="std_block">
+<div class="std_block box">
     <div id="global_conf" class="tabs-wrapper">
-        <ul class="nav nav-tabs">
+        <ul class="<?php echo Layout::getTabClass(); ?>">
             <li class="<?php echo $activeTab == 'login_reminder' ? 'active' : '' ?>">
-                <a data-toggle="tab" href="#tab_login_reminder" class="nav-link">
+                <a data-toggle="pill" href="#tab_login_reminder" class="nav-link">
                     Course Login Reminder
                 </a>
             </li>
             <li class="<?php echo $activeTab == 'start_reminder' ? 'active' : '' ?>">
-                <a data-toggle="tab" href="#tab_start_reminder" class="nav-link">
+                <a data-toggle="pill" href="#tab_start_reminder" class="nav-link">
                     Course Start Reminder
                 </a>
             </li>
             <li class="<?php echo $activeTab == 'end_reminder' ? 'active' : '' ?>">
-                <a data-toggle="tab" href="#tab_end_reminder" class="nav-link">
+                <a data-toggle="pill" href="#tab_end_reminder" class="nav-link">
                     Course End Reminder
                 </a>
             </li>
@@ -267,49 +266,10 @@ if (empty($activeTab) || (!in_array($activeTab, ['login_reminder', 'start_remind
                     </div>
                 </div>
             </div>
+
         </div>
         <div class="nofloat">&nbsp;</div>
     </div>
 </div>
 
-<div class="modal fade" id="intervalModal" tabindex="-1" role="dialog" aria-labelledby="intervalModalTitle" aria-hidden="false" style="background: hsla(0, 0%, 90%, 0.584);">
-    <div class="modal-dialog modal-dialog-centered modal-md p-5" role="document">
-        <div class="modal-content">
-            <div class="modal-header primary-bg secondary-text">
-                <h3 class="modal-title text-center" id="intervalModalTitle">Add/Edit Reminder Interval</h3>
-            </div>
-            <?php echo Form::openForm('intervalForm', 'index.php?r=alms/coursereminder/saveinterval')
-                . Form::openElementSpace(); ?>
-            <div class="modal-body">
-                <input type="hidden" name="interval_id" id="interval_id" value="" />
-                <div class="form-group">
-                    <label for="badgetitle">Reminder Type</label>
-                    <input type="hidden" class="form-control" id="ireminder_type" name="ireminder_type">
-                    <input type="text" class="form-control" id="remindertype" value="" readonly>
-                </div>
-                <div class="row">
-                    <div class="form-group col">
-                        <label for="badgetitle">Days</label>
-                        <input type="text" class="form-control number" id="idays" name="days" value="0">
-                    </div>
-                    <div class="form-group col">
-                        <label for="badgetitle">Hours</label>
-                        <input type="text" class="form-control number" id="ihours" name="hours" value="0" maxlength="2">
-                    </div>
-                    <div class="form-group col">
-                        <label for="badgetitle">Minutes</label>
-                        <input type="text" class="form-control number" id="iminutes" name="minutes" value="00" maxlength="2">
-                    </div>
-                </div>
-                <div id="ierror" class="alert alert-warning hidden" role="alert">Please enter a valid interval (Days, Hours, or Minutes)</div>
-
-            </div>
-            <div class="modal-footer">
-                <button type="submit" id="saveButton" class="forma-button">Save changes</button>
-                <button type="button" class="forma-button forma-button-v1" data-dismiss="modal">Close</button>
-                <div id="loading_div" class="dialog_loading_msg hidden"><span style="float:left;">Processing please wait ...</span></div>
-            </div>
-            <?php echo Form::closeElementSpace() . Form::CloseForm(); ?>
-        </div>
-    </div>
-</div>
+<?php $courseId = 0; include __DIR__ . '/_intervalmodal.php'; ?>

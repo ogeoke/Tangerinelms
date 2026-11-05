@@ -60,6 +60,17 @@ function calculatePeriod($courseDate)
     return $period;
 }
 
+/**
+ * SQL for "minutes from now until the date and hour of a course" (negative when it is past). Hours are "HH:MM"; a course without an hour
+ * (stored as -1 or empty) counts from $unsetMinutes after midnight. "Now" is counted the way the database counts the date (local time as if it were UTC).
+ */
+function minutesUntilCourseDate($dateColumn, $hourColumn, $unsetMinutes)
+{
+    $nowMinutes = intdiv(strtotime(date('Y-m-d H:i:s') . ' UTC'), 60);
+
+    return "((" . sql_convert_date_to_minutes($dateColumn) . " + CASE WHEN $hourColumn LIKE '%:%' THEN " . sql_convert_time_string_to_minutes($hourColumn) . " ELSE $unsetMinutes END) - $nowMinutes)";
+}
+
 function getCourseReminderBaseDate()
 {
     return \Tangerine365\lib\Get::sett('coursereminder_reminder_start_date', '');
@@ -79,9 +90,8 @@ function getCommonQuery($reminder, $intervalRef)
     return getApprovedEnrollmentQuery() . " AND c.reminders_enabled = 1 AND NOT EXISTS ( SELECT 1 FROM learning_course_reminders_sent rs WHERE rs.user_id = u.idst AND rs.course_id = c.idCourse AND rs.reminder_ref = CONCAT('REM-',cu.idUser, '-',c.idCourse,'" . $intervalRef . "') AND rs.reminder_type = '" . $reminder['reminder_type'] . "') AND NOT EXISTS ( SELECT 1 FROM learning_course_reminders_queue rs WHERE rs.user_id = u.idst AND rs.course_id = c.idCourse AND rs.reminder_ref = CONCAT('REM-',cu.idUser, '-',c.idCourse,'" . $intervalRef . "') AND rs.reminder_type = '" . $reminder['reminder_type'] . "')  " . debugQuery();
 }
 
-function handleCourseLoginReminder($reminder)
+function handleCourseLoginReminder($reminder, $intervals, $courseFilter)
 {
-    $intervals = $reminder['intervals'];
     $baseDate = getCourseReminderBaseDate();
     $currentDateTime = date('Y-m-d H:i:s');
 
@@ -90,7 +100,7 @@ function handleCourseLoginReminder($reminder)
             $totalMinutes = calculateTotalMinutes($interval);
             $intervalRef = "-{$interval['days']}-{$interval['hours']}-{$interval['mins']}";
 
-            $query = "SELECT cu.idUser, u.email, CONCAT(u.firstname,' ',u.lastname) AS userName, c.idCourse, c.name As courseName, cu.date_inscr AS enrollmentDate, CONCAT('REM-',cu.idUser, '-',c.idCourse,'" . $intervalRef . "') AS reminderRef FROM core_user u JOIN learning_courseuser cu ON u.idst = cu.idUser JOIN learning_course c ON cu.idCourse = c.idCourse WHERE cu.date_first_access IS NULL  AND " . sql_get_date_diff('MINUTE', 'cu.date_inscr', $currentDateTime) . " >= $totalMinutes " . getCommonQuery($reminder, $intervalRef);
+            $query = "SELECT cu.idUser, u.email, CONCAT(u.firstname,' ',u.lastname) AS userName, c.idCourse, c.name As courseName, cu.date_inscr AS enrollmentDate, CONCAT('REM-',cu.idUser, '-',c.idCourse,'" . $intervalRef . "') AS reminderRef FROM core_user u JOIN learning_courseuser cu ON u.idst = cu.idUser JOIN learning_course c ON cu.idCourse = c.idCourse WHERE cu.date_first_access IS NULL  AND " . sql_get_date_diff('MINUTE', 'cu.date_inscr', $currentDateTime) . " >= $totalMinutes " . $courseFilter . getCommonQuery($reminder, $intervalRef);
 
             if (!empty($baseDate)) {
                 $query .= " AND cu.date_inscr >= '$baseDate' ";
@@ -116,9 +126,8 @@ function handleCourseLoginReminder($reminder)
     }
 }
 
-function handleCourseStartReminder($reminder)
+function handleCourseStartReminder($reminder, $intervals, $courseFilter)
 {
-    $intervals = $reminder['intervals'];
     $baseDate = getCourseReminderBaseDate();
     $currentDateTime = date('Y-m-d H:i:s');
 
@@ -127,7 +136,7 @@ function handleCourseStartReminder($reminder)
             $totalMinutes = calculateTotalMinutes($interval);
             $intervalRef = "-{$interval['days']}-{$interval['hours']}-{$interval['mins']}";
 
-            $query = "SELECT cu.idUser, u.email, CONCAT(u.firstname,' ',u.lastname) AS userName, c.idCourse, c.name As courseName, c.date_begin, CONCAT('REM-',cu.idUser, '-',c.idCourse,'" . $intervalRef . "') AS reminderRef FROM core_user u JOIN learning_courseuser cu ON u.idst = cu.idUser JOIN learning_course c ON cu.idCourse = c.idCourse WHERE c.date_begin IS NOT NULL AND (" . sql_convert_date_to_minutes('c.date_begin') . " + " . sql_convert_time_string_to_minutes('c.hour_begin') . ") <= $totalMinutes " . getCommonQuery($reminder, $intervalRef);
+            $query = "SELECT cu.idUser, u.email, CONCAT(u.firstname,' ',u.lastname) AS userName, c.idCourse, c.name As courseName, c.date_begin, CONCAT('REM-',cu.idUser, '-',c.idCourse,'" . $intervalRef . "') AS reminderRef FROM core_user u JOIN learning_courseuser cu ON u.idst = cu.idUser JOIN learning_course c ON cu.idCourse = c.idCourse WHERE c.date_begin IS NOT NULL AND " . minutesUntilCourseDate('c.date_begin', 'c.hour_begin', 0) . " BETWEEN 0 AND $totalMinutes " . $courseFilter . getCommonQuery($reminder, $intervalRef);
 
             if (!empty($baseDate)) {
                 $query .= " AND c.date_begin >= '$baseDate' ";
@@ -153,9 +162,8 @@ function handleCourseStartReminder($reminder)
     }
 }
 
-function handleCourseEndReminder($reminder)
+function handleCourseEndReminder($reminder, $intervals, $courseFilter)
 {
-    $intervals = $reminder['intervals'];
     $baseDate = getCourseReminderBaseDate();
     $currentDateTime = date('Y-m-d H:i:s');
 
@@ -164,7 +172,7 @@ function handleCourseEndReminder($reminder)
             $totalMinutes = calculateTotalMinutes($interval);
             $intervalRef = "-{$interval['days']}-{$interval['hours']}-{$interval['mins']}";
 
-            $query = "SELECT cu.idUser, u.email, CONCAT(u.firstname,' ',u.lastname) AS userName, c.idCourse, c.name As courseName, c.date_end, CONCAT('REM-',cu.idUser, '-',c.idCourse,'" . $intervalRef . "') AS reminderRef FROM core_user u JOIN learning_courseuser cu ON u.idst = cu.idUser JOIN learning_course c ON cu.idCourse = c.idCourse WHERE c.date_end IS NOT NULL AND (" . sql_convert_date_to_minutes('c.date_end') . " + " . sql_convert_time_string_to_minutes('c.hour_end') . ") <= $totalMinutes AND cu." . sql_format_column('status') . " !=2 " . getCommonQuery($reminder, $intervalRef);
+            $query = "SELECT cu.idUser, u.email, CONCAT(u.firstname,' ',u.lastname) AS userName, c.idCourse, c.name As courseName, c.date_end, CONCAT('REM-',cu.idUser, '-',c.idCourse,'" . $intervalRef . "') AS reminderRef FROM core_user u JOIN learning_courseuser cu ON u.idst = cu.idUser JOIN learning_course c ON cu.idCourse = c.idCourse WHERE c.date_end IS NOT NULL AND " . minutesUntilCourseDate('c.date_end', 'c.hour_end', 1439) . " BETWEEN 0 AND $totalMinutes AND cu." . sql_format_column('status') . " !=2 " . $courseFilter . getCommonQuery($reminder, $intervalRef);
 
             if (!empty($baseDate)) {
                 $query .= " AND c.date_end >= '$baseDate' ";
@@ -203,21 +211,52 @@ function addReminderToQueue($notificationData) {
     return $res ? true : false;
 }
 
+function runCourseReminder($reminder, $intervals, $courseFilter)
+{
+    switch ($reminder['reminder_type']) {
+        case 'course_login':
+            handleCourseLoginReminder($reminder, $intervals, $courseFilter);
+            break;
+        case 'course_start':
+            handleCourseStartReminder($reminder, $intervals, $courseFilter);
+            break;
+        case 'course_end':
+            handleCourseEndReminder($reminder, $intervals, $courseFilter);
+            break;
+    }
+}
+
+/**
+ * The ids of the courses that have chosen their own intervals (and have reminders on).
+ */
+function getCoursesWithOwnIntervals()
+{
+    $ids = [];
+    $res = sql_query('SELECT idCourse FROM learning_course WHERE reminders_custom = 1 AND reminders_enabled = 1');
+    if ($res) {
+        while ($row = sql_fetch_assoc($res)) {
+            $ids[] = (int) $row['idCourse'];
+        }
+    }
+
+    return $ids;
+}
+
 function queueCourseReminders() {
     $courseReminder = new CoursereminderAlms();
     $reminders = $courseReminder->getReminders('', true);
+    $ownCourses = getCoursesWithOwnIntervals();
 
     foreach ($reminders as $reminder) {
-        switch ($reminder['reminder_type']) {
-            case 'course_login':
-                handleCourseLoginReminder($reminder);
-                break;
-            case 'course_start':
-                handleCourseStartReminder($reminder);
-                break;
-            case 'course_end':
-                handleCourseEndReminder($reminder);
-                break;
+        // courses that use the default intervals
+        runCourseReminder($reminder, $reminder['intervals'], ' AND c.reminders_custom = 0 ');
+
+        // courses with their own intervals: each one with its own list
+        foreach ($ownCourses as $courseId) {
+            $own = $courseReminder->getReminderInterval($reminder['reminder_type'], $courseId);
+            if (!empty($own)) {
+                runCourseReminder($reminder, $own, ' AND c.reminders_custom = 1 AND c.idCourse = ' . $courseId . ' ');
+            }
         }
     }
 }

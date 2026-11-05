@@ -84,16 +84,16 @@ function sl_upload($srcFile, $dstFile, $file_ext = '', $root = false)
 {
     $uploadType = Tangerine365\lib\Get::cfg('uploadType', null);
 
-    //check if file being uploaded is an executable or we application file
-    if(Validator::isExecutableOrWebAppFile($srcFile)){
-        \Tangerine365\lib\Tangerine365::addError("Error: The file type is not allowed. Please upload a valid file.");
+    // reject executables, scripts, blocked double extensions and content that does not match the extension
+    if (($rejection = Validator::uploadRejection($srcFile, $dstFile)) !== null) {
+        \Tangerine365\lib\Tangerine365::addError("Error: The file type is not allowed. Please upload a valid file. ($rejection)");
         return false;
     }
 
     // check if the mime type is allowed by the whitelist
     // if the whitelist is empty all types are accepted
     require_once _lib_ . '/lib.mimetype.php';
-    $upload_whitelist = Tangerine365\lib\Get::sett('file_upload_whitelist', 'rar,exe,zip,jpg,gif,png,txt,csv,rtf,xml,doc,docx,xls,xlsx,ppt,pptx,odt,ods,odp,pdf,xps,mp4,mp3,flv,swf,mov,wav,ogg,flac,wma,wmv,jpeg,m4v,mkv');
+    $upload_whitelist = Tangerine365\lib\Get::sett('file_upload_whitelist', 'rar,zip,jpg,gif,png,txt,csv,rtf,xml,doc,docx,xls,xlsx,ppt,pptx,odt,ods,odp,pdf,xps,mp4,mp3,flv,swf,mov,wav,ogg,flac,wma,wmv,jpeg,m4v,mkv');
     $upload_whitelist_arr = explode(',', trim($upload_whitelist, ','));
     if (!empty($upload_whitelist_arr)) {
         $valid_ext = false;
@@ -102,8 +102,12 @@ function sl_upload($srcFile, $dstFile, $file_ext = '', $root = false)
             $file_ext = strtolower(substr(strrchr($dstFile, '.'), 1));
         }
 
+        $mimetype_arr = [];
         foreach ($upload_whitelist_arr as $k => $v) { // remove extra spaces and set lower case
             $ext = trim(strtolower($v));
+            if (Validator::isDangerousPackagedFile('file.' . $ext)) {
+                continue; // executables stay blocked even if the saved whitelist still lists them
+            }
             $mt = mimetype($ext);
             if ($mt) {
                 $mimetype_arr[] = $mt;
@@ -156,6 +160,11 @@ function api_sl_upload($srcFile, $dstFile, $file_ext = '', $isScorm = false)
     if (!file_exists($srcFile)) {
         \Tangerine365\lib\Tangerine365::addError("Error: Source file does not exist.");
         return false;
+    }
+
+    if (($rejection = Validator::uploadRejection($srcFile, $dstFile)) !== null) {
+        \Tangerine365\lib\Tangerine365::addError("Error: The file type is not allowed. Please upload a valid file. ($rejection)");
+        return ['success' => false, 'message' => $rejection];
     }
 
     $filename = basename($dstFile);

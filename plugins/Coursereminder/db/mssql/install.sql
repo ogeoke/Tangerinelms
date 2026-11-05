@@ -19,6 +19,7 @@ BEGIN
         days INT DEFAULT 0,
         hours INT DEFAULT 0,
         mins INT DEFAULT 0,
+        course_id INT NULL,
         created_at DATETIME2 DEFAULT GETDATE(),
         updated_at DATETIME2 DEFAULT GETDATE()
     )
@@ -62,4 +63,6 @@ ALTER TABLE learning_course ADD reminders_enabled INT;
 ALTER TABLE learning_course ADD CONSTRAINT DF_reminders_enabled DEFAULT 1 FOR reminders_enabled;
 
 UPDATE learning_course SET reminders_enabled = 1 WHERE reminders_enabled IS NULL;
+
+ALTER TABLE learning_course ADD reminders_custom INT NOT NULL CONSTRAINT DF_reminders_custom DEFAULT 0;
 

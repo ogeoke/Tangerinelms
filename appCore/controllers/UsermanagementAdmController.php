@@ -632,14 +632,14 @@ class UsermanagementAdmController extends AdmController
                 'limit' => 35,
                 'pattern' => '/^[a-zA-Z0-9._-]+(\/[a-zA-Z0-9._-]+)?$/'
             ],
-            'firstname' => ['label' => 'First Name', 'limit' => 30, 'pattern' => '/^[a-zA-Z0-9._-]+$/'],
-            'lastname' => ['label' => 'Last Name', 'limit' => 30, 'pattern' => '/^[a-zA-Z0-9._-]+$/']
+            'firstname' => ['label' => 'First Name', 'limit' => 30, 'kind' => 'person_name'],
+            'lastname' => ['label' => 'Last Name', 'limit' => 30, 'kind' => 'person_name']
         ];
 
         foreach ($validationRules as $field => $rule) {
             $value = trim($userdata->$field ?? '');
 
-            if ($value === '' || !preg_match($rule['pattern'], $value)) {
+            if ($value === '' || (isset($rule['pattern']) ? !preg_match($rule['pattern'], $value) : !Validator::isValidField($value, $rule['kind']))) {
                 echo $this->echoResult([
                     'success' => false,
                     'message' => "Invalid characters in {$rule['label']}."
@@ -885,6 +885,18 @@ class UsermanagementAdmController extends AdmController
         $userdata->force_change = Tangerine365\lib\Get::req('force_changepwd', DOTY_INT, 0);
 
         $userdata->preferences = &$_POST; //Tangerine365\lib\Get::req('user_preferences', DOTY_MIXED, array());
+
+        // existing accounts may carry e-mail style usernames from SSO or imports, so edit uses the broader rule
+        if (!Validator::isValidField($userdata->userid, 'username')) {
+            echo $this->echoResult(['success' => false, 'message' => 'Invalid characters in Username.']);
+            return;
+        }
+        foreach (['firstname' => 'First Name', 'lastname' => 'Last Name'] as $field => $label) {
+            if (!Validator::isValidField($userdata->$field, 'person_name')) {
+                echo $this->echoResult(['success' => false, 'message' => "Invalid characters in $label."]);
+                return;
+            }
+        }
 
         foreach (['userid' => 35, 'firstname' => 30, 'lastname' => 30] as $field => $limit) {
             if (strlen($userdata->$field) > $limit) {

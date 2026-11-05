@@ -32,9 +32,10 @@ class Gamification_API extends API
     }
 
     /**
-     * Get the gamification leaderboard for the authenticated user.
+     * The older leaderboard, built on the Tiga plugin (was /api/gamification/leaderboard before the Gamification plugin's own leaderboard took that
+     * name). Kept for app versions that still read Tiga points; new app work uses leaderboard().
      *
-     * Route: GET /api/gamification/leaderboard
+     * Route: GET /api/gamification/legacyLeaderboard
      *
      * Reuses the existing Tiga gamification model computation
      * (getPointLeadersBoard, getTotalUserPoints, getUserLevel).
@@ -42,7 +43,7 @@ class Gamification_API extends API
      * @param array $params Request parameters
      * @return array Leaderboard data
      */
-    public function leaderboard($params)
+    public function legacyLeaderboard($params)
     {
         try {
             $currentUser = Tangerine365User::getCurrentUser();
@@ -156,7 +157,7 @@ class Gamification_API extends API
     //   GET  /api/gamification/achievements      achievements with progress
     //   GET  /api/gamification/challenges        active, upcoming and completed challenges
     //   POST /api/gamification/joinChallenge     id = the challenge to join (opt-in challenges)
-    //   GET  /api/gamification/standings         period, q (name search), page
+    //   GET  /api/gamification/leaderboard       period, q (name search), page
     //   GET  /api/gamification/activity          filter, q, limit
     //   POST /api/gamification/notifications     claims the learner's queued celebrations (each is delivered once)
     // ------------------------------------------------------------------------------------------------------------
@@ -303,7 +304,8 @@ class Gamification_API extends API
         }, 'Challenge joined');
     }
 
-    public function standings($params)
+    /** The Gamification leaderboard (the same standings as the LMS leaderboard page). */
+    public function leaderboard($params)
     {
         $period = preg_replace('/[^a-z0-9_]/i', '', (string) ($params['period'] ?? ''));
         $search = (string) ($params['q'] ?? '');
@@ -311,7 +313,7 @@ class Gamification_API extends API
 
         return $this->serve(static function (int $userId, $api) use ($period, $search, $page) {
             return $api->standings($userId, $period, $search, $page);
-        }, 'Standings fetched successfully');
+        }, 'Leaderboard fetched successfully');
     }
 
     public function activity($params)
@@ -379,7 +381,7 @@ class Gamification_API extends API
         }, 'Request cancelled');
     }
 
-    /** The picture of a reward, a redemption or a gift of this learner (the app sends its token header, as for every call). */
+    /** The picture of a reward, a redemption or a gift of this learner (the app adds its auth=<token> parameter, as for every call). */
     public function rewardImage($params)
     {
         $userId = $this->gate();

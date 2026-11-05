@@ -182,3 +182,143 @@ body.theme-1gov .page-header strong {
 body.theme-1gov #catalog_nav.nav-pills {
   width: fit-content;
 }
+
+/* ---------- Admin page header (lib.template.php getTitleArea) ----------
+ * ECMS: breadcrumb and title sit on the page background above the content
+ * cards, with page actions on the right. Replaces the legacy 1gov.css rule
+ * that turned .content-header into the top half of a white card. */
+body.theme-1gov .content-header {
+  margin: 0 0 1rem;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+body.theme-1gov .content-header .breadcrumb {
+  margin-bottom: 0.25rem;
+}
+
+body.theme-1gov .content-header + :is(.box, .std_block, .card) {
+  margin-top: 0;
+}
+
+/* ---------- Admin list toolbars (YUI table pages) ---------- */
+body.theme-1gov .table-container-over,
+body.theme-1gov .table-container-below {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0.5rem 0;
+  font-size: var(--og-text-sm);
+}
+
+body.theme-1gov .table-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+body.theme-1gov .table-actions > a,
+body.theme-1gov .table_selection a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-weight: var(--og-weight-medium);
+  color: var(--og-primary-text);
+}
+
+body.theme-1gov .table_selection {
+  margin: 0;
+  color: var(--og-muted-foreground);
+}
+
+/* "Advanced search" box: a neutral bordered panel, as ECMS filter panels */
+body.theme-1gov .quick_search_form:not(nav) {
+  padding: 0.75rem 1rem;
+  background-color: var(--og-card);
+  border: 1px solid var(--og-border);
+  border-radius: var(--og-radius-xl);
+}
+
+body.theme-1gov .quick_search_form a.advanced_search {
+  font-size: var(--og-text-base);
+  font-weight: var(--og-weight-medium);
+  color: var(--og-foreground);
+}
+
+/* ---------- YUI DataTable (admin lists) ----------
+ * yui-skin/datatable.css paints header sprites, zebra rows, blue sorted
+ * columns and vertical rules; ECMS tables have none of those. */
+body.theme-1gov .yui-dt :is(th, th.yui-dt-asc, th.yui-dt-desc, th .yui-dt-liner) {
+  background-image: none;
+}
+
+body.theme-1gov .yui-dt :is(th, td) {
+  border-left: 0;
+  border-right: 0;
+}
+
+body.theme-1gov .yui-dt :is(thead, tr, tr.yui-dt-odd, tr.yui-dt-even),
+body.theme-1gov .yui-dt tr :is(td.yui-dt-asc, td.yui-dt-desc) {
+  background-color: transparent;
+}
+
+body.theme-1gov .yui-dt table {
+  border: 0;
+}
+
+body.theme-1gov .yui-dt-liner {
+  padding: 0;
+}
+
+body.theme-1gov .yui-dt th a,
+body.theme-1gov .yui-dt th .yui-dt-label {
+  font-weight: var(--og-weight-medium);
+  color: var(--og-foreground);
+  text-decoration: none;
+}
+
+body.theme-1gov .yui-dt-selected td {
+  background-color: var(--og-primary-soft);
+}
+
+body.theme-1gov .yui-pg-container {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: var(--og-text-sm);
+  color: var(--og-muted-foreground);
+}
+
+body.theme-1gov .yui-pg-pages {
+  display: inline-flex;
+  gap: 0.25rem;
+}
+
+/* YUI tree used for org charts and categories */
+body.theme-1gov .folder_tree {
+  padding: 0.5rem;
+  background-color: var(--og-card);
+  border: 1px solid var(--og-border);
+  border-radius: var(--og-radius-xl);
+}
+
+body.theme-1gov .folder_tree :is(.ygtvrow, .ygtvrow td) {
+  font-size: var(--og-text-sm);
+  background-color: transparent;
+}
+
+body.theme-1gov .folder_tree .ygtvrow:hover td {
+  background-color: var(--og-accent);
+}
+
+body.theme-1gov .folder_tree .label_selected {
+  font-weight: var(--og-weight-medium);
+  color: var(--og-primary-text);
+}

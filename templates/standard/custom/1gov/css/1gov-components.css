@@ -1090,3 +1090,9 @@ body.theme-1gov #treeview1 .list-group-item {
   border-color: var(--og-border) !important;
   border-radius: var(--og-radius-md);
 }
+
+/* style/base.css: .quick_search_form { background-color: var(--color-primary-light) !important }
+ * paints admin search panels with the primary tint. ECMS filter panels are neutral. */
+body.theme-1gov .quick_search_form:not(nav) {
+  background-color: var(--og-card) !important;
+}

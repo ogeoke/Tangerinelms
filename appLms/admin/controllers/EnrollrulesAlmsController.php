@@ -369,6 +369,7 @@ class EnrollrulesAlmsController extends AlmsController
             'rule' => $rule,
             'tab' => $tab,
             'rows' => $rows,
+            'approvalBox' => $this->approvalBox($rule),
             'courses' => $courselist,
         ]);
     }
@@ -585,11 +586,30 @@ class EnrollrulesAlmsController extends AlmsController
             $keys[] = 'course_' . $id_course;
             $columns[] = ['key' => 'course_' . $id_course, 'label' => $coursename, 'formatter' => 'coursecheckbox'];
         }
+        // one row for "all languages" and one for each language, with the courses of the rule it gets (shown as tags, like the other rule screens)
+        $rows = [];
+        foreach ($this->model->getBaseEntityRule($id_rule) as $entity) {
+            $selected = [];
+            foreach ((array) $entity->course_list as $idc) {
+                if (isset($courselist[(int) $idc])) {
+                    $selected[] = (int) $idc;
+                }
+            }
+            $rows[] = [
+                'id' => (string) $entity->id_entity,
+                'name' => $entity->id_entity === 'all' ? Lang::t('_ALL', 'enrollrules') : ucfirst((string) $entity->id_entity),
+                'courses' => $selected,
+            ];
+        }
+
         $this->render('baserule', [
             'id_rule' => $id_rule,
             'keys' => $keys,
             'columns' => $columns,
             'rule' => $rule,
+            'rows' => $rows,
+            'approvalBox' => $this->approvalBox($rule),
+            'courses' => $courselist,
         ]);
     }
 
@@ -684,6 +704,87 @@ class EnrollrulesAlmsController extends AlmsController
         $rule = $this->model->getRule($id_rule);
         $this->auditEnrollRule('Enrollment Rule Edit', 'Base enrollment rule courses per entity updated', 'enrollment_rule.updated', $id_rule, $rule->title ?? '', (bool) $re, ['Entities checked' => count((array) $all_entities)]);
         Util::jump_to('index.php?r=alms/enrollrules/show&amp;result=' . ($re ? 'true' : 'false'));
+    }
+
+    /** what the approval box of a rule screen shows: whether the rule asks for approval, who approves, who can be chosen, how many requests wait */
+    private function approvalBox($rule)
+    {
+        $approval = $this->model->approval();
+        $box = ['ready' => EnrollrulesApprovalAlms::ready(), 'need' => false, 'approvers' => [], 'admins' => [], 'waiting' => 0];
+        if ($box['ready']) {
+            $settings = $approval->settings($rule->id_rule);
+            $box['need'] = $settings['need'];
+            $box['approvers'] = $settings['approvers'];
+            $box['admins'] = $approval->administrators();
+            $box['waiting'] = $approval->pendingCount((int) FormaLms\lib\FormaUser::getCurrentUser()->getIdSt());
+        }
+
+        return $box;
+    }
+
+    /**
+     * Save whether a rule asks for approval, and who approves.
+     */
+    protected function saveapproval()
+    {
+        checkPerm('view', true, 'enrollrules', 'lms');
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            Util::jump_to('index.php?r=alms/enrollrules/show');
+        }
+        $id_rule = FormaLms\lib\Get::req('id_rule', DOTY_INT, 0);
+        $rule = $this->model->getRule($id_rule);
+        if (!$rule) {
+            Util::jump_to('index.php?r=alms/enrollrules/show');
+        }
+        $need = !empty($_POST['need_approval']);
+        $approvers = isset($_POST['approvers']) && is_array($_POST['approvers']) ? array_map('intval', $_POST['approvers']) : [];
+        $before = $this->model->approval()->settings($id_rule);
+        $ok = $this->model->approval()->saveSettings($id_rule, $need, $approvers);
+        $after = $this->model->approval()->settings($id_rule);
+        $this->auditEnrollRule('Enrollment Rule Edit', 'Enrollment rule approval setting updated', 'enrollment_rule.approval_setting_changed', $id_rule, $rule->title ?? '', (bool) $ok,
+            ['Approval required' => $after['need'] ? 'Yes' : 'No', 'Approvers' => count($after['approvers'])],
+            \FormaLms\lib\Audit\AuditLog::diff(['approval' => $before['need'] ? 'required' : 'not required', 'approvers' => implode(',', $before['approvers'])], ['approval' => $after['need'] ? 'required' : 'not required', 'approvers' => implode(',', $after['approvers'])]));
+        Util::jump_to('index.php?r=alms/enrollrules/' . ($rule->rule_type == 'base' ? 'modbaseelem' : 'modelem') . '&id_rule=' . $id_rule . '&saved=' . ($ok ? '1' : '0'));
+    }
+
+    /**
+     * The requests that wait for approval (and the ones decided lately). A person sees the requests that name them; a super administrator sees all.
+     */
+    protected function approvals()
+    {
+        if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous()) {
+            exit('Access denied.');
+        }
+        $user = (int) FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $approval = $this->model->approval();
+        $open = FormaLms\lib\Get::req('open', DOTY_INT, 0);
+        $this->render('approvals', [
+            'ready' => EnrollrulesApprovalAlms::ready(),
+            'pending' => $approval->requests('pending', $user),
+            'done' => $approval->requests('done', $user, 50),
+            'detail' => $open ? $approval->request($open, $user) : null,
+            'msg' => (string) FormaLms\lib\Get::req('msg', DOTY_ALPHANUM, ''),
+        ]);
+    }
+
+    /**
+     * An approver accepts or refuses a request.
+     */
+    protected function decideapproval()
+    {
+        if (\FormaLms\lib\FormaUser::getCurrentUser()->isAnonymous() || $_SERVER['REQUEST_METHOD'] !== 'POST') {
+            exit('Access denied.');
+        }
+        $user = (int) FormaLms\lib\FormaUser::getCurrentUser()->getIdSt();
+        $id = FormaLms\lib\Get::req('id', DOTY_INT, 0);
+        $decision = isset($_POST['reject']) ? 'rejected' : (isset($_POST['approve']) ? 'approved' : '');
+        $comment = (string) FormaLms\lib\Get::req('comment', DOTY_MIXED, '');
+        $msg = 'unknown';
+        if ($decision !== '') {
+            $result = $this->model->approval()->decide($id, $decision, $comment, $user);
+            $msg = $result['done'] ? $decision : $result['reason'];
+        }
+        Util::jump_to('index.php?r=alms/enrollrules/approvals&msg=' . $msg);
     }
 
     protected function applyrule()

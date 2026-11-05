@@ -52,7 +52,7 @@ body.theme-1gov {
   --og-radius: 0.625rem;                       /* 9.375px  lg: buttons, inputs, cards */
   --og-radius-md: calc(var(--og-radius) - 2px); /* 7.375px  nav items, menu items */
   --og-radius-sm: calc(var(--og-radius) - 4px); /* 5.375px  badges, checkboxes */
-  --og-radius-xl: calc(var(--og-radius) + 4px); /* 13.375px stat cards */
+  --og-radius-xl: 0.75rem;                     /* 11.25px  cards, stat cards, table panels */
   --og-radius-dialog: 1rem;                    /* 15px     dialogs */
 
   /* ---- Sizing ---- */
@@ -76,6 +76,7 @@ body.theme-1gov {
   --og-primary-hover: #135f3c;
   --og-primary-foreground: #fafafa;
   --og-primary-soft: rgb(23 114 72 / 0.1);
+  --og-primary-text: #177248; /* primary used as text on neutral surfaces */
   --og-secondary: #ededed;
   --og-secondary-foreground: #333333;
   --og-muted: #ededed;
@@ -125,6 +126,8 @@ body.theme-1gov.dark-skin {
   --og-primary-hover: #1a9d60;
   --og-primary-foreground: #fafafa;
   --og-primary-soft: rgb(22 136 83 / 0.18);
+  /* #168853 on the dark sidebar is 3.9:1; emerald-400 keeps active text legible. */
+  --og-primary-text: #34d399;
   --og-secondary: #2e2e2e;
   --og-secondary-foreground: #e6e6e6;
   --og-muted: #2e2e2e;
@@ -210,7 +213,7 @@ body.theme-1gov.dark-skin {
   --theme-sidebar: var(--og-sidebar);
   --theme-sidebar-surface: var(--og-sidebar);
   --theme-primary-contrast: var(--og-primary);
-  --theme-primary-text: var(--og-primary);
+  --theme-primary-text: var(--og-primary-text);
   --theme-primary-soft: var(--og-primary-soft);
   --theme-danger: var(--og-destructive);
   --theme-danger-soft: var(--og-destructive-soft);

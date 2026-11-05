@@ -53,3 +53,28 @@ body.theme-1gov {
   outline: none;
   box-shadow: var(--og-focus-ring);
 }
+
+/* ---------- Shell: page surfaces ---------- */
+body.theme-1gov,
+body.theme-1gov .wrapper,
+body.theme-1gov .content-wrapper {
+  background-color: var(--og-background);
+}
+
+/* The rail, module sidebar and top bar are still styled by the legacy
+ * custom/1gov.css, re-pointed at the tokens in 1gov-tokens.css. They have to
+ * outrank !important shell rules in the shared static/style_override.css and
+ * static/theme.css, which also style the general sidebar of other clients.
+ * Moving them here is the next migration step; see ../README.md. */
+
+/* ---------- Overrides of shared !important rules ----------
+ * Each rule below beats an !important declaration in a stylesheet that every
+ * client loads, so it needs !important itself. The shared rule is cited so
+ * the exception can be dropped if that rule is ever scoped to its own client. */
+
+/* static/theme.css: body.light-skin .onegov-lms-menu-sidebar .sidebar-menu
+ * > li.active:not(.treeview) > a { background-color: rgba(0,0,0,.06) !important }
+ * ECMS marks the active item with a 10% primary tint instead. */
+body.theme-1gov .onegov-lms-menu-sidebar .sidebar-menu > li.active:not(.treeview) > a {
+  background-color: var(--og-primary-soft) !important;
+}

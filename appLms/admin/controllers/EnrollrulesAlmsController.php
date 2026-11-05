@@ -341,12 +341,35 @@ class EnrollrulesAlmsController extends AlmsController
             $keys[] = 'course_' . $id_course;
             $columns[] = ['key' => 'course_' . $id_course, 'label' => $coursename, 'formatter' => 'coursecheckbox'];
         }
+        // one row per group, department or role, with the courses of the rule it gets (the screen shows them as tags)
+        $entities = $this->model->getEntityRule($id_rule);
+        $entities_name = $this->model->convertEntity(array_keys($entities), $rule->rule_type);
+        $rows = [];
+        foreach ($entities as $entity) {
+            $selected = [];
+            foreach ((array) $entity->course_list as $idc) {
+                if (isset($courselist[(int) $idc])) {
+                    $selected[] = (int) $idc;
+                }
+            }
+            $rows[] = [
+                'id' => (string) $entity->id_entity,
+                'name' => isset($entities_name[$entity->id_entity]) ? (string) $entities_name[$entity->id_entity] : (string) $entity->id_entity,
+                'courses' => $selected,
+            ];
+        }
+        usort($rows, static function ($a, $b) {
+            return strcasecmp($a['name'], $b['name']);
+        });
+
         $this->render('rule', [
             'id_rule' => $id_rule,
             'keys' => $keys,
             'columns' => $columns,
             'rule' => $rule,
-            'tab' => $tab
+            'tab' => $tab,
+            'rows' => $rows,
+            'courses' => $courselist,
         ]);
     }
 
@@ -421,20 +444,27 @@ class EnrollrulesAlmsController extends AlmsController
         $prev_entities = $this->model->getEntityRule($id_rule);
 
         $re = true;
-        foreach ($_POST['entity_course'] as $id_entity => $courses) {
+        // "entity_present" lists every row that was on the screen, so a row whose last course was taken away is saved as empty
+        // (before, a row with nothing ticked posted nothing and kept its old courses)
+        $posted = isset($_POST['entity_course']) && is_array($_POST['entity_course']) ? $_POST['entity_course'] : [];
+        $present = isset($_POST['entity_present']) && is_array($_POST['entity_present']) ? $_POST['entity_present'] : [];
+        $entity_ids = array_unique(array_merge(array_keys($posted), array_keys($present)));
+        foreach ($entity_ids as $id_entity) {
+            $id_entity = (int) $id_entity;   // a group, department or role is a number; the value goes into a query
+            $courses = isset($posted[$id_entity]) && is_array($posted[$id_entity]) ? $posted[$id_entity] : [];
             $course_list = [];
             foreach ($courses as $id_c => $v) {
                 $course_list[] = (int) str_replace('course_', '', $id_c);
             }
 
             if (isset($prev_entities[$id_entity])) {
-                $re = $this->model->saveEntityRule($id_rule, $id_entity, $course_list);
-            } else {
-                $re = $this->model->insertEntityRule($id_rule, $id_entity, $course_list);
+                $re = $this->model->saveEntityRule($id_rule, $id_entity, $course_list) && $re;
+            } elseif (isset($posted[$id_entity])) {
+                $re = $this->model->insertEntityRule($id_rule, $id_entity, $course_list) && $re;
             }
         }
         $rule = $this->model->getRule($id_rule);
-        $this->auditEnrollRule('Enrollment Rule Edit', 'Enrollment rule courses per entity updated', 'enrollment_rule.updated', $id_rule, $rule->title ?? '', (bool) $re, ['Entities updated' => count((array) $_POST['entity_course'])]);
+        $this->auditEnrollRule('Enrollment Rule Edit', 'Enrollment rule courses per entity updated', 'enrollment_rule.updated', $id_rule, $rule->title ?? '', (bool) $re, ['Entities updated' => count($entity_ids)]);
         Util::jump_to('index.php?r=alms/enrollrules/show&amp;result=' . ($re ? 'true' : 'false'));
     }
 

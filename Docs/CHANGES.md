@@ -7,6 +7,19 @@ One entry for every change made to the platform, **newest first**. It says what 
 Related documents: `plugins/KnowledgeAssistant/AUDIT.md` (every audit event type of the AI plugins, checked by a test), `plugins/KnowledgeAssistant/PRIVACY.md`, the README of each plugin.
 
 ---
+## 2026-11-05 — Enrollment rules: the courses of a group, department or role are shown as rows with tags and a picker (no more wide table)
+
+**What.** On the screen Manage rule (Enrollment rules > Manage) of a rule for groups, the organization chart or company roles, the table with one column per course (which grew sideways with every course) is replaced by a table with one row per group, department or role, in the look of the other LMS tables (rounded border, shaded header; the rows stack on a phone). Its columns are the group, department or role, its courses and the button; the courses it gets are tags (with a x to remove one); the button "Add courses" opens, under the row, a picker with a search box and a scrolling list of check boxes and "N selected of M". Nothing grows sideways, so it also works on a phone. The buttons Groups / Courses (or Departments / Roles) and Apply rule stay; the second set of buttons under the table is gone (one set above). **Also fixed (found while building it):** the old screen could not take the last course away from a row (a row with nothing ticked posted nothing, so its old courses were kept); the screen now posts which rows it showed, and the save treats the rest as empty. The id of the group, department or role that comes with the form is now cast to a number before it goes into the SQL (it was put in as typed), and a row that is not part of the rule can no longer be added by posting it.
+
+**Where.** `appLms/admin/views/enrollrules/rule.php` (rewritten; page-local CSS and JS), `appLms/admin/controllers/EnrollrulesAlmsController.php` (`modelem` passes the rows and the courses; `saverule`). The screen of the base rule (new users, by language) is not changed.
+
+**Database.** None. **Audit log.** No new event; the existing `enrollment_rule.updated` is written as before. **Texts.** New English texts with a default in the code: `_ER_ADD_COURSES`, `_ER_COURSES_COUNT`, `_ER_NO_COURSE`, `_ER_SEARCH`, `_ER_NO_MATCH`, `_ER_SELECTED`, `_ER_DONE`, `_ER_REMOVE`, `_ER_EMPTY`, `_ER_NO_RULE_COURSES` (module `enrollrules`); other languages show the English until the keys are translated.
+
+**Go-live.** Nothing to run.
+
+**Tested (local site, real browser).** A rule for groups with three groups: the rows and tags show; the picker opens, searches and ticks; courses added and removed; a row emptied; saved: the database had the new lists, including the emptied row (`[]`); a rule for company roles and one for the organization chart show their names and courses; the final table look (header, borders, picker row) and the rows at 375 px were looked at on a real rule, without saving; no sideways scroll at 375 px. **Not tested:** the Apply rule dialog on this screen (the link and the dialog were kept, with only the upper link as caller), a rule with 50 or more courses, SQL Server, and the screen on the new-ui-qa code.
+
+---
 ## 2026-11-05 — Enrollment rules: seven fixes found in a review (switch, language, level, rollback, company, apply-one-rule, deleted courses)
 
 **What.** A review of the enrollment rules (Admin > E-learning > Enrollment rules) found these faults; all are fixed on the branch `enrollment-rules-fixes`.

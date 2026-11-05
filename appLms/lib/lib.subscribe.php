@@ -1183,7 +1183,7 @@ class CourseSubscribe_Management
                     CourseSubscribe_Manager::triggerCourseUserCreated($id_user, $id_course, $lv, 0);
                 }
                 $re = $inserted;
-            } else {
+            } elseif (!$id_log) {
                 $old_lv = $user_level[$id_user];
 
                 $this->acl_man->removeFromGroup($group_levels[$old_lv], $id_user);
@@ -1195,6 +1195,8 @@ class CourseSubscribe_Management
 				WHERE idUser = '" . $id_user . "' AND idCourse = '" . $id_course . "'";
                 $re = $re && $this->_query($query);
             }
+            // else: the call comes from an enrollment rule ($id_log is its log). A rule only adds people who are not in the course yet;
+            // it must never change the level of somebody already enrolled (it used to turn an instructor into a student).
         }
 
         return $re;
@@ -1231,15 +1233,20 @@ class CourseSubscribe_Management
 
     public function removeRuleLogSubscription($id_log)
     {
-        $users = [];
-        $courses = [];
+        // each person is taken out of the course the rule put them in, and of no other (before, all the people of the log were taken
+        // out of all the courses of the log, which could remove an enrolment made by hand)
+        $usersByCourse = [];
         $re = sql_query('SELECT idUser, idCourse FROM %lms_courseuser WHERE rule_log = ' . (int)$id_log . ' ');
-        while ($obj = $this->db->fetch_obj($re)) {
-            $users[] = $obj->iduser;
-            $courses[] = $obj->idcourse;
+        while (list($idUser, $idCourse) = $this->db->fetch_row($re)) {   // by position: the column names come back in the case the table has them
+            $usersByCourse[(int) $idCourse][] = (int) $idUser;
         }
 
-        return $this->multipleUnsubscribe($users, $courses);
+        $ok = true;
+        foreach ($usersByCourse as $id_course => $users) {
+            $ok = $this->unsubscribeUsers($users, $id_course) && $ok;   // keeps going when one course fails
+        }
+
+        return $ok;
     }
 
     /**

@@ -108,3 +108,77 @@ body.theme-1gov .box.pull-up:hover {
   border-color: color-mix(in srgb, var(--og-primary) 40%, var(--og-border));
   box-shadow: none;
 }
+
+/* ---------- My Courses: filter toolbar and status filters ----------
+ * ECMS pattern: outline select triggers, a primary "Apply", an outline
+ * "Reset", and ghost filter toggles with the active one filled (the ECMS
+ * overview's Starred / Assigned to me / All Tasks row).
+ * The colours ride on the --chip-* variables that style_override.css
+ * already reads, so they need no !important. */
+body.theme-1gov .lms-layout nav.filterBar.quick_search_form:has(#course_search_filter_set1) {
+  --chip-bg: transparent;
+  --chip-border: transparent;
+  --chip-text: var(--og-foreground);
+  --chip-hover-bg: var(--og-accent);
+  --chip-active-bg: var(--og-primary);
+}
+
+body.theme-1gov .lms-layout nav.filterBar .filterBar__reset,
+body.theme-1gov .lms-layout nav.filterBar .filterBar__search {
+  font-style: normal;
+}
+
+body.theme-1gov .lms-layout nav.filterBar .bootstrap-select > .dropdown-toggle {
+  height: var(--og-control-h);
+  font-size: var(--og-text-sm);
+  color: var(--og-foreground);
+}
+
+/* ---------- My Courses / catalogue: course cards ----------
+ * Cards are drawn by style_override.css (all !important) from the same
+ * tokens, so they already follow the 1Gov palette; only the progress row and
+ * hover differ from ECMS. */
+body.theme-1gov .course-card:hover {
+  border-color: color-mix(in srgb, var(--og-primary) 40%, var(--og-border));
+  transform: none;
+}
+
+body.theme-1gov :is(.course-card__progress-label, .course-card__progress-percent) {
+  font-size: var(--og-text-xs);
+  font-weight: var(--og-weight-medium);
+  color: var(--og-muted-foreground);
+}
+
+body.theme-1gov .course-card__progress-bar {
+  height: 0.375rem;
+  background-color: color-mix(in srgb, var(--og-primary) 15%, transparent);
+  border-radius: 9999px;
+}
+
+body.theme-1gov .course-card__progress-fill {
+  background-color: var(--og-primary);
+  border-radius: 9999px;
+}
+
+body.theme-1gov .course-card__last-viewed {
+  font-size: var(--og-text-xs);
+  color: var(--og-muted-foreground);
+}
+
+/* "Recently Viewed Courses" / "All courses" headings */
+body.theme-1gov .page-header {
+  margin: 0.25rem 0 0.75rem;
+  padding: 0 0 0.5rem;
+  font-size: var(--og-text-base);
+  border-bottom: 1px solid var(--og-border);
+}
+
+body.theme-1gov .page-header strong {
+  font-weight: var(--og-weight-medium);
+}
+
+/* ---------- Catalogue ---------- */
+/* ECMS segmented controls hug their items rather than spanning the row. */
+body.theme-1gov #catalog_nav.nav-pills {
+  width: fit-content;
+}

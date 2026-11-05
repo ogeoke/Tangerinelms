@@ -169,9 +169,6 @@ body.dark-skin .tabs-wrapper > ul.nav-underline > li.active {
   margin-bottom: 16px;
 }
 
-.forma-quick-search-form.filterBar.quick_search_form.navbar.nav {
-    background-color: var(--color-primary) !important;
-}
 
 .box-title {
   border-bottom: 1px solid var(--color-primary)

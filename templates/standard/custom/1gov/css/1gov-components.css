@@ -1170,7 +1170,7 @@ body.theme-1gov .slider-menu__item.is-selected a {
  * with white text (!important). ECMS uses an outline button for menus. */
 body.theme-1gov .section-coourse__dropdown-btn {
   height: var(--og-control-h);
-  padding: 0 0.625rem 0 1.75rem !important;
+  padding: 0 0.625rem 0 2rem !important;
   font-size: var(--og-text-sm) !important;
   font-weight: var(--og-weight-medium) !important;
   color: var(--og-foreground) !important;
@@ -1423,4 +1423,48 @@ body.theme-1gov .course-calendar-daynames .day-wrapper {
   font-size: var(--og-text-xs);
   font-weight: var(--og-weight-medium);
   color: var(--og-muted-foreground) !important;
+}
+
+/* A search panel already inside a card (`.std_block` / `.box`) would draw a
+ * card within a card; there it is a plain row. Background needs !important
+ * for the same style/base.css rule quoted above. */
+body.theme-1gov :is(.std_block, .box) .quick_search_form:not(nav) {
+  min-height: 0;
+  margin: 0 0 0.5rem;
+  padding: 0;
+  background-color: transparent !important;
+  border: 0;
+  border-radius: 0;
+}
+
+/* The Student Area menu's icon glyph sits at left 15px, 22px wide, over the
+ * label; ECMS puts a 15px icon 8px in from the edge. */
+body.theme-1gov #corse_menu_button .section-coourse__dropdown-btn.has-icon::before {
+  top: 50%;
+  left: 0.5rem;
+  width: var(--og-icon);
+  height: var(--og-icon);
+  transform: translateY(-50%);
+  /* the glyph is a mask filled with white (style_override.css, !important):
+   * invisible on a light button, and repeated vertically */
+  background-color: var(--og-muted-foreground) !important;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+}
+
+/* style_override.css: `.slider-menu__item:not(:last-child)::after { content: "›" !important }`
+ * draws breadcrumb chevrons between the course tabs; line tabs have none. */
+body.theme-1gov .slider-menu__item:not(:last-child)::after {
+  content: none !important;
+}
+
+/* theme.css (dark): `.section-coourse__header-card` gets --theme-surface
+ * (!important). The course title block sits on the page background. */
+html[data-theme="dark"] body.theme-1gov .section-coourse__header-card,
+body.theme-1gov.dark-skin .section-coourse__header-card {
+  background-color: transparent !important;
 }

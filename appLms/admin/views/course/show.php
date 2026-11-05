@@ -322,7 +322,7 @@ if ($pg::is_plugin_active("Coursereminder") && $reminderColumnExists) {
     if ($permissions["mod"]) {
         $columns_arr[] = [
             "key" => "coursereminder",
-            "label" => '<i data-lucide="bell" title="Enable/disable course reminders"></i>',
+            "label" => '<i data-lucide="bell" title="Course reminders"></i>',
             "className" => "img-cell1",
         ];
     }
@@ -485,7 +485,7 @@ if ($permissions["subscribe"]) {
             : "");
 }
 
-$this->widget("table", $_table_params);
+if ($pg::is_plugin_active("Coursereminder") && $reminderColumnExists && $permissions["mod"]) { include _base_ . '/plugins/Coursereminder/Features/appLms/admin/views/coursereminder/_coursemodal.php'; } $this->widget("table", $_table_params);
 ?>
 </div>
 <script type="text/javascript">
@@ -598,41 +598,10 @@ var Courses = {
     },
 
     beforeRenderEvent: function() {
-		var elList = YAHOO.util.Selector.query('a[id^=coursereminder_]');
-		YAHOO.util.Event.purgeElement(elList);
-	},
+        // nothing to clean before a redraw: the reminder bell is a plain link now
+    },
 
     postRenderEvent: function() {
-		//enable/disable course reminder
-		var elList = YAHOO.util.Selector.query('a[id^=coursereminder_]');
-		YAHOO.util.Event.addListener(elList, "click", function(e){
-            YAHOO.util.Event.preventDefault(e);
-            CreateDialog("coursetable_coursereminderdialog", {
-                width: "500px",
-                modal: true,
-                close: true,
-                visible: false,
-                fixedcenter: true,
-                constraintoviewport: true,
-                draggable: true,
-                hideaftersubmit: false,
-                isDynamic: false,
-                header: "Are you sure?",
-                body: function() {
-                    var oRecord = DataTable_course_table.getRecord(this);
-				    return '<form method="POST" id="coursereminder_dialog_form" action="'+this.href+'">'
-					+'<div id="coursereminder_dialog_message"></div>'
-					+'<p><b>'+(this.href.match('action=0') ? 'Disable course reminders for' : 'Enable course reminders for')
-					+': </b>'+oRecord.getData("name")+'?</p>'
-					+'</form>';
-                },
-                callback: function() {
-                    this.destroy();
-                    DataTable_course_table.refresh();
-                }
-            }).call(this, e);
-        });
-
         // Attach click event to all "default course" buttons
         YAHOO.util.Event.addListener(
             YAHOO.util.Selector.query('button[id^=default_course_]'),

@@ -701,7 +701,8 @@ class CourseAlmsController extends AlmsController
             if ($pg::is_plugin_active("Coursereminder") && $reminderColumnExists) {
                 $reminderActive = ($row['reminders_enabled'] == '1');
 
-                $list[$row['idCourse']]['coursereminder'] = '<a href="ajax.adm_server.php?r=alms/coursereminder/setCourseReminder&amp;courseid=' . $row['idCourse'] . '&amp;' . ($reminderActive ? 'action=0' : 'action=1') . '" id="coursereminder_' . $row['idCourse'] . '">' . ($reminderActive ? '<i data-lucide="bell" title="Disable course reminders"></i>' : '<i data-lucide="bell" class="black-color" title="Enable course reminders"></i>') . '</a>';
+                // the bell opens the reminders page of the course (on or off, default or own intervals); the icon shows whether reminders are on
+                $list[$row['idCourse']]['coursereminder'] = '<a href="#" data-bs-toggle="modal" data-bs-target="#crCourseModal" data-cr-course="' . $row['idCourse'] . '" id="coursereminder_' . $row['idCourse'] . '">' . ($reminderActive ? '<i data-lucide="bell" class="cr-bell-on" title="Course reminders: on. Open the reminders of this course"></i>' : '<i data-lucide="bell" class="cr-bell-off" title="Course reminders: off. Open the reminders of this course"></i>') . '</a>';
             }
 
         }
@@ -1571,6 +1572,11 @@ class CourseAlmsController extends AlmsController
         if (isset($_POST['save'])) {
             $url = 'index.php?r=' . $this->base_link_course . '/show';
 
+            if (($inputError = $this->courseInputError($_POST)) !== null) {
+                Notification::error($inputError, 'Validation Error');
+                Util::jump_to('index.php?r=' . $this->base_link_course . '/newcourse');
+            }
+
             if (!empty($_POST['course_code'])) {
                 $_POST['course_code'] = sanitizeData($_POST['course_code']);
             }
@@ -1605,6 +1611,23 @@ class CourseAlmsController extends AlmsController
         }
     }
 
+    /** First disallowed-character error in the plain course fields; the rich text description is not checked. */
+    protected function courseInputError(array $data): ?string
+    {
+        $fields = [
+            'course_code' => [Lang::t('_CODE', 'course'), 'code'],
+            'course_name' => [Lang::t('_COURSE_NAME', 'course'), 'label'],
+            'course_box_descr' => [Lang::t('_COURSE_BOX_DESCRIPTION', 'course'), 'plain_text'],
+        ];
+        foreach ($fields as $field => [$label, $kind]) {
+            if (!Validator::isValidField($data[$field] ?? '', $kind)) {
+                return Validator::fieldError(strip_tags($label), $kind);
+            }
+        }
+
+        return null;
+    }
+
     public function modcourse()
     {
         if (!$this->permissions['mod']) {
@@ -1623,6 +1646,11 @@ class CourseAlmsController extends AlmsController
         $id_course = Tangerine365\lib\Get::req('id_course', DOTY_INT, 0);
 
         if (isset($_POST['save'])) {
+            if (($inputError = $this->courseInputError($_POST)) !== null) {
+                Notification::error($inputError, 'Validation Error');
+                Util::jump_to('index.php?r=' . $this->base_link_course . '/modcourse&id_course=' . $id_course);
+            }
+
             //resolve course type
             if ($_POST['course_type'] == 'edition') {
                 $_POST['course_type'] = 'elearning';

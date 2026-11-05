@@ -1179,6 +1179,11 @@ class SettingAdm extends Model
 
         $path = $path . (substr($path, -1) != '/' && substr($path, -1) != '\\' ? '/' : '');
         if (!empty($logoFile)) {
+            // the stored name drops the original one, so check it (danger.exe.png) before it is lost
+            if (($rejection = Validator::uploadRejection($_FILES['option']['tmp_name'][$logotype], $_FILES['option']['name'][$logotype])) !== null) {
+                \Tangerine365\lib\Tangerine365::addError("Error: The file type is not allowed. Please upload a valid file. ($rejection)");
+                return false;
+            }
             $logoFilename = explode('.', $_FILES['option']['name'][$logotype]);
             $file_extension = strtolower(end($logoFilename));
             $scrLogo = $_FILES['option']['tmp_name'][$logotype];

@@ -38,26 +38,25 @@ $(function() {
         }
     });
 
-    let reminders = {
-        course_login: "Course Login Reminder",
-        course_start: "Course Start Reminder",
-        course_end: "Course End Reminder"
-    };
+    // the reminder type of the dialog: a drop-down; the hidden field is what is sent (a type cannot be changed when an interval is edited)
+    $('#remindertype').on('change', function () {
+        $('#ireminder_type').val($(this).val());
+    });
 
     $('#intervalModal').on('show.bs.modal', function (event) {
         var button = $(event.relatedTarget);
-        var reminderType = button.data('rtype');
-        var intervalId = button.data('intervalid');
+        var reminderType = button.data('rtype') || 'course_login';
+        var intervalId = button.data('intervalid') || '';
         var days = button.data('days');
         var hours = button.data('hours');
         var mins = button.data('mins');
         var modal = $(this);
         modal.find('.modal-body #interval_id').val(intervalId);
         modal.find('.modal-body #ireminder_type').val(reminderType);
-        modal.find('.modal-body #remindertype').val(reminders[reminderType]);
-        modal.find('.modal-body #idays').val(days);
-        modal.find('.modal-body #ihours').val(hours);
-        modal.find('.modal-body #iminutes').val(mins);
+        modal.find('.modal-body #remindertype').val(reminderType).prop('disabled', intervalId !== '');
+        modal.find('.modal-body #idays').val(days || 0);
+        modal.find('.modal-body #ihours').val(hours || 0);
+        modal.find('.modal-body #iminutes').val(mins || 0);
     });
 
     $('#intervalForm').on('submit', function(event) {

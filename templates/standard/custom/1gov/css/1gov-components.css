@@ -396,8 +396,36 @@ body.theme-1gov .table-striped > tbody > tr:nth-of-type(odd) > * {
   box-shadow: none;
 }
 
-body.theme-1gov .table-bordered :is(td, th) {
-  border: 1px solid var(--og-border);
+/* modern style.css: `.table-bordered > tbody > tr > td` draws every cell edge
+ * (!important). ECMS tables keep only the horizontal row rules. */
+body.theme-1gov .table-bordered {
+  border: 0 !important;
+}
+
+body.theme-1gov .table-bordered > :is(thead, tbody, tfoot) > tr > :is(td, th) {
+  border-left: 0 !important;
+  border-right: 0 !important;
+  border-top: 0 !important;
+  border-bottom: 1px solid var(--og-border) !important;
+}
+
+/* Row-level action menus inside tables are quiet outline buttons, not
+ * solid primary ones (reports, admin lists). */
+body.theme-1gov table .forma-button.dropdown-toggle:not(.course-card__btn):not(.thin) {
+  min-height: var(--og-control-h-sm);
+  padding: 0 0.5rem;
+  font-size: var(--og-text-xs);
+  color: var(--og-foreground);
+  background: transparent;
+  border: 1px solid var(--og-input);
+  border-radius: var(--og-radius-md);
+}
+
+body.theme-1gov table .forma-button.dropdown-toggle:not(.course-card__btn):not(.thin):hover,
+body.theme-1gov table .show > .forma-button.dropdown-toggle {
+  color: var(--og-foreground);
+  background: var(--og-accent);
+  border-color: var(--og-input);
 }
 
 body.theme-1gov :is(.table-responsive, .dataTables_wrapper, .yui-dt) {
@@ -1355,4 +1383,44 @@ body.theme-1gov div.p-20.primary-bg :is(h4, .secondary-text) {
   font-size: var(--og-text-sm);
   font-weight: var(--og-weight-medium);
   color: var(--og-foreground) !important;
+}
+
+/* modern/assets/css/color_theme.css: `.theme-primary .nav-pills > li > a.active`
+ * fills the active pill with primary (!important). ECMS segmented controls
+ * raise the active item on the muted track instead (catalogue, profile, ...). */
+body.theme-1gov .nav-pills > li > a.active,
+body.theme-1gov .nav-pills .nav-link.active {
+  color: var(--og-foreground) !important;
+  background-color: var(--og-background) !important;
+  box-shadow: var(--og-shadow-sm);
+}
+
+body.theme-1gov .nav-pills {
+  width: fit-content;
+  max-width: 100%;
+}
+
+/* style_override.css: `.tabs-wrapper ul.nav-pills li.tab-link a` (white items,
+ * #555 text) and `.tabs-wrapper ul.nav-pills li.tab-link.active a` (solid
+ * primary) are !important. Same ECMS segmented control as elsewhere
+ * (teacher-area My / Course / Shared objects). */
+body.theme-1gov .tabs-wrapper ul.nav-pills li.tab-link a {
+  color: var(--og-muted-foreground) !important;
+  background-color: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+body.theme-1gov .tabs-wrapper ul.nav-pills li.tab-link.active a {
+  color: var(--og-foreground) !important;
+  background-color: var(--og-background) !important;
+  box-shadow: var(--og-shadow-sm) !important;
+}
+
+/* style_override.css: `.course-calendar-daynames .day-wrapper { color: var(--color-primary) !important }`.
+ * ECMS calendars label weekdays in the muted colour. */
+body.theme-1gov .course-calendar-daynames .day-wrapper {
+  font-size: var(--og-text-xs);
+  font-weight: var(--og-weight-medium);
+  color: var(--og-muted-foreground) !important;
 }

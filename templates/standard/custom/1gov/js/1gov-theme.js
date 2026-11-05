@@ -29,6 +29,33 @@
 
     applyChartDefaults();
 
+    // Chart.js draws on <canvas>, so its axis and legend text can only follow
+    // Geist through its own defaults. Set them once the page's scripts have
+    // loaded Chart.js (v2 `defaults.global` or v3+ `defaults.font`), then
+    // redraw charts that inline scripts already created.
+    function applyChartJsDefaults() {
+        var Chart = window.Chart;
+        if (!Chart || !Chart.defaults) {
+            return;
+        }
+        var muted = getComputedStyle(document.body).getPropertyValue('--og-muted-foreground').trim() || '#737373';
+        if (Chart.defaults.font) {
+            Chart.defaults.font.family = FONT;
+            Chart.defaults.color = muted;
+        } else if (Chart.defaults.global) {
+            Chart.defaults.global.defaultFontFamily = FONT;
+            Chart.defaults.global.defaultFontColor = muted;
+        }
+        var instances = Chart.instances ? Object.values(Chart.instances) : [];
+        instances.forEach(function (chart) {
+            if (chart && typeof chart.update === 'function') {
+                chart.update();
+            }
+        });
+    }
+
+    window.addEventListener('load', applyChartJsDefaults);
+
     window.OneGovTheme = {
         font: FONT,
         palette: PALETTE,

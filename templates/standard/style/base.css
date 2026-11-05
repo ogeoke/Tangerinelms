@@ -3837,6 +3837,8 @@ table.dl-table td.ft-edit:not(.ft-edit-open):hover { cursor: pointer; }
 .dl-actions { display: flex; align-items: center; gap: 6px; }
 .dl-actions > a, .dl-actions > button { display: inline-flex !important; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0 !important; margin: 0 !important; border: 1px solid #e5e7eb !important; border-radius: 8px !important; background: #fff !important; color: #374151 !important; box-shadow: none !important; }
 .dl-actions > a:hover, .dl-actions > button:hover { border-color: var(--color-primary) !important; color: var(--color-primary) !important; }
+/* the Edit (pencil) link is a forma-button-v1, whose own hover turns the icon white; keep it green on a light tint */
+.dl-actions > a.forma-button-v1:hover { background: color-mix(in srgb, var(--color-primary) 12%, transparent) !important; border-color: var(--color-primary) !important; color: var(--color-primary) !important; }
 .dl-actions > .btn-del { color: #b91c1c !important; border-color: #fecaca !important; }
 .dl-actions > .btn-del:hover { background: #fef2f2 !important; border-color: #b91c1c !important; color: #b91c1c !important; }
 .dl-actions > .disabled, .dl-actions > [disabled] { opacity: .4; pointer-events: none; }
